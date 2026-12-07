@@ -25,7 +25,8 @@ public final class Shell extends BorderPane {
     private final StackPane content = new StackPane();
     private final VBox rail = new VBox(2);
     /** The same navigation, laid out along the bottom edge when a skin asks for the taskbar there. */
-    private final HBox bottomBar = new HBox(6);
+    /** Wraps to a second row when a narrow window cannot hold every label; a bar that cuts its own labels is worse than a tall one. */
+    private final javafx.scene.layout.FlowPane bottomBar = new javafx.scene.layout.FlowPane(6, 6);
     private final java.util.Map<ToggleButton, Integer> railPositions = new java.util.LinkedHashMap<>();
     private boolean taskbarBottom;
     private final ToggleGroup group = new ToggleGroup();
@@ -130,6 +131,7 @@ public final class Shell extends BorderPane {
             if (!bottomBar.getStyleClass().contains("taskbar-bottom")) bottomBar.getStyleClass().add("taskbar-bottom");
             bottomBar.setPadding(new Insets(6, 10, 6, 10));
             bottomBar.setAlignment(javafx.geometry.Pos.CENTER_LEFT);
+            bottomBar.setPrefWrapLength(600);
             railPositions.clear();
             for (ToggleButton b : navButtons) {
                 int idx = rail.getChildren().indexOf(b);
@@ -138,6 +140,10 @@ public final class Shell extends BorderPane {
                     rail.getChildren().remove(idx);
                 }
                 b.getStyleClass().add("nav-btn-bottom");
+                // in the rail each button stretches to the rail's width; in a bar that would squeeze every
+                // label down to an ellipsis, so the bar gives each button exactly the width its text needs
+                b.setMinWidth(Region.USE_PREF_SIZE);
+                b.setMaxWidth(Region.USE_PREF_SIZE);
                 bottomBar.getChildren().add(b);
             }
             setLeft(null);
@@ -147,6 +153,7 @@ public final class Shell extends BorderPane {
             for (ToggleButton b : navButtons) {
                 bottomBar.getChildren().remove(b);
                 b.getStyleClass().remove("nav-btn-bottom");
+                b.setMaxWidth(Double.MAX_VALUE);
                 Integer idx = railPositions.get(b);
                 if (idx == null || idx > rail.getChildren().size()) rail.getChildren().add(b);
                 else rail.getChildren().add(idx, b);
