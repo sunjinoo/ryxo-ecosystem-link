@@ -406,3 +406,17 @@ Changes every part of the interface.	يغيّر كل أجزاء الواجهة.
 Single-part change applied	تم تطبيق تغيير الجزء
 This application has no {0} surface yet, so this change cannot be applied here.	لا يوجد في هذا التطبيق سطح لـ{0} بعد، لذلك لا يمكن تطبيق هذا التغيير هنا.
 Changes the {0} only; every other part keeps the current theme.	يغيّر {0} فقط، وكل جزء آخر يبقى على السمة الحالية.
+COMPOSE FROM PARTS	التأليف من الأجزاء
+BASE THEME	السمة الأساس
+Keep the base	الإبقاء على الأساس
+Your name for it	اسمك له
+{0} of {1} parts chosen	اختير {0} من {1} أجزاء
+Save and apply	حفظ وتطبيق
+Name needed	الاسم مطلوب
+Give the composition a name so you can find it in your list.	أعطِ التوليفة اسماً حتى تجدها في قائمتك.
+Composition saved	تم حفظ التوليفة
+Composition applied	تم تطبيق التوليفة
+COMPOSED	مؤلَّفة
+part changed	جزء تغيّر
+parts changed	أجزاء تغيّرت
+Changes every part of the interface.	يغيّر كل أجزاء الواجهة.
