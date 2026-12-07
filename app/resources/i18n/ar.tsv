@@ -119,3 +119,35 @@ FONT SIZE	حجم الخط
 CORNER RADIUS	نصف قطر الزاوية
 GLOW STRENGTH	قوة التوهج
 Custom	مخصص
+64-bit	64 بت
+Adapter	المحوّل
+Architecture	المعمارية
+Available	المتاح
+Base frequency	التردد الأساسي
+CPU temperature	حرارة المعالج
+CPU voltage	جهد المعالج
+Display	الشاشة
+Displays	الشاشات
+Fan speeds	سرعات المراوح
+GPU load	حمل كرت الرسوميات
+Java home	مسار Java
+Java runtime	بيئة Java
+Kernel / build	النواة / الإصدار
+Logical threads	المسارات المنطقية
+Model	الطراز
+Name	الاسم
+Page size	حجم الصفحة
+Physical cores	الأنوية الفيزيائية
+Physical modules	الوحدات الفيزيائية
+Processes	العمليات
+Reported by OSHI	كما يبلّغ OSHI
+Total	الإجمالي
+Uptime	مدة التشغيل
+Unavailable	غير متاح
+NETWORK ADAPTERS	محوّلات الشبكة
+OPERATING SYSTEM	نظام التشغيل
+PLATFORM CAPABILITIES	قدرات المنصة
+PROCESSOR	المعالج
+SENSORS AND DISPLAYS	المستشعرات والشاشات
+System information	معلومات النظام
+Read from the operating system through OSHI. Anything the OS does not expose is marked unavailable.	تُقرأ من نظام التشغيل عبر OSHI. وكل ما لا يوفّره نظام التشغيل يُعلَّم بأنه غير متاح.

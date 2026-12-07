@@ -1,5 +1,7 @@
 package com.dsx.ui.views;
 
+import com.dsx.i18n.T;
+
 import com.dsx.core.PlatformInfo;
 import com.dsx.ui.AppContext;
 import com.dsx.ui.View;
@@ -39,9 +41,9 @@ public final class SystemView implements View {
 
     private void build() {
         VBox titles = new VBox(2);
-        Label t = new Label("System information");
+        Label t = new Label(T.t("System information"));
         t.getStyleClass().add("section-title");
-        Label sub = new Label("Read from the operating system through OSHI. Anything the OS does not expose is marked unavailable.");
+        Label sub = new Label(T.t("Read from the operating system through OSHI. Anything the OS does not expose is marked unavailable."));
         sub.getStyleClass().add("section-sub");
         titles.getChildren().addAll(t, sub);
         content.getChildren().add(titles);
@@ -50,7 +52,7 @@ public final class SystemView implements View {
         HardwareAbstractionLayer hal = si.getHardware();
         OperatingSystem os = si.getOperatingSystem();
 
-        Card osCard = new Card("OPERATING SYSTEM").withAccentBar();
+        Card osCard = new Card(T.t("OPERATING SYSTEM")).withAccentBar();
         VBox osBox = new VBox(4);
         row(osBox, "Name", PlatformInfo.OS_NAME + " " + PlatformInfo.OS_VERSION);
         row(osBox, "Architecture", PlatformInfo.OS_ARCH);
@@ -63,7 +65,7 @@ public final class SystemView implements View {
         osCard.setBody(osBox);
         content.getChildren().add(osCard);
 
-        Card cpuCard = new Card("PROCESSOR").withAccentBar();
+        Card cpuCard = new Card(T.t("PROCESSOR")).withAccentBar();
         VBox cpuBox = new VBox(4);
         CentralProcessor cpu = hal.getProcessor();
         row(cpuBox, "Model", cpu.getProcessorIdentifier().getName());
@@ -74,7 +76,7 @@ public final class SystemView implements View {
         cpuCard.setBody(cpuBox);
         content.getChildren().add(cpuCard);
 
-        Card memCard = new Card("MEMORY").withAccentBar();
+        Card memCard = new Card(T.t("MEMORY")).withAccentBar();
         VBox memBox = new VBox(4);
         GlobalMemory mem = hal.getMemory();
         row(memBox, "Total", gb(mem.getTotal()));
@@ -84,7 +86,7 @@ public final class SystemView implements View {
         memCard.setBody(memBox);
         content.getChildren().add(memCard);
 
-        Card gpuCard = new Card("GRAPHICS").withAccentBar();
+        Card gpuCard = new Card(T.t("GRAPHICS")).withAccentBar();
         VBox gpuBox = new VBox(4);
         if (hal.getGraphicsCards().isEmpty()) {
             row(gpuBox, "Adapter", "Not reported by the operating system");
@@ -97,7 +99,7 @@ public final class SystemView implements View {
         gpuCard.setBody(gpuBox);
         content.getChildren().add(gpuCard);
 
-        Card diskCard = new Card("STORAGE").withAccentBar();
+        Card diskCard = new Card(T.t("STORAGE")).withAccentBar();
         VBox diskBox = new VBox(4);
         for (OSFileStore fs : os.getFileSystem().getFileStores()) {
             if (fs.getTotalSpace() <= 0) continue;
@@ -107,7 +109,7 @@ public final class SystemView implements View {
         diskCard.setBody(diskBox);
         content.getChildren().add(diskCard);
 
-        Card netCard = new Card("NETWORK ADAPTERS").withAccentBar();
+        Card netCard = new Card(T.t("NETWORK ADAPTERS")).withAccentBar();
         VBox netBox = new VBox(4);
         for (NetworkIF nif : hal.getNetworkIFs()) {
             nif.updateAttributes();
@@ -117,7 +119,7 @@ public final class SystemView implements View {
         netCard.setBody(netBox);
         content.getChildren().add(netCard);
 
-        Card sensorsCard = new Card("SENSORS AND DISPLAYS").withAccentBar();
+        Card sensorsCard = new Card(T.t("SENSORS AND DISPLAYS")).withAccentBar();
         VBox sensorBox = new VBox(4);
         Sensors sensors = hal.getSensors();
         double temp = sensors.getCpuTemperature();
@@ -134,7 +136,7 @@ public final class SystemView implements View {
         sensorsCard.setBody(sensorBox);
         content.getChildren().add(sensorsCard);
 
-        Card capCard = new Card("PLATFORM CAPABILITIES").withAccentBar();
+        Card capCard = new Card(T.t("PLATFORM CAPABILITIES")).withAccentBar();
         VBox capBox = new VBox(4);
         PlatformInfo.all().forEach((k, v) -> row(capBox, k, PlatformInfo.label(v) + " - " + PlatformInfo.note(k)));
         capCard.setBody(capBox);
@@ -143,11 +145,11 @@ public final class SystemView implements View {
 
     private void row(VBox box, String key, String value) {
         HBox row = new HBox(10);
-        Label k = new Label(key);
+        Label k = new Label(T.t(key));
         k.getStyleClass().add("metric-note");
         k.setMinWidth(190);
         k.setMaxWidth(190);
-        Label v = new Label(value == null || value.isBlank() ? "Unavailable" : value);
+        Label v = new Label(value == null || value.isBlank() ? T.t("Unavailable") : value);
         v.getStyleClass().add("metric-note");
         v.setStyle("-fx-text-fill: -dsx-text;");
         v.setWrapText(true);
