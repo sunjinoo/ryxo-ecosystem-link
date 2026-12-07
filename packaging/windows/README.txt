@@ -15,8 +15,10 @@ WHAT IS IN THIS FOLDER
   THIRD-PARTY-NOTICES.txt   every bundled component, its version and its full licence text
 
 WHERE YOUR SETTINGS LIVE
-  %USERPROFILE%\.config\desktopstudiox\
+  %APPDATA%\DesktopStudioX\   (usually C:\Users\<you>\AppData\Roaming\DesktopStudioX)
   settings, logs and your own skins and themes stay there. Deleting that folder resets the app.
+  To keep everything inside this folder instead, create a folder named "data" next to the launcher:
+  the app then uses it and writes nothing outside this folder.
 
 WINDOWS FEATURES, STATED PLAINLY
   This package was assembled on a Linux machine and has NOT been run on Windows yet. It is a real
