@@ -101,7 +101,11 @@ public final class SystemView implements View {
                 boolean vendorKnown = vendor != null && !vendor.isBlank() && !vendor.equalsIgnoreCase("unknown");
                 String detail = g.getVRam() > 0 ? (g.getVRam() / (1024 * 1024)) + " MB VRAM" : T.t("VRAM not reported");
                 if (vendorKnown) detail = detail + " / " + vendor;
-                row(gpuBox, nameKnown ? name : T.t("Adapter not reported by this desktop"), detail);
+                if (!nameKnown) {
+                    row(gpuBox, T.t("Adapter"), T.t("not reported by this desktop"));
+                } else {
+                    row(gpuBox, name, detail);
+                }
             }
         }
         row(gpuBox, T.t("GPU load"), T.t("this desktop exposes no portable API for it, so it is left empty rather than guessed"));
