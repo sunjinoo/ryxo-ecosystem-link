@@ -141,6 +141,16 @@ public final class DsxApp extends Application {
         stage.show();
         wireTray(stage, scene);
 
+        // start with the session is the default, not an opt-in: the app is meant to be resident, and it only
+        // writes the entry once, so turning it off in settings stays off
+        if (!ctx.settings.getBool("ui.autostartChosen", false) && !com.dsx.core.PlatformInfo.CAPTURE) {
+            if (!com.dsx.core.Autostart.enabled()) {
+                com.dsx.core.Autostart.Result r = com.dsx.core.Autostart.enable();
+                Log.info("autostart enabled by default: " + r.message + " -> " + r.path);
+            }
+            ctx.settings.set("ui.autostartChosen", true);
+            ctx.settings.save();
+        }
         startPlaybackWatch();
 
         ctx.metrics.start(settings.getInt("metrics.intervalMs", 1000));
@@ -178,7 +188,7 @@ public final class DsxApp extends Application {
      * and every part of it were already saved when the user chose them, so this asks nothing and shows no dialog.
      */
     private void startPlaybackWatch() {
-        if (!settings.getBool("ui.applyOnPlayback", true)) {
+        if (!ctx.settings.getBool("ui.applyOnPlayback", true)) {
             Log.info("apply on playback is off in settings");
             return;
         }
@@ -193,7 +203,7 @@ public final class DsxApp extends Application {
 
     /** Applies whatever skin is currently saved, without a window and without asking anything. */
     void applyActiveSkin() {
-        String id = settings.getString("ui.theme", "stealth-black");
+        String id = ctx.settings.getString("ui.theme", "stealth-black");
         Theme t = com.dsx.theme.Themes.byId(id);
         if (t == null) return;
         if (t.isComposite()) {
