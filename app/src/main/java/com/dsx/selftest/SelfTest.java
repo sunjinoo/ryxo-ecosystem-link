@@ -50,6 +50,7 @@ public final class SelfTest {
         ThemeFallbacks();
         ClipboardHistory();
         ComponentApply();
+        LauncherParsing();
 
         System.out.println();
         System.out.println("passed: " + passed + "   failed: " + failures.size());
@@ -417,6 +418,44 @@ public final class SelfTest {
         known.target = "taskbar";
         check("a component aimed at a real surface is applied", engine.applyComponent(known));
         check("applying a component does not resolve a missing theme", engine.current() == known);
+    }
+
+    private static void LauncherParsing() throws Exception {
+        String entry = "[Desktop Entry]\n"
+                + "Type=Application\n"
+                + "Name=Files\n"
+                + "Comment=Browse the files on this machine\n"
+                + "Exec=nautilus --new-window %U\n"
+                + "Icon=system-file-manager\n"
+                + "Categories=System;Utility;\n";
+        com.dsx.launcher.AppEntry e = com.dsx.launcher.LauncherIndex.parse(entry, "/x/files.desktop");
+        check("a desktop entry is read with its name and command",
+                e != null && "Files".equals(e.name) && e.exec.startsWith("nautilus"));
+        check("field codes are removed from the command", e != null && !e.exec.contains("%"));
+        check("the comment and categories are kept", e != null && e.comment.contains("Browse") && e.categories.contains("System"));
+
+        String hidden = "[Desktop Entry]\nName=Hidden tool\nExec=hidden-tool\nNoDisplay=true\n";
+        check("an entry the system marks hidden is not listed", com.dsx.launcher.LauncherIndex.parse(hidden, "/x/h.desktop") == null);
+
+        String noExec = "[Desktop Entry]\nName=Nothing\nComment=no command\n";
+        check("an entry with no command is not listed", com.dsx.launcher.LauncherIndex.parse(noExec, "/x/n.desktop") == null);
+
+        Path dir = Files.createTempDirectory("ryxo-launcher");
+        Files.write(dir.resolve("files.desktop"), entry.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        Files.write(dir.resolve("editor.desktop"), "[Desktop Entry]\nName=Text Editor\nExec=editor %F\n".getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        Files.write(dir.resolve("hidden.desktop"), hidden.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        List<com.dsx.launcher.AppEntry> found = com.dsx.launcher.LauncherIndex.scan(List.of(dir, Path.of("/no/such/folder")));
+        check("scanning reads the entries it finds and tolerates a folder that is not there", found.size() == 2);
+
+        List<com.dsx.launcher.AppEntry> hit = com.dsx.launcher.LauncherIndex.search(found, "edit");
+        check("search puts a name that starts with the query first",
+                !hit.isEmpty() && "Text Editor".equals(hit.get(0).name));
+        check("search finds an application by a word inside its description",
+                com.dsx.launcher.LauncherIndex.search(found, "browse").size() == 1);
+        check("search with nothing typed returns the whole list",
+                com.dsx.launcher.LauncherIndex.search(found, "  ").size() == 2);
+        check("launching nothing says so instead of doing nothing",
+                com.dsx.launcher.LauncherIndex.launch(null) != null);
     }
 
     private static void check(String what, boolean ok) {
