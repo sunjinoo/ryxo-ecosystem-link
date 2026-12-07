@@ -151,3 +151,11 @@ PROCESSOR	المعالج
 SENSORS AND DISPLAYS	المستشعرات والشاشات
 System information	معلومات النظام
 Read from the operating system through OSHI. Anything the OS does not expose is marked unavailable.	تُقرأ من نظام التشغيل عبر OSHI. وكل ما لا يوفّره نظام التشغيل يُعلَّم بأنه غير متاح.
+{0} hours	{0} ساعة
+{0} ({1} threads)	{0} ({1} مسار)
+{0} reported	{0} مُبلَّغة
+{0} used of {1} ({2})	المستخدم {0} من {1} ({2})
+Not exposed by any portable API; this build does not invent it	غير متاح من أي واجهة برمجية محمولة؛ وهذا الإصدار لا يخترع قيمة.
+Not reported by the operating system on this machine	لم يبلّغ نظام التشغيل عنها على هذا الجهاز
+unknown	غير معروف
+VRAM not reported / unknown	ذاكرة كرت الرسوميات غير مُبلَّغة / غير معروفة

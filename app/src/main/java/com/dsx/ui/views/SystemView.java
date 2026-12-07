@@ -58,8 +58,8 @@ public final class SystemView implements View {
         row(osBox, "Architecture", PlatformInfo.OS_ARCH);
         row(osBox, "Reported by OSHI", os.toString() + " " + os.getVersionInfo().getVersion());
         row(osBox, "Kernel / build", os.getVersionInfo().getBuildNumber());
-        row(osBox, "Uptime", (os.getSystemUptime() / 3600) + " hours");
-        row(osBox, "Processes", String.valueOf(os.getProcessCount()) + " (" + os.getThreadCount() + " threads)");
+        row(osBox, "Uptime", T.fmt("{0} hours", os.getSystemUptime() / 3600));
+        row(osBox, "Processes", T.fmt("{0} ({1} threads)", os.getProcessCount(), os.getThreadCount()));
         row(osBox, "Java runtime", PlatformInfo.JAVA_VERSION + " (" + PlatformInfo.JAVA_VENDOR + ")");
         row(osBox, "Java home", System.getProperty("java.home"));
         osCard.setBody(osBox);
@@ -82,7 +82,7 @@ public final class SystemView implements View {
         row(memBox, "Total", gb(mem.getTotal()));
         row(memBox, "Available", gb(mem.getAvailable()));
         row(memBox, "Page size", mem.getPageSize() + " bytes");
-        row(memBox, "Physical modules", hal.getMemory().getPhysicalMemory().size() + " reported");
+        row(memBox, "Physical modules", T.fmt("{0} reported", hal.getMemory().getPhysicalMemory().size()));
         memCard.setBody(memBox);
         content.getChildren().add(memCard);
 
@@ -95,7 +95,7 @@ public final class SystemView implements View {
                 row(gpuBox, g.getName(), (g.getVRam() > 0 ? (g.getVRam() / (1024 * 1024)) + " MB VRAM" : "VRAM not reported") + " / " + g.getVendor());
             }
         }
-        row(gpuBox, "GPU load", "Not exposed by any portable API; this build does not invent it");
+        row(gpuBox, "GPU load", T.t("Not exposed by any portable API; this build does not invent it"));
         gpuCard.setBody(gpuBox);
         content.getChildren().add(gpuCard);
 
@@ -104,7 +104,7 @@ public final class SystemView implements View {
         for (OSFileStore fs : os.getFileSystem().getFileStores()) {
             if (fs.getTotalSpace() <= 0) continue;
             row(diskBox, fs.getMount() + "  " + fs.getName(),
-                    gb(fs.getTotalSpace() - fs.getUsableSpace()) + " used of " + gb(fs.getTotalSpace()) + " (" + fs.getType() + ")");
+                    T.fmt("{0} used of {1} ({2})", gb(fs.getTotalSpace() - fs.getUsableSpace()), gb(fs.getTotalSpace()), fs.getType()));
         }
         diskCard.setBody(diskBox);
         content.getChildren().add(diskCard);
