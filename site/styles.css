@@ -166,7 +166,9 @@ pre { max-width: 100%; }
   }
   .matrix td[colspan]::before { content: none; }
   .matrix td[colspan] { text-align: left; display: block; }
-  .matrix td:first-child { font-weight: 600; }
+  /* the card's own first cell is the metric title: no duplicate label above it */
+  .matrix td:first-child { font-weight: 600; display: block; text-align: start; border-bottom: 1px solid var(--border); margin-bottom: 4px; padding: 4px 0 8px; }
+  .matrix td:first-child::before { content: none; }
   code.sum { word-break: break-all; text-align: right; }
 }
 
@@ -189,4 +191,29 @@ pre { max-width: 100%; }
 .eyebrow { position: relative; }
 @media (prefers-reduced-motion: reduce) {
   .rise, .glow, .card, .shots figure, .button { transition: none !important; transform: none !important; opacity: 1 !important; }
+}
+
+/* ---- language switch ---- */
+.lang-toggle {
+  font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer;
+  color: var(--text); background: rgba(21, 25, 34, 0.8);
+  border: 1px solid var(--border); border-radius: 999px; padding: 5px 14px;
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+.lang-toggle:hover { border-color: rgba(0, 229, 255, 0.6); transform: translateY(-1px); }
+
+/* ---- Arabic: right to left, no tracking, Arabic-capable type ---- */
+.is-ar { font-family: "Segoe UI", "Noto Naskh Arabic", "Noto Sans Arabic", "Geeza Pro", "Arial", sans-serif; }
+.is-ar .brand-sub, .is-ar .eyebrow, .is-ar .matrix th, .is-ar .nav a, .is-ar .lang-toggle { letter-spacing: 0; }
+.is-ar h1 { max-width: 24ch; line-height: 1.28; }
+.is-ar h2, .is-ar h3 { line-height: 1.35; }
+.is-ar .matrix th, .is-ar .matrix td { text-align: right; }
+.is-ar .table-scroll { direction: rtl; }
+.is-ar code, .is-ar pre, .is-ar .version { direction: ltr; unicode-bidi: embed; }
+.is-ar .fineprint, .is-ar .section-lede, .is-ar .lede, .is-ar .card p { line-height: 1.85; }
+.is-ar .topbar { flex-direction: row; }
+
+@media (max-width: 700px) {
+  .is-ar .matrix td { text-align: left; }
+  .is-ar .matrix td::before { text-align: right; }
 }

@@ -27,7 +27,8 @@
     <a href="#download">Download</a>
     <a href="#sdk">Plugin SDK</a>
   </nav>
-  <span class="version">v{{VERSION}}</span>
+  <button class="lang-toggle" id="langToggle" type="button" aria-label="Switch language">العربية</button>
+    <span class="version">v{{VERSION}}</span>
 </header>
 
 <main>
@@ -227,6 +228,7 @@ java -jar build/desktop-studio-x.jar</code></pre>
   </div>
 </footer>
 
+<script src="i18n-ar.js"></script>
 <script>
 (function () {
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
