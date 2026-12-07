@@ -8,6 +8,8 @@ import com.dsx.core.Settings;
 import com.dsx.platform.Platforms;
 import com.dsx.core.Profile;
 import com.dsx.profiles.ProfileStore;
+import com.dsx.profiles.ProfileEngine;
+import com.dsx.theme.Themes;
 import com.dsx.theme.SkinPack;
 import com.dsx.theme.Theme;
 
@@ -42,6 +44,7 @@ public final class SelfTest {
         PlatformSelection();
         AutostartRoundTrip();
         ProfileRoundTrip();
+        ProfilePresets();
 
         System.out.println();
         System.out.println("passed: " + passed + "   failed: " + failures.size());
@@ -223,6 +226,40 @@ public final class SelfTest {
         Files.deleteIfExists(exported);
 
         check("profile deletes from disk", ProfileStore.delete(p) && !Files.exists(ProfileStore.file(p)));
+    }
+
+    private static void ProfilePresets() {
+        java.util.List<Profile> presets = ProfileEngine.presets();
+        check("starter profiles exist", presets.size() >= 6);
+        boolean themesReal = true, widgetsReal = true;
+        java.util.Set<String> ids = new java.util.HashSet<>();
+        for (Profile p : presets) {
+            if (!Themes.exists(p.themeId)) themesReal = false;
+            if (p.widgets.isEmpty()) widgetsReal = false;
+            ids.add(p.id);
+        }
+        check("every starter profile points at a theme this build ships", themesReal);
+        check("every starter profile has widgets", widgetsReal);
+        check("starter profile ids are distinct", ids.size() == presets.size());
+        check("starter profile names cover the specification's list",
+                presets.stream().anyMatch(p -> p.name.equals("Gaming"))
+                        && presets.stream().anyMatch(p -> p.name.equals("Monitoring")));
+
+        Profile dup = ProfileEngine.duplicate(presets.get(0), "Copy of gaming");
+        check("duplicate gets a new id", !dup.id.equals(presets.get(0).id));
+        check("duplicate keeps the theme", dup.themeId.equals(presets.get(0).themeId));
+        check("duplicate keeps the widgets", dup.widgets.size() == presets.get(0).widgets.size());
+
+        Profile withPrefs = new Profile();
+        withPrefs.name = "Prefs";
+        withPrefs.preferences.put("gaming.mode", Boolean.TRUE);
+        withPrefs.preferences.put("desktop.wallpaper.rotation.minutes", 15);
+        Path f = ProfileStore.save(withPrefs);
+        Profile readBack = ProfileStore.list().stream().filter(x -> withPrefs.id.equals(x.id)).findFirst().orElse(null);
+        check("profile keeps its preferences", readBack != null && Boolean.TRUE.equals(readBack.preferences.get("gaming.mode")));
+        ProfileStore.delete(withPrefs);
+        check("history folder is separate from the profile list",
+                !ProfileStore.historyDir().equals(ProfileStore.dir()));
     }
 
     // ---- harness ------------------------------------------------------------------------------

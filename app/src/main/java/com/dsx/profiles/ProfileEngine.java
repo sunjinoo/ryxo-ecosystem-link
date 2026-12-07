@@ -9,6 +9,7 @@ import com.dsx.theme.Theme;
 import com.dsx.theme.Themes;
 import com.dsx.ui.AppContext;
 import com.dsx.widgets.Widget;
+import com.dsx.widgets.WidgetKind;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -37,7 +38,63 @@ public final class ProfileEngine {
         }
     }
 
+    /** Settings a profile also carries, so switching a profile can switch these too. */
+    public static final List<String> PREFERENCE_KEYS = List.of(
+            "gaming.mode", "gaming.profile.quiet",
+            "desktop.wallpaper.rotation.enabled", "desktop.wallpaper.rotation.minutes",
+            "desktop.wallpaper.rotation.folder", "ui.startView", "studio.layout");
+
     private ProfileEngine() { }
+
+    /** A copy of a profile under a new id and name. */
+    public static Profile duplicate(Profile src, String name) {
+        Profile p = Profile.fromMap(src.toMap());
+        p.id = "profile-" + (System.currentTimeMillis() % 1000000);
+        p.name = name == null || name.isBlank() ? src.name + " copy" : name.trim();
+        p.savedAt = System.currentTimeMillis();
+        return p;
+    }
+
+    /** The starter profiles the specification names, built from themes this build really ships. */
+    public static List<Profile> presets() {
+        List<Profile> out = new ArrayList<>();
+        out.add(preset("Gaming", "gaming-red", true, new WidgetKind[]{WidgetKind.CPU, WidgetKind.MEMORY, WidgetKind.CLOCK}));
+        out.add(preset("Work", "stealth-black", false, new WidgetKind[]{WidgetKind.CLOCK, WidgetKind.CALENDAR, WidgetKind.NOTES}));
+        out.add(preset("Productivity", "minimal-professional", false, new WidgetKind[]{WidgetKind.CLOCK, WidgetKind.NOTES}));
+        out.add(preset("Minimal", "obsidian-flat", true, new WidgetKind[]{WidgetKind.CLOCK}));
+        out.add(preset("Entertainment", "cyberpunk-neon", false, new WidgetKind[]{WidgetKind.CLOCK, WidgetKind.MUSIC}));
+        out.add(preset("Monitoring", "matrix-green", false, new WidgetKind[]{WidgetKind.CPU, WidgetKind.MEMORY, WidgetKind.NETWORK, WidgetKind.STORAGE}));
+        return out;
+    }
+
+    private static Profile preset(String name, String themeId, boolean reduceEffects, WidgetKind[] kinds) {
+        Profile p = new Profile();
+        p.id = "preset-" + name.toLowerCase();
+        p.name = name;
+        p.note = "Starter profile";
+        p.themeId = themeId;
+        p.themeScope = "skin";
+        p.reduceEffects = reduceEffects;
+        int i = 0;
+        for (WidgetKind kind : kinds) {
+            Map<String, Object> w = new LinkedHashMap<>();
+            w.put("id", kind.name().toLowerCase() + "-preset");
+            w.put("kind", kind.name());
+            w.put("x", 140.0 + i * 40);
+            w.put("y", 140.0 + i * 40);
+            switch (kind) {
+                case CLOCK: w.put("w", 240.0); w.put("h", 110.0); break;
+                case CALENDAR: w.put("w", 260.0); w.put("h", 240.0); break;
+                case NOTES: w.put("w", 260.0); w.put("h", 200.0); break;
+                default: w.put("w", 230.0); w.put("h", 120.0);
+            }
+            w.put("visible", true);
+            w.put("text", "");
+            p.widgets.add(w);
+            i++;
+        }
+        return p;
+    }
 
     /** Reads the live state into a new profile. */
     public static Profile capture(AppContext ctx, String name) {
@@ -54,21 +111,28 @@ public final class ProfileEngine {
         p.wallpaperFit = ctx.settings.getString("desktop.wallpaper.fit", "fill");
         for (Widget w : ctx.widgets.widgets()) p.widgets.add(new LinkedHashMap<>(w.toMap()));
         for (Rule r : ctx.automation.rules()) p.rulesEnabled.put(r.id, r.enabled);
+        for (String key : PREFERENCE_KEYS) {
+            Object v = ctx.settings.get(key, null);
+            if (v != null) p.preferences.put(key, v);
+        }
         return p;
     }
 
     /** Puts the profile back: theme, effects, language, wallpaper, widgets, rule switches. */
     public static Applied apply(AppContext ctx, Profile p) {
         Applied a = new Applied();
+        // keep what the machine looked like before this switch, so it can be put back
+        ProfileStore.saveHistory(capture(ctx, "Before " + p.name));
 
         if (p.themeId != null && !p.themeId.isBlank()) {
-            Theme t = Themes.byId(p.themeId);
-            if (t == null) {
+            if (!Themes.exists(p.themeId)) {
                 a.failed.add("the theme " + p.themeId + " is no longer in the library");
             } else {
+                Theme t = Themes.byId(p.themeId);
                 try {
                     if (t.isComposite()) {
                         int n = ctx.themeEngine.applyComposite(t);
+                        for (String note : ctx.themeEngine.lastNotes()) a.failed.add(note);
                         a.done.add("theme " + p.themeId + " (" + n + (n == 1 ? " part" : " parts") + ")");
                     } else if ("component".equals(t.scope)) {
                         boolean ok = ctx.themeEngine.applyComponent(t);
@@ -141,6 +205,18 @@ public final class ProfileEngine {
             }
         }
 
+        if (p.preferences != null && !p.preferences.isEmpty()) {
+            int changed = 0;
+            for (Map.Entry<String, Object> e : p.preferences.entrySet()) {
+                if (PREFERENCE_KEYS.contains(e.getKey())) {
+                    ctx.settings.set(e.getKey(), e.getValue());
+                    changed++;
+                }
+            }
+            if (changed > 0) a.done.add(changed + (changed == 1 ? " preference" : " preferences"));
+        }
+
+        ctx.settings.set("profiles.active", p.id);
         ctx.settings.save();
         return a;
     }

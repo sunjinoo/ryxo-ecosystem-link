@@ -470,6 +470,11 @@ public final class ThemesView implements View {
             return;
         }
         String baseId = composeBase.getValue() == null ? "stealth-black" : composeBase.getValue();
+        if (!Themes.exists(baseId)) {
+            ctx.notifications.warn("Theme not in this build",
+                    "The theme this arrangement would stand on (" + baseId + ") is not in this build, so nothing was saved.");
+            return;
+        }
         Theme base = Themes.byId(baseId);
         Theme c = base.copy();
         c.scope = "composite";
@@ -494,6 +499,7 @@ public final class ThemesView implements View {
         Themes.save(c);
         idNames = null;
         int n = ctx.themeEngine.applyComposite(c);
+        for (String note : ctx.themeEngine.lastNotes()) ctx.notifications.warn("Part not in this build", note);
         ctx.settings.set("ui.theme", c.id);
         ctx.settings.set("ui.themeBase", base.id);
         ctx.settings.save();

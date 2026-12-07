@@ -31,6 +31,7 @@ public final class ProfilesView implements View {
     private final ScrollPane root = new ScrollPane();
     private final VBox content = new VBox(14);
     private final VBox listBox = new VBox(8);
+    private final VBox historyBox = new VBox(8);
     private boolean built;
 
     public ProfilesView(AppContext ctx, Shell shell) {
@@ -61,7 +62,7 @@ public final class ProfilesView implements View {
         sub.getStyleClass().add("section-sub");
         sub.setWrapText(true);
         titles.getChildren().addAll(t, sub);
-        content.getChildren().addAll(titles, savedCard(), createCard(), importCard());
+        content.getChildren().addAll(titles, savedCard(), createCard(), historyCard(), importCard());
     }
 
     private Card savedCard() {
@@ -99,6 +100,50 @@ public final class ProfilesView implements View {
         return c;
     }
 
+    private Card historyCard() {
+        Card c = new Card(T.t("PREVIOUS STATES")).withAccentBar();
+        c.subtitle(T.t("Every switch keeps what the desktop looked like before it, so a profile you did not like can be undone."));
+        historyBox.setFillWidth(true);
+        c.setBody(historyBox);
+        return c;
+    }
+
+    private void refreshHistory() {
+        historyBox.getChildren().clear();
+        List<Profile> past = ProfileStore.history();
+        if (past.isEmpty()) {
+            Label l = new Label(T.t("Nothing recorded yet. The first switch will keep a copy of the state before it."));
+            l.getStyleClass().add("metric-note");
+            historyBox.getChildren().add(l);
+            return;
+        }
+        int shown = 0;
+        for (Profile h : past) {
+            if (shown++ >= 6) break;
+            VBox text = new VBox(2);
+            Label name = new Label(h.name);
+            name.getStyleClass().add("metric-small");
+            Label desc = new Label(T.t(h.describe()));
+            desc.getStyleClass().add("metric-note");
+            desc.setWrapText(true);
+            text.getChildren().addAll(name, desc);
+            HBox.setHgrow(text, Priority.ALWAYS);
+            Button back = new Button(T.t("Restore"));
+            back.getStyleClass().add("ghost-button");
+            back.setOnAction(e -> {
+                ProfileEngine.Applied a = ProfileEngine.apply(ctx, h);
+                shell.refreshThemeChips(ctx.themeEngine.current());
+                ctx.notifications.success("Previous state restored", a.summary());
+                refresh();
+            });
+            HBox row = new HBox(12, text, back);
+            row.setAlignment(Pos.CENTER_LEFT);
+            row.getStyleClass().add("hero");
+            row.setPadding(new Insets(10));
+            historyBox.getChildren().add(row);
+        }
+    }
+
     private Card importCard() {
         Card c = new Card(T.t("IMPORT AND EXPORT")).withAccentBar();
         Button imp = new Button(T.t("Import a profile file"));
@@ -127,24 +172,45 @@ public final class ProfilesView implements View {
 
     private void refresh() {
         listBox.getChildren().clear();
+        seedIfFirstRun();
         List<Profile> profiles = ProfileStore.list();
         if (profiles.isEmpty()) {
             Label l = new Label(T.t("No profiles yet. Set the desktop the way you want it, then save it here."));
             l.getStyleClass().add("metric-note");
             listBox.getChildren().add(l);
+            refreshHistory();
             return;
         }
         for (Profile p : profiles) listBox.getChildren().add(row(p));
+        refreshHistory();
+    }
+
+    /** The starter profiles the specification names, written once, only when there are none. */
+    private void seedIfFirstRun() {
+        if (ctx.settings.getBool("profiles.seeded", false)) return;
+        if (!ProfileStore.list().isEmpty()) { ctx.settings.set("profiles.seeded", true); return; }
+        for (Profile p : ProfileEngine.presets()) ProfileStore.save(p);
+        ctx.settings.set("profiles.seeded", true);
+        ctx.settings.save();
     }
 
     private Node row(Profile p) {
         VBox text = new VBox(3);
+        HBox nameRow = new HBox(8);
+        nameRow.setAlignment(Pos.CENTER_LEFT);
         Label name = new Label(p.name);
         name.getStyleClass().add("metric-small");
+        nameRow.getChildren().add(name);
+        if (p.id.equals(ctx.settings.getString("profiles.active", ""))) {
+            Label active = new Label(T.t("ACTIVE"));
+            active.getStyleClass().add("badge");
+            active.setStyle("-fx-background-color: rgba(47,129,247,0.18); -fx-text-fill: #7fb0ff;");
+            nameRow.getChildren().add(active);
+        }
         Label desc = new Label(T.t(p.describe()));
         desc.getStyleClass().add("metric-note");
         desc.setWrapText(true);
-        text.getChildren().addAll(name, desc);
+        text.getChildren().addAll(nameRow, desc);
         HBox.setHgrow(text, Priority.ALWAYS);
 
         Button apply = new Button(T.t("Apply"));
@@ -165,6 +231,15 @@ public final class ProfilesView implements View {
             now.note = p.note;
             ProfileStore.save(now);
             ctx.notifications.success("Profile updated", p.name);
+            refresh();
+        });
+
+        Button duplicate = new Button(T.t("Duplicate"));
+        duplicate.getStyleClass().add("ghost-button");
+        duplicate.setOnAction(e -> {
+            Profile copy = ProfileEngine.duplicate(p, p.name + " copy");
+            ProfileStore.save(copy);
+            ctx.notifications.success("Profile duplicated", copy.name);
             refresh();
         });
 
@@ -211,8 +286,9 @@ public final class ProfilesView implements View {
             });
         });
 
-        FlowPane actions = new FlowPane(8, 8, apply, update, rename, export, delete);
-        actions.setPrefWrapLength(430);
+        HBox actions = new HBox(8, apply, update, duplicate, rename, export, delete);
+        actions.setAlignment(Pos.CENTER_RIGHT);
+        actions.setMinWidth(Region.USE_PREF_SIZE);
         HBox row = new HBox(14, text, actions);
         row.setAlignment(Pos.CENTER_LEFT);
         row.getStyleClass().add("hero");

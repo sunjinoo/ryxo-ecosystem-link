@@ -17,6 +17,9 @@ import java.util.function.Consumer;
 public final class ThemeEngine {
     private final List<Scene> scenes = new ArrayList<>();
     private final List<Consumer<Theme>> listeners = new CopyOnWriteArrayList<>();
+    /** Plain-language statements about what an apply could not do. Empty when everything resolved. */
+    private final java.util.List<String> notes = new java.util.ArrayList<>();
+
     private Theme current = Themes.byId("stealth-black");
     private Theme base = Themes.byId("stealth-black");
     private boolean reduceEffects;
@@ -27,6 +30,9 @@ public final class ThemeEngine {
     public void setAppCss(String url) { this.appCssUrl = url; }
 
     public Theme current() { return current; }
+
+    /** What the last apply could not resolve, in plain words. Empty when nothing was missing. */
+    public java.util.List<String> lastNotes() { return new java.util.ArrayList<>(notes); }
 
     public boolean reduceEffects() { return reduceEffects; }
 
@@ -42,7 +48,20 @@ public final class ThemeEngine {
         applyTo(s);
     }
 
-    public void apply(String themeId) { apply(Themes.byId(themeId)); }
+    /**
+     * Applies a theme by id. Returns false and changes nothing when that id is not in this build:
+     * a saved or imported id that no longer resolves is reported, never quietly swapped for another theme.
+     */
+    public boolean apply(String themeId) {
+        if (!Themes.exists(themeId)) {
+            notes.clear();
+            notes.add("The theme " + themeId + " is not in this build, so nothing was applied.");
+            Log.warn("theme apply refused: " + themeId + " is not in this build");
+            return false;
+        }
+        apply(Themes.byId(themeId));
+        return true;
+    }
 
     public Theme base() { return base; }
 
@@ -83,8 +102,13 @@ public final class ThemeEngine {
      * the arrangement promises. Returns the number of parts actually applied, so the caller can say how many.
      */
     public int applyComposite(Theme comp) {
-        Theme baseTheme = Themes.byId(comp.baseId == null ? "stealth-black" : comp.baseId);
-        if (baseTheme == null || "component".equals(baseTheme.scope) || "composite".equals(baseTheme.scope)) {
+        notes.clear();
+        String baseId = comp.baseId == null ? "" : comp.baseId;
+        if (!baseId.isEmpty() && !Themes.exists(baseId)) {
+            notes.add("The theme it stands on (" + baseId + ") is not in this build.");
+        }
+        Theme baseTheme = Themes.byId(baseId.isEmpty() ? "stealth-black" : baseId);
+        if ("component".equals(baseTheme.scope) || "composite".equals(baseTheme.scope)) {
             baseTheme = Themes.byId("stealth-black");
         }
         StringBuilder css = new StringBuilder(baseTheme.toCss(reduceEffects));
@@ -94,8 +118,11 @@ public final class ThemeEngine {
             if (sel == null) continue;
             // any entry can give a part: a full theme gives that part in its own colours and geometry,
             // and a single-part entry gives the part it was authored for
+            if (!Themes.exists(e.getValue())) {
+                notes.add("The entry behind " + Theme.partName(e.getKey()) + " (" + e.getValue() + ") is not in this build, so that part keeps the base theme.");
+                continue;
+            }
             Theme src = Themes.byId(e.getValue());
-            if (src == null) continue;
             String scoped = src.scopedCss(sel);
             if (scoped != null) {
                 css.append("\n").append(scoped);

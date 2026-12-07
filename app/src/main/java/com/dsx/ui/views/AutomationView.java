@@ -92,10 +92,10 @@ public final class AutomationView implements View {
 
     private void applyProfile(String name) {
         switch (name) {
-            case "Gaming": ctx.themeEngine.apply("gaming-red"); setEffects(true); break;
-            case "Work": ctx.themeEngine.apply("stealth-black"); setEffects(false); break;
-            case "Study": ctx.themeEngine.apply("minimal-professional"); break;
-            case "Night": ctx.themeEngine.apply("midnight-purple"); setEffects(true); break;
+            case "Gaming": if (!ctx.themeEngine.apply("gaming-red")) themeMissing(); setEffects(true); break;
+            case "Work": if (!ctx.themeEngine.apply("stealth-black")) themeMissing(); setEffects(false); break;
+            case "Study": if (!ctx.themeEngine.apply("minimal-professional")) themeMissing(); break;
+            case "Night": if (!ctx.themeEngine.apply("midnight-purple")) themeMissing(); setEffects(true); break;
             case "Performance": setEffects(true); break;
             case "Battery Saving": setEffects(true); break;
             default: break;
@@ -104,6 +104,11 @@ public final class AutomationView implements View {
         ctx.settings.save();
         shell.refreshThemeChips(ctx.themeEngine.current());
         ctx.notifications.success("Profile applied", name + " profile is active.");
+    }
+
+    /** A built-in profile whose theme is not in this build says so instead of silently doing nothing. */
+    private void themeMissing() {
+        ctx.notifications.warn("Theme not in this build", String.join(" ", ctx.themeEngine.lastNotes()));
     }
 
     private void setEffects(boolean reduce) {

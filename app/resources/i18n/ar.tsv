@@ -443,3 +443,7 @@ Rename this profile	أعد تسمية هذا الملف
 Save a copy of this profile	احفظ نسخة من هذا الملف
 Delete this profile?	حذف هذا الملف؟
  - the file is removed from disk. This does not change the desktop.	 - يُحذف الملف من القرص. هذا لا يغيّر سطح المكتب.
+Duplicate	تكرار
+PREVIOUS STATES	الحالات السابقة
+Every switch keeps what the desktop looked like before it, so a profile you did not like can be undone.	كل تبديل يحفظ شكل سطح المكتب قبله، حتى يمكن التراجع عن ملف لم يعجبك.
+Nothing recorded yet. The first switch will keep a copy of the state before it.	لا يوجد سجل بعد. أول تبديل سيحفظ نسخة من الحالة قبله.

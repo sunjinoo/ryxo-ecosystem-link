@@ -101,7 +101,11 @@ public final class DsxApp extends Application {
         if (!com.dsx.theme.Themes.exists(savedTheme)) {
             ctx.notice(com.dsx.i18n.T.fmt("The saved skin ({0}) is not in this build, so the default skin is in use.", savedTheme));
         }
-        Theme savedBase = com.dsx.theme.Themes.byId(settings.getString("ui.themeBase", "stealth-black"));
+        String savedBaseId = settings.getString("ui.themeBase", "stealth-black");
+        if (!com.dsx.theme.Themes.exists(savedBaseId)) {
+            ctx.notice(com.dsx.i18n.T.fmt("The skin the last arrangement was built on ({0}) is not in this build.", savedBaseId));
+        }
+        Theme savedBase = com.dsx.theme.Themes.byId(savedBaseId);
         if (!"component".equals(savedBase.scope)) ctx.themeEngine.apply(savedBase);
         Theme restored = com.dsx.theme.Themes.byId(savedTheme);
         if ("component".equals(restored.scope)) {
