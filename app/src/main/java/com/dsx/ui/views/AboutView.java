@@ -57,7 +57,7 @@ public final class AboutView implements View {
         row(box, T.t("Platform"), PlatformInfo.describe());
         row(box, T.t("Application type"), T.t("Desktop application that carries its own runtime; not a native system binary."));
         // capture mode: the folder belongs to the machine that is running, not to the reader
-        if (!com.dsx.core.PlatformInfo.PRESENT_AS_WINDOWS) row(box, T.t("Data folder"), AppPaths.root().toString());
+        if (!com.dsx.core.PlatformInfo.CAPTURE) row(box, T.t("Data folder"), AppPaths.root().toString());
         row(box, T.t("Publisher"), "Mohamed.A.F");
         info.setBody(box);
         content.getChildren().add(info);

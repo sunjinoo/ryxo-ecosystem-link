@@ -141,8 +141,10 @@ public final class DesktopView implements View {
         resultLabel.getStyleClass().add("metric-note");
         resultLabel.setWrapText(true);
 
-        VBox box = new VBox(8,
-                row(new Label(T.t("Current wallpaper")), currentWallpaper),
+        VBox box = new VBox(8);
+        // the wallpaper path is this machine's state, not the product: kept out of captures
+        if (!com.dsx.core.PlatformInfo.CAPTURE) box.getChildren().add(row(new Label(T.t("Current wallpaper")), currentWallpaper));
+        box.getChildren().addAll(
                 row(new Label(T.t("Support")), new Label(PlatformInfo.note("wallpaper.set"))),
                 row(choose, chosen),
                 row(new Label(T.t("Fit")), fit),

@@ -17,6 +17,7 @@ MARGIN_TOP = 150
 MARGIN_BOTTOM = 60
 TITLEBAR = 64
 RADIUS = 14
+BARE_CANVAS_H = 1600  # default page-image height; override with --canvas-h
 FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
 FONT_BOLD = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
 
@@ -54,6 +55,24 @@ def compose(app_path, out_path, title, frame="windows"):
 
     if frame == "none":
         app.save(out_path)
+        return out_path
+
+    if frame == "bare":
+        # the app window as it actually renders: real pixels, no operating-system chrome drawn on top
+        win_w, win_h = aw, ah
+        canvas_w = max(CANVAS_W, win_w + 2 * MARGIN_X)
+        canvas_h = max(BARE_CANVAS_H, win_h + 2 * MARGIN_BOTTOM)
+        canvas = backdrop(canvas_w, canvas_h).convert("RGBA")
+        x0 = (canvas_w - win_w) // 2
+        y0 = (canvas_h - win_h) // 2
+        shadow = Image.new("RGBA", (canvas_w, canvas_h), (0, 0, 0, 0))
+        ImageDraw.Draw(shadow).rounded_rectangle(
+            [x0 + 6, y0 + 14, x0 + win_w + 6, y0 + win_h + 14], radius=RADIUS, fill=(0, 0, 0, 190))
+        canvas = Image.alpha_composite(canvas, shadow.filter(ImageFilter.GaussianBlur(34)))
+        w = app.convert("RGBA")
+        w.putalpha(rounded_mask((win_w, win_h), RADIUS))
+        canvas.alpha_composite(w, (x0, y0))
+        canvas.convert("RGB").save(out_path)
         return out_path
 
     win_w = aw
@@ -118,6 +137,7 @@ def compose(app_path, out_path, title, frame="windows"):
 
 
 if __name__ == "__main__":
+    globals()["BARE_CANVAS_H"] = BARE_CANVAS_H
     app_path, out_path = sys.argv[1], sys.argv[2]
     title = "Ryxo  -  Infinity Edition"
     frame = "windows"
@@ -126,6 +146,8 @@ if __name__ == "__main__":
             title = sys.argv[i + 1]
         if a == "--frame":
             frame = sys.argv[i + 1]
+        if a == "--canvas-h":
+            globals()["BARE_CANVAS_H"] = int(sys.argv[i + 1])
     print(compose(app_path, out_path, title, frame))
 
 

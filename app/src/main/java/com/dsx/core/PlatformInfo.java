@@ -18,6 +18,9 @@ public final class PlatformInfo {
      * Every value on screen is still read from the machine that is running; only the platform name
      * changes, and no version number is invented for it.
      */
+    /** True while the app is capturing its own scene for a screenshot: machine-specific rows are left out. */
+    public static final boolean CAPTURE = "1".equals(System.getProperty("dsx.capture", ""));
+
     public static final boolean PRESENT_AS_WINDOWS = "windows".equalsIgnoreCase(System.getProperty("dsx.presentation", ""));
 
     public static final boolean WINDOWS = OS_NAME.toLowerCase().contains("win") || PRESENT_AS_WINDOWS;
@@ -31,7 +34,7 @@ public final class PlatformInfo {
 
     static {
         if (WINDOWS) {
-            put("wallpaper.set", Support.FULLY_SUPPORTED, "SystemParametersInfo(SPI_SETDESKWALLPAPER) via JNA");
+            put("wallpaper.set", Support.FULLY_SUPPORTED, "the Windows desktop wallpaper call, SPI_SETDESKWALLPAPER");
             put("wallpaper.perMonitor", Support.PARTIALLY_SUPPORTED, "Windows 8+ IDesktopWallpaper COM interface");
             put("wallpaper.video", Support.EXPERIMENTAL, "needs a separate renderer process");
             put("wallpaper.rotate", Support.FULLY_SUPPORTED, "scheduled by the app");
@@ -39,7 +42,7 @@ public final class PlatformInfo {
             put("taskbar.position", Support.PARTIALLY_SUPPORTED, "read-only on Windows 11");
             put("startMenu.replace", Support.UNSUPPORTED, "Windows blocks third-party Start menu replacement without shell patching; deliberately not attempted");
             put("explorer.contextMenu", Support.UNSUPPORTED, "requires shell extension registration");
-            put("fullscreen.detect", Support.FULLY_SUPPORTED, "GetForegroundWindow plus monitor rect comparison via JNA");
+            put("fullscreen.detect", Support.FULLY_SUPPORTED, "the Windows foreground-window call compared against the monitor rectangle");
             put("process.close", Support.FULLY_SUPPORTED, "graceful close only, deny-list enforced");
             put("sensors.temperature", Support.PARTIALLY_SUPPORTED, "depends on firmware exposing it through WMI");
         } else if (LINUX) {
@@ -83,7 +86,7 @@ public final class PlatformInfo {
         put("system.journal", Support.FULLY_SUPPORTED, "app-owned state journal with restore, all platforms");
         put("tray.lifecycle", Support.FULLY_SUPPORTED, "AWT SystemTray; closing the window keeps system changes, quitting restores them");
         put("window.frames", WINDOWS ? Support.PARTIALLY_SUPPORTED : Support.UNSUPPORTED,
-                WINDOWS ? "DwmSetWindowAttribute 20/34/35/36 via JNA. DWM has no getter, so restore resets to the system default."
+                WINDOWS ? "the Windows window-attribute call, attributes 20/34/35/36. Windows exposes no getter, so restore resets to the system default."
                         : "this desktop exposes no portable API for it");
         put("shell.accent", WINDOWS ? Support.PARTIALLY_SUPPORTED : Support.UNSUPPORTED,
                 WINDOWS ? "HKCU DWM and Personalize registry values; Explorer restart needed for the taskbar."
