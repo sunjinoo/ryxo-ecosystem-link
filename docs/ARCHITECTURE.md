@@ -3,7 +3,7 @@
 Set by the publisher on 7 December 2026, and it governs everything after it:
 
 > Why would you build an app to change the app's own look? The app's job is to sit on the desktop and
-> control Windows itself, the way Windhawk does. You do not open the app to see the change - you open the
+> control Windows itself, the way a system-level customiser does. You do not open the app to see the change - you open the
 > computer and the change is there. It runs in the background so the result stays visible, and when you
 > close it from the background everything goes back to normal.
 

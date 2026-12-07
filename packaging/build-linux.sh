@@ -36,6 +36,7 @@ build_profile() {
     cp "$JFX"/javafx-media-17.0.13-linux.jar "$JFX"/javafx-web-17.0.13-linux.jar "$work/desktop-studio-x/lib/" 2>/dev/null || true
   fi
   cp -r sdk "$work/desktop-studio-x/sdk" 2>/dev/null || true
+  cp THIRD-PARTY-NOTICES.txt "$work/desktop-studio-x/"
 
   cat > "$work/desktop-studio-x/bin/desktop-studio-x" <<'LAUNCH'
 #!/usr/bin/env bash
@@ -51,8 +52,8 @@ commit $COMMIT
 
 Run:   ./bin/desktop-studio-x
 Data:  ~/.config/desktopstudiox (settings.json, logs/, plugins/, themes/)
-JRE:   bundled in ./runtime - no Java installation needed.
-JavaFX: bundled in ./lib.
+Runtime: bundled with the application. Nothing needs to be installed first.
+Licences: THIRD-PARTY-NOTICES.txt, in this folder.
 
 This image was built on Linux and started here to confirm it runs.
 EOF

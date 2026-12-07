@@ -151,7 +151,8 @@ public final class Shell extends BorderPane {
         HBox.setHgrow(spacer, Priority.ALWAYS);
 
         osChip.getStyleClass().add("chip");
-        osChip.setText(PlatformInfo.OS_NAME + " / Java " + PlatformInfo.JAVA_VERSION);
+        // the operating system and its version, never the runtime underneath
+        osChip.setText(PlatformInfo.OS_NAME + " " + PlatformInfo.OS_VERSION);
         themeChip.getStyleClass().add("chip");
         effectsChip.getStyleClass().add("chip");
 

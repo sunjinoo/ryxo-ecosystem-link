@@ -31,8 +31,8 @@ Standing rules: no fabricated values, no fake captures, no claimed compatibility
 unverified, the stack stays Java 17 + JavaFX, the site is not touched from this task.
 
 7. **Skin families (planned, plan required before building).** The library gains distinct families, not one kind:
-   injected system skins (the Windhawk-like family, Windows-only, written and marked unverified), desktop skins
-   (the Rainmeter-like family, native runtime), full skins that change everything, and partial skins that change
+   injected system skins (the system-level family, Windows-only, written and marked unverified), desktop skins
+   (the desktop-widget family, native runtime), full skins that change everything, and partial skins that change
    one element. Over 400 entries, genuinely varied. Separate Arabic and English skin families: an Arabic skin
    carries Arabic-Indic figures where they belong, an Arabic clock and date, RTL as a property of the skin, and a
    visual language from Arabic geometry rather than a recoloured dark dashboard. Full skins reach the wallpaper

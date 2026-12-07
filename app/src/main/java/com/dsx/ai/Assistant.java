@@ -131,7 +131,7 @@ public final class Assistant {
     private Reply callModel(String userText, List<Turn> history) throws IOException, InterruptedException {
         List<Object> messages = new ArrayList<>();
         messages.add(msg("system",
-                "You are the assistant inside DESKTOP STUDIO X, a Windows desktop customisation app built with JavaFX. "
+                "You are the assistant inside DESKTOP STUDIO X, a desktop customisation app. "
                         + "Answer briefly and concretely. Never invent system values, download links, version numbers or test results; "
                         + "if you do not know something about this machine, say so and name the page that shows it."));
         int start = Math.max(0, history.size() - 12);

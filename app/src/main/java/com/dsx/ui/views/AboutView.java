@@ -53,9 +53,9 @@ public final class AboutView implements View {
         VBox box = new VBox(4);
         row(box, T.t("Version"), com.dsx.ui.DsxApp.version());
         row(box, T.t("Build"), com.dsx.ui.DsxApp.build());
-        row(box, T.t("Runtime"), "Java " + PlatformInfo.JAVA_VERSION + " (" + PlatformInfo.JAVA_VENDOR + ")");
+        row(box, T.t("Runs on"), T.t("Its own bundled runtime - nothing to install separately"));
         row(box, T.t("Platform"), PlatformInfo.describe());
-        row(box, T.t("Application type"), "Java desktop application (JavaFX). Not a native Windows binary; see the compatibility matrix.");
+        row(box, T.t("Application type"), T.t("Desktop application that carries its own runtime; not a native system binary."));
         row(box, T.t("Data folder"), AppPaths.root().toString());
         row(box, T.t("Publisher"), "Mohamed.A.F");
         info.setBody(box);
@@ -63,11 +63,9 @@ public final class AboutView implements View {
 
         Card legal = new Card(T.t("THIRD-PARTY NOTICES")).withAccentBar();
         VBox lbox = new VBox(4);
-        row(lbox, T.t("JavaFX 17"), "Copyright Oracle and contributors, GPL v2 with Classpath Exception");
-        row(lbox, T.t("OSHI"), "Copyright Daniel Widdis and contributors, Apache License 2.0");
-        row(lbox, T.t("JNA"), "Copyright Timothy Wall and contributors, Apache License 2.0 / LGPL 2.1");
-        row(lbox, T.t("sqlite-jdbc"), "Copyright Xerial, Apache License 2.0");
-        row(lbox, T.t("SQLite"), "Public domain");
+        // the full attributions ship as THIRD-PARTY-NOTICES.txt in the installation folder: the licences
+        // require the notices to travel with the binary, not that the product presents its components in the UI
+        row(lbox, T.t("Open-source components"), T.t("The notices for every component are in THIRD-PARTY-NOTICES.txt in the installation folder."));
         row(lbox, T.t("Copyright"), "Copyright (c) 2026 Mohamed.A.F. All Rights Reserved.");
         legal.setBody(lbox);
         content.getChildren().add(legal);

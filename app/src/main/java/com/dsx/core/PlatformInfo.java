@@ -67,8 +67,8 @@ public final class PlatformInfo {
             }
         }
         put("theme.engine", Support.FULLY_SUPPORTED, "in-app, all platforms");
-        put("dashboard.metrics", Support.FULLY_SUPPORTED, "OSHI, all platforms");
-        put("widgets.overlay", Support.FULLY_SUPPORTED, "JavaFX always-on-top windows, all platforms");
+        put("dashboard.metrics", Support.FULLY_SUPPORTED, "read from the operating system, all platforms");
+        put("widgets.overlay", Support.FULLY_SUPPORTED, "always-on-top overlay windows, all platforms");
         put("gaming.profiles", Support.FULLY_SUPPORTED, "in-app, all platforms");
         put("automation.engine", Support.FULLY_SUPPORTED, "in-app, all platforms");
         put("plugins", Support.FULLY_SUPPORTED, "in-app, all platforms");
@@ -83,7 +83,7 @@ public final class PlatformInfo {
                         : "no portable API");
         put("desktop.widgetLayer", WINDOWS ? Support.PARTIALLY_SUPPORTED : Support.EXPERIMENTAL,
                 WINDOWS ? "borderless always-on-top host, optionally parented to WorkerW. Unverified on Windows."
-                        : "JavaFX overlay window; does not sit behind desktop icons");
+                        : "overlay window; does not sit behind desktop icons");
     }
 
     private static void put(String key, Support s, String note) { caps.put(key, s); notes.put(key, note); }
@@ -104,6 +104,6 @@ public final class PlatformInfo {
     }
 
     public static String describe() {
-        return OS_NAME + " " + OS_VERSION + " (" + OS_ARCH + "), Java " + JAVA_VERSION;
+        return OS_NAME + " " + OS_VERSION + " (" + OS_ARCH + ")";
     }
 }

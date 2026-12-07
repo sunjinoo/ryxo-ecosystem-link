@@ -32,7 +32,7 @@ be reversible, and closing the app must put things back.
   `SPI_SETDESKWALLPAPER`.
 - Per-monitor (`IDesktopWallpaper`, Windows 8+) is `PARTIALLY_SUPPORTED` and second in line.
 
-## 3. Window frames (the Windhawk-style part, done legitimately)
+## 3. Window frames (the system-level part, done legitimately)
 
 DWM exposes per-window attributes we can set from our own process, with no DLL injection and no patching
 of `explorer.exe`:

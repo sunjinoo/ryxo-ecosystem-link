@@ -1,3 +1,7 @@
+> Note added 7 Dec 2026: this audit was written against the brief as it stood, which named two third-party
+> tools. The product no longer names them anywhere in its interface, its documentation or its marketing; the
+> capabilities are described in our own words. The audit text below is kept as the historical record.
+
 # PHASE 1 AUDIT - the existing project against the ULTIMATE ALL-IN-ONE brief
 
 Date: 7 December 2026. Inspected at commit `38708af` of the working tree in `desktop-studio-x`.

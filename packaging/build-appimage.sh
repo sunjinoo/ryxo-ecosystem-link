@@ -48,6 +48,7 @@ cp "$DIR/desktop-studio-x.desktop" "$DIR/usr/share/applications/"
 cp "${ICON:-/downloads/dsx-assets/dsx-icons/dsx-256.png}" "$DIR/desktop-studio-x.png"
 cp "$DIR/desktop-studio-x.png" "$DIR/usr/share/icons/hicolor/256x256/apps/desktop-studio-x.png"
 cp "$DIR/desktop-studio-x.png" "$DIR/.DirIcon"
+cp "$ROOT/THIRD-PARTY-NOTICES.txt" "$DIR/THIRD-PARTY-NOTICES.txt"
 
 cat > "$DIR/AppRun" <<'RUN'
 #!/bin/sh

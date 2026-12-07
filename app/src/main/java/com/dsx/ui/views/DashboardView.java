@@ -108,7 +108,7 @@ public final class DashboardView implements View {
         VBox titles = new VBox(2);
         Label t = new Label(T.t("System dashboard"));
         t.getStyleClass().add("section-title");
-        Label sub = new Label(T.fmt("Real counters sampled from this machine every {0}s via OSHI", ctx.settings.getInt("metrics.intervalMs", 1000) / 1000.0));
+        Label sub = new Label(T.fmt("Real counters sampled from this machine every {0}s", ctx.settings.getInt("metrics.intervalMs", 1000) / 1000.0));
         sub.getStyleClass().add("section-sub");
         titles.getChildren().addAll(t, sub);
         Region sp = new Region();

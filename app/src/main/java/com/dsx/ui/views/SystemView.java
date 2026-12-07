@@ -43,7 +43,7 @@ public final class SystemView implements View {
         VBox titles = new VBox(2);
         Label t = new Label(T.t("System information"));
         t.getStyleClass().add("section-title");
-        Label sub = new Label(T.t("Read from the operating system through OSHI. Anything the OS does not expose is marked unavailable."));
+        Label sub = new Label(T.t("Read from the operating system. Anything the OS does not expose is marked unavailable."));
         sub.getStyleClass().add("section-sub");
         titles.getChildren().addAll(t, sub);
         content.getChildren().add(titles);
@@ -56,12 +56,11 @@ public final class SystemView implements View {
         VBox osBox = new VBox(4);
         row(osBox, "Name", PlatformInfo.OS_NAME + " " + PlatformInfo.OS_VERSION);
         row(osBox, "Architecture", PlatformInfo.OS_ARCH);
-        row(osBox, "Reported by OSHI", os.toString() + " " + os.getVersionInfo().getVersion());
+        row(osBox, "Reported by the system", os.toString() + " " + os.getVersionInfo().getVersion());
         row(osBox, "Kernel / build", os.getVersionInfo().getBuildNumber());
         row(osBox, "Uptime", T.fmt("{0} hours", os.getSystemUptime() / 3600));
         row(osBox, "Processes", T.fmt("{0} ({1} threads)", os.getProcessCount(), os.getThreadCount()));
-        row(osBox, "Java runtime", PlatformInfo.JAVA_VERSION + " (" + PlatformInfo.JAVA_VENDOR + ")");
-        row(osBox, "Java home", System.getProperty("java.home"));
+        row(osBox, "Runs on", T.t("Its own bundled runtime - nothing to install separately"));
         osCard.setBody(osBox);
         content.getChildren().add(osCard);
 
