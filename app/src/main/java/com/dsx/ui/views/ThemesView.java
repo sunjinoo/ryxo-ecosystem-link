@@ -81,9 +81,9 @@ public final class ThemesView implements View {
         });
         perf.getChildren().add(reduce);
 
-        scopeBox.getItems().addAll("All skins", "Comprehensive", "Component");
+        scopeBox.getItems().addAll(T.t("All skins"), T.t("Comprehensive"), T.t("Component"));
         scopeBox.getSelectionModel().selectFirst();
-        targetBox.getItems().addAll("Every element", "taskbar", "files", "clock", "window-frame", "open-apps", "lock-screen");
+        targetBox.getItems().addAll(T.t("Every element"), T.t("taskbar"), T.t("files"), T.t("clock"), T.t("window-frame"), T.t("open-apps"), T.t("lock-screen"));
         targetBox.getSelectionModel().selectFirst();
         search.setPromptText(T.t("Search by name or identity"));
         search.setPrefWidth(240);
@@ -122,8 +122,8 @@ public final class ThemesView implements View {
 
     private void refreshGallery() {
         gallery.getChildren().clear();
-        String scope = scopeBox.getValue();
-        String target = targetBox.getValue();
+        String scope = T.en(scopeBox.getValue());
+        String target = T.en(targetBox.getValue());
         String q = search.getText() == null ? "" : search.getText().trim().toLowerCase();
         List<Theme> matching = new java.util.ArrayList<>();
         for (Theme th : Themes.all()) {
@@ -136,8 +136,7 @@ public final class ThemesView implements View {
         }
         int shown = Math.min(limit, matching.size());
         for (int i = 0; i < shown; i++) gallery.getChildren().add(themeCard(matching.get(i)));
-        countLabel.setText("showing " + shown + " of " + matching.size() + " matching skins, "
-                + Themes.all().size() + " in the library");
+        countLabel.setText(T.fmt("showing {0} of {1} matching skins, {2} in the library", shown, matching.size(), Themes.all().size()));
     }
 
     private Node themeCard(Theme th) {
@@ -164,11 +163,11 @@ public final class ThemesView implements View {
         }
 
         boolean active = th.id.equals(ctx.themeEngine.current().id);
-        Label badge = new Label(active ? "ACTIVE" : (Themes.isBuiltIn(th.id) ? "BUILT-IN" : "CUSTOM"));
+        Label badge = new Label(T.t(active ? "ACTIVE" : (Themes.isBuiltIn(th.id) ? "BUILT-IN" : "CUSTOM")));
         badge.getStyleClass().addAll("badge", active ? "badge-ok" : "badge-info");
         badge.setMinWidth(javafx.scene.layout.Region.USE_PREF_SIZE);
 
-        Button apply = new Button(active ? "Applied" : "Apply");
+        Button apply = new Button(T.t(active ? "Applied" : "Apply"));
         apply.getStyleClass().add(active ? "ghost-button" : "primary-button");
         apply.setDisable(active);
         apply.setOnAction(e -> {
@@ -354,7 +353,7 @@ public final class ThemesView implements View {
     }
 
     private static Label small(String s) {
-        Label l = new Label(s);
+        Label l = new Label(T.t(s));
         l.getStyleClass().add("card-title");
         return l;
     }

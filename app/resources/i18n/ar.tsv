@@ -91,3 +91,31 @@ Redo	إعادة
 Snap to 8 px grid	الالتصاق بشبكة 8 بكسل
 Undo	تراجع
 Visual studio	الاستوديو المرئي
+All skins	كل الثيمات
+Comprehensive	شاملة
+Component	عناصر
+Every element	كل العناصر
+taskbar	شريط المهام
+files	الملفات
+clock	الساعة
+window-frame	إطار النافذة
+open-apps	التطبيقات المفتوحة
+lock-screen	شاشة القفل
+showing {0} of {1} matching skins, {2} in the library	عرض {0} من {1} ثيماً مطابقاً، و{2} في المكتبة
+ACTIVE	نشط
+BUILT-IN	مدمج
+CUSTOM	مخصص
+Applied	مطبَّق
+Apply	تطبيق
+NAME	الاسم
+SURFACE	السطح
+BACKGROUND	الخلفية
+ACCENT	اللون المميز
+SECOND ACCENT	اللون الثاني
+BORDER	الحدود
+TEXT	النص
+FONT FAMILY	نوع الخط
+FONT SIZE	حجم الخط
+CORNER RADIUS	نصف قطر الزاوية
+GLOW STRENGTH	قوة التوهج
+Custom	مخصص

@@ -24,6 +24,7 @@ public final class T {
 
     private static String loadedFor = null;
     private static final Map<String, String> table = new HashMap<>();
+    private static final Map<String, String> reverse = new HashMap<>();
 
     private T() { }
 
@@ -31,6 +32,7 @@ public final class T {
         String code = I18n.code();
         if (code.equals(loadedFor)) return;
         table.clear();
+        reverse.clear();
         loadedFor = code;
         if ("en".equals(code)) return;
         String path = "/i18n/" + code + ".tsv";
@@ -42,7 +44,10 @@ public final class T {
                 if (line.isBlank() || line.startsWith("#")) continue;
                 int tab = line.indexOf('\t');
                 if (tab <= 0) continue;
-                table.put(unescape(line.substring(0, tab)), unescape(line.substring(tab + 1)));
+                String k = unescape(line.substring(0, tab));
+                String v = unescape(line.substring(tab + 1));
+                table.put(k, v);
+                reverse.put(v, k);
             }
             Log.info("translation table " + path + ": " + table.size() + " entries");
         } catch (Exception e) {
@@ -76,6 +81,13 @@ public final class T {
         ensure();
         String v = table.get(en);
         return v != null && !v.isBlank();
+    }
+
+    /** The English source string for a translated one, so a translated control value can still be compared. */
+    public static String en(String shown) {
+        if (shown == null) return null;
+        ensure();
+        return reverse.getOrDefault(shown, shown);
     }
 
     /** How many entries the active language's table holds, for the honest counter in Settings. */
