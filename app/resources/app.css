@@ -216,3 +216,14 @@
     -fx-padding: 2 8 2 8;
     -fx-cursor: hand;
 }
+
+/* the navigation along the bottom edge, when a skin asks for the taskbar there */
+.taskbar-bottom {
+    -fx-background-color: -dsx-surface-alt;
+    -fx-border-color: -dsx-border;
+    -fx-border-width: 1 0 0 0;
+}
+.taskbar-bottom .nav-btn {
+    -fx-background-radius: 6;
+    -fx-padding: 6 12 6 12;
+}

@@ -50,6 +50,14 @@ public final class ThemeEngine {
      * The skin whose colours should be painted by code that draws (charts, sparklines, gauges). When a component
      * skin is active, that is the base skin: the component only owns the one element it names.
      */
+    /** True when the active skin asks for the taskbar along the bottom of the window instead of the side. */
+    public boolean taskbarAtBottom() {
+        Theme t = current;
+        if (t == null) return false;
+        if (t.isComposite()) return t.parts.containsKey("taskbar-bottom");
+        return "component".equals(t.scope) && "taskbar-bottom".equals(t.target);
+    }
+
     public Theme paint() { return "component".equals(current.scope) ? base : current; }
 
     public void apply(Theme t) {
@@ -94,6 +102,7 @@ public final class ThemeEngine {
                 applied++;
             }
         }
+        if (comp.parts.containsKey("taskbar-bottom")) applied++;   // a layout part, applied by the window itself
         base = baseTheme;
         current = comp;
         generation++;

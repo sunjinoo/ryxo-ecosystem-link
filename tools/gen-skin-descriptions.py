@@ -16,6 +16,7 @@ TARGET = {
     "everything": "the whole interface",
     "taskbar": "the taskbar",
     "icon-shapes": "chip and badge shapes",
+    "taskbar-bottom": "the taskbar, moved to the bottom edge",
     "files": "file rows",
     "clock": "the clock",
     "window-frame": "window frames",

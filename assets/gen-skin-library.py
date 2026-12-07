@@ -70,6 +70,7 @@ SHAPES = [
 COMPONENTS = [
     ("Taskbar", "taskbar"),
     ("Icon Shapes", "icon-shapes"),
+    ("Bottom Taskbar", "taskbar-bottom"),
     ("Files", "files"),
     ("Clock", "clock"),
     ("Window Frame", "window-frame"),

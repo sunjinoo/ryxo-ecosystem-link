@@ -24,6 +24,10 @@ public final class Shell extends BorderPane {
     private final Map<String, View> views = new LinkedHashMap<>();
     private final StackPane content = new StackPane();
     private final VBox rail = new VBox(2);
+    /** The same navigation, laid out along the bottom edge when a skin asks for the taskbar there. */
+    private final HBox bottomBar = new HBox(6);
+    private final java.util.Map<ToggleButton, Integer> railPositions = new java.util.LinkedHashMap<>();
+    private boolean taskbarBottom;
     private final ToggleGroup group = new ToggleGroup();
     private final Label themeChip = new Label();
     private final Label osChip = new Label();
@@ -62,6 +66,11 @@ public final class Shell extends BorderPane {
         content.setPadding(new Insets(0));
 
         I18n.onChange(l -> { relabel(); applyLanguageDirection(); });
+
+        // the taskbar can sit along the bottom of the window; a skin decides that, not a setting buried elsewhere
+        ctx.themeEngine.addListener(t -> javafx.application.Platform.runLater(
+                () -> applyTaskbarPosition(ctx.themeEngine.taskbarAtBottom())));
+        applyTaskbarPosition(ctx.themeEngine.taskbarAtBottom());
 
         String saved = ctx.settings.getString("ui.startView", "dashboard");
         String start = startOverride != null ? startOverride : saved;
@@ -103,6 +112,48 @@ public final class Shell extends BorderPane {
         }
         return box;
     }
+
+    /**
+     * Moves the navigation between the side rail and a bar along the bottom edge. The same buttons, the same
+     * selection; only where they sit changes. The brand and the section headings stay with the rail, so nothing
+     * is invented to fill the bar.
+     */
+    public void applyTaskbarPosition(boolean bottom) {
+        if (bottom == taskbarBottom) return;
+        taskbarBottom = bottom;
+        if (bottom) {
+            bottomBar.getChildren().clear();
+            if (!bottomBar.getStyleClass().contains("taskbar-bottom")) bottomBar.getStyleClass().add("taskbar-bottom");
+            bottomBar.setPadding(new Insets(6, 10, 6, 10));
+            bottomBar.setAlignment(javafx.geometry.Pos.CENTER_LEFT);
+            railPositions.clear();
+            for (ToggleButton b : navButtons) {
+                int idx = rail.getChildren().indexOf(b);
+                if (idx >= 0) {
+                    railPositions.put(b, idx);
+                    rail.getChildren().remove(idx);
+                }
+                b.getStyleClass().add("nav-btn-bottom");
+                bottomBar.getChildren().add(b);
+            }
+            setLeft(null);
+            setBottom(bottomBar);
+        } else {
+            setBottom(null);
+            for (ToggleButton b : navButtons) {
+                bottomBar.getChildren().remove(b);
+                b.getStyleClass().remove("nav-btn-bottom");
+                Integer idx = railPositions.get(b);
+                if (idx == null || idx > rail.getChildren().size()) rail.getChildren().add(b);
+                else rail.getChildren().add(idx, b);
+            }
+            railPositions.clear();
+            bottomBar.getChildren().clear();
+            setLeft(rail);
+        }
+    }
+
+    public boolean taskbarAtBottom() { return taskbarBottom; }
 
     public AppContext context() { return ctx; }
 

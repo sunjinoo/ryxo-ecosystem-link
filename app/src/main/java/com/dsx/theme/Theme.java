@@ -112,6 +112,7 @@ public final class Theme {
         switch (target) {
             case "taskbar": return "Taskbar";
             case "icon-shapes": return "Icon shapes";
+            case "taskbar-bottom": return "Taskbar at the bottom";
             case "clock": return "Clock and status bar";
             case "window-frame": return "Window frames";
             case "files": return "File lists";
