@@ -95,9 +95,35 @@ public final class Themes {
 
     public static List<Theme> builtIn() { return new ArrayList<>(builtins.values()); }
 
+    /** The bundled skin library: authored definitions with scope and target, loaded from the jar. */
+    public static synchronized List<Theme> library() {
+        if (libraryCache != null) return libraryCache;
+        List<Theme> out = new ArrayList<>();
+        try (java.io.InputStream in = Themes.class.getResourceAsStream("/skins/library.json")) {
+            if (in == null) {
+                Log.warn("skin library resource is missing");
+            } else {
+                String text = new String(in.readAllBytes(), StandardCharsets.UTF_8);
+                Map<String, Object> root = Json.parseObject(text);
+                for (Object o : Json.list(root, "skins")) {
+                    @SuppressWarnings("unchecked") Map<String, Object> m = (Map<String, Object>) o;
+                    out.add(Theme.fromMap(m));
+                }
+            }
+        } catch (Exception e) {
+            Log.error("skin library could not be read", e);
+        }
+        libraryCache = out;
+        Log.info("skin library loaded: " + out.size() + " skins");
+        return out;
+    }
+
+    private static List<Theme> libraryCache;
+
     public static Theme byId(String id) {
         Theme t = builtins.get(id);
         if (t != null) return t.copy();
+        for (Theme l : library()) if (l.id.equals(id)) return l.copy();
         for (Theme u : userThemes()) if (u.id.equals(id)) return u;
         return builtins.get("stealth-black").copy();
     }
@@ -127,6 +153,7 @@ public final class Themes {
 
     public static List<Theme> all() {
         List<Theme> out = new ArrayList<>(builtIn());
+        out.addAll(library());
         out.addAll(userThemes());
         return out;
     }

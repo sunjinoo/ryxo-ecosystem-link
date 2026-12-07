@@ -48,6 +48,10 @@ public final class Theme {
     public double accentBarHeight = 3;
     public boolean uppercaseTitles = true;
 
+    // what this skin changes: "comprehensive" (everything) or "component" (one element, named in target)
+    public String scope = "comprehensive";
+    public String target = "everything";
+
     public Theme copy() {
         Theme t = new Theme();
         t.id = id; t.name = name; t.description = description; t.dark = dark;
@@ -59,6 +63,7 @@ public final class Theme {
         t.cardStyle = cardStyle; t.bgStyle = bgStyle; t.borderWidth = borderWidth; t.pad = pad;
         t.chipRadius = chipRadius; t.shadowBlur = shadowBlur; t.accentBarHeight = accentBarHeight;
         t.uppercaseTitles = uppercaseTitles;
+        t.scope = scope; t.target = target;
         return t;
     }
 
@@ -75,6 +80,7 @@ public final class Theme {
         m.put("cardStyle", cardStyle); m.put("bgStyle", bgStyle); m.put("borderWidth", borderWidth);
         m.put("pad", pad); m.put("chipRadius", chipRadius); m.put("shadowBlur", shadowBlur);
         m.put("accentBarHeight", accentBarHeight); m.put("uppercaseTitles", uppercaseTitles);
+        m.put("scope", scope); m.put("target", target);
         return m;
     }
 
@@ -112,6 +118,8 @@ public final class Theme {
         t.shadowBlur = Json.dbl(m, "shadowBlur", t.shadowBlur);
         t.accentBarHeight = Json.dbl(m, "accentBarHeight", t.accentBarHeight);
         t.uppercaseTitles = Json.bool(m, "uppercaseTitles", t.uppercaseTitles);
+        t.scope = Json.str(m, "scope", t.scope);
+        t.target = Json.str(m, "target", t.target);
         return t;
     }
 

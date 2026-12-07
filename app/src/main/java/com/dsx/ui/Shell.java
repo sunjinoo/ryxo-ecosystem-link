@@ -1,5 +1,7 @@
 package com.dsx.ui;
 
+import com.dsx.i18n.I18n;
+
 import com.dsx.core.Log;
 import com.dsx.core.PlatformInfo;
 import com.dsx.theme.Theme;
@@ -25,6 +27,9 @@ public final class Shell extends BorderPane {
     private final Label themeChip = new Label();
     private final Label osChip = new Label();
     private final Label effectsChip = new Label();
+    private final java.util.List<ToggleButton> navButtons = new java.util.ArrayList<>();
+    private final java.util.List<Label> sectionLabels = new java.util.ArrayList<>();
+    private String currentViewId = "dashboard";
 
     private String startOverride;
 
@@ -51,8 +56,11 @@ public final class Shell extends BorderPane {
         setCenter(content);
         content.setPadding(new Insets(0));
 
+        I18n.onChange(l -> { relabel(); applyLanguageDirection(); });
+
         String start = startOverride != null ? startOverride : ctx.settings.getString("ui.startView", "dashboard");
         show(views.containsKey(start) ? start : "dashboard");
+        javafx.application.Platform.runLater(this::applyLanguageDirection);
     }
 
     private void register(View v) { views.put(v.id(), v); }
@@ -75,20 +83,20 @@ public final class Shell extends BorderPane {
         brand.setPadding(new Insets(2, 8, 16, 8));
 
         rail.getChildren().add(brand);
-        section("MAIN");
-        navItem("dashboard", "\u25C8", "Dashboard");
-        navItem("themes", "\u25D1", "Theme Engine");
-        navItem("studio", "\u25A6", "Visual Studio");
-        navItem("desktop", "\u25A4", "Desktop");
-        section("SYSTEM");
-        navItem("gaming", "\u25B6", "Gaming Mode");
-        navItem("automation", "\u21BB", "Automation");
-        navItem("plugins", "\u2B22", "Plugins");
-        navItem("assistant", "\u2726", "AI Assistant");
-        section("INFO");
-        navItem("system", "\u25A3", "System Info");
-        navItem("settings", "\u2699", "Settings");
-        navItem("about", "\u24D8", "About");
+        section("nav.main");
+        navItem("dashboard", "\u25C8", "nav.dashboard");
+        navItem("themes", "\u25D1", "nav.themes");
+        navItem("studio", "\u25A6", "nav.studio");
+        navItem("desktop", "\u25A4", "nav.desktop");
+        section("nav.system");
+        navItem("gaming", "\u25B6", "nav.gaming");
+        navItem("automation", "\u21BB", "nav.automation");
+        navItem("plugins", "\u2B22", "nav.plugins");
+        navItem("assistant", "\u2726", "nav.assistant");
+        section("nav.info");
+        navItem("system", "\u25A3", "nav.systeminfo");
+        navItem("settings", "\u2699", "nav.settings");
+        navItem("about", "\u24D8", "nav.about");
 
         Region spacer = new Region();
         VBox.setVgrow(spacer, Priority.ALWAYS);
@@ -99,22 +107,28 @@ public final class Shell extends BorderPane {
         return rail;
     }
 
-    private void section(String text) {
-        Label l = new Label(text);
+    private void section(String key) {
+        Label l = new Label(I18n.tr(key));
+        l.setUserData(key);
+        sectionLabels.add(l);
         l.getStyleClass().add("nav-section");
         rail.getChildren().add(l);
     }
 
-    private void navItem(String id, String glyph, String text) {
-        ToggleButton b = new ToggleButton(text);
+    private void navItem(String id, String glyph, String key) {
+        ToggleButton b = new ToggleButton(I18n.tr(key));
+        b.setUserData(key);
         b.setToggleGroup(group);
         b.getStyleClass().add("nav-btn");
         b.setMaxWidth(Double.MAX_VALUE);
         Label icon = new Label(glyph);
         icon.getStyleClass().add("nav-icon");
         b.setGraphic(icon);
+        b.setId("nav-" + id);
         b.setUserData(id);
+        b.getProperties().put("key", key);
         b.setOnAction(e -> { b.setSelected(true); show(id); });
+        navButtons.add(b);
         rail.getChildren().add(b);
     }
 
@@ -135,7 +149,8 @@ public final class Shell extends BorderPane {
         themeChip.getStyleClass().add("chip");
         effectsChip.getStyleClass().add("chip");
 
-        Button palette = new Button("Change theme");
+        Button palette = new Button(I18n.tr("action.changeTheme"));
+        palette.setId("btn-change-theme");
         palette.getStyleClass().add("ghost-button");
         palette.setOnAction(e -> show("themes"));
 
@@ -167,7 +182,26 @@ public final class Shell extends BorderPane {
         for (Node n : rail.getChildren()) {
             if (n instanceof ToggleButton && id.equals(n.getUserData())) ((ToggleButton) n).setSelected(true);
         }
+        currentViewId = id;
+        Label top = (Label) lookup("#topTitle");
+        if (top != null) top.setText(I18n.tr("page." + id + ".title"));
         Log.debug("view shown: " + id);
+    }
+
+    private void relabel() {
+        for (ToggleButton b : navButtons) b.setText(I18n.tr(String.valueOf(b.getProperties().get("key"))));
+        for (Label l : sectionLabels) l.setText(I18n.tr(String.valueOf(l.getUserData())));
+        Label top = (Label) lookup("#topTitle");
+        if (top != null) top.setText(I18n.tr("page." + currentViewId + ".title"));
+        Node ch = lookup("#btn-change-theme");
+        if (ch instanceof Button) ((Button) ch).setText(I18n.tr("action.changeTheme"));
+    }
+
+    private void applyLanguageDirection() {
+        Node target = getScene() == null ? this : getScene().getRoot();
+        target.setNodeOrientation(I18n.rtl()
+                ? javafx.geometry.NodeOrientation.RIGHT_TO_LEFT
+                : javafx.geometry.NodeOrientation.LEFT_TO_RIGHT);
     }
 
     public void refreshThemeChips(Theme t) {

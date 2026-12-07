@@ -196,3 +196,5 @@
 .color-picker .text { -fx-fill: #14171d; }
 .color-picker-label { -fx-text-fill: #14171d; }
 .color-picker .arrow { -fx-background-color: #14171d; }
+
+.mono-small { -fx-font-family: "DejaVu Sans Mono", "Consolas", monospace; -fx-font-size: 11px; -fx-text-fill: -dsx-text-dim; }

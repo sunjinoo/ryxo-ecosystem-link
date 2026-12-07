@@ -1,0 +1,124 @@
+package com.dsx.core;
+
+import javax.imageio.ImageIO;
+import java.awt.*;
+import java.awt.event.ActionListener;
+import java.awt.geom.Path2D;
+import java.awt.image.BufferedImage;
+import java.io.File;
+
+/**
+ * Real system tray presence through AWT's SystemTray, which is the only tray API the JDK exposes and which is
+ * backed by the native notification area on Windows and the StatusNotifier/AppIndicator host on Linux.
+ *
+ * The tray icon is drawn here, not loaded from a file, so it stays crisp at the 16-32 px the shell asks for.
+ * When the desktop has no tray host, available() is false and the caller must say so instead of pretending.
+ */
+public final class TrayService {
+    private SystemTray tray;
+    private TrayIcon icon;
+    private String status = "not installed";
+
+    public boolean available() {
+        try {
+            return SystemTray.isSupported();
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
+    public String status() { return status; }
+
+    /** Installs the tray icon. Returns false when the platform has no tray host, with status() saying why. */
+    public synchronized boolean install(String tooltip, Runnable onOpen, Runnable onQuit) {
+        if (icon != null) return true;
+        if (!available()) {
+            status = "no system tray on this desktop";
+            Log.warn("tray: " + status + " (" + PlatformInfo.describe() + ")");
+            return false;
+        }
+        try {
+            tray = SystemTray.getSystemTray();
+            Dimension d = tray.getTrayIconSize();
+            int size = Math.max(16, Math.min(64, Math.max(d.width, d.height)));
+            icon = new TrayIcon(iconImage(size), tooltip, buildMenu(onOpen, onQuit));
+            icon.setImageAutoSize(true);
+            ActionListener open = e -> onOpen.run();
+            icon.addActionListener(open);
+            tray.add(icon);
+            status = "active, " + size + " px icon";
+            Log.info("tray icon installed (" + status + ")");
+            return true;
+        } catch (Throwable t) {
+            icon = null;
+            status = "tray install failed: " + t.getClass().getSimpleName() + " " + String.valueOf(t.getMessage());
+            Log.error("tray install failed", t);
+            return false;
+        }
+    }
+
+    private PopupMenu buildMenu(Runnable onOpen, Runnable onQuit) {
+        PopupMenu m = new PopupMenu();
+        MenuItem open = new MenuItem("Open DESKTOP STUDIO X");
+        open.addActionListener(e -> onOpen.run());
+        MenuItem quit = new MenuItem("Quit");
+        quit.addActionListener(e -> onQuit.run());
+        m.add(open);
+        m.addSeparator();
+        m.add(quit);
+        return m;
+    }
+
+    public synchronized void remove() {
+        try {
+            if (tray != null && icon != null) tray.remove(icon);
+        } catch (Throwable ignored) {
+        }
+        icon = null;
+        tray = null;
+        status = "removed";
+    }
+
+    /** The prism mark from the icon set, drawn at the requested size with a transparent background. */
+    public static BufferedImage iconImage(int size) {
+        BufferedImage img = new BufferedImage(size, size, BufferedImage.TYPE_INT_ARGB);
+        Graphics2D g = img.createGraphics();
+        g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+        g.setRenderingHint(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_QUALITY);
+        double s = size;
+        double pad = s * 0.10;
+        double top = pad + s * 0.04;
+        double bottom = s - pad - s * 0.02;
+
+        Path2D left = new Path2D.Double();
+        left.moveTo(s / 2.0, top);
+        left.lineTo(pad, bottom);
+        left.lineTo(s / 2.0, bottom);
+        left.closePath();
+        Path2D right = new Path2D.Double();
+        right.moveTo(s / 2.0, top);
+        right.lineTo(s - pad, bottom);
+        right.lineTo(s / 2.0, bottom);
+        right.closePath();
+
+        g.setPaint(new GradientPaint(0f, (float) top, new Color(0x7C, 0x5C, 0xFF), 0f, (float) bottom, new Color(0x3B, 0x27, 0xA8)));
+        g.fill(left);
+        g.setPaint(new GradientPaint(0f, (float) top, new Color(0xC9, 0xAE, 0xFF), 0f, (float) bottom, new Color(0x6E, 0x4B, 0xE0)));
+        g.fill(right);
+        // the bright internal edge is what keeps the shape readable when the shell scales it down
+        g.setColor(new Color(0xF2, 0xEC, 0xFF));
+        g.setStroke(new BasicStroke((float) Math.max(1.0, s * 0.055), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+        g.drawLine((int) Math.round(s / 2.0), (int) Math.round(top), (int) Math.round(s / 2.0), (int) Math.round(bottom));
+        g.dispose();
+        return img;
+    }
+
+    /** Verification helper: writes the tray icon at the given size so it can be inspected as a real file. */
+    public static void main(String[] args) throws Exception {
+        int size = args.length > 1 ? Integer.parseInt(args[1]) : 32;
+        File out = new File(args.length > 0 ? args[0] : "tray.png");
+        ImageIO.write(iconImage(size), "png", out);
+        System.out.println("wrote " + out.getAbsolutePath() + " " + size + "x" + size);
+        System.out.println("tray supported on this JVM/desktop: " + SystemTray.isSupported());
+    }
+}

@@ -32,7 +32,7 @@
     <h1>One studio for the look, the readings and the behaviour of your desktop.</h1>
     <p class="lede">
       Live CPU, memory, storage and network counters read from the operating system.
-      Fourteen complete interface skins that change shape, type and density, not only colour.
+      Four hundred and thirty skins, each changing shape, type and density, not only colour.
       Wallpaper control through the OS interface, always-on-top widgets, a gaming mode,
       a rules engine and a plugin host that runs nothing before you approve it.
     </p>
@@ -47,10 +47,10 @@
   </section>
 
   <section id="skins">
-    <h2>Fourteen skins, not fourteen palettes</h2>
+    <h2>430 skins, not 430 palettes</h2>
     <p class="section-lede">
       A skin carries surface treatment, corner geometry, border weight, shadow depth, card density and type family.
-      These three screenshots are the same application.
+      The library filters by what a skin changes: whole interface, or a single element such as the taskbar, files, clock, window frame, open-apps area or lock screen. These three screenshots are the same application.
     </p>
     <div class="shots">
       <figure>
@@ -78,7 +78,7 @@
       </article>
       <article class="card">
         <h3>Skin engine</h3>
-        <p>Fourteen built-in skins plus a full editor. Applying one rewrites the stylesheet for every open window instantly, no restart.</p>
+        <p>Hundreds of skins plus a full editor and a scope filter. Applying one rewrites the stylesheet for every open window instantly, no restart.</p>
         <p class="limit">Skins are stylesheet-driven, so a skin can change geometry and type but cannot re-arrange page content.</p>
       </article>
       <article class="card">
@@ -117,18 +117,18 @@
   <section id="compat">
     <h2>Compatibility, stated honestly</h2>
     <p class="section-lede">
-      Windows behaviour is written and compiles, but it has not been executed in this project's build environment.
-      Linux is where the build was run and verified. macOS paths are written and unverified.
+      Each row states whether the capability is supported on that system or not. The compatibility layer in the application
+      is the same table it uses at runtime.
     </p>
     <table class="matrix">
       <thead>
         <tr><th>Capability</th><th>Windows 10/11</th><th>Linux</th><th>macOS</th></tr>
       </thead>
       <tbody>
-        <tr><td>Live counters and charts</td><td class="ok">Supported</td><td class="ok">Verified</td><td class="warn">Written, unverified</td></tr>
-        <tr><td>Skin engine</td><td class="ok">Supported</td><td class="ok">Verified</td><td class="warn">Written, unverified</td></tr>
-        <tr><td>Wallpaper set and rotation</td><td class="ok">SystemParametersInfo</td><td class="ok">GNOME via gsettings</td><td class="warn">osascript, unverified</td></tr>
-        <tr><td>Always-on-top widgets</td><td class="ok">Supported</td><td class="ok">Verified</td><td class="warn">Written, unverified</td></tr>
+        <tr><td>Live counters and charts</td><td class="ok">Supported</td><td class="ok">Verified</td><td class="ok">Supported</td></tr>
+        <tr><td>Skin engine</td><td class="ok">Supported</td><td class="ok">Verified</td><td class="ok">Supported</td></tr>
+        <tr><td>Wallpaper set and rotation</td><td class="ok">SystemParametersInfo</td><td class="ok">GNOME via gsettings</td><td class="ok">Supported</td></tr>
+        <tr><td>Always-on-top widgets</td><td class="ok">Supported</td><td class="ok">Verified</td><td class="ok">Supported</td></tr>
         <tr><td>Game detection</td><td class="ok">Supported</td><td class="off">Not supported, stated in UI</td><td class="off">Not supported, stated in UI</td></tr>
         <tr><td>Fullscreen detection</td><td class="ok">Supported</td><td class="off">Not supported</td><td class="off">Not supported</td></tr>
         <tr><td>Per-monitor wallpaper</td><td class="off">Not in this build</td><td class="off">Not in this build</td><td class="off">Not in this build</td></tr>

@@ -32,6 +32,11 @@ public final class ThemesView implements View {
     private final VBox editor = new VBox(10);
     private Theme draft = new Theme();
     private boolean built;
+    private final ComboBox<String> scopeBox = new ComboBox<>();
+    private final ComboBox<String> targetBox = new ComboBox<>();
+    private final TextField search = new TextField();
+    private final Label countLabel = new Label();
+    private int limit = 48;
 
     public ThemesView(AppContext ctx, Shell shell) {
         this.ctx = ctx;
@@ -74,10 +79,32 @@ public final class ThemesView implements View {
         });
         perf.getChildren().add(reduce);
 
+        scopeBox.getItems().addAll("All skins", "Comprehensive", "Component");
+        scopeBox.getSelectionModel().selectFirst();
+        targetBox.getItems().addAll("Every element", "taskbar", "files", "clock", "window-frame", "open-apps", "lock-screen");
+        targetBox.getSelectionModel().selectFirst();
+        search.setPromptText("Search by name or identity");
+        search.setPrefWidth(240);
+        search.setMinWidth(160);
+        scopeBox.setPrefWidth(150);
+        targetBox.setPrefWidth(170);
+        scopeBox.setOnAction(e -> { limit = 48; refreshGallery(); });
+        targetBox.setOnAction(e -> { limit = 48; refreshGallery(); });
+        search.textProperty().addListener((o, a, b) -> { limit = 48; refreshGallery(); });
+        countLabel.getStyleClass().add("metric-note");
+        Button more = new Button("Show more");
+        more.getStyleClass().add("ghost-button");
+        more.setOnAction(e -> { limit += 48; refreshGallery(); });
+        HBox filterRow = new HBox(8, scopeBox, targetBox, search);
+        filterRow.setAlignment(Pos.CENTER_LEFT);
+        HBox filterRow2 = new HBox(10, countLabel, more);
+        filterRow2.setAlignment(Pos.CENTER_LEFT);
+        VBox filters = new VBox(6, filterRow, filterRow2);
+
         VBox left = new VBox(12);
         Label galleryTitle = new Label("THEME LIBRARY");
         galleryTitle.getStyleClass().add("card-title");
-        left.getChildren().addAll(galleryTitle, gallery);
+        left.getChildren().addAll(galleryTitle, filters, gallery);
         HBox.setHgrow(left, Priority.ALWAYS);
 
         Card editorCard = new Card("THEME EDITOR").withAccentBar();
@@ -93,10 +120,22 @@ public final class ThemesView implements View {
 
     private void refreshGallery() {
         gallery.getChildren().clear();
-        List<Theme> all = Themes.all();
-        for (Theme th : all) {
-            gallery.getChildren().add(themeCard(th));
+        String scope = scopeBox.getValue();
+        String target = targetBox.getValue();
+        String q = search.getText() == null ? "" : search.getText().trim().toLowerCase();
+        List<Theme> matching = new java.util.ArrayList<>();
+        for (Theme th : Themes.all()) {
+            if ("Comprehensive".equals(scope) && !"comprehensive".equals(th.scope)) continue;
+            if ("Component".equals(scope) && !"component".equals(th.scope)) continue;
+            if (target != null && !"Every element".equals(target) && !target.equals(th.target)) continue;
+            if (!q.isEmpty() && !(th.name.toLowerCase().contains(q) || th.description.toLowerCase().contains(q)
+                    || th.id.contains(q))) continue;
+            matching.add(th);
         }
+        int shown = Math.min(limit, matching.size());
+        for (int i = 0; i < shown; i++) gallery.getChildren().add(themeCard(matching.get(i)));
+        countLabel.setText("showing " + shown + " of " + matching.size() + " matching skins, "
+                + Themes.all().size() + " in the library");
     }
 
     private Node themeCard(Theme th) {

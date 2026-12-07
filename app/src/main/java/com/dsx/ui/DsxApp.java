@@ -1,6 +1,7 @@
 package com.dsx.ui;
 
 import com.dsx.core.*;
+import com.dsx.i18n.I18n;
 import com.dsx.metrics.MetricsService;
 import com.dsx.theme.Theme;
 import javafx.animation.PauseTransition;
@@ -28,6 +29,8 @@ public final class DsxApp extends Application {
     private String snapshotPath;
     private double snapshotDelay = 6;
     private boolean exitAfterSnapshot;
+    private boolean startHidden;
+    private final TrayService tray = new TrayService();
 
     public static void main(String[] args) { launch(args); }
 
@@ -49,15 +52,21 @@ public final class DsxApp extends Application {
 
         String forcedView = null;
         String forcedTheme = null;
+        String forcedLang = null;
         for (String a : getParameters().getRaw()) {
             if (a.startsWith("--view=")) forcedView = a.substring(7);
             if (a.startsWith("--theme=")) forcedTheme = a.substring(8);
+            if (a.startsWith("--lang=")) forcedLang = a.substring(7);
             if (a.startsWith("--data=")) System.setProperty("dsx.home", a.substring(7));
             if (a.startsWith("--snapshot=")) snapshotPath = a.substring(11);
             if (a.startsWith("--snapshot-delay=")) snapshotDelay = Double.parseDouble(a.substring(17));
             if (a.equals("--exit-after-snapshot")) exitAfterSnapshot = true;
+            if (a.equals("--tray")) startHidden = true;
         }
         if (forcedTheme != null) settings.set("ui.theme", forcedTheme);
+        if (forcedLang != null) I18n.set(forcedLang);
+        else if (System.getProperty("dsx.lang") != null) I18n.set(System.getProperty("dsx.lang"));
+        else I18n.set(settings.getString("ui.language", "en"));
 
         boolean crashedLastTime = settings.getBool("app.cleanExit", true) == false && settings.getBool("app.firstRunDone", false);
         if (crashedLastTime) {
@@ -91,6 +100,7 @@ public final class DsxApp extends Application {
         stage.setMinWidth(1080);
         stage.setMinHeight(700);
         stage.show();
+        wireTray(stage, scene);
 
         ctx.metrics.start(settings.getInt("metrics.intervalMs", 1000));
         ctx.widgets.openAll();
@@ -106,8 +116,45 @@ public final class DsxApp extends Application {
         }
 
         Log.info("window shown, theme=" + t.id);
-        stage.setOnCloseRequest(e -> shutdown());
+        stage.setOnCloseRequest(e -> {
+            if (!exitAfterSnapshot && trayActive() && ctx.settings.getBool("ui.closeToTray", true)) {
+                e.consume();
+                stage.hide();
+                Log.info("window closed to tray");
+                ctx.notifications.info("Still running", "DESKTOP STUDIO X is in the notification area. Open it from the tray icon, or quit from its menu.");
+            } else {
+                shutdown();
+            }
+        });
         maybeSnapshot(scene);
+    }
+
+    private boolean trayActive() { return tray != null && tray.status().startsWith("active"); }
+
+    /** Tray presence plus close-to-tray. If the desktop has no tray host the window keeps its normal close. */
+    private void wireTray(Stage stage, Scene scene) {
+        boolean wanted = ctx.settings.getBool("ui.closeToTray", true);
+        if (!wanted) {
+            Log.info("close to tray is off in settings");
+            return;
+        }
+        boolean ok = tray.install("DESKTOP STUDIO X - Infinity Edition", () -> Platform.runLater(() -> {
+            stage.show();
+            stage.toFront();
+            stage.requestFocus();
+        }), () -> Platform.runLater(() -> {
+            shutdown();
+            Platform.exit();
+            System.exit(0);
+        }));
+        if (!ok) {
+            Log.warn("tray unavailable: " + tray.status());
+            ctx.notifications.warn("No notification area", "This desktop does not expose a system tray, so the window closes normally. " + tray.status());
+        }
+        if (startHidden && ok && snapshotPath == null) {
+            stage.hide();
+            Log.info("started hidden in the tray");
+        }
     }
 
     private String cssUrl() {
@@ -158,6 +205,7 @@ public final class DsxApp extends Application {
             Log.info("shutting down");
             ctx.metrics.stop();
             ctx.widgets.closeAll();
+            if (tray != null) tray.remove();
             ctx.settings.set("app.cleanExit", true);
             ctx.settings.save();
             Log.info("clean exit recorded");

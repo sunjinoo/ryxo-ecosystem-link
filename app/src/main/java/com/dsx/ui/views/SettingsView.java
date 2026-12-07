@@ -1,5 +1,7 @@
 package com.dsx.ui.views;
 
+import com.dsx.i18n.I18n;
+
 import com.dsx.core.*;
 import com.dsx.ui.AppContext;
 import com.dsx.ui.Shell;
@@ -50,7 +52,87 @@ public final class SettingsView implements View {
         sub.getStyleClass().add("section-sub");
         titles.getChildren().addAll(t, sub);
 
-        content.getChildren().addAll(titles, performanceCard(), storageCard(), restoreCard(), dangerCard());
+        content.getChildren().addAll(titles, languageCard(), startupCard(), performanceCard(), storageCard(), restoreCard(), dangerCard());
+    }
+
+    private javafx.scene.Node languageCard() {
+        com.dsx.ui.components.Card c = new com.dsx.ui.components.Card("LANGUAGE").withAccentBar();
+        javafx.scene.control.ComboBox<I18n.Lang> box = new javafx.scene.control.ComboBox<>();
+        box.getItems().addAll(I18n.languages());
+        box.setConverter(new javafx.util.StringConverter<I18n.Lang>() {
+            @Override public String toString(I18n.Lang l) { return l == null ? "" : l.name; }
+            @Override public I18n.Lang fromString(String s) { return null; }
+        });
+        for (I18n.Lang l : I18n.languages()) if (l.code.equals(I18n.code())) box.getSelectionModel().select(l);
+        box.setPrefWidth(220);
+        javafx.scene.control.Label hint = new javafx.scene.control.Label(I18n.tr("settings.language.hint"));
+        hint.getStyleClass().add("metric-note");
+        hint.setWrapText(true);
+        javafx.scene.control.Label coverage = new javafx.scene.control.Label(I18n.coverage());
+        coverage.getStyleClass().add("metric-note");
+        box.setOnAction(e -> {
+            I18n.Lang sel = box.getSelectionModel().getSelectedItem();
+            if (sel == null) return;
+            I18n.set(sel.code);
+            ctx.settings.set("ui.language", sel.code);
+            ctx.settings.save();
+            coverage.setText(I18n.coverage());
+            ctx.notifications.success("Language changed", sel.name + " - " + I18n.coverage());
+        });
+        javafx.scene.layout.HBox row = new javafx.scene.layout.HBox(10, box, coverage);
+        row.setAlignment(javafx.geometry.Pos.CENTER_LEFT);
+        javafx.scene.layout.VBox body = new javafx.scene.layout.VBox(8, row, hint);
+        c.setBody(body);
+        return c;
+    }
+
+
+    /** Tray, close-to-tray and start with the system. Every control writes through and reports what it observed. */
+    private Card startupCard() {
+        Card c = new Card("STARTUP AND TRAY").withAccentBar();
+
+        CheckBox closeToTray = new CheckBox("Closing the window keeps DESKTOP STUDIO X running in the notification area");
+        closeToTray.setSelected(ctx.settings.getBool("ui.closeToTray", true));
+        Label trayStatus = new Label();
+        trayStatus.getStyleClass().add("metric-note");
+        trayStatus.setWrapText(true);
+        com.dsx.core.TrayService probe = new com.dsx.core.TrayService();
+        trayStatus.setText(probe.available()
+                ? "Notification area: available on this desktop. Close-to-tray takes effect from the next window close."
+                : "Notification area: not available on this desktop (" + PlatformInfo.describe() + "), so the window always closes normally.");
+        closeToTray.setDisable(!probe.available());
+        closeToTray.setOnAction(e -> {
+            ctx.settings.set("ui.closeToTray", closeToTray.isSelected());
+            ctx.settings.save();
+            ctx.notifications.success("Setting saved", closeToTray.isSelected()
+                    ? "The app keeps running in the notification area when the window closes. Restart to pick up the change now."
+                    : "Closing the window now quits the app.");
+        });
+
+        CheckBox autostart = new CheckBox("Start DESKTOP STUDIO X when I sign in (opens in the notification area)");
+        autostart.setSelected(com.dsx.core.Autostart.enabled());
+        Label autostartNote = new Label();
+        autostartNote.getStyleClass().add("metric-note");
+        autostartNote.setWrapText(true);
+        Label entry = new Label();
+        entry.getStyleClass().add("mono-small");
+        entry.setWrapText(true);
+        entry.setText(com.dsx.core.Autostart.describe());
+        autostart.setOnAction(e -> {
+            com.dsx.core.Autostart.Result r = autostart.isSelected()
+                    ? com.dsx.core.Autostart.enable()
+                    : com.dsx.core.Autostart.disable();
+            autostart.setSelected(com.dsx.core.Autostart.enabled());
+            autostartNote.setText(r.message);
+            entry.setText(com.dsx.core.Autostart.describe());
+            if (r.ok) ctx.notifications.success("Start with system updated", r.message);
+            else ctx.notifications.warn("Start with system not changed", r.message);
+        });
+        autostartNote.setText("Mechanism on this system: " + com.dsx.core.Autostart.method() + ".");
+
+        VBox body = new VBox(8, closeToTray, trayStatus, new Separator(), autostart, autostartNote, entry);
+        c.setBody(body);
+        return c;
     }
 
     private Card performanceCard() {
