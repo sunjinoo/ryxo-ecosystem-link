@@ -3,8 +3,8 @@
 Two profiles per platform:
 
 - **lite** - only the JDK modules this application uses (`java.base`, `java.desktop`, `java.logging`, `java.net.http`,
-  `java.management`, `java.sql`, `java.naming`, `java.xml`, `java.prefs`, `java.scripting`, `jdk.crypto.ec`,
-  `jdk.unsupported`, `jdk.zipfs`, `jdk.management`, `jdk.localedata`) plus the three JavaFX jars the UI loads.
+  `java.management`, `jdk.crypto.ec`, `jdk.unsupported`, `jdk.zipfs`) plus the three JavaFX jars the UI loads.
+  This is the image that was built and started here.
 - **full** - the same image plus `jdk.jshell` and `jdk.compiler`, and the JavaFX media and web jars, for people who
   write plugins against the SDK.
 
