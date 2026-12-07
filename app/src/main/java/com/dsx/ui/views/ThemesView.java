@@ -102,8 +102,16 @@ public final class ThemesView implements View {
     private Node themeCard(Theme th) {
         Card c = new Card(th.name.toUpperCase());
         c.setPrefWidth(248);
-        c.setPrefHeight(156);
+        c.setPrefHeight(178);
         c.subtitle(th.description);
+        // two full lines of description instead of an ellipsis: the skin's own character is part of the card
+        for (javafx.scene.Node n : c.lookupAll(".card-subtitle")) {
+            if (n instanceof javafx.scene.control.Label) {
+                javafx.scene.control.Label l = (javafx.scene.control.Label) n;
+                l.setWrapText(true);
+                l.setMaxHeight(30);
+            }
+        }
 
         HBox sw = new HBox(4);
         for (String hex : new String[]{th.bg, th.surface, th.accent, th.accent2, th.text}) {

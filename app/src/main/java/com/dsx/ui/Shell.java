@@ -63,8 +63,8 @@ public final class Shell extends BorderPane {
 
     private VBox buildRail() {
         rail.getStyleClass().add("nav-rail");
-        rail.setPrefWidth(214);
-        rail.setMinWidth(214);
+        rail.setPrefWidth(228);
+        rail.setMinWidth(228);
 
         VBox brand = new VBox(1);
         Label name = new Label("DESKTOP STUDIO X");

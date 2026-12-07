@@ -18,7 +18,7 @@
     -fx-border-width: 0 0 1 0;
     -fx-padding: 13 22 13 22;
 }
-.brand-title { -fx-font-size: 15.5px; -fx-font-weight: bold; -fx-text-fill: -dsx-text; }
+.brand-title { -fx-font-size: 13.5px; -fx-font-weight: bold; -fx-text-fill: -dsx-text; }
 .brand-sub {
     -fx-font-size: 9.5px; -fx-text-fill: -dsx-accent; -fx-font-weight: bold;
 }
