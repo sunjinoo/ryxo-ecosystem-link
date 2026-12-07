@@ -61,8 +61,8 @@ rem ===========================================================================
 :menu
 echo   %C_BOLD%Choose an option%C_OFF%
 echo.
-echo     %C_ACC%1%C_OFF%  Install the full edition   %C_DIM%(everything, including wallpapers and both runtimes)%C_OFF%
-echo     %C_ACC%2%C_OFF%  Install the lite edition   %C_DIM%(the application, without the wallpaper pack)%C_OFF%
+echo     %C_ACC%1%C_OFF%  Install the full package   %C_DIM%(the application plus the media and web modules and the plugin compiler)%C_OFF%
+echo     %C_ACC%2%C_OFF%  Install the lite package   %C_DIM%(the application only: no media or web modules, no plugin compiler)%C_OFF%
 echo     %C_ACC%3%C_OFF%  Uninstall %APPNAME%
 echo     %C_ACC%4%C_OFF%  Check the current installation
 echo     %C_ACC%0%C_OFF%  Exit
@@ -190,10 +190,9 @@ exit /b 0
 
 rem ===========================================================================
 :not_published
-echo   %C_WARN%The Windows package is not published yet.%C_OFF%
-echo   %C_DIM%This release ships Linux packages only: AppImage, .deb and the two zip archives.%C_OFF%
-echo   %C_DIM%The Windows build is written and compiled but not packaged; when it is,%C_OFF%
-echo   %C_DIM%this installer picks it up with no change to this file.%C_OFF%
+echo   %C_WARN%The Windows package for this version is not published.%C_OFF%
+echo   %C_DIM%This copy of the installer carries no checksum for it, so it will not download it.%C_OFF%
+echo   %C_DIM%Get the current installer from the download page, which carries the checksums.%C_OFF%
 echo.
 choice /c YN /m "  Open the download page for what does exist"
 if errorlevel 2 goto :menu

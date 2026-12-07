@@ -8,7 +8,10 @@ cd "$(dirname "$0")/.."
 ROOT=$(pwd)
 SRC="$ROOT/packaging/windows/installer.cmd"
 OUT="$ROOT/dist/installer.cmd"
-SUMS="$ROOT/dist/SHA256SUMS.txt"
+# SUMS_FILE lets the installer be stamped against what is actually published (the download host's
+# SHA256SUMS.txt) instead of the local build output, so a package that is not downloadable is offered
+# as "not published" rather than as a link that would fail.
+SUMS="${SUMS_FILE:-$ROOT/dist/SHA256SUMS.txt}"
 
 hash_for() {
   if [ -f "$SUMS" ]; then

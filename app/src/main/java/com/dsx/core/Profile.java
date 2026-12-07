@@ -36,6 +36,9 @@ public final class Profile {
     /** Rule id to enabled state, so a profile can turn whole sets of automation on or off. */
     public Map<String, Boolean> rulesEnabled = new LinkedHashMap<>();
 
+    /** Named settings a profile also carries (gaming mode, notification and rotation preferences). */
+    public Map<String, Object> preferences = new LinkedHashMap<>();
+
     public Map<String, Object> toMap() {
         Map<String, Object> m = new LinkedHashMap<>();
         m.put("id", id);
@@ -50,6 +53,7 @@ public final class Profile {
         m.put("wallpaperFit", wallpaperFit);
         m.put("widgets", widgets);
         m.put("rulesEnabled", rulesEnabled);
+        m.put("preferences", preferences);
         return m;
     }
 
@@ -71,6 +75,8 @@ public final class Profile {
                 p.widgets.add(w);
             }
         }
+        Map<String, Object> prefs = Json.obj(m, "preferences");
+        if (prefs != null) p.preferences.putAll(prefs);
         Map<String, Object> rules = Json.obj(m, "rulesEnabled");
         if (rules != null) {
             for (Map.Entry<String, Object> e : rules.entrySet()) {
@@ -90,6 +96,7 @@ public final class Profile {
         b.append(" - ").append(reduceEffects ? "effects off" : "effects on");
         b.append(" - ").append(language);
         if (!rulesEnabled.isEmpty()) b.append(" - ").append(rulesEnabled.size()).append(rulesEnabled.size() == 1 ? " rule" : " rules");
+        if (!preferences.isEmpty()) b.append(" - ").append(preferences.size()).append(preferences.size() == 1 ? " preference" : " preferences");
         return b.toString();
     }
 }
