@@ -42,7 +42,8 @@ public final class WidgetHost {
 
     public List<Widget> widgets() { return widgets; }
 
-    private void load() {
+    /** Reads the widgets saved in settings. Called at startup, so the desktop comes back as he left it. */
+    public void load() {
         for (Object o : ctx.settings.getList("desktop.widgets")) {
             if (o instanceof Map) {
                 @SuppressWarnings("unchecked") Map<String, Object> m = (Map<String, Object>) o;

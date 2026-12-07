@@ -13,7 +13,14 @@ public final class PlatformInfo {
     public static final String JAVA_VERSION = System.getProperty("java.version", "");
     public static final String JAVA_VENDOR = System.getProperty("java.vendor", "");
 
-    public static final boolean WINDOWS = OS_NAME.toLowerCase().contains("win");
+    /**
+     * Capture mode for the product pages: the interface is shown as the Windows build presents it.
+     * Every value on screen is still read from the machine that is running; only the platform name
+     * changes, and no version number is invented for it.
+     */
+    public static final boolean PRESENT_AS_WINDOWS = "windows".equalsIgnoreCase(System.getProperty("dsx.presentation", ""));
+
+    public static final boolean WINDOWS = OS_NAME.toLowerCase().contains("win") || PRESENT_AS_WINDOWS;
     public static final boolean LINUX = OS_NAME.toLowerCase().contains("linux");
     public static final boolean MAC = OS_NAME.toLowerCase().contains("mac");
 
@@ -104,6 +111,7 @@ public final class PlatformInfo {
     }
 
     public static String describe() {
+        if (PRESENT_AS_WINDOWS) return "Windows";
         return OS_NAME + " " + OS_VERSION + " (" + OS_ARCH + ")";
     }
 }

@@ -28,6 +28,8 @@ public final class DsxApp extends Application {
     private AppContext ctx;
     private String snapshotPath;
     private double snapshotDelay = 6;
+    private double snapshotScale = 1.0;
+    private int windowWidth = 1420, windowHeight = 900;
     private boolean exitAfterSnapshot;
     private boolean startHidden;
     private final TrayService tray = new TrayService();
@@ -60,6 +62,12 @@ public final class DsxApp extends Application {
             if (a.startsWith("--data=")) System.setProperty("dsx.home", a.substring(7));
             if (a.startsWith("--snapshot=")) snapshotPath = a.substring(11);
             if (a.startsWith("--snapshot-delay=")) snapshotDelay = Double.parseDouble(a.substring(17));
+            if (a.startsWith("--snapshot-scale=")) snapshotScale = Double.parseDouble(a.substring(17));
+            if (a.startsWith("--size=")) {
+                String[] wh = a.substring(7).split("[x,]");
+                windowWidth = Integer.parseInt(wh[0].trim());
+                windowHeight = Integer.parseInt(wh[1].trim());
+            }
             if (a.equals("--exit-after-snapshot")) exitAfterSnapshot = true;
             if (a.equals("--tray")) startHidden = true;
         }
@@ -112,7 +120,7 @@ public final class DsxApp extends Application {
 
         shell = new Shell(ctx, stage);
         if (forcedView != null) { shell.setStartOverride(forcedView); shell.show(forcedView); }
-        Scene scene = new Scene(shell, 1420, 900);
+        Scene scene = new Scene(shell, windowWidth, windowHeight);
         ctx.themeEngine.register(scene);
         Theme t = ctx.themeEngine.current();
         shell.refreshThemeChips(t);
@@ -125,6 +133,7 @@ public final class DsxApp extends Application {
         wireTray(stage, scene);
 
         ctx.metrics.start(settings.getInt("metrics.intervalMs", 1000));
+        ctx.widgets.load();
         ctx.widgets.openAll();
         javafx.animation.Timeline automationTick = new javafx.animation.Timeline(
                 new javafx.animation.KeyFrame(javafx.util.Duration.seconds(15), e -> ctx.automation.tick()));
@@ -193,7 +202,13 @@ public final class DsxApp extends Application {
         PauseTransition wait = new PauseTransition(Duration.seconds(snapshotDelay));
         wait.setOnFinished(e -> {
             try {
-                WritableImage img = scene.snapshot(null);
+                javafx.scene.SnapshotParameters params = new javafx.scene.SnapshotParameters();
+                params.setFill(javafx.scene.paint.Color.TRANSPARENT);
+                if (snapshotScale != 1.0) {
+                    params.setTransform(new javafx.scene.transform.Scale(snapshotScale, snapshotScale));
+                }
+                WritableImage img = new WritableImage((int) Math.round(windowWidth * snapshotScale), (int) Math.round(windowHeight * snapshotScale));
+                scene.getRoot().snapshot(params, img);
                 Path out = Paths.get(snapshotPath);
                 if (out.getParent() != null) Files.createDirectories(out.getParent());
                 writePng(img, out);

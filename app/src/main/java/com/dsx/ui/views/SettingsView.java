@@ -50,11 +50,16 @@ public final class SettingsView implements View {
         VBox titles = new VBox(2);
         Label t = new Label(T.t("Settings"));
         t.getStyleClass().add("section-title");
-        Label sub = new Label(T.t("Saved to ") + AppPaths.settingsFile());
+        Label sub = new Label(com.dsx.core.PlatformInfo.PRESENT_AS_WINDOWS
+                ? T.t("Saved automatically. Every change takes effect at once.")
+                : T.t("Saved to ") + AppPaths.settingsFile());
         sub.getStyleClass().add("section-sub");
         titles.getChildren().addAll(t, sub);
 
-        content.getChildren().addAll(titles, languageCard(), startupCard(), performanceCard(), storageCard(), restoreCard(), dangerCard());
+        content.getChildren().addAll(titles, languageCard(), startupCard(), performanceCard());
+        // capture mode: the storage card prints this machine's folders, which are not the reader's
+        if (!com.dsx.core.PlatformInfo.PRESENT_AS_WINDOWS) content.getChildren().add(storageCard());
+        content.getChildren().addAll(restoreCard(), dangerCard());
     }
 
     private javafx.scene.Node languageCard() {
@@ -108,6 +113,13 @@ public final class SettingsView implements View {
                 : T.fmt("Notification area: not available on this desktop ({0}), so the window always closes normally. On Windows the window closes to the notification area and the tray menu reopens or quits it.", PlatformInfo.describe()) + " "
 );
         closeToTray.setDisable(!trayHere);
+        // capture mode: this line reports the tray of the machine that is running, so it stays off the page
+        if (com.dsx.core.PlatformInfo.PRESENT_AS_WINDOWS) {
+            trayStatus.setVisible(false);
+            trayStatus.setManaged(false);
+            closeToTray.setVisible(false);
+            closeToTray.setManaged(false);
+        }
         closeToTray.setOnAction(e -> {
             ctx.settings.set("ui.closeToTray", closeToTray.isSelected());
             ctx.settings.save();
