@@ -34,8 +34,9 @@ this machine has no Windows and the user's own compilers are Java. Consequences,
   wallpaper through SystemParametersInfo, process enumeration) are written behind a capability layer and
   report themselves as unavailable on this machine. They are `WINDOWS-ONLY, UNVERIFIED`.
 - C#/.NET would be a rewrite, not a port, and the brief's own instruction to preserve existing working
-  functionality argues against it. The stack stays Java 17 + JavaFX; the C# line in the brief is treated as
-  superseded, pending the publisher's confirmation. Nothing in this audit assumes a rewrite.
+  functionality argues against it. **Decided by the publisher on 7 December 2026: the stack stays Java 17 +
+  JavaFX. "Leave it as it is, do not change it, the Java version will work for everything." The C# line in
+  the brief is closed and is not to be reopened.** No part of this project assumes a rewrite.
 
 ## Part-by-part status
 
