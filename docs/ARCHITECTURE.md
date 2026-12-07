@@ -56,3 +56,34 @@ The order is now:
   own window.
 - On the site and in the docs: the first sentence is about the desktop, not about the app's own theme.
 - In every report to the publisher: the system layer is described with its verification state attached.
+
+## Platform adapter layer (phase 2)
+
+The specification asks for a shared core plus one adapter per operating system. That split now exists
+for the parts that touch the system:
+
+- `com.dsx.platform.PlatformAdapter` is the interface: wallpaper, wallpaper read-back, autostart
+  mechanism, autostart entry path, autostart enable and disable, capability lookup.
+- `LinuxAdapter`, `WindowsAdapter`, `MacAdapter` implement it with their own native mechanism. Every
+  operation returns a result, and an operation the platform cannot do returns a stated failure.
+- `Platforms.current()` chooses once, by the real `os.name`.
+
+The selection rule matters: the presentation flag (`dsx.presentation=windows`) changes what the
+interface shows, never which native calls are made. A Linux process presenting as Windows still uses
+the Linux adapter, because calling a Windows API there would fail and reporting otherwise would be a
+false claim.
+
+`WallpaperService` and `Autostart` keep their public methods and now delegate, so no view changed and
+Linux behaviour is identical (gsettings for the wallpaper, the freedesktop entry for start-with-system).
+
+Still carrying per-OS branches, to be moved in the same way as their phases come up: `PlaybackWatcher`
+(Linux MPRIS over dbus-send), `GamingMode` and `GameDetector` (process and fullscreen detection),
+`DashboardView` (platform notes in the header) and the Windows taskbar / shell integration, which has no
+Linux counterpart to share.
+
+## Automated checks
+
+`./selftest.sh` runs `com.dsx.selftest.SelfTest`: 37 checks over JSON, settings persistence, theme and
+skin-pack round trips, rule storage, adapter selection and a real autostart write/read/remove cycle.
+It needs no window, and it prints what it does not cover so a passing run is never read as more than it
+measured.

@@ -100,3 +100,20 @@ kept theme the metadata and the real preview the spec requires.
 - No Windows machine: every Windows path is Implemented or Build Verified at best, never Tested on Windows.
 - No tray host, no media player, no audio capture device: tray, now-playing and visualiser cannot be exercised here.
 - No RPM tooling and no root: an rpm package cannot be produced here.
+
+## 7. Phase 2 result (architecture)
+
+The shared-core / platform-adapter split now exists for the system-facing operations:
+`com.dsx.platform.PlatformAdapter` with `LinuxAdapter`, `WindowsAdapter`, `MacAdapter` and an
+`UnsupportedAdapter`, chosen once by the real operating system in `Platforms.current()`.
+`WallpaperService` and `Autostart` became thin facades over it, with their public methods unchanged.
+
+Statuses after that change:
+- Wallpaper set, wallpaper read-back, autostart enable/disable/read-back: Tested on Linux.
+- The Windows and macOS implementations of the same interface: Build Verified (compiled here), not
+  tested on their own systems.
+- `PlaybackWatcher`, `GamingMode`, `GameDetector` and the Windows shell integration still branch on the
+  platform inside their own classes; they move to adapters as their phases come up.
+
+`./selftest.sh` runs 37 checks over the logic and state paths (JSON, settings, theme and skin-pack round
+trips, rules, adapter selection, a real autostart write/read/remove) and reports what it does not cover.

@@ -1,0 +1,206 @@
+package com.dsx.selftest;
+
+import com.dsx.automation.Rule;
+import com.dsx.core.Autostart;
+import com.dsx.core.Json;
+import com.dsx.core.PlatformInfo;
+import com.dsx.core.Settings;
+import com.dsx.platform.Platforms;
+import com.dsx.theme.SkinPack;
+import com.dsx.theme.Theme;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * Checks the parts of the application that hold logic and state, without starting the interface.
+ *
+ * Run with:  java -cp build/ryxo.jar com.dsx.selftest.SelfTest
+ *
+ * These are the checks that can be made in a terminal: parsing, persistence, the theme and skin
+ * pack round trip, rule storage, and the platform adapter selection. Anything that needs a window,
+ * a real desktop or a second operating system is not claimed here - it is listed at the end as not
+ * covered, so the run never implies more than it measured.
+ */
+public final class SelfTest {
+
+    private static int passed;
+    private static final List<String> failures = new ArrayList<>();
+
+    public static void main(String[] args) throws Exception {
+        JsonRoundTrip();
+        SettingsPersistence();
+        ThemeRoundTrip();
+        SkinPackRoundTrip();
+        RuleRoundTrip();
+        PlatformSelection();
+        AutostartRoundTrip();
+
+        System.out.println();
+        System.out.println("passed: " + passed + "   failed: " + failures.size());
+        for (String f : failures) System.out.println("FAIL " + f);
+        System.out.println("not covered here: anything needing a window, a live desktop, a media player, "
+                + "a Windows or macOS machine, or a package manager.");
+        if (!failures.isEmpty()) System.exit(1);
+    }
+
+    // ---- checks -------------------------------------------------------------------------------
+
+    private static void JsonRoundTrip() {
+        String text = "{\"a\":1,\"b\":[1,2.5,true,\"x\"],\"c\":{\"d\":null,\"e\":\"قيمة\"}}";
+        Object parsed = Json.parse(text);
+        String again = Json.write(parsed);
+        Object reparsed = Json.parse(again);
+        check("json round trip keeps structure", Json.write(reparsed).equals(again));
+        Map<String, Object> m = Json.parseObject(text);
+        check("json reads nested list size", Json.list(m, "b").size() == 4);
+        check("json reads nested string with non-latin text",
+                "قيمة".equals(Json.str(Json.obj(m, "c"), "e", "")));
+        check("json reads number as double", Json.dbl(m, "a", -1) == 1.0);
+    }
+
+    private static void SettingsPersistence() throws Exception {
+        Path dir = Files.createTempDirectory("ryxo-selftest-settings");
+        Path file = dir.resolve("settings.json");
+        Settings s = new Settings(file);
+        s.load();
+        s.set("ui.theme", "aurora");
+        s.set("ui.counters.enabled", false);
+        s.set("ui.window.width", 1280);
+        s.save();
+        check("settings file written", Files.isRegularFile(file) && Files.size(file) > 0);
+
+        Settings again = new Settings(file);
+        again.load();
+        check("settings keeps string", "aurora".equals(again.getString("ui.theme", "")));
+        check("settings keeps boolean", !again.getBool("ui.counters.enabled", true));
+        check("settings keeps int", again.getInt("ui.window.width", 0) == 1280);
+        check("settings missing path returns default", again.getString("ui.nothing.here", "fallback").equals("fallback"));
+
+        again.set("ui.theme", "graphite");
+        again.save();
+        Settings third = new Settings(file);
+        third.load();
+        check("settings overwrite survives reload", "graphite".equals(third.getString("ui.theme", "")));
+        deleteTree(dir);
+    }
+
+    private static void ThemeRoundTrip() {
+        Theme t = new Theme();
+        t.id = "selftest-theme";
+        t.name = "Self test";
+        t.accent = "#123456";
+        t.radius = 9.5;
+        t.dark = false;
+        t.parts = new LinkedHashMap<>();
+        t.parts.put("shell.rail", "accent:#abcdef");
+
+        Map<String, Object> map = t.toMap();
+        Theme back = Theme.fromMap(map);
+        check("theme keeps id", "selftest-theme".equals(back.id));
+        check("theme keeps accent", "#123456".equals(back.accent));
+        check("theme keeps radius", Math.abs(back.radius - 9.5) < 0.0001);
+        check("theme keeps dark flag", !back.dark);
+        check("theme keeps part overrides",
+                back.parts != null && "accent:#abcdef".equals(back.parts.get("shell.rail")));
+        Theme fromJson = Theme.fromMap(Json.parseObject(Json.write(map)));
+        check("theme survives a json text round trip", "selftest-theme".equals(fromJson.id));
+    }
+
+    private static void SkinPackRoundTrip() {
+        Theme a = new Theme();
+        a.id = "pack-a";
+        a.name = "Pack A";
+        a.accent = "#00ff00";
+        Theme b = new Theme();
+        b.id = "pack-b";
+        b.name = "Pack B";
+        b.accent = "#ff0000";
+        b.parts = new LinkedHashMap<>(Map.of("widgets", "surface:#101010"));
+
+        byte[] packed = SkinPack.pack(List.of(a, b));
+        check("skin pack has the pack magic", packed.length > 8 && packed[0] == 'R' && packed[1] == 'Y' && packed[2] == 'X');
+        List<Theme> out = SkinPack.unpack(packed);
+        check("skin pack keeps both entries", out.size() == 2);
+        check("skin pack keeps ids", "pack-a".equals(out.get(0).id) && "pack-b".equals(out.get(1).id));
+        check("skin pack keeps accents", "#00ff00".equals(out.get(0).accent) && "#ff0000".equals(out.get(1).accent));
+        check("skin pack keeps part overrides", out.get(1).parts != null && out.get(1).parts.containsKey("widgets"));
+    }
+
+    private static void RuleRoundTrip() {
+        Rule r = new Rule();
+        r.name = "Night shift";
+        r.trigger = "TIME_OF_DAY";
+        r.triggerValue = "22:30";
+        r.actionTheme = "graphite";
+        r.actionHideWidgets = Boolean.TRUE;
+        Map<String, Object> map = r.toMap();
+        Rule back = Rule.fromMap(map);
+        check("rule keeps name", "Night shift".equals(back.name));
+        check("rule keeps trigger value", "22:30".equals(back.triggerValue));
+        check("rule keeps action theme", "graphite".equals(back.actionTheme));
+        check("rule keeps boolean action", Boolean.TRUE.equals(back.actionHideWidgets));
+        check("rule explains itself", back.explain() != null && !back.explain().isBlank());
+    }
+
+    private static void PlatformSelection() {
+        String os = System.getProperty("os.name", "").toLowerCase();
+        String expected = os.contains("win") ? "windows" : (os.contains("mac") ? "mac" : "linux");
+        check("adapter matches the real operating system", expected.equals(Platforms.current().id()));
+        check("adapter reports a label", Platforms.current().label() != null && !Platforms.current().label().isBlank());
+        check("every shipped adapter has a distinct id",
+                Platforms.all().stream().map(p -> p.id()).distinct().count() == Platforms.all().size());
+        check("capability lookup agrees with the capability table",
+                Platforms.current().support("wallpaper.set") == PlatformInfo.capability("wallpaper.set"));
+    }
+
+    private static void AutostartRoundTrip() throws Exception {
+        Path entry = Autostart.entryPath();
+        check("autostart entry path is defined on this platform", entry != null);
+        if (entry == null) return;
+        boolean existed = Files.isRegularFile(entry);
+        byte[] before = existed ? Files.readAllBytes(entry) : null;
+
+        Autostart.Result r = Autostart.enable();
+        check("autostart enable writes a non-empty entry", r.ok && Files.isRegularFile(entry) && Files.size(entry) > 0);
+        check("autostart enable reports the path it wrote", entry.equals(r.path));
+        check("autostart entry mentions the application name",
+                new String(Files.readAllBytes(entry), java.nio.charset.StandardCharsets.UTF_8).contains("Ryxo"));
+        check("autostart reads back as enabled", Autostart.enabled());
+        check("autostart describe shows the file contents", Autostart.describe().contains("Ryxo"));
+
+        Autostart.Result d = Autostart.disable();
+        check("autostart disable removes the entry", d.ok && !Files.isRegularFile(entry));
+
+        // put the machine back the way the check found it
+        if (existed && before != null) {
+            Files.createDirectories(entry.getParent());
+            Files.write(entry, before);
+        }
+    }
+
+    // ---- harness ------------------------------------------------------------------------------
+
+    private static void check(String what, boolean ok) {
+        if (ok) {
+            passed++;
+            System.out.println("ok   " + what);
+        } else {
+            failures.add(what);
+            System.out.println("FAIL " + what);
+        }
+    }
+
+    private static void deleteTree(Path dir) throws Exception {
+        if (!Files.exists(dir)) return;
+        try (var walk = Files.walk(dir)) {
+            walk.sorted((a, b) -> b.getNameCount() - a.getNameCount()).forEach(p -> {
+                try { Files.deleteIfExists(p); } catch (Exception ignored) { }
+            });
+        }
+    }
+}

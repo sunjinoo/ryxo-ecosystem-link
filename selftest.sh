@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# Runs the logic and state checks that need no window. Build first: ./build.sh
+set -e
+cd "$(dirname "$0")"
+JH="${JH:-$HOME/jdk/jdk-17.0.21.1+2}"
+LIBS="${LIBS:-$HOME/libs}"
+"$JH/bin/java" -cp "build/ryxo.jar:$(ls "$LIBS"/*.jar | tr '\n' ':')" com.dsx.selftest.SelfTest "$@"
