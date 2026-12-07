@@ -333,8 +333,12 @@ public final class I18n {
             if (v != null && !v.isBlank()) done++;
         }
         int table = T.size();
-        String gap = missing().isEmpty() ? "" : ", " + missing().size() + " still fall back to English";
-        return done + "/" + total + " interface keys and " + table + " content strings in " + active().name + gap;
+        if (!missing().isEmpty()) {
+            Log.warn("missing translations in " + current + ": " + missing());
+        }
+        // one translatable sentence, not a number salad: counts and language name are arguments
+        return T.fmt("{0}/{1} interface keys and {2} content strings in {3}, {4} missing",
+                done, total, table, active().name, missing().size());
     }
 
     /**

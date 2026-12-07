@@ -124,14 +124,14 @@ public final class SettingsView implements View {
         Label entry = new Label();
         entry.getStyleClass().add("mono-small");
         entry.setWrapText(true);
-        entry.setText(com.dsx.core.Autostart.describe());
+        entry.setText(T.t(com.dsx.core.Autostart.describe()));
         autostart.setOnAction(e -> {
             com.dsx.core.Autostart.Result r = autostart.isSelected()
                     ? com.dsx.core.Autostart.enable()
                     : com.dsx.core.Autostart.disable();
             autostart.setSelected(com.dsx.core.Autostart.enabled());
             autostartNote.setText(r.message);
-            entry.setText(com.dsx.core.Autostart.describe());
+            entry.setText(T.t(com.dsx.core.Autostart.describe()));
             if (r.ok) ctx.notifications.success("Start with system updated", r.message);
             else ctx.notifications.warn("Start with system not changed", r.message);
         });

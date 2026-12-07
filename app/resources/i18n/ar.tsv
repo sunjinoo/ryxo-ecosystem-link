@@ -362,3 +362,4 @@ LaunchAgent	LaunchAgent
 freedesktop autostart entry	مدخل تشغيل تلقائي freedesktop
 unsupported on this platform	غير مدعوم على هذه المنصة
 Not set. Nothing runs at sign-in.	غير مضبوط. لا شيء يعمل عند تسجيل الدخول.
+{0}/{1} interface keys and {2} content strings in {3}, {4} missing	{0}/{1} مفتاح واجهة و{2} نص محتوى في {3}، والمفقود {4}
