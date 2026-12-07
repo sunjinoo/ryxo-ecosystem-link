@@ -64,6 +64,13 @@ public final class T {
         return v != null && !v.isBlank() ? v : en;
     }
 
+    /** Translate a pattern and fill {0}, {1}... so a sentence built at runtime stays one translatable unit. */
+    public static String fmt(String en, Object... args) {
+        String s = t(en);
+        for (int i = 0; i < args.length; i++) s = s.replace("{" + i + "}", String.valueOf(args[i]));
+        return s;
+    }
+
     /** True when this exact English string has a translation in the active language. */
     public static boolean has(String en) {
         ensure();

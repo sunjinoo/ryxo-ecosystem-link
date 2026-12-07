@@ -26,3 +26,27 @@ No graphics adapter reported by the OS. GPU load is not available on this machin
 Not available	غير متاح
 Not detected	غير مكتشف
 Healthy	سليمة
+Dashboard	لوحة النظام
+Dashboard cards	بطاقات لوحة النظام
+Real counters sampled from this machine every {0}s via OSHI	عدّادات حقيقية تُقرأ من هذا الجهاز كل {0} ثانية عبر OSHI
+Windows-specific features use the Win32 API path	ميزات ويندوز تستخدم مسار Win32 API
+Linux: desktop integration is limited to what the desktop environment exposes	لينكس: تكامل سطح المكتب محدود بما تتيحه بيئة سطح المكتب
+This platform has no desktop integration in this build	هذه المنصة بلا تكامل مع سطح المكتب في هذا الإصدار
+{0} / {1} GB	{0} / {1} جيجابايت
+{0}% used, {1} GB free	المستخدم {0} بالمئة، والمتاح {1} جيجابايت
+{0}% used on {1}	المستخدم {0} بالمئة على {1}
+{0} down	تنزيل {0}
+{0} up - {1} GB received in total	رفع {0} - إجمالي ما استُقبل {1} جيجابايت
+This platform exposes no CPU temperature sensor to user programs.	هذه المنصة لا تتيح لمستشعر حرارة المعالج أن يُقرأ من البرامج.
+No sensor responded on this machine, so no value is shown rather than a guess.	لم يستجب أي مستشعر على هذا الجهاز، ولذلك لا تُعرض قيمة بدلاً من تخمينها.
+ VRAM - load not exposed by the driver	 من ذاكرة كرت الرسوميات - الحمل غير متاح من التعريف
+VRAM not reported - load not exposed by the driver	ذاكرة كرت الرسوميات غير مُبلَّغة - الحمل غير متاح من التعريف
+Healthy	سليمة
+MEMORY	الذاكرة
+Under pressure	تحت ضغط
+Busy	مشغولة
+One or more resources are close to their limit right now.	مورد واحد أو أكثر قريب من حده الآن.
+The machine is working but nothing is critical.	الجهاز يعمل ولا شيء في وضع حرج.
+CPU, memory and storage all have headroom.	المعالج والذاكرة والتخزين جميعها في نطاق مريح.
+{0}  Uptime {1}, {2} processes running.	{0}  مدة التشغيل {1}، و{2} عملية قيد التشغيل.
+{0} / {1} threads	{0} / {1} مسار

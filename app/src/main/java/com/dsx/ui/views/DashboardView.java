@@ -88,7 +88,7 @@ public final class DashboardView implements View {
     }
 
     @Override public String id() { return "dashboard"; }
-    @Override public String title() { return "Dashboard"; }
+    @Override public String title() { return T.t("Dashboard"); }
     @Override public Node node() { return root; }
 
     @Override
@@ -108,7 +108,7 @@ public final class DashboardView implements View {
         VBox titles = new VBox(2);
         Label t = new Label(T.t("System dashboard"));
         t.getStyleClass().add("section-title");
-        Label sub = new Label("Real counters sampled from this machine every " + (ctx.settings.getInt("metrics.intervalMs", 1000) / 1000.0) + "s via OSHI");
+        Label sub = new Label(T.fmt("Real counters sampled from this machine every {0}s via OSHI", ctx.settings.getInt("metrics.intervalMs", 1000) / 1000.0));
         sub.getStyleClass().add("section-sub");
         titles.getChildren().addAll(t, sub);
         Region sp = new Region();
@@ -148,9 +148,9 @@ public final class DashboardView implements View {
         osCap.getStyleClass().add("card-title");
         Label osVal = new Label(PlatformInfo.describe());
         osVal.getStyleClass().add("metric-small");
-        Label osNote = new Label(PlatformInfo.WINDOWS ? "Windows-specific features use the Win32 API path"
-                : PlatformInfo.LINUX ? "Linux: desktop integration is limited to what the desktop environment exposes"
-                : "This platform has no desktop integration in this build");
+        Label osNote = new Label(PlatformInfo.WINDOWS ? T.t("Windows-specific features use the Win32 API path")
+                : PlatformInfo.LINUX ? T.t("Linux: desktop integration is limited to what the desktop environment exposes")
+                : T.t("This platform has no desktop integration in this build"));
         osNote.getStyleClass().add("metric-note");
         right.getChildren().addAll(osCap, osVal, osNote);
 
@@ -256,7 +256,7 @@ public final class DashboardView implements View {
 
     private void openCustomise() {
         Dialog<Void> d = new Dialog<>();
-        d.setTitle("Dashboard cards");
+        d.setTitle(T.t("Dashboard cards"));
         d.initOwner(shell.stage());
         VBox box = new VBox(10);
         box.setPadding(new Insets(16));
@@ -288,7 +288,7 @@ public final class DashboardView implements View {
     private void render(Snapshot s) {
         if (s == null || !built) return;
         cpuValue.setText(fmt1(s.cpuLoad) + "%");
-        cpuNote.setText(shorten(s.cpuName, 34) + " / " + s.cores + " threads");
+        cpuNote.setText(T.fmt("{0} / {1} threads", shorten(s.cpuName, 34), s.cores));
         cpuSpark.push(s.cpuLoad);
         chartCpu.push(s.cpuLoad);
         chartCpuNow.setText(fmt1(s.cpuLoad) + "%");
@@ -301,32 +301,32 @@ public final class DashboardView implements View {
         } else {
             gpuValue.setText(shorten(s.gpuName, 22));
             gpuValue.setStyle("-fx-font-size:15px;");
-            gpuNote.setText(s.gpuVram > 0 ? (s.gpuVram / (1024 * 1024)) + " MB VRAM - load not exposed by the driver" : "VRAM not reported - load not exposed by the driver");
+            gpuNote.setText(s.gpuVram > 0 ? (s.gpuVram / (1024 * 1024)) + " MB VRAM - load not exposed by the driver" : T.t("VRAM not reported - load not exposed by the driver"));
             gpuSpark.push(0);
         }
 
-        ramValue.setText(gb(s.ramUsed()) + " / " + gb(s.ramTotal) + " GB");
-        ramNote.setText(fmt1(s.ramUsedPct()) + "% used, " + gb(s.ramAvailable) + " GB free");
+        ramValue.setText(T.fmt("{0} / {1} GB", gb(s.ramUsed()), gb(s.ramTotal)));
+        ramNote.setText(T.fmt("{0}% used, {1} GB free", fmt1(s.ramUsedPct()), gb(s.ramAvailable)));
         ramSpark.push(s.ramUsedPct());
         chartRam.push(s.ramUsedPct());
         chartRamNow.setText(fmt1(s.ramUsedPct()) + "%");
         ramBar.setProgress(s.ramUsedPct() / 100.0);
 
-        diskValue.setText(gb(s.diskUsed()) + " / " + gb(s.diskTotal) + " GB");
-        diskNote.setText(fmt1(s.diskUsedPct()) + "% used on " + s.diskLabel);
+        diskValue.setText(T.fmt("{0} / {1} GB", gb(s.diskUsed()), gb(s.diskTotal)));
+        diskNote.setText(T.fmt("{0}% used on {1}", fmt1(s.diskUsedPct()), s.diskLabel));
         diskSpark.push(s.diskUsedPct());
         diskBar.setProgress(s.diskUsedPct() / 100.0);
 
-        netValue.setText(rate(s.netRxPerSec) + " down");
-        netNote.setText(rate(s.netTxPerSec) + " up - " + gb(s.netRxTotal) + " GB received in total");
+        netValue.setText(T.fmt("{0} down", rate(s.netRxPerSec)));
+        netNote.setText(T.fmt("{0} up - {1} GB received in total", rate(s.netTxPerSec), gb(s.netRxTotal)));
         netSpark.push(Math.min(100, s.netRxPerSec / (1024.0 * 1024.0) * 4));
 
         if (s.cpuTemp == null) {
             tempValue.setText(T.t("Not available"));
             tempValue.setStyle("-fx-font-size:15px;");
             tempNote.setText(PlatformInfo.capability("sensors.temperature") == PlatformInfo.Support.UNSUPPORTED
-                    ? "This platform exposes no CPU temperature sensor to user programs."
-                    : "No sensor responded on this machine, so no value is shown rather than a guess.");
+                    ? T.t("This platform exposes no CPU temperature sensor to user programs.")
+                    : T.t("No sensor responded on this machine, so no value is shown rather than a guess."));
             tempSpark.push(0);
         } else {
             tempValue.setText(fmt1(s.cpuTemp) + " C");
@@ -339,17 +339,17 @@ public final class DashboardView implements View {
         String health;
         String detail;
         if (load > 85 || s.ramUsedPct() > 90 || s.diskUsedPct() > 95) {
-            health = "Under pressure";
-            detail = "One or more resources are close to their limit right now.";
+            health = T.t("Under pressure");
+            detail = T.t("One or more resources are close to their limit right now.");
         } else if (load > 55 || s.ramUsedPct() > 75 || s.diskUsedPct() > 85) {
-            health = "Busy";
-            detail = "The machine is working but nothing is critical.";
+            health = T.t("Busy");
+            detail = T.t("The machine is working but nothing is critical.");
         } else {
-            health = "Healthy";
-            detail = "CPU, memory and storage all have headroom.";
+            health = T.t("Healthy");
+            detail = T.t("CPU, memory and storage all have headroom.");
         }
         healthValue.setText(health);
-        healthNote.setText(detail + "  Uptime " + uptime(s.uptimeSec) + ", " + s.processCount + " processes running.");
+        healthNote.setText(T.fmt("{0}  Uptime {1}, {2} processes running.", detail, uptime(s.uptimeSec), s.processCount));
     }
 
     private void renderActivity() {
