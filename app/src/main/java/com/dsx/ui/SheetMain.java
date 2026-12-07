@@ -43,7 +43,29 @@ public final class SheetMain {
                     if (components == "component".equals(t.scope)) pool.add(t);
                 }
                 List<Theme> picks = new ArrayList<>();
-                if (System.getProperty("dsx.sheetStep") != null) {
+                String palettes = System.getProperty("dsx.sheetPalettes");
+                String perArch = System.getProperty("dsx.sheetArchetypes");
+                if (perArch != null) {
+                    // one reference render per composition archetype, for a browser implementation to match
+                    for (int a = 0; a < ThemePreview.ARCHETYPES; a++) {
+                        for (Theme t : pool) {
+                            if (ThemePreview.archetypeOf(t) == a) { picks.add(t); break; }
+                        }
+                    }
+                } else if (palettes != null) {
+                    // one entry from each named palette, walking the shape axis as the palette index advances
+                    int i = 0;
+                    for (String part : palettes.split(",")) {
+                        int pi = Integer.parseInt(part.trim());
+                        // choose the shape whose composition differs from the previous card's, so a sheet
+                        // spanning palettes also spans compositions instead of repeating one layout
+                        int want = i % ThemePreview.ARCHETYPES;
+                        int si = Math.floorMod((want - 5 * pi) * 3, 8);
+                        int idx = pi * 12 + si;
+                        if (idx < pool.size()) picks.add(pool.get(idx));
+                        i++;
+                    }
+                } else if (System.getProperty("dsx.sheetStep") != null) {
                     int step = Integer.parseInt(System.getProperty("dsx.sheetStep"));
                     for (int i = 0; i < count && i * step < pool.size(); i++) picks.add(pool.get(i * step));
                 } else {
