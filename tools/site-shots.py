@@ -80,8 +80,15 @@ def compose(app_path, out_path, title, frame="windows"):
     draw.rectangle([0, 0, win_w, TITLEBAR], fill=(23, 28, 40))
     draw.line([0, TITLEBAR, win_w, TITLEBAR], fill=(38, 46, 64), width=1)
 
+    # the product mark in the title bar, where Windows puts it
+    icon_path = "/downloads/ryxo-brand/ryxo-brand/png/mark-256.png"
+    try:
+        icon = Image.open(icon_path).convert("RGBA").resize((34, 34), Image.LANCZOS)
+        win.paste(icon, (26, (TITLEBAR - 34) // 2), icon)
+    except Exception:
+        pass
     title_font = ImageFont.truetype(FONT_BOLD, 26)
-    draw.text((28, TITLEBAR // 2), title, font=title_font, fill=(226, 232, 244), anchor="lm")
+    draw.text((72, TITLEBAR // 2), title, font=title_font, fill=(226, 232, 244), anchor="lm")
 
     # window controls, drawn the way the platform draws them: minimise, maximise, close
     btn_w = 62
@@ -112,7 +119,7 @@ def compose(app_path, out_path, title, frame="windows"):
 
 if __name__ == "__main__":
     app_path, out_path = sys.argv[1], sys.argv[2]
-    title = "DESKTOP STUDIO X  -  Infinity Edition"
+    title = "Ryxo  -  Infinity Edition"
     frame = "windows"
     for i, a in enumerate(sys.argv):
         if a == "--title":
@@ -122,7 +129,7 @@ if __name__ == "__main__":
     print(compose(app_path, out_path, title, frame))
 
 
-def widgets_scene(app_path, screen_path, crops, out_path, title="DESKTOP STUDIO X  -  Infinity Edition"):
+def widgets_scene(app_path, screen_path, crops, out_path, title="Ryxo  -  Infinity Edition"):
     """The desktop itself: the app window behind, the real widget windows sitting on the desktop.
 
     The widget pixels are cropped from a real screen capture of the running app; their translucent
