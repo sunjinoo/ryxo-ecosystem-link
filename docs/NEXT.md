@@ -38,3 +38,10 @@ unverified, the stack stays Java 17 + JavaFX, the site is not touched from this 
    visual language from Arabic geometry rather than a recoloured dark dashboard. Full skins reach the wallpaper
    (through the capability layer) and the lock screen (Windows-only, marked unverified). Come back with a short
    plan naming the families, counts per family and what an Arabic skin contains before generating hundreds.
+
+## After the 496560d republish (2026-12-07)
+- RPM: no rpmbuild and no root here; plan is to unpack the rpm tooling into a private prefix and validate with that same binary. Not started.
+- Coverage counter: ignore separators and the product name so the "missing" number counts real gaps only.
+- Skin library pages, search and previews per docs/SKIN-LIBRARY-PLAN.md.
+- Windows integration layer implementation (every Windows call stays marked unverified until it runs on Windows).
+- Three more languages with real content (fr, es, de); they stay hidden by shippable() until complete.
