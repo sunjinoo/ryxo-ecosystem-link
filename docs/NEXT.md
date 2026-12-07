@@ -65,3 +65,21 @@ surface in this application's own interface before entries behind it can be gene
 per part that cannot change anything is not acceptable. Order: taskbar at the bottom (layout change in Shell),
 then icon shapes (chip and badge geometry), then the start menu, then folders, then the desktop area. Each part
 arrives with 312 entries, generated descriptions, its own preview and its own page, and a note in this file.
+
+## Landed 2026-12-08, second pass
+- Previews are mock desktops: eight composition archetypes, chosen by (paletteIndex * 5 + shapeIndex * 3) mod 8, so
+  neighbours differ structurally. Spec for the site: docs/SITE-PREVIEWS.md, with one reference render per archetype.
+- The library ships packed: app/resources/skins/library.rsk, magic RYXSKIN, version, entry count, deflated records,
+  read only through SkinPack. The readable JSON is a build input under assets/library/. It is packaging, not
+  encryption, and the report says so.
+- Parts with a real surface: taskbar, taskbar at the bottom (a layout move in Shell), icon shapes (.chip),
+  folders (real folder tiles on the desktop page), clock and status bar, window frames. Parts with no surface,
+  which say so and refuse to apply: file lists, open apps, lock screen. Withdrawn after testing: desktop area,
+  because it changed nothing visible.
+- Autostart is on by default (written once, never during a capture run). Playback watcher exists (MPRIS over
+  dbus-send, 2.5 s poll) and applies the saved skin with no window; verified only through -Ddsx.playbackTest=1,
+  never against a real player.
+- Counts: 312 full themes, 312 for each of nine parts, 3120 entries, plus 14 built-in themes. Site export:
+  /downloads/site-data/skins-2026-12-08.json.
+- Open: a real start-menu surface (or a plain statement that there is none), the eight-language pass on the new
+  strings, and the preview renderer's browser implementation on the site.
