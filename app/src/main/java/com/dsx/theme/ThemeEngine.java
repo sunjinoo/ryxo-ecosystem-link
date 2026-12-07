@@ -34,6 +34,9 @@ public final class ThemeEngine {
     /** What the last apply could not resolve, in plain words. Empty when nothing was missing. */
     public java.util.List<String> lastNotes() { return new java.util.ArrayList<>(notes); }
 
+    /** Bumped on every successful application, so a caller can tell whether anything changed. */
+    public int generation() { return generation; }
+
     public boolean reduceEffects() { return reduceEffects; }
 
     public void setReduceEffects(boolean v) {
@@ -152,8 +155,10 @@ public final class ThemeEngine {
      * scoped to the one element it names. Returns false when this application has no surface for its target.
      */
     public boolean applyComponent(Theme comp) {
+        notes.clear();
         String sel = Theme.selectorFor(comp.target);
         if (sel == null) {
+            notes.add("This build has no surface called \"" + comp.target + "\", so that part was not applied and the rest of the theme is unchanged.");
             Log.warn("component skin " + comp.id + " targets '" + comp.target + "', which this application has no surface for");
             return false;
         }

@@ -49,6 +49,7 @@ public final class SelfTest {
         ProfileValidation();
         ThemeFallbacks();
         ClipboardHistory();
+        ComponentApply();
 
         System.out.println();
         System.out.println("passed: " + passed + "   failed: " + failures.size());
@@ -391,6 +392,31 @@ public final class SelfTest {
         damaged.load();
         check("a corrupt clipboard file starts an empty history instead of failing",
                 damaged.size() == 0);
+    }
+
+    private static void ComponentApply() {
+        com.dsx.theme.ThemeEngine engine = new com.dsx.theme.ThemeEngine();
+        Theme before = engine.current();
+        int generationBefore = engine.generation();
+
+        Theme unknown = new Theme();
+        unknown.id = "component-nowhere";
+        unknown.name = "Nowhere";
+        unknown.scope = "component";
+        unknown.target = "surface-that-does-not-exist";
+        boolean applied = engine.applyComponent(unknown);
+        check("a component aimed at a surface this build does not have is refused",
+                !applied && engine.current() == before && engine.generation() == generationBefore);
+        check("the refused component says which surface was missing",
+                !engine.lastNotes().isEmpty() && engine.lastNotes().get(engine.lastNotes().size() - 1).contains("surface-that-does-not-exist"));
+
+        Theme known = new Theme();
+        known.id = "component-taskbar";
+        known.name = "Taskbar only";
+        known.scope = "component";
+        known.target = "taskbar";
+        check("a component aimed at a real surface is applied", engine.applyComponent(known));
+        check("applying a component does not resolve a missing theme", engine.current() == known);
     }
 
     private static void check(String what, boolean ok) {
