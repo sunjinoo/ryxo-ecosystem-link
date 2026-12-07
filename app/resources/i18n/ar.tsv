@@ -159,3 +159,25 @@ Not exposed by any portable API; this build does not invent it	غير متاح �
 Not reported by the operating system on this machine	لم يبلّغ نظام التشغيل عنها على هذا الجهاز
 unknown	غير معروف
 VRAM not reported / unknown	ذاكرة كرت الرسوميات غير مُبلَّغة / غير معروفة
+AUTOMATIC ROTATION	الدوران التلقائي
+Apply wallpaper	تطبيق الخلفية
+Choose an image first.	اختر صورة أولاً.
+Choose folder...	اختيار مجلد...
+Choose image...	اختيار صورة...
+Current wallpaper	الخلفية الحالية
+DESKTOP WIDGETS	ويدجت سطح المكتب
+Desktop customisation	تخصيص سطح المكتب
+Every	كل
+Fit	الملاءمة
+NOT SUPPORTED ON THIS PLATFORM	غير مدعوم على هذه المنصة
+No file chosen	لم يُختر ملف
+No widgets yet.	لا توجد ويدجت بعد.
+Refresh	تحديث
+Remove	إزالة
+Rotate wallpapers	تدوير الخلفيات
+Rotates through every image in a folder you pick, on a timer while the application is open.	يدوّر بين كل صورة في المجلد الذي تختاره، بمؤقّت، ما دام التطبيق مفتوحاً.
+Support	الدعم
+WALLPAPER	الخلفية
+Wallpaper changes go through the operating system's own API. Nothing here touches protected system files.	تغيير الخلفية يمر عبر واجهة نظام التشغيل نفسها. لا يلمس شيء هنا ملفات النظام المحمية.
+Partially Supported	مدعوم جزئياً
+-	-

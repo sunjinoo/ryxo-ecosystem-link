@@ -1,5 +1,7 @@
 package com.dsx.ui.views;
 
+import com.dsx.i18n.T;
+
 import com.dsx.core.Log;
 import com.dsx.core.PlatformInfo;
 import com.dsx.desktop.WallpaperService;
@@ -33,8 +35,8 @@ public final class DesktopView implements View {
     private final Shell shell;
     private final ScrollPane root = new ScrollPane();
     private final VBox content = new VBox(14);
-    private final Label currentWallpaper = new Label("-");
-    private final Label resultLabel = new Label("");
+    private final Label currentWallpaper = new Label(T.t("-"));
+    private final Label resultLabel = new Label(T.t(""));
     private final ComboBox<String> fit = new ComboBox<>();
     private Path selected;
     private Timeline rotation;
@@ -64,9 +66,9 @@ public final class DesktopView implements View {
     private void build() {
         built = true;
         VBox titles = new VBox(2);
-        Label t = new Label("Desktop customisation");
+        Label t = new Label(T.t("Desktop customisation"));
         t.getStyleClass().add("section-title");
-        Label sub = new Label("Wallpaper changes go through the operating system's own API. Nothing here touches protected system files.");
+        Label sub = new Label(T.t("Wallpaper changes go through the operating system's own API. Nothing here touches protected system files."));
         sub.getStyleClass().add("section-sub");
         sub.setWrapText(true);
         titles.getChildren().addAll(t, sub);
@@ -74,7 +76,7 @@ public final class DesktopView implements View {
     }
 
     private Card wallpaperCard() {
-        Card c = new Card("WALLPAPER").withAccentBar();
+        Card c = new Card(T.t("WALLPAPER")).withAccentBar();
         PlatformInfo.Support support = PlatformInfo.capability("wallpaper.set");
         Label badge = new Label(PlatformInfo.label(support));
         badge.getStyleClass().addAll("badge", support == PlatformInfo.Support.FULLY_SUPPORTED ? "badge-ok"
@@ -85,13 +87,13 @@ public final class DesktopView implements View {
         currentWallpaper.getStyleClass().add("metric-note");
         currentWallpaper.setWrapText(true);
 
-        Button refresh = new Button("Refresh");
+        Button refresh = new Button(T.t("Refresh"));
         refresh.getStyleClass().add("ghost-button");
         refresh.setOnAction(e -> refreshCurrent());
 
-        Button choose = new Button("Choose image...");
+        Button choose = new Button(T.t("Choose image..."));
         choose.getStyleClass().add("ghost-button");
-        Label chosen = new Label("No file chosen");
+        Label chosen = new Label(T.t("No file chosen"));
         chosen.getStyleClass().add("metric-note");
         choose.setOnAction(e -> {
             FileChooser fc = new FileChooser();
@@ -106,12 +108,12 @@ public final class DesktopView implements View {
         fit.getItems().addAll("fill", "fit", "stretch", "center", "tile");
         fit.setValue(ctx.settings.getString("desktop.wallpaper.fit", "fill"));
 
-        Button apply = new Button("Apply wallpaper");
+        Button apply = new Button(T.t("Apply wallpaper"));
         apply.getStyleClass().add("primary-button");
         apply.setDisable(!WallpaperService.supported());
         apply.setOnAction(e -> {
             if (selected == null) {
-                resultLabel.setText("Choose an image first.");
+                resultLabel.setText(T.t("Choose an image first."));
                 return;
             }
             Alert confirm = new Alert(Alert.AlertType.CONFIRMATION,
@@ -140,10 +142,10 @@ public final class DesktopView implements View {
         resultLabel.setWrapText(true);
 
         VBox box = new VBox(8,
-                row(new Label("Current wallpaper"), currentWallpaper),
-                row(new Label("Support"), new Label(PlatformInfo.note("wallpaper.set"))),
+                row(new Label(T.t("Current wallpaper")), currentWallpaper),
+                row(new Label(T.t("Support")), new Label(PlatformInfo.note("wallpaper.set"))),
                 row(choose, chosen),
-                row(new Label("Fit"), fit),
+                row(new Label(T.t("Fit")), fit),
                 new HBox(8, apply, refresh),
                 resultLabel);
         c.setBody(box);
@@ -151,17 +153,17 @@ public final class DesktopView implements View {
     }
 
     private Card rotationCard() {
-        Card c = new Card("AUTOMATIC ROTATION").withAccentBar();
-        Label note = new Label("Rotates through every image in a folder you pick, on a timer while the application is open.");
+        Card c = new Card(T.t("AUTOMATIC ROTATION")).withAccentBar();
+        Label note = new Label(T.t("Rotates through every image in a folder you pick, on a timer while the application is open."));
         note.getStyleClass().add("metric-note");
         note.setWrapText(true);
 
         Spinner<Integer> minutes = new Spinner<>(1, 1440, ctx.settings.getInt("desktop.wallpaper.rotation.minutes", 30));
         minutes.setPrefWidth(110);
-        CheckBox on = new CheckBox("Rotate wallpapers");
+        CheckBox on = new CheckBox(T.t("Rotate wallpapers"));
         on.setSelected(ctx.settings.getBool("desktop.wallpaper.rotation.enabled", false));
 
-        Button pickFolder = new Button("Choose folder...");
+        Button pickFolder = new Button(T.t("Choose folder..."));
         pickFolder.getStyleClass().add("ghost-button");
         Label folderLabel = new Label(ctx.settings.getString("desktop.wallpaper.rotation.folder", "No folder chosen"));
         folderLabel.getStyleClass().add("metric-note");
@@ -195,7 +197,7 @@ public final class DesktopView implements View {
             }
         });
 
-        VBox box = new VBox(8, note, on, row(new Label("Every"), minutes), row(pickFolder, folderLabel));
+        VBox box = new VBox(8, note, on, row(new Label(T.t("Every")), minutes), row(pickFolder, folderLabel));
         c.setBody(box);
         return c;
     }
@@ -233,7 +235,7 @@ public final class DesktopView implements View {
     }
 
     private Card widgetsCard() {
-        Card c = new Card("DESKTOP WIDGETS").withAccentBar();
+        Card c = new Card(T.t("DESKTOP WIDGETS")).withAccentBar();
         Label note = new Label("Widgets open as small always-on-top windows over your desktop. Drag them anywhere; positions are saved. "
                 + "They read the same live counters as the dashboard.");
         note.getStyleClass().add("metric-note");
@@ -272,7 +274,7 @@ public final class DesktopView implements View {
         widgetListRef = list;
         list.getChildren().clear();
         if (ctx.widgets.widgets().isEmpty()) {
-            Label l = new Label("No widgets yet.");
+            Label l = new Label(T.t("No widgets yet."));
             l.getStyleClass().add("metric-note");
             list.getChildren().add(l);
             return;
@@ -286,7 +288,7 @@ public final class DesktopView implements View {
             Button toggle = new Button(w.visible ? "Hide" : "Show");
             toggle.getStyleClass().add("ghost-button");
             toggle.setOnAction(e -> { ctx.widgets.toggle(w); refreshWidgets(); });
-            Button remove = new Button("Remove");
+            Button remove = new Button(T.t("Remove"));
             remove.getStyleClass().addAll("ghost-button", "danger-button");
             remove.setOnAction(e -> { ctx.widgets.remove(w); refreshWidgets(); });
             row.getChildren().addAll(name, toggle, remove);
@@ -299,7 +301,7 @@ public final class DesktopView implements View {
     }
 
     private Card unsupportedCard() {
-        Card c = new Card("NOT SUPPORTED ON THIS PLATFORM").withAccentBar();
+        Card c = new Card(T.t("NOT SUPPORTED ON THIS PLATFORM")).withAccentBar();
         VBox box = new VBox(6);
         String[][] items = {
                 {"Per-monitor wallpapers", "wallpaper.perMonitor"},
