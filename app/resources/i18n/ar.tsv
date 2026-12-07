@@ -50,3 +50,20 @@ The machine is working but nothing is critical.	الجهاز يعمل ولا ش�
 CPU, memory and storage all have headroom.	المعالج والذاكرة والتخزين جميعها في نطاق مريح.
 {0}  Uptime {1}, {2} processes running.	{0}  مدة التشغيل {1}، و{2} عملية قيد التشغيل.
 {0} / {1} threads	{0} / {1} مسار
+A restore point copies your settings and user themes so a bad change can be undone.	نقطة الاستعادة تنسخ إعداداتك وثيماتك المحفوظة، فيمكن التراجع عن أي تغيير سيئ.
+Create restore point	إنشاء نقطة استعادة
+DATA AND LOGS	البيانات والسجلات
+No restore points yet.	لا توجد نقاط استعادة بعد.
+Open data folder	فتح مجلد البيانات
+Open log folder	فتح مجلد السجلات
+PERFORMANCE AND APPEARANCE	الأداء والمظهر
+RESET	إعادة الضبط
+RESTORE POINTS	نقاط الاستعادة
+Reduce visual effects (disables glow and heavy shadows)	تقليل المؤثرات البصرية (يلغي التوهج والظلال الثقيلة)
+Reset settings to defaults	إعادة الإعدادات إلى الافتراضي
+Resets every setting to its default. Themes you saved and restore points are kept.	يعيد كل إعداد إلى قيمته الافتراضية. الثيمات التي حفظتها ونقاط الاستعادة تبقى.
+Restore	استعادة
+STARTUP AND TRAY	بدء التشغيل ومنطقة الإشعارات
+Safe mode (starts with reduced effects and no plugins)	الوضع الآمن (يبدأ بمؤثرات مخفّضة وبدون إضافات)
+Settings	الإعدادات
+Start DESKTOP STUDIO X when I sign in (opens in the notification area)	تشغيل DESKTOP STUDIO X عند تسجيل الدخول (يفتح في منطقة الإشعارات)

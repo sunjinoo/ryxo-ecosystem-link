@@ -1,5 +1,7 @@
 package com.dsx.ui.views;
 
+import com.dsx.i18n.T;
+
 import com.dsx.i18n.I18n;
 
 import com.dsx.core.*;
@@ -46,7 +48,7 @@ public final class SettingsView implements View {
     private void build() {
         built = true;
         VBox titles = new VBox(2);
-        Label t = new Label("Settings");
+        Label t = new Label(T.t("Settings"));
         t.getStyleClass().add("section-title");
         Label sub = new Label("Saved to " + AppPaths.settingsFile());
         sub.getStyleClass().add("section-sub");
@@ -89,7 +91,7 @@ public final class SettingsView implements View {
 
     /** Tray, close-to-tray and start with the system. Every control writes through and reports what it observed. */
     private Card startupCard() {
-        Card c = new Card("STARTUP AND TRAY").withAccentBar();
+        Card c = new Card(T.t("STARTUP AND TRAY")).withAccentBar();
 
         com.dsx.core.TrayService probe = new com.dsx.core.TrayService();
         boolean trayHere = probe.available();
@@ -114,7 +116,7 @@ public final class SettingsView implements View {
                     : "Closing the window now quits the app.");
         });
 
-        CheckBox autostart = new CheckBox("Start DESKTOP STUDIO X when I sign in (opens in the notification area)");
+        CheckBox autostart = new CheckBox(T.t("Start DESKTOP STUDIO X when I sign in (opens in the notification area)"));
         autostart.setSelected(com.dsx.core.Autostart.enabled());
         Label autostartNote = new Label();
         autostartNote.getStyleClass().add("metric-note");
@@ -141,9 +143,9 @@ public final class SettingsView implements View {
     }
 
     private Card performanceCard() {
-        Card c = new Card("PERFORMANCE AND APPEARANCE").withAccentBar();
+        Card c = new Card(T.t("PERFORMANCE AND APPEARANCE")).withAccentBar();
 
-        CheckBox effects = new CheckBox("Reduce visual effects (disables glow and heavy shadows)");
+        CheckBox effects = new CheckBox(T.t("Reduce visual effects (disables glow and heavy shadows)"));
         effects.setSelected(ctx.themeEngine.reduceEffects());
         effects.setOnAction(e -> {
             ctx.themeEngine.setReduceEffects(effects.isSelected());
@@ -152,7 +154,7 @@ public final class SettingsView implements View {
             shell.refreshThemeChips(ctx.themeEngine.current());
         });
 
-        CheckBox safe = new CheckBox("Safe mode (starts with reduced effects and no plugins)");
+        CheckBox safe = new CheckBox(T.t("Safe mode (starts with reduced effects and no plugins)"));
         safe.setSelected(ctx.settings.getBool("ui.safeMode", false));
         safe.setOnAction(e -> {
             ctx.settings.set("ui.safeMode", safe.isSelected());
@@ -181,7 +183,7 @@ public final class SettingsView implements View {
     }
 
     private Card storageCard() {
-        Card c = new Card("DATA AND LOGS").withAccentBar();
+        Card c = new Card(T.t("DATA AND LOGS")).withAccentBar();
         Label path = new Label(AppPaths.root().toString());
         path.getStyleClass().add("metric-note");
         path.setWrapText(true);
@@ -189,10 +191,10 @@ public final class SettingsView implements View {
         logPath.getStyleClass().add("metric-note");
         logPath.setWrapText(true);
 
-        Button openData = new Button("Open data folder");
+        Button openData = new Button(T.t("Open data folder"));
         openData.getStyleClass().add("ghost-button");
         openData.setOnAction(e -> openPath(AppPaths.root()));
-        Button openLogs = new Button("Open log folder");
+        Button openLogs = new Button(T.t("Open log folder"));
         openLogs.getStyleClass().add("ghost-button");
         openLogs.setOnAction(e -> openPath(AppPaths.logs()));
 
@@ -203,11 +205,11 @@ public final class SettingsView implements View {
     }
 
     private Card restoreCard() {
-        Card c = new Card("RESTORE POINTS").withAccentBar();
-        Label hint = new Label("A restore point copies your settings and user themes so a bad change can be undone.");
+        Card c = new Card(T.t("RESTORE POINTS")).withAccentBar();
+        Label hint = new Label(T.t("A restore point copies your settings and user themes so a bad change can be undone."));
         hint.getStyleClass().add("metric-note");
         hint.setWrapText(true);
-        Button create = new Button("Create restore point");
+        Button create = new Button(T.t("Create restore point"));
         create.getStyleClass().add("primary-button");
         create.setOnAction(e -> {
             try {
@@ -228,7 +230,7 @@ public final class SettingsView implements View {
         restoreList.getChildren().clear();
         List<BackupService.Point> points = BackupService.list();
         if (points.isEmpty()) {
-            Label l = new Label("No restore points yet.");
+            Label l = new Label(T.t("No restore points yet."));
             l.getStyleClass().add("metric-note");
             restoreList.getChildren().add(l);
             return;
@@ -238,7 +240,7 @@ public final class SettingsView implements View {
             row.setAlignment(Pos.CENTER_LEFT);
             Label l = new Label(p.describe());
             l.getStyleClass().add("metric-note");
-            Button restore = new Button("Restore");
+            Button restore = new Button(T.t("Restore"));
             restore.getStyleClass().add("ghost-button");
             restore.setOnAction(e -> {
                 boolean ok = BackupService.restore(p);
@@ -254,11 +256,11 @@ public final class SettingsView implements View {
     }
 
     private Card dangerCard() {
-        Card c = new Card("RESET").withAccentBar();
-        Label hint = new Label("Resets every setting to its default. Themes you saved and restore points are kept.");
+        Card c = new Card(T.t("RESET")).withAccentBar();
+        Label hint = new Label(T.t("Resets every setting to its default. Themes you saved and restore points are kept."));
         hint.getStyleClass().add("metric-note");
         hint.setWrapText(true);
-        Button reset = new Button("Reset settings to defaults");
+        Button reset = new Button(T.t("Reset settings to defaults"));
         reset.getStyleClass().addAll("ghost-button", "danger-button");
         reset.setOnAction(e -> {
             Alert a = new Alert(Alert.AlertType.CONFIRMATION,
