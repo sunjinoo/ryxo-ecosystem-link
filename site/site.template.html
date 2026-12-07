@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DESKTOP STUDIO X - Infinity Edition</title>
+<meta name="description" content="A Windows desktop customisation studio built in JavaFX: live system counters, complete interface skins, desktop widgets, a gaming mode, a rules engine and a plugin host.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="glow glow-a"></div>
+<div class="glow glow-b"></div>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-title">DESKTOP STUDIO X</span>
+    <span class="brand-sub">INFINITY EDITION</span>
+  </div>
+  <nav class="nav">
+    <a href="#skins">Skins</a>
+    <a href="#features">Features</a>
+    <a href="#compat">Compatibility</a>
+    <a href="#download">Download</a>
+    <a href="#sdk">Plugin SDK</a>
+  </nav>
+  <span class="version">v{{VERSION}}</span>
+</header>
+
+<main>
+  <section class="hero">
+    <p class="eyebrow">JAVA 17 + JAVAFX · WINDOWS FIRST · ONE CODEBASE</p>
+    <h1>One studio for the look, the readings and the behaviour of your desktop.</h1>
+    <p class="lede">
+      Live CPU, memory, storage and network counters read from the operating system.
+      Fourteen complete interface skins that change shape, type and density, not only colour.
+      Wallpaper control through the OS interface, always-on-top widgets, a gaming mode,
+      a rules engine and a plugin host that runs nothing before you approve it.
+    </p>
+    <div class="actions">
+      <a class="button primary" href="#download">Download status</a>
+      <a class="button" href="#compat">What each OS supports</a>
+    </div>
+    <p class="fineprint">
+      Every number on this page comes from the running application. Where the platform does not expose a value,
+      the application says so instead of showing a placeholder that looks like data.
+    </p>
+  </section>
+
+  <section id="skins">
+    <h2>Fourteen skins, not fourteen palettes</h2>
+    <p class="section-lede">
+      A skin carries surface treatment, corner geometry, border weight, shadow depth, card density and type family.
+      These three screenshots are the same application.
+    </p>
+    <div class="shots">
+      <figure>
+        <img src="assets/skin-terminal-mono.png" alt="Dashboard in the Terminal Mono skin: square corners, flat panels, monospaced type">
+        <figcaption><strong>Terminal Mono</strong> - 2px corners, no shadow, monospace, 10px card padding.</figcaption>
+      </figure>
+      <figure>
+        <img src="assets/skin-soft-bubble.png" alt="Dashboard in the Soft Bubble skin: 26px radius, pill navigation, violet radial glow">
+        <figcaption><strong>Soft Bubble</strong> - 26px corners, pill controls, violet radial backdrop, 20px padding.</figcaption>
+      </figure>
+      <figure>
+        <img src="assets/skin-porcelain-light.png" alt="Theme editor in the Porcelain Light skin: paper-white surfaces with hairline borders">
+        <figcaption><strong>Porcelain Light</strong> - outline surfaces, hairline borders, generous spacing.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section id="features">
+    <h2>What is in the build</h2>
+    <div class="grid">
+      <article class="card">
+        <h3>Live system dashboard</h3>
+        <p>OSHI counters sampled once a second: CPU load and per-core split, memory, storage, network throughput, uptime, process count.</p>
+        <p class="limit">GPU load is not shown because no portable API exposes it; the card names the adapter and says so. Temperature appears only when the firmware reports a sensor.</p>
+      </article>
+      <article class="card">
+        <h3>Skin engine</h3>
+        <p>Fourteen built-in skins plus a full editor. Applying one rewrites the stylesheet for every open window instantly, no restart.</p>
+        <p class="limit">Skins are stylesheet-driven, so a skin can change geometry and type but cannot re-arrange page content.</p>
+      </article>
+      <article class="card">
+        <h3>Desktop and wallpaper</h3>
+        <p>Wallpaper changes go through the system's own interface: SystemParametersInfo on Windows, gsettings on GNOME, osascript on macOS. Rotation runs while the app is open.</p>
+        <p class="limit">Per-monitor wallpapers, video wallpapers and taskbar/Start modification are listed as unsupported on platforms where they are not available, rather than half-working.</p>
+      </article>
+      <article class="card">
+        <h3>Widgets</h3>
+        <p>Frameless always-on-top windows: digital clock, calendar, CPU, memory, network, storage and notes. Positions persist across launches.</p>
+        <p class="limit">Widgets read the same counters as the dashboard; they do not add sensors of their own.</p>
+      </article>
+      <article class="card">
+        <h3>Gaming mode</h3>
+        <p>Reduces effects, hides widgets, closes the processes on your deny list, and restores everything when it ends.</p>
+        <p class="limit">Game and fullscreen detection use Windows APIs. On Linux and macOS those paths are disabled and labelled, not simulated. No FPS counter is claimed anywhere.</p>
+      </article>
+      <article class="card">
+        <h3>Automation</h3>
+        <p>Rules checked every 15 seconds against the clock, application launches, game detection and fullscreen state. Every rule shows a plain-language sentence describing what it will change before you save it.</p>
+        <p class="limit">System-state triggers are not implemented and are listed as such in the editor.</p>
+      </article>
+      <article class="card">
+        <h3>Plugin host</h3>
+        <p>A plugin is a folder with plugin.json and jars. The host scans it, shows the permissions it declares, and runs nothing until you approve it. Safe mode disables every plugin.</p>
+        <p class="limit">Plugins run in an isolated class loader with no elevation and no network rights granted by the host.</p>
+      </article>
+      <article class="card">
+        <h3>Assistant</h3>
+        <p>Connect your own OpenAI-compatible endpoint and key, or use the preset assistant built into the copy. The interface states which one is answering, at all times.</p>
+        <p class="limit">With no key stored the assistant is a rule-based preset, not a language model, and it says so on the page and in its first answer.</p>
+      </article>
+    </div>
+  </section>
+
+  <section id="compat">
+    <h2>Compatibility, stated honestly</h2>
+    <p class="section-lede">
+      Windows behaviour is written and compiles, but it has not been executed in this project's build environment.
+      Linux is where the build was run and verified. macOS paths are written and unverified.
+    </p>
+    <table class="matrix">
+      <thead>
+        <tr><th>Capability</th><th>Windows 10/11</th><th>Linux</th><th>macOS</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Live counters and charts</td><td class="ok">Supported</td><td class="ok">Verified</td><td class="warn">Written, unverified</td></tr>
+        <tr><td>Skin engine</td><td class="ok">Supported</td><td class="ok">Verified</td><td class="warn">Written, unverified</td></tr>
+        <tr><td>Wallpaper set and rotation</td><td class="ok">SystemParametersInfo</td><td class="ok">GNOME via gsettings</td><td class="warn">osascript, unverified</td></tr>
+        <tr><td>Always-on-top widgets</td><td class="ok">Supported</td><td class="ok">Verified</td><td class="warn">Written, unverified</td></tr>
+        <tr><td>Game detection</td><td class="ok">Supported</td><td class="off">Not supported, stated in UI</td><td class="off">Not supported, stated in UI</td></tr>
+        <tr><td>Fullscreen detection</td><td class="ok">Supported</td><td class="off">Not supported</td><td class="off">Not supported</td></tr>
+        <tr><td>Per-monitor wallpaper</td><td class="off">Not in this build</td><td class="off">Not in this build</td><td class="off">Not in this build</td></tr>
+        <tr><td>Video wallpaper</td><td class="off">Not in this build</td><td class="off">Not in this build</td><td class="off">Not in this build</td></tr>
+        <tr><td>Taskbar / Start modification</td><td class="warn">Planned, not built</td><td class="off">No equivalent</td><td class="off">No equivalent</td></tr>
+        <tr><td>GPU load</td><td class="off">Not exposed portably</td><td class="off">Not exposed portably</td><td class="off">Not exposed portably</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section id="download">
+    <h2>Download</h2>
+    <p class="section-lede">
+      This project has not published a signed installer. The table below is generated from the dist/ folder at build
+      time: it lists real files with their real SHA-256 sums, and says plainly when there are none.
+    </p>
+    <table class="matrix">
+      <thead><tr><th>File</th><th>Size</th><th>SHA-256</th></tr></thead>
+      <tbody>
+        {{ARTIFACTS}}
+      </tbody>
+    </table>
+    <h3>Build it yourself</h3>
+    <pre><code>git clone &lt;repository&gt;
+cd desktop-studio-x
+./build.sh                 # compiles app/build/desktop-studio-x.jar
+java -jar build/desktop-studio-x.jar</code></pre>
+    <p class="fineprint">
+      Requires JDK 17 and JavaFX 17. Packaging scripts for jlink images (Lite and Full per platform) live in
+      <code>packaging/</code>. No release date, download link or checksum appears on this page unless a file exists.
+    </p>
+  </section>
+
+  <section id="sdk">
+    <h2>Plugin SDK</h2>
+    <p class="section-lede">Implement one interface, declare what you need, ship a folder.</p>
+    <pre><code>public final class HelloPanel implements com.dsx.plugins.PluginApi {
+    public String id() { return "hello-panel"; }
+    public String name() { return "Hello Panel"; }
+    public String version() { return "1.0.0"; }
+    public List&lt;String&gt; permissions() { return List.of("metrics.read"); }
+    public Node panel(AppContext ctx) { ... }
+}</code></pre>
+    <p class="fineprint">
+      plugin.json carries id, name, version, mainClass, permissions and jars. A sample plugin lives in
+      <code>sdk/samples/hello-panel</code> and is loaded by the host in this build.
+    </p>
+  </section>
+</main>
+
+<footer>
+  <div>
+    <strong>DESKTOP STUDIO X</strong> v{{VERSION}} · commit <code>{{COMMIT}}</code> ({{COMMIT_DATE}}) · page generated {{BUILT}}
+  </div>
+  <div class="fineprint">
+    Built as a JavaFX application, not a native Win32 program, and stated as such in the application's About page.
+    Not affiliated with Microsoft or MSI; third-party themes are mentioned as inspiration only.
+  </div>
+</footer>
+</body>
+</html>

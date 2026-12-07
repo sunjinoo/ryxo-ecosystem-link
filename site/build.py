@@ -1,0 +1,76 @@
+#!/usr/bin/env python3
+"""Generates site/index.html from site/site.template.html.
+
+Nothing on this page is invented. The version and commit come from the repository, and the
+download table lists only files that actually exist in dist/ - with the SHA-256 computed here,
+from the bytes on disk. When dist/ is empty the page says so instead of offering a link.
+"""
+import hashlib
+import html
+import os
+import re
+import subprocess
+from datetime import datetime, timezone
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SITE = os.path.join(ROOT, "site")
+DIST = os.path.join(ROOT, "dist")
+
+
+def git(*args):
+    try:
+        return subprocess.check_output(["git", "-C", ROOT, *args], text=True).strip()
+    except Exception:
+        return "unknown"
+
+
+def version():
+    for path in (os.path.join(ROOT, "app", "version.txt"), os.path.join(ROOT, "VERSION")):
+        if os.path.exists(path):
+            return open(path, encoding="utf-8").read().strip()
+    return "unreleased"
+
+
+def sha256(path):
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def artifacts():
+    if not os.path.isdir(DIST):
+        return ('<tr><td colspan="3" class="empty">No installer has been produced yet. This build has not been '
+                'packaged or signed, so there is nothing to download and no checksum to publish.</td></tr>')
+    rows = []
+    for name in sorted(os.listdir(DIST)):
+        path = os.path.join(DIST, name)
+        if not os.path.isfile(path):
+            continue
+        size = os.path.getsize(path)
+        rows.append(
+            "<tr><td><code>{}</code></td><td>{} MB</td><td><code class=\"sum\">{}</code></td></tr>".format(
+                html.escape(name), f"{size / (1024 * 1024):.1f}", sha256(path)))
+    if not rows:
+        return ('<tr><td colspan="3" class="empty">No installer has been produced yet. This build has not been '
+                'packaged or signed, so there is nothing to download and no checksum to publish.</td></tr>')
+    return "\n".join(rows)
+
+
+def main():
+    template = open(os.path.join(SITE, "site.template.html"), encoding="utf-8").read()
+    commit = git("rev-parse", "--short", "HEAD")
+    date = git("log", "-1", "--format=%cd", "--date=format:%Y-%m-%d")
+    out = (template
+           .replace("{{VERSION}}", html.escape(version()))
+           .replace("{{COMMIT}}", html.escape(commit))
+           .replace("{{COMMIT_DATE}}", html.escape(date))
+           .replace("{{BUILT}}", datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"))
+           .replace("{{ARTIFACTS}}", artifacts()))
+    open(os.path.join(SITE, "index.html"), "w", encoding="utf-8").write(out)
+    print("wrote site/index.html for version {} at commit {}".format(version(), commit))
+
+
+if __name__ == "__main__":
+    main()
