@@ -1,5 +1,7 @@
 package com.dsx.ui.views;
 
+import com.dsx.i18n.T;
+
 import com.dsx.core.AppPaths;
 import com.dsx.core.Json;
 import com.dsx.core.Log;
@@ -51,7 +53,7 @@ public final class StudioView implements View {
     private final Canvas grid = new Canvas(CANVAS_W, CANVAS_H);
     private final VBox layers = new VBox(4);
     private final Label status = new Label();
-    private final ToggleButton snap = new ToggleButton("Snap to 8 px grid");
+    private final ToggleButton snap = new ToggleButton(T.t("Snap to 8 px grid"));
 
     private final List<El> elements = new ArrayList<>();
     private final Deque<String> undo = new ArrayDeque<>();
@@ -84,7 +86,7 @@ public final class StudioView implements View {
         built = true;
 
         VBox titles = new VBox(2);
-        Label t = new Label("Visual studio");
+        Label t = new Label(T.t("Visual studio"));
         t.getStyleClass().add("section-title");
         Label sub = new Label("Arrange overlay panels on a canvas, snap them to a grid, reorder layers, undo, and export the layout as JSON. "
                 + "This edits widget layouts for the desktop; it does not rearrange the application's own pages.");
@@ -93,7 +95,7 @@ public final class StudioView implements View {
         titles.getChildren().addAll(t, sub);
 
         // ---- palette
-        Card palette = new Card("ADD PANEL").withAccentBar();
+        Card palette = new Card(T.t("ADD PANEL")).withAccentBar();
         VBox adders = new VBox(6);
         for (String[] k : new String[][]{
                 {"clock", "Digital clock"}, {"cpu", "CPU gauge"}, {"memory", "Memory gauge"},
@@ -104,7 +106,7 @@ public final class StudioView implements View {
             b.setOnAction(e -> addElement(k[0], k[1]));
             adders.getChildren().add(b);
         }
-        Label note = new Label("Panels are layout placeholders. A panel becomes live when a widget of that kind is bound to it on the Desktop page.");
+        Label note = new Label(T.t("Panels are layout placeholders. A panel becomes live when a widget of that kind is bound to it on the Desktop page."));
         note.getStyleClass().add("metric-note");
         note.setWrapText(true);
         adders.getChildren().add(note);
@@ -113,19 +115,19 @@ public final class StudioView implements View {
         palette.setMinWidth(180);
 
         // ---- canvas
-        Card canvasCard = new Card("CANVAS").withAccentBar();
+        Card canvasCard = new Card(T.t("CANVAS")).withAccentBar();
         snap.setSelected(true);
         snap.getStyleClass().add("ghost-button");
-        Button undoBtn = new Button("Undo");
+        Button undoBtn = new Button(T.t("Undo"));
         undoBtn.getStyleClass().add("ghost-button");
         undoBtn.setOnAction(e -> doUndo());
-        Button redoBtn = new Button("Redo");
+        Button redoBtn = new Button(T.t("Redo"));
         redoBtn.getStyleClass().add("ghost-button");
         redoBtn.setOnAction(e -> doRedo());
-        Button clear = new Button("Clear");
+        Button clear = new Button(T.t("Clear"));
         clear.getStyleClass().add("danger-button");
         clear.setOnAction(e -> { pushUndo(); elements.clear(); selectedId = null; render(); });
-        Button export = new Button("Export JSON");
+        Button export = new Button(T.t("Export JSON"));
         export.getStyleClass().add("primary-button");
         export.setOnAction(e -> exportLayout());
         HBox tools = new HBox(8, snap, undoBtn, redoBtn, clear, export);
@@ -146,13 +148,13 @@ public final class StudioView implements View {
         canvasCard.setBody(canvasBody);
 
         // ---- layers
-        Card layerCard = new Card("LAYERS").withAccentBar();
+        Card layerCard = new Card(T.t("LAYERS")).withAccentBar();
         // compact arrow buttons: two worded buttons in a narrow card forced the title to wrap
-        Button forward = new Button("\u2191");
+        Button forward = new Button(T.t("\u2191"));
         forward.getStyleClass().add("ghost-button");
         forward.setTooltip(new javafx.scene.control.Tooltip("Move layer forward"));
         forward.setOnAction(e -> reorder(1));
-        Button back = new Button("\u2193");
+        Button back = new Button(T.t("\u2193"));
         back.getStyleClass().add("ghost-button");
         back.setTooltip(new javafx.scene.control.Tooltip("Move layer back"));
         back.setOnAction(e -> reorder(-1));
@@ -286,7 +288,7 @@ public final class StudioView implements View {
         // layer list, top-most first
         layers.getChildren().clear();
         if (elements.isEmpty()) {
-            Label l = new Label("No panels yet. Add one from the left.");
+            Label l = new Label(T.t("No panels yet. Add one from the left."));
             l.getStyleClass().add("metric-note");
             l.setWrapText(true);
             layers.getChildren().add(l);

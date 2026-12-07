@@ -67,3 +67,27 @@ STARTUP AND TRAY	بدء التشغيل ومنطقة الإشعارات
 Safe mode (starts with reduced effects and no plugins)	الوضع الآمن (يبدأ بمؤثرات مخفّضة وبدون إضافات)
 Settings	الإعدادات
 Start DESKTOP STUDIO X when I sign in (opens in the notification area)	تشغيل DESKTOP STUDIO X عند تسجيل الدخول (يفتح في منطقة الإشعارات)
+Apply to application	تطبيق على التطبيق
+Delete	حذف
+Edit	تعديل
+Every colour, font and corner radius is applied to the whole application instantly. Nothing needs a restart.	كل لون وخط ونصف قطر زاوية يُطبَّق على التطبيق بالكامل فوراً. لا حاجة لإعادة التشغيل.
+Export	تصدير
+Import	استيراد
+Performance mode: reduce visual effects and glow	وضع الأداء: تقليل المؤثرات البصرية والتوهج
+Save as theme	حفظ كثيم
+Search by name or identity	ابحث بالاسم أو الطابع
+Show more	عرض المزيد
+THEME EDITOR	محرر الثيمات
+THEME LIBRARY	مكتبة الثيمات
+Theme engine	محرك الثيمات
+ADD PANEL	إضافة لوحة
+CANVAS	مساحة العمل
+Clear	تفريغ
+Export JSON	تصدير JSON
+LAYERS	الطبقات
+No panels yet. Add one from the left.	لا توجد لوحات بعد. أضف لوحة من قائمة اللوحات.
+Panels are layout placeholders. A panel becomes live when a widget of that kind is bound to it on the Desktop page.	اللوحات عناصر تخطيط مؤقتة. تصبح اللوحة حيّة عندما يُربَط بها ويدجت من النوع نفسه في صفحة سطح المكتب.
+Redo	إعادة
+Snap to 8 px grid	الالتصاق بشبكة 8 بكسل
+Undo	تراجع
+Visual studio	الاستوديو المرئي

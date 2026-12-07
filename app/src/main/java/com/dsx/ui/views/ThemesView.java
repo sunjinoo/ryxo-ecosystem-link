@@ -1,5 +1,7 @@
 package com.dsx.ui.views;
 
+import com.dsx.i18n.T;
+
 import com.dsx.core.Log;
 import com.dsx.theme.Theme;
 import com.dsx.theme.Themes;
@@ -61,15 +63,15 @@ public final class ThemesView implements View {
         content.setPadding(new Insets(18, 20, 26, 20));
 
         VBox titles = new VBox(2);
-        Label t = new Label("Theme engine");
+        Label t = new Label(T.t("Theme engine"));
         t.getStyleClass().add("section-title");
-        Label sub = new Label("Every colour, font and corner radius is applied to the whole application instantly. Nothing needs a restart.");
+        Label sub = new Label(T.t("Every colour, font and corner radius is applied to the whole application instantly. Nothing needs a restart."));
         sub.getStyleClass().add("section-sub");
         titles.getChildren().addAll(t, sub);
 
         HBox perf = new HBox(10);
         perf.setAlignment(Pos.CENTER_LEFT);
-        CheckBox reduce = new CheckBox("Performance mode: reduce visual effects and glow");
+        CheckBox reduce = new CheckBox(T.t("Performance mode: reduce visual effects and glow"));
         reduce.setSelected(ctx.themeEngine.reduceEffects());
         reduce.setOnAction(e -> {
             ctx.themeEngine.setReduceEffects(reduce.isSelected());
@@ -83,7 +85,7 @@ public final class ThemesView implements View {
         scopeBox.getSelectionModel().selectFirst();
         targetBox.getItems().addAll("Every element", "taskbar", "files", "clock", "window-frame", "open-apps", "lock-screen");
         targetBox.getSelectionModel().selectFirst();
-        search.setPromptText("Search by name or identity");
+        search.setPromptText(T.t("Search by name or identity"));
         search.setPrefWidth(240);
         search.setMinWidth(160);
         scopeBox.setPrefWidth(150);
@@ -92,7 +94,7 @@ public final class ThemesView implements View {
         targetBox.setOnAction(e -> { limit = 48; refreshGallery(); });
         search.textProperty().addListener((o, a, b) -> { limit = 48; refreshGallery(); });
         countLabel.getStyleClass().add("metric-note");
-        Button more = new Button("Show more");
+        Button more = new Button(T.t("Show more"));
         more.getStyleClass().add("ghost-button");
         more.setOnAction(e -> { limit += 48; refreshGallery(); });
         HBox filterRow = new HBox(8, scopeBox, targetBox, search);
@@ -102,12 +104,12 @@ public final class ThemesView implements View {
         VBox filters = new VBox(6, filterRow, filterRow2);
 
         VBox left = new VBox(12);
-        Label galleryTitle = new Label("THEME LIBRARY");
+        Label galleryTitle = new Label(T.t("THEME LIBRARY"));
         galleryTitle.getStyleClass().add("card-title");
         left.getChildren().addAll(galleryTitle, filters, gallery);
         HBox.setHgrow(left, Priority.ALWAYS);
 
-        Card editorCard = new Card("THEME EDITOR").withAccentBar();
+        Card editorCard = new Card(T.t("THEME EDITOR")).withAccentBar();
         editorCard.setPrefWidth(400);
         editorCard.setMinWidth(400);
         editorCard.setBody(editor);
@@ -193,7 +195,7 @@ public final class ThemesView implements View {
             refreshGallery();
         });
 
-        Button edit = new Button("Edit");
+        Button edit = new Button(T.t("Edit"));
         edit.getStyleClass().add("ghost-button");
         edit.setOnAction(e -> { draft = th.copy(); draft.id = th.id + "-copy"; draft.name = th.name + " copy"; buildEditor(); });
 
@@ -265,7 +267,7 @@ public final class ThemesView implements View {
         Slider glow = new Slider(0, 1, draft.glow);
         glow.valueProperty().addListener((o, a, b) -> { draft.glow = b.doubleValue(); applyDraft(); });
 
-        Button applyNow = new Button("Apply to application");
+        Button applyNow = new Button(T.t("Apply to application"));
         applyNow.getStyleClass().add("primary-button");
         applyNow.setOnAction(e -> {
             ctx.themeEngine.apply(draft);
@@ -273,7 +275,7 @@ public final class ThemesView implements View {
             ctx.notifications.info("Theme applied", draft.name + " is now live across the whole application.");
         });
 
-        Button save = new Button("Save as theme");
+        Button save = new Button(T.t("Save as theme"));
         save.getStyleClass().add("ghost-button");
         save.setOnAction(e -> {
             if (draft.name == null || draft.name.isBlank()) draft.name = "My theme";
@@ -289,7 +291,7 @@ public final class ThemesView implements View {
             ctx.notifications.success("Theme saved", draft.name + " saved to your theme library.");
         });
 
-        Button export = new Button("Export");
+        Button export = new Button(T.t("Export"));
         export.getStyleClass().add("ghost-button");
         export.setOnAction(e -> {
             FileChooser fc = new FileChooser();
@@ -307,7 +309,7 @@ public final class ThemesView implements View {
             }
         });
 
-        Button importBtn = new Button("Import");
+        Button importBtn = new Button(T.t("Import"));
         importBtn.getStyleClass().add("ghost-button");
         importBtn.setOnAction(e -> {
             FileChooser fc = new FileChooser();
@@ -327,7 +329,7 @@ public final class ThemesView implements View {
             }
         });
 
-        Button delete = new Button("Delete");
+        Button delete = new Button(T.t("Delete"));
         delete.getStyleClass().addAll("ghost-button", "danger-button");
         delete.setOnAction(e -> {
             if (Themes.isBuiltIn(draft.id)) {
