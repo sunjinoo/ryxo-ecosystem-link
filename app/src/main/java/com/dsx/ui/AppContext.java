@@ -10,6 +10,7 @@ import com.dsx.plugins.PluginManager;
 import com.dsx.ai.Assistant;
 import com.dsx.tools.ClipboardStore;
 import com.dsx.tools.ClipboardWatcher;
+import com.dsx.appskin.AppSkinEngine;
 
 /** Single wiring point for the application's services. */
 public final class AppContext {
@@ -26,6 +27,7 @@ public final class AppContext {
     public final Assistant assistant;
     public final ClipboardStore clipboard;
     public final ClipboardWatcher clipboardWatcher;
+    public final AppSkinEngine appSkins;
 
     public AppContext(Settings settings) {
         this.settings = settings;
@@ -38,6 +40,7 @@ public final class AppContext {
         this.plugins = new PluginManager(settings, metrics, notifications);
         this.assistant = new Assistant(settings);
         this.clipboard = ClipboardStore.open();
+        this.appSkins = new AppSkinEngine();
         this.clipboardWatcher = new ClipboardWatcher(this.clipboard);
         this.clipboardWatcher.start();
     }

@@ -174,6 +174,29 @@ public final class SettingsView implements View {
             ctx.notifications.info("Safe mode " + (safe.isSelected() ? "on" : "off"), "Applies the next time the application starts.");
         });
 
+        Label skinLabel = new Label(T.t("Application skin"));
+        skinLabel.getStyleClass().add("metric-note");
+        javafx.scene.control.ComboBox<com.dsx.appskin.AppSkin> skins = new javafx.scene.control.ComboBox<>();
+        skins.getItems().addAll(com.dsx.appskin.AppSkins.all());
+        skins.setValue(ctx.appSkins.current());
+        skins.setMaxWidth(Double.MAX_VALUE);
+        skins.setCellFactory(v -> new javafx.scene.control.ListCell<>() {
+            @Override protected void updateItem(com.dsx.appskin.AppSkin s, boolean empty) {
+                super.updateItem(s, empty);
+                setText(empty || s == null ? null : T.t(s.name) + " - " + T.t(s.description));
+            }
+        });
+        skins.setButtonCell(skins.getCellFactory().call(null));
+        skins.setOnAction(e -> {
+            com.dsx.appskin.AppSkin chosen = skins.getValue();
+            if (chosen == null || chosen.id.equals(ctx.appSkins.current().id)) return;
+            if (ctx.appSkins.apply(chosen)) {
+                ctx.settings.set(com.dsx.theme.SkinMigration.KEY_SKIN, chosen.id);
+                ctx.settings.save();
+                ctx.notifications.info(T.t("Application skin changed"), chosen.name);
+            }
+        });
+
         Label intervalLabel = new Label();
         intervalLabel.getStyleClass().add("metric-note");
         Slider interval = new Slider(500, 5000, ctx.settings.getInt("metrics.intervalMs", 1000));
@@ -189,7 +212,7 @@ public final class SettingsView implements View {
             ctx.metrics.start(ms);
         });
 
-        VBox box = new VBox(10, effects, safe, intervalLabel, interval);
+        VBox box = new VBox(10, effects, safe, new Separator(), skinLabel, skins, intervalLabel, interval);
         c.setBody(box);
         return c;
     }

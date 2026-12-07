@@ -52,6 +52,7 @@ public final class SelfTest {
         ComponentApply();
         LauncherParsing();
         SkinMigrationPlan();
+        AppSkinCatalogue();
 
         System.out.println();
         System.out.println("passed: " + passed + "   failed: " + failures.size());
@@ -495,6 +496,46 @@ public final class SelfTest {
         reread.load();
         check("the migrated keys survive a reload", "neon-drift".equals(reread.getString("ui.desktopTheme", ""))
                 && "classic".equals(reread.getString("ui.skin", "")));
+    }
+
+    private static void AppSkinCatalogue() {
+        java.util.List<com.dsx.appskin.AppSkin> all = com.dsx.appskin.AppSkins.all();
+        check("the application has its own skins", all.size() >= 6);
+        java.util.Set<String> ids = new java.util.HashSet<>();
+        java.util.Set<String> palettes = new java.util.HashSet<>();
+        java.util.Set<String> shapes = new java.util.HashSet<>();
+        boolean cssOk = true;
+        for (com.dsx.appskin.AppSkin s : all) {
+            ids.add(s.id);
+            palettes.add(s.bg + s.surface + s.accent);
+            shapes.add(s.fontFamily + "/" + s.radius + "/" + s.fontSize);
+            String css = s.toCss();
+            if (css.isBlank() || !css.contains(s.accent) || !css.contains("-dsx-accent")) cssOk = false;
+        }
+        check("every application skin has a unique id", ids.size() == all.size());
+        check("no two application skins share a palette", palettes.size() == all.size());
+        check("the skins differ in more than colour - fonts, corners and sizes too", shapes.size() >= 4);
+        check("every skin produces a stylesheet that sets the interface accent", cssOk);
+
+        com.dsx.appskin.AppSkinEngine engine = new com.dsx.appskin.AppSkinEngine();
+        com.dsx.appskin.AppSkin before = engine.current();
+        check("a skin that is not in this build is refused and changes nothing",
+                !engine.apply("skin-that-does-not-exist") && engine.current() == before);
+        check("a skin that exists is applied", engine.apply("porcelain") && "porcelain".equals(engine.current().id));
+
+        // the two systems keep their own keys: one changes, the other does not
+        java.util.Map<String, Object> raw = new java.util.LinkedHashMap<>();
+        raw.put("ui.skin", "porcelain");
+        raw.put("ui.desktopTheme", "neon-drift");
+        check("the interface skin and the desktop theme are read from separate keys",
+                "porcelain".equals(com.dsx.theme.SkinMigration.skinFor(raw, "obsidian"))
+                        && "neon-drift".equals(com.dsx.theme.SkinMigration.desktopThemeFor(raw, "stealth-black")));
+        raw.put("ui.skin", "terminal");
+        check("changing the skin leaves the desktop theme untouched",
+                "neon-drift".equals(com.dsx.theme.SkinMigration.desktopThemeFor(raw, "stealth-black")));
+        raw.put("ui.desktopTheme", "aurora");
+        check("changing the desktop theme leaves the skin untouched",
+                "terminal".equals(com.dsx.theme.SkinMigration.skinFor(raw, "obsidian")));
     }
 
     private static void check(String what, boolean ok) {

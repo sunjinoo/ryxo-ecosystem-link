@@ -97,7 +97,20 @@ public final class DsxApp extends Application {
             settings.set("ui.theme", base == null ? "stealth-black" : String.valueOf(base));
             Log.warn("settings held a nested skin block; recovered the base skin " + base);
         }
-        String savedTheme = settings.getString("ui.theme", "stealth-black");
+        // one migration, once: the desktop keeps the theme it had, the interface gets its own skin, and
+        // the window says so rather than changing a selection behind the user's back
+        com.dsx.theme.SkinMigration.Result migrated =
+                com.dsx.theme.SkinMigration.applyTo(settings, com.dsx.appskin.AppSkins.defaultSkin().id);
+        if (migrated.needed && migrated.note != null) ctx.notice(migrated.note);
+
+        String savedSkin = com.dsx.theme.SkinMigration.skinFor(
+                com.dsx.theme.SkinMigration.flat(settings), com.dsx.appskin.AppSkins.defaultSkin().id);
+        if (!ctx.appSkins.apply(savedSkin)) {
+            ctx.notice(com.dsx.i18n.T.fmt("The saved interface skin ({0}) is not in this build, so the default skin is in use.", savedSkin));
+        }
+
+        String savedTheme = com.dsx.theme.SkinMigration.desktopThemeFor(
+                com.dsx.theme.SkinMigration.flat(settings), "stealth-black");
         if (!com.dsx.theme.Themes.exists(savedTheme)) {
             ctx.notice(com.dsx.i18n.T.fmt("The saved skin ({0}) is not in this build, so the default skin is in use.", savedTheme));
         }
@@ -126,6 +139,7 @@ public final class DsxApp extends Application {
         if (forcedView != null) { shell.setStartOverride(forcedView); shell.show(forcedView); }
         Scene scene = new Scene(shell, windowWidth, windowHeight);
         ctx.themeEngine.register(scene);
+        ctx.appSkins.register(scene);
         Theme t = ctx.themeEngine.current();
         shell.refreshThemeChips(t);
 

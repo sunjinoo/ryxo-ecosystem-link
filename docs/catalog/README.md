@@ -10,6 +10,21 @@ owner and come back as a new file.
 - names: 240 distinct English names; 239 distinct Arabic names
 - descriptions: one implementation concept per entry, naming palette, elements, layout and mood
 
+## The second file
+
+`RYXO-THEMES-241-270.md` arrived on 2026-12-08 as the owner's own definition of themes 241 to 270. Also stored
+byte for byte, also not edited here.
+
+- sha256: 24c971b73a06e70ab43f194682c4c61205110cc46e06d6566b58426e4d7b92a6
+- size: 15,909 bytes
+- entries: 30, numbered 241 to 270 without gaps, in nine categories (13 to 21)
+- names: 30 distinct Arabic and 30 distinct English names, none repeating a name in the first file
+- entry order is Arabic name first, then English name, the reverse of the first file, so the two are joined
+  on both names and never on position
+
+With this file the target becomes 300 desktop themes: the owner's 240, his 30, and 30 that I author as
+271 to 300. The 30 of mine are not written yet and will not be until the separation is verified.
+
 ## What this file governs
 
 The 240 entries keep their exact names in both languages and their described concepts. Nothing here is
