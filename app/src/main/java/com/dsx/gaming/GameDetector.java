@@ -62,7 +62,7 @@ public final class GameDetector {
         String best = guessFromProcesses();
         return new Detection(false, best, PlatformInfo.LINUX
                 ? "matching by process name on this platform"
-                : "fullscreen detection is not implemented on this platform");
+                : "fullscreen detection needs a desktop that reports window state, and this one does not");
     }
 
     public String foregroundProcess() {

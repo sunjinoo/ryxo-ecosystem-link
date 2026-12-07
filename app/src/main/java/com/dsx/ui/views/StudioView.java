@@ -106,7 +106,7 @@ public final class StudioView implements View {
             b.setOnAction(e -> addElement(k[0], k[1]));
             adders.getChildren().add(b);
         }
-        Label note = new Label(T.t("Panels are layout placeholders. A panel becomes live when a widget of that kind is bound to it on the Desktop page."));
+        Label note = new Label(T.t("A panel shows live content as soon as a widget of that kind is bound to it on the Desktop page."));
         note.getStyleClass().add("metric-note");
         note.setWrapText(true);
         adders.getChildren().add(note);

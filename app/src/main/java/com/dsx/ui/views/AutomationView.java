@@ -245,7 +245,7 @@ public final class AutomationView implements View {
                 {"Application launched", "supported where the OS reports a foreground process"},
                 {"Game detected", "depends on gaming mode detection, see that page"},
                 {"Fullscreen application", "Windows"},
-                {"System state changes", "not implemented - no rule fires on it, and it is listed here rather than offered in the editor"}
+                {"System state changes", "not available as a trigger; no rule can fire on it"}
         };
         for (String[] r : rows) {
             Label l = new Label(T.t(r[0]) + " - " + T.t(r[1]));

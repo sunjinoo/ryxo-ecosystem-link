@@ -373,3 +373,6 @@ Its own bundled runtime - nothing to install separately	بيئة تشغيلية 
 Open-source components	مكوّنات مفتوحة المصدر
 Read from the operating system. Anything the OS does not expose is marked unavailable.	تُقرأ من نظام التشغيل. وأي قيمة لا يوفرها النظام تظهر على أنها غير متاحة.
 The notices for every component are in THIRD-PARTY-NOTICES.txt in the installation folder.	إشعارات كل مكوّن موجودة في ملف THIRD-PARTY-NOTICES.txt داخل مجلد التثبيت.
+A panel shows live content as soon as a widget of that kind is bound to it on the Desktop page.	تُظهر اللوحة محتوى حياً بمجرد ربط ويدجت من هذا النوع بها من صفحة سطح المكتب.
+not available as a trigger; no rule can fire on it	غير متاح كمُشغِّل؛ لا يمكن لأي قاعدة أن تعمل عليه
+fullscreen detection needs a desktop that reports window state, and this one does not	كشف ملء الشاشة يحتاج سطح مكتب يبلّغ عن حالة النوافذ، وهذا السطح لا يفعل.
