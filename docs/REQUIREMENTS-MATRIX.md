@@ -94,3 +94,12 @@ Phases 1-8 followed in order, each built and run before the next.
 
 ## 18. Final delivery
 Source, build scripts, website, docs, SDK docs, compatibility matrix, release notes, legal templates - assembled at Phase 8.
+
+## Progress log
+- Phase 1 (d1914ba): shell, navigation, settings, logging, crash recovery + safe mode, live OSHI dashboard, eight-theme engine.
+- Phase 2 (fa108cf): theme library and editor, in-app scene snapshot capture for verification.
+- Phase 3a (d9522bc): wallpaper capability layer - SystemParametersInfo on Windows, gsettings on GNOME, osascript on macOS, honest refusals elsewhere.
+- Phase 3b (1301555): desktop widgets - clock, calendar, CPU/memory/network/storage monitors, notes, persisted positions.
+- Phase 4 (44a60e7): gaming mode - Windows fullscreen detection via JNA, profiles, graceful close with a protected-process deny list.
+- Phase 5a (befb054): automation engine - seven profiles, rule triggers, plain-language rule explanations.
+- Phase 5b (this commit): plugin API and host - manifest scan, per-plugin class loader, approval gate, safe-mode lockout, enable/disable/remove. UI wiring lands next.
