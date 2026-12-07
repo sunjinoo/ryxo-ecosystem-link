@@ -90,6 +90,7 @@ public final class DsxApp extends Application {
         stage.show();
 
         ctx.metrics.start(settings.getInt("metrics.intervalMs", 1000));
+        ctx.widgets.openAll();
         ctx.notifications.success("Application started", "Running on " + PlatformInfo.describe());
 
         if (settings.getBool("ui.safeMode", false)) {
@@ -148,6 +149,7 @@ public final class DsxApp extends Application {
         try {
             Log.info("shutting down");
             ctx.metrics.stop();
+            ctx.widgets.closeAll();
             ctx.settings.set("app.cleanExit", true);
             ctx.settings.save();
             Log.info("clean exit recorded");

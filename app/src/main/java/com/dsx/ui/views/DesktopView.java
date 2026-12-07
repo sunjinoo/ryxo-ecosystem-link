@@ -3,6 +3,8 @@ package com.dsx.ui.views;
 import com.dsx.core.Log;
 import com.dsx.core.PlatformInfo;
 import com.dsx.desktop.WallpaperService;
+import com.dsx.widgets.Widget;
+import com.dsx.widgets.WidgetKind;
 import com.dsx.ui.AppContext;
 import com.dsx.ui.Shell;
 import com.dsx.ui.View;
@@ -68,7 +70,7 @@ public final class DesktopView implements View {
         sub.getStyleClass().add("section-sub");
         sub.setWrapText(true);
         titles.getChildren().addAll(t, sub);
-        content.getChildren().addAll(titles, wallpaperCard(), rotationCard(), unsupportedCard());
+        content.getChildren().addAll(titles, wallpaperCard(), rotationCard(), widgetsCard(), unsupportedCard());
     }
 
     private Card wallpaperCard() {
@@ -228,6 +230,72 @@ public final class DesktopView implements View {
         rotation.setCycleCount(Timeline.INDEFINITE);
         rotation.play();
         ctx.notifications.info("Rotation started", images.size() + " wallpapers, every " + minutes + " minutes.");
+    }
+
+    private Card widgetsCard() {
+        Card c = new Card("DESKTOP WIDGETS").withAccentBar();
+        Label note = new Label("Widgets open as small always-on-top windows over your desktop. Drag them anywhere; positions are saved. "
+                + "They read the same live counters as the dashboard.");
+        note.getStyleClass().add("metric-note");
+        note.setWrapText(true);
+
+        FlowPane adders = new FlowPane(8, 8);
+        for (WidgetKind kind : WidgetKind.values()) {
+            Button b = new Button("+ " + kind.label);
+            b.getStyleClass().add("ghost-button");
+            b.setTooltip(new Tooltip(kind.description));
+            if (!kind.functional) b.setDisable(true);
+            b.setOnAction(e -> {
+                ctx.widgets.add(kind);
+                ctx.notifications.success(kind.label + " added", "A widget window opened. Drag it where you want it.");
+                refreshWidgets();
+            });
+            adders.getChildren().add(b);
+        }
+
+        VBox list = new VBox(6);
+        refreshWidgetList(list);
+
+        Label unavailable = new Label("Now playing and the audio visualiser are listed but disabled: this build does not read the OS media "
+                + "session or capture audio output, and it will not show invented track data.");
+        unavailable.getStyleClass().add("metric-note");
+        unavailable.setWrapText(true);
+
+        VBox box = new VBox(10, note, adders, list, unavailable);
+        c.setBody(box);
+        return c;
+    }
+
+    private VBox widgetListRef;
+
+    private void refreshWidgetList(VBox list) {
+        widgetListRef = list;
+        list.getChildren().clear();
+        if (ctx.widgets.widgets().isEmpty()) {
+            Label l = new Label("No widgets yet.");
+            l.getStyleClass().add("metric-note");
+            list.getChildren().add(l);
+            return;
+        }
+        for (Widget w : new ArrayList<>(ctx.widgets.widgets())) {
+            HBox row = new HBox(8);
+            row.setAlignment(Pos.CENTER_LEFT);
+            Label name = new Label(w.kind.label + "  (" + (int) w.x + ", " + (int) w.y + ")");
+            name.getStyleClass().add("metric-note");
+            name.setMinWidth(240);
+            Button toggle = new Button(w.visible ? "Hide" : "Show");
+            toggle.getStyleClass().add("ghost-button");
+            toggle.setOnAction(e -> { ctx.widgets.toggle(w); refreshWidgets(); });
+            Button remove = new Button("Remove");
+            remove.getStyleClass().addAll("ghost-button", "danger-button");
+            remove.setOnAction(e -> { ctx.widgets.remove(w); refreshWidgets(); });
+            row.getChildren().addAll(name, toggle, remove);
+            list.getChildren().add(row);
+        }
+    }
+
+    private void refreshWidgets() {
+        if (widgetListRef != null) refreshWidgetList(widgetListRef);
     }
 
     private Card unsupportedCard() {
