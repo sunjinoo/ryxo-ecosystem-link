@@ -51,6 +51,7 @@ public final class SelfTest {
         ClipboardHistory();
         ComponentApply();
         LauncherParsing();
+        SkinMigrationPlan();
 
         System.out.println();
         System.out.println("passed: " + passed + "   failed: " + failures.size());
@@ -456,6 +457,44 @@ public final class SelfTest {
                 com.dsx.launcher.LauncherIndex.search(found, "  ").size() == 2);
         check("launching nothing says so instead of doing nothing",
                 com.dsx.launcher.LauncherIndex.launch(null) != null);
+    }
+
+    private static void SkinMigrationPlan() throws Exception {
+        java.util.Map<String, Object> onlyOld = new java.util.LinkedHashMap<>();
+        onlyOld.put("ui.theme", "neon-drift");
+        com.dsx.theme.SkinMigration.Result r = com.dsx.theme.SkinMigration.plan(onlyOld, "classic");
+        check("a settings file with only the old theme keeps that theme on the desktop",
+                r.needed && "neon-drift".equals(r.desktopTheme));
+        check("the same file is given a skin, and the note names both", "classic".equals(r.skin)
+                && r.note.contains("neon-drift") && r.note.contains("classic"));
+
+        java.util.Map<String, Object> both = new java.util.LinkedHashMap<>();
+        both.put("ui.skin", "midnight");
+        both.put("ui.desktopTheme", "aurora");
+        com.dsx.theme.SkinMigration.Result r2 = com.dsx.theme.SkinMigration.plan(both, "classic");
+        check("a file that already has both keys is left alone",
+                !r2.needed && "midnight".equals(r2.skin) && "aurora".equals(r2.desktopTheme));
+
+        java.util.Map<String, Object> skinOnly = new java.util.LinkedHashMap<>();
+        skinOnly.put("ui.skin", "midnight");
+        com.dsx.theme.SkinMigration.Result r3 = com.dsx.theme.SkinMigration.plan(skinOnly, "classic");
+        check("a skin with no desktop theme recorded keeps the skin and says the desktop is unchanged",
+                r3.needed && "midnight".equals(r3.skin) && r3.note.toLowerCase().contains("desktop"));
+
+        Path dir = Files.createTempDirectory("ryxo-migrate");
+        Path file = dir.resolve("settings.json");
+        Files.write(file, "{\"ui\":{\"theme\":\"neon-drift\"}}".getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        Settings st = new Settings(file);
+        st.load();
+        com.dsx.theme.SkinMigration.applyTo(st, "classic");
+        check("applying the migration writes the new keys and leaves the old one in place",
+                "neon-drift".equals(st.getString("ui.desktopTheme", ""))
+                        && "classic".equals(st.getString("ui.skin", ""))
+                        && "neon-drift".equals(st.getString("ui.theme", "")));
+        Settings reread = new Settings(file);
+        reread.load();
+        check("the migrated keys survive a reload", "neon-drift".equals(reread.getString("ui.desktopTheme", ""))
+                && "classic".equals(reread.getString("ui.skin", "")));
     }
 
     private static void check(String what, boolean ok) {
