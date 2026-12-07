@@ -170,10 +170,24 @@ public final class ThemesView implements View {
         apply.getStyleClass().add(active ? "ghost-button" : "primary-button");
         apply.setDisable(active);
         apply.setOnAction(e -> {
-            ctx.themeEngine.apply(th);
-            ctx.settings.set("ui.theme", th.id);
-            ctx.settings.save();
-            shell.refreshThemeChips(th);
+            if ("component".equals(th.scope)) {
+                boolean ok = ctx.themeEngine.applyComponent(th);
+                if (ok) {
+                    ctx.settings.set("ui.theme", th.id);
+                    ctx.settings.set("ui.theme.base", ctx.themeEngine.base().id);
+                    ctx.settings.save();
+                    ctx.notifications.success("Component skin applied", th.name + " - " + th.effectSummary());
+                } else {
+                    ctx.notifications.warn("Not applied", th.effectSummary());
+                }
+            } else {
+                ctx.themeEngine.apply(th);
+                ctx.settings.set("ui.theme", th.id);
+                ctx.settings.set("ui.theme.base", th.id);
+                ctx.settings.save();
+                ctx.notifications.success("Skin applied", th.name + " - " + th.effectSummary());
+            }
+            shell.refreshThemeChips(ctx.themeEngine.current());
             draft = th.copy();
             buildEditor();
             refreshGallery();

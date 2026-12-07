@@ -122,8 +122,8 @@ def main():
         for j, (label, target) in enumerate(COMPONENTS):
             s = SHAPES[(i + j) % len(SHAPES)]
             p2 = list(p)
+            # swap only the two accent colours; the dark flag and the background colour stay put
             p2[9], p2[10] = p[10], p[9]
-            p2[1], p2[2] = p[2], p[1]
             skins.append(theme(
                 "comp-" + slug(p[0]) + "-" + slug(label),
                 p[0] + " " + label,

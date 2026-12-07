@@ -83,7 +83,18 @@ public final class DsxApp extends Application {
 
         ctx.themeEngine.setAppCss(cssUrl());
         ctx.themeEngine.setReduceEffects(settings.getBool("ui.reduceEffects", false));
-        ctx.themeEngine.apply(settings.getString("ui.theme", "stealth-black"));
+        String savedTheme = settings.getString("ui.theme", "stealth-black");
+        Theme savedBase = com.dsx.theme.Themes.byId(settings.getString("ui.theme.base", "stealth-black"));
+        if (!"component".equals(savedBase.scope)) ctx.themeEngine.apply(savedBase);
+        Theme restored = com.dsx.theme.Themes.byId(savedTheme);
+        if ("component".equals(restored.scope)) {
+            if (!ctx.themeEngine.applyComponent(restored)) {
+                Log.warn("saved component skin " + restored.id + " has no surface here; base skin kept");
+            }
+        } else {
+            ctx.themeEngine.apply(restored);
+            settings.set("ui.theme.base", restored.id);
+        }
 
         ctx.plugins.scan();
         ctx.plugins.loadEnabled();

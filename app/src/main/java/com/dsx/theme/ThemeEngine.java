@@ -18,9 +18,11 @@ public final class ThemeEngine {
     private final List<Scene> scenes = new ArrayList<>();
     private final List<Consumer<Theme>> listeners = new CopyOnWriteArrayList<>();
     private Theme current = Themes.byId("stealth-black");
+    private Theme base = Themes.byId("stealth-black");
     private boolean reduceEffects;
     private int generation;
     private String appCssUrl;
+    private String lastCss;   // exactly what was last applied, so a late scene gets the same skin
 
     public void setAppCss(String url) { this.appCssUrl = url; }
 
@@ -42,10 +44,21 @@ public final class ThemeEngine {
 
     public void apply(String themeId) { apply(Themes.byId(themeId)); }
 
+    public Theme base() { return base; }
+
+    /**
+     * The skin whose colours should be painted by code that draws (charts, sparklines, gauges). When a component
+     * skin is active, that is the base skin: the component only owns the one element it names.
+     */
+    public Theme paint() { return "component".equals(current.scope) ? base : current; }
+
     public void apply(Theme t) {
+        if ("component".equals(t.scope)) { applyComponent(t); return; }
+        base = t;
         current = t;
         generation++;
-        Path css = writeCss(t);
+        lastCss = t.toCss(reduceEffects);
+        Path css = writeCss(lastCss);
         for (Scene s : scenes) {
             if (css != null) attach(s, css);
         }
@@ -55,8 +68,30 @@ public final class ThemeEngine {
         }
     }
 
+    /**
+     * Applies a component skin: the base skin is regenerated in full, then the component's own CSS is appended,
+     * scoped to the one element it names. Returns false when this application has no surface for its target.
+     */
+    public boolean applyComponent(Theme comp) {
+        String sel = Theme.selectorFor(comp.target);
+        if (sel == null) {
+            Log.warn("component skin " + comp.id + " targets '" + comp.target + "', which this application has no surface for");
+            return false;
+        }
+        current = comp;
+        generation++;
+        lastCss = base.toCss(reduceEffects) + "\n" + comp.scopedCss(sel);
+        Path file = writeCss(lastCss);
+        for (Scene s : scenes) if (file != null) attach(s, file);
+        Log.info("component skin applied: " + comp.id + " -> " + sel + " over base " + base.id);
+        for (Consumer<Theme> c : listeners) {
+            try { c.accept(comp); } catch (Exception e) { Log.error("theme listener failed", e); }
+        }
+        return true;
+    }
+
     private void applyTo(Scene s) {
-        Path css = writeCss(current);
+        Path css = writeCss(lastCss != null ? lastCss : current.toCss(reduceEffects));
         if (css != null) attach(s, css);
     }
 
@@ -71,13 +106,15 @@ public final class ThemeEngine {
         else Platform.runLater(r);
     }
 
-    private Path writeCss(Theme t) {
+    private Path writeCss(Theme t) { return writeCss(t.toCss(reduceEffects)); }
+
+    private Path writeCss(String content) {
         try {
             Path dir = AppPaths.runtimeDir();
             Files.createDirectories(dir);
             // a new file name each generation so JavaFX cannot serve a cached stylesheet
             Path f = dir.resolve("theme-" + generation + ".css");
-            Files.write(f, t.toCss(reduceEffects).getBytes(StandardCharsets.UTF_8));
+            Files.write(f, content.getBytes(StandardCharsets.UTF_8));
             if (generation > 3) {
                 try { Files.deleteIfExists(dir.resolve("theme-" + (generation - 3) + ".css")); } catch (Exception ignored) { }
             }

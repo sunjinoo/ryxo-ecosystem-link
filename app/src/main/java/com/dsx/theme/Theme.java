@@ -52,6 +52,53 @@ public final class Theme {
     public String scope = "comprehensive";
     public String target = "everything";
 
+
+    /**
+     * CSS for a component skin: only the element it names changes, and only the properties that element owns.
+     * Everything else keeps the base skin, which is what "component" means. Returns null when this application
+     * has no surface for that target, so the caller can say so instead of restyling the whole app by accident.
+     */
+    public String scopedCss(String selector) {
+        if (selector == null || selector.isBlank()) return null;
+        StringBuilder b = new StringBuilder();
+        b.append("/* component skin ").append(id).append(" -> ").append(target).append(" (").append(selector).append(") */\n");
+        b.append(selector).append(" {\n");
+        b.append("  -fx-background-color: ").append(bgStyle.equals("solid") ? surface : rgba(surface, dark ? 0.86 : 0.94)).append(";\n");
+        b.append("  -fx-border-color: ").append(border).append(";\n");
+        b.append("  -fx-border-width: ").append(fmt(borderWidth)).append("px;\n");
+        b.append("  -fx-background-radius: ").append(fmt(radius)).append("px;\n");
+        b.append("  -fx-border-radius: ").append(fmt(radius)).append("px;\n");
+        b.append("}\n");
+        b.append(selector).append(" .label { -fx-text-fill: ").append(text).append("; }\n");
+        b.append(selector).append(" .card-title { -fx-text-fill: ").append(text).append("; }\n");
+        b.append(selector).append(" .card-subtitle, ").append(selector).append(" .metric-note { -fx-text-fill: ").append(textDim).append("; }\n");
+        b.append(selector).append(" .chip { -fx-background-color: ").append(rgba(accent, 0.22)).append("; -fx-text-fill: ").append(accent2).append("; -fx-background-radius: ").append(fmt(chipRadius)).append("px; }\n");
+        b.append(selector).append(" .nav-btn:selected { -fx-background-color: ").append(rgba(accent, 0.26)).append("; -fx-text-fill: ").append(text).append("; }\n");
+        b.append(selector).append(" .nav-btn:hover { -fx-background-color: ").append(rgba(surfaceAlt, 0.9)).append("; }\n");
+        b.append(selector).append(" .nav-icon { -fx-text-fill: ").append(accent).append("; }\n");
+        b.append(selector).append(" .nav-section { -fx-text-fill: ").append(textDim).append("; }\n");
+        return b.toString();
+    }
+
+    /** The element in this application that a component skin's target maps to, or null when there is none. */
+    public static String selectorFor(String target) {
+        if (target == null) return null;
+        switch (target) {
+            case "taskbar": return ".nav-rail";
+            case "clock": return ".topbar";
+            case "window-frame": return ".card";
+            default: return null;   // files, open-apps, lock-screen: no such surface in this application yet
+        }
+    }
+
+    /** Plain-language statement of what applying this skin will change. */
+    public String effectSummary() {
+        if (!"component".equals(scope)) return "Changes the whole interface.";
+        String sel = selectorFor(target);
+        if (sel == null) return "This application has no " + target.replace('-', ' ') + " surface yet, so this skin cannot be applied here.";
+        return "Changes the " + target.replace('-', ' ') + " only (" + sel + "); the rest keeps the current skin.";
+    }
+
     public Theme copy() {
         Theme t = new Theme();
         t.id = id; t.name = name; t.description = description; t.dark = dark;

@@ -96,7 +96,7 @@ public final class DashboardView implements View {
         render(ctx.metrics.latest());
         renderActivity();
         renderNotes();
-        applyThemeColours(ctx.themeEngine.current());
+        applyThemeColours(ctx.themeEngine.paint());
     }
 
     private void build() {
@@ -192,7 +192,7 @@ public final class DashboardView implements View {
             if (hidden.contains(k)) continue;
             grid.getChildren().add(cards.get(k));
         }
-        Theme t = ctx.themeEngine.current();
+        Theme t = ctx.themeEngine.paint();
         cpuSpark.setLineColor(Color.web(t.accent));
         ramSpark.setLineColor(Color.web(t.accent2));
         diskSpark.setLineColor(Color.web(t.warn));
