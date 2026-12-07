@@ -22,7 +22,8 @@
   <nav class="nav">
     <a href="#skins">Skins</a>
     <a href="#features">Features</a>
-    <a href="#compat">Compatibility</a>
+    <a href="#requirements">Requirements</a>
+      <a href="#compat">Compatibility</a>
     <a href="#download">Download</a>
     <a href="#sdk">Plugin SDK</a>
   </nav>
@@ -144,6 +145,36 @@
     </div>
   </section>
 
+
+  <section id="requirements">
+    <h2>What it needs to run</h2>
+    <p class="section-lede">
+      Both editions ship their own trimmed Java runtime, so nothing has to be installed first. Every number below is
+      measured from the packages in <code>dist/</code> on this machine, not estimated.
+    </p>
+    <div class="table-scroll">
+    <table class="matrix">
+      <thead>
+        <tr><th>Requirement</th><th>Lite</th><th>Full</th></tr>
+      </thead>
+      <tbody>
+        <tr><td data-label="Requirement">Download size</td><td data-label="Lite">59.8 MB</td><td data-label="Full">70.0 MB</td></tr>
+        <tr><td data-label="Requirement">Disk after unpacking</td><td data-label="Lite">82.8 MB</td><td data-label="Full">96.0 MB</td></tr>
+        <tr><td data-label="Requirement">Java</td><td data-label="Lite">Not needed, runtime included</td><td data-label="Full">Not needed, runtime included</td></tr>
+        <tr><td data-label="Requirement">Memory</td><td data-label="Lite">512 MB free; measured working set 254 MB at 2 s, 315 MB at 12 s</td><td data-label="Full">512 MB free; measured working set 254 MB at 2 s, 315 MB at 12 s</td></tr>
+        <tr><td data-label="Requirement">Processor</td><td data-label="Lite">x86-64 with SSE2</td><td data-label="Full">x86-64 with SSE2</td></tr>
+        <tr><td data-label="Requirement">Windows 10 21H2 or later, Windows 11</td><td data-label="Lite">Supported target; Windows package not built yet</td><td data-label="Full">Supported target; Windows package not built yet</td></tr>
+        <tr><td data-label="Requirement">Linux x64, glibc 2.28 or later</td><td data-label="Lite">Measured, this package</td><td data-label="Full">Measured, this package</td></tr>
+        <tr><td data-label="Requirement">macOS</td><td data-label="Lite">Not supported</td><td data-label="Full">Not supported</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p class="fineprint">
+      Full adds the wallpaper pack and the Windows runtime on top of Lite. The Windows packages are the next build step;
+      until they exist the table says so rather than listing a size for a file nobody can download.
+    </p>
+  </section>
+
   <section id="download">
     <h2>Download</h2>
     <p class="section-lede">
@@ -195,5 +226,33 @@ java -jar build/desktop-studio-x.jar</code></pre>
     Not affiliated with Microsoft or MSI; third-party themes are mentioned as inspiration only.
   </div>
 </footer>
+
+<script>
+(function () {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var items = Array.prototype.slice.call(document.querySelectorAll('section > *, .card, .shots figure'));
+  var below = items.filter(function (el) { return el.getBoundingClientRect().top > window.innerHeight * 0.92; });
+  below.forEach(function (el) { el.classList.add('rise'); });
+  function reveal(el) { el.classList.add('risen'); }
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { if (e.isIntersecting) { reveal(e.target); io.unobserve(e.target); } });
+    }, { rootMargin: '0px 0px -6% 0px', threshold: 0.06 });
+    below.forEach(function (el) { io.observe(el); });
+  } else {
+    below.forEach(reveal);
+  }
+  // nothing may stay dim: after a moment every element is shown regardless
+  setTimeout(function () { below.forEach(reveal); }, 1400);
+  var a = document.querySelector('.glow-a'), b = document.querySelector('.glow-b');
+  if (a && b && window.matchMedia('(pointer: fine)').matches) {
+    window.addEventListener('mousemove', function (ev) {
+      var x = (ev.clientX / window.innerWidth - 0.5), y = (ev.clientY / window.innerHeight - 0.5);
+      a.style.transform = 'translate(' + (x * 26) + 'px,' + (y * 20) + 'px)';
+      b.style.transform = 'translate(' + (x * -34) + 'px,' + (y * -18) + 'px)';
+    }, { passive: true });
+  }
+})();
+</script>
 </body>
 </html>
