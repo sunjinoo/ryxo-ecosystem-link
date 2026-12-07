@@ -6,6 +6,8 @@ import com.dsx.core.Json;
 import com.dsx.core.PlatformInfo;
 import com.dsx.core.Settings;
 import com.dsx.platform.Platforms;
+import com.dsx.core.Profile;
+import com.dsx.profiles.ProfileStore;
 import com.dsx.theme.SkinPack;
 import com.dsx.theme.Theme;
 
@@ -39,6 +41,7 @@ public final class SelfTest {
         RuleRoundTrip();
         PlatformSelection();
         AutostartRoundTrip();
+        ProfileRoundTrip();
 
         System.out.println();
         System.out.println("passed: " + passed + "   failed: " + failures.size());
@@ -181,6 +184,45 @@ public final class SelfTest {
             Files.createDirectories(entry.getParent());
             Files.write(entry, before);
         }
+    }
+
+    private static void ProfileRoundTrip() throws Exception {
+        Profile p = new Profile();
+        p.name = "Self test profile";
+        p.themeId = "midnight-purple";
+        p.themeScope = "skin";
+        p.reduceEffects = true;
+        p.language = "ar";
+        p.wallpaper = "/tmp/does-not-matter.png";
+        p.wallpaperFit = "fill";
+        java.util.Map<String, Object> w = new LinkedHashMap<>();
+        w.put("id", "clock-selftest");
+        w.put("kind", "CLOCK");
+        w.put("x", 200.0); w.put("y", 180.0); w.put("w", 240.0); w.put("h", 110.0);
+        p.widgets.add(w);
+        p.rulesEnabled.put("rule-selftest", Boolean.TRUE);
+
+        Path file = ProfileStore.save(p);
+        check("profile file written", file != null && Files.isRegularFile(file));
+        boolean listed = ProfileStore.list().stream().anyMatch(x -> p.id.equals(x.id));
+        check("profile appears in the store list", listed);
+
+        Profile back = ProfileStore.list().stream().filter(x -> p.id.equals(x.id)).findFirst().orElse(null);
+        check("profile keeps its theme reference", back != null && "midnight-purple".equals(back.themeId));
+        check("profile keeps its widgets", back != null && back.widgets.size() == 1
+                && "CLOCK".equals(String.valueOf(back.widgets.get(0).get("kind"))));
+        check("profile keeps rule switches", back != null && Boolean.TRUE.equals(back.rulesEnabled.get("rule-selftest")));
+        check("profile describes itself in words", back != null && back.describe().contains("midnight-purple"));
+
+        Path exported = Files.createTempFile("ryxo-profile-export", ".json");
+        ProfileStore.exportTo(p, exported);
+        check("profile exports to a chosen file", Files.size(exported) > 0);
+        Profile imported = ProfileStore.importFrom(exported);
+        check("imported profile gets a new id", !p.id.equals(imported.id));
+        check("imported profile keeps its name", p.name.equals(imported.name));
+        Files.deleteIfExists(exported);
+
+        check("profile deletes from disk", ProfileStore.delete(p) && !Files.exists(ProfileStore.file(p)));
     }
 
     // ---- harness ------------------------------------------------------------------------------

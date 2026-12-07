@@ -425,3 +425,21 @@ Icon Shapes	أشكال الأيقونات
 Desktop area	منطقة سطح المكتب
 Folders	المجلدات
 Taskbar at the bottom	شريط المهام بالأسفل
+Profiles	الملفات الجاهزة
+A profile remembers the whole desktop: the theme, the widgets and where they sit, the wallpaper, the language, the effects setting and which rules are on. Applying one puts all of it back.	الملف الجاهز يتذكر سطح المكتب بالكامل: الثيم، الودجات وأماكنها، الخلفية، اللغة، إعداد التأثيرات، والقواعد التي تعمل. تطبيقه يعيد كل ذلك.
+SAVED PROFILES	الملفات الجاهزة المحفوظة
+SAVE THE CURRENT DESKTOP	احفظ سطح المكتب الحالي
+Profile name	اسم الملف
+Save as profile	احفظ كملف جاهز
+It records the state as it is now. Changing the desktop afterwards does not change the profile until you update it.	يسجل الحالة الحالية. أي تغيير بعد ذلك لا يغيّر الملف حتى تحدّثه.
+IMPORT AND EXPORT	الاستيراد والتصدير
+Import a profile file	استورد ملفًا جاهزًا
+Choose a profile file	اختر ملفًا جاهزًا
+A profile is a JSON file in the application's data folder. Export copies it somewhere else; import adds a copy under a new id so it cannot overwrite an existing profile.	الملف الجاهز ملف JSON داخل مجلد بيانات التطبيق. التصدير ينسخه إلى مكان آخر، والاستيراد يضيف نسخة بمعرّف جديد حتى لا يستبدل ملفًا موجودًا.
+No profiles yet. Set the desktop the way you want it, then save it here.	لا توجد ملفات جاهزة بعد. اضبط سطح المكتب كما تريد ثم احفظه هنا.
+Update	تحديث
+Rename	إعادة تسمية
+Rename this profile	أعد تسمية هذا الملف
+Save a copy of this profile	احفظ نسخة من هذا الملف
+Delete this profile?	حذف هذا الملف؟
+ - the file is removed from disk. This does not change the desktop.	 - يُحذف الملف من القرص. هذا لا يغيّر سطح المكتب.

@@ -51,6 +51,7 @@ public final class Shell extends BorderPane {
         register(new DesktopView(ctx, this));
         register(new GamingView(ctx, this));
         register(new AutomationView(ctx, this));
+        register(new ProfilesView(ctx, this));
         register(new PluginsView(ctx, this));
         register(new AssistantView(ctx, this));
         register(new SystemView(ctx));
@@ -183,6 +184,7 @@ public final class Shell extends BorderPane {
         section("nav.system");
         navItem("gaming", "\u25B6", "nav.gaming");
         navItem("automation", "\u21BB", "nav.automation");
+        navItem("profiles", "\u25C9", "nav.profiles");
         navItem("plugins", "\u2B22", "nav.plugins");
         navItem("assistant", "\u2726", "nav.assistant");
         section("nav.info");

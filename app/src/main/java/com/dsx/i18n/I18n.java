@@ -54,6 +54,7 @@ public final class I18n {
         m.put("nav.desktop", "Desktop");
         m.put("nav.gaming", "Gaming Mode");
         m.put("nav.automation", "Automation");
+        m.put("nav.profiles", "Profiles");
         m.put("nav.plugins", "Plugins");
         m.put("nav.assistant", "AI Assistant");
         m.put("nav.systeminfo", "System Info");
@@ -75,6 +76,7 @@ public final class I18n {
         m.put("page.desktop.title", "Desktop customisation");
         m.put("page.gaming.title", "Gaming mode");
         m.put("page.automation.title", "Automation and profiles");
+        m.put("page.profiles.title", "Profiles");
         m.put("page.plugins.title", "Plugins");
         m.put("page.assistant.title", "AI assistant");
         m.put("page.system.title", "System information");
@@ -96,6 +98,7 @@ public final class I18n {
         m.put("nav.desktop", "سطح المكتب");
         m.put("nav.gaming", "وضع الألعاب");
         m.put("nav.automation", "الأتمتة");
+        m.put("nav.profiles", "الملفات الجاهزة");
         m.put("nav.plugins", "الإضافات");
         m.put("nav.assistant", "المساعد الذكي");
         m.put("nav.systeminfo", "معلومات النظام");

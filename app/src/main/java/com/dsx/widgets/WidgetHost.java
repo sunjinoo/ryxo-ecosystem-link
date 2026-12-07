@@ -84,6 +84,22 @@ public final class WidgetHost {
         save();
     }
 
+    /**
+     * Replaces every widget with the given set, closing the windows that are open.
+     * Used when a saved profile puts a different desktop back.
+     */
+    public void replaceAll(List<Widget> next) {
+        for (Stage s : new ArrayList<>(stages.values())) s.close();
+        stages.clear();
+        widgets.clear();
+        for (Widget w : next) {
+            if (w.id == null || w.id.isBlank()) w.id = w.kind.name().toLowerCase() + "-" + (System.currentTimeMillis() % 100000);
+            widgets.add(w);
+        }
+        save();
+        openAll();
+    }
+
     public void toggle(Widget w) {
         w.visible = !w.visible;
         save();
