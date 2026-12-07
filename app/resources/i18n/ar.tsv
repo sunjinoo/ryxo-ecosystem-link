@@ -367,3 +367,9 @@ Dismiss	إخفاء
 The saved skin ({0}) is not in this build, so the default skin is in use.	السمة المحفوظة ({0}) غير موجودة في هذا الإصدار، لذلك تُستخدم السمة الافتراضية.
 The saved page ({0}) is not in this build, so the dashboard is open.	الصفحة المحفوظة ({0}) غير موجودة في هذا الإصدار، لذلك تُفتح لوحة النظام.
 The saved language ({0}) is not in this build, so English is in use.	اللغة المحفوظة ({0}) غير موجودة في هذا الإصدار، لذلك تُستخدم الإنجليزية.
+Real counters sampled from this machine every {0}s	قراءات حقيقية من هذا الجهاز كل {0} ثانية
+Desktop application that carries its own runtime; not a native system binary.	برنامج سطح مكتب يحمل بيئته التشغيلية الخاصة؛ وليس ملفاً تنفيذياً أصلياً للنظام.
+Its own bundled runtime - nothing to install separately	بيئة تشغيلية مضمّنة داخل البرنامج، لا شيء يُثبَّت بشكل منفصل
+Open-source components	مكوّنات مفتوحة المصدر
+Read from the operating system. Anything the OS does not expose is marked unavailable.	تُقرأ من نظام التشغيل. وأي قيمة لا يوفرها النظام تظهر على أنها غير متاحة.
+The notices for every component are in THIRD-PARTY-NOTICES.txt in the installation folder.	إشعارات كل مكوّن موجودة في ملف THIRD-PARTY-NOTICES.txt داخل مجلد التثبيت.
