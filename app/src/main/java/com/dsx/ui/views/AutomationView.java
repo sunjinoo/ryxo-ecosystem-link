@@ -248,7 +248,7 @@ public final class AutomationView implements View {
                 {"System state changes", "not implemented - no rule fires on it, and it is listed here rather than offered in the editor"}
         };
         for (String[] r : rows) {
-            Label l = new Label(r[0] + " - " + r[1]);
+            Label l = new Label(T.t(r[0]) + " - " + T.t(r[1]));
             l.getStyleClass().add("metric-note");
             l.setWrapText(true);
             box.getChildren().add(l);

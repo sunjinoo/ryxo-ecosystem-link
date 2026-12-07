@@ -203,3 +203,13 @@ Time (HH:mm)	الوقت (HH:mm)
 Trigger	المُشغِّل
 Widgets	الويدجت
 process name, e.g. chrome	اسم العملية، مثل chrome
+Time of day	الوقت من اليوم
+fully supported - checked every 15 seconds	مدعوم بالكامل - يُفحص كل 15 ثانية
+Application launched	تشغيل تطبيق
+supported where the OS reports a foreground process	مدعوم حيث يبلّغ نظام التشغيل عن عملية في المقدمة
+Game detected	اكتشاف لعبة
+depends on gaming mode detection, see that page	يعتمد على اكتشاف وضع الألعاب، انظر تلك الصفحة
+Fullscreen application	تطبيق بملء الشاشة
+Windows	ويندوز
+System state changes	تغيّرات حالة النظام
+not implemented - no rule fires on it, and it is listed here rather than offered in the editor	غير مُنفَّذ - لا قاعدة تعمل عليه، وهو مذكور هنا بدل عرضه في المحرر
