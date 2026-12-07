@@ -27,22 +27,26 @@ which is what stops a row of cards reading as one picture in twelve colours.
 
 ## The eight compositions
 
-Each row lists: taskbar, desktop icons, window, extras.
+Each row lists: taskbar, desktop icons, window, extras. These lines describe what the renderer actually draws;
+where a line and a reference render disagree, the render is right and this text is wrong.
 
-1. Bottom bar, full width. Icons on the left, rounded tiles. One centred window with a title bar and three
-   window buttons. No dock, no widget.
-2. Bottom floating pill, centred, not full width. Icons on the right, circles. Main window offset left plus a
-   small dialog overlapping its lower right. No start menu.
-3. Left vertical rail. Icons on the right, circles. One maximised window with a three-tab strip across the top.
-4. Top bar with the clock at the right. Icons on the left, rounded tiles. One window offset right with a
-   second small dialog below it.
-5. Bottom bar. Icons on the left, circles. One frameless window: no title bar, its own sidebar of four rows and
-   an accent heading inside the window. A dock of six round icons sits above the bar.
-6. Top bar. Icons on the right, rounded tiles. One centred window with a title bar. No dock.
-7. Bottom bar, and the start menu is open over the lower left: a panel with a heading and an eight-tile grid.
-   Icons on the right, rounded tiles. One centred window behind the panel.
-8. Left vertical rail. Icons on the left, circles. One frameless window with a sidebar. A widget panel on the
-   upper right: a heading, an accent block, two dim lines.
+1. Bottom bar, full width. Icons on the left, circles (four of them). One centred window with a title bar and
+   three window buttons. No start menu, no dock, no widget.
+2. Bottom floating pill, centred, 55% of the width. Icons on the left, rounded tiles (five). Main window offset
+   left plus a small dialog overlapping its lower right. No start menu, no dock, no widget.
+3. Left vertical rail. Icons on the left, circles (six). One maximised window with a three-tab strip across the
+   top. No start menu, no dock, no widget.
+4. Top bar with the clock at the right. Icons on the left, rounded tiles (seven). One frameless window: no title
+   bar, its own sidebar of four rows with an accent heading, a heading bar, two dim lines, two cards and a large
+   accent block at the foot. No start menu, no dock, no widget.
+5. No taskbar at all. Icons on the right, circles (four). One centred window with a title bar. A dock of six
+   round icons along the bottom centre, the second accent and the fifth second-accent.
+6. Bottom bar, full width. Icons on the right, rounded tiles (five). Main window offset left plus a small dialog
+   overlapping its lower right. No start menu, no dock, no widget.
+7. Bottom floating pill, centred. Icons on the right, circles (six). One maximised window with a three-tab
+   strip, and the start menu is open over the lower left: a panel with a heading and an eight-tile grid.
+8. Left vertical rail. Icons on the right, rounded tiles (seven). One frameless window with its own sidebar. A
+   widget panel on the upper right: a heading, an accent block, two dim lines.
 
 ## Drawing recipe
 
