@@ -1,6 +1,7 @@
 package com.dsx.ui.views;
 
 import com.dsx.core.Log;
+import com.dsx.i18n.T;
 import com.dsx.core.Notifications;
 import com.dsx.core.PlatformInfo;
 import com.dsx.metrics.Snapshot;
@@ -32,20 +33,20 @@ public final class DashboardView implements View {
     private final VBox content = new VBox(14);
     private final FlowPane grid = new FlowPane(14, 14);
 
-    private final Label cpuValue = new Label("--");
-    private final Label cpuNote = new Label("");
-    private final Label gpuValue = new Label("--");
-    private final Label gpuNote = new Label("");
-    private final Label ramValue = new Label("--");
-    private final Label ramNote = new Label("");
-    private final Label diskValue = new Label("--");
-    private final Label diskNote = new Label("");
-    private final Label netValue = new Label("--");
-    private final Label netNote = new Label("");
-    private final Label tempValue = new Label("--");
-    private final Label tempNote = new Label("");
-    private final Label healthValue = new Label("--");
-    private final Label healthNote = new Label("");
+    private final Label cpuValue = new Label(T.t("--"));
+    private final Label cpuNote = new Label(T.t(""));
+    private final Label gpuValue = new Label(T.t("--"));
+    private final Label gpuNote = new Label(T.t(""));
+    private final Label ramValue = new Label(T.t("--"));
+    private final Label ramNote = new Label(T.t(""));
+    private final Label diskValue = new Label(T.t("--"));
+    private final Label diskNote = new Label(T.t(""));
+    private final Label netValue = new Label(T.t("--"));
+    private final Label netNote = new Label(T.t(""));
+    private final Label tempValue = new Label(T.t("--"));
+    private final Label tempNote = new Label(T.t(""));
+    private final Label healthValue = new Label(T.t("--"));
+    private final Label healthNote = new Label(T.t(""));
 
     private final ProgressBar ramBar = new ProgressBar(0);
     private final ProgressBar diskBar = new ProgressBar(0);
@@ -59,12 +60,12 @@ public final class DashboardView implements View {
 
     private final Sparkline chartCpu = new Sparkline(90);
     private final Sparkline chartRam = new Sparkline(90);
-    private final Label chartCpuNow = new Label("--");
-    private final Label chartRamNow = new Label("--");
+    private final Label chartCpuNow = new Label(T.t("--"));
+    private final Label chartRamNow = new Label(T.t("--"));
 
     private final VBox activityBox = new VBox(6);
     private final VBox notesBox = new VBox(6);
-    private final Label themeName = new Label("--");
+    private final Label themeName = new Label(T.t("--"));
     private final HBox swatches = new HBox(6);
 
     private boolean built;
@@ -105,14 +106,14 @@ public final class DashboardView implements View {
 
         HBox head = new HBox(12);
         VBox titles = new VBox(2);
-        Label t = new Label("System dashboard");
+        Label t = new Label(T.t("System dashboard"));
         t.getStyleClass().add("section-title");
         Label sub = new Label("Real counters sampled from this machine every " + (ctx.settings.getInt("metrics.intervalMs", 1000) / 1000.0) + "s via OSHI");
         sub.getStyleClass().add("section-sub");
         titles.getChildren().addAll(t, sub);
         Region sp = new Region();
         HBox.setHgrow(sp, Priority.ALWAYS);
-        Button customise = new Button("Customise cards");
+        Button customise = new Button(T.t("Customise cards"));
         customise.getStyleClass().add("ghost-button");
         customise.setOnAction(e -> openCustomise());
         head.setAlignment(Pos.CENTER_LEFT);
@@ -131,7 +132,7 @@ public final class DashboardView implements View {
         hero.setAlignment(Pos.CENTER_LEFT);
 
         VBox left = new VBox(2);
-        Label cap = new Label("SYSTEM HEALTH");
+        Label cap = new Label(T.t("SYSTEM HEALTH"));
         cap.getStyleClass().add("card-title");
         healthValue.getStyleClass().add("metric-value");
         healthNote.getStyleClass().add("metric-note");
@@ -143,7 +144,7 @@ public final class DashboardView implements View {
 
         VBox right = new VBox(2);
         right.setAlignment(Pos.CENTER_RIGHT);
-        Label osCap = new Label("PLATFORM");
+        Label osCap = new Label(T.t("PLATFORM"));
         osCap.getStyleClass().add("card-title");
         Label osVal = new Label(PlatformInfo.describe());
         osVal.getStyleClass().add("metric-small");
@@ -176,12 +177,12 @@ public final class DashboardView implements View {
     private void buildGrid() {
         grid.getChildren().clear();
         Map<String, Node> cards = new LinkedHashMap<>();
-        cards.put("cpu", metricCard("CPU USAGE", cpuValue, cpuNote, cpuSpark));
-        cards.put("gpu", metricCard("GRAPHICS", gpuValue, gpuNote, gpuSpark));
-        cards.put("ram", metricCard("MEMORY", ramValue, ramNote, ramSpark));
-        cards.put("storage", metricCard("STORAGE", diskValue, diskNote, diskSpark));
-        cards.put("network", metricCard("NETWORK", netValue, netNote, netSpark));
-        cards.put("temp", metricCard("TEMPERATURE", tempValue, tempNote, tempSpark));
+        cards.put("cpu", metricCard(T.t("CPU USAGE"), cpuValue, cpuNote, cpuSpark));
+        cards.put("gpu", metricCard(T.t("GRAPHICS"), gpuValue, gpuNote, gpuSpark));
+        cards.put("ram", metricCard(T.t("MEMORY"), ramValue, ramNote, ramSpark));
+        cards.put("storage", metricCard(T.t("STORAGE"), diskValue, diskNote, diskSpark));
+        cards.put("network", metricCard(T.t("NETWORK"), netValue, netNote, netSpark));
+        cards.put("temp", metricCard(T.t("TEMPERATURE"), tempValue, tempNote, tempSpark));
 
         List<Object> order = ctx.settings.getList("ui.dashboardOrder");
         List<Object> hidden = ctx.settings.getList("ui.dashboardHidden");
@@ -204,14 +205,14 @@ public final class DashboardView implements View {
     }
 
     private Card buildChartCard() {
-        Card c = new Card("PERFORMANCE, LAST 90 SECONDS").withAccentBar();
+        Card c = new Card(T.t("PERFORMANCE, LAST 90 SECONDS")).withAccentBar();
         chartCpuNow.getStyleClass().add("metric-small");
         chartRamNow.getStyleClass().add("metric-small");
-        Label cpuLab = new Label("CPU");
+        Label cpuLab = new Label(T.t("CPU"));
         cpuLab.getStyleClass().add("card-subtitle");
-        Label ramLab = new Label("Memory");
+        Label ramLab = new Label(T.t("Memory"));
         ramLab.getStyleClass().add("card-subtitle");
-        HBox legend = new HBox(8, cpuLab, chartCpuNow, new Label("   "), ramLab, chartRamNow);
+        HBox legend = new HBox(8, cpuLab, chartCpuNow, new Label(T.t("   ")), ramLab, chartRamNow);
         legend.setAlignment(Pos.CENTER_LEFT);
         c.headerRight(legend);
 
@@ -226,22 +227,22 @@ public final class DashboardView implements View {
     private Node buildBottomRow() {
         HBox row = new HBox(14);
 
-        Card theme = new Card("ACTIVE THEME").withAccentBar();
+        Card theme = new Card(T.t("ACTIVE THEME")).withAccentBar();
         themeName.getStyleClass().add("metric-small");
-        Button change = new Button("Open theme engine");
+        Button change = new Button(T.t("Open theme engine"));
         change.getStyleClass().add("ghost-button");
         change.setOnAction(e -> shell.show("themes"));
         VBox tb = new VBox(8, themeName, swatches, change);
         theme.setBody(tb);
         theme.setPrefWidth(330);
 
-        Card activity = new Card("RECENT ACTIVITY").withAccentBar();
+        Card activity = new Card(T.t("RECENT ACTIVITY")).withAccentBar();
         activityBox.setFillWidth(true);
         activity.setBody(activityBox);
         HBox.setHgrow(activity, Priority.ALWAYS);
 
-        Card notes = new Card("NOTIFICATIONS").withAccentBar();
-        Button clear = new Button("Mark read");
+        Card notes = new Card(T.t("NOTIFICATIONS")).withAccentBar();
+        Button clear = new Button(T.t("Mark read"));
         clear.getStyleClass().add("ghost-button");
         clear.setOnAction(e -> { ctx.notifications.markAllRead(); renderNotes(); });
         notes.headerRight(clear);
@@ -259,7 +260,7 @@ public final class DashboardView implements View {
         d.initOwner(shell.stage());
         VBox box = new VBox(10);
         box.setPadding(new Insets(16));
-        Label hint = new Label("Choose which cards appear on the dashboard.");
+        Label hint = new Label(T.t("Choose which cards appear on the dashboard."));
         hint.getStyleClass().add("section-sub");
         box.getChildren().add(hint);
         String[][] all = {{"cpu", "CPU usage"}, {"gpu", "Graphics"}, {"ram", "Memory"}, {"storage", "Storage"},
@@ -293,9 +294,9 @@ public final class DashboardView implements View {
         chartCpuNow.setText(fmt1(s.cpuLoad) + "%");
 
         if (s.gpuName == null) {
-            gpuValue.setText("Not detected");
+            gpuValue.setText(T.t("Not detected"));
             gpuValue.setStyle("-fx-font-size:15px;");
-            gpuNote.setText("No graphics adapter reported by the OS. GPU load is not available on this machine.");
+            gpuNote.setText(T.t("No graphics adapter reported by the OS. GPU load is not available on this machine."));
             gpuSpark.push(0);
         } else {
             gpuValue.setText(shorten(s.gpuName, 22));
@@ -321,7 +322,7 @@ public final class DashboardView implements View {
         netSpark.push(Math.min(100, s.netRxPerSec / (1024.0 * 1024.0) * 4));
 
         if (s.cpuTemp == null) {
-            tempValue.setText("Not available");
+            tempValue.setText(T.t("Not available"));
             tempValue.setStyle("-fx-font-size:15px;");
             tempNote.setText(PlatformInfo.capability("sensors.temperature") == PlatformInfo.Support.UNSUPPORTED
                     ? "This platform exposes no CPU temperature sensor to user programs."
@@ -330,7 +331,7 @@ public final class DashboardView implements View {
         } else {
             tempValue.setText(fmt1(s.cpuTemp) + " C");
             tempValue.setStyle("");
-            tempNote.setText("CPU package temperature from the system sensor");
+            tempNote.setText(T.t("CPU package temperature from the system sensor"));
             tempSpark.push(Math.min(100, s.cpuTemp));
         }
 
@@ -367,7 +368,7 @@ public final class DashboardView implements View {
             row.getChildren().addAll(time, msg);
             activityBox.getChildren().add(row);
         }
-        if (activityBox.getChildren().isEmpty()) activityBox.getChildren().add(new Label("No activity yet."));
+        if (activityBox.getChildren().isEmpty()) activityBox.getChildren().add(new Label(T.t("No activity yet.")));
     }
 
     private void renderNotes() {
@@ -386,7 +387,7 @@ public final class DashboardView implements View {
             notesBox.getChildren().add(b);
         }
         if (list.isEmpty()) {
-            Label l = new Label("Nothing to report.");
+            Label l = new Label(T.t("Nothing to report."));
             l.getStyleClass().add("metric-note");
             notesBox.getChildren().add(l);
         }

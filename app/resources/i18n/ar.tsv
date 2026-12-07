@@ -1,0 +1,28 @@
+# DESKTOP STUDIO X - Arabic translation table
+# English TAB Arabic. Key is the exact English source string; a missing entry shows the English.
+
+ACTIVE THEME	الثيم النشط
+CPU	المعالج
+Memory	الذاكرة
+System dashboard	لوحة النظام
+Choose which cards appear on the dashboard.	اختر البطاقات التي تظهر في لوحة النظام.
+Customise cards	تخصيص البطاقات
+Mark read	تحديد كمقروء
+NOTIFICATIONS	الإشعارات
+No activity yet.	لا يوجد نشاط بعد.
+Nothing to report.	لا شيء لعرضه.
+Open theme engine	فتح محرك الثيمات
+PERFORMANCE, LAST 90 SECONDS	الأداء خلال آخر 90 ثانية
+PLATFORM	المنصة
+RECENT ACTIVITY	النشاط الأخير
+SYSTEM HEALTH	صحة النظام
+CPU USAGE	استخدام المعالج
+GRAPHICS	الرسوميات
+NETWORK	الشبكة
+STORAGE	التخزين
+TEMPERATURE	الحرارة
+CPU package temperature from the system sensor	حرارة حزمة المعالج من مستشعر النظام
+No graphics adapter reported by the OS. GPU load is not available on this machine.	لم يبلّغ نظام التشغيل عن كرت رسوميات. حمل كرت الرسوميات غير متاح على هذا الجهاز.
+Not available	غير متاح
+Not detected	غير مكتشف
+Healthy	سليمة
