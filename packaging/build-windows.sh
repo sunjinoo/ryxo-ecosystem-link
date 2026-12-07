@@ -1,42 +1,90 @@
 #!/usr/bin/env bash
-# Builds the Windows image: jlink runtime from Windows jmods + the Windows JavaFX jars + a .bat launcher.
-# NOT RUN IN THIS PROJECT'S BUILD ENVIRONMENT. There is no Windows machine here, so this path is written and
-# unverified. It refuses to pretend: if the Windows jmods are not present it stops and says so.
+# Builds the Windows package: a Windows runtime image, the application, the Windows JavaFX modules,
+# a launcher and the notices, zipped so it runs from wherever it is unpacked.
+#
+# The runtime image is linked here, on Linux, from the Windows JDK's jmods. jlink does not run any
+# target code: it assembles an image out of the jmods you point it at, so the resulting runtime holds
+# the real Windows binaries (java.exe, javaw.exe, the DLLs). That is why this build is possible from
+# this machine at all.
+#
+# What this build cannot do here, and does not pretend to:
+#   - jpackage for Windows (an .exe or .msi) needs WiX and the Windows toolchain; it cannot run on Linux.
+#   - Nothing produced here has been started. There is no Windows machine in this environment, so every
+#     file below is compiled, assembled and inspected, not executed.
+#
+# WIN_JDK must point at an unpacked Windows x64 JDK 17 of the same version as the build JDK, because
+# jlink links a runtime from its jmods/ directory.
 set -euo pipefail
 cd "$(dirname "$0")/.."
+ROOT=$(pwd)
+JH="${JH:-$HOME/jdk/jdk-17.0.21.1+2}"
 WIN_JDK="${WIN_JDK:-}"
 JFX="${JFX:-$HOME/jfx}"
 LIBS="${LIBS:-$HOME/libs}"
-VERSION=$(cat app/version.txt | tr -d '\n')
+VERSION=$(cat app/version.txt 2>/dev/null | tr -d '\n')
+PKG_VERSION=2.0.0.1-infinity.1
 COMMIT=$(git rev-parse --short HEAD 2>/dev/null || echo unknown)
+DIST="$ROOT/dist"
 
 if [ -z "$WIN_JDK" ] || [ ! -d "$WIN_JDK/jmods" ]; then
   echo "Windows jmods not found."
-  echo "Set WIN_JDK to a Windows x64 JDK 17 installation (it must contain jmods/), then run again."
-  echo "Nothing was built. This is not a failure of the code path; it is a missing toolchain on this machine."
+  echo "Set WIN_JDK to an unpacked Windows x64 JDK 17 (it must contain jmods/), then run again."
+  echo "Nothing was built. That is a missing toolchain on this machine, not a failure of the code."
   exit 2
 fi
 
 ./build.sh
-MODS="java.base,java.desktop,java.logging,java.net.http,java.management,java.sql,java.naming,java.xml,java.prefs,java.scripting,jdk.crypto.ec,jdk.unsupported,jdk.zipfs,jdk.management,jdk.localedata"
-for profile in lite full; do
-  work="build/pack-win-$profile"
-  rm -rf "$work"; mkdir -p "$work/desktop-studio-x/lib" "$work/desktop-studio-x/bin"
-  "$WIN_JDK/bin/jlink" --add-modules "$MODS" --strip-debug --no-header-files --no-man-pages \
-      --compress=2 --output "$work/desktop-studio-x/runtime"
-  cp build/desktop-studio-x.jar "$work/desktop-studio-x/lib/"
-  cp "$LIBS"/*.jar "$work/desktop-studio-x/lib/"
+mkdir -p "$DIST"
+
+LITE_MODS="java.base,java.desktop,java.logging,java.net.http,java.management,java.sql,java.naming,java.xml,java.prefs,java.scripting,jdk.crypto.ec,jdk.unsupported,jdk.zipfs,jdk.management,jdk.localedata"
+FULL_MODS="$LITE_MODS,jdk.jshell,jdk.compiler,jdk.javadoc"
+
+build_profile() {
+  local profile="$1" mods="$2"
+  local work="$ROOT/build/pack-win-$profile"
+  rm -rf "$work"
+  mkdir -p "$work/lib" "$work/bin"
+
+  "$JH/bin/jlink" --module-path "$WIN_JDK/jmods" --add-modules "$mods" \
+      --strip-debug --no-header-files --no-man-pages --compress=2 --output "$work/runtime"
+
+  cp build/desktop-studio-x.jar "$work/lib/"
+  cp "$LIBS"/*.jar "$work/lib/"
   cp "$JFX"/javafx-base-17.0.13-win.jar "$JFX"/javafx-graphics-17.0.13-win.jar \
-     "$JFX"/javafx-controls-17.0.13-win.jar "$work/desktop-studio-x/lib/"
+     "$JFX"/javafx-controls-17.0.13-win.jar "$work/lib/"
   if [ "$profile" = "full" ]; then
-    cp "$JFX"/javafx-media-17.0.13-win.jar "$JFX"/javafx-web-17.0.13-win.jar "$work/desktop-studio-x/lib/" 2>/dev/null || true
+    cp "$JFX"/javafx-media-17.0.13-win.jar "$JFX"/javafx-web-17.0.13-win.jar "$work/lib/"
   fi
-  printf '@echo off\r\nsetlocal\r\nset HERE=%%~dp0..\r\n"%%HERE%%\\runtime\\bin\\java.exe" -cp "%%HERE%%\\lib\\*" com.dsx.ui.Main %%*\r\n' \
-      > "$work/desktop-studio-x/bin/desktop-studio-x.bat"
-  mkdir -p dist
-  out="dist/desktop-studio-x-$VERSION-win-x64-$profile.zip"
+  cp THIRD-PARTY-NOTICES.txt "$work/"
+  cp packaging/windows/README.txt "$work/README.txt"
+  cp packaging/windows/desktop-studio-x.bat "$work/bin/desktop-studio-x.bat"
+  cp packaging/windows/DESKTOP-STUDIO-X.cmd "$work/DESKTOP STUDIO X.cmd"
+
+  # the launcher, the diagnostics launcher and the README must carry Windows line endings
+  for f in "$work/bin/desktop-studio-x.bat" "$work/DESKTOP STUDIO X.cmd" "$work/README.txt"; do
+    python3 - "$f" <<'PY'
+import sys
+p = sys.argv[1]
+b = open(p, 'rb').read().replace(b'\r\n', b'\n').replace(b'\n', b'\r\n')
+open(p, 'wb').write(b)
+PY
+  done
+
+  local out="$DIST/desktop-studio-x-$PKG_VERSION-windows-x64-$profile.zip"
   rm -f "$out"
-  (cd "$work" && zip -qr "../../$out" desktop-studio-x)
-  sha256sum "$out" | awk '{print $1"  "$2}' >> dist/SHA256SUMS.txt
-  echo "packaged $out (not executed: no Windows machine in this environment)"
-done
+  # the tree sits at the root of the zip: the installer moves the unpacked folder straight into place
+  (cd "$work" && zip -qr "$out" .)
+  local size sha
+  size=$(stat -c %s "$out")
+  sha=$(sha256sum "$out" | awk '{print $1}')
+  echo "packaged $out ($size bytes, sha256 $sha)"
+  grep -v "windows-x64-$profile.zip" "$DIST/SHA256SUMS.txt" 2>/dev/null > "$DIST/SHA256SUMS.tmp" || true
+  { cat "$DIST/SHA256SUMS.tmp" 2>/dev/null || true; echo "$sha  $(basename "$out")"; } > "$DIST/SHA256SUMS.txt"
+  rm -f "$DIST/SHA256SUMS.tmp"
+}
+
+WANT="${1:-both}"
+[ "$WANT" = "both" ] || [ "$WANT" = "lite" ] || [ "$WANT" = "full" ] || { echo "usage: build-windows.sh [lite|full|both]"; exit 2; }
+[ "$WANT" = "full" ] || build_profile lite "$LITE_MODS"
+[ "$WANT" = "lite" ] || build_profile full "$FULL_MODS"
+echo "Windows packages built. None of them has been run: there is no Windows machine here."

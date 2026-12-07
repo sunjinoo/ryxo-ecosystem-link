@@ -10,6 +10,7 @@ setlocal EnableExtensions EnableDelayedExpansion
 
 rem --- identity and release -------------------------------------------------
 set "APPNAME=DESKTOP STUDIO X"
+rem The launcher is a .cmd: this build carries no compiled .exe of its own yet.
 set "EDITION=INFINITY EDITION"
 set "VERSION=2.0.0.1"
 set "PUBLISHER=Mohamed.A.F"
@@ -100,7 +101,7 @@ echo   %C_BOLD%Installing the %PKG_NAME%%C_OFF%
 echo   %C_DIM%Package : %PKG_FILE%%C_OFF%
 echo   %C_DIM%Target  : %INSTALL_DIR%%C_OFF%
 echo.
-if exist "%INSTALL_DIR%\%APPNAME%.exe" (
+if exist "%INSTALL_DIR%\%APPNAME%.cmd" (
   echo   %C_WARN%An installation already exists and will be replaced.%C_OFF%
   choice /c YN /m "  Continue"
   if errorlevel 2 goto :cancelled
@@ -117,11 +118,11 @@ call :register
 del /q "%TEMP_ZIP%" 2>nul
 echo.
 echo   %C_OK%Installed.%C_OFF% %APPNAME% %VERSION% is in %INSTALL_DIR%
-echo   %C_DIM%Start it from the Start menu, or run "%INSTALL_DIR%\%APPNAME%.exe"%C_OFF%
+echo   %C_DIM%Start it from the Start menu, or run "%INSTALL_DIR%\%APPNAME%.cmd"%C_OFF%
 echo.
 choice /c YN /m "  Start it now"
 if errorlevel 2 goto :menu
-start "" "%INSTALL_DIR%\%APPNAME%.exe"
+start "" "%INSTALL_DIR%\%APPNAME%.cmd"
 goto :end
 
 rem ---------------------------------------------------------------------------
@@ -271,7 +272,7 @@ echo   %C_BOLD%Installation check%C_OFF%
 echo.
 if exist "%INSTALL_DIR%" (
   echo   %C_OK%Installed%C_OFF% at %INSTALL_DIR%
-  for %%f in ("%INSTALL_DIR%\%APPNAME%.exe") do if exist "%%f" echo   %C_DIM%launcher  %%f  (%%~zf bytes)%C_OFF%
+  for %%f in ("%INSTALL_DIR%\%APPNAME%.cmd") do if exist "%%f" echo   %C_DIM%launcher  %%f  (%%~zf bytes)%C_OFF%
   reg query "%RUN_KEY%" /v "%APPNAME%" >nul 2>&1 && (echo   %C_DIM%start with Windows: on%C_OFF%) || (echo   %C_DIM%start with Windows: off%C_OFF%)
   echo   %C_DIM%Size on disk:%C_OFF%
   powershell -NoProfile -ExecutionPolicy Bypass -Command ^
