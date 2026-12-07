@@ -62,6 +62,8 @@ SHAPES = [
     ("Dense Panel", "flat", "solid", 5, 1, 11, 4, 0, 25, "SansSerif", "SansSerif", False),
     ("Lifted Glass", "glass", "mesh", 18, 1, 18, 999, 34, 31, "Segoe UI", "Segoe UI", False),
     ("Quiet Mono", "flat", "solid", 4, 0, 13, 3, 0, 26, "Monospace", "SansSerif", True),
+    ("Wide Card", "flat", "gradient", 8, 1, 22, 6, 12, 28, "Segoe UI", "Segoe UI", False),
+    ("Soft Slab", "glass", "gradient", 20, 0, 18, 999, 30, 30, "SansSerif", "SansSerif", False),
 ]
 
 # component skins: one element at a time, each with the element it changes
@@ -114,19 +116,21 @@ def main():
                     "Dense Panel": "tight padding, information first",
                     "Lifted Glass": "deeper glass with a stronger lift",
                     "Quiet Mono": "monospaced body, sans headings, no shadow",
+                    "Wide Card": "wide cards with generous gutters and a light lift",
+                    "Soft Slab": "broad glass slabs with soft edges and no border",
                 }[s[0]] + ". Changes the whole interface.",
                 p[1], p, s, "comprehensive", "everything"))
 
-    # component skins: each palette gets one element-focused skin, rotating the shape
-    for i, p in enumerate(PALETTES):
-        for j, (label, target) in enumerate(COMPONENTS):
-            s = SHAPES[(i + j) % len(SHAPES)]
+    # component skins: every palette x every shape, once for each element a skin can change on its own
+    for label, target in COMPONENTS:
+      for i, p in enumerate(PALETTES):
+        for j, s in enumerate(SHAPES):
             p2 = list(p)
             # swap only the two accent colours; the dark flag and the background colour stay put
             p2[9], p2[10] = p[10], p[9]
             skins.append(theme(
-                "comp-" + slug(p[0]) + "-" + slug(label),
-                p[0] + " " + label,
+                "comp-" + slug(p[0]) + "-" + slug(label) + "-" + slug(s[0]),
+                p[0] + " " + label + " / " + s[0],
                 p[11] + ", applied to the " + label.lower() + " only. Rest of the interface keeps the current skin.",
                 p[1], tuple(p2), s, "component", target))
 

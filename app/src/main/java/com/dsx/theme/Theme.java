@@ -48,9 +48,16 @@ public final class Theme {
     public double accentBarHeight = 3;
     public boolean uppercaseTitles = true;
 
-    // what this skin changes: "comprehensive" (everything) or "component" (one element, named in target)
+    // what this skin changes: "comprehensive" (everything), "component" (one part, named in target),
+    // or "composite" (a saved arrangement that takes one part from one entry and another part from another)
     public String scope = "comprehensive";
     public String target = "everything";
+
+    /** For a composite: the full theme it stands on. Its own colour and shape fields hold a copy of that theme. */
+    public String baseId = "stealth-black";
+
+    /** For a composite: the part each entry was taken from, part id -> library entry id. */
+    public java.util.Map<String, String> parts = new LinkedHashMap<>();
 
 
     /**
@@ -91,12 +98,40 @@ public final class Theme {
         }
     }
 
-    /** Plain-language statement of what applying this skin will change. */
+    /**
+     * The name of the part a single-part change works on, in the interface's own words. A full theme changes
+     * everything, so it has no part name. Kept apart from the target id so the id stays stable in files.
+     */
+    public static String partName(String target) {
+        if (target == null) return "";
+        switch (target) {
+            case "taskbar": return "Taskbar";
+            case "clock": return "Clock and status bar";
+            case "window-frame": return "Window frames";
+            case "files": return "File lists";
+            case "open-apps": return "Open apps";
+            case "lock-screen": return "Lock screen";
+            default: return target.replace('-', ' ');
+        }
+    }
+
+    /** True when this entry is a full theme: it changes every part at once. */
+    public boolean isFullTheme() { return "comprehensive".equals(scope); }
+
+    /** True when this entry is an arrangement saved from parts, not a single skin. */
+    public boolean isComposite() { return "composite".equals(scope); }
+
+    /** Plain-language statement of what applying this entry will change. */
     public String effectSummary() {
-        if (!"component".equals(scope)) return "Changes the whole interface.";
+        if (isComposite()) {
+            return "Changes " + parts.size() + (parts.size() == 1 ? " part" : " parts")
+                    + " over " + Themes.name(baseId) + "; every part not named keeps that theme.";
+        }
+        if (!"component".equals(scope)) return "Changes every part of the interface.";
         String sel = selectorFor(target);
-        if (sel == null) return "This application has no " + target.replace('-', ' ') + " surface yet, so this skin cannot be applied here.";
-        return "Changes the " + target.replace('-', ' ') + " only (" + sel + "); the rest keeps the current skin.";
+        String part = partName(target);
+        if (sel == null) return "This application has no " + part + " surface yet, so this change cannot be applied here.";
+        return "Changes the " + part + " only; every other part keeps the current theme.";
     }
 
     public Theme copy() {
@@ -111,6 +146,8 @@ public final class Theme {
         t.chipRadius = chipRadius; t.shadowBlur = shadowBlur; t.accentBarHeight = accentBarHeight;
         t.uppercaseTitles = uppercaseTitles;
         t.scope = scope; t.target = target;
+        t.baseId = baseId;
+        t.parts = new LinkedHashMap<>(parts);
         return t;
     }
 
@@ -128,6 +165,8 @@ public final class Theme {
         m.put("pad", pad); m.put("chipRadius", chipRadius); m.put("shadowBlur", shadowBlur);
         m.put("accentBarHeight", accentBarHeight); m.put("uppercaseTitles", uppercaseTitles);
         m.put("scope", scope); m.put("target", target);
+        m.put("baseId", baseId);
+        if (!parts.isEmpty()) m.put("parts", new LinkedHashMap<>(parts));
         return m;
     }
 
@@ -167,6 +206,11 @@ public final class Theme {
         t.uppercaseTitles = Json.bool(m, "uppercaseTitles", t.uppercaseTitles);
         t.scope = Json.str(m, "scope", t.scope);
         t.target = Json.str(m, "target", t.target);
+        t.baseId = Json.str(m, "baseId", t.baseId);
+        Map<String, Object> pm = Json.obj(m, "parts");
+        if (pm != null) for (Map.Entry<String, Object> e : pm.entrySet()) {
+            if (e.getValue() != null) t.parts.put(e.getKey(), String.valueOf(e.getValue()));
+        }
         return t;
     }
 

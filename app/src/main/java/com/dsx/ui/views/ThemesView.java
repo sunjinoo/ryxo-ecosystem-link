@@ -23,10 +23,13 @@ import java.io.File;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Consumer;
 
-/** Theme engine: fourteen built-in themes, the 416-skin library, a live editor, import and export. */
+/** Theme engine: fourteen built-in themes, the skin library, a live editor, import and export. */
 public final class ThemesView implements View {
+    /** The parts a single-part change can work on, in the order they are offered. */
+    static final String[] PARTS = {"taskbar", "clock", "window-frame", "files", "open-apps", "lock-screen"};
     private final AppContext ctx;
     private final Shell shell;
     private final ScrollPane root = new ScrollPane();
@@ -89,9 +92,12 @@ public final class ThemesView implements View {
         });
         perf.getChildren().add(reduce);
 
-        scopeBox.getItems().addAll(T.t("All skins"), T.t("Comprehensive"), T.t("Component"));
+        // naming split: "theme" means the entries that change every part. A single-part change is offered
+        // and labelled by the part it works on, never called a theme.
+        scopeBox.getItems().addAll(T.t("Full themes"), T.t("Single-part changes"), T.t("Every entry"));
         scopeBox.getSelectionModel().selectFirst();
-        targetBox.getItems().addAll(T.t("Every element"), T.t("taskbar"), T.t("files"), T.t("clock"), T.t("window-frame"), T.t("open-apps"), T.t("lock-screen"));
+        targetBox.getItems().add(T.t("Every part"));
+        for (String p : PARTS) targetBox.getItems().add(T.t(Theme.partName(p)));
         targetBox.getSelectionModel().selectFirst();
         search.setPromptText(T.t("Search by name or identity"));
         search.setPrefWidth(240);
@@ -112,32 +118,42 @@ public final class ThemesView implements View {
         VBox filters = new VBox(6, filterRow, filterRow2);
 
         VBox left = new VBox(12);
-        Label galleryTitle = new Label(T.t("THEME LIBRARY"));
+        Label galleryTitle = new Label(T.t("LIBRARY"));
         galleryTitle.getStyleClass().add("card-title");
         left.getChildren().addAll(galleryTitle, filters, gallery);
         HBox.setHgrow(left, Priority.ALWAYS);
 
-        Card editorCard = new Card(T.t("THEME EDITOR")).withAccentBar();
+        Card editorCard = new Card(T.t("EDITOR")).withAccentBar();
         editorCard.setPrefWidth(400);
         editorCard.setMinWidth(400);
         editorCard.setBody(editor);
         buildEditor();
 
-        body.getChildren().addAll(left, editorCard);
+        Card composeCard = new Card(T.t("COMPOSE FROM PARTS")).withAccentBar();
+        composeCard.setPrefWidth(400);
+        composeCard.setMinWidth(400);
+        composeCard.setBody(compose);
+        buildCompose();
+
+        VBox right = new VBox(16, editorCard, composeCard);
+        right.setPrefWidth(400);
+        right.setMinWidth(400);
+        body.getChildren().addAll(left, right);
         content.getChildren().addAll(titles, perf, body);
         root.setContent(content);
     }
 
     private void refreshGallery() {
         gallery.getChildren().clear();
-        String scope = T.en(scopeBox.getValue());
-        String target = T.en(targetBox.getValue());
+        int scopeIdx = scopeBox.getSelectionModel().getSelectedIndex();
+        int partIdx = targetBox.getSelectionModel().getSelectedIndex();
+        String part = partIdx <= 0 ? null : PARTS[Math.min(partIdx - 1, PARTS.length - 1)];
         String q = search.getText() == null ? "" : search.getText().trim().toLowerCase();
         List<Theme> matching = new java.util.ArrayList<>();
         for (Theme th : Themes.all()) {
-            if ("Comprehensive".equals(scope) && !"comprehensive".equals(th.scope)) continue;
-            if ("Component".equals(scope) && !"component".equals(th.scope)) continue;
-            if (target != null && !"Every element".equals(target) && !target.equals(th.target)) continue;
+            if (scopeIdx == 1 && !th.isFullTheme()) continue;
+            if (scopeIdx == 2 && !"component".equals(th.scope)) continue;
+            if (part != null && !part.equals(th.target)) continue;
             if (!q.isEmpty() && !(th.name.toLowerCase().contains(q) || th.description.toLowerCase().contains(q)
                     || th.id.contains(q))) continue;
             matching.add(th);
@@ -147,7 +163,7 @@ public final class ThemesView implements View {
         for (int i = 0; i < shown; i++) gallery.getChildren().add(themeCard(matching.get(i)));
         Log.info("theme grid: " + shown + " cards in " + (System.nanoTime() - t0) / 1_000_000.0 + " ms ("
                 + (com.dsx.ui.components.ThemePreview.CHIPS ? "chips" : "preview") + ")");
-        countLabel.setText(T.fmt("showing {0} of {1} matching skins, {2} in the library", shown, matching.size(), Themes.all().size()));
+        countLabel.setText(T.fmt("showing {0} of {1} matching entries, {2} in the library", shown, matching.size(), Themes.all().size()));
     }
 
     /**
@@ -160,8 +176,9 @@ public final class ThemesView implements View {
 
         Label name = new Label(th.name);
         name.getStyleClass().add("page-title");
-        Label kind = new Label(T.t(Themes.isBuiltIn(th.id) ? "BUILT-IN"
-                : ("component".equals(th.scope) ? "PARTIAL" : "CUSTOM")));
+        Label kind = new Label(th.isComposite() ? T.t("COMPOSED")
+                : th.isFullTheme() ? T.t(Themes.isBuiltIn(th.id) ? "BUILT-IN THEME" : "CUSTOM THEME")
+                : T.t(Theme.partName(th.target)));
         kind.getStyleClass().addAll("badge", "badge-info");
         kind.setMinWidth(javafx.scene.layout.Region.USE_PREF_SIZE);
         HBox head = new HBox(10, name, kind);
@@ -186,7 +203,8 @@ public final class ThemesView implements View {
                 {"Chips", th.chipRadius >= 100 ? "pill" : trim(th.chipRadius) + " px"},
                 {"Background style", th.bgStyle},
                 {"Changes", "component".equals(th.scope)
-                        ? ("only " + th.target + "; the rest keeps the current skin") : "the whole interface"},
+                        ? T.fmt("only the {0}; every other part keeps the current theme", T.t(Theme.partName(th.target)))
+                        : T.t("every part of the interface")},
         };
         int r = 0;
         for (String[] v : values) {
@@ -224,12 +242,21 @@ public final class ThemesView implements View {
 
     /** Applies a theme or a component skin and records the choice, the same way a card's Apply does. */
     private void applyTheme(Theme th) {
+        if (th.isComposite()) {
+            int n = ctx.themeEngine.applyComposite(th);
+            ctx.settings.set("ui.theme", th.id);
+            ctx.settings.set("ui.themeBase", ctx.themeEngine.base().id);
+            ctx.settings.save();
+            ctx.notifications.success("Composition applied", th.name + " - " + n
+                    + (n == 1 ? " part changed." : " parts changed."));
+            return;
+        }
         if ("component".equals(th.scope)) {
             if (ctx.themeEngine.applyComponent(th)) {
                 ctx.settings.set("ui.theme", th.id);
                 ctx.settings.set("ui.themeBase", ctx.themeEngine.base().id);
                 ctx.settings.save();
-                ctx.notifications.success("Component skin applied", th.name + " - " + th.effectSummary());
+                ctx.notifications.success("Single-part change applied", th.name + " - " + th.effectSummary());
             } else {
                 ctx.notifications.warn("Not applied", th.effectSummary());
             }
@@ -285,7 +312,11 @@ public final class ThemesView implements View {
         }
 
         boolean active = th.id.equals(ctx.themeEngine.current().id);
-        Label badge = new Label(T.t(active ? "ACTIVE" : (Themes.isBuiltIn(th.id) ? "BUILT-IN" : "CUSTOM")));
+        // a single-part entry is labelled by its part, so nothing in the library calls it a theme
+        Label badge = new Label(active ? T.t("ACTIVE")
+                : th.isComposite() ? T.t("COMPOSED")
+                : th.isFullTheme() ? T.t(Themes.isBuiltIn(th.id) ? "THEME" : "CUSTOM")
+                : T.t(Theme.partName(th.target)));
         badge.getStyleClass().addAll("badge", active ? "badge-ok" : "badge-info");
         badge.setMinWidth(javafx.scene.layout.Region.USE_PREF_SIZE);
 
@@ -293,13 +324,24 @@ public final class ThemesView implements View {
         apply.getStyleClass().add(active ? "ghost-button" : "primary-button");
         apply.setDisable(active);
         apply.setOnAction(e -> {
+            if (th.isComposite()) {
+                int n = ctx.themeEngine.applyComposite(th);
+                ctx.settings.set("ui.theme", th.id);
+                ctx.settings.set("ui.themeBase", ctx.themeEngine.base().id);
+                ctx.settings.save();
+                ctx.notifications.success("Composition applied", th.name + " - " + n
+                        + (n == 1 ? " part changed." : " parts changed."));
+                shell.refreshThemeChips(ctx.themeEngine.current());
+                refreshGallery();
+                return;
+            }
             if ("component".equals(th.scope)) {
                 boolean ok = ctx.themeEngine.applyComponent(th);
                 if (ok) {
                     ctx.settings.set("ui.theme", th.id);
                     ctx.settings.set("ui.themeBase", ctx.themeEngine.base().id);
                     ctx.settings.save();
-                    ctx.notifications.success("Component skin applied", th.name + " - " + th.effectSummary());
+                    ctx.notifications.success("Single-part change applied", th.name + " - " + th.effectSummary());
                 } else {
                     ctx.notifications.warn("Not applied", th.effectSummary());
                 }
@@ -339,6 +381,126 @@ public final class ThemesView implements View {
             applyDraft();
         });
         return p;
+    }
+
+    private static Map<String, String> idNames;
+    private final VBox compose = new VBox(8);
+    private final java.util.Map<String, ComboBox<String>> partPicks = new java.util.LinkedHashMap<>();
+    private final ComboBox<String> composeBase = new ComboBox<>();
+    private final TextField composeName = new TextField();
+    private final Label composeCount = new Label();
+
+    private static Map<String, String> idNames() {
+        if (idNames == null) {
+            Map<String, String> m = new java.util.HashMap<>();
+            for (Theme t : Themes.all()) m.put(t.id, t.name);
+            idNames = m;
+        }
+        return idNames;
+    }
+
+    private static String slug(String text) {
+        StringBuilder b = new StringBuilder();
+        for (char c : text.toLowerCase().toCharArray()) b.append(Character.isLetterOrDigit(c) ? c : '-');
+        String out = b.toString().replaceAll("-+", "-");
+        out = out.replaceAll("^-|-$", "");
+        return out.isEmpty() ? "composition" : out;
+    }
+
+    /**
+     * Compose from parts: one part from one entry and another part from another, saved under the user's own name
+     * and listed beside the built-in entries. A part left alone keeps the base theme, and the description says
+     * exactly which entry each part came from, so nothing about the result is guessed.
+     */
+    private void buildCompose() {
+        compose.getChildren().clear();
+        composeBase.setMaxWidth(Double.MAX_VALUE);
+        composeBase.getItems().addAll(Themes.builtIn().stream().map(x -> x.id).toList());
+        composeBase.getSelectionModel().select("stealth-black");
+        composeBase.setConverter(idConverter());
+        composeName.setPromptText(T.t("Your name for it"));
+        composeCount.getStyleClass().add("metric-note");
+        partPicks.clear();
+        VBox rows = new VBox(6);
+        for (String part : PARTS) {
+            ComboBox<String> box = new ComboBox<>();
+            box.setMaxWidth(Double.MAX_VALUE);
+            box.setConverter(idConverter());
+            box.getItems().add("");
+            for (Theme b : Themes.builtIn()) box.getItems().add(b.id);
+            for (Theme l : Themes.library()) if (part.equals(l.target)) box.getItems().add(l.id);
+            box.getSelectionModel().selectFirst();
+            box.setOnAction(e -> updateComposeCount());
+            partPicks.put(part, box);
+            VBox row = new VBox(2, small(T.t(Theme.partName(part)).toUpperCase()), box);
+            rows.getChildren().add(row);
+        }
+        Button saveIt = new Button(T.t("Save and apply"));
+        saveIt.getStyleClass().add("primary-button");
+        saveIt.setOnAction(e -> saveComposition());
+        VBox baseBox = new VBox(2, small(T.t("BASE THEME").toUpperCase()), composeBase);
+        VBox nameBox = new VBox(2, small(T.t("NAME").toUpperCase()), composeName);
+        compose.getChildren().addAll(baseBox, rows, nameBox, new HBox(8, saveIt, composeCount));
+        updateComposeCount();
+    }
+
+    private javafx.util.StringConverter<String> idConverter() {
+        return new javafx.util.StringConverter<>() {
+            @Override public String toString(String id) {
+                if (id == null || id.isBlank()) return T.t("Keep the base");
+                return idNames().getOrDefault(id, id);
+            }
+            @Override public String fromString(String s) { return s; }
+        };
+    }
+
+    private void updateComposeCount() {
+        int n = 0;
+        for (ComboBox<String> b : partPicks.values()) {
+            String v = b.getValue();
+            if (v != null && !v.isBlank()) n++;
+        }
+        composeCount.setText(T.fmt("{0} of {1} parts chosen", n, partPicks.size()));
+    }
+
+    private void saveComposition() {
+        String nm = composeName.getText() == null ? "" : composeName.getText().trim();
+        if (nm.isEmpty()) {
+            ctx.notifications.warn("Name needed", "Give the composition a name so you can find it in your list.");
+            return;
+        }
+        String baseId = composeBase.getValue() == null ? "stealth-black" : composeBase.getValue();
+        Theme base = Themes.byId(baseId);
+        Theme c = base.copy();
+        c.scope = "composite";
+        c.target = "everything";
+        c.baseId = base.id;
+        c.name = nm;
+        c.id = "compose-" + slug(nm) + "-" + Long.toString(System.currentTimeMillis() % 100000, 36);
+        java.util.Map<String, String> picked = new java.util.LinkedHashMap<>();
+        for (java.util.Map.Entry<String, ComboBox<String>> e : partPicks.entrySet()) {
+            String v = e.getValue().getValue();
+            if (v != null && !v.isBlank()) picked.put(e.getKey(), v);
+        }
+        c.parts = picked;
+        StringBuilder d = new StringBuilder();
+        for (java.util.Map.Entry<String, String> e : picked.entrySet()) {
+            if (d.length() > 0) d.append("; ");
+            d.append(Theme.partName(e.getKey())).append(" from ").append(Themes.name(e.getValue()));
+        }
+        c.description = picked.isEmpty()
+                ? ("Your composition over " + base.name + ". No part is taken from another entry yet.")
+                : ("Your composition over " + base.name + ": " + d + ". Every part not named keeps that theme.");
+        Themes.save(c);
+        idNames = null;
+        int n = ctx.themeEngine.applyComposite(c);
+        ctx.settings.set("ui.theme", c.id);
+        ctx.settings.set("ui.themeBase", base.id);
+        ctx.settings.save();
+        shell.refreshThemeChips(ctx.themeEngine.current());
+        ctx.notifications.success("Composition saved", c.name + " - " + n
+                + (n == 1 ? " part changed" : " parts changed") + ", and it is in your list.");
+        refreshGallery();
     }
 
     private void buildEditor() {

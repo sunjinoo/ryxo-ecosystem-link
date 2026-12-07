@@ -53,6 +53,7 @@ public final class ThemeEngine {
     public Theme paint() { return "component".equals(current.scope) ? base : current; }
 
     public void apply(Theme t) {
+        if ("composite".equals(t.scope)) { applyComposite(t); return; }
         if ("component".equals(t.scope)) { applyComponent(t); return; }
         base = t;
         current = t;
@@ -66,6 +67,46 @@ public final class ThemeEngine {
         for (Consumer<Theme> c : listeners) {
             try { c.accept(t); } catch (Exception e) { Log.error("theme listener failed", e); }
         }
+    }
+
+    /**
+     * Applies a saved arrangement: the full theme it stands on is regenerated in full, then each part it names is
+     * restyled from the entry that part was taken from. Parts it does not name keep the base theme, which is what
+     * the arrangement promises. Returns the number of parts actually applied, so the caller can say how many.
+     */
+    public int applyComposite(Theme comp) {
+        Theme baseTheme = Themes.byId(comp.baseId == null ? "stealth-black" : comp.baseId);
+        if (baseTheme == null || "component".equals(baseTheme.scope) || "composite".equals(baseTheme.scope)) {
+            baseTheme = Themes.byId("stealth-black");
+        }
+        StringBuilder css = new StringBuilder(baseTheme.toCss(reduceEffects));
+        int applied = 0;
+        for (java.util.Map.Entry<String, String> e : comp.parts.entrySet()) {
+            String sel = Theme.selectorFor(e.getKey());
+            if (sel == null) continue;
+            // any entry can give a part: a full theme gives that part in its own colours and geometry,
+            // and a single-part entry gives the part it was authored for
+            Theme src = Themes.byId(e.getValue());
+            if (src == null) continue;
+            String scoped = src.scopedCss(sel);
+            if (scoped != null) {
+                css.append("\n").append(scoped);
+                applied++;
+            }
+        }
+        base = baseTheme;
+        current = comp;
+        generation++;
+        lastCss = css.toString();
+        Path path = writeCss(lastCss);
+        for (Scene s : scenes) {
+            if (path != null) attach(s, path);
+        }
+        Log.info("composite applied: " + comp.id + " over " + baseTheme.id + ", " + applied + " parts");
+        for (Consumer<Theme> c : listeners) {
+            try { c.accept(comp); } catch (Exception e) { Log.error("theme listener failed", e); }
+        }
+        return applied;
     }
 
     /**

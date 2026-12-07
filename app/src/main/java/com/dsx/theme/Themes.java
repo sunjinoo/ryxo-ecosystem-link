@@ -139,6 +139,16 @@ public final class Themes {
 
     public static boolean isBuiltIn(String id) { return builtins.containsKey(id); }
 
+    /** The display name of any entry in this build, or the id itself when it is gone. */
+    public static String name(String id) {
+        if (id == null) return "";
+        Theme t = builtins.get(id);
+        if (t != null) return t.name;
+        for (Theme l : library()) if (l.id.equals(id)) return l.name;
+        for (Theme u : userThemes()) if (u.id.equals(id)) return u.name;
+        return id;
+    }
+
     public static List<Theme> userThemes() {
         List<Theme> out = new ArrayList<>();
         Path dir = AppPaths.themes();

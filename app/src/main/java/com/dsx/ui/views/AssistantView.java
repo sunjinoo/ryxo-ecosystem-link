@@ -189,7 +189,7 @@ public final class AssistantView implements View {
         Card knows = new Card(T.t("WHAT THE PRESET CAN ANSWER")).withAccentBar();
         VBox list = new VBox(5);
         for (String line : new String[]{
-                "Themes: which of the fourteen built-in themes fits the time of day, what the 416 bundled skins change, and what the editor does.",
+                "Themes and parts: which of the fourteen built-in themes fits the time of day, what the 2184 library entries change - 312 full themes and 312 for each of six parts - and what the editor does.",
                 "Counters: the same CPU, memory and process figures the dashboard is reading right now.",
                 "Plugins: how a plugin folder is scanned, what permissions look like, and why nothing runs before approval.",
                 "Rules: which triggers this build supports, including the ones marked unsupported on this OS.",

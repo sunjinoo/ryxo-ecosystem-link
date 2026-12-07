@@ -383,3 +383,26 @@ VRAM not reported	ذاكرة الرسوميات غير مبلَّغ عنها
 Adapter not reported by this desktop	المهايئ غير مبلَّغ عنه من سطح المكتب
 not reported by this desktop	غير مبلَّغ عنه من سطح المكتب
 Saved automatically. Every change takes effect at once.	يُحفظ تلقائياً. كل تغيير يعمل فوراً.
+Full themes	السمات الكاملة
+Single-part changes	تغييرات لجزء واحد
+Every entry	كل العناصر
+Every part	كل الأجزاء
+Taskbar	شريط المهام
+Clock and status bar	الساعة وشريط الحالة
+Window frames	إطارات النوافذ
+File lists	قوائم الملفات
+Open apps	التطبيقات المفتوحة
+Lock screen	شاشة القفل
+LIBRARY	المكتبة
+EDITOR	المحرر
+THEME	سمة
+CUSTOM	خاصة
+BUILT-IN THEME	سمة مدمجة
+CUSTOM THEME	سمة خاصة
+showing {0} of {1} matching entries, {2} in the library	عرض {0} من {1} عنصراً مطابقاً، و{2} في المكتبة
+only the {0}; every other part keeps the current theme	{0} فقط، وكل جزء آخر يبقى على السمة الحالية
+every part of the interface	كل أجزاء الواجهة
+Changes every part of the interface.	يغيّر كل أجزاء الواجهة.
+Single-part change applied	تم تطبيق تغيير الجزء
+This application has no {0} surface yet, so this change cannot be applied here.	لا يوجد في هذا التطبيق سطح لـ{0} بعد، لذلك لا يمكن تطبيق هذا التغيير هنا.
+Changes the {0} only; every other part keeps the current theme.	يغيّر {0} فقط، وكل جزء آخر يبقى على السمة الحالية.
