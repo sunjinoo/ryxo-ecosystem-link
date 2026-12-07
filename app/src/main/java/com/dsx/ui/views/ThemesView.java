@@ -101,8 +101,8 @@ public final class ThemesView implements View {
 
     private Node themeCard(Theme th) {
         Card c = new Card(th.name.toUpperCase());
-        c.setPrefWidth(232);
-        c.setPrefHeight(150);
+        c.setPrefWidth(248);
+        c.setPrefHeight(156);
         c.subtitle(th.description);
 
         HBox sw = new HBox(4);
@@ -146,7 +146,9 @@ public final class ThemesView implements View {
 
     private ColorPicker picker(String label, String value, Consumer<String> setter) {
         ColorPicker p = new ColorPicker(Color.web(value));
-        p.setPrefWidth(150);
+        p.setPrefWidth(186);
+        p.setMinWidth(186);
+        p.setStyle("-fx-color-label-visible: true;");
         p.setOnAction(e -> {
             String hex = toHex(p.getValue());
             setter.accept(hex);

@@ -24,6 +24,7 @@ public class Card extends VBox {
 
         title.setText(titleText);
         title.getStyleClass().add("card-title");
+        title.setWrapText(true);
         subtitle.getStyleClass().add("card-subtitle");
         subtitle.setVisible(false);
         subtitle.setManaged(false);
