@@ -78,6 +78,8 @@ def main():
                     continue
                 for m in T_CALL.finditer(line):
                     key = unescape(m.group(1))
+                    if not re.search(r"[A-Za-z]", key):
+                        continue  # a separator or a blank, not a sentence
                     used[key] += 1
                     used_where[key].append(f"{rel}:{n}")
                 if DYNAMIC.search(line):
