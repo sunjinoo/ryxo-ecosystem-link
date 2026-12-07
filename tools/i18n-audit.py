@@ -88,26 +88,29 @@ def main():
     for path in java_files():
         rel = os.path.relpath(path, ROOT)
         with open(path, encoding="utf-8") as fh:
-            for n, line in enumerate(fh, 1):
-                stripped = line.strip()
-                if stripped.startswith("*") or stripped.startswith("//") or stripped.startswith("/*"):
-                    continue
-                for m in T_CALL.finditer(line):
-                    key = unescape(m.group(1))
-                    if not re.search(r"[A-Za-z]", key):
-                        continue  # a separator or a blank, not a sentence
-                    used[key] += 1
-                    used_where[key].append(f"{rel}:{n}")
-                if DYNAMIC.search(line):
-                    dynamic.append(f"{rel}:{n}")
-                for m in CONTROL.finditer(line):
-                    text = unescape(m.group(1))
-                    # a literal that is only an icon, a style class or a number is not text
-                    if not re.search(r"[A-Za-z]{2,}", text):
-                        continue
-                    if re.fullmatch(r"[a-z0-9\-_. ]+", text) and " " not in text:
-                        continue  # style class, id, css name
-                    hard.append((rel, n, text))
+            raw = fh.read()
+        # a sentence split over several lines with + is one string at run time, so it is read as one here;
+        # the line numbers below are the line the string starts on in the joined text, which can differ by
+        # a few lines from the source file. The file is named, so the reader can find it.
+        joined = re.sub(r'"\s*\n\s*\+\s*"', '', raw)
+        for m in T_CALL.finditer(joined):
+            key = unescape(m.group(1))
+            if not re.search(r"[A-Za-z]", key):
+                continue  # a separator or a blank, not a sentence
+            used[key] += 1
+            used_where[key].append(f"{rel}:{joined.count(chr(10), 0, m.start()) + 1}")
+        for m in DYNAMIC.finditer(joined):
+            dynamic.append(f"{rel}:{joined.count(chr(10), 0, m.start()) + 1}")
+        for m in CONTROL.finditer(joined):
+            text = unescape(m.group(1))
+            # a literal that is only an icon, a style class or a number is not text
+            if not re.search(r"[A-Za-z]{2,}", text):
+                continue
+            if re.fullmatch(r"[a-z0-9\-_. ]+", text) and " " not in text:
+                continue  # style class, id, css name
+            if text.strip().startswith("Ryxo"):
+                continue  # the product's own name is the same in every language
+            hard.append((rel, joined.count(chr(10), 0, m.start()) + 1, text))
 
     exempt_used = sorted(k for k in used if k in exempt and k not in table)
     missing = sorted(k for k in used if k not in table and k not in exempt)

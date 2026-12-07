@@ -1,5 +1,6 @@
 package com.dsx.ui;
 
+import com.dsx.i18n.T;
 import com.dsx.theme.Theme;
 import com.dsx.theme.Themes;
 import com.dsx.ui.components.ThemePreview;
@@ -89,7 +90,7 @@ public final class SheetMain {
                     p.drawOnce();
                     Label name = new Label(t.name);
                     name.setStyle("-fx-text-fill: #e6ebf2; -fx-font-size: 12px;");
-                    Label arch = new Label("composition " + (ThemePreview.archetypeOf(t) + 1) + "  ·  " + t.scope);
+                    Label arch = new Label(T.fmt("composition {0}", String.valueOf(ThemePreview.archetypeOf(t) + 1)) + "  ·  " + t.scope);
                     arch.setStyle("-fx-text-fill: #8d97a6; -fx-font-size: 10px;");
                     grid.add(new VBox(4, p, name, arch), i % cols, i / cols);
                 }

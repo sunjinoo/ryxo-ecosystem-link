@@ -88,8 +88,8 @@ public final class StudioView implements View {
         VBox titles = new VBox(2);
         Label t = new Label(T.t("Visual studio"));
         t.getStyleClass().add("section-title");
-        Label sub = new Label("Arrange overlay panels on a canvas, snap them to a grid, reorder layers, undo, and export the layout as JSON. "
-                + "This edits widget layouts for the desktop; it does not rearrange the application's own pages.");
+        Label sub = new Label(T.t("Arrange overlay panels on a canvas, snap them to a grid, reorder layers, undo, and export the layout as JSON. "
+                + "This edits widget layouts for the desktop; it does not rearrange the application's own pages."));
         sub.getStyleClass().add("section-sub");
         sub.setWrapText(true);
         titles.getChildren().addAll(t, sub);

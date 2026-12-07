@@ -96,7 +96,7 @@ public final class PluginsView implements View {
         list.getChildren().clear();
         List<PluginManager.Installed> plugins = ctx.plugins.scan();
         if (plugins.isEmpty()) {
-            Label l = new Label("No plugins installed. Drop a plugin folder into " + ctx.plugins.pluginsDir() + " and press Rescan.");
+            Label l = new Label(T.fmt("No plugins installed. Drop a plugin folder into {0} and press Rescan.", ctx.plugins.pluginsDir()));
             l.getStyleClass().add("metric-note");
             l.setWrapText(true);
             list.getChildren().add(l);

@@ -66,8 +66,8 @@ public final class AssistantView implements View {
         VBox titles = new VBox(2);
         Label t = new Label(T.t("AI assistant"));
         t.getStyleClass().add("section-title");
-        Label sub = new Label("Design help for this app. Answers come either from a model endpoint you configure with your own key, "
-                + "or from the preset assistant built into this copy - the badge always says which.");
+        Label sub = new Label(T.t("Design help for this app. Answers come either from a model endpoint you configure with your own key, "
+                + "or from the preset assistant built into this copy - the badge always says which."));
         sub.getStyleClass().add("section-sub");
         sub.setWrapText(true);
         titles.getChildren().addAll(t, sub);
@@ -177,9 +177,9 @@ public final class AssistantView implements View {
         HBox connActions = new HBox(8, saveKey, test, removeKey);
         connActions.setAlignment(Pos.CENTER_LEFT);
 
-        Label keyHelp = new Label("The key is written to ai.key in this app's data folder, readable by your user account only. "
+        Label keyHelp = new Label(T.t("The key is written to ai.key in this app's data folder, readable by your user account only. "
                 + "It is never logged, never shown back in this page, and never sent anywhere except the endpoint above. "
-                + "Leave it empty to keep using the preset assistant.");
+                + "Leave it empty to keep using the preset assistant."));
         keyHelp.getStyleClass().add("metric-note");
         keyHelp.setWrapText(true);
 
@@ -271,7 +271,7 @@ public final class AssistantView implements View {
     }
 
     private void addThemeOffer(String themeId) {
-        Button apply = new Button("Apply " + themeId);
+        Button apply = new Button(T.fmt("Apply {0}", themeId));
         apply.getStyleClass().add("ghost-button");
         apply.setOnAction(e -> {
             ctx.themeEngine.apply(themeId);

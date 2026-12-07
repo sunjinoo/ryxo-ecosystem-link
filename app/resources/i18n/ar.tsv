@@ -506,3 +506,12 @@ Export theme	تصدير ثيم
 Import theme	استيراد ثيم
 Choose a wallpaper	اختر خلفية
 Folder of wallpapers	مجلد خلفيات
+
+# the sentences that used to bypass the table
+Design help for this app. Answers come either from a model endpoint you configure with your own key, or from the preset assistant built into this copy - the badge always says which.	مساعدة في التصميم لهذا التطبيق. الإجابات بتيجي إما من نقطة خدمة بتظبطها بمفتاحك، أو من المساعد الجاهز المدمج في النسخة دي، والشارة بتقول دايمًا أي واحد.
+The key is written to ai.key in this app's data folder, readable by your user account only. It is never logged, never shown back in this page, and never sent anywhere except the endpoint above. Leave it empty to keep using the preset assistant.	المفتاح بيتكتب في ai.key جوه مجلد بيانات التطبيق، ومقروء لحسابك إنت بس. مش بيتسجل في السجل، ومش بيظهر تاني في الصفحة دي، ومش بيتبعت لحتة غير نقطة الخدمة اللي فوق. سيبه فاضي عشان تفضل على المساعد الجاهز.
+Widgets open as small always-on-top windows over your desktop. Drag them anywhere; positions are saved. They read the same live counters as the dashboard.	الودجات بتفتح كشبابيك صغيرة فوق كل حاجة على سطح المكتب. اسحبها لأي مكان، وأماكنها بتتحفظ. وبتقرأ نفس العدادات الحية اللي في لوحة النظام.
+Arrange overlay panels on a canvas, snap them to a grid, reorder layers, undo, and export the layout as JSON. This edits widget layouts for the desktop; it does not rearrange the application's own pages.	رتّب الألواح على مساحة العمل، وثبّتها على شبكة، ورتّب الطبقات، وارجع خطوة، وصدّر التخطيط كـJSON. ده بيعدّل تخطيط الودجات على سطح المكتب، ومش بيعيد ترتيب صفحات التطبيق نفسه.
+No plugins installed. Drop a plugin folder into {0} and press Rescan.	مفيش إضافات متسطّبة. حط مجلد إضافة جوه {0} واضغط إعادة فحص.
+composition {0}	تركيبة {0}
+Apply {0}	تطبيق {0}

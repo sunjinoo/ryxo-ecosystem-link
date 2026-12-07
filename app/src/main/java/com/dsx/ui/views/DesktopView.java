@@ -299,8 +299,8 @@ public final class DesktopView implements View {
 
     private Card widgetsCard() {
         Card c = new Card(T.t("DESKTOP WIDGETS")).withAccentBar();
-        Label note = new Label("Widgets open as small always-on-top windows over your desktop. Drag them anywhere; positions are saved. "
-                + "They read the same live counters as the dashboard.");
+        Label note = new Label(T.t("Widgets open as small always-on-top windows over your desktop. Drag them anywhere; positions are saved. "
+                + "They read the same live counters as the dashboard."));
         note.getStyleClass().add("metric-note");
         note.setWrapText(true);
 
