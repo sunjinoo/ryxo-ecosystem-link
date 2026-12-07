@@ -2,6 +2,7 @@ package com.dsx.automation;
 
 import com.dsx.core.Json;
 import com.dsx.core.Log;
+import com.dsx.core.Notifications;
 import com.dsx.core.Settings;
 import com.dsx.gaming.GamingMode;
 import com.dsx.theme.ThemeEngine;
@@ -21,15 +22,22 @@ public final class AutomationEngine {
     private final ThemeEngine themes;
     private final WidgetHost widgets;
     private final GamingMode gaming;
+    private final Notifications notifications;
     private final List<Rule> rules = new ArrayList<>();
     private final Set<String> firedToday = new HashSet<>();
     private String lastAppSeen = "";
 
     public AutomationEngine(Settings settings, ThemeEngine themes, WidgetHost widgets, GamingMode gaming) {
+        this(settings, themes, widgets, gaming, null);
+    }
+
+    public AutomationEngine(Settings settings, ThemeEngine themes, WidgetHost widgets, GamingMode gaming,
+                            Notifications notifications) {
         this.settings = settings;
         this.themes = themes;
         this.widgets = widgets;
         this.gaming = gaming;
+        this.notifications = notifications;
         load();
     }
 
@@ -94,7 +102,11 @@ public final class AutomationEngine {
         firedToday.add(r.id + hhmm);
         Log.info("automation fired: " + r.name + " - " + r.explain());
         Platform.runLater(() -> {
-            if (!r.actionTheme.isEmpty()) themes.apply(r.actionTheme);
+            if (!r.actionTheme.isEmpty() && !themes.apply(r.actionTheme)) {
+                String why = String.join(" ", themes.lastNotes());
+                Log.warn("automation rule " + r.name + " could not change the theme: " + why);
+                if (notifications != null) notifications.warn("Rule could not change the theme", r.name + ": " + why);
+            }
             if (r.actionReduceEffects != null) themes.setReduceEffects(r.actionReduceEffects);
             if (r.actionHideWidgets != null) {
                 for (com.dsx.widgets.Widget w : widgets.widgets()) {

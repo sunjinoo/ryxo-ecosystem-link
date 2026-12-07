@@ -45,6 +45,8 @@ public final class SelfTest {
         AutostartRoundTrip();
         ProfileRoundTrip();
         ProfilePresets();
+        ProfileValidation();
+        ThemeFallbacks();
 
         System.out.println();
         System.out.println("passed: " + passed + "   failed: " + failures.size());
@@ -260,6 +262,83 @@ public final class SelfTest {
         ProfileStore.delete(withPrefs);
         check("history folder is separate from the profile list",
                 !ProfileStore.historyDir().equals(ProfileStore.dir()));
+    }
+
+    private static void ProfileValidation() {
+        Profile good = ProfileEngine.presets().get(0);
+        check("a starter profile validates with no problems", ProfileEngine.validate(good).isEmpty());
+
+        Profile noTheme = new Profile();
+        noTheme.name = "No theme";
+        noTheme.themeId = "theme-that-does-not-exist";
+        check("a missing theme is a validation problem",
+                ProfileEngine.validate(noTheme).stream().anyMatch(s -> s.contains("theme-that-does-not-exist")));
+
+        Profile badWall = new Profile();
+        badWall.name = "Bad wallpaper";
+        badWall.themeId = good.themeId;
+        badWall.wallpaper = "/tmp/definitely-not-here-12345.png";
+        check("a missing wallpaper file is a validation problem",
+                ProfileEngine.validate(badWall).stream().anyMatch(s -> s.contains("wallpaper")));
+
+        Profile badWidget = new Profile();
+        badWidget.name = "Bad widget";
+        badWidget.themeId = good.themeId;
+        Map<String, Object> w = new LinkedHashMap<>();
+        w.put("kind", "HOLOGRAM");
+        badWidget.widgets.add(w);
+        check("an unknown widget kind is a validation problem",
+                ProfileEngine.validate(badWidget).stream().anyMatch(s -> s.contains("HOLOGRAM")));
+
+        Profile badLang = new Profile();
+        badLang.name = "Bad language";
+        badLang.themeId = good.themeId;
+        badLang.language = "xx";
+        check("an unknown language is a validation problem",
+                ProfileEngine.validate(badLang).stream().anyMatch(s -> s.contains("xx")));
+
+        Profile badPref = new Profile();
+        badPref.name = "Bad preference";
+        badPref.themeId = good.themeId;
+        badPref.preferences.put("some.setting.this.build.never.reads", true);
+        check("an unread setting is a validation problem",
+                ProfileEngine.validate(badPref).stream().anyMatch(s -> s.contains("some.setting")));
+
+        check("validation of a missing profile says so", !ProfileEngine.validate(null).isEmpty());
+    }
+
+    private static void ThemeFallbacks() throws Exception {
+        int before = com.dsx.theme.Themes.fallbackCount();
+
+        Profile bad = new Profile();
+        bad.name = "Bad";
+        bad.themeId = "theme-that-does-not-exist";
+        bad.wallpaper = "/tmp/nope-98765.png";
+        ProfileEngine.validate(bad);
+        check("validating a profile never resolves the missing theme", com.dsx.theme.Themes.fallbackCount() == before);
+
+        // a restore point whose settings name a skin this build does not have
+        Path dir = Files.createTempDirectory("ryxo-restore-point");
+        Files.write(dir.resolve("settings.json"),
+                "{\"ui\":{\"theme\":\"theme-that-does-not-exist\"}}".getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        com.dsx.core.BackupService.Point point = new com.dsx.core.BackupService.Point(
+                "test-point", "Self test point", java.time.LocalDateTime.now(), dir);
+        List<String> problems = com.dsx.core.BackupService.problems(point);
+        check("a restore point naming a missing skin is reported",
+                problems.stream().anyMatch(s -> s.contains("theme-that-does-not-exist")));
+        check("checking a restore point never resolves the missing skin",
+                com.dsx.theme.Themes.fallbackCount() == before);
+
+        Path settingsFile = com.dsx.core.AppPaths.settingsFile();
+        byte[] was = Files.isRegularFile(settingsFile) ? Files.readAllBytes(settingsFile) : new byte[0];
+        com.dsx.core.BackupService.Restore r = com.dsx.core.BackupService.restore(point);
+        byte[] now = Files.isRegularFile(settingsFile) ? Files.readAllBytes(settingsFile) : new byte[0];
+        check("a refused restore reports failure", !r.ok);
+        check("a refused restore says what is missing", r.message.contains("theme-that-does-not-exist"));
+        check("a refused restore leaves the current settings untouched", java.util.Arrays.equals(was, now));
+        check("a refused restore never resolves the missing skin",
+                com.dsx.theme.Themes.fallbackCount() == before);
+        deleteTree(dir);
     }
 
     // ---- harness ------------------------------------------------------------------------------

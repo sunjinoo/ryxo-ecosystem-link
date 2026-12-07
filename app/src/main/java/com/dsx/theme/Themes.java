@@ -117,11 +117,22 @@ public final class Themes {
 
     private static List<Theme> libraryCache;
 
+    /** Counts every time an unknown id was resolved to the default skin. Any caller must check exists() first. */
+    private static int fallbacks;
+
+    public static int fallbackCount() { return fallbacks; }
+
+    /**
+     * Resolves a theme id. A caller that has not checked exists() first would get the default skin, so that
+     * fallback is counted and logged: no path in the application may substitute a theme silently.
+     */
     public static Theme byId(String id) {
         Theme t = builtins.get(id);
         if (t != null) return t.copy();
         for (Theme l : library()) if (l.id.equals(id)) return l.copy();
         for (Theme u : userThemes()) if (u.id.equals(id)) return u;
+        fallbacks++;
+        com.dsx.core.Log.warn("theme id not in this build: " + id + " - a caller resolved it without checking exists()");
         return builtins.get("stealth-black").copy();
     }
 

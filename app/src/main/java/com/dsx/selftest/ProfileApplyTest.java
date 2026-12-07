@@ -96,13 +96,20 @@ public final class ProfileApplyTest {
         System.out.println("  note: " + ctx.themeEngine.lastNotes());
 
         // a composition standing on a theme that is gone must report it, not stand on something else
+        int fallbacksBefore = com.dsx.theme.Themes.fallbackCount();
         com.dsx.theme.Theme comp = new com.dsx.theme.Theme();
         comp.id = "composite-selftest";
         comp.name = "Self test composite";
         comp.scope = "composite";
         comp.baseId = "theme-that-does-not-exist";
-        ctx.themeEngine.applyComposite(comp);
+        String themeBeforeComp = ctx.themeEngine.current().id;
+        int parts = ctx.themeEngine.applyComposite(comp);
         check("a composition over a missing theme says so", !ctx.themeEngine.lastNotes().isEmpty());
+        check("a composition over a missing theme applies nothing", parts == 0);
+        check("a composition over a missing theme leaves the theme in place",
+                themeBeforeComp.equals(ctx.themeEngine.current().id));
+        check("no path resolved the missing theme to a default",
+                com.dsx.theme.Themes.fallbackCount() == fallbacksBefore);
         System.out.println("  note: " + ctx.themeEngine.lastNotes());
 
         // a profile that points at a theme which is not in the build must say so, not apply something else

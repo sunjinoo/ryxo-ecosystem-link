@@ -3,6 +3,7 @@ package com.dsx.core;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.*;
+import java.util.Map;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
@@ -16,7 +17,7 @@ public final class BackupService {
         public final String label;
         public final LocalDateTime at;
         public final Path dir;
-        Point(String id, String label, LocalDateTime at, Path dir) { this.id = id; this.label = label; this.at = at; this.dir = dir; }
+        public Point(String id, String label, LocalDateTime at, Path dir) { this.id = id; this.label = label; this.at = at; this.dir = dir; }
         public String describe() { return at.format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm")) + " - " + label; }
     }
 
@@ -72,8 +73,62 @@ public final class BackupService {
         return out;
     }
 
-    /** Restores settings and themes from a point. Returns true when the copy succeeded. */
-    public static boolean restore(Point p) {
+    /** The outcome of a restore: whether it happened, and what it refused to do and why. */
+    public static final class Restore {
+        public final boolean ok;
+        public final java.util.List<String> problems;
+        public final String message;
+        Restore(boolean ok, java.util.List<String> problems, String message) {
+            this.ok = ok; this.problems = problems; this.message = message;
+        }
+    }
+
+    /**
+     * Checks a restore point before anything is copied: if the settings it carries name a skin this build
+     * does not have, the restore is refused and the current configuration is left exactly as it is.
+     */
+    public static java.util.List<String> problems(Point p) {
+        java.util.List<String> out = new java.util.ArrayList<>();
+        Path settings = p.dir.resolve("settings.json");
+        if (!Files.isRegularFile(settings)) {
+            out.add("The restore point has no settings file.");
+            return out;
+        }
+        try {
+            Map<String, Object> map = Json.parseObject(new String(Files.readAllBytes(settings), java.nio.charset.StandardCharsets.UTF_8));
+            Object theme = map.get("ui") instanceof Map ? ((Map<?, ?>) map.get("ui")).get("theme") : null;
+            Object base = map.get("ui") instanceof Map ? ((Map<?, ?>) map.get("ui")).get("themeBase") : null;
+            if (theme != null && !com.dsx.theme.Themes.exists(String.valueOf(theme))) {
+                out.add("The skin it restores (" + theme + ") is not in this build.");
+            }
+            if (base != null && !com.dsx.theme.Themes.exists(String.valueOf(base))) {
+                out.add("The skin its arrangement stands on (" + base + ") is not in this build.");
+            }
+            Path themes = p.dir.resolve("themes");
+            if (Files.isDirectory(themes)) {
+                try (DirectoryStream<Path> ds = Files.newDirectoryStream(themes, "*.json")) {
+                    for (Path f : ds) {
+                        try {
+                            Json.parseObject(new String(Files.readAllBytes(f), java.nio.charset.StandardCharsets.UTF_8));
+                        } catch (Exception e) {
+                            out.add("One of its theme files cannot be read: " + f.getFileName());
+                        }
+                    }
+                }
+            }
+        } catch (Exception e) {
+            out.add("Its settings file cannot be read: " + Log.describe(e));
+        }
+        return out;
+    }
+
+    /** Restores settings and themes from a point, after checking it. Nothing is copied when the check fails. */
+    public static Restore restore(Point p) {
+        java.util.List<String> problems = problems(p);
+        if (!problems.isEmpty()) {
+            Log.warn("restore refused: " + String.join("; ", problems));
+            return new Restore(false, problems, "Nothing was restored. " + String.join(" ", problems));
+        }
         try {
             Path settings = p.dir.resolve("settings.json");
             if (Files.exists(settings)) Files.copy(settings, AppPaths.settingsFile(), StandardCopyOption.REPLACE_EXISTING);
@@ -85,10 +140,10 @@ public final class BackupService {
                 }
             }
             Log.info("restore point applied: " + p.id);
-            return true;
+            return new Restore(true, java.util.List.of(), "Restored from " + p.label + ".");
         } catch (Exception e) {
             Log.error("restore failed", e);
-            return false;
+            return new Restore(false, java.util.List.of(Log.describe(e)), "The restore failed: " + Log.describe(e));
         }
     }
 }

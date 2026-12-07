@@ -105,7 +105,9 @@ public final class ThemeEngine {
         notes.clear();
         String baseId = comp.baseId == null ? "" : comp.baseId;
         if (!baseId.isEmpty() && !Themes.exists(baseId)) {
-            notes.add("The theme it stands on (" + baseId + ") is not in this build.");
+            notes.add("The theme it stands on (" + baseId + ") is not in this build, so nothing was applied.");
+            Log.warn("composite refused: base theme " + baseId + " is not in this build");
+            return 0;
         }
         Theme baseTheme = Themes.byId(baseId.isEmpty() ? "stealth-black" : baseId);
         if ("component".equals(baseTheme.scope) || "composite".equals(baseTheme.scope)) {

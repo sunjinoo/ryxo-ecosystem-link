@@ -156,6 +156,17 @@ public final class ProfilesView implements View {
             if (f == null) return;
             try {
                 Profile p = ProfileStore.importFrom(f.toPath());
+                java.util.List<String> problems = ProfileEngine.validate(p);
+                if (!problems.isEmpty()) {
+                    Alert warn = new Alert(Alert.AlertType.CONFIRMATION);
+                    warn.setHeaderText(T.t("This profile has problems"));
+                    warn.setContentText(T.t("Nothing has been applied. The file names things this build does not have:")
+                            + "\n\n- " + String.join("\n- ", problems)
+                            + "\n\n" + T.t("Import it anyway and it will report these again when you apply it?"));
+                    java.util.Optional<ButtonType> answer = warn.showAndWait();
+                    if (answer.isEmpty() || answer.get() != ButtonType.OK) return;
+                    p.note = "Imported with problems: " + String.join("; ", problems);
+                }
                 ProfileStore.save(p);
                 ctx.notifications.success("Profile imported", p.name);
                 refresh();

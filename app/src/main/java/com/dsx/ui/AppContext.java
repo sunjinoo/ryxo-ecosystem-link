@@ -30,7 +30,7 @@ public final class AppContext {
         this.notifications = new Notifications();
         this.widgets = new WidgetHost(this);
         this.gaming = new GamingMode(settings, notifications);
-        this.automation = new AutomationEngine(settings, themeEngine, widgets, this.gaming);
+        this.automation = new AutomationEngine(settings, themeEngine, widgets, this.gaming, this.notifications);
         this.plugins = new PluginManager(settings, metrics, notifications);
         this.assistant = new Assistant(settings);
     }

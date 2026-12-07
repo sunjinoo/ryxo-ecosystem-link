@@ -55,6 +55,58 @@ public final class ProfileEngine {
         return p;
     }
 
+    /**
+     * Checks a profile's contents and its dependencies before anything is applied or imported: the theme it
+     * names, the entries its composition takes parts from, the wallpaper file, the widget kinds, the language
+     * and the preference keys. Returns the problems in plain words; an empty list means everything resolves.
+     */
+    public static List<String> validate(Profile p) {
+        List<String> problems = new ArrayList<>();
+        if (p == null) { problems.add("The file did not contain a profile."); return problems; }
+        if (p.name == null || p.name.isBlank()) problems.add("The profile has no name.");
+
+        if (p.themeId == null || p.themeId.isBlank()) {
+            problems.add("No theme is recorded, so nothing would be applied to the interface.");
+        } else if (!Themes.exists(p.themeId)) {
+            problems.add("The theme it names (" + p.themeId + ") is not in this build.");
+        } else {
+            Theme t = Themes.byId(p.themeId);
+            if (t.isComposite() && t.baseId != null && !t.baseId.isBlank() && !Themes.exists(t.baseId)) {
+                problems.add("The theme its composition stands on (" + t.baseId + ") is not in this build.");
+            }
+            if (t.parts != null) {
+                for (Map.Entry<String, String> e : t.parts.entrySet()) {
+                    if (!Themes.exists(e.getValue())) {
+                        problems.add("The entry behind " + Theme.partName(e.getKey()) + " (" + e.getValue() + ") is not in this build.");
+                    }
+                }
+            }
+        }
+
+        if (p.wallpaper != null && !p.wallpaper.isBlank() && !Files.isRegularFile(Paths.get(p.wallpaper))) {
+            problems.add("The wallpaper file it names is not on this machine: " + p.wallpaper);
+        }
+
+        for (Map<String, Object> w : p.widgets) {
+            String kind = String.valueOf(w.get("kind"));
+            boolean known = false;
+            for (WidgetKind k : WidgetKind.values()) if (k.name().equals(kind)) known = true;
+            if (!known) problems.add("It names a widget this build does not have: " + kind + ".");
+        }
+
+        if (p.language != null && !p.language.isBlank()) {
+            boolean known = false;
+            for (com.dsx.i18n.I18n.Lang l : com.dsx.i18n.I18n.languages()) if (l.code.equals(p.language)) known = true;
+            if (!known) problems.add("It names a language this build does not have: " + p.language + ".");
+        }
+
+        for (String key : p.preferences.keySet()) {
+            if (!PREFERENCE_KEYS.contains(key)) problems.add("It carries a setting this build does not read: " + key + ".");
+        }
+
+        return problems;
+    }
+
     /** The starter profiles the specification names, built from themes this build really ships. */
     public static List<Profile> presets() {
         List<Profile> out = new ArrayList<>();

@@ -255,11 +255,11 @@ public final class SettingsView implements View {
             Button restore = new Button(T.t("Restore"));
             restore.getStyleClass().add("ghost-button");
             restore.setOnAction(e -> {
-                boolean ok = BackupService.restore(p);
-                if (ok) {
+                BackupService.Restore r = BackupService.restore(p);
+                if (r.ok) {
                     ctx.notifications.success("Restored", "Settings and themes restored from " + p.id + ". Restart the application to load them.");
                 } else {
-                    ctx.notifications.error("Restore failed", "See the log for details.");
+                    ctx.notifications.error("Nothing was restored", r.message);
                 }
             });
             row.getChildren().addAll(l, restore);
