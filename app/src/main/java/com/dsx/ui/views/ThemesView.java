@@ -56,6 +56,13 @@ public final class ThemesView implements View {
     public void onShow() {
         if (!built) build();
         refreshGallery();
+        String want = System.getProperty("dsx.detail", "");
+        if (!want.isEmpty()) {
+            for (Theme th : Themes.all()) if (th.id.equals(want)) {
+                try { openDetail(th); } catch (RuntimeException ex) { Log.error("detail page failed", ex); }
+                break;
+            }
+        }
     }
 
     private void build() {
@@ -136,14 +143,130 @@ public final class ThemesView implements View {
             matching.add(th);
         }
         int shown = Math.min(limit, matching.size());
+        long t0 = System.nanoTime();
         for (int i = 0; i < shown; i++) gallery.getChildren().add(themeCard(matching.get(i)));
+        Log.info("theme grid: " + shown + " cards in " + (System.nanoTime() - t0) / 1_000_000.0 + " ms ("
+                + (com.dsx.ui.components.ThemePreview.CHIPS ? "chips" : "preview") + ")");
         countLabel.setText(T.fmt("showing {0} of {1} matching skins, {2} in the library", shown, matching.size(), Themes.all().size()));
+    }
+
+    /**
+     * One entry's own page, shown inside the application rather than in a dialog window: the skin applied at
+     * size, every value it sets, and the description generated from those values. Back returns to the grid.
+     */
+    void openDetail(Theme th) {
+        com.dsx.ui.components.ThemePreview big = new com.dsx.ui.components.ThemePreview(th, 940, 340);
+        big.drawOnce();
+
+        Label name = new Label(th.name);
+        name.getStyleClass().add("page-title");
+        Label kind = new Label(T.t(Themes.isBuiltIn(th.id) ? "BUILT-IN"
+                : ("component".equals(th.scope) ? "PARTIAL" : "CUSTOM")));
+        kind.getStyleClass().addAll("badge", "badge-info");
+        kind.setMinWidth(javafx.scene.layout.Region.USE_PREF_SIZE);
+        HBox head = new HBox(10, name, kind);
+        head.setAlignment(Pos.CENTER_LEFT);
+
+        javafx.scene.text.Text body = new javafx.scene.text.Text(SkinText.describe(th));
+        body.getStyleClass().add("card-desc");
+        body.setWrappingWidth(900);
+        body.setTextAlignment(com.dsx.i18n.I18n.rtl()
+                ? javafx.scene.text.TextAlignment.RIGHT : javafx.scene.text.TextAlignment.LEFT);
+
+        GridPane facts = new GridPane();
+        facts.setHgap(26);
+        facts.setVgap(7);
+        String[][] values = {
+                {"Background", th.bg}, {"Surface", th.surface},
+                {"Border", th.border + " at " + trim(th.borderWidth) + " px"},
+                {"Text", th.text + " / " + th.textDim}, {"Accent", th.accent}, {"Second accent", th.accent2},
+                {"Corners", trim(th.radius) + " px"}, {"Shadow", trim(th.shadowBlur) + " px"},
+                {"Type", (th.headingFont == null || th.headingFont.isEmpty() ? th.fontFamily : th.headingFont)
+                        + " / " + trim(th.fontSize) + " px"},
+                {"Chips", th.chipRadius >= 100 ? "pill" : trim(th.chipRadius) + " px"},
+                {"Background style", th.bgStyle},
+                {"Changes", "component".equals(th.scope)
+                        ? ("only " + th.target + "; the rest keeps the current skin") : "the whole interface"},
+        };
+        int r = 0;
+        for (String[] v : values) {
+            Label k = new Label(T.t(v[0]));
+            k.getStyleClass().add("metric-note");
+            facts.add(k, 0, r);
+            facts.add(new Label(v[1]), 1, r);
+            r++;
+        }
+
+        Button apply = new Button(T.t("Apply"));
+        apply.getStyleClass().add("primary-button");
+        apply.setOnAction(e -> { applyTheme(th); back(); });
+        Button edit = new Button(T.t("Edit"));
+        edit.getStyleClass().add("ghost-button");
+        edit.setOnAction(e -> { draft = th.copy(); draft.id = th.id + "-copy"; draft.name = th.name + " copy"; buildEditor(); back(); });
+        Button close = new Button(T.t("Back"));
+        close.getStyleClass().add("ghost-button");
+        close.setOnAction(e -> back());
+
+        Card card = new Card(th.name.toUpperCase()).withAccentBar();
+        VBox pane = new VBox(14, head, big, body, facts, new HBox(8, apply, edit, close));
+        card.setBody(pane);
+
+        previousContent = root.getContent();
+        root.setContent(card);
+    }
+
+    private Node previousContent;
+
+    private void back() {
+        root.setContent(previousContent == null ? new VBox() : previousContent);
+        refreshGallery();
+    }
+
+    /** Applies a theme or a component skin and records the choice, the same way a card's Apply does. */
+    private void applyTheme(Theme th) {
+        if ("component".equals(th.scope)) {
+            if (ctx.themeEngine.applyComponent(th)) {
+                ctx.settings.set("ui.theme", th.id);
+                ctx.settings.set("ui.themeBase", ctx.themeEngine.base().id);
+                ctx.settings.save();
+                ctx.notifications.success("Component skin applied", th.name + " - " + th.effectSummary());
+            } else {
+                ctx.notifications.warn("Not applied", th.effectSummary());
+            }
+        } else {
+            ctx.themeEngine.apply(th);
+            ctx.settings.set("ui.theme", th.id);
+            ctx.settings.set("ui.themeBase", th.id);
+            ctx.settings.save();
+            ctx.notifications.success("Skin applied", th.name + " - " + th.effectSummary());
+        }
+        shell.refreshThemeChips(ctx.themeEngine.current());
+        draft = th.copy();
+        buildEditor();
+        refreshGallery();
+    }
+
+    private static String trim(double v) {
+        return v == Math.rint(v) ? String.valueOf((long) v) : String.format(java.util.Locale.ROOT, "%.1f", v);
+    }
+
+    /** The old swatch row, kept behind the switch so the two can be measured against each other. */
+    private Node chips(Theme th) {
+        HBox sw = new HBox(4);
+        for (String hex : new String[]{th.bg, th.surface, th.accent, th.accent2, th.text}) {
+            Region r = new Region();
+            r.getStyleClass().add("swatch");
+            r.setPrefSize(30, 20);
+            r.setStyle("-fx-background-color: " + hex + ";");
+            sw.getChildren().add(r);
+        }
+        return sw;
     }
 
     private Node themeCard(Theme th) {
         Card c = new Card(th.name.toUpperCase());
         c.setPrefWidth(268);
-        c.setPrefHeight(206);
+        c.setPrefHeight(com.dsx.ui.components.ThemePreview.CHIPS ? 206 : 292);
         // the description is a wrapped Text node, not a label: in a mirrored (Arabic) card a wrapped label
         // measures its lines against the wrong edge and spills out of the card
         javafx.scene.text.Text desc = new javafx.scene.text.Text(SkinText.fit(SkinText.describe(th), 34, 3));
@@ -153,13 +276,12 @@ public final class ThemesView implements View {
         desc.setTextAlignment(com.dsx.i18n.I18n.rtl()
                 ? javafx.scene.text.TextAlignment.RIGHT : javafx.scene.text.TextAlignment.LEFT);
 
-        HBox sw = new HBox(4);
-        for (String hex : new String[]{th.bg, th.surface, th.accent, th.accent2, th.text}) {
-            Region r = new Region();
-            r.getStyleClass().add("swatch");
-            r.setPrefSize(30, 20);
-            r.setStyle("-fx-background-color: " + hex + ";");
-            sw.getChildren().add(r);
+        // the card previews the theme as a miniature window drawn with that theme's own values, not as chips
+        Node preview = com.dsx.ui.components.ThemePreview.CHIPS ? chips(th) : new com.dsx.ui.components.ThemePreview(th, 244, 104);
+        if (!com.dsx.ui.components.ThemePreview.CHIPS) {
+            preview.getStyleClass().add("theme-preview");
+            preview.setCursor(javafx.scene.Cursor.HAND);
+            preview.setOnMouseClicked(e -> openDetail(th));
         }
 
         boolean active = th.id.equals(ctx.themeEngine.current().id);
@@ -199,7 +321,7 @@ public final class ThemesView implements View {
         edit.setOnAction(e -> { draft = th.copy(); draft.id = th.id + "-copy"; draft.name = th.name + " copy"; buildEditor(); });
 
         javafx.scene.layout.FlowPane actions = new javafx.scene.layout.FlowPane(6, 6, apply, edit);
-        VBox box = new VBox(8, desc, sw, actions);
+        VBox box = new VBox(8, desc, preview, actions);
         box.setAlignment(Pos.TOP_LEFT);
         c.setBody(box);
         c.headerRight(badge);

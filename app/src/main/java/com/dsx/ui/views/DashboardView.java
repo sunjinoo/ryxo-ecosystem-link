@@ -398,12 +398,17 @@ public final class DashboardView implements View {
     private void applyThemeColours(Theme t) {
         themeName.setText(t.name);
         swatches.getChildren().clear();
-        for (String hex : new String[]{t.bg, t.surface, t.accent, t.accent2, t.text}) {
-            Region r = new Region();
-            r.getStyleClass().add("swatch");
-            r.setPrefSize(26, 18);
-            r.setStyle("-fx-background-color: " + hex + ";");
-            swatches.getChildren().add(r);
+        if (com.dsx.ui.components.ThemePreview.CHIPS) {
+            for (String hex : new String[]{t.bg, t.surface, t.accent, t.accent2, t.text}) {
+                Region r = new Region();
+                r.getStyleClass().add("swatch");
+                r.setPrefSize(26, 18);
+                r.setStyle("-fx-background-color: " + hex + ";");
+                swatches.getChildren().add(r);
+            }
+        } else {
+            // the active theme shows itself as a rendered sample, the same way the theme cards do
+            swatches.getChildren().add(new com.dsx.ui.components.ThemePreview(t, 286, 104));
         }
         if (built) buildGrid();
     }
