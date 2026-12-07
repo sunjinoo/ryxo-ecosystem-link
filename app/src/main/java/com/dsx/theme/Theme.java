@@ -5,7 +5,11 @@ import com.dsx.core.Json;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-/** A complete application skin: colours, typography, geometry and effect strength. */
+/**
+ * A complete application skin, not a palette. Beyond colours it carries the surface treatment, corner geometry,
+ * border weight, shadow depth, type family and scale, card padding (density) and the background treatment.
+ * Two skins with the same colours but different shape values must read as two different products.
+ */
 public final class Theme {
     public String id = "custom";
     public String name = "Custom";
@@ -26,11 +30,23 @@ public final class Theme {
     public String danger = "#ff4d5e";
 
     public String fontFamily = "Segoe UI";
+    public String headingFont = "";     // empty means "same as fontFamily"
     public double fontSize = 13;
+    public double titleSize = 30;
     public double radius = 14;
     public double glow = 0.55;
     public double gradientAngle = 135;
     public boolean animated = true;
+
+    // ---- shape and density: what makes two skins different products
+    public String cardStyle = "glass";   // glass | flat | outline | solid | neon
+    public String bgStyle = "gradient";  // gradient | solid | radial | mesh
+    public double borderWidth = 1;
+    public double pad = 16;              // card inner padding, in px
+    public double chipRadius = 999;      // pill by default; low values square the chips and badges
+    public double shadowBlur = 26;
+    public double accentBarHeight = 3;
+    public boolean uppercaseTitles = true;
 
     public Theme copy() {
         Theme t = new Theme();
@@ -38,8 +54,11 @@ public final class Theme {
         t.bg = bg; t.bgAlt = bgAlt; t.surface = surface; t.surfaceAlt = surfaceAlt; t.border = border;
         t.text = text; t.textDim = textDim; t.accent = accent; t.accent2 = accent2;
         t.success = success; t.warn = warn; t.danger = danger;
-        t.fontFamily = fontFamily; t.fontSize = fontSize; t.radius = radius; t.glow = glow;
-        t.gradientAngle = gradientAngle; t.animated = animated;
+        t.fontFamily = fontFamily; t.headingFont = headingFont; t.fontSize = fontSize; t.titleSize = titleSize;
+        t.radius = radius; t.glow = glow; t.gradientAngle = gradientAngle; t.animated = animated;
+        t.cardStyle = cardStyle; t.bgStyle = bgStyle; t.borderWidth = borderWidth; t.pad = pad;
+        t.chipRadius = chipRadius; t.shadowBlur = shadowBlur; t.accentBarHeight = accentBarHeight;
+        t.uppercaseTitles = uppercaseTitles;
         return t;
     }
 
@@ -50,8 +69,12 @@ public final class Theme {
         m.put("border", border); m.put("text", text); m.put("textDim", textDim);
         m.put("accent", accent); m.put("accent2", accent2);
         m.put("success", success); m.put("warn", warn); m.put("danger", danger);
-        m.put("fontFamily", fontFamily); m.put("fontSize", fontSize); m.put("radius", radius);
+        m.put("fontFamily", fontFamily); m.put("headingFont", headingFont);
+        m.put("fontSize", fontSize); m.put("titleSize", titleSize); m.put("radius", radius);
         m.put("glow", glow); m.put("gradientAngle", gradientAngle); m.put("animated", animated);
+        m.put("cardStyle", cardStyle); m.put("bgStyle", bgStyle); m.put("borderWidth", borderWidth);
+        m.put("pad", pad); m.put("chipRadius", chipRadius); m.put("shadowBlur", shadowBlur);
+        m.put("accentBarHeight", accentBarHeight); m.put("uppercaseTitles", uppercaseTitles);
         return m;
     }
 
@@ -74,15 +97,25 @@ public final class Theme {
         t.warn = Json.str(m, "warn", t.warn);
         t.danger = Json.str(m, "danger", t.danger);
         t.fontFamily = Json.str(m, "fontFamily", t.fontFamily);
+        t.headingFont = Json.str(m, "headingFont", t.headingFont);
         t.fontSize = Json.dbl(m, "fontSize", t.fontSize);
+        t.titleSize = Json.dbl(m, "titleSize", t.titleSize);
         t.radius = Json.dbl(m, "radius", t.radius);
         t.glow = Json.dbl(m, "glow", t.glow);
         t.gradientAngle = Json.dbl(m, "gradientAngle", t.gradientAngle);
         t.animated = Json.bool(m, "animated", true);
+        t.cardStyle = Json.str(m, "cardStyle", t.cardStyle);
+        t.bgStyle = Json.str(m, "bgStyle", t.bgStyle);
+        t.borderWidth = Json.dbl(m, "borderWidth", t.borderWidth);
+        t.pad = Json.dbl(m, "pad", t.pad);
+        t.chipRadius = Json.dbl(m, "chipRadius", t.chipRadius);
+        t.shadowBlur = Json.dbl(m, "shadowBlur", t.shadowBlur);
+        t.accentBarHeight = Json.dbl(m, "accentBarHeight", t.accentBarHeight);
+        t.uppercaseTitles = Json.bool(m, "uppercaseTitles", t.uppercaseTitles);
         return t;
     }
 
-    /** The generated stylesheet body for this theme: colours, glass, lighting, type and geometry. */
+    /** The generated stylesheet body for this skin: colours, surfaces, geometry, type scale and lighting. */
     public String toCss(boolean reduceEffects) {
         String glass = rgba(surface, dark ? 0.55 : 0.72);
         String glassStrong = rgba(surfaceAlt, dark ? 0.78 : 0.9);
@@ -92,6 +125,7 @@ public final class Theme {
         String shadow = dark ? "rgba(0,0,0,0.55)" : "rgba(20,30,50,0.18)";
         String heroA = rgba(accent, dark ? 0.16 : 0.12);
         String heroB = rgba(bgAlt, 0.9);
+        String headFont = headingFont == null || headingFont.isBlank() ? fontFamily : headingFont;
 
         StringBuilder b = new StringBuilder();
         b.append(".root {\n");
@@ -118,21 +152,91 @@ public final class Theme {
         b.append("  -dsx-hero-b: ").append(heroB).append(";\n");
         b.append("  -fx-font-family: \"").append(fontFamily).append("\";\n");
         b.append("  -fx-font-size: ").append(fmt(fontSize)).append("px;\n");
-        b.append("  -fx-background-color: linear-gradient(from 0% 0% to 100% 100%, ").append(bg).append(", ").append(bgAlt).append(");\n");
+        b.append("  -fx-background-color: ").append(background());
+        b.append(";\n");
         b.append("  -fx-text-fill: ").append(text).append(";\n");
         b.append("}\n");
 
-        b.append(".dsx-card, .hero { -fx-background-radius: ").append(fmt(radius + 2)).append("px; -fx-border-radius: ").append(fmt(radius + 2)).append("px; }\n");
-        b.append(".button, .toggle-button, .combo-box, .choice-box, .text-field, .text-area, .nav-btn, .tab-pane .tab:selected { -fx-background-radius: ").append(fmt(Math.max(4, radius * 0.55))).append("px; -fx-border-radius: ").append(fmt(Math.max(4, radius * 0.55))).append("px; }\n");
-        b.append(".chip, .badge { -fx-background-radius: 999px; -fx-border-radius: 999px; }\n");
-        b.append(".dsx-accent-bar { -fx-background-color: linear-gradient(to right, ").append(accent).append(", ").append(accent2).append("); }\n");
+        // ---- page geometry driven by the skin
+        b.append(".section-title { -fx-font-size: ").append(fmt(titleSize)).append("px; -fx-font-family: \"").append(headFont).append("\"; }\n");
+        b.append(".metric-value { -fx-font-family: \"").append(headFont).append("\"; -fx-font-size: ").append(fmt(fontSize * 2.3)).append("px; }\n");
+        b.append(".card-title { -fx-font-size: ").append(fmt(Math.max(9, fontSize * 0.75))).append("px; }\n");
+        b.append(".brand-title { -fx-font-family: \"").append(headFont).append("\"; }\n");
+
+        // ---- surfaces
+        b.append(".dsx-card { ");
+        b.append("-fx-background-color: ").append(cardBackground()).append("; ");
+        b.append("-fx-background-radius: ").append(fmt(radius + 2)).append("px; ");
+        b.append("-fx-border-radius: ").append(fmt(radius + 2)).append("px; ");
+        b.append("-fx-border-width: ").append(fmt(borderWidth)).append("px; ");
+        b.append("-fx-border-color: ").append("neon".equals(cardStyle) ? accentSoft : borderSoft).append("; ");
+        b.append("-fx-padding: ").append(fmt(pad)).append("px; ");
+        if (!reduceEffects && shadowBlur > 0) {
+            b.append("-fx-effect: dropshadow(gaussian, ").append(shadow).append(", ").append(fmt(shadowBlur)).append(", 0.18, 0, ")
+                    .append(fmt(Math.max(2, shadowBlur * 0.3))).append("); ");
+        } else {
+            b.append("-fx-effect: none; ");
+        }
+        b.append("}\n");
+        b.append(".hero { -fx-background-radius: ").append(fmt(radius + 2)).append("px; -fx-border-radius: ").append(fmt(radius + 2)).append("px; ")
+                .append("-fx-padding: ").append(fmt(Math.max(6, pad - 2))).append("px; }\n");
+        b.append(".button, .toggle-button, .combo-box, .choice-box, .text-field, .text-area, .nav-btn, .tab-pane .tab:selected { ")
+                .append("-fx-background-radius: ").append(fmt(Math.max(2, radius * 0.55))).append("px; ")
+                .append("-fx-border-radius: ").append(fmt(Math.max(2, radius * 0.55))).append("px; }\n");
+        b.append(".chip, .badge { -fx-background-radius: ").append(fmt(chipRadius)).append("px; -fx-border-radius: ").append(fmt(chipRadius)).append("px; }\n");
+        b.append(".dsx-accent-bar { -fx-background-radius: ").append(fmt(Math.max(1, radius * 0.35))).append("px; ")
+                .append("-fx-min-height: ").append(fmt(accentBarHeight)).append("px; -fx-pref-height: ").append(fmt(accentBarHeight)).append("px; ")
+                .append("-fx-background-color: ").append(accentBarPaint()).append("; }\n");
+        b.append(".panel-inset { -fx-background-radius: ").append(fmt(Math.max(2, radius * 0.7))).append("px; -fx-border-radius: ").append(fmt(Math.max(2, radius * 0.7))).append("px; }\n");
+        b.append(".nav-rail { -fx-padding: ").append(fmt(Math.max(8, pad - 2))).append("px; }\n");
+
         if (reduceEffects) {
             b.append(".dsx-card, .hero, .primary-button { -fx-effect: none; }\n");
             b.append(".dsx-card:hover { -fx-border-color: ").append(border).append("; }\n");
         } else {
-            b.append(".dsx-card:hover { -fx-effect: dropshadow(gaussian, ").append(rgba(accent, 0.35)).append(", 30, 0.25, 0, 10); -fx-border-color: ").append(accentSoft).append("; }\n");
+            b.append(".dsx-card:hover { -fx-effect: dropshadow(gaussian, ").append(rgba(accent, 0.35)).append(", ")
+                    .append(fmt(Math.max(18, shadowBlur + 8))).append(", 0.25, 0, 10); -fx-border-color: ").append(accentSoft).append("; }\n");
         }
         return b.toString();
+    }
+
+    /** The window backdrop: one of four treatments, each a different visual identity. */
+    private String background() {
+        switch (bgStyle == null ? "gradient" : bgStyle) {
+            case "solid":
+                return bg;
+            case "radial":
+                return "radial-gradient(focus-angle 0deg, focus-distance 0%, center 20% 0%, radius 120%, " + bgAlt + ", " + bg + ")";
+            case "mesh":
+                return "radial-gradient(focus-angle 0deg, focus-distance 0%, center 0% 0%, radius 90%, " + rgba(accent, 0.20) + ", transparent), "
+                        + "radial-gradient(focus-angle 0deg, focus-distance 0%, center 100% 100%, radius 90%, " + rgba(accent2, 0.18) + ", transparent), "
+                        + bg;
+            case "gradient":
+            default:
+                return "linear-gradient(from 0% 0% to 100% 100%, " + bg + ", " + bgAlt + ")";
+        }
+    }
+
+    private String cardBackground() {
+        switch (cardStyle == null ? "glass" : cardStyle) {
+            case "flat":
+                return surface;
+            case "solid":
+                return "linear-gradient(from 0% 0% to 0% 100%, " + surface + ", " + surfaceAlt + ")";
+            case "outline":
+                return bgAlt;
+            case "neon":
+                return "linear-gradient(from 0% 0% to 100% 100%, " + rgba(surfaceAlt, 0.95) + ", " + rgba(surface, 0.9) + ")";
+            case "glass":
+            default:
+                return "linear-gradient(from 0% 0% to 100% 100%, " + rgba(surfaceAlt, dark ? 0.78 : 0.9) + ", " + rgba(surface, dark ? 0.55 : 0.72) + ")";
+        }
+    }
+
+    private String accentBarPaint() {
+        if ("flat".equals(cardStyle)) return accent;
+        if ("outline".equals(cardStyle)) return rgba(accent, 0.6);
+        return "linear-gradient(to right, " + accent + ", " + accent2 + ")";
     }
 
     /** Hex plus alpha as a CSS rgba() the JavaFX parser accepts. */

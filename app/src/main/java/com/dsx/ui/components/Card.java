@@ -20,7 +20,7 @@ public class Card extends VBox {
     public Card(String titleText) {
         getStyleClass().add("dsx-card");
         setSpacing(10);
-        setPadding(new Insets(14, 16, 16, 16));
+        // padding comes from the skin stylesheet so density can change per theme
 
         title.setText(titleText);
         title.getStyleClass().add("card-title");
@@ -36,7 +36,6 @@ public class Card extends VBox {
         header.getChildren().addAll(titles, spacer);
 
         accentBar.getStyleClass().add("dsx-accent-bar");
-        accentBar.setPrefHeight(3);
         accentBar.setMaxWidth(Double.MAX_VALUE);
 
         body.setAlignment(Pos.CENTER_LEFT);
@@ -60,7 +59,7 @@ public class Card extends VBox {
 
     public Card withAccentBar() {
         getChildren().add(0, accentBar);
-        VBox.setMargin(accentBar, new Insets(-14, -16, 8, -16));
+        VBox.setMargin(accentBar, new Insets(0, 0, 8, 0));
         return this;
     }
 

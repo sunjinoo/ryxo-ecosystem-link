@@ -63,6 +63,7 @@
 
 /* ---------- cards ---------- */
 .dsx-card {
+    -fx-padding: 16;
     -fx-background-color: linear-gradient(from 0% 0% to 100% 100%, -dsx-glass-strong, -dsx-glass);
     -fx-background-radius: 16px; -fx-border-radius: 16px;
     -fx-border-color: -dsx-border-soft;
@@ -168,8 +169,8 @@
 
 .badge { -fx-background-radius: 999; -fx-padding: 3 10 3 10; -fx-font-size: 9.5px; -fx-font-weight: bold; }
 .badge-ok { -fx-background-color: rgba(46,204,113,0.15); -fx-text-fill: -dsx-success; }
-.badge-warn { -fx-background-color: rgba(245,166,35,0.15); -fx-text-fill: -dsx-warn; }
-.badge-bad { -fx-background-color: rgba(255,77,94,0.15); -fx-text-fill: -dsx-danger; }
+.badge-warn { -fx-background-color: #f0a52a; -fx-text-fill: #1a1205; }
+.badge-bad { -fx-background-color: #e5484d; -fx-text-fill: #ffffff; }
 .badge-info { -fx-background-color: -dsx-glass-strong; -fx-text-fill: -dsx-accent; }
 
 .hero {

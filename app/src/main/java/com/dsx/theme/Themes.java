@@ -41,8 +41,56 @@ public final class Themes {
                 t("futuristic-blue", "Futuristic Blue", "Cold blue console look with soft glow.", true,
                         "#050a14", "#081020", "#0d1729", "#122036", "#1d3350", "#e8f1ff", "#8fa6c4", "#2f81f7", "#48d6ff"),
                 t("minimal-professional", "Minimal Professional", "Quiet, dense and neutral. Least visual noise.", true,
-                        "#12141a", "#171a21", "#1c1f27", "#23272f", "#2f343e", "#e6e9ee", "#9aa2af", "#5b8def", "#7f9ec9")
+                        "#12141a", "#171a21", "#1c1f27", "#23272f", "#2f343e", "#e6e9ee", "#9aa2af", "#5b8def", "#7f9ec9"),
+                t("obsidian-flat", "Obsidian Flat", "Flat graphite slabs, square corners, no shadow at all. Nothing decorative.", true,
+                        "#0a0a0b", "#0e0e10", "#121214", "#17171a", "#26262a", "#f2f2f3", "#8f9095", "#c9cdd4", "#7a7f88"),
+                t("porcelain-light", "Porcelain Light", "Paper-white outline skin: hairline borders instead of fills, generous air.", false,
+                        "#f7f7f4", "#eeeeea", "#ffffff", "#fafaf8", "#dedcd6", "#1b1b18", "#6b6b64", "#2b5f4a", "#8a9a5b"),
+                t("neon-grid", "Neon Grid", "Monospaced terminal skin with square chips and a lit grid backdrop.", true,
+                        "#050507", "#08080c", "#0c0c12", "#12121a", "#2a2a3a", "#e9f6ff", "#7d8ea0", "#39ff88", "#00c2ff"),
+                t("soft-bubble", "Soft Bubble", "Very round glass bubbles over a violet glow. The softest skin in the set.", true,
+                        "#0e0b12", "#151020", "#1b1428", "#241a33", "#33254a", "#f6f1ff", "#b3a4c9", "#b57bff", "#ff8ad4"),
+                t("terminal-mono", "Terminal Mono", "Green-on-black console: monospace everywhere, tight padding, flat panels.", true,
+                        "#0a0d0a", "#0c110c", "#0f150f", "#131b13", "#1f2b1f", "#c9f5c9", "#6f8f6f", "#4bff7a", "#d4ff4b"),
+                t("editorial-sand", "Editorial Sand", "Serif headings on warm paper. Reads like a magazine, not a console.", false,
+                        "#f4efe6", "#e9e2d5", "#fbf8f2", "#f1ebe0", "#d9cfbd", "#241f18", "#6d6252", "#a4552b", "#7c6a4f")
         }) builtins.put(x.id, x);
+
+        // Shape, density and typography per skin. This is what makes two themes read as two different products:
+        // surface treatment, corner geometry, border weight, shadow depth, card padding, chip shape and type family.
+        skin("gaming-red",           "neon",    "radial",   10, 1, 14, 6,   34, 31, "Segoe UI",  "Segoe UI",  true);
+        skin("cyberpunk-neon",       "neon",    "mesh",     12, 1, 14, 999, 30, 32, "Segoe UI",  "Segoe UI",  true);
+        skin("arctic-white",         "outline", "gradient", 8,  1, 18, 6,   6,  28, "Segoe UI",  "Segoe UI",  false);
+        skin("midnight-purple",      "glass",   "radial",   18, 1, 18, 999, 32, 30, "Segoe UI",  "Segoe UI",  false);
+        skin("matrix-green",         "flat",    "solid",    3,  1, 12, 3,   0,  26, "Monospace", "Monospace", true);
+        skin("stealth-black",        "glass",   "gradient", 14, 1, 16, 999, 26, 30, "Segoe UI",  "Segoe UI",  true);
+        skin("futuristic-blue",      "glass",   "mesh",     10, 1, 15, 8,   28, 30, "Segoe UI",  "Segoe UI",  true);
+        skin("minimal-professional", "flat",    "solid",    6,  0, 13, 4,   0,  26, "SansSerif", "SansSerif", false);
+        skin("obsidian-flat",        "flat",    "solid",    4,  0, 12, 4,   0,  26, "SansSerif", "SansSerif", false);
+        skin("porcelain-light",      "outline", "gradient", 6,  1, 20, 6,   8,  28, "Segoe UI",  "Segoe UI",  false);
+        skin("neon-grid",            "neon",    "mesh",     2,  1, 14, 0,   30, 30, "Monospace", "Monospace", true);
+        skin("soft-bubble",          "glass",   "radial",   26, 0, 20, 999, 40, 30, "SansSerif", "SansSerif", false);
+        skin("terminal-mono",        "solid",   "solid",    2,  1, 10, 2,   0,  24, "Monospace", "Monospace", true);
+        skin("editorial-sand",       "outline", "gradient", 10, 1, 22, 8,   6,  34, "Serif",     "Serif",     false);
+    }
+
+    /** Applies the shape half of a skin: geometry, density and type, as opposed to its palette. */
+    private static void skin(String id, String cardStyle, String bgStyle, double radius, double borderWidth, double pad,
+                             double chipRadius, double shadowBlur, double titleSize, String font, String headFont,
+                             boolean uppercaseTitles) {
+        Theme x = builtins.get(id);
+        if (x == null) return;
+        x.cardStyle = cardStyle;
+        x.bgStyle = bgStyle;
+        x.radius = radius;
+        x.borderWidth = borderWidth;
+        x.pad = pad;
+        x.chipRadius = chipRadius;
+        x.shadowBlur = shadowBlur;
+        x.titleSize = titleSize;
+        x.fontFamily = font;
+        x.headingFont = headFont;
+        x.uppercaseTitles = uppercaseTitles;
     }
 
     public static List<Theme> builtIn() { return new ArrayList<>(builtins.values()); }
