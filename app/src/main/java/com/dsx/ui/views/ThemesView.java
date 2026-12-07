@@ -22,7 +22,7 @@ import java.nio.file.Files;
 import java.util.List;
 import java.util.function.Consumer;
 
-/** Theme engine: eight built-in skins, a live editor, import and export. */
+/** Theme engine: fourteen built-in themes, the 416-skin library, a live editor, import and export. */
 public final class ThemesView implements View {
     private final AppContext ctx;
     private final Shell shell;
