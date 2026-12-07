@@ -32,3 +32,8 @@ Thumbs.db
 *.iml
 *.log
 logs/
+
+# generated assets and build output (regenerate with assets/gen-wallpapers.sh and packaging/*.sh)
+assets/wallpapers/
+dist/
+build/pack-*/
