@@ -192,4 +192,6 @@
 
 .color-picker { -fx-background-color: #eef1f6; }
 .color-picker .label { -fx-text-fill: #14171d; -fx-font-size: 11px; }
+.color-picker .text { -fx-fill: #14171d; }
+.color-picker-label { -fx-text-fill: #14171d; }
 .color-picker .arrow { -fx-background-color: #14171d; }
