@@ -18,7 +18,7 @@ import json
 import os
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-OUT = os.path.join(ROOT, "app", "resources", "skins", "library.json")
+OUT = os.path.join(ROOT, "assets", "library", "library.json")
 
 # name, dark, bg, bgAlt, surface, surfaceAlt, border, text, textDim, accent, accent2, identity line
 PALETTES = [

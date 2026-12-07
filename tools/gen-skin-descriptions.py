@@ -10,7 +10,7 @@ import json
 import pathlib
 import re
 
-LIB = pathlib.Path("app/resources/skins/library.json")
+LIB = pathlib.Path("assets/library/library.json")
 
 TARGET = {
     "everything": "the whole interface",

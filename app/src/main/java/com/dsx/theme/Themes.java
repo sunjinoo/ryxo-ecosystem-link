@@ -99,16 +99,13 @@ public final class Themes {
     public static synchronized List<Theme> library() {
         if (libraryCache != null) return libraryCache;
         List<Theme> out = new ArrayList<>();
-        try (java.io.InputStream in = Themes.class.getResourceAsStream("/skins/library.json")) {
+        // the library ships packed: one binary file with its own magic header and version, read only through
+        // SkinPack. The readable JSON is a build input, not something the installed application carries.
+        try (java.io.InputStream in = Themes.class.getResourceAsStream("/skins/library.rsk")) {
             if (in == null) {
-                Log.warn("skin library resource is missing");
+                Log.warn("packed skin library resource is missing");
             } else {
-                String text = new String(in.readAllBytes(), StandardCharsets.UTF_8);
-                Map<String, Object> root = Json.parseObject(text);
-                for (Object o : Json.list(root, "skins")) {
-                    @SuppressWarnings("unchecked") Map<String, Object> m = (Map<String, Object>) o;
-                    out.add(Theme.fromMap(m));
-                }
+                out.addAll(SkinPack.unpack(in.readAllBytes()));
             }
         } catch (Exception e) {
             Log.error("skin library could not be read", e);

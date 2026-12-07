@@ -141,6 +141,8 @@ public final class DsxApp extends Application {
         stage.show();
         wireTray(stage, scene);
 
+        startPlaybackWatch();
+
         ctx.metrics.start(settings.getInt("metrics.intervalMs", 1000));
         ctx.widgets.load();
         ctx.widgets.openAll();
@@ -167,6 +169,45 @@ public final class DsxApp extends Application {
             }
         });
         maybeSnapshot(scene);
+    }
+
+    private com.dsx.core.PlaybackWatcher playback;
+
+    /**
+     * Watches for playback starting and applies the active skin when it does, with no window in front. The skin
+     * and every part of it were already saved when the user chose them, so this asks nothing and shows no dialog.
+     */
+    private void startPlaybackWatch() {
+        if (!settings.getBool("ui.applyOnPlayback", true)) {
+            Log.info("apply on playback is off in settings");
+            return;
+        }
+        playback = new com.dsx.core.PlaybackWatcher(new com.dsx.core.PlaybackWatcher.Listener() {
+            @Override public void playbackStarted(String player) {
+                javafx.application.Platform.runLater(() -> applyActiveSkin());
+            }
+            @Override public void playbackStopped() { }
+        });
+        playback.start();
+    }
+
+    /** Applies whatever skin is currently saved, without a window and without asking anything. */
+    void applyActiveSkin() {
+        String id = settings.getString("ui.theme", "stealth-black");
+        Theme t = com.dsx.theme.Themes.byId(id);
+        if (t == null) return;
+        if (t.isComposite()) {
+            int n = ctx.themeEngine.applyComposite(t);
+            Log.info("playback applied composition " + t.id + " (" + n + " parts)");
+        } else if ("component".equals(t.scope)) {
+            boolean ok = ctx.themeEngine.applyComponent(t);
+            Log.info("playback applied part skin " + t.id + " ok=" + ok);
+        } else {
+            ctx.themeEngine.apply(t);
+            Log.info("playback applied theme " + t.id);
+        }
+        shell.refreshThemeChips(ctx.themeEngine.current());
+        ctx.notifications.info("Skin applied on playback", t.name + " is live. Nothing to confirm.");
     }
 
     private boolean trayActive() { return tray != null && tray.status().startsWith("active"); }
