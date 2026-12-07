@@ -2,7 +2,7 @@
 """Generates site/index.html from site/site.template.html.
 
 Nothing on this page is invented. The version and commit come from the repository, and the
-download table lists only files that actually exist in dist/ - with the SHA-256 computed here,
+download table lists only files that actually exist in dist/, with their edition and their exact size,
 from the bytes on disk. When dist/ is empty the page says so instead of offering a link.
 """
 import hashlib
@@ -39,10 +39,24 @@ def sha256(path):
     return h.hexdigest()
 
 
+def edition(name):
+    """The profile a file name carries: Lite, Full, Debian or AppImage."""
+    low = name.lower()
+    if "lite" in low:
+        return "Lite"
+    if "full" in low:
+        return "Full"
+    if low.endswith(".deb"):
+        return "Debian"
+    if low.endswith(".appimage"):
+        return "AppImage"
+    return "Standard"
+
+
 def artifacts():
     if not os.path.isdir(DIST):
         return ('<tr><td colspan="3" data-label="Build" class="empty">No installer has been produced yet. This build has not been '
-                'packaged or signed, so there is nothing to download and no checksum to publish.</td></tr>')
+                'packaged or signed, so there is nothing to download yet.</td></tr>')
     rows = []
     for name in sorted(os.listdir(DIST)):
         path = os.path.join(DIST, name)
@@ -50,11 +64,11 @@ def artifacts():
             continue
         size = os.path.getsize(path)
         rows.append(
-            "<tr><td data-label=\"File\"><code>{}</code></td><td data-label=\"Size\">{} MB</td><td data-label=\"SHA-256\"><code class=\"sum\">{}</code></td></tr>".format(
-                html.escape(name), f"{size / (1024 * 1024):.1f}", sha256(path)))
+            "<tr><td data-label=\"File\"><code>{}</code></td><td data-label=\"Edition\">{}</td><td data-label=\"Size\">{:,} bytes</td></tr>".format(
+                html.escape(name), html.escape(edition(name)), size))
     if not rows:
         return ('<tr><td colspan="3" data-label="Build" class="empty">No installer has been produced yet. This build has not been '
-                'packaged or signed, so there is nothing to download and no checksum to publish.</td></tr>')
+                'packaged or signed, so there is nothing to download yet.</td></tr>')
     return "\n".join(rows)
 
 
