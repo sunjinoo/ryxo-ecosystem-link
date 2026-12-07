@@ -199,7 +199,7 @@ public final class AutomationView implements View {
             r.actionReduceEffects = ef.startsWith("leave") ? null : ef.startsWith("reduce");
             String wf = widgets.getValue();
             r.actionHideWidgets = wf.startsWith("leave") ? null : wf.startsWith("hide");
-            preview.setText("This rule will: " + r.explain());
+            preview.setText(T.t("This rule will: ") + r.explain());
         };
         name.textProperty().addListener((o, a, b) -> update.run());
         trigger.setOnAction(e -> update.run());

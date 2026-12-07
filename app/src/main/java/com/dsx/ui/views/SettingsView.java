@@ -50,7 +50,7 @@ public final class SettingsView implements View {
         VBox titles = new VBox(2);
         Label t = new Label(T.t("Settings"));
         t.getStyleClass().add("section-title");
-        Label sub = new Label("Saved to " + AppPaths.settingsFile());
+        Label sub = new Label(T.t("Saved to ") + AppPaths.settingsFile());
         sub.getStyleClass().add("section-sub");
         titles.getChildren().addAll(t, sub);
 
@@ -58,7 +58,7 @@ public final class SettingsView implements View {
     }
 
     private javafx.scene.Node languageCard() {
-        com.dsx.ui.components.Card c = new com.dsx.ui.components.Card("LANGUAGE").withAccentBar();
+        com.dsx.ui.components.Card c = new com.dsx.ui.components.Card(T.t("LANGUAGE")).withAccentBar();
         javafx.scene.control.ComboBox<I18n.Lang> box = new javafx.scene.control.ComboBox<>();
         box.getItems().addAll(I18n.shippable());
         box.setConverter(new javafx.util.StringConverter<I18n.Lang>() {
@@ -97,16 +97,16 @@ public final class SettingsView implements View {
         boolean trayHere = probe.available();
         CheckBox closeToTray = new CheckBox(trayHere
                 ? "Closing the window keeps DESKTOP STUDIO X running in the notification area"
-                : "Close to tray: not available on this desktop");
+                : T.t("Close to tray: not available on this desktop"));
         // a tick means "this is on"; where the mechanism does not exist it must not be ticked
         closeToTray.setSelected(trayHere && ctx.settings.getBool("ui.closeToTray", true));
         Label trayStatus = new Label();
         trayStatus.getStyleClass().add("metric-note");
         trayStatus.setWrapText(true);
         trayStatus.setText(trayHere
-                ? "Notification area: available on this desktop. Close-to-tray takes effect from the next window close."
-                : "Notification area: not available on this desktop (" + PlatformInfo.describe() + "), so the window always closes normally. "
-                  + "On Windows the window closes to the notification area and the tray menu reopens or quits it.");
+                ? T.t("Notification area: available on this desktop. Close-to-tray takes effect from the next window close.")
+                : T.fmt("Notification area: not available on this desktop ({0}), so the window always closes normally. On Windows the window closes to the notification area and the tray menu reopens or quits it.", PlatformInfo.describe()) + " "
+);
         closeToTray.setDisable(!trayHere);
         closeToTray.setOnAction(e -> {
             ctx.settings.set("ui.closeToTray", closeToTray.isSelected());
@@ -135,7 +135,7 @@ public final class SettingsView implements View {
             if (r.ok) ctx.notifications.success("Start with system updated", r.message);
             else ctx.notifications.warn("Start with system not changed", r.message);
         });
-        autostartNote.setText("Mechanism on this system: " + com.dsx.core.Autostart.method() + ".");
+        autostartNote.setText(T.t("Mechanism on this system: ") + T.t(com.dsx.core.Autostart.method()) + ".");
 
         VBox body = new VBox(8, closeToTray, trayStatus, new Separator(), autostart, autostartNote, entry);
         c.setBody(body);
@@ -168,10 +168,10 @@ public final class SettingsView implements View {
         interval.setShowTickLabels(true);
         interval.setMajorTickUnit(1000);
         interval.setBlockIncrement(250);
-        intervalLabel.setText("Sampling interval: " + ctx.settings.getInt("metrics.intervalMs", 1000) + " ms");
+        intervalLabel.setText(T.t("Sampling interval: ") + ctx.settings.getInt("metrics.intervalMs", 1000) + " ms");
         interval.valueProperty().addListener((o, a, b) -> {
             int ms = (int) Math.round(b.doubleValue() / 100.0) * 100;
-            intervalLabel.setText("Sampling interval: " + ms + " ms");
+            intervalLabel.setText(T.t("Sampling interval: ") + ms + " ms");
             ctx.settings.set("metrics.intervalMs", ms);
             ctx.settings.save();
             ctx.metrics.start(ms);
@@ -187,7 +187,7 @@ public final class SettingsView implements View {
         Label path = new Label(AppPaths.root().toString());
         path.getStyleClass().add("metric-note");
         path.setWrapText(true);
-        Label logPath = new Label("Log file: " + AppPaths.logs().resolve("desktopstudiox.log"));
+        Label logPath = new Label(T.t("Log file: ") + AppPaths.logs().resolve("desktopstudiox.log"));
         logPath.getStyleClass().add("metric-note");
         logPath.setWrapText(true);
 

@@ -271,7 +271,7 @@ public final class GamingView implements View {
             }
         } catch (Exception e) {
             Log.warn("detection failed: " + Log.describe(e));
-            detectionLabel.setText("Detection failed: " + Log.describe(e));
+            detectionLabel.setText(T.t("Detection failed: ") + Log.describe(e));
         }
     }
 

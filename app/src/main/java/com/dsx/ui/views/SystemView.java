@@ -54,23 +54,23 @@ public final class SystemView implements View {
 
         Card osCard = new Card(T.t("OPERATING SYSTEM")).withAccentBar();
         VBox osBox = new VBox(4);
-        row(osBox, "Name", PlatformInfo.OS_NAME + " " + PlatformInfo.OS_VERSION);
-        row(osBox, "Architecture", PlatformInfo.OS_ARCH);
-        row(osBox, "Reported by the system", os.toString() + " " + os.getVersionInfo().getVersion());
-        row(osBox, "Kernel / build", os.getVersionInfo().getBuildNumber());
-        row(osBox, "Uptime", T.fmt("{0} hours", os.getSystemUptime() / 3600));
-        row(osBox, "Processes", T.fmt("{0} ({1} threads)", os.getProcessCount(), os.getThreadCount()));
-        row(osBox, "Runs on", T.t("Its own bundled runtime - nothing to install separately"));
+        row(osBox, T.t("Name"), PlatformInfo.OS_NAME + " " + PlatformInfo.OS_VERSION);
+        row(osBox, T.t("Architecture"), PlatformInfo.OS_ARCH);
+        row(osBox, T.t("Reported by the system"), os.toString() + " " + os.getVersionInfo().getVersion());
+        row(osBox, T.t("Kernel / build"), os.getVersionInfo().getBuildNumber());
+        row(osBox, T.t("Uptime"), T.fmt("{0} hours", os.getSystemUptime() / 3600));
+        row(osBox, T.t("Processes"), T.fmt("{0} ({1} threads)", os.getProcessCount(), os.getThreadCount()));
+        row(osBox, T.t("Runs on"), T.t("Its own bundled runtime - nothing to install separately"));
         osCard.setBody(osBox);
         content.getChildren().add(osCard);
 
         Card cpuCard = new Card(T.t("PROCESSOR")).withAccentBar();
         VBox cpuBox = new VBox(4);
         CentralProcessor cpu = hal.getProcessor();
-        row(cpuBox, "Model", cpu.getProcessorIdentifier().getName());
-        row(cpuBox, "Physical cores", String.valueOf(cpu.getPhysicalProcessorCount()));
-        row(cpuBox, "Logical threads", String.valueOf(cpu.getLogicalProcessorCount()));
-        row(cpuBox, "Base frequency", String.format(Locale.ROOT, "%.2f GHz", cpu.getProcessorIdentifier().getVendorFreq() / 1e9));
+        row(cpuBox, T.t("Model"), cpu.getProcessorIdentifier().getName());
+        row(cpuBox, T.t("Physical cores"), String.valueOf(cpu.getPhysicalProcessorCount()));
+        row(cpuBox, T.t("Logical threads"), String.valueOf(cpu.getLogicalProcessorCount()));
+        row(cpuBox, T.t("Base frequency"), String.format(Locale.ROOT, "%.2f GHz", cpu.getProcessorIdentifier().getVendorFreq() / 1e9));
         row(cpuBox, "64-bit", String.valueOf(cpu.getProcessorIdentifier().isCpu64bit()));
         cpuCard.setBody(cpuBox);
         content.getChildren().add(cpuCard);
@@ -78,10 +78,10 @@ public final class SystemView implements View {
         Card memCard = new Card(T.t("MEMORY")).withAccentBar();
         VBox memBox = new VBox(4);
         GlobalMemory mem = hal.getMemory();
-        row(memBox, "Total", gb(mem.getTotal()));
-        row(memBox, "Available", gb(mem.getAvailable()));
-        row(memBox, "Page size", mem.getPageSize() + " bytes");
-        row(memBox, "Physical modules", T.fmt("{0} reported", hal.getMemory().getPhysicalMemory().size()));
+        row(memBox, T.t("Total"), gb(mem.getTotal()));
+        row(memBox, T.t("Available"), gb(mem.getAvailable()));
+        row(memBox, T.t("Page size"), mem.getPageSize() + " bytes");
+        row(memBox, T.t("Physical modules"), T.fmt("{0} reported", hal.getMemory().getPhysicalMemory().size()));
         memCard.setBody(memBox);
         content.getChildren().add(memCard);
 
@@ -94,7 +94,7 @@ public final class SystemView implements View {
                 row(gpuBox, g.getName(), (g.getVRam() > 0 ? (g.getVRam() / (1024 * 1024)) + " MB VRAM" : "VRAM not reported") + " / " + g.getVendor());
             }
         }
-        row(gpuBox, "GPU load", T.t("Not exposed by any portable API; this build does not invent it"));
+        row(gpuBox, T.t("GPU load"), T.t("Not exposed by any portable API; this build does not invent it"));
         gpuCard.setBody(gpuBox);
         content.getChildren().add(gpuCard);
 
@@ -122,15 +122,15 @@ public final class SystemView implements View {
         VBox sensorBox = new VBox(4);
         Sensors sensors = hal.getSensors();
         double temp = sensors.getCpuTemperature();
-        row(sensorBox, "CPU temperature", temp > 1 ? String.format(Locale.ROOT, "%.1f C", temp) : "Unavailable on this machine");
-        row(sensorBox, "Fan speeds", sensors.getFanSpeeds().length == 0 ? "Unavailable" : String.valueOf(sensors.getFanSpeeds()[0]));
-        row(sensorBox, "CPU voltage", sensors.getCpuVoltage() > 0 ? String.format(Locale.ROOT, "%.3f V", sensors.getCpuVoltage()) : "Unavailable");
+        row(sensorBox, T.t("CPU temperature"), temp > 1 ? String.format(Locale.ROOT, "%.1f C", temp) : "Unavailable on this machine");
+        row(sensorBox, T.t("Fan speeds"), sensors.getFanSpeeds().length == 0 ? "Unavailable" : String.valueOf(sensors.getFanSpeeds()[0]));
+        row(sensorBox, T.t("CPU voltage"), sensors.getCpuVoltage() > 0 ? String.format(Locale.ROOT, "%.3f V", sensors.getCpuVoltage()) : "Unavailable");
         try {
             java.util.List<Display> displays = hal.getDisplays();
-            if (displays == null || displays.isEmpty()) row(sensorBox, "Displays", "Not reported");
-            else for (Display d : displays) row(sensorBox, "Display", d.toString());
+            if (displays == null || displays.isEmpty()) row(sensorBox, T.t("Displays"), "Not reported");
+            else for (Display d : displays) row(sensorBox, T.t("Display"), d.toString());
         } catch (Exception e) {
-            row(sensorBox, "Displays", "Not reported by this platform");
+            row(sensorBox, T.t("Displays"), "Not reported by this platform");
         }
         sensorsCard.setBody(sensorBox);
         content.getChildren().add(sensorsCard);

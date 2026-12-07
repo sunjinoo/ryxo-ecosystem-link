@@ -340,3 +340,25 @@ Green-on-black console: monospace everywhere, tight padding, flat panels.	طرف
 Serif headings on warm paper. Reads like a magazine, not a console.	عناوين مذيّلة على ورق دافئ. تُقرأ كمجلة لا كطرفية.
 Effects on	المؤثرات مفعّلة
 Effects reduced	المؤثرات مخففة
+Reported by the system	كما يبلّغ النظام
+Runs on	يعمل على
+Log file: 	ملف السجل: 
+Mechanism on this system: 	الآلية على هذا النظام: 
+Sampling interval: 	فاصل القياس: 
+Saved to 	محفوظ في 
+Version 	الإصدار 
+Permissions: 	الأذونات: 
+Detection failed: 	فشل الكشف: 
+Last error: 	آخر خطأ: 
+Plugin panel failed: 	فشل لوحة الإضافة: 
+This rule will: 	هذه القاعدة سوف: 
+user	المستخدم
+LANGUAGE	اللغة
+Close to tray: not available on this desktop	الإغلاق إلى منطقة الإشعارات: غير متاح على سطح المكتب هذا
+Notification area: available on this desktop. Close-to-tray takes effect from the next window close.	منطقة الإشعارات متاحة على سطح المكتب هذا. الإغلاق إلى الإشعارات يعمل من إغلاق النافذة التالي.
+Notification area: not available on this desktop ({0}), so the window always closes normally. On Windows the window closes to the notification area and the tray menu reopens or quits it.	منطقة الإشعارات غير متاحة على سطح المكتب هذا ({0})، لذلك تُغلق النافذة دائماً إغلاقاً عادياً. على ويندوز تُغلق النافذة إلى منطقة الإشعارات، وقائمة الإشعارات تعيد فتح البرنامج أو تُنهيه.
+Startup folder entry	مدخل في مجلد بدء التشغيل
+LaunchAgent	LaunchAgent
+freedesktop autostart entry	مدخل تشغيل تلقائي freedesktop
+unsupported on this platform	غير مدعوم على هذه المنصة
+Not set. Nothing runs at sign-in.	غير مضبوط. لا شيء يعمل عند تسجيل الدخول.

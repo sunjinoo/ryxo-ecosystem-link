@@ -120,7 +120,7 @@ public final class PluginsView implements View {
             desc.getStyleClass().add("metric-note");
             desc.setWrapText(true);
 
-            Label perms = new Label("Permissions: " + (p.permissions.isEmpty() ? "none declared" : String.join(", ", p.permissions)));
+            Label perms = new Label(T.t("Permissions: ") + (p.permissions.isEmpty() ? "none declared" : String.join(", ", p.permissions)));
             perms.getStyleClass().add("metric-note");
             perms.setWrapText(true);
 
@@ -171,7 +171,7 @@ public final class PluginsView implements View {
 
             box.getChildren().addAll(head, desc, perms, buttons);
             if (!p.error.isEmpty()) {
-                Label err = new Label("Last error: " + p.error);
+                Label err = new Label(T.t("Last error: ") + p.error);
                 err.getStyleClass().add("bad");
                 err.setWrapText(true);
                 box.getChildren().add(err);
@@ -181,7 +181,7 @@ public final class PluginsView implements View {
                     Node panel = p.instance.panel();
                     if (panel != null) box.getChildren().add(panel);
                 } catch (Exception ex) {
-                    Label err = new Label("Plugin panel failed: " + ex);
+                    Label err = new Label(T.t("Plugin panel failed: ") + ex);
                     err.getStyleClass().add("bad");
                     box.getChildren().add(err);
                 }

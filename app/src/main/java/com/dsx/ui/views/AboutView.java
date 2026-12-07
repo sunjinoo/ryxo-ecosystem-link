@@ -43,7 +43,7 @@ public final class AboutView implements View {
         name.getStyleClass().add("section-title");
         Label edition = new Label(T.t("INFINITY EDITION"));
         edition.getStyleClass().add("brand-sub");
-        Label ver = new Label("Version " + com.dsx.ui.DsxApp.version() + " (build " + com.dsx.ui.DsxApp.build() + ")");
+        Label ver = new Label(T.t("Version ") + com.dsx.ui.DsxApp.version() + " (build " + com.dsx.ui.DsxApp.build() + ")");
         ver.getStyleClass().add("metric-note");
         left.getChildren().addAll(name, edition, ver);
         hero.getChildren().add(left);
