@@ -217,3 +217,18 @@ pre { max-width: 100%; }
   .is-ar .matrix td { text-align: left; }
   .is-ar .matrix td::before { text-align: right; }
 }
+
+/* values keep their own direction: a size reads "59.8 MB", not "MB 59.8" */
+.is-ar .matrix td { unicode-bidi: plaintext; }
+.is-ar .matrix td::before { unicode-bidi: plaintext; }
+
+/* Arabic brand block: the tagline gets its own breathing room instead of sitting on the wordmark */
+.topbar .brand { min-width: 0; }
+.brand-title { white-space: nowrap; }
+.is-ar .brand { padding-inline-end: 6px; row-gap: 3px; align-items: flex-start; text-align: right; }
+.is-ar .brand-title { letter-spacing: 0.02em; font-size: 15px; }
+.is-ar .brand-sub { font-size: 11px; letter-spacing: 0; line-height: 1.35; margin-top: 2px; }
+@media (max-width: 480px) {
+  .is-ar .brand-title { font-size: 13.5px; }
+  .is-ar .brand-sub { font-size: 10px; }
+}

@@ -83,7 +83,7 @@
     "Java": "جافا",
     "Not needed, runtime included": "غير مطلوبة، زمن التشغيل مضمّن",
     "Memory": "الذاكرة",
-    "512 MB free; measured working set 254 MB at 2 s, 315 MB at 12 s": "512 ميجابايت حرة؛ المقيس 254 ميجابايت عند 2 ثانية، و315 ميجابايت عند 12 ثانية",
+    "512 MB free; measured working set 254 to 315 MB": "512 ميجابايت حرة، والمقيس من 254 إلى 315 ميجابايت",
     "Processor": "المعالج",
     "x86-64 with SSE2": "x86-64 مع SSE2",
     "Windows 10 21H2 or later, Windows 11": "ويندوز 10 إصدار 21H2 أو أحدث، وويندوز 11",
@@ -106,7 +106,18 @@
     "Built as a JavaFX application, not a native Win32 program, and stated as such in the application's About page. Not affiliated with Microsoft or MSI; third-party themes are mentioned as inspiration only.": "مبني كتطبيق JavaFX، لا كبرنامج Win32 أصلي، وهذا مذكور في صفحة \"حول\" داخل التطبيق. غير تابع لمايكروسوفت ولا لـ MSI؛ والثيمات الخارجية تُذكر كمصدر إلهام فقط."
   };
   var ATTRS = {
-    "Skins gallery": "معرض الثيمات"
+    "Skins gallery": "معرض الثيمات",
+    "Lite": "لايت",
+    "Full": "كامل",
+    "Requirement": "المتطلب",
+    "Capability": "الخاصية",
+    "Windows 10/11": "ويندوز 10/11",
+    "Linux": "لينكس",
+    "macOS": "ماك",
+    "File": "الملف",
+    "Size": "الحجم",
+    "SHA-256": "SHA-256",
+    "Build": "البناء"
   };
 
   function walkText(root, fn) {
@@ -152,6 +163,10 @@
       var ar = ATTRS[el.getAttribute('alt')];
       if (ar) el.setAttribute('alt', ar);
     });
+    document.querySelectorAll('[data-label]').forEach(function (el) {
+      var ar = ATTRS[el.getAttribute('data-label')];
+      if (ar) el.setAttribute('data-label', ar);
+    });
     document.documentElement.lang = 'ar';
     document.documentElement.dir = 'rtl';
     document.body.classList.add('is-ar');
@@ -161,6 +176,9 @@
     originals.forEach(function (pair) { if (pair[0]) pair[0].nodeValue = pair[1]; });
     document.querySelectorAll('[alt]').forEach(function (el) {
       for (var k in ATTRS) { if (ATTRS[k] === el.getAttribute('alt')) el.setAttribute('alt', k); }
+    });
+    document.querySelectorAll('[data-label]').forEach(function (el) {
+      for (var k in ATTRS) { if (ATTRS[k] === el.getAttribute('data-label')) el.setAttribute('data-label', k); }
     });
     document.documentElement.lang = 'en';
     document.documentElement.dir = 'ltr';
