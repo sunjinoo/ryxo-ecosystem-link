@@ -94,7 +94,14 @@ public final class SystemView implements View {
             row(gpuBox, "Adapter", "Not reported by the operating system");
         } else {
             for (GraphicsCard g : hal.getGraphicsCards()) {
-                row(gpuBox, g.getName(), (g.getVRam() > 0 ? (g.getVRam() / (1024 * 1024)) + " MB VRAM" : T.t("VRAM not reported")) + " / " + g.getVendor());
+                // a card the desktop cannot name is not a gap in the product: say the desktop did not name it
+                String name = g.getName();
+                String vendor = g.getVendor();
+                boolean nameKnown = name != null && !name.isBlank() && !name.equalsIgnoreCase("unknown");
+                boolean vendorKnown = vendor != null && !vendor.isBlank() && !vendor.equalsIgnoreCase("unknown");
+                String detail = g.getVRam() > 0 ? (g.getVRam() / (1024 * 1024)) + " MB VRAM" : T.t("VRAM not reported");
+                if (vendorKnown) detail = detail + " / " + vendor;
+                row(gpuBox, nameKnown ? name : T.t("Adapter not reported by this desktop"), detail);
             }
         }
         row(gpuBox, T.t("GPU load"), T.t("this desktop exposes no portable API for it, so it is left empty rather than guessed"));
