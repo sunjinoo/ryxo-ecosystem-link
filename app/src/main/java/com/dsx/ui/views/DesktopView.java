@@ -72,7 +72,68 @@ public final class DesktopView implements View {
         sub.getStyleClass().add("section-sub");
         sub.setWrapText(true);
         titles.getChildren().addAll(t, sub);
-        content.getChildren().addAll(titles, wallpaperCard(), rotationCard(), widgetsCard(), unsupportedCard());
+        content.getChildren().addAll(titles, wallpaperCard(), foldersCard(), rotationCard(), widgetsCard(), unsupportedCard());
+    }
+
+    /**
+     * The folders this machine actually has, drawn as tiles a skin can restyle. Only folders that exist are
+     * listed: nothing is invented to fill the row, and a machine with none says so.
+     */
+    private Card foldersCard() {
+        Card c = new Card(T.t("FOLDERS")).withAccentBar();
+        FlowPane row = new FlowPane(10, 10);
+        String home = System.getProperty("user.home", "");
+        java.util.List<java.nio.file.Path> dirs = new java.util.ArrayList<>();
+        String[] standard = {"Desktop", "Documents", "Downloads", "Pictures", "Music", "Videos"};
+        for (String name : standard) {
+            java.nio.file.Path p = java.nio.file.Paths.get(home, name);
+            if (java.nio.file.Files.isDirectory(p)) dirs.add(p);
+        }
+        // then whatever folders this machine actually has, so the row is never empty on a home without the
+        // standard set; nothing is invented and only real directories are listed
+        try (java.nio.file.DirectoryStream<java.nio.file.Path> ds = java.nio.file.Files.newDirectoryStream(
+                java.nio.file.Paths.get(home), p -> java.nio.file.Files.isDirectory(p)
+                        && !p.getFileName().toString().startsWith("."))) {
+            java.util.List<java.nio.file.Path> rest = new java.util.ArrayList<>();
+            for (java.nio.file.Path p : ds) if (!dirs.contains(p)) rest.add(p);
+            rest.sort(java.util.Comparator.comparing(p -> p.getFileName().toString()));
+            for (java.nio.file.Path p : rest) {
+                if (dirs.size() >= 6) break;
+                dirs.add(p);
+            }
+        } catch (Exception ignored) { }
+        int found = 0;
+        for (java.nio.file.Path p : dirs) {
+            found++;
+            Label glyph = new Label("\u25A0");
+            glyph.getStyleClass().add("folder-glyph");
+            Label name = new Label(p.getFileName().toString());
+            name.getStyleClass().add("folder-name");
+            Label where = new Label(p.toString());
+            where.getStyleClass().add("folder-path");
+            where.setMaxWidth(150);
+            VBox tile = new VBox(3, glyph, name, where);
+            tile.getStyleClass().add("folder-tile");
+            tile.setPrefWidth(150);
+            tile.setPadding(new Insets(10));
+            final java.nio.file.Path target = p;
+            tile.setOnMouseClicked(e -> {
+                try {
+                    java.awt.Desktop.getDesktop().open(target.toFile());
+                    ctx.notifications.info(T.t("Folder opened"), target.toString());
+                } catch (Exception ex) {
+                    ctx.notifications.warn(T.t("Could not open the folder"), target + " - " + ex.getMessage());
+                }
+            });
+            row.getChildren().add(tile);
+        }
+        if (found == 0) {
+            Label none = new Label(T.t("No standard folders were found in your home directory."));
+            none.getStyleClass().add("metric-note");
+            row.getChildren().add(none);
+        }
+        c.setBody(row);
+        return c;
     }
 
     private Card wallpaperCard() {
