@@ -57,6 +57,7 @@ public final class I18n {
         m.put("nav.profiles", "Profiles");
         m.put("nav.plugins", "Plugins");
         m.put("nav.assistant", "AI Assistant");
+        m.put("nav.clipboard", "Clipboard Center");
         m.put("nav.systeminfo", "System Info");
         m.put("nav.settings", "Settings");
         m.put("nav.about", "About");
@@ -76,6 +77,7 @@ public final class I18n {
         m.put("page.desktop.title", "Desktop customisation");
         m.put("page.gaming.title", "Gaming mode");
         m.put("page.automation.title", "Automation and profiles");
+        m.put("page.clipboard.title", "Clipboard center");
         m.put("page.profiles.title", "Profiles");
         m.put("page.plugins.title", "Plugins");
         m.put("page.assistant.title", "AI assistant");
@@ -87,7 +89,7 @@ public final class I18n {
 
     private static Map<String, String> ar() {
         Map<String, String> m = new LinkedHashMap<>();
-        m.put("app.title", "ديسكتوب ستوديو إكس");
+        m.put("app.title", "ريكسو");
         m.put("app.edition", "إصدار إنفينيتي");
         m.put("nav.main", "الرئيسية");
         m.put("nav.system", "النظام");
@@ -101,6 +103,7 @@ public final class I18n {
         m.put("nav.profiles", "الملفات الجاهزة");
         m.put("nav.plugins", "الإضافات");
         m.put("nav.assistant", "المساعد الذكي");
+        m.put("nav.clipboard", "مركز الحافظة");
         m.put("nav.systeminfo", "معلومات النظام");
         m.put("nav.settings", "الإعدادات");
         m.put("nav.about", "حول البرنامج");
@@ -120,6 +123,7 @@ public final class I18n {
         m.put("page.desktop.title", "تخصيص سطح المكتب");
         m.put("page.gaming.title", "وضع الألعاب");
         m.put("page.automation.title", "الأتمتة والملفات الجاهزة");
+        m.put("page.clipboard.title", "مركز الحافظة");
         m.put("page.plugins.title", "الإضافات");
         m.put("page.assistant.title", "المساعد الذكي");
         m.put("page.system.title", "معلومات النظام");

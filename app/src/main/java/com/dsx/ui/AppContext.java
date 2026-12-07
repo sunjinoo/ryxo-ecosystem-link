@@ -8,6 +8,8 @@ import com.dsx.gaming.GamingMode;
 import com.dsx.automation.AutomationEngine;
 import com.dsx.plugins.PluginManager;
 import com.dsx.ai.Assistant;
+import com.dsx.tools.ClipboardStore;
+import com.dsx.tools.ClipboardWatcher;
 
 /** Single wiring point for the application's services. */
 public final class AppContext {
@@ -22,6 +24,8 @@ public final class AppContext {
     public final AutomationEngine automation;
     public final PluginManager plugins;
     public final Assistant assistant;
+    public final ClipboardStore clipboard;
+    public final ClipboardWatcher clipboardWatcher;
 
     public AppContext(Settings settings) {
         this.settings = settings;
@@ -33,6 +37,9 @@ public final class AppContext {
         this.automation = new AutomationEngine(settings, themeEngine, widgets, this.gaming, this.notifications);
         this.plugins = new PluginManager(settings, metrics, notifications);
         this.assistant = new Assistant(settings);
+        this.clipboard = ClipboardStore.open();
+        this.clipboardWatcher = new ClipboardWatcher(this.clipboard);
+        this.clipboardWatcher.start();
     }
 
     /** Things the app had to change on the way in, shown once at the top of the window. */

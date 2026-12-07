@@ -12,6 +12,7 @@ import com.dsx.profiles.ProfileEngine;
 import com.dsx.theme.Themes;
 import com.dsx.theme.SkinPack;
 import com.dsx.theme.Theme;
+import com.dsx.tools.ClipboardStore;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -47,6 +48,7 @@ public final class SelfTest {
         ProfilePresets();
         ProfileValidation();
         ThemeFallbacks();
+        ClipboardHistory();
 
         System.out.println();
         System.out.println("passed: " + passed + "   failed: " + failures.size());
@@ -342,6 +344,54 @@ public final class SelfTest {
     }
 
     // ---- harness ------------------------------------------------------------------------------
+
+    private static void ClipboardHistory() throws Exception {
+        Path dir = Files.createTempDirectory("ryxo-clipboard");
+        Path file = dir.resolve("clipboard.json");
+        ClipboardStore s = new ClipboardStore(file);
+
+        s.add("first");
+        s.add("second");
+        check("clipboard keeps the newest first", s.all().get(0).text.equals("second") && s.size() == 2);
+
+        s.add("first");
+        check("clipboard moves a repeated item to the top instead of copying it",
+                s.size() == 2 && s.all().get(0).text.equals("first"));
+
+        check("clipboard refuses blank text", s.add("   ") == null && s.size() == 2);
+
+        s.setMax(10);
+        for (int i = 0; i < 25; i++) s.add("bulk-" + i);
+        check("clipboard keeps at most the configured number of items", s.size() == 10);
+
+        ClipboardStore.Entry pinned = s.all().get(s.size() - 1);
+        s.togglePin(pinned);
+        for (int i = 0; i < 20; i++) s.add("later-" + i);
+        check("clipboard never drops a pinned item when the cap is reached",
+                s.all().contains(pinned) && s.size() == 10);
+        check("clipboard counts pinned items", s.pinnedCount() == 1);
+
+        int removed = s.clearUnpinned();
+        check("clearing keeps the pinned item and removes the rest",
+                removed > 0 && s.size() == 1 && s.all().get(0).pinned);
+
+        s.add("Invoice 2026 for the Cairo office");
+        check("clipboard search matches part of the text, ignoring case",
+                s.search("cairo office").size() == 1 && s.search("nothing-here").isEmpty());
+
+        ClipboardStore reloaded = new ClipboardStore(file);
+        reloaded.load();
+        check("clipboard history survives a restart, pinned flag included",
+                reloaded.size() == 2 && reloaded.all().get(1).pinned
+                        && reloaded.search("Invoice").size() == 1);
+
+        Path broken = dir.resolve("broken.json");
+        Files.write(broken, "{not json at all".getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        ClipboardStore damaged = new ClipboardStore(broken);
+        damaged.load();
+        check("a corrupt clipboard file starts an empty history instead of failing",
+                damaged.size() == 0);
+    }
 
     private static void check(String what, boolean ok) {
         if (ok) {
