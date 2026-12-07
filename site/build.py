@@ -46,7 +46,7 @@ def artifacts():
     rows = []
     for name in sorted(os.listdir(DIST)):
         path = os.path.join(DIST, name)
-        if not os.path.isfile(path):
+        if not os.path.isfile(path) or name in ("SHA256SUMS.txt", "manifest.json"):
             continue
         size = os.path.getsize(path)
         rows.append(

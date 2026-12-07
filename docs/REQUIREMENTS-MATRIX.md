@@ -109,7 +109,14 @@ WORKS / VERIFIED - OS, CPU, memory, storage, graphics, network adapters, sensors
 | Deploy to a domain | NOT YET | No host or domain configured; placeholder stated on the page. |
 
 ## 13. Installer, updates, distribution
-Phase 8 - per-platform zips with bundled runtime, checksums computed from real files.
+| Item | Status | Note |
+|---|---|---|
+| Linux jlink images, Lite and Full | WORKS / VERIFIED | Built by packaging/build-linux.sh; the lite zip was unpacked and started from its own bundled runtime under Xvfb. |
+| Windows image | WRITTEN / UNVERIFIED | packaging/build-windows.sh needs Windows jmods; it stops with an explanation when they are absent rather than producing a broken artifact. |
+| macOS image | NOT YET | Script not written yet. |
+| Checksums from real files | WORKS / VERIFIED | dist/SHA256SUMS.txt and dist/manifest.json are computed from the bytes written; the site reads the manifest. |
+| Signed installer / code signing | NOT YET | No certificate available. Nothing claims to be signed. |
+| Auto-update channel | NOT YET | Not built; no update endpoint exists. |
 
 ## 14. Branding and copyright
 Placeholders kept as placeholders: publisher name and domain are not configured, and the app says so.
