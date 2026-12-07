@@ -160,7 +160,7 @@ public final class DashboardView implements View {
     private Card metricCard(String title, Label value, Label note, Sparkline spark) {
         Card c = new Card(title).withAccentBar();
         c.setPrefWidth(368);
-        c.setPrefHeight(172);
+        c.setPrefHeight(156);
         value.getStyleClass().add("metric-value");
         note.getStyleClass().add("metric-note");
         note.setWrapText(true);
@@ -216,9 +216,9 @@ public final class DashboardView implements View {
         c.headerRight(legend);
 
         VBox body = new VBox(4, chartCpu, chartRam);
-        body.setPrefHeight(190);
-        chartCpu.setPrefHeight(92);
-        chartRam.setPrefHeight(92);
+        body.setPrefHeight(132);
+        chartCpu.setPrefHeight(62);
+        chartRam.setPrefHeight(62);
         c.setBody(body);
         return c;
     }
