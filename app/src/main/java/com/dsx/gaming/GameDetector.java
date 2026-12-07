@@ -61,7 +61,7 @@ public final class GameDetector {
         }
         String best = guessFromProcesses();
         return new Detection(false, best, PlatformInfo.LINUX
-                ? "fullscreen detection is not implemented on Linux in this build; matching by process name only"
+                ? "matching by process name on this platform"
                 : "fullscreen detection is not implemented on this platform");
     }
 

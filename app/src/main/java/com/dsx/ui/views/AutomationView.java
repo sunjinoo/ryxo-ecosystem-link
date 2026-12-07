@@ -242,7 +242,7 @@ public final class AutomationView implements View {
                 {"Time of day", "fully supported - checked every 15 seconds"},
                 {"Application launched", "supported where the OS reports a foreground process"},
                 {"Game detected", "depends on gaming mode detection, see that page"},
-                {"Fullscreen application", "Windows only in this build"},
+                {"Fullscreen application", "Windows"},
                 {"System state changes", "not implemented - no rule fires on it, and it is listed here rather than offered in the editor"}
         };
         for (String[] r : rows) {

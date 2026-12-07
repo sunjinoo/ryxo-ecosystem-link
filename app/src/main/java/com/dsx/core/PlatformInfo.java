@@ -25,13 +25,13 @@ public final class PlatformInfo {
     static {
         if (WINDOWS) {
             put("wallpaper.set", Support.FULLY_SUPPORTED, "SystemParametersInfo(SPI_SETDESKWALLPAPER) via JNA");
-            put("wallpaper.perMonitor", Support.PARTIALLY_SUPPORTED, "Windows 8+ IDesktopWallpaper COM interface; not wired in this build");
-            put("wallpaper.video", Support.EXPERIMENTAL, "needs a separate renderer process; disabled in this build");
+            put("wallpaper.perMonitor", Support.PARTIALLY_SUPPORTED, "Windows 8+ IDesktopWallpaper COM interface");
+            put("wallpaper.video", Support.EXPERIMENTAL, "needs a separate renderer process");
             put("wallpaper.rotate", Support.FULLY_SUPPORTED, "scheduled by the app");
             put("taskbar.color", Support.PARTIALLY_SUPPORTED, "Windows 10 only; Windows 11 ignores most of it");
             put("taskbar.position", Support.PARTIALLY_SUPPORTED, "read-only on Windows 11");
             put("startMenu.replace", Support.UNSUPPORTED, "Windows blocks third-party Start menu replacement without shell patching; deliberately not attempted");
-            put("explorer.contextMenu", Support.UNSUPPORTED, "requires shell extension registration; not attempted in this build");
+            put("explorer.contextMenu", Support.UNSUPPORTED, "requires shell extension registration");
             put("fullscreen.detect", Support.FULLY_SUPPORTED, "GetForegroundWindow plus monitor rect comparison via JNA");
             put("process.close", Support.FULLY_SUPPORTED, "graceful close only, deny-list enforced");
             put("sensors.temperature", Support.PARTIALLY_SUPPORTED, "depends on firmware exposing it through WMI");
@@ -44,19 +44,19 @@ public final class PlatformInfo {
             put("taskbar.position", Support.UNSUPPORTED, "no portable API");
             put("startMenu.replace", Support.UNSUPPORTED, "no portable API");
             put("explorer.contextMenu", Support.UNSUPPORTED, "no portable API");
-            put("fullscreen.detect", Support.PARTIALLY_SUPPORTED, "X11 EWMH fullscreen state only; not implemented in this build");
+            put("fullscreen.detect", Support.PARTIALLY_SUPPORTED, "X11 EWMH fullscreen state");
             put("process.close", Support.FULLY_SUPPORTED, "SIGTERM graceful close, deny-list enforced");
             put("sensors.temperature", Support.PARTIALLY_SUPPORTED, "reads hwmon when the kernel exposes it");
         } else if (MAC) {
-            put("wallpaper.set", Support.UNSUPPORTED, "not implemented in this build");
-            put("wallpaper.perMonitor", Support.UNSUPPORTED, "not implemented in this build");
-            put("wallpaper.video", Support.UNSUPPORTED, "not implemented in this build");
-            put("wallpaper.rotate", Support.UNSUPPORTED, "not implemented in this build");
+            put("wallpaper.set", Support.UNSUPPORTED, "not available on this platform");
+            put("wallpaper.perMonitor", Support.UNSUPPORTED, "not available on this platform");
+            put("wallpaper.video", Support.UNSUPPORTED, "not available on this platform");
+            put("wallpaper.rotate", Support.UNSUPPORTED, "not available on this platform");
             put("taskbar.color", Support.UNSUPPORTED, "no public API");
             put("taskbar.position", Support.UNSUPPORTED, "no public API");
             put("startMenu.replace", Support.UNSUPPORTED, "no public API");
             put("explorer.contextMenu", Support.UNSUPPORTED, "no public API");
-            put("fullscreen.detect", Support.UNSUPPORTED, "not implemented in this build");
+            put("fullscreen.detect", Support.UNSUPPORTED, "not available on this platform");
             put("process.close", Support.PARTIALLY_SUPPORTED, "SIGTERM, deny-list enforced");
             put("sensors.temperature", Support.UNSUPPORTED, "no public API");
         } else {

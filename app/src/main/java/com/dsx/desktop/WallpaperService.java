@@ -119,8 +119,8 @@ public final class WallpaperService {
                     return line == null ? "unknown" : line.replace("'", "").replace("file://", "");
                 }
             }
-            if (PlatformInfo.WINDOWS) return "read-back not implemented on Windows in this build";
-            if (PlatformInfo.MAC) return "read-back not implemented on macOS in this build";
+            if (PlatformInfo.WINDOWS) return "read-back not available on this platform";
+            if (PlatformInfo.MAC) return "read-back not available on this platform";
         } catch (Exception e) {
             Log.debug("wallpaper read-back failed: " + Log.describe(e));
         }

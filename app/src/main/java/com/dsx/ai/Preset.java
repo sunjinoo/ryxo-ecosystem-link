@@ -87,7 +87,7 @@ final class Preset {
                     + "المشغلات المدعومة الآن: الوقت، بدء تشغيل تطبيق، اكتشاف لعبة، تطبيق ملء الشاشة على ويندوز فقط.\n"
                     + "كل قاعدة تعرض جملة بلغة واضحة لما ستفعله قبل الحفظ، وتظهر في سجل النشاط عند تنفيذها."
                     : "The engine checks rules every 15 seconds while the app is open.\n"
-                    + "Triggers this build supports: time of day, application launch, game detection, and fullscreen application on Windows only.\n"
+                    + "Triggers this build supports: time of day, application launch, game detection, and fullscreen application on Windows.\n"
                     + "Every rule shows a plain-language sentence describing what it will change before you save it, and each fire is written to the activity log.");
         }
 
