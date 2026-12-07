@@ -447,3 +447,62 @@ Duplicate	تكرار
 PREVIOUS STATES	الحالات السابقة
 Every switch keeps what the desktop looked like before it, so a profile you did not like can be undone.	كل تبديل يحفظ شكل سطح المكتب قبله، حتى يمكن التراجع عن ملف لم يعجبك.
 Nothing recorded yet. The first switch will keep a copy of the state before it.	لا يوجد سجل بعد. أول تبديل سيحفظ نسخة من الحالة قبله.
+
+# clipboard centre, launcher, and the lines the coverage audit found missing
+A profile remembers the whole desktop: the theme, the widgets and where they sit, 	الملف الجاهز بيحفظ سطح المكتب كله: الثيم، والودجات، وأماكنها، 
+APPLICATIONS	التطبيقات
+Back	رجوع
+Clear unpinned	امسح غير المثبّت
+Clipboard	الحافظة
+Clipboard history	سجل الحافظة
+Copied	اتنسخ
+Copy	نسخ
+Could not open the folder	تعذّر فتح المجلد
+Every application this machine already has, read from the system's own shortcuts. Nothing is downloaded and nothing is bundled.	كل تطبيق موجود على الجهاز، مقروء من اختصارات النظام نفسها. مفيش تحميل ومفيش حاجة مضمّنة.
+Every saved item is pinned.	كل العناصر المحفوظة مثبّتة.
+FOLDERS	المجلدات
+Favourite	مفضّل
+Folder opened	اتفتح المجلد
+HISTORY	السجل
+INFINITY EDITION	إصدار إنفينيتي
+Import it anyway and it will report these again when you apply it?	تحاول الاستيراد برضه؟ هيقول نفس المشاكل تاني لما تطبّقه.
+Launch	تشغيل
+Launcher	المشغّل
+No application matches that search.	مفيش تطبيق مطابق للبحث ده.
+No applications were found on this machine.	مفيش تطبيقات ظاهرة على الجهاز ده.
+No saved item matches that search.	مفيش عنصر محفوظ مطابق للبحث ده.
+No standard folders were found in your home directory.	مفيش مجلدات معروفة في مجلد المستخدم.
+None of the usual application folders exist on this machine, so the list is empty. Nothing is invented to fill it.	مفيش أي من مجلدات التطبيقات المعروفة على الجهاز، فالقائمة فاضية. ومفيش حاجة مخترعة تملأها.
+Nothing copied yet. Copy text anywhere and it appears here.	لسه مفيش نص متنسخ. انسخ نص من أي مكان وهتلاقيه هنا.
+Nothing has been applied. The file names things this build does not have:	مفيش حاجة اتطبّقت. الملف بيسمّي حاجات مش موجودة في النسخة دي:
+Nothing new on the clipboard.	مفيش جديد في الحافظة.
+Nothing to clear	مفيش حاجة تتمسح
+Now playing and the audio visualiser read the media session your desktop exposes. 	اللي شغال دلوقتي والموجة الصوتية بيقروا جلسة الوسائط اللي سطح المكتب بيوفّرها. 
+Pin	تثبيت
+Pinned	مثبّت
+Read clipboard now	اقرأ الحافظة دلوقتي
+Read from {0}.	مقروء من {0}.
+Rescan	إعادة فحص
+Search applications	دوّر على تطبيق
+Search the history	دوّر في السجل
+Showing the first {0} of {1}. Type to narrow the list.	بيتم عرض أول {0} من {1}. اكتب عشان تضيّق القائمة.
+Text copied while the app is open is kept here, newest first, and stays after a restart. Pinned items are never dropped.	أي نص بتنسخه والتطبيق شغال بيتحفظ هنا، الأحدث الأول، وبيفضل بعد إعادة التشغيل. والمثبّت مش بيتشال أبداً.
+The item is back on the clipboard.	العنصر رجع للحافظة.
+The skin the last arrangement was built on ({0}) is not in this build.	السكين اللي آخر تركيبة كانت مبنية عليه ({0}) مش موجود في النسخة دي.
+This profile has problems	الملف ده فيه مشاكل
+Unpin	إلغاء التثبيت
+Watching the clipboard while the app is open.	بيراقب الحافظة والتطبيق شغال.
+just now	دلوقتي
+{0} applications, {1} in favourites	{0} تطبيق، و{1} في المفضلة
+{0} d ago	من {0} يوم
+{0} h ago	من {0} ساعة
+{0} items, {1} pinned, {2} seen since launch	{0} عنصر، {1} مثبّت، و{2} ظهر من بداية التشغيل
+{0} min ago	من {0} دقيقة
+
+# file chooser titles and the tray menu
+Open Ryxo	افتح ريكسو
+Quit	إنهاء
+Export theme	تصدير ثيم
+Import theme	استيراد ثيم
+Choose a wallpaper	اختر خلفية
+Folder of wallpapers	مجلد خلفيات

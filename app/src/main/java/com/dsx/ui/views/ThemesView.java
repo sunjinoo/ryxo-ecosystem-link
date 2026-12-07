@@ -584,7 +584,7 @@ public final class ThemesView implements View {
         export.getStyleClass().add("ghost-button");
         export.setOnAction(e -> {
             FileChooser fc = new FileChooser();
-            fc.setTitle("Export theme");
+            fc.setTitle(T.t("Export theme"));
             fc.setInitialFileName((draft.id == null ? "theme" : draft.id) + ".json");
             fc.getExtensionFilters().add(new FileChooser.ExtensionFilter("Theme JSON", "*.json"));
             File f = fc.showSaveDialog(shell.stage());
@@ -602,7 +602,7 @@ public final class ThemesView implements View {
         importBtn.getStyleClass().add("ghost-button");
         importBtn.setOnAction(e -> {
             FileChooser fc = new FileChooser();
-            fc.setTitle("Import theme");
+            fc.setTitle(T.t("Import theme"));
             fc.getExtensionFilters().add(new FileChooser.ExtensionFilter("Theme JSON", "*.json"));
             File f = fc.showOpenDialog(shell.stage());
             if (f == null) return;

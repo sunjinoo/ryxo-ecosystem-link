@@ -23,6 +23,7 @@ from collections import Counter, defaultdict
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, "app", "src", "main", "java")
 TSV = os.path.join(ROOT, "app", "resources", "i18n", "ar.tsv")
+EXEMPT = os.path.join(ROOT, "tools", "i18n-exempt.txt")
 OUT = os.path.join(ROOT, "docs", "I18N-REPORT.md")
 
 T_CALL = re.compile(r'T\.(?:t|fmt)\(\s*"((?:[^"\\]|\\.)*)"')
@@ -46,6 +47,20 @@ def unescape(s):
     return s.replace('\\"', '"').replace("\\n", "\n").replace("\\t", "\t")
 
 
+def load_exempt():
+    out = {}
+    if not os.path.exists(EXEMPT):
+        return out
+    with open(EXEMPT, encoding="utf-8") as fh:
+        for line in fh:
+            line = line.rstrip("\n")
+            if not line or line.startswith("#") or "\t" not in line:
+                continue
+            k, why = line.split("\t", 1)
+            out[k] = why
+    return out
+
+
 def load_tsv():
     table = {}
     if not os.path.exists(TSV):
@@ -64,6 +79,7 @@ def load_tsv():
 
 def main():
     table = load_tsv()
+    exempt = load_exempt()
     used = Counter()
     used_where = defaultdict(list)
     hard = []
@@ -93,7 +109,8 @@ def main():
                         continue  # style class, id, css name
                     hard.append((rel, n, text))
 
-    missing = sorted(k for k in used if k not in table)
+    exempt_used = sorted(k for k in used if k in exempt and k not in table)
+    missing = sorted(k for k in used if k not in table and k not in exempt)
     unused = sorted(k for k in table if k not in used)
     total = len(used)
     done = total - len(missing)
@@ -109,6 +126,7 @@ def main():
         fh.write(f"- of those, present in `ar.tsv`: **{done}** ({pct:.1f}%)\n")
         fh.write(f"- missing from the table: **{len(missing)}**\n")
         fh.write(f"- table entries nothing asks for: **{len(unused)}**\n")
+        fh.write(f"- deliberately not translated (brand, glyphs, addresses), each with its reason: **{len(exempt_used)}**\n")
         fh.write(f"- string literals that reach a control without the translation layer: **{len(hard)}**\n")
         fh.write(f"- calls whose key is built at run time (counted, not resolvable here): **{len(dynamic)}**\n\n")
 
@@ -146,6 +164,7 @@ def main():
         "translated": done,
         "missing": len(missing),
         "unused": len(unused),
+        "exempt": len(exempt_used),
         "hardcoded": len(hard),
         "dynamic_calls": len(dynamic),
         "coverage_percent": round(pct, 1),

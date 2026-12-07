@@ -1,5 +1,7 @@
 package com.dsx.core;
 
+import com.dsx.i18n.T;
+
 import javax.imageio.ImageIO;
 import java.awt.*;
 import java.awt.event.ActionListener;
@@ -59,9 +61,9 @@ public final class TrayService {
 
     private PopupMenu buildMenu(Runnable onOpen, Runnable onQuit) {
         PopupMenu m = new PopupMenu();
-        MenuItem open = new MenuItem("Open Ryxo");
+        MenuItem open = new MenuItem(T.t("Open Ryxo"));
         open.addActionListener(e -> onOpen.run());
-        MenuItem quit = new MenuItem("Quit");
+        MenuItem quit = new MenuItem(T.t("Quit"));
         quit.addActionListener(e -> onQuit.run());
         m.add(open);
         m.addSeparator();

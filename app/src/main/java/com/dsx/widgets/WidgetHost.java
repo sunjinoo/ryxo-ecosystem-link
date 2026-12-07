@@ -123,7 +123,7 @@ public final class WidgetHost {
         Stage s = new Stage(StageStyle.TRANSPARENT);
         s.initOwner(null);
         s.setAlwaysOnTop(true);
-        s.setTitle("DSX " + w.kind.label);
+        s.setTitle("Ryxo " + w.kind.label);
 
         VBox box = new VBox(4);
         box.setPadding(new Insets(12, 14, 12, 14));

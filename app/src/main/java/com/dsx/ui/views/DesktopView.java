@@ -158,7 +158,7 @@ public final class DesktopView implements View {
         chosen.getStyleClass().add("metric-note");
         choose.setOnAction(e -> {
             FileChooser fc = new FileChooser();
-            fc.setTitle("Choose a wallpaper");
+            fc.setTitle(T.t("Choose a wallpaper"));
             fc.getExtensionFilters().add(new FileChooser.ExtensionFilter("Images", "*.png", "*.jpg", "*.jpeg", "*.bmp", "*.gif"));
             File f = fc.showOpenDialog(shell.stage());
             if (f == null) return;
@@ -232,7 +232,7 @@ public final class DesktopView implements View {
         folderLabel.getStyleClass().add("metric-note");
         pickFolder.setOnAction(e -> {
             javafx.stage.DirectoryChooser dc = new javafx.stage.DirectoryChooser();
-            dc.setTitle("Folder of wallpapers");
+            dc.setTitle(T.t("Folder of wallpapers"));
             File f = dc.showDialog(shell.stage());
             if (f == null) return;
             ctx.settings.set("desktop.wallpaper.rotation.folder", f.getAbsolutePath());

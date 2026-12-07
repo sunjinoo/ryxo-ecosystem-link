@@ -179,7 +179,7 @@ public final class Shell extends BorderPane {
         VBox brand = new VBox(1);
         Label name = new Label("Ryxo");
         name.getStyleClass().add("brand-title");
-        Label sub = new Label("INFINITY EDITION");
+        Label sub = new Label(T.t("INFINITY EDITION"));
         sub.getStyleClass().add("brand-sub");
         brand.getChildren().addAll(name, sub);
         brand.setPadding(new Insets(2, 8, 16, 8));
@@ -250,7 +250,7 @@ public final class Shell extends BorderPane {
         title.setNodeOrientation(javafx.geometry.NodeOrientation.LEFT_TO_RIGHT);
         title.setTextAlignment(javafx.scene.text.TextAlignment.RIGHT);
         title.setId("topTitle");
-        title.setText("Dashboard");
+        title.setText(T.t("Dashboard"));
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
 
