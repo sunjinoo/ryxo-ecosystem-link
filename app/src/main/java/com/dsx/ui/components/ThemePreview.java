@@ -168,30 +168,32 @@ public final class ThemePreview extends Canvas {
         double r = clamp(p.radius * 0.6, 2, 14);
         double bw = Math.max(0.5, Math.min(2.0, p.borderWidth));
         switch (arch % 4) {
+            // the window fills most of the desktop: a preview has to read as a whole desktop with the skin
+            // applied, not as a small window floating in a frame with wallpaper around it
             case 0: // one centred window with a title bar and three dots
-                panel(g, p, 38, 14, 150, 74, r, bw, true);
-                windowBody(g, p, 38, 14, 150, 74, r, true);
+                panel(g, p, 22, 8, 200, 84, r, bw, true);
+                windowBody(g, p, 22, 8, 200, 84, r, true);
                 break;
             case 1: // main window plus a small dialog, offset
-                panel(g, p, 22, 12, 128, 70, r, bw, true);
-                windowBody(g, p, 22, 12, 128, 70, r, true);
-                panel(g, p, 132, 48, 92, 40, r, bw, false);
-                smallDialog(g, p, 132, 48, 92, 40, r);
+                panel(g, p, 12, 6, 168, 82, r, bw, true);
+                windowBody(g, p, 12, 6, 168, 82, r, true);
+                panel(g, p, 150, 52, 88, 38, r, bw, false);
+                smallDialog(g, p, 150, 52, 88, 38, r);
                 break;
             case 2: // maximised window with a tab strip
-                panel(g, p, 16, 8, 212, 80, r, bw, true);
-                windowBody(g, p, 16, 8, 212, 80, r, true);
-                tabStrip(g, p, 16, 8, 212, r);
+                panel(g, p, 8, 5, 228, 86, r, bw, true);
+                windowBody(g, p, 8, 5, 228, 86, r, true);
+                tabStrip(g, p, 8, 5, 228, r);
                 break;
             default: // frameless window with a sidebar of its own
-                panel(g, p, 30, 16, 160, 72, r, bw, false);
+                panel(g, p, 16, 8, 208, 82, r, bw, false);
                 g.setFill(alpha(p.surfaceAlt, 0.95));
-                g.fillRoundRect(30 + bw, 16 + bw, 34, 72 - bw * 2, Math.max(0, r - bw), Math.max(0, r - bw));
+                g.fillRoundRect(16 + bw, 8 + bw, 38, 82 - bw * 2, Math.max(0, r - bw), Math.max(0, r - bw));
                 g.setFill(alpha(p.dim, 0.8));
-                for (int i = 0; i < 4; i++) g.fillRoundRect(37, 28 + i * 12, 20, 3, 1.5, 1.5);
+                for (int i = 0; i < 4; i++) g.fillRoundRect(24, 22 + i * 14, 22, 3, 1.5, 1.5);
                 g.setFill(alpha(p.accent, 0.9));
-                g.fillRoundRect(37, 22, 14, 3, 1.5, 1.5);
-                windowBody(g, p, 64, 16, 126, 72, r, false);
+                g.fillRoundRect(24, 14, 16, 3, 1.5, 1.5);
+                windowBody(g, p, 54, 8, 170, 82, r, false);
                 break;
         }
     }
