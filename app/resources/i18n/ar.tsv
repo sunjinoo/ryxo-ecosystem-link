@@ -376,3 +376,7 @@ The notices for every component are in THIRD-PARTY-NOTICES.txt in the installati
 A panel shows live content as soon as a widget of that kind is bound to it on the Desktop page.	تُظهر اللوحة محتوى حياً بمجرد ربط ويدجت من هذا النوع بها من صفحة سطح المكتب.
 not available as a trigger; no rule can fire on it	غير متاح كمُشغِّل؛ لا يمكن لأي قاعدة أن تعمل عليه
 fullscreen detection needs a desktop that reports window state, and this one does not	كشف ملء الشاشة يحتاج سطح مكتب يبلّغ عن حالة النوافذ، وهذا السطح لا يفعل.
+Now playing and the audio visualiser read the media session your desktop exposes. This desktop exposes none, so they stay quiet rather than showing invented track data.	الآن يُشغَّل ومحلّل الصوت يقرآن جلسة الوسائط التي يوفرها سطح المكتب. سطح المكتب هذا لا يوفر أي جلسة، لذلك يبقيان صامتين بدل عرض بيانات ملفّقة.
+this desktop exposes no portable API for it, so it is left empty rather than guessed	هذا السطح لا يوفر واجهة برمجية محمولة لها، لذلك تُترك فارغة بدل تخمينها
+this desktop does not report it	هذا السطح لا يبلّغ عنها
+VRAM not reported	ذاكرة الرسوميات غير مبلَّغ عنها

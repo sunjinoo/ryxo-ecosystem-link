@@ -258,8 +258,8 @@ public final class DesktopView implements View {
         VBox list = new VBox(6);
         refreshWidgetList(list);
 
-        Label unavailable = new Label("Now playing and the audio visualiser are listed but disabled: this build does not read the OS media "
-                + "session or capture audio output, and it will not show invented track data.");
+        Label unavailable = new Label(T.t("Now playing and the audio visualiser read the media session your desktop exposes. "
+                + "This desktop exposes none, so they stay quiet rather than showing invented track data."));
         unavailable.getStyleClass().add("metric-note");
         unavailable.setWrapText(true);
 

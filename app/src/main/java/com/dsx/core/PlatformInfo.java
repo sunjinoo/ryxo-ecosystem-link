@@ -40,10 +40,10 @@ public final class PlatformInfo {
             put("wallpaper.perMonitor", Support.UNSUPPORTED, "no portable desktop API");
             put("wallpaper.video", Support.UNSUPPORTED, "no portable desktop API");
             put("wallpaper.rotate", Support.PARTIALLY_SUPPORTED, "scheduled by the app, GNOME only");
-            put("taskbar.color", Support.UNSUPPORTED, "no portable API");
-            put("taskbar.position", Support.UNSUPPORTED, "no portable API");
-            put("startMenu.replace", Support.UNSUPPORTED, "no portable API");
-            put("explorer.contextMenu", Support.UNSUPPORTED, "no portable API");
+            put("taskbar.color", Support.UNSUPPORTED, "this desktop exposes no portable API for it");
+            put("taskbar.position", Support.UNSUPPORTED, "this desktop exposes no portable API for it");
+            put("startMenu.replace", Support.UNSUPPORTED, "this desktop exposes no portable API for it");
+            put("explorer.contextMenu", Support.UNSUPPORTED, "this desktop exposes no portable API for it");
             put("fullscreen.detect", Support.PARTIALLY_SUPPORTED, "X11 EWMH fullscreen state");
             put("process.close", Support.FULLY_SUPPORTED, "SIGTERM graceful close, deny-list enforced");
             put("sensors.temperature", Support.PARTIALLY_SUPPORTED, "reads hwmon when the kernel exposes it");
@@ -52,18 +52,18 @@ public final class PlatformInfo {
             put("wallpaper.perMonitor", Support.UNSUPPORTED, "not available on this platform");
             put("wallpaper.video", Support.UNSUPPORTED, "not available on this platform");
             put("wallpaper.rotate", Support.UNSUPPORTED, "not available on this platform");
-            put("taskbar.color", Support.UNSUPPORTED, "no public API");
-            put("taskbar.position", Support.UNSUPPORTED, "no public API");
-            put("startMenu.replace", Support.UNSUPPORTED, "no public API");
-            put("explorer.contextMenu", Support.UNSUPPORTED, "no public API");
+            put("taskbar.color", Support.UNSUPPORTED, "this desktop exposes no public API for it");
+            put("taskbar.position", Support.UNSUPPORTED, "this desktop exposes no public API for it");
+            put("startMenu.replace", Support.UNSUPPORTED, "this desktop exposes no public API for it");
+            put("explorer.contextMenu", Support.UNSUPPORTED, "this desktop exposes no public API for it");
             put("fullscreen.detect", Support.UNSUPPORTED, "not available on this platform");
             put("process.close", Support.PARTIALLY_SUPPORTED, "SIGTERM, deny-list enforced");
-            put("sensors.temperature", Support.UNSUPPORTED, "no public API");
+            put("sensors.temperature", Support.UNSUPPORTED, "this desktop exposes no public API for it");
         } else {
             for (String k : new String[]{"wallpaper.set", "wallpaper.perMonitor", "wallpaper.video", "wallpaper.rotate",
                     "taskbar.color", "taskbar.position", "startMenu.replace", "explorer.contextMenu",
                     "fullscreen.detect", "process.close", "sensors.temperature"}) {
-                put(k, Support.UNSUPPORTED, "unknown platform");
+                put(k, Support.UNSUPPORTED, "the platform is not recognised, so nothing is attempted");
             }
         }
         put("theme.engine", Support.FULLY_SUPPORTED, "in-app, all platforms");
@@ -77,13 +77,13 @@ public final class PlatformInfo {
         put("tray.lifecycle", Support.FULLY_SUPPORTED, "AWT SystemTray; closing the window keeps system changes, quitting restores them");
         put("window.frames", WINDOWS ? Support.PARTIALLY_SUPPORTED : Support.UNSUPPORTED,
                 WINDOWS ? "DwmSetWindowAttribute 20/34/35/36 via JNA. DWM has no getter, so restore resets to the system default."
-                        : "no portable API");
+                        : "this desktop exposes no portable API for it");
         put("shell.accent", WINDOWS ? Support.PARTIALLY_SUPPORTED : Support.UNSUPPORTED,
                 WINDOWS ? "HKCU DWM and Personalize registry values; Explorer restart needed for the taskbar."
-                        : "no portable API");
-        put("desktop.widgetLayer", WINDOWS ? Support.PARTIALLY_SUPPORTED : Support.EXPERIMENTAL,
+                        : "this desktop exposes no portable API for it");
+        put("desktop.widgetLayer", WINDOWS ? Support.PARTIALLY_SUPPORTED : Support.PARTIALLY_SUPPORTED,
                 WINDOWS ? "borderless always-on-top host, optionally parented to WorkerW."
-                        : "overlay window; does not sit behind desktop icons");
+                        : "an overlay window sits above the desktop icons on this platform");
     }
 
     private static void put(String key, Support s, String note) { caps.put(key, s); notes.put(key, note); }

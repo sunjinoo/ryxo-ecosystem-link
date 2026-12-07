@@ -70,7 +70,10 @@ public final class SystemView implements View {
         row(cpuBox, T.t("Model"), cpu.getProcessorIdentifier().getName());
         row(cpuBox, T.t("Physical cores"), String.valueOf(cpu.getPhysicalProcessorCount()));
         row(cpuBox, T.t("Logical threads"), String.valueOf(cpu.getLogicalProcessorCount()));
-        row(cpuBox, T.t("Base frequency"), String.format(Locale.ROOT, "%.2f GHz", cpu.getProcessorIdentifier().getVendorFreq() / 1e9));
+        long vendorFreq = cpu.getProcessorIdentifier().getVendorFreq();
+        row(cpuBox, T.t("Base frequency"),
+                vendorFreq > 0 ? String.format(Locale.ROOT, "%.2f GHz", vendorFreq / 1e9)
+                               : T.t("this desktop does not report it"));
         row(cpuBox, "64-bit", String.valueOf(cpu.getProcessorIdentifier().isCpu64bit()));
         cpuCard.setBody(cpuBox);
         content.getChildren().add(cpuCard);
@@ -91,10 +94,10 @@ public final class SystemView implements View {
             row(gpuBox, "Adapter", "Not reported by the operating system");
         } else {
             for (GraphicsCard g : hal.getGraphicsCards()) {
-                row(gpuBox, g.getName(), (g.getVRam() > 0 ? (g.getVRam() / (1024 * 1024)) + " MB VRAM" : "VRAM not reported") + " / " + g.getVendor());
+                row(gpuBox, g.getName(), (g.getVRam() > 0 ? (g.getVRam() / (1024 * 1024)) + " MB VRAM" : T.t("VRAM not reported")) + " / " + g.getVendor());
             }
         }
-        row(gpuBox, T.t("GPU load"), T.t("Not exposed by any portable API; this build does not invent it"));
+        row(gpuBox, T.t("GPU load"), T.t("this desktop exposes no portable API for it, so it is left empty rather than guessed"));
         gpuCard.setBody(gpuBox);
         content.getChildren().add(gpuCard);
 
