@@ -64,9 +64,10 @@ public final class T {
     public static String t(String en) {
         if (en == null || en.isEmpty()) return en;
         ensure();
-        if (table.isEmpty()) return en;
+        if (table.isEmpty()) { I18n.noteMissing(en); return en; }
         String v = table.get(en);
-        return v != null && !v.isBlank() ? v : en;
+        if (v == null || v.isBlank()) { I18n.noteMissing(en); return en; }
+        return v;
     }
 
     /** Translate a pattern and fill {0}, {1}... so a sentence built at runtime stays one translatable unit. */

@@ -37,6 +37,9 @@ public final class I18n {
     private static final Map<String, Lang> LANGS = new LinkedHashMap<>();
     private static final List<Consumer<Lang>> listeners = new CopyOnWriteArrayList<>();
     private static String current = "en";
+    /** Set when a saved value could not be restored, so the interface can say so instead of resetting silently. */
+    private static String fallbackNote;
+    public static String fallbackNote() { return fallbackNote; }
 
     private static Map<String, String> en() {
         Map<String, String> m = new LinkedHashMap<>();
@@ -296,7 +299,13 @@ public final class I18n {
     public static boolean rtl() { return active().rtl; }
 
     public static void set(String code) {
-        if (!LANGS.containsKey(code)) code = "en";
+        if (!LANGS.containsKey(code)) {
+            Log.warn("saved language '" + code + "' is not available in this build; using English");
+            fallbackNote = "The saved language (" + code + ") is not in this build, so English is in use.";
+            code = "en";
+        } else if (!code.equals(current)) {
+            fallbackNote = null;
+        }
         current = code;
         Log.info("language set to " + code);
         for (Consumer<Lang> l : listeners) {
@@ -323,6 +332,20 @@ public final class I18n {
             String v = active().strings.get(k);
             if (v != null && !v.isBlank()) done++;
         }
-        return done + "/" + total + " interface strings translated";
+        int table = T.size();
+        String gap = missing().isEmpty() ? "" : ", " + missing().size() + " still fall back to English";
+        return done + "/" + total + " interface keys and " + table + " content strings in " + active().name + gap;
+    }
+
+    /**
+     * Keys the active language cannot answer, in the order they were asked for. A language ships complete or
+     * it does not ship, so this list is a defect report rather than something the interface relies on.
+     */
+    private static final java.util.LinkedHashSet<String> missingKeys = new java.util.LinkedHashSet<>();
+
+    public static List<String> missing() { return new java.util.ArrayList<>(missingKeys); }
+
+    public static void noteMissing(String key) {
+        if (!"en".equals(current)) missingKeys.add(key);
     }
 }
