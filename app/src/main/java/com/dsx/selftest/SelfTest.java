@@ -53,6 +53,7 @@ public final class SelfTest {
         LauncherParsing();
         SkinMigrationPlan();
         AppSkinCatalogue();
+        ThemeCannotStyleTheInterface();
 
         System.out.println();
         System.out.println("passed: " + passed + "   failed: " + failures.size());
@@ -536,6 +537,35 @@ public final class SelfTest {
         raw.put("ui.desktopTheme", "aurora");
         check("changing the desktop theme leaves the skin untouched",
                 "terminal".equals(com.dsx.theme.SkinMigration.skinFor(raw, "obsidian")));
+    }
+
+    private static void ThemeCannotStyleTheInterface() {
+        String css = ".root { -dsx-bg: #000; }\n"
+                + ".nav-rail { -fx-background-color: #111; }\n"
+                + ".folder-tile { -fx-background-color: #222; }\n"
+                + ".scroll-pane > .viewport { -fx-background-color: #333; }\n"
+                + ".chip { -fx-text-fill: #fff; }\n";
+        String kept = com.dsx.theme.ThemeEngine.withoutInterfaceChrome(css);
+        check("a desktop theme cannot set the interface background", !kept.contains(".root"));
+        check("a desktop theme cannot restyle the navigation", !kept.contains(".nav-rail"));
+        check("a desktop theme cannot restyle a chip", !kept.contains(".chip"));
+        check("a desktop theme keeps the desktop folders", kept.contains(".folder-tile"));
+        check("a desktop theme keeps the desktop area", kept.contains(".scroll-pane > .viewport"));
+
+        com.dsx.theme.ThemeEngine engine = new com.dsx.theme.ThemeEngine();
+        engine.apply(com.dsx.theme.Themes.byId("stealth-black"));
+        String applied = engine.lastCss();
+        check("the stylesheet the engine actually applies carries no interface variables",
+                applied != null && !applied.contains("-dsx-bg:") && !applied.contains(".nav-rail"));
+        // a component entry that targets the desktop folders is what carries desktop styling
+        com.dsx.theme.Theme folders = new com.dsx.theme.Theme();
+        folders.id = "component-folders";
+        folders.name = "Folders only";
+        folders.scope = "component";
+        folders.target = "folders";
+        engine.applyComponent(folders);
+        check("the stylesheet the engine applies still styles the desktop",
+                engine.lastCss() != null && engine.lastCss().contains("folder-tile"));
     }
 
     private static void check(String what, boolean ok) {

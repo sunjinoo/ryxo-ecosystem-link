@@ -91,3 +91,30 @@ the interface the first time it happens.
   one at a time, with its own screenshot, before it counts.
 - The 270 desktop themes stay on hold until this separation is implemented and verified, as instructed.
 - Anything that needs a real Windows machine stays unverified here and is reported that way.
+
+## 7. What is built so far
+
+Implemented and build verified:
+- `com.dsx.appskin.AppSkin`, `AppSkins`, `AppSkinEngine`: six application skins, each with its own palette,
+  typography, corner radius, density and effects, applied as a stylesheet attached after the desktop theme's.
+- `com.dsx.theme.SkinMigration`: the one-time move onto `ui.skin` and `ui.desktopTheme`, with the note the
+  window shows. Wired into startup.
+- `ThemeEngine.withoutInterfaceChrome`: every stylesheet the theme engine produces is stripped of the
+  interface selectors before it is attached, so a desktop theme can no longer set `-dsx-*`, restyle the
+  navigation, cards, chips, hero panels or accent bars. Desktop selectors (`.folder-tile`, the desktop
+  viewport) pass through untouched.
+- A skin picker in Settings, writing `ui.skin` and applying immediately.
+
+Tested here (self-test, 118 checks, 0 failed) including: a theme cannot set the interface background,
+restyle the navigation or a chip; it keeps the desktop folders and the desktop area; the applied stylesheet
+carries no `-dsx-*` and no `.nav-rail`; skins have unique ids, distinct palettes and differ in more than
+colour; an unknown skin is refused and changes nothing; the two keys are read and written independently;
+migration keeps the desktop theme and names the skin.
+
+Remaining before this can be called complete:
+- 14 more skins to reach 20, each captured from the running application before it counts.
+- The six that exist are captured (Obsidian, Porcelain, Neon Grid seen; Terminal, Aurora Glass, Slate Pro not
+  yet captured).
+- The desktop area still shares one stylesheet selector (`.scroll-pane > .viewport`) with the application's
+  pages, so a desktop-area style reaches other scroll panes. Named here rather than hidden.
+- Nothing tested on Windows.

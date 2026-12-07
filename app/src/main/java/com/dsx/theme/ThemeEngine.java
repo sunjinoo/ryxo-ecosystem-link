@@ -37,6 +37,55 @@ public final class ThemeEngine {
     /** Bumped on every successful application, so a caller can tell whether anything changed. */
     public int generation() { return generation; }
 
+    /** Exactly the stylesheet the engine last produced. A test reads this to prove what a theme may and may not touch. */
+    public String lastCss() { return lastCss; }
+
+    /**
+     * Selectors that belong to the application's own interface. A desktop theme may not style these: the
+     * interface is owned by the application skin, and this is the line that keeps the two systems apart.
+     * The desktop area's own surface (.folder-tile, the desktop viewport, widget panels) is deliberately not
+     * in this list, because that is what a desktop theme is for.
+     */
+    private static final java.util.List<String> INTERFACE_SELECTORS = java.util.List.of(
+            ".root", ".nav-rail", ".nav-btn", ".nav-btn-bottom", ".nav-icon", ".nav-section",
+            ".topbar", ".brand-title", ".brand-sub", ".chip", ".section-title", ".section-sub",
+            ".metric-value", ".metric-note", ".metric-small", ".dsx-card", ".card", ".card-title",
+            ".hero", ".hero-glow", ".ghost-button", ".page-surface", ".notice-bar", ".notice-text",
+            ".dsx-accent-bar", ".eyebrow");
+
+    /** Drops every rule whose selectors are all interface selectors, and keeps the rest untouched. */
+    public static String withoutInterfaceChrome(String css) {
+        if (css == null || css.isEmpty()) return css;
+        StringBuilder out = new StringBuilder();
+        int i = 0;
+        while (i < css.length()) {
+            int brace = css.indexOf('{', i);
+            if (brace < 0) { out.append(css, i, css.length()); break; }
+            int close = css.indexOf('}', brace);
+            if (close < 0) { out.append(css, i, css.length()); break; }
+            String head = css.substring(i, brace);
+            String selectors = head;
+            int comment = head.lastIndexOf("*/");
+            if (comment >= 0) selectors = head.substring(comment + 2);
+            String body = css.substring(brace, close + 1);
+            boolean allInterface = true;
+            for (String sel : selectors.split(",")) {
+                String t = sel.trim();
+                if (t.isEmpty()) continue;
+                boolean isInterface = false;
+                for (String known : INTERFACE_SELECTORS) {
+                    if (t.equals(known) || t.startsWith(known + " ") || t.startsWith(known + ":")
+                            || t.startsWith(known + ".") || t.startsWith(known + ">")) { isInterface = true; break; }
+                }
+                if (!isInterface) { allInterface = false; break; }
+            }
+            if (!allInterface) out.append(head).append(body);
+            else if (comment >= 0) out.append(head, 0, comment);   // keep the comment above a dropped rule
+            i = close + 1;
+        }
+        return out.toString();
+    }
+
     public boolean reduceEffects() { return reduceEffects; }
 
     public void setReduceEffects(boolean v) {
@@ -88,7 +137,7 @@ public final class ThemeEngine {
         base = t;
         current = t;
         generation++;
-        lastCss = t.toCss(reduceEffects);
+        lastCss = withoutInterfaceChrome(t.toCss(reduceEffects));
         Path css = writeCss(lastCss);
         for (Scene s : scenes) {
             if (css != null) attach(s, css);
@@ -138,7 +187,7 @@ public final class ThemeEngine {
         base = baseTheme;
         current = comp;
         generation++;
-        lastCss = css.toString();
+        lastCss = withoutInterfaceChrome(css.toString());
         Path path = writeCss(lastCss);
         for (Scene s : scenes) {
             if (path != null) attach(s, path);
@@ -164,7 +213,7 @@ public final class ThemeEngine {
         }
         current = comp;
         generation++;
-        lastCss = base.toCss(reduceEffects) + "\n" + comp.scopedCss(sel);
+        lastCss = withoutInterfaceChrome(base.toCss(reduceEffects) + "\n" + comp.scopedCss(sel));
         Path file = writeCss(lastCss);
         for (Scene s : scenes) if (file != null) attach(s, file);
         Log.info("component skin applied: " + comp.id + " -> " + sel + " over base " + base.id);
@@ -175,7 +224,7 @@ public final class ThemeEngine {
     }
 
     private void applyTo(Scene s) {
-        Path css = writeCss(lastCss != null ? lastCss : current.toCss(reduceEffects));
+        Path css = writeCss(lastCss != null ? lastCss : withoutInterfaceChrome(current.toCss(reduceEffects)));
         if (css != null) attach(s, css);
     }
 

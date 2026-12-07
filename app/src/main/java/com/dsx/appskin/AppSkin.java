@@ -94,6 +94,9 @@ public final class AppSkin {
                 .append(text).append("; -fx-background-radius: ").append(num(radius)).append("px; }\n");
         b.append(".ghost-button:hover { -fx-background-color: ").append(alpha(accent, 0.14))
                 .append("; -fx-border-color: ").append(accent).append("; }\n");
+        b.append(".dsx-accent-bar { -fx-background-color: linear-gradient(to right, ").append(accent)
+                .append(", ").append(accent2).append("); }\n");
+        b.append(".eyebrow { -fx-text-fill: ").append(accent).append("; }\n");
         b.append(".chip { -fx-background-color: ").append(surfaceAlt).append("; -fx-text-fill: ")
                 .append(textDim).append("; -fx-background-radius: ").append(num(radius)).append("px; }\n");
         b.append(extraCss);
