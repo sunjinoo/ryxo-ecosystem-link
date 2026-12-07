@@ -134,7 +134,7 @@ final class Preset {
                     ? "ما يفعله هذا البناء فعلاً: لوحة عدادات حقيقية، محرك ثيمات بثمانية ثيمات ومحرر وتصدير، تغيير خلفية عبر واجهة النظام، "
                     + "ويدجتس فوق النوافذ، وضع ألعاب، محرك قواعد، مضيف إضافات بموافقة صريحة، وسجل نشاط واسترداد بعد الانهيار.\n"
                     + "أستطيع أن أشرح أي صفحة، وأقرأ لك العدادات الحالية، وأقترح ثيماً. لا أستطيع تنفيذ أوامر النظام من هنا."
-                    : "What this build really does: live system counters, a theme engine with eight themes plus an editor and export, wallpaper changes through the OS interface, "
+                    : "What this build really does: live system counters, a theme engine with fourteen built-in themes, four hundred and sixteen bundled skins, plus an editor and export, wallpaper changes through the OS interface, "
                     + "always-on-top widgets, a gaming mode, a rules engine, a plugin host with explicit approval, and an activity log with crash recovery.\n"
                     + "I can explain any page, read you the current counters, and suggest themes. I cannot run system commands from here.");
         }

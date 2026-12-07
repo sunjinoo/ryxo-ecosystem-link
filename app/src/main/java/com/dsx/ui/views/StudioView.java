@@ -147,17 +147,20 @@ public final class StudioView implements View {
 
         // ---- layers
         Card layerCard = new Card("LAYERS").withAccentBar();
-        Button forward = new Button("Forward");
+        // compact arrow buttons: two worded buttons in a narrow card forced the title to wrap
+        Button forward = new Button("\u2191");
         forward.getStyleClass().add("ghost-button");
+        forward.setTooltip(new javafx.scene.control.Tooltip("Move layer forward"));
         forward.setOnAction(e -> reorder(1));
-        Button back = new Button("Back");
+        Button back = new Button("\u2193");
         back.getStyleClass().add("ghost-button");
+        back.setTooltip(new javafx.scene.control.Tooltip("Move layer back"));
         back.setOnAction(e -> reorder(-1));
         HBox layerTools = new HBox(6, forward, back);
         layerCard.headerRight(layerTools);
         layerCard.setBody(layers);
-        layerCard.setPrefWidth(206);
-        layerCard.setMinWidth(190);
+        layerCard.setPrefWidth(244);
+        layerCard.setMinWidth(224);
 
         HBox columns = new HBox(14, palette, canvasCard, layerCard);
         HBox.setHgrow(canvasCard, Priority.ALWAYS);

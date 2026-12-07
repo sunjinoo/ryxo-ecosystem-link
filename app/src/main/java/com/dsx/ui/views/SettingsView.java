@@ -91,16 +91,21 @@ public final class SettingsView implements View {
     private Card startupCard() {
         Card c = new Card("STARTUP AND TRAY").withAccentBar();
 
-        CheckBox closeToTray = new CheckBox("Closing the window keeps DESKTOP STUDIO X running in the notification area");
-        closeToTray.setSelected(ctx.settings.getBool("ui.closeToTray", true));
+        com.dsx.core.TrayService probe = new com.dsx.core.TrayService();
+        boolean trayHere = probe.available();
+        CheckBox closeToTray = new CheckBox(trayHere
+                ? "Closing the window keeps DESKTOP STUDIO X running in the notification area"
+                : "Close to tray: not available on this desktop");
+        // a tick means "this is on"; where the mechanism does not exist it must not be ticked
+        closeToTray.setSelected(trayHere && ctx.settings.getBool("ui.closeToTray", true));
         Label trayStatus = new Label();
         trayStatus.getStyleClass().add("metric-note");
         trayStatus.setWrapText(true);
-        com.dsx.core.TrayService probe = new com.dsx.core.TrayService();
-        trayStatus.setText(probe.available()
+        trayStatus.setText(trayHere
                 ? "Notification area: available on this desktop. Close-to-tray takes effect from the next window close."
-                : "Notification area: not available on this desktop (" + PlatformInfo.describe() + "), so the window always closes normally.");
-        closeToTray.setDisable(!probe.available());
+                : "Notification area: not available on this desktop (" + PlatformInfo.describe() + "), so the window always closes normally. "
+                  + "On Windows the window closes to the notification area and the tray menu reopens or quits it.");
+        closeToTray.setDisable(!trayHere);
         closeToTray.setOnAction(e -> {
             ctx.settings.set("ui.closeToTray", closeToTray.isSelected());
             ctx.settings.save();
