@@ -98,6 +98,7 @@ public final class Theme {
             case "taskbar": return ".nav-rail";
             case "icon-shapes": return ".chip";
             case "folders": return ".folder-tile";
+            case "desktop-area": return ".scroll-pane > .viewport";
             case "clock": return ".topbar";
             case "window-frame": return ".card";
             default: return null;   // files, open-apps, lock-screen: no such surface in this application yet
@@ -115,6 +116,7 @@ public final class Theme {
             case "icon-shapes": return "Icon shapes";
             case "taskbar-bottom": return "Taskbar at the bottom";
             case "folders": return "Folders";
+            case "desktop-area": return "Desktop area";
             case "clock": return "Clock and status bar";
             case "window-frame": return "Window frames";
             case "files": return "File lists";

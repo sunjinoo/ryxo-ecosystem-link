@@ -18,6 +18,7 @@ TARGET = {
     "icon-shapes": "chip and badge shapes",
     "taskbar-bottom": "the taskbar, moved to the bottom edge",
     "folders": "the folder tiles",
+    "desktop-area": "the page area behind the panels",
     "files": "file rows",
     "clock": "the clock",
     "window-frame": "window frames",

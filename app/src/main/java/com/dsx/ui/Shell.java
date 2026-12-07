@@ -64,6 +64,8 @@ public final class Shell extends BorderPane {
         VBox.setVgrow(content, Priority.ALWAYS);
         setCenter(centerBox);
         content.setPadding(new Insets(0));
+        // the page surface: the area the panels sit on, which the desktop-area part restyles
+        content.getStyleClass().add("page-surface");
 
         I18n.onChange(l -> { relabel(); applyLanguageDirection(); });
 

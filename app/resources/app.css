@@ -240,3 +240,8 @@
 .folder-glyph { -fx-text-fill: -dsx-accent; -fx-font-size: 18px; }
 .folder-name { -fx-text-fill: -dsx-text; -fx-font-size: 12.5px; }
 .folder-path { -fx-text-fill: -dsx-text-dim; -fx-font-size: 10.5px; }
+
+/* the page area behind the panels: the surface the desktop-area part restyles */
+.page-surface {
+    -fx-background-color: transparent;
+}
