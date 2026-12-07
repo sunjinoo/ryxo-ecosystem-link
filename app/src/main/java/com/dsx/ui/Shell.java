@@ -1,6 +1,7 @@
 package com.dsx.ui;
 
 import com.dsx.i18n.I18n;
+import com.dsx.i18n.T;
 
 import com.dsx.core.Log;
 import com.dsx.core.PlatformInfo;
@@ -206,7 +207,7 @@ public final class Shell extends BorderPane {
 
     public void refreshThemeChips(Theme t) {
         themeChip.setText(t.name);
-        effectsChip.setText(ctx.themeEngine.reduceEffects() ? "Effects reduced" : "Effects on");
+        effectsChip.setText(T.t(ctx.themeEngine.reduceEffects() ? "Effects reduced" : "Effects on"));
     }
 
     public void toggleEffects() {
