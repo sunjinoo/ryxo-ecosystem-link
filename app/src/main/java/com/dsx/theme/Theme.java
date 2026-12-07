@@ -107,7 +107,11 @@ public final class Theme {
         b.append("  -fx-text-fill: -dsx-text;\n");
         b.append("}\n");
         double g = reduceEffects ? 0 : glow;
-        b.append(".dsx-card { -fx-background-radius: ").append(fmt(r)).append("px; -fx-border-radius: ").append(fmt(r)).append("px; }\n");
+        String sm = fmt(Math.max(4, r * 0.55)) + "px";
+        String lg = fmt(r) + "px";
+        b.append(".dsx-card, .hero { -fx-background-radius: ").append(lg).append("; -fx-border-radius: ").append(lg).append("; }\n");
+        b.append(".button, .toggle-button, .combo-box, .choice-box, .text-field, .text-area, .nav-btn, .tab-pane .tab:selected { -fx-background-radius: ").append(sm).append("; -fx-border-radius: ").append(sm).append("; }\n");
+        b.append(".chip, .badge { -fx-background-radius: 999px; -fx-border-radius: 999px; }\n");
         b.append(".dsx-accent-bar { -fx-background-color: linear-gradient(to right, -dsx-accent, -dsx-accent-2); }\n");
         b.append(".dsx-glow { -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.55), ").append(fmt(18 + g * 26)).append(", 0.2, 0, ").append(fmt(4 + g * 6)).append("); }\n");
         b.append(".dsx-btn:hover { -fx-border-color: -dsx-accent; }\n");

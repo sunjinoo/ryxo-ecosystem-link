@@ -41,7 +41,7 @@
     -fx-text-fill: -dsx-text-dim;
     -fx-alignment: CENTER_LEFT;
     -fx-padding: 9 12 9 12;
-    -fx-background-radius: -dsx-radius-sm;
+    -fx-background-radius: 10px;
     -fx-cursor: hand;
     -fx-font-size: 12.5px;
     -fx-graphic-text-gap: 10;
@@ -54,8 +54,8 @@
 /* ---------- cards ---------- */
 .dsx-card {
     -fx-background-color: linear-gradient(to bottom right, -dsx-surface, -dsx-bg-alt);
-    -fx-background-radius: -dsx-radius;
-    -fx-border-radius: -dsx-radius;
+    -fx-background-radius: 14px;
+    -fx-border-radius: 14px;
     -fx-border-color: -dsx-border;
     -fx-border-width: 1;
 }
@@ -72,8 +72,8 @@
 .button, .toggle-button, .combo-box, .choice-box {
     -fx-background-color: -dsx-surface;
     -fx-text-fill: -dsx-text;
-    -fx-background-radius: -dsx-radius-sm;
-    -fx-border-radius: -dsx-radius-sm;
+    -fx-background-radius: 10px;
+    -fx-border-radius: 10px;
     -fx-border-color: -dsx-border;
     -fx-border-width: 1;
     -fx-padding: 6 12 6 12;
@@ -96,8 +96,8 @@
     -fx-background-color: -dsx-bg-alt;
     -fx-text-fill: -dsx-text;
     -fx-prompt-text-fill: -dsx-text-dim;
-    -fx-background-radius: -dsx-radius-sm;
-    -fx-border-radius: -dsx-radius-sm;
+    -fx-background-radius: 10px;
+    -fx-border-radius: 10px;
     -fx-border-color: -dsx-border;
     -fx-border-width: 1;
     -fx-padding: 6 9 6 9;
@@ -136,7 +136,7 @@
 .separator .line { -fx-border-color: -dsx-border transparent transparent transparent; }
 
 .tab-pane .tab-header-area .tab { -fx-background-color: transparent; -fx-padding: 6 14 6 14; }
-.tab-pane .tab:selected { -fx-background-color: -dsx-surface; -fx-background-radius: -dsx-radius-sm; }
+.tab-pane .tab:selected { -fx-background-color: -dsx-surface; -fx-background-radius: 10px; }
 .tab-pane .tab .tab-label { -fx-text-fill: -dsx-text-dim; }
 .tab-pane .tab:selected .tab-label { -fx-text-fill: -dsx-text; }
 
@@ -155,8 +155,8 @@
 
 .hero {
     -fx-background-color: linear-gradient(to right, -dsx-surface-alt, -dsx-bg-alt);
-    -fx-background-radius: -dsx-radius;
-    -fx-border-radius: -dsx-radius;
+    -fx-background-radius: 14px;
+    -fx-border-radius: 14px;
     -fx-border-color: -dsx-border;
     -fx-border-width: 1;
 }
