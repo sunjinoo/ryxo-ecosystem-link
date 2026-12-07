@@ -56,9 +56,10 @@ build_profile() {
     cp "$JFX"/javafx-media-17.0.13-win.jar "$JFX"/javafx-web-17.0.13-win.jar "$work/lib/"
   fi
   cp THIRD-PARTY-NOTICES.txt "$work/"
+  cp "${ICO:-/downloads/ryxo-brand/ryxo-brand/favicon/favicon.ico}" "$work/ryxo.ico"
   cp packaging/windows/README.txt "$work/README.txt"
   cp packaging/windows/ryxo.bat "$work/bin/ryxo.bat"
-  cp packaging/windows/DESKTOP-STUDIO-X.cmd "$work/Ryxo.cmd"
+  cp packaging/windows/Ryxo.cmd "$work/Ryxo.cmd"
 
   # the launcher, the diagnostics launcher and the README must carry Windows line endings
   for f in "$work/bin/ryxo.bat" "$work/Ryxo.cmd" "$work/README.txt"; do

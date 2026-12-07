@@ -176,7 +176,15 @@ exit /b 0
 
 :register
 rem Start with Windows, per user, so the desktop is customised when the PC opens.
-reg add "%RUN_KEY%" /v "%APPNAME%" /t REG_SZ /d "\"%INSTALL_DIR%\%APPNAME%.exe\" --tray" /f >nul 2>&1
+reg add "%RUN_KEY%" /v "%APPNAME%" /t REG_SZ /d "\"%INSTALL_DIR%\%APPNAME%.cmd\" --tray" /f >nul 2>&1
+rem Start menu shortcut, with the product icon on it
+powershell -NoProfile -ExecutionPolicy Bypass -Command ^
+  "$ErrorActionPreference='SilentlyContinue';" ^
+  "$s=(New-Object -ComObject WScript.Shell).CreateShortcut('%APPDATA%\Microsoft\Windows\Start Menu\Programs\%APPNAME%.lnk');" ^
+  "$s.TargetPath='%INSTALL_DIR%\%APPNAME%.cmd';" ^
+  "$s.IconLocation='%INSTALL_DIR%\ryxo.ico,0';" ^
+  "$s.WorkingDirectory='%INSTALL_DIR%';" ^
+  "$s.Save()" >nul 2>&1
 echo   %C_DIM%Start with Windows: on (remove it in the app: Settings - Startup)%C_OFF%
 exit /b 0
 
