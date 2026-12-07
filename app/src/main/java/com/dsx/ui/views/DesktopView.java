@@ -1,10 +1,278 @@
 package com.dsx.ui.views;
 
+import com.dsx.core.Log;
+import com.dsx.core.PlatformInfo;
+import com.dsx.desktop.WallpaperService;
 import com.dsx.ui.AppContext;
 import com.dsx.ui.Shell;
+import com.dsx.ui.View;
+import com.dsx.ui.components.Card;
+import javafx.animation.KeyFrame;
+import javafx.animation.Timeline;
+import javafx.geometry.Insets;
+import javafx.geometry.Pos;
+import javafx.scene.Node;
+import javafx.scene.control.*;
+import javafx.scene.layout.*;
+import javafx.stage.FileChooser;
+import javafx.util.Duration;
 
-public final class DesktopView extends StubView {
+import java.io.File;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.stream.Stream;
+
+/** Desktop customisation. Wallpaper works through the real OS mechanism; everything else says what it cannot do. */
+public final class DesktopView implements View {
+    private final AppContext ctx;
+    private final Shell shell;
+    private final ScrollPane root = new ScrollPane();
+    private final VBox content = new VBox(14);
+    private final Label currentWallpaper = new Label("-");
+    private final Label resultLabel = new Label("");
+    private final ComboBox<String> fit = new ComboBox<>();
+    private Path selected;
+    private Timeline rotation;
+    private boolean built;
+
     public DesktopView(AppContext ctx, Shell shell) {
-        super(ctx, shell, "desktop", "Desktop", "Wallpapers and desktop widgets - being built in phase 3.");
+        this.ctx = ctx;
+        this.shell = shell;
+        root.setFitToWidth(true);
+        content.setPadding(new Insets(18, 20, 26, 20));
+        root.setContent(content);
+    }
+
+    @Override public String id() { return "desktop"; }
+    @Override public String title() { return "Desktop"; }
+    @Override public Node node() { return root; }
+
+    @Override
+    public void onShow() {
+        if (!built) build();
+        refreshCurrent();
+    }
+
+    @Override
+    public void onHide() { if (rotation != null) { rotation.stop(); rotation = null; } }
+
+    private void build() {
+        built = true;
+        VBox titles = new VBox(2);
+        Label t = new Label("Desktop customisation");
+        t.getStyleClass().add("section-title");
+        Label sub = new Label("Wallpaper changes go through the operating system's own API. Nothing here touches protected system files.");
+        sub.getStyleClass().add("section-sub");
+        sub.setWrapText(true);
+        titles.getChildren().addAll(t, sub);
+        content.getChildren().addAll(titles, wallpaperCard(), rotationCard(), unsupportedCard());
+    }
+
+    private Card wallpaperCard() {
+        Card c = new Card("WALLPAPER").withAccentBar();
+        PlatformInfo.Support support = PlatformInfo.capability("wallpaper.set");
+        Label badge = new Label(PlatformInfo.label(support));
+        badge.getStyleClass().addAll("badge", support == PlatformInfo.Support.FULLY_SUPPORTED ? "badge-ok"
+                : support == PlatformInfo.Support.PARTIALLY_SUPPORTED ? "badge-warn" : "badge-bad");
+        badge.setMinWidth(Region.USE_PREF_SIZE);
+        c.headerRight(badge);
+
+        currentWallpaper.getStyleClass().add("metric-note");
+        currentWallpaper.setWrapText(true);
+
+        Button refresh = new Button("Refresh");
+        refresh.getStyleClass().add("ghost-button");
+        refresh.setOnAction(e -> refreshCurrent());
+
+        Button choose = new Button("Choose image...");
+        choose.getStyleClass().add("ghost-button");
+        Label chosen = new Label("No file chosen");
+        chosen.getStyleClass().add("metric-note");
+        choose.setOnAction(e -> {
+            FileChooser fc = new FileChooser();
+            fc.setTitle("Choose a wallpaper");
+            fc.getExtensionFilters().add(new FileChooser.ExtensionFilter("Images", "*.png", "*.jpg", "*.jpeg", "*.bmp", "*.gif"));
+            File f = fc.showOpenDialog(shell.stage());
+            if (f == null) return;
+            selected = f.toPath();
+            chosen.setText(selected.toString());
+        });
+
+        fit.getItems().addAll("fill", "fit", "stretch", "center", "tile");
+        fit.setValue(ctx.settings.getString("desktop.wallpaper.fit", "fill"));
+
+        Button apply = new Button("Apply wallpaper");
+        apply.getStyleClass().add("primary-button");
+        apply.setDisable(!WallpaperService.supported());
+        apply.setOnAction(e -> {
+            if (selected == null) {
+                resultLabel.setText("Choose an image first.");
+                return;
+            }
+            Alert confirm = new Alert(Alert.AlertType.CONFIRMATION,
+                    "This changes your desktop wallpaper to:\n" + selected + "\n\nYour current wallpaper is replaced. "
+                            + "DESKTOP STUDIO X does not back up the previous image; the OS keeps its own history.",
+                    ButtonType.CANCEL, ButtonType.OK);
+            confirm.initOwner(shell.stage());
+            confirm.setHeaderText("Change desktop wallpaper");
+            confirm.showAndWait().ifPresent(bt -> {
+                if (bt != ButtonType.OK) return;
+                WallpaperService.Result r = WallpaperService.apply(selected, fit.getValue());
+                ctx.settings.set("desktop.wallpaper.lastPath", selected.toString());
+                ctx.settings.set("desktop.wallpaper.fit", fit.getValue());
+                ctx.settings.save();
+                resultLabel.setText(r.message);
+                if (r.ok) {
+                    ctx.notifications.success("Wallpaper changed", r.message);
+                } else {
+                    ctx.notifications.error("Wallpaper not changed", r.message);
+                }
+                refreshCurrent();
+            });
+        });
+
+        resultLabel.getStyleClass().add("metric-note");
+        resultLabel.setWrapText(true);
+
+        VBox box = new VBox(8,
+                row(new Label("Current wallpaper"), currentWallpaper),
+                row(new Label("Support"), new Label(PlatformInfo.note("wallpaper.set"))),
+                row(choose, chosen),
+                row(new Label("Fit"), fit),
+                new HBox(8, apply, refresh),
+                resultLabel);
+        c.setBody(box);
+        return c;
+    }
+
+    private Card rotationCard() {
+        Card c = new Card("AUTOMATIC ROTATION").withAccentBar();
+        Label note = new Label("Rotates through every image in a folder you pick, on a timer while the application is open.");
+        note.getStyleClass().add("metric-note");
+        note.setWrapText(true);
+
+        Spinner<Integer> minutes = new Spinner<>(1, 1440, ctx.settings.getInt("desktop.wallpaper.rotation.minutes", 30));
+        minutes.setPrefWidth(110);
+        CheckBox on = new CheckBox("Rotate wallpapers");
+        on.setSelected(ctx.settings.getBool("desktop.wallpaper.rotation.enabled", false));
+
+        Button pickFolder = new Button("Choose folder...");
+        pickFolder.getStyleClass().add("ghost-button");
+        Label folderLabel = new Label(ctx.settings.getString("desktop.wallpaper.rotation.folder", "No folder chosen"));
+        folderLabel.getStyleClass().add("metric-note");
+        pickFolder.setOnAction(e -> {
+            javafx.stage.DirectoryChooser dc = new javafx.stage.DirectoryChooser();
+            dc.setTitle("Folder of wallpapers");
+            File f = dc.showDialog(shell.stage());
+            if (f == null) return;
+            ctx.settings.set("desktop.wallpaper.rotation.folder", f.getAbsolutePath());
+            ctx.settings.save();
+            folderLabel.setText(f.getAbsolutePath());
+            if (on.isSelected()) startRotation(f.toPath(), minutes.getValue());
+        });
+
+        on.setOnAction(e -> {
+            ctx.settings.set("desktop.wallpaper.rotation.enabled", on.isSelected());
+            ctx.settings.set("desktop.wallpaper.rotation.minutes", minutes.getValue());
+            ctx.settings.save();
+            if (on.isSelected()) {
+                String folder = ctx.settings.getString("desktop.wallpaper.rotation.folder", "");
+                if (folder.isBlank()) {
+                    on.setSelected(false);
+                    ctx.notifications.warn("No folder", "Choose a folder of wallpapers first.");
+                    return;
+                }
+                startRotation(Paths.get(folder), minutes.getValue());
+            } else if (rotation != null) {
+                rotation.stop();
+                rotation = null;
+                ctx.notifications.info("Rotation stopped", "Automatic wallpaper rotation is off.");
+            }
+        });
+
+        VBox box = new VBox(8, note, on, row(new Label("Every"), minutes), row(pickFolder, folderLabel));
+        c.setBody(box);
+        return c;
+    }
+
+    private void startRotation(Path folder, int minutes) {
+        if (rotation != null) rotation.stop();
+        List<Path> images = new ArrayList<>();
+        try (Stream<Path> s = Files.list(folder)) {
+            s.filter(Files::isRegularFile)
+                    .filter(p -> {
+                        String n = p.getFileName().toString().toLowerCase();
+                        return n.endsWith(".jpg") || n.endsWith(".jpeg") || n.endsWith(".png") || n.endsWith(".bmp");
+                    })
+                    .sorted()
+                    .forEach(images::add);
+        } catch (Exception e) {
+            ctx.notifications.error("Cannot read folder", Log.describe(e));
+            return;
+        }
+        if (images.isEmpty()) {
+            ctx.notifications.warn("No images", "That folder has no images the wallpaper API can use.");
+            return;
+        }
+        int[] index = {0};
+        rotation = new Timeline(new KeyFrame(Duration.minutes(minutes), e -> {
+            Path next = images.get(index[0] % images.size());
+            index[0]++;
+            WallpaperService.Result r = WallpaperService.apply(next, ctx.settings.getString("desktop.wallpaper.fit", "fill"));
+            Log.info("rotation applied " + next.getFileName() + ": " + r.message);
+            refreshCurrent();
+        }));
+        rotation.setCycleCount(Timeline.INDEFINITE);
+        rotation.play();
+        ctx.notifications.info("Rotation started", images.size() + " wallpapers, every " + minutes + " minutes.");
+    }
+
+    private Card unsupportedCard() {
+        Card c = new Card("NOT SUPPORTED ON THIS PLATFORM").withAccentBar();
+        VBox box = new VBox(6);
+        String[][] items = {
+                {"Per-monitor wallpapers", "wallpaper.perMonitor"},
+                {"Video and animated wallpapers", "wallpaper.video"},
+                {"Taskbar colour and position", "taskbar.color"},
+                {"Start menu replacement", "startMenu.replace"},
+                {"Explorer context menus", "explorer.contextMenu"},
+        };
+        for (String[] item : items) {
+            PlatformInfo.Support s = PlatformInfo.capability(item[1]);
+            Label badge = new Label(PlatformInfo.label(s));
+            badge.getStyleClass().addAll("badge", s == PlatformInfo.Support.FULLY_SUPPORTED ? "badge-ok"
+                    : s == PlatformInfo.Support.UNSUPPORTED ? "badge-bad" : "badge-warn");
+            badge.setMinWidth(Region.USE_PREF_SIZE);
+            Label name = new Label(item[0]);
+            name.getStyleClass().add("metric-note");
+            name.setStyle("-fx-text-fill: -dsx-text;");
+            name.setMinWidth(220);
+            Label why = new Label(PlatformInfo.note(item[1]));
+            why.getStyleClass().add("metric-note");
+            why.setWrapText(true);
+            HBox.setHgrow(why, Priority.ALWAYS);
+            HBox row = new HBox(10, name, badge, why);
+            row.setAlignment(Pos.CENTER_LEFT);
+            box.getChildren().add(row);
+        }
+        c.setBody(box);
+        return c;
+    }
+
+    private HBox row(Node left, Node right) {
+        HBox row = new HBox(10, left, right);
+        row.setAlignment(Pos.CENTER_LEFT);
+        if (left instanceof Label) {
+            ((Label) left).getStyleClass().add("metric-note");
+            ((Label) left).setMinWidth(150);
+        }
+        return row;
+    }
+
+    private void refreshCurrent() {
+        currentWallpaper.setText(WallpaperService.supported() ? WallpaperService.current() : "Wallpaper API unavailable on this platform");
     }
 }
