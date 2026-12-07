@@ -55,7 +55,7 @@ public final class AboutView implements View {
         row(box, "Platform", PlatformInfo.describe());
         row(box, "Application type", "Java desktop application (JavaFX). Not a native Windows binary; see the compatibility matrix.");
         row(box, "Data folder", AppPaths.root().toString());
-        row(box, "Publisher", "Not configured - set it in the project file before publishing");
+        row(box, "Publisher", "Mohamed.A.F");
         info.setBody(box);
         content.getChildren().add(info);
 
@@ -66,7 +66,7 @@ public final class AboutView implements View {
         row(lbox, "JNA", "Copyright Timothy Wall and contributors, Apache License 2.0 / LGPL 2.1");
         row(lbox, "sqlite-jdbc", "Copyright Xerial, Apache License 2.0");
         row(lbox, "SQLite", "Public domain");
-        row(lbox, "Copyright", "Copyright 2026 - publisher name not configured yet");
+        row(lbox, "Copyright", "Copyright (c) 2026 Mohamed.A.F. All Rights Reserved.");
         legal.setBody(lbox);
         content.getChildren().add(legal);
     }
