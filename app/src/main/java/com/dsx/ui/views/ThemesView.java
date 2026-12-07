@@ -117,6 +117,7 @@ public final class ThemesView implements View {
         boolean active = th.id.equals(ctx.themeEngine.current().id);
         Label badge = new Label(active ? "ACTIVE" : (Themes.isBuiltIn(th.id) ? "BUILT-IN" : "CUSTOM"));
         badge.getStyleClass().addAll("badge", active ? "badge-ok" : "badge-info");
+        badge.setMinWidth(javafx.scene.layout.Region.USE_PREF_SIZE);
 
         Button apply = new Button(active ? "Applied" : "Apply");
         apply.getStyleClass().add(active ? "ghost-button" : "primary-button");

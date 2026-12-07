@@ -162,3 +162,8 @@
 }
 .swatch { -fx-background-radius: 6; -fx-border-radius: 6; -fx-border-color: -dsx-border; -fx-border-width: 1; }
 .dsx-dialog { -fx-background-color: -dsx-bg; }
+
+/* colour pickers keep a light chip so the hex label stays readable in every theme */
+.color-picker { -fx-background-color: #eef1f6; }
+.color-picker > .label { -fx-text-fill: #14171d; -fx-font-size: 11px; }
+.color-picker .arrow { -fx-background-color: #14171d; }
