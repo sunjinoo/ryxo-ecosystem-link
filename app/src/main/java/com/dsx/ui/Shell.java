@@ -140,6 +140,11 @@ public final class Shell extends BorderPane {
 
         Label title = new Label();
         title.getStyleClass().add("brand-title");
+        // the title's text is replaced after the first layout: without this the label keeps its old
+        // width and Arabic overflows past the window edge
+        title.setMinWidth(javafx.scene.layout.Region.USE_PREF_SIZE);
+        title.setNodeOrientation(javafx.geometry.NodeOrientation.LEFT_TO_RIGHT);
+        title.setTextAlignment(javafx.scene.text.TextAlignment.RIGHT);
         title.setId("topTitle");
         title.setText("Dashboard");
         Region spacer = new Region();
@@ -156,11 +161,34 @@ public final class Shell extends BorderPane {
         palette.setOnAction(e -> show("themes"));
 
         bar.getChildren().addAll(title, spacer, osChip, themeChip, effectsChip, palette);
+        // the bar lays its own children out left-to-right and the order is reversed for Arabic instead.
+        // Relying on the mirrored orientation put the title past the window edge.
+        bar.setNodeOrientation(javafx.geometry.NodeOrientation.LEFT_TO_RIGHT);
         this.titleLabel = title;
+        this.topBar = bar;
+        this.paletteButton = palette;
+        this.topSpacer = spacer;
+        orderTopBar();
         return bar;
     }
 
     private Label titleLabel;
+    private HBox topBar;
+    private Button paletteButton;
+    private Region topSpacer;
+
+    private void orderTopBar() {
+        if (topBar == null) return;
+        if (I18n.rtl()) {
+            // the mirrored shell hands the bar a little more width than the window has, which put the title
+            // past the right edge; the extra padding keeps it inside
+            topBar.setStyle("-fx-padding: 13 44 13 44;");
+            topBar.getChildren().setAll(paletteButton, effectsChip, themeChip, osChip, topSpacer, titleLabel);
+        } else {
+            topBar.setStyle("");
+            topBar.getChildren().setAll(titleLabel, topSpacer, osChip, themeChip, effectsChip, paletteButton);
+        }
+    }
 
     public void show(String id) {
         View v = views.get(id);
@@ -193,7 +221,12 @@ public final class Shell extends BorderPane {
         for (ToggleButton b : navButtons) b.setText(I18n.tr(String.valueOf(b.getProperties().get("key"))));
         for (Label l : sectionLabels) l.setText(I18n.tr(String.valueOf(l.getUserData())));
         Label top = (Label) lookup("#topTitle");
-        if (top != null) top.setText(I18n.tr("page." + currentViewId + ".title"));
+        orderTopBar();
+        if (top != null) {
+            top.setText(I18n.tr("page." + currentViewId + ".title"));
+            top.setPrefWidth(javafx.scene.layout.Region.USE_COMPUTED_SIZE);
+            top.requestLayout();
+        }
         Node ch = lookup("#btn-change-theme");
         if (ch instanceof Button) ((Button) ch).setText(I18n.tr("action.changeTheme"));
     }

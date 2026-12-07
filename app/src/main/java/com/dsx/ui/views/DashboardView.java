@@ -161,10 +161,12 @@ public final class DashboardView implements View {
     private Card metricCard(String title, Label value, Label note, Sparkline spark) {
         Card c = new Card(title).withAccentBar();
         c.setPrefWidth(368);
-        c.setPrefHeight(156);
+        c.setPrefHeight(178);
         value.getStyleClass().add("metric-value");
         note.getStyleClass().add("metric-note");
         note.setWrapText(true);
+        note.setMinHeight(javafx.scene.layout.Region.USE_PREF_SIZE);
+        note.setTextOverrun(javafx.scene.control.OverrunStyle.CLIP);
         HBox row = new HBox(6, value);
         row.setAlignment(Pos.BASELINE_LEFT);
         VBox box = new VBox(6, row, note);

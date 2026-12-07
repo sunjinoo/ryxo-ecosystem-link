@@ -60,12 +60,12 @@ public final class SettingsView implements View {
     private javafx.scene.Node languageCard() {
         com.dsx.ui.components.Card c = new com.dsx.ui.components.Card("LANGUAGE").withAccentBar();
         javafx.scene.control.ComboBox<I18n.Lang> box = new javafx.scene.control.ComboBox<>();
-        box.getItems().addAll(I18n.languages());
+        box.getItems().addAll(I18n.shippable());
         box.setConverter(new javafx.util.StringConverter<I18n.Lang>() {
             @Override public String toString(I18n.Lang l) { return l == null ? "" : l.name; }
             @Override public I18n.Lang fromString(String s) { return null; }
         });
-        for (I18n.Lang l : I18n.languages()) if (l.code.equals(I18n.code())) box.getSelectionModel().select(l);
+        for (I18n.Lang l : I18n.shippable()) if (l.code.equals(I18n.code())) box.getSelectionModel().select(l);
         box.setPrefWidth(220);
         javafx.scene.control.Label hint = new javafx.scene.control.Label(I18n.tr("settings.language.hint"));
         hint.getStyleClass().add("metric-note");

@@ -27,6 +27,13 @@ public final class I18n {
         }
     }
 
+    /**
+     * The five languages of the product, in one place. The app, the site data and the documentation all read
+     * this list: adding a sixth language is a data change here and in the translation table, not a code change
+     * anywhere else. Arabic is the reference language for right-to-left layout.
+     */
+    public static final List<String> SHIPPED = List.of("ar", "en", "fr", "es", "de");
+
     private static final Map<String, Lang> LANGS = new LinkedHashMap<>();
     private static final List<Consumer<Lang>> listeners = new CopyOnWriteArrayList<>();
     private static String current = "en";
@@ -241,131 +248,8 @@ public final class I18n {
         return m;
     }
 
-    private static Map<String, String> tr() {
-        Map<String, String> m = new LinkedHashMap<>();
-        m.put("app.title", "DESKTOP STUDIO X");
-        m.put("app.edition", "INFINITY SÜRÜMÜ");
-        m.put("nav.main", "ANA");
-        m.put("nav.system", "SİSTEM");
-        m.put("nav.info", "BİLGİ");
-        m.put("nav.dashboard", "Sistem panosu");
-        m.put("nav.themes", "Tema motoru");
-        m.put("nav.studio", "Görsel stüdyo");
-        m.put("nav.desktop", "Masaüstü");
-        m.put("nav.gaming", "Oyun modu");
-        m.put("nav.automation", "Otomasyon");
-        m.put("nav.plugins", "Eklentiler");
-        m.put("nav.assistant", "Yapay zekâ asistanı");
-        m.put("nav.systeminfo", "Sistem bilgisi");
-        m.put("nav.settings", "Ayarlar");
-        m.put("nav.about", "Hakkında");
-        m.put("action.changeTheme", "Tema değiştir");
-        m.put("action.apply", "Uygula");
-        m.put("action.edit", "Düzenle");
-        m.put("action.save", "Kaydet");
-        m.put("action.send", "Gönder");
-        m.put("action.close", "Kapat");
-        m.put("action.refresh", "Yenile");
-        m.put("action.showMore", "Daha fazla göster");
-        m.put("settings.language", "Dil");
-        m.put("settings.language.hint", "Tüm arayüze hemen uygulanır. Arapça düzeni sağdan sola çevirir.");
-        m.put("page.dashboard.title", "Sistem panosu");
-        m.put("page.themes.title", "Tema motoru");
-        m.put("page.studio.title", "Görsel stüdyo");
-        m.put("page.desktop.title", "Masaüstü kişiselleştirme");
-        m.put("page.gaming.title", "Oyun modu");
-        m.put("page.automation.title", "Otomasyon ve profiller");
-        m.put("page.plugins.title", "Eklentiler");
-        m.put("page.assistant.title", "Yapay zekâ asistanı");
-        m.put("page.system.title", "Sistem bilgileri");
-        m.put("page.settings.title", "Ayarlar");
-        m.put("page.about.title", "Program hakkında");
-        return m;
-    }
 
-    private static Map<String, String> ru() {
-        Map<String, String> m = new LinkedHashMap<>();
-        m.put("app.title", "DESKTOP STUDIO X");
-        m.put("app.edition", "ИЗДАНИЕ INFINITY");
-        m.put("nav.main", "ГЛАВНОЕ");
-        m.put("nav.system", "СИСТЕМА");
-        m.put("nav.info", "СПРАВКА");
-        m.put("nav.dashboard", "Панель системы");
-        m.put("nav.themes", "Движок тем");
-        m.put("nav.studio", "Визуальная студия");
-        m.put("nav.desktop", "Рабочий стол");
-        m.put("nav.gaming", "Игровой режим");
-        m.put("nav.automation", "Автоматизация");
-        m.put("nav.plugins", "Плагины");
-        m.put("nav.assistant", "ИИ-помощник");
-        m.put("nav.systeminfo", "О системе");
-        m.put("nav.settings", "Настройки");
-        m.put("nav.about", "О программе");
-        m.put("action.changeTheme", "Сменить тему");
-        m.put("action.apply", "Применить");
-        m.put("action.edit", "Изменить");
-        m.put("action.save", "Сохранить");
-        m.put("action.send", "Отправить");
-        m.put("action.close", "Закрыть");
-        m.put("action.refresh", "Обновить");
-        m.put("action.showMore", "Показать ещё");
-        m.put("settings.language", "Язык");
-        m.put("settings.language.hint", "Применяется ко всему интерфейсу сразу. Арабский переключает раскладку справа налево.");
-        m.put("page.dashboard.title", "Панель системы");
-        m.put("page.themes.title", "Движок тем");
-        m.put("page.studio.title", "Визуальная студия");
-        m.put("page.desktop.title", "Настройка рабочего стола");
-        m.put("page.gaming.title", "Игровой режим");
-        m.put("page.automation.title", "Автоматизация и профили");
-        m.put("page.plugins.title", "Плагины");
-        m.put("page.assistant.title", "ИИ-помощник");
-        m.put("page.system.title", "Сведения о системе");
-        m.put("page.settings.title", "Настройки");
-        m.put("page.about.title", "О программе");
-        return m;
-    }
 
-    private static Map<String, String> zh() {
-        Map<String, String> m = new LinkedHashMap<>();
-        m.put("app.title", "DESKTOP STUDIO X");
-        m.put("app.edition", "无限版");
-        m.put("nav.main", "主要");
-        m.put("nav.system", "系统");
-        m.put("nav.info", "信息");
-        m.put("nav.dashboard", "系统面板");
-        m.put("nav.themes", "主题引擎");
-        m.put("nav.studio", "可视化工作室");
-        m.put("nav.desktop", "桌面");
-        m.put("nav.gaming", "游戏模式");
-        m.put("nav.automation", "自动化");
-        m.put("nav.plugins", "插件");
-        m.put("nav.assistant", "智能助手");
-        m.put("nav.systeminfo", "系统信息");
-        m.put("nav.settings", "设置");
-        m.put("nav.about", "关于");
-        m.put("action.changeTheme", "切换主题");
-        m.put("action.apply", "应用");
-        m.put("action.edit", "编辑");
-        m.put("action.save", "保存");
-        m.put("action.send", "发送");
-        m.put("action.close", "关闭");
-        m.put("action.refresh", "刷新");
-        m.put("action.showMore", "显示更多");
-        m.put("settings.language", "语言");
-        m.put("settings.language.hint", "立即应用到整个界面。阿拉伯语会将布局改为从右到左。");
-        m.put("page.dashboard.title", "系统面板");
-        m.put("page.themes.title", "主题引擎");
-        m.put("page.studio.title", "可视化工作室");
-        m.put("page.desktop.title", "桌面自定义");
-        m.put("page.gaming.title", "游戏模式");
-        m.put("page.automation.title", "自动化与配置文件");
-        m.put("page.plugins.title", "插件");
-        m.put("page.assistant.title", "智能助手");
-        m.put("page.system.title", "系统信息");
-        m.put("page.settings.title", "设置");
-        m.put("page.about.title", "关于本程序");
-        return m;
-    }
 
     static {
         LANGS.put("en", new Lang("en", "English", false, en()));
@@ -373,14 +257,37 @@ public final class I18n {
         LANGS.put("fr", new Lang("fr", "Français", false, fr()));
         LANGS.put("de", new Lang("de", "Deutsch", false, de()));
         LANGS.put("es", new Lang("es", "Español", false, es()));
-        LANGS.put("tr", new Lang("tr", "Türkçe", false, tr()));
-        LANGS.put("ru", new Lang("ru", "Русский", false, ru()));
-        LANGS.put("zh", new Lang("zh", "中文", false, zh()));
     }
 
     private I18n() { }
 
-    public static List<Lang> languages() { return new java.util.ArrayList<>(LANGS.values()); }
+    /** Every registered language, in the order the product ships them. */
+    public static List<Lang> languages() {
+        List<Lang> out = new java.util.ArrayList<>();
+        for (String code : SHIPPED) {
+            Lang l = LANGS.get(code);
+            if (l != null) out.add(l);
+        }
+        return out;
+    }
+
+    /**
+     * A language ships complete or it does not ship. The picker offers only these, so a half-translated
+     * language is never selectable in a released build.
+     */
+    public static List<Lang> shippable() {
+        List<Lang> out = new java.util.ArrayList<>();
+        for (Lang l : languages()) if (l.code.equals("en") || complete(l)) out.add(l);
+        return out;
+    }
+
+    private static boolean complete(Lang l) {
+        for (String k : LANGS.get("en").strings.keySet()) {
+            String v = l.strings.get(k);
+            if (v == null || v.isBlank()) return false;
+        }
+        return true;
+    }
 
     public static Lang active() { return LANGS.getOrDefault(current, LANGS.get("en")); }
 
