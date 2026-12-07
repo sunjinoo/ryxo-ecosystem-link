@@ -1,6 +1,6 @@
 @echo off
 rem ============================================================================
-rem  DESKTOP STUDIO X - INFINITY EDITION - Windows installer
+rem  Ryxo - INFINITY EDITION - Windows installer
 rem  One file, no editing required. Double-click, or run: installer.cmd
 rem  Every download is checked against the published SHA-256 before it is used.
 rem  Nothing is left half-installed: the package is unpacked into a staging
@@ -9,14 +9,14 @@ rem ============================================================================
 setlocal EnableExtensions EnableDelayedExpansion
 
 rem --- identity and release -------------------------------------------------
-set "APPNAME=DESKTOP STUDIO X"
+set "APPNAME=Ryxo"
 rem The launcher is a .cmd: this build carries no compiled .exe of its own yet.
 set "EDITION=INFINITY EDITION"
 set "VERSION=2.0.0.1"
 set "PUBLISHER=Mohamed.A.F"
 set "RELEASE_BASE=https://dsx-downloads.surge.sh"
-set "FULL_FILE=desktop-studio-x-%VERSION%-infinity.1-windows-x64-full.zip"
-set "LITE_FILE=desktop-studio-x-%VERSION%-infinity.1-windows-x64-lite.zip"
+set "FULL_FILE=ryxo-%VERSION%-infinity.1-windows-x64-full.zip"
+set "LITE_FILE=ryxo-%VERSION%-infinity.1-windows-x64-lite.zip"
 rem Stamped by packaging/build-cmd-installer.sh from dist\SHA256SUMS.txt.
 rem PENDING means the package is not published yet; the menu says so.
 set "FULL_SHA=__FULL_SHA__"

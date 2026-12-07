@@ -1,4 +1,4 @@
-# DESKTOP STUDIO X - Arabic translation table
+# Ryxo - Arabic translation table
 # English TAB Arabic. Key is the exact English source string; a missing entry shows the English.
 
 ACTIVE THEME	الثيم النشط
@@ -66,7 +66,7 @@ Restore	استعادة
 STARTUP AND TRAY	بدء التشغيل ومنطقة الإشعارات
 Safe mode (starts with reduced effects and no plugins)	الوضع الآمن (يبدأ بمؤثرات مخفّضة وبدون إضافات)
 Settings	الإعدادات
-Start DESKTOP STUDIO X when I sign in (opens in the notification area)	تشغيل DESKTOP STUDIO X عند تسجيل الدخول (يفتح في منطقة الإشعارات)
+Start Ryxo when I sign in (opens in the notification area)	تشغيل Ryxo عند تسجيل الدخول (يفتح في منطقة الإشعارات)
 Apply to application	تطبيق على التطبيق
 Delete	حذف
 Edit	تعديل

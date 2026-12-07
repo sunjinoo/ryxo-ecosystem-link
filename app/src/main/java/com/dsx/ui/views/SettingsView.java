@@ -101,7 +101,7 @@ public final class SettingsView implements View {
         com.dsx.core.TrayService probe = new com.dsx.core.TrayService();
         boolean trayHere = probe.available();
         CheckBox closeToTray = new CheckBox(trayHere
-                ? "Closing the window keeps DESKTOP STUDIO X running in the notification area"
+                ? "Closing the window keeps Ryxo running in the notification area"
                 : T.t("Close to tray: not available on this desktop"));
         // a tick means "this is on"; where the mechanism does not exist it must not be ticked
         closeToTray.setSelected(trayHere && ctx.settings.getBool("ui.closeToTray", true));
@@ -128,7 +128,7 @@ public final class SettingsView implements View {
                     : "Closing the window now quits the app.");
         });
 
-        CheckBox autostart = new CheckBox(T.t("Start DESKTOP STUDIO X when I sign in (opens in the notification area)"));
+        CheckBox autostart = new CheckBox(T.t("Start Ryxo when I sign in (opens in the notification area)"));
         autostart.setSelected(com.dsx.core.Autostart.enabled());
         Label autostartNote = new Label();
         autostartNote.getStyleClass().add("metric-note");
@@ -199,7 +199,7 @@ public final class SettingsView implements View {
         Label path = new Label(AppPaths.root().toString());
         path.getStyleClass().add("metric-note");
         path.setWrapText(true);
-        Label logPath = new Label(T.t("Log file: ") + AppPaths.logs().resolve("desktopstudiox.log"));
+        Label logPath = new Label(T.t("Log file: ") + AppPaths.logs().resolve("ryxo.log"));
         logPath.getStyleClass().add("metric-note");
         logPath.setWrapText(true);
 

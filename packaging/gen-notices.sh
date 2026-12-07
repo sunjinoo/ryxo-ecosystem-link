@@ -8,7 +8,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 ROOT=$(pwd)
-APP="$ROOT/build/installer/appimage/DESKTOP STUDIO X"
+APP="$ROOT/build/installer/appimage/Ryxo"
 JARS="${JARS:-$ROOT/build/installer/input}"
 RUNTIME_LEGAL="${RUNTIME_LEGAL:-$HOME/jdk/jdk-17.0.21.1+2/legal}"
 OUT="$ROOT/THIRD-PARTY-NOTICES.txt"
@@ -25,7 +25,7 @@ lic_from_jar() { # jar, pattern
 }
 
 {
-echo "DESKTOP STUDIO X - INFINITY EDITION"
+echo "Ryxo - INFINITY EDITION"
 echo "Third-party notices"
 echo "Version $VERSION - generated $(date -u +%Y-%m-%d) from the packaged application"
 echo "Copyright (c) 2026 Mohamed.A.F. All Rights Reserved."
@@ -45,7 +45,7 @@ printf '%-26s %-12s %-32s %s\n' "--------------------------" "------------" "---
 for j in "$JARS"/*.jar; do
   f=$(basename "$j" .jar)
   case "$f" in
-    desktop-studio-x) continue ;;
+    ryxo) continue ;;
     jna-platform-*) v=${f#jna-platform-}; printf '%-26s %-12s %-32s %s\n' "JNA Platform" "$v" "Apache License 2.0 / LGPL 2.1" "Windows API bindings" ;;
     jna-*)        v=${f#jna-};          printf '%-26s %-12s %-32s %s\n' "JNA" "$v" "Apache License 2.0 / LGPL 2.1" "calls operating-system APIs" ;;
     oshi-core-*)  v=${f#oshi-core-};    printf '%-26s %-12s %-32s %s\n' "OSHI" "$v" "MIT License" "hardware and OS counters" ;;

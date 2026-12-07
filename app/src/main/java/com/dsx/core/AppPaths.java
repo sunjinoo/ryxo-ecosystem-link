@@ -17,12 +17,12 @@ public final class AppPaths {
             String os = System.getProperty("os.name", "").toLowerCase();
             if (os.contains("win")) {
                 String appData = System.getenv("APPDATA");
-                root = Paths.get(appData == null ? System.getProperty("user.home") : appData, "DesktopStudioX");
+                root = Paths.get(appData == null ? System.getProperty("user.home") : appData, "Ryxo");
             } else if (os.contains("mac")) {
-                root = Paths.get(System.getProperty("user.home"), "Library", "Application Support", "DesktopStudioX");
+                root = Paths.get(System.getProperty("user.home"), "Library", "Application Support", "Ryxo");
             } else {
                 String xdg = System.getenv("XDG_CONFIG_HOME");
-                root = Paths.get(xdg == null ? System.getProperty("user.home") + "/.config" : xdg, "desktopstudiox");
+                root = Paths.get(xdg == null ? System.getProperty("user.home") + "/.config" : xdg, "ryxo");
             }
         }
         try { Files.createDirectories(root); } catch (Exception ignored) { }

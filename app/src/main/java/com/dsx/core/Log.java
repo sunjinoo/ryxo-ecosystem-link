@@ -34,7 +34,7 @@ public final class Log {
     public static synchronized void init(Path dir) {
         try {
             Files.createDirectories(dir);
-            logFile = dir.resolve("desktopstudiox.log");
+            logFile = dir.resolve("ryxo.log");
             rotateIfLarge(dir);
             ready = true;
             info("Log started, file=" + logFile);
@@ -47,7 +47,7 @@ public final class Log {
     private static void rotateIfLarge(Path dir) {
         try {
             if (Files.exists(logFile) && Files.size(logFile) > 4L * 1024 * 1024) {
-                Path old = dir.resolve("desktopstudiox.log.1");
+                Path old = dir.resolve("ryxo.log.1");
                 Files.deleteIfExists(old);
                 Files.move(logFile, old, StandardCopyOption.REPLACE_EXISTING);
             }
@@ -76,7 +76,7 @@ public final class Log {
             Files.createDirectories(dir);
             Path f = dir.resolve("crash-" + LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss")) + ".log");
             try (PrintWriter w = new PrintWriter(Files.newBufferedWriter(f, StandardCharsets.UTF_8))) {
-                w.println("DESKTOP STUDIO X crash report");
+                w.println("Ryxo crash report");
                 w.println("time: " + LocalDateTime.now().format(STAMP));
                 w.println("message: " + m);
                 t.printStackTrace(w);

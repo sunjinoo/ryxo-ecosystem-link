@@ -1,4 +1,4 @@
-# DESKTOP STUDIO X - architecture principle
+# Ryxo - architecture principle
 
 Set by the publisher on 7 December 2026, and it governs everything after it:
 
@@ -10,7 +10,7 @@ Set by the publisher on 7 December 2026, and it governs everything after it:
 ## What that means for the product
 
 1. **The subject of the product is the operating system, not our windows.** Wallpaper, window frames,
-   taskbar, the desktop widget layer and the accent/colour scheme of the shell are what DESKTOP STUDIO X
+   taskbar, the desktop widget layer and the accent/colour scheme of the shell are what Ryxo
    changes. The app window is the control panel for those changes.
 2. **The engine is unchanged.** Skin parameters, stylesheet generation, the widget host, the automation
    rules and the plugin API stay as built. What changes is what they are pointed at. The same `Theme`

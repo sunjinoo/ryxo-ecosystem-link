@@ -39,7 +39,7 @@ public final class AboutView implements View {
         hero.getStyleClass().add("hero");
         hero.setPadding(new Insets(20));
         VBox left = new VBox(3);
-        Label name = new Label(T.t("DESKTOP STUDIO X"));
+        Label name = new Label(T.t("Ryxo"));
         name.getStyleClass().add("section-title");
         Label edition = new Label(T.t("INFINITY EDITION"));
         edition.getStyleClass().add("brand-sub");

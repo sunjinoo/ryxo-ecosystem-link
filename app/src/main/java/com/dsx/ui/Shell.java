@@ -114,7 +114,7 @@ public final class Shell extends BorderPane {
         rail.setMinWidth(228);
 
         VBox brand = new VBox(1);
-        Label name = new Label("DESKTOP STUDIO X");
+        Label name = new Label("Ryxo");
         name.getStyleClass().add("brand-title");
         Label sub = new Label("INFINITY EDITION");
         sub.getStyleClass().add("brand-sub");

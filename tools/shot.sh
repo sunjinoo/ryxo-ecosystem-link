@@ -6,13 +6,13 @@ JH="${JH:-$HOME/jdk/jdk-17.0.21.1+2}"
 JFX="${JFX:-$HOME/jfx}"
 LIBS="${LIBS:-$HOME/libs}"
 FXCP=$(ls "$JFX"/javafx-*-17.0.13-linux.jar | tr '\n' ':')
-CP="build/desktop-studio-x.jar:${FXCP}$(ls "$LIBS"/*.jar | tr '\n' ':')"
+CP="build/ryxo.jar:${FXCP}$(ls "$LIBS"/*.jar | tr '\n' ':')"
 pkill -x Xvfb 2>/dev/null; sleep 0.5; rm -f /tmp/.X99-lock
 Xvfb :99 -screen 0 1440x900x24 >/tmp/xvfb.log 2>&1 &
 XV=$!
 python3 - <<'PY2'
 import json,os
-f=os.path.expanduser('~/.config/desktopstudiox/settings.json')
+f=os.path.expanduser('~/.config/ryxo/settings.json')
 if os.path.exists(f):
     d=json.load(open(f))
     d.setdefault('app',{})['cleanExit']=True

@@ -14,27 +14,27 @@ OUT="$ROOT/build/installer"
 rm -rf "$OUT" && mkdir -p "$OUT/input" "$OUT/jfxmods" "$OUT/appimage"
 
 ./build.sh
-cp build/desktop-studio-x.jar "$OUT/input/"
+cp build/ryxo.jar "$OUT/input/"
 cp "$LIBS"/*.jar "$OUT/input/"
 # JavaFX goes in as real modules, not as classpath jars: jlink then puts them in the runtime
 # image and the app's --add-modules resolves. On the classpath they fail at startup.
 cp "$JFX"/javafx-*-17.0.13-linux.jar "$OUT/jfxmods/"
 FXMODS="javafx.base,javafx.graphics,javafx.controls,javafx.fxml,java.desktop,java.logging,java.net.http,java.management,java.sql,java.naming,java.xml,java.prefs,java.scripting,jdk.crypto.ec,jdk.unsupported,jdk.zipfs,jdk.management,jdk.localedata"
 
-JP=("$JH/bin/jpackage" --type app-image --name "DESKTOP STUDIO X" --app-version "$VERSION"
-    --input "$OUT/input" --main-jar desktop-studio-x.jar --main-class com.dsx.ui.Main
-    --dest "$OUT/appimage" --vendor "DESKTOP STUDIO X"
-    --description "DESKTOP STUDIO X - INFINITY EDITION"
+JP=("$JH/bin/jpackage" --type app-image --name "Ryxo" --app-version "$VERSION"
+    --input "$OUT/input" --main-jar ryxo.jar --main-class com.dsx.ui.Main
+    --dest "$OUT/appimage" --vendor "Ryxo"
+    --description "Ryxo - INFINITY EDITION"
     --module-path "$OUT/jfxmods" --add-modules "$FXMODS"
     --java-options "-Dprism.order=sw")
 "${JP[@]}"
 cp "$ROOT/THIRD-PARTY-NOTICES.txt" "$OUT/input/"
-cp "$ROOT/THIRD-PARTY-NOTICES.txt" "$OUT/appimage/DESKTOP STUDIO X/"
-echo "app-image: $(du -sh "$OUT/appimage/DESKTOP STUDIO X" | cut -f1)"
+cp "$ROOT/THIRD-PARTY-NOTICES.txt" "$OUT/appimage/Ryxo/"
+echo "app-image: $(du -sh "$OUT/appimage/Ryxo" | cut -f1)"
 
-"$JH/bin/jpackage" --type deb --name desktop-studio-x --app-version "$VERSION" \
-    --input "$OUT/input" --main-jar desktop-studio-x.jar --main-class com.dsx.ui.Main \
-    --dest "$OUT" --vendor "DESKTOP STUDIO X" --description "DESKTOP STUDIO X - INFINITY EDITION" \
+"$JH/bin/jpackage" --type deb --name ryxo --app-version "$VERSION" \
+    --input "$OUT/input" --main-jar ryxo.jar --main-class com.dsx.ui.Main \
+    --dest "$OUT" --vendor "Ryxo" --description "Ryxo - INFINITY EDITION" \
     --linux-shortcut --linux-menu-group "Utility" --linux-deb-maintainer "dsx@localhost" \
     --module-path "$OUT/jfxmods" --add-modules "$FXMODS" \
     --java-options "-Dprism.order=sw"
@@ -46,19 +46,19 @@ DEB=$(ls "$OUT"/*.deb | head -1)
 WORK="$OUT/debwork"
 rm -rf "$WORK"; mkdir -p "$WORK"
 dpkg-deb -R "$DEB" "$WORK"
-mkdir -p "$WORK/opt/desktop-studio-x/share/doc"
-cp "$ROOT/THIRD-PARTY-NOTICES.txt" "$WORK/opt/desktop-studio-x/share/doc/THIRD-PARTY-NOTICES.txt"
-mkdir -p "$WORK/usr/share/doc/desktop-studio-x"
-cp "$ROOT/THIRD-PARTY-NOTICES.txt" "$WORK/usr/share/doc/desktop-studio-x/THIRD-PARTY-NOTICES.txt"
-cat > "$WORK/usr/share/doc/desktop-studio-x/copyright" <<'COPYRIGHT'
+mkdir -p "$WORK/opt/ryxo/share/doc"
+cp "$ROOT/THIRD-PARTY-NOTICES.txt" "$WORK/opt/ryxo/share/doc/THIRD-PARTY-NOTICES.txt"
+mkdir -p "$WORK/usr/share/doc/ryxo"
+cp "$ROOT/THIRD-PARTY-NOTICES.txt" "$WORK/usr/share/doc/ryxo/THIRD-PARTY-NOTICES.txt"
+cat > "$WORK/usr/share/doc/ryxo/copyright" <<'COPYRIGHT'
 Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
-Upstream-Name: DESKTOP STUDIO X - INFINITY EDITION
+Upstream-Name: Ryxo - INFINITY EDITION
 Source: https://dsx-downloads.surge.sh/
 
 Files: *
 Copyright: 2026 Mohamed.A.F
 License: proprietary
- DESKTOP STUDIO X is proprietary software. Copyright (c) 2026 Mohamed.A.F. All Rights Reserved.
+ Ryxo is proprietary software. Copyright (c) 2026 Mohamed.A.F. All Rights Reserved.
  Redistribution and modification are governed by the licence supplied by the publisher.
 
 Files: *
@@ -68,7 +68,7 @@ License: mixed
  This package bundles third-party components under the MIT, Apache 2.0, LGPL 2.1 and
  GPL v2 with the Classpath Exception licences. The complete list, with versions, and the full text of
  every licence, are in THIRD-PARTY-NOTICES.txt beside this file and in
- /opt/desktop-studio-x/share/doc/THIRD-PARTY-NOTICES.txt.
+ /opt/ryxo/share/doc/THIRD-PARTY-NOTICES.txt.
 COPYRIGHT
 (cd "$WORK" && find . -type f ! -path './DEBIAN/*' -exec md5sum {} + | sed 's|\./||' > DEBIAN/md5sums)
 dpkg-deb --build --root-owner-group "$WORK" "$DEB" >/dev/null

@@ -43,7 +43,7 @@ public final class I18n {
 
     private static Map<String, String> en() {
         Map<String, String> m = new LinkedHashMap<>();
-        m.put("app.title", "DESKTOP STUDIO X");
+        m.put("app.title", "Ryxo");
         m.put("app.edition", "INFINITY EDITION");
         m.put("nav.main", "MAIN");
         m.put("nav.system", "SYSTEM");
@@ -127,7 +127,7 @@ public final class I18n {
 
     private static Map<String, String> fr() {
         Map<String, String> m = new LinkedHashMap<>();
-        m.put("app.title", "DESKTOP STUDIO X");
+        m.put("app.title", "Ryxo");
         m.put("app.edition", "ÉDITION INFINITY");
         m.put("nav.main", "PRINCIPAL");
         m.put("nav.system", "SYSTÈME");
@@ -169,7 +169,7 @@ public final class I18n {
 
     private static Map<String, String> de() {
         Map<String, String> m = new LinkedHashMap<>();
-        m.put("app.title", "DESKTOP STUDIO X");
+        m.put("app.title", "Ryxo");
         m.put("app.edition", "INFINITY-AUSGABE");
         m.put("nav.main", "HAUPT");
         m.put("nav.system", "SYSTEM");
@@ -211,7 +211,7 @@ public final class I18n {
 
     private static Map<String, String> es() {
         Map<String, String> m = new LinkedHashMap<>();
-        m.put("app.title", "DESKTOP STUDIO X");
+        m.put("app.title", "Ryxo");
         m.put("app.edition", "EDICIÓN INFINITY");
         m.put("nav.main", "PRINCIPAL");
         m.put("nav.system", "SISTEMA");

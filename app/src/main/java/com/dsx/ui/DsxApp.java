@@ -44,7 +44,7 @@ public final class DsxApp extends Application {
         CrashGuard.install();
         Path root = AppPaths.root();
         Log.init(AppPaths.logs());
-        Log.info("DESKTOP STUDIO X " + VERSION + " (" + BUILD + ") starting on " + PlatformInfo.describe());
+        Log.info("Ryxo " + VERSION + " (" + BUILD + ") starting on " + PlatformInfo.describe());
     }
 
     @Override
@@ -125,7 +125,7 @@ public final class DsxApp extends Application {
         Theme t = ctx.themeEngine.current();
         shell.refreshThemeChips(t);
 
-        stage.setTitle("DESKTOP STUDIO X - Infinity Edition " + VERSION);
+        stage.setTitle("Ryxo - Infinity Edition " + VERSION);
         stage.setScene(scene);
         stage.setMinWidth(1080);
         stage.setMinHeight(700);
@@ -152,7 +152,7 @@ public final class DsxApp extends Application {
                 e.consume();
                 stage.hide();
                 Log.info("window closed to tray");
-                ctx.notifications.info("Still running", "DESKTOP STUDIO X is in the notification area. Open it from the tray icon, or quit from its menu.");
+                ctx.notifications.info("Still running", "Ryxo is in the notification area. Open it from the tray icon, or quit from its menu.");
             } else {
                 shutdown();
             }
@@ -169,7 +169,7 @@ public final class DsxApp extends Application {
             Log.info("close to tray is off in settings");
             return;
         }
-        boolean ok = tray.install("DESKTOP STUDIO X - Infinity Edition", () -> Platform.runLater(() -> {
+        boolean ok = tray.install("Ryxo - Infinity Edition", () -> Platform.runLater(() -> {
             stage.show();
             stage.toFront();
             stage.requestFocus();

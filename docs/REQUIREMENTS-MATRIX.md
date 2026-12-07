@@ -1,4 +1,4 @@
-# DESKTOP STUDIO X - requirement coverage matrix
+# Ryxo - requirement coverage matrix
 
 Status legend:
 - **WORKS / VERIFIED** - implemented and observed running in this environment (Linux, Xvfb).

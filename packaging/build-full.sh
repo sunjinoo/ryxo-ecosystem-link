@@ -11,7 +11,7 @@ LIBS="${LIBS:-$HOME/libs}"
 WIN_JDK="${WIN_JDK:-$(ls -d "$ROOT"/build/toolchain/winjdk/jdk-* 2>/dev/null | head -1 || true)}"
 WIN_RT="${WIN_RT:-$ROOT/build/toolchain/winrt}"
 VERSION=$(cat app/version.txt | tr -d '\n')
-TREE="$ROOT/build/full/desktop-studio-x"
+TREE="$ROOT/build/full/ryxo"
 rm -rf "$ROOT/build/full"
 mkdir -p "$TREE"/{lib,jdk-linux,jdk-win,wallpapers,docs,sdk,bin}
 
@@ -19,7 +19,7 @@ mkdir -p "$TREE"/{lib,jdk-linux,jdk-win,wallpapers,docs,sdk,bin}
 ./assets/gen-wallpapers.sh >/dev/null
 
 # --- the application and its libraries
-cp build/desktop-studio-x.jar "$TREE/lib/"
+cp build/ryxo.jar "$TREE/lib/"
 cp "$LIBS"/*.jar "$TREE/lib/"
 cp "$JFX"/javafx-base-17.0.13-linux.jar "$JFX"/javafx-graphics-17.0.13-linux.jar \
    "$JFX"/javafx-controls-17.0.13-linux.jar "$JFX"/javafx-media-17.0.13-linux.jar \
@@ -46,20 +46,20 @@ cp -r assets/wallpapers/. "$TREE/wallpapers/"
 cp -r docs/offline/. "$TREE/docs/"
 cp -r sdk/. "$TREE/sdk/"
 
-cat > "$TREE/bin/desktop-studio-x" <<'LAUNCH'
+cat > "$TREE/bin/ryxo" <<'LAUNCH'
 #!/usr/bin/env bash
 HERE=$(cd -- "$(dirname -- "$0")/.." && pwd)
 exec "$HERE/runtime-linux/bin/java" -cp "$HERE/lib/*" com.dsx.ui.Main "$@"
 LAUNCH
-chmod +x "$TREE/bin/desktop-studio-x"
+chmod +x "$TREE/bin/ryxo"
 printf '@echo off\r\nsetlocal\r\nset HERE=%%~dp0..\r\n"%%HERE%%\\runtime-win\\bin\\java.exe" -cp "%%HERE%%\\lib\\*;%%HERE%%\\lib\\windows\\*" com.dsx.ui.Main %%*\r\n' \
-  > "$TREE/bin/desktop-studio-x.bat"
+  > "$TREE/bin/ryxo.bat"
 
 cat > "$TREE/README.txt" <<EOF
-DESKTOP STUDIO X $VERSION - Full edition
+Ryxo $VERSION - Full edition
 
-bin/desktop-studio-x          start on Linux (uses runtime-linux)
-bin/desktop-studio-x.bat      start on Windows (uses runtime-win)
+bin/ryxo          start on Linux (uses runtime-linux)
+bin/ryxo.bat      start on Windows (uses runtime-win)
 jdk-linux/ jdk-win/           full JDK 17 per platform, for compiling plugins
 runtime-linux/ runtime-win/   jlink runtimes used by the launchers
 lib/                          application jar, JavaFX and OSHI/JNA libraries
@@ -69,7 +69,7 @@ sdk/                          plugin API, samples and build scripts
 EOF
 
 {
-  echo "DESKTOP STUDIO X $VERSION - Full edition composition"
+  echo "Ryxo $VERSION - Full edition composition"
   echo
   printf '%-28s %14s\n' "component" "bytes"
   total=0

@@ -16,10 +16,10 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-OLD_NAME="DESKTOP STUDIO X"
-OLD_ID="desktopstudiox"
-OLD_SLUG="desktop-studio-x"
-OLD_CLASS="DesktopStudioX"
+OLD_NAME="Ryxo"
+OLD_ID="ryxo"
+OLD_SLUG="ryxo"
+OLD_CLASS="Ryxo"
 
 NEW_NAME=""; NEW_ID=""; DRY=""
 while [ $# -gt 0 ]; do
@@ -56,10 +56,10 @@ for f in $FILES; do
 done
 
 # files whose names carry the product name
-for f in packaging/windows/DESKTOP-STUDIO-X.cmd packaging/windows/desktop-studio-x.bat; do
+for f in packaging/windows/DESKTOP-STUDIO-X.cmd packaging/windows/ryxo.bat; do
   [ -f "$f" ] || continue
   dir=$(dirname "$f"); base=$(basename "$f")
-  nb=$(printf '%s' "$base" | sed "s|DESKTOP-STUDIO-X|$(printf '%s' "$NEW_NAME" | tr ' ' '-')|g; s|desktop-studio-x|$NEW_SLUG|g")
+  nb=$(printf '%s' "$base" | sed "s|DESKTOP-STUDIO-X|$(printf '%s' "$NEW_NAME" | tr ' ' '-')|g; s|ryxo|$NEW_SLUG|g")
   [ "$base" = "$nb" ] || mv "$f" "$dir/$nb"
 done
 

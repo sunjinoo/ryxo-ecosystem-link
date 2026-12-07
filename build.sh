@@ -12,5 +12,5 @@ find app/src/main/java -name '*.java' > build/sources.txt
 "$JH/bin/javac" --release 17 -encoding UTF-8 -cp "$CP" -d build/classes @build/sources.txt
 cp -r app/resources/* build/classes/
 mkdir -p build/classes/META-INF
-"$JH/bin/jar" --create --file build/desktop-studio-x.jar --main-class com.dsx.ui.Main -C build/classes .
-echo "built build/desktop-studio-x.jar"
+"$JH/bin/jar" --create --file build/ryxo.jar --main-class com.dsx.ui.Main -C build/classes .
+echo "built build/ryxo.jar"

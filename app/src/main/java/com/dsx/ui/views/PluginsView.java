@@ -132,7 +132,7 @@ public final class PluginsView implements View {
                     Alert a = new Alert(Alert.AlertType.CONFIRMATION,
                             p.name + " " + p.version + " asks for:\n\n"
                                     + (p.permissions.isEmpty() ? "no permissions" : String.join("\n", p.permissions))
-                                    + "\n\nApproving allows this code to run inside DESKTOP STUDIO X. Only approve plugins you trust.",
+                                    + "\n\nApproving allows this code to run inside Ryxo. Only approve plugins you trust.",
                             ButtonType.CANCEL, ButtonType.OK);
                     a.initOwner(shell.stage());
                     a.setHeaderText("Approve plugin");

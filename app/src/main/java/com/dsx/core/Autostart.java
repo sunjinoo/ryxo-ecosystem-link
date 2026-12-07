@@ -37,14 +37,14 @@ public final class Autostart {
         if (PlatformInfo.WINDOWS) {
             String appData = System.getenv("APPDATA");
             String base = appData == null ? System.getProperty("user.home") : appData;
-            return Paths.get(base, "Microsoft", "Windows", "Start Menu", "Programs", "Startup", "DesktopStudioX.cmd");
+            return Paths.get(base, "Microsoft", "Windows", "Start Menu", "Programs", "Startup", "Ryxo.cmd");
         }
         if (PlatformInfo.MAC) {
-            return Paths.get(System.getProperty("user.home"), "Library", "LaunchAgents", "com.desktopstudiox.app.plist");
+            return Paths.get(System.getProperty("user.home"), "Library", "LaunchAgents", "com.ryxo.app.plist");
         }
         String xdg = System.getenv("XDG_CONFIG_HOME");
         String base = xdg == null ? System.getProperty("user.home") + "/.config" : xdg;
-        return Paths.get(base, "autostart", "desktop-studio-x.desktop");
+        return Paths.get(base, "autostart", "ryxo.desktop");
     }
 
     public static boolean enabled() {
@@ -83,14 +83,14 @@ public final class Autostart {
             if (PlatformInfo.WINDOWS) {
                 List<String> lines = new ArrayList<>(Arrays.asList(
                         "@echo off",
-                        "rem DESKTOP STUDIO X - written by the app's Start with system setting",
+                        "rem Ryxo - written by the app's Start with system setting",
                         "start \"\" " + cmd + " --tray"));
                 Files.write(p, lines, StandardCharsets.UTF_8);
             } else if (PlatformInfo.MAC) {
                 String plist = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
                         + "<!DOCTYPE plist PUBLIC \"-//Apple//DTD PLIST 1.0//EN\" \"http://www.apple.com/DTDs/PropertyList-1.0.dtd\">\n"
                         + "<plist version=\"1.0\"><dict>\n"
-                        + "  <key>Label</key><string>com.desktopstudiox.app</string>\n"
+                        + "  <key>Label</key><string>com.ryxo.app</string>\n"
                         + "  <key>ProgramArguments</key><array><string>/bin/sh</string><string>-c</string><string>"
                         + escapeXml(cmd + " --tray") + "</string></array>\n"
                         + "  <key>RunAtLoad</key><true/>\n"
@@ -102,7 +102,7 @@ public final class Autostart {
             } else if (PlatformInfo.LINUX) {
                 String entry = "[Desktop Entry]\n"
                         + "Type=Application\n"
-                        + "Name=DESKTOP STUDIO X\n"
+                        + "Name=Ryxo\n"
                         + "Comment=Desktop customisation, metrics and theming\n"
                         + "Exec=" + cmd + " --tray\n"
                         + "Terminal=false\n"

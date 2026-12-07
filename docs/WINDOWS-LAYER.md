@@ -1,6 +1,6 @@
 # The Windows integration layer
 
-The layer that makes DESKTOP STUDIO X a desktop customiser rather than an app that restyles itself.
+The layer that makes Ryxo a desktop customiser rather than an app that restyles itself.
 Everything here sits behind `PlatformInfo.capability(...)`, is called from the same UI as the Linux
 implementation, and reports `unsupported` where Windows does not allow it.
 

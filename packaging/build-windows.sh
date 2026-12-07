@@ -48,7 +48,7 @@ build_profile() {
   "$JH/bin/jlink" --module-path "$WIN_JDK/jmods" --add-modules "$mods" \
       --strip-debug --no-header-files --no-man-pages --compress=2 --output "$work/runtime"
 
-  cp build/desktop-studio-x.jar "$work/lib/"
+  cp build/ryxo.jar "$work/lib/"
   cp "$LIBS"/*.jar "$work/lib/"
   cp "$JFX"/javafx-base-17.0.13-win.jar "$JFX"/javafx-graphics-17.0.13-win.jar \
      "$JFX"/javafx-controls-17.0.13-win.jar "$work/lib/"
@@ -57,11 +57,11 @@ build_profile() {
   fi
   cp THIRD-PARTY-NOTICES.txt "$work/"
   cp packaging/windows/README.txt "$work/README.txt"
-  cp packaging/windows/desktop-studio-x.bat "$work/bin/desktop-studio-x.bat"
-  cp packaging/windows/DESKTOP-STUDIO-X.cmd "$work/DESKTOP STUDIO X.cmd"
+  cp packaging/windows/ryxo.bat "$work/bin/ryxo.bat"
+  cp packaging/windows/DESKTOP-STUDIO-X.cmd "$work/Ryxo.cmd"
 
   # the launcher, the diagnostics launcher and the README must carry Windows line endings
-  for f in "$work/bin/desktop-studio-x.bat" "$work/DESKTOP STUDIO X.cmd" "$work/README.txt"; do
+  for f in "$work/bin/ryxo.bat" "$work/Ryxo.cmd" "$work/README.txt"; do
     python3 - "$f" <<'PY'
 import sys
 p = sys.argv[1]
@@ -70,7 +70,7 @@ open(p, 'wb').write(b)
 PY
   done
 
-  local out="$DIST/desktop-studio-x-$PKG_VERSION-windows-x64-$profile.zip"
+  local out="$DIST/ryxo-$PKG_VERSION-windows-x64-$profile.zip"
   rm -f "$out"
   # the tree sits at the root of the zip: the installer moves the unpacked folder straight into place
   (cd "$work" && zip -qr "$out" .)

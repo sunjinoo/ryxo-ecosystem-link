@@ -4,7 +4,7 @@
 
 # PHASE 1 AUDIT - the existing project against the ULTIMATE ALL-IN-ONE brief
 
-Date: 7 December 2026. Inspected at commit `38708af` of the working tree in `desktop-studio-x`.
+Date: 7 December 2026. Inspected at commit `38708af` of the working tree in `ryxo`.
 
 This is an inspection report, not a plan and not a claim of completion. Every status below was reached by
 reading the code in this tree and, where noted, by running it on this Linux machine. Nothing here was
@@ -67,7 +67,7 @@ Legend: **EXISTS** = implemented and run here; **PARTIAL** = a real subset works
 | 16 AI assistant | PARTIAL | Honest preset assistant with a labelled badge, plus a user-supplied OpenAI-compatible endpoint, model and key stored in `ai.key`. The network path is written; with no key configured it has never been executed, so it is unverified. |
 | 17 Safety and recovery | PARTIAL | Clean exit tracking, crash report files, safe mode, error log, and **restore points**: the Settings page creates one that copies settings and user themes, and restores it. No automatic pre-change backup, no scheduled backups. |
 | 18 Plugin and developer ecosystem | PARTIAL | `PluginApi`, `PluginManager`, one working sample plugin, permission listing in the UI, SDK guide. No sandbox/isolation, no validation tool, no package builder, no version management. |
-| 19 Official website | PARTIAL | One static page with a working Arabic/English switch, live at desktop-studio-x.surge.sh. Not the multi-page site in the brief: no download centre, skin library, plugin library, themes, docs, changelog, FAQ, contact or legal pages. |
+| 19 Official website | PARTIAL | One static page with a working Arabic/English switch, live at ryxo.surge.sh. Not the multi-page site in the brief: no download centre, skin library, plugin library, themes, docs, changelog, FAQ, contact or legal pages. |
 | 20 Download and release infrastructure | ABSENT | No release manifest, no channels, no update feed. Sizes and SHA-256 values exist only in the build output (`dist/manifest.json`, `SHA256SUMS.txt`). |
 | 21 Professional installer | PARTIAL | jpackage app-image and `.deb` built and proven here. No wizard, no language selection, no component selection, no install log screen, no Windows installer at all (jpackage cannot emit MSI/EXE off Windows). |
 | 22 Registry integration | ABSENT | No `.reg` files, no PowerShell integration scripts. |

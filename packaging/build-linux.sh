@@ -22,45 +22,45 @@ build_profile() {
   local modules="$*"
   local work="$ROOT/build/pack-$profile"
   rm -rf "$work"
-  mkdir -p "$work/desktop-studio-x/lib" "$work/desktop-studio-x/bin"
+  mkdir -p "$work/ryxo/lib" "$work/ryxo/bin"
 
   "$JH/bin/jlink" --add-modules "$modules" --strip-debug --no-header-files --no-man-pages \
-      --compress=2 --output "$work/desktop-studio-x/runtime"
+      --compress=2 --output "$work/ryxo/runtime"
 
-  cp build/desktop-studio-x.jar "$work/desktop-studio-x/lib/"
+  cp build/ryxo.jar "$work/ryxo/lib/"
   # third-party runtime libraries: OSHI counters, JNA and the rest of $LIBS
-  cp "$LIBS"/*.jar "$work/desktop-studio-x/lib/"
+  cp "$LIBS"/*.jar "$work/ryxo/lib/"
   cp "$JFX"/javafx-base-17.0.13-linux.jar "$JFX"/javafx-graphics-17.0.13-linux.jar \
-     "$JFX"/javafx-controls-17.0.13-linux.jar "$work/desktop-studio-x/lib/"
+     "$JFX"/javafx-controls-17.0.13-linux.jar "$work/ryxo/lib/"
   if [ "$profile" = "full" ]; then
-    cp "$JFX"/javafx-media-17.0.13-linux.jar "$JFX"/javafx-web-17.0.13-linux.jar "$work/desktop-studio-x/lib/" 2>/dev/null || true
+    cp "$JFX"/javafx-media-17.0.13-linux.jar "$JFX"/javafx-web-17.0.13-linux.jar "$work/ryxo/lib/" 2>/dev/null || true
   fi
-  cp -r sdk "$work/desktop-studio-x/sdk" 2>/dev/null || true
-  cp THIRD-PARTY-NOTICES.txt "$work/desktop-studio-x/"
+  cp -r sdk "$work/ryxo/sdk" 2>/dev/null || true
+  cp THIRD-PARTY-NOTICES.txt "$work/ryxo/"
 
-  cat > "$work/desktop-studio-x/bin/desktop-studio-x" <<'LAUNCH'
+  cat > "$work/ryxo/bin/ryxo" <<'LAUNCH'
 #!/usr/bin/env bash
-# DESKTOP STUDIO X launcher. Uses the runtime shipped next to it, never the machine's Java.
+# Ryxo launcher. Uses the runtime shipped next to it, never the machine's Java.
 HERE=$(cd -- "$(dirname -- "$0")/.." && pwd)
 exec "$HERE/runtime/bin/java" -cp "$HERE/lib/*" com.dsx.ui.Main "$@"
 LAUNCH
-  chmod +x "$work/desktop-studio-x/bin/desktop-studio-x"
+  chmod +x "$work/ryxo/bin/ryxo"
 
-  cat > "$work/desktop-studio-x/README.txt" <<EOF
-DESKTOP STUDIO X $VERSION ($profile, linux-x64)
+  cat > "$work/ryxo/README.txt" <<EOF
+Ryxo $VERSION ($profile, linux-x64)
 commit $COMMIT
 
-Run:   ./bin/desktop-studio-x
-Data:  ~/.config/desktopstudiox (settings.json, logs/, plugins/, themes/)
+Run:   ./bin/ryxo
+Data:  ~/.config/ryxo (settings.json, logs/, plugins/, themes/)
 Runtime: bundled with the application. Nothing needs to be installed first.
 Licences: THIRD-PARTY-NOTICES.txt, in this folder.
 
 This image was built on Linux and started here to confirm it runs.
 EOF
 
-  local out="$DIST/desktop-studio-x-$VERSION-linux-x64-$profile.zip"
+  local out="$DIST/ryxo-$VERSION-linux-x64-$profile.zip"
   rm -f "$out"
-  (cd "$work" && zip -qr "$out" desktop-studio-x)
+  (cd "$work" && zip -qr "$out" ryxo)
   local sum bytes
   sum=$(sha256sum "$out" | cut -d' ' -f1)
   bytes=$(stat -c %s "$out")

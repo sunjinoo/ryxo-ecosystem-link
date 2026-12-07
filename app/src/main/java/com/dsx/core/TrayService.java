@@ -59,7 +59,7 @@ public final class TrayService {
 
     private PopupMenu buildMenu(Runnable onOpen, Runnable onQuit) {
         PopupMenu m = new PopupMenu();
-        MenuItem open = new MenuItem("Open DESKTOP STUDIO X");
+        MenuItem open = new MenuItem("Open Ryxo");
         open.addActionListener(e -> onOpen.run());
         MenuItem quit = new MenuItem("Quit");
         quit.addActionListener(e -> onQuit.run());

@@ -118,7 +118,7 @@ public final class DesktopView implements View {
             }
             Alert confirm = new Alert(Alert.AlertType.CONFIRMATION,
                     "This changes your desktop wallpaper to:\n" + selected + "\n\nYour current wallpaper is replaced. "
-                            + "DESKTOP STUDIO X does not back up the previous image; the OS keeps its own history.",
+                            + "Ryxo does not back up the previous image; the OS keeps its own history.",
                     ButtonType.CANCEL, ButtonType.OK);
             confirm.initOwner(shell.stage());
             confirm.setHeaderText("Change desktop wallpaper");

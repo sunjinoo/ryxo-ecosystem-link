@@ -2,7 +2,7 @@ package com.dsx.ai;
 
 import com.dsx.core.Settings;
 
-/** Console check of the preset assistant's routing, run with: java -cp build/desktop-studio-x.jar com.dsx.ai.SelfTest */
+/** Console check of the preset assistant's routing, run with: java -cp build/ryxo.jar com.dsx.ai.SelfTest */
 public final class SelfTest {
     public static void main(String[] args) {
         Assistant a = new Assistant(new Settings(java.nio.file.Paths.get("/tmp/does-not-exist.json")));
