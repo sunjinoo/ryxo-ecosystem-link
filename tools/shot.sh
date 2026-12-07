@@ -23,7 +23,7 @@ PY2
 sleep 1
 DISPLAY=:99 "$JH/bin/java" -Dprism.order=sw -Dfile.encoding=UTF-8 -cp "$CP" com.dsx.ui.Main --snapshot="$OUT" --snapshot-delay=5 --exit-after-snapshot "${EXTRA[@]}" > /tmp/dsx-run.log 2>&1 &
 APP=$!
-sleep 9
+sleep 12
 DISPLAY=:99 true
 kill $APP 2>/dev/null
 wait $APP 2>/dev/null

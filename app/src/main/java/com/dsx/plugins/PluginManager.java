@@ -68,6 +68,8 @@ public final class PluginManager {
     }
 
     public List<Installed> scan() {
+        java.util.Map<String, Installed> previous = new java.util.HashMap<>();
+        for (Installed p : installed) previous.put(p.id, p);
         installed.clear();
         try (DirectoryStream<Path> ds = Files.newDirectoryStream(pluginsDir())) {
             for (Path dir : ds) {
@@ -85,6 +87,15 @@ public final class PluginManager {
             Log.error("plugin scan failed", e);
         }
         installed.sort(Comparator.comparing(a -> a.name.toLowerCase(Locale.ROOT)));
+        // carry live state across rescans so an already running plugin keeps its instance and its panel
+        for (Installed p : installed) {
+            Installed old = previous.get(p.id);
+            if (old != null && old.loaded && old.instance != null) {
+                p.instance = old.instance;
+                p.loaded = true;
+                p.error = old.error;
+            }
+        }
         return installed;
     }
 

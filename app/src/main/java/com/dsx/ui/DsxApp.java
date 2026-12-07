@@ -76,6 +76,9 @@ public final class DsxApp extends Application {
         ctx.themeEngine.setReduceEffects(settings.getBool("ui.reduceEffects", false));
         ctx.themeEngine.apply(settings.getString("ui.theme", "stealth-black"));
 
+        ctx.plugins.scan();
+        ctx.plugins.loadEnabled();
+
         shell = new Shell(ctx, stage);
         if (forcedView != null) { shell.setStartOverride(forcedView); shell.show(forcedView); }
         Scene scene = new Scene(shell, 1420, 900);

@@ -152,7 +152,15 @@ public final class Shell extends BorderPane {
         View current = (View) content.getProperties().get("current");
         if (current != null) current.onHide();
         content.getProperties().put("current", v);
-        content.getChildren().setAll(v.node());
+        Node node = v.node();
+        content.getChildren().setAll(node);
+        if (!ctx.themeEngine.reduceEffects()) {
+            node.setOpacity(0);
+            javafx.animation.FadeTransition fade = new javafx.animation.FadeTransition(javafx.util.Duration.millis(180), node);
+            fade.setFromValue(0);
+            fade.setToValue(1);
+            fade.play();
+        }
         if (titleLabel != null) titleLabel.setText(v.title());
         v.onShow();
         ctx.settings.set("ui.startView", id);

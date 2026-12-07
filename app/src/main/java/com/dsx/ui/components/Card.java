@@ -1,10 +1,13 @@
 package com.dsx.ui.components;
 
+import javafx.animation.ScaleTransition;
+import javafx.animation.TranslateTransition;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.control.Label;
 import javafx.scene.layout.*;
+import javafx.util.Duration;
 
 /** The shared surface: rounded, bordered, subtle gradient, optional accent bar. */
 public class Card extends VBox {
@@ -38,6 +41,20 @@ public class Card extends VBox {
         body.setAlignment(Pos.CENTER_LEFT);
         VBox.setVgrow(body, Priority.ALWAYS);
         getChildren().addAll(header, body);
+
+        // interactive card: lifts and glows on hover unless the user asked for fewer effects
+        setOnMouseEntered(e -> {
+            if (!animated()) return;
+            TranslateTransition up = new TranslateTransition(Duration.millis(140), this);
+            up.setToY(-3);
+            up.play();
+        });
+        setOnMouseExited(e -> {
+            if (!animated()) return;
+            TranslateTransition down = new TranslateTransition(Duration.millis(160), this);
+            down.setToY(0);
+            down.play();
+        });
     }
 
     public Card withAccentBar() {
@@ -58,6 +75,15 @@ public class Card extends VBox {
     }
 
     public void setTitleText(String s) { title.setText(s); }
+
+    private boolean animated() {
+        try {
+            com.dsx.ui.AppContext ctx = com.dsx.ui.AppContext.get();
+            return ctx == null || !ctx.themeEngine.reduceEffects();
+        } catch (Exception e) {
+            return true;
+        }
+    }
 
     public StackPane bodyPane() { return body; }
 

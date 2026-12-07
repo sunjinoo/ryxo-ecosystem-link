@@ -6,6 +6,7 @@ import com.dsx.theme.ThemeEngine;
 import com.dsx.widgets.WidgetHost;
 import com.dsx.gaming.GamingMode;
 import com.dsx.automation.AutomationEngine;
+import com.dsx.plugins.PluginManager;
 
 /** Single wiring point for the application's services. */
 public final class AppContext {
@@ -18,6 +19,7 @@ public final class AppContext {
     public final WidgetHost widgets;
     public final GamingMode gaming;
     public final AutomationEngine automation;
+    public final PluginManager plugins;
 
     public AppContext(Settings settings) {
         this.settings = settings;
@@ -27,6 +29,7 @@ public final class AppContext {
         this.widgets = new WidgetHost(this);
         this.gaming = new GamingMode(settings, notifications);
         this.automation = new AutomationEngine(settings, themeEngine, widgets, this.gaming);
+        this.plugins = new PluginManager(settings, metrics, notifications);
     }
 
     public static void install(AppContext ctx) { instance = ctx; }

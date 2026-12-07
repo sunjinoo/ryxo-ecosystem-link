@@ -159,8 +159,8 @@ public final class DashboardView implements View {
 
     private Card metricCard(String title, Label value, Label note, Sparkline spark) {
         Card c = new Card(title).withAccentBar();
-        c.setPrefWidth(268);
-        c.setPrefHeight(150);
+        c.setPrefWidth(368);
+        c.setPrefHeight(172);
         value.getStyleClass().add("metric-value");
         note.getStyleClass().add("metric-note");
         note.setWrapText(true);
@@ -216,9 +216,9 @@ public final class DashboardView implements View {
         c.headerRight(legend);
 
         VBox body = new VBox(4, chartCpu, chartRam);
-        body.setPrefHeight(150);
-        chartCpu.setPrefHeight(70);
-        chartRam.setPrefHeight(70);
+        body.setPrefHeight(190);
+        chartCpu.setPrefHeight(92);
+        chartRam.setPrefHeight(92);
         c.setBody(body);
         return c;
     }
@@ -233,7 +233,7 @@ public final class DashboardView implements View {
         change.setOnAction(e -> shell.show("themes"));
         VBox tb = new VBox(8, themeName, swatches, change);
         theme.setBody(tb);
-        theme.setPrefWidth(300);
+        theme.setPrefWidth(330);
 
         Card activity = new Card("RECENT ACTIVITY").withAccentBar();
         activityBox.setFillWidth(true);
@@ -247,7 +247,7 @@ public final class DashboardView implements View {
         notes.headerRight(clear);
         notesBox.setFillWidth(true);
         notes.setBody(notesBox);
-        notes.setPrefWidth(360);
+        notes.setPrefWidth(380);
 
         row.getChildren().addAll(theme, activity, notes);
         return row;

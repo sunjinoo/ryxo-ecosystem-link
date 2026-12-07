@@ -82,9 +82,17 @@ public final class Theme {
         return t;
     }
 
-    /** The generated stylesheet body for this theme. app.css consumes these looked-up colours. */
+    /** The generated stylesheet body for this theme: colours, glass, lighting, type and geometry. */
     public String toCss(boolean reduceEffects) {
-        double r = radius;
+        String glass = rgba(surface, dark ? 0.55 : 0.72);
+        String glassStrong = rgba(surfaceAlt, dark ? 0.78 : 0.9);
+        String borderSoft = rgba(border, 0.55);
+        String accentSoft = rgba(accent, 0.45);
+        String accentGlow = rgba(accent, reduceEffects ? 0.0 : Math.min(0.55, glow * 0.5));
+        String shadow = dark ? "rgba(0,0,0,0.55)" : "rgba(20,30,50,0.18)";
+        String heroA = rgba(accent, dark ? 0.16 : 0.12);
+        String heroB = rgba(bgAlt, 0.9);
+
         StringBuilder b = new StringBuilder();
         b.append(".root {\n");
         b.append("  -dsx-bg: ").append(bg).append(";\n");
@@ -92,33 +100,51 @@ public final class Theme {
         b.append("  -dsx-surface: ").append(surface).append(";\n");
         b.append("  -dsx-surface-alt: ").append(surfaceAlt).append(";\n");
         b.append("  -dsx-border: ").append(border).append(";\n");
+        b.append("  -dsx-border-soft: ").append(borderSoft).append(";\n");
+        b.append("  -dsx-glass: ").append(glass).append(";\n");
+        b.append("  -dsx-glass-strong: ").append(glassStrong).append(";\n");
         b.append("  -dsx-text: ").append(text).append(";\n");
         b.append("  -dsx-text-dim: ").append(textDim).append(";\n");
         b.append("  -dsx-accent: ").append(accent).append(";\n");
         b.append("  -dsx-accent-2: ").append(accent2).append(";\n");
+        b.append("  -dsx-accent-soft: ").append(accentSoft).append(";\n");
+        b.append("  -dsx-accent-glow: ").append(accentGlow).append(";\n");
         b.append("  -dsx-success: ").append(success).append(";\n");
         b.append("  -dsx-warn: ").append(warn).append(";\n");
         b.append("  -dsx-danger: ").append(danger).append(";\n");
-        b.append("  -dsx-radius: ").append(fmt(r)).append("px;\n");
-        b.append("  -dsx-radius-sm: ").append(fmt(Math.max(4, r * 0.55))).append("px;\n");
+        b.append("  -dsx-danger-soft: ").append(rgba(danger, 0.45)).append(";\n");
+        b.append("  -dsx-shadow: ").append(shadow).append(";\n");
+        b.append("  -dsx-hero-a: ").append(heroA).append(";\n");
+        b.append("  -dsx-hero-b: ").append(heroB).append(";\n");
         b.append("  -fx-font-family: \"").append(fontFamily).append("\";\n");
         b.append("  -fx-font-size: ").append(fmt(fontSize)).append("px;\n");
-        b.append("  -fx-background-color: -dsx-bg;\n");
-        b.append("  -fx-text-fill: -dsx-text;\n");
+        b.append("  -fx-background-color: linear-gradient(from 0% 0% to 100% 100%, ").append(bg).append(", ").append(bgAlt).append(");\n");
+        b.append("  -fx-text-fill: ").append(text).append(";\n");
         b.append("}\n");
-        double g = reduceEffects ? 0 : glow;
-        String sm = fmt(Math.max(4, r * 0.55)) + "px";
-        String lg = fmt(r) + "px";
-        b.append(".dsx-card, .hero { -fx-background-radius: ").append(lg).append("; -fx-border-radius: ").append(lg).append("; }\n");
-        b.append(".button, .toggle-button, .combo-box, .choice-box, .text-field, .text-area, .nav-btn, .tab-pane .tab:selected { -fx-background-radius: ").append(sm).append("; -fx-border-radius: ").append(sm).append("; }\n");
+
+        b.append(".dsx-card, .hero { -fx-background-radius: ").append(fmt(radius + 2)).append("px; -fx-border-radius: ").append(fmt(radius + 2)).append("px; }\n");
+        b.append(".button, .toggle-button, .combo-box, .choice-box, .text-field, .text-area, .nav-btn, .tab-pane .tab:selected { -fx-background-radius: ").append(fmt(Math.max(4, radius * 0.55))).append("px; -fx-border-radius: ").append(fmt(Math.max(4, radius * 0.55))).append("px; }\n");
         b.append(".chip, .badge { -fx-background-radius: 999px; -fx-border-radius: 999px; }\n");
-        b.append(".dsx-accent-bar { -fx-background-color: linear-gradient(to right, -dsx-accent, -dsx-accent-2); }\n");
-        b.append(".dsx-glow { -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.55), ").append(fmt(18 + g * 26)).append(", 0.2, 0, ").append(fmt(4 + g * 6)).append("); }\n");
-        b.append(".dsx-btn:hover { -fx-border-color: -dsx-accent; }\n");
+        b.append(".dsx-accent-bar { -fx-background-color: linear-gradient(to right, ").append(accent).append(", ").append(accent2).append("); }\n");
         if (reduceEffects) {
-            b.append(".dsx-anim { -fx-opacity: 1; }\n");
+            b.append(".dsx-card, .hero, .primary-button { -fx-effect: none; }\n");
+            b.append(".dsx-card:hover { -fx-border-color: ").append(border).append("; }\n");
+        } else {
+            b.append(".dsx-card:hover { -fx-effect: dropshadow(gaussian, ").append(rgba(accent, 0.35)).append(", 30, 0.25, 0, 10); -fx-border-color: ").append(accentSoft).append("; }\n");
         }
         return b.toString();
+    }
+
+    /** Hex plus alpha as a CSS rgba() the JavaFX parser accepts. */
+    private static String rgba(String hex, double alpha) {
+        try {
+            String h = hex.replace("#", "");
+            if (h.length() == 8) h = h.substring(0, 6);
+            int v = Integer.parseInt(h, 16);
+            return String.format(java.util.Locale.ROOT, "rgba(%d,%d,%d,%.2f)", (v >> 16) & 0xFF, (v >> 8) & 0xFF, v & 0xFF, alpha);
+        } catch (Exception e) {
+            return hex;
+        }
     }
 
     private static String fmt(double d) {
