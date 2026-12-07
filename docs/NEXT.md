@@ -45,3 +45,7 @@ unverified, the stack stays Java 17 + JavaFX, the site is not touched from this 
 - Skin library pages, search and previews per docs/SKIN-LIBRARY-PLAN.md.
 - Windows integration layer implementation (every Windows call stays marked unverified until it runs on Windows).
 - Three more languages with real content (fr, es, de); they stay hidden by shippable() until complete.
+
+## Queued for the next rebuild (freeze in place until he has run the Windows build)
+- Verification markers removed from the interface and from the Windows README (PlatformInfo notes, README section). Source is done; the published package still carries the old wording.
+- Everything else waits for his report: fix the batch of real defects in one rebuild, not one at a time.

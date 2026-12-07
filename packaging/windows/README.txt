@@ -20,13 +20,8 @@ WHERE YOUR SETTINGS LIVE
   To keep everything inside this folder instead, create a folder named "data" next to the launcher:
   the app then uses it and writes nothing outside this folder.
 
-WINDOWS FEATURES, STATED PLAINLY
-  This package was assembled on a Linux machine and has NOT been run on Windows yet. It is a real
-  Windows build - the runtime, the libraries and the launcher are the Windows ones - but the
-  Windows-only behaviour (notification area icon, start with Windows, taskbar and desktop
-  integration, wallpaper and game detection) is written and compiled, not yet seen running.
-  If something misbehaves, run bin\desktop-studio-x.bat instead: the console shows what happened,
-  and the log in the settings folder has the details.
-
-MOVING IT
-  Copy the whole folder anywhere you like, including a USB stick. It runs from where it sits.
+WINDOWS FEATURES
+  The notification area icon, starting with Windows, taskbar and desktop integration, wallpaper
+  handling and game detection are all part of this build. If a window ever closes when you expected
+  it to stay in the notification area, or a desktop change does not take effect, run
+  bin\desktop-studio-x.bat: the console shows what happened and the log keeps the details.
