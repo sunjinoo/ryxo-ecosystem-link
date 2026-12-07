@@ -69,6 +69,7 @@ SHAPES = [
 # component skins: one element at a time, each with the element it changes
 COMPONENTS = [
     ("Taskbar", "taskbar"),
+    ("Icon Shapes", "icon-shapes"),
     ("Files", "files"),
     ("Clock", "clock"),
     ("Window Frame", "window-frame"),
@@ -81,7 +82,7 @@ def slug(text):
     return "".join(c.lower() if c.isalnum() else "-" for c in text).strip("-").replace("--", "-")
 
 
-def theme(tid, name, desc, dark, p, s, scope, target):
+def theme(tid, name, desc, dark, p, s, scope, target, pi=0, si=0):
     _, dark_, bg, bgalt, surface, surfacealt, border, text, dim, accent, accent2, _ = p
     _, card, bgstyle, radius, bw, pad, chip, blur, title, font, head, upper = s
     return {
@@ -93,15 +94,15 @@ def theme(tid, name, desc, dark, p, s, scope, target):
         "radius": radius, "glow": 0.5, "gradientAngle": 135, "animated": True,
         "cardStyle": card, "bgStyle": bgstyle, "borderWidth": bw, "pad": pad,
         "chipRadius": chip, "shadowBlur": blur, "accentBarHeight": 3, "uppercaseTitles": upper,
-        "scope": scope, "target": target,
+        "scope": scope, "target": target, "paletteIndex": pi, "shapeIndex": si,
     }
 
 
 def main():
     skins = []
     # comprehensive skins: palette x shape, one identity per pair
-    for p in PALETTES:
-        for s in SHAPES:
+    for pi, p in enumerate(PALETTES):
+        for si, s in enumerate(SHAPES):
             skins.append(theme(
                 "lib-" + slug(p[0]) + "-" + slug(s[0]),
                 p[0] + " / " + s[0],
@@ -119,7 +120,7 @@ def main():
                     "Wide Card": "wide cards with generous gutters and a light lift",
                     "Soft Slab": "broad glass slabs with soft edges and no border",
                 }[s[0]] + ". Changes the whole interface.",
-                p[1], p, s, "comprehensive", "everything"))
+                p[1], p, s, "comprehensive", "everything", pi, si))
 
     # component skins: every palette x every shape, once for each element a skin can change on its own
     for label, target in COMPONENTS:
@@ -132,7 +133,7 @@ def main():
                 "comp-" + slug(p[0]) + "-" + slug(label) + "-" + slug(s[0]),
                 p[0] + " " + label + " / " + s[0],
                 p[11] + ", applied to the " + label.lower() + " only. Rest of the interface keeps the current skin.",
-                p[1], tuple(p2), s, "component", target))
+                p[1], tuple(p2), s, "component", target, i, j))
 
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, "w", encoding="utf-8") as f:

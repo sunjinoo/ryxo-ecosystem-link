@@ -15,6 +15,7 @@ LIB = pathlib.Path("app/resources/skins/library.json")
 TARGET = {
     "everything": "the whole interface",
     "taskbar": "the taskbar",
+    "icon-shapes": "chip and badge shapes",
     "files": "file rows",
     "clock": "the clock",
     "window-frame": "window frames",

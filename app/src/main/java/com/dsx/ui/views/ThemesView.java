@@ -29,7 +29,7 @@ import java.util.function.Consumer;
 /** Theme engine: fourteen built-in themes, the skin library, a live editor, import and export. */
 public final class ThemesView implements View {
     /** The parts a single-part change can work on, in the order they are offered. */
-    static final String[] PARTS = {"taskbar", "clock", "window-frame", "files", "open-apps", "lock-screen"};
+    static final String[] PARTS = {"taskbar", "icon-shapes", "clock", "window-frame", "files", "open-apps", "lock-screen"};
     private final AppContext ctx;
     private final Shell shell;
     private final ScrollPane root = new ScrollPane();

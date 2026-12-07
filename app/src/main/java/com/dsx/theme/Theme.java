@@ -56,6 +56,10 @@ public final class Theme {
     /** For a composite: the full theme it stands on. Its own colour and shape fields hold a copy of that theme. */
     public String baseId = "stealth-black";
 
+    /** Where this entry sits in the library's two axes, so its preview composition can differ from its neighbours. */
+    public int paletteIndex = -1;
+    public int shapeIndex = -1;
+
     /** For a composite: the part each entry was taken from, part id -> library entry id. */
     public java.util.Map<String, String> parts = new LinkedHashMap<>();
 
@@ -92,6 +96,7 @@ public final class Theme {
         if (target == null) return null;
         switch (target) {
             case "taskbar": return ".nav-rail";
+            case "icon-shapes": return ".chip";
             case "clock": return ".topbar";
             case "window-frame": return ".card";
             default: return null;   // files, open-apps, lock-screen: no such surface in this application yet
@@ -106,6 +111,7 @@ public final class Theme {
         if (target == null) return "";
         switch (target) {
             case "taskbar": return "Taskbar";
+            case "icon-shapes": return "Icon shapes";
             case "clock": return "Clock and status bar";
             case "window-frame": return "Window frames";
             case "files": return "File lists";
@@ -147,6 +153,8 @@ public final class Theme {
         t.uppercaseTitles = uppercaseTitles;
         t.scope = scope; t.target = target;
         t.baseId = baseId;
+        t.paletteIndex = paletteIndex;
+        t.shapeIndex = shapeIndex;
         t.parts = new LinkedHashMap<>(parts);
         return t;
     }
@@ -166,6 +174,7 @@ public final class Theme {
         m.put("accentBarHeight", accentBarHeight); m.put("uppercaseTitles", uppercaseTitles);
         m.put("scope", scope); m.put("target", target);
         m.put("baseId", baseId);
+        m.put("paletteIndex", paletteIndex); m.put("shapeIndex", shapeIndex);
         if (!parts.isEmpty()) m.put("parts", new LinkedHashMap<>(parts));
         return m;
     }
@@ -207,6 +216,8 @@ public final class Theme {
         t.scope = Json.str(m, "scope", t.scope);
         t.target = Json.str(m, "target", t.target);
         t.baseId = Json.str(m, "baseId", t.baseId);
+        t.paletteIndex = Json.i(m, "paletteIndex", t.paletteIndex);
+        t.shapeIndex = Json.i(m, "shapeIndex", t.shapeIndex);
         Map<String, Object> pm = Json.obj(m, "parts");
         if (pm != null) for (Map.Entry<String, Object> e : pm.entrySet()) {
             if (e.getValue() != null) t.parts.put(e.getKey(), String.valueOf(e.getValue()));
