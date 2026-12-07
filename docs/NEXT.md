@@ -1,3 +1,8 @@
+> Order set by the publisher on 7 Dec 2026: localisation tranches, then the five missing themes, then the
+> skin families (short plan first), then the **Windows integration layer** (state journal and restore first),
+> then the installer. The marketplace and the SDK come after the system layer, not before it.
+> See docs/ARCHITECTURE.md and docs/WINDOWS-LAYER.md.
+
 # Queue and standing decisions (updated as work lands)
 
 Order set by the publisher on 7 December 2026.

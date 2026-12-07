@@ -72,6 +72,18 @@ public final class PlatformInfo {
         put("gaming.profiles", Support.FULLY_SUPPORTED, "in-app, all platforms");
         put("automation.engine", Support.FULLY_SUPPORTED, "in-app, all platforms");
         put("plugins", Support.FULLY_SUPPORTED, "in-app, all platforms");
+        // the system layer: what the product actually changes, and what it can put back
+        put("system.journal", Support.FULLY_SUPPORTED, "app-owned state journal with restore, all platforms");
+        put("tray.lifecycle", Support.FULLY_SUPPORTED, "AWT SystemTray; closing the window keeps system changes, quitting restores them");
+        put("window.frames", WINDOWS ? Support.PARTIALLY_SUPPORTED : Support.UNSUPPORTED,
+                WINDOWS ? "DwmSetWindowAttribute 20/34/35/36 via JNA. DWM has no getter, so restore resets to the system default. Unverified on Windows."
+                        : "no portable API");
+        put("shell.accent", WINDOWS ? Support.PARTIALLY_SUPPORTED : Support.UNSUPPORTED,
+                WINDOWS ? "HKCU DWM and Personalize registry values; Explorer restart needed for the taskbar. Unverified on Windows."
+                        : "no portable API");
+        put("desktop.widgetLayer", WINDOWS ? Support.PARTIALLY_SUPPORTED : Support.EXPERIMENTAL,
+                WINDOWS ? "borderless always-on-top host, optionally parented to WorkerW. Unverified on Windows."
+                        : "JavaFX overlay window; does not sit behind desktop icons");
     }
 
     private static void put(String key, Support s, String note) { caps.put(key, s); notes.put(key, note); }
