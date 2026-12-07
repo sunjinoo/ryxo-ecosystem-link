@@ -276,3 +276,65 @@ Does not claim frame-rate improvements: it cannot measure FPS without hooking th
 Reopens previously closed applications only if you ask it to; anything it cannot restore is reported.	يعيد فتح التطبيقات التي أُغلقت فقط إذا طلبت ذلك؛ وكل ما لا يستطيع استعادته يُبلَّغ عنه.
 Fully supported	مدعوم بالكامل
 Partially supported	مدعوم جزئياً
+coal and hot iron, warm metal highlights	فحم وحديد ساخن، ولمعات معدن دافئة
+cold blue steel with icy edge light	فولاذ أزرق بارد بضوء جليدي على الحواف
+library green, quiet and papery	أخضر مكتبي هادئ بملمس ورقي
+violet smoke with pink bloom	دخان بنفسجي مع توهج وردي
+aged copper against oxidised green	نحاس عتيق على أخضر مؤكسد
+sun-on-black, high contrast amber	شمس على سواد، كهرماني عالي التباين
+teal depth with coral-free clarity	عمق أزرق مخضر بصفاء بلا مرجانيات
+stone grey, no colour noise	رمادي حجري بلا ضجيج لوني
+brush-ink black with one blue note	سواد حبر الفرشاة مع نغمة زرقاء واحدة
+dark red field, lunar glow	حقل أحمر داكن مع توهج قمري
+rain-slick cyan with violet reflection	سماوي مبلل بالمطر مع انعكاس بنفسجي
+amber phosphor console	كهرماني فسفوري كشاشة قديمة
+jade PCB traces on black	مسارات يشم على سواد
+naval steel, disciplined blue	فولاذ بحري، أزرق منضبط
+warm paper with terracotta ink	ورق دافئ بحبر طيني
+glazed white with cobalt lines	أبيض مزجج بخطوط كوبالتية
+muted studio green, editorial calm	أخضر استوديو خافت، هدوء تحريري
+graphite on off-white, accounting clean	جرافيت على أبيض مائل، نظافة محاسبية
+pale rose with berry accent	وردي شاحب مع لمسة توتية
+cocoa and cream, café light	كاكاو وكريمة، ضوء مقهى
+deep ultraviolet with neon violet	فوق بنفسجي عميق مع بنفسجي نيوني
+hazard orange, industrial signal	برتقالي تحذيري، إشارة صناعية
+mint frost on deep green	نعناعي صقيعي على أخضر عميق
+brick red with warm dust	أحمر طوبي مع غبار دافئ
+low-light neutral with soft indigo	محايد لإضاءة خفيفة مع نيلي ناعم
+oxidised copper-green, museum quiet	أخضر نحاسي مؤكسد، هدوء متحفي
+glass grid	شبكة زجاجية
+hard edge	حافة صلبة
+soft pill	كبسولة ناعمة
+outline sheet	صحيفة خطية
+neon frame	إطار نيون
+console slab	لوح طرفية
+editorial serif	تحريري مذيّل
+dense panel	لوحة كثيفة
+lifted glass	زجاج مرتفع
+quiet mono	أحادي هادئ
+layered glass surfaces on a diagonal wash	أسطح زجاجية متعددة الطبقات على غسل قطري
+square corners, flat fills, zero shadow	زوايا قائمة وتعبئات مسطحة بلا ظل
+very round glass with a radial bloom	زجاج دائري جداً مع توهج شعاعي
+hairline outlines instead of filled cards	خطوط رفيعة بدل البطاقات الممتلئة
+lit borders over a two-point mesh backdrop	حدود مضيئة على خلفية شبكية بنقطتين
+solid slab panels, monospaced throughout	ألواح صلبة بخط ثابت العرض في كل مكان
+serif headings with generous margins	عناوين مذيّلة وهوامش واسعة
+tight padding, information first	حشو ضيق، والمعلومة أولاً
+deeper glass with a stronger lift	زجاج أعمق برفع أقوى
+monospaced body, sans headings, no shadow	نص ثابت العرض وعناوين بلا حواف وظل
+{0}, cut as {1}: {2}. Changes the whole interface.	{0}، مقطوعة على {1}: {2}. تُغيّر الواجهة بالكامل.
+{0}, applied to the {1} only. Rest of the interface keeps the current skin.	{0}، مطبَّقة على {1} فقط. وباقي الواجهة يحتفظ بالثيم الحالي.
+Deep black with a hot red edge. Built for the gaming dashboard.	أسود عميق بحافة حمراء ساخنة. مصمم للوحة الألعاب.
+Night-city cyan and magenta over near-black glass.	سماوي وأرجواني مدينة ليلية على زجاج شبه أسود.
+Cool light interface for daylight work.	واجهة فاتحة باردة للعمل في ضوء النهار.
+Indigo depth with a violet accent.	عمق نيلي مع لمسة بنفسجية.
+Terminal green on black, minimal chrome.	أخضر طرفية على سواد، بأقل عناصر زخرفية.
+Graphite and steel with no colour noise.	جرافيت وفولاذ بلا ضجيج لوني.
+Cold blue console look with soft glow.	مظهر طرفية أزرق بارد مع توهج ناعم.
+Quiet, dense and neutral. Least visual noise.	هادئ وكثيف ومحايد. أقل ضجيج بصري.
+Flat graphite slabs, square corners, no shadow at all. Nothing decorative.	ألواح جرافيت مسطحة، زوايا قائمة، وبلا ظل إطلاقاً. لا شيء زخرفي.
+Paper-white outline skin: hairline borders instead of fills, generous air.	ثيم ورقي أبيض بخطوط رفيعة بدل التعبئات، ومساحات واسعة.
+Monospaced terminal skin with square chips and a lit grid backdrop.	ثيم طرفية بخط ثابت العرض، وشرائح مربعة، وخلفية شبكية مضيئة.
+Very round glass bubbles over a violet glow. The softest skin in the set.	فقاعات زجاجية دائرية جداً على توهج بنفسجي. أنعم ثيم في المجموعة.
+Green-on-black console: monospace everywhere, tight padding, flat panels.	طرفية خضراء على سواد: خط ثابت العرض في كل مكان، وحشو ضيق، وألواح مسطحة.
+Serif headings on warm paper. Reads like a magazine, not a console.	عناوين مذيّلة على ورق دافئ. تُقرأ كمجلة لا كطرفية.

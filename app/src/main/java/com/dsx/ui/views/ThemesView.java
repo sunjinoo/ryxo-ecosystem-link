@@ -3,6 +3,7 @@ package com.dsx.ui.views;
 import com.dsx.i18n.T;
 
 import com.dsx.core.Log;
+import com.dsx.theme.SkinText;
 import com.dsx.theme.Theme;
 import com.dsx.theme.Themes;
 import com.dsx.ui.AppContext;
@@ -141,17 +142,13 @@ public final class ThemesView implements View {
 
     private Node themeCard(Theme th) {
         Card c = new Card(th.name.toUpperCase());
-        c.setPrefWidth(248);
-        c.setPrefHeight(178);
-        c.subtitle(th.description);
-        // two full lines of description instead of an ellipsis: the skin's own character is part of the card
-        for (javafx.scene.Node n : c.lookupAll(".card-subtitle")) {
-            if (n instanceof javafx.scene.control.Label) {
-                javafx.scene.control.Label l = (javafx.scene.control.Label) n;
-                l.setWrapText(true);
-                l.setMaxHeight(30);
-            }
-        }
+        c.setPrefWidth(268);
+        c.setPrefHeight(206);
+        // the description is a wrapped Text node, not a label: in a mirrored (Arabic) card a wrapped label
+        // measures its lines against the wrong edge and spills out of the card
+        javafx.scene.text.Text desc = new javafx.scene.text.Text(SkinText.fit(SkinText.describe(th), 34, 3));
+        desc.getStyleClass().add("card-desc");
+        desc.setTextAlignment(javafx.scene.text.TextAlignment.RIGHT);
 
         HBox sw = new HBox(4);
         for (String hex : new String[]{th.bg, th.surface, th.accent, th.accent2, th.text}) {
@@ -198,8 +195,8 @@ public final class ThemesView implements View {
         edit.getStyleClass().add("ghost-button");
         edit.setOnAction(e -> { draft = th.copy(); draft.id = th.id + "-copy"; draft.name = th.name + " copy"; buildEditor(); });
 
-        HBox actions = new HBox(6, apply, edit);
-        VBox box = new VBox(8, sw, actions);
+        javafx.scene.layout.FlowPane actions = new javafx.scene.layout.FlowPane(6, 6, apply, edit);
+        VBox box = new VBox(8, desc, sw, actions);
         box.setAlignment(Pos.TOP_LEFT);
         c.setBody(box);
         c.headerRight(badge);

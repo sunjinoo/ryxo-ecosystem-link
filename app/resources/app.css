@@ -77,6 +77,7 @@
     -fx-font-size: 9.8px; -fx-font-weight: bold; -fx-text-fill: -dsx-text-dim;
 }
 .card-subtitle { -fx-font-size: 10.5px; -fx-text-fill: -dsx-text-dim; }
+.card-desc { -fx-fill: -dsx-text-dim; -fx-font-size: 11px; }
 .metric-value {
     -fx-font-size: 30px; -fx-font-weight: bold; -fx-text-fill: -dsx-text;
 }
