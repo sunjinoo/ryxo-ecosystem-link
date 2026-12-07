@@ -1,0 +1,429 @@
+package com.dsx.ui.views;
+
+import com.dsx.core.Log;
+import com.dsx.core.Notifications;
+import com.dsx.core.PlatformInfo;
+import com.dsx.metrics.Snapshot;
+import com.dsx.theme.Theme;
+import com.dsx.ui.AppContext;
+import com.dsx.ui.Shell;
+import com.dsx.ui.View;
+import com.dsx.ui.components.Card;
+import com.dsx.ui.components.Sparkline;
+import javafx.application.Platform;
+import javafx.geometry.Insets;
+import javafx.geometry.Pos;
+import javafx.scene.Node;
+import javafx.scene.control.*;
+import javafx.scene.layout.*;
+import javafx.scene.paint.Color;
+
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+
+/** Live control-centre. Every number here comes from the metrics sampler, never from a mock. */
+public final class DashboardView implements View {
+    private final AppContext ctx;
+    private final Shell shell;
+    private final ScrollPane root = new ScrollPane();
+    private final VBox content = new VBox(14);
+    private final FlowPane grid = new FlowPane(14, 14);
+
+    private final Label cpuValue = new Label("--");
+    private final Label cpuNote = new Label("");
+    private final Label gpuValue = new Label("--");
+    private final Label gpuNote = new Label("");
+    private final Label ramValue = new Label("--");
+    private final Label ramNote = new Label("");
+    private final Label diskValue = new Label("--");
+    private final Label diskNote = new Label("");
+    private final Label netValue = new Label("--");
+    private final Label netNote = new Label("");
+    private final Label tempValue = new Label("--");
+    private final Label tempNote = new Label("");
+    private final Label healthValue = new Label("--");
+    private final Label healthNote = new Label("");
+
+    private final ProgressBar ramBar = new ProgressBar(0);
+    private final ProgressBar diskBar = new ProgressBar(0);
+
+    private final Sparkline cpuSpark = new Sparkline(60);
+    private final Sparkline netSpark = new Sparkline(60);
+    private final Sparkline ramSpark = new Sparkline(60);
+    private final Sparkline diskSpark = new Sparkline(60);
+    private final Sparkline tempSpark = new Sparkline(60);
+    private final Sparkline gpuSpark = new Sparkline(60);
+
+    private final Sparkline chartCpu = new Sparkline(90);
+    private final Sparkline chartRam = new Sparkline(90);
+    private final Label chartCpuNow = new Label("--");
+    private final Label chartRamNow = new Label("--");
+
+    private final VBox activityBox = new VBox(6);
+    private final VBox notesBox = new VBox(6);
+    private final Label themeName = new Label("--");
+    private final HBox swatches = new HBox(6);
+
+    private boolean built;
+
+    public DashboardView(AppContext ctx, Shell shell) {
+        this.ctx = ctx;
+        this.shell = shell;
+        root.setFitToWidth(true);
+        root.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
+        content.setPadding(new Insets(18, 20, 26, 20));
+        root.setContent(content);
+
+        ctx.metrics.addListener(s -> Platform.runLater(() -> render(s)));
+        ctx.notifications.onNote(n -> Platform.runLater(this::renderNotes));
+        Log.onEntry(e -> Platform.runLater(this::renderActivity));
+        ctx.themeEngine.addListener(t -> Platform.runLater(() -> {
+            applyThemeColours(t);
+            if (built) buildGrid();
+        }));
+    }
+
+    @Override public String id() { return "dashboard"; }
+    @Override public String title() { return "Dashboard"; }
+    @Override public Node node() { return root; }
+
+    @Override
+    public void onShow() {
+        if (!built) build();
+        render(ctx.metrics.latest());
+        renderActivity();
+        renderNotes();
+        applyThemeColours(ctx.themeEngine.current());
+    }
+
+    private void build() {
+        built = true;
+        content.getChildren().clear();
+
+        HBox head = new HBox(12);
+        VBox titles = new VBox(2);
+        Label t = new Label("System dashboard");
+        t.getStyleClass().add("section-title");
+        Label sub = new Label("Real counters sampled from this machine every " + (ctx.settings.getInt("metrics.intervalMs", 1000) / 1000.0) + "s via OSHI");
+        sub.getStyleClass().add("section-sub");
+        titles.getChildren().addAll(t, sub);
+        Region sp = new Region();
+        HBox.setHgrow(sp, Priority.ALWAYS);
+        Button customise = new Button("Customise cards");
+        customise.getStyleClass().add("ghost-button");
+        customise.setOnAction(e -> openCustomise());
+        head.setAlignment(Pos.CENTER_LEFT);
+        head.getChildren().addAll(titles, sp, customise);
+
+        content.getChildren().addAll(head, buildHealthHero(), grid, buildChartCard(), buildBottomRow());
+        buildGrid();
+        renderActivity();
+        renderNotes();
+    }
+
+    private Node buildHealthHero() {
+        HBox hero = new HBox(18);
+        hero.getStyleClass().add("hero");
+        hero.setPadding(new Insets(16, 20, 16, 20));
+        hero.setAlignment(Pos.CENTER_LEFT);
+
+        VBox left = new VBox(2);
+        Label cap = new Label("SYSTEM HEALTH");
+        cap.getStyleClass().add("card-title");
+        healthValue.getStyleClass().add("metric-value");
+        healthNote.getStyleClass().add("metric-note");
+        healthNote.setWrapText(true);
+        left.getChildren().addAll(cap, healthValue, healthNote);
+
+        Region sp = new Region();
+        HBox.setHgrow(sp, Priority.ALWAYS);
+
+        VBox right = new VBox(2);
+        right.setAlignment(Pos.CENTER_RIGHT);
+        Label osCap = new Label("PLATFORM");
+        osCap.getStyleClass().add("card-title");
+        Label osVal = new Label(PlatformInfo.describe());
+        osVal.getStyleClass().add("metric-small");
+        Label osNote = new Label(PlatformInfo.WINDOWS ? "Windows-specific features use the Win32 API path"
+                : PlatformInfo.LINUX ? "Linux: desktop integration is limited to what the desktop environment exposes"
+                : "This platform has no desktop integration in this build");
+        osNote.getStyleClass().add("metric-note");
+        right.getChildren().addAll(osCap, osVal, osNote);
+
+        hero.getChildren().addAll(left, sp, right);
+        return hero;
+    }
+
+    private Card metricCard(String title, Label value, Label note, Sparkline spark) {
+        Card c = new Card(title).withAccentBar();
+        c.setPrefWidth(268);
+        c.setPrefHeight(150);
+        value.getStyleClass().add("metric-value");
+        note.getStyleClass().add("metric-note");
+        note.setWrapText(true);
+        HBox row = new HBox(6, value);
+        row.setAlignment(Pos.BASELINE_LEFT);
+        VBox box = new VBox(6, row, note);
+        VBox.setVgrow(spark, Priority.ALWAYS);
+        box.getChildren().add(spark);
+        c.setBody(box);
+        return c;
+    }
+
+    private void buildGrid() {
+        grid.getChildren().clear();
+        Map<String, Node> cards = new LinkedHashMap<>();
+        cards.put("cpu", metricCard("CPU USAGE", cpuValue, cpuNote, cpuSpark));
+        cards.put("gpu", metricCard("GRAPHICS", gpuValue, gpuNote, gpuSpark));
+        cards.put("ram", metricCard("MEMORY", ramValue, ramNote, ramSpark));
+        cards.put("storage", metricCard("STORAGE", diskValue, diskNote, diskSpark));
+        cards.put("network", metricCard("NETWORK", netValue, netNote, netSpark));
+        cards.put("temp", metricCard("TEMPERATURE", tempValue, tempNote, tempSpark));
+
+        List<Object> order = ctx.settings.getList("ui.dashboardOrder");
+        List<Object> hidden = ctx.settings.getList("ui.dashboardHidden");
+        List<String> keys = new ArrayList<>();
+        for (Object o : order) if (cards.containsKey(String.valueOf(o))) keys.add(String.valueOf(o));
+        for (String k : cards.keySet()) if (!keys.contains(k)) keys.add(k);
+        for (String k : keys) {
+            if (hidden.contains(k)) continue;
+            grid.getChildren().add(cards.get(k));
+        }
+        Theme t = ctx.themeEngine.current();
+        cpuSpark.setLineColor(Color.web(t.accent));
+        ramSpark.setLineColor(Color.web(t.accent2));
+        diskSpark.setLineColor(Color.web(t.warn));
+        netSpark.setLineColor(Color.web(t.success));
+        tempSpark.setLineColor(Color.web(t.danger));
+        gpuSpark.setLineColor(Color.web(t.accent2));
+        chartCpu.setLineColor(Color.web(t.accent));
+        chartRam.setLineColor(Color.web(t.accent2));
+    }
+
+    private Card buildChartCard() {
+        Card c = new Card("PERFORMANCE, LAST 90 SECONDS").withAccentBar();
+        chartCpuNow.getStyleClass().add("metric-small");
+        chartRamNow.getStyleClass().add("metric-small");
+        Label cpuLab = new Label("CPU");
+        cpuLab.getStyleClass().add("card-subtitle");
+        Label ramLab = new Label("Memory");
+        ramLab.getStyleClass().add("card-subtitle");
+        HBox legend = new HBox(8, cpuLab, chartCpuNow, new Label("   "), ramLab, chartRamNow);
+        legend.setAlignment(Pos.CENTER_LEFT);
+        c.headerRight(legend);
+
+        VBox body = new VBox(4, chartCpu, chartRam);
+        body.setPrefHeight(150);
+        chartCpu.setPrefHeight(70);
+        chartRam.setPrefHeight(70);
+        c.setBody(body);
+        return c;
+    }
+
+    private Node buildBottomRow() {
+        HBox row = new HBox(14);
+
+        Card theme = new Card("ACTIVE THEME").withAccentBar();
+        themeName.getStyleClass().add("metric-small");
+        Button change = new Button("Open theme engine");
+        change.getStyleClass().add("ghost-button");
+        change.setOnAction(e -> shell.show("themes"));
+        VBox tb = new VBox(8, themeName, swatches, change);
+        theme.setBody(tb);
+        theme.setPrefWidth(300);
+
+        Card activity = new Card("RECENT ACTIVITY").withAccentBar();
+        activityBox.setFillWidth(true);
+        activity.setBody(activityBox);
+        HBox.setHgrow(activity, Priority.ALWAYS);
+
+        Card notes = new Card("NOTIFICATIONS").withAccentBar();
+        Button clear = new Button("Mark read");
+        clear.getStyleClass().add("ghost-button");
+        clear.setOnAction(e -> { ctx.notifications.markAllRead(); renderNotes(); });
+        notes.headerRight(clear);
+        notesBox.setFillWidth(true);
+        notes.setBody(notesBox);
+        notes.setPrefWidth(360);
+
+        row.getChildren().addAll(theme, activity, notes);
+        return row;
+    }
+
+    private void openCustomise() {
+        Dialog<Void> d = new Dialog<>();
+        d.setTitle("Dashboard cards");
+        d.initOwner(shell.stage());
+        VBox box = new VBox(10);
+        box.setPadding(new Insets(16));
+        Label hint = new Label("Choose which cards appear on the dashboard.");
+        hint.getStyleClass().add("section-sub");
+        box.getChildren().add(hint);
+        String[][] all = {{"cpu", "CPU usage"}, {"gpu", "Graphics"}, {"ram", "Memory"}, {"storage", "Storage"},
+                {"network", "Network"}, {"temp", "Temperature"}};
+        List<Object> hidden = new ArrayList<>(ctx.settings.getList("ui.dashboardHidden"));
+        for (String[] pair : all) {
+            CheckBox cb = new CheckBox(pair[1]);
+            cb.setSelected(!hidden.contains(pair[0]));
+            cb.setOnAction(e -> {
+                List<Object> h = new ArrayList<>(ctx.settings.getList("ui.dashboardHidden"));
+                if (cb.isSelected()) h.remove(pair[0]);
+                else if (!h.contains(pair[0])) h.add(pair[0]);
+                ctx.settings.set("ui.dashboardHidden", h);
+                ctx.settings.save();
+                buildGrid();
+            });
+            box.getChildren().add(cb);
+        }
+        d.getDialogPane().setContent(box);
+        d.getDialogPane().getButtonTypes().add(ButtonType.CLOSE);
+        if (root.getScene() != null) d.getDialogPane().getStylesheets().addAll(root.getScene().getStylesheets());
+        d.showAndWait();
+    }
+
+    private void render(Snapshot s) {
+        if (s == null || !built) return;
+        cpuValue.setText(fmt1(s.cpuLoad) + "%");
+        cpuNote.setText(shorten(s.cpuName, 34) + " / " + s.cores + " threads");
+        cpuSpark.push(s.cpuLoad);
+        chartCpu.push(s.cpuLoad);
+        chartCpuNow.setText(fmt1(s.cpuLoad) + "%");
+
+        if (s.gpuName == null) {
+            gpuValue.setText("Not detected");
+            gpuValue.setStyle("-fx-font-size:15px;");
+            gpuNote.setText("No graphics adapter reported by the OS. GPU load is not available on this machine.");
+            gpuSpark.push(0);
+        } else {
+            gpuValue.setText(shorten(s.gpuName, 22));
+            gpuValue.setStyle("-fx-font-size:15px;");
+            gpuNote.setText(s.gpuVram > 0 ? (s.gpuVram / (1024 * 1024)) + " MB VRAM - load not exposed by the driver" : "VRAM not reported - load not exposed by the driver");
+            gpuSpark.push(0);
+        }
+
+        ramValue.setText(gb(s.ramUsed()) + " / " + gb(s.ramTotal) + " GB");
+        ramNote.setText(fmt1(s.ramUsedPct()) + "% used, " + gb(s.ramAvailable) + " GB free");
+        ramSpark.push(s.ramUsedPct());
+        chartRam.push(s.ramUsedPct());
+        chartRamNow.setText(fmt1(s.ramUsedPct()) + "%");
+        ramBar.setProgress(s.ramUsedPct() / 100.0);
+
+        diskValue.setText(gb(s.diskUsed()) + " / " + gb(s.diskTotal) + " GB");
+        diskNote.setText(fmt1(s.diskUsedPct()) + "% used on " + s.diskLabel);
+        diskSpark.push(s.diskUsedPct());
+        diskBar.setProgress(s.diskUsedPct() / 100.0);
+
+        netValue.setText(rate(s.netRxPerSec) + " down");
+        netNote.setText(rate(s.netTxPerSec) + " up - " + gb(s.netRxTotal) + " GB received in total");
+        netSpark.push(Math.min(100, s.netRxPerSec / (1024.0 * 1024.0) * 4));
+
+        if (s.cpuTemp == null) {
+            tempValue.setText("Not available");
+            tempValue.setStyle("-fx-font-size:15px;");
+            tempNote.setText(PlatformInfo.capability("sensors.temperature") == PlatformInfo.Support.UNSUPPORTED
+                    ? "This platform exposes no CPU temperature sensor to user programs."
+                    : "No sensor responded on this machine, so no value is shown rather than a guess.");
+            tempSpark.push(0);
+        } else {
+            tempValue.setText(fmt1(s.cpuTemp) + " C");
+            tempValue.setStyle("");
+            tempNote.setText("CPU package temperature from the system sensor");
+            tempSpark.push(Math.min(100, s.cpuTemp));
+        }
+
+        double load = s.cpuLoad;
+        String health;
+        String detail;
+        if (load > 85 || s.ramUsedPct() > 90 || s.diskUsedPct() > 95) {
+            health = "Under pressure";
+            detail = "One or more resources are close to their limit right now.";
+        } else if (load > 55 || s.ramUsedPct() > 75 || s.diskUsedPct() > 85) {
+            health = "Busy";
+            detail = "The machine is working but nothing is critical.";
+        } else {
+            health = "Healthy";
+            detail = "CPU, memory and storage all have headroom.";
+        }
+        healthValue.setText(health);
+        healthNote.setText(detail + "  Uptime " + uptime(s.uptimeSec) + ", " + s.processCount + " processes running.");
+    }
+
+    private void renderActivity() {
+        if (!built) return;
+        activityBox.getChildren().clear();
+        List<Log.Entry> entries = Log.recent(7);
+        for (int i = entries.size() - 1; i >= 0; i--) {
+            Log.Entry e = entries.get(i);
+            HBox row = new HBox(8);
+            Label time = new Label(e.timeText());
+            time.getStyleClass().add("metric-note");
+            time.setMinWidth(58);
+            Label msg = new Label(shorten(e.message, 90));
+            msg.getStyleClass().add("metric-note");
+            if (e.level == Log.Level.ERROR || e.level == Log.Level.CRASH) msg.setStyle("-fx-text-fill: -dsx-danger;");
+            row.getChildren().addAll(time, msg);
+            activityBox.getChildren().add(row);
+        }
+        if (activityBox.getChildren().isEmpty()) activityBox.getChildren().add(new Label("No activity yet."));
+    }
+
+    private void renderNotes() {
+        if (!built) return;
+        notesBox.getChildren().clear();
+        List<Notifications.Note> list = ctx.notifications.recent(4);
+        for (Notifications.Note n : list) {
+            VBox b = new VBox(1);
+            Label title = new Label(n.title);
+            title.getStyleClass().add("metric-small");
+            title.setStyle("-fx-font-size:12px;");
+            Label text = new Label(shorten(n.text, 100));
+            text.getStyleClass().add("metric-note");
+            text.setWrapText(true);
+            b.getChildren().addAll(title, text);
+            notesBox.getChildren().add(b);
+        }
+        if (list.isEmpty()) {
+            Label l = new Label("Nothing to report.");
+            l.getStyleClass().add("metric-note");
+            notesBox.getChildren().add(l);
+        }
+    }
+
+    private void applyThemeColours(Theme t) {
+        themeName.setText(t.name);
+        swatches.getChildren().clear();
+        for (String hex : new String[]{t.bg, t.surface, t.accent, t.accent2, t.text}) {
+            Region r = new Region();
+            r.getStyleClass().add("swatch");
+            r.setPrefSize(26, 18);
+            r.setStyle("-fx-background-color: " + hex + ";");
+            swatches.getChildren().add(r);
+        }
+        if (built) buildGrid();
+    }
+
+    private static String fmt1(double d) { return String.format(Locale.ROOT, "%.1f", d); }
+
+    private static String gb(long bytes) { return String.format(Locale.ROOT, "%.1f", bytes / (1024.0 * 1024 * 1024)); }
+
+    private static String rate(double bps) {
+        if (bps < 1024) return String.format(Locale.ROOT, "%.0f B/s", bps);
+        if (bps < 1024 * 1024) return String.format(Locale.ROOT, "%.0f KB/s", bps / 1024);
+        return String.format(Locale.ROOT, "%.1f MB/s", bps / (1024 * 1024));
+    }
+
+    private static String uptime(long sec) {
+        long d = sec / 86400, h = (sec % 86400) / 3600, m = (sec % 3600) / 60;
+        if (d > 0) return d + "d " + h + "h";
+        if (h > 0) return h + "h " + m + "m";
+        return m + "m";
+    }
+
+    private static String shorten(String s, int n) {
+        if (s == null) return "";
+        return s.length() <= n ? s : s.substring(0, n - 1) + "\u2026";
+    }
+}

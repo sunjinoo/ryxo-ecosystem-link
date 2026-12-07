@@ -1,0 +1,299 @@
+package com.dsx.ui.views;
+
+import com.dsx.core.Log;
+import com.dsx.theme.Theme;
+import com.dsx.theme.Themes;
+import com.dsx.ui.AppContext;
+import com.dsx.ui.Shell;
+import com.dsx.ui.View;
+import com.dsx.ui.components.Card;
+import javafx.geometry.Insets;
+import javafx.geometry.Pos;
+import javafx.scene.Node;
+import javafx.scene.control.*;
+import javafx.scene.layout.*;
+import javafx.scene.paint.Color;
+import javafx.scene.text.Font;
+import javafx.stage.FileChooser;
+
+import java.io.File;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.util.List;
+import java.util.function.Consumer;
+
+/** Theme engine: eight built-in skins, a live editor, import and export. */
+public final class ThemesView implements View {
+    private final AppContext ctx;
+    private final Shell shell;
+    private final ScrollPane root = new ScrollPane();
+    private final HBox body = new HBox(16);
+    private final FlowPane gallery = new FlowPane(12, 12);
+    private final VBox editor = new VBox(10);
+    private Theme draft = new Theme();
+    private boolean built;
+
+    public ThemesView(AppContext ctx, Shell shell) {
+        this.ctx = ctx;
+        this.shell = shell;
+        root.setFitToWidth(true);
+        root.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
+    }
+
+    @Override public String id() { return "themes"; }
+    @Override public String title() { return "Theme Engine"; }
+    @Override public Node node() { return root; }
+
+    @Override
+    public void onShow() {
+        if (!built) build();
+        refreshGallery();
+    }
+
+    private void build() {
+        built = true;
+        VBox content = new VBox(14);
+        content.setPadding(new Insets(18, 20, 26, 20));
+
+        VBox titles = new VBox(2);
+        Label t = new Label("Theme engine");
+        t.getStyleClass().add("section-title");
+        Label sub = new Label("Every colour, font and corner radius is applied to the whole application instantly. Nothing needs a restart.");
+        sub.getStyleClass().add("section-sub");
+        titles.getChildren().addAll(t, sub);
+
+        HBox perf = new HBox(10);
+        perf.setAlignment(Pos.CENTER_LEFT);
+        CheckBox reduce = new CheckBox("Performance mode: reduce visual effects and glow");
+        reduce.setSelected(ctx.themeEngine.reduceEffects());
+        reduce.setOnAction(e -> {
+            ctx.themeEngine.setReduceEffects(reduce.isSelected());
+            ctx.settings.set("ui.reduceEffects", reduce.isSelected());
+            ctx.settings.save();
+            shell.refreshThemeChips(ctx.themeEngine.current());
+        });
+        perf.getChildren().add(reduce);
+
+        VBox left = new VBox(12);
+        Label galleryTitle = new Label("THEME LIBRARY");
+        galleryTitle.getStyleClass().add("card-title");
+        left.getChildren().addAll(galleryTitle, gallery);
+        HBox.setHgrow(left, Priority.ALWAYS);
+
+        Card editorCard = new Card("THEME EDITOR").withAccentBar();
+        editorCard.setPrefWidth(400);
+        editorCard.setMinWidth(400);
+        editorCard.setBody(editor);
+        buildEditor();
+
+        body.getChildren().addAll(left, editorCard);
+        content.getChildren().addAll(titles, perf, body);
+        root.setContent(content);
+    }
+
+    private void refreshGallery() {
+        gallery.getChildren().clear();
+        List<Theme> all = Themes.all();
+        for (Theme th : all) {
+            gallery.getChildren().add(themeCard(th));
+        }
+    }
+
+    private Node themeCard(Theme th) {
+        Card c = new Card(th.name.toUpperCase());
+        c.setPrefWidth(232);
+        c.setPrefHeight(150);
+        c.subtitle(th.description);
+
+        HBox sw = new HBox(4);
+        for (String hex : new String[]{th.bg, th.surface, th.accent, th.accent2, th.text}) {
+            Region r = new Region();
+            r.getStyleClass().add("swatch");
+            r.setPrefSize(30, 20);
+            r.setStyle("-fx-background-color: " + hex + ";");
+            sw.getChildren().add(r);
+        }
+
+        boolean active = th.id.equals(ctx.themeEngine.current().id);
+        Label badge = new Label(active ? "ACTIVE" : (Themes.isBuiltIn(th.id) ? "BUILT-IN" : "CUSTOM"));
+        badge.getStyleClass().addAll("badge", active ? "badge-ok" : "badge-info");
+
+        Button apply = new Button(active ? "Applied" : "Apply");
+        apply.getStyleClass().add(active ? "ghost-button" : "primary-button");
+        apply.setDisable(active);
+        apply.setOnAction(e -> {
+            ctx.themeEngine.apply(th);
+            ctx.settings.set("ui.theme", th.id);
+            ctx.settings.save();
+            shell.refreshThemeChips(th);
+            draft = th.copy();
+            buildEditor();
+            refreshGallery();
+        });
+
+        Button edit = new Button("Edit");
+        edit.getStyleClass().add("ghost-button");
+        edit.setOnAction(e -> { draft = th.copy(); draft.id = th.id + "-copy"; draft.name = th.name + " copy"; buildEditor(); });
+
+        HBox actions = new HBox(6, apply, edit);
+        VBox box = new VBox(8, sw, actions);
+        box.setAlignment(Pos.TOP_LEFT);
+        c.setBody(box);
+        c.headerRight(badge);
+        return c;
+    }
+
+    private ColorPicker picker(String label, String value, Consumer<String> setter) {
+        ColorPicker p = new ColorPicker(Color.web(value));
+        p.setPrefWidth(150);
+        p.setOnAction(e -> {
+            String hex = toHex(p.getValue());
+            setter.accept(hex);
+            applyDraft();
+        });
+        return p;
+    }
+
+    private void buildEditor() {
+        editor.getChildren().clear();
+        if (draft == null || draft.name == null) draft = ctx.themeEngine.current().copy();
+
+        TextField name = new TextField(draft.name);
+        name.textProperty().addListener((o, a, b) -> { draft.name = b; });
+        VBox nameBox = new VBox(3, small("NAME"), name);
+
+        GridPane colors = new GridPane();
+        colors.setHgap(10);
+        colors.setVgap(8);
+        int row = 0;
+        colors.add(small("BACKGROUND"), 0, row);
+        colors.add(small("SURFACE"), 1, row);
+        row++;
+        colors.add(picker("bg", draft.bg, v -> draft.bg = v), 0, row);
+        colors.add(picker("surface", draft.surface, v -> draft.surface = v), 1, row);
+        row++;
+        colors.add(small("ACCENT"), 0, row);
+        colors.add(small("SECOND ACCENT"), 1, row);
+        row++;
+        colors.add(picker("accent", draft.accent, v -> draft.accent = v), 0, row);
+        colors.add(picker("accent2", draft.accent2, v -> draft.accent2 = v), 1, row);
+        row++;
+        colors.add(small("TEXT"), 0, row);
+        colors.add(small("BORDER"), 1, row);
+        row++;
+        colors.add(picker("text", draft.text, v -> draft.text = v), 0, row);
+        colors.add(picker("border", draft.border, v -> draft.border = v), 1, row);
+
+        ComboBox<String> fonts = new ComboBox<>();
+        fonts.getItems().addAll(Font.getFamilies());
+        fonts.setValue(draft.fontFamily);
+        fonts.setPrefWidth(200);
+        fonts.setOnAction(e -> { draft.fontFamily = fonts.getValue(); applyDraft(); });
+
+        Slider size = new Slider(10, 18, draft.fontSize);
+        size.setShowTickLabels(true);
+        size.setMajorTickUnit(2);
+        size.valueProperty().addListener((o, a, b) -> { draft.fontSize = b.doubleValue(); applyDraft(); });
+
+        Slider radius = new Slider(0, 26, draft.radius);
+        radius.valueProperty().addListener((o, a, b) -> { draft.radius = b.doubleValue(); applyDraft(); });
+
+        Slider glow = new Slider(0, 1, draft.glow);
+        glow.valueProperty().addListener((o, a, b) -> { draft.glow = b.doubleValue(); applyDraft(); });
+
+        Button applyNow = new Button("Apply to application");
+        applyNow.getStyleClass().add("primary-button");
+        applyNow.setOnAction(e -> {
+            ctx.themeEngine.apply(draft);
+            shell.refreshThemeChips(draft);
+            ctx.notifications.info("Theme applied", draft.name + " is now live across the whole application.");
+        });
+
+        Button save = new Button("Save as theme");
+        save.getStyleClass().add("ghost-button");
+        save.setOnAction(e -> {
+            if (draft.name == null || draft.name.isBlank()) draft.name = "My theme";
+            String base = draft.name.toLowerCase().replaceAll("[^a-z0-9]+", "-");
+            if (base.isBlank()) base = "theme";
+            draft.id = base + "-" + (System.currentTimeMillis() % 10000);
+            Themes.save(draft);
+            ctx.settings.set("ui.theme", draft.id);
+            ctx.settings.save();
+            ctx.themeEngine.apply(draft);
+            shell.refreshThemeChips(draft);
+            refreshGallery();
+            ctx.notifications.success("Theme saved", draft.name + " saved to your theme library.");
+        });
+
+        Button export = new Button("Export");
+        export.getStyleClass().add("ghost-button");
+        export.setOnAction(e -> {
+            FileChooser fc = new FileChooser();
+            fc.setTitle("Export theme");
+            fc.setInitialFileName((draft.id == null ? "theme" : draft.id) + ".json");
+            fc.getExtensionFilters().add(new FileChooser.ExtensionFilter("Theme JSON", "*.json"));
+            File f = fc.showSaveDialog(shell.stage());
+            if (f == null) return;
+            try {
+                Files.write(f.toPath(), Themes.exportJson(draft).getBytes(StandardCharsets.UTF_8));
+                ctx.notifications.success("Theme exported", f.getAbsolutePath());
+            } catch (Exception ex) {
+                Log.error("theme export failed", ex);
+                ctx.notifications.error("Export failed", Log.describe(ex));
+            }
+        });
+
+        Button importBtn = new Button("Import");
+        importBtn.getStyleClass().add("ghost-button");
+        importBtn.setOnAction(e -> {
+            FileChooser fc = new FileChooser();
+            fc.setTitle("Import theme");
+            fc.getExtensionFilters().add(new FileChooser.ExtensionFilter("Theme JSON", "*.json"));
+            File f = fc.showOpenDialog(shell.stage());
+            if (f == null) return;
+            try {
+                Theme t = Themes.importFile(f.toPath());
+                draft = t.copy();
+                buildEditor();
+                refreshGallery();
+                ctx.notifications.success("Theme imported", t.name);
+            } catch (Exception ex) {
+                Log.error("theme import failed", ex);
+                ctx.notifications.error("Import failed", Log.describe(ex));
+            }
+        });
+
+        Button delete = new Button("Delete");
+        delete.getStyleClass().addAll("ghost-button", "danger-button");
+        delete.setOnAction(e -> {
+            if (Themes.isBuiltIn(draft.id)) {
+                ctx.notifications.warn("Built-in theme", "Built-in themes cannot be deleted.");
+                return;
+            }
+            Themes.delete(draft.id);
+            refreshGallery();
+            ctx.notifications.info("Theme deleted", draft.name);
+        });
+
+        HBox actions = new HBox(6, applyNow, save);
+        HBox actions2 = new HBox(6, export, importBtn, delete);
+        VBox sliders = new VBox(6, small("FONT FAMILY"), fonts, small("FONT SIZE"), size, small("CORNER RADIUS"), radius, small("GLOW STRENGTH"), glow);
+
+        editor.getChildren().addAll(nameBox, colors, sliders, actions, actions2);
+    }
+
+    private void applyDraft() {
+        ctx.themeEngine.apply(draft);
+        shell.refreshThemeChips(draft);
+    }
+
+    private static Label small(String s) {
+        Label l = new Label(s);
+        l.getStyleClass().add("card-title");
+        return l;
+    }
+
+    private static String toHex(Color c) {
+        return String.format("#%02X%02X%02X", (int) Math.round(c.getRed() * 255), (int) Math.round(c.getGreen() * 255), (int) Math.round(c.getBlue() * 255));
+    }
+}

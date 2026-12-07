@@ -1,0 +1,160 @@
+package com.dsx.ui.views;
+
+import com.dsx.core.PlatformInfo;
+import com.dsx.ui.AppContext;
+import com.dsx.ui.View;
+import com.dsx.ui.components.Card;
+import javafx.geometry.Insets;
+import javafx.scene.Node;
+import javafx.scene.control.Label;
+import javafx.scene.control.ScrollPane;
+import javafx.scene.layout.*;
+import oshi.SystemInfo;
+import oshi.hardware.*;
+import oshi.software.os.OSFileStore;
+import oshi.software.os.OperatingSystem;
+
+import java.util.Locale;
+
+/** Hardware and OS information centre. Unavailable values say so instead of showing a placeholder number. */
+public final class SystemView implements View {
+    private final AppContext ctx;
+    private final ScrollPane root = new ScrollPane();
+    private final VBox content = new VBox(14);
+    private boolean built;
+
+    public SystemView(AppContext ctx) {
+        this.ctx = ctx;
+        root.setFitToWidth(true);
+        content.setPadding(new Insets(18, 20, 26, 20));
+        root.setContent(content);
+    }
+
+    @Override public String id() { return "system"; }
+    @Override public String title() { return "System Info"; }
+    @Override public Node node() { return root; }
+
+    @Override
+    public void onShow() { if (!built) { built = true; build(); } }
+
+    private void build() {
+        VBox titles = new VBox(2);
+        Label t = new Label("System information");
+        t.getStyleClass().add("section-title");
+        Label sub = new Label("Read from the operating system through OSHI. Anything the OS does not expose is marked unavailable.");
+        sub.getStyleClass().add("section-sub");
+        titles.getChildren().addAll(t, sub);
+        content.getChildren().add(titles);
+
+        SystemInfo si = new SystemInfo();
+        HardwareAbstractionLayer hal = si.getHardware();
+        OperatingSystem os = si.getOperatingSystem();
+
+        Card osCard = new Card("OPERATING SYSTEM").withAccentBar();
+        VBox osBox = new VBox(4);
+        row(osBox, "Name", PlatformInfo.OS_NAME + " " + PlatformInfo.OS_VERSION);
+        row(osBox, "Architecture", PlatformInfo.OS_ARCH);
+        row(osBox, "Reported by OSHI", os.toString() + " " + os.getVersionInfo().getVersion());
+        row(osBox, "Kernel / build", os.getVersionInfo().getBuildNumber());
+        row(osBox, "Uptime", (os.getSystemUptime() / 3600) + " hours");
+        row(osBox, "Processes", String.valueOf(os.getProcessCount()) + " (" + os.getThreadCount() + " threads)");
+        row(osBox, "Java runtime", PlatformInfo.JAVA_VERSION + " (" + PlatformInfo.JAVA_VENDOR + ")");
+        row(osBox, "Java home", System.getProperty("java.home"));
+        osCard.setBody(osBox);
+        content.getChildren().add(osCard);
+
+        Card cpuCard = new Card("PROCESSOR").withAccentBar();
+        VBox cpuBox = new VBox(4);
+        CentralProcessor cpu = hal.getProcessor();
+        row(cpuBox, "Model", cpu.getProcessorIdentifier().getName());
+        row(cpuBox, "Physical cores", String.valueOf(cpu.getPhysicalProcessorCount()));
+        row(cpuBox, "Logical threads", String.valueOf(cpu.getLogicalProcessorCount()));
+        row(cpuBox, "Base frequency", String.format(Locale.ROOT, "%.2f GHz", cpu.getProcessorIdentifier().getVendorFreq() / 1e9));
+        row(cpuBox, "64-bit", String.valueOf(cpu.getProcessorIdentifier().isCpu64bit()));
+        cpuCard.setBody(cpuBox);
+        content.getChildren().add(cpuCard);
+
+        Card memCard = new Card("MEMORY").withAccentBar();
+        VBox memBox = new VBox(4);
+        GlobalMemory mem = hal.getMemory();
+        row(memBox, "Total", gb(mem.getTotal()));
+        row(memBox, "Available", gb(mem.getAvailable()));
+        row(memBox, "Page size", mem.getPageSize() + " bytes");
+        row(memBox, "Physical modules", hal.getMemory().getPhysicalMemory().size() + " reported");
+        memCard.setBody(memBox);
+        content.getChildren().add(memCard);
+
+        Card gpuCard = new Card("GRAPHICS").withAccentBar();
+        VBox gpuBox = new VBox(4);
+        if (hal.getGraphicsCards().isEmpty()) {
+            row(gpuBox, "Adapter", "Not reported by the operating system");
+        } else {
+            for (GraphicsCard g : hal.getGraphicsCards()) {
+                row(gpuBox, g.getName(), (g.getVRam() > 0 ? (g.getVRam() / (1024 * 1024)) + " MB VRAM" : "VRAM not reported") + " / " + g.getVendor());
+            }
+        }
+        row(gpuBox, "GPU load", "Not exposed by any portable API; this build does not invent it");
+        gpuCard.setBody(gpuBox);
+        content.getChildren().add(gpuCard);
+
+        Card diskCard = new Card("STORAGE").withAccentBar();
+        VBox diskBox = new VBox(4);
+        for (OSFileStore fs : os.getFileSystem().getFileStores()) {
+            if (fs.getTotalSpace() <= 0) continue;
+            row(diskBox, fs.getMount() + "  " + fs.getName(),
+                    gb(fs.getTotalSpace() - fs.getUsableSpace()) + " used of " + gb(fs.getTotalSpace()) + " (" + fs.getType() + ")");
+        }
+        diskCard.setBody(diskBox);
+        content.getChildren().add(diskCard);
+
+        Card netCard = new Card("NETWORK ADAPTERS").withAccentBar();
+        VBox netBox = new VBox(4);
+        for (NetworkIF nif : hal.getNetworkIFs()) {
+            nif.updateAttributes();
+            row(netBox, nif.getName() + (nif.getIfAlias() != null && !nif.getIfAlias().isBlank() ? " (" + nif.getIfAlias() + ")" : ""),
+                    nif.getIPv4addr().length > 0 ? nif.getIPv4addr()[0] : "no IPv4 address");
+        }
+        netCard.setBody(netBox);
+        content.getChildren().add(netCard);
+
+        Card sensorsCard = new Card("SENSORS AND DISPLAYS").withAccentBar();
+        VBox sensorBox = new VBox(4);
+        Sensors sensors = hal.getSensors();
+        double temp = sensors.getCpuTemperature();
+        row(sensorBox, "CPU temperature", temp > 1 ? String.format(Locale.ROOT, "%.1f C", temp) : "Unavailable on this machine");
+        row(sensorBox, "Fan speeds", sensors.getFanSpeeds().length == 0 ? "Unavailable" : String.valueOf(sensors.getFanSpeeds()[0]));
+        row(sensorBox, "CPU voltage", sensors.getCpuVoltage() > 0 ? String.format(Locale.ROOT, "%.3f V", sensors.getCpuVoltage()) : "Unavailable");
+        try {
+            java.util.List<Display> displays = hal.getDisplays();
+            if (displays == null || displays.isEmpty()) row(sensorBox, "Displays", "Not reported");
+            else for (Display d : displays) row(sensorBox, "Display", d.toString());
+        } catch (Exception e) {
+            row(sensorBox, "Displays", "Not reported by this platform");
+        }
+        sensorsCard.setBody(sensorBox);
+        content.getChildren().add(sensorsCard);
+
+        Card capCard = new Card("PLATFORM CAPABILITIES").withAccentBar();
+        VBox capBox = new VBox(4);
+        PlatformInfo.all().forEach((k, v) -> row(capBox, k, PlatformInfo.label(v) + " - " + PlatformInfo.note(k)));
+        capCard.setBody(capBox);
+        content.getChildren().add(capCard);
+    }
+
+    private void row(VBox box, String key, String value) {
+        HBox row = new HBox(10);
+        Label k = new Label(key);
+        k.getStyleClass().add("metric-note");
+        k.setMinWidth(190);
+        k.setMaxWidth(190);
+        Label v = new Label(value == null || value.isBlank() ? "Unavailable" : value);
+        v.getStyleClass().add("metric-note");
+        v.setStyle("-fx-text-fill: -dsx-text;");
+        v.setWrapText(true);
+        HBox.setHgrow(v, Priority.ALWAYS);
+        row.getChildren().addAll(k, v);
+        box.getChildren().add(row);
+    }
+
+    private static String gb(long bytes) { return String.format(Locale.ROOT, "%.2f GB", bytes / (1024.0 * 1024 * 1024)); }
+}

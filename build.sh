@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# Builds the application jar. Requires JDK 17 (javac) and the JavaFX 17 jars.
+set -e
+cd "$(dirname "$0")"
+JH="${JH:-$HOME/jdk/jdk-17.0.21.1+2}"
+JFX="${JFX:-$HOME/jfx}"
+LIBS="${LIBS:-$HOME/libs}"
+FXCP=$(ls "$JFX"/javafx-*-17.0.13-linux.jar | tr '\n' ':')
+CP="$FXCP$(ls "$LIBS"/*.jar | tr '\n' ':')"
+rm -rf build/classes && mkdir -p build/classes
+find app/src/main/java -name '*.java' > build/sources.txt
+"$JH/bin/javac" --release 17 -encoding UTF-8 -cp "$CP" -d build/classes @build/sources.txt
+cp -r app/resources/* build/classes/
+mkdir -p build/classes/META-INF
+"$JH/bin/jar" --create --file build/desktop-studio-x.jar --main-class com.dsx.ui.Main -C build/classes .
+echo "built build/desktop-studio-x.jar"
