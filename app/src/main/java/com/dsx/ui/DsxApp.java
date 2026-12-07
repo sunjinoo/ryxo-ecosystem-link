@@ -91,6 +91,11 @@ public final class DsxApp extends Application {
 
         ctx.metrics.start(settings.getInt("metrics.intervalMs", 1000));
         ctx.widgets.openAll();
+        javafx.animation.Timeline automationTick = new javafx.animation.Timeline(
+                new javafx.animation.KeyFrame(javafx.util.Duration.seconds(15), e -> ctx.automation.tick()));
+        automationTick.setCycleCount(javafx.animation.Timeline.INDEFINITE);
+        automationTick.play();
+        Log.info("automation engine started, " + ctx.automation.rules().size() + " rules");
         ctx.notifications.success("Application started", "Running on " + PlatformInfo.describe());
 
         if (settings.getBool("ui.safeMode", false)) {

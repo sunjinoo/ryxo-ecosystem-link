@@ -5,6 +5,7 @@ import com.dsx.metrics.MetricsService;
 import com.dsx.theme.ThemeEngine;
 import com.dsx.widgets.WidgetHost;
 import com.dsx.gaming.GamingMode;
+import com.dsx.automation.AutomationEngine;
 
 /** Single wiring point for the application's services. */
 public final class AppContext {
@@ -16,6 +17,7 @@ public final class AppContext {
     public final Notifications notifications;
     public final WidgetHost widgets;
     public final GamingMode gaming;
+    public final AutomationEngine automation;
 
     public AppContext(Settings settings) {
         this.settings = settings;
@@ -24,6 +26,7 @@ public final class AppContext {
         this.notifications = new Notifications();
         this.widgets = new WidgetHost(this);
         this.gaming = new GamingMode(settings, notifications);
+        this.automation = new AutomationEngine(settings, themeEngine, widgets, this.gaming);
     }
 
     public static void install(AppContext ctx) { instance = ctx; }

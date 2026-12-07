@@ -1,10 +1,257 @@
 package com.dsx.ui.views;
 
+import com.dsx.automation.Rule;
+import com.dsx.theme.Themes;
 import com.dsx.ui.AppContext;
 import com.dsx.ui.Shell;
+import com.dsx.ui.View;
+import com.dsx.ui.components.Card;
+import javafx.geometry.Insets;
+import javafx.geometry.Pos;
+import javafx.scene.Node;
+import javafx.scene.control.*;
+import javafx.scene.layout.*;
 
-public final class AutomationView extends StubView {
+import java.util.List;
+
+/** Automation: built-in profiles, and rules that say in words exactly what they will change. */
+public final class AutomationView implements View {
+    private final AppContext ctx;
+    private final Shell shell;
+    private final ScrollPane root = new ScrollPane();
+    private final VBox content = new VBox(14);
+    private final VBox rulesBox = new VBox(6);
+    private boolean built;
+
+    private static final String[][] PROFILES = {
+            {"Gaming", "Reduced effects, quiet notifications"},
+            {"Work", "Stealth theme, effects on"},
+            {"Study", "Minimal theme, quiet notifications"},
+            {"Night", "Midnight theme, reduced effects"},
+            {"Performance", "Effects off, minimal animation"},
+            {"Battery Saving", "Effects off, fewer widgets"},
+            {"Custom", "Whatever you configure"}
+    };
+
     public AutomationView(AppContext ctx, Shell shell) {
-        super(ctx, shell, "automation", "Automation", "Profiles and rules - being built in phase 5.");
+        this.ctx = ctx;
+        this.shell = shell;
+        root.setFitToWidth(true);
+        content.setPadding(new Insets(18, 20, 26, 20));
+        root.setContent(content);
+    }
+
+    @Override public String id() { return "automation"; }
+    @Override public String title() { return "Automation"; }
+    @Override public Node node() { return root; }
+
+    @Override
+    public void onShow() {
+        if (!built) build();
+        refreshRules();
+    }
+
+    private void build() {
+        built = true;
+        VBox titles = new VBox(2);
+        Label t = new Label("Automation and profiles");
+        t.getStyleClass().add("section-title");
+        Label sub = new Label("Rules run every 15 seconds while the application is open. Each rule says in words what it changes before you save it.");
+        sub.getStyleClass().add("section-sub");
+        sub.setWrapText(true);
+        titles.getChildren().addAll(t, sub);
+        content.getChildren().addAll(titles, profilesCard(), rulesCard(), triggerCard());
+    }
+
+    private Card profilesCard() {
+        Card c = new Card("BUILT-IN PROFILES").withAccentBar();
+        FlowPane pane = new FlowPane(10, 10);
+        for (String[] p : PROFILES) {
+            VBox box = new VBox(4);
+            Label name = new Label(p[0]);
+            name.getStyleClass().add("metric-small");
+            Label desc = new Label(p[1]);
+            desc.getStyleClass().add("metric-note");
+            desc.setWrapText(true);
+            desc.setMaxWidth(210);
+            Button use = new Button("Apply");
+            use.getStyleClass().add("ghost-button");
+            use.setDisable("Custom".equals(p[0]));
+            use.setOnAction(e -> applyProfile(p[0]));
+            box.getChildren().addAll(name, desc, use);
+            box.getStyleClass().add("hero");
+            box.setPadding(new Insets(12));
+            box.setPrefWidth(240);
+            pane.getChildren().add(box);
+        }
+        c.setBody(pane);
+        return c;
+    }
+
+    private void applyProfile(String name) {
+        switch (name) {
+            case "Gaming": ctx.themeEngine.apply("gaming-red"); setEffects(true); break;
+            case "Work": ctx.themeEngine.apply("stealth-black"); setEffects(false); break;
+            case "Study": ctx.themeEngine.apply("minimal-professional"); break;
+            case "Night": ctx.themeEngine.apply("midnight-purple"); setEffects(true); break;
+            case "Performance": setEffects(true); break;
+            case "Battery Saving": setEffects(true); break;
+            default: break;
+        }
+        ctx.settings.set("ui.theme", ctx.themeEngine.current().id);
+        ctx.settings.save();
+        shell.refreshThemeChips(ctx.themeEngine.current());
+        ctx.notifications.success("Profile applied", name + " profile is active.");
+    }
+
+    private void setEffects(boolean reduce) {
+        ctx.themeEngine.setReduceEffects(reduce);
+        ctx.settings.set("ui.reduceEffects", reduce);
+    }
+
+    private Card rulesCard() {
+        Card c = new Card("RULES").withAccentBar();
+        Button add = new Button("New rule");
+        add.getStyleClass().add("primary-button");
+        add.setOnAction(e -> openEditor(null));
+        c.headerRight(add);
+        rulesBox.setFillWidth(true);
+        c.setBody(rulesBox);
+        return c;
+    }
+
+    private void refreshRules() {
+        rulesBox.getChildren().clear();
+        List<Rule> rules = ctx.automation.rules();
+        if (rules.isEmpty()) {
+            Label l = new Label("No rules yet. A rule is a trigger plus the settings it changes.");
+            l.getStyleClass().add("metric-note");
+            rulesBox.getChildren().add(l);
+            return;
+        }
+        for (Rule r : rules) {
+            HBox row = new HBox(10);
+            row.setAlignment(Pos.CENTER_LEFT);
+            CheckBox on = new CheckBox();
+            on.setSelected(r.enabled);
+            on.setOnAction(e -> { r.enabled = on.isSelected(); ctx.automation.save(); });
+            VBox text = new VBox(2);
+            Label name = new Label(r.name);
+            name.getStyleClass().add("metric-small");
+            name.setStyle("-fx-font-size:12.5px;");
+            Label explain = new Label(r.explain());
+            explain.getStyleClass().add("metric-note");
+            explain.setWrapText(true);
+            text.getChildren().addAll(name, explain);
+            HBox.setHgrow(text, Priority.ALWAYS);
+            Button edit = new Button("Edit");
+            edit.getStyleClass().add("ghost-button");
+            edit.setOnAction(e -> openEditor(r));
+            Button del = new Button("Delete");
+            del.getStyleClass().addAll("ghost-button", "danger-button");
+            del.setOnAction(e -> { ctx.automation.remove(r); refreshRules(); });
+            row.getChildren().addAll(on, text, edit, del);
+            rulesBox.getChildren().add(row);
+        }
+    }
+
+    private void openEditor(Rule existing) {
+        Rule r = existing == null ? new Rule() : existing;
+        Dialog<Boolean> d = new Dialog<>();
+        d.setTitle(existing == null ? "New automation rule" : "Edit rule");
+        d.initOwner(shell.stage());
+
+        TextField name = new TextField(r.name);
+        ComboBox<String> trigger = new ComboBox<>();
+        trigger.getItems().addAll("TIME_OF_DAY", "APP_LAUNCHED", "GAME_DETECTED", "FULLSCREEN");
+        trigger.setValue(r.trigger);
+        TextField time = new TextField(r.triggerValue);
+        time.setPromptText("HH:mm, e.g. 20:30");
+        TextField process = new TextField(r.triggerProcess);
+        process.setPromptText("process name, e.g. chrome");
+
+        ComboBox<String> theme = new ComboBox<>();
+        theme.getItems().add("");
+        for (com.dsx.theme.Theme t : Themes.all()) theme.getItems().add(t.id);
+        theme.setValue(r.actionTheme.isEmpty() ? "" : r.actionTheme);
+
+        ComboBox<String> effects = new ComboBox<>();
+        effects.getItems().addAll("leave effects alone", "reduce effects", "turn effects on");
+        effects.setValue(r.actionReduceEffects == null ? "leave effects alone" : (r.actionReduceEffects ? "reduce effects" : "turn effects on"));
+
+        ComboBox<String> widgets = new ComboBox<>();
+        widgets.getItems().addAll("leave widgets alone", "hide widgets", "show widgets");
+        widgets.setValue(r.actionHideWidgets == null ? "leave widgets alone" : (r.actionHideWidgets ? "hide widgets" : "show widgets"));
+
+        Label preview = new Label();
+        preview.getStyleClass().add("metric-note");
+        preview.setWrapText(true);
+
+        Runnable update = () -> {
+            r.name = name.getText().isBlank() ? "Untitled rule" : name.getText();
+            r.trigger = trigger.getValue();
+            r.triggerValue = time.getText().trim();
+            r.triggerProcess = process.getText().trim();
+            r.actionTheme = theme.getValue() == null ? "" : theme.getValue();
+            String ef = effects.getValue();
+            r.actionReduceEffects = ef.startsWith("leave") ? null : ef.startsWith("reduce");
+            String wf = widgets.getValue();
+            r.actionHideWidgets = wf.startsWith("leave") ? null : wf.startsWith("hide");
+            preview.setText("This rule will: " + r.explain());
+        };
+        name.textProperty().addListener((o, a, b) -> update.run());
+        trigger.setOnAction(e -> update.run());
+        time.textProperty().addListener((o, a, b) -> update.run());
+        process.textProperty().addListener((o, a, b) -> update.run());
+        theme.setOnAction(e -> update.run());
+        effects.setOnAction(e -> update.run());
+        widgets.setOnAction(e -> update.run());
+        update.run();
+
+        GridPane grid = new GridPane();
+        grid.setHgap(10);
+        grid.setVgap(8);
+        grid.setPadding(new Insets(16));
+        int row = 0;
+        grid.add(new Label("Name"), 0, row); grid.add(name, 1, row++);
+        grid.add(new Label("Trigger"), 0, row); grid.add(trigger, 1, row++);
+        grid.add(new Label("Time (HH:mm)"), 0, row); grid.add(time, 1, row++);
+        grid.add(new Label("Process"), 0, row); grid.add(process, 1, row++);
+        grid.add(new Label("Theme"), 0, row); grid.add(theme, 1, row++);
+        grid.add(new Label("Effects"), 0, row); grid.add(effects, 1, row++);
+        grid.add(new Label("Widgets"), 0, row); grid.add(widgets, 1, row++);
+        grid.add(preview, 0, row, 2, 1);
+
+        d.getDialogPane().setContent(grid);
+        d.getDialogPane().getButtonTypes().addAll(ButtonType.CANCEL, ButtonType.OK);
+        if (root.getScene() != null) d.getDialogPane().getStylesheets().addAll(root.getScene().getStylesheets());
+        d.setResultConverter(bt -> bt == ButtonType.OK);
+        d.showAndWait().ifPresent(ok -> {
+            if (!ok) return;
+            if (existing == null) ctx.automation.add(r);
+            else ctx.automation.save();
+            refreshRules();
+            ctx.notifications.info("Rule saved", r.explain());
+        });
+    }
+
+    private Card triggerCard() {
+        Card c = new Card("TRIGGERS THIS BUILD SUPPORTS").withAccentBar();
+        VBox box = new VBox(5);
+        String[][] rows = {
+                {"Time of day", "fully supported - checked every 15 seconds"},
+                {"Application launched", "supported where the OS reports a foreground process"},
+                {"Game detected", "depends on gaming mode detection, see that page"},
+                {"Fullscreen application", "Windows only in this build"},
+                {"System state changes", "not implemented - no rule fires on it, and it is listed here rather than offered in the editor"}
+        };
+        for (String[] r : rows) {
+            Label l = new Label(r[0] + " - " + r[1]);
+            l.getStyleClass().add("metric-note");
+            l.setWrapText(true);
+            box.getChildren().add(l);
+        }
+        c.setBody(box);
+        return c;
     }
 }
