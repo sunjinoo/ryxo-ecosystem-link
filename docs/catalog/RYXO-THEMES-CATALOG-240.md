@@ -875,7 +875,7 @@ Design a retro CRT-monitor-inspired desktop with curved display aesthetics and s
 
 Build a luxurious vintage desktop inspired by classic architecture and old cinema aesthetics. Use gold, cream, and deep brown. Include a classic clock, calendar, and elegant dock.
 
-198. Retro Future — المستقبل القديم
+198. Retro Future — المستقبل الريترو
 
 Create a retro-futuristic environment imagining how the future was once envisioned. Use cream, orange, steel, and teal. Include analog-style meters, digital clock, and futuristic shortcuts.
 

@@ -70,6 +70,11 @@ public final class AppSkin {
                 .append(bgAlt).append("; }\n");
         b.append(".scroll-pane { -fx-background: ").append(bgAlt).append("; }\n");
         b.append(".label { -fx-text-fill: ").append(text).append("; }\n");
+        // the hero panel is drawn by the theme as a gradient; the skin owns it inside the window so a dark
+        // desktop theme cannot leave dark text on a dark panel in a light skin
+        b.append(".hero, .hero-glow { -fx-background-color: ").append(alpha(surfaceAlt, dark ? 0.9 : 1.0))
+                .append("; -fx-background-radius: ").append(num(radius + 2)).append("px; }\n");
+        b.append(".hero .label, .hero .metric-value { -fx-text-fill: ").append(text).append("; }\n");
         b.append(".nav-rail { -fx-background-color: ").append(surface).append("; -fx-border-color: ").append(soft(border)).append("; }\n");
         b.append(".topbar { -fx-background-color: ").append(alpha(surfaceAlt, dark ? 0.85 : 0.95)).append("; }\n");
         b.append(".nav-btn { -fx-background-radius: ").append(num(radius)).append("px; -fx-border-radius: ")
