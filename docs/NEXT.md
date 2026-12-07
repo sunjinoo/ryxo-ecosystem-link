@@ -49,3 +49,19 @@ unverified, the stack stays Java 17 + JavaFX, the site is not touched from this 
 ## Queued for the next rebuild (freeze in place until he has run the Windows build)
 - Verification markers removed from the interface and from the Windows README (PlatformInfo notes, README section). Source is done; the published package still carries the old wording.
 - Everything else waits for his report: fix the batch of real defects in one rebuild, not one at a time.
+
+## Landed 2026-12-08 (naming split and compose)
+- Naming split is in: "theme" means an entry that changes every part. A single-part entry is labelled by the part
+  it changes (badge, own page, filter), in Arabic and English. Library count line says entries, not skins.
+- Compose from parts is in: base theme plus one entry per part, saved under the user's name, listed with a
+  COMPOSED badge, applied as one, persisted across restarts (`Theme.parts`, `ThemeEngine.applyComposite`).
+- Library counts: 312 full themes, 312 for each of six parts, 2184 entries plus 14 built-in themes.
+- Parts with a surface today: taskbar (.nav-rail), clock and status bar (.topbar), window frames (.card).
+  Parts without a surface yet, which say so instead of applying: file lists, open apps, lock screen.
+
+## Next piece: the parts he named that do not exist yet
+Folders, the desktop area, the start menu, icon shapes, and the taskbar moved to the bottom. Each needs a real
+surface in this application's own interface before entries behind it can be generated; generating 300 entries
+per part that cannot change anything is not acceptable. Order: taskbar at the bottom (layout change in Shell),
+then icon shapes (chip and badge geometry), then the start menu, then folders, then the desktop area. Each part
+arrives with 312 entries, generated descriptions, its own preview and its own page, and a note in this file.
