@@ -148,7 +148,10 @@ public final class ThemesView implements View {
         // measures its lines against the wrong edge and spills out of the card
         javafx.scene.text.Text desc = new javafx.scene.text.Text(SkinText.fit(SkinText.describe(th), 34, 3));
         desc.getStyleClass().add("card-desc");
-        desc.setTextAlignment(javafx.scene.text.TextAlignment.RIGHT);
+        // one left edge per description: the text follows the reading direction of the interface,
+        // so an English card is flush left and an Arabic card is flush right
+        desc.setTextAlignment(com.dsx.i18n.I18n.rtl()
+                ? javafx.scene.text.TextAlignment.RIGHT : javafx.scene.text.TextAlignment.LEFT);
 
         HBox sw = new HBox(4);
         for (String hex : new String[]{th.bg, th.surface, th.accent, th.accent2, th.text}) {

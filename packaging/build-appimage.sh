@@ -45,7 +45,7 @@ StartupWMClass=com.dsx.ui.Main
 DESK
 cp "$DIR/ryxo.desktop" "$DIR/usr/share/applications/"
 
-cp "${ICON:-/downloads/dsx-assets/dsx-icons/dsx-256.png}" "$DIR/ryxo.png"
+cp "${ICON:-/downloads/ryxo-brand/ryxo-brand/png/icon-256.png}" "$DIR/ryxo.png"
 cp "$DIR/ryxo.png" "$DIR/usr/share/icons/hicolor/256x256/apps/ryxo.png"
 cp "$DIR/ryxo.png" "$DIR/.DirIcon"
 cp "$ROOT/THIRD-PARTY-NOTICES.txt" "$DIR/THIRD-PARTY-NOTICES.txt"
