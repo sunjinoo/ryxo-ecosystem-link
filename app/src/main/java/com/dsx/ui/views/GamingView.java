@@ -1,5 +1,7 @@
 package com.dsx.ui.views;
 
+import com.dsx.i18n.T;
+
 import com.dsx.core.Log;
 import com.dsx.core.PlatformInfo;
 import com.dsx.gaming.GameDetector;
@@ -26,8 +28,8 @@ public final class GamingView implements View {
     private final Shell shell;
     private final ScrollPane root = new ScrollPane();
     private final VBox content = new VBox(14);
-    private final Label detectionLabel = new Label("-");
-    private final Label modeLabel = new Label("Off");
+    private final Label detectionLabel = new Label(T.t("-"));
+    private final Label modeLabel = new Label(T.t("Off"));
     private final VBox appList = new VBox(6);
     private final VBox whitelistBox = new VBox(4);
     private Timeline poll;
@@ -64,9 +66,9 @@ public final class GamingView implements View {
     private void build() {
         built = true;
         VBox titles = new VBox(2);
-        Label t = new Label("Gaming mode");
+        Label t = new Label(T.t("Gaming mode"));
         t.getStyleClass().add("section-title");
-        Label sub = new Label("Detects a fullscreen game where the operating system allows it, applies your profile, and restores everything when it ends.");
+        Label sub = new Label(T.t("Detects a fullscreen game where the operating system allows it, applies your profile, and restores everything when it ends."));
         sub.getStyleClass().add("section-sub");
         sub.setWrapText(true);
         titles.getChildren().addAll(t, sub);
@@ -74,12 +76,12 @@ public final class GamingView implements View {
     }
 
     private Card statusCard() {
-        Card c = new Card("STATUS AND DETECTION").withAccentBar();
+        Card c = new Card(T.t("STATUS AND DETECTION")).withAccentBar();
         modeLabel.getStyleClass().add("metric-value");
         detectionLabel.getStyleClass().add("metric-note");
         detectionLabel.setWrapText(true);
 
-        ToggleButton manual = new ToggleButton("Activate gaming mode");
+        ToggleButton manual = new ToggleButton(T.t("Activate gaming mode"));
         manual.getStyleClass().add("primary-button");
         manual.setOnAction(e -> {
             if (ctx.gaming.active()) ctx.gaming.deactivate("turned off manually");
@@ -88,7 +90,7 @@ public final class GamingView implements View {
             manual.setSelected(ctx.gaming.active());
         });
 
-        CheckBox auto = new CheckBox("Detect automatically (checks every 4 seconds while this page is open)");
+        CheckBox auto = new CheckBox(T.t("Detect automatically (checks every 4 seconds while this page is open)"));
         auto.setSelected(ctx.settings.getBool("gaming.autoDetect", false));
         auto.setOnAction(e -> {
             ctx.settings.set("gaming.autoDetect", auto.isSelected());
@@ -97,12 +99,13 @@ public final class GamingView implements View {
                     auto.isSelected() ? "A fullscreen game starts gaming mode." : "Gaming mode is manual only.");
         });
 
-        Label cap = new Label("Detection support: " + PlatformInfo.label(PlatformInfo.capability("fullscreen.detect"))
-                + " - " + PlatformInfo.note("fullscreen.detect"));
+        Label cap = new Label(T.fmt("Detection support: {0} - {1}",
+                T.t(PlatformInfo.label(PlatformInfo.capability("fullscreen.detect"))),
+                T.t(PlatformInfo.note("fullscreen.detect"))));
         cap.getStyleClass().add("metric-note");
         cap.setWrapText(true);
 
-        Button refresh = new Button("Check now");
+        Button refresh = new Button(T.t("Check now"));
         refresh.getStyleClass().add("ghost-button");
         refresh.setOnAction(e -> refreshDetection());
 
@@ -112,21 +115,20 @@ public final class GamingView implements View {
     }
 
     private Card profileCard() {
-        Card c = new Card("PROFILE APPLIED IN GAMING MODE").withAccentBar();
-        CheckBox effects = new CheckBox("Reduce visual effects and pause this app's animations");
+        Card c = new Card(T.t("PROFILE APPLIED IN GAMING MODE")).withAccentBar();
+        CheckBox effects = new CheckBox(T.t("Reduce visual effects and pause this app's animations"));
         effects.setSelected(ctx.settings.getBool("gaming.profile.reduceEffects", true));
         effects.setOnAction(e -> { ctx.settings.set("gaming.profile.reduceEffects", effects.isSelected()); ctx.settings.save(); });
 
-        CheckBox hideWidgets = new CheckBox("Hide desktop widgets so they cannot overlap the game");
+        CheckBox hideWidgets = new CheckBox(T.t("Hide desktop widgets so they cannot overlap the game"));
         hideWidgets.setSelected(ctx.settings.getBool("gaming.profile.hideWidgets", true));
         hideWidgets.setOnAction(e -> { ctx.settings.set("gaming.profile.hideWidgets", hideWidgets.isSelected()); ctx.settings.save(); });
 
-        CheckBox notify = new CheckBox("Stay quiet: suppress this app's own notifications");
+        CheckBox notify = new CheckBox(T.t("Stay quiet: suppress this app's own notifications"));
         notify.setSelected(ctx.settings.getBool("gaming.profile.quiet", true));
         notify.setOnAction(e -> { ctx.settings.set("gaming.profile.quiet", notify.isSelected()); ctx.settings.save(); });
 
-        Label note = new Label("No frame-rate promises. This build measures CPU and memory before and after the mode changes, "
-                + "not frames per second, because it cannot hook a game's renderer.");
+        Label note = new Label(T.t("No frame-rate promises. This build measures CPU and memory before and after the mode changes, not frames per second, because it cannot hook a game's renderer."));
         note.getStyleClass().add("metric-note");
         note.setWrapText(true);
 
@@ -135,17 +137,16 @@ public final class GamingView implements View {
     }
 
     private Card appsCard() {
-        Card c = new Card("APPLICATIONS TO CLOSE WHEN A GAME STARTS").withAccentBar();
-        Label note = new Label("Pick from running applications. Closing is graceful and always asks first. "
-                + "System, security, driver, audio, input and accessibility processes are refused, and anti-cheat is never touched.");
+        Card c = new Card(T.t("APPLICATIONS TO CLOSE WHEN A GAME STARTS")).withAccentBar();
+        Label note = new Label(T.t("Pick from running applications. Closing is graceful and always asks first. System, security, driver, audio, input and accessibility processes are refused, and anti-cheat is never touched."));
         note.getStyleClass().add("metric-note");
         note.setWrapText(true);
 
-        Button refresh = new Button("Refresh running applications");
+        Button refresh = new Button(T.t("Refresh running applications"));
         refresh.getStyleClass().add("ghost-button");
         refresh.setOnAction(e -> refreshApps());
 
-        Label chosenLabel = new Label("Chosen:");
+        Label chosenLabel = new Label(T.t("Chosen:"));
         chosenLabel.getStyleClass().add("card-title");
 
         c.setBody(new VBox(8, note, new HBox(8, refresh), appList, chosenLabel, whitelistBox));
@@ -157,7 +158,7 @@ public final class GamingView implements View {
         appList.getChildren().clear();
         List<GamingMode.AppInfo> apps = ctx.gaming.closableProcesses();
         if (apps.isEmpty()) {
-            Label l = new Label("No closable applications found.");
+            Label l = new Label(T.t("No closable applications found."));
             l.getStyleClass().add("metric-note");
             appList.getChildren().add(l);
             return;
@@ -186,7 +187,7 @@ public final class GamingView implements View {
         whitelistBox.getChildren().clear();
         List<String> wl = ctx.gaming.whitelist();
         if (wl.isEmpty()) {
-            Label l = new Label("Nothing chosen yet.");
+            Label l = new Label(T.t("Nothing chosen yet."));
             l.getStyleClass().add("metric-note");
             whitelistBox.getChildren().add(l);
             return;
@@ -197,7 +198,7 @@ public final class GamingView implements View {
             Label l = new Label(name);
             l.getStyleClass().add("metric-note");
             l.setMinWidth(200);
-            Button closeNow = new Button("Close now (asks first)");
+            Button closeNow = new Button(T.t("Close now (asks first)"));
             closeNow.getStyleClass().add("ghost-button");
             closeNow.setOnAction(e -> {
                 Alert a = new Alert(Alert.AlertType.CONFIRMATION,
@@ -219,7 +220,7 @@ public final class GamingView implements View {
                     else ctx.notifications.error("Not closed", report.toString());
                 });
             });
-            Button remove = new Button("Remove");
+            Button remove = new Button(T.t("Remove"));
             remove.getStyleClass().addAll("ghost-button", "danger-button");
             remove.setOnAction(e -> {
                 List<String> list = new ArrayList<>(ctx.gaming.whitelist());
@@ -233,7 +234,7 @@ public final class GamingView implements View {
     }
 
     private Card limitsCard() {
-        Card c = new Card("WHAT THIS MODE WILL NOT DO").withAccentBar();
+        Card c = new Card(T.t("WHAT THIS MODE WILL NOT DO")).withAccentBar();
         VBox box = new VBox(6);
         String[] limits = {
                 "Never terminates Windows system processes, antivirus, security software, drivers, audio services, input services or accessibility tools.",
@@ -244,7 +245,7 @@ public final class GamingView implements View {
                 "Reopens previously closed applications only if you ask it to; anything it cannot restore is reported."
         };
         for (String l : limits) {
-            Label label = new Label("- " + l);
+            Label label = new Label("- " + T.t(l));
             label.getStyleClass().add("metric-note");
             label.setWrapText(true);
             box.getChildren().add(label);
@@ -256,8 +257,9 @@ public final class GamingView implements View {
     private void refreshDetection() {
         try {
             GameDetector.Detection d = ctx.gaming.detect();
-            detectionLabel.setText((d.fullscreen ? "Fullscreen application detected: " : "Foreground application: ")
-                    + (d.process == null || d.process.isBlank() ? "none" : d.process) + " - " + d.note);
+            detectionLabel.setText(d.fullscreen
+                    ? T.fmt("Fullscreen application detected: {0} - {1}", d.process == null || d.process.isBlank() ? T.t("none") : d.process, d.note)
+                    : T.fmt("Foreground application: {0} - {1}", d.process == null || d.process.isBlank() ? T.t("none") : d.process, d.note));
             if (ctx.settings.getBool("gaming.autoDetect", false)) {
                 if (d.fullscreen && !ctx.gaming.active()) {
                     ctx.gaming.activate("fullscreen game detected", d.process);
@@ -274,6 +276,8 @@ public final class GamingView implements View {
     }
 
     private void refreshMode() {
-        modeLabel.setText(ctx.gaming.active() ? "Gaming mode: ON" + (ctx.gaming.activeGame().isBlank() ? "" : " (" + ctx.gaming.activeGame() + ")") : "Gaming mode: off");
+        modeLabel.setText(ctx.gaming.active()
+                ? T.t("Gaming mode: ON") + (ctx.gaming.activeGame().isBlank() ? "" : " (" + ctx.gaming.activeGame() + ")")
+                : T.t("Gaming mode: off"));
     }
 }

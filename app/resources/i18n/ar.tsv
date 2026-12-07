@@ -213,3 +213,66 @@ Fullscreen application	تطبيق بملء الشاشة
 Windows	ويندوز
 System state changes	تغيّرات حالة النظام
 not implemented - no rule fires on it, and it is listed here rather than offered in the editor	غير مُنفَّذ - لا قاعدة تعمل عليه، وهو مذكور هنا بدل عرضه في المحرر
+APPLICATIONS TO CLOSE WHEN A GAME STARTS	التطبيقات التي تُغلق عند بدء اللعبة
+Activate gaming mode	تفعيل وضع الألعاب
+Check now	فحص الآن
+Chosen:	المختار:
+Close now (asks first)	إغلاق الآن (يسأل أولاً)
+Detect automatically (checks every 4 seconds while this page is open)	اكتشاف تلقائي (يُفحص كل 4 ثوانٍ ما دامت هذه الصفحة مفتوحة)
+Detects a fullscreen game where the operating system allows it, applies your profile, and restores everything when it ends.	يكتشف لعبة بملء الشاشة حيث يسمح نظام التشغيل، ويطبّق ملفك الجاهز، ويعيد كل شيء عند انتهائها.
+Gaming mode	وضع الألعاب
+Hide desktop widgets so they cannot overlap the game	إخفاء ويدجت سطح المكتب حتى لا تتداخل مع اللعبة
+No closable applications found.	لا توجد تطبيقات قابلة للإغلاق.
+Nothing chosen yet.	لم يُختر شيء بعد.
+Off	متوقف
+PROFILE APPLIED IN GAMING MODE	الملف المطبَّق في وضع الألعاب
+Reduce visual effects and pause this app's animations	تقليل المؤثرات البصرية وإيقاف حركات هذا التطبيق
+Refresh running applications	تحديث التطبيقات قيد التشغيل
+STATUS AND DETECTION	الحالة والاكتشاف
+Stay quiet: suppress this app's own notifications	الهدوء: كتم إشعارات هذا التطبيق
+WHAT THIS MODE WILL NOT DO	ما لن يفعله هذا الوضع
+AI assistant	المساعد الذكي
+API KEY	مفتاح API
+CONVERSATION	المحادثة
+Ask about themes, the current counters, plugins, rules, widgets, or connecting a model...	اسأل عن الثيمات أو العدّادات الحالية أو الإضافات أو القواعد أو الويدجت أو ربط نموذج...
+Conversation history stays in memory for this session only; it is not written to disk.	سجل المحادثة يبقى في الذاكرة لهذه الجلسة فقط؛ ولا يُكتب على القرص.
+ENDPOINT	نقطة الاتصال
+MODEL	النموذج
+MODEL CONNECTION	اتصال النموذج
+Remove key	إزالة المفتاح
+START WITH	ابدأ بـ
+Save key	حفظ المفتاح
+Send	إرسال
+Stored in ai.key with owner-only permissions	يُحفظ في ai.key بأذونات المالك فقط
+Test connection	اختبار الاتصال
+WHAT THE PRESET CAN ANSWER	ما يمكن للإعداد المسبق أن يجيب عنه
+Application type	نوع التطبيق
+BUILD INFORMATION	معلومات البناء
+Build	البناء
+Copyright	حقوق النشر
+Data folder	مجلد البيانات
+Platform	المنصة
+Publisher	الناشر
+Runtime	بيئة التشغيل
+THIRD-PARTY NOTICES	إشعارات الأطراف الثالثة
+Version	الإصدار
+Detection support: {0} - {1}	دعم الاكتشاف: {0} - {1}
+No frame-rate promises. This build measures CPU and memory before and after the mode changes, not frames per second, because it cannot hook a game's renderer.	لا وعود بمعدل الإطارات. هذا الإصدار يقيس المعالج والذاكرة قبل تغيير الوضع وبعده، لا الإطارات في الثانية، لأنه لا يستطيع الوصول إلى مُصيِّر اللعبة.
+Pick from running applications. Closing is graceful and always asks first. System, security, driver, audio, input and accessibility processes are refused, and anti-cheat is never touched.	اختر من التطبيقات قيد التشغيل. الإغلاق لطيف ويسأل أولاً دائماً. تُرفض عمليات النظام والحماية والتعريفات والصوت والإدخال وإمكانية الوصول، ولا تُمس برامج مكافحة الغش أبداً.
+Fullscreen application detected: {0} - {1}	تطبيق بملء الشاشة: {0} - {1}
+Foreground application: {0} - {1}	التطبيق في المقدمة: {0} - {1}
+none	لا شيء
+Gaming mode: ON	وضع الألعاب: مفعّل
+Gaming mode: off	وضع الألعاب: متوقف
+Supported	مدعوم
+Unsupported	غير مدعوم
+X11 EWMH fullscreen state	حالة ملء الشاشة عبر X11 EWMH
+Java desktop application (JavaFX). Not a native Windows binary; see the compatibility matrix.	تطبيق سطح مكتب بـ Java (JavaFX). ليس برنامجاً أصلياً لويندوز؛ انظر مصفوفة التوافق.
+Never terminates Windows system processes, antivirus, security software, drivers, audio services, input services or accessibility tools.	لا يُنهي عمليات ويندوز أو برامج الحماية أو تعريفات الأجهزة أو خدمات الصوت أو الإدخال أو أدوات إمكانية الوصول.
+Never force-kills anything: a graceful close request only, and you confirm each one.	لا يُغلق أي شيء بالقوة: طلب إغلاق لطيف فقط، وأنت تؤكّد كل طلب.
+Never interferes with game anti-cheat systems.	لا يتداخل مع أنظمة مكافحة الغش في الألعاب.
+Never disables security software or Windows protections.	لا يُعطّل برامج الحماية أو وسائل حماية ويندوز.
+Does not claim frame-rate improvements: it cannot measure FPS without hooking the game.	لا يدّعي تحسين معدل الإطارات: لا يستطيع قياس الإطارات في الثانية دون الوصول إلى اللعبة.
+Reopens previously closed applications only if you ask it to; anything it cannot restore is reported.	يعيد فتح التطبيقات التي أُغلقت فقط إذا طلبت ذلك؛ وكل ما لا يستطيع استعادته يُبلَّغ عنه.
+Fully supported	مدعوم بالكامل
+Partially supported	مدعوم جزئياً

@@ -1,5 +1,7 @@
 package com.dsx.ui.views;
 
+import com.dsx.i18n.T;
+
 import com.dsx.ai.Assistant;
 import com.dsx.ui.AppContext;
 import com.dsx.ui.Shell;
@@ -28,7 +30,7 @@ public final class AssistantView implements View {
     private final VBox transcript = new VBox(10);
     private final ScrollPane transcriptScroll = new ScrollPane();
     private final TextArea input = new TextArea();
-    private final Button send = new Button("Send");
+    private final Button send = new Button(T.t("Send"));
     private final Label statusBadge = new Label();
     private final Label statusLine = new Label();
     private final Label keyState = new Label();
@@ -62,7 +64,7 @@ public final class AssistantView implements View {
         built = true;
 
         VBox titles = new VBox(2);
-        Label t = new Label("AI assistant");
+        Label t = new Label(T.t("AI assistant"));
         t.getStyleClass().add("section-title");
         Label sub = new Label("Design help for this app. Answers come either from a model endpoint you configure with your own key, "
                 + "or from the preset assistant built into this copy - the badge always says which.");
@@ -70,7 +72,7 @@ public final class AssistantView implements View {
         sub.setWrapText(true);
         titles.getChildren().addAll(t, sub);
 
-        Card chat = new Card("CONVERSATION").withAccentBar();
+        Card chat = new Card(T.t("CONVERSATION")).withAccentBar();
         statusBadge.getStyleClass().addAll("badge", "badge-warn");
         chat.headerRight(statusBadge);
 
@@ -83,7 +85,7 @@ public final class AssistantView implements View {
         VBox.setVgrow(transcriptScroll, Priority.ALWAYS);
         transcriptScroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
 
-        input.setPromptText("Ask about themes, the current counters, plugins, rules, widgets, or connecting a model...");
+        input.setPromptText(T.t("Ask about themes, the current counters, plugins, rules, widgets, or connecting a model..."));
         input.setWrapText(true);
         input.setPrefRowCount(2);
         input.setPrefHeight(62);
@@ -103,7 +105,7 @@ public final class AssistantView implements View {
         send.setMinWidth(96);
         send.setMinHeight(62);
 
-        Label startLbl = new Label("START WITH");
+        Label startLbl = new Label(T.t("START WITH"));
         startLbl.getStyleClass().add("eyebrow");
         javafx.scene.layout.GridPane grid = new javafx.scene.layout.GridPane();
         grid.setHgap(8);
@@ -125,7 +127,7 @@ public final class AssistantView implements View {
         grid.getColumnConstraints().addAll(c1, c2);
         starters.getChildren().addAll(startLbl, grid);
 
-        Label memoryNote = new Label("Conversation history stays in memory for this session only; it is not written to disk.");
+        Label memoryNote = new Label(T.t("Conversation history stays in memory for this session only; it is not written to disk."));
         memoryNote.getStyleClass().add("metric-note");
         memoryNote.setWrapText(true);
 
@@ -135,20 +137,20 @@ public final class AssistantView implements View {
         chat.setBody(chatBody);
 
         // ---- right column: connection + what it knows
-        Card conn = new Card("MODEL CONNECTION").withAccentBar();
+        Card conn = new Card(T.t("MODEL CONNECTION")).withAccentBar();
         keyState.getStyleClass().addAll("badge", "badge-warn");
 
-        Label endpointLbl = new Label("ENDPOINT");
+        Label endpointLbl = new Label(T.t("ENDPOINT"));
         endpointLbl.getStyleClass().add("eyebrow");
-        endpointField.setPromptText("https://api.openai.com/v1/chat/completions");
-        Label modelLbl = new Label("MODEL");
+        endpointField.setPromptText(T.t("https://api.openai.com/v1/chat/completions"));
+        Label modelLbl = new Label(T.t("MODEL"));
         modelLbl.getStyleClass().add("eyebrow");
-        modelField.setPromptText("gpt-4o-mini");
-        Label keyLbl = new Label("API KEY");
+        modelField.setPromptText(T.t("gpt-4o-mini"));
+        Label keyLbl = new Label(T.t("API KEY"));
         keyLbl.getStyleClass().add("eyebrow");
-        keyField.setPromptText("Stored in ai.key with owner-only permissions");
+        keyField.setPromptText(T.t("Stored in ai.key with owner-only permissions"));
 
-        Button saveKey = new Button("Save key");
+        Button saveKey = new Button(T.t("Save key"));
         saveKey.getStyleClass().add("primary-button");
         saveKey.setOnAction(e -> {
             String k = keyField.getText() == null ? "" : keyField.getText().trim();
@@ -165,10 +167,10 @@ public final class AssistantView implements View {
             }
             refreshStatus();
         });
-        Button test = new Button("Test connection");
+        Button test = new Button(T.t("Test connection"));
         test.getStyleClass().add("ghost-button");
         test.setOnAction(e -> testConnection());
-        Button removeKey = new Button("Remove key");
+        Button removeKey = new Button(T.t("Remove key"));
         removeKey.getStyleClass().add("danger-button");
         removeKey.setOnAction(e -> { assistant().clearKey(); refreshStatus(); });
 
@@ -184,7 +186,7 @@ public final class AssistantView implements View {
         VBox connBox = new VBox(6, keyState, endpointLbl, endpointField, modelLbl, modelField, keyLbl, keyField, connActions, keyHelp);
         conn.setBody(connBox);
 
-        Card knows = new Card("WHAT THE PRESET CAN ANSWER").withAccentBar();
+        Card knows = new Card(T.t("WHAT THE PRESET CAN ANSWER")).withAccentBar();
         VBox list = new VBox(5);
         for (String line : new String[]{
                 "Themes: which of the fourteen built-in themes fits the time of day, what the 416 bundled skins change, and what the editor does.",
@@ -234,7 +236,7 @@ public final class AssistantView implements View {
         keyState.getStyleClass().setAll("badge", configured ? "badge-ok" : "badge-warn");
         endpointField.setText(a.endpoint());
         modelField.setText(a.model());
-        statusLine.setText("");
+        statusLine.setText(T.t(""));
     }
 
     private void sendMessage() {

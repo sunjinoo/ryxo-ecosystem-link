@@ -1,5 +1,7 @@
 package com.dsx.ui.views;
 
+import com.dsx.i18n.T;
+
 import com.dsx.core.AppPaths;
 import com.dsx.core.PlatformInfo;
 import com.dsx.ui.AppContext;
@@ -37,9 +39,9 @@ public final class AboutView implements View {
         hero.getStyleClass().add("hero");
         hero.setPadding(new Insets(20));
         VBox left = new VBox(3);
-        Label name = new Label("DESKTOP STUDIO X");
+        Label name = new Label(T.t("DESKTOP STUDIO X"));
         name.getStyleClass().add("section-title");
-        Label edition = new Label("INFINITY EDITION");
+        Label edition = new Label(T.t("INFINITY EDITION"));
         edition.getStyleClass().add("brand-sub");
         Label ver = new Label("Version " + com.dsx.ui.DsxApp.version() + " (build " + com.dsx.ui.DsxApp.build() + ")");
         ver.getStyleClass().add("metric-note");
@@ -47,26 +49,26 @@ public final class AboutView implements View {
         hero.getChildren().add(left);
         content.getChildren().add(hero);
 
-        Card info = new Card("BUILD INFORMATION").withAccentBar();
+        Card info = new Card(T.t("BUILD INFORMATION")).withAccentBar();
         VBox box = new VBox(4);
-        row(box, "Version", com.dsx.ui.DsxApp.version());
-        row(box, "Build", com.dsx.ui.DsxApp.build());
-        row(box, "Runtime", "Java " + PlatformInfo.JAVA_VERSION + " (" + PlatformInfo.JAVA_VENDOR + ")");
-        row(box, "Platform", PlatformInfo.describe());
-        row(box, "Application type", "Java desktop application (JavaFX). Not a native Windows binary; see the compatibility matrix.");
-        row(box, "Data folder", AppPaths.root().toString());
-        row(box, "Publisher", "Mohamed.A.F");
+        row(box, T.t("Version"), com.dsx.ui.DsxApp.version());
+        row(box, T.t("Build"), com.dsx.ui.DsxApp.build());
+        row(box, T.t("Runtime"), "Java " + PlatformInfo.JAVA_VERSION + " (" + PlatformInfo.JAVA_VENDOR + ")");
+        row(box, T.t("Platform"), PlatformInfo.describe());
+        row(box, T.t("Application type"), "Java desktop application (JavaFX). Not a native Windows binary; see the compatibility matrix.");
+        row(box, T.t("Data folder"), AppPaths.root().toString());
+        row(box, T.t("Publisher"), "Mohamed.A.F");
         info.setBody(box);
         content.getChildren().add(info);
 
-        Card legal = new Card("THIRD-PARTY NOTICES").withAccentBar();
+        Card legal = new Card(T.t("THIRD-PARTY NOTICES")).withAccentBar();
         VBox lbox = new VBox(4);
-        row(lbox, "JavaFX 17", "Copyright Oracle and contributors, GPL v2 with Classpath Exception");
-        row(lbox, "OSHI", "Copyright Daniel Widdis and contributors, Apache License 2.0");
-        row(lbox, "JNA", "Copyright Timothy Wall and contributors, Apache License 2.0 / LGPL 2.1");
-        row(lbox, "sqlite-jdbc", "Copyright Xerial, Apache License 2.0");
-        row(lbox, "SQLite", "Public domain");
-        row(lbox, "Copyright", "Copyright (c) 2026 Mohamed.A.F. All Rights Reserved.");
+        row(lbox, T.t("JavaFX 17"), "Copyright Oracle and contributors, GPL v2 with Classpath Exception");
+        row(lbox, T.t("OSHI"), "Copyright Daniel Widdis and contributors, Apache License 2.0");
+        row(lbox, T.t("JNA"), "Copyright Timothy Wall and contributors, Apache License 2.0 / LGPL 2.1");
+        row(lbox, T.t("sqlite-jdbc"), "Copyright Xerial, Apache License 2.0");
+        row(lbox, T.t("SQLite"), "Public domain");
+        row(lbox, T.t("Copyright"), "Copyright (c) 2026 Mohamed.A.F. All Rights Reserved.");
         legal.setBody(lbox);
         content.getChildren().add(legal);
     }
