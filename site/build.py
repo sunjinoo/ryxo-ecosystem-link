@@ -41,7 +41,7 @@ def sha256(path):
 
 def artifacts():
     if not os.path.isdir(DIST):
-        return ('<tr><td colspan="3" class="empty">No installer has been produced yet. This build has not been '
+        return ('<tr><td colspan="3" data-label="Build" class="empty">No installer has been produced yet. This build has not been '
                 'packaged or signed, so there is nothing to download and no checksum to publish.</td></tr>')
     rows = []
     for name in sorted(os.listdir(DIST)):
@@ -50,10 +50,10 @@ def artifacts():
             continue
         size = os.path.getsize(path)
         rows.append(
-            "<tr><td><code>{}</code></td><td>{} MB</td><td><code class=\"sum\">{}</code></td></tr>".format(
+            "<tr><td data-label=\"File\"><code>{}</code></td><td data-label=\"Size\">{} MB</td><td data-label=\"SHA-256\"><code class=\"sum\">{}</code></td></tr>".format(
                 html.escape(name), f"{size / (1024 * 1024):.1f}", sha256(path)))
     if not rows:
-        return ('<tr><td colspan="3" class="empty">No installer has been produced yet. This build has not been '
+        return ('<tr><td colspan="3" data-label="Build" class="empty">No installer has been produced yet. This build has not been '
                 'packaged or signed, so there is nothing to download and no checksum to publish.</td></tr>')
     return "\n".join(rows)
 

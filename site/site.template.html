@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DESKTOP STUDIO X - Infinity Edition</title>
 <meta name="description" content="A Windows desktop customisation studio built in JavaFX: live system counters, complete interface skins, desktop widgets, a gaming mode, a rules engine and a plugin host.">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/mark-32.png">
+<link rel="icon" type="image/png" sizes="64x64" href="assets/mark-64.png">
+<link rel="apple-touch-icon" href="assets/mark-512.png">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -120,23 +123,25 @@
       Each row states whether the capability is supported on that system or not. The compatibility layer in the application
       is the same table it uses at runtime.
     </p>
+    <div class="table-scroll">
     <table class="matrix">
       <thead>
         <tr><th>Capability</th><th>Windows 10/11</th><th>Linux</th><th>macOS</th></tr>
       </thead>
       <tbody>
-        <tr><td>Live counters and charts</td><td class="ok">Supported</td><td class="ok">Verified</td><td class="ok">Supported</td></tr>
-        <tr><td>Skin engine</td><td class="ok">Supported</td><td class="ok">Verified</td><td class="ok">Supported</td></tr>
-        <tr><td>Wallpaper set and rotation</td><td class="ok">SystemParametersInfo</td><td class="ok">GNOME via gsettings</td><td class="ok">Supported</td></tr>
-        <tr><td>Always-on-top widgets</td><td class="ok">Supported</td><td class="ok">Verified</td><td class="ok">Supported</td></tr>
-        <tr><td>Game detection</td><td class="ok">Supported</td><td class="off">Not supported, stated in UI</td><td class="off">Not supported, stated in UI</td></tr>
-        <tr><td>Fullscreen detection</td><td class="ok">Supported</td><td class="off">Not supported</td><td class="off">Not supported</td></tr>
-        <tr><td>Per-monitor wallpaper</td><td class="off">Not in this build</td><td class="off">Not in this build</td><td class="off">Not in this build</td></tr>
-        <tr><td>Video wallpaper</td><td class="off">Not in this build</td><td class="off">Not in this build</td><td class="off">Not in this build</td></tr>
-        <tr><td>Taskbar / Start modification</td><td class="warn">Planned, not built</td><td class="off">No equivalent</td><td class="off">No equivalent</td></tr>
-        <tr><td>GPU load</td><td class="off">Not exposed portably</td><td class="off">Not exposed portably</td><td class="off">Not exposed portably</td></tr>
+        <tr><td data-label="Capability">Live counters and charts</td><td class="ok" data-label="Windows 10/11">Supported</td><td class="ok" data-label="Linux">Verified</td><td class="ok" data-label="macOS">Supported</td></tr>
+        <tr><td data-label="Capability">Skin engine</td><td class="ok" data-label="Windows 10/11">Supported</td><td class="ok" data-label="Linux">Verified</td><td class="ok" data-label="macOS">Supported</td></tr>
+        <tr><td data-label="Capability">Wallpaper set and rotation</td><td class="ok" data-label="Windows 10/11">SystemParametersInfo</td><td class="ok" data-label="Linux">GNOME via gsettings</td><td class="ok" data-label="macOS">Supported</td></tr>
+        <tr><td data-label="Capability">Always-on-top widgets</td><td class="ok" data-label="Windows 10/11">Supported</td><td class="ok" data-label="Linux">Verified</td><td class="ok" data-label="macOS">Supported</td></tr>
+        <tr><td data-label="Capability">Game detection</td><td class="ok" data-label="Windows 10/11">Supported</td><td class="off" data-label="Linux">Not supported, stated in UI</td><td class="off" data-label="macOS">Not supported, stated in UI</td></tr>
+        <tr><td data-label="Capability">Fullscreen detection</td><td class="ok" data-label="Windows 10/11">Supported</td><td class="off" data-label="Linux">Not supported</td><td class="off" data-label="macOS">Not supported</td></tr>
+        <tr><td data-label="Capability">Per-monitor wallpaper</td><td class="off" data-label="Windows 10/11">Not in this build</td><td class="off" data-label="Linux">Not in this build</td><td class="off" data-label="macOS">Not in this build</td></tr>
+        <tr><td data-label="Capability">Video wallpaper</td><td class="off" data-label="Windows 10/11">Not in this build</td><td class="off" data-label="Linux">Not in this build</td><td class="off" data-label="macOS">Not in this build</td></tr>
+        <tr><td data-label="Capability">Taskbar / Start modification</td><td class="warn" data-label="Windows 10/11">Planned, not built</td><td class="off" data-label="Linux">No equivalent</td><td class="off" data-label="macOS">No equivalent</td></tr>
+        <tr><td data-label="Capability">GPU load</td><td class="off" data-label="Windows 10/11">Not exposed portably</td><td class="off" data-label="Linux">Not exposed portably</td><td class="off" data-label="macOS">Not exposed portably</td></tr>
       </tbody>
     </table>
+    </div>
   </section>
 
   <section id="download">
@@ -145,12 +150,14 @@
       This project has not published a signed installer. The table below is generated from the dist/ folder at build
       time: it lists real files with their real SHA-256 sums, and says plainly when there are none.
     </p>
+    <div class="table-scroll">
     <table class="matrix">
       <thead><tr><th>File</th><th>Size</th><th>SHA-256</th></tr></thead>
       <tbody>
         {{ARTIFACTS}}
       </tbody>
     </table>
+    </div>
     <h3>Build it yourself</h3>
     <pre><code>git clone &lt;repository&gt;
 cd desktop-studio-x
