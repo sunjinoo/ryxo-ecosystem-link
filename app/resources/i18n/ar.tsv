@@ -181,3 +181,25 @@ WALLPAPER	الخلفية
 Wallpaper changes go through the operating system's own API. Nothing here touches protected system files.	تغيير الخلفية يمر عبر واجهة نظام التشغيل نفسها. لا يلمس شيء هنا ملفات النظام المحمية.
 Partially Supported	مدعوم جزئياً
 -	-
+A plugin is a folder with plugin.json and its jars. Nothing executes until you have seen what it asks for and approved it.	الإضافة مجلد يحتوي plugin.json وملفات jar الخاصة بها. لا شيء يُنفَّذ قبل أن ترى ما تطلبه وتوافق عليه.
+DEVELOPER NOTES	ملاحظات للمطوّرين
+INSTALLED PLUGINS	الإضافات المثبَّتة
+Open plugins folder	فتح مجلد الإضافات
+Plugins	الإضافات
+Rescan folder	إعادة فحص المجلد
+Review and approve	مراجعة وموافقة
+Automation and profiles	الأتمتة والملفات الجاهزة
+BUILT-IN PROFILES	ملفات جاهزة مدمجة
+Effects	المؤثرات
+HH:mm, e.g. 20:30	HH:mm، مثل 20:30
+New rule	قاعدة جديدة
+No rules yet. A rule is a trigger plus the settings it changes.	لا توجد قواعد بعد. القاعدة هي مُشغِّل مع الإعدادات التي يغيّرها.
+Process	العملية
+RULES	القواعد
+Rules run every 15 seconds while the application is open. Each rule says in words what it changes before you save it.	تُنفَّذ القواعد كل 15 ثانية ما دام التطبيق مفتوحاً. وكل قاعدة تشرح بالكلمات ما تغيّره قبل أن تحفظها.
+TRIGGERS THIS BUILD SUPPORTS	المُشغِّلات التي يدعمها هذا الإصدار
+Theme	الثيم
+Time (HH:mm)	الوقت (HH:mm)
+Trigger	المُشغِّل
+Widgets	الويدجت
+process name, e.g. chrome	اسم العملية، مثل chrome

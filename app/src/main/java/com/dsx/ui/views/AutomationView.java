@@ -1,5 +1,7 @@
 package com.dsx.ui.views;
 
+import com.dsx.i18n.T;
+
 import com.dsx.automation.Rule;
 import com.dsx.theme.Themes;
 import com.dsx.ui.AppContext;
@@ -54,9 +56,9 @@ public final class AutomationView implements View {
     private void build() {
         built = true;
         VBox titles = new VBox(2);
-        Label t = new Label("Automation and profiles");
+        Label t = new Label(T.t("Automation and profiles"));
         t.getStyleClass().add("section-title");
-        Label sub = new Label("Rules run every 15 seconds while the application is open. Each rule says in words what it changes before you save it.");
+        Label sub = new Label(T.t("Rules run every 15 seconds while the application is open. Each rule says in words what it changes before you save it."));
         sub.getStyleClass().add("section-sub");
         sub.setWrapText(true);
         titles.getChildren().addAll(t, sub);
@@ -64,7 +66,7 @@ public final class AutomationView implements View {
     }
 
     private Card profilesCard() {
-        Card c = new Card("BUILT-IN PROFILES").withAccentBar();
+        Card c = new Card(T.t("BUILT-IN PROFILES")).withAccentBar();
         FlowPane pane = new FlowPane(10, 10);
         for (String[] p : PROFILES) {
             VBox box = new VBox(4);
@@ -74,7 +76,7 @@ public final class AutomationView implements View {
             desc.getStyleClass().add("metric-note");
             desc.setWrapText(true);
             desc.setMaxWidth(210);
-            Button use = new Button("Apply");
+            Button use = new Button(T.t("Apply"));
             use.getStyleClass().add("ghost-button");
             use.setDisable("Custom".equals(p[0]));
             use.setOnAction(e -> applyProfile(p[0]));
@@ -110,8 +112,8 @@ public final class AutomationView implements View {
     }
 
     private Card rulesCard() {
-        Card c = new Card("RULES").withAccentBar();
-        Button add = new Button("New rule");
+        Card c = new Card(T.t("RULES")).withAccentBar();
+        Button add = new Button(T.t("New rule"));
         add.getStyleClass().add("primary-button");
         add.setOnAction(e -> openEditor(null));
         c.headerRight(add);
@@ -124,7 +126,7 @@ public final class AutomationView implements View {
         rulesBox.getChildren().clear();
         List<Rule> rules = ctx.automation.rules();
         if (rules.isEmpty()) {
-            Label l = new Label("No rules yet. A rule is a trigger plus the settings it changes.");
+            Label l = new Label(T.t("No rules yet. A rule is a trigger plus the settings it changes."));
             l.getStyleClass().add("metric-note");
             rulesBox.getChildren().add(l);
             return;
@@ -144,10 +146,10 @@ public final class AutomationView implements View {
             explain.setWrapText(true);
             text.getChildren().addAll(name, explain);
             HBox.setHgrow(text, Priority.ALWAYS);
-            Button edit = new Button("Edit");
+            Button edit = new Button(T.t("Edit"));
             edit.getStyleClass().add("ghost-button");
             edit.setOnAction(e -> openEditor(r));
-            Button del = new Button("Delete");
+            Button del = new Button(T.t("Delete"));
             del.getStyleClass().addAll("ghost-button", "danger-button");
             del.setOnAction(e -> { ctx.automation.remove(r); refreshRules(); });
             row.getChildren().addAll(on, text, edit, del);
@@ -166,9 +168,9 @@ public final class AutomationView implements View {
         trigger.getItems().addAll("TIME_OF_DAY", "APP_LAUNCHED", "GAME_DETECTED", "FULLSCREEN");
         trigger.setValue(r.trigger);
         TextField time = new TextField(r.triggerValue);
-        time.setPromptText("HH:mm, e.g. 20:30");
+        time.setPromptText(T.t("HH:mm, e.g. 20:30"));
         TextField process = new TextField(r.triggerProcess);
-        process.setPromptText("process name, e.g. chrome");
+        process.setPromptText(T.t("process name, e.g. chrome"));
 
         ComboBox<String> theme = new ComboBox<>();
         theme.getItems().add("");
@@ -213,13 +215,13 @@ public final class AutomationView implements View {
         grid.setVgap(8);
         grid.setPadding(new Insets(16));
         int row = 0;
-        grid.add(new Label("Name"), 0, row); grid.add(name, 1, row++);
-        grid.add(new Label("Trigger"), 0, row); grid.add(trigger, 1, row++);
-        grid.add(new Label("Time (HH:mm)"), 0, row); grid.add(time, 1, row++);
-        grid.add(new Label("Process"), 0, row); grid.add(process, 1, row++);
-        grid.add(new Label("Theme"), 0, row); grid.add(theme, 1, row++);
-        grid.add(new Label("Effects"), 0, row); grid.add(effects, 1, row++);
-        grid.add(new Label("Widgets"), 0, row); grid.add(widgets, 1, row++);
+        grid.add(new Label(T.t("Name")), 0, row); grid.add(name, 1, row++);
+        grid.add(new Label(T.t("Trigger")), 0, row); grid.add(trigger, 1, row++);
+        grid.add(new Label(T.t("Time (HH:mm)")), 0, row); grid.add(time, 1, row++);
+        grid.add(new Label(T.t("Process")), 0, row); grid.add(process, 1, row++);
+        grid.add(new Label(T.t("Theme")), 0, row); grid.add(theme, 1, row++);
+        grid.add(new Label(T.t("Effects")), 0, row); grid.add(effects, 1, row++);
+        grid.add(new Label(T.t("Widgets")), 0, row); grid.add(widgets, 1, row++);
         grid.add(preview, 0, row, 2, 1);
 
         d.getDialogPane().setContent(grid);
@@ -236,7 +238,7 @@ public final class AutomationView implements View {
     }
 
     private Card triggerCard() {
-        Card c = new Card("TRIGGERS THIS BUILD SUPPORTS").withAccentBar();
+        Card c = new Card(T.t("TRIGGERS THIS BUILD SUPPORTS")).withAccentBar();
         VBox box = new VBox(5);
         String[][] rows = {
                 {"Time of day", "fully supported - checked every 15 seconds"},

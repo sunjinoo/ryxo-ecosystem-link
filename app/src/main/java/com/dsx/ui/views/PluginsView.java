@@ -1,5 +1,7 @@
 package com.dsx.ui.views;
 
+import com.dsx.i18n.T;
+
 import com.dsx.plugins.PluginManager;
 import com.dsx.ui.AppContext;
 import com.dsx.ui.Shell;
@@ -43,25 +45,25 @@ public final class PluginsView implements View {
     private void build() {
         built = true;
         VBox titles = new VBox(2);
-        Label t = new Label("Plugins");
+        Label t = new Label(T.t("Plugins"));
         t.getStyleClass().add("section-title");
-        Label sub = new Label("A plugin is a folder with plugin.json and its jars. Nothing executes until you have seen what it asks for and approved it.");
+        Label sub = new Label(T.t("A plugin is a folder with plugin.json and its jars. Nothing executes until you have seen what it asks for and approved it."));
         sub.getStyleClass().add("section-sub");
         sub.setWrapText(true);
         titles.getChildren().addAll(t, sub);
 
-        Card host = new Card("INSTALLED PLUGINS").withAccentBar();
-        Button rescan = new Button("Rescan folder");
+        Card host = new Card(T.t("INSTALLED PLUGINS")).withAccentBar();
+        Button rescan = new Button(T.t("Rescan folder"));
         rescan.getStyleClass().add("ghost-button");
         rescan.setOnAction(e -> refresh());
-        Button open = new Button("Open plugins folder");
+        Button open = new Button(T.t("Open plugins folder"));
         open.getStyleClass().add("ghost-button");
         open.setOnAction(e -> openFolder());
         HBox actions = new HBox(8, rescan, open);
         host.headerRight(actions);
         host.setBody(list);
 
-        Card sdk = new Card("DEVELOPER NOTES").withAccentBar();
+        Card sdk = new Card(T.t("DEVELOPER NOTES")).withAccentBar();
         VBox sdkBox = new VBox(5);
         for (String line : new String[]{
                 "Implement com.dsx.plugins.PluginApi: id, name, version, description, permissions, init, panel.",
@@ -124,7 +126,7 @@ public final class PluginsView implements View {
 
             HBox buttons = new HBox(8);
             if (!p.approved(ctx.settings)) {
-                Button approve = new Button("Review and approve");
+                Button approve = new Button(T.t("Review and approve"));
                 approve.getStyleClass().add("primary-button");
                 approve.setOnAction(e -> {
                     Alert a = new Alert(Alert.AlertType.CONFIRMATION,
@@ -153,7 +155,7 @@ public final class PluginsView implements View {
                 });
                 buttons.getChildren().add(enable);
             }
-            Button remove = new Button("Remove");
+            Button remove = new Button(T.t("Remove"));
             remove.getStyleClass().addAll("ghost-button", "danger-button");
             remove.setOnAction(e -> {
                 Alert a = new Alert(Alert.AlertType.CONFIRMATION, "Delete " + p.name + " from disk?", ButtonType.CANCEL, ButtonType.OK);
