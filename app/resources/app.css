@@ -199,3 +199,20 @@
 .color-picker .arrow { -fx-background-color: #14171d; }
 
 .mono-small { -fx-font-family: "DejaVu Sans Mono", "Consolas", monospace; -fx-font-size: 11px; -fx-text-fill: -dsx-text-dim; }
+
+/* one-time notice strip: what the app had to change on the way in */
+.notice-bar {
+    -fx-background-color: -dsx-accent-soft;
+    -fx-border-color: transparent transparent -dsx-accent transparent;
+    -fx-border-width: 0 0 1 0;
+}
+.notice-text { -fx-text-fill: -dsx-text; -fx-font-size: 12px; }
+.notice-dismiss {
+    -fx-background-color: transparent;
+    -fx-border-color: -dsx-accent;
+    -fx-border-width: 1;
+    -fx-text-fill: -dsx-accent;
+    -fx-font-size: 11px;
+    -fx-padding: 2 8 2 8;
+    -fx-cursor: hand;
+}

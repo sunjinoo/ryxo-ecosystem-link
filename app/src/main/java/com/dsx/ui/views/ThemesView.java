@@ -172,7 +172,7 @@ public final class ThemesView implements View {
                 boolean ok = ctx.themeEngine.applyComponent(th);
                 if (ok) {
                     ctx.settings.set("ui.theme", th.id);
-                    ctx.settings.set("ui.theme.base", ctx.themeEngine.base().id);
+                    ctx.settings.set("ui.themeBase", ctx.themeEngine.base().id);
                     ctx.settings.save();
                     ctx.notifications.success("Component skin applied", th.name + " - " + th.effectSummary());
                 } else {
@@ -181,7 +181,7 @@ public final class ThemesView implements View {
             } else {
                 ctx.themeEngine.apply(th);
                 ctx.settings.set("ui.theme", th.id);
-                ctx.settings.set("ui.theme.base", th.id);
+                ctx.settings.set("ui.themeBase", th.id);
                 ctx.settings.save();
                 ctx.notifications.success("Skin applied", th.name + " - " + th.effectSummary());
             }

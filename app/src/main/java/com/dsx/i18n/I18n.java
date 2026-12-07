@@ -301,7 +301,7 @@ public final class I18n {
     public static void set(String code) {
         if (!LANGS.containsKey(code)) {
             Log.warn("saved language '" + code + "' is not available in this build; using English");
-            fallbackNote = "The saved language (" + code + ") is not in this build, so English is in use.";
+            fallbackNote = T.fmt("The saved language ({0}) is not in this build, so English is in use.", code);
             code = "en";
         } else if (!code.equals(current)) {
             fallbackNote = null;

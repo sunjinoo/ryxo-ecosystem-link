@@ -35,6 +35,13 @@ public final class AppContext {
         this.assistant = new Assistant(settings);
     }
 
+    /** Things the app had to change on the way in, shown once at the top of the window. */
+    public final java.util.List<String> notices = new java.util.ArrayList<>();
+
+    public void notice(String text) {
+        if (text != null && !text.isEmpty() && !notices.contains(text)) notices.add(text);
+    }
+
     public static void install(AppContext ctx) { instance = ctx; }
 
     public static AppContext get() { return instance; }

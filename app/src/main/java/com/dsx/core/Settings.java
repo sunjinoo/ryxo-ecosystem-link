@@ -68,7 +68,7 @@ public final class Settings {
         return cur;
     }
 
-    public String getString(String path, String def) { Object o = get(path, def); return o == null ? def : String.valueOf(o); }
+    public String getString(String path, String def) { Object o = get(path, def); if (o == null || o instanceof Map || o instanceof List) return def; return String.valueOf(o); }
     public boolean getBool(String path, boolean def) { Object o = get(path, null); if (o instanceof Boolean) return (Boolean) o; if (o instanceof String) return Boolean.parseBoolean((String) o); return def; }
     public int getInt(String path, int def) { Object o = get(path, null); return o instanceof Number ? ((Number) o).intValue() : def; }
     public double getDouble(String path, double def) { Object o = get(path, null); return o instanceof Number ? ((Number) o).doubleValue() : def; }

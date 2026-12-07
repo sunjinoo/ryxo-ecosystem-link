@@ -128,6 +128,15 @@ public final class Themes {
         return builtins.get("stealth-black").copy();
     }
 
+    /** True when this id resolves to a real skin in this build, so a saved id can be checked before use. */
+    public static boolean exists(String id) {
+        if (id == null) return false;
+        if (builtins.containsKey(id)) return true;
+        for (Theme l : library()) if (l.id.equals(id)) return true;
+        for (Theme u : userThemes()) if (u.id.equals(id)) return true;
+        return false;
+    }
+
     public static boolean isBuiltIn(String id) { return builtins.containsKey(id); }
 
     public static List<Theme> userThemes() {

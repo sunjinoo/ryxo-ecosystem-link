@@ -83,8 +83,17 @@ public final class DsxApp extends Application {
 
         ctx.themeEngine.setAppCss(cssUrl());
         ctx.themeEngine.setReduceEffects(settings.getBool("ui.reduceEffects", false));
+        java.util.Map<String, Object> legacyTheme = settings.getMap("ui.theme");
+        if (!legacyTheme.isEmpty()) {
+            Object base = legacyTheme.get("base");
+            settings.set("ui.theme", base == null ? "stealth-black" : String.valueOf(base));
+            Log.warn("settings held a nested skin block; recovered the base skin " + base);
+        }
         String savedTheme = settings.getString("ui.theme", "stealth-black");
-        Theme savedBase = com.dsx.theme.Themes.byId(settings.getString("ui.theme.base", "stealth-black"));
+        if (!com.dsx.theme.Themes.exists(savedTheme)) {
+            ctx.notice(com.dsx.i18n.T.fmt("The saved skin ({0}) is not in this build, so the default skin is in use.", savedTheme));
+        }
+        Theme savedBase = com.dsx.theme.Themes.byId(settings.getString("ui.themeBase", "stealth-black"));
         if (!"component".equals(savedBase.scope)) ctx.themeEngine.apply(savedBase);
         Theme restored = com.dsx.theme.Themes.byId(savedTheme);
         if ("component".equals(restored.scope)) {
@@ -93,8 +102,10 @@ public final class DsxApp extends Application {
             }
         } else {
             ctx.themeEngine.apply(restored);
-            settings.set("ui.theme.base", restored.id);
+            settings.set("ui.themeBase", restored.id);
         }
+
+        if (com.dsx.i18n.I18n.fallbackNote() != null) ctx.notice(com.dsx.i18n.I18n.fallbackNote());
 
         ctx.plugins.scan();
         ctx.plugins.loadEnabled();

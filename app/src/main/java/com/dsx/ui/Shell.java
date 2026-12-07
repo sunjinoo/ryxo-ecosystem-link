@@ -33,6 +33,7 @@ public final class Shell extends BorderPane {
     private String currentViewId = "dashboard";
 
     private String startOverride;
+    private VBox centerBox;
 
     public void setStartOverride(String v) { this.startOverride = v; }
 
@@ -54,17 +55,54 @@ public final class Shell extends BorderPane {
 
         setLeft(buildRail());
         setTop(buildTopBar());
-        setCenter(content);
+        centerBox = new VBox();
+        centerBox.getChildren().add(content);
+        VBox.setVgrow(content, Priority.ALWAYS);
+        setCenter(centerBox);
         content.setPadding(new Insets(0));
 
         I18n.onChange(l -> { relabel(); applyLanguageDirection(); });
 
-        String start = startOverride != null ? startOverride : ctx.settings.getString("ui.startView", "dashboard");
-        show(views.containsKey(start) ? start : "dashboard");
+        String saved = ctx.settings.getString("ui.startView", "dashboard");
+        String start = startOverride != null ? startOverride : saved;
+        if (!views.containsKey(start)) {
+            if (startOverride == null) {
+                ctx.notice(T.fmt("The saved page ({0}) is not in this build, so the dashboard is open.", start));
+            }
+            start = "dashboard";
+        }
+        show(start);
+        refreshNotices();
         javafx.application.Platform.runLater(this::applyLanguageDirection);
     }
 
     private void register(View v) { views.put(v.id(), v); }
+
+    private void refreshNotices() {
+        centerBox.getChildren().removeIf(n -> n.getStyleClass().contains("notice-bar"));
+        if (!ctx.notices.isEmpty()) centerBox.getChildren().add(0, buildNoticeBar());
+    }
+
+    /** One line per thing the app had to change on the way in, dismissible. */
+    private Node buildNoticeBar() {
+        VBox box = new VBox(4);
+        box.getStyleClass().add("notice-bar");
+        box.setPadding(new Insets(8, 14, 8, 14));
+        for (String text : ctx.notices) {
+            HBox row = new HBox(10);
+            row.setAlignment(Pos.CENTER_LEFT);
+            Label l = new Label(text);
+            l.setWrapText(true);
+            l.getStyleClass().add("notice-text");
+            HBox.setHgrow(l, Priority.ALWAYS);
+            Button x = new Button(T.t("Dismiss"));
+            x.getStyleClass().add("notice-dismiss");
+            x.setOnAction(e -> box.getChildren().remove(row));
+            row.getChildren().addAll(l, x);
+            box.getChildren().add(row);
+        }
+        return box;
+    }
 
     public AppContext context() { return ctx; }
 
