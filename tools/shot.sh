@@ -21,10 +21,10 @@ if os.path.exists(f):
     json.dump(d,open(f,'w'),indent=2)
 PY2
 sleep 1
-DISPLAY=:99 "$JH/bin/java" -Dprism.order=sw -Dfile.encoding=UTF-8 -cp "$CP" com.dsx.ui.Main "${EXTRA[@]}" > /tmp/dsx-run.log 2>&1 &
+DISPLAY=:99 "$JH/bin/java" -Dprism.order=sw -Dfile.encoding=UTF-8 -cp "$CP" com.dsx.ui.Main --snapshot="$OUT" --snapshot-delay=5 --exit-after-snapshot "${EXTRA[@]}" > /tmp/dsx-run.log 2>&1 &
 APP=$!
-sleep "$WAIT"
-DISPLAY=:99 import -window root "$OUT" 2>/tmp/scrot.err || echo "shot failed: $(cat /tmp/scrot.err)"
+sleep 9
+DISPLAY=:99 true
 kill $APP 2>/dev/null
 wait $APP 2>/dev/null
 pkill -x Xvfb 2>/dev/null

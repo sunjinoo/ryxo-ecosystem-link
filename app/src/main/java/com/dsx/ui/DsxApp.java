@@ -3,13 +3,20 @@ package com.dsx.ui;
 import com.dsx.core.*;
 import com.dsx.metrics.MetricsService;
 import com.dsx.theme.Theme;
+import javafx.animation.PauseTransition;
 import javafx.application.Application;
 import javafx.application.Platform;
 import javafx.scene.Scene;
-import javafx.scene.image.Image;
+import javafx.scene.image.PixelReader;
+import javafx.scene.image.WritableImage;
 import javafx.stage.Stage;
+import javafx.util.Duration;
 
+import javax.imageio.ImageIO;
+import java.awt.image.BufferedImage;
+import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.Paths;
 
 /** Application entry point: crash guard, logging, settings, theme, metrics, then the shell. */
 public final class DsxApp extends Application {
@@ -18,6 +25,9 @@ public final class DsxApp extends Application {
 
     private Shell shell;
     private AppContext ctx;
+    private String snapshotPath;
+    private double snapshotDelay = 6;
+    private boolean exitAfterSnapshot;
 
     public static void main(String[] args) { launch(args); }
 
@@ -43,6 +53,9 @@ public final class DsxApp extends Application {
             if (a.startsWith("--view=")) forcedView = a.substring(7);
             if (a.startsWith("--theme=")) forcedTheme = a.substring(8);
             if (a.startsWith("--data=")) System.setProperty("dsx.home", a.substring(7));
+            if (a.startsWith("--snapshot=")) snapshotPath = a.substring(11);
+            if (a.startsWith("--snapshot-delay=")) snapshotDelay = Double.parseDouble(a.substring(17));
+            if (a.equals("--exit-after-snapshot")) exitAfterSnapshot = true;
         }
         if (forcedTheme != null) settings.set("ui.theme", forcedTheme);
 
@@ -64,7 +77,7 @@ public final class DsxApp extends Application {
         ctx.themeEngine.apply(settings.getString("ui.theme", "stealth-black"));
 
         shell = new Shell(ctx, stage);
-        if (forcedView != null) shell.setStartOverride(forcedView);
+        if (forcedView != null) { shell.setStartOverride(forcedView); shell.show(forcedView); }
         Scene scene = new Scene(shell, 1420, 900);
         ctx.themeEngine.register(scene);
         Theme t = ctx.themeEngine.current();
@@ -85,6 +98,7 @@ public final class DsxApp extends Application {
 
         Log.info("window shown, theme=" + t.id);
         stage.setOnCloseRequest(e -> shutdown());
+        maybeSnapshot(scene);
     }
 
     private String cssUrl() {
@@ -93,6 +107,41 @@ public final class DsxApp extends Application {
             if (u != null) return u.toExternalForm();
         } catch (Exception ignored) { }
         return null;
+    }
+
+    /** Test and documentation helper: writes the real rendered window to a PNG without any external capture tool. */
+    private void maybeSnapshot(Scene scene) {
+        if (snapshotPath == null) return;
+        PauseTransition wait = new PauseTransition(Duration.seconds(snapshotDelay));
+        wait.setOnFinished(e -> {
+            try {
+                WritableImage img = scene.snapshot(null);
+                Path out = Paths.get(snapshotPath);
+                if (out.getParent() != null) Files.createDirectories(out.getParent());
+                writePng(img, out);
+                Log.info("snapshot written to " + out.toAbsolutePath() + " (" + (int) img.getWidth() + "x" + (int) img.getHeight() + ")");
+            } catch (Exception ex) {
+                Log.error("snapshot failed", ex);
+            }
+            if (exitAfterSnapshot) {
+                shutdown();
+                Platform.exit();
+            }
+        });
+        wait.play();
+    }
+
+    private static void writePng(WritableImage img, Path out) throws Exception {
+        int w = (int) img.getWidth();
+        int h = (int) img.getHeight();
+        BufferedImage bi = new BufferedImage(w, h, BufferedImage.TYPE_INT_ARGB);
+        PixelReader pr = img.getPixelReader();
+        for (int y = 0; y < h; y++) {
+            for (int x = 0; x < w; x++) {
+                bi.setRGB(x, y, pr.getArgb(x, y));
+            }
+        }
+        ImageIO.write(bi, "png", out.toFile());
     }
 
     private void shutdown() {
