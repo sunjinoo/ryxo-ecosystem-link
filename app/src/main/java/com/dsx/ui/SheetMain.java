@@ -45,7 +45,13 @@ public final class SheetMain {
                 List<Theme> picks = new ArrayList<>();
                 String palettes = System.getProperty("dsx.sheetPalettes");
                 String perArch = System.getProperty("dsx.sheetArchetypes");
-                if (perArch != null) {
+                String only = System.getProperty("dsx.sheetArchOnly");
+                if (only != null) {
+                    int want = Integer.parseInt(only);
+                    for (Theme t : pool) {
+                        if (ThemePreview.archetypeOf(t) == want) { picks.add(t); break; }
+                    }
+                } else if (perArch != null) {
                     // one reference render per composition archetype, for a browser implementation to match
                     for (int a = 0; a < ThemePreview.ARCHETYPES; a++) {
                         for (Theme t : pool) {
