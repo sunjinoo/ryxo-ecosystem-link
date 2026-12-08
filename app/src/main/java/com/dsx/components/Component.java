@@ -43,10 +43,24 @@ public final class Component {
     public final List<String> dependsOn;
     /** Extra line shown in the wizard and in the app: a caveat that must not be hidden. */
     public final String note;
+    /** Memory this component needs to run, in MB. Zero means it adds no requirement of its own. */
+    public final int minRamMb;
+    /** Disk this component occupies once installed, in MB. Zero means not measured yet. */
+    public final int diskMb;
+    /** True only for a component that cannot run without a graphics card. */
+    public final boolean needsGpu;
 
     public Component(String id, Group group, String name, String purpose, long bytes, boolean sizeMeasured,
                      String license, String licenseUrl, String sourceUrl, String sha256, boolean required,
                      Readiness readiness, List<String> dependsOn, String note) {
+        this(id, group, name, purpose, bytes, sizeMeasured, license, licenseUrl, sourceUrl, sha256, required,
+                readiness, dependsOn, note, 0, 0, false);
+    }
+
+    public Component(String id, Group group, String name, String purpose, long bytes, boolean sizeMeasured,
+                     String license, String licenseUrl, String sourceUrl, String sha256, boolean required,
+                     Readiness readiness, List<String> dependsOn, String note, int minRamMb, int diskMb,
+                     boolean needsGpu) {
         this.id = id;
         this.group = group;
         this.name = name;
@@ -61,6 +75,9 @@ public final class Component {
         this.readiness = readiness;
         this.dependsOn = dependsOn;
         this.note = note;
+        this.minRamMb = minRamMb;
+        this.diskMb = diskMb;
+        this.needsGpu = needsGpu;
     }
 
     /** The size as it should be shown: a real number, or a plain statement that it is not measured yet. */
