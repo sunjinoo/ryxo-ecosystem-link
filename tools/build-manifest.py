@@ -171,6 +171,9 @@ def build(product_id, product, edition, status):
     return m
 
 def main():
+    site_dir = None
+    if '--site-dir' in sys.argv:
+        site_dir = sys.argv[sys.argv.index('--site-dir') + 1]
     os.makedirs(OUT, exist_ok=True)
     written = []
     for edition in EDITIONS:
@@ -182,6 +185,11 @@ def main():
         p = os.path.join(OUT, 'ai-%s.json' % edition)
         json.dump(a, open(p, 'w'), indent=2)
         written.append((p, a))
+    if site_dir:
+        os.makedirs(site_dir, exist_ok=True)
+        for p, m in written:
+            json.dump(m, open(os.path.join(site_dir, os.path.basename(p)), 'w'), indent=2)
+        print('site copy written to', site_dir)
     for p, m in written:
         if not m['totals']:
             print('%-34s %-14s %-16s no components yet' % (os.path.basename(p), m['product'], m['status']))
