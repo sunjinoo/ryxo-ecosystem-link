@@ -47,15 +47,19 @@ jobs:
         run: |
           $cp = Get-Content build/ci/classpath.txt -Raw
           $cp = "$PWD/build/ryxo.jar;$cp"
-          $failed = 0
+          $bad = @()
           foreach ($t in @('com.dsx.selftest.SelfTest','com.dsx.tools.SkinFormTest','com.dsx.tools.EditionTest','com.dsx.tools.SensorsTest','com.dsx.tools.BackupTest','com.dsx.tools.ComponentTest','com.dsx.tools.ThemeContrastTest','com.dsx.tools.SkinDistinctTest','com.dsx.tools.WeatherLocalisationTest')) {
             "=== $t"
             $out = & java "-Dprism.order=sw" -cp $cp $t 2>&1 | Out-String
             $out
-            if ($out -match 'FAIL') { $failed++ }
-            if ($LASTEXITCODE -ne 0) { $failed++ }
+            # -match is case-insensitive in PowerShell, so 'FAIL' also matched a passing program's own summary
+            # ("passed: 190 failed: 0") and a check whose name reads "a payload that fails its checksum is refused".
+            # Two programs that had passed were scored as failures. The test is case-sensitive and anchored to the
+            # start of a line, and the message names the program rather than only counting it.
+            if ($out -cmatch '(?m)^\s*(FAIL|FAILED)\b') { $bad += "$t (printed FAIL)" }
+            if ($LASTEXITCODE -ne 0) { $bad += "$t (exit $LASTEXITCODE)" }
           }
-          if ($failed -gt 0) { throw "$failed test program(s) reported a failure on Windows" }
+          if ($bad.Count -gt 0) { throw "test program(s) reported a failure on Windows: $($bad -join '; ')" }
 
       - name: Build a runnable image with jpackage
         shell: pwsh
