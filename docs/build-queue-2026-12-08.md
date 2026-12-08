@@ -40,3 +40,10 @@ the source the page reads, or the page stops pretending it is one. Asked 23:13, 
 Every reading taken before commit 8229e2f is void; `docs/gate-notes-2026-12-08.md` records the three
 gate defects (rect dump per layout pass, 1000-wide snapshot against a 1080 scene, empty captions
 measured as text). Old 22-must-fix list was withdrawn to the user.
+
+## Note added 23:16
+
+The one-shot wake `wakeschedule-01M9BPRF2T6B609NKB2Y28YVD6` (23:05, "continue the sweep, eight themes per
+command") has fired and is spent. Its sweep instruction is void: the publisher stopped the sweep at 23:03 and
+the set is now complete at 300, so the next measurement is the single contrast pass across all 300, not chunks.
+Nothing was measured from that wake.
