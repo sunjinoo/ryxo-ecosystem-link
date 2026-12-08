@@ -436,8 +436,25 @@ public final class DesktopExperience extends StackPane {
         box.getStyleClass().add("desktop-widget");
         // on a light theme a card mixed from the background disappears into the wallpaper, so it is a white panel
         // with an edge instead: the card has to be visible as a card before anything on it can be read
-        box.setStyle("-fx-background-color: " + (lightTheme ? rgba("#FFFFFF", busyWallpaper() ? 0.97 : 0.94)
-                : rgba(spec.panel, busyWallpaper() ? 0.93 : 0.66)) + ";"
+        // The card's fill is fitted the same way the clock's surface is: blend the panel over the brightest part of
+        // the wallpaper behind it until the caption's own ink clears 4.5:1, and use that. A fixed 0.66 fill left the
+        // caption at 3.8:1 on artwork with bright figures behind the card.
+        String cardSurfaceForInk = lightTheme ? "#FFFFFF" : spec.panel;
+        boolean accentClears = contrast(Color.web(spec.accent), Color.web(cardSurfaceForInk)) >= 4.5;
+        String captionInk = accentClears
+                ? (luminance(cardSurfaceForInk) > 0.50 ? rgba(shadeHex(spec.accent, 0.62), 0.95) : rgba(spec.accent, 0.95))
+                : (luminance(cardSurfaceForInk) > 0.50 ? shadeHex(spec.background, 0.35) : spec.text);
+        double fill = lightTheme ? (busyWallpaper() ? 0.97 : 0.94) : (busyWallpaper() ? 0.93 : 0.66);
+        double brightest = wallpaperImage != null
+                ? lumaPercentile(wallpaperImage, 0.5, 0.5, 0.5, 0.5, 0.90) : -1;
+        if (!lightTheme && brightest > 0) {
+            Color ink = Color.web(captionInk);
+            for (double a = fill; a <= 1.0; a += 0.02) {
+                fill = Math.min(1.0, a);
+                if (contrast(ink, Color.gray(brightest).interpolate(Color.web(spec.panel), fill)) >= 4.5) break;
+            }
+        }
+        box.setStyle("-fx-background-color: " + (lightTheme ? rgba("#FFFFFF", fill) : rgba(spec.panel, fill)) + ";"
                 + "-fx-background-radius: 14;"
                 + "-fx-border-color: " + (lightTheme ? rgba(spec.text, 0.16) : rgba(spec.accent, 0.20)) + ";"
                 + "-fx-border-radius: 14;");
@@ -448,8 +465,7 @@ public final class DesktopExperience extends StackPane {
         box.setMaxHeight(javafx.scene.layout.Region.USE_PREF_SIZE);
         Label caption = new Label(label(w));
         caption.getStyleClass().add("desktop-widget-caption");
-        caption.setStyle("-fx-text-fill: " + (luminance(lightTheme ? "#FFFFFF" : spec.panel) > 0.50
-                ? rgba(shadeHex(spec.accent, 0.62), 0.95) : rgba(spec.accent, 0.92)) + "; -fx-font-size: 10px;");
+        caption.setStyle("-fx-text-fill: " + captionInk + "; -fx-font-size: 10px;");
         Label value = new Label("...");
         value.getStyleClass().add("desktop-widget-value");
         value.setStyle("-fx-text-fill: " + cardInk + ";");
@@ -788,6 +804,33 @@ public final class DesktopExperience extends StackPane {
         return n == 0 ? -1 : sum / n;
     }
 
+    /**
+     * A percentile of the wallpaper's brightness in a box, 0..1, or -1 without an image. The mean is not enough to
+     * decide a scrim's weight: artwork with bright arcs over dark ground averages to a comfortable middle while the
+     * ink itself lands on the bright arcs, which is exactly how theme 289 measured 3.1:1 with a mean of 0.52.
+     */
+    private double lumaPercentile(Image image, double fx0, double fy0, double halfW, double halfH, double q) {
+        if (image == null) return -1;
+        javafx.scene.image.PixelReader pr = image.getPixelReader();
+        if (pr == null) return -1;
+        int w = (int) image.getWidth();
+        int h = (int) image.getHeight();
+        if (w <= 0 || h <= 0) return -1;
+        java.util.List<Double> values = new java.util.ArrayList<>();
+        for (double fx = fx0 - halfW; fx <= fx0 + halfW; fx += 0.02) {
+            for (double fy = fy0 - halfH; fy <= fy0 + halfH; fy += 0.02) {
+                int x = Math.max(0, Math.min(w - 1, (int) Math.round(fx * w)));
+                int y = Math.max(0, Math.min(h - 1, (int) Math.round(fy * h)));
+                Color c = pr.getColor(x, y);
+                values.add(0.2126 * c.getRed() + 0.7152 * c.getGreen() + 0.0722 * c.getBlue());
+            }
+        }
+        if (values.isEmpty()) return -1;
+        java.util.Collections.sort(values);
+        int i = (int) Math.round(q * (values.size() - 1));
+        return values.get(Math.max(0, Math.min(values.size() - 1, i)));
+    }
+
     /** The layout's guess at where the clock will sit, used before the desktop is laid out. */
     private double clockBackdropLuma() {
         Image image = wallpaperImage;
@@ -850,23 +893,28 @@ public final class DesktopExperience extends StackPane {
             // clock was weighed against a dark corner while bright artwork sat behind it.
             double[] at = imageFraction(centre.getX() / Math.max(1, getWidth()),
                     centre.getY() / Math.max(1, getHeight()));
-            double measured = lumaInBox(wallpaperImage, at[0], at[1],
-                    0.07 * at[2], 0.09 * at[3]);
+            // Light ink has to clear the brightest part of the ground and dark ink the darkest, so the ground used
+            // for the decision is the percentile that opposes the ink rather than the average.
+            double q = clockDarkInk ? 0.06 : 0.97;
+            double measured = lumaPercentile(wallpaperImage, at[0], at[1], 0.07 * at[2], 0.09 * at[3], q);
+            if (measured < 0) measured = lumaInBox(wallpaperImage, at[0], at[1], 0.07 * at[2], 0.09 * at[3]);
             if (measured >= 0) luma = measured;
         }
         Color background = Color.web(spec.background);
         Color ink = clockDarkInk ? background.darker().darker() : Color.web(spec.text);
         double weight = 0.90;
-        for (double a = 0.04; a <= 0.90; a += 0.02) {
-            if (contrast(ink, background.interpolate(Color.gray(luma), a)) >= 4.5) {
+        for (double a = 0.04; a <= 0.96; a += 0.02) {
+            // The plate is drawn over the wallpaper at alpha a, so the ground the ink lands on is the wallpaper
+            // blended towards the background by a, not the other way round. Getting that backwards chose 4 percent
+            // for a theme whose artwork was bright and left the clock at 2.5:1.
+            if (contrast(ink, Color.gray(luma).interpolate(background, a)) >= 4.5) {
                 weight = a;
                 break;
             }
         }
         clockPlate.setStyle("-fx-background-color: " + rgba(spec.background, weight) + ";");
         if (Boolean.getBoolean("dsx.debug.wall")) {
-            System.out.println("SCRIM theme=" + spec.number + " luma=" + luma + " ink=" + ink + " weight=" + weight
-                    + " plateInScene=" + (clockPlate.getScene() != null));
+            System.out.println("SCRIM theme=" + spec.number + " luma=" + luma + " weight=" + weight);
         }
     }
 
