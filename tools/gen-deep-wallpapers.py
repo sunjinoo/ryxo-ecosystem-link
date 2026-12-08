@@ -215,36 +215,43 @@ def scene_kufic_horizon(size, p, rnd):
     ink = hex2rgb(p["accent"])
     alt = hex2rgb(p["alt"])
     # a low sun with a lit ground plane, so the band sits on a horizon rather than in a void
-    img = glow(img, (w * 0.5, h * 0.74), min(w, h) * 0.72, ink, 0.85)
+    img = glow(img, (w * 0.5, h * 0.62), min(w, h) * 0.70, ink, 0.45)
     d = ImageDraw.Draw(img)
     ground = Image.new("RGB", (w, int(h * 0.34)), shade(hex2rgb(p["bg"]), 0.6))
     img.paste(ground, (0, int(h * 0.72)))
     for i in range(18):
         y = int(h * 0.72) + int((h * 0.34) * (i / 18.0) ** 1.6)
         d.line([(0, y), (w, y)], fill=mix(ink, hex2rgb(p["bg"]), 0.75 - i * 0.03), width=1)
-    # the square-Kufic band: the word cut into tiles, pasted as one band across the frame
-    band_y = int(h * 0.40)
-    tile = max(26, w // 58)
-    band_h = tile * 8
-    text_mask = Image.new("L", (w, band_h), 0)
-    font = arabic(os.path.join(NOTO, "NotoKufiArabic-Black.ttf"), int(band_h * 0.78), ARABIC_WORDS[287])
-    ImageDraw.Draw(text_mask).text((w // 2, band_h // 2), ARABIC_WORDS[287], font=font, fill=255,
-                                   anchor="mm", direction="rtl", language="ar")
-    tiles = Image.new("L", (w, band_h), 0)
-    td = ImageDraw.Draw(tiles)
-    for x in range(0, w, tile):
-        for y in range(0, band_h, tile):
-            if text_mask.crop((x, y, min(w, x + tile), min(band_h, y + tile))).getbbox():
-                td.rectangle([x, y, x + tile - 1, y + tile - 1], fill=255)
+    # The square-Kufic band: square Kufic is built on a module grid, one module thick, so the word is laid on a
+    # grid and only the modules its letters actually cover become tiles. Each tile is inset, which leaves the joints
+    # showing and makes the band read as a mosaic of modules instead of the solid slab an uninset fill produced.
+    # The pane shows only the middle of the image vertically: measured on a render, image y 0.34 lands at render
+    # y 546 and the pane bottom sits near image y 0.65, so a band below the widget row belongs around 0.47.
+    tile = max(18, w // 70)
+    band_h = tile * 4
+    band_y = int(h * 0.47)
+    font = arabic(os.path.join(NOTO, "NotoKufiArabic-Black.ttf"), int(band_h * 0.72), ARABIC_WORDS[287])
+    mask = Image.new("L", (w, band_h), 0)
+    ImageDraw.Draw(mask).text((w // 2, band_h // 2), ARABIC_WORDS[287], font=font, fill=255,
+                              anchor="mm", direction="rtl", language="ar")
     lit = Image.new("RGB", (w, band_h))
     ld = ImageDraw.Draw(lit)
     for y in range(band_h):
-        ld.line([(0, y), (w, y)], fill=mix(shade(ink, 1.35), ink, y / max(1, band_h - 1)))
-    band = Image.new("RGB", (w, band_h), shade(hex2rgb(p["panel"]), 0.55))
-    band.paste(lit, (0, 0), tiles)
+        ld.line([(0, y), (w, y)], fill=mix(shade(ink, 1.30), ink, y / max(1, band_h - 1)))
+    band = Image.new("RGB", (w, band_h), shade(hex2rgb(p["panel"]), 0.45))
+    bd = ImageDraw.Draw(band)
+    for x in range(0, w, tile):
+        for y in range(0, band_h, tile):
+            cell = mask.crop((x, y, min(w, x + tile), min(band_h, y + tile)))
+            if not cell.getbbox():
+                continue
+            if sum(cell.getdata()) / (255.0 * tile * tile) < 0.42:
+                continue
+            bd.rectangle([x + 1, y + 1, x + tile - 2, y + tile - 2],
+                         fill=lit.getpixel((min(w - 1, x + tile // 2), min(band_h - 1, y + tile // 2))))
     img.paste(band, (0, band_y))
-    d.rectangle([0, band_y - 4, w, band_y], fill=shade(alt, 0.55))
-    d.rectangle([0, band_y + band_h, w, band_y + band_h + 4], fill=shade(alt, 0.55))
+    d.rectangle([0, band_y - 3, w, band_y - 1], fill=shade(alt, 0.45))
+    d.rectangle([0, band_y + band_h + 1, w, band_y + band_h + 3], fill=shade(alt, 0.45))
     return img
 
 

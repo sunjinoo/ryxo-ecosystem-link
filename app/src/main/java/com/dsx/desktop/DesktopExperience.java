@@ -752,8 +752,12 @@ public final class DesktopExperience extends StackPane {
         if (scene == null || scene.getWidth() <= 0 || scene.getHeight() <= 0) return;
         javafx.geometry.Bounds b = clock.localToScene(clock.getBoundsInLocal());
         if (b.getWidth() <= 0 || b.getHeight() <= 0) return;
-        double fx = (b.getMinX() + b.getMaxX()) / 2 / scene.getWidth();
-        double fy = (b.getMinY() + b.getMaxY()) / 2 / scene.getHeight();
+        // The wallpaper covers this pane, not the window: measuring the clock's position as a fraction of the scene
+        // sampled a different part of the image entirely, which is why theme 287 kept dark ink on a dark ground.
+        javafx.geometry.Point2D centre = sceneToLocal((b.getMinX() + b.getMaxX()) / 2,
+                (b.getMinY() + b.getMaxY()) / 2);
+        double fx = centre.getX() / Math.max(1, getWidth());
+        double fy = centre.getY() / Math.max(1, getHeight());
         double luma = lumaInBox(wallpaperImage, fx, fy, 0.07, 0.09);
         if (luma < 0) return;
         boolean darkInk = luma > 0.48;
