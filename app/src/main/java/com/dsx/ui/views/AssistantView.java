@@ -258,10 +258,7 @@ public final class AssistantView implements View {
         chatControls.setAlignment(Pos.CENTER_LEFT);
 
         String cutoff = com.dsx.ai.llm.LlmManifest.QWEN_05B_Q4KM.knowledgeCutoff;
-        String capability = com.dsx.ai.llm.LlmManifest.QWEN_05B_Q4KM.vision
-                ? T.t("This engine can look at an image you send.")
-                : T.t("This engine is text only: it cannot see an image or hear audio, and it says so instead of pretending it looked.");
-        Label knowledge = new Label(T.fmt("Knowledge: {0}", cutoff) + "  " + capability);
+        Label knowledge = new Label(T.fmt("Knowledge: {0}", cutoff));
         knowledge.getStyleClass().add("metric-note");
         knowledge.setWrapText(true);
 
@@ -269,7 +266,35 @@ public final class AssistantView implements View {
         memoryNote.getStyleClass().add("metric-note");
         memoryNote.setWrapText(true);
 
-        VBox chatBody = new VBox(10, transcriptScroll, chatControls, inputRow, knowledge, memoryNote);
+        TextField command = new TextField();
+        command.setPromptText(T.t("Tell Lisa what to do in RYXO: open settings, switch to the stealth-black theme, close game mode"));
+        Label commandResult = new Label();
+        commandResult.getStyleClass().add("metric-note");
+        commandResult.setWrapText(true);
+        Button commandRun = new Button(T.t("Run in RYXO"));
+        commandRun.getStyleClass().add("ghost-button");
+        Runnable doCommand = () -> {
+            com.dsx.ai.tools.Commands.Match match =
+                    com.dsx.ai.tools.Commands.parse(command.getText(), shell.pageIds());
+            if (match == null) {
+                commandResult.setText(T.t("That is not one of RYXO's own actions, so nothing was run. "
+                        + "I control this application, not the operating system."));
+                return;
+            }
+            com.dsx.ai.tools.ToolRegistry.Result r =
+                    shell.tools().execute(match.tool, match.args, this::confirmTool);
+            commandResult.setText((r.refused ? T.t("Refused") + ": " : r.ran ? T.t("Done") + ": " : T.t("Not run") + ": ") + r.message);
+        };
+        command.setOnKeyPressed(e -> {
+            if (e.getCode() == javafx.scene.input.KeyCode.ENTER) { e.consume(); doCommand.run(); }
+        });
+        commandRun.setOnAction(e -> doCommand.run());
+        HBox commandRow = new HBox(8, command, commandRun);
+        HBox.setHgrow(command, Priority.ALWAYS);
+        commandRow.setAlignment(Pos.CENTER_LEFT);
+        VBox commandBox = new VBox(4, commandRow, commandResult);
+
+        VBox chatBody = new VBox(10, transcriptScroll, chatControls, commandBox, inputRow, knowledge, memoryNote);
         VBox.setVgrow(chatBody, Priority.ALWAYS);
         chat.setMaxHeight(Double.MAX_VALUE);
         chat.setBody(chatBody);
@@ -373,7 +398,7 @@ public final class AssistantView implements View {
     /** The actions Lisa may take, with the gate in plain sight: a sensitive call asks first. */
     private Card toolsCard() {
         Card card = new Card(T.t("ACTIONS LISA CAN TAKE")).withAccentBar();
-        Label note = new Label(T.t("RYXO performs these itself; none of them is a shell command. "
+        Label note = new Label(T.t("Lisa controls this application, not the operating system. RYXO performs these itself; none of them is a shell command. "
                 + "A sensitive action shows its exact arguments and waits for your yes, and a refusal is reported as a refusal."));
         note.getStyleClass().add("metric-note");
         note.setWrapText(true);

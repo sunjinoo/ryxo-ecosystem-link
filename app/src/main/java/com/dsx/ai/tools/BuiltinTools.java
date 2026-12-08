@@ -24,6 +24,7 @@ public final class BuiltinTools {
         registry.register(listThemes());
         registry.register(systemInfo());
         registry.register(setLanguage(ctx));
+        AppCommandTools.register(registry, shell, ctx);
     }
 
     private static RyxoTool openPage(Shell shell) {

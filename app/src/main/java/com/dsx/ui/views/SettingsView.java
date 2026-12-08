@@ -398,7 +398,7 @@ public final class SettingsView implements View {
         TextField name = new TextField();
         name.setPromptText(T.t("Persona name"));
         TextField wake = new TextField();
-        wake.setPromptText(T.t("Wake word (defaults to the name)"));
+        wake.setPromptText(T.t("Wake word"));
         ComboBox<String> gender = new ComboBox<>();
         gender.getItems().addAll("female", "male", "neutral");
         gender.getSelectionModel().select("female");
