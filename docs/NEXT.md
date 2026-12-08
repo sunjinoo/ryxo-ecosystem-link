@@ -211,3 +211,18 @@ then build Lite, Max and Infinity per platform. Infinity as the complete offline
 6. Downloads page: each edition offers a complete single archive plus, for Max and Infinity only, a selective
    download listing file names. Lite offers the complete package alone.
 7. 300 themes must include the dwarfs set and the Arabic set; confirm each by name and report the names.
+
+## Infinity-only, mandatory (owner ruled: build, do not ask)
+
+All five go in Infinity only: Studio, Mod Forge, AI Desktop Architect, window effects, multi-monitor.
+Each must work for real and must show its own state and the reason when it cannot work, in the user's language.
+
+AI path, both, no decision deferred:
+- local model downloaded through ComponentInstaller on first use, works with no key afterwards;
+- online provider path, off until the user enters their own key in settings; falls back to the local model
+  when there is no key or no network. No key, endpoint or credential in the tree.
+
+Transport work that applies to all of them:
+- read proxy settings from the system (env, Windows registry, GNOME) instead of ignoring them;
+- a network check that returns a reason (DNS, connect, TLS, proxy, HTTP status) rather than a boolean;
+- surface that reason in each component's own state line.
