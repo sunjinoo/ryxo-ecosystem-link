@@ -179,3 +179,36 @@ Two defects the capture exposed, both fixed:
   the saved count stays at one.
 - The Add card's kind box showed "Audio visualiser", a kind it cannot add, because its value was set before its button
   cell was: the box displayed the last kind it had built a cell for. The value is set after the cell now.
+
+### Spec 3 — distinct clock shapes: verified 2026-12-09 00:26
+
+Read `ClockFace.java` first. Finding: all 40 `ClockStyle` values mapped into 15
+distinct `Cfg` records, and 7 styles (MONO_MINIMAL, TYPO_PRECISE,
+THIN_ATMOSPHERIC, PHANTOM_THIN, ARCHIVE_PLAIN, NORDIC_SIMPLE, GRID_STRICT) were
+byte-for-byte the same config, so "distinct shapes" was not true: it was one
+ring recoloured.
+
+Fix: `ClockFace.shape()` now selects one of five outlines, and each draws
+differently:
+
+- RING (23 styles): the ring, ticks, hands, moon as before.
+- SQUARE (5): rounded frame, a second inner frame, corner marks; date inside.
+- HEX (3): two nested hexagons with vertices marked; ticks follow the hexagon.
+- ARC (4): a horizon arc whose accent span is the day's elapsed fraction.
+- COLUMNS (5): two large numbers. Three faces inside it: side-by-side with a
+  colon (BILLBOARD_VERTICAL, VERTICAL_BAND), stacked hours-over-minutes with a
+  rule carrying the seconds (TYPO_DELICATE, TYPO_PRECISE), and side-by-side
+  with a day-progress bar (TIMELINE_DUAL).
+
+Verification: `tools/ClockShapeTest` (in `selftest.sh`) asserts 40 styles over
+5 outlines with no outline carrying a single style: RING=23, SQUARE=5, HEX=3,
+ARC=4, COLUMNS=5. Suite 210 PASS, 0 FAIL. Rendered eight styles side by side
+from the real `ClockFace` at the real system time: `/downloads/clock-shapes3.png`.
+
+Defects found by looking at the first two sheets and fixed: the square frame was
+sized from the ring radius and fell outside the node (no frame visible at all),
+and the COLUMNS seconds sat past the right edge and were clipped.
+
+Honest limit: 23 of the 40 styles are still on the ring outline, distinguished
+by ticks, glow, pixel weight, date placement and colour rather than by outline.
+That is a real difference, but it is not 40 shapes.
