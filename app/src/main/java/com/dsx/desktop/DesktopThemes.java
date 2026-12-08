@@ -2111,6 +2111,306 @@ public final class DesktopThemes {
                     .description("""
                     Create a comprehensive control-room desktop with multiple organized monitoring panels, system status, storage, network, and hardware information. Use dark graphite, blue lighting, and clear visual hierarchy.
                     """)
+                    .build(),
+            DesktopThemeSpec.builder(141, "Sakura Evening", "مساء الساكورا")
+                    .category(DesktopThemeSpec.Category.ANIME)
+                    .palette("#2A1526", "#3B1E2E", "#E8A0B4", "#F0B26A", "#FDF1F3")
+                    .clock(DesktopThemeSpec.ClockStyle.ANALOG_BOTANICAL, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.DELICATE_PINK)
+                    .layout(DesktopThemeSpec.WidgetLayout.TWO_PANEL)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.WEATHER, DesktopThemeSpec.Widget.CALENDAR, DesktopThemeSpec.Widget.MEDIA)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.PETAL_WAVE)
+                    .motion(DesktopThemeSpec.Motion.CALM)
+                    .scene(DesktopThemeSpec.Scene.SAKURA_DUSK, 14101)
+                    .fonts("serif", "sans")
+                    .description("""
+                    Create a peaceful Japanese-inspired desktop with cherry blossoms, a sunset sky, and gentle atmospheric lighting. Use soft pink, violet, and warm orange. Include a Japanese-inspired clock, weather, calendar, and a clean media widget.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(142, "Shonen Energy", "طاقة الشونين")
+                    .category(DesktopThemeSpec.Category.ANIME)
+                    .palette("#120A06", "#1F120A", "#F97316", "#3B82F6", "#FFF3E8")
+                    .clock(DesktopThemeSpec.ClockStyle.DASHBOARD_RACING, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.PERFORMANCE_BOLD)
+                    .layout(DesktopThemeSpec.WidgetLayout.ASYMMETRIC)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.MEDIA, DesktopThemeSpec.Widget.TASKS, DesktopThemeSpec.Widget.QUICK_INFO)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.HI_FI_BARS)
+                    .motion(DesktopThemeSpec.Motion.QUICK)
+                    .scene(DesktopThemeSpec.Scene.SPEED_LINES, 14202)
+                    .fonts("sans", "sans")
+                    .description("""
+                    Build an energetic anime-inspired desktop with dynamic composition, dramatic lighting, and bold color contrast. Use orange, blue, and black. Include a large clock, media controls, tasks, and customizable shortcuts. Use original artwork or properly licensed assets.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(143, "Moonlit Anime", "أنمي تحت ضوء القمر")
+                    .category(DesktopThemeSpec.Category.ANIME)
+                    .palette("#0A1024", "#141C33", "#8FA8D8", "#A78BFA", "#EAF0FF")
+                    .clock(DesktopThemeSpec.ClockStyle.THIN_ATMOSPHERIC, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.SUBTLE_FLOAT)
+                    .layout(DesktopThemeSpec.WidgetLayout.CENTER_ORBIT)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.CALENDAR, DesktopThemeSpec.Widget.WEATHER, DesktopThemeSpec.Widget.MEDIA)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.MIST_WAVE)
+                    .motion(DesktopThemeSpec.Motion.CALM)
+                    .scene(DesktopThemeSpec.Scene.MOONLIT_LAND, 14303)
+                    .fonts("serif", "sans")
+                    .description("""
+                    Design a calm anime-inspired night environment featuring a moonlit landscape and atmospheric sky. Use navy, silver, and violet. Include clock, calendar, weather, and a compact music controller.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(144, "Spirit Realm", "عالم الأرواح")
+                    .category(DesktopThemeSpec.Category.ANIME)
+                    .palette("#07161A", "#0E2A2E", "#2DD4BF", "#A78BFA", "#EAFBF8")
+                    .clock(DesktopThemeSpec.ClockStyle.SPHERE_HOLO, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.UNDERWATER_FLOAT)
+                    .layout(DesktopThemeSpec.WidgetLayout.CORNER_CLUSTER)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.CALENDAR, DesktopThemeSpec.Widget.WEATHER, DesktopThemeSpec.Widget.MOON_PHASE)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.LUMINOUS_PARTICLES)
+                    .motion(DesktopThemeSpec.Motion.STANDARD)
+                    .scene(DesktopThemeSpec.Scene.ANIME_CASTLE, 14404)
+                    .fonts("serif", "sans")
+                    .description("""
+                    Create a mysterious fantasy-inspired anime environment with floating lights, magical architecture, and atmospheric scenery. Use teal, violet, and deep blue. Include a floating clock and carefully positioned widgets.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(145, "Crimson Blade", "النصل القرمزي")
+                    .category(DesktopThemeSpec.Category.ANIME)
+                    .palette("#0C0507", "#1A0A0E", "#DC2626", "#7F1D1D", "#FBEDEE")
+                    .clock(DesktopThemeSpec.ClockStyle.IMPERIAL_RING, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.COMPACT_DARK_CRIMSON)
+                    .layout(DesktopThemeSpec.WidgetLayout.RING_AROUND_CLOCK)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.TASKS, DesktopThemeSpec.Widget.MEDIA, DesktopThemeSpec.Widget.QUICK_INFO)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.CRIMSON_STROKES)
+                    .motion(DesktopThemeSpec.Motion.STANDARD)
+                    .scene(DesktopThemeSpec.Scene.CITY_ALLEY, 14505)
+                    .fonts("sans", "sans")
+                    .description("""
+                    Build a dramatic anime-action desktop with crimson lighting, dark scenery, and sharp visual composition. Include a large clock, task panel, media controls, and a red-accented dock.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(146, "Celestial Anime", "أنمي سماوي")
+                    .category(DesktopThemeSpec.Category.ANIME)
+                    .palette("#101A2E", "#1B2740", "#BFD7FF", "#C4B5FD", "#F7FAFF")
+                    .clock(DesktopThemeSpec.ClockStyle.ORNATE_CELESTIAL, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.TRANSPARENT_BOTTOM)
+                    .layout(DesktopThemeSpec.WidgetLayout.TOP_BAR_CLUSTER)
+                    .widgets(DesktopThemeSpec.Widget.WEATHER, DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.CALENDAR)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.PASTEL_CURVES)
+                    .motion(DesktopThemeSpec.Motion.CALM)
+                    .scene(DesktopThemeSpec.Scene.CLOUD_SKY, 14606)
+                    .fonts("serif", "sans")
+                    .description("""
+                    Create a dreamy anime environment with stars, clouds, celestial lighting, and soft gradients. Use pale blue, lavender, and white. Include weather, clock, calendar, and a minimal dock.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(147, "Mecha Frontier", "حدود الميكا")
+                    .category(DesktopThemeSpec.Category.ANIME)
+                    .palette("#0C0F12", "#181D22", "#EF4444", "#1E3A8A", "#EDF1F5")
+                    .clock(DesktopThemeSpec.ClockStyle.SEGMENTED_INDUSTRIAL, "HH:mm:ss")
+                    .dock(DesktopThemeSpec.DockStyle.HEAVY_RECTANGULAR)
+                    .layout(DesktopThemeSpec.WidgetLayout.GRID_PANELS)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.CPU, DesktopThemeSpec.Widget.GPU, DesktopThemeSpec.Widget.RAM, DesktopThemeSpec.Widget.TEMPERATURE, DesktopThemeSpec.Widget.NETWORK)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.MECHANICAL_BARS)
+                    .motion(DesktopThemeSpec.Motion.STANDARD)
+                    .scene(DesktopThemeSpec.Scene.METAL_BRUSHED, 14707)
+                    .fonts("mono", "mono")
+                    .description("""
+                    Design a futuristic mecha-inspired desktop with industrial machinery, large mechanical silhouettes, and technical interface elements. Use steel gray, red, and dark blue. Include hardware monitoring and a mission-style clock.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(148, "Dreamscape Academy", "أكاديمية الأحلام")
+                    .category(DesktopThemeSpec.Category.ANIME)
+                    .palette("#1A1410", "#2A2018", "#F2C879", "#8FB3D9", "#FBF3E6")
+                    .clock(DesktopThemeSpec.ClockStyle.ANALOG_SERIF, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.WOODEN_LABELLED)
+                    .layout(DesktopThemeSpec.WidgetLayout.LEFT_COLUMN)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.CALENDAR, DesktopThemeSpec.Widget.TASKS, DesktopThemeSpec.Widget.WEATHER)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.WARM_PULSE)
+                    .motion(DesktopThemeSpec.Motion.CALM)
+                    .scene(DesktopThemeSpec.Scene.WOOD_INTERIOR, 14808)
+                    .fonts("serif", "sans")
+                    .description("""
+                    Build a peaceful anime-school-inspired environment featuring a beautiful campus atmosphere, warm daylight, and organized information cards. Include a timetable, calendar, clock, and tasks.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(149, "Neon Idol", "الآيدول النيون")
+                    .category(DesktopThemeSpec.Category.ANIME)
+                    .palette("#150A1E", "#241033", "#F472B6", "#22D3EE", "#FDF2FF")
+                    .clock(DesktopThemeSpec.ClockStyle.BILLBOARD_VERTICAL, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.STREAMLINED_LUMINOUS)
+                    .layout(DesktopThemeSpec.WidgetLayout.BOTTOM_STRIP)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.MEDIA, DesktopThemeSpec.Widget.QUICK_INFO)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.STUDIO_SPECTRUM)
+                    .motion(DesktopThemeSpec.Motion.QUICK)
+                    .scene(DesktopThemeSpec.Scene.ARENA_STAGE, 14909)
+                    .fonts("sans", "sans")
+                    .description("""
+                    Create a colorful entertainment desktop inspired by futuristic music performances. Use pink, cyan, and violet lighting. Include media controls, music visualization where supported, clock, and a customizable dock.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(150, "Fantasy Chronicles", "سجلات الخيال")
+                    .category(DesktopThemeSpec.Category.ANIME)
+                    .palette("#12100C", "#1E1A14", "#C9A227", "#4E6B8A", "#F7F1E4")
+                    .clock(DesktopThemeSpec.ClockStyle.ANTIQUE_SERIF, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.WOODEN_REFINED)
+                    .layout(DesktopThemeSpec.WidgetLayout.CORNER_CLUSTER)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.CALENDAR, DesktopThemeSpec.Widget.TASKS, DesktopThemeSpec.Widget.WEATHER)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.AMBER_WAVE)
+                    .motion(DesktopThemeSpec.Motion.CALM)
+                    .scene(DesktopThemeSpec.Scene.ANIME_CASTLE, 15010)
+                    .fonts("serif", "serif")
+                    .description("""
+                    Design an anime fantasy desktop with castles, distant mountains, magical scenery, and parchment-inspired interface details. Include a clock, calendar, tasks, and weather.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(151, "Mystic Garden", "الحديقة الغامضة")
+                    .category(DesktopThemeSpec.Category.ANIME)
+                    .palette("#06140F", "#0C241C", "#34D399", "#A78BFA", "#EAFBF4")
+                    .clock(DesktopThemeSpec.ClockStyle.NATURAL_GEOMETRIC, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.BOTANICAL_SOFT)
+                    .layout(DesktopThemeSpec.WidgetLayout.CENTER_ORBIT)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.WEATHER, DesktopThemeSpec.Widget.CALENDAR, DesktopThemeSpec.Widget.MOON_PHASE)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.LUMINOUS_BOTANICAL)
+                    .motion(DesktopThemeSpec.Motion.CALM)
+                    .scene(DesktopThemeSpec.Scene.CRYSTAL, 15111)
+                    .fonts("sans", "sans")
+                    .description("""
+                    Create an enchanted anime garden with glowing flowers, floating particles, and atmospheric nighttime lighting. Use emerald, violet, and soft blue. Include a gentle clock, weather, and calendar.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(152, "Anime Night Drive", "قيادة الأنمي الليلية")
+                    .category(DesktopThemeSpec.Category.ANIME)
+                    .palette("#0A0A14", "#151527", "#22D3EE", "#F472B6", "#F2F5FF")
+                    .clock(DesktopThemeSpec.ClockStyle.TACTICAL_DIGITAL, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.EDGE_RAIL)
+                    .layout(DesktopThemeSpec.WidgetLayout.SIDE_RAIL)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.MEDIA, DesktopThemeSpec.Widget.WEATHER, DesktopThemeSpec.Widget.QUICK_INFO)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.SPECTRUM_TRACES)
+                    .motion(DesktopThemeSpec.Motion.QUICK)
+                    .scene(DesktopThemeSpec.Scene.CITY_RAIN_REFLECT, 15212)
+                    .fonts("sans", "mono")
+                    .description("""
+                    Build a cinematic anime-inspired nighttime city with roads, distant lights, and atmospheric reflections. Include a digital clock, media controller, weather, and shortcuts.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(153, "Pixel Anime World", "عالم الأنمي البكسلي")
+                    .category(DesktopThemeSpec.Category.ANIME)
+                    .palette("#101018", "#1B1B26", "#F472B6", "#38BDF8", "#F7F5FF")
+                    .clock(DesktopThemeSpec.ClockStyle.PIXEL_DIGITAL, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.ARCADE_PIXEL)
+                    .layout(DesktopThemeSpec.WidgetLayout.GRID_PANELS)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.TASKS, DesktopThemeSpec.Widget.CALENDAR, DesktopThemeSpec.Widget.MEDIA)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.PIXEL_BARS)
+                    .motion(DesktopThemeSpec.Motion.STANDARD)
+                    .scene(DesktopThemeSpec.Scene.PIXEL_ART, 15313)
+                    .fonts("mono", "mono")
+                    .description("""
+                    Create a pixel-art anime environment with detailed scenery and retro game-inspired interface elements. Include a pixel clock, task panel, calendar, and media controls.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(154, "Eternal Summer", "الصيف الأبدي")
+                    .category(DesktopThemeSpec.Category.ANIME)
+                    .palette("#0A2436", "#134A5E", "#4EC3E0", "#F2C879", "#F7FCFF")
+                    .clock(DesktopThemeSpec.ClockStyle.SUNLIT_TYPO, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.BRIGHT_TRANSLUCENT)
+                    .layout(DesktopThemeSpec.WidgetLayout.DASHBOARD_SPLIT)
+                    .widgets(DesktopThemeSpec.Widget.WEATHER, DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.CALENDAR)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.COASTAL_WAVE)
+                    .motion(DesktopThemeSpec.Motion.CALM)
+                    .scene(DesktopThemeSpec.Scene.SEASIDE_DAY, 15414)
+                    .fonts("sans", "sans")
+                    .description("""
+                    Design a bright anime-inspired summer desktop featuring blue skies, seaside scenery, and warm sunlight. Use turquoise, sky blue, and white. Include weather, clock, and a clean calendar widget.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(155, "Dark Fantasy", "الفانتازيا المظلمة")
+                    .category(DesktopThemeSpec.Category.ANIME)
+                    .palette("#0B0A0C", "#171518", "#B91C1C", "#C7A252", "#F2EEE7")
+                    .clock(DesktopThemeSpec.ClockStyle.STORM_DIGITAL, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.DARK_METAL_GOLD)
+                    .layout(DesktopThemeSpec.WidgetLayout.ASYMMETRIC)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.TASKS, DesktopThemeSpec.Widget.QUICK_INFO, DesktopThemeSpec.Widget.WEATHER)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.CRIMSON_STROKES)
+                    .motion(DesktopThemeSpec.Motion.STANDARD)
+                    .scene(DesktopThemeSpec.Scene.ANIME_CASTLE, 15515)
+                    .fonts("serif", "serif")
+                    .description("""
+                    Build a dark fantasy environment with ancient architecture, dramatic skies, and mysterious visual details. Use charcoal, crimson, and muted gold. Include clock, tasks, and a fantasy-inspired information dock.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(156, "Starlight Memories", "ذكريات ضوء النجوم")
+                    .category(DesktopThemeSpec.Category.ANIME)
+                    .palette("#0A0E1E", "#141B30", "#93A8D6", "#C4B5FD", "#EEF2FF")
+                    .clock(DesktopThemeSpec.ClockStyle.RING_ASTRONOMICAL, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.NEARLY_INVISIBLE)
+                    .layout(DesktopThemeSpec.WidgetLayout.CENTER_ORBIT)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.CALENDAR, DesktopThemeSpec.Widget.MEDIA, DesktopThemeSpec.Widget.STAR_MAP)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.LUMINOUS_PARTICLES)
+                    .motion(DesktopThemeSpec.Motion.CALM)
+                    .scene(DesktopThemeSpec.Scene.SPACE_STARFIELD, 15616)
+                    .fonts("serif", "sans")
+                    .description("""
+                    Create an emotional, peaceful anime-inspired environment with a starry sky and distant illuminated scenery. Use dark blue, lavender, and silver. Include a clock, calendar, and compact media widget.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(157, "Spirit Blossom", "زهرة الروح")
+                    .category(DesktopThemeSpec.Category.ANIME)
+                    .palette("#180C1A", "#2A1230", "#F472B6", "#2DD4BF", "#FDF3FF")
+                    .clock(DesktopThemeSpec.ClockStyle.PEARL_SOFT, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.FLOATING_GLASS_METAL)
+                    .layout(DesktopThemeSpec.WidgetLayout.CORNER_CLUSTER)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.WEATHER, DesktopThemeSpec.Widget.CALENDAR)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.PETAL_WAVE)
+                    .motion(DesktopThemeSpec.Motion.CALM)
+                    .scene(DesktopThemeSpec.Scene.SAKURA_DUSK, 15717)
+                    .fonts("serif", "sans")
+                    .description("""
+                    Design a fantasy-anime desktop inspired by glowing blossoms, elegant nature, and magical atmosphere. Use pink, turquoise, and violet. Include a floating clock and translucent widgets.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(158, "Manga Studio", "استوديو المانجا")
+                    .category(DesktopThemeSpec.Category.ANIME)
+                    .palette("#101012", "#1A1A1E", "#2B2B31", "#8A8A92", "#F4F4F2")
+                    .clock(DesktopThemeSpec.ClockStyle.VERTICAL_BAND, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.MINIMAL_LINE)
+                    .layout(DesktopThemeSpec.WidgetLayout.GRID_PANELS)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.CALENDAR, DesktopThemeSpec.Widget.TASKS, DesktopThemeSpec.Widget.QUICK_INFO)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.THIN_LINE)
+                    .motion(DesktopThemeSpec.Motion.STATIC)
+                    .scene(DesktopThemeSpec.Scene.MANGA_PANELS, 15818)
+                    .fonts("sans", "mono")
+                    .description("""
+                    Create a monochrome manga-inspired desktop with comic-panel composition, ink textures, and high-contrast visuals. Include a clock, calendar, task cards, and shortcuts styled like clean manga panels.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(159, "Anime City Lights", "أضواء مدينة الأنمي")
+                    .category(DesktopThemeSpec.Category.ANIME)
+                    .palette("#0E0A1A", "#1A1230", "#A78BFA", "#22D3EE", "#F6F2FF")
+                    .clock(DesktopThemeSpec.ClockStyle.TYPO_DELICATE, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.SIGNATURE_RYXO)
+                    .layout(DesktopThemeSpec.WidgetLayout.TOP_BAR_CLUSTER)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.WEATHER, DesktopThemeSpec.Widget.MEDIA, DesktopThemeSpec.Widget.QUICK_INFO)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.EQUALIZER_BARS)
+                    .motion(DesktopThemeSpec.Motion.STANDARD)
+                    .scene(DesktopThemeSpec.Scene.CITY_NEON_DENSE, 15919)
+                    .fonts("sans", "sans")
+                    .description("""
+                    Build a lively anime city environment with illuminated buildings, colorful signs, and atmospheric night lighting. Use violet, cyan, and pink. Include clock, weather, media, and shortcut panels.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(160, "Dream of Sakura", "حلم الساكورا")
+                    .category(DesktopThemeSpec.Category.ANIME)
+                    .palette("#22121A", "#33202A", "#F9A8D4", "#FBBF24", "#FFF7F9")
+                    .clock(DesktopThemeSpec.ClockStyle.NORDIC_SIMPLE, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.PILL_SOFT)
+                    .layout(DesktopThemeSpec.WidgetLayout.DASHBOARD_SPLIT)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.CALENDAR, DesktopThemeSpec.Widget.WEATHER)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.FLUID_WAVE)
+                    .motion(DesktopThemeSpec.Motion.CALM)
+                    .scene(DesktopThemeSpec.Scene.SAKURA_DUSK, 16020)
+                    .fonts("serif", "sans")
+                    .description("""
+                    Create a soft cinematic cherry-blossom desktop with floating petals, warm sunset lighting, and a peaceful Japanese landscape. Include a large elegant clock, calendar, weather, and subtle dock.
+                    """)
                     .build()
     );
 }

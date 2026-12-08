@@ -1047,6 +1047,310 @@ def scene_telemetry_wall(size, p, rnd):
 
 
 
+def _ridge(w, h, base_y, amp, rnd):
+    """A closed polygon of rolling ground: flat baseline with rounded peaks, filled to the bottom edge."""
+    pts = [(0, base_y)]
+    x = 0
+    while x < w:
+        step = rnd.randint(int(w * 0.09), int(w * 0.20))
+        pts.append((x + step // 2, base_y - rnd.randint(0, amp)))
+        pts.append((x + step, base_y))
+        x += step
+    pts += [(w, h), (0, h)]
+    return pts
+
+
+def scene_sakura_dusk(size, p, rnd):
+    """Cherry blossom evening: a warm horizon under a violet sky, layered hills, one branch of blossom, drifting petals."""
+    w, h = size
+    bg, panel, accent, alt, text = p
+    img = vertical_gradient(size, mix(bg, panel, 0.30), mix(alt, accent, 0.40))
+    horizon = int(h * 0.64)
+    img = blend_lighter(img, radial_glow(size, (int(w * 0.55), horizon), int(w * 0.60), alt, 0.40))
+    sun = Image.new("RGB", size, (0, 0, 0))
+    sg = ImageDraw.Draw(sun)
+    r = int(w * 0.048)
+    cx, cy = int(w * 0.60), int(h * 0.60)
+    sg.ellipse([cx - r, cy - r, cx + r, cy + r], fill=mix(alt, text, 0.60))
+    img = blend_lighter(img, sun.filter(ImageFilter.GaussianBlur(int(w * 0.005))))
+    for i, frac in enumerate((0.66, 0.75, 0.85)):
+        layer = Image.new("RGB", size, (0, 0, 0))
+        ImageDraw.Draw(layer).polygon(_ridge(w, h, int(h * frac), int(h * 0.045), rnd),
+                                      fill=shade(mix(bg, panel, 0.28 + i * 0.14), 0.88))
+        img = Image.composite(layer, img, layer.convert("L").point(lambda v: 255 if v > 0 else 0))
+    branch = Image.new("RGB", size, (0, 0, 0))
+    bgd = ImageDraw.Draw(branch)
+    ax, ay = int(w * 1.02), int(h * 0.02)
+    bx, by = int(w * 0.62), int(h * 0.16)
+    bgd.line([(ax, ay), (int(w * 0.86), int(h * 0.07)), (bx, by)], fill=shade(bg, 0.50),
+             width=max(3, w // 420))
+    bgd.line([(int(w * 0.86), int(h * 0.07)), (int(w * 0.90), int(h * 0.19))], fill=shade(bg, 0.50),
+             width=max(2, w // 620))
+    for i in range(9):
+        t = i / 8.0
+        px = int(ax + (bx - ax) * t) + rnd.randint(-int(w * 0.02), int(w * 0.02))
+        py = int(ay + (by - ay) * t) + rnd.randint(-int(h * 0.02), int(h * 0.02))
+        for k in range(rnd.randint(5, 9)):
+            ox = px + rnd.randint(-int(w * 0.018), int(w * 0.018))
+            oy = py + rnd.randint(-int(h * 0.022), int(h * 0.022))
+            pr = rnd.randint(int(w * 0.004), int(w * 0.010))
+            bgd.ellipse([ox - pr, oy - pr, ox + pr, oy + pr],
+                        fill=mix(accent, text, rnd.uniform(0.15, 0.75)))
+    img = blend_lighter(img, branch.filter(ImageFilter.GaussianBlur(1)))
+    petals = Image.new("RGB", size, (0, 0, 0))
+    pg = ImageDraw.Draw(petals)
+    for i in range(44):
+        px = rnd.randint(0, w)
+        py = rnd.randint(int(h * 0.08), int(h * 0.98))
+        pw = rnd.randint(max(3, int(w * 0.002)), max(4, int(w * 0.005)))
+        ph = max(2, pw // 2)
+        tone = mix(mix(accent, text, 0.55), shade(bg, 0.95), rnd.uniform(0.15, 0.55))
+        pg.ellipse([px, py, px + pw, py + ph], fill=tone)
+    img = blend_lighter(img, petals.filter(ImageFilter.GaussianBlur(2)))
+    return vignette(img, 0.30)
+
+
+def scene_moonlit_land(size, p, rnd):
+    """Moonlit landscape: a full moon and its halo over ridges, with a still lake carrying the reflection."""
+    w, h = size
+    bg, panel, accent, alt, text = p
+    img = vertical_gradient(size, shade(bg, 0.70), mix(bg, panel, 0.60))
+    stars = Image.new("RGB", size, (0, 0, 0))
+    sg = ImageDraw.Draw(stars)
+    for i in range(360):
+        x = rnd.randint(0, w)
+        y = rnd.randint(0, int(h * 0.60))
+        r = 1 if rnd.random() < 0.82 else 2
+        sg.ellipse([x, y, x + r, y + r], fill=mix(text, accent, rnd.uniform(0.15, 0.85)))
+    img = blend_lighter(img, stars)
+    mx, my = int(w * 0.72), int(h * 0.22)
+    mr = int(w * 0.050)
+    img = blend_lighter(img, radial_glow(size, (mx, my), int(w * 0.26), mix(text, accent, 0.35), 0.34))
+    moon = Image.new("RGB", size, (0, 0, 0))
+    mg = ImageDraw.Draw(moon)
+    mg.ellipse([mx - mr, my - mr, mx + mr, my + mr], fill=mix(text, accent, 0.12))
+    for i in range(7):
+        ox = mx + rnd.randint(-int(mr * 0.6), int(mr * 0.6))
+        oy = my + rnd.randint(-int(mr * 0.6), int(mr * 0.6))
+        rr = rnd.randint(max(3, mr // 8), max(4, mr // 3))
+        mg.ellipse([ox - rr, oy - rr, ox + rr, oy + rr], fill=mix(text, accent, 0.30))
+    img = blend_lighter(img, moon.filter(ImageFilter.GaussianBlur(1)))
+    water = int(h * 0.82)
+    lake = img.copy()
+    lg = ImageDraw.Draw(lake)
+    lg.rectangle([0, water, w, h], fill=mix(bg, panel, 0.55))
+    for i in range(70):
+        y = rnd.randint(water, h)
+        x = rnd.randint(0, w)
+        ln = rnd.randint(int(w * 0.01), int(w * 0.05))
+        lg.line([(x, y), (x + ln, y)], fill=mix(mix(bg, panel, 0.6), accent, rnd.uniform(0.05, 0.25)), width=1)
+    mask = Image.new("L", size, 0)
+    ImageDraw.Draw(mask).rectangle([0, water, w, h], fill=255)
+    img = Image.composite(lake, img, mask)
+    for i, frac in enumerate((0.62, 0.74, 0.82)):
+        layer = Image.new("RGB", size, (0, 0, 0))
+        ImageDraw.Draw(layer).polygon(_ridge(w, h, int(h * frac), int(h * 0.07), rnd),
+                                      fill=shade(mix(bg, panel, 0.25 + i * 0.10), 0.80))
+        img = Image.composite(layer, img, layer.convert("L").point(lambda v: 255 if v > 0 else 0))
+    refl = Image.new("RGB", size, (0, 0, 0))
+    rg = ImageDraw.Draw(refl)
+    for i in range(46):
+        y = rnd.randint(water, h)
+        ln = int(w * rnd.uniform(0.02, 0.07) * (1.0 - (y - water) / max(1, h - water) * 0.5))
+        x = mx - ln // 2 + rnd.randint(-int(w * 0.02), int(w * 0.02))
+        rg.line([(x, y), (x + ln, y)], fill=mix(text, accent, rnd.uniform(0.10, 0.40)), width=1)
+    img = blend_lighter(img, refl)
+    return vignette(img, 0.34)
+
+
+def scene_anime_castle(size, p, rnd):
+    """Fantasy castle: a walled keep with towers and lit windows on a ridge, layered mountains, mist and lights."""
+    w, h = size
+    bg, panel, accent, alt, text = p
+    img = vertical_gradient(size, mix(bg, panel, 0.30), mix(bg, accent, 0.22))
+    img = blend_lighter(img, radial_glow(size, (int(w * 0.30), int(h * 0.34)), int(w * 0.44), accent, 0.24))
+    stars = Image.new("RGB", size, (0, 0, 0))
+    sg = ImageDraw.Draw(stars)
+    for i in range(180):
+        x = rnd.randint(0, w)
+        y = rnd.randint(0, int(h * 0.45))
+        sg.ellipse([x, y, x + 1, y + 1], fill=mix(text, accent, rnd.uniform(0.1, 0.6)))
+    img = blend_lighter(img, stars)
+    for i, frac in enumerate((0.60, 0.70)):
+        layer = Image.new("RGB", size, (0, 0, 0))
+        ImageDraw.Draw(layer).polygon(_ridge(w, h, int(h * frac), int(h * 0.11), rnd),
+                                      fill=shade(mix(bg, panel, 0.45 + i * 0.10), 0.85))
+        img = Image.composite(layer, img, layer.convert("L").point(lambda v: 255 if v > 0 else 0))
+    mist = Image.new("RGB", size, (0, 0, 0))
+    mg = ImageDraw.Draw(mist)
+    for i in range(12):
+        y = rnd.randint(int(h * 0.50), int(h * 0.86))
+        hh = rnd.randint(int(h * 0.01), int(h * 0.035))
+        mg.ellipse([-int(w * 0.1), y, int(w * 1.1), y + hh], fill=mix(panel, accent, rnd.uniform(0.06, 0.16)))
+    img = blend_lighter(img, mist.filter(ImageFilter.GaussianBlur(int(w * 0.018))))
+    castle = Image.new("RGB", size, (0, 0, 0))
+    cg = ImageDraw.Draw(castle)
+    stone = shade(bg, 0.42)
+    rim = mix(stone, alt, 0.35)
+    base = int(h * 0.88)
+    cx = int(w * 0.32)
+    keep_w = int(w * 0.095)
+    keep_top = int(h * 0.46)
+    cg.rectangle([cx - keep_w // 2, keep_top, cx + keep_w // 2, base], fill=stone)
+    tooth = max(7, keep_w // 9)
+    x = cx - keep_w // 2
+    while x < cx + keep_w // 2 - tooth * 0.6:
+        cg.rectangle([x, keep_top - tooth, x + tooth * 0.62, keep_top], fill=stone)
+        x += tooth * 1.7
+    for dx, tw, ttop_f, roof_f in ((-0.118, 0.050, 0.60, 2.5), (0.118, 0.048, 0.62, 2.4)):
+        tx = cx + int(w * dx)
+        twid = int(w * tw)
+        ttop = int(h * ttop_f)
+        cg.rectangle([tx - twid // 2, ttop, tx + twid // 2, base], fill=stone)
+        cg.polygon([(tx - twid * 0.62, ttop), (tx + twid * 0.62, ttop),
+                    (tx, ttop - int(twid * roof_f))], fill=shade(bg, 0.32))
+        cg.line([(tx - twid // 2, ttop), (tx - twid // 2, base)], fill=rim, width=max(1, w // 1100))
+        for k in range(3):
+            wy = ttop + int((base - ttop) * (0.25 + k * 0.22))
+            ww = max(2, int(w * 0.004))
+            wh = max(3, int(h * 0.007))
+            cg.rectangle([tx - ww // 2, wy, tx + ww // 2, wy + wh],
+                         fill=mix(alt, text, rnd.uniform(0.35, 0.8)))
+    spire_w = int(w * 0.022)
+    spire_top = int(h * 0.36)
+    cg.rectangle([cx - spire_w // 2, spire_top, cx + spire_w // 2, keep_top - tooth], fill=shade(stone, 0.92))
+    cg.polygon([(cx - spire_w * 0.95, spire_top), (cx + spire_w * 0.95, spire_top),
+                (cx, spire_top - int(w * 0.030))], fill=shade(bg, 0.30))
+    wall_h = int(h * 0.070)
+    wall_x0, wall_x1 = cx - int(w * 0.185), cx + int(w * 0.185)
+    cg.rectangle([wall_x0, base - wall_h, wall_x1, base], fill=shade(bg, 0.38))
+    x = wall_x0
+    while x < wall_x1 - tooth * 0.6:
+        cg.rectangle([x, base - wall_h - tooth * 0.8, x + tooth * 0.62, base - wall_h], fill=shade(bg, 0.38))
+        x += tooth * 1.7
+    gate_w = int(w * 0.030)
+    gate_h = int(h * 0.045)
+    cg.rectangle([cx - gate_w // 2, base - gate_h, cx + gate_w // 2, base], fill=shade(bg, 0.25))
+    cg.pieslice([cx - gate_w // 2, base - gate_h - gate_w // 2, cx + gate_w // 2, base - gate_h + gate_w // 2],
+                180, 360, fill=shade(bg, 0.25))
+    cg.line([(cx - keep_w // 2, keep_top), (cx - keep_w // 2, base)], fill=rim, width=max(1, w // 1100))
+    for row in range(4):
+        for col in range(3):
+            ww = max(2, int(w * 0.005))
+            wh = max(4, int(h * 0.009))
+            wx = cx - int(keep_w * 0.28) + col * int(keep_w * 0.28) - ww // 2
+            wy = keep_top + int(h * 0.03) + row * int(h * 0.055)
+            if wy + wh < base - wall_h:
+                cg.rectangle([wx, wy, wx + ww, wy + wh], fill=mix(alt, text, rnd.uniform(0.30, 0.85)))
+    img = Image.composite(castle, img, castle.convert("L").point(lambda v: 255 if v > 0 else 0))
+    lights = Image.new("RGB", size, (0, 0, 0))
+    lg = ImageDraw.Draw(lights)
+    for i in range(70):
+        x = rnd.randint(int(w * 0.02), int(w * 0.98))
+        y = rnd.randint(int(h * 0.45), int(h * 0.95))
+        r = rnd.randint(1, max(2, int(w * 0.0035)))
+        lg.ellipse([x - r, y - r, x + r, y + r], fill=mix(accent, text, rnd.uniform(0.25, 0.85)))
+    img = blend_lighter(img, lights.filter(ImageFilter.GaussianBlur(1)))
+    return vignette(img, 0.38)
+
+
+def scene_manga_panels(size, p, rnd):
+    """Manga page: a comic grid of panels, ink borders, halftone dots, speed lines and open panel space."""
+    w, h = size
+    bg, panel, accent, alt, text = p
+    paper = mix(text, bg, 0.05)
+    ink = shade(bg, 0.32)
+    img = Image.new("RGB", size, paper)
+    g = ImageDraw.Draw(img)
+    cols = 4
+    rows = 3
+    gutter = max(8, w // 150)
+    cw = (w - gutter * (cols + 1)) // cols
+    ch = (h - gutter * (rows + 1)) // rows
+    for r in range(rows):
+        for c in range(cols):
+            x0 = gutter + c * (cw + gutter)
+            y0 = gutter + r * (ch + gutter)
+            x1 = x0 + cw
+            y1 = y0 + ch
+            tone = rnd.choice([paper, mix(paper, ink, 0.05), mix(paper, ink, 0.10)])
+            g.rectangle([x0, y0, x1, y1], fill=tone)
+            kind = rnd.random()
+            if kind < 0.40:
+                for i in range(30):
+                    sx = rnd.randint(x0, x1)
+                    sy = rnd.randint(y0, y1)
+                    ang = rnd.uniform(-0.6, 0.6)
+                    ln = rnd.randint(cw // 8, cw // 2)
+                    g.line([(sx, sy), (sx + int(ln * (1 - abs(ang))), sy + int(ln * ang))],
+                           fill=mix(ink, paper, rnd.uniform(0.25, 0.65)), width=1)
+            elif kind < 0.75:
+                step = max(5, cw // 32)
+                for yy in range(y0 + step, y1, step):
+                    for xx in range(x0 + step, x1, step):
+                        rad = max(1, step // 3)
+                        if (xx - x0) / max(1, (x1 - x0)) * 0.6 + (yy - y0) / max(1, (y1 - y0)) * 0.8 > 0.85:
+                            g.ellipse([xx, yy, xx + rad, yy + rad], fill=mix(ink, paper, 0.50))
+            else:
+                g.ellipse([x0 + cw // 5, y0 + ch // 5, x1 - cw // 5, y1 - ch // 5],
+                          outline=mix(ink, paper, 0.10), width=max(2, w // 480))
+                g.arc([x0 + cw // 3, y0 + ch // 3, x1 - cw // 3, y1 - ch // 3], 200, 340,
+                      fill=mix(ink, paper, 0.35), width=max(1, w // 900))
+            g.rectangle([x0, y0, x1, y1], outline=ink, width=max(3, w // 320))
+    return vignette(img, 0.16)
+
+
+def scene_seaside_day(size, p, rnd):
+    """Bright summer coast: clear sky, a high sun, small clouds, a glittering sea and a warm sand curve."""
+    w, h = size
+    bg, panel, accent, alt, text = p
+    horizon = int(h * 0.58)
+    img = vertical_gradient(size, mix(accent, text, 0.30), mix(accent, text, 0.85))
+    sunx, suny, sunr = int(w * 0.76), int(h * 0.18), int(w * 0.030)
+    img = blend_lighter(img, radial_glow(size, (sunx, suny), int(w * 0.34), text, 0.40))
+    sun = Image.new("RGB", size, (0, 0, 0))
+    ImageDraw.Draw(sun).ellipse([sunx - sunr, suny - sunr, sunx + sunr, suny + sunr], fill=mix(text, alt, 0.25))
+    img = blend_lighter(img, sun.filter(ImageFilter.GaussianBlur(int(w * 0.003))))
+    clouds = Image.new("RGB", size, (0, 0, 0))
+    cg = ImageDraw.Draw(clouds)
+    for i in range(7):
+        cx = rnd.randint(0, w)
+        cy = rnd.randint(int(h * 0.06), int(h * 0.40))
+        cw = rnd.randint(int(w * 0.05), int(w * 0.12))
+        chh = int(cw * rnd.uniform(0.22, 0.34))
+        for k in range(rnd.randint(3, 5)):
+            ox = cx + rnd.randint(-cw // 2, cw // 2)
+            oy = cy + rnd.randint(-chh // 3, chh // 3)
+            cg.ellipse([ox - cw // 3, oy - chh // 2, ox + cw // 3, oy + chh // 2], fill=mix(text, panel, 0.06))
+    img = blend_lighter(img, clouds.filter(ImageFilter.GaussianBlur(int(w * 0.008))))
+    sea = vertical_gradient(size, mix(accent, text, 0.35), mix(accent, panel, 0.35))
+    mask = Image.new("L", size, 0)
+    ImageDraw.Draw(mask).rectangle([0, horizon, w, h], fill=255)
+    img = Image.composite(sea, img, mask)
+    g = ImageDraw.Draw(img)
+    g.line([(0, horizon), (w, horizon)], fill=mix(text, accent, 0.30), width=max(1, w // 900))
+    for i in range(220):
+        t = rnd.random()
+        y = horizon + int((h - horizon) * t * t)
+        spread = int(w * (0.05 + 0.18 * t))
+        x = sunx + rnd.randint(-spread, spread)
+        ln = rnd.randint(int(w * 0.004), int(w * 0.022))
+        g.line([(x, y), (x + ln, y)], fill=mix(mix(accent, panel, 0.4), text, rnd.uniform(0.20, 0.65)), width=1)
+    sand = Image.new("RGB", size, (0, 0, 0))
+    sg = ImageDraw.Draw(sand)
+    sg.polygon([(0, int(h * 0.88)), (int(w * 0.30), int(h * 0.83)), (int(w * 0.62), int(h * 0.92)),
+                (w, int(h * 0.86)), (w, h), (0, h)], fill=mix(alt, text, 0.55))
+    img = Image.composite(sand, img, sand.convert("L").point(lambda v: 255 if v > 0 else 0))
+    foam = Image.new("RGB", size, (0, 0, 0))
+    fg = ImageDraw.Draw(foam)
+    for i in range(3):
+        fg.line([(0, int(h * (0.88 - i * 0.004))), (int(w * 0.30), int(h * (0.83 - i * 0.004))),
+                 (int(w * 0.62), int(h * (0.92 - i * 0.004))), (w, int(h * (0.86 - i * 0.004)))],
+                fill=mix(text, panel, 0.15), width=max(2, w // 700))
+    img = blend_lighter(img, foam.filter(ImageFilter.GaussianBlur(int(w * 0.002))))
+    return vignette(img, 0.18)
+
+
 SCENES = {
     "CITY_SKYLINE": scene_city_skyline,
     "CITY_NEON_DENSE": scene_city_neon_dense,
@@ -1088,6 +1392,11 @@ SCENES = {
     "STUDIO_DARK": scene_studio_dark,
     "SCHEMATIC": scene_schematic,
     "TELEMETRY_WALL": scene_telemetry_wall,
+    "SAKURA_DUSK": scene_sakura_dusk,
+    "MOONLIT_LAND": scene_moonlit_land,
+    "ANIME_CASTLE": scene_anime_castle,
+    "MANGA_PANELS": scene_manga_panels,
+    "SEASIDE_DAY": scene_seaside_day,
 }
 
 
