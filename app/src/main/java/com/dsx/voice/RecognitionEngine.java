@@ -23,15 +23,38 @@ public final class RecognitionEngine {
     private final String recogniser;
     private final String capture;
     private final String reason;
+    /** The acoustic model whisper.cpp needs on its command line. Null for recognisers that carry their own. */
+    private final String model;
 
     private RecognitionEngine(String recogniser, String capture, String reason) {
+        this(recogniser, capture, reason, null);
+    }
+
+    private RecognitionEngine(String recogniser, String capture, String reason, String model) {
         this.recogniser = recogniser;
         this.capture = capture;
         this.reason = reason;
+        this.model = model;
+    }
+
+    /** whisper.cpp needs a model file; everything else here carries its own. */
+    private boolean needsModel() {
+        if (recogniser == null) return false;
+        String name = new File(recogniser).getName();
+        return name.startsWith("whisper");
+    }
+
+    private static String whisperModel() {
+        String fromEnv = System.getenv("RYXO_WHISPER_MODEL");
+        if (fromEnv != null && !fromEnv.isBlank()) return fromEnv;
+        Path inApp = com.dsx.core.AppPaths.root().resolve("voice").resolve("ggml-tiny.bin");
+        return Files.isRegularFile(inApp) ? inApp.toString() : null;
     }
 
     public static RecognitionEngine detect() {
-        String whisper = firstOnPath("whisper-cli", "whisper-cpp", "main", "whisper");
+        // The app's own voice folder first: a recogniser installed for RYXO alone does not need to be on PATH.
+        String whisper = firstInAppVoiceFolder("whisper-cli", "whisper-cpp");
+        if (whisper == null) whisper = firstOnPath("whisper-cli", "whisper-cpp", "main", "whisper");
         String vosk = firstOnPath("vosk-transcriber");
         String pocketsphinx = firstOnPath("pocketsphinx_continuous");
         String rec = whisper != null ? whisper : vosk != null ? vosk : pocketsphinx;
@@ -41,12 +64,26 @@ public final class RecognitionEngine {
                     "No local speech recogniser is installed, so the microphone stays off. Install whisper.cpp"
                             + " (whisper-cli), vosk-transcriber or pocketsphinx to enable spoken commands.");
         }
+        String model = whisper != null ? whisperModel() : null;
+        if (whisper != null && model == null) {
+            return new RecognitionEngine(rec, capture,
+                    "whisper.cpp is installed but no acoustic model was found, so nothing can be transcribed.", null);
+        }
         if (capture == null) {
             return new RecognitionEngine(rec, null,
                     "A recogniser was found but nothing on this machine can capture audio (arecord, rec or sox),"
-                            + " so the microphone stays off.");
+                            + " so the microphone stays off.", model);
         }
-        return new RecognitionEngine(rec, capture, "");
+        return new RecognitionEngine(rec, capture, "", model);
+    }
+
+    private static String firstInAppVoiceFolder(String... names) {
+        Path folder = com.dsx.core.AppPaths.root().resolve("voice");
+        for (String name : names) {
+            Path f = folder.resolve(name);
+            if (Files.isRegularFile(f) && Files.isExecutable(f)) return f.toString();
+        }
+        return null;
     }
 
     private static String firstOnPath(String... names) {
@@ -66,10 +103,29 @@ public final class RecognitionEngine {
         return new RecognitionEngine(null, null, reason);
     }
 
+    /** A recogniser built for one test: the binary and model are given, no microphone is involved. */
+    public static RecognitionEngine forFiles(String recogniser, String model) {
+        return new RecognitionEngine(recogniser, null, "", model);
+    }
+
+    /** True when a recording can be transcribed, whether or not this machine can record one. */
+    public boolean canTranscribe() { return recogniser != null && (!needsModel() || model != null); }
+
+    /**
+     * Transcribes an existing recording. This is the same command the microphone path uses once the clip exists, so
+     * a test with a known file proves the recogniser half of the pipeline without a microphone on the machine.
+     */
+    public String transcribeFile(Path wav) throws Exception {
+        if (!canTranscribe()) throw new IllegalStateException(reason);
+        return transcribe(wav.toString());
+    }
+
     public boolean available() { return recogniser != null && capture != null; }
 
     public String mechanism() {
-        return available() ? new File(recogniser).getName() + " with " + new File(capture).getName() : "no recogniser";
+        if (!available()) return "no recogniser";
+        String base = new File(recogniser).getName() + " with " + new File(capture).getName();
+        return needsModel() && model != null ? base + ", model " + new File(model).getName() : base;
     }
 
     public String reason() { return reason; }
@@ -102,27 +158,44 @@ public final class RecognitionEngine {
             }
             run(captureCmd, seconds + 10);
 
-            List<String> recognise = new ArrayList<>();
-            String recName = new File(recogniser).getName();
-            recognise.add(recogniser);
-            if (recName.equals("vosk-transcriber")) {
-                recognise.add("-i"); recognise.add(wav.toString());
-            } else if (recName.equals("pocketsphinx_continuous")) {
-                recognise.add("-infile"); recognise.add(wav.toString());
-            } else {
-                recognise.add("-f"); recognise.add(wav.toString());
-                recognise.add("-nt");
-            }
-            String out = run(recognise, 60);
-            return out == null ? "" : out.trim();
+            return transcribe(wav.toString());
         } finally {
             try { Files.deleteIfExists(wav); } catch (Exception ignored) { }
         }
     }
 
+    private String transcribe(String wavPath) throws Exception {
+        List<String> recognise = new ArrayList<>();
+        String recName = new File(recogniser).getName();
+        recognise.add(recogniser);
+        if (recName.equals("vosk-transcriber")) {
+            recognise.add("-i"); recognise.add(wavPath);
+        } else if (recName.equals("pocketsphinx_continuous")) {
+            recognise.add("-infile"); recognise.add(wavPath);
+        } else {
+            if (model != null) { recognise.add("-m"); recognise.add(model); }
+            recognise.add("-f"); recognise.add(wavPath);
+            recognise.add("-nt");
+        }
+        String out = run(recognise, 60);
+        if (out == null) return "";
+        StringBuilder text = new StringBuilder();
+        for (String line : out.split("\\R")) {
+            String clean = line.trim();
+            if (clean.isEmpty() || clean.startsWith("whisper_") || clean.startsWith("main:")
+                    || clean.startsWith("system_info") || clean.startsWith("ggml")
+                    || clean.contains("read_audio_data") || clean.contains("trying to decode")) continue;
+            if (text.length() > 0) text.append(' ');
+            text.append(clean);
+        }
+        return text.toString().trim();
+    }
+
     private static String run(List<String> cmd, int timeoutSeconds) throws Exception {
         ProcessBuilder pb = new ProcessBuilder(cmd);
-        pb.redirectErrorStream(true);
+        // stdout only: whisper.cpp narrates its progress on stderr, and that narration is not speech
+        pb.redirectErrorStream(false);
+        pb.redirectError(ProcessBuilder.Redirect.DISCARD);
         Process p = pb.start();
         String out;
         try (var in = p.getInputStream()) {
