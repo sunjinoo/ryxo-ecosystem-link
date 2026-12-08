@@ -430,7 +430,7 @@ public final class AppSkins {
                 .modes("Dark (default identity)")
                 .fonts("Segoe UI, Carlito, DejaVu Sans", "Segoe UI Light, Carlito, DejaVu Sans Light", "Consolas, DejaVu Sans Mono")
                 .type(13.5, 23).shape(16, 0.26, 18).motion(220)
-                .structure("glass", "pill", "plain", "gradient")
+                .structure("glass", "bar-left", "plain", "inset")
                 .dark(AppSkin.palette("#041018", "#061a24", "#082230", "#0c2e3f", "#17505f",
                         "#dff4fa", "#8ab4c2", "#22c9d6", "#3d7bff"))
                 .extra(".hero { -fx-background-color: linear-gradient(to bottom, rgba(12,46,63,0.95), rgba(4,16,24,0.95)); }\n"
