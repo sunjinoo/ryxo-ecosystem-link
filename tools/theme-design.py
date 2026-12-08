@@ -1089,4 +1089,12 @@ DESIGN = {
               clock="ORNATE_CELESTIAL", format="HH:mm", dock="LUXURY_METAL", layout="EDGE_PANELS",
               widgets=['CLOCK', 'DATE', 'MEDIA', 'CALENDAR', 'WEATHER'],
               viz="LUMINOUS_PARTICLES", motion="CALM", scene="GLASS_LAYERS", seed=26519, fonts=("serif", "sans")),
+    266: dict(category="TECHNICAL", palette=("#0A0E1A", "#141B2E", "#93C5FD", "#F0ABFC", "#EFF6FF"),
+              clock="TACTICAL_DIGITAL", format="HH:mm", dock="COMPACT_DARK_CRIMSON", layout="TWO_PANEL",
+              widgets=['CLOCK', 'DATE', 'NETWORK', 'CPU', 'RAM', 'TEMPERATURE'],
+              viz="CIRCUIT_SPECTRUM", motion="STANDARD", scene="GLASS_PRISM", seed=26613, fonts=("mono", "sans")),
+    267: dict(category="OTHER", palette=("#12060C", "#2A0C18", "#F43F5E", "#FBBF24", "#FFF1F2"),
+              clock="DASHBOARD_RACING", format="HH:mm:ss", dock="BRIGHT_TRANSLUCENT", layout="CORNER_CLUSTER",
+              widgets=['CLOCK', 'DATE', 'MEDIA', 'STORAGE', 'CPU'],
+              viz="EQUALIZER_BARS", motion="QUICK", scene="PIXEL_ART", seed=26717, fonts=("sans", "mono")),
 }

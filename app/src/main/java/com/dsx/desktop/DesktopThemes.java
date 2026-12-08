@@ -3992,6 +3992,36 @@ public final class DesktopThemes {
                     .description("""
                     The last number of the night: black and gold, an ornate clock, and glass layers that catch the light. Deliberately theatrical, and the only gold theme in the set.
                     """)
+                    .build(),
+            DesktopThemeSpec.builder(266, "Patch Bay", "\u0644\u0648\u062d\u0629 \u0627\u0644\u062a\u0648\u0635\u064a\u0644")
+                    .category(DesktopThemeSpec.Category.TECHNICAL)
+                    .palette("#0A0E1A", "#141B2E", "#93C5FD", "#F0ABFC", "#EFF6FF")
+                    .clock(DesktopThemeSpec.ClockStyle.TACTICAL_DIGITAL, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.COMPACT_DARK_CRIMSON)
+                    .layout(DesktopThemeSpec.WidgetLayout.TWO_PANEL)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.NETWORK, DesktopThemeSpec.Widget.CPU, DesktopThemeSpec.Widget.RAM, DesktopThemeSpec.Widget.TEMPERATURE)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.CIRCUIT_SPECTRUM)
+                    .motion(DesktopThemeSpec.Motion.STANDARD)
+                    .scene(DesktopThemeSpec.Scene.GLASS_PRISM, 26613)
+                    .fonts("mono", "sans")
+                    .description("""
+                    Cables, ports and a cold blue light: two panels, one for the machine and one for the link, with a prism behind them. For someone who patches things together and needs to see both ends at once.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(267, "Final Cut", "\u0627\u0644\u0645\u0642\u0637\u0639 \u0627\u0644\u0623\u062e\u064a\u0631")
+                    .category(DesktopThemeSpec.Category.OTHER)
+                    .palette("#12060C", "#2A0C18", "#F43F5E", "#FBBF24", "#FFF1F2")
+                    .clock(DesktopThemeSpec.ClockStyle.DASHBOARD_RACING, "HH:mm:ss")
+                    .dock(DesktopThemeSpec.DockStyle.BRIGHT_TRANSLUCENT)
+                    .layout(DesktopThemeSpec.WidgetLayout.CORNER_CLUSTER)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.MEDIA, DesktopThemeSpec.Widget.STORAGE, DesktopThemeSpec.Widget.CPU)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.EQUALIZER_BARS)
+                    .motion(DesktopThemeSpec.Motion.QUICK)
+                    .scene(DesktopThemeSpec.Scene.PIXEL_ART, 26717)
+                    .fonts("sans", "mono")
+                    .description("""
+                    An edit bay at the end of a render: rose and amber over pixel blocks, the media card and the storage card side by side in the bottom strip, and seconds on the clock because a render finishes when it finishes.
+                    """)
                     .build()
     );
 }
