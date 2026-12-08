@@ -27,6 +27,8 @@ public final class Snapshot {
     public final Double cpuTemp;
     public final String gpuName;
     public final long gpuVram;
+    /** GPU utilisation in percent, or -1 when this machine exposes no route to it. */
+    public final double gpuLoadPct;
     public final long uptimeSec;
     public final int processCount;
     public final List<Proc> topProcesses;
@@ -35,13 +37,13 @@ public final class Snapshot {
 
     public Snapshot(long ts, double cpuLoad, double[] perCore, String cpuName, int cores, long ramTotal, long ramAvailable,
                     long diskTotal, long diskUsable, String diskLabel, double netRxPerSec, double netTxPerSec,
-                    long netRxTotal, long netTxTotal, Double cpuTemp, String gpuName, long gpuVram, long uptimeSec,
+                    long netRxTotal, long netTxTotal, Double cpuTemp, String gpuName, long gpuVram, double gpuLoadPct, long uptimeSec,
                     int processCount, List<Proc> topProcesses, int displayCount, String osText) {
         this.ts = ts; this.cpuLoad = cpuLoad; this.perCore = perCore; this.cpuName = cpuName; this.cores = cores;
         this.ramTotal = ramTotal; this.ramAvailable = ramAvailable; this.diskTotal = diskTotal; this.diskUsable = diskUsable;
         this.diskLabel = diskLabel; this.netRxPerSec = netRxPerSec; this.netTxPerSec = netTxPerSec;
         this.netRxTotal = netRxTotal; this.netTxTotal = netTxTotal; this.cpuTemp = cpuTemp; this.gpuName = gpuName;
-        this.gpuVram = gpuVram; this.uptimeSec = uptimeSec; this.processCount = processCount;
+        this.gpuVram = gpuVram; this.gpuLoadPct = gpuLoadPct; this.uptimeSec = uptimeSec; this.processCount = processCount;
         this.topProcesses = topProcesses == null ? Collections.emptyList() : topProcesses;
         this.displayCount = displayCount; this.osText = osText;
     }

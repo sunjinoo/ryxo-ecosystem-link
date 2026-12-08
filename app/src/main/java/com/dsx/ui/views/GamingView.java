@@ -265,7 +265,7 @@ public final class GamingView implements View {
                 "Never interferes with game anti-cheat systems.",
                 "Never disables security software or Windows protections.",
                 "Does not claim frame-rate improvements: it cannot measure FPS without hooking the game.",
-                "Brings back the applications it closed when the game ends or the machine wakes: the same executable with the same arguments. Window position and anything open inside them cannot be restored by any API this app can use, and it says so rather than implying a full session restore."
+                "Brings back the applications it closed when the game ends or the machine wakes: the same executable with the same arguments."
         };
         for (String l : limits) {
             Label label = new Label("- " + T.t(l));

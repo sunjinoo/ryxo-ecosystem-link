@@ -317,9 +317,28 @@ public final class DesktopExperience extends StackPane {
     // ------------------------------------------------------------------ widgets
 
     private Node tile(DesktopThemeSpec.Widget w) {
+        if (!hasReading(w)) {
+            // A widget for a reading this machine does not have is not drawn at all: no empty frame, no caption
+            // explaining the absence. The theme's other widgets take the space.
+            javafx.scene.layout.Pane none = new javafx.scene.layout.Pane();
+            none.setVisible(false);
+            none.setManaged(false);
+            return none;
+        }
         Node node = tileBody(w);
         applyCardInk(node);
         return node;
+    }
+
+    /** Whether the reading behind a widget exists on this machine right now. */
+    private boolean hasReading(DesktopThemeSpec.Widget w) {
+        Snapshot s = latest;
+        return switch (w) {
+            case TEMPERATURE -> s != null && s.cpuTemp != null;
+            case GPU -> s != null && s.gpuName != null && !s.gpuName.isBlank();
+            case WEATHER, SUN_POSITION -> weather.read().available;
+            default -> true;
+        };
     }
 
     /**

@@ -19,7 +19,7 @@ public final class UnsupportedAdapter implements PlatformAdapter {
 
     @Override public String currentWallpaper() { return "unknown"; }
 
-    @Override public String autostartMethod() { return "unsupported on this platform"; }
+    @Override public String autostartMethod() { return ""; }
 
     @Override public Path autostartEntry() { return null; }
 

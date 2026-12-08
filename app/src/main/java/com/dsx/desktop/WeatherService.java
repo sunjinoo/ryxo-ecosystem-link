@@ -63,14 +63,56 @@ public final class WeatherService {
         this.settings = settings;
     }
 
+    /**
+     * Finds where this machine is, once, from the network it is already on. Returns true when a place was stored.
+     * Nothing but the coordinates and the city name is kept; the address of the machine is not stored anywhere.
+     */
+    private boolean resolvePlace() {
+        try {
+            HttpClient client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(4)).build();
+            HttpRequest req = HttpRequest.newBuilder(URI.create("https://ipwho.is/")).timeout(Duration.ofSeconds(6)).GET().build();
+            HttpResponse<String> res = client.send(req, HttpResponse.BodyHandlers.ofString());
+            if (res.statusCode() != 200) return false;
+            String body = res.body();
+            if (body.contains("\"success\":false")) return false;
+            String latS = field(body, "latitude");
+            String lonS = field(body, "longitude");
+            if (latS == null || lonS == null) return false;
+            String city = field(body, "city");
+            settings.set("weather.lat", latS);
+            settings.set("weather.lon", lonS);
+            if (city != null) settings.set("weather.place", city);
+            settings.save();
+            return true;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    private static String field(String json, String name) {
+        Matcher m = Pattern.compile("\"" + Pattern.quote(name) + "\"\\s*:\\s*(-?[0-9]+(?:\\.[0-9]+)?)").matcher(json);
+        if (m.find()) return m.group(1);
+        Matcher q = Pattern.compile("\"" + Pattern.quote(name) + "\"\\s*:\\s*\"([^\"]*)\"").matcher(json);
+        return q.find() ? q.group(1) : null;
+    }
+
     public Reading read() {
         if (cached != null && System.currentTimeMillis() - cached.fetchedAt < TTL_MS) return cached;
         String place = settings.getString("weather.place", "");
         String lat = settings.getString("weather.lat", "");
         String lon = settings.getString("weather.lon", "");
         if (lat.isBlank() || lon.isBlank()) {
-            cached = Reading.none("No place is set, so there is no weather to show. Set one in settings.", place);
-            return cached;
+            // No place has ever been set, so ask the machine where it is rather than asking the person to type a city.
+            // One request, no account and no key; only the coordinates and the city name are kept.
+            if (resolvePlace()) {
+                place = settings.getString("weather.place", "");
+                lat = settings.getString("weather.lat", "");
+                lon = settings.getString("weather.lon", "");
+            }
+            if (lat.isBlank() || lon.isBlank()) {
+                cached = Reading.none("", place);
+                return cached;
+            }
         }
         String url = "https://api.open-meteo.com/v1/forecast?latitude=" + lat + "&longitude=" + lon
                 + "&current=temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code"

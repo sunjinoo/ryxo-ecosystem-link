@@ -59,9 +59,8 @@ public final class ComponentsView implements View {
         VBox titles = new VBox(2);
         Label t = new Label(T.t("Components"));
         t.getStyleClass().add("section-title");
-        Label sub = new Label(T.t("RYXO installs small and grows on request. Each part below says what it is responsible for, "
-                + "how big it is, what it is licensed under, and whether it is on this machine. Anything not installed stays "
-                + "visible here as an option with the way to get it, and its files are stored encrypted beside the app."));
+        Label sub = new Label(T.t("RYXO installs small and grows on request. Each part says what it does, how big it is "
+                + "and what licence it carries; choosing one downloads it and keeps it beside the app, encrypted."));
         sub.getStyleClass().add("section-sub");
         sub.setWrapText(true);
         titles.getChildren().addAll(t, sub);
@@ -69,7 +68,7 @@ public final class ComponentsView implements View {
 
         for (Component.Group g : Component.Group.values()) {
             List<Component> inGroup = new ArrayList<>();
-            for (Component c : ComponentCatalogue.all()) if (c.group == g) inGroup.add(c);
+            for (Component c : ComponentCatalogue.all()) if (c.group == g && c.readiness == Component.Readiness.READY) inGroup.add(c);
             if (inGroup.isEmpty()) continue;
             Card card = new Card(T.t(g.label.toUpperCase())).withAccentBar();
             VBox rows = new VBox(12);
@@ -94,15 +93,8 @@ public final class ComponentsView implements View {
         Label name = new Label(c.name);
         name.getStyleClass().add("section-title");
         name.setStyle("-fx-font-size: 14px;");
-        Label badge = new Label();
-        badge.getStyleClass().addAll("badge", st.installed ? "badge-ok" : c.readiness == Component.Readiness.PENDING ? "badge-warn" : "badge-warn");
         boolean running = c.id.equals("core-app");
-        if (running) badge.getStyleClass().setAll("badge", "badge-ok");
-        badge.setText(running ? T.t("IN THIS BUILD")
-                : st.installed ? T.t("INSTALLED")
-                : c.readiness == Component.Readiness.PENDING ? T.t("NOT PACKAGED YET") : T.t("NOT INSTALLED"));
-
-        HBox head = new HBox(10, name, badge);
+        HBox head = new HBox(10, name);
         head.setAlignment(Pos.CENTER_LEFT);
 
         Label purpose = new Label(c.purpose);

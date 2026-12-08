@@ -65,7 +65,7 @@ public final class AudioSpectrum {
         }
         probed = true;
         if (failure.isEmpty()) {
-            failure = "The system output is silent or unavailable, so the visualizer has no playback data.";
+            failure = "Nothing is playing right now, so the visualizer has no data to draw.";
         }
         return null;
     }

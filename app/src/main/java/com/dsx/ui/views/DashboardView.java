@@ -43,6 +43,19 @@ public final class DashboardView implements View {
     private final Label diskNote = new Label(T.t(""));
     private final Label netValue = new Label(T.t("--"));
     private final Label netNote = new Label(T.t(""));
+    private final Map<String, Node> cards = new LinkedHashMap<>();
+
+    /** A reading this machine does not have is not a card with a disclaimer in it: the card is not there. */
+    private void hideCard(String key) {
+        javafx.scene.Node n = cards.get(key);
+        if (n != null) { n.setVisible(false); n.setManaged(false); }
+    }
+
+    private void showCard(String key) {
+        javafx.scene.Node n = cards.get(key);
+        if (n != null) { n.setVisible(true); n.setManaged(true); }
+    }
+
     private final Label tempValue = new Label(T.t("--"));
     private final Label tempNote = new Label(T.t(""));
     private final Label healthValue = new Label(T.t("--"));
@@ -159,7 +172,7 @@ public final class DashboardView implements View {
         Label osVal = new Label(PlatformInfo.describe());
         osVal.getStyleClass().add("metric-small");
         Label osNote = new Label(PlatformInfo.WINDOWS ? T.t("Windows-specific features use the Win32 API path")
-                : PlatformInfo.LINUX ? T.t("Linux: desktop integration is limited to what the desktop environment exposes")
+                : PlatformInfo.LINUX ? T.t("Linux desktop")
                 : T.t("This platform has no desktop integration in this build"));
         osNote.getStyleClass().add("metric-note");
         right.getChildren().addAll(osCap, osVal, osNote);
@@ -221,7 +234,8 @@ public final class DashboardView implements View {
 
     private void buildGrid() {
         grid.getChildren().clear();
-        Map<String, Node> cards = new LinkedHashMap<>();
+        Map<String, Node> cards = this.cards;
+        cards.clear();
         cards.put("cpu", metricCard(T.t("CPU USAGE"), cpuValue, cpuNote, cpuSpark));
         cards.put("gpu", metricCard(T.t("GRAPHICS"), gpuValue, gpuNote, gpuSpark));
         cards.put("ram", metricCard(T.t("MEMORY"), ramValue, ramNote, ramSpark));
@@ -346,15 +360,21 @@ public final class DashboardView implements View {
         chartCpuNow.setText(fmt1(s.cpuLoad) + "%");
 
         if (s.gpuName == null) {
-            gpuValue.setText(T.t("Not detected"));
-            gpuValue.setStyle("-fx-font-size:15px;");
-            gpuNote.setText(T.t("No graphics adapter reported by the OS. GPU load is not available on this machine."));
+            hideCard("gpu");
             gpuSpark.push(0);
         } else {
-            gpuValue.setText(shorten(s.gpuName, 22));
+            showCard("gpu");
+            boolean hasLoad = s.gpuLoadPct >= 0;
+            gpuValue.setText(hasLoad ? Math.round(s.gpuLoadPct) + "%" : shorten(s.gpuName, 22));
             gpuValue.setStyle("-fx-font-size:15px;");
-            gpuNote.setText(s.gpuVram > 0 ? (s.gpuVram / (1024 * 1024)) + " MB VRAM - load not exposed by the driver" : T.t("VRAM not reported - load not exposed by the driver"));
-            gpuSpark.push(0);
+            StringBuilder note = new StringBuilder();
+            if (hasLoad) note.append(shorten(s.gpuName, 30));
+            if (s.gpuVram > 0) {
+                if (note.length() > 0) note.append(" - ");
+                note.append(s.gpuVram / (1024 * 1024)).append(" MB");
+            }
+            gpuNote.setText(note.toString());
+            gpuSpark.push(hasLoad ? s.gpuLoadPct : 0);
         }
 
         ramValue.setText(T.fmt("{0} / {1} GB", gb(s.ramUsed()), gb(s.ramTotal)));
@@ -374,13 +394,10 @@ public final class DashboardView implements View {
         netSpark.push(Math.min(100, s.netRxPerSec / (1024.0 * 1024.0) * 4));
 
         if (s.cpuTemp == null) {
-            tempValue.setText(T.t("Not available"));
-            tempValue.setStyle("-fx-font-size:15px;");
-            tempNote.setText(PlatformInfo.capability("sensors.temperature") == PlatformInfo.Support.UNSUPPORTED
-                    ? T.t("This platform exposes no CPU temperature sensor to user programs.")
-                    : T.t("No sensor responded on this machine, so no value is shown rather than a guess."));
+            hideCard("temp");
             tempSpark.push(0);
         } else {
+            showCard("temp");
             tempValue.setText(fmt1(s.cpuTemp) + " C");
             tempValue.setStyle("");
             tempNote.setText(T.t("CPU package temperature from the system sensor"));
@@ -390,13 +407,10 @@ public final class DashboardView implements View {
         com.dsx.system.Sensors sn = sensors();
         java.util.List<com.dsx.system.Sensors.Reading> fans = sn.of("fan");
         if (fans.isEmpty()) {
-            fanValue.setText(T.t("Not available"));
-            fanValue.setStyle("-fx-font-size:15px;");
-            fanNote.setText(sn.unavailableReason.isBlank()
-                    ? T.t("No fan sensor is exposed to the app on this machine.")
-                    : sn.unavailableReason);
+            hideCard("fans");
             fanSpark.push(0);
         } else {
+            showCard("fans");
             StringBuilder b = new StringBuilder();
             for (com.dsx.system.Sensors.Reading r : fans) {
                 if (b.length() > 0) b.append("  ");

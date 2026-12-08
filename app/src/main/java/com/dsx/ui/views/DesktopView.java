@@ -72,7 +72,7 @@ public final class DesktopView implements View {
         sub.getStyleClass().add("section-sub");
         sub.setWrapText(true);
         titles.getChildren().addAll(t, sub);
-        content.getChildren().addAll(titles, experienceCard(), surfaceCard(), wallpaperCard(), foldersCard(), rotationCard(), widgetsCard(), unsupportedCard());
+        content.getChildren().addAll(titles, experienceCard(), surfaceCard(), wallpaperCard(), foldersCard(), rotationCard(), widgetsCard());
     }
 
     /**
@@ -178,7 +178,7 @@ public final class DesktopView implements View {
                 "This is the desktop theme itself, not the application skin: its wallpaper, clock, widgets, dock and "
                 + "media player. The clock reads the system time, the calendar real dates, the meters the same sampler "
                 + "as the dashboard, the player the media session this machine exposes, and the visualizer a real "
-                + "recording of the output. Anything the system does not supply is shown as unavailable."));
+                + "recording of the output."));
         note.getStyleClass().add("section-sub");
         note.setWrapText(true);
         javafx.scene.layout.VBox body = new javafx.scene.layout.VBox(10, picker, holder, note);
@@ -437,37 +437,6 @@ public final class DesktopView implements View {
         if (widgetListRef != null) refreshWidgetList(widgetListRef);
     }
 
-    private Card unsupportedCard() {
-        Card c = new Card(T.t("NOT SUPPORTED ON THIS PLATFORM")).withAccentBar();
-        VBox box = new VBox(6);
-        String[][] items = {
-                {"Per-monitor wallpapers", "wallpaper.perMonitor"},
-                {"Video and animated wallpapers", "wallpaper.video"},
-                {"Taskbar colour and position", "taskbar.color"},
-                {"Start menu replacement", "startMenu.replace"},
-                {"Explorer context menus", "explorer.contextMenu"},
-        };
-        for (String[] item : items) {
-            PlatformInfo.Support s = PlatformInfo.capability(item[1]);
-            Label badge = new Label(PlatformInfo.label(s));
-            badge.getStyleClass().addAll("badge", s == PlatformInfo.Support.FULLY_SUPPORTED ? "badge-ok"
-                    : s == PlatformInfo.Support.UNSUPPORTED ? "badge-bad" : "badge-warn");
-            badge.setMinWidth(Region.USE_PREF_SIZE);
-            Label name = new Label(item[0]);
-            name.getStyleClass().add("metric-note");
-            name.setStyle("-fx-text-fill: -dsx-text;");
-            name.setMinWidth(220);
-            Label why = new Label(PlatformInfo.note(item[1]));
-            why.getStyleClass().add("metric-note");
-            why.setWrapText(true);
-            HBox.setHgrow(why, Priority.ALWAYS);
-            HBox row = new HBox(10, name, badge, why);
-            row.setAlignment(Pos.CENTER_LEFT);
-            box.getChildren().add(row);
-        }
-        c.setBody(box);
-        return c;
-    }
 
     private HBox row(Node left, Node right) {
         HBox row = new HBox(10, left, right);
@@ -480,6 +449,6 @@ public final class DesktopView implements View {
     }
 
     private void refreshCurrent() {
-        currentWallpaper.setText(WallpaperService.supported() ? WallpaperService.current() : "Wallpaper API unavailable on this platform");
+        currentWallpaper.setText(WallpaperService.supported() ? WallpaperService.current() : "");
     }
 }

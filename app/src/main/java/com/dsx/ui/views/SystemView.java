@@ -43,7 +43,7 @@ public final class SystemView implements View {
         VBox titles = new VBox(2);
         Label t = new Label(T.t("System information"));
         t.getStyleClass().add("section-title");
-        Label sub = new Label(T.t("Read from the operating system. Anything the OS does not expose is marked unavailable."));
+        Label sub = new Label(T.t("Read from the operating system."));
         sub.getStyleClass().add("section-sub");
         titles.getChildren().addAll(t, sub);
         content.getChildren().add(titles);
@@ -136,9 +136,11 @@ public final class SystemView implements View {
         VBox sensorBox = new VBox(6);
         Sensors oshiSensors = hal.getSensors();
         double temp = oshiSensors.getCpuTemperature();
-        row(sensorBox, T.t("CPU temperature"), temp > 1 ? String.format(Locale.ROOT, "%.1f C", temp) : T.t("Unavailable on this machine"));
-        row(sensorBox, T.t("Fan speeds"), oshiSensors.getFanSpeeds().length == 0 ? T.t("Unavailable") : String.valueOf(oshiSensors.getFanSpeeds()[0]));
-        row(sensorBox, T.t("CPU voltage"), oshiSensors.getCpuVoltage() > 0 ? String.format(Locale.ROOT, "%.3f V", oshiSensors.getCpuVoltage()) : T.t("Unavailable"));
+        // Only readings this machine actually has are listed. A row for a sensor that is not there would be a row
+        // telling the person what the product cannot do.
+        if (temp > 1) row(sensorBox, T.t("CPU temperature"), String.format(Locale.ROOT, "%.1f C", temp));
+        if (oshiSensors.getFanSpeeds().length > 0) row(sensorBox, T.t("Fan speeds"), String.valueOf(oshiSensors.getFanSpeeds()[0]));
+        if (oshiSensors.getCpuVoltage() > 0) row(sensorBox, T.t("CPU voltage"), String.format(Locale.ROOT, "%.3f V", oshiSensors.getCpuVoltage()));
 
         com.dsx.system.Sensors raw = com.dsx.system.Sensors.read();
         Label srcLabel = new Label(raw.available()
@@ -194,6 +196,7 @@ public final class SystemView implements View {
     }
 
     private void row(VBox box, String key, String value) {
+        if (value == null || value.isBlank()) return;
         HBox row = new HBox(10);
         Label k = new Label(T.t(key));
         k.getStyleClass().add("metric-note");

@@ -347,7 +347,11 @@ public final class AssistantView implements View {
         if (ctx.voice.speech().available() || ctx.voice.recognition().available()) {
             content.getChildren().add(voiceCard());
         }
-        content.getChildren().add(new VoiceEnginePanel().node());
+        // The voice engine card appears once the model is actually here. Before that the assistant simply answers in
+        // text, and the page says nothing about an engine that is not installed.
+        if (new com.dsx.voice.tts.NamaaModelManager(com.dsx.voice.tts.TtsModelManifest.namaa()).installed()) {
+            content.getChildren().add(new VoiceEnginePanel().node());
+        }
 
         transcript.getChildren().add(starters);
         String greet;

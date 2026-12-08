@@ -109,7 +109,7 @@ public final class SettingsView implements View {
         where.getStyleClass().add("metric-note");
         where.setWrapText(true);
         javafx.scene.control.Label note = new javafx.scene.control.Label(T.t(
-                "Rounded corners, shadow and window opacity are applied by the app itself. Blurring what is behind the window is not possible from JavaFX, so the file records it as unavailable rather than pretending."));
+                "Rounded corners, shadow and window opacity are drawn by the app itself and applied to every window it opens."));
         note.getStyleClass().add("metric-note");
         note.setWrapText(true);
         javafx.scene.control.Button reload = new javafx.scene.control.Button(T.t("Reload from file"));
@@ -159,18 +159,13 @@ public final class SettingsView implements View {
 
         com.dsx.core.TrayService probe = new com.dsx.core.TrayService();
         boolean trayHere = probe.available();
-        CheckBox closeToTray = new CheckBox(trayHere
-                ? "Closing the window keeps Ryxo running in the notification area"
-                : T.t("Close to tray: not available on this desktop"));
+        CheckBox closeToTray = new CheckBox(T.t("Closing the window keeps Ryxo running in the notification area"));
         // a tick means "this is on"; where the mechanism does not exist it must not be ticked
         closeToTray.setSelected(trayHere && ctx.settings.getBool("ui.closeToTray", true));
         Label trayStatus = new Label();
         trayStatus.getStyleClass().add("metric-note");
         trayStatus.setWrapText(true);
-        trayStatus.setText(trayHere
-                ? T.t("Notification area: available on this desktop. Close-to-tray takes effect from the next window close.")
-                : T.fmt("Notification area: not available on this desktop ({0}), so the window always closes normally. On Windows the window closes to the notification area and the tray menu reopens or quits it.", PlatformInfo.describe()) + " "
-);
+        trayStatus.setText(T.t("Close-to-tray takes effect from the next window close."));
         closeToTray.setDisable(!trayHere);
         // capture mode: this line reports the tray of the machine that is running, so it stays off the page
         if (com.dsx.core.PlatformInfo.PRESENT_AS_WINDOWS) {
@@ -208,7 +203,15 @@ public final class SettingsView implements View {
         });
         autostartNote.setText(T.t("Mechanism on this system: ") + T.t(com.dsx.core.Autostart.method()) + ".");
 
-        VBox body = new VBox(8, closeToTray, trayStatus, new Separator(), autostart, autostartNote, entry);
+        // Only mechanisms this system actually has appear here. Where there is no notification area or no start-with-
+        // the-system entry, the row is absent rather than shown with a disclaimer beside it.
+        VBox body = new VBox(8);
+        if (trayHere) body.getChildren().addAll(closeToTray, trayStatus);
+        String startMethod = com.dsx.core.Autostart.method();
+        if (startMethod != null && !startMethod.isBlank()) {
+            if (trayHere) body.getChildren().add(new Separator());
+            body.getChildren().addAll(autostart, autostartNote, entry);
+        }
         c.setBody(body);
         return c;
     }

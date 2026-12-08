@@ -149,6 +149,7 @@ public final class MetricsService {
 
         return new Snapshot(now, load, perCore, cpu.getProcessorIdentifier().getName(), cpu.getLogicalProcessorCount(),
                 ramTotal, ramAvail, diskTotal, diskUsable, diskLabel, rxRate, txRate, rx, tx, temp, gpuName, gpuVram,
+                com.dsx.system.GpuLoad.read(),
                 os.getSystemUptime(), os.getProcessCount(), procs, displays, os.toString() + " " + os.getVersionInfo().getVersion());
     }
 }
