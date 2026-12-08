@@ -209,7 +209,7 @@ public final class InstallerWindow {
 
     private Parent filesStep() {
         VBox box = new VBox(10);
-        Label hint = new Label("Tick the parts to install. A theme can be taken whole or a part at a time: the app edges alone, the desktop alone, or one piece of it.");
+        Label hint = new Label("Tick the parts to install. Anything can be taken whole or a part at a time: a theme's app edges alone, its desktop alone, one language, one wallpaper.");
         hint.setTextFill(Color.web(DIM));
         hint.setFont(Font.font("Segoe UI", 12.5));
         hint.setWrapText(true);
@@ -224,13 +224,14 @@ public final class InstallerWindow {
             rows.getChildren().add(none);
         }
         for (BundleInstaller.Found f : found) {
-            List<RyxoPackage.Component> parts = partsOf(f.file);
+            Pack pack = openPack(f.file);
+            List<RyxoPackage.Component> parts = pack == null ? List.of() : pack.parts;
             if (parts.isEmpty()) {
                 rows.getChildren().add(row(pretty(f.role), f.file.getFileName().toString(), human(f.bytes), f.role, true, false));
             } else {
                 long sum = 0;
                 for (RyxoPackage.Component c : parts) sum += c.size;
-                rows.getChildren().add(header(f.file.getFileName().toString(), human(sum)));
+                rows.getChildren().add(header(pack.name, human(sum)));
                 for (RyxoPackage.Component c : parts) {
                     String key = f.role + "#" + c.id;
                     rows.getChildren().add(row(c.name,
@@ -247,7 +248,7 @@ public final class InstallerWindow {
         name.setTextFill(Color.web(INK));
         name.setFont(Font.font("Segoe UI", FontWeight.SEMI_BOLD, 13));
         name.setWrapText(true);
-        Label tag = new Label("theme package");
+        Label tag = new Label("package: every part can be taken on its own");
         tag.setTextFill(Color.web(DIM));
         tag.setFont(Font.font("Segoe UI", 11.5));
         VBox names = new VBox(1, name, tag);
@@ -307,14 +308,30 @@ public final class InstallerWindow {
 
     
 
+    /** One opened package: its own name, and the parts inside it. */
+    private static final class Pack {
+        final String name;
+        final List<RyxoPackage.Component> parts;
+        Pack(String name, List<RyxoPackage.Component> parts) { this.name = name; this.parts = parts; }
+    }
+
+    private static final Map<Path, Pack> packs = new LinkedHashMap<>();
+
     private static List<RyxoPackage.Component> partsOf(Path file) {
+        Pack p = openPack(file);
+        return p == null ? List.of() : p.parts;
+    }
+
+    /** Opens a package to read its parts. Null when the file is not a package this build can open. */
+    private static Pack openPack(Path file) {
+        if (packs.containsKey(file)) return packs.get(file);
         String n = file.getFileName().toString().toLowerCase();
-        if (!n.endsWith(".ryxotheme") && !n.endsWith(".ryxo")) return List.of();
+        if (!n.endsWith(".ryxotheme") && !n.endsWith(".ryxo")) return null;
         // a package is opened whole, so a large file is not a package we can list: never pull it into memory to find out
         try {
-            if (Files.size(file) > MAX_PACKAGE_BYTES) return List.of();
+            if (Files.size(file) > MAX_PACKAGE_BYTES) return null;
         } catch (Exception e) {
-            return List.of();
+            return null;
         }
         try {
             List<java.security.PublicKey> trust = new ArrayList<>(PublisherKeys.trusted());
@@ -322,13 +339,13 @@ public final class InstallerWindow {
             RyxoPackage pkg = RyxoPackage.open(file, trust,
                     packageKey == null ? new LocalKeyProvider() : new LocalKeyProvider(packageKey),
                     BundleInstaller.APP_VERSION, "linux");
-            return pkg.components();
+            Pack pack = new Pack(pkg.name().isBlank() ? file.getFileName().toString() : pkg.name(), pkg.components());
+            packs.put(file, pack);
+            return pack;
         } catch (Exception e) {
-            return List.of();
+            return null;
         }
     }
-
-    
 
     private Parent folderStep() {
         VBox box = new VBox(12);
