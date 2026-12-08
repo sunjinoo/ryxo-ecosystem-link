@@ -52,6 +52,10 @@ public final class InstallerWindow {
     private static final String DIM = "#A79CC4";
     private static final String ACCENT = "#8B5CF6";
     private static final String ACCENT_2 = "#22D3EE";
+    /** The smallest window the installer is built to be dragged to. RYXO is Windows and Linux only: no phone build. */
+    public static final double MIN_WIDTH = 720;
+    public static final double MIN_HEIGHT = 600;
+
     private static final String CARD = "rgba(255,255,255,0.055)";
     private static final String LINE = "rgba(255,255,255,0.13)";
 

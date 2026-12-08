@@ -63,6 +63,8 @@ public final class InstallerPreview {
         Scene scene = new Scene(root, w, h);
         stage.setScene(scene);
         stage.setTitle("RYXO installer");
+        stage.setMinWidth(InstallerWindow.MIN_WIDTH);
+        stage.setMinHeight(InstallerWindow.MIN_HEIGHT);
         stage.show();
 
         if (shot != null) {
