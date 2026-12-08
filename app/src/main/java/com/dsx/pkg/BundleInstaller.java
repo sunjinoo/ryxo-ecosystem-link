@@ -143,6 +143,36 @@ public final class BundleInstaller {
      * Installs every one of the seven files that is present and not already installed, and leaves everything else
      * exactly as it is. A file that fails is reported by name and the rest still go in.
      */
+    /**
+     * Installs only the parts the person ticked. A part that is not ticked is not written: not the file, and not
+     * the component inside a theme package.
+     */
+    public static Report installSelected(Path folder, Path dataRoot, String appVersion,
+                                         List<PublicKey> trusted, KeyProvider keys, java.util.Set<String> chosen) {
+        Report report = new Report();
+        for (Found f : scan(folder)) {
+            if (!chosen.contains(f.role)) continue;
+            try {
+                PackageService.install(f.file, dataRoot, appVersion, trusted, keys);
+                report.installed.add(f.role);
+            } catch (Exception e) {
+                report.failed.add(f.role + " (" + Log.describe(e) + ")");
+            }
+        }
+        for (Found f : themePackages(folder)) {
+            java.util.Set<String> ids = new java.util.LinkedHashSet<>();
+            for (String k : chosen) if (k.startsWith(f.role + "#")) ids.add(k.substring(f.role.length() + 1));
+            if (ids.isEmpty()) continue;
+            try {
+                PackageService.install(f.file, dataRoot, appVersion, trusted, keys, ids);
+                report.installed.add(f.role + " (" + ids.size() + " of its parts)");
+            } catch (Exception e) {
+                report.failed.add(f.role + " (" + Log.describe(e) + ")");
+            }
+        }
+        return report;
+    }
+
     public static Report install(Path folder, Path dataRoot, String appVersion,
                                  List<PublicKey> trusted, KeyProvider keys) {
         Report report = new Report();

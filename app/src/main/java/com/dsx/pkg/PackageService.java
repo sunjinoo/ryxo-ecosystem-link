@@ -60,11 +60,19 @@ public final class PackageService {
 
     public static Result install(Path packageFile, Path dataRoot, String appVersion,
                                  List<PublicKey> trusted, KeyProvider keys) throws PackageException {
+        return install(packageFile, dataRoot, appVersion, trusted, keys, null, true);
+    }
+
+    private static Result install(Path packageFile, Path dataRoot, String appVersion,
+                                  List<PublicKey> trusted, KeyProvider keys, java.util.Set<String> only, boolean filtered)
+            throws PackageException {
         String platform = System.getProperty("os.name", "").toLowerCase().contains("win") ? "windows"
                 : System.getProperty("os.name", "").toLowerCase().contains("mac") ? "macos" : "linux";
         RyxoPackage pkg = RyxoPackage.open(packageFile, trusted, keys, appVersion, platform);
 
-        List<RyxoPackage.Component> comps = pkg.components();
+        List<RyxoPackage.Component> comps = new ArrayList<>();
+        for (RyxoPackage.Component c : pkg.components()) if (only == null || only.contains(c.id)) comps.add(c);
+        if (comps.isEmpty()) throw new PackageException(PackageException.Reason.BAD_MANIFEST);
         for (RyxoPackage.Component c : comps) {
             if (!INSTALLABLE.contains(c.kind)) {
                 // refused whole: a package carrying a skin module, for example, is not something this build installs
@@ -106,6 +114,13 @@ public final class PackageService {
         Log.info("installed package " + pkg.packageId() + " (" + written.size() + " files)");
         return new Result(pkg.packageId(), pkg.name(), pkg.version(), pkg.publisherName(),
                 pkg.publisherId(), written, replaced, record);
+    }
+
+    /** Installs only the parts named in {@code only}. A part that is not named is never written. */
+    public static Result install(Path packageFile, Path dataRoot, String appVersion,
+                                 List<PublicKey> trusted, KeyProvider keys, java.util.Set<String> only)
+            throws PackageException {
+        return install(packageFile, dataRoot, appVersion, trusted, keys, only, true);
     }
 
     private static Path target(Path dataRoot, RyxoPackage.Component c) {

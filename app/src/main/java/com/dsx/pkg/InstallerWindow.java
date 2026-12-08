@@ -128,6 +128,8 @@ public final class InstallerWindow {
             double w = is.doubleValue();
             card.setMaxWidth(Math.max(320, Math.min(880, w - 36)));
             card.setPadding(new Insets(w < 520 ? 18 : 26, w < 520 ? 18 : 28, 18, w < 520 ? 18 : 28));
+            holder.setPadding(new Insets(w < 520 ? 8 : 18));
+            rows.setSpacing(w < 520 ? 4 : 6);
         });
         render();
         return root;
@@ -220,15 +222,15 @@ public final class InstallerWindow {
         for (BundleInstaller.Found f : found) {
             List<RyxoPackage.Component> parts = partsOf(f.file);
             if (parts.isEmpty()) {
-                rows.getChildren().add(row(pretty(f.role), f.file.getFileName().toString(), human(f.bytes), f.role, true));
+                rows.getChildren().add(row(pretty(f.role), f.file.getFileName().toString(), human(f.bytes), f.role, true, false));
             } else {
                 long sum = 0;
                 for (RyxoPackage.Component c : parts) sum += c.size;
                 rows.getChildren().add(header(f.file.getFileName().toString(), human(sum)));
                 for (RyxoPackage.Component c : parts) {
                     String key = f.role + "#" + c.id;
-                    rows.getChildren().add(row(c.name + (c.required ? "" : ""),
-                            c.kind + (c.required ? " \u00b7 required" : " \u00b7 optional"), human(c.size), key, true));
+                    rows.getChildren().add(row(c.name,
+                            c.kind + (c.required ? " \u00b7 required" : " \u00b7 optional"), human(c.size), key, true, c.required));
                 }
             }
         }
@@ -240,6 +242,7 @@ public final class InstallerWindow {
         Label name = new Label(title);
         name.setTextFill(Color.web(INK));
         name.setFont(Font.font("Segoe UI", FontWeight.SEMI_BOLD, 13));
+        name.setWrapText(true);
         Label tag = new Label("theme package");
         tag.setTextFill(Color.web(DIM));
         tag.setFont(Font.font("Segoe UI", 11.5));
@@ -249,30 +252,41 @@ public final class InstallerWindow {
         Label bytes = new Label(size);
         bytes.setTextFill(Color.web(DIM));
         bytes.setFont(Font.font("Consolas", 12));
+        bytes.setMinWidth(Region.USE_PREF_SIZE);
         HBox h = new HBox(12, names, spacer, bytes);
         h.setAlignment(Pos.CENTER_LEFT);
         h.setPadding(new Insets(12, 12, 4, 12));
         return h;
     }
 
-    private HBox row(String title, String subtitle, String size, String key, boolean tickable) {
+    private HBox row(String title, String subtitle, String size, String key, boolean tickable, boolean required) {
         Label name = new Label(title);
         name.setTextFill(Color.web(INK));
         name.setFont(Font.font("Segoe UI", FontWeight.SEMI_BOLD, 13));
+        name.setWrapText(true);
         Label sub = new Label(subtitle);
         sub.setTextFill(Color.web(DIM));
         sub.setFont(Font.font("Segoe UI", 11.5));
+        sub.setWrapText(true);
         VBox names = new VBox(1, name, sub);
-        Region spacer = new Region();
-        HBox.setHgrow(spacer, Priority.ALWAYS);
+        names.setMaxWidth(Double.MAX_VALUE);
+        HBox.setHgrow(names, Priority.ALWAYS);
         Label bytes = new Label(size);
         bytes.setTextFill(Color.web(INK));
         bytes.setFont(Font.font("Consolas", 12.5));
-        HBox h = new HBox(12, names, spacer, bytes);
+        bytes.setMinWidth(Region.USE_PREF_SIZE);
+        HBox h = new HBox(12, names, bytes);
         h.setAlignment(Pos.CENTER_LEFT);
         h.setPadding(new Insets(9, 12, 9, 12));
         h.setStyle("-fx-background-color: rgba(255,255,255,0.04); -fx-background-radius: 12;");
-        if (tickable) {
+        if (required) {
+            chosen.add(key);
+            Label always = new Label("always");
+            always.setTextFill(Color.web(ACCENT_2));
+            always.setFont(Font.font("Segoe UI", 10.5));
+            always.setMinWidth(Region.USE_PREF_SIZE);
+            h.getChildren().add(0, always);
+        } else if (tickable) {
             CheckBox cb = new CheckBox();
             cb.setSelected(true);
             cb.setStyle("-fx-text-fill: " + INK + ";");
@@ -286,6 +300,8 @@ public final class InstallerWindow {
         }
         return h;
     }
+
+    
 
     private static List<RyxoPackage.Component> partsOf(Path file) {
         String n = file.getFileName().toString().toLowerCase();
@@ -343,11 +359,32 @@ public final class InstallerWindow {
         install.setStyle("-fx-background-color: " + ACCENT + "; -fx-text-fill: white; -fx-font-weight: bold;"
                 + " -fx-background-radius: 12; -fx-padding: 10 26 10 26;");
 
+        Label status = new Label();
+        status.setTextFill(Color.web(DIM));
+        status.setFont(Font.font("Segoe UI", 12));
+        status.setWrapText(true);
+        install.setOnAction(e -> {
+            Path from = found.isEmpty() ? null : found.get(0).file.getParent();
+            Path root = target == null ? InstallerWindow.defaultTarget() : target;
+            if (from == null) {
+                status.setText("Nothing to install: no package files were found in the chosen folder.");
+                return;
+            }
+            List<java.security.PublicKey> trust = new ArrayList<>(PublisherKeys.trusted());
+            trust.addAll(extraTrust);
+            KeyProvider keys = packageKey == null ? new LocalKeyProvider() : new LocalKeyProvider(packageKey);
+            BundleInstaller.Report report = BundleInstaller.installSelected(
+                    from, root, BundleInstaller.APP_VERSION, trust, keys, new java.util.LinkedHashSet<>(chosen));
+            String text = report.installed.size() + (report.installed.size() == 1 ? " part installed" : " parts installed");
+            if (!report.failed.isEmpty()) text += "; " + report.failed.size() + " refused: " + String.join(", ", report.failed);
+            status.setText(text + ". Anything left unticked was not written.");
+        });
+
         HBox line = new HBox(10, folderField, browse);
         line.setAlignment(Pos.CENTER_LEFT);
         HBox actions = new HBox(10, install);
         actions.setAlignment(Pos.CENTER_RIGHT);
-        box.getChildren().addAll(hint, line, actions);
+        box.getChildren().addAll(hint, line, actions, status);
         return box;
     }
 
@@ -362,6 +399,9 @@ public final class InstallerWindow {
         HBox.setHgrow(spacer, Priority.ALWAYS);
         totalValue.setTextFill(Color.web(ACCENT_2));
         totalValue.setFont(Font.font("Segoe UI", FontWeight.BOLD, 22));
+        totalValue.setMinWidth(Region.USE_PREF_SIZE);
+        caption.setWrapText(true);
+        totalNote.setWrapText(true);
         HBox h = new HBox(12, left, spacer, totalValue);
         h.setAlignment(Pos.CENTER_LEFT);
         h.setPadding(new Insets(14, 16, 14, 16));
