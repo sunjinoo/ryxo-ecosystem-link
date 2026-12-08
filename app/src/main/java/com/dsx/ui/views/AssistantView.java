@@ -399,6 +399,7 @@ public final class AssistantView implements View {
     private Card toolsCard() {
         Card card = new Card(T.t("ACTIONS LISA CAN TAKE")).withAccentBar();
         Label note = new Label(T.t("Lisa controls this application, not the operating system. RYXO performs these itself; none of them is a shell command. "
+                + "For music, Lisa tells the desktop music player what to do; that is the player's own media controls, not control of the operating system. "
                 + "A sensitive action shows its exact arguments and waits for your yes, and a refusal is reported as a refusal."));
         note.getStyleClass().add("metric-note");
         note.setWrapText(true);

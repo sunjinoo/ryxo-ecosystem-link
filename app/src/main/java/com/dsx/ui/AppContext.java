@@ -26,6 +26,8 @@ public final class AppContext {
     public final PluginManager plugins;
     public final Assistant assistant;
     public final ClipboardStore clipboard;
+    /** One reader of the desktop's music player, shared by the desktop and by Lisa's music actions. */
+    public final com.dsx.desktop.MediaSession media = new com.dsx.desktop.MediaSession();
     public final ClipboardWatcher clipboardWatcher;
     public final AppSkinEngine appSkins;
     public final com.dsx.voice.VoiceService voice;

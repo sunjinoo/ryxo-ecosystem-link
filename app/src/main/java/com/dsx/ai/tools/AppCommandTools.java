@@ -27,6 +27,8 @@ public final class AppCommandTools {
         registry.register(clipboardCopy(ctx));
         registry.register(clipboardList(ctx));
         registry.register(currentState(ctx, shell));
+        registry.register(music(ctx));
+        registry.register(musicStatus(ctx));
     }
 
     private static String arg(Map<String, Object> args, String name) {
@@ -174,6 +176,51 @@ public final class AppCommandTools {
                 int n = ctx.clipboard.size();
                 return n == 0 ? "The clipboard history is empty." : "The clipboard history holds " + n + " entries, "
                         + ctx.clipboard.pinnedCount() + " of them pinned.";
+            }
+        };
+    }
+
+    private static RyxoTool music(AppContext ctx) {
+        return new RyxoTool() {
+            @Override public String id() { return "music"; }
+            @Override public String description() {
+                return "Tell the desktop's music player what to do: play, pause, stop, next, previous, restart.";
+            }
+            @Override public List<Param> parameters() { return List.of(new Param("action", "play, pause, stop, next, previous or restart", true)); }
+            @Override public Sensitivity sensitivity() { return Sensitivity.SENSITIVE; }
+            @Override public String run(Map<String, Object> args) {
+                String action = arg(args, "action").toLowerCase();
+                com.dsx.desktop.MediaSession media = ctx.media;
+                com.dsx.desktop.MediaSession.Now now = media.snapshot();
+                if (!now.available) {
+                    throw new IllegalStateException("There is no desktop music player to talk to right now. "
+                            + now.reason);
+                }
+                boolean ok;
+                switch (action) {
+                    case "play": ok = media.playPause(); break;
+                    case "pause": ok = media.playPause(); break;
+                    case "stop": ok = media.stop(); break;
+                    case "next": ok = media.next(); break;
+                    case "previous": ok = media.previous(); break;
+                    case "restart": ok = media.stop() && media.playPause(); break;
+                    default: throw new IllegalArgumentException("action must be play, pause, stop, next, previous or restart.");
+                }
+                if (!ok) throw new IllegalStateException("The music player did not accept that command.");
+                return "The desktop music player was told to " + action + ".";
+            }
+        };
+    }
+
+    private static RyxoTool musicStatus(AppContext ctx) {
+        return new RyxoTool() {
+            @Override public String id() { return "music_status"; }
+            @Override public String description() { return "Say what the desktop's music player is playing, if one is running."; }
+            @Override public List<Param> parameters() { return List.of(); }
+            @Override public Sensitivity sensitivity() { return Sensitivity.SAFE; }
+            @Override public String run(Map<String, Object> args) {
+                com.dsx.desktop.MediaSession.Now now = ctx.media.snapshot();
+                return now.available ? now.describe() : now.reason;
             }
         };
     }

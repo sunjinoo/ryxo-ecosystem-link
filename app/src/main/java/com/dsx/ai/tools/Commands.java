@@ -93,6 +93,16 @@ public final class Commands {
             return m("set_skin", "skin", skin);
         }
 
+        if (has(text, "music", "track", "song", "الموسيقى", "الموسيقي", "الاغنية", "الأغنية")) {
+            if (has(text, "restart", "from the start", "من الأول", "من الاول")) return m("music", "action", "restart");
+            if (has(text, "next", "التالي", "بعدها")) return m("music", "action", "next");
+            if (has(text, "previous", "back a track", "السابق", "اللي قبلها")) return m("music", "action", "previous");
+            if (has(text, "stop", "وقف", "اقفل", "اطفي")) return m("music", "action", "stop");
+            if (has(text, "pause", "hold", "اعمل باوز", "وقفها شوية")) return m("music", "action", "pause");
+            if (has(text, "play", "شغل", "شغّل")) return m("music", "action", "play");
+            if (has(text, "what is playing", "what's playing", "بتشغل ايه", "اي اللي شغال")) return m("music_status", null, null);
+        }
+
         if (has(text, "gaming mode", "game mode", "وضع الالعاب", "وضع الألعاب")) {
             if (has(text, OFF)) return m("gaming_mode", "state", "off");
             if (has(text, ON)) return m("gaming_mode", "state", "on");

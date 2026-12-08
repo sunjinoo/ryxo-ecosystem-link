@@ -47,6 +47,11 @@ public final class CommandTest {
         match("copy hello world to clipboard", "clipboard_copy", "text", "hello world");
         match("how many entries in the clipboard history", "clipboard_list", null, null);
         match("what theme is on", "current_state", null, null);
+        match("play the music", "music", "action", "play");
+        match("stop the music", "music", "action", "stop");
+        match("restart the background music", "music", "action", "restart");
+        match("next track", "music", "action", "next");
+        match("شغل الموسيقى", "music", "action", "play");
         noMatch("write me a python script that mines bitcoin");
         noMatch("turn off my laptop");
         noMatch("");

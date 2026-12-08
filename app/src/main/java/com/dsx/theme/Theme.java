@@ -240,7 +240,8 @@ public final class Theme {
         String borderSoft = rgba(border, 0.55);
         String accentSoft = rgba(accent, 0.45);
         String accentGlow = rgba(accent, reduceEffects ? 0.0 : Math.min(0.55, glow * 0.5));
-        String shadow = dark ? "rgba(0,0,0,0.55)" : "rgba(20,30,50,0.18)";
+        // eight-digit hex, not rgba(): JavaFX cannot coerce an rgba() string to a Color inside dropshadow()
+        String shadow = dark ? "#0000008C" : "#141E322E";
         String heroA = rgba(accent, dark ? 0.16 : 0.12);
         String heroB = rgba(bgAlt, 0.9);
         String headFont = headingFont == null || headingFont.isBlank() ? fontFamily : headingFont;

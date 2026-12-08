@@ -180,7 +180,8 @@
     -fx-background-color: linear-gradient(from 0% 0% to 100% 0%, -dsx-hero-a, -dsx-hero-b);
     -fx-background-radius: 18px; -fx-border-radius: 18px;
     -fx-border-color: -dsx-border-soft; -fx-border-width: 1;
-    -fx-effect: dropshadow(gaussian, -dsx-shadow, 30, 0.2, 0, 10);
+    /* JavaFX cannot resolve a looked-up colour inside dropshadow(), so this one is a literal */
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.45), 30, 0.2, 0, 10);
 }
 .hero-glow {
     -fx-background-color: radial-gradient(center 82% 18%, radius 70%, -dsx-accent-glow, transparent);

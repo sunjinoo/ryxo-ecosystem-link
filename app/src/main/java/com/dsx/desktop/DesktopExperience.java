@@ -61,7 +61,7 @@ public final class DesktopExperience extends StackPane {
 
     private final AppContext ctx;
     private final Shell shell;
-    private final MediaSession media = new MediaSession();
+    private final MediaSession media;
     private final AudioSpectrum audio = new AudioSpectrum();
     private final WeatherService weather;
 
@@ -89,6 +89,7 @@ public final class DesktopExperience extends StackPane {
     private volatile double[] bands;
 
     public DesktopExperience(AppContext ctx, Shell shell) {
+        this.media = ctx.media;
         this.ctx = ctx;
         this.shell = shell;
         this.weather = new WeatherService(ctx.settings);
