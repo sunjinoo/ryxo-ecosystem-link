@@ -85,7 +85,7 @@ public final class I18n {
         m.put("page.themes.title", "Theme engine");
         m.put("page.studio.title", "Visual studio");
         m.put("page.desktop.title", "Desktop customisation");
-        m.put("page.gaming.title", "Gaming mode");
+        m.put("page.gaming.title", "Gaming Center");
         m.put("page.automation.title", "Automation and profiles");
         m.put("page.clipboard.title", "Clipboard center");
         m.put("page.launcher.title", "Launcher");
