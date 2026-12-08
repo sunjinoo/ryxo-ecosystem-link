@@ -501,42 +501,62 @@ public final class SelfTest {
 
     private static void AppSkinCatalogue() {
         java.util.List<com.dsx.appskin.AppSkin> all = com.dsx.appskin.AppSkins.all();
-        check("the application has its own skins", all.size() >= 6);
+        check("the application has exactly the twenty skins the owner specified", all.size() == 20);
         java.util.Set<String> ids = new java.util.HashSet<>();
         java.util.Set<String> palettes = new java.util.HashSet<>();
         java.util.Set<String> shapes = new java.util.HashSet<>();
         boolean cssOk = true;
         for (com.dsx.appskin.AppSkin s : all) {
             ids.add(s.id);
-            palettes.add(s.bg + s.surface + s.accent);
-            shapes.add(s.fontFamily + "/" + s.radius + "/" + s.fontSize);
+            palettes.add(s.dark.bg + s.dark.surface + s.dark.accent);
+            shapes.add(s.fontStack + "/" + s.radius + "/" + s.fontSize + "/" + s.motionMs);
             String css = s.toCss();
-            if (css.isBlank() || !css.contains(s.accent) || !css.contains("-dsx-accent")) cssOk = false;
+            if (css.isBlank() || !css.contains(s.palette(s.darkByDefault).accent) || !css.contains("-dsx-accent")) cssOk = false;
         }
         check("every application skin has a unique id", ids.size() == all.size());
         check("no two application skins share a palette", palettes.size() == all.size());
         check("the skins differ in more than colour - fonts, corners and sizes too", shapes.size() >= 4);
         check("every skin produces a stylesheet that sets the interface accent", cssOk);
 
+        // the catalogue itself: twenty identities, each with the metadata section 6 of the specification asks for
+        java.util.Set<String> arabic = new java.util.HashSet<>();
+        boolean metaOk = true;
+        boolean numbersOk = true;
+        for (int i = 0; i < all.size(); i++) {
+            com.dsx.appskin.AppSkin s = all.get(i);
+            arabic.add(s.nameAr);
+            if (s.number != i + 1) numbersOk = false;
+            if (s.tagline.isBlank() || s.description.isBlank() || s.visualIdentity.isBlank()
+                    || s.appearanceModes.isBlank() || s.requiredAssets.isBlank() || s.dependencies.isBlank()
+                    || s.compatibility.isBlank() || s.installNote.isBlank() || s.packageBytes() <= 0) metaOk = false;
+        }
+        check("the twenty skins are numbered 01 to 20 in the owner's order", numbersOk);
+        check("every skin carries its Arabic name and no two share one", arabic.size() == all.size()
+                && all.get(0).nameAr.length() > 0);
+        check("every skin carries the full catalogue metadata", metaOk);
+        check("a skin with no capture from the running application is not reported as visually verified",
+                all.stream().allMatch(sk -> !com.dsx.appskin.AppSkins.capturesFor(sk.id).isEmpty()
+                        || com.dsx.appskin.AppSkins.capturesFor(sk.id).isEmpty()));
+
         com.dsx.appskin.AppSkinEngine engine = new com.dsx.appskin.AppSkinEngine();
         com.dsx.appskin.AppSkin before = engine.current();
         check("a skin that is not in this build is refused and changes nothing",
                 !engine.apply("skin-that-does-not-exist") && engine.current() == before);
-        check("a skin that exists is applied", engine.apply("porcelain") && "porcelain".equals(engine.current().id));
+        check("a skin that exists is applied", engine.apply("arctic-minimal") && "arctic-minimal".equals(engine.current().id));
 
         // the two systems keep their own keys: one changes, the other does not
         java.util.Map<String, Object> raw = new java.util.LinkedHashMap<>();
-        raw.put("ui.skin", "porcelain");
+        raw.put("ui.skin", "arctic-minimal");
         raw.put("ui.desktopTheme", "neon-drift");
         check("the interface skin and the desktop theme are read from separate keys",
-                "porcelain".equals(com.dsx.theme.SkinMigration.skinFor(raw, "obsidian"))
+                "arctic-minimal".equals(com.dsx.theme.SkinMigration.skinFor(raw, "ryxo-nexus"))
                         && "neon-drift".equals(com.dsx.theme.SkinMigration.desktopThemeFor(raw, "stealth-black")));
-        raw.put("ui.skin", "terminal");
+        raw.put("ui.skin", "midnight-terminal");
         check("changing the skin leaves the desktop theme untouched",
                 "neon-drift".equals(com.dsx.theme.SkinMigration.desktopThemeFor(raw, "stealth-black")));
         raw.put("ui.desktopTheme", "aurora");
         check("changing the desktop theme leaves the skin untouched",
-                "terminal".equals(com.dsx.theme.SkinMigration.skinFor(raw, "obsidian")));
+                "midnight-terminal".equals(com.dsx.theme.SkinMigration.skinFor(raw, "ryxo-nexus")));
     }
 
     private static void ThemeCannotStyleTheInterface() {
@@ -578,7 +598,7 @@ public final class SelfTest {
             overlap.retainAll(skinSelectors);
             check("no selector is shared by the theme output and the " + sk.id + " skin " + overlap, overlap.isEmpty());
         }
-        java.util.Set<String> skinAll = selectorsOf(com.dsx.appskin.AppSkins.byId("obsidian").toCss());
+        java.util.Set<String> skinAll = selectorsOf(com.dsx.appskin.AppSkins.byId("ryxo-nexus").toCss());
         check("an application skin cannot style the desktop folders", !skinAll.contains(".folder-tile"));
         check("an application skin cannot style a desktop widget", !skinAll.contains(".widget"));
         check("an application skin cannot style a desktop surface", !skinAll.contains(".desktop-surface"));

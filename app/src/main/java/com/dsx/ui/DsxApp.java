@@ -55,10 +55,14 @@ public final class DsxApp extends Application {
         String forcedView = null;
         String forcedTheme = null;
         String forcedLang = null;
+        String forcedSkin = null;
+        String forcedNav = null;
         for (String a : getParameters().getRaw()) {
             if (a.startsWith("--view=")) forcedView = a.substring(7);
             if (a.startsWith("--theme=")) forcedTheme = a.substring(8);
             if (a.startsWith("--lang=")) forcedLang = a.substring(7);
+            if (a.startsWith("--skin=")) forcedSkin = a.substring(7);
+            if (a.startsWith("--nav=")) forcedNav = a.substring(10);
             if (a.startsWith("--data=")) System.setProperty("dsx.home", a.substring(7));
             if (a.startsWith("--snapshot=")) snapshotPath = a.substring(11);
             if (a.startsWith("--snapshot-delay=")) snapshotDelay = Double.parseDouble(a.substring(17));
@@ -105,6 +109,9 @@ public final class DsxApp extends Application {
 
         String savedSkin = com.dsx.theme.SkinMigration.skinFor(
                 com.dsx.theme.SkinMigration.flat(settings), com.dsx.appskin.AppSkins.defaultSkin().id);
+        // a skin named on the command line is used for this run only and is not written to the settings, so a
+        // capture run can never change which skin the user has chosen
+        if (forcedSkin != null && com.dsx.appskin.AppSkins.exists(forcedSkin)) savedSkin = forcedSkin;
         if (!ctx.appSkins.apply(savedSkin)) {
             ctx.notice(com.dsx.i18n.T.fmt("The saved interface skin ({0}) is not in this build, so the default skin is in use.", savedSkin));
         }
@@ -136,6 +143,7 @@ public final class DsxApp extends Application {
         ctx.plugins.loadEnabled();
 
         shell = new Shell(ctx, stage);
+        if ("collapsed".equals(forcedNav)) shell.setNavCollapsed(true);
         if (forcedView != null) { shell.setStartOverride(forcedView); shell.show(forcedView); }
         Scene scene = new Scene(shell, windowWidth, windowHeight);
         ctx.themeEngine.register(scene);

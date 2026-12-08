@@ -36,6 +36,7 @@ public final class Shell extends BorderPane {
     private final java.util.List<ToggleButton> navButtons = new java.util.ArrayList<>();
     private final java.util.List<Label> sectionLabels = new java.util.ArrayList<>();
     private String currentViewId = "dashboard";
+    private boolean navCollapsed;
 
     private String startOverride;
     private VBox centerBox;
@@ -325,8 +326,25 @@ public final class Shell extends BorderPane {
         Log.debug("view shown: " + id);
     }
 
+    /**
+     * Icons only: the rail keeps the same buttons, the same order and the same selection, and gives the workspace
+     * the width it was using. The section headings go with the labels because a heading with nothing under it
+     * that can be read is worse than no heading.
+     */
+    public void setNavCollapsed(boolean v) {
+        navCollapsed = v;
+        rail.setPrefWidth(v ? 64 : 228);
+        rail.setMinWidth(v ? 64 : 228);
+        for (Label l : sectionLabels) { l.setVisible(!v); l.setManaged(!v); }
+        for (ToggleButton b : navButtons) {
+            b.setText(v ? "" : I18n.tr(String.valueOf(b.getProperties().get("key"))));
+        }
+    }
+
+    public boolean navCollapsed() { return navCollapsed; }
+
     private void relabel() {
-        for (ToggleButton b : navButtons) b.setText(I18n.tr(String.valueOf(b.getProperties().get("key"))));
+        if (!navCollapsed) for (ToggleButton b : navButtons) b.setText(I18n.tr(String.valueOf(b.getProperties().get("key"))));
         for (Label l : sectionLabels) l.setText(I18n.tr(String.valueOf(l.getUserData())));
         Label top = (Label) lookup("#topTitle");
         orderTopBar();

@@ -54,7 +54,11 @@ public final class ThemeEngine {
             ".dsx-accent-bar", ".eyebrow", ".badge", ".button", ".toggle-button", ".text-field",
             ".text-area", ".password-field", ".combo-box", ".choice-box", ".check-box", ".radio-button",
             ".slider", ".scroll-bar", ".list-view", ".separator", ".tab-pane", ".spinner", ".tooltip",
-            ".menu-item", ".context-menu", ".label", ".scroll-pane", ".viewport", ".scroll-bar");
+            ".menu-item", ".context-menu", ".label", ".scroll-pane", ".viewport", ".scroll-bar",
+            // panels and pages inside the window are the skin's, not the theme's
+            ".panel-inset", ".page-title", ".search-field", ".table-view", ".chart-plot-background",
+            ".progress-bar", ".progress-indicator", ".assistant-bubble", ".assistant-input",
+            ".empty-state", ".error-state", ".mono-small", ".technical", ".hero", ".hero-glow");
 
     /** Drops every rule whose selectors are all interface selectors, and keeps the rest untouched. */
     public static String withoutInterfaceChrome(String css) {
