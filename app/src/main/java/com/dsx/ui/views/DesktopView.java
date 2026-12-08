@@ -63,6 +63,11 @@ public final class DesktopView implements View {
     @Override
     public void onHide() { if (rotation != null) { rotation.stop(); rotation = null; } }
 
+    private void rebuild() {
+        content.getChildren().clear();
+        build();
+    }
+
     private void build() {
         built = true;
         VBox titles = new VBox(2);
@@ -72,7 +77,7 @@ public final class DesktopView implements View {
         sub.getStyleClass().add("section-sub");
         sub.setWrapText(true);
         titles.getChildren().addAll(t, sub);
-        content.getChildren().addAll(titles, experienceCard(), surfaceCard(), wallpaperCard(), foldersCard(), rotationCard(), widgetsCard());
+        content.getChildren().addAll(titles, architectCard(), experienceCard(), surfaceCard(), wallpaperCard(), foldersCard(), rotationCard(), widgetsCard());
     }
 
     /**
@@ -141,6 +146,92 @@ public final class DesktopView implements View {
      * The desktop experience layer: one theme built for real, with its own wallpaper, clock, widgets, dock, media
      * player and visualizer. Everything on it is live, and anything the machine cannot supply says so.
      */
+
+    /**
+     * The architect: a few answers in, a composed desktop out, with the reason behind each part.
+     *
+     * <p>The rules live in {@link com.dsx.desktop.DesktopArchitect} and are checked headlessly. This card says in its
+     * own words that it is rules and not a model, because a desktop that arrived from nowhere would be a claim nobody
+     * could check.
+     */
+    private Card architectCard() {
+        Card card = new Card(T.t("Desktop Architect")).withAccentBar();
+        Label statement = new Label(T.t(com.dsx.desktop.DesktopArchitect.statement()));
+        statement.setWrapText(true);
+        statement.getStyleClass().add("metric-note");
+
+        javafx.scene.control.ComboBox<String> purpose = new javafx.scene.control.ComboBox<>();
+        purpose.getItems().addAll("Work", "Gaming", "Studio", "Media");
+        purpose.getSelectionModel().select(0);
+        javafx.scene.control.ComboBox<String> density = new javafx.scene.control.ComboBox<>();
+        density.getItems().addAll("Calm", "Balanced", "Busy");
+        density.getSelectionModel().select(1);
+        javafx.scene.control.ComboBox<String> palette = new javafx.scene.control.ComboBox<>();
+        palette.getItems().addAll("Warm", "Cool", "Neutral");
+        palette.getSelectionModel().select(2);
+        javafx.scene.control.CheckBox night = new javafx.scene.control.CheckBox(T.t("Mostly used at night"));
+
+        javafx.scene.layout.HBox row = new javafx.scene.layout.HBox(10,
+                new Label(T.t("Mostly for")), purpose,
+                new Label(T.t("Screen")), density,
+                new Label(T.t("Light")), palette,
+                night);
+        row.setAlignment(javafx.geometry.Pos.CENTER_LEFT);
+
+        Label result = new Label(T.t("Nothing designed yet."));
+        result.setWrapText(true);
+        result.getStyleClass().add("metric-note");
+        VBox reasons = new VBox(3);
+        final com.dsx.desktop.DesktopArchitect.Plan[] plan = {null};
+
+        javafx.scene.control.Button design = new javafx.scene.control.Button(T.t("Design my desktop"));
+        design.setOnAction(e -> {
+            com.dsx.desktop.DesktopArchitect.Answers a = new com.dsx.desktop.DesktopArchitect.Answers(
+                    com.dsx.desktop.DesktopArchitect.Purpose.valueOf(String.valueOf(purpose.getValue()).toUpperCase(java.util.Locale.ROOT)),
+                    com.dsx.desktop.DesktopArchitect.Density.valueOf(String.valueOf(density.getValue()).toUpperCase(java.util.Locale.ROOT)),
+                    com.dsx.desktop.DesktopArchitect.Palette.valueOf(String.valueOf(palette.getValue()).toUpperCase(java.util.Locale.ROOT)),
+                    night.isSelected());
+            plan[0] = com.dsx.desktop.DesktopArchitect.design(a);
+            result.setText(plan[0].summary);
+            reasons.getChildren().clear();
+            for (String r : plan[0].reasons) {
+                Label l = new Label("· " + T.t(r));
+                l.setWrapText(true);
+                l.getStyleClass().add("metric-note");
+                reasons.getChildren().add(l);
+            }
+        });
+
+        javafx.scene.control.Button apply = new javafx.scene.control.Button(T.t("Apply this theme"));
+        apply.setOnAction(e -> {
+            if (plan[0] == null) {
+                result.setText(T.t("Design the desktop first, so you can see what would be applied."));
+                return;
+            }
+            ctx.settings.set("desktop.experience.theme", plan[0].themeKey);
+            ctx.settings.save();
+            rebuild();
+        });
+
+        javafx.scene.layout.HBox actions = new javafx.scene.layout.HBox(8, design, apply);
+        actions.setAlignment(javafx.geometry.Pos.CENTER_LEFT);
+        card.setBody(new VBox(10, statement, row, actions, result, reasons));
+
+        // capture hook: -Ddsx.architect=purpose,density,palette,night designs once so a snapshot shows a real plan
+        String auto = System.getProperty("dsx.architect", "");
+        if (!auto.isBlank()) {
+            String[] f = auto.split(",");
+            if (f.length >= 3) {
+                purpose.setValue(f[0]);
+                density.setValue(f[1]);
+                palette.setValue(f[2]);
+                night.setSelected(f.length > 3 && "night".equalsIgnoreCase(f[3].trim()));
+                design.fire();
+            }
+        }
+        return card;
+    }
+
     private Card experienceCard() {
         Card card = new Card(T.t("DESKTOP EXPERIENCE")).withAccentBar();
         java.util.List<com.dsx.desktop.DesktopThemeSpec> themes = com.dsx.desktop.DesktopThemes.ALL;
