@@ -187,9 +187,9 @@ public final class DashboardView implements View {
         note.setWrapText(true);
         note.setMinHeight(javafx.scene.layout.Region.USE_PREF_SIZE);
         note.setTextOverrun(javafx.scene.control.OverrunStyle.CLIP);
-        HBox row = new HBox(6, value);
-        row.setAlignment(Pos.BASELINE_LEFT);
-        VBox box = new VBox(6, row, note);
+        com.dsx.appskin.AppSkin skin = com.dsx.appskin.AppSkinEngine.activeSkin();
+        VBox box = new VBox(6, new com.dsx.ui.components.MetricDisplay(
+                skin == null ? com.dsx.appskin.AppSkin.MetricForm.BAR : skin.metricForm, value, spark), note);
         VBox.setVgrow(spark, Priority.ALWAYS);
         box.getChildren().add(spark);
         c.setBody(box);
@@ -200,7 +200,16 @@ public final class DashboardView implements View {
     private void fitCards() {
         double w = grid.getWidth();
         if (w <= 0) return;
-        int cols = w >= 1000 ? 3 : (w >= 700 ? 2 : 1);
+        com.dsx.appskin.AppSkin skin = com.dsx.appskin.AppSkinEngine.activeSkin();
+        com.dsx.appskin.AppSkin.LayoutForm layout =
+                skin == null ? com.dsx.appskin.AppSkin.LayoutForm.SINGLE_COLUMN : skin.layoutForm;
+        int cols = switch (layout == null ? com.dsx.appskin.AppSkin.LayoutForm.SINGLE_COLUMN : layout) {
+            case SINGLE_COLUMN -> 1;
+            case TWO_COLUMN -> 2;
+            case FLOATING_PANELS -> 3;
+            case RAIL_TOP -> w >= 1000 ? 3 : (w >= 700 ? 2 : 1);
+        };
+        if (w < 640) cols = 1;
         double cw = Math.floor((w - 14.0 * (cols - 1)) / cols);
         for (javafx.scene.Node n : grid.getChildren()) {
             if (n instanceof javafx.scene.layout.Region r) {

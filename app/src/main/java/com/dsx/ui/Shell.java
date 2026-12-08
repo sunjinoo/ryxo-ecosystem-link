@@ -95,6 +95,12 @@ public final class Shell extends BorderPane {
         ctx.themeEngine.addListener(t -> javafx.application.Platform.runLater(
                 () -> applyTaskbarPosition(ctx.themeEngine.taskbarAtBottom())));
         applyTaskbarPosition(ctx.themeEngine.taskbarAtBottom());
+        // the layout axis: a skin that asks for the rail along the top gets the navigation as a bar
+        ctx.appSkins.addListener(sk -> javafx.application.Platform.runLater(() -> applyTaskbarPosition(
+                sk.layoutForm == com.dsx.appskin.AppSkin.LayoutForm.RAIL_TOP)));
+        if (ctx.appSkins.current() != null) {
+            applyTaskbarPosition(ctx.appSkins.current().layoutForm == com.dsx.appskin.AppSkin.LayoutForm.RAIL_TOP);
+        }
 
         String saved = ctx.settings.getString("ui.startView", "dashboard");
         String start = startOverride != null ? startOverride : saved;

@@ -48,6 +48,19 @@ public final class AppSkinEngine {
 
     public static AppSkin activeSkin() { return active; }
 
+    private static volatile boolean activeDark = true;
+
+    private static AppSkin.Palette paletteNow() {
+        AppSkin s = active;
+        return s == null ? null : s.palette(activeDark);
+    }
+
+    /** The current skin's colours, for drawings a stylesheet cannot reach (canvas rings, gauges, bars). */
+    public static String accentInk() { var p = paletteNow(); return p == null ? "#6c7bff" : p.accent; }
+    public static String textInk() { var p = paletteNow(); return p == null ? "#e8eefb" : p.text; }
+    public static String borderInk() { var p = paletteNow(); return p == null ? "#26344a" : p.border; }
+    public static String surfaceInk() { var p = paletteNow(); return p == null ? "#14203a" : p.surfaceAlt; }
+
     public void register(Scene s) {
         scenes.add(s);
         String css = lastCss != null ? lastCss : current.toCss(darkMode);
@@ -73,6 +86,7 @@ public final class AppSkinEngine {
     public boolean apply(AppSkin s, boolean dark) {
         if (s == null) return false;
         darkMode = dark && s.hasVariant();
+        activeDark = darkMode;
         lastCss = s.toCss(darkMode);
         current = s;
         active = s;

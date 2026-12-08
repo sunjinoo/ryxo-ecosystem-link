@@ -36,6 +36,13 @@ public class Sparkline extends Region {
     public void setMax(double m) { this.max = m <= 0 ? 100 : m; }
     public void setFill(boolean f) { this.fill = f; }
 
+    /** The newest sample as a fraction of this series' own maximum, or NaN when it has no sample yet. */
+    public double fraction() {
+        Double v = data.peekLast();
+        if (v == null || max <= 0) return Double.NaN;
+        return Math.max(0, Math.min(1, v / max));
+    }
+
     public void push(double v) {
         if (Double.isNaN(v) || Double.isInfinite(v)) v = 0;
         data.addLast(v);

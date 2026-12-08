@@ -17,6 +17,8 @@ public class Card extends VBox {
     private final StackPane body = new StackPane();
     private final Region accentBar = new Region();
     private final Region spacer = new Region();
+    /** False for the forms that have no room for a bar: a capsule, a sheet and a framed card carry none. */
+    private boolean showsAccentBar = true;
 
     public Card(String titleText) {
         getStyleClass().add("dsx-card");
@@ -68,20 +70,31 @@ public class Card extends VBox {
         switch (s.cardForm) {
             case ROUNDED -> { }
             case PILL -> {
-                setStyle("-fx-background-radius: 26; -fx-border-radius: 26;");
-                setPadding(new Insets(13, 20, 15, 20));
-                header.setAlignment(Pos.CENTER);
-                spacer.setManaged(false); spacer.setVisible(false);
+                showsAccentBar = false;
+                // a capsule lying on its side: the heading and the content share one line, and the card is as
+                // short as its tallest part rather than stacked
+                setStyle("-fx-background-radius: 46; -fx-border-radius: 0;");
+                setPadding(new Insets(10, 18, 10, 18));
+                setSpacing(0);
+                HBox.setHgrow(body, Priority.ALWAYS);
+                body.setAlignment(Pos.CENTER_RIGHT);
+                header.setAlignment(Pos.CENTER_LEFT);
+                header.setMinWidth(Region.USE_PREF_SIZE);
+                getChildren().setAll(new HBox(14, header, body));
             }
             case CIRCLE_CLUSTER -> {
-                setStyle("-fx-background-radius: 40; -fx-border-radius: 40;");
-                setPadding(new Insets(16, 20, 16, 20));
-                setSpacing(6);
+                // a narrow centred column: content is gathered into a column half the card's width and centred,
+                // so it reads as a cluster rather than a stretched row
+                setStyle("-fx-background-radius: 34; -fx-border-radius: 0;");
+                setPadding(new Insets(18, 34, 18, 34));
+                setSpacing(8);
+                setAlignment(Pos.CENTER);
                 header.setAlignment(Pos.CENTER);
-                body.setAlignment(Pos.CENTER);
                 spacer.setManaged(false); spacer.setVisible(false);
+                body.setAlignment(Pos.CENTER);
             }
             case FRAMED -> {
+                showsAccentBar = false;
                 setStyle("-fx-background-radius: 4; -fx-border-radius: 4;");
                 setPadding(new Insets(0, 0, 12, 0));
                 setSpacing(8);
@@ -91,6 +104,7 @@ public class Card extends VBox {
                 body.setPadding(new Insets(0, 12, 0, 12));
             }
             case SHEET -> {
+                showsAccentBar = false;
                 setStyle("-fx-background-color: transparent; -fx-background-radius: 0; -fx-border-radius: 0;"
                         + " -fx-border-color: transparent transparent -dsx-border transparent; -fx-border-width: 0 0 1 0;");
                 setPadding(new Insets(4, 2, 14, 2));
@@ -100,6 +114,7 @@ public class Card extends VBox {
     }
 
     public Card withAccentBar() {
+        if (!showsAccentBar) return this;
         getChildren().add(0, accentBar);
         VBox.setMargin(accentBar, new Insets(0, 0, 8, 0));
         return this;

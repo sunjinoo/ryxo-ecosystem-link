@@ -337,6 +337,29 @@ public final class AppSkin {
                 .append(soft(p.border)).append("; }\n");
         b.append(structure(p, dark, heading));
         b.append(extraCss);
+        // the control axis: what a button is, not what colour it is
+        switch (controlForm == null ? ControlForm.PILL : controlForm) {
+            case CIRCLE_ICON -> b.append(".button { -fx-background-radius: 999; -fx-padding: 7 14 7 14; }\n");
+            case PILL -> b.append(".button { -fx-background-radius: 999; }\n");
+            case SQUARE_BEVEL -> b.append(".button { -fx-background-radius: 2; -fx-border-radius: 2; -fx-border-width: 1;"
+                    + " -fx-border-color: ").append(p.border).append("; }\n");
+            case TEXT_UNDERLINE -> b.append(".button { -fx-background-color: transparent; -fx-background-radius: 0;"
+                    + " -fx-border-width: 0 0 1 0; -fx-border-color: ").append(p.accent)
+                    .append("; -fx-padding: 4 2 4 2; }\n");
+        }
+        // the type axis: which face and scale the interface speaks in
+        switch (typeForm == null ? TypeForm.STANDARD : typeForm) {
+            case STANDARD -> { }
+            case COMPACT_UI -> b.append(".root { -fx-font-size: 11px; }\n.metric-value { -fx-font-size: 19px; }\n"
+                    + ".card-title { -fx-font-size: 10px; }\n");
+            case EDITORIAL -> b.append(".card-title { -fx-font-family: \"").append(heading)
+                    .append("\"; -fx-font-style: italic; -fx-font-size: 13px; }\n"
+                    + ".metric-value { -fx-font-size: 27px; -fx-font-style: italic; }\n");
+            case TECHNICAL -> b.append(".metric-value, .metric-small, .metric-note, .card-subtitle { -fx-font-family: \"")
+                    .append(mono).append("\"; }\n.metric-value { -fx-font-size: 21px; }\n");
+            case DISPLAY_HEAVY -> b.append(".metric-value { -fx-font-size: 40px; -fx-font-weight: 800; }\n"
+                    + ".card-title { -fx-font-size: 10px; }\n");
+        }
         return b.toString();
     }
 

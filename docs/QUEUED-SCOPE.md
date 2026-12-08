@@ -1,0 +1,48 @@
+# Queued scope, recorded as given
+
+Ordering: skins (in progress), then themes 251-300, then the items below. Nothing here is built yet; each
+line is what was asked, not what exists.
+
+## 1. Theme maker (Infinity only)
+- Lives inside the app. Takes a source - the desktop wallpaper, a photo, or the system's own colours - and
+  produces a complete theme: five palette values, the four card treatments, a type scale, an English and an
+  Arabic name. It must pass the same checks as a built-in theme, and the result must be saved and
+  re-selectable later, not only a live preview.
+- It ends up in the theme catalogue like any other theme.
+- The Theme Engine and Visual Studio pages already exist and must be checked first: the maker either
+  extends one of them or gets its own surface. Not yet decided, because the two pages have not been read
+  for this purpose yet.
+- System-side reach is bounded by what was ruled in: Explorer, the Start menu, the taskbar and application
+  window frames. Not the interior of third-party applications, which was ruled out.
+
+## 2. Connections page (الربط) in Settings (Infinity only)
+- A list the owner maintains. Each entry: name, icon, and the file it launches from.
+- Lisa opens an entry on command, by voice or text: "open my game", "open CapCut", "run GTA".
+- Web intents need no registration: the default browser opens and the query is typed for it
+  ("search for the price of X").
+- Rules for the build: nothing appears in the list that will not open, and a launch failure states the real
+  reason rather than a canned line. Which programs are launchable and which are not has to be established
+  before the page claims anything.
+
+## 3. System-side theming (Windows UI pillar)
+- Targets, exactly: File Explorer, the Start menu, the taskbar, and application window frames (title bar and
+  frame only).
+- One piece of work, not two: the per-theme taskbar form already planned and these shell surfaces are the
+  same build. The window-frame part is the DWM path (dwmapi, DWMWA attributes). Whether every window can be
+  framed or only windows that opt in has to be established on Windows before the app claims it.
+- Linux gets the equivalent through its own desktop environment where it exposes it; where it does not, the
+  app says so rather than pretending.
+
+## 4. Editions and delivery
+- One master build. Infinity carries every capability; Max and Lite are the master with capabilities removed
+  (implemented, commit 9ab9cf5).
+- Linux ships as ONE file: the full master with nothing removed. No Lite and no Max on Linux.
+- Windows keeps three editions. Four files in total: three Windows, one Linux.
+- The website's description of the app is updated at the release, not now.
+
+## 5. Theme arithmetic settled by the owner
+- Total stays 300. 250 built.
+- The remaining 50: 30 new (27 in the four sets plus the 3 Arabic-interface themes) and 20 of his own named
+  themes. The animated backgrounds and the gnome scene sit inside the 300.
+- Ten of the thirty named themes (271-300) are dropped, chosen on similarity; the worse of each pair goes.
+  Recorded in docs/THEME-DROPS.md.
