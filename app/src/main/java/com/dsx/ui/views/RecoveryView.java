@@ -134,7 +134,108 @@ public final class RecoveryView implements View {
         restoreResult.setWrapText(true);
         restore.setBody(new VBox(8, history, details, actions, restoreResult));
 
-        content.getChildren().addAll(titles, make, restore);
+        content.getChildren().addAll(titles, make, restore, uninstallCard());
+    }
+
+
+    /**
+     * What the app has put on this machine, by kind, with what an uninstall would take and what an upgrade keeps.
+     *
+     * <p>The removal itself never touches the user's own files: the inventory refuses them even when a plan contains
+     * them, and this card says so rather than offering a button that would fail.
+     */
+    private Card uninstallCard() {
+        Card card = new Card(T.t("Uninstall and upgrade")).withAccentBar();
+        com.dsx.core.UninstallInventory inv;
+        try {
+            inv = new com.dsx.core.UninstallInventory(com.dsx.core.AppPaths.root()).scan();
+        } catch (Exception e) {
+            card.setBody(new Label(T.t("The data folder could not be read") + ": " + com.dsx.core.Log.describe(e)));
+            return card;
+        }
+        VBox box = new VBox(8);
+        Label intro = new Label(T.t("Everything the app keeps in its data folder, sorted by what it is. "
+                + "Your own files are never removed by the app."));
+        intro.setWrapText(true);
+        intro.getStyleClass().add("metric-note");
+        box.getChildren().add(intro);
+
+        java.util.Map<com.dsx.core.UninstallInventory.Kind, javafx.scene.control.CheckBox> keeps = new java.util.LinkedHashMap<>();
+        for (com.dsx.core.UninstallInventory.Kind kind : inv.kindsPresent()) {
+            HBox row = new HBox(10);
+            row.setAlignment(Pos.CENTER_LEFT);
+            Label name = new Label(T.t(kind.label));
+            name.setMinWidth(150);
+            Label size = new Label(inv.countOf(kind) + " " + T.t(inv.countOf(kind) == 1 ? "file" : "files") + " · "
+                    + com.dsx.core.UninstallInventory.humanBytes(inv.bytesOf(kind)));
+            size.getStyleClass().add("metric-note");
+            javafx.scene.layout.Region spacer = new javafx.scene.layout.Region();
+            HBox.setHgrow(spacer, javafx.scene.layout.Priority.ALWAYS);
+            javafx.scene.control.CheckBox keep = new javafx.scene.control.CheckBox(T.t("Keep"));
+            keep.setSelected(kind.keptByDefault);
+            keeps.put(kind, keep);
+            row.getChildren().addAll(name, size, spacer, keep);
+            box.getChildren().add(row);
+        }
+
+        Label planText = new Label(T.t("Nothing chosen yet. Show the plan to see exactly what would go."));
+        planText.setWrapText(true);
+        planText.getStyleClass().add("metric-note");
+        final com.dsx.core.UninstallInventory.Plan[] plan = {null};
+        final com.dsx.core.UninstallInventory inventory = inv;
+
+        javafx.scene.control.Button preview = new javafx.scene.control.Button(T.t("Show the plan"));
+        preview.setOnAction(e -> {
+            java.util.Set<com.dsx.core.UninstallInventory.Kind> keepSet =
+                    java.util.EnumSet.noneOf(com.dsx.core.UninstallInventory.Kind.class);
+            for (java.util.Map.Entry<com.dsx.core.UninstallInventory.Kind, javafx.scene.control.CheckBox> en : keeps.entrySet()) {
+                if (en.getValue().isSelected()) keepSet.add(en.getKey());
+            }
+            com.dsx.core.UninstallInventory.Plan p = inventory.planRemoval(keepSet, false);
+            plan[0] = p;
+            StringBuilder text = new StringBuilder(p.summary());
+            if (p.refused()) text.append(" · ").append(p.refusals.size())
+                    .append(" ").append(T.t("of your own files stay, whatever you choose here"));
+            planText.setText(text.toString());
+        });
+
+        javafx.scene.control.Button remove = new javafx.scene.control.Button(T.t("Remove what is not kept"));
+        remove.setOnAction(e -> {
+            if (plan[0] == null) {
+                planText.setText(T.t("Show the plan first, so nothing goes that you have not seen."));
+                return;
+            }
+            javafx.scene.control.Alert confirm = new javafx.scene.control.Alert(
+                    javafx.scene.control.Alert.AlertType.CONFIRMATION, plan[0].summary(),
+                    javafx.scene.control.ButtonType.CANCEL, javafx.scene.control.ButtonType.OK);
+            confirm.setHeaderText(T.t("Remove the files listed in the plan?"));
+            confirm.initOwner(root.getScene() == null ? null : root.getScene().getWindow());
+            if (confirm.showAndWait().orElse(javafx.scene.control.ButtonType.CANCEL) != javafx.scene.control.ButtonType.OK) {
+                planText.setText(T.t("Nothing was removed."));
+                return;
+            }
+            try {
+                int n = inventory.execute(plan[0]);
+                planText.setText(n + " " + T.t("files removed") + " · "
+                        + com.dsx.core.UninstallInventory.humanBytes(plan[0].bytesFreed) + " " + T.t("freed"));
+                refresh();
+            } catch (Exception ex) {
+                planText.setText(T.t("Nothing was removed") + ": " + com.dsx.core.Log.describe(ex));
+            }
+        });
+        HBox actions = new HBox(8, preview, remove);
+        actions.setAlignment(Pos.CENTER_LEFT);
+
+        com.dsx.core.UninstallInventory.Plan upgrade = inventory.planUpgrade();
+        Label upgradeLine = new Label(T.t("An upgrade keeps") + " " + upgrade.keep.size() + " " + T.t("files")
+                + ": " + T.t("settings, profiles, downloaded themes and skins, optional resources and your own files")
+                + ".");
+        upgradeLine.setWrapText(true);
+        upgradeLine.getStyleClass().add("metric-note");
+
+        box.getChildren().addAll(planText, actions, upgradeLine);
+        card.setBody(box);
+        return card;
     }
 
     private Path selected() {
