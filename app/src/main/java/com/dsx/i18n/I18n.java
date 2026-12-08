@@ -32,7 +32,7 @@ public final class I18n {
      * this list: adding a sixth language is a data change here and in the translation table, not a code change
      * anywhere else. Arabic is the reference language for right-to-left layout.
      */
-    public static final List<String> SHIPPED = List.of("ar", "en", "es", "fr", "de", "ja", "zh-CN");
+    public static final List<String> SHIPPED = List.of("ar", "en", "es", "fr", "de", "pt-BR", "zh-CN");
 
     private static final Map<String, Lang> LANGS = new LinkedHashMap<>();
     private static final List<Consumer<Lang>> listeners = new CopyOnWriteArrayList<>();
@@ -137,6 +137,7 @@ public final class I18n {
         m.put("page.system.title", "معلومات النظام");
         m.put("page.settings.title", "الإعدادات");
         m.put("page.about.title", "حول البرنامج");
+        m.put("page.profiles.title", "الملفات الجاهزة");
         return m;
     }
 
@@ -181,6 +182,12 @@ public final class I18n {
         m.put("page.system.title", "Informations système");
         m.put("page.settings.title", "Réglages");
         m.put("page.about.title", "À propos");
+        m.put("page.profiles.title", "Profils");
+        m.put("nav.profiles", "Profils");
+        m.put("nav.clipboard", "Presse-papiers");
+        m.put("nav.launcher", "Lanceur");
+        m.put("page.clipboard.title", "Historique du presse-papiers");
+        m.put("page.launcher.title", "Lanceur");
         return m;
     }
 
@@ -225,6 +232,12 @@ public final class I18n {
         m.put("page.system.title", "Systeminformationen");
         m.put("page.settings.title", "Einstellungen");
         m.put("page.about.title", "Über das Programm");
+        m.put("page.profiles.title", "Profile");
+        m.put("nav.profiles", "Profile");
+        m.put("nav.clipboard", "Zwischenablage");
+        m.put("nav.launcher", "Starter");
+        m.put("page.clipboard.title", "Zwischenablage-Verlauf");
+        m.put("page.launcher.title", "Starter");
         return m;
     }
 
@@ -269,57 +282,65 @@ public final class I18n {
         m.put("page.system.title", "Información del sistema");
         m.put("page.settings.title", "Ajustes");
         m.put("page.about.title", "Acerca del programa");
+        m.put("page.profiles.title", "Perfiles");
+        m.put("nav.profiles", "Perfiles");
+        m.put("nav.clipboard", "Portapapeles");
+        m.put("nav.launcher", "Lanzador");
+        m.put("page.clipboard.title", "Historial del portapapeles");
+        m.put("page.launcher.title", "Lanzador");
         return m;
     }
 
 
 
 
-    private static Map<String, String> ja() {
+    private static Map<String, String> pt() {
         Map<String, String> m = new LinkedHashMap<>();
-        m.put("nav.main", "メイン");
-        m.put("nav.system", "システム");
-        m.put("nav.info", "情報");
-        m.put("nav.dashboard", "ダッシュボード");
-        m.put("nav.themes", "テーマエンジン");
-        m.put("nav.skins", "スキン");
-        m.put("page.skins.title", "スキンライブラリ");
-        m.put("nav.studio", "ビジュアルスタジオ");
-        m.put("nav.desktop", "デスクトップ");
-        m.put("nav.gaming", "ゲームモード");
-        m.put("nav.automation", "自動化");
-        m.put("nav.clipboard", "クリップボード");
-        m.put("nav.launcher", "ランチャー");
-        m.put("nav.profiles", "プロファイル");
-        m.put("nav.plugins", "プラグイン");
-        m.put("nav.assistant", "AIアシスタント");
-        m.put("nav.systeminfo", "システム情報");
-        m.put("nav.settings", "設定");
-        m.put("nav.about", "このアプリについて");
-        m.put("action.apply", "適用");
-        m.put("action.edit", "編集");
-        m.put("action.save", "保存");
-        m.put("action.send", "送信");
-        m.put("action.close", "閉じる");
-        m.put("action.refresh", "更新");
-        m.put("action.showMore", "もっと見る");
-        m.put("action.changeTheme", "テーマを変更");
-        m.put("app.edition", "インフィニティ エディション");
-        m.put("page.dashboard.title", "システムダッシュボード");
-        m.put("page.themes.title", "テーマエンジン");
-        m.put("page.studio.title", "ビジュアルスタジオ");
-        m.put("page.desktop.title", "デスクトップのカスタマイズ");
-        m.put("page.gaming.title", "ゲームモード");
-        m.put("page.automation.title", "自動化とプロファイル");
-        m.put("page.profiles.title", "プロファイル");
-        m.put("page.plugins.title", "プラグイン");
-        m.put("page.assistant.title", "AIアシスタント");
-        m.put("page.clipboard.title", "クリップボードセンター");
-        m.put("page.launcher.title", "ランチャー");
-        m.put("page.system.title", "システム情報");
-        m.put("page.settings.title", "設定");
-        m.put("page.about.title", "このアプリについて");
-        m.put("settings.language", "言語");
+        m.put("app.title", "Ryxo");
+        m.put("app.edition", "EDIÇÃO INFINITY");
+        m.put("nav.main", "PRINCIPAL");
+        m.put("nav.system", "SISTEMA");
+        m.put("nav.info", "INFORMAÇÕES");
+        m.put("nav.dashboard", "Painel");
+        m.put("nav.themes", "Motor de temas");
+        m.put("nav.skins", "Skins");
+        m.put("page.skins.title", "Biblioteca de skins");
+        m.put("nav.studio", "Estúdio visual");
+        m.put("nav.desktop", "Área de trabalho");
+        m.put("nav.gaming", "Modo jogo");
+        m.put("nav.automation", "Automação");
+        m.put("nav.profiles", "Perfis");
+        m.put("nav.plugins", "Complementos");
+        m.put("nav.assistant", "Assistente de IA");
+        m.put("nav.clipboard", "Central de transferência");
+        m.put("nav.launcher", "Lançador");
+        m.put("nav.systeminfo", "Informações do sistema");
+        m.put("nav.settings", "Configurações");
+        m.put("nav.about", "Sobre");
+        m.put("action.changeTheme", "Trocar tema");
+        m.put("action.apply", "Aplicar");
+        m.put("action.edit", "Editar");
+        m.put("action.save", "Salvar");
+        m.put("action.send", "Enviar");
+        m.put("action.close", "Fechar");
+        m.put("action.refresh", "Atualizar");
+        m.put("action.showMore", "Mostrar mais");
+        m.put("settings.language", "Idioma");
+        m.put("settings.language.hint", "Aplica-se à interface inteira na hora. O árabe muda o layout para a direita para a esquerda.");
+        m.put("page.dashboard.title", "Painel do sistema");
+        m.put("page.themes.title", "Motor de temas");
+        m.put("page.studio.title", "Estúdio visual");
+        m.put("page.desktop.title", "Personalização da área de trabalho");
+        m.put("page.gaming.title", "Modo jogo");
+        m.put("page.automation.title", "Automação e perfis");
+        m.put("page.clipboard.title", "Central de transferência");
+        m.put("page.launcher.title", "Lançador");
+        m.put("page.profiles.title", "Perfis");
+        m.put("page.plugins.title", "Complementos");
+        m.put("page.assistant.title", "Assistente de IA");
+        m.put("page.system.title", "Informações do sistema");
+        m.put("page.settings.title", "Configurações");
+        m.put("page.about.title", "Sobre");
         return m;
     }
 
@@ -368,6 +389,9 @@ public final class I18n {
         m.put("page.settings.title", "设置");
         m.put("page.about.title", "关于");
         m.put("settings.language", "语言");
+        m.put("page.profiles.title", "配置文件");
+        m.put("app.title", "瑞克索");
+        m.put("settings.language.hint", "立即应用到整个界面。阿拉伯语会把布局切换为从右到左。");
         return m;
     }
 
@@ -377,7 +401,7 @@ public final class I18n {
         LANGS.put("fr", new Lang("fr", "Français", false, fr()));
         LANGS.put("de", new Lang("de", "Deutsch", false, de()));
         LANGS.put("es", new Lang("es", "Español", false, es()));
-        LANGS.put("ja", new Lang("ja", "日本語", false, ja()));
+        LANGS.put("pt-BR", new Lang("pt-BR", "Português (Brasil)", false, pt()));
         LANGS.put("zh-CN", new Lang("zh-CN", "简体中文", false, zh()));
     }
 
@@ -399,7 +423,9 @@ public final class I18n {
      */
     public static List<Lang> shippable() {
         List<Lang> out = new java.util.ArrayList<>();
-        for (Lang l : languages()) if (l.code.equals("en") || complete(l)) out.add(l);
+        for (Lang l : languages()) {
+            if (l.code.equals("en") || (complete(l) && T.tableSize(l.code) >= T.REQUIRED_CONTENT_KEYS)) out.add(l);
+        }
         return out;
     }
 

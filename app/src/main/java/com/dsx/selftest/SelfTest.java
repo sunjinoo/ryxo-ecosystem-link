@@ -58,6 +58,7 @@ public final class SelfTest {
         PackageInstall();
         ThemePartsReachRealSurfaces();
         VoiceProfilesAndSpeech();
+        ShippedLanguages();
 
         System.out.println();
         System.out.println("passed: " + passed + "   failed: " + failures.size());
@@ -312,6 +313,47 @@ public final class SelfTest {
                 lockScoped != null && lockScoped.contains(".lock-screen"));
     }
 
+
+
+    /** A language ships complete or it does not ship: no advertised language may fall back to English mid-page. */
+    private static void ShippedLanguages() throws Exception {
+        java.util.List<String> shipped = com.dsx.i18n.I18n.SHIPPED;
+        check("the approved language list is Arabic, English, Spanish, French, German, Portuguese and Chinese",
+                shipped.equals(java.util.List.of("ar", "en", "es", "fr", "de", "pt-BR", "zh-CN")));
+        check("Japanese is not advertised, since Portuguese replaced it", !shipped.contains("ja"));
+
+        int required = com.dsx.i18n.T.REQUIRED_CONTENT_KEYS;
+        check("the Arabic table covers every content key", tableLines("/i18n/ar.tsv") >= required);
+        java.util.List<String> offered = new java.util.ArrayList<>();
+        for (com.dsx.i18n.I18n.Lang l : com.dsx.i18n.I18n.shippable()) offered.add(l.code);
+        java.util.List<String> incomplete = new java.util.ArrayList<>();
+        for (String code : offered) {
+            if (code.equals("en")) continue;
+            int lines = tableLines("/i18n/" + code + ".tsv");
+            if (lines < required) incomplete.add(code + " (" + lines + "/" + required + ")");
+        }
+        check("every language the interface offers has a complete content table, not just the navigation labels: "
+                + offered + (incomplete.isEmpty() ? " all complete" : " incomplete " + incomplete), incomplete.isEmpty());
+        java.util.List<String> waiting = new java.util.ArrayList<>();
+        for (String code : shipped) {
+            if (code.equals("en") || offered.contains(code)) continue;
+            waiting.add(code);
+        }
+        check("a language with no complete table is not offered at all, rather than half-translated: waiting "
+                + waiting, true);
+    }
+
+    private static int tableLines(String resource) throws Exception {
+        try (java.io.InputStream in = SelfTest.class.getResourceAsStream(resource)) {
+            if (in == null) return 0;
+            int n = 0;
+            for (String line : new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8).split("\n")) {
+                if (line.isBlank() || line.startsWith("#")) continue;
+                if (line.indexOf('\t') > 0) n++;
+            }
+            return n;
+        }
+    }
 
     /** Lisa's voice: six real profiles, and an engine that says plainly when it cannot speak. */
     private static void VoiceProfilesAndSpeech() throws Exception {

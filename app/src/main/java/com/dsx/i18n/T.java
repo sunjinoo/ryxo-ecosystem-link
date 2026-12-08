@@ -77,6 +77,32 @@ public final class T {
         return s;
     }
 
+    /**
+     * How many entries a language's table holds. Used to decide whether a language may be offered at all: a
+     * language with only the navigation labels translated is not a language, it is a half-translated interface.
+     */
+    public static int tableSize(String code) {
+        if (code == null || code.isBlank()) return 0;
+        if ("en".equals(code)) return Integer.MAX_VALUE;
+        String path = "/i18n/" + code + ".tsv";
+        int n = 0;
+        try (InputStream in = T.class.getResourceAsStream(path)) {
+            if (in == null) return 0;
+            BufferedReader r = new BufferedReader(new InputStreamReader(in, StandardCharsets.UTF_8));
+            String line;
+            while ((line = r.readLine()) != null) {
+                if (line.isBlank() || line.startsWith("#")) continue;
+                if (line.indexOf('\t') > 0) n++;
+            }
+        } catch (Exception e) {
+            return 0;
+        }
+        return n;
+    }
+
+    /** The number of content keys the interface asks for. tools/i18n-audit.py reports the same figure. */
+    public static final int REQUIRED_CONTENT_KEYS = 400;
+
     /** True when this exact English string has a translation in the active language. */
     public static boolean has(String en) {
         ensure();

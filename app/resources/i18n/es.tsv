@@ -1,0 +1,400 @@
+ACTIVE THEME	TEMA ACTIVO
+CPU	CPU
+Memory	Memoria
+System dashboard	Panel del sistema
+Choose which cards appear on the dashboard.	Elige qué tarjetas aparecen en el panel.
+Customise cards	Personalizar tarjetas
+Mark read	Marcar como leído
+NOTIFICATIONS	NOTIFICACIONES
+No activity yet.	Todavía no hay actividad.
+Nothing to report.	No hay nada que informar.
+Open theme engine	Abrir el motor de temas
+PERFORMANCE, LAST 90 SECONDS	RENDIMIENTO, ÚLTIMOS 90 SEGUNDOS
+PLATFORM	PLATAFORMA
+RECENT ACTIVITY	ACTIVIDAD RECIENTE
+SYSTEM HEALTH	ESTADO DEL SISTEMA
+CPU USAGE	USO DE CPU
+GRAPHICS	GRÁFICOS
+NETWORK	RED
+STORAGE	ALMACENAMIENTO
+TEMPERATURE	TEMPERATURA
+CPU package temperature from the system sensor	Temperatura del procesador leída del sensor del sistema
+No graphics adapter reported by the OS. GPU load is not available on this machine.	El sistema operativo no informa de ningún adaptador gráfico. La carga de la GPU no está disponible en este equipo.
+Not available	No disponible
+Not detected	No detectado
+Healthy	Saludable
+Dashboard	Panel
+Dashboard cards	Tarjetas del panel
+Windows-specific features use the Win32 API path	Las funciones específicas de Windows usan la ruta de la API Win32
+Linux: desktop integration is limited to what the desktop environment exposes	Linux: la integración con el escritorio se limita a lo que expone el entorno de escritorio
+This platform has no desktop integration in this build	Esta plataforma no tiene integración con el escritorio en esta compilación
+{0} / {1} GB	{0} / {1} GB
+{0}% used, {1} GB free	{0}% usado, {1} GB libres
+{0}% used on {1}	{0}% usado en {1}
+{0} down	{0} de bajada
+{0} up - {1} GB received in total	{0} de subida - {1} GB recibidos en total
+This platform exposes no CPU temperature sensor to user programs.	Esta plataforma no expone ningún sensor de temperatura de la CPU a los programas de usuario.
+No sensor responded on this machine, so no value is shown rather than a guess.	Ningún sensor respondió en este equipo, así que no se muestra ningún valor en lugar de adivinarlo.
+VRAM not reported - load not exposed by the driver	VRAM no informada - el controlador no expone la carga
+MEMORY	MEMORIA
+Under pressure	Bajo presión
+Busy	Ocupado
+One or more resources are close to their limit right now.	Uno o más recursos están cerca de su límite ahora mismo.
+The machine is working but nothing is critical.	El equipo trabaja y nada está en estado crítico.
+CPU, memory and storage all have headroom.	La CPU, la memoria y el almacenamiento tienen margen.
+{0}  Uptime {1}, {2} processes running.	{0}  En marcha desde hace {1}, {2} procesos activos.
+{0} / {1} threads	{0} / {1} hilos
+A restore point copies your settings and user themes so a bad change can be undone.	Un punto de restauración copia tus ajustes y tus temas para poder deshacer un cambio fallido.
+Create restore point	Crear punto de restauración
+DATA AND LOGS	DATOS Y REGISTROS
+No restore points yet.	Todavía no hay puntos de restauración.
+Open data folder	Abrir la carpeta de datos
+Open log folder	Abrir la carpeta de registros
+PERFORMANCE AND APPEARANCE	RENDIMIENTO Y APARIENCIA
+RESET	RESTABLECER
+RESTORE POINTS	PUNTOS DE RESTAURACIÓN
+Reduce visual effects (disables glow and heavy shadows)	Reducir los efectos visuales (desactiva el brillo y las sombras intensas)
+Reset settings to defaults	Restablecer los ajustes predeterminados
+Resets every setting to its default. Themes you saved and restore points are kept.	Restablece todos los ajustes a su valor predeterminado. Los temas guardados y los puntos de restauración se conservan.
+Restore	Restaurar
+STARTUP AND TRAY	INICIO Y BANDEJA
+Safe mode (starts with reduced effects and no plugins)	Modo seguro (se inicia con efectos reducidos y sin complementos)
+Settings	Ajustes
+Start Ryxo when I sign in (opens in the notification area)	Iniciar Ryxo al entrar (se abre en el área de notificación)
+Apply to application	Aplicar a la aplicación
+Delete	Eliminar
+Edit	Editar
+Every colour, font and corner radius is applied to the whole application instantly. Nothing needs a restart.	Cada color, fuente y radio de esquina se aplica al instante en toda la aplicación. No hace falta reiniciar.
+Export	Exportar
+Import	Importar
+Performance mode: reduce visual effects and glow	Modo rendimiento: reduce los efectos visuales y el brillo
+Save as theme	Guardar como tema
+Search by name or identity	Buscar por nombre o identidad
+Show more	Mostrar más
+Theme engine	Motor de temas
+ADD PANEL	AÑADIR PANEL
+CANVAS	LIENZO
+Clear	Borrar
+Export JSON	Exportar JSON
+LAYERS	CAPAS
+No panels yet. Add one from the left.	Todavía no hay paneles. Añade uno desde la izquierda.
+Redo	Rehacer
+Snap to 8 px grid	Ajustar a la cuadrícula de 8 px
+Undo	Deshacer
+Visual studio	Estudio visual
+files	archivos
+ACTIVE	ACTIVO
+Apply	Aplicar
+NAME	NOMBRE
+Adapter	Adaptador
+Architecture	Arquitectura
+Available	Disponible
+Base frequency	Frecuencia base
+CPU temperature	Temperatura de la CPU
+CPU voltage	Voltaje de la CPU
+Display	Pantalla
+Displays	Pantallas
+Fan speeds	Velocidad de los ventiladores
+GPU load	Carga de la GPU
+Kernel / build	Núcleo / compilación
+Logical threads	Hilos lógicos
+Model	Modelo
+Name	Nombre
+Page size	Tamaño de página
+Physical cores	Núcleos físicos
+Physical modules	Módulos físicos
+Processes	Procesos
+Total	Total
+Uptime	Tiempo en marcha
+Unavailable	No disponible
+NETWORK ADAPTERS	ADAPTADORES DE RED
+OPERATING SYSTEM	SISTEMA OPERATIVO
+PLATFORM CAPABILITIES	CAPACIDADES DE LA PLATAFORMA
+PROCESSOR	PROCESADOR
+SENSORS AND DISPLAYS	SENSORES Y PANTALLAS
+System information	Información del sistema
+{0} hours	{0} horas
+{0} ({1} threads)	{0} ({1} hilos)
+{0} reported	{0} informado
+{0} used of {1} ({2})	{0} usados de {1} ({2})
+AUTOMATIC ROTATION	ROTACIÓN AUTOMÁTICA
+Apply wallpaper	Aplicar fondo de pantalla
+Choose an image first.	Elige primero una imagen.
+Choose folder...	Elegir carpeta...
+Choose image...	Elegir imagen...
+Current wallpaper	Fondo actual
+DESKTOP WIDGETS	WIDGETS DEL ESCRITORIO
+Desktop customisation	Personalización del escritorio
+Every	Cada
+Fit	Ajustar
+NOT SUPPORTED ON THIS PLATFORM	NO COMPATIBLE CON ESTA PLATAFORMA
+No file chosen	Ningún archivo elegido
+No widgets yet.	Todavía no hay widgets.
+Refresh	Actualizar
+Remove	Quitar
+Rotate wallpapers	Rotar fondos de pantalla
+Rotates through every image in a folder you pick, on a timer while the application is open.	Recorre todas las imágenes de una carpeta que elijas, con un temporizador mientras la aplicación está abierta.
+Support	Compatibilidad
+WALLPAPER	FONDO DE PANTALLA
+Wallpaper changes go through the operating system's own API. Nothing here touches protected system files.	Los cambios de fondo pasan por la API del propio sistema operativo. Nada aquí toca archivos protegidos del sistema.
+-	-
+A plugin is a folder with plugin.json and its jars. Nothing executes until you have seen what it asks for and approved it.	Un complemento es una carpeta con plugin.json y sus archivos jar. Nada se ejecuta hasta que hayas visto lo que pide y lo hayas aprobado.
+DEVELOPER NOTES	NOTAS PARA DESARROLLADORES
+INSTALLED PLUGINS	COMPLEMENTOS INSTALADOS
+Open plugins folder	Abrir la carpeta de complementos
+Plugins	Complementos
+Rescan folder	Volver a analizar la carpeta
+Review and approve	Revisar y aprobar
+Automation and profiles	Automatización y perfiles
+BUILT-IN PROFILES	PERFILES INTEGRADOS
+Effects	Efectos
+HH:mm, e.g. 20:30	HH:mm, p. ej. 20:30
+New rule	Nueva regla
+No rules yet. A rule is a trigger plus the settings it changes.	Todavía no hay reglas. Una regla es un desencadenante más los ajustes que cambia.
+Process	Proceso
+RULES	REGLAS
+Rules run every 15 seconds while the application is open. Each rule says in words what it changes before you save it.	Las reglas se ejecutan cada 15 segundos mientras la aplicación está abierta. Cada regla dice con palabras qué cambia antes de que la guardes.
+TRIGGERS THIS BUILD SUPPORTS	DESENCADENANTES COMPATIBLES CON ESTA COMPILACIÓN
+Theme	Tema
+Time (HH:mm)	Hora (HH:mm)
+Trigger	Desencadenante
+Widgets	Widgets
+process name, e.g. chrome	nombre del proceso, p. ej. chrome
+APPLICATIONS TO CLOSE WHEN A GAME STARTS	APLICACIONES QUE SE CIERRAN AL INICIAR UN JUEGO
+Activate gaming mode	Activar el modo juego
+Check now	Comprobar ahora
+Chosen:	Elegido:
+Close now (asks first)	Cerrar ahora (pregunta antes)
+Detect automatically (checks every 4 seconds while this page is open)	Detectar automáticamente (comprueba cada 4 segundos mientras esta página está abierta)
+Detects a fullscreen game where the operating system allows it, applies your profile, and restores everything when it ends.	Detecta un juego en pantalla completa cuando el sistema operativo lo permite, aplica tu perfil y lo restaura todo cuando termina.
+Gaming mode	Modo juego
+Hide desktop widgets so they cannot overlap the game	Ocultar los widgets del escritorio para que no se superpongan al juego
+No closable applications found.	No se encontraron aplicaciones que se puedan cerrar.
+Nothing chosen yet.	Todavía no has elegido nada.
+Off	Desactivado
+PROFILE APPLIED IN GAMING MODE	PERFIL APLICADO EN EL MODO JUEGO
+Reduce visual effects and pause this app's animations	Reducir los efectos visuales y pausar las animaciones de esta aplicación
+Refresh running applications	Actualizar las aplicaciones en ejecución
+STATUS AND DETECTION	ESTADO Y DETECCIÓN
+Stay quiet: suppress this app's own notifications	Mantener silencio: suprimir las notificaciones de esta aplicación
+WHAT THIS MODE WILL NOT DO	LO QUE ESTE MODO NO HARÁ
+AI assistant	Asistente de IA
+API KEY	CLAVE DE API
+CONVERSATION	CONVERSACIÓN
+Ask about themes, the current counters, plugins, rules, widgets, or connecting a model...	Pregunta por temas, los contadores actuales, complementos, reglas, widgets o cómo conectar un modelo...
+Conversation history stays in memory for this session only; it is not written to disk.	El historial de la conversación solo se guarda en memoria durante esta sesión; no se escribe en el disco.
+ENDPOINT	PUNTO DE ACCESO
+MODEL	MODELO
+MODEL CONNECTION	CONEXIÓN CON EL MODELO
+Remove key	Quitar la clave
+START WITH	EMPIEZA CON
+Save key	Guardar la clave
+Send	Enviar
+Stored in ai.key with owner-only permissions	Se guarda en ai.key con permisos solo para el propietario
+Test connection	Probar la conexión
+WHAT THE PRESET CAN ANSWER	QUÉ PUEDE RESPONDER EL ASISTENTE INTEGRADO
+Application type	Tipo de aplicación
+BUILD INFORMATION	INFORMACIÓN DE LA COMPILACIÓN
+Build	Compilación
+Copyright	Copyright
+Data folder	Carpeta de datos
+Platform	Copyright
+Publisher	Editor
+THIRD-PARTY NOTICES	AVISOS DE TERCEROS
+Version	Versión
+Detection support: {0} - {1}	Compatibilidad de detección: {0} - {1}
+No frame-rate promises. This build measures CPU and memory before and after the mode changes, not frames per second, because it cannot hook a game's renderer.	Este build no promete fotogramas por segundo. Mide la CPU y la memoria antes y después del cambio de modo, no los FPS, porque no puede engancharse al renderizador de un juego.
+Pick from running applications. Closing is graceful and always asks first. System, security, driver, audio, input and accessibility processes are refused, and anti-cheat is never touched.	Elige entre las aplicaciones en ejecución. El cierre es ordenado y siempre pregunta antes. Se rechazan los procesos del sistema, de seguridad, de controladores, de audio, de entrada y de accesibilidad, y nunca se toca el anti-cheat.
+Fullscreen application detected: {0} - {1}	Aplicación en pantalla completa detectada: {0} - {1}
+Foreground application: {0} - {1}	Aplicación en primer plano: {0} - {1}
+none	ninguno
+Gaming mode: ON	Modo juego: ACTIVADO
+Gaming mode: off	Modo juego: desactivado
+Reported by the system	Informado por el sistema
+Runs on	Se ejecuta en
+Log file: 	Archivo de registro: 
+Mechanism on this system: 	Mecanismo en este sistema: 
+Sampling interval: 	Intervalo de muestreo: 
+Saved to 	Guardado en 
+Version 	Versión 
+Permissions: 	Permisos: 
+Detection failed: 	La detección falló: 
+Last error: 	Último error: 
+Plugin panel failed: 	El panel del complemento falló: 
+This rule will: 	Esta regla hará lo siguiente: 
+LANGUAGE	IDIOMA
+Close to tray: not available on this desktop	Cerrar en la bandeja: no disponible en este escritorio
+Notification area: available on this desktop. Close-to-tray takes effect from the next window close.	Área de notificación: disponible en este escritorio. Cerrar en la bandeja se aplica desde el próximo cierre de la ventana.
+Notification area: not available on this desktop ({0}), so the window always closes normally. On Windows the window closes to the notification area and the tray menu reopens or quits it.	Área de notificación: no disponible en este escritorio ({0}), así que la ventana siempre se cierra con normalidad. En Windows la ventana se cierra en el área de notificación y el menú de la bandeja la vuelve a abrir o la cierra.
+{0}/{1} interface keys and {2} content strings in {3}, {4} missing	{0}/{1} claves de interfaz y {2} cadenas de contenido en {3}, {4} sin traducir
+Dismiss	Descartar
+The saved skin ({0}) is not in this build, so the default skin is in use.	El skin guardado ({0}) no está en este build, así que se usa el skin predeterminado.
+The saved page ({0}) is not in this build, so the dashboard is open.	La página guardada ({0}) no está en este build, así que se abre el panel.
+The saved language ({0}) is not in this build, so English is in use.	El idioma guardado ({0}) no está en este build, así que se usa el inglés.
+Real counters sampled from this machine every {0}s	Contadores reales tomados de este equipo cada {0}s
+Desktop application that carries its own runtime; not a native system binary.	Aplicación de escritorio que lleva su propio entorno de ejecución; no es un binario nativo del sistema.
+Its own bundled runtime - nothing to install separately	Su propio entorno incluido: no hay que instalar nada aparte
+Open-source components	Componentes de código abierto
+Read from the operating system. Anything the OS does not expose is marked unavailable.	Leído del sistema operativo. Todo lo que el sistema no expone se marca como no disponible.
+The notices for every component are in THIRD-PARTY-NOTICES.txt in the installation folder.	Los avisos de cada componente están en THIRD-PARTY-NOTICES.txt en la carpeta de instalación.
+A panel shows live content as soon as a widget of that kind is bound to it on the Desktop page.	Un panel muestra contenido en vivo en cuanto se le vincula un widget de ese tipo en la página Escritorio.
+this desktop exposes no portable API for it, so it is left empty rather than guessed	este escritorio no expone ninguna API portátil para ello, así que se deja vacío en lugar de adivinarlo
+this desktop does not report it	este escritorio no lo informa
+VRAM not reported	VRAM no informada
+not reported by this desktop	no lo informa este escritorio
+Saved automatically. Every change takes effect at once.	Guardado automáticamente. Cada cambio se aplica al instante.
+Full themes	Temas completos
+Single-part changes	Cambios de una sola parte
+Every entry	Todas las entradas
+Every part	Todas las partes
+LIBRARY	BIBLIOTECA
+EDITOR	EDITOR
+showing {0} of {1} matching entries, {2} in the library	mostrando {0} de {1} entradas coincidentes, {2} en la biblioteca
+only the {0}; every other part keeps the current theme	solo {0}; todas las demás partes mantienen el tema actual
+every part of the interface	todas las partes de la interfaz
+COMPOSE FROM PARTS	COMPONER POR PARTES
+BASE THEME	TEMA BASE
+Keep the base	Mantener la base
+Your name for it	Tu nombre para este tema
+{0} of {1} parts chosen	{0} de {1} partes elegidas
+Save and apply	Guardar y aplicar
+COMPOSED	COMPUESTO
+Profiles	Perfiles
+SAVED PROFILES	PERFILES GUARDADOS
+SAVE THE CURRENT DESKTOP	GUARDAR EL ESCRITORIO ACTUAL
+Profile name	Nombre del perfil
+Save as profile	Guardar como perfil
+It records the state as it is now. Changing the desktop afterwards does not change the profile until you update it.	Registra el estado tal como está ahora. Cambiar el escritorio después no cambia el perfil hasta que lo actualices.
+IMPORT AND EXPORT	IMPORTAR Y EXPORTAR
+Import a profile file	Importar un archivo de perfil
+Choose a profile file	Elegir un archivo de perfil
+A profile is a JSON file in the application's data folder. Export copies it somewhere else; import adds a copy under a new id so it cannot overwrite an existing profile.	Un perfil es un archivo JSON en la carpeta de datos de la aplicación. Exportar lo copia a otro lugar; importar añade una copia con un id nuevo para que no pueda sobrescribir un perfil existente.
+No profiles yet. Set the desktop the way you want it, then save it here.	Todavía no hay perfiles. Configura el escritorio como quieras y guárdalo aquí.
+Update	Actualizar
+Rename	Cambiar nombre
+Rename this profile	Cambiar el nombre de este perfil
+Save a copy of this profile	Guardar una copia de este perfil
+Delete this profile?	¿Eliminar este perfil?
+ - the file is removed from disk. This does not change the desktop.	 - el archivo se borra del disco. Esto no cambia el escritorio.
+Duplicate	Duplicar
+PREVIOUS STATES	ESTADOS ANTERIORES
+Every switch keeps what the desktop looked like before it, so a profile you did not like can be undone.	Cada cambio conserva cómo era el escritorio antes, así que un perfil que no te gustó se puede deshacer.
+Nothing recorded yet. The first switch will keep a copy of the state before it.	Todavía no hay nada registrado. El primer cambio guardará una copia del estado anterior.
+A profile remembers the whole desktop: the theme, the widgets and where they sit, 	Un perfil recuerda todo el escritorio: el tema, los widgets y dónde están, 
+APPLICATIONS	APLICACIONES
+Back	Atrás
+Clear unpinned	Quitar los no fijados
+Clipboard	Portapapeles
+Clipboard history	Historial del portapapeles
+Copied	Copiado
+Copy	Copiar
+Could not open the folder	No se pudo abrir la carpeta
+Every application this machine already has, read from the system's own shortcuts. Nothing is downloaded and nothing is bundled.	Todas las aplicaciones que este equipo ya tiene, leídas de los accesos directos del propio sistema. No se descarga nada y no se incluye nada.
+Every saved item is pinned.	Todos los elementos guardados están fijados.
+FOLDERS	CARPETAS
+Favourite	Favorito
+Folder opened	Carpeta abierta
+HISTORY	HISTORIAL
+INFINITY EDITION	EDICIÓN INFINITY
+Import it anyway and it will report these again when you apply it?	¿Importarlo de todos modos y volverá a avisar de esto cuando lo apliques?
+Launch	Iniciar
+Launcher	Lanzador
+No application matches that search.	Ninguna aplicación coincide con esa búsqueda.
+No applications were found on this machine.	No se encontró ninguna aplicación en este equipo.
+No saved item matches that search.	Ningún elemento guardado coincide con esa búsqueda.
+No standard folders were found in your home directory.	No se encontró ninguna carpeta estándar en tu carpeta personal.
+None of the usual application folders exist on this machine, so the list is empty. Nothing is invented to fill it.	En este equipo no existe ninguna de las carpetas de aplicaciones habituales, así que la lista está vacía. No se inventa nada para llenarla.
+Nothing copied yet. Copy text anywhere and it appears here.	Todavía no se ha copiado nada. Copia texto en cualquier sitio y aparecerá aquí.
+Nothing has been applied. The file names things this build does not have:	No se ha aplicado nada. El archivo nombra cosas que este build no tiene:
+Nothing new on the clipboard.	No hay nada nuevo en el portapapeles.
+Nothing to clear	No hay nada que borrar
+Now playing and the audio visualiser read the media session your desktop exposes. 	La reproducción actual y el visualizador de audio leen la sesión multimedia que expone tu escritorio. 
+Pin	Fijar
+Pinned	Fijado
+Read clipboard now	Leer el portapapeles ahora
+Read from {0}.	Leído de {0}.
+Rescan	Volver a analizar
+Search applications	Buscar aplicaciones
+Search the history	Buscar en el historial
+Showing the first {0} of {1}. Type to narrow the list.	Mostrando los primeros {0} de {1}. Escribe para acotar la lista.
+Text copied while the app is open is kept here, newest first, and stays after a restart. Pinned items are never dropped.	El texto copiado mientras la aplicación está abierta se guarda aquí, del más nuevo al más antiguo, y se conserva tras reiniciar. Los elementos fijados nunca se descartan.
+The item is back on the clipboard.	El elemento vuelve a estar en el portapapeles.
+The skin the last arrangement was built on ({0}) is not in this build.	El skin sobre el que se construyó la última disposición ({0}) no está en este build.
+This profile has problems	Este perfil tiene problemas
+Unpin	Quitar la fijación
+Watching the clipboard while the app is open.	Vigilando el portapapeles mientras la aplicación está abierta.
+just now	ahora mismo
+{0} applications, {1} in favourites	{0} aplicaciones, {1} en favoritos
+{0} d ago	hace {0} d
+{0} h ago	hace {0} h
+{0} items, {1} pinned, {2} seen since launch	{0} elementos, {1} fijados, {2} vistos desde el inicio
+{0} min ago	hace {0} min
+Open Ryxo	Abrir Ryxo
+Quit	Salir
+Export theme	Exportar tema
+Import theme	Importar tema
+Choose a wallpaper	Elegir un fondo de pantalla
+Folder of wallpapers	Carpeta de fondos de pantalla
+No plugins installed. Drop a plugin folder into {0} and press Rescan.	No hay complementos instalados. Pon una carpeta de complemento en {0} y pulsa Volver a analizar.
+composition {0}	composición {0}
+Apply {0}	Aplicar {0}
+Application Skin Library	Biblioteca de skins de la aplicación
+Twenty complete interface identities. A skin changes how RYXO looks and never what it does, and it never touches your desktop theme.	Veinte identidades de interfaz completas. Un skin cambia el aspecto de RYXO y nunca lo que hace, y nunca toca el tema de tu escritorio.
+Reset to default	Restablecer el valor predeterminado
+Appearance modes	Modos de apariencia
+Required assets	Recursos necesarios
+Dependencies	Dependencias
+Compatibility	Compatibilidad
+Package size	Tamaño del paquete
+Implemented	Implementado
+Build verified	Compilación verificada
+Visually verified	Verificado visualmente
+Tested here	Probado aquí
+Tested on Windows	Probado en Windows
+No capture from the running application yet	Todavía no hay ninguna captura de la aplicación en ejecución
+Captured views	Vistas capturadas
+Preview	Vista previa
+Keep this skin	Mantener este skin
+Revert	Revertir
+Application skin changed	Skin de la aplicación cambiado
+Previewing a skin	Vista previa de un skin
+Previewing {0} - not saved	Vista previa de {0} - sin guardar
+Application skin	Skin de la aplicación
+The saved interface skin ({0}) is not in this build, so the default skin is in use.	El skin de interfaz guardado ({0}) no está en este build, así que se usa el skin predeterminado.
+Light	Claro
+Dark	Oscuro
+Variant	Variante
+Install package	Instalar paquete
+Install a signed package	Instalar un paquete firmado
+RYXO package	Paquete RYXO
+Package installed	Paquete instalado
+Package refused	Paquete rechazado
+Package failed	El paquete falló
+INSTALLED PACKAGES	PAQUETES INSTALADOS
+No packages installed.	No hay paquetes instalados.
+file	archivo
+DESKTOP SURFACE	SUPERFICIE DEL ESCRITORIO
+Start	Inicio
+Lock	Bloquear
+Unlock	Desbloquear
+free	libres
+Add a wake phrase, for example: hey lisa	Añade una frase de activación, por ejemplo: hey lisa
+Add phrase	Añadir frase
+Cannot speak	No puedo hablar
+Hear the greeting	Escuchar el saludo
+Hello! I'm Lisa, your personal assistant. How can I help you?	¡Hola! Soy Lisa, tu asistente personal. ¿En qué puedo ayudarte?
+Install a local recogniser and the switch will work.	Instala un reconocedor local y el interruptor funcionará.
+LISA - VOICE ASSISTANT	LISA - ASISTENTE DE VOZ
+Listen once	Escuchar una vez
+Listening failed	La escucha falló
+Listening for: {0}	Escuchando: {0}
+Listening is not available	La escucha no está disponible
+Nothing was recognised, so no command was run.	No se reconoció nada, así que no se ejecutó ningún comando.
+Speak	Hablar
+Speak replies aloud	Leer las respuestas en voz alta
+Stop	Detener
+VOICE	VOZ
+Wake word	Palabra de activación
+Wake word is not available	La palabra de activación no está disponible
+{0} words a minute	{0} palabras por minuto
+أهلًا! أنا Lisa، مساعدتك الشخصية. أقدر أساعدك في إيه؟	أهلًا! أنا Lisa، مساعدتك الشخصية. أقدر أساعدك في إيه؟
