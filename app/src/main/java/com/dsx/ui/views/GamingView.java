@@ -322,7 +322,9 @@ public final class GamingView implements View {
 
     private Card libraryCard() {
         Card c = new Card(T.t("GAME LIBRARY")).withAccentBar();
-        Label note = new Label(T.t("Games you add yourself. Nothing is scanned or guessed: an entry exists because you pointed at its executable, and launching runs exactly that file."));
+        Label note = new Label(T.t("Games you add yourself, and games this machine already has. A scan offers what the "
+                + "launchers recorded, with the file it read, and you confirm each one: nothing is added silently and "
+                + "launching runs exactly the file you approved."));
         note.getStyleClass().add("metric-note");
         note.setWrapText(true);
 
@@ -358,9 +360,15 @@ public final class GamingView implements View {
             ctx.notifications.success(T.t("Added"), g.name);
         });
 
+        Button scan = new Button(T.t("Look for installed games"));
+        scan.getStyleClass().add("ghost-button");
+        scan.setOnAction(e -> detectInstalledGames(scan));
+
         HBox pathRow = new HBox(8, exe, browse);
         HBox.setHgrow(exe, Priority.ALWAYS);
-        c.setBody(new VBox(10, note, name, pathRow, args, add, new Separator(), libraryRows));
+        HBox addRow = new HBox(8, add, scan);
+        addRow.setAlignment(Pos.CENTER_LEFT);
+        c.setBody(new VBox(10, note, name, pathRow, args, addRow, new Separator(), libraryRows));
         refreshLibrary();
         return c;
     }
@@ -595,6 +603,109 @@ public final class GamingView implements View {
             "cpu.load.total", "cpu.temp", "cpu.clock", "ram.used", "ram.percent",
             "gpu.name", "gpu.load", "gpu.temp", "gpu.mem.used", "gpu.mem.total", "gpu.clock", "gpu.power", "gpu.fan",
             "fps.current", "fps.average", "fps.low1", "frametime.average"};
+
+    /** Offers the games the launchers on this machine recorded, and adds only the ones the user ticks. */
+    private void detectInstalledGames(Button trigger) {
+        trigger.setDisable(true);
+        Thread t = new Thread(() -> {
+            com.dsx.gaming.InstalledGames.Report report;
+            try {
+                report = com.dsx.gaming.InstalledGames.scan();
+            } catch (Exception e) {
+                com.dsx.core.Log.warn("game scan failed: " + e.getMessage());
+                Platform.runLater(() -> {
+                    trigger.setDisable(false);
+                    ctx.notifications.warn(T.t("Scan failed"), e.getMessage() == null ? "" : e.getMessage());
+                });
+                return;
+            }
+            Platform.runLater(() -> {
+                trigger.setDisable(false);
+                showDetected(report);
+            });
+        }, "ryxo-game-scan");
+        t.setDaemon(true);
+        t.start();
+    }
+
+    /** The confirmation list, built once here so the same rows can be rendered and inspected outside a dialog. */
+    public static VBox detectionBody(com.dsx.gaming.InstalledGames.Report report, List<CheckBox> boxes,
+                              List<ComboBox<String>> pickers, List<com.dsx.gaming.InstalledGames.Candidate> cands) {
+        VBox body = new VBox(8);
+        body.setPadding(new Insets(4, 4, 4, 4));
+        for (com.dsx.gaming.InstalledGames.Candidate c : report.candidates) {
+            CheckBox cb = new CheckBox(c.describe());
+            cb.setWrapText(true);
+            ComboBox<String> pick = new ComboBox<>();
+            if (c.executable == null || c.executable.isBlank()) {
+                if (c.executablesFound.isEmpty()) {
+                    cb.setSelected(false);
+                    cb.setDisable(true);
+                    cb.setText(c.describe() + "  -  add it by hand, this build will not guess a file");
+                } else if (c.executablesFound.size() == 1) {
+                    pick.getItems().add(c.executablesFound.get(0));
+                    pick.setValue(c.executablesFound.get(0));
+                    pick.setVisible(false);
+                } else {
+                    pick.getItems().addAll(c.executablesFound);
+                    pick.setValue(c.executablesFound.get(0));
+                }
+            }
+            if (pick.getItems().isEmpty()) pick.setVisible(false);
+            if (pick.getItems().size() <= 1) pick.setManaged(pick.isVisible());
+            Label where = new Label(String.join(", ", c.evidence));
+            where.getStyleClass().add("metric-note");
+            boxes.add(cb);
+            pickers.add(pick);
+            cands.add(c);
+            body.getChildren().addAll(cb, pick, where);
+        }
+        if (!report.notRead.isEmpty()) {
+            Label not = new Label(T.t("Not read:") + " " + String.join(" ", report.notRead));
+            not.getStyleClass().add("metric-note");
+            not.setWrapText(true);
+            body.getChildren().add(not);
+        }
+        return body;
+    }
+
+    private void showDetected(com.dsx.gaming.InstalledGames.Report report) {
+        if (report.candidates.isEmpty()) {
+            String why = report.notRead.isEmpty() ? T.t("No launcher library was found on this machine.")
+                    : String.join(" ", report.notRead);
+            ctx.notifications.info(T.t("No games found"), why);
+            return;
+        }
+        Dialog<ButtonType> d = new Dialog<>();
+        d.initOwner(shell.stage());
+        d.setTitle(T.t("Games found on this machine"));
+        d.setHeaderText(T.t("Tick the games you want in the library. Each line names the launcher and the file it came from."));
+        List<CheckBox> boxes = new ArrayList<>();
+        List<ComboBox<String>> pickers = new ArrayList<>();
+        List<com.dsx.gaming.InstalledGames.Candidate> cands = new ArrayList<>();
+        VBox body = detectionBody(report, boxes, pickers, cands);
+        ScrollPane sp = new ScrollPane(body);
+        sp.setFitToWidth(true);
+        sp.setPrefHeight(420);
+        d.getDialogPane().setContent(sp);
+        d.getDialogPane().getButtonTypes().addAll(new ButtonType(T.t("Add chosen"), ButtonBar.ButtonData.OK_DONE), ButtonType.CANCEL);
+        d.showAndWait().ifPresent(bt -> {
+            if (bt.getButtonData() != ButtonBar.ButtonData.OK_DONE) return;
+            int added = 0;
+            for (int i = 0; i < cands.size(); i++) {
+                if (!boxes.get(i).isSelected()) continue;
+                com.dsx.gaming.InstalledGames.Candidate c = cands.get(i);
+                String exeName = c.executable != null && !c.executable.isBlank()
+                        ? c.executable : pickers.get(i).getValue();
+                if (exeName == null || exeName.isBlank()) continue;
+                String path = c.installDir == null ? exeName : c.installDir.resolve(exeName).toString();
+                library.add(c.name, path, "");
+                added++;
+            }
+            refreshLibrary();
+            ctx.notifications.success(T.t("Games added"), T.fmt("{0} added to the library.", added));
+        });
+    }
 
     private Card monitorCard() {
         Card c = new Card(T.t("LIVE MONITORING WHILE YOU PLAY")).withAccentBar();
