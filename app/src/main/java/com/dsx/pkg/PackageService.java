@@ -68,7 +68,13 @@ public final class PackageService {
             throws PackageException {
         String platform = System.getProperty("os.name", "").toLowerCase().contains("win") ? "windows"
                 : System.getProperty("os.name", "").toLowerCase().contains("mac") ? "macos" : "linux";
-        RyxoPackage pkg = RyxoPackage.open(packageFile, trusted, keys, appVersion, platform);
+        // one gate for every install: the same chain the interface can show, and the package it verified
+        LaunchHandshake.Result handshake = LaunchHandshake.verify(packageFile, trusted, keys, appVersion, platform);
+        if (!handshake.ok) {
+            throw new PackageException(handshake.reason == null
+                    ? PackageException.Reason.NOT_A_PACKAGE : handshake.reason);
+        }
+        RyxoPackage pkg = handshake.pkg;
 
         List<RyxoPackage.Component> comps = new ArrayList<>();
         for (RyxoPackage.Component c : pkg.components()) if (only == null || only.contains(c.id)) comps.add(c);
