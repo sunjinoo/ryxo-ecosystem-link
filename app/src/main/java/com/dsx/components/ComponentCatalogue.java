@@ -45,7 +45,7 @@ public final class ComponentCatalogue {
                 Component.Readiness.READY, List.of("core-app"),
                 "Seven files from two MIT repositories, each with the publisher's own checksum. The reference voice's "
                         + "speaker rights are not documented, and the runtime pulls in a GPL package that RYXO must not redistribute.",
-                4096, 4900, false));
+                8192, 4900, false));
 
         out.add(new Component("lisa-llm", Component.Group.LISA, "Lisa's language model",
                 "Answers questions offline instead of the preset rules.",
