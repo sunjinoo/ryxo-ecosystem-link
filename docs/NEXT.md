@@ -226,3 +226,18 @@ Transport work that applies to all of them:
 - read proxy settings from the system (env, Windows registry, GNOME) instead of ignoring them;
 - a network check that returns a reason (DNS, connect, TLS, proxy, HTTP status) rather than a boolean;
 - surface that reason in each component's own state line.
+
+## AI engines (owner spec, 09:18)
+
+Three selectable engines by size, none baked into the main package:
+- normal, about 500 MB (the Qwen2.5-0.5B already in ai/llm/LlmManifest.java)
+- a second, roughly 1 GB or a little more
+- a third, very large, that covers everything
+
+Plus a separate dedicated assistant program with its own installer: the voice assistant. It installs its model
+into the add-ons folder, not the main program's tree, and manages its own model versions. A large variant of
+that assistant at 7 GB or more.
+
+All engines come from the add-ons download path through ComponentInstaller, installed on demand, each with a
+published size and SHA-256 and a verification step. Every state visible with its reason. No key, endpoint or
+credential in the tree.
