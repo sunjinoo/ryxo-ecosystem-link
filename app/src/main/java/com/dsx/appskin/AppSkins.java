@@ -60,6 +60,7 @@ public final class AppSkins {
                 .modes("Dark (default identity)")
                 .fonts("Segoe UI, Carlito, DejaVu Sans", "Segoe UI Semibold, Carlito, DejaVu Sans", "Consolas, DejaVu Sans Mono")
                 .type(13, 23).shape(12, 0.26, 16).motion(170)
+                .structure("elevated", "pill", "rule", "bordered")
                 .dark(AppSkin.palette("#070b14", "#0a101c", "#0e1626", "#14203a", "#26344a",
                         "#e8eefb", "#8fa0bb", "#6c7bff", "#35e0d0"))
                 .extra(".dsx-card, .card { -fx-border-color: rgba(108,123,255,0.18); }\n"
@@ -81,6 +82,7 @@ public final class AppSkins {
                 .modes("Dark (default identity)")
                 .fonts("Segoe UI, Carlito, DejaVu Sans", "Segoe UI Black, Carlito, DejaVu Sans", "Consolas, DejaVu Sans Mono")
                 .type(12.5, 21).shape(2, 0.18, 12).motion(90)
+                .structure("stripe-left", "block", "double-rule", "inset")
                 .dark(AppSkin.palette("#08080a", "#0d0d11", "#121218", "#1a1a22", "#2e2e3a",
                         "#f2f3f6", "#9a9aa8", "#ff2d3f", "#ff7a1a"))
                 .extra(".dsx-card, .card { -fx-border-width: 0 0 0 3; -fx-border-color: #ff2d3f; -fx-border-radius: 2px; }\n"
@@ -103,6 +105,7 @@ public final class AppSkins {
                 .modes("Dark (default identity)")
                 .fonts("Segoe UI, Carlito, DejaVu Sans", "Segoe UI Light, Carlito, DejaVu Sans Light", "Consolas, DejaVu Sans Mono")
                 .type(13.5, 23).shape(16, 0.3, 18).motion(220)
+                .structure("glass", "outline", "plain", "gradient")
                 .dark(AppSkin.palette("#06070a", "#090b10", "#0c1016", "#121722", "#232a36",
                         "#eef1f7", "#93a0b4", "#8f7bff", "#4ad4ff"))
                 .extra(".dsx-card, .card { -fx-background-color: rgba(18,23,34,0.66); -fx-border-color: rgba(143,123,255,0.18); }\n"
@@ -124,6 +127,7 @@ public final class AppSkins {
                 .modes("Light (default) and Dark variant")
                 .fonts("Segoe UI, Carlito, DejaVu Sans", "Segoe UI Semibold, Carlito, DejaVu Sans", "Consolas, DejaVu Sans Mono")
                 .type(13, 21).shape(4, 0.0, 14).motion(0)
+                .structure("outline", "bar-left", "plain", "plain")
                 .dark(AppSkin.palette("#0d1117", "#11161d", "#151b23", "#1b232d", "#2a3441",
                         "#e6edf5", "#94a3b2", "#4d9bff", "#2ee6c8"))
                 .light(AppSkin.palette("#f7f9fb", "#eef2f6", "#ffffff", "#f3f6fa", "#d5dde6",
@@ -147,6 +151,7 @@ public final class AppSkins {
                 .modes("Dark (default identity)")
                 .fonts("Segoe UI, Carlito, DejaVu Sans", "Segoe UI Black, Carlito, DejaVu Sans", "Consolas, DejaVu Sans Mono")
                 .type(13, 24).shape(2, 0.5, 16).motion(120)
+                .structure("outline", "gradient", "rule", "bordered")
                 .dark(AppSkin.palette("#05060a", "#080a12", "#0b0f1a", "#111826", "#1e2a3f",
                         "#e6f6ff", "#7f92ad", "#ff2bd6", "#00e5ff", "#39ff88", "#ffd23f", "#ff3860"))
                 .extra(".dsx-card, .card { -fx-border-width: 1; -fx-border-color: rgba(255,43,214,0.28); }\n"
@@ -168,6 +173,7 @@ public final class AppSkins {
                 .modes("Dark (default identity)")
                 .fonts("Segoe UI, Carlito, DejaVu Sans", "Segoe UI Light, Carlito, DejaVu Sans Light", "Consolas, DejaVu Sans Mono")
                 .type(13.5, 23).shape(18, 0.28, 18).motion(240)
+                .structure("gradient", "pill", "plain", "gradient")
                 .dark(AppSkin.palette("#061216", "#08191f", "#0b2229", "#103039", "#1d4550",
                         "#dff7f3", "#8fb6b8", "#46e0b0", "#a06bff"))
                 .extra(".hero { -fx-background-color: linear-gradient(to bottom right, rgba(16,48,57,0.95), rgba(24,30,60,0.9)); }\n"
@@ -188,6 +194,7 @@ public final class AppSkins {
                 .modes("Dark (default identity)")
                 .fonts("Carlito, Segoe UI, DejaVu Sans", "Carlito, Segoe UI Semibold, DejaVu Sans", "Consolas, DejaVu Sans Mono")
                 .type(12.5, 20).shape(8, 0.12, 12).motion(100)
+                .structure("ruled", "inset", "rule", "inset")
                 .dark(AppSkin.palette("#1b2027", "#20262e", "#252c35", "#2c343f", "#3a4450",
                         "#eef2f7", "#98a4b3", "#ff9f43", "#4aa3ff"))
                 .extra(".dsx-card, .card { -fx-padding: 12; -fx-border-color: rgba(58,68,80,0.9); }\n"
@@ -208,6 +215,7 @@ public final class AppSkins {
                 .modes("Dark (default identity)")
                 .fonts("Segoe UI, Carlito, DejaVu Sans", "DejaVu Serif, Georgia, Cambria", "Consolas, DejaVu Sans Mono")
                 .type(13.5, 24).shape(14, 0.3, 18).motion(200)
+                .structure("outline", "pill", "rule", "gradient")
                 .dark(AppSkin.palette("#0c0713", "#120b1d", "#180f26", "#201533", "#35254d",
                         "#f0e9fb", "#a596c0", "#a970ff", "#e0b3ff"))
                 .extra(".section-title, .card-title { -fx-font-family: \"DejaVu Serif\"; }\n"
@@ -228,6 +236,7 @@ public final class AppSkins {
                 .modes("Dark (default identity)")
                 .fonts("Segoe UI, Carlito, DejaVu Sans", "Segoe UI Semibold, Carlito, DejaVu Sans", "Consolas, DejaVu Sans Mono")
                 .type(13, 22).shape(10, 0.24, 16).motion(140)
+                .structure("stripe-left", "bar-left", "rule", "plain")
                 .dark(AppSkin.palette("#06110d", "#08170f", "#0b1f16", "#102a1e", "#1d3d2c",
                         "#e3f5ea", "#8fb5a0", "#21d07a", "#35d0c0", "#21d07a", "#ffc23d", "#ff5a5f"))
                 .extra(".metric-value { -fx-font-family: \"DejaVu Sans Mono\"; }\n"
@@ -248,6 +257,7 @@ public final class AppSkins {
                 .modes("Light (default) and Dark variant")
                 .fonts("Carlito, Segoe UI, DejaVu Sans", "Carlito, Segoe UI Semibold, DejaVu Sans", "Consolas, DejaVu Sans Mono")
                 .type(13, 22).shape(12, 0.2, 16).motion(160)
+                .structure("stripe-top", "block", "rule", "gradient")
                 .dark(AppSkin.palette("#14100c", "#1a1510", "#221a13", "#2b2118", "#43331f",
                         "#fbeee1", "#b79a80", "#ffa04d", "#ff6b3d"))
                 .light(AppSkin.palette("#fffaf3", "#fdf1e2", "#ffffff", "#fff6ea", "#efdcc6",
@@ -271,6 +281,7 @@ public final class AppSkins {
                 .modes("Dark (default identity)")
                 .fonts("DejaVu Sans Mono, Consolas", "DejaVu Sans Mono, Consolas", "DejaVu Sans Mono, Consolas")
                 .type(12.5, 20).shape(0, 0.0, 12).motion(0)
+                .structure("ruled", "bracket", "double-rule", "inset")
                 .dark(AppSkin.palette("#040704", "#060b06", "#091009", "#0d150d", "#1c2a1c",
                         "#b9f6c1", "#6f9a75", "#29ff6a", "#00c2a8"))
                 .extra(".dsx-card, .card, .hero { -fx-effect: none; -fx-border-width: 1; }\n"
@@ -291,6 +302,7 @@ public final class AppSkins {
                 .modes("Dark (default identity)")
                 .fonts("Segoe UI, Carlito, DejaVu Sans", "Segoe UI Semibold, Carlito, DejaVu Sans", "Consolas, DejaVu Sans Mono")
                 .type(13, 22).shape(3, 0.18, 16).motion(120)
+                .structure("outline", "bar-left", "rule", "bordered")
                 .dark(AppSkin.palette("#061428", "#08192f", "#0a1f3a", "#0d2745", "#1b4a72",
                         "#dcecff", "#8bb2d6", "#4db8ff", "#a5f3fc"))
                 .extra(".page-surface { -fx-background-color: #08192f; }\n"
@@ -312,6 +324,7 @@ public final class AppSkins {
                 .modes("Light (default) and Dark variant")
                 .fonts("Carlito, Segoe UI, DejaVu Sans", "Carlito, Segoe UI Semibold, DejaVu Sans", "Consolas, DejaVu Sans Mono")
                 .type(13.5, 22).shape(14, 0.14, 18).motion(180)
+                .structure("flat", "block", "plain", "plain")
                 .dark(AppSkin.palette("#16130f", "#1c1814", "#241f19", "#2c261f", "#423a30",
                         "#f4eee6", "#b3a695", "#7fa6c9", "#d0a06a"))
                 .light(AppSkin.palette("#fbf8f4", "#f5efe7", "#ffffff", "#f8f3ec", "#e2d8ca",
@@ -335,6 +348,7 @@ public final class AppSkins {
                 .modes("Dark (default identity)")
                 .fonts("Segoe UI, Carlito, DejaVu Sans", "Segoe UI Semibold, Carlito, DejaVu Sans", "Consolas, DejaVu Sans Mono")
                 .type(13, 22).shape(10, 0.28, 16).motion(150)
+                .structure("elevated", "pill", "rule", "inset")
                 .dark(AppSkin.palette("#070a1f", "#0a0e28", "#0d1332", "#121a42", "#22306b",
                         "#e7ecff", "#8f9ccb", "#4f7cff", "#35f0ff"))
                 .extra(".metric-value { -fx-font-family: \"DejaVu Sans Mono\"; }\n"
@@ -355,6 +369,7 @@ public final class AppSkins {
                 .modes("Dark (default identity)")
                 .fonts("Carlito, Segoe UI, DejaVu Sans", "Carlito, Segoe UI Semibold, DejaVu Sans", "Consolas, DejaVu Sans Mono")
                 .type(13, 21).shape(6, 0.14, 14).motion(90)
+                .structure("gradient", "inset", "rule", "gradient")
                 .dark(AppSkin.palette("#15171a", "#1a1d21", "#1f2328", "#262b31", "#3a4048",
                         "#f0f2f4", "#9aa1a9", "#b8c2cc", "#7fa8d9"))
                 .extra(".topbar { -fx-background-color: linear-gradient(to bottom, #2a2f35, #1a1d21); }\n"
@@ -375,6 +390,7 @@ public final class AppSkins {
                 .modes("Dark (default identity)")
                 .fonts("DejaVu Sans Mono, Consolas", "DejaVu Sans Mono, Consolas", "DejaVu Sans Mono, Consolas")
                 .type(13, 21).shape(0, 0.0, 14).motion(0)
+                .structure("ruled", "block", "double-rule", "inset")
                 .dark(AppSkin.palette("#0a0a0c", "#101014", "#15161b", "#1d1f26", "#33363f",
                         "#ffd98a", "#9a9f8a", "#ffb03a", "#6ee7a0", "#6ee7a0", "#ffb03a", "#ff5f5f"))
                 .extra(".dsx-card, .card { -fx-border-width: 2; -fx-border-color: #33363f; -fx-background-radius: 0; }\n"
@@ -394,6 +410,7 @@ public final class AppSkins {
                 .modes("Dark (default identity)")
                 .fonts("Segoe UI, Carlito, DejaVu Sans", "DejaVu Serif, Georgia, Cambria", "Consolas, DejaVu Sans Mono")
                 .type(13, 23).shape(4, 0.2, 16).motion(130)
+                .structure("stripe-left", "block", "rule", "bordered")
                 .dark(AppSkin.palette("#0d0709", "#130a0d", "#1a0e12", "#22131a", "#3d1f28",
                         "#f7ecee", "#b99aa1", "#e01f3d", "#ff6b81", "#3ddc84", "#ffb020", "#ff5f5f"))
                 .extra(".section-title { -fx-font-family: \"DejaVu Serif\"; -fx-border-color: transparent transparent #e01f3d transparent; -fx-border-width: 0 0 2 0; -fx-padding: 0 0 5 0; }\n"
@@ -413,6 +430,7 @@ public final class AppSkins {
                 .modes("Dark (default identity)")
                 .fonts("Segoe UI, Carlito, DejaVu Sans", "Segoe UI Light, Carlito, DejaVu Sans Light", "Consolas, DejaVu Sans Mono")
                 .type(13.5, 23).shape(16, 0.26, 18).motion(220)
+                .structure("glass", "pill", "plain", "gradient")
                 .dark(AppSkin.palette("#041018", "#061a24", "#082230", "#0c2e3f", "#17505f",
                         "#dff4fa", "#8ab4c2", "#22c9d6", "#3d7bff"))
                 .extra(".hero { -fx-background-color: linear-gradient(to bottom, rgba(12,46,63,0.95), rgba(4,16,24,0.95)); }\n"
@@ -434,6 +452,7 @@ public final class AppSkins {
                 .modes("Light (default) and Dark variant")
                 .fonts("Segoe UI, Carlito, DejaVu Sans", "DejaVu Serif, Georgia, Cambria", "Consolas, DejaVu Sans Mono")
                 .type(13, 23).shape(6, 0.0, 16).motion(120)
+                .structure("outline", "outline", "plain", "plain")
                 .dark(AppSkin.palette("#0b0b0b", "#111111", "#161616", "#1d1d1d", "#2e2e2e",
                         "#f2f2f2", "#9b9b9b", "#f2f2f2", "#a8a8a8", "#4ec97a", "#e0b34a", "#ef5350"))
                 .light(AppSkin.palette("#fafafa", "#f0f0f0", "#ffffff", "#f5f5f5", "#d6d6d6",
@@ -457,6 +476,7 @@ public final class AppSkins {
                 .modes("Dark (default identity)")
                 .fonts("Segoe UI, Carlito, DejaVu Sans", "Segoe UI Light, Carlito, DejaVu Sans Light", "Consolas, DejaVu Sans Mono")
                 .type(13, 23).shape(14, 0.34, 17).motion(260)
+                .structure("glass", "gradient", "rule", "bordered")
                 .dark(AppSkin.palette("#05060f", "#080a18", "#0b0e22", "#101430", "#232a5c",
                         "#eef0ff", "#959cc4", "#35e0ff", "#b06bff"))
                 .extra(".dsx-accent-bar { -fx-background-color: linear-gradient(to right, #35e0ff, #7f6bff, #b06bff); -fx-background-radius: 999; }\n"

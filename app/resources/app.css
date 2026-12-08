@@ -68,7 +68,9 @@
     -fx-background-radius: 16px; -fx-border-radius: 16px;
     -fx-border-color: -dsx-border-soft;
     -fx-border-width: 1;
-    -fx-effect: dropshadow(gaussian, -dsx-shadow, 26, 0.18, 0, 8);
+    /* a looked-up colour cannot be converted inside dropshadow, so the fallback shadow is a literal;
+       a skin that wants its own depth overrides -fx-effect in its structure */
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.38), 26, 0.18, 0, 8);
 }
 .dsx-card:hover {
     -fx-border-color: -dsx-accent-soft;

@@ -51,6 +51,13 @@ public final class AppSkin {
     public final int motionMs;
     public final String extraCss;
 
+    /**
+     * The structural half of a skin: how its cards are built, how the selected navigation item is marked, how a
+     * page header is drawn and how the hero panel sits. Two skins with different palettes but the same structure
+     * read as recolours of each other, so this is what makes each of the twenty its own design system.
+     */
+    public final String cardStyle, navStyle, headerStyle, heroStyle;
+
     // catalogue metadata, section 6 of the interface specification
     public final String visualIdentity, appearanceModes, requiredAssets, optionalAssets,
             dependencies, compatibility, installNote;
@@ -63,6 +70,8 @@ public final class AppSkin {
         this.fontStack = b.fontStack; this.headingStack = b.headingStack; this.monoStack = b.monoStack;
         this.fontSize = b.fontSize; this.titleSize = b.titleSize; this.radius = b.radius;
         this.glow = b.glow; this.pad = b.pad; this.motionMs = b.motionMs;
+        this.cardStyle = b.cardStyle; this.navStyle = b.navStyle;
+        this.headerStyle = b.headerStyle; this.heroStyle = b.heroStyle;
         this.extraCss = b.extraCss == null ? "" : b.extraCss;
         this.visualIdentity = b.visualIdentity; this.appearanceModes = b.appearanceModes;
         this.requiredAssets = b.requiredAssets; this.optionalAssets = b.optionalAssets;
@@ -291,7 +300,71 @@ public final class AppSkin {
                 .append(p.text).append("; }\n");
         b.append(".assistant-input { -fx-background-color: ").append(p.bgAlt).append("; -fx-border-color: ")
                 .append(soft(p.border)).append("; }\n");
+        b.append(structure(p, dark, heading));
         b.append(extraCss);
+        return b.toString();
+    }
+
+    /** The rules that give this skin its own construction, as opposed to its colours. */
+    private String structure(Palette p, boolean dark, String heading) {
+        String onAccent = dark ? "#08101c" : "#ffffff";
+        StringBuilder b = new StringBuilder(1024);
+        switch (cardStyle) {
+            case "flat" -> b.append(".dsx-card, .card { -fx-border-width: 0; -fx-effect: none; }\n");
+            case "outline" -> b.append(".dsx-card, .card { -fx-border-width: 1; -fx-border-color: ")
+                    .append(soft(p.border)).append("; }\n");
+            case "stripe-left" -> b.append(".dsx-card, .card { -fx-border-width: 0 0 0 3; -fx-border-color: ")
+                    .append(p.accent).append("; -fx-border-radius: 0; }\n");
+            case "stripe-top" -> b.append(".dsx-card, .card { -fx-border-width: 3 0 0 0; -fx-border-color: ")
+                    .append(p.accent).append("; }\n");
+            case "elevated" -> b.append(".dsx-card, .card { -fx-border-width: 0; -fx-effect: dropshadow(gaussian, ")
+                    .append(alpha("#000000", dark ? 0.5 : 0.14)).append(", 26, 0.22, 0, 9); }\n");
+            case "glass" -> b.append(".dsx-card, .card { -fx-background-color: ")
+                    .append(alpha(p.surfaceAlt, dark ? 0.62 : 0.82)).append("; -fx-border-width: 1; -fx-border-color: ")
+                    .append(alpha(p.accent, 0.18)).append("; }\n");
+            case "gradient" -> b.append(".dsx-card, .card { -fx-background-color: linear-gradient(to bottom, ")
+                    .append(p.surfaceAlt).append(", ").append(p.surface).append("); -fx-border-width: 0; }\n");
+            case "ruled" -> b.append(".dsx-card, .card { -fx-border-width: 1 0 0 0; -fx-border-color: ")
+                    .append(soft(p.border)).append("; -fx-background-radius: 0; -fx-border-radius: 0; }\n");
+            default -> { }
+        }
+        switch (navStyle) {
+            case "block" -> b.append(".nav-btn:selected { -fx-background-color: ").append(p.accent)
+                    .append("; -fx-border-color: transparent; -fx-text-fill: ").append(onAccent).append("; }\n")
+                    .append(".nav-btn:selected .nav-icon { -fx-text-fill: ").append(onAccent).append("; }\n");
+            case "bar-left" -> b.append(".nav-btn:selected { -fx-background-color: transparent; -fx-border-width: 0 0 0 3; ")
+                    .append("-fx-border-color: ").append(p.accent).append("; -fx-background-radius: 0; -fx-border-radius: 0; }\n");
+            case "outline" -> b.append(".nav-btn:selected { -fx-background-color: transparent; -fx-border-width: 1; ")
+                    .append("-fx-border-color: ").append(p.accent).append("; }\n");
+            case "bracket" -> b.append(".nav-btn:selected { -fx-background-color: ").append(alpha(p.accent, 0.08))
+                    .append("; -fx-border-width: 0 2 0 2; -fx-border-color: ").append(p.accent)
+                    .append("; -fx-background-radius: 0; -fx-border-radius: 0; }\n");
+            case "gradient" -> b.append(".nav-btn:selected { -fx-background-color: linear-gradient(to right, ")
+                    .append(alpha(p.accent, 0.3)).append(", ").append(alpha(p.accent2, 0.14))
+                    .append("); -fx-border-color: transparent; }\n");
+            case "inset" -> b.append(".nav-btn:selected { -fx-background-color: ").append(alpha(p.surfaceAlt, 0.95))
+                    .append("; -fx-border-color: ").append(soft(p.border)).append("; -fx-background-insets: 0 7 0 7; }\n");
+            default -> b.append(".nav-btn:selected { -fx-background-color: ").append(alpha(p.accent, 0.16))
+                    .append("; -fx-border-color: ").append(p.accent).append("; }\n");
+        }
+        switch (headerStyle) {
+            case "rule" -> b.append(".section-title { -fx-border-width: 0 0 1 0; -fx-border-color: ")
+                    .append(alpha(p.accent, 0.55)).append("; -fx-padding: 0 0 6 0; }\n");
+            case "double-rule" -> b.append(".section-title { -fx-border-width: 0 0 3 0; -fx-border-color: ")
+                    .append(p.accent).append("; -fx-padding: 0 0 8 0; }\n");
+            case "eyebrow" -> b.append(".eyebrow { -fx-font-size: 10.5px; }\n")
+                    .append(".section-title { -fx-font-family: \"").append(heading).append("\"; }\n");
+            default -> { }
+        }
+        switch (heroStyle) {
+            case "gradient" -> b.append(".hero { -fx-background-color: linear-gradient(to bottom right, ")
+                    .append(p.surfaceAlt).append(", ").append(p.bg).append("); }\n");
+            case "bordered" -> b.append(".hero { -fx-border-width: 1; -fx-border-color: ")
+                    .append(alpha(p.accent, 0.28)).append("; -fx-border-radius: ").append(num(radius + 2)).append("px; }\n");
+            case "inset" -> b.append(".hero { -fx-background-color: ").append(p.bgAlt)
+                    .append("; -fx-border-width: 1; -fx-border-color: ").append(soft(p.border)).append("; }\n");
+            default -> { }
+        }
         return b.toString();
     }
 
@@ -362,6 +435,7 @@ public final class AppSkin {
                 monoStack = "Consolas, DejaVu Sans Mono";
         private double fontSize = 13, titleSize = 22, radius = 10, glow = 0.25, pad = 16;
         private int motionMs = 160;
+        private String cardStyle = "outline", navStyle = "pill", headerStyle = "plain", heroStyle = "plain";
         private String extraCss = "";
 
         public Builder(String id, int number, String name, String nameAr) {
@@ -387,6 +461,11 @@ public final class AppSkin {
             radius = radiusPx; glow = glowAmount; pad = padding; return this;
         }
         public Builder motion(int ms) { motionMs = ms; return this; }
+
+        /** card geometry, navigation indicator, header treatment and hero treatment, in that order */
+        public Builder structure(String card, String nav, String header, String hero) {
+            cardStyle = card; navStyle = nav; headerStyle = header; heroStyle = hero; return this;
+        }
         public Builder extra(String css) { extraCss = css; return this; }
 
         public AppSkin build() {

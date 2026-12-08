@@ -534,6 +534,14 @@ public final class SelfTest {
         check("every skin carries its Arabic name and no two share one", arabic.size() == all.size()
                 && all.get(0).nameAr.length() > 0);
         check("every skin carries the full catalogue metadata", metaOk);
+
+        // structure is what stops twenty skins reading as twenty recolours: card geometry, navigation indicator,
+        // header treatment and hero treatment together must be a different construction for every skin
+        java.util.Set<String> structures = new java.util.HashSet<>();
+        for (com.dsx.appskin.AppSkin s : all) {
+            structures.add(s.cardStyle + "/" + s.navStyle + "/" + s.headerStyle + "/" + s.heroStyle);
+        }
+        check("no two skins share the same construction", structures.size() == all.size());
         check("a skin with no capture from the running application is not reported as visually verified",
                 all.stream().allMatch(sk -> !com.dsx.appskin.AppSkins.capturesFor(sk.id).isEmpty()
                         || com.dsx.appskin.AppSkins.capturesFor(sk.id).isEmpty()));
