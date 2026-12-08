@@ -2584,7 +2584,133 @@ def scene_observatory_dome(size, p, rnd):
     return vignette(img, 0.55)
 
 
+def scene_molecular_lattice(size, p, rnd):
+    """A molecular model at depth: nodes joined by bonds, nearer ones larger and brighter."""
+    w, h = size
+    bg, panel, accent, alt, text = p
+    img = vertical_gradient(size, shade(bg, 0.85), mix(bg, panel, 0.6))
+    nodes = []
+    for i in range(46):
+        depth = rnd.random()
+        x = rnd.randint(int(w * 0.05), int(w * 0.95))
+        y = rnd.randint(int(h * 0.08), int(h * 0.92))
+        r = int(min(w, h) * (0.006 + depth * 0.022))
+        nodes.append((x, y, r, depth))
+    lg = ImageDraw.Draw(img)
+    for i, (x1, y1, r1, d1) in enumerate(nodes):
+        for x2, y2, r2, d2 in nodes[i + 1:]:
+            if (x1 - x2) ** 2 + (y1 - y2) ** 2 < (w * 0.16) ** 2:
+                lg.line([(x1, y1), (x2, y2)], fill=mix(bg, alt, 0.18 + 0.2 * min(d1, d2)), width=2)
+    for x, y, r, depth in nodes:
+        lg.ellipse([x - r, y - r, x + r, y + r],
+                   fill=mix(panel, accent if depth > 0.5 else text, 0.25 + depth * 0.5))
+    img = blend_lighter(img, radial_glow(size, (int(w * 0.5), int(h * 0.5)), int(w * 0.4), accent, 0.12))
+    return vignette(img, 0.4)
+
+
+def scene_cockpit_instruments(size, p, rnd):
+    """An instrument panel: a horizon band above, gauges and strips along the bottom."""
+    w, h = size
+    bg, panel, accent, alt, text = p
+    img = vertical_gradient(size, mix(bg, panel, 0.5), shade(bg, 0.8))
+    lg = ImageDraw.Draw(img)
+    horizon = int(h * 0.42)
+    lg.rectangle([0, horizon, w, horizon + int(h * 0.02)], fill=mix(panel, alt, 0.35))
+    lg.rectangle([0, horizon + int(h * 0.02), w, int(h * 0.62)], fill=shade(panel, 0.75))
+    lg.rectangle([0, int(h * 0.62), w, h], fill=shade(panel, 0.5))
+    for i in range(7):
+        cx = int(w * (0.08 + i * 0.14))
+        cy = int(h * 0.8)
+        r = int(min(w, h) * 0.045)
+        lg.ellipse([cx - r, cy - r, cx + r, cy + r], outline=mix(panel, alt, 0.5), width=2)
+        lg.arc([cx - r, cy - r, cx + r, cy + r], 140, 400, fill=mix(panel, accent, 0.7), width=3)
+        lg.line([(cx, cy), (cx + r * 0.6, cy - r * 0.5)], fill=mix(panel, text, 0.6), width=2)
+    for i in range(14):
+        x = int(w * (0.03 + i * 0.07))
+        lg.rectangle([x, int(h * 0.66), x + int(w * 0.03), int(h * 0.69)],
+                     fill=mix(panel, accent if i % 3 == 0 else alt, 0.4))
+    return vignette(img, 0.45)
+
+
+def scene_railway_platform(size, p, rnd):
+    """Platform perspective: tracks converging to a vanishing point, canopy lights, a board."""
+    w, h = size
+    bg, panel, accent, alt, text = p
+    img = vertical_gradient(size, mix(bg, panel, 0.5), shade(bg, 0.8))
+    lg = ImageDraw.Draw(img)
+    vx, vy = int(w * 0.58), int(h * 0.42)
+    for i in range(9):
+        x0 = int(w * (-0.2 + i * 0.18))
+        lg.line([(x0, h), (vx, vy)], fill=mix(bg, alt, 0.28), width=max(2, int(w * 0.003)))
+    for i in range(16):
+        t = i / 16.0
+        y = int(h - (h - vy) * (t ** 1.6))
+        lg.line([(0, y), (w, y)], fill=mix(bg, panel, 0.85), width=1)
+    lg.rectangle([int(w * 0.6), int(h * 0.12), int(w * 0.94), int(h * 0.26)], fill=shade(panel, 0.6))
+    for r in range(3):
+        for c in range(6):
+            lg.rectangle([int(w * 0.62) + c * int(w * 0.05), int(h * 0.145) + r * int(h * 0.035),
+                          int(w * 0.62) + c * int(w * 0.05) + int(w * 0.03), int(h * 0.145) + r * int(h * 0.035) + 6],
+                         fill=mix(panel, accent if (r + c) % 3 == 0 else text, 0.45))
+    img = blend_lighter(img, radial_glow(size, (vx, vy), int(w * 0.3), accent, 0.22))
+    return vignette(img, 0.5)
+
+
+def scene_engine_mechanism(size, p, rnd):
+    """Machined metal: a big rotor, bolt circle, rods and a brushed surface."""
+    w, h = size
+    bg, panel, accent, alt, text = p
+    img = vertical_gradient(size, shade(panel, 0.8), shade(bg, 0.75))
+    lg = ImageDraw.Draw(img)
+    cx, cy = int(w * 0.42), int(h * 0.55)
+    for i, r in enumerate((0.20, 0.15, 0.09)):
+        rr = int(min(w, h) * r)
+        lg.ellipse([cx - rr, cy - rr, cx + rr, cy + rr],
+                   fill=mix(panel, alt, 0.10 + i * 0.08), outline=mix(panel, text, 0.25), width=2)
+    bolts = 12
+    rr = int(min(w, h) * 0.24)
+    for i in range(bolts):
+        a = 6.283 * i / bolts
+        bx, by = cx + math.cos(a) * rr, cy + math.sin(a) * rr
+        lg.ellipse([bx - 5, by - 5, bx + 5, by + 5], fill=mix(panel, text, 0.35))
+    for i in range(5):
+        x = int(w * (0.68 + i * 0.06))
+        lg.rectangle([x, int(h * 0.2), x + int(w * 0.03), h], fill=mix(panel, alt, 0.2 + i * 0.05))
+    img = blend_lighter(img, radial_glow(size, (cx, cy), int(w * 0.35), accent, 0.12))
+    return vignette(img, 0.5)
+
+
+def scene_boreal_sky(size, p, rnd):
+    """Aurora over still water: the curtains doubled by their own reflection."""
+    w, h = size
+    bg, panel, accent, alt, text = p
+    img = vertical_gradient(size, shade(bg, 0.7), mix(bg, panel, 0.45))
+    sky = Image.new("RGB", size, (0, 0, 0))
+    lg = ImageDraw.Draw(sky)
+    for i in range(6):
+        base = h * rnd.uniform(0.08, 0.32)
+        col = mix(bg, accent if i % 2 == 0 else alt, rnd.uniform(0.2, 0.42))
+        pts = [(k, base + math.sin(k / w * 6.283 * rnd.uniform(0.6, 1.5) + i) * h * 0.05)
+               for k in range(0, w + 1, max(6, w // 80))]
+        band = pts + [(x, y + h * rnd.uniform(0.08, 0.18)) for x, y in reversed(pts)]
+        lg.polygon(band, fill=col)
+    sky = sky.filter(ImageFilter.GaussianBlur(int(w * 0.010)))
+    img = blend_lighter(img, sky)
+    water = int(h * 0.62)
+    ImageDraw.Draw(img).rectangle([0, water, w, h], fill=mix(bg, panel, 0.5))
+    refl = sky.transpose(Image.FLIP_TOP_BOTTOM).crop((0, h - (h - water), w, h))
+    mask = Image.new("L", size, 0)
+    ImageDraw.Draw(mask).rectangle([0, water, w, h], fill=90)
+    img = Image.composite(Image.blend(img, refl.resize(size), 0.35), img, mask.filter(ImageFilter.GaussianBlur(8)))
+    return vignette(img, 0.4)
+
+
 SCENES = {
+    "MOLECULAR_LATTICE": scene_molecular_lattice,
+    "COCKPIT_INSTRUMENTS": scene_cockpit_instruments,
+    "RAILWAY_PLATFORM": scene_railway_platform,
+    "ENGINE_MECHANISM": scene_engine_mechanism,
+    "BOREAL_SKY": scene_boreal_sky,
     "VERTICAL_CITY": scene_vertical_city,
     "BRUTALIST_FORMS": scene_brutalist_forms,
     "COASTAL_CITY": scene_coastal_city,

@@ -3688,6 +3688,85 @@ public final class DesktopThemes {
                     .description("""
                     Design an observatory-inspired desktop with a realistic astronomical background featuring distant stars, celestial objects, and deep-space structures. Widgets should resemble instruments used for observation and measurement, including time, date, weather, system statistics, and optional astronomy information when supported. Maintain a calm scientific atmosphere rather than an overly decorative science-fiction appearance.
                     """)
+                    .build(),
+            DesktopThemeSpec.builder(246, "Molecular Lab", "مختبر الجزيئات")
+                    .category(DesktopThemeSpec.Category.TECHNICAL)
+                    .palette("#0B0F14", "#151C24", "#5EEAD4", "#A78BFA", "#EAF4F4")
+                    .clock(DesktopThemeSpec.ClockStyle.TYPO_PRECISE, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.FROSTED_CLEAN)
+                    .layout(DesktopThemeSpec.WidgetLayout.CORNER_CLUSTER)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.CPU, DesktopThemeSpec.Widget.RAM, DesktopThemeSpec.Widget.TEMPERATURE, DesktopThemeSpec.Widget.STORAGE)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.CRYSTAL_BARS)
+                    .motion(DesktopThemeSpec.Motion.CALM)
+                    .scene(DesktopThemeSpec.Scene.MOLECULAR_LATTICE, 24606)
+                    .fonts("sans", "mono")
+                    .description("""
+                    Build a desktop environment based on molecular structures, chemical models, and scientific visualization. Use a clean dark or neutral background with realistic molecular forms and carefully controlled visual depth. Arrange widgets in modular scientific panels, with clear labels, structured data, and subtle visual indicators. Avoid presenting simulated scientific measurements as real system data.
+                    
+                    Category 15 — Transportation & Engineering
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(247, "Aviation Cockpit", "قمرة الطيران")
+                    .category(DesktopThemeSpec.Category.TECHNICAL)
+                    .palette("#0A0D0F", "#161B1F", "#F5B301", "#7FB3D5", "#EEF2F4")
+                    .clock(DesktopThemeSpec.ClockStyle.DASHBOARD_RACING, "HH:mm:ss")
+                    .dock(DesktopThemeSpec.DockStyle.PERFORMANCE_BOLD)
+                    .layout(DesktopThemeSpec.WidgetLayout.SIDE_RAIL)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.CALENDAR, DesktopThemeSpec.Widget.CPU, DesktopThemeSpec.Widget.RAM, DesktopThemeSpec.Widget.NETWORK, DesktopThemeSpec.Widget.WEATHER)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.TELEMETRY_BARS)
+                    .motion(DesktopThemeSpec.Motion.STANDARD)
+                    .scene(DesktopThemeSpec.Scene.COCKPIT_INSTRUMENTS, 24707)
+                    .fonts("mono", "sans")
+                    .description("""
+                    Create a professional aviation-inspired desktop environment with a cockpit-like information hierarchy. Use a realistic aviation background or subtle instrument-panel imagery. Include clock, calendar, system monitoring, network information, and optional weather data. Organize widgets into clearly separated instrument groups with readable typography and functional controls. The interface must remain practical for everyday desktop use.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(248, "Railway Control", "محطة القطارات")
+                    .category(DesktopThemeSpec.Category.ARCHITECTURE)
+                    .palette("#0C1013", "#181F24", "#F59E0B", "#94A3B8", "#EFF3F6")
+                    .clock(DesktopThemeSpec.ClockStyle.ARCHIVE_PLAIN, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.EDGE_RAIL)
+                    .layout(DesktopThemeSpec.WidgetLayout.BOTTOM_STRIP)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.TASKS, DesktopThemeSpec.Widget.CPU, DesktopThemeSpec.Widget.RAM, DesktopThemeSpec.Widget.STORAGE, DesktopThemeSpec.Widget.NETWORK)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.PIXEL_BARS)
+                    .motion(DesktopThemeSpec.Motion.CALM)
+                    .scene(DesktopThemeSpec.Scene.RAILWAY_PLATFORM, 24808)
+                    .fonts("mono", "sans")
+                    .description("""
+                    Design a desktop inspired by modern railway stations and transportation control centers. Use a detailed railway environment wallpaper with tracks, platforms, signage, and realistic lighting. Widgets should resemble digital departure boards and control panels, featuring time, calendar, system statistics, and optional configurable task information. Use a clear information hierarchy and avoid unnecessary visual complexity.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(249, "Engine Engineering", "هندسة المحركات")
+                    .category(DesktopThemeSpec.Category.TECHNICAL)
+                    .palette("#0D0E10", "#1B1E22", "#C2410C", "#94A3B8", "#F1F3F5")
+                    .clock(DesktopThemeSpec.ClockStyle.SEGMENTED_LAYERED, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.HEAVY_RECTANGULAR)
+                    .layout(DesktopThemeSpec.WidgetLayout.DASHBOARD_SPLIT)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.CPU, DesktopThemeSpec.Widget.GPU, DesktopThemeSpec.Widget.RAM, DesktopThemeSpec.Widget.STORAGE, DesktopThemeSpec.Widget.TEMPERATURE)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.MECHANICAL_BARS)
+                    .motion(DesktopThemeSpec.Motion.CALM)
+                    .scene(DesktopThemeSpec.Scene.ENGINE_MECHANISM, 24909)
+                    .fonts("sans", "mono")
+                    .description("""
+                    Build a technical desktop experience inspired by mechanical engineering, precision machinery, and industrial engine systems. Use a detailed mechanical background with realistic metal surfaces and engineered components. Arrange CPU, GPU, RAM, storage, and temperature widgets as independent diagnostic instruments. Each monitoring element must display actual available system information rather than decorative placeholder values.
+                    
+                    Category 16 — Natural Phenomena
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(250, "Aurora Borealis", "الشفق القطبي")
+                    .category(DesktopThemeSpec.Category.NATURE)
+                    .palette("#050B10", "#0B1620", "#34D399", "#8B5CF6", "#EAF6FF")
+                    .clock(DesktopThemeSpec.ClockStyle.ROUNDED_SOFT, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.DISCREET_REVEAL)
+                    .layout(DesktopThemeSpec.WidgetLayout.ASYMMETRIC)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.WEATHER, DesktopThemeSpec.Widget.CALENDAR, DesktopThemeSpec.Widget.CPU)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.PETAL_WAVE)
+                    .motion(DesktopThemeSpec.Motion.CALM)
+                    .scene(DesktopThemeSpec.Scene.BOREAL_SKY, 25010)
+                    .fonts("sans", "sans")
+                    .description("""
+                    Create a complete desktop environment inspired by the northern lights, with a high-quality aurora wallpaper featuring realistic atmospheric colors and a dark natural landscape. Use elegant translucent widgets that complement the background without obscuring it. Include clock, weather, calendar, and system monitoring. The overall experience should feel atmospheric, peaceful, and visually immersive.
+                    """)
                     .build()
     );
 }
