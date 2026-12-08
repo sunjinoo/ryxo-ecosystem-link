@@ -159,6 +159,124 @@ public final class DesktopThemesDeep {
                     .build()
     );
 
+
+    /** The six Arabic themes, 284 to 289: the wallpaper is composed in Arabic design and the interface follows it. */
+    public static final List<DesktopThemeSpec> ARABIC = List.of(
+            DesktopThemeSpec.builder(284, "Mashrabiya Light", "\u0636\u0648\u0621 \u0627\u0644\u0645\u0634\u0631\u0628\u064a\u0629")
+                    .category(DesktopThemeSpec.Category.ARCHITECTURE)
+                    .palette("#0E0B07", "#1C1509", "#D9A441", "#8C5A2B", "#FBF3E2")
+                    .clock(DesktopThemeSpec.ClockStyle.ANTIQUE_SERIF, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.WOODEN_REFINED)
+                    .layout(DesktopThemeSpec.WidgetLayout.EDGE_PANELS)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE,
+                            DesktopThemeSpec.Widget.TEMPERATURE, DesktopThemeSpec.Widget.SUN_POSITION)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.WARM_PULSE)
+                    .motion(DesktopThemeSpec.Motion.CALM)
+                    .scene(DesktopThemeSpec.Scene.MASHRABIYA_LIGHT, 28401)
+                    .fonts("serif", "sans")
+                    .language("ar")
+                    .deep(DesktopThemeSpec.Deep.ARABIC, "mashrabiya")
+                    .description("A carved wooden screen seen from inside, its eight-point openings letting warm light "
+                            + "through, with the word for light set into the lattice.")
+                    .build(),
+
+            DesktopThemeSpec.builder(285, "Girih Constellation", "\u0627\u0644\u062b\u0631\u064a\u0627")
+                    .category(DesktopThemeSpec.Category.OTHER)
+                    .palette("#070A14", "#101A2E", "#7DD3FC", "#C4B5FD", "#F2F7FF")
+                    .clock(DesktopThemeSpec.ClockStyle.ORNATE_CELESTIAL, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.GLASS_REFLECTIVE)
+                    .layout(DesktopThemeSpec.WidgetLayout.CENTER_ORBIT)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE,
+                            DesktopThemeSpec.Widget.STAR_MAP, DesktopThemeSpec.Widget.MOON_PHASE)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.CRYSTAL_STRUCTURE)
+                    .motion(DesktopThemeSpec.Motion.CALM)
+                    .scene(DesktopThemeSpec.Scene.GIRIH_CONSTELLATION, 28502)
+                    .fonts("serif", "sans")
+                    .language("ar")
+                    .deep(DesktopThemeSpec.Deep.ARABIC, "girih")
+                    .description("An eight-fold girih tessellation laid over a night field, the same geometry that "
+                            + "carries the star names in Arabic, with the Pleiades written across the middle.")
+                    .build(),
+
+            DesktopThemeSpec.builder(286, "Naskh Manuscript", "\u0645\u062e\u0637\u0648\u0637 \u0627\u0644\u0646\u0633\u062e")
+                    .category(DesktopThemeSpec.Category.PRODUCTIVITY)
+                    .palette("#12100A", "#1F1A10", "#E8C87A", "#9B2D2D", "#FBF6E7")
+                    .clock(DesktopThemeSpec.ClockStyle.ANALOG_SERIF, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.WOODEN_LABELLED)
+                    .layout(DesktopThemeSpec.WidgetLayout.TWO_PANEL)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE,
+                            DesktopThemeSpec.Widget.TASKS, DesktopThemeSpec.Widget.NOTES)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.THIN_LINE)
+                    .motion(DesktopThemeSpec.Motion.STATIC)
+                    .scene(DesktopThemeSpec.Scene.NASKH_MANUSCRIPT, 28603)
+                    .fonts("serif", "serif")
+                    .language("ar")
+                    .deep(DesktopThemeSpec.Deep.ARABIC, "manuscript")
+                    .description("A manuscript page as a wallpaper: gold illumination and corner bosses, a red rubric, "
+                            + "ruled lines and a Naskh hand, all of it drawn with real shaped Arabic.")
+                    .build(),
+
+            DesktopThemeSpec.builder(287, "Kufic Horizon", "\u0627\u0644\u0623\u0641\u0642")
+                    .category(DesktopThemeSpec.Category.MINIMAL)
+                    .palette("#0A0F0C", "#14201A", "#34D399", "#E2E8E4", "#F3FBF7")
+                    .clock(DesktopThemeSpec.ClockStyle.GRID_STRICT, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.EDGE_RAIL)
+                    .layout(DesktopThemeSpec.WidgetLayout.BOTTOM_STRIP)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE,
+                            DesktopThemeSpec.Widget.CPU, DesktopThemeSpec.Widget.NETWORK)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.TELEMETRY_BARS)
+                    .motion(DesktopThemeSpec.Motion.CALM)
+                    .scene(DesktopThemeSpec.Scene.KUFIC_HORIZON, 28704)
+                    .fonts("mono", "sans")
+                    .language("ar")
+                    .deep(DesktopThemeSpec.Deep.ARABIC, "kufic")
+                    .description("Square Kufic built the way it is actually built, from a tile grid, laid as a band "
+                            + "across a lit horizon with the ground running away from it.")
+                    .build(),
+
+            DesktopThemeSpec.builder(288, "Andalusian Arch", "\u0627\u0644\u062d\u0645\u0631\u0627\u0621")
+                    .category(DesktopThemeSpec.Category.ARCHITECTURE)
+                    .palette("#0B0A12", "#1A1526", "#F0A868", "#7C6BD6", "#FFF6EC")
+                    .clock(DesktopThemeSpec.ClockStyle.SIGNATURE_RING, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.GLASS_GOLD)
+                    .layout(DesktopThemeSpec.WidgetLayout.ASYMMETRIC)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE,
+                            DesktopThemeSpec.Widget.WEATHER, DesktopThemeSpec.Widget.MEDIA)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.PETAL_WAVE)
+                    .motion(DesktopThemeSpec.Motion.STANDARD)
+                    .scene(DesktopThemeSpec.Scene.ANDALUSIAN_ARCH, 28805)
+                    .fonts("serif", "sans")
+                    .language("ar")
+                    .deep(DesktopThemeSpec.Deep.ARABIC, "arch")
+                    .description("Two arcades of horseshoe arches, the deeper one dimmer behind the nearer one, over a "
+                            + "band of zellige tiles in gold and violet.")
+                    .build(),
+
+            DesktopThemeSpec.builder(289, "Muqarnas Dusk", "\u0645\u0642\u0631\u0646\u0635\u0627\u062a")
+                    .category(DesktopThemeSpec.Category.ARCHITECTURE)
+                    .palette("#0A0710", "#181022", "#F5C77E", "#8E7CF0", "#FFF7EE")
+                    .clock(DesktopThemeSpec.ClockStyle.IMPERIAL_RING, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.LUXURY_METAL)
+                    .layout(DesktopThemeSpec.WidgetLayout.SIDE_RAIL)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE,
+                            DesktopThemeSpec.Widget.TEMPERATURE, DesktopThemeSpec.Widget.SUN_POSITION)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.LUMINOUS_BOTANICAL)
+                    .motion(DesktopThemeSpec.Motion.CALM)
+                    .scene(DesktopThemeSpec.Scene.MUQARNAS_DUSK, 28906)
+                    .fonts("serif", "sans")
+                    .language("ar")
+                    .deep(DesktopThemeSpec.Deep.ARABIC, "muqarnas")
+                    .description("A muqarnas vault in dusk light: rows of niches, each shaded from lit at the top to "
+                            + "dark at the bottom, so the ceiling recedes.")
+                    .build()
+    );
+
     /** Every deep theme built so far. The remaining kinds are added here as they are built. */
-    public static final List<DesktopThemeSpec> ALL = ANIMATED;
+    public static final List<DesktopThemeSpec> ALL = all();
+
+    private static List<DesktopThemeSpec> all() {
+        java.util.List<DesktopThemeSpec> out = new java.util.ArrayList<>(ANIMATED);
+        out.addAll(ARABIC);
+        return List.copyOf(out);
+    }
 }
