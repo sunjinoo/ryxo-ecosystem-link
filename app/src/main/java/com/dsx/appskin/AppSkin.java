@@ -34,6 +34,21 @@ public final class AppSkin {
         }
     }
 
+
+    /**
+     * The five structural axes. The style words above are CSS; these decide the shape of the thing itself, so two
+     * skins with the same palette but different tuples still read as different interfaces.
+     */
+    public enum CardForm { ROUNDED, PILL, CIRCLE_CLUSTER, FRAMED, SHEET }
+
+    public enum MetricForm { BAR, RADIAL_GAUGE, FIGURE_DELTA, DOT_MATRIX, TICKER, RING }
+
+    public enum ControlForm { CIRCLE_ICON, PILL, SQUARE_BEVEL, TEXT_UNDERLINE }
+
+    public enum TypeForm { STANDARD, COMPACT_UI, EDITORIAL, TECHNICAL, DISPLAY_HEAVY }
+
+    public enum LayoutForm { SINGLE_COLUMN, TWO_COLUMN, RAIL_TOP, FLOATING_PANELS }
+
     public final String id;
     public final int number;
     public final String name;
@@ -57,6 +72,12 @@ public final class AppSkin {
      * read as recolours of each other, so this is what makes each of the twenty its own design system.
      */
     public final String cardStyle, navStyle, headerStyle, heroStyle;
+    /** The five structural axes, read by Card, DashboardView, Shell and the button builders. */
+    public final CardForm cardForm;
+    public final MetricForm metricForm;
+    public final ControlForm controlForm;
+    public final TypeForm typeForm;
+    public final LayoutForm layoutForm;
 
     // catalogue metadata, section 6 of the interface specification
     public final String visualIdentity, appearanceModes, requiredAssets, optionalAssets,
@@ -72,6 +93,8 @@ public final class AppSkin {
         this.glow = b.glow; this.pad = b.pad; this.motionMs = b.motionMs;
         this.cardStyle = b.cardStyle; this.navStyle = b.navStyle;
         this.headerStyle = b.headerStyle; this.heroStyle = b.heroStyle;
+        this.cardForm = b.cardForm; this.metricForm = b.metricForm;
+        this.controlForm = b.controlForm; this.typeForm = b.typeForm; this.layoutForm = b.layoutForm;
         this.extraCss = b.extraCss == null ? "" : b.extraCss;
         this.visualIdentity = b.visualIdentity; this.appearanceModes = b.appearanceModes;
         this.requiredAssets = b.requiredAssets; this.optionalAssets = b.optionalAssets;
@@ -80,6 +103,12 @@ public final class AppSkin {
     }
 
     public boolean hasVariant() { return light != null; }
+
+    /** The full structure tuple, for the check that refuses two skins with the same one. */
+    public String structureKey() {
+        return cardForm + "/" + metricForm + "/" + controlForm + "/" + typeForm + "/" + layoutForm
+                + "/" + cardStyle + "/" + navStyle + "/" + headerStyle + "/" + heroStyle;
+    }
 
     public Palette palette(boolean darkMode) { return (darkMode || light == null) ? dark : light; }
 
@@ -443,6 +472,11 @@ public final class AppSkin {
         private int motionMs = 160;
         private String cardStyle = "outline", navStyle = "pill", headerStyle = "plain", heroStyle = "plain";
         private String extraCss = "";
+        private CardForm cardForm = CardForm.ROUNDED;
+        private MetricForm metricForm = MetricForm.BAR;
+        private ControlForm controlForm = ControlForm.PILL;
+        private TypeForm typeForm = TypeForm.STANDARD;
+        private LayoutForm layoutForm = LayoutForm.SINGLE_COLUMN;
 
         public Builder(String id, int number, String name, String nameAr) {
             this.id = id; this.number = number; this.name = name; this.nameAr = nameAr;
@@ -473,6 +507,12 @@ public final class AppSkin {
             cardStyle = card; navStyle = nav; headerStyle = header; heroStyle = hero; return this;
         }
         public Builder extra(String css) { extraCss = css; return this; }
+
+        /** The five structural axes: card form, metric form, control form, type form, layout form. */
+        public Builder forms(CardForm card, MetricForm metric, ControlForm control, TypeForm type, LayoutForm layout) {
+            cardForm = card; metricForm = metric; controlForm = control; typeForm = type; layoutForm = layout;
+            return this;
+        }
 
         public AppSkin build() {
             if (darkPalette == null) throw new IllegalStateException("skin " + id + " has no palette");
