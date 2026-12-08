@@ -33,8 +33,8 @@ fi
 
 echo "== cutting $EDITION for windows"
 case "$EDITION" in
-  lite) EXCLUDES="StudioView*.class ModForgeView*.class AssistantView*.class IconStudioView*.class GamingView*.class" ;;
-  max) EXCLUDES="StudioView*.class ModForgeView*.class AssistantView*.class IconStudioView*.class" ;;
+  lite) EXCLUDES="StudioView*.class ModForgeView*.class IconStudioView*.class GamingView*.class" ;;
+  max) EXCLUDES="StudioView*.class ModForgeView*.class IconStudioView*.class" ;;
   infinity) EXCLUDES="" ;;
   *) echo "unknown edition $EDITION" >&2; exit 2 ;;
 esac
