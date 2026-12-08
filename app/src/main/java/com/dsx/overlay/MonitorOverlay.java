@@ -1,5 +1,7 @@
 package com.dsx.overlay;
 
+import com.dsx.i18n.T;
+
 import com.dsx.core.Settings;
 import com.dsx.metrics.MetricsService;
 import com.dsx.metrics.Snapshot;
@@ -47,12 +49,12 @@ public final class MonitorOverlay {
             l.setStyle("-fx-text-fill: #e8ecf8; -fx-font-size: 13px; -fx-font-family: 'Segoe UI', system-ui;");
         }
         fps.setStyle("-fx-text-fill: #9aa6c4; -fx-font-size: 11px;");
-        fps.setText("Frame rate: not measured - this app does not hook a game's renderer.");
+        fps.setText(T.t("Frame rate: not measured - this app does not hook a game's renderer."));
 
         stage = new Stage(StageStyle.TRANSPARENT);
         stage.initOwner(owner);
         stage.setAlwaysOnTop(true);
-        stage.setTitle("RYXO overlay");
+        stage.setTitle(T.t("RYXO overlay"));
         Scene scene = new Scene(box);
         scene.setFill(Color.TRANSPARENT);
         stage.setScene(scene);

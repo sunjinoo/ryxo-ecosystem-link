@@ -84,6 +84,7 @@ public final class DesktopExperience extends StackPane {
     private String ink;
     private String softInk;
     private String cardInk;
+    private String cardSoftInk;
     /** Mean brightness of the wallpaper's middle, where the clock and most cards sit. -1 until it is measured. */
     private double wallpaperLuma = -1;
     private SpectrumView spectrum;
@@ -141,9 +142,13 @@ public final class DesktopExperience extends StackPane {
         lightTheme = baseLuma > 0.52;
         ink = lightTheme ? shadeHex(spec.background, 0.60) : spec.text;
         softInk = lightTheme ? shadeHex(spec.background, 0.80) : spec.text;
-        // body text that sits on a card, not on the wallpaper: on a light theme the card is white, so text mixed
-        // from the background washes out. A dark shade of the same hue keeps the theme and stays readable.
-        cardInk = lightTheme ? shadeHex(spec.background, 0.30) : spec.text;
+        // Card ink is decided from the surface the text actually sits on, not from the wallpaper. A bright
+        // wallpaper over a mid-tone panel used to produce dark ink on a mid-tone card (theme 274 did exactly
+        // that), because the light/dark decision came from the wallpaper and the card colour came from the palette.
+        String cardSurface = lightTheme ? "#FFFFFF" : spec.panel;
+        boolean cardIsLight = luminance(cardSurface) > 0.50;
+        cardInk = cardIsLight ? shadeHex(spec.background, 0.30) : spec.text;
+        cardSoftInk = cardIsLight ? shadeHex(spec.background, 0.55) : spec.text;
 
         int faceSize = switch (spec.layout) {
             case CENTER_ORBIT, RING_AROUND_CLOCK, DASHBOARD_SPLIT, TWO_PANEL, ASYMMETRIC -> 300;
@@ -348,14 +353,14 @@ public final class DesktopExperience extends StackPane {
         box.setMaxHeight(javafx.scene.layout.Region.USE_PREF_SIZE);
         Label caption = new Label(label(w));
         caption.getStyleClass().add("desktop-widget-caption");
-        caption.setStyle("-fx-text-fill: " + (lightTheme ? rgba(shadeHex(spec.accent, 0.72), 0.95)
-                : rgba(spec.accent, 0.92)) + "; -fx-font-size: 10px;");
+        caption.setStyle("-fx-text-fill: " + (luminance(lightTheme ? "#FFFFFF" : spec.panel) > 0.50
+                ? rgba(shadeHex(spec.accent, 0.62), 0.95) : rgba(spec.accent, 0.92)) + "; -fx-font-size: 10px;");
         Label value = new Label("...");
         value.getStyleClass().add("desktop-widget-value");
-        value.setStyle("-fx-text-fill: " + ink + ";");
+        value.setStyle("-fx-text-fill: " + cardInk + ";");
         value.setWrapText(true);
         // a metric that breaks mid-number is unreadable: shrink the type before letting it wrap
-        value.textProperty().addListener((o, was, is) -> value.setStyle("-fx-text-fill: " + ink + ";"
+        value.textProperty().addListener((o, was, is) -> value.setStyle("-fx-text-fill: " + cardInk + ";"
                 + "-fx-font-size: " + (is != null && is.length() > 22 ? 12 : is != null && is.length() > 16 ? 14 : 16) + "px;"));
 
         switch (w) {
@@ -367,7 +372,7 @@ public final class DesktopExperience extends StackPane {
             case NOTES -> {
                 TextArea notes = new TextArea(ctx.settings.getString("desktop.notes", ""));
                 notes.setStyle("-fx-control-inner-background: " + (lightTheme ? "#FFFFFF" : shadeHex(spec.panel, 0.92)) + ";"
-                        + "-fx-text-fill: " + (lightTheme ? cardInk : ink) + "; -fx-highlight-fill: " + rgba(spec.accent, 0.35) + ";"
+                        + "-fx-text-fill: " + cardInk + "; -fx-highlight-fill: " + rgba(spec.accent, 0.35) + ";"
                         + "-fx-background-color: " + (lightTheme ? "#FFFFFF" : shadeHex(spec.panel, 0.92)) + ";"
                         + "-fx-border-color: " + (lightTheme ? rgba(cardInk, 0.28) : rgba(spec.background, 0.18)) + "; -fx-border-radius: 6;");
                 notes.setPromptText(T.t("No note yet"));
@@ -402,13 +407,13 @@ public final class DesktopExperience extends StackPane {
                         Label l = new Label("- " + task);
                         l.setWrapText(true);
                         l.getStyleClass().add("metric-note");
-                        if (lightTheme) l.setStyle("-fx-text-fill: " + rgba(cardInk, 0.94) + ";");
+                        l.setStyle("-fx-text-fill: " + rgba(cardInk, 0.94) + ";");
                         list.getChildren().add(l);
                     }
                     if (list.getChildren().isEmpty()) {
                         Label none = new Label(T.t("No tasks yet."));
                         none.getStyleClass().add("metric-note");
-                        if (lightTheme) none.setStyle("-fx-text-fill: " + rgba(cardInk, 0.94) + ";");
+                        none.setStyle("-fx-text-fill: " + rgba(cardInk, 0.94) + ";");
                         list.getChildren().add(none);
                     }
                 };
@@ -434,10 +439,10 @@ public final class DesktopExperience extends StackPane {
                     LocalDate d = today.plusDays(i);
                     Label day = new Label(d.getDayOfWeek().getDisplayName(java.time.format.TextStyle.SHORT, com.dsx.i18n.I18n.rtl() ? Locale.forLanguageTag("ar-EG") : Locale.getDefault()));
                     day.getStyleClass().add("metric-note");
-                    day.setStyle("-fx-text-fill: " + rgba(softInk, 0.85) + ";");
+                    day.setStyle("-fx-text-fill: " + rgba(cardSoftInk, 0.85) + ";");
                     Label num = new Label(String.valueOf(d.getDayOfMonth()));
                     num.getStyleClass().add(i == 0 ? "desktop-widget-value" : "metric-note");
-                    num.setStyle("-fx-text-fill: " + (i == 0 ? rgba(spec.accent, 0.95) : rgba(softInk, 0.90)) + ";");
+                    num.setStyle("-fx-text-fill: " + (i == 0 ? rgba(spec.accent, 0.95) : rgba(cardSoftInk, 0.90)) + ";");
                     grid.add(day, 0, i);
                     grid.add(num, 1, i);
                 }

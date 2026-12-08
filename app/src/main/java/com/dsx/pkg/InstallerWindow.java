@@ -1,5 +1,7 @@
 package com.dsx.pkg;
 
+import com.dsx.i18n.T;
+
 import com.dsx.core.Credits;
 import javafx.animation.Animation;
 import javafx.animation.Interpolator;
@@ -170,7 +172,7 @@ public final class InstallerWindow {
         Label name = new Label("RYXO");
         name.setFont(Font.font("Segoe UI", FontWeight.BOLD, 26));
         name.setTextFill(Color.web(INK));
-        Label sub = new Label("Infinity Edition  ·  installer");
+        Label sub = new Label(T.t("Infinity Edition  ·  installer"));
         sub.setTextFill(Color.web(DIM));
         sub.setFont(Font.font("Segoe UI", 12.5));
         words.getChildren().addAll(name, sub);
@@ -209,7 +211,7 @@ public final class InstallerWindow {
 
     private Parent filesStep() {
         VBox box = new VBox(10);
-        Label hint = new Label("Tick the parts to install. Anything can be taken whole or a part at a time: a theme's app edges alone, its desktop alone, one language, one wallpaper.");
+        Label hint = new Label(T.t("Tick the parts to install. Anything can be taken whole or a part at a time: a theme's app edges alone, its desktop alone, one language, one wallpaper."));
         hint.setTextFill(Color.web(DIM));
         hint.setFont(Font.font("Segoe UI", 12.5));
         hint.setWrapText(true);
@@ -219,7 +221,7 @@ public final class InstallerWindow {
         chosen.clear();
         sizeByKey.clear();
         if (found.isEmpty()) {
-            Label none = new Label("No package files in this folder. Choose the folder that holds them.");
+            Label none = new Label(T.t("No package files in this folder. Choose the folder that holds them."));
             none.setTextFill(Color.web(DIM));
             rows.getChildren().add(none);
         }
@@ -261,7 +263,7 @@ public final class InstallerWindow {
         name.setTextFill(Color.web(INK));
         name.setFont(Font.font("Segoe UI", FontWeight.SEMI_BOLD, 13));
         name.setWrapText(true);
-        Label tag = new Label("package: every part can be taken on its own");
+        Label tag = new Label(T.t("package: every part can be taken on its own"));
         tag.setTextFill(Color.web(DIM));
         tag.setFont(Font.font("Segoe UI", 11.5));
         VBox names = new VBox(1, name, tag);
@@ -362,7 +364,7 @@ public final class InstallerWindow {
 
     private Parent folderStep() {
         VBox box = new VBox(12);
-        Label hint = new Label("Where the parts go. RYXO keeps everything inside this folder.");
+        Label hint = new Label(T.t("Where the parts go. RYXO keeps everything inside this folder."));
         hint.setTextFill(Color.web(DIM));
         hint.setFont(Font.font("Segoe UI", 12.5));
         hint.setWrapText(true);
@@ -370,13 +372,13 @@ public final class InstallerWindow {
         folderField.setText(target == null ? "" : target.toString());
         folderField.setFocusTraversable(false);
         folderField.positionCaret(folderField.getText().length());
-        folderField.setPromptText("Choose a folder");
+        folderField.setPromptText(T.t("Choose a folder"));
         folderField.setStyle("-fx-background-color: rgba(255,255,255,0.06); -fx-text-fill: " + INK + ";"
                 + " -fx-prompt-text-fill: " + DIM + "; -fx-background-radius: 12; -fx-border-radius: 12;"
                 + " -fx-border-color: " + LINE + "; -fx-padding: 9 12 9 12;");
         HBox.setHgrow(folderField, Priority.ALWAYS);
 
-        Button browse = new Button("Browse");
+        Button browse = new Button(T.t("Browse"));
         browse.setStyle("-fx-background-color: rgba(255,255,255,0.08); -fx-text-fill: " + INK + ";"
                 + " -fx-background-radius: 12; -fx-border-radius: 12; -fx-border-color: " + LINE + ";"
                 + " -fx-padding: 9 16 9 16;");
@@ -389,7 +391,7 @@ public final class InstallerWindow {
             }
         });
 
-        Button install = new Button("Install");
+        Button install = new Button(T.t("Install"));
         install.setStyle("-fx-background-color: " + ACCENT + "; -fx-text-fill: white; -fx-font-weight: bold;"
                 + " -fx-background-radius: 12; -fx-padding: 10 26 10 26;");
 
@@ -401,7 +403,7 @@ public final class InstallerWindow {
             Path from = found.isEmpty() ? null : found.get(0).file.getParent();
             Path root = target == null ? InstallerWindow.defaultTarget() : target;
             if (from == null) {
-                status.setText("Nothing to install: no package files were found in the chosen folder.");
+                status.setText(T.t("Nothing to install: no package files were found in the chosen folder."));
                 return;
             }
             List<java.security.PublicKey> trust = new ArrayList<>(PublisherKeys.trusted());
@@ -423,7 +425,7 @@ public final class InstallerWindow {
     }
 
     private HBox totalRow() {
-        Label caption = new Label("Total after installation");
+        Label caption = new Label(T.t("Total after installation"));
         caption.setTextFill(Color.web(DIM));
         caption.setFont(Font.font("Segoe UI", 12));
         totalNote.setTextFill(Color.web(DIM));

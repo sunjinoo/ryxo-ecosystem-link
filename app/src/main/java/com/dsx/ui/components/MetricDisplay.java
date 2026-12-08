@@ -1,5 +1,7 @@
 package com.dsx.ui.components;
 
+import com.dsx.i18n.T;
+
 import com.dsx.appskin.AppSkin;
 import com.dsx.appskin.AppSkinEngine;
 import javafx.animation.Animation;
@@ -182,7 +184,7 @@ public final class MetricDisplay extends VBox {
             delta.setText("");
             return;
         }
-        delta.setText("was " + previous);
+        delta.setText(T.t("was ") + previous);
         previous = now;
     }
 

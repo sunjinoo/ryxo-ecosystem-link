@@ -1,5 +1,7 @@
 package com.dsx.pkg;
 
+import com.dsx.i18n.T;
+
 import javafx.animation.PauseTransition;
 import javafx.application.Application;
 import javafx.application.Platform;
@@ -62,7 +64,7 @@ public final class InstallerPreview {
         Parent root = InstallerWindow.build(folder, target, step);
         Scene scene = new Scene(root, w, h);
         stage.setScene(scene);
-        stage.setTitle("RYXO installer");
+        stage.setTitle(T.t("RYXO installer"));
         stage.setMinWidth(InstallerWindow.MIN_WIDTH);
         stage.setMinHeight(InstallerWindow.MIN_HEIGHT);
         stage.show();
