@@ -87,7 +87,7 @@ def row_span(text, number):
     if not m:
         return None
     start = m.start()
-    tail = re.search(r"\n\s*fonts=.*\),\n", text[start:])
+    tail = re.search(r"fonts=\([^)]*\)\),\n", text[start:])
     if not tail:
         return None
     return start, start + tail.end()
