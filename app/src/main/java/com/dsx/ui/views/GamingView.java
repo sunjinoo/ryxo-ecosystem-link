@@ -564,30 +564,61 @@ public final class GamingView implements View {
             Platform.runLater(() -> {
                 updateMonitor(readings);
                 sensorBox.getChildren().clear();
+                // One line per reason, not one per reading: a machine with no GPU cannot read eight things for the
+                // same reason, and eight identical "not available" rows read as a broken page even though each one is
+                // true. The labels stay, folded into the single line, so nothing true is dropped.
+                java.util.Map<String, java.util.List<String>> unreadable = new java.util.LinkedHashMap<>();
                 for (String id : SENSOR_ROWS) {
                     com.dsx.sensors.Reading r = null;
                     for (com.dsx.sensors.Reading x : readings) if (x.metric.equals(id)) r = x;
                     if (r == null) continue;
                     com.dsx.sensors.Metric m = com.dsx.sensors.Metric.byId(id);
                     String label = m == null ? id : m.label;
-                    Label line = new Label(r.measured
-                            ? T.fmt("{0}: {1}", label, r.display())
-                            : T.fmt("{0}: not available - {1}", label, r.reason));
-                    line.getStyleClass().add(r.measured ? "metric-small" : "metric-note");
+                    if (!r.measured) {
+                        unreadable.computeIfAbsent(r.reason == null ? "" : r.reason,
+                                k -> new java.util.ArrayList<>()).add(label);
+                        continue;
+                    }
+                    Label line = new Label(T.fmt("{0}: {1}", label, r.display()));
+                    line.getStyleClass().add("metric-small");
                     line.setWrapText(true);
                     sensorBox.getChildren().add(line);
-                    if (r.measured && !r.source.isEmpty()) {
+                    if (!r.source.isEmpty()) {
                         Label src = new Label(T.fmt("read from {0}", r.source));
                         src.getStyleClass().add("metric-note");
                         src.setWrapText(true);
                         sensorBox.getChildren().add(src);
                     }
                 }
+                for (java.util.Map.Entry<String, java.util.List<String>> group : unreadable.entrySet()) {
+                    String labels = String.join(", ", group.getValue());
+                    Label line = new Label(group.getKey().isEmpty()
+                            ? T.fmt("Not readable on this machine: {0}.", labels)
+                            : T.fmt("Not readable on this machine: {0} - {1}", labels, group.getKey()));
+                    line.getStyleClass().add("metric-note");
+                    line.setWrapText(true);
+                    sensorBox.getChildren().add(line);
+                }
                 sourceBox.getChildren().clear();
+                // Same rule as the readings above: one line per reason. Two providers that are both absent because
+                // there is no NVIDIA driver are one fact, not two rows.
+                java.util.Map<String, java.util.List<String>> absentProviders = new java.util.LinkedHashMap<>();
                 for (com.dsx.sensors.SensorHub.ProviderStatus st : statuses) {
-                    Label line = new Label(st.available
-                            ? T.fmt("{0}: {1}", st.id, st.describe)
-                            : T.fmt("{0}: not available - {1}", st.id, st.reason));
+                    if (!st.available) {
+                        absentProviders.computeIfAbsent(st.reason == null ? "" : st.reason,
+                                k -> new java.util.ArrayList<>()).add(st.id);
+                        continue;
+                    }
+                    Label line = new Label(T.fmt("{0}: {1}", st.id, st.describe));
+                    line.getStyleClass().add("metric-note");
+                    line.setWrapText(true);
+                    sourceBox.getChildren().add(line);
+                }
+                for (java.util.Map.Entry<String, java.util.List<String>> group : absentProviders.entrySet()) {
+                    String ids = String.join(", ", group.getValue());
+                    Label line = new Label(group.getKey().isEmpty()
+                            ? T.fmt("Not available on this machine: {0}.", ids)
+                            : T.fmt("Not available on this machine: {0} - {1}", ids, group.getKey()));
                     line.getStyleClass().add("metric-note");
                     line.setWrapText(true);
                     sourceBox.getChildren().add(line);

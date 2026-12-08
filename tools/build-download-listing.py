@@ -39,6 +39,14 @@ def main():
         raise SystemExit("no manifest named an archive: nothing to list")
     rows.sort(key=lambda r: (PLATFORM_LABEL.get(r["platform"], r["platform"]),
                              EDITION_ORDER.get(r["edition"], 9)))
+    # The package names carry the build number as a fourth component; the page says it too, so a visitor comparing
+    # "2.0.0" in the heading with "2.0.0.1" in the file names does not read the page as out of date.
+    builds = set()
+    for row in rows:
+        prefix = "ryxo-" + version + "."
+        if row["file"].startswith(prefix):
+            builds.add(row["file"][len(prefix):].split("-")[0])
+    heading_version = version + (" (build %s)" % builds.pop() if len(builds) == 1 else "")
     cells = []
     for row in rows:
         cells.append(
@@ -60,7 +68,7 @@ th{{color:#8A93A8;font-weight:600}}a{{color:#569EFF;text-decoration:none}}
 .n{{white-space:nowrap;color:#B9C4DA}}
 .note{{border:1px solid #1B2233;border-radius:10px;padding:14px 16px;margin:22px 0;max-width:820px;color:#B9C4DA;font-size:13.5px}}</style>
 <h1>RYXO</h1>
-<p>{version} &middot; Copyright (c) 2026 Mohamed.A.F. All Rights Reserved.</p>
+<p>{heading_version} &middot; Copyright (c) 2026 Mohamed.A.F. All Rights Reserved.</p>
 <p>Every file on this page is one the build produced, at the byte size and sha256 written beside it.</p>
 <div class="note">Windows ships three editions: Lite, Max and Infinity. Linux ships one package, the Infinity edition.
 Each edition is a real cut: a page an edition does not carry is not in its build. The Windows packages were assembled
@@ -71,7 +79,7 @@ on Linux from the Windows runtime image; none of them has been run on Windows.</
 <p style="margin-top:22px">Ryxo changes the desktop: theme, wallpaper, widgets and window frames. Settings live in your
 own user folder and are never uploaded.</p>
 </html>
-""".format(version=html.escape(version), rows="\n".join(cells))
+""".format(heading_version=html.escape(heading_version), rows="\n".join(cells))
     os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
     with open(out, "w", encoding="utf-8") as handle:
         handle.write(page)
