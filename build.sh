@@ -11,6 +11,10 @@ rm -rf build/classes && mkdir -p build/classes
 find app/src/main/java -name '*.java' > build/sources.txt
 "$JH/bin/javac" --release 17 -encoding UTF-8 -cp "$CP" -d build/classes @build/sources.txt
 cp -r app/resources/* build/classes/
+if [ -n "${EDITION:-}" ]; then
+  printf '%s' "$EDITION" > build/classes/edition.txt
+  echo "baking edition: $EDITION"
+fi
 mkdir -p build/classes/META-INF
 "$JH/bin/jar" --create --file build/ryxo.jar --main-class com.dsx.ui.Main -C build/classes .
 echo "built build/ryxo.jar"

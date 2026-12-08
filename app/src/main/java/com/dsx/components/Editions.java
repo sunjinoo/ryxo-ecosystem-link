@@ -99,11 +99,30 @@ public final class Editions {
     private static volatile String active;
 
     public static String activeId() {
-        return active == null ? masterId() : active;
+        if (active != null) return active;
+        String baked = bakedEdition();
+        return baked.isEmpty() ? masterId() : baked;
+    }
+
+    /** The edition this build was cut as, baked into the jar by build.sh. Empty for a master build. */
+    public static String bakedEdition() {
+        try (InputStream in = Editions.class.getResourceAsStream("/edition.txt")) {
+            if (in == null) return "";
+            String id = new String(in.readAllBytes(), StandardCharsets.UTF_8).trim();
+            return raw(id) == null ? "" : id;
+        } catch (java.io.IOException e) {
+            return "";
+        }
     }
 
     public static void setActive(String id) {
         if (raw(id) != null) active = id;
+    }
+
+    /** The name of the edition this build runs as, for the sidebar and the about page. */
+    public static String activeName() {
+        Map<String, Object> m = raw(activeId());
+        return m == null ? "RYXO" : Json.str(m, "name", activeId());
     }
 
     public static boolean has(String capability) {

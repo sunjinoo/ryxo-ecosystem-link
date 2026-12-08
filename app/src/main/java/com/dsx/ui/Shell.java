@@ -116,7 +116,19 @@ public final class Shell extends BorderPane {
         javafx.application.Platform.runLater(this::applyLanguageDirection);
     }
 
-    private void register(View v) { views.put(v.id(), v); }
+    /** Which capability a page needs. A page whose capability the build does not carry is never registered. */
+    private static final java.util.Map<String, String> PAGE_CAPABILITY = java.util.Map.of(
+            "gaming", "gaming",
+            "icons", "icon-studio",
+            "assistant", "voice-assistant",
+            "modforge", "mod-forge",
+            "studio", "widget-studio");
+
+    private void register(View v) {
+        String cap = PAGE_CAPABILITY.get(v.id());
+        if (cap != null && !com.dsx.components.Editions.has(cap)) return;
+        views.put(v.id(), v);
+    }
 
     private void refreshNotices() {
         centerBox.getChildren().removeIf(n -> n.getStyleClass().contains("notice-bar"));
@@ -205,7 +217,7 @@ public final class Shell extends BorderPane {
         Label name = new Label("Ryxo");
         name.getStyleClass().add("brand-title");
         brandName = name;
-        Label sub = new Label(T.t("INFINITY EDITION"));
+        Label sub = new Label(T.t(com.dsx.components.Editions.activeName().toUpperCase(java.util.Locale.ROOT) + " EDITION"));
         brandSub = sub;
         sub.getStyleClass().add("brand-sub");
         // the same record the installer and the page read, in the short form that fits a 200px rail
@@ -257,6 +269,8 @@ public final class Shell extends BorderPane {
     }
 
     private void navItem(String id, String glyph, String key) {
+        String cap = PAGE_CAPABILITY.get(id);
+        if (cap != null && !com.dsx.components.Editions.has(cap)) return;
         ToggleButton b = new ToggleButton(I18n.tr(key));
         b.setUserData(key);
         b.setToggleGroup(group);

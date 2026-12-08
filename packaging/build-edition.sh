@@ -1,0 +1,66 @@
+#!/usr/bin/env bash
+# Cuts one edition of RYXO Desktop and packages it.
+#
+# The edition is baked into the jar before packaging, so a Lite build is Lite because of what it contains, not
+# because a label was changed. The script proves that by reading the baked edition back out of the jar and by
+# running the app's own edition test against it.
+#
+# Usage: packaging/build-edition.sh <lite|max|infinity> [linux|windows]
+set -euo pipefail
+cd "$(dirname "$0")/.."
+ROOT=$(pwd)
+EDITION="${1:?usage: build-edition.sh <lite|max|infinity> [linux|windows]}"
+PLATFORM="${2:-linux}"
+JH="${JH:-$HOME/jdk/jdk-17.0.21.1+2}"
+JFX="${JFX:-$HOME/jfx}"
+LIBS="${LIBS:-$HOME/libs}"
+FULL_VERSION=$(tr -d '\n' < app/version.txt)
+# the artifact name carries the edition, so the edition word is not repeated inside the version
+VERSION=${FULL_VERSION%%-*}
+COMMIT=$(git rev-parse --short HEAD 2>/dev/null || echo unknown)
+DIST="$ROOT/dist"
+mkdir -p "$DIST"
+
+echo "== cutting $EDITION for $PLATFORM"
+EDITION="$EDITION" ./build.sh
+
+baked=$(unzip -p build/ryxo.jar edition.txt 2>/dev/null || true)
+if [ "$baked" != "$EDITION" ]; then
+  echo "refusing to package: the jar says '$baked' and this is a $EDITION build" >&2
+  exit 1
+fi
+echo "   jar carries edition: $baked"
+
+# the edition test proves the component sets; it must pass for this build
+"$JH/bin/java" -cp "build/ryxo.jar:$(ls "$LIBS"/*.jar | tr '\n' ':')" com.dsx.tools.EditionTest >/tmp/edition-$EDITION.log 2>&1 \
+  || { echo "refusing to package: the edition test failed, see /tmp/edition-$EDITION.log" >&2; exit 1; }
+echo "   edition test passed"
+
+if [ "$PLATFORM" != "linux" ]; then
+  echo "   $PLATFORM packaging is written but must run on a $PLATFORM machine; nothing is produced here" >&2
+  exit 2
+fi
+
+work="$ROOT/build/edition-$EDITION"
+rm -rf "$work"
+mkdir -p "$work/ryxo/lib" "$work/ryxo/bin"
+"$JH/bin/jlink" --add-modules java.base,java.desktop,java.logging,java.management,java.naming,java.net.http,java.prefs,java.scripting,java.sql,jdk.crypto.ec,jdk.unsupported \
+    --strip-debug --no-header-files --no-man-pages --compress=2 --output "$work/ryxo/runtime"
+cp build/ryxo.jar "$work/ryxo/lib/"
+cp "$LIBS"/*.jar "$work/ryxo/lib/"
+cp "$JFX"/javafx-base-17.0.13-linux.jar "$JFX"/javafx-graphics-17.0.13-linux.jar "$JFX"/javafx-controls-17.0.13-linux.jar "$work/ryxo/lib/"
+cp THIRD-PARTY-NOTICES.txt "$work/ryxo/"
+cat > "$work/ryxo/bin/ryxo" <<'LAUNCH'
+#!/usr/bin/env bash
+# RYXO launcher. Uses the runtime shipped next to it, never the machine's Java.
+HERE=$(cd -- "$(dirname -- "$0")/.." && pwd)
+exec "$HERE/runtime/bin/java" -cp "$HERE/lib/*" com.dsx.ui.Main "$@"
+LAUNCH
+chmod +x "$work/ryxo/bin/ryxo"
+
+name="ryxo-${VERSION}-${EDITION}-linux-x64"
+( cd "$work" && zip -qr "$DIST/$name.zip" ryxo )
+sha=$(sha256sum "$DIST/$name.zip" | cut -d' ' -f1)
+size=$(stat -c%s "$DIST/$name.zip")
+printf '%s  %s\n' "$sha" "$name.zip" >> "$DIST/SHA256SUMS.txt"
+echo "$name.zip  $size bytes  sha256 $sha  commit $COMMIT  $(date -u +%Y-%m-%dT%H:%M:%SZ)" | tee "$DIST/$name.txt"
