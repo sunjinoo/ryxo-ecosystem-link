@@ -217,9 +217,29 @@ public final class WidgetStudioView implements View {
             ctx.widgets.openAll();
         });
 
+        // Pin and pass-through live here as well as on the widget's own menu: a widget that ignores the mouse cannot
+        // be right-clicked, so this page is where its settings stay reachable.
+        CheckBox pinned = new CheckBox(T.t("Pin on top"));
+        pinned.setSelected(w.pinned);
+        pinned.setOnAction(e -> {
+            say(ctx.widgets.setPinned(w, pinned.isSelected()));
+            refresh();
+        });
+        CheckBox through = new CheckBox(T.t("Pass clicks through"));
+        through.setSelected(w.passThrough);
+        if (!ctx.widgets.canPassThrough()) {
+            through.setDisable(true);
+            javafx.scene.control.Tooltip tip = new javafx.scene.control.Tooltip(ctx.widgets.passThroughWhy());
+            javafx.scene.control.Tooltip.install(through, tip);
+        }
+        through.setOnAction(e -> {
+            say(ctx.widgets.setPassThrough(w, through.isSelected()));
+            refresh();
+        });
+
         VBox left = new VBox(2, name, where);
         HBox.setHgrow(left, Priority.ALWAYS);
-        HBox row = new HBox(10, left, width, height, apply, shown, copy, remove);
+        HBox row = new HBox(10, left, width, height, apply, shown, pinned, through, copy, remove);
         row.setAlignment(Pos.CENTER_LEFT);
         row.getStyleClass().add("library-row");
         row.setPadding(new Insets(8, 10, 8, 10));

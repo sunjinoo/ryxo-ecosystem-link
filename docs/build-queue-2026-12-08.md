@@ -147,3 +147,19 @@ this is unverified rather than proven broken. It needs a look on a real desktop 
 Getting a widget to open at all exposed a real defect: `Settings.defaults()` wrote keys with dots in them as literal
 names ("desktop.widgets"), while `get`/`set` treat a dot as a path (desktop -> widgets). Every default written that
 way was invisible to the code that reads it. Defaults now go in through `set()`, so they can be read back.
+
+### The menu, verified, and spec 7 in the studio
+
+With a window manager running in the headless session (xfwm4 on the same display) the menu appears: Close, Pin on top
+(ticked, because the widget is pinned), and Pass clicks through greyed with the reason. Screenshot:
+`/downloads/widget-menu4.png`. The earlier silence was the missing window manager, not the menu.
+
+The Widget Studio's per-widget row now carries Pin on top and Pass clicks through beside Showing, Duplicate and
+Remove, and both go through `WidgetHost.setPinned` / `setPassThrough`, so the state and the window agree and the answer
+is printed in the page's own report line. On a machine that cannot pass clicks through, the box is greyed with the
+reason as a tooltip. That is spec 7's requirement: a widget that ignores the mouse cannot be right-clicked, so this
+page is where its settings stay reachable.
+
+Status: the menu is VISUALLY VERIFIED. The studio row is built and the suite is green, but I have not yet captured the
+Widget Studio page with the new row in it - two attempts landed on the wrong sidebar item - so it is not visually
+verified. Next run starts there.

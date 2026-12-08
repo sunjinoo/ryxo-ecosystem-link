@@ -50,6 +50,34 @@ public final class WidgetHost {
 
     public List<Widget> widgets() { return widgets; }
 
+    /** Pins or unpins a widget and its window with it. Answers in words, like every other widget action. */
+    public String setPinned(Widget w, boolean pinned) {
+        String said = WidgetMenu.setPinned(w, pinned);
+        Stage s = stages.get(w.id);
+        if (s != null) s.setAlwaysOnTop(w.pinned);
+        save();
+        return said;
+    }
+
+    /**
+     * Turns click pass-through on or off. The state is only recorded when the platform actually did it, so a widget
+     * that still takes the mouse never claims otherwise.
+     */
+    public String setPassThrough(Widget w, boolean through) {
+        Stage s = stages.get(w.id);
+        String title = s == null ? "Ryxo " + w.kind.label : s.getTitle();
+        boolean applied = com.dsx.desktop.ClickThrough.apply(title, through);
+        String said = WidgetMenu.setPassThrough(w, through, applied, com.dsx.desktop.ClickThrough.why());
+        save();
+        return said;
+    }
+
+    /** Whether this machine can make a widget window ignore the mouse. */
+    public boolean canPassThrough() { return com.dsx.desktop.ClickThrough.supported(); }
+
+    /** Why it cannot, for the places that have to say so. */
+    public String passThroughWhy() { return com.dsx.desktop.ClickThrough.why(); }
+
     /** Reads the widgets saved in settings. Called at startup, so the desktop comes back as he left it. */
     public void load() {
         for (Object o : ctx.settings.getList("desktop.widgets")) {
@@ -262,7 +290,8 @@ public final class WidgetHost {
         through.setSelected(w.passThrough);
         if (!com.dsx.desktop.ClickThrough.supported()) {
             through.setDisable(true);
-            through.setText("Pass clicks through - " + com.dsx.desktop.ClickThrough.why());
+            javafx.scene.control.Tooltip.install(through.getStyleableNode() == null ? box : box,
+                    new javafx.scene.control.Tooltip(com.dsx.desktop.ClickThrough.why()));
         }
         through.setOnAction(e -> {
             boolean applied = com.dsx.desktop.ClickThrough.apply(s.getTitle(), through.isSelected());
