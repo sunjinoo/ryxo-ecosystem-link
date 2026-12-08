@@ -156,14 +156,9 @@ Optional parts are offered at install time, first thing. Later, Settings has one
 files: the owner clicks one and it downloads. No badges, no explanations, no extra surface. Anything with no source is
 not in the list at all.
 
-## Mac: kept, not deleted (owner reversed the ruling, 8 Dec)
-The macOS paths stay in the code. Deleting them would guarantee there can never be a Mac version. They are simply not
-compiled into a Windows or Linux build: the Mac path lives only in a Mac build, which does not exist yet. Nothing about
-Mac appears on the site until it has actually run on a Mac, and there is no Mac here to test on.
-
-The Mac surface, measured: 32 hits in the application source across ten files - MacAdapter (8), MediaSession's osascript
-reader (9), CommandSpeechEngine's `say` route (3), Preset's two language answers (3), the platform selector (2), the
-edition test (2), and one each in SelfTest, PackageService, WallpaperService, Autostart and Edition.
+## Mac: settled (owner, 8 Dec) - leave it exactly as it is
+No Mac version is needed, and the code costs nothing, so nothing is removed and nothing is built. The eleven files that
+carry the Mac path stay untouched, and the removal is off the queue for good. No Mac claim on the site.
 
 ## Separate per-platform builds (owner's requirement, 8 Dec) - today this is a defect
 The Windows build and the Linux build are different builds. No artifact may contain both platforms' code.
@@ -177,3 +172,10 @@ The fix, to do with the macOS removal: build the application jar per platform, e
 that belong to the other systems, so a Windows jar has no Linux adapter and a Linux jar has no Windows adapter. Then
 prove it by listing the classes inside each packaged jar and grepping for the other platform's adapter, and report
 that listing rather than an assurance.
+
+## Optional downloads (owner's spec, 8 Dec) - every edition, Infinity, Max and Lite
+- The page shows two sizes: the complete package, meaning every file including the optional ones that push the total past
+  3 GB, and the main files on their own. Both figures come from the real byte counts in the component catalogue, never typed.
+- The optional files are selectable, one by one, and the download button at the end starts the single action.
+- That one action delivers everything selected as a single compressed archive, not one file at a time.
+This replaces the earlier description of that page. The per-platform jar split remains its own job.
