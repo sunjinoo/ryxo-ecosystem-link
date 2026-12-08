@@ -262,6 +262,18 @@ public final class DesktopExperience extends StackPane {
         return pane;
     }
 
+    /**
+     * Scenes whose wallpaper carries dense line work or small bright shapes. A card over one of these needs a denser
+     * fill, or the figures sit on top of the pattern: this is a class of scene, not a list of themes to patch.
+     */
+    private boolean busyWallpaper() {
+        return switch (spec.scene) {
+            case TELEMETRY_WALL, DIAGNOSTIC_WALL, GLITCH_BANDS, SCHEMATIC, GRID_FLOOR, NETWORK_NODES,
+                 CIRCUIT_TRACES, GEOMETRIC_LINES, SPEED_LINES, PIXEL_ART, CITY_NEON_DENSE, ARENA_STAGE, LAB_GRID -> true;
+            default -> false;
+        };
+    }
+
     private StackPane centre(Node clockNode) {
         StackPane pane = new StackPane(clockNode);
         pane.setAlignment(Pos.CENTER);
@@ -275,7 +287,7 @@ public final class DesktopExperience extends StackPane {
         VBox box = new VBox(6);
         box.getStyleClass().add("desktop-widget");
         box.setStyle("-fx-background-color: " + (lightTheme ? rgba(mixHex(spec.text, spec.background, 0.07), 0.94)
-                : rgba(spec.panel, 0.66)) + ";"
+                : rgba(spec.panel, busyWallpaper() ? 0.93 : 0.66)) + ";"
                 + "-fx-background-radius: 14;"
                 + "-fx-border-color: " + (lightTheme ? rgba(spec.background, 0.22) : rgba(spec.accent, 0.20)) + ";"
                 + "-fx-border-radius: 14;");
