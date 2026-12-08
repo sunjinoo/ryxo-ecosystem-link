@@ -92,6 +92,7 @@ public final class DesktopExperience extends StackPane {
     private volatile Snapshot latest;
     private volatile MediaSession.Now now = MediaSession.Now.none("Nothing is playing yet.");
     private volatile double[] bands;
+    private DeepWalls animatedWalls;
 
     public DesktopExperience(AppContext ctx, Shell shell) {
         this.media = ctx.media;
@@ -131,6 +132,10 @@ public final class DesktopExperience extends StackPane {
                 ? javafx.geometry.NodeOrientation.RIGHT_TO_LEFT
                 : javafx.geometry.NodeOrientation.LEFT_TO_RIGHT);
         stopWorker();
+        if (animatedWalls != null) {
+            animatedWalls.stop();
+            animatedWalls = null;
+        }
         composition.getChildren().clear();
         dock.getChildren().clear();
         liveUpdaters.clear();
@@ -754,6 +759,10 @@ public final class DesktopExperience extends StackPane {
 
     private void applyWallpaper() {
         wallpaperLayer.getChildren().clear();
+        if (spec != null && spec.deep == DesktopThemeSpec.Deep.ANIMATED) {
+            applyAnimatedWallpaper();
+            return;
+        }
         Path file = AppPaths.root().resolve("backgrounds").resolve(spec.key() + ".jpg");
         String resource = "/backgrounds/" + spec.key() + ".jpg";
         String uri = Files.isRegularFile(file) ? file.toUri().toString()
@@ -986,5 +995,64 @@ public final class DesktopExperience extends StackPane {
         if (bytesPerSecond < 1024) return Math.round(bytesPerSecond) + " B/s";
         if (bytesPerSecond < 1024 * 1024) return String.format(Locale.ROOT, "%.1f KB/s", bytesPerSecond / 1024.0);
         return String.format(Locale.ROOT, "%.1f MB/s", bytesPerSecond / (1024.0 * 1024.0));
+    }
+
+    // ------------------------------------------------------------------ deep themes
+
+    /** True when an animated wallpaper should actually move here: reduced motion wins, then the user's choice. */
+    private boolean deepAnimated() {
+        if (ctx.themeEngine != null && ctx.themeEngine.reduceEffects()) return false;
+        String choice = ctx.settings.getString("desktop.animatedWallpaper", "");
+        if (!choice.isBlank()) return Boolean.parseBoolean(choice);
+        return !"lite".equals(com.dsx.components.Editions.activeId());
+    }
+
+    /**
+     * A deep theme whose background is drawn live. The wallpaper layer gets a canvas instead of an image, the canvas
+     * is a function of elapsed time, and the cost of drawing it is measured and shown rather than described.
+     */
+    private void applyAnimatedWallpaper() {
+        wallpaperImage = null;
+        wallpaperView = null;
+        wallpaperLuma = -1;
+        DeepWalls.Style style;
+        try {
+            style = DeepWalls.Style.valueOf(spec.deepStyle.toUpperCase(java.util.Locale.ROOT));
+        } catch (Exception e) {
+            style = DeepWalls.Style.AURORA;
+        }
+        boolean animate = deepAnimated();
+        animatedWalls = new DeepWalls(spec, style, animate);
+        animatedWalls.widthProperty().bind(widthProperty());
+        animatedWalls.heightProperty().bind(heightProperty());
+        wallpaperLayer.getChildren().add(animatedWalls);
+
+        javafx.scene.control.Button chip = new javafx.scene.control.Button();
+        chip.getStyleClass().add("ghost-button");
+        chip.setStyle("-fx-text-fill: " + spec.text + ";");
+        StackPane.setAlignment(chip, Pos.BOTTOM_RIGHT);
+        StackPane.setMargin(chip, new Insets(0, 18, 18, 0));
+        chip.setOnAction(e -> {
+            boolean on = animatedWalls != null && !animatedWalls.animated();
+            ctx.settings.set("desktop.animatedWallpaper", on ? "true" : "false");
+            setTheme(spec);
+        });
+        chip.setText(chipText(animate));
+        wallpaperLayer.getChildren().add(chip);
+
+        Platform.runLater(() -> {
+            animatedWalls.start();
+            javafx.animation.PauseTransition wait = new javafx.animation.PauseTransition(Duration.seconds(2.5));
+            wait.setOnFinished(e -> chip.setText(chipText(animate)));
+            wait.play();
+        });
+    }
+
+    /** The state of the wallpaper and what it costs, in words, so neither is an adjective. */
+    private String chipText(boolean animate) {
+        String state = animate ? "Animated wallpaper: on" : "Animated wallpaper: frozen";
+        String cost = animatedWalls == null ? "" : animatedWalls.costText();
+        String hint = animate ? "Turn off" : "Turn on";
+        return state + "  -  " + cost + "  -  " + hint;
     }
 }

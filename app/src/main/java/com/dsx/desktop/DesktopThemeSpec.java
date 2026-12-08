@@ -53,6 +53,12 @@ public final class DesktopThemeSpec {
     public enum Motion { CALM, STANDARD, QUICK, STATIC }
 
     /**
+     * What a deep theme changes beyond its palette. NONE for the 275 catalogue themes, which restyle the desktop
+     * through the palette, clock, dock, layout, visualiser, scene and typefaces alone.
+     */
+    public enum Deep { NONE, ANIMATED, ARABIC, EDGE, INTERIOR }
+
+    /**
      * The background composition the build-time generator draws. Each recipe is a different scene, not a different
      * tint of the same scene.
      */
@@ -111,6 +117,9 @@ public final class DesktopThemeSpec {
      * desktop, because an Arabic-interface theme whose interface is still English is not that theme.
      */
     public final String uiLanguage;
+    /** The mechanism this theme carries beyond its palette, and which of that mechanism's styles it uses. */
+    public final Deep deep;
+    public final String deepStyle;
 
     private DesktopThemeSpec(Builder b) {
         this.number = b.number;
@@ -135,6 +144,8 @@ public final class DesktopThemeSpec {
         this.displayFont = b.displayFont;
         this.bodyFont = b.bodyFont;
         this.uiLanguage = b.uiLanguage;
+        this.deep = b.deep;
+        this.deepStyle = b.deepStyle;
         if (nameEn == null || nameEn.isBlank()) throw new IllegalArgumentException("theme " + number + " has no English name");
         if (nameAr == null || nameAr.isBlank()) throw new IllegalArgumentException("theme " + number + " has no Arabic name");
         if (widgets.isEmpty()) throw new IllegalArgumentException("theme " + number + " defines no widgets");
@@ -172,6 +183,8 @@ public final class DesktopThemeSpec {
         private String displayFont = "sans";
         private String bodyFont = "sans";
         private String uiLanguage;
+        private Deep deep = Deep.NONE;
+        private String deepStyle = "";
 
         private Builder(int number, String nameEn, String nameAr) {
             this.number = number;
@@ -194,6 +207,12 @@ public final class DesktopThemeSpec {
         public Builder visualizer(VisualizerStyle v) { this.visualizer = v; return this; }
         public Builder motion(Motion v) { this.motion = v; return this; }
         public Builder scene(Scene v, int seed) { this.scene = v; this.sceneSeed = seed; return this; }
+        /** Declares the mechanism this theme carries, and the style within it. */
+        public Builder deep(Deep kind, String style) {
+            this.deep = kind == null ? Deep.NONE : kind;
+            this.deepStyle = style == null ? "" : style;
+            return this;
+        }
         public Builder fonts(String display, String body) { this.displayFont = display; this.bodyFont = body; return this; }
         public DesktopThemeSpec build() { return new DesktopThemeSpec(this); }
     }

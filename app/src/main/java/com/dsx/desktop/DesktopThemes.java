@@ -11,7 +11,7 @@ public final class DesktopThemes {
 
     private DesktopThemes() { }
 
-    public static final List<DesktopThemeSpec> ALL = List.of(
+    private static final List<DesktopThemeSpec> CORE = List.of(
             DesktopThemeSpec.builder(1, "Neon Horizon", "أفق النيون")
                     .category(DesktopThemeSpec.Category.SCI_FI)
                     .palette("#050B1E", "#0A1533", "#22D3EE", "#8B5CF6", "#EAF6FF")
@@ -4146,4 +4146,16 @@ public final class DesktopThemes {
                     """)
                     .build()
     );
+
+    /**
+     * Every theme the build carries: the 275 from the owner's catalogue, then the deep themes that complete the 300.
+     * The deep ones are not a separate product feature with a switch; they are the tail of the same list.
+     */
+    public static final List<DesktopThemeSpec> ALL = all();
+
+    private static List<DesktopThemeSpec> all() {
+        java.util.List<DesktopThemeSpec> out = new java.util.ArrayList<>(CORE);
+        out.addAll(DesktopThemesDeep.ALL);
+        return List.copyOf(out);
+    }
 }
