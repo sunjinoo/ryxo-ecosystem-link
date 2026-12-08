@@ -56,6 +56,7 @@ public final class SelfTest {
         ThemeCannotStyleTheInterface();
         PackageFormat();
         PackageInstall();
+        ThemePartsReachRealSurfaces();
 
         System.out.println();
         System.out.println("passed: " + passed + "   failed: " + failures.size());
@@ -254,6 +255,35 @@ public final class SelfTest {
         check("package install keeps a component id inside its folder",
                 java.nio.file.Files.isRegularFile(data3.resolve("themes").resolve("escaped.json"))
                         && !java.nio.file.Files.exists(tmp.resolve("escaped.json")));
+    }
+
+
+    /** Every desktop part a theme can change must point at a class the application actually styles. */
+    private static void ThemePartsReachRealSurfaces() throws Exception {
+        String css = new String(java.nio.file.Files.readAllBytes(
+                java.nio.file.Path.of("app/resources/app.css")), java.nio.charset.StandardCharsets.UTF_8);
+        String[] targets = {"taskbar", "icon-shapes", "clock", "lock-screen", "open-apps", "desktop-area"};
+        boolean allReal = true;
+        for (String target : targets) {
+            String selector = com.dsx.theme.Theme.selectorFor(target);
+            if (selector == null) continue;
+            for (String part : selector.split(",")) {
+                String cls = part.trim();
+                if (!cls.startsWith(".")) { allReal = false; break; }
+                if (!css.contains(cls + " ") && !css.contains(cls + "{") && !css.contains(cls + ",")) {
+                    allReal = false;
+                }
+            }
+        }
+        check("every desktop part points at a class the desktop surface styles", allReal);
+        check("the taskbar part reaches the desktop surface",
+                com.dsx.theme.Theme.selectorFor("taskbar").contains(".taskbar"));
+        check("the lock screen part reaches the desktop surface",
+                com.dsx.theme.Theme.selectorFor("lock-screen").contains(".lock-screen"));
+        check("the clock part reaches the taskbar clock",
+                com.dsx.theme.Theme.selectorFor("clock").contains(".taskbar-clock"));
+        check("file lists are still refused rather than mapped to something else",
+                com.dsx.theme.Theme.selectorFor("files") == null);
     }
 
     private static com.dsx.pkg.PackageException.Reason reasonOf(java.nio.file.Path file,
@@ -842,8 +872,11 @@ public final class SelfTest {
         check("a desktop theme keeps the desktop folders", kept.contains(".folder-tile"));
         check("a page viewport is not a desktop surface and is not styleable by a theme",
                 !kept.contains(".scroll-pane > .viewport"));
-        check("this build reports that it has no desktop canvas instead of styling a page",
-                com.dsx.theme.Theme.selectorFor("desktop-area") == null);
+        check("the desktop area now maps to the desktop surface, not to a page viewport",
+                com.dsx.theme.Theme.selectorFor("desktop-area") != null
+                        && com.dsx.theme.Theme.selectorFor("desktop-area").contains(".desktop-surface"));
+        check("a theme part for the taskbar does not reach the application navigation",
+                !com.dsx.theme.Theme.selectorFor("taskbar").contains(".nav-rail"));
 
         com.dsx.theme.ThemeEngine engine = new com.dsx.theme.ThemeEngine();
         engine.apply(com.dsx.theme.Themes.byId("stealth-black"));

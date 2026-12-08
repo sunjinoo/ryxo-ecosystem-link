@@ -95,15 +95,16 @@ public final class Theme {
     public static String selectorFor(String target) {
         if (target == null) return null;
         switch (target) {
-            case "taskbar": return ".nav-rail";
-            case "icon-shapes": return ".chip";
-            case "folders": return ".folder-tile";
-            // no desktop canvas of our own yet: the OS desktop is styled by its wallpaper, and a scroll-pane
-            // viewport is every page in the application, not a desktop surface. Refused rather than leaked.
-            case "desktop-area": return null;
-            case "clock": return ".topbar";
+            case "taskbar": return ".taskbar";
+            case "icon-shapes": return ".desktop-icon, .desktop-icon-glyph";
+            case "folders": return ".folder-tile, .desktop-icon";
+            // the desktop surface exists now, so these parts reach it instead of being refused
+            case "clock": return ".taskbar-clock, .lock-clock";
+            case "lock-screen": return ".lock-screen, .lock-clock";
+            case "open-apps": return ".taskbar-button";
             case "window-frame": return ".card";
-            default: return null;   // files, open-apps, lock-screen: no such surface in this application yet
+            case "desktop-area": return ".desktop-surface, .desktop-wallpaper";
+            default: return null;   // files: this application lists files inside its pages, not on the desktop
         }
     }
 
