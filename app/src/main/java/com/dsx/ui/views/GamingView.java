@@ -5,19 +5,26 @@ import com.dsx.i18n.T;
 import com.dsx.core.Log;
 import com.dsx.core.PlatformInfo;
 import com.dsx.gaming.GameDetector;
+import com.dsx.gaming.GameLibrary;
 import com.dsx.gaming.GamingMode;
+import com.dsx.metrics.Snapshot;
 import com.dsx.ui.AppContext;
 import com.dsx.ui.Shell;
 import com.dsx.ui.View;
 import com.dsx.ui.components.Card;
 import javafx.animation.KeyFrame;
+import javafx.application.Platform;
 import javafx.animation.Timeline;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
+import javafx.stage.FileChooser;
 import javafx.util.Duration;
+
+import java.io.File;
+import java.util.Map;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -34,10 +41,22 @@ public final class GamingView implements View {
     private final VBox whitelistBox = new VBox(4);
     private Timeline poll;
     private boolean built;
+    private final GameLibrary library;
+    private final VBox libraryRows = new VBox(8);
+    private final VBox monitorBox = new VBox(6);
+    private volatile boolean monitorLive;
+    private final Label monCpu = new Label(T.t("-"));
+    private final Label monRam = new Label(T.t("-"));
+    private final Label monNet = new Label(T.t("-"));
+    private final Label monTemp = new Label(T.t("-"));
+    private final Label monGpu = new Label(T.t("-"));
+    private final Label monFps = new Label(T.t("-"));
+    private final Label monGame = new Label(T.t("-"));
 
     public GamingView(AppContext ctx, Shell shell) {
         this.ctx = ctx;
         this.shell = shell;
+        this.library = new GameLibrary(ctx.settings);
         root.setFitToWidth(true);
         content.setPadding(new Insets(18, 20, 26, 20));
         root.setContent(content);
@@ -53,13 +72,16 @@ public final class GamingView implements View {
         poll = new Timeline(new KeyFrame(Duration.seconds(4), e -> refreshDetection()));
         poll.setCycleCount(Timeline.INDEFINITE);
         poll.play();
+        monitorLive = true;
         refreshDetection();
         refreshWhitelist();
         refreshMode();
+        refreshLibrary();
     }
 
     @Override
     public void onHide() {
+        monitorLive = false;
         if (poll != null) { poll.stop(); poll = null; }
     }
 
@@ -72,7 +94,7 @@ public final class GamingView implements View {
         sub.getStyleClass().add("section-sub");
         sub.setWrapText(true);
         titles.getChildren().addAll(t, sub);
-        content.getChildren().addAll(titles, statusCard(), profileCard(), appsCard(), limitsCard());
+        content.getChildren().addAll(titles, statusCard(), libraryCard(), monitorCard(), profileCard(), appsCard(), limitsCard());
     }
 
     private Card statusCard() {
@@ -262,7 +284,9 @@ public final class GamingView implements View {
                     : T.fmt("Foreground application: {0} - {1}", d.process == null || d.process.isBlank() ? T.t("none") : d.process, d.note));
             if (ctx.settings.getBool("gaming.autoDetect", false)) {
                 if (d.fullscreen && !ctx.gaming.active()) {
-                    ctx.gaming.activate("fullscreen game detected", d.process);
+                    GameLibrary.Game known = library.forProcess(d.process);
+                    if (known != null) applyProfile(known);
+                    ctx.gaming.activate(known == null ? "fullscreen game detected" : "fullscreen game detected, profile applied", d.process);
                     refreshMode();
                 } else if (!d.fullscreen && ctx.gaming.active()) {
                     ctx.gaming.deactivate("the game is no longer fullscreen");
@@ -279,5 +303,203 @@ public final class GamingView implements View {
         modeLabel.setText(ctx.gaming.active()
                 ? T.t("Gaming mode: ON") + (ctx.gaming.activeGame().isBlank() ? "" : " (" + ctx.gaming.activeGame() + ")")
                 : T.t("Gaming mode: off"));
+    }
+
+    /** Applies a game's saved profile to the live settings the rest of the app reads. */
+    private void applyProfile(GameLibrary.Game g) {
+        ctx.settings.set("gaming.profile.reduceEffects", g.reduceEffects);
+        ctx.settings.set("gaming.profile.hideWidgets", g.hideWidgets);
+        ctx.settings.set("gaming.profile.quiet", g.quiet);
+        ctx.settings.set("gaming.profile.overlay", g.overlay);
+        ctx.gaming.setWhitelist(new ArrayList<>(g.closeOnStart));
+        ctx.settings.save();
+    }
+
+    private Card libraryCard() {
+        Card c = new Card(T.t("GAME LIBRARY")).withAccentBar();
+        Label note = new Label(T.t("Games you add yourself. Nothing is scanned or guessed: an entry exists because you pointed at its executable, and launching runs exactly that file."));
+        note.getStyleClass().add("metric-note");
+        note.setWrapText(true);
+
+        TextField name = new TextField();
+        name.setPromptText(T.t("Game name"));
+        TextField exe = new TextField();
+        exe.setPromptText(T.t("Path to the game executable"));
+        TextField args = new TextField();
+        args.setPromptText(T.t("Arguments (optional)"));
+
+        Button browse = new Button(T.t("Browse"));
+        browse.getStyleClass().add("ghost-button");
+        browse.setOnAction(e -> {
+            FileChooser fc = new FileChooser();
+            fc.setTitle(T.t("Pick the game executable"));
+            File f = fc.showOpenDialog(shell.stage());
+            if (f != null) {
+                exe.setText(f.getAbsolutePath());
+                if (name.getText().isBlank()) name.setText(f.getName());
+            }
+        });
+
+        Button add = new Button(T.t("Add to library"));
+        add.getStyleClass().add("primary-button");
+        add.setOnAction(e -> {
+            if (exe.getText().isBlank()) {
+                ctx.notifications.warn(T.t("No executable"), T.t("Pick the game's executable first."));
+                return;
+            }
+            GameLibrary.Game g = library.add(name.getText(), exe.getText(), args.getText());
+            name.clear(); exe.clear(); args.clear();
+            refreshLibrary();
+            ctx.notifications.success(T.t("Added"), g.name);
+        });
+
+        HBox pathRow = new HBox(8, exe, browse);
+        HBox.setHgrow(exe, Priority.ALWAYS);
+        c.setBody(new VBox(10, note, name, pathRow, args, add, new Separator(), libraryRows));
+        refreshLibrary();
+        return c;
+    }
+
+    private void refreshLibrary() {
+        libraryRows.getChildren().clear();
+        List<GameLibrary.Game> games = library.list();
+        if (games.isEmpty()) {
+            Label l = new Label(T.t("No games added yet. Add one above and it gets its own profile and launch shortcut."));
+            l.getStyleClass().add("metric-note");
+            l.setWrapText(true);
+            libraryRows.getChildren().add(l);
+            return;
+        }
+        for (GameLibrary.Game g : games) libraryRows.getChildren().add(libraryRow(g));
+    }
+
+    private Node libraryRow(GameLibrary.Game g) {
+        VBox box = new VBox(6);
+        box.getStyleClass().add("library-row");
+
+        Label title = new Label(g.name);
+        title.getStyleClass().add("card-title");
+        Label path = new Label(g.exe + (g.args.isBlank() ? "" : "  " + g.args));
+        path.getStyleClass().add("metric-note");
+        path.setWrapText(true);
+
+        Button launch = new Button(T.t("Launch"));
+        launch.getStyleClass().add("primary-button");
+        launch.setOnAction(e -> {
+            applyProfile(g);
+            String report = library.launch(g);
+            if (report.startsWith("Launched")) {
+                ctx.gaming.activate("launched from the library", g.name);
+                refreshMode();
+                ctx.notifications.success(T.t("Game launched"), report);
+            } else {
+                ctx.notifications.error(T.t("Not launched"), report);
+            }
+        });
+
+        VBox profileBox = new VBox(6);
+        profileBox.setVisible(false);
+        profileBox.setManaged(false);
+
+        CheckBox effects = new CheckBox(T.t("Reduce visual effects and pause this app's animations"));
+        effects.setSelected(g.reduceEffects);
+        effects.setOnAction(e -> { g.reduceEffects = effects.isSelected(); library.update(g); });
+        CheckBox hideWidgets = new CheckBox(T.t("Hide desktop widgets"));
+        hideWidgets.setSelected(g.hideWidgets);
+        hideWidgets.setOnAction(e -> { g.hideWidgets = hideWidgets.isSelected(); library.update(g); });
+        CheckBox quiet = new CheckBox(T.t("Stay quiet: suppress this app's own notifications"));
+        quiet.setSelected(g.quiet);
+        quiet.setOnAction(e -> { g.quiet = quiet.isSelected(); library.update(g); });
+        CheckBox overlay = new CheckBox(T.t("Show the monitoring strip over the game (only if the desktop can draw over it)"));
+        overlay.setSelected(g.overlay);
+        overlay.setOnAction(e -> { g.overlay = overlay.isSelected(); library.update(g); });
+
+        TextField closeList = new TextField(String.join(", ", g.closeOnStart));
+        closeList.setPromptText(T.t("Process names to close gracefully when this game starts, separated by commas"));
+        closeList.textProperty().addListener((obs, old, val) -> {
+            g.closeOnStart.clear();
+            for (String part : val.split(",")) if (!part.trim().isEmpty()) g.closeOnStart.add(part.trim());
+            library.update(g);
+        });
+        profileBox.getChildren().addAll(effects, hideWidgets, quiet, overlay, closeList);
+
+        Button edit = new Button(T.t("Profile"));
+        edit.getStyleClass().add("ghost-button");
+        edit.setOnAction(e -> {
+            boolean show = !profileBox.isVisible();
+            profileBox.setVisible(show);
+            profileBox.setManaged(show);
+        });
+
+        Button remove = new Button(T.t("Remove"));
+        remove.getStyleClass().addAll("ghost-button", "danger-button");
+        remove.setOnAction(e -> {
+            Alert a = new Alert(Alert.AlertType.CONFIRMATION,
+                    T.fmt("Remove {0} from the library? Its profile is deleted with it. The game itself is not touched.", g.name),
+                    ButtonType.CANCEL, ButtonType.OK);
+            a.initOwner(shell.stage());
+            a.setHeaderText(T.t("Remove game"));
+            a.showAndWait().ifPresent(bt -> {
+                if (bt == ButtonType.OK) { library.remove(g.id); refreshLibrary(); }
+            });
+        });
+
+        HBox actions = new HBox(8, launch, edit, remove);
+        actions.setAlignment(Pos.CENTER_LEFT);
+        box.getChildren().addAll(title, path, actions, profileBox);
+        return box;
+    }
+
+    private Card monitorCard() {
+        Card c = new Card(T.t("LIVE MONITORING WHILE YOU PLAY")).withAccentBar();
+        Label note = new Label(T.t("Read from this machine's own counters every few seconds while this page is open. A value the platform does not expose is marked unmeasured rather than estimated."));
+        note.getStyleClass().add("metric-note");
+        note.setWrapText(true);
+        for (Label l : new Label[]{monCpu, monRam, monNet, monTemp, monGpu, monFps, monGame}) {
+            l.getStyleClass().add("metric-note");
+            l.setWrapText(true);
+        }
+        monCpu.getStyleClass().add("metric-value");
+        monFps.setText(T.t("Frame rate: not measured - reading a game's frame rate needs to hook its renderer, which this build does not do."));
+        monGpu.setText(T.t("Graphics usage: not measured - the platform reports the card and its memory, not its load."));
+        ctx.metrics.addListener(s -> {
+            if (!monitorLive) return;
+            try { Platform.runLater(() -> updateMonitor(s)); } catch (Exception ignored) { }
+        });
+        Snapshot now = ctx.metrics.latest();
+        if (now != null) updateMonitor(now);
+        monitorBox.getChildren().addAll(monCpu, monRam, monNet, monTemp, monGame, monGpu, monFps);
+        c.setBody(new VBox(8, note, monitorBox));
+        return c;
+    }
+
+    private void updateMonitor(Snapshot s) {
+        monCpu.setText(T.fmt("CPU: {0}% of {1} logical processors", String.format("%.0f", s.cpuLoad), s.cores));
+        double usedGb = (s.ramTotal - s.ramAvailable) / 1073741824.0;
+        double totalGb = s.ramTotal / 1073741824.0;
+        monRam.setText(T.fmt("Memory: {0} GB in use of {1} GB", String.format("%.2f", usedGb), String.format("%.2f", totalGb)));
+        monNet.setText(T.fmt("Network: {0} KB/s down, {1} KB/s up", String.format("%.0f", s.netRxPerSec / 1024.0), String.format("%.0f", s.netTxPerSec / 1024.0)));
+        monTemp.setText(s.cpuTemp == null
+                ? T.t("CPU temperature: not exposed by this platform")
+                : T.fmt("CPU temperature: {0} C", String.format("%.1f", s.cpuTemp)));
+        String game = ctx.gaming.activeGame();
+        if (game == null || game.isBlank()) {
+            monGame.setText(T.t("Game process: none active"));
+        } else {
+            String want = game.toLowerCase(java.util.Locale.ROOT);
+            int dot = want.lastIndexOf('.');
+            if (dot > 0) want = want.substring(0, dot);
+            Snapshot.Proc hit = null;
+            for (Snapshot.Proc p : s.topProcesses) {
+                if (p.name == null) continue;
+                String n = p.name.toLowerCase(java.util.Locale.ROOT);
+                int d2 = n.lastIndexOf('.');
+                if (d2 > 0) n = n.substring(0, d2);
+                if (n.equals(want) || n.contains(want)) { hit = p; break; }
+            }
+            monGame.setText(hit == null
+                    ? T.fmt("Game process: {0} - not among the busiest processes right now, so its own CPU and memory are not shown", game)
+                    : T.fmt("Game process: {0} - {1}% CPU, {2} MB resident", hit.name, String.format("%.0f", hit.cpu), String.format("%.0f", hit.memBytes / 1048576.0)));
+        }
     }
 }

@@ -33,7 +33,11 @@ public final class GamingMode {
             "audiodg", "rpcss", "spoolsv", "searchindexer", "dllhost", "wmiprvse", "trustedinstaller",
             "easyanticheat", "battleye", "vgc", "vanguard", "anticheat",
             "riotclientservices", "nvidia", "amd", "igfx", "realtek", "synaptics", "narrator", "magnify",
-            "osk", "utilman", "sethc", "java"
+            "osk", "utilman", "sethc", "java",
+            // accessibility buses and session plumbing: never closable, they are not the user's applications
+            "at-spi", "atspi", "dbus-daemon", "dbus-broker", "pipewire", "wireplumber", "pulseaudio",
+            "gnome-shell", "plasmashell", "xfwm", "kwin", "mutter", "xorg", "xwayland", "gdm", "lightdm", "sshd",
+            "systemd", "cron", "chronyd", "networkmanager", "upower", "colord", "accounts-daemon"
     };
 
     private boolean active;
