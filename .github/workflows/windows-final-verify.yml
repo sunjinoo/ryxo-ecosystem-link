@@ -48,13 +48,19 @@ jobs:
         shell: bash
         run: packaging/build-ci.sh
 
+      - name: Check the component manifest against the files
+        shell: pwsh
+        run: |
+          python tools/build-manifest.py
+          python tools/manifest-check.py dist/manifest.json .
+
       - name: Run the application's own self-test on Windows
         shell: pwsh
         run: |
           $cp = Get-Content build/ci/classpath.txt -Raw
           $cp = "$PWD/build/ryxo.jar;$cp"
           $failed = 0
-          foreach ($t in @('com.dsx.selftest.SelfTest','com.dsx.tools.SkinFormTest','com.dsx.tools.EditionTest','com.dsx.tools.SensorsTest','com.dsx.tools.BackupTest','com.dsx.tools.ComponentTest')) {
+          foreach ($t in @('com.dsx.selftest.SelfTest','com.dsx.tools.SkinFormTest','com.dsx.tools.EditionTest','com.dsx.tools.SensorsTest','com.dsx.tools.BackupTest','com.dsx.tools.ComponentTest','com.dsx.tools.ThemeContrastTest','com.dsx.tools.SkinDistinctTest','com.dsx.tools.WeatherLocalisationTest')) {
             "=== $t"
             $out = & java "-Dprism.order=sw" -cp $cp $t 2>&1 | Out-String
             $out
