@@ -66,6 +66,9 @@ public final class DesktopExperience extends StackPane {
     private final WeatherService weather;
 
     private final StackPane wallpaperLayer = new StackPane();
+    private ImageView wallpaperView;
+    /** How far the wallpaper is cropped in, so the visible part can slide without showing an edge. */
+    private static final double WALLPAPER_CROP = 1.16;
     private final VBox composition = new VBox(14);
     private final HBox dock = new HBox(10);
     private final List<Runnable> liveUpdaters = new ArrayList<>();
@@ -140,8 +143,10 @@ public final class DesktopExperience extends StackPane {
                 java.util.List<DesktopThemeSpec.Widget> leftItems = new ArrayList<>();
                 java.util.List<DesktopThemeSpec.Widget> rightItems = new ArrayList<>();
                 for (int i = 0; i < others.size(); i++) (i % 2 == 0 ? leftItems : rightItems).add(others.get(i));
-                HBox row = new HBox(14, column(leftItems), centre(clock), column(rightItems));
+                StackPane mid = centre(clock);
+                HBox row = new HBox(14, column(leftItems), mid, column(rightItems));
                 HBox.setHgrow(row, Priority.ALWAYS);
+                HBox.setHgrow(mid, Priority.ALWAYS);
                 return row;
             }
             case TOP_BAR_CLUSTER -> {
@@ -237,9 +242,11 @@ public final class DesktopExperience extends StackPane {
     /** A column of widgets that wraps two across, so a side panel reads as a panel and not as a list of bands. */
     private FlowPane column(java.util.List<DesktopThemeSpec.Widget> items) {
         FlowPane pane = new FlowPane(10, 10);
-        pane.setPrefWrapLength(500);
-        // keep the panel a panel: without a cap the row stretches to the window and every card lands in one band
-        pane.setMaxWidth(510);
+        // two cards across, fixed card width: a panel that shrinks makes values wrap mid-number
+        pane.setPrefWrapLength(518);
+        pane.setPrefWidth(518);
+        pane.setMinWidth(518);
+        pane.setMaxWidth(518);
         for (DesktopThemeSpec.Widget w : items) pane.getChildren().add(tile(w));
         return pane;
     }
@@ -261,10 +268,10 @@ public final class DesktopExperience extends StackPane {
                 + "-fx-border-color: " + rgba(spec.accent, 0.20) + ";"
                 + "-fx-border-radius: 14;");
         box.setPadding(new Insets(12, 14, 12, 14));
-        box.setMinWidth(190);
+        box.setMinWidth(252);
+        box.setPrefWidth(252);
+        box.setMaxWidth(252);
         box.setMaxHeight(javafx.scene.layout.Region.USE_PREF_SIZE);
-        box.setPrefWidth(230);
-        box.setMaxWidth(260);
         Label caption = new Label(T.t(label(w)));
         caption.getStyleClass().add("desktop-widget-caption");
         caption.setStyle("-fx-text-fill: " + rgba(spec.accent, 0.92) + "; -fx-font-size: 10px;");
@@ -272,6 +279,9 @@ public final class DesktopExperience extends StackPane {
         value.getStyleClass().add("desktop-widget-value");
         value.setStyle("-fx-text-fill: " + spec.text + ";");
         value.setWrapText(true);
+        // a metric that breaks mid-number is unreadable: shrink the type before letting it wrap
+        value.textProperty().addListener((o, was, is) -> value.setStyle("-fx-text-fill: " + spec.text + ";"
+                + "-fx-font-size: " + (is != null && is.length() > 22 ? 12 : is != null && is.length() > 16 ? 14 : 16) + "px;"));
 
         switch (w) {
             case MEDIA -> {
@@ -556,9 +566,12 @@ public final class DesktopExperience extends StackPane {
             view.setSmooth(true);
             view.fitWidthProperty().bind(widthProperty());
             view.fitHeightProperty().bind(heightProperty());
+            view.setMouseTransparent(true);
+            wallpaperView = view;
             wallpaperLayer.getChildren().add(view);
             return;
         }
+        wallpaperView = null;
         Region gradient = new Region();
         gradient.setBackground(new javafx.scene.layout.Background(new javafx.scene.layout.BackgroundFill(
                 new LinearGradient(0, 0, 1, 1, true, CycleMethod.NO_CYCLE,
@@ -571,6 +584,41 @@ public final class DesktopExperience extends StackPane {
         missing.setStyle("-fx-text-fill: " + spec.text + ";");
         StackPane.setAlignment(missing, Pos.BOTTOM_LEFT);
         wallpaperLayer.getChildren().addAll(gradient, missing);
+    }
+
+    /**
+     * Slides the wallpaper so its subject moves away from the clock. A centred clock keeps the composition centred;
+     * a clock pushed to one side would otherwise sit on top of the wallpaper's own focal point.
+     */
+    private void alignWallpaper() {
+        if (wallpaperView == null || clock == null || getScene() == null) return;
+        Image image = wallpaperView.getImage();
+        if (image == null || image.getWidth() <= 0 || image.getHeight() <= 0) return;
+        javafx.geometry.Bounds clockBounds = clock.localToScene(clock.getLayoutBounds());
+        javafx.geometry.Bounds own = localToScene(getLayoutBounds());
+        if (clockBounds == null || own == null || own.getWidth() <= 0) return;
+
+        double imageW = image.getWidth();
+        double imageH = image.getHeight();
+        double viewW = imageW / WALLPAPER_CROP;
+        double viewH = imageH / WALLPAPER_CROP;
+        double slackX = (imageW - viewW) / 2;
+
+        double dx = (clockBounds.getMinX() + clockBounds.getWidth() / 2) - (own.getMinX() + own.getWidth() / 2);
+        // slide the visible window in the image, in window pixels, then map to source pixels
+        double shiftWin = Math.max(-slackX, Math.min(slackX, -dx * 0.9));
+        double srcX = slackX - shiftWin;
+        wallpaperView.setViewport(new javafx.geometry.Rectangle2D(srcX, (imageH - viewH) / 2, viewW, viewH));
+        if (Boolean.getBoolean("dsx.debug.wall")) {
+            System.out.println("WALLDBG dx=" + dx + " shiftWin=" + shiftWin + " srcX=" + srcX
+                    + " view=" + viewW + "x" + viewH);
+        }
+    }
+
+    @Override
+    protected void layoutChildren() {
+        super.layoutChildren();
+        alignWallpaper();
     }
 
     private static String rgba(String hex, double alpha) {

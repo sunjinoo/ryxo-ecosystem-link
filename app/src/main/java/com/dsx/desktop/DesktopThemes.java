@@ -1811,6 +1811,306 @@ public final class DesktopThemes {
                     .description("""
                     Create a balanced daily desktop with time, weather, schedule, tasks, and optional wellness reminders. Use warm neutral colors and soft green accents. Keep the experience calm and practical.
                     """)
+                    .build(),
+            DesktopThemeSpec.builder(121, "System Pulse", "نبض النظام")
+                    .category(DesktopThemeSpec.Category.TECHNICAL)
+                    .palette("#0B0E12", "#161B22", "#22D3EE", "#94A3B8", "#EEF4F8")
+                    .clock(DesktopThemeSpec.ClockStyle.SEGMENTED_ELECTRONIC, "HH:mm:ss")
+                    .dock(DesktopThemeSpec.DockStyle.TECHNICAL_COMPACT)
+                    .layout(DesktopThemeSpec.WidgetLayout.GRID_PANELS)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.CPU, DesktopThemeSpec.Widget.GPU, DesktopThemeSpec.Widget.RAM, DesktopThemeSpec.Widget.STORAGE, DesktopThemeSpec.Widget.NETWORK)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.TELEMETRY_BARS)
+                    .motion(DesktopThemeSpec.Motion.STANDARD)
+                    .scene(DesktopThemeSpec.Scene.GEOMETRIC_PANELS, 12101)
+                    .fonts("mono", "mono")
+                    .description("""
+                    Create a hardware-monitoring desktop with detailed CPU, GPU, RAM, storage, and network panels. Use dark graphite and cyan. Include a large digital clock and a structured performance dashboard.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(122, "Hardware Observatory", "مرصد العتاد")
+                    .category(DesktopThemeSpec.Category.TECHNICAL)
+                    .palette("#0A0F14", "#141C24", "#7DD3FC", "#F59E0B", "#EDF3F8")
+                    .clock(DesktopThemeSpec.ClockStyle.INSTRUMENT_DIAL, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.OPERATIONS_COMPACT)
+                    .layout(DesktopThemeSpec.WidgetLayout.DASHBOARD_SPLIT)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.CPU, DesktopThemeSpec.Widget.TEMPERATURE, DesktopThemeSpec.Widget.RAM, DesktopThemeSpec.Widget.STORAGE, DesktopThemeSpec.Widget.NETWORK)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.TELEMETRY_BARS)
+                    .motion(DesktopThemeSpec.Motion.CALM)
+                    .scene(DesktopThemeSpec.Scene.SCHEMATIC, 12202)
+                    .fonts("mono", "sans")
+                    .description("""
+                    Design a technical workstation that presents hardware information as a scientific observation dashboard. Include supported temperatures, utilization, clock speeds, storage, and network data. Clearly distinguish unavailable sensors from actual zero values.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(123, "Performance Matrix", "مصفوفة الأداء")
+                    .category(DesktopThemeSpec.Category.TECHNICAL)
+                    .palette("#06080B", "#111820", "#3B82F6", "#4ADE80", "#EAF2F8")
+                    .clock(DesktopThemeSpec.ClockStyle.TACTICAL_DIGITAL, "HH:mm:ss")
+                    .dock(DesktopThemeSpec.DockStyle.NARROW_ELECTRONIC)
+                    .layout(DesktopThemeSpec.WidgetLayout.GRID_PANELS)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.CPU, DesktopThemeSpec.Widget.GPU, DesktopThemeSpec.Widget.RAM, DesktopThemeSpec.Widget.STORAGE, DesktopThemeSpec.Widget.NETWORK, DesktopThemeSpec.Widget.TEMPERATURE)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.TELEMETRY_BARS)
+                    .motion(DesktopThemeSpec.Motion.STANDARD)
+                    .scene(DesktopThemeSpec.Scene.GRID_FLOOR, 12303)
+                    .fonts("mono", "mono")
+                    .description("""
+                    Build a dense but organized performance matrix with individual panels for hardware components. Use black, blue, and muted green. Include historical graphs where supported and provide clear labels and units.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(124, "CPU Command", "قيادة المعالج")
+                    .category(DesktopThemeSpec.Category.TECHNICAL)
+                    .palette("#0A0C10", "#15181E", "#F97316", "#3B82F6", "#F2F5F8")
+                    .clock(DesktopThemeSpec.ClockStyle.SEGMENTED_INDUSTRIAL, "HH:mm:ss")
+                    .dock(DesktopThemeSpec.DockStyle.OPERATIONS_COMPACT)
+                    .layout(DesktopThemeSpec.WidgetLayout.RING_AROUND_CLOCK)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.CPU, DesktopThemeSpec.Widget.TEMPERATURE, DesktopThemeSpec.Widget.RAM, DesktopThemeSpec.Widget.NETWORK)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.MECHANICAL_BARS)
+                    .motion(DesktopThemeSpec.Motion.STANDARD)
+                    .scene(DesktopThemeSpec.Scene.CIRCUIT_TRACES, 12404)
+                    .fonts("mono", "mono")
+                    .description("""
+                    Create a CPU-focused monitoring desktop with processor utilization, frequency, core information, and temperature where available. Use a technical dark interface with orange and blue indicators.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(125, "GPU Vision", "رؤية الرسوميات")
+                    .category(DesktopThemeSpec.Category.TECHNICAL)
+                    .palette("#0B0716", "#171028", "#C084FC", "#22D3EE", "#F4F0FF")
+                    .clock(DesktopThemeSpec.ClockStyle.SPHERE_HOLO, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.DARK_ELECTRIC)
+                    .layout(DesktopThemeSpec.WidgetLayout.CENTER_ORBIT)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.GPU, DesktopThemeSpec.Widget.TEMPERATURE, DesktopThemeSpec.Widget.RAM, DesktopThemeSpec.Widget.CPU)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.CIRCUIT_SPECTRUM)
+                    .motion(DesktopThemeSpec.Motion.STANDARD)
+                    .scene(DesktopThemeSpec.Scene.GLASS_PRISM, 12505)
+                    .fonts("sans", "mono")
+                    .description("""
+                    Design a GPU monitoring environment showing supported utilization, memory, temperature, and performance information. Use dark purple and cyan with a large GPU-focused visualization. Never fabricate unavailable sensor readings.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(126, "Memory Watch", "مراقبة الذاكرة")
+                    .category(DesktopThemeSpec.Category.TECHNICAL)
+                    .palette("#0A1220", "#152238", "#94A3B8", "#3B82F6", "#EFF4FA")
+                    .clock(DesktopThemeSpec.ClockStyle.MONO_MINIMAL, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.MINIMAL_LINE)
+                    .layout(DesktopThemeSpec.WidgetLayout.TWO_PANEL)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.RAM, DesktopThemeSpec.Widget.STORAGE, DesktopThemeSpec.Widget.CPU, DesktopThemeSpec.Widget.TASKS)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.THIN_LINE)
+                    .motion(DesktopThemeSpec.Motion.CALM)
+                    .scene(DesktopThemeSpec.Scene.GEOMETRIC_RINGS, 12606)
+                    .fonts("sans", "mono")
+                    .description("""
+                    Build a RAM and storage-focused desktop with clear memory usage panels, disk capacity, and system resource indicators. Use deep blue and silver. Include a clock and compact task widget.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(127, "Network Radar", "رادار الشبكة")
+                    .category(DesktopThemeSpec.Category.TECHNICAL)
+                    .palette("#07131F", "#0F2233", "#22D3EE", "#4ADE80", "#ECF8FF")
+                    .clock(DesktopThemeSpec.ClockStyle.TACTICAL_DIGITAL, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.TECHNICAL_COMPACT)
+                    .layout(DesktopThemeSpec.WidgetLayout.EDGE_PANELS)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.NETWORK, DesktopThemeSpec.Widget.CPU, DesktopThemeSpec.Widget.RAM, DesktopThemeSpec.Widget.STORAGE)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.CIRCUIT_SPECTRUM)
+                    .motion(DesktopThemeSpec.Motion.STANDARD)
+                    .scene(DesktopThemeSpec.Scene.NETWORK_NODES, 12707)
+                    .fonts("mono", "mono")
+                    .description("""
+                    Create a network monitoring desktop with live upload/download indicators, connection status, and historical traffic graphs where supported. Use dark navy, cyan, and green. Include time and system status.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(128, "Thermal Control", "التحكم الحراري")
+                    .category(DesktopThemeSpec.Category.TECHNICAL)
+                    .palette("#0C0A08", "#1A1611", "#F59E0B", "#FBBF24", "#FBF5EA")
+                    .clock(DesktopThemeSpec.ClockStyle.PRESSURE_GAUGE, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.OPERATIONS_COMPACT)
+                    .layout(DesktopThemeSpec.WidgetLayout.GRID_PANELS)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.TEMPERATURE, DesktopThemeSpec.Widget.CPU, DesktopThemeSpec.Widget.GPU, DesktopThemeSpec.Widget.RAM)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.AMBER_WAVE)
+                    .motion(DesktopThemeSpec.Motion.STANDARD)
+                    .scene(DesktopThemeSpec.Scene.TELEMETRY_WALL, 12808)
+                    .fonts("mono", "sans")
+                    .description("""
+                    Design a temperature-focused dashboard showing available CPU, GPU, and other hardware sensor readings. Use charcoal and amber with clear temperature scales. Clearly label unsupported sensors and avoid fake readings.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(129, "Resource Command", "قيادة الموارد")
+                    .category(DesktopThemeSpec.Category.TECHNICAL)
+                    .palette("#101317", "#1C2128", "#3B82F6", "#8B98A5", "#EFF3F7")
+                    .clock(DesktopThemeSpec.ClockStyle.SEGMENTED_LAYERED, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.TECHNICAL_COMPACT)
+                    .layout(DesktopThemeSpec.WidgetLayout.GRID_PANELS)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.CPU, DesktopThemeSpec.Widget.GPU, DesktopThemeSpec.Widget.RAM, DesktopThemeSpec.Widget.STORAGE, DesktopThemeSpec.Widget.NETWORK)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.TELEMETRY_BARS)
+                    .motion(DesktopThemeSpec.Motion.STANDARD)
+                    .scene(DesktopThemeSpec.Scene.GEOMETRIC_LINES, 12909)
+                    .fonts("sans", "mono")
+                    .description("""
+                    Build a unified resource dashboard covering CPU, GPU, RAM, storage, and network. Arrange each resource into a separate readable panel with a shared visual style. Use dark gray and electric blue.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(130, "Disk Sentinel", "حارس الأقراص")
+                    .category(DesktopThemeSpec.Category.TECHNICAL)
+                    .palette("#0B0E11", "#171B20", "#94A3B8", "#4ADE80", "#F0F4F7")
+                    .clock(DesktopThemeSpec.ClockStyle.CIRCULAR_METALLIC, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.HEAVY_RECTANGULAR)
+                    .layout(DesktopThemeSpec.WidgetLayout.DASHBOARD_SPLIT)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.STORAGE, DesktopThemeSpec.Widget.RAM, DesktopThemeSpec.Widget.CPU, DesktopThemeSpec.Widget.TASKS)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.HI_FI_BARS)
+                    .motion(DesktopThemeSpec.Motion.CALM)
+                    .scene(DesktopThemeSpec.Scene.METAL_BRUSHED, 13010)
+                    .fonts("sans", "mono")
+                    .description("""
+                    Create a storage-monitoring desktop with disk usage, free space, drive labels, and supported health information. Use metallic gray, dark blue, and green accents. Include a clean clock and storage overview.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(131, "Process Observatory", "مرصد العمليات")
+                    .category(DesktopThemeSpec.Category.TECHNICAL)
+                    .palette("#0D1014", "#181D23", "#22D3EE", "#A78BFA", "#F1F5F8")
+                    .clock(DesktopThemeSpec.ClockStyle.TACTICAL_DIGITAL, "HH:mm:ss")
+                    .dock(DesktopThemeSpec.DockStyle.NARROW_ELECTRONIC)
+                    .layout(DesktopThemeSpec.WidgetLayout.SIDE_RAIL)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.CPU, DesktopThemeSpec.Widget.RAM, DesktopThemeSpec.Widget.STORAGE, DesktopThemeSpec.Widget.NETWORK, DesktopThemeSpec.Widget.TASKS)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.TELEMETRY_BARS)
+                    .motion(DesktopThemeSpec.Motion.STANDARD)
+                    .scene(DesktopThemeSpec.Scene.STUDIO_DARK, 13111)
+                    .fonts("mono", "sans")
+                    .description("""
+                    Design a desktop focused on application and process activity using supported system information. Include resource consumption summaries, recent activity, and hardware monitoring. Do not expose controls that could terminate protected or critical system processes.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(132, "FPS Command", "قيادة الإطارات")
+                    .category(DesktopThemeSpec.Category.TECHNICAL)
+                    .palette("#08080A", "#141418", "#EF4444", "#22D3EE", "#F5F7FA")
+                    .clock(DesktopThemeSpec.ClockStyle.DASHBOARD_RACING, "HH:mm:ss")
+                    .dock(DesktopThemeSpec.DockStyle.PERFORMANCE_BOLD)
+                    .layout(DesktopThemeSpec.WidgetLayout.TOP_BAR_CLUSTER)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.GPU, DesktopThemeSpec.Widget.CPU, DesktopThemeSpec.Widget.RAM, DesktopThemeSpec.Widget.NETWORK)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.MECHANICAL_BARS)
+                    .motion(DesktopThemeSpec.Motion.QUICK)
+                    .scene(DesktopThemeSpec.Scene.SPEED_LINES, 13212)
+                    .fonts("mono", "sans")
+                    .description("""
+                    Build a gaming-performance dashboard with FPS information where a reliable supported source exists, plus GPU and CPU monitoring. Use dark black, red, and cyan. Clearly indicate when FPS data is unavailable.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(133, "System Diagnostics", "تشخيص النظام")
+                    .category(DesktopThemeSpec.Category.TECHNICAL)
+                    .palette("#08100E", "#122019", "#4ADE80", "#94A3B8", "#EFFAF3")
+                    .clock(DesktopThemeSpec.ClockStyle.FLIGHT_STATUS, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.OPERATIONS_COMPACT)
+                    .layout(DesktopThemeSpec.WidgetLayout.LEFT_COLUMN)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.CPU, DesktopThemeSpec.Widget.RAM, DesktopThemeSpec.Widget.STORAGE, DesktopThemeSpec.Widget.NETWORK)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.GREEN_FLOW)
+                    .motion(DesktopThemeSpec.Motion.CALM)
+                    .scene(DesktopThemeSpec.Scene.LAB_REACTOR, 13313)
+                    .fonts("mono", "mono")
+                    .description("""
+                    Create a technical diagnostics environment with system status, available diagnostics, storage information, and resource monitoring. Use clean dark panels and green status indicators. Do not represent unperformed diagnostics as successful.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(134, "Silicon Monitor", "مراقبة السيليكون")
+                    .category(DesktopThemeSpec.Category.TECHNICAL)
+                    .palette("#0A0D14", "#151A24", "#60A5FA", "#94A3B8", "#EFF4FB")
+                    .clock(DesktopThemeSpec.ClockStyle.GRID_STRICT, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.TECHNICAL_COMPACT)
+                    .layout(DesktopThemeSpec.WidgetLayout.GRID_PANELS)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.CPU, DesktopThemeSpec.Widget.GPU, DesktopThemeSpec.Widget.RAM, DesktopThemeSpec.Widget.TEMPERATURE)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.CIRCUIT_SPECTRUM)
+                    .motion(DesktopThemeSpec.Motion.STANDARD)
+                    .scene(DesktopThemeSpec.Scene.SCHEMATIC, 13414)
+                    .fonts("mono", "mono")
+                    .description("""
+                    Design a hardware-focused desktop inspired by processor architecture. Use circuit patterns, metallic surfaces, and blue highlights. Include CPU, GPU, memory, and supported sensor readings.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(135, "Data Stream", "تدفق البيانات")
+                    .category(DesktopThemeSpec.Category.TECHNICAL)
+                    .palette("#050A08", "#0C1712", "#22C55E", "#22D3EE", "#ECFFF5")
+                    .clock(DesktopThemeSpec.ClockStyle.SEGMENTED_ELECTRONIC, "HH:mm:ss")
+                    .dock(DesktopThemeSpec.DockStyle.NARROW_ELECTRONIC)
+                    .layout(DesktopThemeSpec.WidgetLayout.BOTTOM_STRIP)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.NETWORK, DesktopThemeSpec.Widget.CPU, DesktopThemeSpec.Widget.RAM, DesktopThemeSpec.Widget.MEDIA)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.GREEN_FLOW)
+                    .motion(DesktopThemeSpec.Motion.STANDARD)
+                    .scene(DesktopThemeSpec.Scene.TELEMETRY_WALL, 13515)
+                    .fonts("mono", "mono")
+                    .description("""
+                    Create a live-data-inspired desktop with scrolling visualizations and modular information panels. Use black, green, and cyan. All displayed data must come from actual supported sources.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(136, "Kernel View", "عرض النواة")
+                    .category(DesktopThemeSpec.Category.TECHNICAL)
+                    .palette("#06070A", "#101318", "#9CA3AF", "#22D3EE", "#E9EEF3")
+                    .clock(DesktopThemeSpec.ClockStyle.PHANTOM_THIN, "HH:mm:ss")
+                    .dock(DesktopThemeSpec.DockStyle.MINIMAL_LINE)
+                    .layout(DesktopThemeSpec.WidgetLayout.LEFT_COLUMN)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.CPU, DesktopThemeSpec.Widget.RAM, DesktopThemeSpec.Widget.NETWORK, DesktopThemeSpec.Widget.STORAGE)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.THIN_LINE)
+                    .motion(DesktopThemeSpec.Motion.STATIC)
+                    .scene(DesktopThemeSpec.Scene.MINIMAL_PLAIN, 13616)
+                    .fonts("mono", "mono")
+                    .description("""
+                    Build a developer-oriented technical desktop with system information, process summaries, network status, and storage panels. Use a terminal-inspired aesthetic without presenting fake terminal output.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(137, "Voltage Station", "محطة الجهد")
+                    .category(DesktopThemeSpec.Category.TECHNICAL)
+                    .palette("#0A0B0D", "#16181C", "#F59E0B", "#67E8F9", "#F4F6F8")
+                    .clock(DesktopThemeSpec.ClockStyle.INSTRUMENT_DIAL, "HH:mm:ss")
+                    .dock(DesktopThemeSpec.DockStyle.OPERATIONS_COMPACT)
+                    .layout(DesktopThemeSpec.WidgetLayout.RING_AROUND_CLOCK)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.TEMPERATURE, DesktopThemeSpec.Widget.CPU, DesktopThemeSpec.Widget.GPU)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.AMBER_WAVE)
+                    .motion(DesktopThemeSpec.Motion.CALM)
+                    .scene(DesktopThemeSpec.Scene.LAB_REACTOR, 13717)
+                    .fonts("mono", "sans")
+                    .description("""
+                    Create a hardware dashboard inspired by electronic laboratory equipment. Include supported voltage, temperature, and frequency readings. Use dark gray, amber, and muted cyan. Unsupported sensors must be clearly identified.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(138, "Benchmark Lab", "مختبر الأداء")
+                    .category(DesktopThemeSpec.Category.TECHNICAL)
+                    .palette("#0A1020", "#152036", "#F97316", "#94A3B8", "#EFF4FC")
+                    .clock(DesktopThemeSpec.ClockStyle.TIMELINE_DUAL, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.PRODUCTIVITY_COMPACT)
+                    .layout(DesktopThemeSpec.WidgetLayout.TWO_PANEL)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.CPU, DesktopThemeSpec.Widget.GPU, DesktopThemeSpec.Widget.RAM, DesktopThemeSpec.Widget.STORAGE)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.TELEMETRY_BARS)
+                    .motion(DesktopThemeSpec.Motion.CALM)
+                    .scene(DesktopThemeSpec.Scene.GEOMETRIC_PANELS, 13818)
+                    .fonts("sans", "mono")
+                    .description("""
+                    Design a benchmarking workstation with test history, performance summaries, hardware details, and a dedicated results area. Use dark navy and orange. Only display actual benchmark results generated by completed tests.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(139, "Uptime Monitor", "مراقبة وقت التشغيل")
+                    .category(DesktopThemeSpec.Category.TECHNICAL)
+                    .palette("#0A1420", "#152436", "#4ADE80", "#60A5FA", "#EFF6FB")
+                    .clock(DesktopThemeSpec.ClockStyle.MONO_MINIMAL, "HH:mm:ss")
+                    .dock(DesktopThemeSpec.DockStyle.MINIMAL_LINE)
+                    .layout(DesktopThemeSpec.WidgetLayout.CORNER_CLUSTER)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.CALENDAR, DesktopThemeSpec.Widget.CPU, DesktopThemeSpec.Widget.RAM, DesktopThemeSpec.Widget.NETWORK)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.THIN_LINE)
+                    .motion(DesktopThemeSpec.Motion.CALM)
+                    .scene(DesktopThemeSpec.Scene.MINIMAL_HORIZON, 13919)
+                    .fonts("sans", "mono")
+                    .description("""
+                    Build a desktop focused on uptime, system activity, network status, and resource utilization. Use dark blue, soft green, and gray. Include a large uptime display and compact calendar.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(140, "Tech Control Room", "غرفة التحكم التقنية")
+                    .category(DesktopThemeSpec.Category.TECHNICAL)
+                    .palette("#0B0D11", "#171A20", "#3B82F6", "#94A3B8", "#EEF2F7")
+                    .clock(DesktopThemeSpec.ClockStyle.SEGMENTED_LAYERED, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.TECHNICAL_COMPACT)
+                    .layout(DesktopThemeSpec.WidgetLayout.DASHBOARD_SPLIT)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.CPU, DesktopThemeSpec.Widget.GPU, DesktopThemeSpec.Widget.RAM, DesktopThemeSpec.Widget.STORAGE, DesktopThemeSpec.Widget.NETWORK, DesktopThemeSpec.Widget.TASKS)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.TELEMETRY_BARS)
+                    .motion(DesktopThemeSpec.Motion.STANDARD)
+                    .scene(DesktopThemeSpec.Scene.GRID_FLOOR, 14020)
+                    .fonts("sans", "mono")
+                    .description("""
+                    Create a comprehensive control-room desktop with multiple organized monitoring panels, system status, storage, network, and hardware information. Use dark graphite, blue lighting, and clear visual hierarchy.
+                    """)
                     .build()
     );
 }

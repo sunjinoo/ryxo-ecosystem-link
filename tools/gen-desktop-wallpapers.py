@@ -995,6 +995,57 @@ def scene_studio_dark(size, p, rnd):
     return img
 
 
+def scene_schematic(size, p, rnd):
+    """A technical schematic: ruled frame, buses, component blocks and pin ticks."""
+    w, h = size
+    bg, panel, accent, alt, text = p
+    img = Image.new("RGB", size, mix(bg, panel, 0.30))
+    g = ImageDraw.Draw(img)
+    ink = mix(bg, accent, 0.45)
+    faint = mix(bg, panel, 0.75)
+    for x in range(0, w, max(20, w // 64)):
+        g.line([(x, 0), (x, h)], fill=faint, width=1)
+    for y in range(0, h, max(20, h // 36)):
+        g.line([(0, y), (w, y)], fill=faint, width=1)
+    for i in range(9):
+        bw = rnd.randint(int(w * 0.08), int(w * 0.22))
+        bh = rnd.randint(int(h * 0.08), int(h * 0.20))
+        x = rnd.randint(int(w * 0.05), w - bw - int(w * 0.05))
+        y = rnd.randint(int(h * 0.06), h - bh - int(h * 0.06))
+        g.rectangle([x, y, x + bw, y + bh], outline=ink, width=2)
+        for k in range(0, bw, 14):
+            g.line([(x + k, y), (x + k, y - 6)], fill=ink, width=1)
+            g.line([(x + k, y + bh), (x + k, y + bh + 6)], fill=ink, width=1)
+        g.line([(x + bw // 3, y + bh // 2), (x + bw, y + bh // 2)], fill=ink, width=2)
+    for i in range(24):
+        x = rnd.randint(0, w)
+        y = rnd.randint(0, h)
+        g.line([(x, y), (x + rnd.randint(30, 160), y)], fill=mix(bg, alt, 0.5), width=1)
+    return img
+
+
+def scene_telemetry_wall(size, p, rnd):
+    """A wall of instrument rows: stacked bands with tick marks and small gauges."""
+    w, h = size
+    bg, panel, accent, alt, text = p
+    img = vertical_gradient(size, shade(bg, 0.85), mix(bg, panel, 0.9))
+    g = ImageDraw.Draw(img)
+    rows = 9
+    for r in range(rows):
+        y0 = int(h * r / rows) + 8
+        y1 = int(h * (r + 1) / rows) - 8
+        g.rectangle([int(w * 0.04), y0, int(w * 0.96), y1], outline=mix(bg, panel, 0.9), width=1)
+        col = accent if r % 2 == 0 else alt
+        x = int(w * 0.05)
+        while x < int(w * 0.94):
+            bh = rnd.randint(4, max(5, (y1 - y0) - 10))
+            g.rectangle([x, y1 - bh, x + rnd.randint(4, 12), y1], fill=mix(bg, col, rnd.uniform(0.25, 0.8)))
+            x += rnd.randint(12, 26)
+        g.line([(int(w * 0.04), (y0 + y1) // 2), (int(w * 0.96), (y0 + y1) // 2)],
+               fill=mix(bg, col, 0.18), width=1)
+    return img
+
+
 
 SCENES = {
     "CITY_SKYLINE": scene_city_skyline,
@@ -1035,6 +1086,8 @@ SCENES = {
     "GLASS_AURORA": scene_glass_aurora,
     "PAPER_DESK": scene_paper_desk,
     "STUDIO_DARK": scene_studio_dark,
+    "SCHEMATIC": scene_schematic,
+    "TELEMETRY_WALL": scene_telemetry_wall,
 }
 
 

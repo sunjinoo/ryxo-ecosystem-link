@@ -168,9 +168,16 @@ public final class ClockFace extends Canvas {
 
         if (c.dateUnder) {
             g.setFont(Font.font(fontFamily(spec.bodyFont), FontWeight.NORMAL, Math.max(10, Math.min(w, h) * 0.055)));
-            g.setFill(text.deriveColor(0, 1, 1, 0.8));
             g.setTextAlign(TextAlignment.CENTER);
-            g.fillText(date.format(DATE), cx, h - Math.max(6, h * 0.04));
+            String dateText = date.format(DATE);
+            double dateY = h - Math.max(6, h * 0.04);
+            // a soft dark halo under the date so it stays readable where the wallpaper is bright
+            g.setFill(Color.web("#000000", 0.62));
+            g.setEffect(new javafx.scene.effect.GaussianBlur(3));
+            g.fillText(dateText, cx, dateY);
+            g.setEffect(null);
+            g.setFill(text.deriveColor(0, 1, 1, 0.92));
+            g.fillText(dateText, cx, dateY);
         }
         g.setEffect(null);
     }
