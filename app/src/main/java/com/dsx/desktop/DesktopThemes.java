@@ -530,7 +530,8 @@ public final class DesktopThemes {
                     .build(),
             DesktopThemeSpec.builder(35, "Digital Outlaw", "الخارج عن القانون الرقمي")
                     .category(DesktopThemeSpec.Category.CYBERPUNK)
-                    .palette("#0B0B0D", "#191A1F", "#F97316", "#3B82F6", "#F5F5F7")
+                    // accent used as caption text measured below the floor; same orange, lifted
+                    .palette("#0B0B0D", "#191A1F", "#FB923C", "#3B82F6", "#F5F5F7")
                     .clock(DesktopThemeSpec.ClockStyle.BILLBOARD_VERTICAL, "HH:mm")
                     .dock(DesktopThemeSpec.DockStyle.DOCK_TILTED)
                     .layout(DesktopThemeSpec.WidgetLayout.ASYMMETRIC)
@@ -560,7 +561,8 @@ public final class DesktopThemes {
                     .build(),
             DesktopThemeSpec.builder(37, "Purple District", "الحي البنفسجي")
                     .category(DesktopThemeSpec.Category.CYBERPUNK)
-                    .palette("#0A0616", "#180F2E", "#A855F7", "#E9D5FF", "#F7F0FF")
+                    // accent used as caption text measured below the floor; same violet, lifted
+                    .palette("#0A0616", "#180F2E", "#C084FC", "#E9D5FF", "#F7F0FF")
                     .clock(DesktopThemeSpec.ClockStyle.SIGNATURE_RING, "HH:mm")
                     .dock(DesktopThemeSpec.DockStyle.FLOATING_GLASS_METAL)
                     .layout(DesktopThemeSpec.WidgetLayout.TWO_PANEL)
@@ -650,7 +652,8 @@ public final class DesktopThemes {
                     .build(),
             DesktopThemeSpec.builder(43, "ROG Dominion", "آر أو جي دومينيون")
                     .category(DesktopThemeSpec.Category.GAMING)
-                    .palette("#0A0806", "#171310", "#F97316", "#EF4444", "#FFF7ED")
+                    // accent used as caption text measured below the floor; same orange, lifted
+                    .palette("#0A0806", "#171310", "#FB923C", "#EF4444", "#FFF7ED")
                     .clock(DesktopThemeSpec.ClockStyle.SEGMENTED_LAYERED, "HH:mm")
                     .dock(DesktopThemeSpec.DockStyle.HEAVY_RECTANGULAR)
                     .layout(DesktopThemeSpec.WidgetLayout.TOP_BAR_CLUSTER)
@@ -665,7 +668,8 @@ public final class DesktopThemes {
                     .build(),
             DesktopThemeSpec.builder(44, "Phantom Strike", "الضربة الشبحية")
                     .category(DesktopThemeSpec.Category.GAMING)
-                    .palette("#050B1A", "#0C1730", "#3B82F6", "#60A5FA", "#EAF2FF")
+                    // accent used as caption text measured below the floor; same blue, lifted
+                    .palette("#050B1A", "#0C1730", "#60A5FA", "#93C5FD", "#EAF2FF")
                     .clock(DesktopThemeSpec.ClockStyle.FLIGHT_STATUS, "HH:mm:ss")
                     .dock(DesktopThemeSpec.DockStyle.OPERATIONS_COMPACT)
                     .layout(DesktopThemeSpec.WidgetLayout.GRID_PANELS)
@@ -725,7 +729,8 @@ public final class DesktopThemes {
                     .build(),
             DesktopThemeSpec.builder(48, "Pixel Warrior", "محارب البكسل")
                     .category(DesktopThemeSpec.Category.GAMING)
-                    .palette("#0A0812", "#1B1330", "#F472B6", "#38BDF8", "#FFF3FA")
+                    // accent used as caption text measured below the floor; same pink, lifted
+                    .palette("#0A0812", "#1B1330", "#F9A8D4", "#38BDF8", "#FFF3FA")
                     .clock(DesktopThemeSpec.ClockStyle.PIXEL_DIGITAL, "HH:mm")
                     .dock(DesktopThemeSpec.DockStyle.ARCADE_PIXEL)
                     .layout(DesktopThemeSpec.WidgetLayout.CORNER_CLUSTER)
