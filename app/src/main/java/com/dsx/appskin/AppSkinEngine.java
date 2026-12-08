@@ -40,6 +40,14 @@ public final class AppSkinEngine {
 
     public void addListener(Consumer<AppSkin> c) { listeners.add(c); }
 
+    /**
+     * The skin the interface is wearing right now. Parts that change the app's form (not its colours) read
+     * this once, because a form is geometry, not a stylesheet value.
+     */
+    private static volatile AppSkin active;
+
+    public static AppSkin activeSkin() { return active; }
+
     public void register(Scene s) {
         scenes.add(s);
         String css = lastCss != null ? lastCss : current.toCss(darkMode);
@@ -67,6 +75,7 @@ public final class AppSkinEngine {
         darkMode = dark && s.hasVariant();
         lastCss = s.toCss(darkMode);
         current = s;
+        active = s;
         generation++;
         Path p = write(lastCss);
         for (Scene sc : scenes) if (p != null) attach(sc, p);

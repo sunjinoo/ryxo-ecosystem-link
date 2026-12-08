@@ -66,7 +66,8 @@ public final class AppSkins {
                 .extra(".dsx-card, .card { -fx-border-color: rgba(108,123,255,0.18); }\n"
                         + ".hero { -fx-border-color: rgba(108,123,255,0.22); -fx-border-width: 1; -fx-border-radius: 14px; }\n"
                         + ".nav-rail { -fx-background-color: linear-gradient(to bottom, #0b1220, #070b14); }\n")
-                .build();
+                                .forms(AppSkin.CardForm.FRAMED, AppSkin.MetricForm.BAR, AppSkin.ControlForm.PILL, AppSkin.TypeForm.STANDARD, AppSkin.LayoutForm.SINGLE_COLUMN)
+.build();
     }
 
     // ------------------------------------------------------------------ 02
@@ -89,7 +90,8 @@ public final class AppSkins {
                         + ".nav-btn:selected { -fx-background-color: #ff2d3f; -fx-text-fill: #0b0b0d; }\n"
                         + ".nav-btn:selected .nav-icon { -fx-text-fill: #0b0b0d; }\n"
                         + ".section-title { -fx-border-color: transparent transparent #ff2d3f transparent; -fx-border-width: 0 0 2 0; -fx-padding: 0 0 4 0; }\n")
-                .build();
+                                .forms(AppSkin.CardForm.SHEET, AppSkin.MetricForm.BAR, AppSkin.ControlForm.PILL, AppSkin.TypeForm.STANDARD, AppSkin.LayoutForm.SINGLE_COLUMN)
+.build();
     }
 
     // ------------------------------------------------------------------ 03
@@ -138,7 +140,8 @@ public final class AppSkins {
                         + ".nav-rail { -fx-background-color: #FFFFFF; }\n"
                         + ".section-title { -fx-font-size: 20px; }\n"
                         + ".nav-btn:selected { -fx-background-color: #EAF3FF; -fx-border-width: 0 0 0 3; -fx-border-color: #2E7CF6; -fx-background-radius: 0; -fx-border-radius: 0; }\n")
-                .build();
+                                .forms(AppSkin.CardForm.PILL, AppSkin.MetricForm.BAR, AppSkin.ControlForm.PILL, AppSkin.TypeForm.STANDARD, AppSkin.LayoutForm.SINGLE_COLUMN)
+.build();
     }
 
     // ------------------------------------------------------------------ 05
@@ -300,7 +303,8 @@ public final class AppSkins {
                 .extra(".dsx-card, .card, .hero { -fx-effect: none; -fx-border-width: 1; }\n"
                         + ".chip, .ghost-button, .button, .badge { -fx-background-radius: 0; -fx-border-radius: 0; }\n"
                         + ".section-title { -fx-text-transform: none; }\n")
-                .build();
+                                .forms(AppSkin.CardForm.ROUNDED, AppSkin.MetricForm.BAR, AppSkin.ControlForm.PILL, AppSkin.TypeForm.STANDARD, AppSkin.LayoutForm.SINGLE_COLUMN)
+.build();
     }
 
     // ------------------------------------------------------------------ 12
@@ -349,7 +353,8 @@ public final class AppSkins {
                         + ".section-title { -fx-font-size: 26px; }\n"
                         + ".nav-rail { -fx-background-color: linear-gradient(to bottom, #FFF8F0, #FFF2E6); }\n"
                         + ".metric-value.metric-value { -fx-text-fill: #0000FF; }\n")
-                .build();
+                                .forms(AppSkin.CardForm.CIRCLE_CLUSTER, AppSkin.MetricForm.BAR, AppSkin.ControlForm.PILL, AppSkin.TypeForm.STANDARD, AppSkin.LayoutForm.SINGLE_COLUMN)
+.build();
     }
 
     // ------------------------------------------------------------------ 14
