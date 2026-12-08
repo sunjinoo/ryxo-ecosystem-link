@@ -27,6 +27,7 @@ public final class DsxApp extends Application {
     private Shell shell;
     private AppContext ctx;
     private String snapshotPath;
+    private String snapshotDialogPath;
     private double snapshotDelay = 6;
     private double snapshotScale = 1.0;
     private int windowWidth = 1420, windowHeight = 900;
@@ -67,6 +68,7 @@ public final class DsxApp extends Application {
             if (a.startsWith("--install-package=")) forcedPackage = a.substring(18);
             if (a.startsWith("--data=")) System.setProperty("dsx.home", a.substring(7));
             if (a.startsWith("--snapshot=")) snapshotPath = a.substring(11);
+            if (a.startsWith("--snapshot-dialog=")) snapshotDialogPath = a.substring(18);
             if (a.startsWith("--snapshot-delay=")) snapshotDelay = Double.parseDouble(a.substring(17));
             if (a.startsWith("--snapshot-scale=")) snapshotScale = Double.parseDouble(a.substring(17));
             if (a.startsWith("--size=")) {
@@ -322,6 +324,7 @@ public final class DsxApp extends Application {
                 if (out.getParent() != null) Files.createDirectories(out.getParent());
                 writePng(img, out);
                 Log.info("snapshot written to " + out.toAbsolutePath() + " (" + (int) img.getWidth() + "x" + (int) img.getHeight() + ")");
+                captureOpenDialogs();
             } catch (Exception ex) {
                 Log.error("snapshot failed", ex);
             }
@@ -331,6 +334,57 @@ public final class DsxApp extends Application {
             }
         });
         wait.play();
+    }
+
+    /**
+     * Snapshots any dialog windows that are open. A dialog is its own window, so the main window snapshot never
+     * contains it; this walks the real windows and writes each one it finds.
+     */
+    private void captureOpenDialogs() {
+        if (snapshotDialogPath == null) return;
+        javafx.stage.Window primary = shell == null ? null : shell.stage();
+        java.util.List<javafx.stage.Window> dialogs = new java.util.ArrayList<>();
+        for (javafx.stage.Window w : javafx.stage.Window.getWindows()) {
+            if (!w.isShowing() || w == primary || w.getScene() == null) continue;
+            dialogs.add(w);
+        }
+        // the toolkit can hold more than one window object for the same dialog; the focused one is the live dialog
+        boolean anyFocused = false;
+        for (javafx.stage.Window w : dialogs) if (w.isFocused()) anyFocused = true;
+        if (anyFocused) dialogs.removeIf(w -> !w.isFocused());
+
+        int index = 0;
+        java.util.List<javafx.stage.Window> captured = new java.util.ArrayList<>();
+        java.util.Set<javafx.scene.Scene> seen = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
+        for (javafx.stage.Window w : dialogs) {
+            try {
+                javafx.scene.Scene sc = w.getScene();
+                if (!seen.add(sc)) continue;
+                index++;
+                double width = Math.max(1, sc.getWidth());
+                double height = Math.max(1, sc.getHeight());
+                javafx.scene.SnapshotParameters params = new javafx.scene.SnapshotParameters();
+                params.setFill(javafx.scene.paint.Color.TRANSPARENT);
+                WritableImage img = new WritableImage((int) Math.round(width), (int) Math.round(height));
+                sc.getRoot().snapshot(params, img);
+                String base = snapshotDialogPath.endsWith(".png")
+                        ? snapshotDialogPath.substring(0, snapshotDialogPath.length() - 4) : snapshotDialogPath;
+                Path out = Paths.get(base + "-" + index + ".png");
+                if (out.getParent() != null) Files.createDirectories(out.getParent());
+                writePng(img, out);
+                captured.add(w);
+                Log.info("dialog snapshot written to " + out.toAbsolutePath() + " (" + (int) img.getWidth() + "x" + (int) img.getHeight() + ")");
+            } catch (Exception ex) {
+                Log.error("dialog snapshot failed", ex);
+            }
+        }
+        // close the dialogs before the window system tears down: leaving a modal window open while the process
+        // exits crashes the native toolkit on this platform
+        for (javafx.stage.Window w : new java.util.ArrayList<>(javafx.stage.Window.getWindows())) {
+            if (w == primary) continue;
+            try { w.hide(); } catch (Exception ignored) { }
+        }
+        if (index == 0) Log.warn("no dialog window was open, so no dialog snapshot was written");
     }
 
     private static void writePng(WritableImage img, Path out) throws Exception {
