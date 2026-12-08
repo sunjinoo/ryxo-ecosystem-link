@@ -152,8 +152,35 @@ public final class WeatherService {
         return m.find() ? m.group(1) : "";
     }
 
-    /** WMO weather codes, as the provider documents them. */
-    static String conditions(double code) {
+    /** WMO weather codes, as the provider documents them. The words follow the interface language. */
+    public static String conditions(double code) {
+        return localise(conditionsEn(code));
+    }
+
+    /**
+     * The condition is interface text, not data: an Arabic interface that says "overcast" is not an Arabic interface.
+     * Only the words change here, never the layout or the numbers.
+     */
+    public static String localise(String english) {
+        if (!"ar".equals(com.dsx.i18n.I18n.code())) return english;
+        return switch (english) {
+            case "clear" -> "\u0635\u0627\u0641\u064d";
+            case "mostly clear" -> "\u0635\u0627\u0641\u064d \u063a\u0627\u0644\u0628\u0627\u064b";
+            case "partly cloudy" -> "\u063a\u0627\u0626\u0645 \u062c\u0632\u0626\u064a\u0627\u064b";
+            case "overcast" -> "\u063a\u0627\u0626\u0645";
+            case "fog" -> "\u0636\u0628\u0627\u0628";
+            case "drizzle" -> "\u0631\u0630\u0627\u0630";
+            case "rain" -> "\u0645\u0637\u0631";
+            case "snow" -> "\u062b\u0644\u062c";
+            case "rain showers" -> "\u0632\u062e\u0627\u062a \u0645\u0637\u0631";
+            case "snow showers" -> "\u0632\u062e\u0627\u062a \u062b\u0644\u062c";
+            case "thunderstorm" -> "\u0639\u0627\u0635\u0641\u0629 \u0631\u0639\u062f\u064a\u0629";
+            default -> "\u062d\u0627\u0644\u0629 \u063a\u064a\u0631 \u0645\u0639\u0631\u0648\u0641\u0629";
+        };
+    }
+
+    /** The English words the provider's codes map to. */
+    static String conditionsEn(double code) {
         int c = (int) Math.round(code);
         if (c == 0) return "clear";
         if (c == 1) return "mostly clear";

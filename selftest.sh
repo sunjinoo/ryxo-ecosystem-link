@@ -29,6 +29,7 @@ LIBS="${LIBS:-$HOME/libs}"
 "$JH/bin/java" -cp "build/ryxo.jar:$(ls "$HOME"/jfx/javafx-*-linux.jar 2>/dev/null | tr "\n" ":")$(ls "$LIBS"/*.jar | tr "\n" ":")" com.dsx.tools.WidgetBoundsTest "$@"
 "$JH/bin/java" -cp "build/ryxo.jar:$(ls "$LIBS"/*.jar | tr "\n" ":")" com.dsx.tools.ThemeContrastTest "$@"
 "$JH/bin/java" -cp "build/ryxo.jar:$(ls "$LIBS"/*.jar | tr "\n" ":")" com.dsx.tools.SkinDistinctTest "$@"
+"$JH/bin/java" -cp "build/ryxo.jar:$(ls "$LIBS"/*.jar | tr "\n" ":")" com.dsx.tools.WeatherLocalisationTest "$@"
 
 # The component manifest the site and the installers share: regenerate it and re-measure every hash.
 python3 tools/build-manifest.py >/dev/null
