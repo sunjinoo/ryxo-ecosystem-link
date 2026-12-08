@@ -253,7 +253,7 @@ public final class Shell extends BorderPane {
 
         Region spacer = new Region();
         VBox.setVgrow(spacer, Priority.ALWAYS);
-        Label build = new Label("v" + DsxApp.version() + "  " + DsxApp.build());
+        Label build = new Label("v" + DsxApp.version() + "  " + com.dsx.components.Editions.activeName());
         build.getStyleClass().add("metric-note");
         build.setPadding(new Insets(8, 8, 2, 8));
         rail.getChildren().addAll(spacer, build);
