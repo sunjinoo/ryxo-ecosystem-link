@@ -2214,7 +2214,252 @@ def scene_solar_system(size, p, rnd):
     return vignette(img, 0.45)
 
 
+def scene_blackout_void(size, p, rnd):
+    """Almost nothing: a black field, one low horizon light, and a few indicator dots."""
+    w, h = size
+    bg, panel, accent, alt, text = p
+    img = vertical_gradient(size, shade(bg, 0.6), shade(panel, 0.55))
+    img = blend_lighter(img, radial_glow(size, (int(w * 0.5), int(h * 0.92)), int(w * 0.9), panel, 0.22))
+    lg = ImageDraw.Draw(img)
+    for i in range(26):
+        x = rnd.randint(0, w)
+        y = rnd.randint(int(h * 0.15), int(h * 0.9))
+        r = rnd.choice([1, 2])
+        lg.ellipse([x, y, x + r, y + r], fill=mix(bg, accent if rnd.random() < 0.4 else alt, 0.5))
+    return vignette(img, 0.6)
+
+
+def scene_underwater_glass(size, p, rnd):
+    """Underwater light: shafts from above, soft caustics, and the sheen of a pane in front."""
+    w, h = size
+    bg, panel, accent, alt, text = p
+    img = vertical_gradient(size, mix(bg, accent, 0.22), shade(bg, 0.75))
+    for i in range(7):
+        layer = Image.new("RGB", size, (0, 0, 0))
+        lg = ImageDraw.Draw(layer)
+        x0 = rnd.randint(-int(w * 0.1), w)
+        lg.polygon([(x0, 0), (x0 + int(w * 0.09), 0), (x0 + int(w * 0.22), h), (x0 + int(w * 0.02), h)],
+                   fill=mix(bg, mix(accent, text, 0.4), rnd.uniform(0.10, 0.24)))
+        img = blend_lighter(img, layer.filter(ImageFilter.GaussianBlur(int(w * 0.02))))
+    lg = ImageDraw.Draw(img)
+    for i in range(26):
+        cx = rnd.randint(0, w)
+        cy = rnd.randint(int(h * 0.2), h)
+        rx = rnd.randint(int(w * 0.03), int(w * 0.09))
+        lg.arc([cx - rx, cy - rx // 3, cx + rx, cy + rx // 3], 0, 180,
+               fill=mix(bg, mix(accent, text, 0.5), rnd.uniform(0.05, 0.14)), width=2)
+    img = blend_lighter(img, radial_glow(size, (int(w * 0.7), int(h * 0.15)), int(w * 0.5),
+                                         mix(accent, text, 0.5), 0.16))
+    return vignette(img, 0.4)
+
+
+def scene_emberfall(size, p, rnd):
+    """Embers rising through a dark scene over a warm glow at the bottom."""
+    w, h = size
+    bg, panel, accent, alt, text = p
+    img = vertical_gradient(size, shade(bg, 0.7), mix(bg, panel, 0.6))
+    img = blend_lighter(img, radial_glow(size, (int(w * 0.5), int(h * 1.02)), int(w * 0.8), accent, 0.34))
+    for i in range(150):
+        x = rnd.randint(0, w)
+        y = rnd.randint(int(h * 0.1), h)
+        r = rnd.randint(1, 4)
+        col = mix(accent, text, rnd.uniform(0.0, 0.7))
+        layer = Image.new("RGB", size, (0, 0, 0))
+        ImageDraw.Draw(layer).ellipse([x, y, x + r, y + r], fill=col)
+        img = blend_lighter(img, layer.filter(ImageFilter.GaussianBlur(2)))
+    return vignette(img, 0.5)
+
+
+def scene_aurora_mountain(size, p, rnd):
+    """Aurora curtains over a dark ridge line."""
+    w, h = size
+    bg, panel, accent, alt, text = p
+    img = vertical_gradient(size, shade(bg, 0.7), mix(bg, panel, 0.5))
+    for i in range(7):
+        layer = Image.new("RGB", size, (0, 0, 0))
+        lg = ImageDraw.Draw(layer)
+        col = mix(bg, accent if i % 2 == 0 else alt, rnd.uniform(0.18, 0.4))
+        base = h * rnd.uniform(0.1, 0.45)
+        pts = [(k, base + math.sin(k / w * 6.283 * rnd.uniform(0.7, 1.8) + i) * h * 0.06)
+               for k in range(0, w + 1, max(6, w // 80))]
+        band = pts + [(x, y + h * rnd.uniform(0.10, 0.22)) for x, y in reversed(pts)]
+        lg.polygon(band, fill=col)
+        img = blend_lighter(img, layer.filter(ImageFilter.GaussianBlur(int(w * 0.012))))
+    ridge = [(x, h * 0.74 + rnd.randint(-int(h * 0.05), int(h * 0.03)))
+             for x in range(-40, w + 80, int(w / 12))]
+    for i in range(len(ridge) - 1):
+        x1, y1 = ridge[i]
+        x2, y2 = ridge[i + 1]
+        ImageDraw.Draw(img).polygon([(x1, y1), ((x1 + x2) // 2, min(y1, y2) - rnd.randint(0, int(h * 0.08))),
+                                     (x2, y2), (x2, h), (x1, h)], fill=shade(bg, 0.55))
+    return vignette(img, 0.45)
+
+
+def scene_gothic_cathedral(size, p, rnd):
+    """Pointed arches in rows, crimson light falling from above between the columns."""
+    w, h = size
+    bg, panel, accent, alt, text = p
+    img = vertical_gradient(size, shade(bg, 0.7), mix(bg, panel, 0.55))
+    lg = ImageDraw.Draw(img)
+    n = 5
+    for i in range(n):
+        x = int(w * (0.06 + i * 0.19))
+        aw = int(w * 0.12)
+        top = int(h * 0.16)
+        lg.polygon([(x, h), (x, top + aw), (x + aw // 2, top), (x + aw, top + aw), (x + aw, h)],
+                   fill=mix(bg, panel, 0.85), outline=mix(panel, alt, 0.5))
+        lg.line([(x + aw // 2, top), (x + aw // 2, h)], fill=mix(bg, accent, 0.25), width=2)
+    for i in range(4):
+        x = int(w * (0.15 + i * 0.19))
+        lg.rectangle([x, int(h * 0.16), x + max(4, int(w * 0.012)), h], fill=mix(panel, alt, 0.35))
+    img = blend_lighter(img, radial_glow(size, (int(w * 0.5), int(h * 0.02)), int(w * 0.55), accent, 0.30))
+    return vignette(img, 0.55)
+
+
+def scene_floating_islands(size, p, rnd):
+    """Islands hanging in a pastel sky, each with a waterfall that fades into the clouds."""
+    w, h = size
+    bg, panel, accent, alt, text = p
+    img = vertical_gradient(size, mix(bg, panel, 0.4), mix(bg, alt, 0.35))
+    for i in range(6):
+        layer = Image.new("RGB", size, (0, 0, 0))
+        lg = ImageDraw.Draw(layer)
+        cw = rnd.randint(int(w * 0.25), int(w * 0.55))
+        ch = rnd.randint(int(h * 0.1), int(h * 0.2))
+        x = rnd.randint(-cw // 3, w - cw // 2)
+        y = rnd.randint(int(h * 0.1), int(h * 0.6))
+        lg.ellipse([x, y, x + cw, y + ch], fill=mix(bg, text, rnd.uniform(0.25, 0.5)))
+        layer = layer.filter(ImageFilter.GaussianBlur(int(w * 0.02)))
+        img = blend_lighter(img, layer)
+    for i in range(5):
+        cx = rnd.randint(int(w * 0.1), int(w * 0.9))
+        cy = rnd.randint(int(h * 0.2), int(h * 0.7))
+        rw = rnd.randint(int(w * 0.05), int(w * 0.12))
+        rock = mix(bg, accent, 0.35)
+        ImageDraw.Draw(img).polygon([(cx - rw, cy), (cx + rw, cy),
+                                     (cx + rw // 3, cy + int(rw * 1.1)), (cx - rw // 2, cy + int(rw * 0.8))],
+                                    fill=shade(rock, 0.7))
+        ImageDraw.Draw(img).ellipse([cx - rw, cy - rw // 3, cx + rw, cy + rw // 3], fill=mix(rock, text, 0.25))
+        # a waterfall, not a leg: a tapered translucent sheet that fades as it falls
+        wf = Image.new("RGB", size, (0, 0, 0))
+        wg = ImageDraw.Draw(wf)
+        wx = cx + rnd.randint(-rw // 2, rw // 2)
+        top_w = max(4, rw // 5)
+        fall = rw * rnd.uniform(1.2, 2.2)
+        wg.polygon([(wx - top_w, cy + rw // 6), (wx + top_w, cy + rw // 6),
+                    (wx + top_w // 2, cy + fall), (wx - top_w // 2, cy + fall)],
+                   fill=mix(bg, text, 0.28))
+        img = blend_lighter(img, wf.filter(ImageFilter.GaussianBlur(int(rw * 0.09))))
+    return vignette(img, 0.3)
+
+
+def scene_solar_flare(size, p, rnd):
+    """Solar flares: hot arcs and streaks thrown off a bright edge."""
+    w, h = size
+    bg, panel, accent, alt, text = p
+    img = vertical_gradient(size, shade(bg, 0.8), mix(bg, panel, 0.5))
+    cx, cy = int(w * 0.25), int(h * 0.75)
+    img = blend_lighter(img, radial_glow(size, (cx, cy), int(w * 0.5), mix(accent, text, 0.4), 0.5))
+    for i in range(9):
+        layer = Image.new("RGB", size, (0, 0, 0))
+        lg = ImageDraw.Draw(layer)
+        r = int(w * rnd.uniform(0.12, 0.45))
+        a0 = rnd.uniform(200, 300)
+        lg.arc([cx - r, cy - r, cx + r, cy + r], a0, a0 + rnd.uniform(20, 70),
+               fill=mix(accent, text, rnd.uniform(0.2, 0.7)), width=max(3, int(w * 0.004)))
+        img = blend_lighter(img, layer.filter(ImageFilter.GaussianBlur(int(w * 0.006))))
+    lg = ImageDraw.Draw(img)
+    for i in range(14):
+        y = rnd.randint(0, h)
+        lg.line([(0, y), (rnd.randint(int(w * 0.3), w), y + rnd.randint(-30, 30))],
+                fill=mix(bg, alt, rnd.uniform(0.08, 0.25)), width=rnd.choice([1, 2, 3]))
+    return vignette(img, 0.45)
+
+
+def scene_ancient_future(size, p, rnd):
+    """A stepped stone structure with circuit lines cut into it in electric blue."""
+    w, h = size
+    bg, panel, accent, alt, text = p
+    img = vertical_gradient(size, mix(bg, panel, 0.5), shade(bg, 0.8))
+    lg = ImageDraw.Draw(img)
+    steps = 7
+    base_y = int(h * 0.86)
+    for i in range(steps):
+        sw = int(w * (0.34 - i * 0.035))
+        sh = int(h * 0.055)
+        y = base_y - i * sh
+        lg.rectangle([w // 2 - sw, y - sh, w // 2 + sw, y], fill=mix(panel, accent, 0.18 + i * 0.02))
+    for i in range(22):
+        y = rnd.randint(int(h * 0.35), int(h * 0.9))
+        x0 = rnd.randint(0, int(w * 0.8))
+        pts = [(x0, y), (x0 + int(w * 0.06), y)]
+        if rnd.random() < 0.5:
+            pts.append((pts[-1][0], y + rnd.randint(-40, 40)))
+        ImageDraw.Draw(img).line(pts, fill=mix(bg, alt, 0.55), width=2)
+    img = blend_lighter(img, radial_glow(size, (int(w * 0.5), int(h * 0.45)), int(w * 0.4), accent, 0.18))
+    return vignette(img, 0.45)
+
+
+def scene_dimension_portals(size, p, rnd):
+    """Nested rectangular portals in perspective, each edge lit."""
+    w, h = size
+    bg, panel, accent, alt, text = p
+    img = vertical_gradient(size, shade(bg, 0.75), mix(bg, panel, 0.5))
+    cx, cy = w * 0.5, h * 0.5
+    for i in range(10):
+        f = 1 - i * 0.075
+        pw = int(w * 0.42 * f)
+        ph = int(h * 0.62 * f)
+        off = int(i * w * 0.012)
+        layer = Image.new("RGB", size, (0, 0, 0))
+        ImageDraw.Draw(layer).rectangle([cx - pw + off, cy - ph + off, cx + pw + off, cy + ph + off],
+                                        outline=mix(bg, accent if i % 2 == 0 else alt, 0.35 + i * 0.04),
+                                        width=max(2, int(w * 0.003)))
+        img = blend_lighter(img, layer.filter(ImageFilter.GaussianBlur(int(w * 0.003))))
+    img = blend_lighter(img, radial_glow(size, (int(cx), int(cy)), int(w * 0.22), mix(accent, alt, 0.5), 0.30))
+    return vignette(img, 0.5)
+
+
+def scene_eternal_nexus(size, p, rnd):
+    """A nebula field seen through a grid of glass panes."""
+    w, h = size
+    bg, panel, accent, alt, text = p
+    img = vertical_gradient(size, shade(bg, 0.8), mix(bg, panel, 0.6))
+    for i in range(8):
+        layer = Image.new("RGB", size, (0, 0, 0))
+        lg = ImageDraw.Draw(layer)
+        cw = rnd.randint(int(w * 0.2), int(w * 0.6))
+        ch = rnd.randint(int(h * 0.15), int(h * 0.5))
+        x = rnd.randint(-cw // 2, w - cw // 2)
+        y = rnd.randint(-ch // 2, h - ch // 2)
+        lg.ellipse([x, y, x + cw, y + ch], fill=mix(bg, accent if rnd.random() < 0.5 else alt,
+                                                    rnd.uniform(0.06, 0.18)))
+        img = blend_lighter(img, layer.filter(ImageFilter.GaussianBlur(int(w * 0.04))))
+    lg = ImageDraw.Draw(img)
+    cols, rows = 4, 3
+    for c in range(1, cols):
+        x = int(w * c / cols)
+        lg.line([(x, 0), (x, h)], fill=mix(bg, text, 0.10), width=2)
+    for r in range(1, rows):
+        y = int(h * r / rows)
+        lg.line([(0, y), (w, y)], fill=mix(bg, text, 0.10), width=2)
+    for i in range(160):
+        x, y = rnd.randint(0, w), rnd.randint(0, h)
+        lg.point((x, y), fill=mix(bg, text, rnd.uniform(0.2, 0.7)))
+    return vignette(img, 0.45)
+
+
 SCENES = {
+    "BLACKOUT_VOID": scene_blackout_void,
+    "UNDERWATER_GLASS": scene_underwater_glass,
+    "EMBERFALL": scene_emberfall,
+    "AURORA_MOUNTAIN": scene_aurora_mountain,
+    "GOTHIC_CATHEDRAL": scene_gothic_cathedral,
+    "FLOATING_ISLANDS": scene_floating_islands,
+    "SOLAR_FLARE": scene_solar_flare,
+    "ANCIENT_FUTURE": scene_ancient_future,
+    "DIMENSION_PORTALS": scene_dimension_portals,
+    "ETERNAL_NEXUS": scene_eternal_nexus,
     "SOLAR_SYSTEM": scene_solar_system,
     "SIGNATURE_X": scene_signature_x,
     "DARK_MATTER": scene_dark_matter,

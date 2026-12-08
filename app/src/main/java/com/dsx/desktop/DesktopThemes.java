@@ -3461,6 +3461,156 @@ public final class DesktopThemes {
                     .description("""
                     Design a premium eclipse-inspired desktop with a glowing golden ring against a dark background. Use black, gold, and warm gray. Include clock, calendar, system indicators, and a refined dock.
                     """)
+                    .build(),
+            DesktopThemeSpec.builder(231, "Blackout Protocol", "بروتوكول الإظلام")
+                    .category(DesktopThemeSpec.Category.OTHER)
+                    .palette("#050505", "#0C0C0C", "#DC2626", "#3B82F6", "#E8E8E8")
+                    .clock(DesktopThemeSpec.ClockStyle.MONO_MINIMAL, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.EDGE_RAIL)
+                    .layout(DesktopThemeSpec.WidgetLayout.LEFT_COLUMN)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.CPU, DesktopThemeSpec.Widget.RAM, DesktopThemeSpec.Widget.NETWORK)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.THIN_LINE)
+                    .motion(DesktopThemeSpec.Motion.STATIC)
+                    .scene(DesktopThemeSpec.Scene.BLACKOUT_VOID, 23101)
+                    .fonts("mono", "mono")
+                    .description("""
+                    Build an ultra-dark desktop with a minimal interface and extremely restrained lighting. Use black, charcoal, and small red or blue indicators. Include only essential system information, time, and shortcuts.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(232, "Oceanic Glass", "الزجاج المحيطي")
+                    .category(DesktopThemeSpec.Category.OTHER)
+                    .palette("#04121A", "#0A2230", "#2DD4BF", "#38BDF8", "#E6FBFF")
+                    .clock(DesktopThemeSpec.ClockStyle.GLASS_LAYERED, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.UNDERWATER_FLOAT)
+                    .layout(DesktopThemeSpec.WidgetLayout.TWO_PANEL)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.WEATHER, DesktopThemeSpec.Widget.CALENDAR, DesktopThemeSpec.Widget.CPU)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.FLUID_WAVE)
+                    .motion(DesktopThemeSpec.Motion.CALM)
+                    .scene(DesktopThemeSpec.Scene.UNDERWATER_GLASS, 23202)
+                    .fonts("sans", "sans")
+                    .description("""
+                    Create a glassmorphism environment inspired by underwater light and ocean depth. Use turquoise, deep blue, and translucent white. Include clock, weather, calendar, and floating information cards.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(233, "Emberfall", "سقوط الجمر")
+                    .category(DesktopThemeSpec.Category.OTHER)
+                    .palette("#0D0805", "#1A0F09", "#F97316", "#FBBF24", "#FDF1E3")
+                    .clock(DesktopThemeSpec.ClockStyle.PRESSURE_GAUGE, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.DARK_ELECTRIC)
+                    .layout(DesktopThemeSpec.WidgetLayout.BOTTOM_STRIP)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.TASKS, DesktopThemeSpec.Widget.CPU, DesktopThemeSpec.Widget.GPU, DesktopThemeSpec.Widget.RAM, DesktopThemeSpec.Widget.TEMPERATURE)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.SOLAR_RAYS)
+                    .motion(DesktopThemeSpec.Motion.QUICK)
+                    .scene(DesktopThemeSpec.Scene.EMBERFALL, 23303)
+                    .fonts("sans", "mono")
+                    .description("""
+                    Design a dramatic environment with glowing embers, dark atmospheric scenery, and warm orange lighting. Include a large clock, task panel, and system monitoring. Animations must be optional and lightweight.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(234, "Silent Aurora", "الشفق الصامت")
+                    .category(DesktopThemeSpec.Category.OTHER)
+                    .palette("#060B10", "#0C1620", "#34D399", "#6366F1", "#EAF6FF")
+                    .clock(DesktopThemeSpec.ClockStyle.NORDIC_SIMPLE, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.STREAMLINED_LUMINOUS)
+                    .layout(DesktopThemeSpec.WidgetLayout.GRID_PANELS)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.WEATHER, DesktopThemeSpec.Widget.CALENDAR)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.MIST_WAVE)
+                    .motion(DesktopThemeSpec.Motion.CALM)
+                    .scene(DesktopThemeSpec.Scene.AURORA_MOUNTAIN, 23404)
+                    .fonts("sans", "sans")
+                    .description("""
+                    Create a quiet northern-lights desktop with flowing aurora colors and a dark mountain landscape. Use green, blue, and violet. Include weather, clock, calendar, and a minimal dock.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(235, "Crimson Cathedral", "الكاتدرائية القرمزية")
+                    .category(DesktopThemeSpec.Category.OTHER)
+                    .palette("#12070A", "#1F0D12", "#B91C1C", "#C9A227", "#F6E9E4")
+                    .clock(DesktopThemeSpec.ClockStyle.ORNATE_CELESTIAL, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.COMPACT_DARK_CRIMSON)
+                    .layout(DesktopThemeSpec.WidgetLayout.DASHBOARD_SPLIT)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.CALENDAR, DesktopThemeSpec.Widget.NOTES, DesktopThemeSpec.Widget.CPU)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.CRIMSON_STROKES)
+                    .motion(DesktopThemeSpec.Motion.CALM)
+                    .scene(DesktopThemeSpec.Scene.GOTHIC_CATHEDRAL, 23505)
+                    .fonts("serif", "serif")
+                    .description("""
+                    Build a dark architectural environment inspired by grand Gothic interiors and dramatic red lighting. Use crimson, charcoal, and muted gold. Include clock, calendar, and elegant information panels.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(236, "Floating Islands", "الجزر العائمة")
+                    .category(DesktopThemeSpec.Category.OTHER)
+                    .palette("#0A1622", "#14283A", "#7DD3FC", "#A78BFA", "#EAF4FF")
+                    .clock(DesktopThemeSpec.ClockStyle.SUNLIT_TYPO, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.FROSTED_CLEAN)
+                    .layout(DesktopThemeSpec.WidgetLayout.RING_AROUND_CLOCK)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.WEATHER, DesktopThemeSpec.Widget.TASKS)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.PASTEL_CURVES)
+                    .motion(DesktopThemeSpec.Motion.CALM)
+                    .scene(DesktopThemeSpec.Scene.FLOATING_ISLANDS, 23606)
+                    .fonts("sans", "sans")
+                    .description("""
+                    Design a fantasy environment featuring floating islands, distant waterfalls, and atmospheric clouds. Use sky blue, green, and lavender. Include weather, clock, tasks, and a clean floating dock.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(237, "Solar Flare", "التوهج الشمسي")
+                    .category(DesktopThemeSpec.Category.OTHER)
+                    .palette("#08060A", "#171018", "#F59E0B", "#FBBF24", "#FFF7E8")
+                    .clock(DesktopThemeSpec.ClockStyle.TACTICAL_DIGITAL, "HH:mm:ss")
+                    .dock(DesktopThemeSpec.DockStyle.TRANSIT_STRIP)
+                    .layout(DesktopThemeSpec.WidgetLayout.TOP_BAR_CLUSTER)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.CPU, DesktopThemeSpec.Widget.GPU, DesktopThemeSpec.Widget.RAM, DesktopThemeSpec.Widget.STORAGE, DesktopThemeSpec.Widget.NETWORK, DesktopThemeSpec.Widget.TEMPERATURE)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.LIGHTNING_WAVE)
+                    .motion(DesktopThemeSpec.Motion.QUICK)
+                    .scene(DesktopThemeSpec.Scene.SOLAR_FLARE, 23707)
+                    .fonts("mono", "sans")
+                    .description("""
+                    Create an energetic solar-inspired desktop with luminous orange gradients and abstract solar flares. Use black, orange, and gold. Include system monitoring, a digital clock, and a performance-focused dock.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(238, "Ancient Future", "المستقبل القديم")
+                    .category(DesktopThemeSpec.Category.OTHER)
+                    .palette("#14100A", "#221A10", "#C08A3E", "#3B82F6", "#F5EEDF")
+                    .clock(DesktopThemeSpec.ClockStyle.TRADITIONAL_BOLD, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.GLASS_GOLD)
+                    .layout(DesktopThemeSpec.WidgetLayout.TWO_PANEL)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.CALENDAR, DesktopThemeSpec.Widget.CPU, DesktopThemeSpec.Widget.RAM, DesktopThemeSpec.Widget.STORAGE)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.HI_FI_BARS)
+                    .motion(DesktopThemeSpec.Motion.CALM)
+                    .scene(DesktopThemeSpec.Scene.ANCIENT_FUTURE, 23808)
+                    .fonts("serif", "sans")
+                    .description("""
+                    Build a unique fusion of ancient architecture and futuristic technology. Use sandstone, bronze, and electric blue. Include a clock, calendar, and technical information panels that combine classical shapes with modern interfaces.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(239, "Dimension X", "البعد إكس")
+                    .category(DesktopThemeSpec.Category.OTHER)
+                    .palette("#04060C", "#0A1020", "#3B82F6", "#8B5CF6", "#EAF0FF")
+                    .clock(DesktopThemeSpec.ClockStyle.PRISM_SPLIT, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.DOCK_TILTED)
+                    .layout(DesktopThemeSpec.WidgetLayout.SIDE_RAIL)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.CPU, DesktopThemeSpec.Widget.GPU, DesktopThemeSpec.Widget.RAM, DesktopThemeSpec.Widget.NETWORK, DesktopThemeSpec.Widget.MEDIA)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.STUDIO_SPECTRUM)
+                    .motion(DesktopThemeSpec.Motion.STANDARD)
+                    .scene(DesktopThemeSpec.Scene.DIMENSION_PORTALS, 23909)
+                    .fonts("sans", "mono")
+                    .description("""
+                    Create a distinctive dimensional environment with layered portals, geometric structures, and dramatic lighting. Use black, electric blue, and violet. Include a central visual identity, clock, system widgets, and modular dock.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(240, "Eternal Nexus", "الرابط الأبدي")
+                    .category(DesktopThemeSpec.Category.OTHER)
+                    .palette("#040A1A", "#0A1430", "#22D3EE", "#8B5CF6", "#EAF6FF")
+                    .clock(DesktopThemeSpec.ClockStyle.REACTOR_RING, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.BRIGHT_TRANSLUCENT)
+                    .layout(DesktopThemeSpec.WidgetLayout.CENTER_ORBIT)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.CALENDAR, DesktopThemeSpec.Widget.WEATHER, DesktopThemeSpec.Widget.CPU, DesktopThemeSpec.Widget.RAM, DesktopThemeSpec.Widget.STORAGE, DesktopThemeSpec.Widget.NETWORK)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.EQUALIZER_BARS)
+                    .motion(DesktopThemeSpec.Motion.STANDARD)
+                    .scene(DesktopThemeSpec.Scene.ETERNAL_NEXUS, 24010)
+                    .fonts("sans", "sans")
+                    .description("""
+                    Design a flagship mixed-environment desktop combining cosmic scenery, advanced glass panels, and carefully structured productivity widgets. Use deep navy, cyan, and violet. Include clock, calendar, weather, hardware monitoring, and a customizable dock. It should feel like a complete, premium RYXO desktop experience.
+                    """)
                     .build()
     );
 }
