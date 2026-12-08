@@ -349,7 +349,7 @@ public final class DesktopExperience extends StackPane {
         pane.setPrefWidth(0);
         pane.setMaxWidth(Double.MAX_VALUE);
         javafx.beans.binding.DoubleBinding share = javafx.beans.binding.Bindings.createDoubleBinding(
-                () -> Math.max(252, Math.min(518, widthProperty().get() * 0.36)), widthProperty());
+                () -> Math.max(252, Math.min(518, widthProperty().get() * 0.24)), widthProperty());
         pane.prefWidthProperty().bind(share);
         pane.prefWrapLengthProperty().bind(share);
         for (DesktopThemeSpec.Widget w : items) pane.getChildren().add(tile(w));
