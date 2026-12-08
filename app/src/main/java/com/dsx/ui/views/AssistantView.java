@@ -199,7 +199,7 @@ public final class AssistantView implements View {
         Card knows = new Card(T.t("WHAT THE PRESET CAN ANSWER")).withAccentBar();
         VBox list = new VBox(5);
         for (String line : new String[]{
-                "Themes and parts: which of the fourteen built-in themes fits the time of day, what the 2184 library entries change - 312 full themes and 312 for each of six parts - and what the editor does.",
+                "Themes and parts: which of the " + com.dsx.desktop.DesktopThemes.ALL.size() + " desktop themes fits the time of day, what the " + com.dsx.appskin.AppSkins.all().size() + " full skins change, and what the editor does.",
                 "Counters: the same CPU, memory and process figures the dashboard is reading right now.",
                 "Plugins: how a plugin folder is scanned, what permissions look like, and why nothing runs before approval.",
                 "Rules: which triggers this build supports, including the ones marked unsupported on this OS.",
@@ -213,7 +213,7 @@ public final class AssistantView implements View {
         }
         knows.setBody(list);
 
-        VBox right = new VBox(14, conn, knows);
+        VBox right = new VBox(14, conn, toolsCard(), knows);
         HBox.setHgrow(right, Priority.ALWAYS);
 
         HBox columns = new HBox(14, chat, right);
@@ -233,6 +233,73 @@ public final class AssistantView implements View {
                 : "No key is stored, so I am answering from the preset rules built into this copy."));
     }
 
+
+    /** The actions Lisa may take, with the gate in plain sight: a sensitive call asks first. */
+    private Card toolsCard() {
+        Card card = new Card(T.t("ACTIONS LISA CAN TAKE")).withAccentBar();
+        Label note = new Label(T.t("RYXO performs these itself; none of them is a shell command. "
+                + "A sensitive action shows its exact arguments and waits for your yes, and a refusal is reported as a refusal."));
+        note.getStyleClass().add("metric-note");
+        note.setWrapText(true);
+
+        ComboBox<String> picker = new ComboBox<>();
+        for (com.dsx.ai.tools.RyxoTool t : shell.tools().all()) {
+            picker.getItems().add(t.id() + "  [" + t.sensitivity() + "]");
+        }
+        picker.setPromptText(T.t("Choose an action"));
+        picker.setMaxWidth(Double.MAX_VALUE);
+
+        Label argsLbl = new Label(T.t("ARGUMENTS"));
+        argsLbl.getStyleClass().add("eyebrow");
+        TextField argsField = new TextField();
+        argsField.setPromptText(T.t("page = settings"));
+        Label result = new Label();
+        result.getStyleClass().add("metric-note");
+        result.setWrapText(true);
+
+        Button run = new Button(T.t("Run action"));
+        run.getStyleClass().add("primary-button");
+        run.setOnAction(e -> {
+            String picked = picker.getValue();
+            if (picked == null) {
+                result.setText(T.t("Pick an action first."));
+                return;
+            }
+            String id = picked.split("  \\[")[0].trim();
+            com.dsx.ai.tools.ToolRegistry.Result r = shell.tools().execute(id, parseArgs(argsField.getText()), this::confirmTool);
+            result.setText((r.refused ? T.t("Refused") + ": " : r.ran ? T.t("Done") + ": " : T.t("Not run") + ": ") + r.message);
+        });
+
+        VBox box = new VBox(6, note, picker, argsLbl, argsField, run, result);
+        card.setBody(box);
+        return card;
+    }
+
+    /** key = value pairs, separated by commas, semicolons or spaces. */
+    private static java.util.Map<String, Object> parseArgs(String text) {
+        java.util.Map<String, Object> args = new java.util.LinkedHashMap<>();
+        if (text == null) return args;
+        for (String part : text.split("[,;]|\\s{2,}")) {
+            String p = part.trim();
+            if (p.isEmpty()) continue;
+            int eq = p.indexOf('=');
+            if (eq <= 0) { args.put(p, "true"); continue; }
+            args.put(p.substring(0, eq).trim(), p.substring(eq + 1).trim());
+        }
+        return args;
+    }
+
+    /** The confirmation the gate needs, with the arguments spelled out. */
+    private boolean confirmTool(com.dsx.ai.tools.RyxoTool tool, java.util.Map<String, Object> args) {
+        Alert a = new Alert(Alert.AlertType.CONFIRMATION);
+        a.setTitle(T.t("Confirm action"));
+        a.setHeaderText(tool.id() + " is marked " + tool.sensitivity());
+        a.setContentText(tool.description() + "\n\n" + T.t("Arguments") + ": " + args);
+        ButtonType yes = new ButtonType(T.t("Run it"), ButtonBar.ButtonData.YES);
+        ButtonType no = new ButtonType(T.t("Cancel"), ButtonBar.ButtonData.CANCEL_CLOSE);
+        a.getButtonTypes().setAll(no, yes);
+        return a.showAndWait().filter(b -> b == yes).isPresent();
+    }
 
     /** Lisa: her two greetings, the six voices, spoken replies, the wake phrase and the real capability line. */
     private Card voiceCard() {
