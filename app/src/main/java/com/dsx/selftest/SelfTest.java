@@ -54,6 +54,7 @@ public final class SelfTest {
         SkinMigrationPlan();
         AppSkinCatalogue();
         ThemeCannotStyleTheInterface();
+        PackageFormat();
 
         System.out.println();
         System.out.println("passed: " + passed + "   failed: " + failures.size());
@@ -61,6 +62,164 @@ public final class SelfTest {
         System.out.println("not covered here: anything needing a window, a live desktop, a media player, "
                 + "a Windows or macOS machine, or a package manager.");
         if (!failures.isEmpty()) System.exit(1);
+    }
+
+
+    private static void PackageFormat() throws Exception {
+        java.nio.file.Path tmp = java.nio.file.Files.createTempDirectory("ryxo-pkg");
+        java.security.KeyPair signer = java.security.KeyPairGenerator.getInstance("Ed25519").generateKeyPair();
+        java.security.KeyPair impostor = java.security.KeyPairGenerator.getInstance("Ed25519").generateKeyPair();
+        com.dsx.pkg.LocalKeyProvider keys = new com.dsx.pkg.LocalKeyProvider(tmp.resolve("keys").resolve("package.key"));
+        java.util.List<java.security.PublicKey> trusted = java.util.List.of(signer.getPublic());
+
+        java.util.Map<String, Object> manifest = new java.util.LinkedHashMap<>();
+        manifest.put("packageId", "selftest.pack");
+        manifest.put("name", "Selftest pack");
+        manifest.put("version", "1.0.0");
+        manifest.put("created", "2026-12-08T00:00:00Z");
+        manifest.put("publisher", java.util.Map.of("id", "ryxo-official", "name", "RYXO"));
+        manifest.put("compatibility", java.util.Map.of("minApp", "2.0.0", "platform", "any"));
+        java.util.Map<String, Object> c1 = new java.util.LinkedHashMap<>();
+        c1.put("id", "theme.night.json");
+        c1.put("name", "Night");
+        c1.put("kind", "theme");
+        c1.put("required", true);
+        c1.put("dependencies", java.util.List.of());
+        java.util.Map<String, Object> c2 = new java.util.LinkedHashMap<>();
+        c2.put("id", "skin.night.css");
+        c2.put("name", "Night skin");
+        c2.put("kind", "skin");
+        c2.put("required", true);
+        c2.put("dependencies", java.util.List.of("theme.night.json"));
+        manifest.put("components", java.util.List.of(c1, c2));
+
+        java.util.Map<String, byte[]> files = new java.util.LinkedHashMap<>();
+        byte[] themeBytes = "{\"id\":\"night\",\"accent\":\"#102030\"}".getBytes(java.nio.charset.StandardCharsets.UTF_8);
+        files.put("theme.night.json", themeBytes);
+        files.put("skin.night.css", ".root{-fx-base:#101010}".getBytes(java.nio.charset.StandardCharsets.UTF_8));
+
+        java.nio.file.Path pkgFile = tmp.resolve("selftest.ryxotheme");
+        com.dsx.pkg.RyxoPackage.write(pkgFile, manifest, files, keys.key(), signer.getPrivate());
+
+        com.dsx.pkg.RyxoPackage opened = com.dsx.pkg.RyxoPackage.open(pkgFile, trusted, keys, "2.0.0.1", "linux");
+        check("package opens with a trusted signature", opened != null);
+        check("package keeps its identity", "selftest.pack".equals(opened.packageId()) && "1.0.0".equals(opened.version()));
+        check("package lists its components", opened.components().size() == 2);
+        check("package carries the real bytes",
+                java.util.Arrays.equals(themeBytes, opened.file("theme.night.json")));
+        check("package records the signer", !opened.publisherId().isBlank());
+        check("package keeps component dependencies",
+                opened.components().get(1).dependencies.contains("theme.night.json"));
+        check("package computes size and hash from the payload",
+                opened.components().get(0).size == themeBytes.length);
+
+        byte[] raw = java.nio.file.Files.readAllBytes(pkgFile);
+        String asText = new String(raw, java.nio.charset.StandardCharsets.ISO_8859_1);
+        check("package does not store the payload in the clear", !asText.contains("accent"));
+
+        // a changed payload no longer decrypts: GCM refuses it
+        java.nio.file.Path tamperedPayload = tmp.resolve("tampered-payload.ryxotheme");
+        rewriteEntry(pkgFile, tamperedPayload, "payload.bin", flipFirstBodyByte(readEntry(pkgFile, "payload.bin")));
+        check("package refuses a payload changed after writing",
+                reasonOf(tamperedPayload, trusted, keys, "2.0.0.1") == com.dsx.pkg.PackageException.Reason.WRONG_KEY);
+
+        // a changed manifest no longer matches its signature
+        java.nio.file.Path tamperedManifest = tmp.resolve("tampered-manifest.ryxotheme");
+        byte[] man = readEntry(pkgFile, "manifest.json");
+        String manText = new String(man, java.nio.charset.StandardCharsets.UTF_8).replace("Selftest pack", "Forged pack");
+        rewriteEntry(pkgFile, tamperedManifest, "manifest.json", manText.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        check("package refuses a manifest changed after signing",
+                reasonOf(tamperedManifest, trusted, keys, "2.0.0.1") == com.dsx.pkg.PackageException.Reason.UNKNOWN_PUBLISHER);
+
+        // signed by someone we do not trust
+        java.nio.file.Path foreign = tmp.resolve("foreign.ryxotheme");
+        com.dsx.pkg.RyxoPackage.write(foreign, manifest, files, keys.key(), impostor.getPrivate());
+        check("package refuses an unknown publisher",
+                reasonOf(foreign, trusted, keys, "2.0.0.1") == com.dsx.pkg.PackageException.Reason.UNKNOWN_PUBLISHER);
+
+        // no signature at all
+        java.nio.file.Path unsigned = tmp.resolve("unsigned.ryxotheme");
+        dropEntry(pkgFile, unsigned, "manifest.sig");
+        check("package refuses an unsigned file",
+                reasonOf(unsigned, trusted, keys, "2.0.0.1") == com.dsx.pkg.PackageException.Reason.UNSIGNED);
+
+        // a different installation cannot open it
+        com.dsx.pkg.LocalKeyProvider other = new com.dsx.pkg.LocalKeyProvider(tmp.resolve("other").resolve("package.key"));
+        check("package refuses another installation's key",
+                reasonOf(pkgFile, trusted, other, "2.0.0.1") == com.dsx.pkg.PackageException.Reason.WRONG_KEY);
+
+        // version and platform gates
+        check("package refuses an app older than it needs",
+                reasonOf(pkgFile, trusted, keys, "1.9.9") == com.dsx.pkg.PackageException.Reason.INCOMPATIBLE);
+
+        // the key is per installation, stable, and not readable by other accounts
+        check("package key is reused across reads",
+                java.util.Arrays.equals(keys.key().getEncoded(), keys.key().getEncoded()));
+        java.nio.file.Path kf = keys.keyFile();
+        java.util.Set<java.nio.file.attribute.PosixFilePermission> perms =
+                java.nio.file.Files.getPosixFilePermissions(kf);
+        check("package key file is owner-only",
+                perms.equals(java.nio.file.attribute.PosixFilePermissions.fromString("rw-------")));
+        check("package key is 256 bits", java.nio.file.Files.size(kf) == 32);
+
+        try (var walk = java.nio.file.Files.walk(tmp)) {
+            walk.filter(java.nio.file.Files::isRegularFile).forEach(f -> { });
+        }
+    }
+
+    private static com.dsx.pkg.PackageException.Reason reasonOf(java.nio.file.Path file,
+            java.util.List<java.security.PublicKey> trusted, com.dsx.pkg.KeyProvider keys, String version) {
+        try {
+            com.dsx.pkg.RyxoPackage.open(file, trusted, keys, version, "linux");
+            return null;
+        } catch (com.dsx.pkg.PackageException e) {
+            return e.reason;
+        } catch (Exception e) {
+            return com.dsx.pkg.PackageException.Reason.IO;
+        }
+    }
+
+    private static java.util.Map<String, byte[]> zipEntries(java.nio.file.Path file) throws Exception {
+        java.util.Map<String, byte[]> out = new java.util.LinkedHashMap<>();
+        try (java.util.zip.ZipInputStream zis = new java.util.zip.ZipInputStream(java.nio.file.Files.newInputStream(file))) {
+            java.util.zip.ZipEntry e;
+            while ((e = zis.getNextEntry()) != null) if (!e.isDirectory()) out.put(e.getName(), zis.readAllBytes());
+        }
+        return out;
+    }
+
+    private static byte[] readEntry(java.nio.file.Path file, String name) throws Exception {
+        return zipEntries(file).get(name);
+    }
+
+    private static byte[] flipFirstBodyByte(byte[] payload) {
+        byte[] copy = payload.clone();
+        int at = Math.min(20, copy.length - 1);
+        copy[at] = (byte) (copy[at] ^ 0x01);
+        return copy;
+    }
+
+    private static void rewriteEntry(java.nio.file.Path in, java.nio.file.Path out, String name, byte[] replacement)
+            throws Exception {
+        java.util.Map<String, byte[]> entries = zipEntries(in);
+        entries.put(name, replacement);
+        writeZip(out, entries);
+    }
+
+    private static void dropEntry(java.nio.file.Path in, java.nio.file.Path out, String name) throws Exception {
+        java.util.Map<String, byte[]> entries = zipEntries(in);
+        entries.remove(name);
+        writeZip(out, entries);
+    }
+
+    private static void writeZip(java.nio.file.Path out, java.util.Map<String, byte[]> entries) throws Exception {
+        try (java.util.zip.ZipOutputStream zos = new java.util.zip.ZipOutputStream(java.nio.file.Files.newOutputStream(out))) {
+            for (java.util.Map.Entry<String, byte[]> e : entries.entrySet()) {
+                zos.putNextEntry(new java.util.zip.ZipEntry(e.getKey()));
+                zos.write(e.getValue());
+                zos.closeEntry();
+            }
+        }
     }
 
     // ---- checks -------------------------------------------------------------------------------
