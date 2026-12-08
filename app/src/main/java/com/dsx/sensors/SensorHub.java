@@ -44,7 +44,6 @@ public final class SensorHub {
         p.add(new HwmonProvider());
         p.add(new NvmlProvider());
         p.add(new LibreHardwareMonitorProvider());
-        p.add(new FrameSourceProvider());
         p.add(new PresentMonProvider());
         return new SensorHub(p);
     }
@@ -100,7 +99,7 @@ public final class SensorHub {
     private static List<String> candidatesFor(Metric.Group group) {
         switch (group) {
             case GPU: return List.of("nvml", "librehardwaremonitor", "hwmon");
-            case FRAME: return List.of("framesource");
+            case FRAME: return List.of("presentmon");
             default: return List.of("oshi", "hwmon", "librehardwaremonitor");
         }
     }

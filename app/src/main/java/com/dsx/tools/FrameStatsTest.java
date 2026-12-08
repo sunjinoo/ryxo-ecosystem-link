@@ -104,6 +104,14 @@ public final class FrameStatsTest {
         p.stop();
         List<Reading> after = p.read();
         failures += check("stopping leaves no reading behind", after.isEmpty());
+
+        // ---- the reason the page shows must name the source that is missing, not say the build has none
+        Reading fps = com.dsx.sensors.SensorHub.standard().get("fps.current");
+        failures += check("frame rate is absent rather than zero", !fps.measured && fps.value == 0);
+        failures += check("the reason names PresentMon, the source that would have answered: " + fps.reason,
+                fps.reason.toLowerCase().contains("presentmon"));
+        Reading low = com.dsx.sensors.SensorHub.standard().get("fps.low1");
+        failures += check("the 1% low names the same source", low.reason.toLowerCase().contains("presentmon"));
     }
 
     private static boolean eq(Double got, double want) {
