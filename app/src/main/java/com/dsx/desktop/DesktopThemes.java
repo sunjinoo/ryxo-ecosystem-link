@@ -164,7 +164,9 @@ public final class DesktopThemes {
                     .build(),
             DesktopThemeSpec.builder(11, "Singularity", "التفرد")
                     .category(DesktopThemeSpec.Category.SCI_FI)
-                    .palette("#050508", "#101018", "#8B5CF6", "#22D3EE", "#F0EEFF")
+                    // the violet accent was 4.15:1 on this near-black wallpaper: the rendered gate caught a caption
+                    // drawn in it. Lifted one step along the same hue to 7.9:1, identity unchanged.
+                    .palette("#050508", "#101018", "#A78BFA", "#22D3EE", "#F0EEFF")
                     .clock(DesktopThemeSpec.ClockStyle.REACTOR_RING, "HH:mm")
                     .dock(DesktopThemeSpec.DockStyle.DISCREET_REVEAL)
                     .layout(DesktopThemeSpec.WidgetLayout.CENTER_ORBIT)
