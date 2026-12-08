@@ -26,3 +26,15 @@ went from 1.17:1 to 11.71:1), but the right-hand row is still wider than the pan
 edge is off-window. The row is clock plus column; something in the clock's centring box is wider than its 300px face.
 Next step: measure the row's children widths at 1000px and let the clock's box shrink, rather than shrinking the
 column further.
+
+## Second measurement bug, still open: the snapshot is not the scene
+
+The app enforces a minimum window width, so `--size=1000x1200` produced a 1000x1200 image of a scene that is
+actually 1080x1200 (the debug dump prints `BOUNDS window=... width:1080.0`). Rect coordinates are in scene space, so
+every rect near the right edge was sampled from the wrong pixels or from outside the image. Themes 4 and 17 fail on
+the top-right card's caption at x=764 for this reason; the crop of that card shows the caption drawn and legible.
+
+Two changes made: the gate now renders at 1280x1000, and the measurement skips any rect that runs past the captured
+image. Neither cleared themes 4 and 17, so there is a third thing to find, and the next step is precise: render one
+of those themes, crop the image exactly at the failing rect's coordinates, and look at the pixels the gate sampled.
+Do not change any theme's drawing until that crop shows what the gate is actually measuring.

@@ -326,6 +326,9 @@ public final class DesktopExperience extends StackPane {
             }
             case DASHBOARD_SPLIT, ASYMMETRIC, SIDE_RAIL -> {
                 VBox left = new VBox(12, centre(clock));
+                // The clock's box carried a minimum as wide as its face plus padding, so the row could not shrink and
+                // the right-hand column was pushed past the window edge at 1000px, clipping the top card's caption.
+                left.setMinWidth(0);
                 left.setAlignment(Pos.CENTER);
                 VBox.setVgrow(left, Priority.ALWAYS);
                 FlowPane right = column(others);
@@ -387,9 +390,11 @@ public final class DesktopExperience extends StackPane {
                 clockPlate.setMaxWidth(Double.MAX_VALUE);
                 clockPlate.setStyle("-fx-background-color: " + rgba(spec.background, 0.35) + ";");
             }
+                clockPlate.setMinWidth(0);
             shown = clockPlate;
         }
         StackPane pane = new StackPane(shown);
+        pane.setMinWidth(0);
         pane.setAlignment(Pos.CENTER);
         pane.setMinHeight(240);
         return pane;

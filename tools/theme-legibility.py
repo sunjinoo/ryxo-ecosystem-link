@@ -101,6 +101,11 @@ def main():
             x2, y2 = min(width, x + box["w"]), min(height, y + box["h"])
             if x2 - x < 4 or y2 - y < 4:
                 continue
+            # A rect that runs past the captured image is not measured: part of its box is outside the pixels, and a
+            # caption sampled half outside reads as flat ground. That is how a card inside the window but outside a
+            # too-narrow snapshot came back as 1.00:1.
+            if box["x"] + box["w"] > width + 1 or box["y"] + box["h"] > height + 1:
+                continue
             crop = image.crop((x, y, x2, y2))
             pixels = list(crop.getdata())
             values = [luminance(p) for p in pixels]
