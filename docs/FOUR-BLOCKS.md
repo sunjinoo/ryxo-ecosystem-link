@@ -60,8 +60,22 @@ restore points and git history as checkpoints; documented formats in docs/; adap
 scattered through the views.
 
 Missing: an explicit statement of which classes are shared and which are platform-specific, so the Lite/Max/Infinity
-builds cannot drift into duplicate implementations; and the owner's nine verification items, which are not recorded
-anywhere in the repository. Those nine need to come back verbatim before this block can be called done against them.
+builds cannot drift into duplicate implementations.
+
+The owner's nine verification items, received verbatim and to be reported one by one against evidence actually produced:
+
+1. Resource limits are actually applied, not just displayed in Settings.
+2. Resource monitoring reports measured values accurately.
+3. Exported JSON files can be imported successfully.
+4. Invalid JSON files are rejected safely.
+5. Configuration files from supported older versions are handled correctly.
+6. Failed imports preserve the previous working configuration.
+7. Windows customization rollback works as intended.
+8. Existing application functionality remains intact after configuration restoration.
+9. Lite, Max, and Infinity remain compatible with their shared systems.
+
+Item 7 cannot be verified in this environment: it needs real Windows. It is reported as written-against-the-API and
+unverified, never as passed. Every other item is reported only against output from a run here.
 
 ## Order of work
 1. Block 2, because a configuration that cannot be exported safely is the one with real user cost.
