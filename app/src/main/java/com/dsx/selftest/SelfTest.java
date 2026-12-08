@@ -239,6 +239,22 @@ public final class SelfTest {
         check("package reinstall lands the newer content",
                 java.nio.file.Files.readString(data.resolve("themes").resolve("night.json")).contains("\"v\":2"));
 
+        // a theme package can carry its own background, and it lands where the desktop surface looks for it
+        java.util.Map<String, Object> withBg = new java.util.LinkedHashMap<>(manifest);
+        withBg.put("packageId", "selftest.background");
+        java.util.Map<String, Object> bg = new java.util.LinkedHashMap<>();
+        bg.put("id", "gaming-red.jpg"); bg.put("name", "Gaming Red background"); bg.put("kind", "background");
+        bg.put("required", true); bg.put("dependencies", java.util.List.of());
+        withBg.put("components", java.util.List.of(bg));
+        java.util.Map<String, byte[]> bgFiles = new java.util.LinkedHashMap<>();
+        bgFiles.put("gaming-red.jpg", new byte[]{(byte) 0xFF, (byte) 0xD8, (byte) 0xFF, 1, 2, 3});
+        java.nio.file.Path bgPkg = tmp.resolve("background.ryxotheme");
+        com.dsx.pkg.RyxoPackage.write(bgPkg, withBg, bgFiles, keys.key(), signer.getPrivate());
+        java.nio.file.Path data4 = tmp.resolve("data4");
+        com.dsx.pkg.PackageService.install(bgPkg, data4, "2.0.0.1", trusted, keys);
+        check("a packaged background lands where the desktop surface reads it",
+                java.nio.file.Files.isRegularFile(data4.resolve("backgrounds").resolve("gaming-red.jpg")));
+
         // a component id cannot escape its folder
         java.util.Map<String, Object> trav = new java.util.LinkedHashMap<>(manifest);
         trav.put("packageId", "selftest.traversal");

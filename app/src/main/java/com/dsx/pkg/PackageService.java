@@ -26,7 +26,7 @@ import java.util.Set;
 public final class PackageService {
 
     /** Component kinds this build knows how to place on disk. Anything else is a refusal, not a silent skip. */
-    public static final Set<String> INSTALLABLE = Set.of("theme", "language", "asset");
+    public static final Set<String> INSTALLABLE = Set.of("theme", "language", "asset", "background");
 
     public static final class Result {
         public final String packageId, name, version, publisher, publisherFingerprint;
@@ -113,6 +113,7 @@ public final class PackageService {
             case "theme" -> dataRoot.resolve("themes").resolve(safe(c.id));
             case "language" -> dataRoot.resolve("lang").resolve(safe(c.id));
             case "asset" -> dataRoot.resolve("assets").resolve(safe(c.id));
+            case "background" -> dataRoot.resolve("backgrounds").resolve(safe(c.id));
             default -> throw new IllegalStateException(c.kind);
         };
     }
