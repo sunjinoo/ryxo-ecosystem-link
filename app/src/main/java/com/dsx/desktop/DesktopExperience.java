@@ -626,15 +626,34 @@ public final class DesktopExperience extends StackPane {
 
         double imageW = image.getWidth();
         double imageH = image.getHeight();
-        double viewW = imageW / WALLPAPER_CROP;
-        double viewH = imageH / WALLPAPER_CROP;
-        double slackX = (imageW - viewW) / 2;
+        // The crop has to carry the pane's own aspect ratio. The view stretches the viewport to fill the pane
+        // (preserveRatio is off so there is never a letterbox), so a crop of a different shape would be
+        // stretched non-uniformly and every scene would look squashed or widened.
+        double paneW = Math.max(1, own.getWidth());
+        double paneH = Math.max(1, own.getHeight());
+        double aspect = paneW / paneH;
+        double maxW = imageW / WALLPAPER_CROP;
+        double maxH = imageH / WALLPAPER_CROP;
+        double viewW;
+        double viewH;
+        if (maxW / maxH > aspect) {
+            viewH = maxH;
+            viewW = viewH * aspect;
+        } else {
+            viewW = maxW;
+            viewH = viewW / aspect;
+        }
+        double slackX = Math.max(0, (imageW - viewW) / 2);
+        double slackY = Math.max(0, (imageH - viewH) / 2);
 
         double dx = (clockBounds.getMinX() + clockBounds.getWidth() / 2) - (own.getMinX() + own.getWidth() / 2);
+        double dy = (clockBounds.getMinY() + clockBounds.getHeight() / 2) - (own.getMinY() + own.getHeight() / 2);
         // slide the visible window in the image, in window pixels, then map to source pixels
         double shiftWin = Math.max(-slackX, Math.min(slackX, -dx * 0.9));
+        double shiftWinY = Math.max(-slackY, Math.min(slackY, -dy * 0.35));
         double srcX = slackX - shiftWin;
-        wallpaperView.setViewport(new javafx.geometry.Rectangle2D(srcX, (imageH - viewH) / 2, viewW, viewH));
+        double srcY = slackY - shiftWinY;
+        wallpaperView.setViewport(new javafx.geometry.Rectangle2D(srcX, srcY, viewW, viewH));
         if (Boolean.getBoolean("dsx.debug.wall")) {
             System.out.println("WALLDBG dx=" + dx + " shiftWin=" + shiftWin + " srcX=" + srcX
                     + " view=" + viewW + "x" + viewH);

@@ -78,6 +78,16 @@ def blend_lighter(base, layer):
     return chops.add(base, layer)
 
 
+
+def feathered_polygon(img, pts, color, blur=9):
+    """Fill a polygon with a soft edge, so a terrain layer meets the one behind it instead of cutting it."""
+    mask = Image.new("L", img.size, 0)
+    ImageDraw.Draw(mask).polygon(pts, fill=255)
+    if blur:
+        mask = mask.filter(ImageFilter.GaussianBlur(blur))
+    return Image.composite(Image.new("RGB", img.size, color), img, mask)
+
+
 def vignette(img, strength=0.55):
     w, h = img.size
     mask = Image.new("L", (w, h), 0)
@@ -1534,7 +1544,8 @@ def scene_ocean_depth(size, p, rnd):
         x += rnd.randint(int(w * 0.05), int(w * 0.12))
         pts.append((x, base - rnd.randint(0, int(h * 0.12))))
     pts += [(w, h)]
-    g.polygon(pts, fill=shade(bg, 0.45))
+    img = feathered_polygon(img, pts, shade(bg, 0.45), blur=max(6, h // 110))
+    g = ImageDraw.Draw(img)
     img = blend_lighter(img, radial_glow(size, (int(w * 0.35), int(h * 0.05)), int(w * 0.55), alt, 0.22))
     for i in range(700):
         x, y = rnd.randint(0, w), rnd.randint(0, h)
@@ -1559,7 +1570,8 @@ def scene_mountain_dawn(size, p, rnd):
             pts.append((x, base - rnd.randint(0, int(h * (0.20 - 0.04 * layer)))))
         pts += [(w, h)]
         col = mix(mix(bg, panel, 0.7), bg, 0.15 * (3 - layer))
-        g.polygon(pts, fill=col)
+        img = feathered_polygon(img, pts, col, blur=max(4, h // 160))
+        g = ImageDraw.Draw(img)
     for i in range(300):
         x, y = rnd.randint(0, w), rnd.randint(0, int(h * 0.55))
         g.point((x, y), fill=mix(bg, text, rnd.random() * 0.10))
@@ -1578,12 +1590,19 @@ def scene_desert_mirage(size, p, rnd):
         amp = rnd.randint(int(h * 0.03), int(h * 0.08))
         pts = [(x, y + int(amp * __import__("math").sin(x / float(w) * 3.1 + i))) for x in range(0, w, 12)]
         pts += [(w, h), (0, h)]
-        g.polygon(pts, fill=mix(bg, alt, 0.10 + 0.10 * i))
+        img = feathered_polygon(img, pts, mix(bg, alt, 0.10 + 0.10 * i), blur=max(6, h // 90))
+        g = ImageDraw.Draw(img)
     img = img.filter(ImageFilter.GaussianBlur(1.4))
+    # shimmer sits near the horizon and fades out, so it never reads as a band across the dunes
+    shimmer = Image.new("RGB", size, (0, 0, 0))
+    sg = ImageDraw.Draw(shimmer)
+    for i in range(9):
+        y = int(h * (0.505 + 0.006 * i))
+        x0 = rnd.randint(0, int(w * 0.35))
+        x1 = x0 + rnd.randint(int(w * 0.2), int(w * 0.6))
+        sg.line([(x0, y), (x1, y)], fill=mix(bg, text, 0.10 + 0.05 * rnd.random()), width=1)
+    img = blend_lighter(img, shimmer.filter(ImageFilter.GaussianBlur(3)))
     g = ImageDraw.Draw(img)
-    for i in range(24):
-        y = int(h * (0.50 + 0.02 * i))
-        g.line([(0, y), (w, y)], fill=mix(bg, text, 0.05 + 0.02 * rnd.random()), width=rnd.choice([1, 2]))
     return img
 
 
@@ -1615,10 +1634,13 @@ def scene_tropical_escape(size, p, rnd):
     img = vertical_gradient(size, mix(accent, text, 0.45), mix(panel, accent, 0.35))
     g = ImageDraw.Draw(img)
     sea = int(h * 0.62)
-    g.rectangle([0, sea, w, h], fill=mix(bg, panel, 0.45))
+    img = feathered_polygon(img, [(0, sea), (w, sea), (w, h), (0, h)], mix(bg, panel, 0.45), blur=max(6, h // 90))
+    g = ImageDraw.Draw(img)
     for i in range(18):
         y = sea + int((h - sea) * (i / 18.0) ** 1.4)
-        g.line([(0, y), (w, y)], fill=mix(panel, text, 0.10 + 0.02 * i), width=rnd.choice([1, 2]))
+        x0 = rnd.randint(0, int(w * 0.4))
+        x1 = x0 + rnd.randint(int(w * 0.25), int(w * 0.7))
+        g.line([(x0, y), (x1, y)], fill=mix(panel, text, 0.10 + 0.02 * i), width=1)
     img = blend_lighter(img, radial_glow(size, (int(w * 0.72), int(h * 0.28)), int(w * 0.28), text, 0.35))
     for i in range(3):
         bx = int(w * (0.12 + 0.30 * i)) + rnd.randint(-40, 40)
@@ -1691,7 +1713,8 @@ def scene_winter_cabin(size, p, rnd):
     ground = int(h * 0.66)
     pts = [(0, h)] + [(x, ground - int(h * 0.05 * __import__("math").sin(x / float(w) * 4.2)))
                       for x in range(0, w, 16)] + [(w, h)]
-    g.polygon(pts, fill=mix(bg, text, 0.30))
+    img = feathered_polygon(img, pts, mix(bg, text, 0.30), blur=max(5, h // 140))
+    g = ImageDraw.Draw(img)
     cx = int(w * 0.66)
     cw, ch = int(w * 0.16), int(h * 0.20)
     base = ground - int(h * 0.02)
