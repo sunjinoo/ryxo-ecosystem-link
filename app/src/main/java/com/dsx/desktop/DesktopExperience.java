@@ -11,6 +11,7 @@ import javafx.application.Platform;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
+import javafx.scene.Parent;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextArea;
@@ -80,6 +81,7 @@ public final class DesktopExperience extends StackPane {
     private boolean lightTheme;
     private String ink;
     private String softInk;
+    private String cardInk;
     /** Mean brightness of the wallpaper's middle, where the clock and most cards sit. -1 until it is measured. */
     private double wallpaperLuma = -1;
     private SpectrumView spectrum;
@@ -128,6 +130,9 @@ public final class DesktopExperience extends StackPane {
         lightTheme = baseLuma > 0.52;
         ink = lightTheme ? shadeHex(spec.background, 0.60) : spec.text;
         softInk = lightTheme ? shadeHex(spec.background, 0.80) : spec.text;
+        // body text that sits on a card, not on the wallpaper: on a light theme the card is white, so text mixed
+        // from the background washes out. A dark shade of the same hue keeps the theme and stays readable.
+        cardInk = lightTheme ? shadeHex(spec.background, 0.30) : spec.text;
 
         int faceSize = switch (spec.layout) {
             case CENTER_ORBIT, RING_AROUND_CLOCK, DASHBOARD_SPLIT, TWO_PANEL, ASYMMETRIC -> 300;
@@ -269,7 +274,8 @@ public final class DesktopExperience extends StackPane {
     private boolean busyWallpaper() {
         return switch (spec.scene) {
             case TELEMETRY_WALL, DIAGNOSTIC_WALL, GLITCH_BANDS, SCHEMATIC, GRID_FLOOR, NETWORK_NODES,
-                 CIRCUIT_TRACES, GEOMETRIC_LINES, SPEED_LINES, PIXEL_ART, CITY_NEON_DENSE, ARENA_STAGE, LAB_GRID -> true;
+                 CIRCUIT_TRACES, GEOMETRIC_LINES, SPEED_LINES, PIXEL_ART, CITY_NEON_DENSE, ARENA_STAGE, LAB_GRID,
+                 GEOMETRIC_RINGS, CRYSTAL, GLASS_LAYERS, GLASS_PRISM -> true;
             default -> false;
         };
     }
@@ -284,6 +290,26 @@ public final class DesktopExperience extends StackPane {
     // ------------------------------------------------------------------ widgets
 
     private Node tile(DesktopThemeSpec.Widget w) {
+        Node node = tileBody(w);
+        applyCardInk(node);
+        return node;
+    }
+
+    /**
+     * Every card body label on a light theme gets the dark card ink: this is the class of cards, not one widget.
+     * Runs after the card is built so the TASKS/CALENDAR/NOTES bodies are covered without touching the caption.
+     */
+    private void applyCardInk(Node node) {
+        if (!lightTheme) return;
+        if (node instanceof Label l && l.getStyleClass().contains("metric-note")) {
+            l.setStyle(l.getStyle() + " -fx-text-fill: " + rgba(cardInk, 0.94) + ";");
+        }
+        if (node instanceof Parent p) {
+            for (Node child : p.getChildrenUnmodifiable()) applyCardInk(child);
+        }
+    }
+
+    private Node tileBody(DesktopThemeSpec.Widget w) {
         VBox box = new VBox(6);
         box.getStyleClass().add("desktop-widget");
         // on a light theme a card mixed from the background disappears into the wallpaper, so it is a white panel
@@ -318,10 +344,10 @@ public final class DesktopExperience extends StackPane {
             }
             case NOTES -> {
                 TextArea notes = new TextArea(ctx.settings.getString("desktop.notes", ""));
-                notes.setStyle("-fx-control-inner-background: " + (lightTheme ? rgba(spec.text, 0.98) : rgba(spec.panel, 0.35)) + ";"
-                        + "-fx-text-fill: " + ink + "; -fx-highlight-fill: " + rgba(spec.accent, 0.35) + ";"
-                        + "-fx-background-color: " + (lightTheme ? rgba(spec.text, 0.98) : "transparent") + ";"
-                        + "-fx-border-color: " + rgba(spec.background, 0.18) + "; -fx-border-radius: 6;");
+                notes.setStyle("-fx-control-inner-background: " + (lightTheme ? "#FFFFFF" : rgba(spec.panel, 0.35)) + ";"
+                        + "-fx-text-fill: " + (lightTheme ? cardInk : ink) + "; -fx-highlight-fill: " + rgba(spec.accent, 0.35) + ";"
+                        + "-fx-background-color: " + (lightTheme ? "#FFFFFF" : "transparent") + ";"
+                        + "-fx-border-color: " + (lightTheme ? rgba(cardInk, 0.28) : rgba(spec.background, 0.18)) + "; -fx-border-radius: 6;");
                 notes.setPrefRowCount(3);
                 notes.setWrapText(true);
                 notes.focusedProperty().addListener((o, was, is) -> {
@@ -337,21 +363,23 @@ public final class DesktopExperience extends StackPane {
                 VBox list = new VBox(4);
                 TextField add = new TextField();
                 add.setPromptText(T.t("Add a task"));
-                add.setStyle("-fx-control-inner-background: " + (lightTheme ? rgba(spec.text, 0.98) : rgba(spec.panel, 0.35)) + ";"
-                        + "-fx-text-fill: " + ink + "; -fx-prompt-text-fill: " + rgba(softInk, 0.75) + ";"
-                        + "-fx-background-color: " + (lightTheme ? rgba(spec.text, 0.98) : rgba(spec.panel, 0.35)) + ";"
-                        + "-fx-border-color: " + rgba(spec.background, 0.20) + "; -fx-border-radius: 6;");
+                add.setStyle("-fx-control-inner-background: " + (lightTheme ? "#FFFFFF" : rgba(spec.panel, 0.35)) + ";"
+                        + "-fx-text-fill: " + (lightTheme ? cardInk : ink) + "; -fx-prompt-text-fill: " + rgba(cardInk, 0.55) + ";"
+                        + "-fx-background-color: " + (lightTheme ? "#FFFFFF" : rgba(spec.panel, 0.35)) + ";"
+                        + "-fx-border-color: " + (lightTheme ? rgba(cardInk, 0.30) : rgba(spec.background, 0.20)) + "; -fx-border-radius: 6;");
                 Runnable refresh = () -> {
                     list.getChildren().clear();
                     for (String task : tasks()) {
                         Label l = new Label("- " + task);
                         l.setWrapText(true);
                         l.getStyleClass().add("metric-note");
+                        if (lightTheme) l.setStyle("-fx-text-fill: " + rgba(cardInk, 0.94) + ";");
                         list.getChildren().add(l);
                     }
                     if (list.getChildren().isEmpty()) {
                         Label none = new Label(T.t("No tasks yet."));
                         none.getStyleClass().add("metric-note");
+                        if (lightTheme) none.setStyle("-fx-text-fill: " + rgba(cardInk, 0.94) + ";");
                         list.getChildren().add(none);
                     }
                 };

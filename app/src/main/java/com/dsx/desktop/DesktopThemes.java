@@ -3011,6 +3011,156 @@ public final class DesktopThemes {
                     .description("""
                     Create an elegant timeless desktop with traditional typography, balanced spacing, and restrained decoration. Use cream, charcoal, and muted gold. Include a classic clock, calendar, tasks, and minimal dock.
                     """)
+                    .build(),
+            DesktopThemeSpec.builder(201, "Fluid Motion", "الحركة السائلة")
+                    .category(DesktopThemeSpec.Category.OTHER)
+                    .palette("#060B1E", "#0C1530", "#4F7BFF", "#8B5CF6", "#EAF0FF")
+                    .clock(DesktopThemeSpec.ClockStyle.NORDIC_SIMPLE, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.FLOATING_GLASS_METAL)
+                    .layout(DesktopThemeSpec.WidgetLayout.TWO_PANEL)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.WEATHER, DesktopThemeSpec.Widget.CALENDAR)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.MIST_WAVE)
+                    .motion(DesktopThemeSpec.Motion.CALM)
+                    .scene(DesktopThemeSpec.Scene.SOFT_SHAPES, 20111)
+                    .fonts("sans", "sans")
+                    .description("""
+                    Create an abstract desktop with flowing liquid shapes and smooth color transitions. Use blue, violet, and cyan. Include floating clock, weather, and calendar widgets that complement the background.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(202, "Color Theory", "نظرية الألوان")
+                    .category(DesktopThemeSpec.Category.OTHER)
+                    .palette("#101014", "#1A1A20", "#FF4D4D", "#2D6BFF", "#F5F5F7")
+                    .clock(DesktopThemeSpec.ClockStyle.GRID_STRICT, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.PRODUCTIVITY_COMPACT)
+                    .layout(DesktopThemeSpec.WidgetLayout.GRID_PANELS)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.TASKS, DesktopThemeSpec.Widget.CALENDAR)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.EQUALIZER_BARS)
+                    .motion(DesktopThemeSpec.Motion.STATIC)
+                    .scene(DesktopThemeSpec.Scene.GEOMETRIC_PANELS, 20202)
+                    .fonts("sans", "sans")
+                    .description("""
+                    Build a visually structured desktop inspired by professional color theory. Use balanced complementary color blocks and clean geometric panels. Include clock, tasks, calendar, and a customizable information dock.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(203, "Abstract Dimension", "البعد التجريدي")
+                    .category(DesktopThemeSpec.Category.OTHER)
+                    .palette("#080C1A", "#121A30", "#FF7A3D", "#6C5CE7", "#EDEFFF")
+                    .clock(DesktopThemeSpec.ClockStyle.SPHERE_HOLO, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.SUBTLE_FLOAT)
+                    .layout(DesktopThemeSpec.WidgetLayout.RING_AROUND_CLOCK)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.WEATHER, DesktopThemeSpec.Widget.CPU)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.CRYSTAL_STRUCTURE)
+                    .motion(DesktopThemeSpec.Motion.CALM)
+                    .scene(DesktopThemeSpec.Scene.GLASS_LAYERS, 20313)
+                    .fonts("serif", "sans")
+                    .description("""
+                    Design a three-dimensional abstract environment with layered geometric objects and atmospheric shadows. Use deep blue, orange, and muted purple. Include a large clock and modular widgets.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(204, "Liquid Spectrum", "الطيف السائل")
+                    .category(DesktopThemeSpec.Category.OTHER)
+                    .palette("#0B0616", "#161028", "#22D3EE", "#F472B6", "#F8F5FF")
+                    .clock(DesktopThemeSpec.ClockStyle.PRISM_SPLIT, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.BRIGHT_TRANSLUCENT)
+                    .layout(DesktopThemeSpec.WidgetLayout.ASYMMETRIC)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.WEATHER, DesktopThemeSpec.Widget.TASKS)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.SPATIAL_WAVE)
+                    .motion(DesktopThemeSpec.Motion.STANDARD)
+                    .scene(DesktopThemeSpec.Scene.GLASS_PRISM, 20404)
+                    .fonts("sans", "sans")
+                    .description("""
+                    Create a vibrant fluid-gradient desktop with flowing color transitions and organic shapes. Use cyan, pink, violet, and blue. Include translucent panels for time, weather, and tasks.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(205, "Geometric Pulse", "النبض الهندسي")
+                    .category(DesktopThemeSpec.Category.OTHER)
+                    .palette("#0A0A0A", "#151515", "#FF6A00", "#F5F5F5", "#FFFFFF")
+                    .clock(DesktopThemeSpec.ClockStyle.TYPO_PRECISE, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.MINIMAL_LINE)
+                    .layout(DesktopThemeSpec.WidgetLayout.EDGE_PANELS)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.CALENDAR, DesktopThemeSpec.Widget.TASKS)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.THIN_LINE)
+                    .motion(DesktopThemeSpec.Motion.QUICK)
+                    .scene(DesktopThemeSpec.Scene.GEOMETRIC_LINES, 20505)
+                    .fonts("mono", "sans")
+                    .description("""
+                    Build a geometric desktop with bold shapes, structured lines, and rhythm-inspired patterns. Use black, white, and electric orange. Include clock, calendar, and clean shortcut panels.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(206, "Chromatic Flow", "التدفق اللوني")
+                    .category(DesktopThemeSpec.Category.OTHER)
+                    .palette("#0A1020", "#141C34", "#5AA9FF", "#A855F7", "#F0F5FF")
+                    .clock(DesktopThemeSpec.ClockStyle.PEARL_SOFT, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.NEARLY_INVISIBLE)
+                    .layout(DesktopThemeSpec.WidgetLayout.TWO_PANEL)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.WEATHER, DesktopThemeSpec.Widget.MEDIA)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.SPATIAL_WAVE)
+                    .motion(DesktopThemeSpec.Motion.STANDARD)
+                    .scene(DesktopThemeSpec.Scene.GEOMETRIC_SOFT, 20616)
+                    .fonts("sans", "sans")
+                    .description("""
+                    Design an abstract environment featuring layered color gradients and smooth visual transitions. Include a large clock, weather, and media controls. Keep the center of the screen visually balanced.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(207, "Fractal Universe", "عالم الفراكتال")
+                    .category(DesktopThemeSpec.Category.OTHER)
+                    .palette("#0A0518", "#160B2C", "#8B5CF6", "#22D3EE", "#EFE9FF")
+                    .clock(DesktopThemeSpec.ClockStyle.PHANTOM_THIN, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.DISCREET_REVEAL)
+                    .layout(DesktopThemeSpec.WidgetLayout.CORNER_CLUSTER)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.CPU, DesktopThemeSpec.Widget.RAM)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.LUMINOUS_PARTICLES)
+                    .motion(DesktopThemeSpec.Motion.CALM)
+                    .scene(DesktopThemeSpec.Scene.GEOMETRIC_RINGS, 20737)
+                    .fonts("mono", "mono")
+                    .description("""
+                    Create a mathematically inspired fractal desktop with detailed repeating patterns and a deep visual atmosphere. Use violet, cyan, and black. Include a minimal clock and organized floating widgets.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(208, "Motion Canvas", "لوحة الحركة")
+                    .category(DesktopThemeSpec.Category.OTHER)
+                    .palette("#101018", "#1A1A26", "#FF8A3D", "#4F7BFF", "#F2F2F7")
+                    .clock(DesktopThemeSpec.ClockStyle.ARCHIVE_PLAIN, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.PILL_SOFT)
+                    .layout(DesktopThemeSpec.WidgetLayout.TOP_BAR_CLUSTER)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.TASKS, DesktopThemeSpec.Widget.CALENDAR)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.SPECTRUM_TRACES)
+                    .motion(DesktopThemeSpec.Motion.STANDARD)
+                    .scene(DesktopThemeSpec.Scene.STUDIO_DARK, 20808)
+                    .fonts("sans", "sans")
+                    .description("""
+                    Build a creative desktop inspired by animated motion-design compositions. Use large abstract shapes, controlled gradients, and layered depth. Include a clock, tasks, and calendar without allowing animation to distract.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(209, "Digital Sculpture", "النحت الرقمي")
+                    .category(DesktopThemeSpec.Category.OTHER)
+                    .palette("#0C0E14", "#171A22", "#C0C8D4", "#5A7BA8", "#F2F5F9")
+                    .clock(DesktopThemeSpec.ClockStyle.CIRCULAR_METALLIC, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.GLASS_REFLECTIVE)
+                    .layout(DesktopThemeSpec.WidgetLayout.DASHBOARD_SPLIT)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.CALENDAR, DesktopThemeSpec.Widget.CPU, DesktopThemeSpec.Widget.STORAGE)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.CRYSTAL_BARS)
+                    .motion(DesktopThemeSpec.Motion.STATIC)
+                    .scene(DesktopThemeSpec.Scene.CRYSTAL, 20909)
+                    .fonts("sans", "serif")
+                    .description("""
+                    Design a desktop with abstract sculptural forms, polished materials, and dramatic lighting. Use silver, black, and muted blue. Include a premium clock, calendar, and compact information cards.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(210, "Infinite Shapes", "الأشكال اللامتناهية")
+                    .category(DesktopThemeSpec.Category.OTHER)
+                    .palette("#080B1A", "#121732", "#22D3EE", "#A855F7", "#EEF3FF")
+                    .clock(DesktopThemeSpec.ClockStyle.VERTICAL_BAND, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.COMPACT_DARK_CRIMSON)
+                    .layout(DesktopThemeSpec.WidgetLayout.LEFT_COLUMN)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.CPU, DesktopThemeSpec.Widget.NETWORK)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.CIRCULAR_RINGS)
+                    .motion(DesktopThemeSpec.Motion.STANDARD)
+                    .scene(DesktopThemeSpec.Scene.NETWORK_NODES, 21010)
+                    .fonts("sans", "sans")
+                    .description("""
+                    Create a modular abstract environment with repeating shapes and layered geometric structures. Use violet, cyan, and dark navy. Include widgets arranged in a balanced composition.
+                    """)
                     .build()
     );
 }
