@@ -284,6 +284,15 @@ public final class SelfTest {
                 com.dsx.theme.Theme.selectorFor("clock").contains(".taskbar-clock"));
         check("file lists are still refused rather than mapped to something else",
                 com.dsx.theme.Theme.selectorFor("files") == null);
+
+        // a part entry produces rules for the desktop surface and never for the application navigation
+        com.dsx.theme.Theme red = com.dsx.theme.Themes.byId("gaming-red");
+        String scoped = red.scopedCss(com.dsx.theme.Theme.selectorFor("taskbar"));
+        check("a taskbar part writes rules for the taskbar", scoped != null && scoped.contains(".taskbar {"));
+        check("a taskbar part writes no rules for the navigation", scoped != null && !scoped.contains(".nav-rail"));
+        String lockScoped = red.scopedCss(com.dsx.theme.Theme.selectorFor("lock-screen"));
+        check("a lock screen part writes rules for the lock screen",
+                lockScoped != null && lockScoped.contains(".lock-screen"));
     }
 
     private static com.dsx.pkg.PackageException.Reason reasonOf(java.nio.file.Path file,
