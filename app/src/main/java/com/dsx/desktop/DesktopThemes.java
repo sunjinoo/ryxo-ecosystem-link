@@ -611,6 +611,306 @@ public final class DesktopThemes {
                     .description("""
                     Create a dramatic eclipse-inspired cyberpunk environment with a luminous circular eclipse against a dark city skyline. Use black, blue, and violet. Include a large clock, compact system gauges, weather, and a minimal shortcut panel.
                     """)
+                    .build(),
+            DesktopThemeSpec.builder(41, "MSI Overdrive", "إم إس آي أوفردرايف")
+                    .category(DesktopThemeSpec.Category.GAMING)
+                    .palette("#08070A", "#141216", "#E11D48", "#F43F5E", "#FFF1F3")
+                    .clock(DesktopThemeSpec.ClockStyle.DASHBOARD_RACING, "HH:mm:ss")
+                    .dock(DesktopThemeSpec.DockStyle.PERFORMANCE_BOLD)
+                    .layout(DesktopThemeSpec.WidgetLayout.DASHBOARD_SPLIT)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.GPU, DesktopThemeSpec.Widget.CPU, DesktopThemeSpec.Widget.RAM, DesktopThemeSpec.Widget.STORAGE, DesktopThemeSpec.Widget.TEMPERATURE)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.MECHANICAL_BARS)
+                    .motion(DesktopThemeSpec.Motion.QUICK)
+                    .scene(DesktopThemeSpec.Scene.METAL_BRUSHED, 4101)
+                    .fonts("sans", "mono")
+                    .description("""
+                    Create a premium gaming desktop inspired by aggressive gaming hardware aesthetics. Use black and deep red with sharp geometric lighting and metallic surfaces. Include GPU, CPU, RAM, storage, and temperature monitoring, plus a gaming shortcut dock and a large performance clock. Do not use official brand logos without permission.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(42, "Razer Venom", "ريزر فينوم")
+                    .category(DesktopThemeSpec.Category.GAMING)
+                    .palette("#05080A", "#0C1210", "#22C55E", "#84CC16", "#F0FFF4")
+                    .clock(DesktopThemeSpec.ClockStyle.TACTICAL_DIGITAL, "HH:mm:ss")
+                    .dock(DesktopThemeSpec.DockStyle.DARK_ELECTRIC)
+                    .layout(DesktopThemeSpec.WidgetLayout.ASYMMETRIC)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.CPU, DesktopThemeSpec.Widget.GPU, DesktopThemeSpec.Widget.RAM, DesktopThemeSpec.Widget.MEDIA, DesktopThemeSpec.Widget.NETWORK)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.GREEN_FLOW)
+                    .motion(DesktopThemeSpec.Motion.STANDARD)
+                    .scene(DesktopThemeSpec.Scene.CIRCUIT_TRACES, 4202)
+                    .fonts("mono", "sans")
+                    .description("""
+                    Develop a green-and-black gaming identity with angular surfaces, illuminated borders, and a dark gaming atmosphere. Include system monitoring, a media controller, shortcuts, and a performance dashboard. Avoid relying on green recoloring alone; create a distinctive composition and visual language.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(43, "ROG Dominion", "آر أو جي دومينيون")
+                    .category(DesktopThemeSpec.Category.GAMING)
+                    .palette("#0A0806", "#171310", "#F97316", "#EF4444", "#FFF7ED")
+                    .clock(DesktopThemeSpec.ClockStyle.SEGMENTED_LAYERED, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.HEAVY_RECTANGULAR)
+                    .layout(DesktopThemeSpec.WidgetLayout.TOP_BAR_CLUSTER)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.CPU, DesktopThemeSpec.Widget.GPU, DesktopThemeSpec.Widget.RAM, DesktopThemeSpec.Widget.STORAGE, DesktopThemeSpec.Widget.TASKS)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.TELEMETRY_BARS)
+                    .motion(DesktopThemeSpec.Motion.STANDARD)
+                    .scene(DesktopThemeSpec.Scene.GEOMETRIC_PANELS, 4303)
+                    .fonts("sans", "mono")
+                    .description("""
+                    Create a high-performance gaming command center with bold angular panels, dark metallic textures, and red-orange lighting. Include system statistics, gaming shortcuts, clock, and a compact task panel. The design should feel powerful and organized.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(44, "Phantom Strike", "الضربة الشبحية")
+                    .category(DesktopThemeSpec.Category.GAMING)
+                    .palette("#050B1A", "#0C1730", "#3B82F6", "#60A5FA", "#EAF2FF")
+                    .clock(DesktopThemeSpec.ClockStyle.FLIGHT_STATUS, "HH:mm:ss")
+                    .dock(DesktopThemeSpec.DockStyle.OPERATIONS_COMPACT)
+                    .layout(DesktopThemeSpec.WidgetLayout.GRID_PANELS)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.CPU, DesktopThemeSpec.Widget.GPU, DesktopThemeSpec.Widget.RAM, DesktopThemeSpec.Widget.NETWORK, DesktopThemeSpec.Widget.STORAGE)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.TACTICAL_TRACE)
+                    .motion(DesktopThemeSpec.Motion.STANDARD)
+                    .scene(DesktopThemeSpec.Scene.GRID_FLOOR, 4404)
+                    .fonts("mono", "mono")
+                    .description("""
+                    Build a tactical gaming desktop with dark navy surfaces, blue illumination, and precision-inspired graphics. Include hardware monitoring, FPS information where supported, network status, and game shortcuts. Make the performance panels readable during gaming sessions.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(45, "Shadow Arena", "ساحة الظلال")
+                    .category(DesktopThemeSpec.Category.GAMING)
+                    .palette("#08060A", "#150D12", "#DC2626", "#F87171", "#FFF1F1")
+                    .clock(DesktopThemeSpec.ClockStyle.IMPERIAL_RING, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.COMPACT_DARK_CRIMSON)
+                    .layout(DesktopThemeSpec.WidgetLayout.CENTER_ORBIT)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.CPU, DesktopThemeSpec.Widget.RAM, DesktopThemeSpec.Widget.TASKS, DesktopThemeSpec.Widget.NETWORK)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.CRIMSON_STROKES)
+                    .motion(DesktopThemeSpec.Motion.STANDARD)
+                    .scene(DesktopThemeSpec.Scene.ARENA_STAGE, 4505)
+                    .fonts("serif", "sans")
+                    .description("""
+                    Create a dramatic competitive gaming environment with shadowy arena visuals and controlled red lighting. Include a large clock, system statistics, gaming shortcuts, and a compact notification area. Use a cinematic background without sacrificing desktop usability.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(46, "Hyper Gaming", "هايبر جيمينج")
+                    .category(DesktopThemeSpec.Category.GAMING)
+                    .palette("#060614", "#12102A", "#6366F1", "#A855F7", "#F2F0FF")
+                    .clock(DesktopThemeSpec.ClockStyle.PIXEL_DIGITAL, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.DARK_ELECTRIC)
+                    .layout(DesktopThemeSpec.WidgetLayout.BOTTOM_STRIP)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.CPU, DesktopThemeSpec.Widget.GPU, DesktopThemeSpec.Widget.RAM, DesktopThemeSpec.Widget.MEDIA, DesktopThemeSpec.Widget.TASKS)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.EQUALIZER_BARS)
+                    .motion(DesktopThemeSpec.Motion.QUICK)
+                    .scene(DesktopThemeSpec.Scene.SPEED_LINES, 4606)
+                    .fonts("sans", "sans")
+                    .description("""
+                    Design a high-energy gaming desktop featuring bright directional shapes and layered geometric elements. Use electric blue, purple, and black. Include a performance dashboard, media controls, game shortcuts, and a responsive dock.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(47, "Critical Ops", "العمليات الحرجة")
+                    .category(DesktopThemeSpec.Category.GAMING)
+                    .palette("#0A0B08", "#171A12", "#F59E0B", "#84CC16", "#F7F8F0")
+                    .clock(DesktopThemeSpec.ClockStyle.TACTICAL_DIGITAL, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.OPERATIONS_COMPACT)
+                    .layout(DesktopThemeSpec.WidgetLayout.LEFT_COLUMN)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.CPU, DesktopThemeSpec.Widget.GPU, DesktopThemeSpec.Widget.NETWORK, DesktopThemeSpec.Widget.TASKS, DesktopThemeSpec.Widget.RAM)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.TELEMETRY_BARS)
+                    .motion(DesktopThemeSpec.Motion.STATIC)
+                    .scene(DesktopThemeSpec.Scene.ARCHITECTURE_CONCRETE, 4707)
+                    .fonts("mono", "mono")
+                    .description("""
+                    Build a tactical operations-inspired gaming desktop with military-style typography, dark olive surfaces, and amber status accents. Include CPU/GPU monitoring, network indicators, task information, and organized game shortcuts.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(48, "Pixel Warrior", "محارب البكسل")
+                    .category(DesktopThemeSpec.Category.GAMING)
+                    .palette("#0A0812", "#1B1330", "#F472B6", "#38BDF8", "#FFF3FA")
+                    .clock(DesktopThemeSpec.ClockStyle.PIXEL_DIGITAL, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.ARCADE_PIXEL)
+                    .layout(DesktopThemeSpec.WidgetLayout.CORNER_CLUSTER)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.TASKS, DesktopThemeSpec.Widget.MEDIA, DesktopThemeSpec.Widget.CPU)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.PIXEL_BARS)
+                    .motion(DesktopThemeSpec.Motion.QUICK)
+                    .scene(DesktopThemeSpec.Scene.PIXEL_ART, 4808)
+                    .fonts("mono", "mono")
+                    .description("""
+                    Create a retro-pixel gaming desktop with a detailed pixel-art environment and colorful game-inspired interface elements. Include a pixel clock, compact task list, media controls, and a shortcut dock designed to match the artwork.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(49, "Dark Respawn", "العودة المظلمة")
+                    .category(DesktopThemeSpec.Category.GAMING)
+                    .palette("#07070A", "#121218", "#EF4444", "#71717A", "#FAFAFA")
+                    .clock(DesktopThemeSpec.ClockStyle.SEGMENTED_INDUSTRIAL, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.MINIMAL_LINE)
+                    .layout(DesktopThemeSpec.WidgetLayout.TWO_PANEL)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.CPU, DesktopThemeSpec.Widget.GPU, DesktopThemeSpec.Widget.RAM, DesktopThemeSpec.Widget.MEDIA)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.THIN_LINE)
+                    .motion(DesktopThemeSpec.Motion.CALM)
+                    .scene(DesktopThemeSpec.Scene.GEOMETRIC_SOFT, 4909)
+                    .fonts("sans", "sans")
+                    .description("""
+                    Design a dark gaming environment with black surfaces, red highlights, and dramatic lighting. Include system monitoring, game shortcuts, a large digital clock, and a clean media controller. Keep the overall design minimal enough for daily use.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(50, "Velocity X", "السرعة إكس")
+                    .category(DesktopThemeSpec.Category.GAMING)
+                    .palette("#08080A", "#16161A", "#F97316", "#A3A3A3", "#FFF8F1")
+                    .clock(DesktopThemeSpec.ClockStyle.DASHBOARD_RACING, "HH:mm:ss")
+                    .dock(DesktopThemeSpec.DockStyle.PERFORMANCE_BOLD)
+                    .layout(DesktopThemeSpec.WidgetLayout.ASYMMETRIC)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.CPU, DesktopThemeSpec.Widget.GPU, DesktopThemeSpec.Widget.TEMPERATURE, DesktopThemeSpec.Widget.MEDIA, DesktopThemeSpec.Widget.NETWORK)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.MECHANICAL_BARS)
+                    .motion(DesktopThemeSpec.Motion.QUICK)
+                    .scene(DesktopThemeSpec.Scene.SPEED_LINES, 5010)
+                    .fonts("mono", "sans")
+                    .description("""
+                    Create a racing-inspired desktop with speedometer graphics, road textures, and directional lighting. Use black, orange, and metallic gray. Include a clock styled as a dashboard instrument, performance gauges, media controls, and racing-game shortcuts.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(51, "Level Up", "ارتقِ بالمستوى")
+                    .category(DesktopThemeSpec.Category.GAMING)
+                    .palette("#070B14", "#101A2E", "#38BDF8", "#A78BFA", "#EFF6FF")
+                    .clock(DesktopThemeSpec.ClockStyle.SIGNATURE_RING, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.PILL_SOFT)
+                    .layout(DesktopThemeSpec.WidgetLayout.RING_AROUND_CLOCK)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.CALENDAR, DesktopThemeSpec.Widget.TASKS, DesktopThemeSpec.Widget.CPU, DesktopThemeSpec.Widget.RAM)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.LUMINOUS_PARTICLES)
+                    .motion(DesktopThemeSpec.Motion.STANDARD)
+                    .scene(DesktopThemeSpec.Scene.GEOMETRIC_RINGS, 5111)
+                    .fonts("sans", "sans")
+                    .description("""
+                    Build a gaming-progress desktop with achievement-inspired cards, progress indicators, and an organized task system. Include a clock, calendar, goals, and system monitoring. The visual identity should celebrate progression without using fake achievements or inaccurate game statistics.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(52, "Arcade Legends", "أساطير الأركيد")
+                    .category(DesktopThemeSpec.Category.GAMING)
+                    .palette("#0B0713", "#1D1030", "#FACC15", "#22D3EE", "#FFF9E8")
+                    .clock(DesktopThemeSpec.ClockStyle.PIXEL_DIGITAL, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.ARCADE_PIXEL)
+                    .layout(DesktopThemeSpec.WidgetLayout.TOP_BAR_CLUSTER)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.MEDIA, DesktopThemeSpec.Widget.TASKS, DesktopThemeSpec.Widget.CPU)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.PIXEL_BARS)
+                    .motion(DesktopThemeSpec.Motion.QUICK)
+                    .scene(DesktopThemeSpec.Scene.PIXEL_ART, 5212)
+                    .fonts("mono", "sans")
+                    .description("""
+                    Create a classic arcade environment with colorful pixel graphics, retro signage, and glowing cabinet-inspired panels. Include a pixel-style clock, music widget, shortcut dock, and customizable game-library panel.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(53, "Boss Mode", "وضع الزعيم")
+                    .category(DesktopThemeSpec.Category.GAMING)
+                    .palette("#060607", "#101012", "#B91C1C", "#52525B", "#F4F4F5")
+                    .clock(DesktopThemeSpec.ClockStyle.BILLBOARD_VERTICAL, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.NEARLY_INVISIBLE)
+                    .layout(DesktopThemeSpec.WidgetLayout.CENTER_ORBIT)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.CPU, DesktopThemeSpec.Widget.GPU, DesktopThemeSpec.Widget.RAM)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.MIST_WAVE)
+                    .motion(DesktopThemeSpec.Motion.STATIC)
+                    .scene(DesktopThemeSpec.Scene.MINIMAL_HORIZON, 5313)
+                    .fonts("sans", "sans")
+                    .description("""
+                    Design a distraction-minimized gaming desktop with a bold central clock and only essential performance information. Use deep black, muted red, and metallic gray. Include optional gaming shortcuts and a configurable performance overlay.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(54, "Elite Squadron", "السرب النخبوي")
+                    .category(DesktopThemeSpec.Category.GAMING)
+                    .palette("#060B14", "#0F1826", "#F59E0B", "#64748B", "#F1F5F9")
+                    .clock(DesktopThemeSpec.ClockStyle.INSTRUMENT_DIAL, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.TECHNICAL_COMPACT)
+                    .layout(DesktopThemeSpec.WidgetLayout.SIDE_RAIL)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.CALENDAR, DesktopThemeSpec.Widget.TASKS, DesktopThemeSpec.Widget.CPU, DesktopThemeSpec.Widget.RAM, DesktopThemeSpec.Widget.NETWORK)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.ORBITAL_RINGS)
+                    .motion(DesktopThemeSpec.Motion.STANDARD)
+                    .scene(DesktopThemeSpec.Scene.SPACE_ORBIT, 5414)
+                    .fonts("mono", "sans")
+                    .description("""
+                    Create a squadron command environment inspired by futuristic aviation and tactical operations. Include system monitoring, calendar, tasks, communication shortcuts, and a large mission-style clock. Use navy, steel gray, and orange accents.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(55, "Frostbite Gaming", "صقيع الألعاب")
+                    .category(DesktopThemeSpec.Category.GAMING)
+                    .palette("#050A14", "#0B1626", "#67E8F9", "#E0F2FE", "#F0FAFF")
+                    .clock(DesktopThemeSpec.ClockStyle.GLASS_LAYERED, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.BRIGHT_TRANSLUCENT)
+                    .layout(DesktopThemeSpec.WidgetLayout.EDGE_PANELS)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.WEATHER, DesktopThemeSpec.Widget.CPU, DesktopThemeSpec.Widget.GPU, DesktopThemeSpec.Widget.RAM)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.CRYSTAL_BARS)
+                    .motion(DesktopThemeSpec.Motion.CALM)
+                    .scene(DesktopThemeSpec.Scene.CRYSTAL, 5515)
+                    .fonts("sans", "sans")
+                    .description("""
+                    Build an icy gaming desktop with frozen textures, cold blue lighting, and crystalline geometric details. Include performance indicators, game shortcuts, clock, and weather. Use white and cyan highlights against a dark blue background.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(56, "Inferno Gaming", "جحيم الألعاب")
+                    .category(DesktopThemeSpec.Category.GAMING)
+                    .palette("#0A0505", "#1A0C08", "#F97316", "#FBBF24", "#FFF4E8")
+                    .clock(DesktopThemeSpec.ClockStyle.SEGMENTED_ELECTRONIC, "HH:mm:ss")
+                    .dock(DesktopThemeSpec.DockStyle.DARK_ELECTRIC)
+                    .layout(DesktopThemeSpec.WidgetLayout.DASHBOARD_SPLIT)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.CPU, DesktopThemeSpec.Widget.GPU, DesktopThemeSpec.Widget.TEMPERATURE, DesktopThemeSpec.Widget.RAM, DesktopThemeSpec.Widget.MEDIA)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.SOLAR_RAYS)
+                    .motion(DesktopThemeSpec.Motion.STANDARD)
+                    .scene(DesktopThemeSpec.Scene.LAB_REACTOR, 5616)
+                    .fonts("mono", "sans")
+                    .description("""
+                    Create a fiery gaming environment with glowing orange-red lighting, dark metallic surfaces, and angular panels. Include hardware monitoring, a clock, shortcuts, and media controls. Keep fire effects subtle and provide an option to disable animations.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(57, "Stealth Mode", "وضع التخفي")
+                    .category(DesktopThemeSpec.Category.GAMING)
+                    .palette("#050506", "#0D0D0F", "#7F1D1D", "#3F3F46", "#E4E4E7")
+                    .clock(DesktopThemeSpec.ClockStyle.MONO_MINIMAL, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.DISCREET_REVEAL)
+                    .layout(DesktopThemeSpec.WidgetLayout.LEFT_COLUMN)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.CPU, DesktopThemeSpec.Widget.RAM, DesktopThemeSpec.Widget.TASKS)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.THIN_LINE)
+                    .motion(DesktopThemeSpec.Motion.STATIC)
+                    .scene(DesktopThemeSpec.Scene.MINIMAL_HORIZON, 5717)
+                    .fonts("sans", "mono")
+                    .description("""
+                    Design an extremely dark and discreet gaming desktop with minimal visual distractions. Use black, charcoal, and tiny muted red or gray accents. Include only essential time, system performance, and shortcut elements. Prioritize low resource usage.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(58, "Cyber Racer", "المتسابق السيبراني")
+                    .category(DesktopThemeSpec.Category.GAMING)
+                    .palette("#060A14", "#0E1730", "#22D3EE", "#A855F7", "#EAF6FF")
+                    .clock(DesktopThemeSpec.ClockStyle.SPHERE_HOLO, "HH:mm:ss")
+                    .dock(DesktopThemeSpec.DockStyle.STREAMLINED_LUMINOUS)
+                    .layout(DesktopThemeSpec.WidgetLayout.TWO_PANEL)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.CPU, DesktopThemeSpec.Widget.GPU, DesktopThemeSpec.Widget.MEDIA, DesktopThemeSpec.Widget.NETWORK)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.CIRCUIT_SPECTRUM)
+                    .motion(DesktopThemeSpec.Motion.QUICK)
+                    .scene(DesktopThemeSpec.Scene.CITY_BOULEVARD, 5818)
+                    .fonts("mono", "sans")
+                    .description("""
+                    Create a futuristic racing desktop with neon road lines, holographic speed indicators, and a dark urban background. Include a speed-inspired clock, performance monitoring, media controls, and a racing-game dock.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(59, "Victory Screen", "شاشة الانتصار")
+                    .category(DesktopThemeSpec.Category.GAMING)
+                    .palette("#08070A", "#15120C", "#EAB308", "#3B82F6", "#FFFBEB")
+                    .clock(DesktopThemeSpec.ClockStyle.IMPERIAL_RING, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.LUXURY_METAL)
+                    .layout(DesktopThemeSpec.WidgetLayout.RING_AROUND_CLOCK)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.CALENDAR, DesktopThemeSpec.Widget.TASKS, DesktopThemeSpec.Widget.CPU, DesktopThemeSpec.Widget.RAM)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.CIRCULAR_RINGS)
+                    .motion(DesktopThemeSpec.Motion.CALM)
+                    .scene(DesktopThemeSpec.Scene.ARENA_STAGE, 5919)
+                    .fonts("serif", "sans")
+                    .description("""
+                    Build a celebratory gaming desktop inspired by tournament victory screens. Use gold, black, and controlled blue lighting. Include achievement-style personal task cards, a clock, calendar, and system statistics. Do not fabricate external gaming achievements.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(60, "Nexus Player", "مركز اللاعب")
+                    .category(DesktopThemeSpec.Category.GAMING)
+                    .palette("#070A16", "#111830", "#818CF8", "#C084FC", "#F1F2FF")
+                    .clock(DesktopThemeSpec.ClockStyle.SEGMENTED_LAYERED, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.FLOATING_GLASS_METAL)
+                    .layout(DesktopThemeSpec.WidgetLayout.GRID_PANELS)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.MEDIA, DesktopThemeSpec.Widget.CALENDAR, DesktopThemeSpec.Widget.TASKS, DesktopThemeSpec.Widget.CPU, DesktopThemeSpec.Widget.RAM)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.FLUID_WAVE)
+                    .motion(DesktopThemeSpec.Motion.STANDARD)
+                    .scene(DesktopThemeSpec.Scene.ARCHITECTURE_GLASS, 6020)
+                    .fonts("sans", "sans")
+                    .description("""
+                    Create a unified gaming workstation with an organized launcher area, system monitoring, media playback, calendar, and task widgets. Use a balanced dark blue and purple identity. The layout should be practical for everyday gaming and general desktop use.
+                    """)
                     .build()
     );
 }

@@ -655,6 +655,144 @@ def scene_glitch_bands(size, p, rnd):
     img.paste(band, (rnd.randint(-40, 40), h // 2))
     return img
 
+def scene_grid_floor(size, p, rnd):
+    """A tactical floor in perspective: a horizon line, receding grid, and a lit strip along it."""
+    w, h = size
+    bg, panel, accent, alt, text = p
+    img = vertical_gradient(size, shade(bg, 0.55), mix(bg, panel, 0.9))
+    horizon = int(h * 0.42)
+    img = blend_lighter(img, radial_glow(size, (int(w * 0.5), horizon), int(w * 0.6), accent, 0.18))
+    g = ImageDraw.Draw(img)
+    g.line([(0, horizon), (w, horizon)], fill=mix(bg, accent, 0.55), width=2)
+    for i in range(-14, 15):
+        x_far = int(w / 2 + i * (w / 30))
+        x_near = int(w / 2 + i * (w / 6))
+        g.line([(x_far, horizon), (x_near, h)], fill=mix(bg, accent, 0.22), width=1)
+    y = horizon
+    step = 6
+    while y < h:
+        g.line([(0, y), (w, y)], fill=mix(bg, accent, 0.18), width=1)
+        step = int(step * 1.35)
+        y += step
+    for i in range(60):
+        x = rnd.randint(0, w)
+        y = rnd.randint(horizon, h)
+        r = rnd.choice([1, 2])
+        g.ellipse([x, y, x + r, y + r], fill=mix(bg, text, rnd.random() * 0.5))
+    return img
+
+
+def scene_arena_stage(size, p, rnd):
+    """A dark arena: banked stands, a lit ring of light in the middle, haze above it."""
+    w, h = size
+    bg, panel, accent, alt, text = p
+    img = vertical_gradient(size, shade(bg, 0.5), mix(bg, panel, 0.95))
+    g = ImageDraw.Draw(img)
+    cx, cy = int(w * 0.5), int(h * 0.62)
+    for i in range(9):
+        rx = int(w * (0.16 + i * 0.055))
+        ry = int(rx * 0.42)
+        col = mix(bg, panel, 0.35 + i * 0.06)
+        g.ellipse([cx - rx, cy - ry, cx + rx, cy + ry], fill=col)
+    img = blend_lighter(img, radial_glow(size, (cx, cy), int(w * 0.30), accent, 0.42))
+    g = ImageDraw.Draw(img)
+    g.ellipse([cx - int(w * 0.13), cy - int(w * 0.055), cx + int(w * 0.13), cy + int(w * 0.055)],
+              outline=mix(accent, text, 0.3), width=3)
+    for i in range(140):
+        x = rnd.randint(0, w)
+        y = rnd.randint(0, int(h * 0.72))
+        r = rnd.choice([1, 1, 2])
+        g.ellipse([x, y, x + r, y + r], fill=mix(bg, alt, rnd.random() * 0.6))
+    return img
+
+
+def scene_pixel_art(size, p, rnd):
+    """A pixel-art night scene: banded sky, a moon, blocky towers with lit windows, tiled street."""
+    w, h = size
+    bg, panel, accent, alt, text = p
+    img = Image.new("RGB", size, bg)
+    g = ImageDraw.Draw(img)
+    cell = max(6, w // 240)
+    horizon = int(h * 0.70)
+    bands = 14
+    for i in range(bands):
+        y0 = int(horizon * i / bands)
+        y1 = int(horizon * (i + 1) / bands) + 1
+        g.rectangle([0, y0, w, y1], fill=mix(shade(bg, 1.6), panel, i / bands * 0.85))
+    mx, my = int(w * 0.78), int(h * 0.18)
+    mr = int(w * 0.055)
+    g.ellipse([mx - mr, my - mr, mx + mr, my + mr], fill=mix(panel, text, 0.55))
+    g.ellipse([mx - mr + cell * 3, my - mr + cell, mx + mr + cell * 3, my + mr + cell], fill=mix(shade(bg, 1.6), panel, 0.75))
+    for i in range(26):
+        x = rnd.randint(0, w) // cell * cell
+        y = rnd.randint(0, horizon - cell * 6) // cell * cell
+        sz = cell * rnd.choice([1, 1, 2])
+        g.rectangle([x, y, x + sz, y + sz], fill=mix(panel, text, 0.35 + rnd.random() * 0.5))
+    x = 0
+    while x < w:
+        bw = rnd.randint(8, 22) * cell
+        bh = rnd.randint(10, 34) * cell
+        top = horizon - bh
+        body = mix(shade(bg, 3.2), panel, 0.30 + rnd.random() * 0.45)
+        g.rectangle([x, top, x + bw, horizon], fill=body)
+        g.rectangle([x, top, x + bw, top + cell * 2], fill=mix(body, accent, 0.25))
+        for wy in range(top + cell * 3, horizon - cell * 2, cell * 3):
+            for wx in range(x + cell * 2, x + bw - cell * 2, cell * 3):
+                if rnd.random() < 0.42:
+                    g.rectangle([wx, wy, wx + cell * 2, wy + cell * 2],
+                                fill=mix(body, accent if rnd.random() < 0.6 else alt, 0.85))
+        x += bw + rnd.randint(0, 3) * cell
+    for row in range(4):
+        y = horizon + row * cell * 3
+        g.rectangle([0, y, w, h], fill=mix(shade(bg, 1.4), panel, 0.45 + row * 0.08))
+    for i in range(0, w, cell * 6):
+        g.rectangle([i, horizon, i + cell * 3, horizon + cell * 2], fill=mix(panel, accent, 0.45))
+    road = mix(shade(bg, 1.9), panel, 0.55)
+    g.rectangle([0, horizon + cell * 8, w, horizon + cell * 12], fill=road)
+    for i in range(0, w, cell * 14):
+        g.rectangle([i, horizon + cell * 10, i + cell * 7, horizon + cell * 11], fill=mix(road, text, 0.45))
+    g.rectangle([0, horizon - cell, w, horizon], fill=mix(panel, accent, 0.30))
+    return img
+
+
+def scene_crystal(size, p, rnd):
+    """Cold facets: long prisms of ice light over a dark blue field."""
+    w, h = size
+    bg, panel, accent, alt, text = p
+    img = vertical_gradient(size, mix(bg, panel, 0.5), shade(bg, 0.6))
+    img = blend_lighter(img, radial_glow(size, (int(w * 0.5), int(h * 0.3)), int(w * 0.55), accent, 0.25))
+    g = ImageDraw.Draw(img)
+    for i in range(26):
+        x = rnd.randint(-100, w)
+        y = rnd.randint(-80, h)
+        wdt = rnd.randint(30, 150)
+        hgt = rnd.randint(120, 520)
+        pts = [(x, y), (x + wdt, y + rnd.randint(10, 50)), (x + wdt - rnd.randint(0, 40), y + hgt),
+               (x + rnd.randint(-30, 20), y + hgt - rnd.randint(0, 60))]
+        col = mix(mix(bg, panel, 0.5), accent if rnd.random() < 0.6 else alt, rnd.random() * 0.55)
+        g.polygon(pts, fill=col, outline=mix(col, text, 0.35))
+    for i in range(90):
+        x = rnd.randint(0, w)
+        y = rnd.randint(0, h)
+        r = rnd.choice([1, 1, 2])
+        g.ellipse([x, y, x + r, y + r], fill=mix(bg, text, rnd.random() * 0.7))
+    return img
+
+
+def scene_minimal_horizon(size, p, rnd):
+    """Almost nothing: one soft horizon, one line, a faint wash. For the quietest themes."""
+    w, h = size
+    bg, panel, accent, alt, text = p
+    img = vertical_gradient(size, shade(bg, 0.8), mix(bg, panel, 0.55))
+    horizon = int(h * (0.52 + rnd.random() * 0.10))
+    g = ImageDraw.Draw(img)
+    g.rectangle([0, horizon, w, h], fill=mix(bg, panel, 0.75))
+    g.line([(0, horizon), (w, horizon)], fill=mix(bg, accent, 0.35), width=1)
+    img = blend_lighter(img, radial_glow(size, (int(w * (0.3 + rnd.random() * 0.4)), horizon),
+                                        int(w * 0.45), accent, 0.12))
+    return img
+
+
 
 SCENES = {
     "CITY_SKYLINE": scene_city_skyline,
@@ -681,6 +819,11 @@ SCENES = {
     "SPEED_LINES": scene_speed_lines,
     "CIRCUIT_TRACES": scene_circuit_traces,
     "GLITCH_BANDS": scene_glitch_bands,
+    "GRID_FLOOR": scene_grid_floor,
+    "ARENA_STAGE": scene_arena_stage,
+    "PIXEL_ART": scene_pixel_art,
+    "CRYSTAL": scene_crystal,
+    "MINIMAL_HORIZON": scene_minimal_horizon,
 }
 
 
