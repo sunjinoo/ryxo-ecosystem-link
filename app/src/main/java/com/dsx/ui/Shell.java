@@ -52,6 +52,7 @@ public final class Shell extends BorderPane {
         register(new ThemesView(ctx, this));
         register(new SkinLibraryView(ctx, this));
         register(new StudioView(ctx, this));
+        register(new IconStudioView(ctx, this));
         register(new DesktopView(ctx, this));
         register(new GamingView(ctx, this));
         register(new AutomationView(ctx, this));
