@@ -12,6 +12,7 @@ import com.dsx.ui.AppContext;
 import com.dsx.ui.Shell;
 import com.dsx.ui.View;
 import com.dsx.ui.components.Card;
+import com.dsx.ui.components.Sparkline;
 import javafx.animation.KeyFrame;
 import javafx.application.Platform;
 import javafx.animation.Timeline;
@@ -56,6 +57,24 @@ public final class GamingView implements View {
     private final VBox sourceBox = new VBox(4);
     private final Label monGame = new Label(T.t("-"));
 
+    // the centre at the top of the page: five tiles fed by the same readings as the cards below
+    private final Label gcCpu = new Label(T.t("-"));
+    private final Label gcRam = new Label(T.t("-"));
+    private final Label gcGpu = new Label(T.t("-"));
+    private final Label gcTemp = new Label(T.t("-"));
+    private final Label gcFps = new Label(T.t("-"));
+    private final Label gcCpuNote = new Label();
+    private final Label gcRamNote = new Label();
+    private final Label gcGpuNote = new Label();
+    private final Label gcTempNote = new Label();
+    private final Label gcFpsNote = new Label();
+    private final Sparkline spCpu = new Sparkline(60);
+    private final Sparkline spRam = new Sparkline(60);
+    private final Sparkline spGpu = new Sparkline(60);
+    private final Sparkline spTemp = new Sparkline(60);
+    private final Sparkline spFps = new Sparkline(60);
+    private final VBox gcGames = new VBox(10);
+
     public GamingView(AppContext ctx, Shell shell) {
         this.ctx = ctx;
         this.shell = shell;
@@ -66,7 +85,7 @@ public final class GamingView implements View {
     }
 
     @Override public String id() { return "gaming"; }
-    @Override public String title() { return "Gaming Mode"; }
+    @Override public String title() { return "Gaming Center"; }
     @Override public Node node() { return root; }
 
     @Override
@@ -92,19 +111,15 @@ public final class GamingView implements View {
 
     private void build() {
         built = true;
-        VBox titles = new VBox(2);
-        Label t = new Label(T.t("Gaming mode"));
-        t.getStyleClass().add("section-title");
-        Label sub = new Label(T.t("Detects a fullscreen game where the operating system allows it, applies your profile, and restores everything when it ends."));
-        sub.getStyleClass().add("section-sub");
-        sub.setWrapText(true);
-        titles.getChildren().addAll(t, sub);
-        content.getChildren().addAll(titles, statusCard(), libraryCard(), monitorCard(), sensorsCard(), overlayCard(), windowsCard(), aggressiveCard(), restoreCard(), profileCard(), appsCard(), limitsCard());
+        content.getChildren().addAll(statusCard(), liveTiles(), gamesCard(), libraryCard(), monitorCard(), sensorsCard(), overlayCard(), windowsCard(), aggressiveCard(), restoreCard(), profileCard(), appsCard(), limitsCard());
+        fillGames();
     }
 
     private Card statusCard() {
-        Card c = new Card(T.t("STATUS AND DETECTION")).withAccentBar();
+        Card c = new Card(T.t("GAMING CENTER")).withAccentBar();
+        c.subtitle(T.t("Detects a fullscreen game where the operating system allows it, applies your profile, and restores everything when it ends."));
         modeLabel.getStyleClass().add("metric-value");
+        modeLabel.setStyle("-fx-font-size: 24px;");
         detectionLabel.getStyleClass().add("metric-note");
         detectionLabel.setWrapText(true);
 
@@ -136,8 +151,13 @@ public final class GamingView implements View {
         refresh.getStyleClass().add("ghost-button");
         refresh.setOnAction(e -> refreshDetection());
 
-        VBox box = new VBox(8, modeLabel, detectionLabel, cap, new HBox(8, manual, refresh), auto);
-        c.setBody(box);
+        VBox left = new VBox(6, modeLabel, detectionLabel);
+        HBox.setHgrow(left, Priority.ALWAYS);
+        VBox right = new VBox(8, manual, refresh, auto);
+        right.setAlignment(Pos.TOP_RIGHT);
+        HBox top = new HBox(18, left, right);
+        top.setAlignment(Pos.TOP_LEFT);
+        c.setBody(new VBox(10, top, cap));
         return c;
     }
 
@@ -381,9 +401,11 @@ public final class GamingView implements View {
             l.getStyleClass().add("metric-note");
             l.setWrapText(true);
             libraryRows.getChildren().add(l);
+            fillGames();
             return;
         }
         for (GameLibrary.Game g : games) libraryRows.getChildren().add(libraryRow(g));
+        fillGames();
     }
 
     private Node libraryRow(GameLibrary.Game g) {
@@ -738,6 +760,155 @@ public final class GamingView implements View {
         });
     }
 
+    // ------------------------------------------------------------------ the centre
+
+    /** The five tiles at the top: the same readings the cards below use, so the page cannot disagree with itself. */
+    private Node liveTiles() {
+        spCpu.setPrefHeight(38);
+        spRam.setPrefHeight(38);
+        spGpu.setPrefHeight(38);
+        spTemp.setPercent(false);
+        spTemp.setPrefHeight(38);
+        spFps.setPercent(false);
+        spFps.setPrefHeight(38);
+        HBox row = new HBox(12,
+                tile(T.t("CPU"), gcCpu, spCpu, gcCpuNote),
+                tile(T.t("MEMORY"), gcRam, spRam, gcRamNote),
+                tile(T.t("GRAPHICS"), gcGpu, spGpu, gcGpuNote),
+                tile(T.t("TEMPERATURE"), gcTemp, spTemp, gcTempNote),
+                tile(T.t("FRAME RATE"), gcFps, spFps, gcFpsNote));
+        row.setFillHeight(true);
+        return row;
+    }
+
+    private Card tile(String name, Label value, Sparkline spark, Label note) {
+        Card c = new Card(name);
+        value.getStyleClass().add("metric-value");
+        value.setStyle("-fx-font-size: 26px;");
+        note.getStyleClass().add("metric-note");
+        note.setWrapText(true);
+        note.setMinHeight(30);
+        c.setBody(new VBox(4, value, spark, note));
+        c.setMaxWidth(Double.MAX_VALUE);
+        c.setPrefWidth(240);
+        HBox.setHgrow(c, Priority.ALWAYS);
+        return c;
+    }
+
+    private Card gamesCard() {
+        Card c = new Card(T.t("YOUR GAMES")).withAccentBar();
+        Label note = new Label(T.t("Every game here launches the file you picked, with the profile you saved for it. A launch says whether it started."));
+        note.getStyleClass().add("metric-note");
+        note.setWrapText(true);
+        c.setBody(new VBox(10, note, gcGames));
+        return c;
+    }
+
+    private void fillGames() {
+        gcGames.getChildren().clear();
+        List<GameLibrary.Game> games = library.list();
+        if (games.isEmpty()) {
+            Label empty = new Label(T.t("No games yet. Add one below, or scan for the games this machine already has."));
+            empty.getStyleClass().add("metric-note");
+            empty.setWrapText(true);
+            gcGames.getChildren().add(empty);
+            return;
+        }
+        for (GameLibrary.Game g : games) gcGames.getChildren().add(gameTile(g));
+    }
+
+    private Node gameTile(GameLibrary.Game g) {
+        Label mono = new Label(g.name.isBlank() ? "?" : g.name.substring(0, 1).toUpperCase(java.util.Locale.ROOT));
+        mono.getStyleClass().add("metric-value");
+        mono.setStyle("-fx-font-size: 22px;");
+        mono.setMinWidth(36);
+        mono.setAlignment(Pos.CENTER);
+        Label name = new Label(g.name);
+        name.getStyleClass().add("card-title");
+        Label path = new Label(g.exe);
+        path.getStyleClass().add("metric-note");
+        path.setWrapText(true);
+        VBox mid = new VBox(2, name, path);
+        HBox.setHgrow(mid, Priority.ALWAYS);
+        Button launch = new Button(T.t("Launch"));
+        launch.getStyleClass().add("primary-button");
+        launch.setOnAction(e -> {
+            applyProfile(g);
+            String report = library.launch(g);
+            if (report.startsWith("Launched")) {
+                ctx.gaming.activate("launched from the centre", g.name);
+                refreshMode();
+                ctx.notifications.success(T.t("Game launched"), report);
+            } else {
+                ctx.notifications.error(T.t("Not launched"), report);
+            }
+        });
+        HBox row = new HBox(12, mono, mid, launch);
+        row.setAlignment(Pos.CENTER_LEFT);
+        row.getStyleClass().add("library-row");
+        row.setPadding(new Insets(8, 10, 8, 10));
+        return row;
+    }
+
+    private static String pct(double v) {
+        return T.fmt("{0} %", String.format(java.util.Locale.ROOT, "%.0f", v));
+    }
+
+    /** Fills the tiles from the same readings the cards below are filled from. */
+    private void updateCentre(java.util.Map<String, com.dsx.sensors.Reading> by) {
+        com.dsx.sensors.Reading load = by.get("cpu.load.total");
+        if (load != null && load.measured) {
+            gcCpu.setText(pct(load.value));
+            gcCpuNote.setText(T.fmt("read from {0}", load.source));
+            spCpu.push(load.value);
+        } else {
+            gcCpu.setText(T.t("not measured"));
+            gcCpuNote.setText(load == null ? T.t("no source on this machine") : load.reason);
+        }
+
+        com.dsx.sensors.Reading used = by.get("ram.used");
+        com.dsx.sensors.Reading total = by.get("ram.total");
+        if (used != null && used.measured && total != null && total.measured && total.value > 0) {
+            double share = used.value / total.value * 100.0;
+            gcRam.setText(pct(share));
+            gcRamNote.setText(T.fmt("{0} of {1}", used.display(), total.display()));
+            spRam.push(share);
+        } else {
+            gcRam.setText(T.t("not measured"));
+            gcRamNote.setText(used == null ? T.t("no source on this machine") : used.reason);
+        }
+
+        com.dsx.sensors.Reading gpu = by.get("gpu.load");
+        if (gpu != null && gpu.measured) {
+            gcGpu.setText(pct(gpu.value));
+            gcGpuNote.setText(T.fmt("read from {0}", gpu.source));
+            spGpu.push(gpu.value);
+        } else {
+            gcGpu.setText(T.t("not measured"));
+            gcGpuNote.setText(gpu == null ? T.t("no source on this machine") : gpu.reason);
+        }
+
+        com.dsx.sensors.Reading temp = by.get("cpu.temp");
+        if (temp != null && temp.measured) {
+            gcTemp.setText(T.fmt("{0} C", String.format(java.util.Locale.ROOT, "%.0f", temp.value)));
+            gcTempNote.setText(T.fmt("read from {0}", temp.source));
+            spTemp.push(temp.value);
+        } else {
+            gcTemp.setText(T.t("not measured"));
+            gcTempNote.setText(temp == null ? T.t("no source on this machine") : temp.reason);
+        }
+
+        com.dsx.sensors.Reading fps = by.get("fps.current");
+        if (fps != null && fps.measured) {
+            gcFps.setText(T.fmt("{0} fps", String.format(java.util.Locale.ROOT, "%.0f", fps.value)));
+            gcFpsNote.setText(T.fmt("read from {0}", fps.source));
+            spFps.push(fps.value);
+        } else {
+            gcFps.setText(T.t("not measured"));
+            gcFpsNote.setText(fps == null ? T.t("no frame counter on this machine") : fps.reason);
+        }
+    }
+
     private Card monitorCard() {
         Card c = new Card(T.t("LIVE MONITORING WHILE YOU PLAY")).withAccentBar();
         Label note = new Label(T.t("Read from this machine's own counters every few seconds while this page is open. A value the platform does not expose is marked unmeasured rather than estimated."));
@@ -771,6 +942,7 @@ public final class GamingView implements View {
         java.util.Map<String, com.dsx.sensors.Reading> by = new java.util.HashMap<>();
         for (com.dsx.sensors.Reading r : readings) by.put(r.metric, r);
         java.util.function.Function<String, com.dsx.sensors.Reading> at = id -> by.get(id);
+        updateCentre(by);
 
         com.dsx.sensors.Reading load = at.apply("cpu.load.total");
         com.dsx.sensors.Reading cores = at.apply("cpu.cores");

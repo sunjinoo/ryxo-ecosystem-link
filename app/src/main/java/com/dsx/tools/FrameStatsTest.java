@@ -108,10 +108,11 @@ public final class FrameStatsTest {
         // ---- the reason the page shows must name the source that is missing, not say the build has none
         Reading fps = com.dsx.sensors.SensorHub.standard().get("fps.current");
         failures += check("frame rate is absent rather than zero", !fps.measured && fps.value == 0);
-        failures += check("the reason names PresentMon, the source that would have answered: " + fps.reason,
-                fps.reason.toLowerCase().contains("presentmon"));
+        String counter = com.dsx.core.PlatformInfo.LINUX ? "mangohud" : "presentmon";
+        failures += check("the reason names the frame counter that would have answered (" + counter + "): " + fps.reason,
+                fps.reason.toLowerCase().contains(counter));
         Reading low = com.dsx.sensors.SensorHub.standard().get("fps.low1");
-        failures += check("the 1% low names the same source", low.reason.toLowerCase().contains("presentmon"));
+        failures += check("the 1% low names the same source", low.reason.toLowerCase().contains(counter));
     }
 
     private static boolean eq(Double got, double want) {

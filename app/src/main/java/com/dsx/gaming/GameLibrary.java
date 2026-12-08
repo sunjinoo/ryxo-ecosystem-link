@@ -1,7 +1,9 @@
 package com.dsx.gaming;
 
 import com.dsx.core.Log;
+import com.dsx.core.PlatformInfo;
 import com.dsx.core.Settings;
+import com.dsx.sensors.MangoHudProvider;
 
 import java.io.File;
 import java.nio.file.Files;
@@ -160,6 +162,30 @@ public final class GameLibrary {
     }
 
     /**
+     * Arms a real frame counter for this launch, or says plainly that there is none.
+     *
+     * <p>MangoHud writes one line per presented frame while the game runs, and {@link MangoHudProvider} reads that
+     * log back. Nothing is injected into the game and no number is estimated: if MangoHud is not installed, the
+     * launch report says the frame rate will not be measured and the interface repeats it.
+     */
+    private String armFrameLog(ProcessBuilder pb, Game g) {
+        if (!PlatformInfo.LINUX) return "";
+        if (!MangoHudProvider.mangohudInstalled()) {
+            return "Frame rate will not be measured: MangoHud is not installed on this machine, so nothing here can "
+                    + "count the game's frames.";
+        }
+        try {
+            java.nio.file.Path log = MangoHudProvider.newLogFile(g.name);
+            pb.environment().put("MANGOHUD", "1");
+            pb.environment().put("MANGOHUD_CONFIG", "output_file=" + log + ",no_display");
+            return "Frame rate will be read from " + log + " when this game renders through Vulkan or OpenGL with "
+                    + "MangoHud's layer loaded.";
+        } catch (Exception e) {
+            return "Frame rate will not be measured: " + Log.describe(e);
+        }
+    }
+
+    /**
      * Starts the executable the user chose, with the arguments he typed. Returns a plain report either way;
      * it never claims a launch that did not happen.
      */
@@ -177,9 +203,10 @@ public final class GameLibrary {
             ProcessBuilder pb = new ProcessBuilder(cmd);
             if (exe.getParent() != null) pb.directory(exe.getParent().toFile());
             pb.redirectErrorStream(true);
+            String frameNote = armFrameLog(pb, g);
             Process p = pb.start();
             Log.info("launched " + g.name + " pid=" + p.pid());
-            return "Launched " + g.name + " (pid " + p.pid() + ").";
+            return "Launched " + g.name + " (pid " + p.pid() + "). " + frameNote;
         } catch (Exception e) {
             Log.warn("launch failed for " + g.name + ": " + Log.describe(e));
             return "Could not launch " + g.name + ": " + Log.describe(e);

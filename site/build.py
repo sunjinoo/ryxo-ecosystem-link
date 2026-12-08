@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""Generates site/index.html from site/site.template.html.
+"""SUPERSEDED 2026-12-08: site/index.html is now the download page the publisher asked for, authored
+by hand, and this script no longer owns it. Running it would replace that page with the old marketing
+template, so do not run it. Kept for the record of how the earlier page was generated.
+
+Generates site/index.html from site/site.template.html.
 
 Nothing on this page is invented. The version and commit come from the repository, and the
 download table lists only files that actually exist in dist/, with their edition and their exact size,
