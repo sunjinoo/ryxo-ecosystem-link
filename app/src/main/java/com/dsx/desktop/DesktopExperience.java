@@ -446,12 +446,12 @@ public final class DesktopExperience extends StackPane {
                 : (luminance(cardSurfaceForInk) > 0.50 ? shadeHex(spec.background, 0.35) : spec.text);
         double fill = lightTheme ? (busyWallpaper() ? 0.97 : 0.94) : (busyWallpaper() ? 0.93 : 0.66);
         double brightest = wallpaperImage != null
-                ? lumaPercentile(wallpaperImage, 0.5, 0.5, 0.5, 0.5, 0.90) : -1;
+                ? lumaPercentile(wallpaperImage, 0.5, 0.5, 0.5, 0.5, 0.98) : -1;
         if (!lightTheme && brightest > 0) {
             Color ink = Color.web(captionInk);
             for (double a = fill; a <= 1.0; a += 0.02) {
                 fill = Math.min(1.0, a);
-                if (contrast(ink, Color.gray(brightest).interpolate(Color.web(spec.panel), fill)) >= 4.5) break;
+                if (contrast(ink, Color.gray(brightest).interpolate(Color.web(spec.panel), fill)) >= 5.6) break;
             }
         }
         box.setStyle("-fx-background-color: " + (lightTheme ? rgba("#FFFFFF", fill) : rgba(spec.panel, fill)) + ";"
@@ -895,7 +895,7 @@ public final class DesktopExperience extends StackPane {
                     centre.getY() / Math.max(1, getHeight()));
             // Light ink has to clear the brightest part of the ground and dark ink the darkest, so the ground used
             // for the decision is the percentile that opposes the ink rather than the average.
-            double q = clockDarkInk ? 0.06 : 0.97;
+            double q = clockDarkInk ? 0.01 : 0.995;
             double measured = lumaPercentile(wallpaperImage, at[0], at[1], 0.07 * at[2], 0.09 * at[3], q);
             if (measured < 0) measured = lumaInBox(wallpaperImage, at[0], at[1], 0.07 * at[2], 0.09 * at[3]);
             if (measured >= 0) luma = measured;
@@ -907,7 +907,9 @@ public final class DesktopExperience extends StackPane {
             // The plate is drawn over the wallpaper at alpha a, so the ground the ink lands on is the wallpaper
             // blended towards the background by a, not the other way round. Getting that backwards chose 4 percent
             // for a theme whose artwork was bright and left the clock at 2.5:1.
-            if (contrast(ink, Color.gray(luma).interpolate(background, a)) >= 4.5) {
+            // A margin over the floor: the fit measures the ground in a box, and the ink can land on the brightest few
+            // pixels of it, which measured 4.24:1 when the fit had aimed at exactly 4.5.
+            if (contrast(ink, Color.gray(luma).interpolate(background, a)) >= 5.6) {
                 weight = a;
                 break;
             }
