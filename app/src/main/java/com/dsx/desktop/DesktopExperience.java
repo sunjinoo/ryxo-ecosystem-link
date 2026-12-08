@@ -286,10 +286,12 @@ public final class DesktopExperience extends StackPane {
     private Node tile(DesktopThemeSpec.Widget w) {
         VBox box = new VBox(6);
         box.getStyleClass().add("desktop-widget");
-        box.setStyle("-fx-background-color: " + (lightTheme ? rgba(mixHex(spec.text, spec.background, 0.07), 0.94)
+        // on a light theme a card mixed from the background disappears into the wallpaper, so it is a white panel
+        // with an edge instead: the card has to be visible as a card before anything on it can be read
+        box.setStyle("-fx-background-color: " + (lightTheme ? rgba("#FFFFFF", busyWallpaper() ? 0.97 : 0.94)
                 : rgba(spec.panel, busyWallpaper() ? 0.93 : 0.66)) + ";"
                 + "-fx-background-radius: 14;"
-                + "-fx-border-color: " + (lightTheme ? rgba(spec.background, 0.22) : rgba(spec.accent, 0.20)) + ";"
+                + "-fx-border-color: " + (lightTheme ? rgba(spec.text, 0.16) : rgba(spec.accent, 0.20)) + ";"
                 + "-fx-border-radius: 14;");
         box.setPadding(new Insets(12, 14, 12, 14));
         box.setMinWidth(252);
