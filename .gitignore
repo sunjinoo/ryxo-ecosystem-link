@@ -38,3 +38,8 @@ assets/wallpapers/
 dist/
 build/pack-*/
 docs/catalog/skin-catalogue/captures/
+
+# python bytecode from the build-time generators
+tools/__pycache__/
+__pycache__/
+*.pyc
