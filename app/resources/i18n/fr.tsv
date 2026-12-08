@@ -779,3 +779,6 @@ wake word \	mot de réveil \
 {0}% used on {1}	{0}% utilisé le {1}
 {0}% used, {1} GB free	{0}% utilisés, {1} Go gratuits
 أهلًا! أنا Lisa، مساعدتك الشخصية. أقدر أساعدك في إيه؟	أهلًا! أنا Lisa، مساعدتك الشخصية. أقدر أساعدك في إيه؟
+Downloading the engine. This is the only step that needs the internet.	Téléchargement du moteur. C’est la seule étape qui nécessite Internet.
+Install the engine	Installer le moteur
+The engine could not be installed: 	Le moteur n'a pas pu être installé :

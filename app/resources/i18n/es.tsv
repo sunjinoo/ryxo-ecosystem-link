@@ -803,3 +803,6 @@ size not readable	tamaño no legible
 wake word \	palabra de despertar \
 {0} MB free is needed, the model is kept in its own folder	{0} Se necesitan MB libres, el modelo se guarda en su propia carpeta
 {0} MB of RAM or more	{0} MB de RAM o más
+Downloading the engine. This is the only step that needs the internet.	Descargando el motor. Este es el único paso que necesita Internet.
+Install the engine	Instalar el motor
+The engine could not be installed: 	No se pudo instalar el motor:

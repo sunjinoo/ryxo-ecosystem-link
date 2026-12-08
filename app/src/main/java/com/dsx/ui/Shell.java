@@ -435,7 +435,7 @@ public final class Shell extends BorderPane {
 
     public void refreshThemeChips(Theme t) {
         themeChip.setText(t.name);
-        effectsChip.setText(T.t(ctx.themeEngine.reduceEffects() ? "Effects reduced" : "Effects on"));
+        effectsChip.setText(T.t(ctx.themeEngine.reduceEffects() ? "Motion reduced" : "Motion on"));
     }
 
     public void toggleEffects() {

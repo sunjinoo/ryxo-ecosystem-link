@@ -1009,3 +1009,6 @@ RYXO installs small and grows on request. Each part says what it does, how big i
 Read from the operating system.	القراءة من نظام التشغيل.
 \u2193	\u2193
 wake word \	كلمة التنبيه \
+Downloading the engine. This is the only step that needs the internet.	تحميل المحرك. هذه هي الخطوة الوحيدة التي تحتاج إلى الإنترنت.
+Install the engine	قم بتثبيت المحرك
+The engine could not be installed: 	لا يمكن تثبيت المحرك:
