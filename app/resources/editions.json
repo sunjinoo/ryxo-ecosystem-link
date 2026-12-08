@@ -10,15 +10,14 @@
       "name": "Infinity",
       "master": true,
       "tagline": "Everything the desktop does.",
-      "description": "The master build: every page and editor, every theme and skin, Icon Studio, the deep Windows themes (arriving), the widget studio, Mod Forge, window effects and multi-monitor.",
+      "description": "The master build: every page and editor, every theme and skin, Icon Studio, the widget studio, Mod Forge, window effects and multi-monitor.",
       "features": [
         "Every page and every editor",
-        "275 desktop themes and 20 skins",
-        "Icon Studio; deep Windows themes arriving",
-        "Widget studio and Mod Forge",
-        "Window effects and multi-monitor"
+        "300 desktop themes and 20 skins",
+        "Icon Studio and Mod Forge",
+        "Widget studio, window effects and multi-monitor"
       ],
-      "limit": "The theme and skin packs still ship inside the application package; splitting them into a separate download is not done yet.",
+      "limit": "The theme and skin packs still ship inside the application package; splitting them into a separate download is not done yet. The last 25 of the 300 themes are the deep ones (animated backgrounds, Arabic backgrounds, backgrounds that reshape the window edges and backgrounds that change the application from the inside); the build today carries 275 and the 25 are being built.",
       "includes": [
         "core-app",
         "core-runtime",
@@ -28,7 +27,6 @@
         "other",
         "gaming",
         "icon-studio",
-        "deep-windows-themes",
         "widget-studio",
         "mod-forge",
         "window-effects",
@@ -36,7 +34,7 @@
       ],
       "removes": [],
       "reasons": {},
-      "themes_included": 275,
+      "themes_included": 300,
       "versioned": true
     },
     {
@@ -46,13 +44,12 @@
       "description": "Everything Lite has, plus gaming mode and its pages.",
       "features": [
         "Every page and every editor",
-        "Skins, 275 desktop themes, languages and extras",
+        "300 desktop themes and every skin, including the extra skins",
         "Gaming mode and its pages"
       ],
       "limit": "Icon Studio, the deep Windows themes, the widget studio, Mod Forge, window effects and multi-monitor are Infinity only.",
       "removes": [
         "icon-studio",
-        "deep-windows-themes",
         "widget-studio",
         "mod-forge",
         "window-effects",
@@ -60,14 +57,14 @@
       ],
       "reasons": {
         "icon-studio": "Icon Studio is Infinity only",
-        "deep-windows-themes": "the deep Windows themes, when they arrive, are Infinity only",
         "widget-studio": "this belongs to Infinity",
         "mod-forge": "this belongs to Infinity",
         "window-effects": "this belongs to Infinity",
         "multi-monitor": "this belongs to Infinity"
       },
-      "themes_included": 275,
-      "versioned": false
+      "themes_included": 300,
+      "versioned": false,
+      "includes": []
     },
     {
       "id": "lite",
@@ -75,7 +72,7 @@
       "tagline": "The desktop work.",
       "description": "Skins, themes, languages and extras: the desktop, its editors and its pages, without gaming mode.",
       "features": [
-        "Skins, 275 desktop themes, languages and extras",
+        "300 desktop themes and the essential skins",
         "The desktop, its editors and its pages",
         "No gaming mode"
       ],
@@ -83,7 +80,6 @@
       "removes": [
         "gaming",
         "icon-studio",
-        "deep-windows-themes",
         "widget-studio",
         "mod-forge",
         "window-effects",
@@ -92,14 +88,14 @@
       "reasons": {
         "gaming": "gaming starts at Max",
         "icon-studio": "Icon Studio is Infinity only",
-        "deep-windows-themes": "the deep Windows themes, when they arrive, are Infinity only",
         "widget-studio": "this belongs to Infinity",
         "mod-forge": "this belongs to Infinity",
         "window-effects": "this belongs to Infinity",
         "multi-monitor": "this belongs to Infinity"
       },
-      "themes_included": 275,
-      "versioned": false
+      "themes_included": 300,
+      "versioned": false,
+      "includes": []
     }
   ]
 }

@@ -23,8 +23,7 @@ byte for byte, also not edited here.
   on both names and never on position
 
 With this file the target becomes 300 desktop themes: the owner's 240, his 30, and 30 that I author as
-271 to 300. (Corrected 2026-12-08: the target is 275 themes, and the tree holds 275; the 300 figure above is
-what was planned at the time of writing.) The 30 of mine are not written yet and will not be until the separation is verified.
+271 to 300. The 30 of mine are not written yet and will not be until the separation is verified.
 
 ## What this file governs
 

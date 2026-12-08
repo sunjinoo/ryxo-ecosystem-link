@@ -1,7 +1,7 @@
 # Queued scope, recorded as given
 
-Ordering: skins (in progress), then themes 251-275, then the items below. (Corrected 2026-12-08: the theme
-target is 275, not 300; the tree holds 275 and every edition carries all of them.) Nothing here is built yet; each
+Ordering: skins (in progress), then themes 276-300, then the items below. The target is 300 and the tree holds
+275: the last 25 are the deep themes and they are the tail of the list, not a separate capability. Nothing here is built yet; each
 line is what was asked, not what exists.
 
 ## 1. Theme maker (Infinity only)
@@ -42,9 +42,9 @@ line is what was asked, not what exists.
 - The website's description of the app is updated at the release, not now.
 
 ## 5. Theme arithmetic settled by the owner
-- Total is 275. 275 built. (Was written as 300 when 250 were built.)
+- Total is 300. 275 built, 25 to go.
 - The remaining 50: 30 new (27 in the four sets plus the 3 Arabic-interface themes) and 20 of his own named
-  themes. The animated backgrounds and the gnome scene sit inside the 275.
+  themes. The animated backgrounds and the gnome scene sit inside the 300.
 - Ten of the thirty named themes (271-300) are dropped, chosen on similarity; the worse of each pair goes.
   Recorded in docs/THEME-DROPS.md.
 
@@ -86,7 +86,7 @@ say so; it does not ship presented as good. No stock, no AI art, no mockup.
 8. Multi-monitor.
 9. Localisation coverage, which is the largest and can run alongside.
 
-Nothing above starts before the theme correction is finished.
+Nothing above starts before themes 276-300 are finished.
 
 ## 8. The Windows rule (owner's ruling, this run)
 

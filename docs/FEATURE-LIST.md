@@ -5,7 +5,7 @@ something the current build does; anything the build cannot do is in the last se
 site rather than left out. Counts are from the code today, not from the plan.
 
 ## Look and feel
-- 275 desktop themes, each a full redesign: its own wallpaper scene, palette, card shapes, dock, clock face and icon treatment. The count is 275: that is the final number, every edition carries all of them, and nothing about themes differs by edition. (This line said 300 until 2026-12-08; the tree was measured and the real count is 275.)
+- 275 desktop themes, each a full redesign: its own wallpaper scene, palette, card shapes, dock, clock face and icon treatment. 300 is the final count and the build today carries 275: the last 25 are the deep themes (animated backgrounds, Arabic backgrounds, backgrounds that reshape the window edges and backgrounds that change the application from the inside), and they are being built. Every edition carries all of them.
 - 20 skins that change shape, density, spacing and type as well as colour, and pair with any theme.
 - Theme editor: build a theme from a palette and a scene, preview it, export and import it, apply it instantly.
 - Skin editor: colour, font, corner radius and glow, saved as JSON.
