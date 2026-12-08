@@ -193,6 +193,7 @@ public final class SystemView implements View {
         PlatformInfo.all().forEach((k, v) -> row(capBox, k, PlatformInfo.label(v) + " - " + PlatformInfo.note(k)));
         capCard.setBody(capBox);
         content.getChildren().add(capCard);
+        content.getChildren().add(limitsCard());
     }
 
     private void row(VBox box, String key, String value) {
@@ -212,4 +213,44 @@ public final class SystemView implements View {
     }
 
     private static String gb(long bytes) { return String.format(Locale.ROOT, "%.2f GB", bytes / (1024.0 * 1024 * 1024)); }
+
+    /** Configured limits beside what this machine reports, so a cap is never shown as if it were being honoured. */
+    private Card limitsCard() {
+        Card card = new Card(T.t("Limits: what you set, what this machine gives")).withAccentBar();
+        com.dsx.system.ResourceLimits limits = new com.dsx.system.ResourceLimits(ctx.settings);
+        java.util.List<com.dsx.system.LimitsReport.Row> rows = com.dsx.system.LimitsReport.rows(limits);
+        javafx.scene.layout.GridPane grid = new javafx.scene.layout.GridPane();
+        grid.setHgap(18);
+        grid.setVgap(6);
+        String[] head = {"Setting", "You set", "This machine", "What that means"};
+        for (int c = 0; c < head.length; c++) {
+            Label h = new Label(T.t(head[c]));
+            h.getStyleClass().add("metric-note");
+            grid.add(h, c, 0);
+        }
+        int r = 1;
+        for (com.dsx.system.LimitsReport.Row row : rows) {
+            Label name = new Label(T.t(row.label));
+            Label set = new Label(T.t(row.configured));
+            set.getStyleClass().add("metric-note");
+            Label measured = new Label(T.t(row.measured));
+            measured.getStyleClass().add("metric-note");
+            Label verdict = new Label(T.t(row.verdict));
+            verdict.getStyleClass().add("metric-note");
+            verdict.setWrapText(true);
+            verdict.setMaxWidth(420);
+            grid.add(name, 0, r);
+            grid.add(set, 1, r);
+            grid.add(measured, 2, r);
+            grid.add(verdict, 3, r);
+            r++;
+        }
+        Label note = new Label(T.t("A value this build cannot measure says so instead of showing a number from "
+                + "somewhere else."));
+        note.getStyleClass().add("metric-note");
+        note.setWrapText(true);
+        card.setBody(new VBox(10, grid, note));
+        return card;
+    }
+
 }
