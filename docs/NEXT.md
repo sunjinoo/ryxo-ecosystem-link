@@ -271,3 +271,17 @@ still be added later from inside the app, but that is the exception, never the d
 The component catalogue, the engine manifests and the transport layer already carry what this needs: real sizes,
 published SHA-256 values per file, set verification, progress and readable failure reasons. The installer's
 component step has to drive them directly instead of the in-app state line being the first place they appear.
+
+## Packaging state at 66e50ac
+
+Lite for Linux exists: dist/ryxo-2.0.0-lite-linux-x64.zip, 83,389,109 bytes, sha256 20bf878f..., built
+2026-12-08T11:36:11Z from 66e50ac. Verified by unzipping it, running it with its own runtime, and looking at the
+window: LITE EDITION in the sidebar and the five Infinity pages absent.
+
+Open defects and next steps, in order:
+1. The footer reads "v2.0.0 infinity-1" in a Lite build because the product version string carries the edition
+   word. Split the version from the edition, rebuild Lite, and look at the footer before calling it done.
+2. Cut Max the same way (medium engine included, large engine absent) and verify its navigation and footer.
+3. Windows: packaging/build-edition.sh <edition> windows is written but must run on a Windows machine; the one
+   line that confirms it on real hardware is running it on the runner and launching the image.
+4. Then the Infinity components (Architect, window effects, multi-monitor) and the Infinity package.
