@@ -258,3 +258,16 @@ Still to build for the five Infinity components:
 
 Then: Windows test on the runner, packaging in the order Lite, Max, Infinity, then publishing, which needs the
 Windows test to pass and the release confirmed.
+
+## Installer rule (owner, 09:49)
+
+Anything the application needs is downloaded during installation, the way a game installer installs DirectX and
+the VC++ runtimes - not afterwards from inside the app.
+
+So the installer offers the AI engine and every other required component with its real size, downloads and
+verifies it during setup, and the app is complete and working on first launch. A component the person skips can
+still be added later from inside the app, but that is the exception, never the default path.
+
+The component catalogue, the engine manifests and the transport layer already carry what this needs: real sizes,
+published SHA-256 values per file, set verification, progress and readable failure reasons. The installer's
+component step has to drive them directly instead of the in-app state line being the first place they appear.
