@@ -52,6 +52,11 @@ public final class Credits {
         return TEMPLATE.replace("{year}", Integer.toString(YEAR)).replace("{name}", NAME);
     }
 
+    /** A two-line-safe form for narrow chrome: the same record, without the sentence. */
+    public static String shortLine() {
+        return "\u00a9 " + YEAR + " " + NAME;
+    }
+
     /** The short line the application carries in its own chrome. */
     public static String line() {
         return rights();

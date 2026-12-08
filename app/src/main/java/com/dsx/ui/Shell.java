@@ -201,7 +201,11 @@ public final class Shell extends BorderPane {
         Label sub = new Label(T.t("INFINITY EDITION"));
         brandSub = sub;
         sub.getStyleClass().add("brand-sub");
-        brand.getChildren().addAll(name, sub);
+        // the same record the installer and the page read, in the short form that fits a 200px rail
+        Label rights = new Label(com.dsx.core.Credits.shortLine());
+        rights.getStyleClass().add("metric-note");
+        rights.setPadding(new Insets(3, 0, 0, 0));
+        brand.getChildren().addAll(name, sub, rights);
         brand.setPadding(new Insets(2, 8, 16, 8));
 
         rail.getChildren().add(brand);
@@ -232,11 +236,7 @@ public final class Shell extends BorderPane {
         Label build = new Label("v" + DsxApp.version() + "  " + DsxApp.build());
         build.getStyleClass().add("metric-note");
         build.setPadding(new Insets(8, 8, 2, 8));
-        Label rights = new Label(com.dsx.core.Credits.line());
-        rights.getStyleClass().add("metric-note");
-        rights.setWrapText(true);
-        rights.setPadding(new Insets(0, 8, 8, 8));
-        rail.getChildren().addAll(spacer, build, rights);
+        rail.getChildren().addAll(spacer, build);
         return rail;
     }
 
