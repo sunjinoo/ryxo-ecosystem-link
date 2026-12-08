@@ -655,7 +655,10 @@ public final class GamingView implements View {
         priv.getStyleClass().add("metric-note");
         priv.setWrapText(true);
 
-        Label last = new Label(T.t("Last run:") + " " + String.join(" | ", ctx.gaming.lastAggressiveReport()));
+        java.util.List<String> ran = ctx.gaming.lastAggressiveReport();
+        Label last = new Label(ran.isEmpty()
+                ? T.t("Last run: nothing has run yet in this session, so there is nothing to show about what the mode changed.")
+                : T.t("Last run:") + " " + String.join(" | ", ran));
         last.getStyleClass().add("metric-note");
         last.setWrapText(true);
 
