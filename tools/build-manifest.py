@@ -66,6 +66,28 @@ def voice_component():
             'in_complete_package': True, 'voice_group': 'voice', 'files': files,
             'fetched_from_upstream': ['pykakasi (GPL-3.0-or-later), installed from its own upstream source, never redistributed by RYXO']}
 
+
+RUNTIME_SRC = os.path.join(ROOT, 'packaging', 'components', 'python-runtime.json')
+
+def runtime_component():
+    """The interpreter and wheels the voice needs, measured from the artifacts themselves."""
+    d = json.load(open(RUNTIME_SRC))
+    files = [dict(d['interpreter'], required=True)]
+    files += [dict(f, required=True) for f in d['wheels']['files']]
+    total = sum(f['size_bytes'] for f in files)
+    return {'id': 'voice-runtime-python', 'name': 'Voice runtime (Python and its packages)',
+            'kind': 'runtime',
+            'description': ('The interpreter and the Python packages the Egyptian voice needs, so a user is never '
+                            'asked to install Python. Fetched at install time; the one GPL package the voice runtime '
+                            'uses is installed from its own upstream and is not part of this set.'),
+            'product': 'ryxo-desktop', 'editions': ['infinity'], 'platform': 'any', 'version': '2.0.0',
+            'size_bytes': total, 'sha256': None, 'url': d['interpreter']['url'], 'required': False,
+            'dependencies': ['voice-namaa-egyptian'], 'install_destination': 'runtime', 'install_order': 40,
+            'offline': True, 'in_complete_package': True, 'files': files,
+            'licences': ['Python Software Foundation Licence 2.0', 'BSD-3-Clause (torch, numpy, scipy, scikit-learn, llvmlite)',
+                         'Apache-2.0 (transformers, tokenizers)', 'BSD (sympy)'],
+            'fetched_from_upstream': ['pykakasi (GPL-3.0-or-later)']}
+
 def core_component(edition, platform):
     name = CORE[(edition, platform)]
     path = os.path.join(DIST, name)
@@ -129,7 +151,7 @@ def validate(m):
     for c in m['components']:
         if c['size_bytes'] <= 0:
             errors.append('%s: size is not a real byte count' % c['id'])
-        if c['kind'] != 'model':
+        if c['kind'] not in ('model', 'runtime'):
             s = c['sha256'] or ''
             if len(s) != 64 or any(ch not in '0123456789abcdef' for ch in s):
                 errors.append('%s: sha256 is not a real hash' % c['id'])
@@ -161,6 +183,7 @@ def build(product_id, product, edition, status):
         comps.extend(engine_components(edition))
         if edition == 'infinity':
             comps.append(voice_component())
+            comps.append(runtime_component())
     m = {'schema': 1, 'product_id': product_id, 'product': product, 'edition_id': edition,
          'edition': edition.capitalize(), 'version': '2.0.0', 'status': status,
          'generated_at': datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),
