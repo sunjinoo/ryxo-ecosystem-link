@@ -1211,6 +1211,306 @@ public final class DesktopThemes {
                     .description("""
                     Design a simple productivity-focused desktop with a flowing arrangement of clock, tasks, calendar, and shortcuts. Use neutral colors, consistent rounded cards, and subtle transitions.
                     """)
+                    .build(),
+            DesktopThemeSpec.builder(81, "Crystal Glass", "الزجاج الكريستالي")
+                    .category(DesktopThemeSpec.Category.GLASS)
+                    .palette("#0A1424", "#12233B", "#8FD3F4", "#E6F4FF", "#F2FAFF")
+                    .clock(DesktopThemeSpec.ClockStyle.GLASS_LAYERED, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.FLOATING_GLASS_METAL)
+                    .layout(DesktopThemeSpec.WidgetLayout.DASHBOARD_SPLIT)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.WEATHER, DesktopThemeSpec.Widget.CALENDAR, DesktopThemeSpec.Widget.CPU)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.CRYSTAL_BARS)
+                    .motion(DesktopThemeSpec.Motion.CALM)
+                    .scene(DesktopThemeSpec.Scene.GLASS_LAYERS, 8101)
+                    .fonts("sans", "sans")
+                    .description("""
+                    Create a premium glass desktop with translucent panels, soft reflections, and a layered depth effect. Use icy blue, white, and dark navy. Include a large clock, weather, calendar, and a floating dock with realistic blur where supported.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(82, "Frosted Horizon", "الأفق المصنفر")
+                    .category(DesktopThemeSpec.Category.GLASS)
+                    .palette("#243040", "#33465C", "#A9C4DA", "#D7E3EC", "#F2F7FA")
+                    .clock(DesktopThemeSpec.ClockStyle.GLASS_LAYERED, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.BRIGHT_TRANSLUCENT)
+                    .layout(DesktopThemeSpec.WidgetLayout.EDGE_PANELS)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.TASKS, DesktopThemeSpec.Widget.WEATHER, DesktopThemeSpec.Widget.MEDIA)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.MIST_WAVE)
+                    .motion(DesktopThemeSpec.Motion.CALM)
+                    .scene(DesktopThemeSpec.Scene.MINIMAL_HORIZON, 8202)
+                    .fonts("sans", "sans")
+                    .description("""
+                    Build a glass-inspired environment with frosted translucent surfaces over a calm atmospheric landscape. Include clock, tasks, weather, and media controls. Use muted blue and silver with carefully controlled transparency.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(83, "Liquid Chrome", "الكروم السائل")
+                    .category(DesktopThemeSpec.Category.GLASS)
+                    .palette("#0D0F12", "#1B1F24", "#C9D3DC", "#22D3EE", "#F4F7FA")
+                    .clock(DesktopThemeSpec.ClockStyle.CIRCULAR_METALLIC, "HH:mm:ss")
+                    .dock(DesktopThemeSpec.DockStyle.STREAMLINED_LUMINOUS)
+                    .layout(DesktopThemeSpec.WidgetLayout.TWO_PANEL)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.CPU, DesktopThemeSpec.Widget.GPU, DesktopThemeSpec.Widget.RAM, DesktopThemeSpec.Widget.STORAGE)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.MECHANICAL_BARS)
+                    .motion(DesktopThemeSpec.Motion.STANDARD)
+                    .scene(DesktopThemeSpec.Scene.METAL_BRUSHED, 8303)
+                    .fonts("sans", "mono")
+                    .description("""
+                    Design a reflective metallic desktop with liquid-chrome shapes and polished surfaces. Use silver, graphite, and restrained cyan. Include compact system monitoring, a large clock, and a premium dock.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(84, "Aurora Glass", "زجاج الشفق")
+                    .category(DesktopThemeSpec.Category.GLASS)
+                    .palette("#07101C", "#0F2233", "#2DD4BF", "#A78BFA", "#EEFBFF")
+                    .clock(DesktopThemeSpec.ClockStyle.GLASS_LAYERED, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.FLOATING_GLASS_METAL)
+                    .layout(DesktopThemeSpec.WidgetLayout.GRID_PANELS)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.WEATHER, DesktopThemeSpec.Widget.CALENDAR, DesktopThemeSpec.Widget.TASKS, DesktopThemeSpec.Widget.CPU)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.FLUID_WAVE)
+                    .motion(DesktopThemeSpec.Motion.CALM)
+                    .scene(DesktopThemeSpec.Scene.GLASS_AURORA, 8404)
+                    .fonts("sans", "sans")
+                    .description("""
+                    Create a layered glass desktop with a flowing aurora-inspired background. Use teal, violet, and deep blue. Place weather, clock, calendar, and tasks inside translucent cards with soft luminous edges.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(85, "Obsidian Luxury", "فخامة الأوبسيديان")
+                    .category(DesktopThemeSpec.Category.GLASS)
+                    .palette("#08080A", "#141418", "#D4AF5A", "#8A7A4A", "#F6F1E4")
+                    .clock(DesktopThemeSpec.ClockStyle.IMPERIAL_RING, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.LUXURY_METAL)
+                    .layout(DesktopThemeSpec.WidgetLayout.LEFT_COLUMN)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.CALENDAR, DesktopThemeSpec.Widget.CPU, DesktopThemeSpec.Widget.RAM)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.AMBER_WAVE)
+                    .motion(DesktopThemeSpec.Motion.CALM)
+                    .scene(DesktopThemeSpec.Scene.MINIMAL_PLAIN, 8505)
+                    .fonts("serif", "sans")
+                    .description("""
+                    Build a premium dark desktop with obsidian textures, subtle gold lines, and elegant typography. Include a large clock, calendar, system status, and a compact dock. The atmosphere should feel refined and understated.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(86, "Silver Mirage", "السراب الفضي")
+                    .category(DesktopThemeSpec.Category.GLASS)
+                    .palette("#E7EBEF", "#F6F8FA", "#9FB2C4", "#C9D6E2", "#1E2730")
+                    .clock(DesktopThemeSpec.ClockStyle.GLASS_LAYERED, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.BRIGHT_TRANSLUCENT)
+                    .layout(DesktopThemeSpec.WidgetLayout.RING_AROUND_CLOCK)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.WEATHER, DesktopThemeSpec.Widget.CALENDAR, DesktopThemeSpec.Widget.MEDIA)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.THIN_LINE)
+                    .motion(DesktopThemeSpec.Motion.CALM)
+                    .scene(DesktopThemeSpec.Scene.GLASS_LAYERS, 8606)
+                    .fonts("sans", "sans")
+                    .description("""
+                    Create a light metallic desktop with soft silver gradients and translucent panels. Include time, weather, calendar, and media controls. Use pale gray, white, and muted blue.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(87, "Velvet Glass", "الزجاج المخملي")
+                    .category(DesktopThemeSpec.Category.GLASS)
+                    .palette("#140A14", "#241226", "#C084FC", "#9F1239", "#FBF2FF")
+                    .clock(DesktopThemeSpec.ClockStyle.ROUNDED_SOFT, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.PILL_SOFT)
+                    .layout(DesktopThemeSpec.WidgetLayout.CORNER_CLUSTER)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.TASKS, DesktopThemeSpec.Widget.WEATHER, DesktopThemeSpec.Widget.MEDIA)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.PASTEL_CURVES)
+                    .motion(DesktopThemeSpec.Motion.CALM)
+                    .scene(DesktopThemeSpec.Scene.SOFT_SHAPES, 8707)
+                    .fonts("serif", "sans")
+                    .description("""
+                    Design a luxurious desktop combining dark glass panels with soft violet and burgundy lighting. Include a large clock, tasks, weather, and media widgets. Use smooth rounded surfaces and carefully layered transparency.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(88, "Prism Flow", "تدفق المنشور")
+                    .category(DesktopThemeSpec.Category.GLASS)
+                    .palette("#0A0A10", "#16161F", "#7DD3FC", "#F0ABFC", "#F8FAFF")
+                    .clock(DesktopThemeSpec.ClockStyle.PRISM_SPLIT, "HH:mm:ss")
+                    .dock(DesktopThemeSpec.DockStyle.GLASS_REFLECTIVE)
+                    .layout(DesktopThemeSpec.WidgetLayout.GRID_PANELS)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.CPU, DesktopThemeSpec.Widget.RAM, DesktopThemeSpec.Widget.MEDIA, DesktopThemeSpec.Widget.TASKS)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.CIRCUIT_SPECTRUM)
+                    .motion(DesktopThemeSpec.Motion.STANDARD)
+                    .scene(DesktopThemeSpec.Scene.GLASS_PRISM, 8808)
+                    .fonts("sans", "sans")
+                    .description("""
+                    Build a colorful glass environment inspired by refracted light passing through a prism. Use subtle rainbow gradients over a dark background. Include modular widgets with distinct but harmonious accent colors.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(89, "Arctic Crystal", "الكريستال القطبي")
+                    .category(DesktopThemeSpec.Category.GLASS)
+                    .palette("#050C18", "#0B1830", "#A5F3FC", "#FFFFFF", "#F0FAFF")
+                    .clock(DesktopThemeSpec.ClockStyle.GLASS_LAYERED, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.GLASS_REFLECTIVE)
+                    .layout(DesktopThemeSpec.WidgetLayout.EDGE_PANELS)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.WEATHER, DesktopThemeSpec.Widget.CALENDAR, DesktopThemeSpec.Widget.CPU, DesktopThemeSpec.Widget.RAM)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.CRYSTAL_STRUCTURE)
+                    .motion(DesktopThemeSpec.Motion.CALM)
+                    .scene(DesktopThemeSpec.Scene.CRYSTAL, 8909)
+                    .fonts("sans", "sans")
+                    .description("""
+                    Create a cool glass desktop with icy translucent surfaces and crystalline geometric shapes. Use white, cyan, and deep blue. Include weather, time, calendar, and system monitoring in floating cards.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(90, "Midnight Glass", "زجاج منتصف الليل")
+                    .category(DesktopThemeSpec.Category.GLASS)
+                    .palette("#0C0E12", "#1A1E25", "#3B82F6", "#94A3B8", "#EFF3F8")
+                    .clock(DesktopThemeSpec.ClockStyle.GLASS_LAYERED, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.FLOATING_GLASS_METAL)
+                    .layout(DesktopThemeSpec.WidgetLayout.BOTTOM_STRIP)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.CALENDAR, DesktopThemeSpec.Widget.TASKS, DesktopThemeSpec.Widget.MEDIA)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.THIN_LINE)
+                    .motion(DesktopThemeSpec.Motion.CALM)
+                    .scene(DesktopThemeSpec.Scene.GEOMETRIC_SOFT, 9010)
+                    .fonts("sans", "sans")
+                    .description("""
+                    Design a premium dark glass environment with translucent charcoal surfaces and restrained electric-blue borders. Include clock, calendar, tasks, and media controls with a floating bottom dock.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(91, "Opal Surface", "سطح الأوبال")
+                    .category(DesktopThemeSpec.Category.GLASS)
+                    .palette("#EFEAF6", "#FAF7FF", "#B39DDB", "#A5D8E6", "#2A2436")
+                    .clock(DesktopThemeSpec.ClockStyle.PEARL_SOFT, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.GLASS_GOLD)
+                    .layout(DesktopThemeSpec.WidgetLayout.TWO_PANEL)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.WEATHER, DesktopThemeSpec.Widget.CALENDAR)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.PASTEL_CURVES)
+                    .motion(DesktopThemeSpec.Motion.CALM)
+                    .scene(DesktopThemeSpec.Scene.GLASS_AURORA, 9111)
+                    .fonts("serif", "sans")
+                    .description("""
+                    Create an elegant desktop inspired by opal reflections and soft iridescent materials. Use pale violet, pearl white, and muted cyan. Include a refined clock, weather, and translucent information panels.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(92, "Luminous Layers", "الطبقات المضيئة")
+                    .category(DesktopThemeSpec.Category.GLASS)
+                    .palette("#070F1E", "#101E33", "#22D3EE", "#A78BFA", "#EEF6FF")
+                    .clock(DesktopThemeSpec.ClockStyle.GLASS_LAYERED, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.FLOATING_GLASS_METAL)
+                    .layout(DesktopThemeSpec.WidgetLayout.ASYMMETRIC)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.CPU, DesktopThemeSpec.Widget.RAM, DesktopThemeSpec.Widget.CALENDAR, DesktopThemeSpec.Widget.TASKS)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.SPATIAL_WAVE)
+                    .motion(DesktopThemeSpec.Motion.STANDARD)
+                    .scene(DesktopThemeSpec.Scene.GEOMETRIC_PANELS, 9212)
+                    .fonts("sans", "sans")
+                    .description("""
+                    Build a layered interface with translucent cards floating at different visual depths. Use deep navy, cyan, and soft violet. Include system monitoring, calendar, time, and productivity widgets.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(93, "Pearl Interface", "الواجهة اللؤلؤية")
+                    .category(DesktopThemeSpec.Category.GLASS)
+                    .palette("#F4F2F7", "#FFFFFF", "#C7BEDB", "#DCE6EC", "#241F2E")
+                    .clock(DesktopThemeSpec.ClockStyle.PEARL_SOFT, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.PILL_SOFT)
+                    .layout(DesktopThemeSpec.WidgetLayout.DASHBOARD_SPLIT)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.CALENDAR, DesktopThemeSpec.Widget.WEATHER, DesktopThemeSpec.Widget.TASKS)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.THIN_LINE)
+                    .motion(DesktopThemeSpec.Motion.CALM)
+                    .scene(DesktopThemeSpec.Scene.SOFT_SHAPES, 9313)
+                    .fonts("serif", "sans")
+                    .description("""
+                    Create a bright premium desktop with pearl-like surfaces, soft shadows, and delicate highlights. Include a large clock, calendar, weather, and task cards. Keep the layout elegant and uncluttered.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(94, "Graphite Luxe", "فخامة الجرافيت")
+                    .category(DesktopThemeSpec.Category.GLASS)
+                    .palette("#131315", "#1F2023", "#D9C7A3", "#8E8A82", "#F5F2EC")
+                    .clock(DesktopThemeSpec.ClockStyle.CIRCULAR_METALLIC, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.LUXURY_METAL)
+                    .layout(DesktopThemeSpec.WidgetLayout.SIDE_RAIL)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.CPU, DesktopThemeSpec.Widget.GPU, DesktopThemeSpec.Widget.RAM, DesktopThemeSpec.Widget.CALENDAR, DesktopThemeSpec.Widget.MEDIA)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.HI_FI_BARS)
+                    .motion(DesktopThemeSpec.Motion.CALM)
+                    .scene(DesktopThemeSpec.Scene.METAL_BRUSHED, 9414)
+                    .fonts("sans", "sans")
+                    .description("""
+                    Design a sophisticated dark metallic desktop with graphite surfaces and muted champagne accents. Include a large clock, hardware monitoring, calendar, and media controls in refined panels.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(95, "Hologlass", "الزجاج الهولوجرافي")
+                    .category(DesktopThemeSpec.Category.GLASS)
+                    .palette("#0A0F1E", "#141C31", "#22D3EE", "#C084FC", "#F0F6FF")
+                    .clock(DesktopThemeSpec.ClockStyle.SPHERE_HOLO, "HH:mm:ss")
+                    .dock(DesktopThemeSpec.DockStyle.GLASS_REFLECTIVE)
+                    .layout(DesktopThemeSpec.WidgetLayout.CENTER_ORBIT)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.CPU, DesktopThemeSpec.Widget.RAM, DesktopThemeSpec.Widget.MEDIA, DesktopThemeSpec.Widget.TASKS)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.LUMINOUS_PARTICLES)
+                    .motion(DesktopThemeSpec.Motion.STANDARD)
+                    .scene(DesktopThemeSpec.Scene.GLASS_PRISM, 9515)
+                    .fonts("sans", "sans")
+                    .description("""
+                    Create a holographic glass environment with layered translucent panels and subtle color shifts. Include clock, system status, media playback, and tasks. Use cyan, violet, and dark blue.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(96, "Aurora Prism", "منشور الشفق")
+                    .category(DesktopThemeSpec.Category.GLASS)
+                    .palette("#081018", "#102030", "#5EEAD4", "#818CF8", "#F0FBFF")
+                    .clock(DesktopThemeSpec.ClockStyle.GLASS_LAYERED, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.GLASS_REFLECTIVE)
+                    .layout(DesktopThemeSpec.WidgetLayout.RING_AROUND_CLOCK)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.WEATHER, DesktopThemeSpec.Widget.CALENDAR, DesktopThemeSpec.Widget.CPU)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.FLUID_WAVE)
+                    .motion(DesktopThemeSpec.Motion.CALM)
+                    .scene(DesktopThemeSpec.Scene.GLASS_AURORA, 9616)
+                    .fonts("sans", "sans")
+                    .description("""
+                    Build a premium aurora-inspired desktop with a luminous gradient background and transparent information cards. Include time, weather, calendar, and system widgets. Ensure the gradient remains visually subtle behind text.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(97, "Titanium Glass", "زجاج التيتانيوم")
+                    .category(DesktopThemeSpec.Category.GLASS)
+                    .palette("#0A0F16", "#161E29", "#94A3B8", "#C0CCD8", "#F1F5F9")
+                    .clock(DesktopThemeSpec.ClockStyle.INSTRUMENT_DIAL, "HH:mm:ss")
+                    .dock(DesktopThemeSpec.DockStyle.HEAVY_RECTANGULAR)
+                    .layout(DesktopThemeSpec.WidgetLayout.GRID_PANELS)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.CPU, DesktopThemeSpec.Widget.GPU, DesktopThemeSpec.Widget.RAM, DesktopThemeSpec.Widget.STORAGE, DesktopThemeSpec.Widget.NETWORK)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.TELEMETRY_BARS)
+                    .motion(DesktopThemeSpec.Motion.STANDARD)
+                    .scene(DesktopThemeSpec.Scene.ARCHITECTURE_GLASS, 9717)
+                    .fonts("sans", "mono")
+                    .description("""
+                    Combine industrial titanium surfaces with translucent glass panels. Use steel gray, dark navy, and silver. Include detailed system monitoring and a large clock with a clean dock.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(98, "Crystal Night", "ليلة الكريستال")
+                    .category(DesktopThemeSpec.Category.GLASS)
+                    .palette("#07060F", "#12102A", "#8B5CF6", "#3B82F6", "#F2F0FF")
+                    .clock(DesktopThemeSpec.ClockStyle.PRISM_SPLIT, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.DISCREET_REVEAL)
+                    .layout(DesktopThemeSpec.WidgetLayout.CORNER_CLUSTER)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.WEATHER, DesktopThemeSpec.Widget.TASKS, DesktopThemeSpec.Widget.CPU, DesktopThemeSpec.Widget.RAM)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.CRYSTAL_STRUCTURE)
+                    .motion(DesktopThemeSpec.Motion.CALM)
+                    .scene(DesktopThemeSpec.Scene.CRYSTAL, 9818)
+                    .fonts("sans", "sans")
+                    .description("""
+                    Create a dark crystal-inspired desktop with glowing edges and reflective geometric forms. Use violet, blue, and black. Include clock, weather, tasks, and compact performance information.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(99, "Luxury Spectrum", "الطيف الفاخر")
+                    .category(DesktopThemeSpec.Category.GLASS)
+                    .palette("#0A0A12", "#16161F", "#E879F9", "#38BDF8", "#FAF8FF")
+                    .clock(DesktopThemeSpec.ClockStyle.SIGNATURE_RING, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.SIGNATURE_RYXO)
+                    .layout(DesktopThemeSpec.WidgetLayout.TOP_BAR_CLUSTER)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.CALENDAR, DesktopThemeSpec.Widget.MEDIA, DesktopThemeSpec.Widget.CPU)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.STUDIO_SPECTRUM)
+                    .motion(DesktopThemeSpec.Motion.STANDARD)
+                    .scene(DesktopThemeSpec.Scene.GLASS_PRISM, 9919)
+                    .fonts("sans", "sans")
+                    .description("""
+                    Design a premium desktop with carefully controlled spectral gradients and polished glass cards. Include a large clock, calendar, media controls, and a refined shortcut dock.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(100, "Infinite Glass", "الزجاج اللامتناهي")
+                    .category(DesktopThemeSpec.Category.GLASS)
+                    .palette("#06070F", "#101426", "#6366F1", "#A855F7", "#F0F2FF")
+                    .clock(DesktopThemeSpec.ClockStyle.GLASS_LAYERED, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.FLOATING_GLASS_METAL)
+                    .layout(DesktopThemeSpec.WidgetLayout.DASHBOARD_SPLIT)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.CPU, DesktopThemeSpec.Widget.RAM, DesktopThemeSpec.Widget.CALENDAR, DesktopThemeSpec.Widget.TASKS, DesktopThemeSpec.Widget.MEDIA)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.SPATIAL_WAVE)
+                    .motion(DesktopThemeSpec.Motion.CALM)
+                    .scene(DesktopThemeSpec.Scene.GLASS_LAYERS, 10020)
+                    .fonts("sans", "sans")
+                    .description("""
+                    Build a deep layered glass environment with floating panels and subtle depth transitions. Use black, blue, and violet. Include system monitoring, clock, calendar, and customizable widget positioning.
+                    """)
                     .build()
     );
 }

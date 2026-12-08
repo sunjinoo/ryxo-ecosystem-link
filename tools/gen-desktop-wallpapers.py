@@ -878,6 +878,72 @@ def scene_soft_shapes(size, p, rnd):
     return img
 
 
+def scene_glass_layers(size, p, rnd):
+    """Stacked panes of glass: soft slabs at different depths, each with a bright edge."""
+    w, h = size
+    bg, panel, accent, alt, text = p
+    img = vertical_gradient(size, shade(bg, 0.8), mix(bg, panel, 0.7))
+    img = blend_lighter(img, radial_glow(size, (int(w * 0.35), int(h * 0.25)), int(w * 0.6), accent, 0.16))
+    for i in range(9):
+        layer = Image.new("RGB", size, (0, 0, 0))
+        lg = ImageDraw.Draw(layer)
+        cw = rnd.randint(int(w * 0.25), int(w * 0.7))
+        ch = rnd.randint(int(h * 0.18), int(h * 0.55))
+        x = rnd.randint(-int(w * 0.1), w - int(cw * 0.6))
+        y = rnd.randint(-int(h * 0.1), h - int(ch * 0.6))
+        col = mix(mix(bg, panel, 0.6), accent if rnd.random() < 0.5 else alt, rnd.uniform(0.05, 0.18))
+        lg.rounded_rectangle([x, y, x + cw, y + ch], radius=rnd.randint(18, 60), fill=col)
+        lg.rounded_rectangle([x, y, x + cw, y + ch], radius=rnd.randint(18, 60),
+                             outline=mix(col, text, 0.35), width=2)
+        layer = layer.filter(ImageFilter.GaussianBlur(1.2))
+        img = blend_lighter(img, layer)
+    return img
+
+
+def scene_glass_prism(size, p, rnd):
+    """Refracted light: angled bands of spectrum across a dark field."""
+    w, h = size
+    bg, panel, accent, alt, text = p
+    img = Image.new("RGB", size, shade(bg, 0.7))
+    bands = [(accent, 0.9), (alt, 0.75), (mix(accent, alt, 0.5), 0.6), (mix(accent, text, 0.5), 0.5)]
+    for i in range(14):
+        layer = Image.new("RGB", size, (0, 0, 0))
+        lg = ImageDraw.Draw(layer)
+        col, strength = bands[i % len(bands)]
+        x0 = rnd.randint(-int(w * 0.3), w)
+        wd = rnd.randint(int(w * 0.04), int(w * 0.16))
+        skew = rnd.randint(-int(w * 0.35), int(w * 0.35))
+        lg.polygon([(x0, 0), (x0 + wd, 0), (x0 + wd + skew, h), (x0 + skew, h)],
+                   fill=mix(bg, col, strength * rnd.uniform(0.25, 0.6)))
+        layer = layer.filter(ImageFilter.GaussianBlur(int(w * 0.008)))
+        img = blend_lighter(img, layer)
+    img = blend_lighter(img, radial_glow(size, (int(w * 0.7), int(h * 0.3)), int(w * 0.5), accent, 0.12))
+    return img
+
+
+def scene_glass_aurora(size, p, rnd):
+    """A slow aurora: wide soft ribbons of light over a deep field."""
+    w, h = size
+    bg, panel, accent, alt, text = p
+    img = vertical_gradient(size, shade(bg, 0.75), mix(bg, panel, 0.8))
+    for i in range(7):
+        layer = Image.new("RGB", size, (0, 0, 0))
+        lg = ImageDraw.Draw(layer)
+        col = accent if i % 2 == 0 else alt
+        base = rnd.randint(int(h * 0.1), int(h * 0.7))
+        amp = rnd.randint(int(h * 0.04), int(h * 0.14))
+        thick = rnd.randint(int(h * 0.04), int(h * 0.12))
+        pts_top, pts_bottom = [], []
+        for x in range(0, w + 1, max(4, w // 90)):
+            y = base + int(amp * math.sin(x / w * math.pi * rnd.uniform(1.4, 2.8) + rnd.random()))
+            pts_top.append((x, y))
+            pts_bottom.append((x, y + thick))
+        lg.polygon(pts_top + pts_bottom[::-1], fill=mix(bg, col, rnd.uniform(0.18, 0.42)))
+        layer = layer.filter(ImageFilter.GaussianBlur(int(w * 0.02)))
+        img = blend_lighter(img, layer)
+    return img
+
+
 
 SCENES = {
     "CITY_SKYLINE": scene_city_skyline,
@@ -913,6 +979,9 @@ SCENES = {
     "WOOD_INTERIOR": scene_wood_interior,
     "CLOUD_SKY": scene_cloud_sky,
     "SOFT_SHAPES": scene_soft_shapes,
+    "GLASS_LAYERS": scene_glass_layers,
+    "GLASS_PRISM": scene_glass_prism,
+    "GLASS_AURORA": scene_glass_aurora,
 }
 
 
