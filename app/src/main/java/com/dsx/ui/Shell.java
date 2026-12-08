@@ -60,6 +60,7 @@ public final class Shell extends BorderPane {
         registerOptional("com.dsx.ui.views.StudioView");
         registerOptional("com.dsx.ui.views.IconStudioView");
         register(new DesktopView(ctx, this));
+        register(new WidgetStudioView(ctx, this));
         registerOptional("com.dsx.ui.views.GamingView");
         register(new AutomationView(ctx, this));
         register(new ClipboardView(ctx, this));
@@ -234,6 +235,7 @@ public final class Shell extends BorderPane {
         navItem("skins", "\u25C8", "nav.skins");
         navItem("studio", "\u25A6", "nav.studio");
         navItem("desktop", "\u25A4", "nav.desktop");
+        navItem("widgetstudio", "\u25C6", "nav.widgetstudio");
         section("nav.system");
         navItem("gaming", "\u25B6", "nav.gaming");
         navItem("automation", "\u21BB", "nav.automation");

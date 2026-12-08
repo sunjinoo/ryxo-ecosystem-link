@@ -1,0 +1,236 @@
+package com.dsx.ui.views;
+
+import com.dsx.i18n.T;
+import com.dsx.ui.AppContext;
+import com.dsx.ui.Shell;
+import com.dsx.ui.View;
+import com.dsx.ui.components.Card;
+import com.dsx.widgets.Widget;
+import com.dsx.widgets.WidgetKind;
+import com.dsx.widgets.WidgetStudio;
+import javafx.geometry.Insets;
+import javafx.geometry.Pos;
+import javafx.geometry.Rectangle2D;
+import javafx.scene.Node;
+import javafx.scene.control.*;
+import javafx.scene.layout.*;
+import javafx.stage.Screen;
+
+import java.util.List;
+import java.util.Locale;
+
+/**
+ * Widget Studio: compose what sits on the desktop, at what size and in what arrangement.
+ *
+ * <p>Every control here writes to the same widget records the desktop draws, so the studio is not a preview of a
+ * feature: changing a size here resizes the widget that is actually on screen. The rules (what a size may be, how
+ * tidying places things, what a duplicate looks like) live in {@link WidgetStudio} and are checked headlessly.
+ */
+public final class WidgetStudioView implements View {
+
+    private final AppContext ctx;
+    private final Shell shell;
+    private final ScrollPane root = new ScrollPane();
+    private final VBox content = new VBox(14);
+    private final VBox rows = new VBox(8);
+    private final Label summary = new Label();
+    private final Label report = new Label();
+    private final WidgetStudio studio;
+    private boolean built;
+
+    public WidgetStudioView(AppContext ctx, Shell shell) {
+        this.ctx = ctx;
+        this.shell = shell;
+        this.studio = new WidgetStudio(
+                new WidgetStudio.Store() {
+                    @Override public List<Widget> widgets() { return ctx.widgets.widgets(); }
+                    @Override public void save() { ctx.widgets.save(); }
+                },
+                new WidgetStudio.Screen() {
+                    @Override public double x() { return bounds().getMinX(); }
+                    @Override public double y() { return bounds().getMinY(); }
+                    @Override public double width() { return bounds().getWidth(); }
+                    @Override public double height() { return bounds().getHeight(); }
+                });
+        root.setFitToWidth(true);
+        content.setPadding(new Insets(18, 20, 26, 20));
+        root.setContent(content);
+    }
+
+    private static Rectangle2D bounds() {
+        try {
+            Screen s = Screen.getPrimary();
+            if (s != null) return s.getVisualBounds();
+        } catch (Exception ignored) {
+            // a headless run has no screens: the studio then reports bounds of nothing rather than inventing some
+        }
+        return new Rectangle2D(0, 0, 0, 0);
+    }
+
+    @Override public String id() { return "widgetstudio"; }
+    @Override public String title() { return "Widget Studio"; }
+    @Override public Node node() { return root; }
+
+    @Override public void onShow() {
+        if (!built) build();
+        refresh();
+    }
+
+    private void build() {
+        built = true;
+        summary.getStyleClass().add("metric-note");
+        summary.setWrapText(true);
+        report.getStyleClass().add("metric-note");
+        report.setWrapText(true);
+        content.getChildren().addAll(headerCard(), widgetsCard(), addCard());
+    }
+
+    private Card headerCard() {
+        Card c = new Card(T.t("WIDGET STUDIO")).withAccentBar();
+        c.subtitle(T.t("Compose what sits on the desktop: which widgets are there, how big they are and where they sit. Every change here is a change to the widget itself, not to a copy."));
+        Button tidy = new Button(T.t("Line them up on the right"));
+        tidy.getStyleClass().add("primary-button");
+        tidy.setOnAction(e -> {
+            say(studio.tidy());
+            refresh();
+            ctx.widgets.openAll();
+        });
+        Button showAll = new Button(T.t("Show them"));
+        showAll.getStyleClass().add("ghost-button");
+        showAll.setOnAction(e -> {
+            ctx.widgets.openAll();
+            say("Asked the desktop to show every widget.");
+            refresh();
+        });
+        HBox actions = new HBox(8, tidy, showAll);
+        actions.setAlignment(Pos.CENTER_LEFT);
+        c.setBody(new VBox(10, summary, actions, report));
+        return c;
+    }
+
+    private Card widgetsCard() {
+        Card c = new Card(T.t("ON THE DESKTOP"));
+        c.setBody(rows);
+        return c;
+    }
+
+    private Card addCard() {
+        Card c = new Card(T.t("ADD A WIDGET"));
+        Label note = new Label(T.t("Every widget here reads the same counters as the dashboard. Two kinds the brief asks for cannot exist in this build, and they are named below rather than offered and then failing."));
+        note.getStyleClass().add("metric-note");
+        note.setWrapText(true);
+
+        ComboBox<WidgetKind> pick = new ComboBox<>();
+        for (WidgetKind k : WidgetKind.values()) if (k.functional) pick.getItems().add(k);
+        pick.setValue(WidgetKind.CLOCK);
+        pick.setCellFactory(v -> new ListCell<>() {
+            @Override protected void updateItem(WidgetKind k, boolean empty) {
+                super.updateItem(k, empty);
+                setText(empty || k == null ? "" : k.label + "  -  " + k.description);
+            }
+        });
+        pick.setButtonCell(new ListCell<>() {
+            @Override protected void updateItem(WidgetKind k, boolean empty) {
+                super.updateItem(k, empty);
+                setText(empty || k == null ? "" : k.label);
+            }
+        });
+        Button add = new Button(T.t("Add"));
+        add.getStyleClass().add("primary-button");
+        add.setOnAction(e -> {
+            say(studio.add(pick.getValue()));
+            refresh();
+            ctx.widgets.openAll();
+        });
+
+        VBox unavailable = new VBox(2);
+        for (WidgetKind k : WidgetKind.values()) {
+            if (k.functional) continue;
+            Label l = new Label("- " + k.label + ": " + k.description);
+            l.getStyleClass().add("metric-note");
+            l.setWrapText(true);
+            unavailable.getChildren().add(l);
+        }
+
+        HBox row = new HBox(8, pick, add);
+        row.setAlignment(Pos.CENTER_LEFT);
+        HBox.setHgrow(pick, Priority.ALWAYS);
+        c.setBody(new VBox(10, note, row, unavailable));
+        return c;
+    }
+
+    private void refresh() {
+        summary.setText(studio.summary());
+        rows.getChildren().clear();
+        List<Widget> all = studio.widgets();
+        if (all.isEmpty()) {
+            Label empty = new Label(T.t("Nothing on the desktop yet. Add a widget below and it appears there at once."));
+            empty.getStyleClass().add("metric-note");
+            empty.setWrapText(true);
+            rows.getChildren().add(empty);
+            return;
+        }
+        for (Widget w : all) rows.getChildren().add(row(w));
+    }
+
+    private Node row(Widget w) {
+        Label name = new Label(w.kind.label);
+        name.getStyleClass().add("card-title");
+        Label where = new Label(T.fmt("at {0},{1}", num(w.x), num(w.y)));
+        where.getStyleClass().add("metric-note");
+
+        Spinner<Integer> width = new Spinner<>((int) WidgetStudio.MIN_W, (int) WidgetStudio.MAX_W, (int) Math.round(w.w), 10);
+        Spinner<Integer> height = new Spinner<>((int) WidgetStudio.MIN_H, (int) WidgetStudio.MAX_H, (int) Math.round(w.h), 10);
+        width.setEditable(true);
+        height.setEditable(true);
+        width.setPrefWidth(96);
+        height.setPrefWidth(96);
+        Button apply = new Button(T.t("Resize"));
+        apply.getStyleClass().add("ghost-button");
+        apply.setOnAction(e -> {
+            say(studio.resize(w, width.getValue(), height.getValue()));
+            refresh();
+            ctx.widgets.openAll();
+        });
+
+        CheckBox shown = new CheckBox(T.t("Showing"));
+        shown.setSelected(w.visible);
+        shown.setOnAction(e -> {
+            say(studio.setVisible(w, shown.isSelected()));
+            refresh();
+            if (shown.isSelected()) ctx.widgets.openAll(); else ctx.widgets.closeAll();
+        });
+
+        Button copy = new Button(T.t("Duplicate"));
+        copy.getStyleClass().add("ghost-button");
+        copy.setOnAction(e -> {
+            say(studio.duplicate(w));
+            refresh();
+            ctx.widgets.openAll();
+        });
+
+        Button remove = new Button(T.t("Remove"));
+        remove.getStyleClass().add("ghost-button");
+        remove.setOnAction(e -> {
+            say(studio.remove(w));
+            refresh();
+            ctx.widgets.openAll();
+        });
+
+        VBox left = new VBox(2, name, where);
+        HBox.setHgrow(left, Priority.ALWAYS);
+        HBox row = new HBox(10, left, width, height, apply, shown, copy, remove);
+        row.setAlignment(Pos.CENTER_LEFT);
+        row.getStyleClass().add("library-row");
+        row.setPadding(new Insets(8, 10, 8, 10));
+        return row;
+    }
+
+    private void say(String message) {
+        report.setText(message);
+    }
+
+    private static String num(double v) {
+        return v == Math.rint(v) ? String.valueOf((long) v) : String.format(Locale.ROOT, "%.0f", v);
+    }
+}
