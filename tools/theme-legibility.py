@@ -82,12 +82,21 @@ def main():
     width, height = image.size
     rows = []
     pane = None
+    seen = set()
     with open(rects, encoding="utf-8") as handle:
         for line in handle:
             line = line.strip()
             if not line:
                 continue
             box = json.loads(line)
+            # The debug dump writes a line per node per layout pass, so one snapshot at 1000x1200 holds 21,279
+            # lines for twelve widgets: 519 passes over the same geometry. Identical geometry measures identically,
+            # so the repeats are dropped here. Without this the measurement took minutes per theme and the sweep
+            # could not finish a theme inside a single command.
+            key = (box.get("class"), box["x"], box["y"], box["w"], box["h"])
+            if key in seen:
+                continue
+            seen.add(key)
             x, y = max(0, box["x"]), max(0, box["y"])
             x2, y2 = min(width, x + box["w"]), min(height, y + box["h"])
             if x2 - x < 4 or y2 - y < 4:

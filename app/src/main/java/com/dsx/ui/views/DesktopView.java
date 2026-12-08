@@ -251,10 +251,12 @@ public final class DesktopView implements View {
         // the row, ellipsises a long path instead of pushing the row wide, and keeps the muted tone until there is
         // something in it.
         Label chosen = new Label(T.t("No file chosen"));
+        // A fixed width, not a growing one: a child allowed to grow to any width inside this card made the page
+        // relayout over and over (519 passes in one snapshot), which is a layout loop, not a slow render.
         chosen.getStyleClass().add("picker-value");
-        chosen.setMaxWidth(Double.MAX_VALUE);
+        chosen.setPrefWidth(360);
+        chosen.setMinWidth(0);
         chosen.setTextOverrun(javafx.scene.control.OverrunStyle.CENTER_ELLIPSIS);
-        javafx.scene.layout.HBox.setHgrow(chosen, javafx.scene.layout.Priority.ALWAYS);
         choose.setOnAction(e -> {
             FileChooser fc = new FileChooser();
             fc.setTitle(T.t("Choose a wallpaper"));
@@ -329,7 +331,8 @@ public final class DesktopView implements View {
         pickFolder.getStyleClass().add("ghost-button");
         Label folderLabel = new Label(ctx.settings.getString("desktop.wallpaper.rotation.folder", "No folder chosen"));
         folderLabel.getStyleClass().add("picker-value");
-        folderLabel.setMaxWidth(Double.MAX_VALUE);
+        folderLabel.setPrefWidth(360);
+        folderLabel.setMinWidth(0);
         folderLabel.setTextOverrun(javafx.scene.control.OverrunStyle.CENTER_ELLIPSIS);
         pickFolder.setOnAction(e -> {
             javafx.stage.DirectoryChooser dc = new javafx.stage.DirectoryChooser();
