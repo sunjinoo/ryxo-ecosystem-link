@@ -63,7 +63,8 @@ public final class Edition {
     public String humanSize() {
         double mb = bytes() / (1024.0 * 1024.0);
         String base = mb >= 1024 ? String.format("%.2f GB", mb / 1024.0) : String.format("%.0f MB", mb);
-        return unmeasured() == 0 ? base : base + " measured, " + unmeasured() + " parts not measured yet";
+        return unmeasured() == 0 ? base
+                : base + " measured, " + (unmeasured() == 1 ? "1 part" : unmeasured() + " parts") + " not measured yet";
     }
 
     /** Memory the edition needs to run: the largest single requirement among its components. */

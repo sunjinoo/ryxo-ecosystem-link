@@ -29,7 +29,7 @@ public final class Editions {
                 "The full application, without the assistant.",
                 "Every page, editor, theme and skin, and none of Lisa. For someone who wants the desktop work and not the assistant.",
                 List.of("Every page and every editor", "170 desktop themes and 20 skins", "No assistant components at all"),
-                "Nothing from this edition is left out; the assistant is the only thing it does not include.",
+                "Nothing is left out of this edition; the assistant is the only thing it does not include.",
                 ids);
     }
 

@@ -28,6 +28,7 @@ def main():
 
     cards = []
     for e in eds:
+        label = "Nothing left out:" if e["limit"].startswith("Nothing") else "Not there yet:"
         reqs = "".join("<li>%s</li>" % html.escape(r) for r in e["requirements"])
         feats = "".join("<li>%s</li>" % html.escape(f) for f in e["features"])
         cards.append(f"""
@@ -37,7 +38,7 @@ def main():
         <p>{html.escape(e['description'])}</p>
         <h3>What it includes</h3><ul>{feats}</ul>
         <h3>System requirements</h3><ul class="req">{reqs}</ul>
-        <p class="limit"><strong>Not there yet:</strong> {html.escape(e['limit'])}</p>
+        <p class="limit"><strong>{label}</strong> {html.escape(e['limit'])}</p>
         <button class="get" disabled>Not published yet</button>
         <p class="note">The run file for this edition has not been packaged, so there is nothing to download from
         this page today. The numbers above are the real component sizes, not estimates.</p>
@@ -51,7 +52,7 @@ def main():
           <input type="checkbox" data-bytes="{c['bytes'] if c['sizeMeasured'] else 0}"
                  data-unmeasured="{0 if c['sizeMeasured'] else 1}"
                  {'checked disabled' if c['required'] else ''}>
-          <span class="cname">{html.escape(c['name'])}</span>
+          <span class="cname">{html.escape(c['name'])}{'<em class="reqtag">required</em>' if c['required'] else ''}</span>
           <span class="csize">{html.escape(c['humanSize'])}</span>
           <span class="clic">{html.escape(c['license'])}</span>
           <span class="cstate">{html.escape(state)}</span>
@@ -76,6 +77,7 @@ def main():
  .edition header {{ display:flex; justify-content:space-between; align-items:baseline; gap:10px; }}
  .edition h2 {{ margin:0; font-size:19px; }}
  .size {{ color:var(--accent); font-weight:600; font-size:13px; text-align:right; }}
+ @media (max-width:600px) {{ .edition header {{ display:block; }} .size {{ display:block; text-align:left; margin-top:4px; }} }}
  .tagline {{ color:var(--dim); margin:6px 0 10px; }}
  h3 {{ font-size:12px; text-transform:uppercase; letter-spacing:.08em; color:var(--dim); margin:14px 0 6px; }}
  ul {{ margin:0; padding-left:18px; }} li {{ margin:3px 0; }}
@@ -86,7 +88,9 @@ def main():
  .get {{ width:100%; margin-top:12px; }}
  .note {{ color:var(--dim); font-size:13px; margin:8px 0 0; }}
  .custom {{ margin-top:16px; }}
- .comp {{ display:grid; grid-template-columns:24px 1fr; gap:4px 8px; padding:10px 0; border-bottom:1px solid var(--line); }}
+ .comp {{ display:grid; grid-template-columns:24px 1fr; gap:4px 10px; align-items:start; padding:10px 0; border-bottom:1px solid var(--line); }}
+ .comp > span {{ grid-column:2; }}
+ .reqtag {{ color:var(--warn); font-style:normal; font-size:11px; border:1px solid var(--line); padding:1px 5px; border-radius:6px; margin-left:6px; white-space:nowrap; }}
  .comp input {{ grid-row:span 4; margin-top:3px; }}
  .cname {{ font-weight:600; }}
  .csize, .clic, .cstate {{ color:var(--dim); font-size:13px; }}
@@ -119,7 +123,8 @@ function recalc() {{
   }});
   var mb = bytes / (1024 * 1024);
   var text = mb >= 1024 ? (mb / 1024).toFixed(2) + ' GB' : mb.toFixed(1) + ' MB';
-  var tail = unmeasured > 0 ? ' · ' + unmeasured + ' selected part(s) not measured yet' : '';
+  var tail = unmeasured === 0 ? '' : (unmeasured === 1 ? ' · 1 selected part not measured yet'
+                                                        : ' · ' + unmeasured + ' selected parts not measured yet');
   document.getElementById('total').innerHTML = 'Selected ' + n + ' parts: <strong>' + text + '</strong> measured' + tail;
 }}
 document.querySelectorAll('.comp input').forEach(function (i) {{ i.addEventListener('change', recalc); }});
