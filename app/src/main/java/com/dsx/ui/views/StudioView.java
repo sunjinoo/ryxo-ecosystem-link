@@ -171,7 +171,7 @@ public final class StudioView implements View {
         HBox columns = new HBox(14, palette, canvasCard, layerCard);
         HBox.setHgrow(canvasCard, Priority.ALWAYS);
 
-        content.getChildren().addAll(titles, new com.dsx.ui.components.AiStateBar(ctx.settings), columns, filesCard(), savedCard(), historyCard());
+        content.getChildren().addAll(titles, columns, filesCard(), savedCard(), historyCard());
 
         root.setOnKeyPressed(e -> {
             if (e.getCode() == KeyCode.DELETE || e.getCode() == KeyCode.BACK_SPACE) removeSelected();

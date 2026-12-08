@@ -56,7 +56,7 @@ public final class SettingsView implements View {
         sub.getStyleClass().add("section-sub");
         titles.getChildren().addAll(t, sub);
 
-        content.getChildren().addAll(titles, languageCard(), personaCard(), startupCard(), performanceCard(), windowEffectsCard());
+        content.getChildren().addAll(titles, languageCard(), startupCard(), performanceCard(), windowEffectsCard());
         // capture mode: the storage card prints this machine's folders, which are not the reader's
         if (!com.dsx.core.PlatformInfo.PRESENT_AS_WINDOWS) content.getChildren().add(storageCard());
         content.getChildren().addAll(restoreCard(), dangerCard());
@@ -388,80 +388,4 @@ public final class SettingsView implements View {
         }
     }
 
-    private final VBox personaRows = new VBox(6);
-
-    /** Personas and the languages they speak. The list is a file, not a constant, so it can grow. */
-    private Card personaCard() {
-        Card c = new Card(T.t("ASSISTANT PERSONAS AND LANGUAGES")).withAccentBar();
-        Label note = new Label(T.t("A persona is the name it answers to, the voice it uses and the language it speaks. They live in personas.json in the app's folder: add as many as you like, and add a language, without rebuilding anything."));
-        note.getStyleClass().add("metric-note");
-        note.setWrapText(true);
-
-        TextField name = new TextField();
-        name.setPromptText(T.t("Persona name"));
-        TextField wake = new TextField();
-        wake.setPromptText(T.t("Wake word"));
-        ComboBox<String> gender = new ComboBox<>();
-        gender.getItems().addAll("female", "male", "neutral");
-        gender.getSelectionModel().select("female");
-        ComboBox<String> lang = new ComboBox<>();
-        for (com.dsx.ai.Personas.Language l : ctx.assistant.personas().languages()) lang.getItems().add(l.id);
-        if (!lang.getItems().isEmpty()) lang.getSelectionModel().select(0);
-        Button add = new Button(T.t("Add persona"));
-        add.getStyleClass().add("primary-button");
-        add.setOnAction(e -> {
-            if (name.getText().isBlank()) { ctx.notifications.warn(T.t("No name"), T.t("A persona needs a name.")); return; }
-            com.dsx.ai.Personas.Persona p = ctx.assistant.personas().add(name.getText(), wake.getText(),
-                    gender.getValue(), gender.getValue() + "-default", lang.getValue());
-            name.clear(); wake.clear();
-            refreshPersonas();
-            ctx.notifications.success(T.t("Persona added"), p.line());
-        });
-
-        TextField newLang = new TextField();
-        newLang.setPromptText(T.t("Add a language as id|name|native name, for example fr|French|Francais"));
-        Button addLang = new Button(T.t("Add language"));
-        addLang.getStyleClass().add("ghost-button");
-        addLang.setOnAction(e -> {
-            String[] parts = newLang.getText().split("\\|");
-            if (parts.length < 2) { ctx.notifications.warn(T.t("Not added"), T.t("Use id|name|native name.")); return; }
-            ctx.assistant.personas().addLanguage(parts[0].trim(), parts[1].trim(), parts.length > 2 ? parts[2].trim() : parts[1].trim());
-            newLang.clear();
-            refreshPersonas();
-            ctx.notifications.success(T.t("Language added"), parts[1].trim());
-        });
-
-        HBox form = new HBox(8, name, wake, gender, lang, add);
-        HBox.setHgrow(name, Priority.ALWAYS);
-        c.setBody(new VBox(10, note, personaRows, form, newLang, addLang));
-        refreshPersonas();
-        return c;
-    }
-
-    private void refreshPersonas() {
-        personaRows.getChildren().clear();
-        com.dsx.ai.Personas ps = ctx.assistant.personas();
-        String active = ps.activePersonaId();
-        ToggleGroup group = new ToggleGroup();
-        for (com.dsx.ai.Personas.Persona p : ps.list()) {
-            HBox row = new HBox(10);
-            row.setAlignment(Pos.CENTER_LEFT);
-            RadioButton pick = new RadioButton(p.name);
-            pick.setToggleGroup(group);
-            pick.setSelected(p.id.equals(active));
-            pick.setOnAction(e -> { ps.setActivePersona(p.id); ctx.notifications.info(T.t("Active persona"), p.line()); });
-            Label detail = new Label(T.fmt("wake word \"{0}\" - {1} voice - {2}", p.wakeWord, p.voiceGender, p.language));
-            detail.getStyleClass().add("metric-note");
-            Button del = new Button(T.t("Remove"));
-            del.getStyleClass().addAll("ghost-button", "danger-button");
-            del.setOnAction(e -> { ps.remove(p.id); refreshPersonas(); });
-            row.getChildren().addAll(pick, detail, del);
-            personaRows.getChildren().add(row);
-        }
-        Label langs = new Label(T.t("Languages: ") + String.join(", ",
-                ps.languages().stream().map(l -> l.line()).toList()) + T.t("  - active: ") + ps.activeLanguageId());
-        langs.getStyleClass().add("metric-note");
-        langs.setWrapText(true);
-        personaRows.getChildren().add(langs);
-    }
 }

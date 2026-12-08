@@ -7,7 +7,6 @@ import com.dsx.widgets.WidgetHost;
 import com.dsx.gaming.GamingMode;
 import com.dsx.automation.AutomationEngine;
 import com.dsx.plugins.PluginManager;
-import com.dsx.ai.Assistant;
 import com.dsx.tools.ClipboardStore;
 import com.dsx.tools.ClipboardWatcher;
 import com.dsx.appskin.AppSkinEngine;
@@ -24,19 +23,16 @@ public final class AppContext {
     public final GamingMode gaming;
     public final AutomationEngine automation;
     public final PluginManager plugins;
-    public final Assistant assistant;
     public final ClipboardStore clipboard;
     /** One reader of the desktop's music player, shared by the desktop and by Lisa's music actions. */
     public final com.dsx.desktop.MediaSession media = new com.dsx.desktop.MediaSession();
     public final ClipboardWatcher clipboardWatcher;
     public final AppSkinEngine appSkins;
-    public final com.dsx.voice.VoiceService voice;
     public final com.dsx.gaming.SessionWatcher sessionWatcher;
     public final com.dsx.overlay.MonitorOverlay overlay;
     public final com.dsx.gaming.RestartSupport.Self restartSelf;
 
     public AppContext(Settings settings) {
-        this.voice = new com.dsx.voice.VoiceService(settings);
         this.settings = settings;
         this.themeEngine = new ThemeEngine();
         this.metrics = new MetricsService();
@@ -45,7 +41,6 @@ public final class AppContext {
         this.gaming = new GamingMode(settings, notifications);
         this.automation = new AutomationEngine(settings, themeEngine, widgets, this.gaming, this.notifications);
         this.plugins = new PluginManager(settings, metrics, notifications);
-        this.assistant = new Assistant(settings);
         this.clipboard = ClipboardStore.open();
         this.appSkins = new AppSkinEngine();
         this.clipboardWatcher = new ClipboardWatcher(this.clipboard);

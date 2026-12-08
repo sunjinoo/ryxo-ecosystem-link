@@ -1,6 +1,5 @@
 package com.dsx.tools;
 
-import com.dsx.ai.llm.EngineManifest;
 import com.dsx.core.Settings;
 import com.dsx.system.ResourceLimits;
 
@@ -23,15 +22,7 @@ public final class ResourceLimitsTest {
 
         l.setMemoryMb(2048);
         check("the memory limit is stored", l.memoryMb() == 2048);
-        check("the large engine is refused under a 2 GB limit",
-                l.refusal(EngineManifest.LARGE, -1).contains("limit set on this machine is 2048"));
-        check("the small engine is allowed under a 2 GB limit", l.refusal(EngineManifest.SMALL, -1).isEmpty());
-
         l.setMemoryMb(0);
-        check("a free-memory refusal names the free figure",
-                l.refusal(EngineManifest.LARGE, 512).contains("only 512"));
-        check("nothing is refused when the machine has room", l.refusal(EngineManifest.LARGE, 16000).isEmpty());
-
         l.setThreads(3);
         check("the thread limit is stored", l.threads() == 3);
         check("a model may not use more threads than the limit",

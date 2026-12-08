@@ -58,22 +58,22 @@ public final class BundleInstallerTest {
 
         // the owner downloads two of the seven and runs the installer
         makePackage(inbox, "application", signer, keys, "2.0.0");
-        makePackage(inbox, "lisa-voice", signer, keys, "2.0.0");
+        makePackage(inbox, "skins", signer, keys, "2.0.0");
         List<BundleInstaller.Found> found = BundleInstaller.scan(inbox);
-        check("two of the seven files are recognised", found.size() == 2);
-        check("the seven roles are known in the publisher's order", BundleInstaller.ROLES.size() == 7
+        check("two of the five files are recognised", found.size() == 2);
+        check("the five roles are known in the publisher's order", BundleInstaller.ROLES.size() == 5
                 && BundleInstaller.ROLES.get(0).equals("application")
-                && BundleInstaller.ROLES.get(6).equals("other"));
+                && BundleInstaller.ROLES.get(4).equals("other"));
         List<String> missing = BundleInstaller.missing(found);
-        check("the other five are reported missing", missing.size() == 5 && missing.contains("skins")
-                && missing.contains("lisa-chat") && !missing.contains("application"));
+        check("the other three are reported missing", missing.size() == 3 && missing.contains("gaming")
+                && missing.contains("languages") && !missing.contains("application"));
 
         BundleInstaller.Report first = BundleInstaller.install(inbox, data, "2.0.0", trusted, keys);
         check("both present files install", first.installed.size() == 2 && first.failed.isEmpty());
         check("the application's own payload landed", Files.isRegularFile(data.resolve("assets").resolve("application.json"))
-                || Files.isRegularFile(data.resolve("assets").resolve("lisa-voice.json")));
+                || Files.isRegularFile(data.resolve("assets").resolve("skins.json")));
         check("what was installed is recorded per role", BundleInstaller.installed(data).size() == 2);
-        check("the report names what can be added later", first.missing.size() == 5);
+        check("the report names what can be added later", first.missing.size() == 3);
 
         // running it again must not reinstall anything
         BundleInstaller.Report second = BundleInstaller.install(inbox, data, "2.0.0", trusted, keys);

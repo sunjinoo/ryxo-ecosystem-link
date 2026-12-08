@@ -245,22 +245,6 @@ public final class Net {
      * Downloads to a temporary file, checks the size and the SHA-256 against the published values, and only
      * then moves it into place. A file that does not match is deleted and the caller gets the reason.
      */
-    /** Downloads a set of files, verifying each against its own published size and checksum, as one progress run. */
-    public static String downloadSet(java.util.List<com.dsx.ai.llm.EngineManifest.Part> parts, Path dir, Progress progress) {
-        long sum = 0;
-        for (com.dsx.ai.llm.EngineManifest.Part p : parts) sum += p.bytes;
-        final long total = sum;
-        long base = 0;
-        for (com.dsx.ai.llm.EngineManifest.Part p : parts) {
-            final long start = base;
-            String err = download(URI.create(p.url), dir.resolve(p.name), p.bytes, p.sha256,
-                    progress == null ? null : (got, ignored) -> progress.at(start + got, total));
-            if (!err.isEmpty()) return p.name + ": " + err;
-            base += p.bytes;
-        }
-        return "";
-    }
-
     public static String download(URI uri, Path target, long expectedSize, String expectedSha256, Progress progress) {
         try {
             Files.createDirectories(target.getParent());

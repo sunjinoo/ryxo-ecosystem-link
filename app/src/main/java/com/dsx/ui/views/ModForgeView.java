@@ -183,7 +183,7 @@ public final class ModForgeView implements View {
         });
         list.setBody(new VBox(8, builtList, verify, checkResult));
 
-        content.getChildren().addAll(titles, new com.dsx.ui.components.AiStateBar(ctx.settings), project, comps, build, list);
+        content.getChildren().addAll(titles, project, comps, build, list);
     }
 
     private ModProject project() {

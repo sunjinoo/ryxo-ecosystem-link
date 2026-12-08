@@ -9,8 +9,6 @@ import com.dsx.ui.AppContext;
 import com.dsx.ui.Shell;
 import com.dsx.ui.View;
 import com.dsx.ui.components.Card;
-import com.dsx.voice.tts.TtsComponent;
-import com.dsx.voice.tts.TtsModelManifest;
 import javafx.application.Platform;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -22,8 +20,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * The components page: every part of RYXO, installed or not, with what it is responsible for, how big it is, what it
- * is licensed under, and the way to get it. Nothing is silently missing and nothing pretends to be installed.
+ * The components page: every part of RYXO this build carries, with what it is responsible for, how big it is and what
+ * it is licensed under. Nothing is silently missing and nothing pretends to be installed. No part of the product is a
+ * separate download today, so the page offers none.
  */
 public final class ComponentsView implements View {
     private final AppContext ctx;
@@ -59,8 +58,8 @@ public final class ComponentsView implements View {
         VBox titles = new VBox(2);
         Label t = new Label(T.t("Components"));
         t.getStyleClass().add("section-title");
-        Label sub = new Label(T.t("RYXO installs small and grows on request. Each part says what it does, how big it is "
-                + "and what licence it carries; choosing one downloads it and keeps it beside the app, encrypted."));
+        Label sub = new Label(T.t("Every part of RYXO, what it does, how big it is and what licence it carries. "
+                + "The theme pack still ships inside the application package, so there is nothing to download here yet."));
         sub.getStyleClass().add("section-sub");
         sub.setWrapText(true);
         titles.getChildren().addAll(t, sub);
@@ -147,11 +146,6 @@ public final class ComponentsView implements View {
             waiting.getStyleClass().add("ghost-button");
             waiting.setDisable(true);
             action = waiting;
-        } else if (c.downloadable() || c.id.equals("lisa-voice-namaa")) {
-            Button get = new Button(T.t("Download and install"));
-            get.getStyleClass().add("primary-button");
-            get.setOnAction(e -> download(c));
-            action = get;
         } else {
             Button bundled = new Button(T.t("Ships with the installer"));
             bundled.getStyleClass().add("ghost-button");
@@ -165,39 +159,4 @@ public final class ComponentsView implements View {
         return row;
     }
 
-    private void download(Component c) {
-        List<ComponentInstaller.RemoteFile> files = new ArrayList<>();
-        if (c.id.equals("lisa-voice-namaa")) {
-            for (TtsComponent f : TtsModelManifest.namaa().components) {
-                if (f.required) files.add(new ComponentInstaller.RemoteFile(f.name, f.url(), f.bytes, f.sha256));
-            }
-        }
-        if (files.isEmpty()) {
-            progress.setText(T.t("This component has no download source in this build yet."));
-            return;
-        }
-        Alert a = new Alert(Alert.AlertType.CONFIRMATION);
-        a.setTitle(T.t("Download a component"));
-        a.setHeaderText(T.t("Download") + " " + c.name + " (" + c.humanSize() + ")?");
-        a.setContentText(T.t("Every file is checked against the publisher's checksum before anything is installed, "
-                + "and the files are stored encrypted beside the app."));
-        ButtonType yes = new ButtonType(T.t("Download"), ButtonBar.ButtonData.YES);
-        ButtonType no = new ButtonType(T.t("Cancel"), ButtonBar.ButtonData.CANCEL_CLOSE);
-        a.getButtonTypes().setAll(no, yes);
-        if (a.showAndWait().filter(b -> b == yes).isEmpty()) {
-            progress.setText(T.t("Download cancelled; nothing was fetched."));
-            return;
-        }
-        progress.setText(T.t("Downloading") + " " + c.name + "…");
-        Thread t = new Thread(() -> {
-            ComponentInstaller.Result r = installer.install(c, files, (what, done, total) ->
-                    Platform.runLater(() -> progress.setText(what + "  ·  " + (done / (1024 * 1024)) + " / " + (total / (1024 * 1024)) + " MB")));
-            Platform.runLater(() -> {
-                progress.setText(r.message);
-                rebuild();
-            });
-        }, "ryxo-component-download");
-        t.setDaemon(true);
-        t.start();
-    }
 }

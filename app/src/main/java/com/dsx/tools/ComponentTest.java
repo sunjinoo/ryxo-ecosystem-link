@@ -32,26 +32,24 @@ public final class ComponentTest {
                 all.stream().filter(c -> !c.sizeMeasured).allMatch(c -> c.humanSize().contains("measured when")));
         failures += check("a downloadable component has a source and a checksum",
                 all.stream().filter(Component::downloadable).allMatch(c -> !c.sourceUrl.isEmpty() && !c.sha256.isEmpty()));
-        failures += check("the voice engine carries the real total of its files",
-                ComponentCatalogue.byId("lisa-voice-namaa").bytes == 3208977218L);
-        failures += check("the application payload is the measured jar size",
-                ComponentCatalogue.byId("core-app").bytes == 15763097L);
-        failures += check("nothing is left out: the assistant's hearing and language model appear as pending",
-                all.stream().anyMatch(c -> c.id.equals("lisa-asr") && c.readiness == Component.Readiness.PENDING)
-                        && all.stream().anyMatch(c -> c.id.equals("lisa-llm") && c.readiness == Component.Readiness.READY
-                                && c.bytes == 522186592L && !c.sha256.isEmpty()));
+        java.nio.file.Path jar = java.nio.file.Path.of("build/ryxo.jar");
+        failures += check("the application payload is the size of the jar on disk, not a typed-in number",
+                !java.nio.file.Files.exists(jar)
+                        || ComponentCatalogue.byId("core-app").bytes == java.nio.file.Files.size(jar));
+        failures += check("no component of this product is an AI or voice component",
+                all.stream().noneMatch(c -> c.id.matches(".*(lisa|voice|ai-engine|asr|llm).*")));
 
         // ---- the wizard's arithmetic
         ComponentSelection sel = ComponentSelection.defaults();
         failures += check("the required components are chosen by default", sel.isChosen("core-app") && sel.isChosen("core-runtime"));
         failures += check("a required component cannot be switched off", !sel.set("core-app", false) && sel.isChosen("core-app"));
-        failures += check("an optional component starts unchosen", !sel.isChosen("lisa-voice-namaa"));
-        sel.set("lisa-voice-namaa", true);
-        failures += check("adding the voice engine adds its real bytes to the application payload",
-                sel.totalBytes() == 3208977218L + 15763097L);
-        failures += check("the runtime's unmeasured size is counted, not guessed", sel.unmeasured() == 1);
+        failures += check("an optional component starts unchosen", !sel.isChosen("themes-pack"));
+        sel.set("themes-pack", true);
+        failures += check("a component with no measured size adds nothing to the payload",
+                sel.totalBytes() == ComponentCatalogue.byId("core-app").bytes);
+        failures += check("the unmeasured sizes are counted, not guessed", sel.unmeasured() == 2);
         failures += check("the summary says what is measured and what is not",
-                sel.summary().contains("3.00 GB") && sel.summary().contains("still to be measured"));
+                sel.summary().contains("still to be measured") && sel.summary().contains("MB"));
         failures += check("a selection with every dependency satisfied reports no problem", sel.problems().isEmpty());
 
         // ---- the store: encrypted at rest, verified, removable
@@ -117,8 +115,8 @@ public final class ComponentTest {
         // ---- the installer packs what it fetched into one payload and refuses a bad file
         com.dsx.components.ComponentInstaller installer = new com.dsx.components.ComponentInstaller(store);
         // a multi-file component carries no single checksum: each file is verified as it arrives
-        Component fakeMulti = new Component("multi-pack", Component.Group.LISA, "Multi pack",
-                "A component made of several files, like the voice engine.",
+        Component fakeMulti = new Component("multi-pack", Component.Group.DESKTOP, "Multi pack",
+                "A component made of several files, like a theme pack split per skin.",
                 0, false, "MIT", "", "https://example.invalid/", "", false,
                 Component.Readiness.READY, List.of(), "");
         Path a = Files.createTempFile("part-a", ".bin");

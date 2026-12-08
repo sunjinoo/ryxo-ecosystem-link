@@ -28,7 +28,7 @@ public final class BundleInstaller {
     public static final String APP_VERSION = "2.0.0.1";
 
     public static final List<String> ROLES = List.of(
-            "application", "skins", "gaming", "lisa-chat", "lisa-voice", "languages", "other");
+            "application", "skins", "gaming", "languages", "other");
 
     public static final class Found {
         public final String role;

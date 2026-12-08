@@ -1,6 +1,5 @@
 package com.dsx.system;
 
-import com.dsx.ai.llm.EngineManifest;
 import com.dsx.core.Settings;
 
 /**
@@ -35,21 +34,6 @@ public final class ResourceLimits {
         int all = Runtime.getRuntime().availableProcessors();
         int limit = threads();
         return limit == 0 ? all : Math.min(all, limit);
-    }
-
-    /** Empty when this engine fits the memory limit, otherwise the reason it does not, with both numbers. */
-    public String refusal(EngineManifest.Engine engine, long freeMb) {
-        int limit = memoryMb();
-        long needMb = engine.bytes() / (1024 * 1024);
-        if (limit > 0 && needMb > limit) {
-            return "This engine needs about " + needMb + " MB and the limit set on this machine is " + limit
-                    + " MB. Raise the limit or choose a smaller engine.";
-        }
-        if (freeMb >= 0 && needMb > freeMb) {
-            return "This engine needs about " + needMb + " MB and only " + freeMb
-                    + " MB is free right now, so it was not started.";
-        }
-        return "";
     }
 
     /** How many downloads may run together, never more than the limit and never fewer than one. */

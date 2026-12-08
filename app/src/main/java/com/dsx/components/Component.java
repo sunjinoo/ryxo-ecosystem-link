@@ -3,7 +3,7 @@ package com.dsx.components;
 import java.util.List;
 
 /**
- * One thing a person can choose to install: the application itself, a theme pack, Lisa's voice engine.
+ * One thing a person can choose to install: the application itself, its runtime, a theme pack.
  *
  * <p>Everything the wizard and the app are required to show before a download lives here - what it is responsible
  * for, how big it is, what it is licensed under, where it comes from, and whether the size is a measured number or
@@ -15,8 +15,7 @@ public final class Component {
     /** Where the component sits in the wizard. */
     public enum Group {
         CORE("Core application"),
-        DESKTOP("Desktop customisation"),
-        LISA("Lisa - the assistant");
+        DESKTOP("Desktop customisation");
 
         public final String label;
 

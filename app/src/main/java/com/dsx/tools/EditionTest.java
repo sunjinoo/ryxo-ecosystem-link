@@ -22,21 +22,29 @@ public final class EditionTest {
 
         failures += check("Infinity includes every component in the catalogue",
                 inf.componentIds().size() == ComponentCatalogue.all().size());
-        failures += check("Max carries chat and the strong voice, but not the assistant",
-                Editions.capabilities("max").containsAll(java.util.Set.of("lisa-chat", "voice-reading-strong"))
-                        && !Editions.capabilities("max").contains("voice-assistant")
-                        && !Editions.capabilities("max").contains("lisa-hearing"));
+        failures += check("no edition carries an AI, voice or engine capability",
+                Editions.all().stream().allMatch(e -> Editions.capabilities(e.id).stream()
+                        .noneMatch(c -> c.matches(".*(lisa|voice|model-|ai-).*"))));
+        failures += check("Max carries gaming and the desktop extras, and not the Infinity-only pages",
+                Editions.capabilities("max").containsAll(java.util.Set.of("gaming", "skins", "themes"))
+                        && !Editions.capabilities("max").contains("icon-studio")
+                        && !Editions.capabilities("max").contains("mod-forge"));
         failures += check("Max still includes the application", max.componentIds().contains("core-app"));
-        failures += check("Lite carries skins, themes, languages, extras and the simple reading voice",
+        failures += check("Lite carries skins, themes, languages and extras, and no gaming",
                 Editions.capabilities("lite").containsAll(java.util.Set.of(
-                        "core-app", "core-runtime", "skins", "themes", "languages", "other", "voice-reading-simple")));
-        failures += check("Lite carries fewer components than Max, and no more measured bytes",
-                lite.componentIds().size() < max.componentIds().size() && lite.bytes() <= max.bytes());
+                        "core-app", "core-runtime", "skins", "themes", "languages", "other"))
+                        && !Editions.capabilities("lite").contains("gaming"));
+        failures += check("Lite carries strictly fewer capabilities than Max, and no more measured bytes",
+                Editions.capabilities("lite").size() < Editions.capabilities("max").size()
+                        && lite.bytes() <= max.bytes());
         failures += check("Max measures no more than Infinity", max.bytes() <= inf.bytes());
-        failures += check("Infinity is larger than Max by exactly the largest engine, the only payload that separates them today",
-                inf.bytes() - max.bytes() == 8098525408L && Editions.removed("max").contains("lisa-hearing"));
-        failures += check("Max needs what Infinity needs, because both carry the voice engine, and Lite needs less",
-                inf.ramMb() == max.ramMb() && lite.ramMb() <= inf.ramMb());
+        failures += check("the editions differ by capability names only: every edition measures the same components today, "
+                        + "because gaming and the Infinity-only pages have no component row yet",
+                max.componentIds().equals(lite.componentIds())
+                        && inf.componentIds().equals(max.componentIds())
+                        && Editions.removed("lite").contains("gaming"));
+        failures += check("no edition claims a memory cost it cannot measure, so all three state the same need",
+                inf.ramMb() == max.ramMb() && lite.ramMb() == max.ramMb());
         failures += check("no edition claims a graphics card is needed", !inf.needsGpu() && !max.needsGpu() && !lite.needsGpu());
         failures += check("the unmeasured parts are counted, not hidden",
                 inf.unmeasured() == (int) ComponentCatalogue.all().stream().filter(c -> !c.sizeMeasured).count());

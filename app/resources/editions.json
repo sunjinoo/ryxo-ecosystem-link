@@ -2,28 +2,23 @@
   "_note": "One master build. Infinity is the master and carries every capability the product has. Max and Lite are that same build with capabilities removed, never with anything added, so a capability cannot exist in a lower edition and be missing from the master.",
   "master": "infinity",
   "capability_components": {
-    "themes": "themes-pack",
-    "lisa-chat": "lisa-llm",
-    "voice-reading-strong": "lisa-voice-namaa",
-    "lisa-hearing": "lisa-asr",
-    "model-strong": "ai-engine-medium",
-    "model-largest": "ai-engine-large"
+    "themes": "themes-pack"
   },
   "editions": [
     {
       "id": "infinity",
       "name": "Infinity",
       "master": true,
-      "tagline": "Everything, with the assistant.",
-      "description": "The master build: every page and editor, every theme and skin, Lisa's chat, her hearing and her Egyptian voice, Icon Studio, the deep Windows themes, and the engine in medium or strong at the user's choice.",
+      "tagline": "Everything the desktop does.",
+      "description": "The master build: every page and editor, every theme and skin, Icon Studio, the deep Windows themes, the widget studio, Mod Forge, window effects and multi-monitor.",
       "features": [
         "Every page and every editor",
         "300 desktop themes and 20 skins",
-        "Lisa's chat, hearing and Egyptian voice",
         "Icon Studio and the deep Windows themes",
-        "The engine in medium or strong, the user's choice"
+        "Widget studio and Mod Forge",
+        "Window effects and multi-monitor"
       ],
-      "limit": "The stronger engine is an optional download, so the shipped build runs on the medium engine until it is fetched.",
+      "limit": "The theme and skin packs still ship inside the application package; splitting them into a separate download is not done yet.",
       "includes": [
         "core-app",
         "core-runtime",
@@ -31,79 +26,45 @@
         "themes",
         "languages",
         "other",
-        "lisa-chat",
-        "voice-assistant",
-        "lisa-hearing",
         "gaming",
-        "voice-reading-simple",
-        "voice-reading-strong",
         "icon-studio",
         "deep-windows-themes",
-        "model-strong",
-        "model-largest",
         "widget-studio",
         "mod-forge",
-        "ai-architect",
         "window-effects",
         "multi-monitor"
       ],
       "removes": [],
       "reasons": {},
-      "voice": {
-        "kind": "reading",
-        "quality": "strong"
-      },
-      "engine": {
-        "tier": "strong-optional"
-      },
       "themes_included": 300,
       "versioned": true
     },
     {
       "id": "max",
       "name": "Max",
-      "tagline": "Everything but the assistant.",
-      "description": "Everything Lite has, plus chat and gaming, with the strong reading voice and no voice assistant. The engine is fixed at medium.",
+      "tagline": "The desktop with gaming.",
+      "description": "Everything Lite has, plus gaming mode and its pages.",
       "features": [
         "Every page and every editor",
         "Skins, themes, languages and extras",
-        "Chat and gaming",
-        "The strong reading voice",
-        "The medium engine, fixed"
+        "Gaming mode and its pages"
       ],
-      "limit": "The engine is fixed at medium in Max; the stronger engine is Infinity only.",
+      "limit": "Icon Studio, the deep Windows themes, the widget studio, Mod Forge, window effects and multi-monitor are Infinity only.",
       "removes": [
-        "voice-assistant",
-        "lisa-hearing",
-        "voice-reading-simple",
         "icon-studio",
         "deep-windows-themes",
-        "model-largest",
         "widget-studio",
         "mod-forge",
-        "ai-architect",
         "window-effects",
         "multi-monitor"
       ],
       "reasons": {
-        "voice-assistant": "the voice assistant is Infinity only: Max reads aloud but does not answer or listen",
-        "lisa-hearing": "hearing belongs to the voice assistant, which Max does not have",
-        "voice-reading-simple": "Max reads with the strong voice, not the simple one",
         "icon-studio": "Icon Studio is Infinity only",
         "deep-windows-themes": "the deep Windows themes are Infinity only",
-        "model-largest": "the largest engine needs about 8 GB of disk and 8 GB of memory, so it is offered only in Infinity",
         "widget-studio": "this belongs to Infinity",
         "mod-forge": "this belongs to Infinity",
-        "ai-architect": "this belongs to Infinity",
         "window-effects": "this belongs to Infinity",
         "multi-monitor": "this belongs to Infinity"
-      },
-      "voice": {
-        "kind": "reading",
-        "quality": "strong"
-      },
-      "engine": {
-        "tier": "medium"
       },
       "themes_included": 200,
       "versioned": false
@@ -111,53 +72,31 @@
     {
       "id": "lite",
       "name": "Lite",
-      "tagline": "The desktop work, read aloud.",
-      "description": "Skins, themes, languages and extras, with a simple voice that reads written text aloud. No chat, no gaming and no assistant of any kind.",
+      "tagline": "The desktop work.",
+      "description": "Skins, themes, languages and extras: the desktop, its editors and its pages, without gaming mode.",
       "features": [
         "Skins, themes, languages and extras",
-        "A simple voice that reads written text aloud",
-        "No chat and no gaming",
-        "No assistant, no wake word"
+        "The desktop, its editors and its pages",
+        "No gaming mode"
       ],
-      "limit": "No chat and no assistant: Lite reads text aloud, but it does not answer, chat or listen for a wake word.",
+      "limit": "No gaming mode: the Gaming Center is not in this build.",
       "removes": [
-        "lisa-chat",
-        "voice-assistant",
-        "lisa-hearing",
         "gaming",
-        "voice-reading-strong",
         "icon-studio",
         "deep-windows-themes",
-        "model-strong",
-        "model-largest",
         "widget-studio",
         "mod-forge",
-        "ai-architect",
         "window-effects",
         "multi-monitor"
       ],
       "reasons": {
-        "lisa-chat": "chat starts at Max; Lite has no chat interface",
-        "voice-assistant": "the voice assistant is Infinity only",
-        "lisa-hearing": "hearing belongs to the voice assistant",
         "gaming": "gaming starts at Max",
-        "voice-reading-strong": "Lite reads with the simple voice",
         "icon-studio": "Icon Studio is Infinity only",
         "deep-windows-themes": "the deep Windows themes are Infinity only",
-        "model-strong": "the stronger engine belongs to Infinity",
-        "model-largest": "the largest engine needs about 8 GB of disk and 8 GB of memory, so it is offered only in Infinity",
         "widget-studio": "this belongs to Infinity",
         "mod-forge": "this belongs to Infinity",
-        "ai-architect": "this belongs to Infinity",
         "window-effects": "this belongs to Infinity",
         "multi-monitor": "this belongs to Infinity"
-      },
-      "voice": {
-        "kind": "reading",
-        "quality": "simple"
-      },
-      "engine": {
-        "tier": "medium"
       },
       "themes_included": 200,
       "versioned": false

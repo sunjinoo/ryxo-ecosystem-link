@@ -81,24 +81,6 @@ public final class NetTest {
         server.createContext("/s1", ex -> { ex.sendResponseHeaders(200, p1.length); ex.getResponseBody().write(p1); ex.close(); });
         server.createContext("/s2", ex -> { ex.sendResponseHeaders(200, p2.length); ex.getResponseBody().write(p2); ex.close(); });
         server.createContext("/s3", ex -> { ex.sendResponseHeaders(200, p3.length); ex.getResponseBody().write(p3); ex.close(); });
-        Path setDir = Files.createTempDirectory("nettest-set");
-        java.util.List<com.dsx.ai.llm.EngineManifest.Part> parts = java.util.List.of(
-                new com.dsx.ai.llm.EngineManifest.Part("s1.gguf", p1.length, sha(p1), base + "/s1"),
-                new com.dsx.ai.llm.EngineManifest.Part("s2.gguf", p2.length, sha(p2), base + "/s2"),
-                new com.dsx.ai.llm.EngineManifest.Part("s3.gguf", p3.length, sha(p3), base + "/s3"));
-        AtomicLong setProgress = new AtomicLong();
-        String setErr = Net.downloadSet(parts, setDir, (got, total) -> setProgress.set(got));
-        check("a set of files downloads when every part matches", setErr.isEmpty());
-        check("every part is on disk", Files.exists(setDir.resolve("s1.gguf")) && Files.exists(setDir.resolve("s3.gguf")));
-        check("progress covers the whole set", setProgress.get() == p1.length + p2.length + p3.length);
-
-        Path badDir = Files.createTempDirectory("nettest-set-bad");
-        java.util.List<com.dsx.ai.llm.EngineManifest.Part> badParts = java.util.List.of(
-                new com.dsx.ai.llm.EngineManifest.Part("s1.gguf", p1.length, sha(p1), base + "/s1"),
-                new com.dsx.ai.llm.EngineManifest.Part("s2.gguf", p2.length, sha(p3), base + "/s2"));
-        String badSet = Net.downloadSet(badParts, badDir, null);
-        check("a set with one bad part is refused and names the part", badSet.startsWith("s2.gguf") && badSet.contains("checksum"));
-
         server.stop(0);
         System.out.println("NetTest: " + checks + " checks, " + failed + " failed");
         if (failed > 0) System.exit(1);

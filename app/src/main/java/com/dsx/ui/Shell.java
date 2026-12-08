@@ -39,8 +39,6 @@ public final class Shell extends BorderPane {
     private boolean navCollapsed;
     private Label brandName, brandSub;
 
-    private final com.dsx.ai.tools.ToolRegistry tools = new com.dsx.ai.tools.ToolRegistry();
-
     private String startOverride;
     private VBox centerBox;
 
@@ -72,13 +70,9 @@ public final class Shell extends BorderPane {
         register(new RecoveryView(ctx, this));
         registerOptional("com.dsx.ui.views.ModForgeView");
         register(new ComponentsView(ctx, this));
-        registerOptional("com.dsx.ui.views.AssistantView");
         register(new SystemView(ctx));
         register(new SettingsView(ctx, this));
         register(new AboutView(ctx));
-
-        // the actions Lisa may take, registered once the pages exist so a tool can open any of them
-        com.dsx.ai.tools.BuiltinTools.register(tools, this, ctx);
 
         setLeft(buildRail());
         setTop(buildTopBar());
@@ -352,12 +346,6 @@ public final class Shell extends BorderPane {
             topBar.setStyle("");
             topBar.getChildren().setAll(titleLabel, topSpacer, osChip, themeChip, effectsChip, paletteButton);
         }
-    }
-
-
-    /** The ids of the pages this shell can show. Used to validate a request before acting on it. */
-    public com.dsx.ai.tools.ToolRegistry tools() {
-        return tools;
     }
 
     public java.util.Set<String> pageIds() {

@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
 """Builds the component manifests that the installer and the website both read.
 
-Every size is read from the file itself and every hash is computed from it, except the AI engines,
-whose sizes and hashes come from the publisher's own record in packaging/components/engines.json.
-Nothing is typed by hand into a manifest: this script is the only writer.
+Every size is read from the file itself and every hash is computed from it. Nothing is typed by hand into a
+manifest: this script is the only writer.
+
+RYXO Desktop manifests carry Desktop components only: the core package per platform, and what that package already
+contains. No engine, no voice model and no voice runtime is a component of this product, so none of them appears in
+a Desktop manifest. The engines and the voice stay in packaging/components/ as input for the RYXO AI product.
 """
 import hashlib, json, os, re, sys, datetime, zipfile
 
@@ -28,7 +31,6 @@ INCLUDED = {
     'widgets': ('Widgets and desktop extras', 'Widgets, window frames and desktop extras', ['lite', 'max', 'infinity']),
     'languages': ('Language packs', 'Seven interface languages, complete in the core package', ['lite', 'max', 'infinity']),
     'gaming': ('Gaming components', 'Gaming mode and its pages', ['max', 'infinity']),
-    'chat': ('Chat', "Lisa's chat interface", ['max', 'infinity']),
     'docs': ('Documentation', 'The offline guide and the third-party notices', ['lite', 'max', 'infinity']),
 }
 
@@ -39,57 +41,6 @@ def sha256(path):
             h.update(b)
     return h.hexdigest()
 
-
-VOICE_SRC = os.path.join(ROOT, 'app', 'src', 'main', 'java', 'com', 'dsx', 'voice', 'tts', 'TtsModelManifest.java')
-
-def voice_component():
-    """Reads the voice model's own manifest in the application code, so there is one source for its facts."""
-    src = open(VOICE_SRC).read()
-    repos = dict(re.findall(r'final String (\w+) = "(https://huggingface\.co/[^"]+)";', src))
-    revs = dict(re.findall(r'final String (\w+Rev) = "([0-9a-f]{40})";', src))
-    files, total = [], 0
-    for name, repo_var, rev_var, size, digest, req in re.findall(
-            r'new TtsComponent\("([^"]+)",\s*"[^"]+",\s*(\w+),\s*(\w+),\s*(\d+)L,\s*"([0-9a-f]{64})",\s*(true|false)\)', src):
-        url = '%s/resolve/%s/%s' % (repos[repo_var], revs[rev_var], name)
-        files.append({'file': name, 'size_bytes': int(size), 'sha256': digest,
-                      'required': req == 'true', 'url': url})
-        total += int(size)
-    if not files:
-        raise SystemExit('could not read the voice manifest from ' + VOICE_SRC)
-    return {'id': 'voice-namaa-egyptian', 'name': 'Egyptian voice model', 'kind': 'model',
-            'description': ('The Egyptian Arabic speech model and its pipeline files, fetched from the two MIT '
-                            'repositories that publish them. The runtime it needs is installed from its own upstream '
-                            'source at install time and is never shipped inside our package.'),
-            'product': 'ryxo-desktop', 'editions': ['infinity'], 'platform': 'any', 'version': '2.0.0',
-            'size_bytes': total, 'sha256': None, 'url': files[0]['url'], 'required': False,
-            'dependencies': [], 'install_destination': 'models', 'install_order': 30, 'offline': True,
-            'in_complete_package': True, 'voice_group': 'voice', 'files': files,
-            'installed_bytes': total, 'licences': ['MIT (NAMAA-Space/NAMAA-Egyptian-TTS)',
-                                                   'MIT (ResembleAI/chatterbox)'],
-            'fetched_from_upstream': ['pykakasi (GPL-3.0-or-later), installed from its own upstream source, never redistributed by RYXO']}
-
-
-RUNTIME_SRC = os.path.join(ROOT, 'packaging', 'components', 'python-runtime.json')
-
-def runtime_component():
-    """The interpreter and wheels the voice needs, measured from the artifacts themselves."""
-    d = json.load(open(RUNTIME_SRC))
-    files = [dict(d['interpreter'], required=True)]
-    files += [dict(f, required=True) for f in d['wheels']['files']]
-    total = sum(f['size_bytes'] for f in files)
-    return {'id': 'voice-runtime-python', 'name': 'Voice runtime (Python and its packages)',
-            'kind': 'runtime',
-            'description': ('The interpreter and the Python packages the Egyptian voice needs, so a user is never '
-                            'asked to install Python. Fetched at install time; the one GPL package the voice runtime '
-                            'uses is installed from its own upstream and is not part of this set.'),
-            'product': 'ryxo-desktop', 'editions': ['infinity'], 'platform': 'any', 'version': '2.0.0',
-            'size_bytes': total, 'sha256': None, 'url': d['interpreter']['url'], 'required': False,
-            'dependencies': ['voice-namaa-egyptian'], 'install_destination': 'runtime', 'install_order': 40,
-            'offline': True, 'in_complete_package': True, 'files': files,
-            'installed_bytes': d.get('installed_bytes_measured'),
-            'licences': ['Python Software Foundation Licence 2.0', 'BSD-3-Clause (torch, numpy, scipy, scikit-learn, llvmlite)',
-                         'Apache-2.0 (transformers, tokenizers)', 'BSD (sympy)'],
-            'fetched_from_upstream': ['pykakasi (GPL-3.0-or-later)']}
 
 def core_component(edition, platform):
     name = CORE[(edition, platform)]
@@ -110,26 +61,6 @@ def core_component(edition, platform):
         'url': BASE_URL + name, 'required': True, 'dependencies': [],
         'install_destination': 'program', 'install_order': 10, 'offline': True,
     }
-
-def engine_components(edition):
-    with open(os.path.join(ROOT, 'packaging', 'components', 'engines.json')) as f:
-        data = json.load(f)
-    out = []
-    for e in data['engines']:
-        if edition not in e['editions']:
-            continue
-        c = {'id': e['id'], 'name': e['name'], 'kind': 'model', 'description': e['description'],
-             'product': 'ryxo-desktop', 'editions': e['editions'], 'platform': 'any',
-             'version': '2.0.0', 'size_bytes': e['size_bytes'], 'sha256': e['sha256'],
-             'url': e['url'], 'revision': e['revision'],
-             'required': False, 'dependencies': [], 'install_destination': 'models',
-             'install_order': 20, 'offline': True, 'engine_group': 'engine',
-             'installed_bytes': e['size_bytes'], 'licences': ['Apache-2.0'],
-             'publisher': {'repo': e['repo'], 'file': e['file']}}
-        if e.get('shards'):
-            c['shards'] = e['shards']
-        out.append(c)
-    return out
 
 def included_for(edition):
     return [{'name': n, 'description': d, 'in_core': True}
@@ -203,10 +134,6 @@ def build(product_id, product, edition, status):
         for (ed, platform), _ in CORE.items():
             if ed == edition:
                 comps.append(core_component(ed, platform))
-        comps.extend(engine_components(edition))
-        if edition == 'infinity':
-            comps.append(voice_component())
-            comps.append(runtime_component())
     m = {'schema': 1, 'product_id': product_id, 'product': product, 'edition_id': edition,
          'edition': edition.capitalize(), 'version': '2.0.0', 'status': status,
          'generated_at': datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),

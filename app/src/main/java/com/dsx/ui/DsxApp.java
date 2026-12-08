@@ -176,6 +176,7 @@ public final class DsxApp extends Application {
 
         shell = new Shell(ctx, stage);
         if ("collapsed".equals(forcedNav)) shell.setNavCollapsed(true);
+        else if (forcedNav != null) shell.show(forcedNav);
         if (forcedView != null) { shell.setStartOverride(forcedView); shell.show(forcedView); }
         javafx.scene.Parent rootNode = shell;
         String deskCapture = System.getProperty("dsx.deskCapture");
