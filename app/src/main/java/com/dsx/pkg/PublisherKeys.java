@@ -15,7 +15,7 @@ public final class PublisherKeys {
 
     /**
      * RYXO official, Ed25519, 32-byte key, X.509 SubjectPublicKeyInfo.
-     * Fingerprint: e4f4d0f9e2e4d4b7 (first 16 hex of SHA-256 over the encoded key).
+     * Fingerprint: ceecfe14df63ea2c (first 16 hex of SHA-256 over the encoded key).
      */
     private static final String[] OFFICIAL = {
             "MCowBQYDK2VwAyEAmmB5oSDEnsh/ks9fYpS2KZCy9s87w54R5x3Tmf9Xo6w="

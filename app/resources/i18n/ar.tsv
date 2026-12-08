@@ -541,3 +541,13 @@ The saved interface skin ({0}) is not in this build, so the default skin is in u
 Light	فاتح
 Dark	داكن
 Variant	الوضع
+Install package	تثبيت حزمة
+Install a signed package	تثبيت حزمة موقّعة
+RYXO package	حزمة RYXO
+Package installed	تم تثبيت الحزمة
+Package refused	تم رفض الحزمة
+Package failed	فشل تثبيت الحزمة
+INSTALLED PACKAGES	الحزم المثبّتة
+No packages installed.	لا توجد حزم مثبّتة.
+file	ملف
+files	ملفات

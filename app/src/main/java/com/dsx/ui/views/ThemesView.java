@@ -3,6 +3,9 @@ package com.dsx.ui.views;
 import com.dsx.i18n.T;
 
 import com.dsx.core.Log;
+import com.dsx.pkg.PackageException;
+import com.dsx.pkg.PackageService;
+import com.dsx.ui.DsxApp;
 import com.dsx.theme.SkinText;
 import com.dsx.theme.Theme;
 import com.dsx.theme.Themes;
@@ -42,6 +45,7 @@ public final class ThemesView implements View {
     private final ComboBox<String> targetBox = new ComboBox<>();
     private final TextField search = new TextField();
     private final Label countLabel = new Label();
+    private final VBox packagesBox = new VBox(6);
     private int limit = 48;
 
     public ThemesView(AppContext ctx, Shell shell) {
@@ -59,6 +63,7 @@ public final class ThemesView implements View {
     public void onShow() {
         if (!built) build();
         refreshGallery();
+        refreshPackages();
         String want = System.getProperty("dsx.detail", "");
         if (!want.isEmpty()) {
             for (Theme th : Themes.all()) if (th.id.equals(want)) {
@@ -631,10 +636,61 @@ public final class ThemesView implements View {
         });
 
         HBox actions = new HBox(6, applyNow, save);
+        Button pkgBtn = new Button(T.t("Install package"));
+        pkgBtn.getStyleClass().add("ghost-button");
+        pkgBtn.setOnAction(e -> {
+            FileChooser fc = new FileChooser();
+            fc.setTitle(T.t("Install a signed package"));
+            fc.getExtensionFilters().add(new FileChooser.ExtensionFilter(T.t("RYXO package"), "*.ryxotheme"));
+            File f = fc.showOpenDialog(shell.stage());
+            if (f == null) return;
+            try {
+                PackageService.Result r = PackageService.install(f.toPath(), DsxApp.version());
+                refreshPackages();
+                refreshGallery();
+                ctx.notifications.success(T.t("Package installed"),
+                        r.summary() + " - " + r.publisher + " (" + r.publisherFingerprint + ")");
+            } catch (PackageException ex) {
+                // the refusal reason is shown as it is; a package is never half installed
+                ctx.notifications.error(T.t("Package refused"), ex.getMessage());
+            } catch (Exception ex) {
+                Log.error("package install failed", ex);
+                ctx.notifications.error(T.t("Package failed"), Log.describe(ex));
+            }
+        });
+
         HBox actions2 = new HBox(6, export, importBtn, delete);
+        HBox actions3 = new HBox(6, pkgBtn);
         VBox sliders = new VBox(6, small("FONT FAMILY"), fonts, small("FONT SIZE"), size, small("CORNER RADIUS"), radius, small("GLOW STRENGTH"), glow);
 
-        editor.getChildren().addAll(nameBox, colors, sliders, actions, actions2);
+        editor.getChildren().addAll(nameBox, colors, sliders, actions, actions2, actions3, packagesBox);
+    }
+
+    /** Lists the packages this machine has installed, read from the install record rather than from memory. */
+    private void refreshPackages() {
+        packagesBox.getChildren().clear();
+        Label head = small(T.t("INSTALLED PACKAGES"));
+        packagesBox.getChildren().add(head);
+        List<Map<String, Object>> rows = PackageService.installed();
+        if (rows.isEmpty()) {
+            Label none = new Label(T.t("No packages installed."));
+            none.getStyleClass().add("muted-small");
+            none.setWrapText(true);
+            packagesBox.getChildren().add(none);
+            return;
+        }
+        for (Map<String, Object> row : rows) {
+            String name = String.valueOf(row.getOrDefault("name", ""));
+            String version = String.valueOf(row.getOrDefault("version", ""));
+            String publisher = String.valueOf(row.getOrDefault("publisher", ""));
+            Object files = row.get("files");
+            int count = files instanceof List ? ((List<?>) files).size() : 0;
+            Label line = new Label(name + " " + version + " - " + publisher + " - " + count
+                    + " " + (count == 1 ? T.t("file") : T.t("files")));
+            line.getStyleClass().add("mono-small");
+            line.setWrapText(true);
+            packagesBox.getChildren().add(line);
+        }
     }
 
     private void applyDraft() {

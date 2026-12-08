@@ -57,12 +57,14 @@ public final class DsxApp extends Application {
         String forcedLang = null;
         String forcedSkin = null;
         String forcedNav = null;
+        String forcedPackage = null;
         for (String a : getParameters().getRaw()) {
             if (a.startsWith("--view=")) forcedView = a.substring(7);
             if (a.startsWith("--theme=")) forcedTheme = a.substring(8);
             if (a.startsWith("--lang=")) forcedLang = a.substring(7);
             if (a.startsWith("--skin=")) forcedSkin = a.substring(7);
             if (a.startsWith("--nav=")) forcedNav = a.substring(6);
+            if (a.startsWith("--install-package=")) forcedPackage = a.substring(18);
             if (a.startsWith("--data=")) System.setProperty("dsx.home", a.substring(7));
             if (a.startsWith("--snapshot=")) snapshotPath = a.substring(11);
             if (a.startsWith("--snapshot-delay=")) snapshotDelay = Double.parseDouble(a.substring(17));
@@ -74,6 +76,15 @@ public final class DsxApp extends Application {
             }
             if (a.equals("--exit-after-snapshot")) exitAfterSnapshot = true;
             if (a.equals("--tray")) startHidden = true;
+        }
+        if (forcedPackage != null) {
+            try {
+                com.dsx.pkg.PackageService.Result r =
+                        com.dsx.pkg.PackageService.install(java.nio.file.Path.of(forcedPackage), VERSION);
+                Log.info("package installed at start: " + r.summary() + " signed by " + r.publisher);
+            } catch (com.dsx.pkg.PackageException ex) {
+                Log.warn("package refused at start: " + ex.getMessage());
+            }
         }
         if (forcedTheme != null) settings.set("ui.theme", forcedTheme);
         if (forcedLang != null) I18n.set(forcedLang);
