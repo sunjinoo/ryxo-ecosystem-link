@@ -45,6 +45,12 @@ public final class MediaSession {
 
         static Now none(String reason) { return new Now(false, reason, "", "", "", "", false, -1, -1); }
 
+        /** A state built by a test, so the widget's readout can be checked without a player running. */
+        public static Now reading(boolean available, String reason, String player, String title, String artist,
+                                  String album, boolean playing, long positionMs, long lengthMs) {
+            return new Now(available, reason, player, title, artist, album, playing, positionMs, lengthMs);
+        }
+
         /** The line the media widget shows: the track, or the reason there is none. */
         public String describe() {
             if (!available) return reason;
@@ -52,11 +58,43 @@ public final class MediaSession {
             String who = artist.isBlank() ? "" : " - " + artist;
             return title + who + (playing ? "" : " (paused)");
         }
+
+        /** m:ss for a duration, or the empty string when the player did not report one. */
+        public static String clock(long ms) {
+            if (ms < 0) return "";
+            long total = Math.round(ms / 1000.0);
+            return String.format(java.util.Locale.ROOT, "%d:%02d", total / 60, total % 60);
+        }
+
+        /**
+         * The position and length as the player reports them: "1:12 / 3:45". A player that reports no length, such as
+         * a live stream, gets the position and a plain statement that the length is unknown - never a made-up one.
+         */
+        public String progress() {
+            if (!available) return "";
+            if (positionMs < 0 && lengthMs <= 0) return "";
+            String at = positionMs < 0 ? "" : clock(positionMs);
+            if (lengthMs <= 0) {
+                return at.isEmpty() ? "The player reports no length for this track."
+                        : at + " - the player reports no length for this track.";
+            }
+            return (at.isEmpty() ? "" : at + " / ") + clock(lengthMs);
+        }
+
+        /** How far through the track, 0..1, or -1 when the player reports no length to measure it against. */
+        public double fraction() {
+            if (!available || lengthMs <= 0 || positionMs < 0) return -1;
+            return Math.min(1.0, Math.max(0.0, (double) positionMs / (double) lengthMs));
+        }
+
+        /** The glyph the play button carries in this state. */
+        public String playGlyph() { return playing ? "\u23F8" : "\u25B6"; }
     }
 
     private static final String BUS = "org.freedesktop.DBus";
     private static final Pattern MPRIS_NAME = Pattern.compile("org\\.mpris\\.MediaPlayer2\\.([A-Za-z0-9_.\\-]+)");
-    private static final Pattern STR = Pattern.compile("<'([^']*)'>");
+    /** A gdbus string, and a gdbus array of strings, which prints as `<['first', 'second']>`. */
+    private static final Pattern STR = Pattern.compile("<\\[?'([^']*)'");
     private static final Pattern LONG = Pattern.compile("<(?:u?int(?:16|32|64)|x)?\\s*(-?\\d+)>");
 
     private final String os = System.getProperty("os.name", "").toLowerCase(java.util.Locale.ROOT);
@@ -115,6 +153,14 @@ public final class MediaSession {
         if (props == null) {
             return Now.none("The player " + player + " is on the bus but did not answer.");
         }
+        return parseMpris(props, player);
+    }
+
+    /**
+     * Reads a player's GetAll reply. Kept separate from the D-Bus call so the parsing - including the microsecond
+     * fields - can be checked against a real reply without a player running.
+     */
+    static Now parseMpris(String props, String player) {
         String status = between(props, "'PlaybackStatus': <'", "'>");
         String title = between(props, "'xesam:title': <'", "'>");
         String album = between(props, "'xesam:album': <'", "'>");
@@ -124,8 +170,10 @@ public final class MediaSession {
             Matcher am = STR.matcher(props.substring(artists));
             if (am.find()) artist = am.group(1);
         }
+        // MPRIS reports both of these in microseconds; the widget counts in milliseconds.
         long position = number(props, "'Position': <");
         long length = number(props, "'mpris:length': <");
+        if (position > 0) position /= 1000L;
         if (length > 0) length /= 1000L;
         return new Now(true, "", player, title, artist, album, "Playing".equals(status), position, length);
     }
@@ -220,8 +268,18 @@ public final class MediaSession {
         String album = run(List.of("osascript", "-e",
                 "tell application \"" + player + "\" to if it is running then get album of current track"), 6000);
         if (track == null) return Now.none(player + " is open but did not report a track.");
+        // Both players expose these in seconds; a stream that reports no duration leaves the length unknown.
+        String posText = run(List.of("osascript", "-e",
+                "tell application \"" + player + "\" to if it is running then get player position"), 6000);
+        String lenText = run(List.of("osascript", "-e",
+                "tell application \"" + player + "\" to if it is running then get duration of current track"), 6000);
+        long position = -1, length = -1;
+        try { if (posText != null && !posText.isBlank()) position = Math.round(Double.parseDouble(posText.trim().replace(',', '.')) * 1000); }
+        catch (NumberFormatException ignored) { }
+        try { if (lenText != null && !lenText.isBlank()) length = Math.round(Double.parseDouble(lenText.trim().replace(',', '.')) * 1000); }
+        catch (NumberFormatException ignored) { }
         return new Now(true, "", player, track.trim(), artist == null ? "" : artist.trim(),
-                album == null ? "" : album.trim(), state != null && state.contains("playing"), -1, -1);
+                album == null ? "" : album.trim(), state != null && state.contains("playing"), position, length);
     }
 
     private boolean macCommand(String method) {

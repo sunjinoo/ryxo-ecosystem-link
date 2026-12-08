@@ -9,7 +9,7 @@ public enum WidgetKind {
     NETWORK("Network monitor", "Receive and send rates", true),
     STORAGE("Storage monitor", "Used and free space on the largest volume", true),
     NOTES("Notes", "A scratch pad saved to your settings folder", true),
-    MUSIC("Now playing", "Needs the OS media session; no portable API, so it shows the reason instead of fake track data", false),
+    MUSIC("Now playing", "The player running on this machine: the track, how far into it the player is and how long it runs, with play, previous and next. It reads MPRIS on Linux, the system media transport controls on Windows and the player's AppleScript interface on macOS, and says in words when nothing is playing", true),
     VISUALIZER("Audio visualiser", "Needs audio capture from the output device, which this build does not implement", false);
 
     public final String label;

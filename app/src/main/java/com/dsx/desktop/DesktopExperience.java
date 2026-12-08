@@ -14,6 +14,7 @@ import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.control.ProgressBar;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
 import javafx.scene.image.Image;
@@ -79,6 +80,9 @@ public final class DesktopExperience extends StackPane {
     private javafx.scene.Node mediaTile;
     private final List<Runnable> liveUpdaters = new ArrayList<>();
     private final Map<String, Label> mediaLabels = new LinkedHashMap<>();
+    private final Map<String, ProgressBar> mediaBars = new LinkedHashMap<>();
+    private final List<Button> mediaButtons = new ArrayList<>();
+    private Button mediaPlay;
 
     private DesktopThemeSpec spec;
     private ClockFace clock;
@@ -154,6 +158,9 @@ public final class DesktopExperience extends StackPane {
         dock.getChildren().clear();
         liveUpdaters.clear();
         mediaLabels.clear();
+        mediaBars.clear();
+        mediaButtons.clear();
+        mediaPlay = null;
 
         applyWallpaper();
         applyPalette();
@@ -510,7 +517,39 @@ public final class DesktopExperience extends StackPane {
         switch (w) {
             case MEDIA -> {
                 mediaLabels.put("title", value);
-                box.getChildren().addAll(caption, value, mediaControls(), spectrumNode());
+                // The track's own length and how far into it the player is. Both come from the player; a player that
+                // reports no length says so in words and the bar stays away rather than showing a made-up position.
+                Label progress = new Label("");
+                progress.getStyleClass().add("metric-note");
+                progress.setStyle("-fx-text-fill: " + rgba(cardInk, 0.88) + "; -fx-font-size: 11px;");
+                progress.setWrapText(true);
+                mediaLabels.put("progress", progress);
+                ProgressBar track = new ProgressBar(0);
+                track.setMaxWidth(Double.MAX_VALUE);
+                track.setMinHeight(6);
+                track.setPrefHeight(6);
+                track.setStyle("-fx-accent: " + spec.accent + "; -fx-control-inner-background: " + rgba(spec.background, 0.55) + ";");
+                track.setVisible(false);
+                track.setManaged(false);
+                // The toolkit's own bar paints its fill from a gradient that reads as a hairline on a dark card, so the
+                // two parts are given the theme's colours once the control has built them.
+                javafx.application.Platform.runLater(() -> {
+                    javafx.scene.Node barFill = track.lookup(".bar");
+                    if (barFill != null) barFill.setStyle("-fx-background-color: " + spec.accent + "; -fx-background-radius: 3;"
+                            + " -fx-background-insets: 0; -fx-padding: 3;");
+                    javafx.scene.Node barGroove = track.lookup(".track");
+                    if (barGroove != null) barGroove.setStyle("-fx-background-color: " + rgba(spec.background, 0.70) + ";"
+                            + " -fx-background-radius: 3; -fx-background-insets: 0;");
+                });
+                mediaBars.put("progress", track);
+                Label note = new Label("");
+                note.getStyleClass().add("metric-note");
+                note.setStyle("-fx-text-fill: " + rgba(cardInk, 0.88) + "; -fx-font-size: 11px;");
+                note.setWrapText(true);
+                note.setVisible(false);
+                note.setManaged(false);
+                mediaLabels.put("note", note);
+                box.getChildren().addAll(caption, value, progress, track, mediaControls(), spectrumNode(), note);
                 liveUpdaters.add(this::updateMedia);
             }
             case NOTES -> {
@@ -650,18 +689,48 @@ public final class DesktopExperience extends StackPane {
 
     private Node mediaControls() {
         Button prev = new Button("\u23EE");
-        Button play = new Button("\u23F5");
+        Button play = new Button(now.playGlyph());
         Button next = new Button("\u23ED");
         for (Button b : new Button[]{prev, play, next}) {
-            b.getStyleClass().add("ghost-button");
+            // Not the shared ghost button: its text colour is a stylesheet lookup that does not resolve inside this
+            // scene, which left dark glyphs on a dark card. These carry the card's own ink and a visible surface.
+            b.setStyle("-fx-background-color: " + rgba(spec.accent, 0.18) + ";"
+                    + "-fx-text-fill: " + cardInk + ";"
+                    + "-fx-background-radius: 9; -fx-border-radius: 9;"
+                    + "-fx-border-color: " + rgba(spec.accent, 0.34) + ";"
+                    + "-fx-font-size: 12px; -fx-padding: 4 10 4 10;");
             b.setMinWidth(38);
+            // With no player on the machine these would be controls that change nothing, so they are not offered.
+            b.setDisable(!now.available);
+            mediaButtons.add(b);
         }
-        prev.setOnAction(e -> { media.previous(); refreshMediaSoon(); });
-        play.setOnAction(e -> { media.playPause(); refreshMediaSoon(); });
-        next.setOnAction(e -> { media.next(); refreshMediaSoon(); });
+        mediaPlay = play;
+        prev.setOnAction(e -> mediaCommand(media::previous));
+        play.setOnAction(e -> mediaCommand(media::playPause));
+        next.setOnAction(e -> mediaCommand(media::next));
         HBox row = new HBox(6, prev, play, next);
         row.setAlignment(Pos.CENTER_LEFT);
         return row;
+    }
+
+    /**
+     * Sends the player a command and then asks it what it did, so the card shows the player's own state rather than
+     * the state the click hoped for. A player that refuses the command says so on the card.
+     */
+    private void mediaCommand(java.util.function.BooleanSupplier command) {
+        worker.execute(() -> {
+            boolean accepted = command.getAsBoolean();
+            now = media.snapshot();
+            Platform.runLater(() -> {
+                updateMedia();
+                Label note = mediaLabels.get("note");
+                if (note != null) {
+                    note.setText(accepted ? "" : T.t("The player did not accept that command."));
+                    note.setVisible(!accepted);
+                    note.setManaged(!accepted);
+                }
+            });
+        });
     }
 
     private Node spectrumNode() {
@@ -672,7 +741,25 @@ public final class DesktopExperience extends StackPane {
     private void updateMedia() {
         Label title = mediaLabels.get("title");
         if (title != null) title.setText(T.t(now.describe()));
-        if (spectrum != null) spectrum.update(now.available && now.playing ? bands : null);
+        Label progress = mediaLabels.get("progress");
+        if (progress != null) progress.setText(T.t(now.progress()));
+        ProgressBar bar = mediaBars.get("progress");
+        if (bar != null) {
+            double through = now.fraction();
+            bar.setVisible(through >= 0);
+            bar.setManaged(through >= 0);
+            if (through >= 0) bar.setProgress(through);
+        }
+        for (Button b : mediaButtons) b.setDisable(!now.available);
+        if (mediaPlay != null) mediaPlay.setText(now.playGlyph());
+        if (spectrum != null) {
+            // The visualiser only exists where there is audio to draw: with nothing captured it is not a flat line
+            // sitting in the middle of the card, it is absent, the same way a widget for a missing reading is.
+            boolean audio = now.available && now.playing && bands != null;
+            spectrum.update(audio ? bands : null);
+            spectrum.setVisible(audio);
+            spectrum.setManaged(audio);
+        }
     }
 
     private void refreshMediaSoon() {

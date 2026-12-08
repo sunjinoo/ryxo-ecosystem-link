@@ -49,10 +49,15 @@ public final class WidgetStudioTest {
                 !store.list.get(0).id.isBlank());
 
         int before = store.list.size();
-        String refused = studio.add(WidgetKind.MUSIC);
+        String refused = studio.add(WidgetKind.VISUALIZER);
         failures += check("a kind this build cannot draw is refused rather than added: " + refused,
                 store.list.size() == before && refused.startsWith("Nothing added"));
         failures += check("the refusal says why: " + refused, refused.contains("cannot exist in this build"));
+
+        String music = studio.add(WidgetKind.MUSIC);
+        failures += check("the media widget can be added now that it reads a real player: " + music,
+                store.list.size() == before + 1 && music.startsWith("Added"));
+        store.list.remove(store.list.size() - 1);
 
         Widget clock = store.list.get(0);
         String small = studio.resize(clock, 20, 20);

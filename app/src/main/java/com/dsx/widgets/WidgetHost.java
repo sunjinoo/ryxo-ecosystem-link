@@ -7,7 +7,9 @@ import javafx.application.Platform;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
+import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.control.ProgressBar;
 import javafx.scene.control.TextArea;
 import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
@@ -29,6 +31,12 @@ public final class WidgetHost {
     private final Map<String, Label> valueLabels = new HashMap<>();
     private final Map<String, TextArea> notes = new HashMap<>();
     private final List<Widget> widgets = new ArrayList<>();
+    private final Map<String, Label> mediaTitles = new HashMap<>();
+    private final Map<String, Label> mediaProgress = new HashMap<>();
+    private final Map<String, ProgressBar> mediaBars = new HashMap<>();
+    private final Map<String, Button> mediaPlay = new HashMap<>();
+    private final Map<String, List<Button>> mediaButtons = new HashMap<>();
+    private java.util.concurrent.ScheduledExecutorService mediaWorker;
 
     public WidgetHost(AppContext ctx) {
         this.ctx = ctx;
@@ -80,8 +88,65 @@ public final class WidgetHost {
     public void remove(Widget w) {
         Stage s = stages.remove(w.id);
         if (s != null) s.close();
+        forget(w.id);
         widgets.remove(w);
         save();
+    }
+
+    /** Drops the live labels and buttons of a widget whose window is gone. */
+    private void forget(String id) {
+        mediaTitles.remove(id);
+        mediaProgress.remove(id);
+        mediaBars.remove(id);
+        mediaPlay.remove(id);
+        mediaButtons.remove(id);
+    }
+
+    /** One worker for every open music widget: one read of the player every two seconds, not one per widget. */
+    private void ensureMediaWorker() {
+        if (mediaWorker != null) return;
+        mediaWorker = java.util.concurrent.Executors.newSingleThreadScheduledExecutor(r -> {
+            Thread t = new Thread(r, "ryxo-widget-media");
+            t.setDaemon(true);
+            return t;
+        });
+        mediaWorker.scheduleWithFixedDelay(() -> {
+            if (mediaTitles.isEmpty()) return;
+            com.dsx.desktop.MediaSession.Now n = ctx.media.snapshot();
+            Platform.runLater(() -> applyMedia(n));
+        }, 0, 2, java.util.concurrent.TimeUnit.SECONDS);
+    }
+
+    /** Sends the player a command and re-reads it, so the widget shows what the player did and not what was clicked. */
+    private void mediaCommand(String id, java.util.function.BooleanSupplier command) {
+        java.util.concurrent.CompletableFuture.runAsync(() -> {
+            boolean accepted = command.getAsBoolean();
+            com.dsx.desktop.MediaSession.Now n = ctx.media.snapshot();
+            Platform.runLater(() -> {
+                applyMedia(n);
+                Label l = mediaProgress.get(id);
+                if (l != null && !accepted) l.setText("The player did not accept that command.");
+            });
+        });
+    }
+
+    private void applyMedia(com.dsx.desktop.MediaSession.Now n) {
+        for (Map.Entry<String, Label> e : mediaTitles.entrySet()) {
+            e.getValue().setText(n.available ? n.describe() : n.reason);
+            Label at = mediaProgress.get(e.getKey());
+            if (at != null) at.setText(n.progress());
+            ProgressBar bar = mediaBars.get(e.getKey());
+            if (bar != null) {
+                double through = n.fraction();
+                bar.setVisible(through >= 0);
+                bar.setManaged(through >= 0);
+                if (through >= 0) bar.setProgress(through);
+            }
+            Button play = mediaPlay.get(e.getKey());
+            if (play != null) play.setText(n.playGlyph());
+            List<Button> buttons = mediaButtons.get(e.getKey());
+            if (buttons != null) for (Button b : buttons) b.setDisable(!n.available);
+        }
     }
 
     /**
@@ -149,6 +214,40 @@ public final class WidgetHost {
             month.setStyle("-fx-text-fill: rgba(255,255,255,0.85); -fx-font-size: 12px;");
             month.setWrapText(true);
             box.getChildren().add(month);
+        }
+        if (w.kind == WidgetKind.MUSIC) {
+            // The value label becomes the track line; the card carries the player's own position and length under it.
+            value.setStyle("-fx-text-fill: #ffffff; -fx-font-size: 15px; -fx-font-weight: bold;");
+            Label at = new Label("");
+            at.setStyle("-fx-text-fill: rgba(255,255,255,0.74); -fx-font-size: 11px;");
+            ProgressBar bar = new ProgressBar(0);
+            bar.setMaxWidth(Double.MAX_VALUE);
+            bar.setVisible(false);
+            bar.setManaged(false);
+            Button prev = new Button("\u23EE");
+            Button play = new Button("\u25B6");
+            Button next = new Button("\u23ED");
+            for (Button b : new Button[]{prev, play, next}) {
+                b.setStyle("-fx-background-color: rgba(255,255,255,0.10); -fx-text-fill: #ffffff;"
+                        + " -fx-background-radius: 9; -fx-border-radius: 9; -fx-border-color: rgba(255,255,255,0.20);"
+                        + " -fx-font-size: 12px; -fx-padding: 3 9 3 9;");
+                b.setMinWidth(34);
+                // No player on this machine means these would change nothing, so they start out unclickable.
+                b.setDisable(true);
+            }
+            mediaTitles.put(w.id, value);
+            mediaProgress.put(w.id, at);
+            mediaBars.put(w.id, bar);
+            mediaPlay.put(w.id, play);
+            mediaButtons.put(w.id, List.of(prev, play, next));
+            prev.setOnAction(e -> mediaCommand(w.id, ctx.media::previous));
+            play.setOnAction(e -> mediaCommand(w.id, ctx.media::playPause));
+            next.setOnAction(e -> mediaCommand(w.id, ctx.media::next));
+            HBox row = new HBox(6, prev, play, next);
+            row.setAlignment(Pos.CENTER_LEFT);
+            box.getChildren().addAll(at, bar, row);
+            ensureMediaWorker();
+            applyMedia(ctx.media.snapshot());
         }
 
         final double[] drag = new double[2];
@@ -235,5 +334,10 @@ public final class WidgetHost {
     public void closeAll() {
         for (Stage s : stages.values()) s.close();
         stages.clear();
+        mediaTitles.clear();
+        mediaProgress.clear();
+        mediaBars.clear();
+        mediaPlay.clear();
+        mediaButtons.clear();
     }
 }

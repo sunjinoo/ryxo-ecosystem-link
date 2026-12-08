@@ -157,9 +157,22 @@ public final class DesktopView implements View {
 
     /** Writes a node to a PNG after layout, without needing the JavaFX Swing bridge. */
     private void captureNodeLater(javafx.scene.Node node, String path) {
+        captureNodeLater(() -> node, path);
+    }
+
+    /**
+     * Resolves the node when the capture fires rather than when it is scheduled. A card rebuilt after a theme change is
+     * a different node, and capturing the one from before the change wrote an empty card.
+     */
+    private void captureNodeLater(java.util.function.Supplier<javafx.scene.Node> source, String path) {
         // the widgets show live readings: give the sampler a few seconds so the capture carries real numbers
         javafx.animation.PauseTransition wait = new javafx.animation.PauseTransition(javafx.util.Duration.seconds(4));
         wait.setOnFinished(t -> javafx.application.Platform.runLater(() -> {
+            javafx.scene.Node node = source.get();
+            if (node == null) {
+                com.dsx.core.Log.warn("desktop capture skipped, no node: " + path);
+                return;
+            }
             try {
                 // the elements are drawn for a dark desktop: give the capture the desktop's own fill, not transparency
                 javafx.scene.SnapshotParameters params = new javafx.scene.SnapshotParameters();
@@ -169,6 +182,11 @@ public final class DesktopView implements View {
                 } catch (Exception ignored) {
                     params.setFill(javafx.scene.paint.Color.web("#0B1220"));
                 }
+                // -Ddsx.captureScale=2 renders the element again at twice its size, so the site shows crisp text
+                // rather than a small bitmap stretched by the browser.
+                double scale = 1;
+                try { scale = Double.parseDouble(System.getProperty("dsx.captureScale", "1")); } catch (Exception ignored) { }
+                if (scale > 1) params.setTransform(new javafx.scene.transform.Scale(scale, scale));
                 javafx.scene.image.WritableImage img = node.snapshot(params, null);
                 int w = (int) Math.round(img.getWidth());
                 int h = (int) Math.round(img.getHeight());
@@ -283,8 +301,7 @@ public final class DesktopView implements View {
         if (!elementDir.isBlank()) {
             captureNodeLater(experience.dockNode(), elementDir + "/desk-dock.png");
             captureNodeLater(experience.clockNode(), elementDir + "/desk-clock.png");
-            javafx.scene.Node media = experience.mediaNode();
-            if (media != null) captureNodeLater(media, elementDir + "/desk-media-card.png");
+            captureNodeLater(() -> experience.mediaNode(), elementDir + "/desk-media-card.png");
         }
         holder.setPrefHeight(660);
         holder.setMinHeight(620);
