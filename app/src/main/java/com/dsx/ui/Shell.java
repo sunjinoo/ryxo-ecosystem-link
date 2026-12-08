@@ -50,6 +50,7 @@ public final class Shell extends BorderPane {
 
         register(new DashboardView(ctx, this));
         register(new ThemesView(ctx, this));
+        register(new SkinLibraryView(ctx, this));
         register(new StudioView(ctx, this));
         register(new DesktopView(ctx, this));
         register(new GamingView(ctx, this));
@@ -192,6 +193,7 @@ public final class Shell extends BorderPane {
         section("nav.main");
         navItem("dashboard", "\u25C8", "nav.dashboard");
         navItem("themes", "\u25D1", "nav.themes");
+        navItem("skins", "\u25C8", "nav.skins");
         navItem("studio", "\u25A6", "nav.studio");
         navItem("desktop", "\u25A4", "nav.desktop");
         section("nav.system");

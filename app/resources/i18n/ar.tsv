@@ -515,3 +515,26 @@ Arrange overlay panels on a canvas, snap them to a grid, reorder layers, undo, a
 No plugins installed. Drop a plugin folder into {0} and press Rescan.	مفيش إضافات متسطّبة. حط مجلد إضافة جوه {0} واضغط إعادة فحص.
 composition {0}	تركيبة {0}
 Apply {0}	تطبيق {0}
+Application Skin Library	مكتبة أسطح التطبيق
+Twenty complete interface identities. A skin changes how RYXO looks and never what it does, and it never touches your desktop theme.	عشرون هوية كاملة للواجهة. السطح يغيّر شكل ريكسو ولا يغيّر وظائفه، ولا يمس ثيم سطح المكتب.
+Reset to default	العودة إلى الافتراضي
+Appearance modes	أوضاع المظهر
+Required assets	الأصول المطلوبة
+Dependencies	الاعتماديات
+Compatibility	التوافق
+Package size	حجم الحزمة
+Implemented	منفّذ
+Build verified	البناء متحقق
+Visually verified	متحقق بصريًا
+Tested here	مختبر هنا
+Tested on Windows	مختبر على ويندوز
+No capture from the running application yet	لا توجد لقطة من التطبيق قيد التشغيل بعد
+Captured views	اللقطات الموجودة
+Preview	معاينة
+Keep this skin	الاحتفاظ بهذا السطح
+Revert	تراجع
+Application skin changed	تم تغيير سطح التطبيق
+Previewing a skin	معاينة سطح
+Previewing {0} - not saved	معاينة {0} - غير محفوظة
+Application skin	سطح التطبيق
+The saved interface skin ({0}) is not in this build, so the default skin is in use.	السطح المحفوظ للواجهة ({0}) غير موجود في هذا الإصدار، لذلك يُستخدم السطح الافتراضي.

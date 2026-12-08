@@ -1,0 +1,216 @@
+package com.dsx.ui.views;
+
+import com.dsx.appskin.AppSkin;
+import com.dsx.appskin.AppSkins;
+import com.dsx.i18n.T;
+import com.dsx.theme.SkinMigration;
+import com.dsx.ui.AppContext;
+import com.dsx.ui.Shell;
+import com.dsx.ui.View;
+import javafx.geometry.Insets;
+import javafx.geometry.Pos;
+import javafx.scene.Node;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
+import javafx.scene.control.ScrollPane;
+import javafx.scene.layout.FlowPane;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
+import javafx.scene.layout.VBox;
+
+import java.util.Set;
+
+/**
+ * The application skin library: every skin with the metadata the specification asks for, the state it has really
+ * reached, and apply, preview and default actions.
+ *
+ * The preview slot shows a capture only when one exists for that skin in this build. Until then it says so, in
+ * the place a screenshot would be, rather than showing an invented image of a skin.
+ */
+public final class SkinLibraryView implements View {
+
+    private final AppContext ctx;
+    private final Shell shell;
+    private final ScrollPane root = new ScrollPane();
+    private final VBox content = new VBox(14);
+    private final FlowPane grid = new FlowPane(14, 14);
+    private final Label previewNote = new Label();
+    private boolean built;
+
+    public SkinLibraryView(AppContext ctx, Shell shell) {
+        this.ctx = ctx;
+        this.shell = shell;
+        root.setFitToWidth(true);
+        content.setPadding(new Insets(18, 20, 26, 20));
+        grid.setPrefWrapLength(1200);
+        root.setContent(content);
+    }
+
+    @Override public String id() { return "skins"; }
+    @Override public String title() { return "Skin Library"; }
+    @Override public Node node() { return root; }
+
+    @Override
+    public void onShow() {
+        if (!built) build();
+        refresh();
+    }
+
+    private void build() {
+        built = true;
+        Label t = new Label(T.t("Application Skin Library"));
+        t.getStyleClass().add("section-title");
+        Label sub = new Label(T.t("Twenty complete interface identities. A skin changes how RYXO looks and never what it does, and it never touches your desktop theme."));
+        sub.getStyleClass().add("section-sub");
+        sub.setWrapText(true);
+
+        previewNote.getStyleClass().add("metric-note");
+        previewNote.setWrapText(true);
+        previewNote.setVisible(false);
+        previewNote.setManaged(false);
+
+        Button reset = new Button(T.t("Reset to default"));
+        reset.getStyleClass().add("ghost-button");
+        reset.setOnAction(e -> {
+            AppSkin d = AppSkins.defaultSkin();
+            applyAndSave(d);
+            refresh();
+        });
+
+        HBox head = new HBox(12, new VBox(2, t, sub), spacer(), reset);
+        head.setAlignment(Pos.CENTER_LEFT);
+
+        content.getChildren().setAll(head, previewNote, grid);
+        for (AppSkin s : AppSkins.all()) grid.getChildren().add(card(s));
+    }
+
+    private void refresh() {
+        AppSkin current = ctx.appSkins.current();
+        String saved = SkinMigration.skinFor(SkinMigration.flat(ctx.settings), AppSkins.defaultSkin().id);
+        boolean previewing = !saved.equals(current.id);
+        previewNote.setVisible(previewing);
+        previewNote.setManaged(previewing);
+        if (previewing) previewNote.setText(T.fmt("Previewing {0} - not saved", current.name));
+        for (Node n : grid.getChildren()) {
+            if (n instanceof VBox box && box.getProperties().get("skin") instanceof AppSkin s) {
+                box.setStyle(s.id.equals(current.id) ? "-fx-border-color: -dsx-accent; -fx-border-width: 1;" : "");
+            }
+        }
+    }
+
+    private VBox card(AppSkin s) {
+        VBox box = new VBox(8);
+        box.getStyleClass().add("dsx-card");
+        box.setPrefWidth(370);
+        box.setMinWidth(330);
+        box.getProperties().put("skin", s);
+
+        Label number = new Label(String.format("%02d", s.number));
+        number.getStyleClass().add("eyebrow");
+        Label name = new Label(s.name);
+        name.getStyleClass().add("card-title");
+        name.setStyle("-fx-font-size: 15px;");
+        Label arabic = new Label(s.nameAr);
+        arabic.getStyleClass().add("metric-note");
+        HBox titleRow = new HBox(8, number, name, spacer(), arabic);
+        titleRow.setAlignment(Pos.CENTER_LEFT);
+
+        Label tagline = new Label(T.t(s.tagline));
+        tagline.getStyleClass().add("metric-note");
+        tagline.setWrapText(true);
+
+        Label description = new Label(T.t(s.description));
+        description.getStyleClass().add("card-desc");
+        description.setWrapText(true);
+        description.setMaxHeight(96);
+
+        VBox meta = new VBox(3,
+                row(T.t("Appearance modes"), T.t(s.appearanceModes)),
+                row(T.t("Required assets"), T.t(s.requiredAssets)),
+                row(T.t("Dependencies"), T.t(s.dependencies)),
+                row(T.t("Compatibility"), T.t(s.compatibility)),
+                row(T.t("Package size"), s.packageSize()));
+
+        Set<String> captures = AppSkins.capturesFor(s.id);
+        // a chip that cannot fit its own label is worse than one that wraps, so the row wraps and each chip
+        // keeps the width its text needs
+        javafx.scene.layout.FlowPane status = new javafx.scene.layout.FlowPane(6, 6,
+                chip(T.t("Implemented"), true),
+                chip(T.t("Build verified"), true),
+                chip(T.t("Visually verified") + " " + captures.size() + "/7", !captures.isEmpty()),
+                chip(T.t("Tested here"), !captures.isEmpty()),
+                chip(T.t("Tested on Windows"), false));
+
+        Label preview = new Label(captures.isEmpty()
+                ? T.t("No capture from the running application yet")
+                : T.t("Captured views") + ": " + String.join(", ", captures));
+        preview.getStyleClass().add("metric-note");
+        preview.setWrapText(true);
+
+        Button apply = new Button(T.t("Apply"));
+        apply.getStyleClass().add("primary-button");
+        apply.setOnAction(e -> { applyAndSave(s); refresh(); });
+
+        Button previewBtn = new Button(T.t("Preview"));
+        previewBtn.getStyleClass().add("ghost-button");
+        previewBtn.setOnAction(e -> {
+            if (ctx.appSkins.apply(s)) {
+                ctx.notifications.info(T.t("Previewing a skin"), T.fmt("Previewing {0} - not saved", s.name));
+                refresh();
+            }
+        });
+
+        Button keep = new Button(T.t("Keep this skin"));
+        keep.getStyleClass().add("ghost-button");
+        keep.setOnAction(e -> { applyAndSave(s); refresh(); });
+
+        Button revert = new Button(T.t("Revert"));
+        revert.getStyleClass().add("ghost-button");
+        revert.setOnAction(e -> {
+            String savedId = SkinMigration.skinFor(SkinMigration.flat(ctx.settings), AppSkins.defaultSkin().id);
+            ctx.appSkins.apply(savedId);
+            refresh();
+        });
+
+        HBox actions = new HBox(6, apply, previewBtn, keep, revert);
+        actions.setAlignment(Pos.CENTER_LEFT);
+
+        box.getChildren().addAll(titleRow, tagline, description, meta, status, preview, actions);
+        return box;
+    }
+
+    private void applyAndSave(AppSkin s) {
+        if (!ctx.appSkins.apply(s)) return;
+        ctx.settings.set(SkinMigration.KEY_SKIN, s.id);
+        ctx.settings.save();
+        ctx.notifications.info(T.t("Application skin changed"), s.name);
+    }
+
+    private HBox row(String key, String value) {
+        Label k = new Label(key);
+        k.getStyleClass().add("metric-note");
+        k.setMinWidth(130);
+        Label v = new Label(value);
+        v.getStyleClass().add("card-desc");
+        v.setWrapText(true);
+        HBox h = new HBox(8, k, v);
+        h.setAlignment(Pos.TOP_LEFT);
+        HBox.setHgrow(v, Priority.ALWAYS);
+        return h;
+    }
+
+    private Label chip(String text, boolean on) {
+        Label l = new Label(text);
+        l.setMinWidth(Region.USE_PREF_SIZE);
+        l.getStyleClass().add("badge");
+        l.getStyleClass().add(on ? "badge-ok" : "badge-info");
+        return l;
+    }
+
+    private Region spacer() {
+        Region r = new Region();
+        HBox.setHgrow(r, Priority.ALWAYS);
+        return r;
+    }
+}
