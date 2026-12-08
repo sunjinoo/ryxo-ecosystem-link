@@ -11,15 +11,30 @@
         "note": "Reads written text aloud. It is a reading voice, not an assistant: it does not answer, chat or listen for a wake word."
       },
       "assistant": false,
-      "engine": { "tier": "medium", "note": "The engine the build ships with today." },
-      "includes": ["skins", "themes", "languages", "other", "voice-reading-simple"],
-      "excludes": ["lisa-chat", "lisa-voice", "gaming", "model-strong"],
+      "engine": {
+        "tier": "medium",
+        "note": "The engine the build ships with today."
+      },
+      "includes": [
+        "skins",
+        "themes",
+        "languages",
+        "other",
+        "voice-reading-simple"
+      ],
+      "excludes": [
+        "lisa-chat",
+        "lisa-voice",
+        "gaming",
+        "model-strong"
+      ],
       "excluded_reasons": {
         "lisa-chat": "chat starts at Max; Lite has no chat interface",
         "lisa-voice": "the voice assistant is Infinity only",
         "gaming": "gaming starts at Max",
         "model-strong": "the stronger engine belongs to Infinity"
-      }
+      },
+      "themes_included": null
     },
     {
       "id": "max",
@@ -31,13 +46,28 @@
         "note": "The strong reading voice. NAMAA remains the shipped Egyptian voice for reading."
       },
       "assistant": false,
-      "engine": { "tier": "medium", "note": "Max stays on the medium engine: the 0.5B the build ships with today." },
-      "includes": ["skins", "themes", "languages", "other", "lisa-chat", "gaming", "voice-reading-strong"],
-      "excludes": ["lisa-voice", "model-strong"],
+      "engine": {
+        "tier": "medium",
+        "note": "Max stays on the medium engine: the 0.5B the build ships with today."
+      },
+      "includes": [
+        "skins",
+        "themes",
+        "languages",
+        "other",
+        "lisa-chat",
+        "gaming",
+        "voice-reading-strong"
+      ],
+      "excludes": [
+        "lisa-voice",
+        "model-strong"
+      ],
       "excluded_reasons": {
         "lisa-voice": "the voice assistant is Infinity only: Max has the strong reading voice but no assistant",
         "model-strong": "the stronger engine belongs to Infinity"
-      }
+      },
+      "themes_included": 200
     },
     {
       "id": "infinity",
@@ -53,15 +83,28 @@
         "tier": "strong-optional",
         "note": "The stronger engine is Infinity's option, selectable. The medium engine is still valid in Infinity, so no particular larger model is a requirement."
       },
-      "includes": ["skins", "themes", "languages", "other", "lisa-chat", "lisa-voice", "gaming", "voice-reading-strong", "model-strong"],
+      "includes": [
+        "skins",
+        "themes",
+        "languages",
+        "other",
+        "lisa-chat",
+        "lisa-voice",
+        "gaming",
+        "voice-reading-strong",
+        "model-strong"
+      ],
       "excludes": [],
-      "excluded_reasons": {}
+      "excluded_reasons": {},
+      "themes_included": 300
     }
   ],
   "rules": {
     "max_vs_infinity": "The difference is exactly two things: the voice assistant and the engine. Max has the strong reading voice and no assistant; Infinity is the only edition with an assistant.",
     "engine": "The stronger engine is an option inside Infinity, never a requirement: Infinity also runs on the medium engine.",
     "themes": "The whole themes package downloads at once, all 300 in one file. The per-part choice happens inside it at install time: the app edges alone, the desktop alone, or the whole theme.",
-    "chat": "Chat exists in Max and Infinity only. Lite has neither the assistant nor the chat interface."
+    "chat": "Chat exists in Max and Infinity only. Lite has neither the assistant nor the chat interface.",
+    "themes_split": "How many of the 300 desktop themes an edition carries, as one number per edition: Max 200, Infinity 300. Lite is not decided yet, so it is null rather than a guess. The split is NOT built: nothing reads this number at run time, and it changes no package until the owner confirms.",
+    "themes_download": "When the split is confirmed, an edition's themes still arrive as one package that downloads whole, with the per-part choice inside it at install time."
   }
 }
