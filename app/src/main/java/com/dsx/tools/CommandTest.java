@@ -56,6 +56,35 @@ public final class CommandTest {
         noMatch("turn off my laptop");
         noMatch("");
 
+        // The confirmation split: a spoken command runs at once, a typed sensitive one asks exactly once.
+        com.dsx.ai.tools.ToolRegistry reg = new com.dsx.ai.tools.ToolRegistry();
+        final int[] asks = {0};
+        final int[] ran = {0};
+        reg.register(new com.dsx.ai.tools.RyxoTool() {
+            @Override public String id() { return "set_theme"; }
+            @Override public String description() { return "test"; }
+            @Override public java.util.List<Param> parameters() { return java.util.List.of(new Param("theme", "id", true)); }
+            @Override public Sensitivity sensitivity() { return Sensitivity.SENSITIVE; }
+            @Override public String run(java.util.Map<String, Object> a) { ran[0]++; return "ok"; }
+        });
+        reg.register(new com.dsx.ai.tools.RyxoTool() {
+            @Override public String id() { return "current_state"; }
+            @Override public String description() { return "test"; }
+            @Override public java.util.List<Param> parameters() { return java.util.List.of(); }
+            @Override public Sensitivity sensitivity() { return Sensitivity.SAFE; }
+            @Override public String run(java.util.Map<String, Object> a) { ran[0]++; return "ok"; }
+        });
+        java.util.Map<String, Object> themeArg = java.util.Map.of("theme", "onyx");
+        com.dsx.ai.tools.ToolRegistry.Result voice =
+                reg.execute("set_theme", themeArg, (t, a) -> { asks[0]++; return true; });
+        check("a spoken sensitive command runs", voice.ran && ran[0] == 1);
+        check("the spoken path approves once", asks[0] == 1);
+        com.dsx.ai.tools.ToolRegistry.Result typedSafe = reg.execute("current_state", java.util.Map.of(), null);
+        check("a routine typed command never asks", typedSafe.ran && ran[0] == 2 && asks[0] == 1);
+        com.dsx.ai.tools.ToolRegistry.Result typedSensitive =
+                reg.execute("set_theme", themeArg, (t, a) -> { asks[0]++; return false; });
+        check("a typed sensitive command asks and a no stops it", typedSensitive.refused && asks[0] == 2 && ran[0] == 2);
+
         System.out.println("CommandTest: " + checks + " checks, " + failed + " failed");
         if (failed > 0) System.exit(1);
     }

@@ -106,8 +106,9 @@ public final class AssistantView implements View {
         VBox titles = new VBox(2);
         Label t = new Label(T.t("AI assistant"));
         t.getStyleClass().add("section-title");
-        Label sub = new Label(T.t("Design help for this app. Answers come either from a model endpoint you configure with your own key, "
-                + "or from the preset assistant built into this copy - the badge always says which."));
+        Label sub = new Label(T.t("Lisa answers with the language model installed on this machine, or with a model endpoint you configure "
+                + "with your own key. The badge above the conversation always names the engine that is answering, and the actions card "
+                + "lists what she can do inside RYXO."));
         sub.getStyleClass().add("section-sub");
         sub.setWrapText(true);
         titles.getChildren().addAll(t, sub);
@@ -342,14 +343,14 @@ public final class AssistantView implements View {
 
         Label keyHelp = new Label(T.t("The key is written to ai.key in this app's data folder, readable by your user account only. "
                 + "It is never logged, never shown back in this page, and never sent anywhere except the endpoint above. "
-                + "Leave it empty to keep using the preset assistant."));
+                + "Leave it empty to keep answering with the engine the badge names."));
         keyHelp.getStyleClass().add("metric-note");
         keyHelp.setWrapText(true);
 
         VBox connBox = new VBox(6, keyState, endpointLbl, endpointField, modelLbl, modelField, keyLbl, keyField, connActions, keyHelp);
         conn.setBody(connBox);
 
-        Card knows = new Card(T.t("WHAT THE PRESET CAN ANSWER")).withAccentBar();
+        Card knows = new Card(T.t("WHAT SHE CAN ANSWER AND DO")).withAccentBar();
         VBox list = new VBox(5);
         for (String line : new String[]{
                 "Themes and parts: which of the " + com.dsx.desktop.DesktopThemes.ALL.size() + " desktop themes fits the time of day, what the " + com.dsx.appskin.AppSkins.all().size() + " full skins change, and what the editor does.",
@@ -357,7 +358,9 @@ public final class AssistantView implements View {
                 "Plugins: how a plugin folder is scanned, what permissions look like, and why nothing runs before approval.",
                 "Rules: which triggers this build supports, including the ones marked unsupported on this OS.",
                 "Widgets, gaming mode, wallpaper: what each one really changes and where the OS limits it.",
-                "It cannot run system commands, open websites, or answer questions outside this app's own scope."
+                "Inside RYXO she acts: open a page, switch theme or skin, turn gaming mode on or off, put a widget on the desktop, "
+                        + "keep text in the clipboard, and tell the desktop music player what to do.",
+                "She cannot run system commands, open websites, or answer questions outside this app's own scope."
         }) {
             Label l = new Label("- " + line);
             l.getStyleClass().add("metric-note");
@@ -378,7 +381,12 @@ public final class AssistantView implements View {
         endpointField.textProperty().addListener((o, ov, nv) -> a0().setEndpoint(nv));
         modelField.textProperty().addListener((o, ov, nv) -> a0().setModel(nv));
 
-        content.getChildren().addAll(titles, columns, voiceCard(), new VoiceEnginePanel().node());
+        content.getChildren().addAll(titles, columns);
+        // One rule for every control on this page: it appears only when the machine can actually carry it out.
+        if (ctx.voice.speech().available() || ctx.voice.recognition().available()) {
+            content.getChildren().add(voiceCard());
+        }
+        content.getChildren().add(new VoiceEnginePanel().node());
 
         transcript.getChildren().add(starters);
         String greet;
@@ -495,7 +503,8 @@ public final class AssistantView implements View {
         listen.getStyleClass().add("ghost-button");
         listen.setOnAction(e -> listenOnce());
 
-        HBox greetRow = new HBox(8, greet, listen, stop);
+        HBox greetRow = new HBox(8, greet, stop);
+        if (ctx.voice.recognition().available()) greetRow.getChildren().add(1, listen);
         greetRow.setAlignment(Pos.CENTER_LEFT);
 
         voiceCapability.getStyleClass().add("metric-note");
@@ -568,11 +577,27 @@ public final class AssistantView implements View {
         phraseRow.setAlignment(Pos.CENTER_LEFT);
 
         VBox body = new VBox(8, greetingEn, greetingAr, greetRow, voiceCapability, profileLbl, voiceProfile,
-                profileNote, speakReplies, wakeWord, phraseRow, wakePhraseList, wakeNote);
+                profileNote, speakReplies);
+        // A switch that cannot work is a promise. The microphone row exists only when a recogniser is installed.
+        if (ctx.voice.recognition().available()) {
+            body.getChildren().addAll(wakeWord, phraseRow, wakePhraseList, wakeNote);
+        }
         card.setBody(body);
 
         ctx.voice.onCommand(text -> Platform.runLater(() -> {
             if (!built) return;
+            // A spoken command is a command the owner already gave: it runs without a dialog. The result is put
+            // in the conversation so nothing happens silently.
+            com.dsx.ai.tools.Commands.Match match = com.dsx.ai.tools.Commands.parse(text, shell.pageIds());
+            if (match != null) {
+                com.dsx.ai.tools.ToolRegistry.Result r =
+                        shell.tools().execute(match.tool, match.args, (tool, toolArgs) -> true);
+                String said = (r.refused ? T.t("Refused") + ": " : r.ran ? T.t("Done") + ": " : T.t("Not run") + ": ") + r.message;
+                addBubble("assistant", said);
+                history.add(new Assistant.Turn("assistant", said));
+                persistConversation();
+                return;
+            }
             input.setText(text);
             sendMessage();
         }));

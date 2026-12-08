@@ -206,10 +206,11 @@ public final class VoiceService {
         RecognitionEngine recognition = recognition();
         StringBuilder b = new StringBuilder();
         b.append(speech.available() ? "Speech: " + speech.mechanism() : "Speech: " + speech.reason());
-        b.append("  ");
-        b.append(recognition.available()
-                ? "Microphone: " + recognition.mechanism()
-                : "Microphone: " + recognition.reason());
+        // Nothing about the microphone appears until a recogniser is installed: a line describing a control the
+        // page does not offer is a promise, and this page keeps only the ones it can hold.
+        if (recognition.available()) {
+            b.append("  ").append("Microphone: ").append(recognition.mechanism());
+        }
         return b.toString();
     }
 }
