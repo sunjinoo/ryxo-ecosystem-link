@@ -123,3 +123,8 @@ scenes would create exactly the family resemblance he called a defect.
 
 Unparsed sentence held for confirmation: something about the whole project being brought in as an AI with
 no limited set of commands. Do not act on it until the publisher confirms what it means.
+
+## Release provenance (queued behind the render pass and the four-block spec)
+- Stamp the Windows README.txt with the build commit, exactly as the Linux zips already do.
+- Carry that commit in dist/manifest.json for both platforms so the listing page and releases.json read one generated value instead of being written by hand.
+- Owner accepted 29c7493 as the commit the 2.0.0.1-infinity.1 Windows full package shipped from (110,778,007 bytes, sha256 737d7a96b95c7befa25ef66a0317ee131678512119c9b00a947eb219a46ec579). Do not rebuild to compare jars.
