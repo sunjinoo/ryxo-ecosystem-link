@@ -32,7 +32,9 @@
         "lisa-chat": "chat starts at Max; Lite has no chat interface",
         "lisa-voice": "the voice assistant is Infinity only",
         "gaming": "gaming starts at Max",
-        "model-strong": "the stronger engine belongs to Infinity"
+        "model-strong": "the stronger engine belongs to Infinity",
+        "icon_studio": "Icon Studio is Infinity only",
+        "deep_windows_themes": "the deep Windows themes are Infinity only"
       },
       "themes_included": null
     },
@@ -65,7 +67,9 @@
       ],
       "excluded_reasons": {
         "lisa-voice": "the voice assistant is Infinity only: Max has the strong reading voice but no assistant",
-        "model-strong": "the stronger engine belongs to Infinity"
+        "model-strong": "the stronger engine belongs to Infinity",
+        "icon_studio": "Icon Studio is Infinity only",
+        "deep_windows_themes": "the deep Windows themes are Infinity only"
       },
       "themes_included": 200
     },
@@ -106,5 +110,45 @@
     "chat": "Chat exists in Max and Infinity only. Lite has neither the assistant nor the chat interface.",
     "themes_split": "How many of the 300 desktop themes an edition carries, as one number per edition: Max 200, Infinity 300. Lite is not decided yet, so it is null rather than a guess. The split is NOT built: nothing reads this number at run time, and it changes no package until the owner confirms.",
     "themes_download": "When the split is confirmed, an edition's themes still arrive as one package that downloads whole, with the per-part choice inside it at install time."
+  },
+  "capabilities": {
+    "icon_studio": {
+      "editions": [
+        "infinity"
+      ],
+      "packaged": false,
+      "note": "Icon Studio is code inside the application, not a set of files, so it has no downloadable pack. It is an edition gate: the module is present in the build and Infinity is what unlocks it."
+    },
+    "deep_windows_themes": {
+      "editions": [
+        "infinity"
+      ],
+      "packaged": false,
+      "note": "Infinity only, as an edition gate. Nothing about it is packaged separately."
+    },
+    "voice_assistant": {
+      "editions": [
+        "infinity"
+      ],
+      "packaged": false
+    },
+    "large_engine": {
+      "editions": [
+        "infinity"
+      ],
+      "packaged": true,
+      "note": "Optional download; Infinity also runs on the medium engine."
+    }
+  },
+  "parts": {
+    "_note": "The whole set. There is no seventh pack: Icon Studio is an edition gate, not a package.",
+    "application": "The application itself.",
+    "skins": "The 20 application skins.",
+    "chat": "The chat model package.",
+    "voice": "The voice model package.",
+    "languages": "Language tables beyond Arabic and English, which ship inside the application.",
+    "other": "Wallpapers and extras.",
+    "themes": "One package carrying all 300 desktop themes; the part choice happens inside it at install time.",
+    "model_large": "Optional larger engine, Infinity's option."
   }
 }
