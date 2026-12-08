@@ -273,7 +273,9 @@ public final class WidgetHost {
             ctx.notifications.info(w.kind.label, said);
         });
         menu.getItems().addAll(close, pin, through);
-        box.setOnContextMenuRequested(e -> menu.show(box, e.getScreenX(), e.getScreenY()));
+        // The owner is the stage, not the node: a widget is an undecorated transparent window, and a popup owned by a
+        // node inside it did not map on X11.
+        box.setOnContextMenuRequested(e -> menu.show(s, e.getScreenX(), e.getScreenY()));
 
         final double[] drag = new double[2];
         box.setOnMousePressed(e -> { drag[0] = e.getSceneX(); drag[1] = e.getSceneY(); });

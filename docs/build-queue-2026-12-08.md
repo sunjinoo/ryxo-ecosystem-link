@@ -136,3 +136,14 @@ survive a save and reload.
 Status: rules TESTED HERE. The Windows call is IMPLEMENTED NOT VERIFIED (no Windows machine here). The menu itself has
 not been opened and clicked in a running window yet, so it is not visually verified. Spec 7 - a pass-through widget's
 settings staying reachable inside the app - is not written yet.
+
+### Menu verification attempt (headless) and a settings defect found on the way
+
+The widget window opens under Xvfb (`Ryxo Digital clock`, log line "widget opened: Digital clock at 140,160"), and a
+synthetic right-click with xdotool reached it, but the context menu never mapped in a screenshot: three attempts, with
+the popup owned by the node and then by the stage. There is no window manager and no focus in that environment, so
+this is unverified rather than proven broken. It needs a look on a real desktop before it counts.
+
+Getting a widget to open at all exposed a real defect: `Settings.defaults()` wrote keys with dots in them as literal
+names ("desktop.widgets"), while `get`/`set` treat a dot as a path (desktop -> widgets). Every default written that
+way was invisible to the code that reads it. Defaults now go in through `set()`, so they can be read back.

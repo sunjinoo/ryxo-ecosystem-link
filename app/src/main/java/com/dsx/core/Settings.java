@@ -37,20 +37,23 @@ public final class Settings {
         m.put("ui.dashboardOrder", new ArrayList<Object>(Arrays.asList("cpu", "gpu", "ram", "storage", "network", "temp", "theme", "profile", "gaming")));
         m.put("ui.dashboardHidden", new ArrayList<Object>());
         m.put("ui.safeMode", false);
-        m.put("app.firstRunDone", false);
-        m.put("app.cleanExit", false);
-        m.put("metrics.intervalMs", 1000);
-        m.put("desktop.wallpaper.enabled", false);
-        m.put("desktop.wallpaper.rotation.enabled", false);
-        m.put("desktop.wallpaper.rotation.minutes", 30);
-        m.put("desktop.widgets", new ArrayList<Object>());
-        m.put("gaming.mode", false);
-        m.put("gaming.autoDetect", false);
-        m.put("gaming.whitelist", new ArrayList<Object>());
-        m.put("gaming.profiles", new LinkedHashMap<String, Object>());
-        m.put("automation.rules", new ArrayList<Object>());
-        m.put("plugins.enabled", new ArrayList<Object>());
-        m.put("plugins.approved", new ArrayList<Object>());
+        // A key with a dot in it is a path, not a name: defaults go in through set() so get() can find them again.
+        // They used to be written as literal "desktop.widgets" keys, which get() reads as desktop -> widgets and
+        // therefore never saw.
+        set("app.firstRunDone", false);
+        set("app.cleanExit", false);
+        set("metrics.intervalMs", 1000);
+        set("desktop.wallpaper.enabled", false);
+        set("desktop.wallpaper.rotation.enabled", false);
+        set("desktop.wallpaper.rotation.minutes", 30);
+        set("desktop.widgets", new ArrayList<Object>());
+        set("gaming.mode", false);
+        set("gaming.autoDetect", false);
+        set("gaming.whitelist", new ArrayList<Object>());
+        set("gaming.profiles", new LinkedHashMap<String, Object>());
+        set("automation.rules", new ArrayList<Object>());
+        set("plugins.enabled", new ArrayList<Object>());
+        set("plugins.approved", new ArrayList<Object>());
         return m;
     }
 
