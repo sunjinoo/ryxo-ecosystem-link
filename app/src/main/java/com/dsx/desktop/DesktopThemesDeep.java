@@ -271,12 +271,215 @@ public final class DesktopThemesDeep {
                     .build()
     );
 
+
+    /**
+     * The last eleven, 290 to 300: the dwarfs and the kinds the earlier range did not carry.
+     *
+     * <p>290 is the publisher's own request of 2026-12-08: thirteen dwarfs drawn into the scene, with the two axes
+     * they asked for inside the theme (see {@link DwarfOptions}). The rest are the remaining kinds the tail of the
+     * 300 was meant to hold: window-edge themes, themes that restyle the inside of the application, three more
+     * Arabic scenes, and one more live background.
+     */
+    public static final List<DesktopThemeSpec> TAIL = List.of(
+            DesktopThemeSpec.builder(290, "Dwarf Hall", "قاعة الأقزام")
+                    .category(DesktopThemeSpec.Category.OTHER)
+                    .palette("#0B0F12", "#131A1E", "#C08A3E", "#6FD3C7", "#F2E9D8")
+                    .clock(DesktopThemeSpec.ClockStyle.THIN_ATMOSPHERIC, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.PILL_SOFT)
+                    .layout(DesktopThemeSpec.WidgetLayout.LEFT_COLUMN)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE,
+                            DesktopThemeSpec.Widget.TASKS, DesktopThemeSpec.Widget.CPU, DesktopThemeSpec.Widget.RAM)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.SPATIAL_WAVE)
+                    .motion(DesktopThemeSpec.Motion.CALM)
+                    .scene(DesktopThemeSpec.Scene.WOOD_INTERIOR, 29001)
+                    .fonts("sans", "sans")
+                    .deep(DesktopThemeSpec.Deep.ANIMATED, "dwarfs")
+                    .description("Thirteen dwarfs at work in a hall under a mountain, drawn live: each one breathes, "
+                            + "one of them is hammering at an anvil, and the theme's own options choose what they are "
+                            + "made of and where they stand.")
+                    .build(),
+
+            DesktopThemeSpec.builder(291, "Chamfered Steel", "فولاذ مشطوف")
+                    .category(DesktopThemeSpec.Category.TECHNICAL)
+                    .palette("#0D0F12", "#171B21", "#9FB2C8", "#5B7A9E", "#E8EEF5")
+                    .clock(DesktopThemeSpec.ClockStyle.SEGMENTED_LAYERED, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.TRANSPARENT_BOTTOM)
+                    .layout(DesktopThemeSpec.WidgetLayout.DASHBOARD_SPLIT)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE,
+                            DesktopThemeSpec.Widget.CPU, DesktopThemeSpec.Widget.STORAGE)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.EQUALIZER_BARS)
+                    .motion(DesktopThemeSpec.Motion.STATIC)
+                    .scene(DesktopThemeSpec.Scene.METAL_BRUSHED, 29101)
+                    .fonts("sans", "sans")
+                    .deep(DesktopThemeSpec.Deep.EDGE, "chamfer")
+                    .description("Brushed steel with cut corners: the cards and the dock are chamfered rather than "
+                            + "rounded, so the desk reads as machined rather than soft.")
+                    .build(),
+
+            DesktopThemeSpec.builder(292, "Paper Cut", "ورق مقصوص")
+                    .category(DesktopThemeSpec.Category.MINIMAL)
+                    .palette("#F6F2EA", "#FFFFFF", "#2F4858", "#C4623A", "#1B1F24")
+                    .clock(DesktopThemeSpec.ClockStyle.SEGMENTED_LAYERED, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.TRANSPARENT_BOTTOM)
+                    .layout(DesktopThemeSpec.WidgetLayout.CORNER_CLUSTER)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE,
+                            DesktopThemeSpec.Widget.TASKS, DesktopThemeSpec.Widget.WEATHER)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.PASTEL_CURVES)
+                    .motion(DesktopThemeSpec.Motion.STATIC)
+                    .scene(DesktopThemeSpec.Scene.PAPER_DESK, 29201)
+                    .fonts("sans", "sans")
+                    .deep(DesktopThemeSpec.Deep.EDGE, "papercut")
+                    .description("Cut paper on a pale desk: cards sit on straight-cut edges with a shadow line "
+                            + "under them, the way a paper layer sits on another sheet.")
+                    .build(),
+
+            DesktopThemeSpec.builder(293, "Inner Workshop", "الورشة الداخلية")
+                    .category(DesktopThemeSpec.Category.PRODUCTIVITY)
+                    .palette("#14100C", "#1F1813", "#D08A3C", "#7FB7A6", "#F4EAD9")
+                    .clock(DesktopThemeSpec.ClockStyle.THIN_ATMOSPHERIC, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.PILL_SOFT)
+                    .layout(DesktopThemeSpec.WidgetLayout.GRID_PANELS)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE,
+                            DesktopThemeSpec.Widget.CPU, DesktopThemeSpec.Widget.RAM, DesktopThemeSpec.Widget.STORAGE)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.EQUALIZER_BARS)
+                    .motion(DesktopThemeSpec.Motion.STATIC)
+                    .scene(DesktopThemeSpec.Scene.WOOD_INTERIOR, 29301)
+                    .fonts("sans", "sans")
+                    .deep(DesktopThemeSpec.Deep.INTERIOR, "workshop")
+                    .description("The inside of the application takes the workshop's materials: panel edges, rule "
+                            + "lines and headings are drawn in the theme's timber and brass instead of the default skin.")
+                    .build(),
+
+            DesktopThemeSpec.builder(294, "Terminal Skin", "جلد الطرفية")
+                    .category(DesktopThemeSpec.Category.TECHNICAL)
+                    .palette("#04110A", "#08200F", "#41D67A", "#8CE99A", "#D7FFE3")
+                    .clock(DesktopThemeSpec.ClockStyle.SEGMENTED_LAYERED, "HH:mm:ss")
+                    .dock(DesktopThemeSpec.DockStyle.NEARLY_INVISIBLE)
+                    .layout(DesktopThemeSpec.WidgetLayout.SIDE_RAIL)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE,
+                            DesktopThemeSpec.Widget.CPU, DesktopThemeSpec.Widget.NETWORK)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.SPATIAL_WAVE)
+                    .motion(DesktopThemeSpec.Motion.STATIC)
+                    .scene(DesktopThemeSpec.Scene.CIRCUIT_TRACES, 29401)
+                    .fonts("mono", "mono")
+                    .deep(DesktopThemeSpec.Deep.INTERIOR, "terminal")
+                    .description("A green-phosphor terminal inside as well as out: monospaced labels, rule lines "
+                            + "instead of cards and a cursor mark beside the active page.")
+                    .build(),
+
+            DesktopThemeSpec.builder(295, "Ledger Green", "سجل أخضر")
+                    .category(DesktopThemeSpec.Category.PRODUCTIVITY)
+                    .palette("#0E1A14", "#16261D", "#7FD1A6", "#E0B75C", "#EAF5EE")
+                    .clock(DesktopThemeSpec.ClockStyle.SEGMENTED_LAYERED, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.TRANSPARENT_BOTTOM)
+                    .layout(DesktopThemeSpec.WidgetLayout.TWO_PANEL)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE,
+                            DesktopThemeSpec.Widget.TASKS, DesktopThemeSpec.Widget.NOTES)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.EQUALIZER_BARS)
+                    .motion(DesktopThemeSpec.Motion.STATIC)
+                    .scene(DesktopThemeSpec.Scene.LIBRARY_SHELVES, 29501)
+                    .fonts("serif", "sans")
+                    .deep(DesktopThemeSpec.Deep.INTERIOR, "ledger")
+                    .description("A counting house: ruled columns, a serif heading face and notes that read as "
+                            + "entries in a book rather than cards on a board.")
+                    .build(),
+
+            DesktopThemeSpec.builder(296, "Blueprint Room", "غرفة المخططات")
+                    .category(DesktopThemeSpec.Category.TECHNICAL)
+                    .palette("#081426", "#0E2138", "#6FB4E8", "#F2C14E", "#E8F3FF")
+                    .clock(DesktopThemeSpec.ClockStyle.THIN_ATMOSPHERIC, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.PILL_SOFT)
+                    .layout(DesktopThemeSpec.WidgetLayout.ASYMMETRIC)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE,
+                            DesktopThemeSpec.Widget.CPU, DesktopThemeSpec.Widget.STORAGE, DesktopThemeSpec.Widget.MEDIA)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.SPATIAL_WAVE)
+                    .motion(DesktopThemeSpec.Motion.STATIC)
+                    .scene(DesktopThemeSpec.Scene.SCHEMATIC, 29601)
+                    .fonts("sans", "mono")
+                    .deep(DesktopThemeSpec.Deep.INTERIOR, "blueprint")
+                    .description("Drafting paper as an interface: dimension lines, a grid behind the panels and "
+                            + "annotations in the theme's own hand.")
+                    .build(),
+
+            DesktopThemeSpec.builder(297, "Diwani Flow", "الديواني")
+                    .category(DesktopThemeSpec.Category.ARCHITECTURE)
+                    .palette("#120E22", "#1D1733", "#B79CFF", "#F0C36B", "#F6F1FF")
+                    .clock(DesktopThemeSpec.ClockStyle.THIN_ATMOSPHERIC, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.TRANSPARENT_BOTTOM)
+                    .layout(DesktopThemeSpec.WidgetLayout.CENTER_ORBIT)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE,
+                            DesktopThemeSpec.Widget.CALENDAR, DesktopThemeSpec.Widget.CPU)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.LUMINOUS_PARTICLES)
+                    .motion(DesktopThemeSpec.Motion.CALM)
+                    .scene(DesktopThemeSpec.Scene.MASHRABIYA_LIGHT, 29701)
+                    .fonts("serif", "sans")
+                    .language("ar")
+                    .deep(DesktopThemeSpec.Deep.ARABIC, "diwani")
+                    .description("Diwani calligraphy sweeping across the desk, mirrored with the interface: the "
+                            + "clock and the panels sit where an Arabic reader looks first.")
+                    .build(),
+
+            DesktopThemeSpec.builder(298, "Andalus Garden", "حدائق الأندلس")
+                    .category(DesktopThemeSpec.Category.ARCHITECTURE)
+                    .palette("#0C1A14", "#14261C", "#8FD1A8", "#E8B45C", "#F2FAF4")
+                    .clock(DesktopThemeSpec.ClockStyle.SEGMENTED_LAYERED, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.PILL_SOFT)
+                    .layout(DesktopThemeSpec.WidgetLayout.CORNER_CLUSTER)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE,
+                            DesktopThemeSpec.Widget.WEATHER, DesktopThemeSpec.Widget.TASKS)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.PASTEL_CURVES)
+                    .motion(DesktopThemeSpec.Motion.CALM)
+                    .scene(DesktopThemeSpec.Scene.ANDALUSIAN_ARCH, 29801)
+                    .fonts("serif", "sans")
+                    .language("ar")
+                    .deep(DesktopThemeSpec.Deep.ARABIC, "andalus")
+                    .description("A courtyard of arches and water channels, mirrored for Arabic: the calendar and "
+                            + "tasks sit in the column an Arabic reader starts from.")
+                    .build(),
+
+            DesktopThemeSpec.builder(299, "Kufic Ledger", "سجل كوفي")
+                    .category(DesktopThemeSpec.Category.ARCHITECTURE)
+                    .palette("#0A0E1A", "#141A2C", "#7FA8FF", "#F0A85C", "#EDF2FF")
+                    .clock(DesktopThemeSpec.ClockStyle.SEGMENTED_LAYERED, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.TRANSPARENT_BOTTOM)
+                    .layout(DesktopThemeSpec.WidgetLayout.GRID_PANELS)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE,
+                            DesktopThemeSpec.Widget.NOTES, DesktopThemeSpec.Widget.CPU, DesktopThemeSpec.Widget.RAM)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.EQUALIZER_BARS)
+                    .motion(DesktopThemeSpec.Motion.STATIC)
+                    .scene(DesktopThemeSpec.Scene.KUFIC_HORIZON, 29901)
+                    .fonts("mono", "sans")
+                    .language("ar")
+                    .deep(DesktopThemeSpec.Deep.ARABIC, "kufic")
+                    .description("Kufic letterforms built as a grid: the same geometry rules the desk and the "
+                            + "panels, mirrored for Arabic.")
+                    .build(),
+
+            DesktopThemeSpec.builder(300, "Solar Tide", "المد الشمسي")
+                    .category(DesktopThemeSpec.Category.SCI_FI)
+                    .palette("#1A0A04", "#2A1206", "#FF9A3C", "#FFD27A", "#FFF4E6")
+                    .clock(DesktopThemeSpec.ClockStyle.SEGMENTED_LAYERED, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.PILL_SOFT)
+                    .layout(DesktopThemeSpec.WidgetLayout.RING_AROUND_CLOCK)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE,
+                            DesktopThemeSpec.Widget.CPU, DesktopThemeSpec.Widget.STORAGE, DesktopThemeSpec.Widget.NETWORK)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.LUMINOUS_PARTICLES)
+                    .motion(DesktopThemeSpec.Motion.STANDARD)
+                    .scene(DesktopThemeSpec.Scene.SOLAR_FLARE, 30001)
+                    .fonts("sans", "sans")
+                    .deep(DesktopThemeSpec.Deep.ANIMATED, "plasma")
+                    .description("A slow tide of plasma over a dark disc: the last of the three hundred, and the "
+                            + "one that shows the whole list closing.")
+                    .build()
+    );
+
     /** Every deep theme built so far. The remaining kinds are added here as they are built. */
     public static final List<DesktopThemeSpec> ALL = all();
 
     private static List<DesktopThemeSpec> all() {
         java.util.List<DesktopThemeSpec> out = new java.util.ArrayList<>(ANIMATED);
         out.addAll(ARABIC);
+        out.addAll(TAIL);
         return List.copyOf(out);
     }
 }

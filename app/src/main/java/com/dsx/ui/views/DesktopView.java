@@ -188,6 +188,51 @@ public final class DesktopView implements View {
             ctx.settings.save();
         });
 
+        // The dwarf theme carries two axes inside itself: how the dwarfs are made and the place they are in. They are
+        // shown only while that theme is the one selected, because the publisher asked for the control to live in
+        // this theme's options rather than be spread across the other 299.
+        javafx.scene.control.ComboBox<String> look = new javafx.scene.control.ComboBox<>();
+        look.getItems().addAll(com.dsx.desktop.DwarfOptions.APPEARANCES);
+        javafx.scene.control.ComboBox<String> place = new javafx.scene.control.ComboBox<>();
+        place.getItems().addAll(com.dsx.desktop.DwarfOptions.ENVIRONMENTS);
+        look.getSelectionModel().select(Math.max(0, Math.min(com.dsx.desktop.DwarfOptions.APPEARANCES.length - 1,
+                ctx.settings.getInt("desktop.dwarf.appearance", 0))));
+        place.getSelectionModel().select(Math.max(0, Math.min(com.dsx.desktop.DwarfOptions.ENVIRONMENTS.length - 1,
+                ctx.settings.getInt("desktop.dwarf.environment", 0))));
+        com.dsx.desktop.DwarfOptions.set(look.getSelectionModel().getSelectedIndex(),
+                place.getSelectionModel().getSelectedIndex());
+        javafx.scene.control.Label lookLabel = new javafx.scene.control.Label(T.t("Dwarfs"));
+        javafx.scene.control.Label placeLabel = new javafx.scene.control.Label(T.t("Place"));
+        javafx.scene.layout.HBox dwarfRow = new javafx.scene.layout.HBox(10, lookLabel, look, placeLabel, place);
+        dwarfRow.setAlignment(javafx.geometry.Pos.CENTER_LEFT);
+        dwarfRow.getStyleClass().add("metric-note");
+        java.util.function.BiConsumer<Integer, Integer> showDwarfOptions = (themeNumber, ignored) -> {
+            boolean isDwarfs = themeNumber != null && themeNumber == 290;
+            dwarfRow.setVisible(isDwarfs);
+            dwarfRow.setManaged(isDwarfs);
+        };
+        showDwarfOptions.accept(themes.get(index).number, 0);
+        picker.getSelectionModel().selectedIndexProperty().addListener((o, a, b) -> {
+            int sel = b == null ? -1 : b.intValue();
+            if (sel >= 0 && sel < themes.size()) showDwarfOptions.accept(themes.get(sel).number, 0);
+        });
+        look.setOnAction(e -> {
+            com.dsx.desktop.DwarfOptions.set(look.getSelectionModel().getSelectedIndex(),
+                    place.getSelectionModel().getSelectedIndex());
+            ctx.settings.set("desktop.dwarf.appearance", com.dsx.desktop.DwarfOptions.appearance());
+            ctx.settings.set("desktop.dwarf.environment", com.dsx.desktop.DwarfOptions.environment());
+            ctx.settings.save();
+            experience.setTheme(themes.get(picker.getSelectionModel().getSelectedIndex()));
+        });
+        place.setOnAction(e -> {
+            com.dsx.desktop.DwarfOptions.set(look.getSelectionModel().getSelectedIndex(),
+                    place.getSelectionModel().getSelectedIndex());
+            ctx.settings.set("desktop.dwarf.appearance", com.dsx.desktop.DwarfOptions.appearance());
+            ctx.settings.set("desktop.dwarf.environment", com.dsx.desktop.DwarfOptions.environment());
+            ctx.settings.save();
+            experience.setTheme(themes.get(picker.getSelectionModel().getSelectedIndex()));
+        });
+
         javafx.scene.control.Label note = new javafx.scene.control.Label(T.t(
                 "This is the desktop theme itself, not the application skin: its wallpaper, clock, widgets, dock and "
                 + "media player. The clock reads the system time, the calendar real dates, the meters the same sampler "
@@ -195,7 +240,7 @@ public final class DesktopView implements View {
                 + "recording of the output."));
         note.getStyleClass().add("section-sub");
         note.setWrapText(true);
-        javafx.scene.layout.VBox body = new javafx.scene.layout.VBox(10, picker, holder, note);
+        javafx.scene.layout.VBox body = new javafx.scene.layout.VBox(10, picker, dwarfRow, holder, note);
         card.setBody(body);
         return card;
     }
