@@ -154,6 +154,31 @@ public final class DesktopView implements View {
      * own words that it is rules and not a model, because a desktop that arrived from nowhere would be a claim nobody
      * could check.
      */
+
+    /** Writes a node to a PNG after layout, without needing the JavaFX Swing bridge. */
+    private void captureNodeLater(javafx.scene.Node node, String path) {
+        // the widgets show live readings: give the sampler a few seconds so the capture carries real numbers
+        javafx.animation.PauseTransition wait = new javafx.animation.PauseTransition(javafx.util.Duration.seconds(4));
+        wait.setOnFinished(t -> javafx.application.Platform.runLater(() -> {
+            try {
+                javafx.scene.image.WritableImage img = node.snapshot(null, null);
+                int w = (int) Math.round(img.getWidth());
+                int h = (int) Math.round(img.getHeight());
+                java.awt.image.BufferedImage out =
+                        new java.awt.image.BufferedImage(w, h, java.awt.image.BufferedImage.TYPE_INT_ARGB);
+                javafx.scene.image.PixelReader reader = img.getPixelReader();
+                for (int y = 0; y < h; y++) {
+                    for (int x = 0; x < w; x++) out.setRGB(x, y, reader.getArgb(x, y));
+                }
+                javax.imageio.ImageIO.write(out, "png", new java.io.File(path));
+                com.dsx.core.Log.info("desktop capture written: " + path + " " + w + "x" + h);
+            } catch (Exception e) {
+                com.dsx.core.Log.warn("desktop capture failed: " + e.getMessage());
+            }
+        }));
+        wait.play();
+    }
+
     private Card architectCard() {
         Card card = new Card(T.t("Desktop Architect")).withAccentBar();
         Label statement = new Label(T.t(com.dsx.desktop.DesktopArchitect.statement()));
@@ -209,6 +234,7 @@ public final class DesktopView implements View {
                 return;
             }
             ctx.settings.set("desktop.experience.theme", plan[0].themeKey);
+            ctx.settings.set("desktop.iconLayout", plan[0].layout);
             ctx.settings.save();
             rebuild();
         });
@@ -241,6 +267,9 @@ public final class DesktopView implements View {
         }
         com.dsx.desktop.DesktopExperience experience = new com.dsx.desktop.DesktopExperience(ctx, shell);
         javafx.scene.layout.StackPane holder = new javafx.scene.layout.StackPane(experience);
+        // capture hook: -Ddsx.captureExperience=<file.png> writes this desktop node as it is rendered
+        String capturePath = System.getProperty("dsx.captureExperience", "");
+        if (!capturePath.isBlank()) captureNodeLater(holder, capturePath);
         holder.setPrefHeight(660);
         holder.setMinHeight(620);
         holder.setMaxWidth(Double.MAX_VALUE);
@@ -353,7 +382,14 @@ public final class DesktopView implements View {
         com.dsx.display.MonitorUniverse.Monitor screenHere = com.dsx.display.ScreenTheme.monitorFor(
                 com.dsx.core.AppPaths.root().resolve("monitors.conf"), 0, 0,
                 com.dsx.display.ScreenTheme::toolkitScreens);
-        if (screenHere != null) surface.setScreenWallpaper(screenHere.wallpaper);
+        if (screenHere != null) {
+            surface.setScreenWallpaper(screenHere.wallpaper);
+            // the screen's own layout wins; otherwise the layout the architect last applied
+            surface.setIconLayout(screenHere.layout == null || screenHere.layout.isBlank()
+                    ? ctx.settings.getString("desktop.iconLayout", "stack") : screenHere.layout);
+        } else {
+            surface.setIconLayout(ctx.settings.getString("desktop.iconLayout", "stack"));
+        }
         javafx.scene.layout.StackPane holder = new javafx.scene.layout.StackPane(surface);
         holder.setPrefHeight(500);
         holder.setMaxWidth(Double.MAX_VALUE);

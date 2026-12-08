@@ -45,6 +45,10 @@ public final class DesktopSurface extends StackPane {
     private final Shell shell;
     private final StackPane wallpaperLayer = new StackPane();
     private String screenWallpaper = "";
+    /** How the icons are arranged: one column, two, or three. Chosen per screen on the Screens page. */
+    private final javafx.scene.layout.FlowPane iconLayer =
+            new javafx.scene.layout.FlowPane(javafx.geometry.Orientation.VERTICAL, 12, 12);
+    private String iconLayout = "stack";
     private final FlowPane widgetLayer = new FlowPane(14, 14);
     private final HBox taskbar = new HBox(8);
     private final StackPane lockLayer = new StackPane();
@@ -66,10 +70,9 @@ public final class DesktopSurface extends StackPane {
         wallpaperLayer.getStyleClass().add("desktop-wallpaper");
         wallpaperLayer.setMinHeight(240);
 
-        VBox icons = new VBox(12);
-        icons.getStyleClass().add("desktop-icons");
-        icons.setPadding(new Insets(18));
-        icons.getChildren().addAll(
+        iconLayer.getStyleClass().add("desktop-icons");
+        iconLayer.setPadding(new Insets(18));
+        iconLayer.getChildren().addAll(
                 icon("\u25A3", "Dashboard", "dashboard"),
                 icon("\u25D0", "Themes", "themes"),
                 icon("\u25C8", "Skins", "skins"),
@@ -93,7 +96,8 @@ public final class DesktopSurface extends StackPane {
 
         BorderPane inner = new BorderPane();
         inner.getStyleClass().add("desktop-layer");
-        inner.setLeft(icons);
+        inner.setLeft(iconLayer);
+        applyIconLayout();
         inner.setCenter(widgetLayer);
         inner.setBottom(taskbar);
 
@@ -252,6 +256,29 @@ public final class DesktopSurface extends StackPane {
     }
 
     // ------------------------------------------------------------------ live state
+
+    /**
+     * The icon arrangement for this screen. stack is one column, focus is one column centred, grid is two columns,
+     * canvas is three. The width the icons wrap at is computed from the column count, so the arrangement is real
+     * rather than a label.
+     */
+    public void setIconLayout(String layout) {
+        this.iconLayout = layout == null || layout.isBlank() ? "stack" : layout.trim();
+        applyIconLayout();
+    }
+
+    public String iconLayout() { return iconLayout; }
+
+    private void applyIconLayout() {
+        int columns;
+        switch (iconLayout) {
+            case "grid": columns = 2; break;
+            case "canvas": columns = 3; break;
+            default: columns = 1;
+        }
+        iconLayer.setPrefWrapLength(columns * 84.0);
+        iconLayer.setAlignment("focus".equals(iconLayout) ? Pos.CENTER_LEFT : Pos.TOP_LEFT);
+    }
 
     /** The wallpaper this screen carries, from the Screens page; blank means the theme or desktop-wide setting. */
     public void setScreenWallpaper(String path) {
