@@ -2561,6 +2561,156 @@ public final class DesktopThemes {
                     .description("""
                     Create a Japanese garden with cherry trees, a peaceful pond, and delicate pink blossoms. Include a simple clock, weather, and calendar. Use pink, green, and soft gray.
                     """)
+                    .build(),
+            DesktopThemeSpec.builder(171, "Golden Coast", "الساحل الذهبي")
+                    .category(DesktopThemeSpec.Category.NATURE)
+                    .palette("#FBF1DE", "#FFFFFF", "#E0902B", "#2E7FA8", "#2A2118")
+                    .clock(DesktopThemeSpec.ClockStyle.PRISM_SPLIT, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.TRANSIT_STRIP)
+                    .layout(DesktopThemeSpec.WidgetLayout.CORNER_CLUSTER)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.WEATHER, DesktopThemeSpec.Widget.CALENDAR)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.COASTAL_WAVE)
+                    .motion(DesktopThemeSpec.Motion.QUICK)
+                    .scene(DesktopThemeSpec.Scene.SEASIDE_DAY, 17101)
+                    .fonts("serif", "sans")
+                    .description("""
+                    Build a coastal desktop with golden sunlight, ocean waves, and a distant horizon. Use warm gold, sky blue, and white. Include weather, time, calendar, and a small dock.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(172, "Midnight Ocean", "المحيط الليلي")
+                    .category(DesktopThemeSpec.Category.NATURE)
+                    .palette("#050D1A", "#0B1B2E", "#B9C9D9", "#1F7A8C", "#EAF3FB")
+                    .clock(DesktopThemeSpec.ClockStyle.GLASS_LAYERED, "HH:mm:ss")
+                    .dock(DesktopThemeSpec.DockStyle.UNDERWATER_FLOAT)
+                    .layout(DesktopThemeSpec.WidgetLayout.SIDE_RAIL)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.WEATHER, DesktopThemeSpec.Widget.CPU, DesktopThemeSpec.Widget.RAM)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.FLUID_WAVE)
+                    .motion(DesktopThemeSpec.Motion.CALM)
+                    .scene(DesktopThemeSpec.Scene.OCEAN_DEPTH, 17202)
+                    .fonts("sans", "sans")
+                    .description("""
+                    Create a deep nighttime ocean environment with moonlight reflecting on calm water. Use navy, silver, and dark teal. Include a luminous clock, weather, and minimal system widgets.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(173, "Wild Savannah", "السافانا البرية")
+                    .category(DesktopThemeSpec.Category.NATURE)
+                    .palette("#1A1206", "#2A1F0C", "#D89A2B", "#7A8B4A", "#FBF3DF")
+                    .clock(DesktopThemeSpec.ClockStyle.ORNATE_CELESTIAL, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.WOODEN_LABELLED)
+                    .layout(DesktopThemeSpec.WidgetLayout.ASYMMETRIC)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.WEATHER, DesktopThemeSpec.Widget.CALENDAR)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.AMBER_WAVE)
+                    .motion(DesktopThemeSpec.Motion.STATIC)
+                    .scene(DesktopThemeSpec.Scene.DESERT_MIRAGE, 17303)
+                    .fonts("serif", "sans")
+                    .description("""
+                    Design an African savannah environment featuring open grasslands, distant trees, and warm sunset lighting. Use ochre, gold, and muted green. Include weather, clock, and calendar.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(174, "Misty Valley", "الوادي الضبابي")
+                    .category(DesktopThemeSpec.Category.NATURE)
+                    .palette("#101A18", "#1B2725", "#A9C7BE", "#7E9BB5", "#EFF6F3")
+                    .clock(DesktopThemeSpec.ClockStyle.ARCHIVE_PLAIN, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.NEARLY_INVISIBLE)
+                    .layout(DesktopThemeSpec.WidgetLayout.TWO_PANEL)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.CALENDAR, DesktopThemeSpec.Widget.WEATHER)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.MIST_WAVE)
+                    .motion(DesktopThemeSpec.Motion.CALM)
+                    .scene(DesktopThemeSpec.Scene.MOUNTAIN_DAWN, 17404)
+                    .fonts("sans", "serif")
+                    .description("""
+                    Build a quiet mountain valley covered in soft morning mist. Use muted green, gray, and pale blue. Include a minimal clock, calendar, weather, and translucent information cards.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(175, "Blooming Fields", "الحقول المزهرة")
+                    .category(DesktopThemeSpec.Category.NATURE)
+                    .palette("#FDF6EF", "#FFFFFF", "#E88AA8", "#6FA85C", "#2A2622")
+                    .clock(DesktopThemeSpec.ClockStyle.ROUNDED_SOFT, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.DELICATE_PINK)
+                    .layout(DesktopThemeSpec.WidgetLayout.BOTTOM_STRIP)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.WEATHER, DesktopThemeSpec.Widget.TASKS)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.PETAL_WAVE)
+                    .motion(DesktopThemeSpec.Motion.QUICK)
+                    .scene(DesktopThemeSpec.Scene.SOFT_SHAPES, 17505)
+                    .fonts("sans", "sans")
+                    .description("""
+                    Create a colorful field of flowers under a bright sky. Use soft pink, yellow, green, and blue. Include a large clock, weather, and a small productivity panel.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(176, "Volcanic Earth", "الأرض البركانية")
+                    .category(DesktopThemeSpec.Category.NATURE)
+                    .palette("#0A0503", "#17100C", "#FF6A1A", "#B3261E", "#FFEDE3")
+                    .clock(DesktopThemeSpec.ClockStyle.INSTRUMENT_DIAL, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.COMPACT_DARK_CRIMSON)
+                    .layout(DesktopThemeSpec.WidgetLayout.EDGE_PANELS)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.CPU, DesktopThemeSpec.Widget.GPU, DesktopThemeSpec.Widget.RAM, DesktopThemeSpec.Widget.STORAGE, DesktopThemeSpec.Widget.TEMPERATURE)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.CRIMSON_STROKES)
+                    .motion(DesktopThemeSpec.Motion.STANDARD)
+                    .scene(DesktopThemeSpec.Scene.INFERNO_HEAT, 17606)
+                    .fonts("mono", "sans")
+                    .description("""
+                    Design a dramatic volcanic landscape with glowing lava and dark rock formations. Use black, deep red, and orange. Include system monitoring, clock, and a compact dock.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(177, "Celestial Earth", "الأرض السماوية")
+                    .category(DesktopThemeSpec.Category.NATURE)
+                    .palette("#030814", "#08152B", "#E8F4FF", "#39C6E0", "#F2F9FF")
+                    .clock(DesktopThemeSpec.ClockStyle.SPHERE_HOLO, "HH:mm:ss")
+                    .dock(DesktopThemeSpec.DockStyle.FLOATING_GLASS_METAL)
+                    .layout(DesktopThemeSpec.WidgetLayout.RING_AROUND_CLOCK)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.WEATHER, DesktopThemeSpec.Widget.CPU, DesktopThemeSpec.Widget.RAM, DesktopThemeSpec.Widget.NETWORK)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.CIRCULAR_RINGS)
+                    .motion(DesktopThemeSpec.Motion.CALM)
+                    .scene(DesktopThemeSpec.Scene.SPACE_ECLIPSE, 17711)
+                    .fonts("sans", "sans")
+                    .description("""
+                    Create an Earth-from-space desktop with atmospheric clouds, illuminated continents, and a starry background. Use deep blue, white, and subtle cyan. Include world clock, weather, and system information.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(178, "River Serenity", "سكينة النهر")
+                    .category(DesktopThemeSpec.Category.NATURE)
+                    .palette("#0E1512", "#18211C", "#7FB069", "#8FB6C9", "#F2F0E6")
+                    .clock(DesktopThemeSpec.ClockStyle.VERTICAL_BAND, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.GREEN_ACCENTED)
+                    .layout(DesktopThemeSpec.WidgetLayout.LEFT_COLUMN)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.WEATHER, DesktopThemeSpec.Widget.CALENDAR)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.PLANT_WAVES)
+                    .motion(DesktopThemeSpec.Motion.STATIC)
+                    .scene(DesktopThemeSpec.Scene.FOREST_WHISPER, 17808)
+                    .fonts("serif", "sans")
+                    .description("""
+                    Build a peaceful river landscape surrounded by trees and soft daylight. Use natural green, blue, and beige. Include a calm clock, weather, calendar, and minimal dock.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(179, "Cloud Kingdom", "مملكة السحاب")
+                    .category(DesktopThemeSpec.Category.NATURE)
+                    .palette("#EAF0F8", "#FFFFFF", "#B9A6E8", "#8FB4D9", "#2A2E38")
+                    .clock(DesktopThemeSpec.ClockStyle.PEARL_SOFT, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.BRIGHT_TRANSLUCENT)
+                    .layout(DesktopThemeSpec.WidgetLayout.TOP_BAR_CLUSTER)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.WEATHER, DesktopThemeSpec.Widget.MEDIA)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.PASTEL_CURVES)
+                    .motion(DesktopThemeSpec.Motion.CALM)
+                    .scene(DesktopThemeSpec.Scene.CLOUD_SKY, 17909)
+                    .fonts("sans", "serif")
+                    .description("""
+                    Design a dreamy sky environment with layered clouds, distant mountains, and warm sunlight. Use pale blue, white, and lavender. Include weather, clock, and translucent panels.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(180, "Lunar Landscape", "المشهد القمري")
+                    .category(DesktopThemeSpec.Category.NATURE)
+                    .palette("#0B0E14", "#161B23", "#C9D2DE", "#3B4A66", "#F2F5F9")
+                    .clock(DesktopThemeSpec.ClockStyle.BILLBOARD_VERTICAL, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.MINIMAL_LINE)
+                    .layout(DesktopThemeSpec.WidgetLayout.DASHBOARD_SPLIT)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.CPU, DesktopThemeSpec.Widget.RAM, DesktopThemeSpec.Widget.STORAGE, DesktopThemeSpec.Widget.NETWORK)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.TELEMETRY_BARS)
+                    .motion(DesktopThemeSpec.Motion.STATIC)
+                    .scene(DesktopThemeSpec.Scene.MOONLIT_LAND, 18010)
+                    .fonts("mono", "mono")
+                    .description("""
+                    Create a quiet lunar environment featuring a detailed moon surface and distant Earth. Use silver, charcoal, and deep navy. Include a futuristic clock, system monitoring, and a compact information dock.
+                    """)
                     .build()
     );
 }
