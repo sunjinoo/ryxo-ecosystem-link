@@ -55,6 +55,7 @@ public final class SelfTest {
         AppSkinCatalogue();
         ThemeCannotStyleTheInterface();
         PackageFormat();
+        PackageInstall();
 
         System.out.println();
         System.out.println("passed: " + passed + "   failed: " + failures.size());
@@ -165,6 +166,94 @@ public final class SelfTest {
         try (var walk = java.nio.file.Files.walk(tmp)) {
             walk.filter(java.nio.file.Files::isRegularFile).forEach(f -> { });
         }
+    }
+
+
+    private static void PackageInstall() throws Exception {
+        java.nio.file.Path tmp = java.nio.file.Files.createTempDirectory("ryxo-pkginstall");
+        java.security.KeyPair signer = java.security.KeyPairGenerator.getInstance("Ed25519").generateKeyPair();
+        com.dsx.pkg.LocalKeyProvider keys = new com.dsx.pkg.LocalKeyProvider(tmp.resolve("keys").resolve("package.key"));
+        java.util.List<java.security.PublicKey> trusted = java.util.List.of(signer.getPublic());
+        java.nio.file.Path data = tmp.resolve("data");
+
+        java.util.Map<String, Object> manifest = new java.util.LinkedHashMap<>();
+        manifest.put("packageId", "selftest.install");
+        manifest.put("name", "Install test");
+        manifest.put("version", "1.0.0");
+        manifest.put("created", "2026-12-08T00:00:00Z");
+        manifest.put("publisher", java.util.Map.of("id", "ryxo-official", "name", "RYXO"));
+        manifest.put("compatibility", java.util.Map.of("minApp", "2.0.0", "platform", "any"));
+        java.util.Map<String, Object> c1 = new java.util.LinkedHashMap<>();
+        c1.put("id", "night.json"); c1.put("name", "Night"); c1.put("kind", "theme");
+        c1.put("required", true); c1.put("dependencies", java.util.List.of());
+        manifest.put("components", java.util.List.of(c1));
+        java.util.Map<String, byte[]> files = new java.util.LinkedHashMap<>();
+        files.put("night.json", "{\"id\":\"night\"}".getBytes(java.nio.charset.StandardCharsets.UTF_8));
+
+        java.nio.file.Path pkg = tmp.resolve("install.ryxotheme");
+        com.dsx.pkg.RyxoPackage.write(pkg, manifest, files, keys.key(), signer.getPrivate());
+
+        com.dsx.pkg.PackageService.Result r = com.dsx.pkg.PackageService.install(pkg, data, "2.0.0.1", trusted, keys);
+        check("package install writes the theme file",
+                java.nio.file.Files.isRegularFile(data.resolve("themes").resolve("night.json")));
+        check("package install reports what it wrote", r.written.size() == 1 && r.summary().contains("1 file"));
+        check("package install records the package",
+                java.nio.file.Files.isRegularFile(data.resolve("packages").resolve("installed.json")));
+
+        // a package carrying a kind this build cannot install is refused whole
+        java.util.Map<String, Object> withSkin = new java.util.LinkedHashMap<>(manifest);
+        withSkin.put("packageId", "selftest.skinpack");
+        java.util.Map<String, Object> c2 = new java.util.LinkedHashMap<>();
+        c2.put("id", "night.css"); c2.put("name", "Night skin"); c2.put("kind", "skin");
+        c2.put("required", true); c2.put("dependencies", java.util.List.of());
+        withSkin.put("components", java.util.List.of(c1, c2));
+        java.util.Map<String, byte[]> skinFiles = new java.util.LinkedHashMap<>(files);
+        skinFiles.put("night.css", ".root{}".getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        java.nio.file.Path skinPkg = tmp.resolve("skin.ryxotheme");
+        com.dsx.pkg.RyxoPackage.write(skinPkg, withSkin, skinFiles, keys.key(), signer.getPrivate());
+        java.nio.file.Path data2 = tmp.resolve("data2");
+        com.dsx.pkg.PackageException.Reason refused = null;
+        try {
+            com.dsx.pkg.PackageService.install(skinPkg, data2, "2.0.0.1", trusted, keys);
+        } catch (com.dsx.pkg.PackageException e) {
+            refused = e.reason;
+        }
+        check("package install refuses a kind it cannot place",
+                refused == com.dsx.pkg.PackageException.Reason.BAD_FORMAT);
+        check("package install writes nothing when it refuses",
+                !java.nio.file.Files.exists(data2.resolve("themes")));
+
+        // reinstalling replaces the file and keeps one record
+        java.util.Map<String, Object> v2 = new java.util.LinkedHashMap<>(manifest);
+        v2.put("version", "1.0.1");
+        java.util.Map<String, byte[]> files2 = new java.util.LinkedHashMap<>();
+        files2.put("night.json", "{\"id\":\"night\",\"v\":2}".getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        java.nio.file.Path pkg2 = tmp.resolve("install2.ryxotheme");
+        com.dsx.pkg.RyxoPackage.write(pkg2, v2, files2, keys.key(), signer.getPrivate());
+        com.dsx.pkg.PackageService.Result r2 = com.dsx.pkg.PackageService.install(pkg2, data, "2.0.0.1", trusted, keys);
+        check("package reinstall replaces the file it wrote before", r2.replaced.contains("night.json"));
+        String record = java.nio.file.Files.readString(data.resolve("packages").resolve("installed.json"));
+        check("package reinstall keeps a single record entry",
+                record.split("selftest.install", -1).length - 1 == 1);
+        check("package reinstall lands the newer content",
+                java.nio.file.Files.readString(data.resolve("themes").resolve("night.json")).contains("\"v\":2"));
+
+        // a component id cannot escape its folder
+        java.util.Map<String, Object> trav = new java.util.LinkedHashMap<>(manifest);
+        trav.put("packageId", "selftest.traversal");
+        java.util.Map<String, Object> c3 = new java.util.LinkedHashMap<>();
+        c3.put("id", "../../escaped.json"); c3.put("name", "Escaped"); c3.put("kind", "theme");
+        c3.put("required", true); c3.put("dependencies", java.util.List.of());
+        trav.put("components", java.util.List.of(c3));
+        java.util.Map<String, byte[]> travFiles = new java.util.LinkedHashMap<>();
+        travFiles.put("../../escaped.json", "{}".getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        java.nio.file.Path travPkg = tmp.resolve("trav.ryxotheme");
+        com.dsx.pkg.RyxoPackage.write(travPkg, trav, travFiles, keys.key(), signer.getPrivate());
+        java.nio.file.Path data3 = tmp.resolve("data3");
+        com.dsx.pkg.PackageService.install(travPkg, data3, "2.0.0.1", trusted, keys);
+        check("package install keeps a component id inside its folder",
+                java.nio.file.Files.isRegularFile(data3.resolve("themes").resolve("escaped.json"))
+                        && !java.nio.file.Files.exists(tmp.resolve("escaped.json")));
     }
 
     private static com.dsx.pkg.PackageException.Reason reasonOf(java.nio.file.Path file,
