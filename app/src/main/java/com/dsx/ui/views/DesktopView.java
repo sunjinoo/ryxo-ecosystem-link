@@ -72,7 +72,7 @@ public final class DesktopView implements View {
         sub.getStyleClass().add("section-sub");
         sub.setWrapText(true);
         titles.getChildren().addAll(t, sub);
-        content.getChildren().addAll(titles, wallpaperCard(), foldersCard(), rotationCard(), widgetsCard(), unsupportedCard());
+        content.getChildren().addAll(titles, surfaceCard(), wallpaperCard(), foldersCard(), rotationCard(), widgetsCard(), unsupportedCard());
     }
 
     /**
@@ -134,6 +134,30 @@ public final class DesktopView implements View {
         }
         c.setBody(row);
         return c;
+    }
+
+    /** The desktop itself: wallpaper layer, icon column, live widgets, taskbar and lock screen. */
+    private Card surfaceCard() {
+        Card card = new Card(T.t("DESKTOP SURFACE")).withAccentBar();
+        com.dsx.desktop.DesktopSurface surface = new com.dsx.desktop.DesktopSurface(ctx, shell);
+        javafx.scene.layout.StackPane holder = new javafx.scene.layout.StackPane(surface);
+        holder.setPrefHeight(500);
+        holder.setMinHeight(440);
+        javafx.scene.control.Button lock = new javafx.scene.control.Button(T.t("Lock"));
+        lock.getStyleClass().add("ghost-button");
+        lock.setOnAction(e -> surface.lock());
+        javafx.scene.control.Button unlock = new javafx.scene.control.Button(T.t("Unlock"));
+        unlock.getStyleClass().add("ghost-button");
+        unlock.setOnAction(e -> surface.unlock());
+        javafx.scene.control.Label note = new javafx.scene.control.Label(T.t(
+                "The wallpaper, icons, widgets, taskbar and lock screen above are the desktop surface. "
+                + "Desktop themes restyle it; every number on it is read from this machine."));
+        note.getStyleClass().add("section-sub");
+        note.setWrapText(true);
+        javafx.scene.layout.HBox actions = new javafx.scene.layout.HBox(8, lock, unlock);
+        javafx.scene.layout.VBox body = new javafx.scene.layout.VBox(10, holder, note, actions);
+        card.setBody(body);
+        return card;
     }
 
     private Card wallpaperCard() {

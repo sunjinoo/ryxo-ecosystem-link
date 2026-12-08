@@ -247,3 +247,29 @@
 .page-surface {
     -fx-background-color: transparent;
 }
+
+/* ---- desktop surface: wallpaper, icons, widgets, taskbar, lock screen ------------------------------ */
+.desktop-surface { -fx-background-color: #0b0f16; -fx-background-radius: 12; -fx-border-radius: 12;
+  -fx-border-color: rgba(255,255,255,0.07); }
+.desktop-wallpaper { -fx-background-color: linear-gradient(to bottom right, #0f1726, #182343 55%, #2a1b3d); }
+.desktop-icons { -fx-spacing: 12; }
+.desktop-icon { -fx-padding: 8 6 8 6; -fx-background-radius: 10; -fx-cursor: hand; }
+.desktop-icon:hover { -fx-background-color: rgba(255,255,255,0.08); }
+.desktop-icon-glyph { -fx-font-size: 21px; -fx-text-fill: #cfdaec; }
+.desktop-icon-label { -fx-font-size: 11.5px; -fx-text-fill: #b7c5da; }
+.desktop-widget { -fx-background-color: rgba(16,22,33,0.80); -fx-background-radius: 12;
+  -fx-border-color: rgba(255,255,255,0.09); -fx-border-radius: 12; }
+.desktop-widget-caption { -fx-font-size: 10.5px; -fx-text-fill: #8b9cb4; }
+.desktop-widget-value { -fx-font-size: 17px; -fx-text-fill: #e9eff9; }
+.taskbar { -fx-background-color: rgba(9,13,19,0.94); -fx-border-color: rgba(255,255,255,0.08);
+  -fx-border-width: 1 0 0 0; -fx-background-radius: 0 0 12 12; }
+.taskbar-button { -fx-background-color: rgba(255,255,255,0.06); -fx-text-fill: #dbe5f2;
+  -fx-background-radius: 8; -fx-padding: 6 14 6 14; -fx-font-size: 12.5px; -fx-cursor: hand; }
+.taskbar-button:hover { -fx-background-color: rgba(255,255,255,0.13); }
+.taskbar-start { -fx-background-color: rgba(96,132,255,0.22); -fx-text-fill: #eaf0ff; }
+.taskbar-clock { -fx-font-size: 13px; -fx-text-fill: #d7e1ef; -fx-padding: 0 6 0 0; }
+.lock-screen { -fx-background-color: rgba(6,9,14,0.93); -fx-background-radius: 12; }
+.lock-clock { -fx-font-size: 44px; -fx-text-fill: #eef4ff; }
+.lock-date { -fx-font-size: 14px; -fx-text-fill: #9fb0c8; }
+.lock-button { -fx-background-color: rgba(96,132,255,0.26); -fx-text-fill: #eef4ff;
+  -fx-background-radius: 999; -fx-padding: 8 22 8 22; -fx-font-size: 13px; -fx-cursor: hand; }

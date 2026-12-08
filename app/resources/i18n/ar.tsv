@@ -551,3 +551,11 @@ INSTALLED PACKAGES	الحزم المثبّتة
 No packages installed.	لا توجد حزم مثبّتة.
 file	ملف
 files	ملفات
+DESKTOP SURFACE	سطح المكتب
+Start	ابدأ
+Lock	قفل
+Unlock	فتح القفل
+free	متاح
+CLOCK	الساعة
+UPTIME	مدة التشغيل
+The wallpaper, icons, widgets, taskbar and lock screen above are the desktop surface. Desktop themes restyle it; every number on it is read from this machine.	الخلفية والأيقونات والودجات وشريط المهام وشاشة القفل فوق هي سطح المكتب. ثيمات سطح المكتب تغيّر شكله، وكل رقم عليه مقروء من هذا الجهاز.
