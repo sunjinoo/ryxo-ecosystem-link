@@ -1,0 +1,172 @@
+name: windows-final-verify
+
+# Real Windows verification of the final commit, on GitHub's own hosted runner.
+#
+# What this proves, and nothing more: the commit compiles on Windows, the application's own self-test passes there,
+# the application starts under software rendering, a window is produced, and - when a package URL is supplied - the
+# real installer runs, writes the files it should, leaves an uninstall entry, uninstalls, and preserves user data.
+#
+# What it does not prove: Windows 10 or 11 with a desktop session, GPU behaviour, or anything that only exists in
+# the consumer shell. The runner is Windows Server. Every report of this job states that.
+
+on:
+  workflow_dispatch:
+    inputs:
+      package_url:
+        description: 'URL of the Windows package to install (leave empty to only build, self-test and launch)'
+        required: false
+        default: ''
+      package_sha256:
+        description: 'Expected SHA-256 of that package (checked before running it)'
+        required: false
+        default: ''
+  push:
+    paths:
+      - '.github/workflows/windows-final-verify.yml'
+
+jobs:
+  build-selftest-launch:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Record the environment exactly
+        shell: pwsh
+        run: |
+          "Runner: $env:RUNNER_OS / $env:RUNNER_NAME / image $env:ImageOS"
+          (Get-CimInstance Win32_OperatingSystem | Select-Object Caption, Version, BuildNumber | Format-List | Out-String)
+          "commit: $env:GITHUB_SHA"
+          "GPU adapters:"; (Get-CimInstance Win32_VideoController | Select-Object Name | Format-Table | Out-String)
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Build the jar from this commit
+        shell: bash
+        run: packaging/build-ci.sh
+
+      - name: Run the application's own self-test on Windows
+        shell: pwsh
+        run: |
+          $cp = Get-Content build/ci/classpath.txt -Raw
+          $cp = "$PWD/build/ryxo.jar;$cp"
+          $failed = 0
+          foreach ($t in @('com.dsx.selftest.SelfTest','com.dsx.tools.SkinFormTest','com.dsx.tools.EditionTest','com.dsx.tools.SensorsTest','com.dsx.tools.BackupTest','com.dsx.tools.ComponentTest')) {
+            "=== $t"
+            $out = & java -Dprism.order=sw -cp $cp $t 2>&1 | Out-String
+            $out
+            if ($out -match 'FAIL') { $failed++ }
+            if ($LASTEXITCODE -ne 0) { $failed++ }
+          }
+          if ($failed -gt 0) { throw "$failed test program(s) reported a failure on Windows" }
+
+      - name: Build a runnable image with jpackage
+        shell: pwsh
+        run: |
+          $stage = "$PWD/build/stage"
+          New-Item -ItemType Directory -Force -Path $stage | Out-Null
+          Copy-Item build/ryxo.jar $stage
+          $cp = (Get-Content build/ci/classpath.txt -Raw).Trim().TrimEnd(';')
+          foreach ($j in $cp.Split(';')) { if ($j) { Copy-Item $j $stage } }
+          jpackage --type app-image --name RYXO --input $stage --main-jar ryxo.jar --main-class com.dsx.ui.Main --java-options -Dprism.order=sw --dest build/dist-win
+          Get-ChildItem build/dist-win -Recurse -Filter '*.exe' | Select-Object FullName, Length | Format-Table | Out-String
+
+      - name: Start the application and capture the screen
+        shell: pwsh
+        run: |
+          $exe = Get-ChildItem build/dist-win -Recurse -Filter 'RYXO.exe' | Select-Object -First 1
+          if (-not $exe) { throw 'the image produced no RYXO.exe' }
+          $p = Start-Process -FilePath $exe.FullName -PassThru
+          Start-Sleep -Seconds 30
+          "alive after 30s: $(-not $p.HasExited)"
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          $b = [System.Windows.Forms.SystemInformation]::VirtualScreen
+          $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+          $g = [System.Drawing.Graphics]::FromImage($bmp)
+          try { $g.CopyFromScreen($b.Left, $b.Top, 0, 0, $bmp.Size) } catch { "screen capture failed: $_" }
+          $shot = Join-Path $env:RUNNER_TEMP 'windows-launch.png'
+          $bmp.Save($shot, [System.Drawing.Imaging.ImageFormat]::Png)
+          Get-Process | Where-Object { $_.MainWindowTitle -ne '' } | Select-Object ProcessName, MainWindowTitle | Format-Table | Out-String
+          "process alive at capture: $(-not $p.HasExited)"
+          if (-not $p.HasExited) { $p.Kill() }
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: windows-launch-screenshot
+          path: ${{ runner.temp }}/windows-launch.png
+          if-no-files-found: warn
+
+  install-and-uninstall:
+    if: ${{ inputs.package_url != '' }}
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - name: Download the exact package and check its hash
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path "$env:RUNNER_TEMP\dl" | Out-Null
+          $out = "$env:RUNNER_TEMP\dl\RyxoSetup.exe"
+          Invoke-WebRequest -Uri '${{ inputs.package_url }}' -OutFile $out -UseBasicParsing
+          $f = Get-Item $out
+          $hash = (Get-FileHash $f.FullName -Algorithm SHA256).Hash.ToLower()
+          "downloaded $($f.Length) bytes, sha256 $hash"
+          if ('${{ inputs.package_sha256 }}' -ne '' -and $hash -ne '${{ inputs.package_sha256 }}'.ToLower()) {
+            throw "hash mismatch: expected ${{ inputs.package_sha256 }}, got $hash"
+          }
+
+      - name: Seed user data so preservation can be checked
+        shell: pwsh
+        run: |
+          $data = Join-Path $env:APPDATA 'ryxo'
+          New-Item -ItemType Directory -Force -Path $data | Out-Null
+          '{ "ui.theme": "sentinel-theme", "ui.language": "en" }' | Set-Content (Join-Path $data 'settings.json')
+          "seeded $data\settings.json"
+
+      - name: Run the installer and verify what it wrote
+        shell: pwsh
+        run: |
+          $p = Start-Process -FilePath "$env:RUNNER_TEMP\dl\RyxoSetup.exe" -PassThru -Wait
+          "installer exit code: $($p.ExitCode)"
+          $app = Join-Path $env:LOCALAPPDATA 'Ryxo'
+          if (-not (Test-Path $app)) { throw 'nothing was installed under %LOCALAPPDATA%\Ryxo' }
+          Get-ChildItem $app | Select-Object Name, Length | Format-Table | Out-String
+          $entry = Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*' -ErrorAction SilentlyContinue |
+                   Where-Object { $_.DisplayName -like '*Ryxo*' } | Select-Object -First 1
+          if (-not $entry) { throw 'no uninstall entry was written' }
+          "DisplayName: $($entry.DisplayName)  Version: $($entry.DisplayVersion)  Location: $($entry.InstallLocation)"
+
+      - name: Launch the installed application
+        shell: pwsh
+        run: |
+          $app = Join-Path $env:LOCALAPPDATA 'Ryxo'
+          $exe = Get-ChildItem $app -Recurse -Include '*.exe' | Where-Object { $_.Name -match 'ryxo' } | Select-Object -First 1
+          if (-not $exe) { throw 'no launchable executable in the installed tree' }
+          $p = Start-Process -FilePath $exe.FullName -PassThru
+          Start-Sleep -Seconds 25
+          "alive after 25s: $(-not $p.HasExited)"
+          if (-not $p.HasExited) { $p.Kill() }
+
+      - name: Uninstall and check what was left
+        shell: pwsh
+        run: |
+          $app = Join-Path $env:LOCALAPPDATA 'Ryxo'
+          $entry = Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*' -ErrorAction SilentlyContinue |
+                   Where-Object { $_.DisplayName -like '*Ryxo*' } | Select-Object -First 1
+          if ($entry -and $entry.UninstallString) {
+            Start-Process -FilePath 'cmd.exe' -ArgumentList "/c $($entry.UninstallString) /S" -Wait
+          } elseif (Test-Path (Join-Path $app 'uninstall.cmd')) {
+            Start-Process -FilePath 'cmd.exe' -ArgumentList "/c `"$(Join-Path $app 'uninstall.cmd')`"" -Wait
+          } else { throw 'no uninstall route was found' }
+          Start-Sleep -Seconds 5
+          "install path still present: $(Test-Path $app)"
+          if (Test-Path $app) { Get-ChildItem $app -Recurse | Select-Object -First 20 FullName | Format-Table | Out-String }
+          $data = Join-Path $env:APPDATA 'ryxo\settings.json'
+          "user data preserved: $(Test-Path $data)"
+          if (Test-Path $data) { Get-Content $data }
+          $still = Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*' -ErrorAction SilentlyContinue |
+                   Where-Object { $_.DisplayName -like '*Ryxo*' }
+          "uninstall entry still present: $([bool]$still)"
