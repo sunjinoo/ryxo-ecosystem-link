@@ -1,0 +1,56 @@
+{
+  "_note": "The three editions, exactly as the owner set them. One list of parts, and an edition is which parts it carries. The installer reads this to decide what a given edition offers; nothing here invents a part that does not exist.",
+  "editions": [
+    {
+      "id": "lite",
+      "name": "Lite",
+      "summary": "The light things and the skins, with a simple voice that reads text aloud. No chat and no assistant of any kind.",
+      "voice": {
+        "kind": "reading",
+        "quality": "simple",
+        "note": "Reads written text aloud. It is a reading voice, not an assistant: it does not answer, chat or listen for a wake word."
+      },
+      "includes": ["skins", "themes", "languages", "other", "voice-reading-simple"],
+      "excludes": ["lisa-chat", "lisa-voice", "gaming", "model-large"],
+      "excluded_reasons": {
+        "lisa-chat": "chat starts at Max; Lite has no chat interface",
+        "lisa-voice": "the assistant voice is not in Lite; Lite carries only the simple reading voice",
+        "gaming": "gaming starts at Max",
+        "model-large": "the large model belongs to Infinity and is optional elsewhere"
+      }
+    },
+    {
+      "id": "max",
+      "name": "Max",
+      "summary": "Chat and gaming, with the strong reading voice.",
+      "voice": {
+        "kind": "reading",
+        "quality": "strong",
+        "note": "The strong reading voice. NAMAA remains the shipped Egyptian voice for reading."
+      },
+      "includes": ["skins", "themes", "languages", "other", "lisa-chat", "gaming", "voice-reading-strong"],
+      "excludes": ["model-large"],
+      "excluded_reasons": {
+        "model-large": "the large model belongs to Infinity; a Max user can add it as an optional download"
+      }
+    },
+    {
+      "id": "infinity",
+      "name": "Infinity",
+      "summary": "Everything, including the large model.",
+      "voice": {
+        "kind": "reading",
+        "quality": "strong",
+        "note": "The strong reading voice, as on Max."
+      },
+      "includes": ["skins", "themes", "languages", "other", "lisa-chat", "lisa-voice", "gaming", "voice-reading-strong", "model-large"],
+      "excludes": [],
+      "excluded_reasons": {}
+    }
+  ],
+  "rules": {
+    "themes": "The whole themes package downloads at once, all 300 in one file. The per-part choice happens inside it at install time: the app edges alone, the desktop alone, or the whole theme.",
+    "large_model": "Optional everywhere, included in Infinity. It is never a requirement for the base experience.",
+    "chat": "Chat exists in Max and Infinity only. Lite has neither the assistant nor the chat interface."
+  }
+}
