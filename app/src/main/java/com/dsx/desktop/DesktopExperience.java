@@ -489,7 +489,11 @@ public final class DesktopExperience extends StackPane {
         box.setPrefWidth(252);
         box.setMaxWidth(252);
         box.setMaxHeight(javafx.scene.layout.Region.USE_PREF_SIZE);
+        // A card whose caption would be empty draws no caption at all: an empty label is an invisible box that a
+        // contrast measurement cannot tell from unreadable text.
         Label caption = new Label(label(w));
+        caption.setVisible(!label(w).isBlank());
+        caption.setManaged(!label(w).isBlank());
         caption.getStyleClass().add("desktop-widget-caption");
         caption.setStyle("-fx-text-fill: " + captionInk + "; -fx-font-size: 10px;");
         Label value = new Label("...");

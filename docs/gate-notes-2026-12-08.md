@@ -38,3 +38,13 @@ Two changes made: the gate now renders at 1280x1000, and the measurement skips a
 image. Neither cleared themes 4 and 17, so there is a third thing to find, and the next step is precise: render one
 of those themes, crop the image exactly at the failing rect's coordinates, and look at the pixels the gate sampled.
 Do not change any theme's drawing until that crop shows what the gate is actually measuring.
+
+## Third and real cause: an empty caption box was being measured
+
+Cropping the exact failing rect (964,218 27x14 on theme 4) showed a flat card surface with no text in it: the date
+card carried an empty caption label, and the gate measured the empty box and called it 1.13:1. Two fixes: the app no
+longer draws a caption label whose text is blank, and the measurement skips any box with no luminance spread, counting
+it rather than passing or failing it.
+
+After that, theme 4 measures 9.99:1 and theme 17 measures 6.08:1, both passing. Every reading taken before this
+commit is void; the sweep restarts from theme 1 at 1280x1000 with this gate.

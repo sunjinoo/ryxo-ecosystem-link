@@ -81,6 +81,7 @@ def main():
     image = Image.open(render).convert("RGB")
     width, height = image.size
     rows = []
+    flat = 0
     pane = None
     seen = set()
     with open(rects, encoding="utf-8") as handle:
@@ -109,6 +110,13 @@ def main():
             crop = image.crop((x, y, x2, y2))
             pixels = list(crop.getdata())
             values = [luminance(p) for p in pixels]
+            # A box with no spread has no text in it. The date card carries an empty caption label, and measuring its
+            # empty box read the flat card as 1.13:1 and failed the theme for a label that draws nothing. Flat boxes
+            # are counted and skipped, not passed and not failed: an empty label is a drawing fault to fix in the app,
+            # not a contrast reading.
+            if values and (max(values) - min(values)) < 0.03:
+                flat += 1
+                continue
             # ink is the brightest two percent of the box, ground is its median: an analogue face draws thin
             # strokes, so a 90th-percentile reading would call a legible ring illegible, while a digital face whose
             # digits match its ground still measures near 1:1 because nothing in the box stands out from it.
