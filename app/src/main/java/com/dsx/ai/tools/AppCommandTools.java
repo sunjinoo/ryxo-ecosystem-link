@@ -29,6 +29,7 @@ public final class AppCommandTools {
         registry.register(currentState(ctx, shell));
         registry.register(music(ctx));
         registry.register(musicStatus(ctx));
+        registry.register(installBundle(ctx));
     }
 
     private static String arg(Map<String, Object> args, String name) {
@@ -176,6 +177,27 @@ public final class AppCommandTools {
                 int n = ctx.clipboard.size();
                 return n == 0 ? "The clipboard history is empty." : "The clipboard history holds " + n + " entries, "
                         + ctx.clipboard.pinnedCount() + " of them pinned.";
+            }
+        };
+    }
+
+    private static RyxoTool installBundle(AppContext ctx) {
+        return new RyxoTool() {
+            @Override public String id() { return "install_bundle"; }
+            @Override public String description() {
+                return "Install whichever of the publisher's seven files are in a folder, and say which are still missing.";
+            }
+            @Override public List<Param> parameters() { return List.of(new Param("folder", "the folder holding the .ryxo files", true)); }
+            @Override public Sensitivity sensitivity() { return Sensitivity.SENSITIVE; }
+            @Override public String run(Map<String, Object> args) {
+                java.nio.file.Path folder = java.nio.file.Path.of(arg(args, "folder"));
+                if (!java.nio.file.Files.isDirectory(folder)) {
+                    throw new IllegalArgumentException("there is no folder at " + folder + ".");
+                }
+                com.dsx.pkg.BundleInstaller.Report r = com.dsx.pkg.BundleInstaller.install(
+                        folder, com.dsx.core.AppPaths.root(), com.dsx.pkg.BundleInstaller.APP_VERSION,
+                        com.dsx.pkg.PublisherKeys.trusted(), new com.dsx.pkg.LocalKeyProvider());
+                return r.summary();
             }
         };
     }
