@@ -1983,7 +1983,247 @@ def scene_spectrum_panels(size, p, rnd):
     return vignette(img, 0.3)
 
 
+def scene_signature_x(size, p, rnd):
+    """A geometric X of crossing beams over a fine technical grid: the flagship mark, not a wallpaper pattern."""
+    w, h = size
+    bg, panel, accent, alt, text = p
+    img = vertical_gradient(size, shade(bg, 0.9), mix(bg, panel, 0.75))
+    img = blend_lighter(img, radial_glow(size, (int(w * 0.5), int(h * 0.5)), int(w * 0.55), accent, 0.20))
+    lg = ImageDraw.Draw(img)
+    step = int(w * 0.035)
+    for x in range(0, w, step):
+        lg.line([(x, 0), (x, h)], fill=mix(bg, panel, 0.9), width=1)
+    for y in range(0, h, step):
+        lg.line([(0, y), (w, y)], fill=mix(bg, panel, 0.9), width=1)
+    cx, cy = w * 0.5, h * 0.5
+    L = min(w, h) * 0.46
+    th = max(18, int(min(w, h) * 0.075))
+    for ang in (45, 135):
+        a = math.radians(ang)
+        dx, dy = math.cos(a) * L, math.sin(a) * L
+        glow = Image.new("RGB", size, (0, 0, 0))
+        ImageDraw.Draw(glow).line([(cx - dx, cy - dy), (cx + dx, cy + dy)],
+                                  fill=mix(bg, alt, 0.5), width=th * 2)
+        img = blend_lighter(img, glow.filter(ImageFilter.GaussianBlur(int(w * 0.02))))
+        beam = Image.new("RGB", size, (0, 0, 0))
+        ImageDraw.Draw(beam).line([(cx - dx, cy - dy), (cx + dx, cy + dy)],
+                                  fill=mix(panel, accent, 0.85), width=th)
+        img = blend_lighter(img, beam.filter(ImageFilter.GaussianBlur(int(w * 0.004))))
+    return vignette(img, 0.45)
+
+
+def scene_dark_matter(size, p, rnd):
+    """Dark matter: soft clouds of something dense, and particles scattered through it."""
+    w, h = size
+    bg, panel, accent, alt, text = p
+    img = vertical_gradient(size, shade(bg, 0.7), mix(bg, panel, 0.8))
+    for i in range(7):
+        layer = Image.new("RGB", size, (0, 0, 0))
+        lg = ImageDraw.Draw(layer)
+        cw = rnd.randint(int(w * 0.3), int(w * 0.8))
+        ch = rnd.randint(int(h * 0.2), int(h * 0.7))
+        x = rnd.randint(-cw // 2, w - cw // 2)
+        y = rnd.randint(-ch // 2, h - ch // 2)
+        lg.ellipse([x, y, x + cw, y + ch],
+                   fill=mix(bg, accent if rnd.random() < 0.5 else alt, rnd.uniform(0.05, 0.16)))
+        img = blend_lighter(img, layer.filter(ImageFilter.GaussianBlur(int(w * 0.05))))
+    lg = ImageDraw.Draw(img)
+    for i in range(420):
+        x = rnd.randint(0, w)
+        y = rnd.randint(0, h)
+        r = rnd.choice([1, 1, 1, 2])
+        lg.ellipse([x, y, x + r, y + r], fill=mix(bg, text, rnd.uniform(0.15, 0.7)))
+    return vignette(img, 0.55)
+
+
+def scene_elemental_quadrants(size, p, rnd):
+    """Four zones for the four elements, each with its own texture, feathered into the next."""
+    w, h = size
+    bg, panel, accent, alt, text = p
+    img = vertical_gradient(size, shade(bg, 0.9), mix(bg, panel, 0.7))
+    quads = [(0, 0, w // 2, h // 2, accent), (w // 2, 0, w, h // 2, alt),
+             (0, h // 2, w // 2, h, mix(accent, text, 0.4)), (w // 2, h // 2, w, h, mix(alt, bg, 0.4))]
+    for (x0, y0, x1, y1, col) in quads:
+        mask = Image.new("L", size, 0)
+        ImageDraw.Draw(mask).rectangle([x0, y0, x1, y1], fill=255)
+        mask = mask.filter(ImageFilter.GaussianBlur(int(w * 0.08)))
+        img = Image.composite(Image.new("RGB", size, mix(bg, col, 0.22)), img, mask)
+    lg = ImageDraw.Draw(img)
+    for i in range(18):
+        y = h // 2 + i * int(h * 0.025)
+        lg.arc([w * 0.05 - i * 8, y, w * 0.45 + i * 8, y + int(h * 0.08)], 0, 180,
+               fill=mix(bg, text, 0.10), width=2)
+    for i in range(500):
+        lg.point((rnd.randint(0, w // 2), rnd.randint(0, h // 2)),
+                 fill=mix(bg, text, rnd.uniform(0.05, 0.18)))
+    for i in range(12):
+        y = rnd.randint(0, h // 2)
+        x0 = rnd.randint(w // 2, w)
+        lg.line([(x0, y), (x0 + rnd.randint(int(w * 0.05), int(w * 0.2)), y + rnd.randint(-20, 20))],
+                fill=mix(bg, text, 0.12), width=2)
+    img = blend_lighter(img, radial_glow(size, (int(w * 0.82), int(h * 0.85)), int(w * 0.3),
+                                         mix(alt, text, 0.5), 0.30))
+    return vignette(img, 0.3)
+
+
+def scene_floating_garden(size, p, rnd):
+    """Floating plants with glowing stems over paths of light, in an open dark sky."""
+    w, h = size
+    bg, panel, accent, alt, text = p
+    img = vertical_gradient(size, shade(bg, 0.8), mix(bg, alt, 0.22))
+    img = blend_lighter(img, radial_glow(size, (int(w * 0.5), int(h * 0.75)), int(w * 0.6), accent, 0.18))
+    for i in range(9):
+        x = rnd.randint(int(w * 0.05), int(w * 0.95))
+        y = rnd.randint(int(h * 0.2), int(h * 0.85))
+        layer = Image.new("RGB", size, (0, 0, 0))
+        lg = ImageDraw.Draw(layer)
+        for k in range(rnd.randint(3, 6)):
+            ang = rnd.uniform(0, 6.28)
+            L = rnd.randint(int(h * 0.04), int(h * 0.12))
+            ex, ey = x + math.cos(ang) * L, y + math.sin(ang) * L
+            lg.line([(x, y), (ex, ey)], fill=mix(accent, text, 0.3), width=2)
+            r = rnd.randint(int(w * 0.008), int(w * 0.02))
+            lg.ellipse([ex - r, ey - r, ex + r, ey + r], fill=mix(bg, accent, rnd.uniform(0.4, 0.8)))
+        img = blend_lighter(img, layer.filter(ImageFilter.GaussianBlur(0.8)))
+    for i in range(3):
+        pts = []
+        y = h * 0.9
+        x = -20
+        while x < w + 20:
+            x += int(w * 0.05)
+            y += rnd.uniform(-h * 0.03, h * 0.03)
+            pts.append((x, y))
+        layer = Image.new("RGB", size, (0, 0, 0))
+        ImageDraw.Draw(layer).line(pts, fill=mix(accent, text, 0.5), width=3, joint="curve")
+        img = blend_lighter(img, layer.filter(ImageFilter.GaussianBlur(int(w * 0.006))))
+    return vignette(img, 0.45)
+
+
+def scene_library_shelves(size, p, rnd):
+    """A wall of shelves: boards and spines of many colours under one warm lamp."""
+    w, h = size
+    bg, panel, accent, alt, text = p
+    img = Image.new("RGB", size, mix(bg, panel, 0.5))
+    lg = ImageDraw.Draw(img)
+    rows = 5
+    shelf_h = h // rows
+    for r in range(rows):
+        y0 = r * shelf_h
+        lg.rectangle([0, y0 + shelf_h - int(h * 0.02), w, y0 + shelf_h], fill=shade(panel, 0.7))
+        x = 0
+        while x < w:
+            bw = rnd.randint(int(w * 0.008), int(w * 0.022))
+            bh = rnd.randint(int(shelf_h * 0.55), int(shelf_h * 0.85))
+            col = mix(mix(bg, panel, 0.4), rnd.choice([accent, alt, text]), rnd.uniform(0.2, 0.6))
+            lg.rectangle([x, y0 + shelf_h - bh - int(h * 0.02), x + bw, y0 + shelf_h - int(h * 0.02)], fill=col)
+            x += bw + rnd.randint(1, 4)
+    img = blend_lighter(img, radial_glow(size, (int(w * 0.7), int(h * 0.25)), int(w * 0.45),
+                                         mix(accent, text, 0.6), 0.22))
+    return vignette(img, 0.5)
+
+
+def scene_portal_gate(size, p, rnd):
+    """A luminous gateway of nested rings standing on a dark horizon."""
+    w, h = size
+    bg, panel, accent, alt, text = p
+    img = vertical_gradient(size, shade(bg, 0.8), mix(bg, panel, 0.8))
+    cx, cy = w * 0.5, h * 0.52
+    for i in range(9):
+        rx = int(w * (0.06 + i * 0.028))
+        ry = int(rx * 1.35)
+        layer = Image.new("RGB", size, (0, 0, 0))
+        ImageDraw.Draw(layer).ellipse([cx - rx, cy - ry, cx + rx, cy + ry],
+                                      outline=mix(bg, accent if i % 2 == 0 else alt, 0.25 + 0.05 * i),
+                                      width=max(2, int(w * 0.004)))
+        img = blend_lighter(img, layer.filter(ImageFilter.GaussianBlur(int(w * 0.004))))
+    img = blend_lighter(img, radial_glow(size, (int(cx), int(cy)), int(w * 0.18), mix(accent, text, 0.7), 0.55))
+    ground = Image.new("RGB", size, (0, 0, 0))
+    ImageDraw.Draw(ground).rectangle([0, int(h * 0.78), w, h], fill=mix(bg, panel, 0.9))
+    mask = Image.new("L", size, 0)
+    ImageDraw.Draw(mask).rectangle([0, int(h * 0.78), w, h], fill=255)
+    mask = mask.filter(ImageFilter.GaussianBlur(int(h * 0.01)))
+    img = Image.composite(ground, img, mask)
+    return vignette(img, 0.5)
+
+
+def scene_blue_haze(size, p, rnd):
+    """One colour, one light, almost nothing else: the calm end of the catalogue."""
+    w, h = size
+    bg, panel, accent, alt, text = p
+    img = vertical_gradient(size, shade(bg, 0.85), mix(bg, panel, 0.55))
+    img = blend_lighter(img, radial_glow(size, (int(w * 0.5), int(h * 0.35)), int(w * 0.8),
+                                         mix(panel, text, 0.25), 0.30))
+    for i in range(6):
+        layer = Image.new("RGB", size, (0, 0, 0))
+        y = rnd.randint(0, h)
+        hh = rnd.randint(int(h * 0.05), int(h * 0.18))
+        ImageDraw.Draw(layer).rectangle([0, y, w, y + hh], fill=mix(bg, accent, rnd.uniform(0.05, 0.14)))
+        img = blend_lighter(img, layer.filter(ImageFilter.GaussianBlur(int(h * 0.03))))
+    return vignette(img, 0.3)
+
+
+def scene_iron_structure(size, p, rnd):
+    """Steel members, rivets and cross braces against a hard horizon."""
+    w, h = size
+    bg, panel, accent, alt, text = p
+    img = vertical_gradient(size, shade(bg, 0.9), mix(bg, panel, 0.8))
+    lg = ImageDraw.Draw(img)
+    horizon = int(h * 0.7)
+    lg.rectangle([0, horizon, w, h], fill=shade(panel, 0.65))
+    for i in range(9):
+        x = rnd.randint(-int(w * 0.05), int(w * 0.95))
+        bw = rnd.randint(int(w * 0.02), int(w * 0.07))
+        top = rnd.randint(-int(h * 0.1), int(h * 0.4))
+        lg.rectangle([x, top, x + bw, horizon], fill=mix(panel, alt, rnd.uniform(0.2, 0.5)))
+        lg.rectangle([x, top, x + max(2, bw // 6), horizon], fill=mix(panel, text, 0.30))
+        for k in range(max(1, int((horizon - top) / (h * 0.05)))):
+            yy = top + int(h * 0.03) + k * int(h * 0.05)
+            lg.ellipse([x + bw * 0.4, yy, x + bw * 0.4 + 3, yy + 3], fill=mix(panel, text, 0.45))
+    for i in range(4):
+        x0 = rnd.randint(0, w - int(w * 0.2))
+        lg.line([(x0, horizon), (x0 + int(w * 0.2), int(h * 0.2))], fill=mix(panel, alt, 0.4),
+                width=max(3, int(w * 0.004)))
+    img = blend_lighter(img, radial_glow(size, (int(w * 0.15), int(h * 0.2)), int(w * 0.35), accent, 0.18))
+    return vignette(img, 0.45)
+
+
+def scene_solar_system(size, p, rnd):
+    """A luminous sun with orbital bands and planets riding them, each at its own phase."""
+    w, h = size
+    bg, panel, accent, alt, text = p
+    img = vertical_gradient(size, shade(bg, 0.7), mix(bg, panel, 0.6))
+    img = blend_lighter(img, radial_glow(size, (int(w * 0.5), int(h * 0.52)), int(w * 0.55),
+                                         mix(accent, text, 0.35), 0.35))
+    r = int(min(w, h) * 0.10)
+    sun = Image.new("RGB", size, (0, 0, 0))
+    ImageDraw.Draw(sun).ellipse([w * 0.5 - r, h * 0.52 - r, w * 0.5 + r, h * 0.52 + r],
+                                fill=mix(accent, text, 0.55))
+    img = blend_lighter(img, sun.filter(ImageFilter.GaussianBlur(int(r * 0.6))))
+    img = blend_lighter(img, radial_glow(size, (int(w * 0.5), int(h * 0.52)), int(r * 3.2), accent, 0.5))
+    lg = ImageDraw.Draw(img)
+    for i in range(5):
+        rx = int(w * (0.16 + i * 0.075))
+        ry = int(rx * 0.42)
+        lg.ellipse([w * 0.5 - rx, h * 0.52 - ry, w * 0.5 + rx, h * 0.52 + ry],
+                   outline=mix(bg, alt, 0.35), width=2)
+        ang = rnd.uniform(0, 6.28)
+        px = w * 0.5 + math.cos(ang) * rx
+        py = h * 0.52 + math.sin(ang) * ry
+        pr = int(min(w, h) * (0.008 + rnd.uniform(0.004, 0.014)))
+        lg.ellipse([px - pr, py - pr, px + pr, py + pr], fill=mix(alt, text, rnd.uniform(0.2, 0.6)))
+    return vignette(img, 0.45)
+
+
 SCENES = {
+    "SOLAR_SYSTEM": scene_solar_system,
+    "SIGNATURE_X": scene_signature_x,
+    "DARK_MATTER": scene_dark_matter,
+    "ELEMENTAL_QUADRANTS": scene_elemental_quadrants,
+    "FLOATING_GARDEN": scene_floating_garden,
+    "LIBRARY_SHELVES": scene_library_shelves,
+    "PORTAL_GATE": scene_portal_gate,
+    "BLUE_HAZE": scene_blue_haze,
+    "IRON_STRUCTURE": scene_iron_structure,
     "GRADIENT_ZONES": scene_gradient_zones,
     "MARBLE_VEINS": scene_marble_veins,
     "SPECTRUM_WAVE": scene_spectrum_wave,

@@ -24,7 +24,7 @@ public final class ClockFace extends Canvas {
     private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("EEE d MMMM yyyy");
 
     private final DesktopThemeSpec spec;
-    private final boolean lightInk;
+    private boolean lightInk;
 
     public ClockFace(DesktopThemeSpec spec, double size) {
         this(spec, size, false);
@@ -33,6 +33,11 @@ public final class ClockFace extends Canvas {
     public ClockFace(DesktopThemeSpec spec, double size, boolean lightInk) {
         super(size, size);
         this.spec = spec;
+        this.lightInk = lightInk;
+    }
+
+    /** Switch the ink after layout has placed the clock: the wallpaper behind it decides, not the theme. */
+    public void setLightInk(boolean lightInk) {
         this.lightInk = lightInk;
     }
 

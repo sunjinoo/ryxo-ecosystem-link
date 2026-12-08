@@ -78,6 +78,7 @@ public final class DesktopExperience extends StackPane {
 
     private DesktopThemeSpec spec;
     private ClockFace clock;
+    private boolean clockDarkInk;
     /** True when the theme's own background is light, so ink has to go dark to stay readable. */
     private boolean lightTheme;
     private String ink;
@@ -142,11 +143,13 @@ public final class DesktopExperience extends StackPane {
         // the clock's ink is decided by the brightness of the wallpaper it actually sits on, measured, not guessed
         // per theme: a dark theme with one bright band behind the clock would otherwise draw white on white
         double behindClock = clockBackdropLuma();
-        clock = new ClockFace(spec, faceSize, lightTheme || behindClock > 0.48);
+        clockDarkInk = lightTheme || behindClock > 0.48;
+        clock = new ClockFace(spec, faceSize, clockDarkInk);
         clock.getStyleClass().add("desktop-clock");
 
         composition.getChildren().add(buildLayout());
         buildDock();
+        Platform.runLater(() -> { applyCss(); layout(); refineClockInk(); });
 
         tick();
         startWorker();
@@ -280,7 +283,8 @@ public final class DesktopExperience extends StackPane {
             case TELEMETRY_WALL, DIAGNOSTIC_WALL, GLITCH_BANDS, SCHEMATIC, GRID_FLOOR, NETWORK_NODES,
                  CIRCUIT_TRACES, GEOMETRIC_LINES, SPEED_LINES, PIXEL_ART, CITY_NEON_DENSE, ARENA_STAGE, LAB_GRID,
                  GEOMETRIC_RINGS, CRYSTAL, GLASS_LAYERS, GLASS_PRISM,
-                 MARBLE_VEINS, OPTICAL_ART, LOW_POLY, PIXEL_FUSION, SPECTRUM_PANELS -> true;
+                 MARBLE_VEINS, OPTICAL_ART, LOW_POLY, PIXEL_FUSION, SPECTRUM_PANELS,
+                 SIGNATURE_X, DARK_MATTER, ELEMENTAL_QUADRANTS, LIBRARY_SHELVES, IRON_STRUCTURE -> true;
             default -> false;
         };
     }
@@ -349,9 +353,9 @@ public final class DesktopExperience extends StackPane {
             }
             case NOTES -> {
                 TextArea notes = new TextArea(ctx.settings.getString("desktop.notes", ""));
-                notes.setStyle("-fx-control-inner-background: " + (lightTheme ? "#FFFFFF" : rgba(spec.panel, 0.35)) + ";"
+                notes.setStyle("-fx-control-inner-background: " + (lightTheme ? "#FFFFFF" : shadeHex(spec.panel, 0.92)) + ";"
                         + "-fx-text-fill: " + (lightTheme ? cardInk : ink) + "; -fx-highlight-fill: " + rgba(spec.accent, 0.35) + ";"
-                        + "-fx-background-color: " + (lightTheme ? "#FFFFFF" : "transparent") + ";"
+                        + "-fx-background-color: " + (lightTheme ? "#FFFFFF" : shadeHex(spec.panel, 0.92)) + ";"
                         + "-fx-border-color: " + (lightTheme ? rgba(cardInk, 0.28) : rgba(spec.background, 0.18)) + "; -fx-border-radius: 6;");
                 notes.setPrefRowCount(3);
                 notes.setWrapText(true);
@@ -368,9 +372,9 @@ public final class DesktopExperience extends StackPane {
                 VBox list = new VBox(4);
                 TextField add = new TextField();
                 add.setPromptText(T.t("Add a task"));
-                add.setStyle("-fx-control-inner-background: " + (lightTheme ? "#FFFFFF" : rgba(spec.panel, 0.35)) + ";"
+                add.setStyle("-fx-control-inner-background: " + (lightTheme ? "#FFFFFF" : shadeHex(spec.panel, 0.92)) + ";"
                         + "-fx-text-fill: " + (lightTheme ? cardInk : ink) + "; -fx-prompt-text-fill: " + rgba(cardInk, 0.55) + ";"
-                        + "-fx-background-color: " + (lightTheme ? "#FFFFFF" : rgba(spec.panel, 0.35)) + ";"
+                        + "-fx-background-color: " + (lightTheme ? "#FFFFFF" : shadeHex(spec.panel, 0.92)) + ";"
                         + "-fx-border-color: " + (lightTheme ? rgba(cardInk, 0.30) : rgba(spec.background, 0.20)) + "; -fx-border-radius: 6;");
                 Runnable refresh = () -> {
                     list.getChildren().clear();
@@ -628,14 +632,33 @@ public final class DesktopExperience extends StackPane {
      * Each layout anchors the clock somewhere different, so the box moves with it: this is the wallpaper behind the
      * clock, not the wallpaper as a whole, and it is what decides the clock's ink.
      */
-    private double clockBackdropLuma() {
-        Image image = wallpaperImage;
+    private double lumaInBox(Image image, double fx0, double fy0, double halfW, double halfH) {
         if (image == null) return -1;
         javafx.scene.image.PixelReader pr = image.getPixelReader();
         if (pr == null) return -1;
         int w = (int) image.getWidth();
         int h = (int) image.getHeight();
         if (w <= 0 || h <= 0) return -1;
+        double sum = 0;
+        int n = 0;
+        for (double fx = fx0 - halfW; fx <= fx0 + halfW; fx += 0.02) {
+            for (double fy = fy0 - halfH; fy <= fy0 + halfH; fy += 0.02) {
+                int x = Math.max(0, Math.min(w - 1, (int) Math.round(fx * w)));
+                int y = Math.max(0, Math.min(h - 1, (int) Math.round(fy * h)));
+                Color c = pr.getColor(x, y);
+                sum += 0.2126 * c.getRed() + 0.7152 * c.getGreen() + 0.0722 * c.getBlue();
+                n++;
+            }
+        }
+        return n == 0 ? -1 : sum / n;
+    }
+
+    /** The layout's guess at where the clock will sit, used before the desktop is laid out. */
+    private double clockBackdropLuma() {
+        Image image = wallpaperImage;
+        if (image == null) return -1;
+        javafx.scene.image.PixelReader pr = image.getPixelReader();
+        if (pr == null) return -1;
         double fx0, fy0;
         switch (spec.layout) {
             case TWO_PANEL -> { fx0 = 0.18; fy0 = 0.50; }
@@ -645,18 +668,29 @@ public final class DesktopExperience extends StackPane {
             case BOTTOM_STRIP -> { fx0 = 0.50; fy0 = 0.40; }
             default -> { fx0 = 0.50; fy0 = 0.50; }
         }
-        double sum = 0;
-        int n = 0;
-        for (double fx = fx0 - 0.15; fx <= fx0 + 0.15; fx += 0.02) {
-            for (double fy = fy0 - 0.20; fy <= fy0 + 0.20; fy += 0.02) {
-                int x = Math.max(0, Math.min(w - 1, (int) Math.round(fx * w)));
-                int y = Math.max(0, Math.min(h - 1, (int) Math.round(fy * h)));
-                Color c = pr.getColor(x, y);
-                sum += 0.2126 * c.getRed() + 0.7152 * c.getGreen() + 0.0722 * c.getBlue();
-                n++;
-            }
+        return lumaInBox(image, fx0, fy0, 0.15, 0.20);
+    }
+
+    /**
+     * Once layout has placed the clock, measure the wallpaper under the clock itself and switch its ink if the
+     * guess was wrong. The box-based guess cannot know where a layout actually lands the clock; this does.
+     */
+    private void refineClockInk() {
+        if (clock == null || lightTheme || wallpaperImage == null) return;
+        javafx.scene.Scene scene = getScene();
+        if (scene == null || scene.getWidth() <= 0 || scene.getHeight() <= 0) return;
+        javafx.geometry.Bounds b = clock.localToScene(clock.getBoundsInLocal());
+        if (b.getWidth() <= 0 || b.getHeight() <= 0) return;
+        double fx = (b.getMinX() + b.getMaxX()) / 2 / scene.getWidth();
+        double fy = (b.getMinY() + b.getMaxY()) / 2 / scene.getHeight();
+        double luma = lumaInBox(wallpaperImage, fx, fy, 0.07, 0.09);
+        if (luma < 0) return;
+        boolean darkInk = luma > 0.48;
+        if (darkInk != clockDarkInk) {
+            clockDarkInk = darkInk;
+            clock.setLightInk(darkInk);
+            clock.render(LocalTime.now(), LocalDate.now());
         }
-        return n == 0 ? -1 : sum / n;
     }
 
     private void applyWallpaper() {
