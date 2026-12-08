@@ -4070,6 +4070,80 @@ public final class DesktopThemes {
                     .description("""
                     Indigo and cream on marble, for the script that fills a page: an Arabic interface, mirrored, with a serif clock and the calendar in the column an Arabic reader starts from.
                     """)
+                    .build(),            DesktopThemeSpec.builder(271, "Cold Storage", "مخزن بارد")
+                    .category(DesktopThemeSpec.Category.TECHNICAL)
+                    .palette("#141A18", "#1F2A26", "#B9C4A8", "#E0A458", "#F6F3EC")
+                    .clock(DesktopThemeSpec.ClockStyle.SEGMENTED_INDUSTRIAL, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.HEAVY_RECTANGULAR)
+                    .layout(DesktopThemeSpec.WidgetLayout.LEFT_COLUMN)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.STORAGE, DesktopThemeSpec.Widget.TASKS, DesktopThemeSpec.Widget.CPU)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.MECHANICAL_BARS)
+                    .motion(DesktopThemeSpec.Motion.STANDARD)
+                    .scene(DesktopThemeSpec.Scene.GEOMETRIC_PANELS, 27131)
+                    .fonts("mono", "sans")
+                    .description("""
+                    A warehouse at shift change: concrete panels, safety orange on the readouts, the storage card given the space it deserves, and nothing decorative anywhere.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(272, "Orchid Hour", "\u0633\u0627\u0639\u0629 \u0627\u0644\u0623\u0648\u0631\u0643\u064a\u062f")
+                    .category(DesktopThemeSpec.Category.OTHER)
+                    .palette("#6B4E86", "#3B2A4D", "#FFD1F5", "#FFEFC2", "#FFF9FF")
+                    .clock(DesktopThemeSpec.ClockStyle.PEARL_SOFT, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.DELICATE_PINK)
+                    .layout(DesktopThemeSpec.WidgetLayout.CENTER_ORBIT)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.WEATHER, DesktopThemeSpec.Widget.MOON_PHASE, DesktopThemeSpec.Widget.CALENDAR)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.PASTEL_CURVES)
+                    .motion(DesktopThemeSpec.Motion.STANDARD)
+                    .scene(DesktopThemeSpec.Scene.MORPH_CLOUDS, 27253)
+                    .fonts("serif", "sans")
+                    .description("""
+                    The hour before dark: violet cloud, a pale pink bloom, a soft pearl clock and a moon card for the evening. Deliberately the lightest of the dark themes in feel, with nothing sharp in it.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(273, "Morning Paper", "صحيفة الصباح")
+                    .category(DesktopThemeSpec.Category.OTHER)
+                    .palette("#F6F1E7", "#FFFDF8", "#1F3A5F", "#B4552D", "#1A1A1A")
+                    .clock(DesktopThemeSpec.ClockStyle.TYPO_DELICATE, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.FROSTED_CLEAN)
+                    .layout(DesktopThemeSpec.WidgetLayout.TOP_BAR_CLUSTER)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.WEATHER, DesktopThemeSpec.Widget.CALENDAR, DesktopThemeSpec.Widget.NOTES)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.THIN_LINE)
+                    .motion(DesktopThemeSpec.Motion.CALM)
+                    .scene(DesktopThemeSpec.Scene.PAPER_DESK, 27341)
+                    .fonts("serif", "serif")
+                    .description("""
+                    A printed page left on a desk: cream paper, ink blue, one rust rule, and the day's weather and calendar set like a newspaper column. The only light theme of this batch.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(274, "Tram Line", "خط الترام")
+                    .category(DesktopThemeSpec.Category.OTHER)
+                    .palette("#1B3B5F", "#26507A", "#FFD24A", "#9FE0EF", "#F7FBFF")
+                    .clock(DesktopThemeSpec.ClockStyle.FLIGHT_STATUS, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.TRANSIT_STRIP)
+                    .layout(DesktopThemeSpec.WidgetLayout.BOTTOM_STRIP)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.WEATHER, DesktopThemeSpec.Widget.NETWORK, DesktopThemeSpec.Widget.TASKS)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.COASTAL_WAVE)
+                    .motion(DesktopThemeSpec.Motion.QUICK)
+                    .scene(DesktopThemeSpec.Scene.RAILWAY_PLATFORM, 27443)
+                    .fonts("sans", "mono")
+                    .description("""
+                    A platform board at night: navy and signal yellow, a departure-board clock, and the cards lined up like the next three services.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(275, "Kiln", "الفرن")
+                    .category(DesktopThemeSpec.Category.OTHER)
+                    .palette("#1C0F0A", "#2E1A10", "#E2703A", "#F0C987", "#FDF3E7")
+                    .clock(DesktopThemeSpec.ClockStyle.PRESSURE_GAUGE, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.WOODEN_COMPACT)
+                    .layout(DesktopThemeSpec.WidgetLayout.ASYMMETRIC)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.TEMPERATURE, DesktopThemeSpec.Widget.CPU, DesktopThemeSpec.Widget.MEDIA)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.AMBER_WAVE)
+                    .motion(DesktopThemeSpec.Motion.STANDARD)
+                    .scene(DesktopThemeSpec.Scene.EMBERFALL, 27547)
+                    .fonts("serif", "sans")
+                    .description("""
+                    A pottery kiln at the end of a firing: clay browns, ember orange, a gauge for a clock, and the temperature card sitting where you can see it from across the room.
+                    """)
                     .build()
     );
 }

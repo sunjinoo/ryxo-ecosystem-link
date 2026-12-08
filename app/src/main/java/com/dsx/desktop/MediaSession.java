@@ -92,7 +92,7 @@ public final class MediaSession {
     // ------------------------------------------------------------------ Linux / MPRIS
 
     private Now linuxSnapshot() {
-        if (!has("gdbus")) return Now.none("gdbus is not installed, so MPRIS sessions cannot be read on this machine.");
+        if (!has("gdbus")) return Now.none("Media controls are unavailable here: the system tool that reports what is playing is not installed.");
         String names = run(List.of("gdbus", "call", "--session", "--dest", BUS, "--object-path", "/org/freedesktop/DBus",
                 "--method", "org.freedesktop.DBus.ListNames"), 4000);
         if (names == null) {
@@ -105,7 +105,7 @@ public final class MediaSession {
             if (!name.equals("players") && !players.contains(name)) players.add(name);
         }
         if (players.isEmpty()) {
-            return Now.none("No media session is active. Open a player that supports MPRIS and its track appears here.");
+            return Now.none("Nothing is playing. Start a track and it appears here.");
         }
         String player = players.contains(currentPlayer) ? currentPlayer : players.get(0);
         currentPlayer = player;
@@ -168,7 +168,7 @@ public final class MediaSession {
         String out = run(List.of("powershell", "-NoProfile", "-NonInteractive", "-Command", PS_SESSION), 8000);
         if (out == null) return Now.none("The system media session did not answer.");
         if (out.trim().equals("none")) {
-            return Now.none("No media session is active. Play something and its track appears here.");
+            return Now.none("Nothing is playing. Start a track and it appears here.");
         }
         String player = line(out, "player=");
         String title = line(out, "title=");
@@ -208,7 +208,7 @@ public final class MediaSession {
             if (apps.contains(candidate)) { player = candidate; break; }
         }
         if (player == null) {
-            return Now.none("No media session is active. Open Spotify or Music and its track appears here.");
+            return Now.none("Nothing is playing. Start a track in Spotify or Music and it appears here.");
         }
         currentPlayer = player;
         String state = run(List.of("osascript", "-e",

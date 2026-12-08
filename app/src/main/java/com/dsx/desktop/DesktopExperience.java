@@ -89,7 +89,7 @@ public final class DesktopExperience extends StackPane {
     private SpectrumView spectrum;
     private ScheduledExecutorService worker;
     private volatile Snapshot latest;
-    private volatile MediaSession.Now now = MediaSession.Now.none("The media session has not been read yet.");
+    private volatile MediaSession.Now now = MediaSession.Now.none("Nothing is playing yet.");
     private volatile double[] bands;
 
     public DesktopExperience(AppContext ctx, Shell shell) {
