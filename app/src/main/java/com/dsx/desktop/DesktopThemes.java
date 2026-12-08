@@ -3917,6 +3917,81 @@ public final class DesktopThemes {
                     .description("""
                     Stage-front energy on a working desk: a holographic sphere clock, the media card on top where a streamer watches it, and particles that move fast because the room does. Everything else stays legible.
                     """)
+                    .build(),
+            DesktopThemeSpec.builder(261, "Cipher Room", "\u063a\u0631\u0641\u0629 \u0627\u0644\u062a\u0634\u0641\u064a\u0631")
+                    .category(DesktopThemeSpec.Category.TECHNICAL)
+                    .palette("#123A34", "#1E5A50", "#A7F3D0", "#FDE68A", "#F0FDFA")
+                    .clock(DesktopThemeSpec.ClockStyle.PHANTOM_THIN, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.SUBTLE_FLOAT)
+                    .layout(DesktopThemeSpec.WidgetLayout.RING_AROUND_CLOCK)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.CPU, DesktopThemeSpec.Widget.RAM, DesktopThemeSpec.Widget.NETWORK)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.CRYSTAL_STRUCTURE)
+                    .motion(DesktopThemeSpec.Motion.CALM)
+                    .scene(DesktopThemeSpec.Scene.METAL_BRUSHED, 26107)
+                    .fonts("mono", "sans")
+                    .description("""
+                    Quiet cryptography: brushed metal under teal light, the counters ringed around a thin clock, and nothing shouting. A room where the work is reading, not watching.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(262, "Byte Kitchen", "\u0645\u0637\u0628\u062e \u0627\u0644\u0628\u0627\u064a\u062a")
+                    .category(DesktopThemeSpec.Category.TECHNICAL)
+                    .palette("#14100C", "#241C15", "#F59E0B", "#84CC16", "#FFF8ED")
+                    .clock(DesktopThemeSpec.ClockStyle.NORDIC_SIMPLE, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.PRODUCTIVITY_COMPACT)
+                    .layout(DesktopThemeSpec.WidgetLayout.CORNER_CLUSTER)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.TASKS, DesktopThemeSpec.Widget.NOTES, DesktopThemeSpec.Widget.CPU, DesktopThemeSpec.Widget.STORAGE)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.WARM_PULSE)
+                    .motion(DesktopThemeSpec.Motion.STANDARD)
+                    .scene(DesktopThemeSpec.Scene.GRID_FLOOR, 26211)
+                    .fonts("sans", "mono")
+                    .description("""
+                    A working kitchen rather than a lab: warm grey and amber, tasks and notes where the hands are, and a grid floor that keeps the eye level. Built for small builds done often.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(263, "Satellite Uplink", "\u0648\u0635\u0644\u0629 \u0627\u0644\u0642\u0645\u0631 \u0627\u0644\u0635\u0646\u0627\u0639\u064a")
+                    .category(DesktopThemeSpec.Category.TECHNICAL)
+                    .palette("#030A16", "#0A1730", "#60A5FA", "#F472B6", "#EFF6FF")
+                    .clock(DesktopThemeSpec.ClockStyle.FLIGHT_STATUS, "HH:mm:ss")
+                    .dock(DesktopThemeSpec.DockStyle.TRANSIT_STRIP)
+                    .layout(DesktopThemeSpec.WidgetLayout.LEFT_COLUMN)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.NETWORK, DesktopThemeSpec.Widget.CPU, DesktopThemeSpec.Widget.RAM, DesktopThemeSpec.Widget.TEMPERATURE)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.SPATIAL_WAVE)
+                    .motion(DesktopThemeSpec.Motion.QUICK)
+                    .scene(DesktopThemeSpec.Scene.SPECTRUM_WAVE, 26313)
+                    .fonts("mono", "sans")
+                    .description("""
+                    For a link that has to hold: deep blue with a spectrum behind it, the network card first in the column, and a status-strip clock with seconds, because a dropped uplink is measured in seconds.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(264, "Radio Booth", "\u0643\u0634\u0643 \u0627\u0644\u0625\u0630\u0627\u0639\u0629")
+                    .category(DesktopThemeSpec.Category.OTHER)
+                    .palette("#140609", "#2A0D14", "#FB7185", "#FCD34D", "#FFF1F2")
+                    .clock(DesktopThemeSpec.ClockStyle.THIN_ATMOSPHERIC, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.DARK_METAL_GOLD)
+                    .layout(DesktopThemeSpec.WidgetLayout.CORNER_CLUSTER)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.MEDIA, DesktopThemeSpec.Widget.NETWORK, DesktopThemeSpec.Widget.CPU)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.HI_FI_BARS)
+                    .motion(DesktopThemeSpec.Motion.STANDARD)
+                    .scene(DesktopThemeSpec.Scene.STUDIO_DARK, 26417)
+                    .fonts("sans", "sans")
+                    .description("""
+                    A late broadcast from a small room: burgundy and rose light, the media card in reach, and a thin clock that does not compete with the meters.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(265, "Encore", "\u0639\u0648\u062f\u0629 \u0627\u0644\u0645\u0633\u0631\u062d")
+                    .category(DesktopThemeSpec.Category.OTHER)
+                    .palette("#0B0803", "#1F1608", "#FBBF24", "#FDE68A", "#FFFBEB")
+                    .clock(DesktopThemeSpec.ClockStyle.ORNATE_CELESTIAL, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.LUXURY_METAL)
+                    .layout(DesktopThemeSpec.WidgetLayout.EDGE_PANELS)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.MEDIA, DesktopThemeSpec.Widget.CALENDAR, DesktopThemeSpec.Widget.WEATHER)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.LUMINOUS_PARTICLES)
+                    .motion(DesktopThemeSpec.Motion.CALM)
+                    .scene(DesktopThemeSpec.Scene.GLASS_LAYERS, 26519)
+                    .fonts("serif", "sans")
+                    .description("""
+                    The last number of the night: black and gold, an ornate clock, and glass layers that catch the light. Deliberately theatrical, and the only gold theme in the set.
+                    """)
                     .build()
     );
 }
