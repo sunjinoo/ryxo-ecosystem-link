@@ -61,6 +61,50 @@ public final class AppSkins {
                 "Segoe UI", "Segoe UI Semibold", 12.5, 20, 8, 0.12, 12,
                 ".dsx-card, .card { -fx-padding: 12; }\n"
                 + ".metric-note { -fx-font-size: 11px; }\n"));
+
+        ALL.add(new AppSkin("paper-ink", "Paper & Ink", "ورق وحبر",
+                "Warm paper, serif headings, ink-black text: reads like a printed page, not a dashboard.",
+                false, "#f6f2e9", "#efe9dc", "#fffdf7", "#f3eee2", "#d8cfbc",
+                "#1d1a14", "#6b6355", "#8a3b2a", "#2f6b4f",
+                "Georgia", "Georgia", 13.5, 22, 3, 0.0, 16,
+                ".card, .dsx-card, .hero { -fx-effect: none; }\n"));
+
+        ALL.add(new AppSkin("solar-flare", "Solar Flare", "وهج الشمس",
+                "Warm dark: burnt-amber light on deep brown-black, generous rounding, strong glow.",
+                true, "#14100c", "#1a1510", "#211a13", "#2a2118", "#463726",
+                "#f6ead8", "#b8a48c", "#ff9a3c", "#ffd166",
+                "Segoe UI", "Segoe UI Semibold", 13, 23, 14, 0.4, 16,
+                ".dsx-card, .card { -fx-border-color: rgba(255,154,60,0.22); }\n"));
+
+        ALL.add(new AppSkin("ocean-depth", "Ocean Depth", "عمق المحيط",
+                "Deep water: layered teal surfaces, soft aqua accent, wide corners, low contrast.",
+                true, "#071318", "#0a1a20", "#0d2229", "#123039", "#1d4550",
+                "#dff5f7", "#8fb3ba", "#22c1c3", "#4d8dff",
+                "Segoe UI", "Segoe UI Light", 13, 22, 18, 0.22, 18,
+                ".dsx-card, .card { -fx-background-color: rgba(13,34,41,0.9); }\n"));
+
+        ALL.add(new AppSkin("mono-print", "Mono Print", "طباعة أحادية",
+                "Light and technical: near-white grey, monospaced everything, no rounding, no glow.",
+                false, "#f4f5f6", "#eceef0", "#ffffff", "#f0f2f4", "#cfd4d9",
+                "#101214", "#57606a", "#111418", "#57606a",
+                "Monospaced", "Monospaced", 12.5, 20, 0, 0.0, 12,
+                ".card, .dsx-card, .hero { -fx-effect: none; -fx-border-width: 1; }\n"
+                + ".chip, .ghost-button, .nav-btn { -fx-background-radius: 0; -fx-border-radius: 0; }\n"));
+
+        ALL.add(new AppSkin("carbon", "Carbon", "كربون",
+                "Graphite and red: dense panels, sharp corners, a single hot accent for alerts.",
+                true, "#0d0f10", "#111416", "#161a1d", "#1d2226", "#2e353a",
+                "#e6e9ec", "#8b949c", "#ff3b30", "#ff8a3d",
+                "Segoe UI", "Segoe UI Black", 12.5, 21, 2, 0.15, 12,
+                ".dsx-card, .card { -fx-border-width: 1; -fx-border-color: rgba(255,59,48,0.18); }\n"));
+
+        ALL.add(new AppSkin("bloom", "Bloom", "زهر",
+                "Soft light violet and rose, very round corners, gentle surfaces for long reading.",
+                false, "#faf7fd", "#f2ecfa", "#ffffff", "#f6f0fd", "#ded2ef",
+                "#221a2e", "#6b5f7d", "#8a4fff", "#ff5fa2",
+                "Segoe UI", "Segoe UI Semibold", 13.5, 23, 20, 0.0, 18,
+                ".card, .dsx-card, .hero { -fx-effect: none; }\n"));
+
     }
 
     private AppSkins() { }

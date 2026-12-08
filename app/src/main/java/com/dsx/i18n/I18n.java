@@ -32,7 +32,7 @@ public final class I18n {
      * this list: adding a sixth language is a data change here and in the translation table, not a code change
      * anywhere else. Arabic is the reference language for right-to-left layout.
      */
-    public static final List<String> SHIPPED = List.of("ar", "en", "fr", "es", "de");
+    public static final List<String> SHIPPED = List.of("ar", "en", "es", "fr", "de", "ja", "zh-CN");
 
     private static final Map<String, Lang> LANGS = new LinkedHashMap<>();
     private static final List<Consumer<Lang>> listeners = new CopyOnWriteArrayList<>();
@@ -265,12 +265,106 @@ public final class I18n {
 
 
 
+    private static Map<String, String> ja() {
+        Map<String, String> m = new LinkedHashMap<>();
+        m.put("nav.main", "メイン");
+        m.put("nav.system", "システム");
+        m.put("nav.info", "情報");
+        m.put("nav.dashboard", "ダッシュボード");
+        m.put("nav.themes", "テーマエンジン");
+        m.put("nav.studio", "ビジュアルスタジオ");
+        m.put("nav.desktop", "デスクトップ");
+        m.put("nav.gaming", "ゲームモード");
+        m.put("nav.automation", "自動化");
+        m.put("nav.clipboard", "クリップボード");
+        m.put("nav.launcher", "ランチャー");
+        m.put("nav.profiles", "プロファイル");
+        m.put("nav.plugins", "プラグイン");
+        m.put("nav.assistant", "AIアシスタント");
+        m.put("nav.systeminfo", "システム情報");
+        m.put("nav.settings", "設定");
+        m.put("nav.about", "このアプリについて");
+        m.put("action.apply", "適用");
+        m.put("action.edit", "編集");
+        m.put("action.save", "保存");
+        m.put("action.send", "送信");
+        m.put("action.close", "閉じる");
+        m.put("action.refresh", "更新");
+        m.put("action.showMore", "もっと見る");
+        m.put("action.changeTheme", "テーマを変更");
+        m.put("app.edition", "インフィニティ エディション");
+        m.put("page.dashboard.title", "システムダッシュボード");
+        m.put("page.themes.title", "テーマエンジン");
+        m.put("page.studio.title", "ビジュアルスタジオ");
+        m.put("page.desktop.title", "デスクトップのカスタマイズ");
+        m.put("page.gaming.title", "ゲームモード");
+        m.put("page.automation.title", "自動化とプロファイル");
+        m.put("page.profiles.title", "プロファイル");
+        m.put("page.plugins.title", "プラグイン");
+        m.put("page.assistant.title", "AIアシスタント");
+        m.put("page.clipboard.title", "クリップボードセンター");
+        m.put("page.launcher.title", "ランチャー");
+        m.put("page.system.title", "システム情報");
+        m.put("page.settings.title", "設定");
+        m.put("page.about.title", "このアプリについて");
+        m.put("settings.language", "言語");
+        return m;
+    }
+
+    private static Map<String, String> zh() {
+        Map<String, String> m = new LinkedHashMap<>();
+        m.put("nav.main", "主要");
+        m.put("nav.system", "系统");
+        m.put("nav.info", "信息");
+        m.put("nav.dashboard", "仪表板");
+        m.put("nav.themes", "主题引擎");
+        m.put("nav.studio", "视觉工作室");
+        m.put("nav.desktop", "桌面");
+        m.put("nav.gaming", "游戏模式");
+        m.put("nav.automation", "自动化");
+        m.put("nav.clipboard", "剪贴板");
+        m.put("nav.launcher", "启动器");
+        m.put("nav.profiles", "配置文件");
+        m.put("nav.plugins", "插件");
+        m.put("nav.assistant", "AI 助手");
+        m.put("nav.systeminfo", "系统信息");
+        m.put("nav.settings", "设置");
+        m.put("nav.about", "关于");
+        m.put("action.apply", "应用");
+        m.put("action.edit", "编辑");
+        m.put("action.save", "保存");
+        m.put("action.send", "发送");
+        m.put("action.close", "关闭");
+        m.put("action.refresh", "刷新");
+        m.put("action.showMore", "显示更多");
+        m.put("action.changeTheme", "更换主题");
+        m.put("app.edition", "无限版");
+        m.put("page.dashboard.title", "系统仪表板");
+        m.put("page.themes.title", "主题引擎");
+        m.put("page.studio.title", "视觉工作室");
+        m.put("page.desktop.title", "桌面自定义");
+        m.put("page.gaming.title", "游戏模式");
+        m.put("page.automation.title", "自动化与配置文件");
+        m.put("page.profiles.title", "配置文件");
+        m.put("page.plugins.title", "插件");
+        m.put("page.assistant.title", "AI 助手");
+        m.put("page.clipboard.title", "剪贴板中心");
+        m.put("page.launcher.title", "启动器");
+        m.put("page.system.title", "系统信息");
+        m.put("page.settings.title", "设置");
+        m.put("page.about.title", "关于");
+        m.put("settings.language", "语言");
+        return m;
+    }
+
     static {
         LANGS.put("en", new Lang("en", "English", false, en()));
         LANGS.put("ar", new Lang("ar", "العربية", true, ar()));
         LANGS.put("fr", new Lang("fr", "Français", false, fr()));
         LANGS.put("de", new Lang("de", "Deutsch", false, de()));
         LANGS.put("es", new Lang("es", "Español", false, es()));
+        LANGS.put("ja", new Lang("ja", "日本語", false, ja()));
+        LANGS.put("zh-CN", new Lang("zh-CN", "简体中文", false, zh()));
     }
 
     private I18n() { }

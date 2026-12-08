@@ -51,7 +51,10 @@ public final class ThemeEngine {
             ".topbar", ".brand-title", ".brand-sub", ".chip", ".section-title", ".section-sub",
             ".metric-value", ".metric-note", ".metric-small", ".dsx-card", ".card", ".card-title",
             ".hero", ".hero-glow", ".ghost-button", ".page-surface", ".notice-bar", ".notice-text",
-            ".dsx-accent-bar", ".eyebrow");
+            ".dsx-accent-bar", ".eyebrow", ".badge", ".button", ".toggle-button", ".text-field",
+            ".text-area", ".password-field", ".combo-box", ".choice-box", ".check-box", ".radio-button",
+            ".slider", ".scroll-bar", ".list-view", ".separator", ".tab-pane", ".spinner", ".tooltip",
+            ".menu-item", ".context-menu", ".label", ".scroll-pane", ".viewport", ".scroll-bar");
 
     /** Drops every rule whose selectors are all interface selectors, and keeps the rest untouched. */
     public static String withoutInterfaceChrome(String css) {
@@ -68,7 +71,9 @@ public final class ThemeEngine {
             int comment = head.lastIndexOf("*/");
             if (comment >= 0) selectors = head.substring(comment + 2);
             String body = css.substring(brace, close + 1);
-            boolean allInterface = true;
+            // a rule can list several selectors: the interface ones are removed one by one and the rule keeps
+            // the rest, so a mixed list cannot smuggle .nav-btn in beside .button
+            StringBuilder keptSelectors = new StringBuilder();
             for (String sel : selectors.split(",")) {
                 String t = sel.trim();
                 if (t.isEmpty()) continue;
@@ -77,10 +82,16 @@ public final class ThemeEngine {
                     if (t.equals(known) || t.startsWith(known + " ") || t.startsWith(known + ":")
                             || t.startsWith(known + ".") || t.startsWith(known + ">")) { isInterface = true; break; }
                 }
-                if (!isInterface) { allInterface = false; break; }
+                if (isInterface) continue;
+                if (keptSelectors.length() > 0) keptSelectors.append(", ");
+                keptSelectors.append(t);
             }
-            if (!allInterface) out.append(head).append(body);
-            else if (comment >= 0) out.append(head, 0, comment);   // keep the comment above a dropped rule
+            if (keptSelectors.length() > 0) {
+                if (comment >= 0) out.append(head, 0, comment + 2);
+                out.append(keptSelectors).append(' ').append(body);
+            } else if (comment >= 0) {
+                out.append(head, 0, comment);   // keep the comment above a dropped rule
+            }
             i = close + 1;
         }
         return out.toString();

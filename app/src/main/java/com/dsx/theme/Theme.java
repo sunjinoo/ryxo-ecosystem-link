@@ -98,7 +98,9 @@ public final class Theme {
             case "taskbar": return ".nav-rail";
             case "icon-shapes": return ".chip";
             case "folders": return ".folder-tile";
-            case "desktop-area": return ".scroll-pane > .viewport";
+            // no desktop canvas of our own yet: the OS desktop is styled by its wallpaper, and a scroll-pane
+            // viewport is every page in the application, not a desktop surface. Refused rather than leaked.
+            case "desktop-area": return null;
             case "clock": return ".topbar";
             case "window-frame": return ".card";
             default: return null;   // files, open-apps, lock-screen: no such surface in this application yet

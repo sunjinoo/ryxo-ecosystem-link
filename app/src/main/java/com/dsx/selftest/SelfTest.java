@@ -550,7 +550,10 @@ public final class SelfTest {
         check("a desktop theme cannot restyle the navigation", !kept.contains(".nav-rail"));
         check("a desktop theme cannot restyle a chip", !kept.contains(".chip"));
         check("a desktop theme keeps the desktop folders", kept.contains(".folder-tile"));
-        check("a desktop theme keeps the desktop area", kept.contains(".scroll-pane > .viewport"));
+        check("a page viewport is not a desktop surface and is not styleable by a theme",
+                !kept.contains(".scroll-pane > .viewport"));
+        check("this build reports that it has no desktop canvas instead of styling a page",
+                com.dsx.theme.Theme.selectorFor("desktop-area") == null);
 
         com.dsx.theme.ThemeEngine engine = new com.dsx.theme.ThemeEngine();
         engine.apply(com.dsx.theme.Themes.byId("stealth-black"));
@@ -566,6 +569,39 @@ public final class SelfTest {
         engine.applyComponent(folders);
         check("the stylesheet the engine applies still styles the desktop",
                 engine.lastCss() != null && engine.lastCss().contains("folder-tile"));
+
+        // ---- isolation, both directions
+        java.util.Set<String> themeSelectors = selectorsOf(engine.lastCss());
+        for (com.dsx.appskin.AppSkin sk : com.dsx.appskin.AppSkins.all()) {
+            java.util.Set<String> skinSelectors = selectorsOf(sk.toCss());
+            java.util.Set<String> overlap = new java.util.HashSet<>(themeSelectors);
+            overlap.retainAll(skinSelectors);
+            check("no selector is shared by the theme output and the " + sk.id + " skin " + overlap, overlap.isEmpty());
+        }
+        java.util.Set<String> skinAll = selectorsOf(com.dsx.appskin.AppSkins.byId("obsidian").toCss());
+        check("an application skin cannot style the desktop folders", !skinAll.contains(".folder-tile"));
+        check("an application skin cannot style a desktop widget", !skinAll.contains(".widget"));
+        check("an application skin cannot style a desktop surface", !skinAll.contains(".desktop-surface"));
+        check("a theme output carries no application page selectors",
+                !themeSelectors.contains(".page-surface") && !themeSelectors.contains(".scroll-pane > .viewport"));
+    }
+
+    /** Every selector in a stylesheet, normalised, so two sheets can be compared without reading them by eye. */
+    private static java.util.Set<String> selectorsOf(String css) {
+        java.util.Set<String> out = new java.util.LinkedHashSet<>();
+        if (css == null) return out;
+        for (String block : css.split("}")) {
+            int brace = block.indexOf('{');
+            if (brace < 0) continue;
+            String head = block.substring(0, brace);
+            int comment = head.lastIndexOf("*/");
+            if (comment >= 0) head = head.substring(comment + 2);
+            for (String sel : head.split(",")) {
+                String t = sel.trim();
+                if (!t.isEmpty()) out.add(t);
+            }
+        }
+        return out;
     }
 
     private static void check(String what, boolean ok) {

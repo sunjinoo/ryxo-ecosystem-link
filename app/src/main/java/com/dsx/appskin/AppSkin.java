@@ -66,9 +66,10 @@ public final class AppSkin {
         b.append("  -fx-background-color: ").append(bg).append(";\n");
         b.append("  -fx-text-fill: ").append(text).append(";\n");
         b.append("}\n");
-        b.append(".page-surface, .scroll-pane, .scroll-pane > .viewport { -fx-background-color: ")
-                .append(bgAlt).append("; }\n");
-        b.append(".scroll-pane { -fx-background: ").append(bgAlt).append("; }\n");
+        // the page surface is the application's own background; scroll panes stay transparent so no page
+        // carries a background of its own and the desktop theme has nothing here to reach
+        b.append(".page-surface { -fx-background-color: ").append(bgAlt).append("; }\n");
+        b.append(".scroll-pane, .scroll-pane > .viewport { -fx-background-color: transparent; -fx-background: transparent; }\n");
         b.append(".label { -fx-text-fill: ").append(text).append("; }\n");
         // the hero panel is drawn by the theme as a gradient; the skin owns it inside the window so a dark
         // desktop theme cannot leave dark text on a dark panel in a light skin

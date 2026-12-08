@@ -176,6 +176,20 @@ public final class DashboardView implements View {
         return c;
     }
 
+    /** Sizes the metric cards to the width available, so no skin's typography can leave an empty column. */
+    private void fitCards() {
+        double w = grid.getWidth();
+        if (w <= 0) return;
+        int cols = w >= 1000 ? 3 : (w >= 700 ? 2 : 1);
+        double cw = Math.floor((w - 14.0 * (cols - 1)) / cols);
+        for (javafx.scene.Node n : grid.getChildren()) {
+            if (n instanceof javafx.scene.layout.Region r) {
+                r.setPrefWidth(cw);
+                r.setMinWidth(Math.min(cw, 240));
+            }
+        }
+    }
+
     private void buildGrid() {
         grid.getChildren().clear();
         Map<String, Node> cards = new LinkedHashMap<>();
@@ -195,6 +209,11 @@ public final class DashboardView implements View {
             if (hidden.contains(k)) continue;
             grid.getChildren().add(cards.get(k));
         }
+        // the cards fill the width they are given: three across when there is room, two when there is not.
+        // A fixed card width left a bare gutter on the right as soon as a skin's typography widened the rail.
+        grid.widthProperty().addListener((o, a, b) -> fitCards());
+        fitCards();
+
         Theme t = ctx.themeEngine.paint();
         cpuSpark.setLineColor(Color.web(t.accent));
         ramSpark.setLineColor(Color.web(t.accent2));
