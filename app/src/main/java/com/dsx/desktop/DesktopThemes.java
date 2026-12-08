@@ -3842,6 +3842,81 @@ public final class DesktopThemes {
                     .description("""
                     Stage light rather than desk light: a vertical billboard clock, the media widget orbiting the centre, and a spectrum that reads the room. For streaming and for a screen that is watched rather than worked on.
                     """)
+                    .build(),
+            DesktopThemeSpec.builder(256, "Debug Den", "\u0648\u0643\u0631 \u0627\u0644\u062a\u0646\u0642\u064a\u062d")
+                    .category(DesktopThemeSpec.Category.TECHNICAL)
+                    .palette("#0C0507", "#1B0A0F", "#F87171", "#FBBF24", "#FFF1F2")
+                    .clock(DesktopThemeSpec.ClockStyle.SEGMENTED_ELECTRONIC, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.NARROW_ELECTRONIC)
+                    .layout(DesktopThemeSpec.WidgetLayout.DASHBOARD_SPLIT)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.CPU, DesktopThemeSpec.Widget.RAM, DesktopThemeSpec.Widget.TASKS, DesktopThemeSpec.Widget.NOTES)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.CIRCUIT_SPECTRUM)
+                    .motion(DesktopThemeSpec.Motion.QUICK)
+                    .scene(DesktopThemeSpec.Scene.CIRCUIT_TRACES, 25617)
+                    .fonts("mono", "mono")
+                    .description("""
+                    A room for hunting a bug at night: red trace light, a split dashboard so the counters and the notes sit apart, and a segmented clock that reads like a register dump rather than a dial.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(257, "Firmware Bench", "\u0637\u0627\u0648\u0644\u0629 \u0627\u0644\u062a\u062d\u0643\u0645")
+                    .category(DesktopThemeSpec.Category.TECHNICAL)
+                    .palette("#0A0C0E", "#171C21", "#94A3B8", "#38BDF8", "#F1F5F9")
+                    .clock(DesktopThemeSpec.ClockStyle.SEGMENTED_INDUSTRIAL, "HH:mm:ss")
+                    .dock(DesktopThemeSpec.DockStyle.OPERATIONS_COMPACT)
+                    .layout(DesktopThemeSpec.WidgetLayout.EDGE_PANELS)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.CPU, DesktopThemeSpec.Widget.STORAGE, DesktopThemeSpec.Widget.TEMPERATURE)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.MECHANICAL_BARS)
+                    .motion(DesktopThemeSpec.Motion.STATIC)
+                    .scene(DesktopThemeSpec.Scene.TELEMETRY_WALL, 25741)
+                    .fonts("mono", "sans")
+                    .description("""
+                    Steel, no animation, everything in its place: an edge-to-edge instrument wall for someone flashing boards, with the seconds visible because a flash takes time and nothing here moves for decoration.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(258, "Stack Trace", "\u0623\u062b\u0631 \u0627\u0644\u0645\u0643\u062f\u0633")
+                    .category(DesktopThemeSpec.Category.TECHNICAL)
+                    .palette("#4B3A6E", "#6B5590", "#F5F3FF", "#FDE68A", "#2A1B4A")
+                    .clock(DesktopThemeSpec.ClockStyle.PIXEL_DIGITAL, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.TECHNICAL_COMPACT)
+                    .layout(DesktopThemeSpec.WidgetLayout.GRID_PANELS)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.CPU, DesktopThemeSpec.Widget.NETWORK, DesktopThemeSpec.Widget.CALENDAR)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.PIXEL_BARS)
+                    .motion(DesktopThemeSpec.Motion.CALM)
+                    .scene(DesktopThemeSpec.Scene.SCHEMATIC, 25867)
+                    .fonts("mono", "mono")
+                    .description("""
+                    A grid of panels over a schematic, violet on near-black, with a pixel clock: the desktop of someone who reads a stack from the bottom up and wants every panel in the same place each time.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(259, "Mixtape Room", "\u063a\u0631\u0641\u0629 \u0627\u0644\u0634\u0631\u064a\u0637")
+                    .category(DesktopThemeSpec.Category.OTHER)
+                    .palette("#F2E8D8", "#E4D3BA", "#B45309", "#7C2D12", "#2A1C12")
+                    .clock(DesktopThemeSpec.ClockStyle.ANALOG_SERIF, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.WOODEN_COMPACT)
+                    .layout(DesktopThemeSpec.WidgetLayout.ASYMMETRIC)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.MEDIA, DesktopThemeSpec.Widget.NOTES, DesktopThemeSpec.Widget.WEATHER)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.WARM_PULSE)
+                    .motion(DesktopThemeSpec.Motion.STANDARD)
+                    .scene(DesktopThemeSpec.Scene.PAPER_DESK, 25907)
+                    .fonts("serif", "serif")
+                    .description("""
+                    A light desk for the evening: paper and warm cream, a serif analogue clock, and the media card given the corner. Deliberately the one bright theme in the music set, so the set is not eight dark rooms.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(260, "Live Set", "\u0639\u0631\u0636 \u0645\u0628\u0627\u0634\u0631")
+                    .category(DesktopThemeSpec.Category.OTHER)
+                    .palette("#050A18", "#0D1730", "#22D3EE", "#F472B6", "#ECFEFF")
+                    .clock(DesktopThemeSpec.ClockStyle.SPHERE_HOLO, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.GLASS_REFLECTIVE)
+                    .layout(DesktopThemeSpec.WidgetLayout.TOP_BAR_CLUSTER)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.MEDIA, DesktopThemeSpec.Widget.NETWORK, DesktopThemeSpec.Widget.CPU)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.LUMINOUS_PARTICLES)
+                    .motion(DesktopThemeSpec.Motion.QUICK)
+                    .scene(DesktopThemeSpec.Scene.IDOL_STAGE, 26019)
+                    .fonts("sans", "sans")
+                    .description("""
+                    Stage-front energy on a working desk: a holographic sphere clock, the media card on top where a streamer watches it, and particles that move fast because the room does. Everything else stays legible.
+                    """)
                     .build()
     );
 }
