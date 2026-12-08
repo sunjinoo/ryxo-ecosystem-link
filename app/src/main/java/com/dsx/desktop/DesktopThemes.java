@@ -1511,6 +1511,306 @@ public final class DesktopThemes {
                     .description("""
                     Build a deep layered glass environment with floating panels and subtle depth transitions. Use black, blue, and violet. Include system monitoring, clock, calendar, and customizable widget positioning.
                     """)
+                    .build(),
+            DesktopThemeSpec.builder(101, "Focus Station", "محطة التركيز")
+                    .category(DesktopThemeSpec.Category.PRODUCTIVITY)
+                    .palette("#0D1626", "#182740", "#5B8DB8", "#93A7BD", "#EEF3F8")
+                    .clock(DesktopThemeSpec.ClockStyle.MONO_MINIMAL, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.MINIMAL_LINE)
+                    .layout(DesktopThemeSpec.WidgetLayout.DASHBOARD_SPLIT)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.TASKS, DesktopThemeSpec.Widget.CALENDAR, DesktopThemeSpec.Widget.CPU)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.THIN_LINE)
+                    .motion(DesktopThemeSpec.Motion.CALM)
+                    .scene(DesktopThemeSpec.Scene.MINIMAL_PLAIN, 10101)
+                    .fonts("sans", "sans")
+                    .description("""
+                    Create a distraction-controlled workspace with a large clock, task list, calendar, and focus timer. Use a calm navy and gray palette. Organize widgets into a clear daily workflow and allow unnecessary panels to be hidden quickly.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(102, "Deep Work", "العمل العميق")
+                    .category(DesktopThemeSpec.Category.PRODUCTIVITY)
+                    .palette("#121316", "#1C1E22", "#8A8F98", "#C7CBD1", "#E9EBEE")
+                    .clock(DesktopThemeSpec.ClockStyle.PHANTOM_THIN, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.NEARLY_INVISIBLE)
+                    .layout(DesktopThemeSpec.WidgetLayout.CENTER_ORBIT)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.TASKS)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.THIN_LINE)
+                    .motion(DesktopThemeSpec.Motion.STATIC)
+                    .scene(DesktopThemeSpec.Scene.MINIMAL_HORIZON, 10202)
+                    .fonts("sans", "sans")
+                    .description("""
+                    Design a minimal environment for uninterrupted work. Use a dark neutral background, a prominent focus timer, and a compact task panel. Keep notifications and decorative elements out of the main visual area.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(103, "Daily Command", "القيادة اليومية")
+                    .category(DesktopThemeSpec.Category.PRODUCTIVITY)
+                    .palette("#141A22", "#1F2833", "#4F9BD9", "#E0A44A", "#F0F4F8")
+                    .clock(DesktopThemeSpec.ClockStyle.TYPO_PRECISE, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.PRODUCTIVITY_COMPACT)
+                    .layout(DesktopThemeSpec.WidgetLayout.TWO_PANEL)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.CALENDAR, DesktopThemeSpec.Widget.TASKS, DesktopThemeSpec.Widget.WEATHER)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.THIN_LINE)
+                    .motion(DesktopThemeSpec.Motion.CALM)
+                    .scene(DesktopThemeSpec.Scene.GEOMETRIC_PANELS, 10303)
+                    .fonts("sans", "sans")
+                    .description("""
+                    Build a daily productivity dashboard with calendar, priorities, reminders, weather, and time. Use clean cards with clear hierarchy and a balanced two-column layout.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(104, "Task Flow", "تدفق المهام")
+                    .category(DesktopThemeSpec.Category.PRODUCTIVITY)
+                    .palette("#E9EDF2", "#F7F9FB", "#3B7DD8", "#9FB4C9", "#1F2833")
+                    .clock(DesktopThemeSpec.ClockStyle.ROUNDED_SOFT, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.FROSTED_CLEAN)
+                    .layout(DesktopThemeSpec.WidgetLayout.GRID_PANELS)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.TASKS, DesktopThemeSpec.Widget.CALENDAR, DesktopThemeSpec.Widget.CPU)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.THIN_LINE)
+                    .motion(DesktopThemeSpec.Motion.CALM)
+                    .scene(DesktopThemeSpec.Scene.SOFT_SHAPES, 10404)
+                    .fonts("sans", "sans")
+                    .description("""
+                    Create a task-centered desktop with organized task groups, progress indicators, and a calendar. Use blue and soft gray. Ensure task information remains readable and widgets can be rearranged.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(105, "Study Mode", "وضع الدراسة")
+                    .category(DesktopThemeSpec.Category.PRODUCTIVITY)
+                    .palette("#F3EFE3", "#FBF8F0", "#6E8F7C", "#A9BED6", "#2B2A24")
+                    .clock(DesktopThemeSpec.ClockStyle.ANALOG_SERIF, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.SUBTLE_FLOAT)
+                    .layout(DesktopThemeSpec.WidgetLayout.LEFT_COLUMN)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.CALENDAR, DesktopThemeSpec.Widget.TASKS, DesktopThemeSpec.Widget.NOTES)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.PASTEL_CURVES)
+                    .motion(DesktopThemeSpec.Motion.STATIC)
+                    .scene(DesktopThemeSpec.Scene.PAPER_DESK, 10505)
+                    .fonts("serif", "sans")
+                    .description("""
+                    Design a student-focused environment with a timetable, countdown timer, notes shortcut, task list, and calendar. Use soft blue, cream, and muted green. Avoid distracting animations and keep essential study tools accessible.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(106, "Executive Desk", "المكتب التنفيذي")
+                    .category(DesktopThemeSpec.Category.PRODUCTIVITY)
+                    .palette("#14161A", "#1F242C", "#C6A664", "#8C939C", "#F4F1E9")
+                    .clock(DesktopThemeSpec.ClockStyle.IMPERIAL_RING, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.LUXURY_METAL)
+                    .layout(DesktopThemeSpec.WidgetLayout.DASHBOARD_SPLIT)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.CALENDAR, DesktopThemeSpec.Widget.TASKS, DesktopThemeSpec.Widget.CPU, DesktopThemeSpec.Widget.RAM)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.HI_FI_BARS)
+                    .motion(DesktopThemeSpec.Motion.CALM)
+                    .scene(DesktopThemeSpec.Scene.ARCHITECTURE_CONCRETE, 10606)
+                    .fonts("serif", "sans")
+                    .description("""
+                    Build a premium professional workspace with a large clock, schedule, tasks, calendar, and system indicators. Use charcoal, navy, and restrained gold. Keep the layout formal, balanced, and information-rich.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(107, "Creator Workspace", "مساحة المبدع")
+                    .category(DesktopThemeSpec.Category.PRODUCTIVITY)
+                    .palette("#101216", "#1B1E24", "#A855F7", "#22D3EE", "#F2F4F8")
+                    .clock(DesktopThemeSpec.ClockStyle.SEGMENTED_LAYERED, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.DARK_ELECTRIC)
+                    .layout(DesktopThemeSpec.WidgetLayout.ASYMMETRIC)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.MEDIA, DesktopThemeSpec.Widget.TASKS, DesktopThemeSpec.Widget.CPU, DesktopThemeSpec.Widget.RAM, DesktopThemeSpec.Widget.NETWORK)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.STUDIO_SPECTRUM)
+                    .motion(DesktopThemeSpec.Motion.STANDARD)
+                    .scene(DesktopThemeSpec.Scene.STUDIO_DARK, 10707)
+                    .fonts("sans", "mono")
+                    .description("""
+                    Create a flexible workspace for people working with multiple creative applications. Include customizable shortcuts, media controls, task cards, calendar, and system monitoring. Use dark graphite with energetic purple and cyan accents.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(108, "Project Control", "إدارة المشاريع")
+                    .category(DesktopThemeSpec.Category.PRODUCTIVITY)
+                    .palette("#0C1524", "#16233A", "#F97316", "#E5E7EB", "#F3F6FA")
+                    .clock(DesktopThemeSpec.ClockStyle.GRID_STRICT, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.OPERATIONS_COMPACT)
+                    .layout(DesktopThemeSpec.WidgetLayout.GRID_PANELS)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.TASKS, DesktopThemeSpec.Widget.CALENDAR, DesktopThemeSpec.Widget.CPU, DesktopThemeSpec.Widget.NETWORK)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.TELEMETRY_BARS)
+                    .motion(DesktopThemeSpec.Motion.STANDARD)
+                    .scene(DesktopThemeSpec.Scene.GEOMETRIC_LINES, 10808)
+                    .fonts("sans", "sans")
+                    .description("""
+                    Design a project-management-inspired desktop with project cards, deadlines, progress indicators, and a calendar. Use dark blue, white, and orange accents. Allow users to connect supported task sources without inventing project data.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(109, "Time Architect", "مهندس الوقت")
+                    .category(DesktopThemeSpec.Category.PRODUCTIVITY)
+                    .palette("#0A1220", "#131F33", "#60A5FA", "#A5B4CB", "#EDF2F9")
+                    .clock(DesktopThemeSpec.ClockStyle.TIMELINE_DUAL, "HH:mm:ss")
+                    .dock(DesktopThemeSpec.DockStyle.MINIMAL_LINE)
+                    .layout(DesktopThemeSpec.WidgetLayout.RING_AROUND_CLOCK)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.CALENDAR, DesktopThemeSpec.Widget.TASKS)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.CIRCULAR_RINGS)
+                    .motion(DesktopThemeSpec.Motion.CALM)
+                    .scene(DesktopThemeSpec.Scene.GEOMETRIC_RINGS, 10909)
+                    .fonts("mono", "sans")
+                    .description("""
+                    Build a time-management desktop with a prominent clock, multiple countdowns, calendar, and scheduling widgets. Use structured lines and subtle blue lighting. Make time-related information the visual centerpiece.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(110, "Clear Agenda", "جدول واضح")
+                    .category(DesktopThemeSpec.Category.PRODUCTIVITY)
+                    .palette("#FAFBFC", "#FFFFFF", "#7FA6C9", "#C6D3DF", "#1B2530")
+                    .clock(DesktopThemeSpec.ClockStyle.ARCHIVE_PLAIN, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.BRIGHT_TRANSLUCENT)
+                    .layout(DesktopThemeSpec.WidgetLayout.TWO_PANEL)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.CALENDAR, DesktopThemeSpec.Widget.TASKS, DesktopThemeSpec.Widget.WEATHER)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.THIN_LINE)
+                    .motion(DesktopThemeSpec.Motion.CALM)
+                    .scene(DesktopThemeSpec.Scene.MINIMAL_PLAIN, 11010)
+                    .fonts("sans", "sans")
+                    .description("""
+                    Create a bright daily agenda environment with a large schedule panel and a compact task list. Use white, pale blue, and gray. Include weather and a discreet dock while preserving generous empty space.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(111, "Workstation One", "محطة العمل الأولى")
+                    .category(DesktopThemeSpec.Category.PRODUCTIVITY)
+                    .palette("#101519", "#1B2229", "#4FA3A5", "#93A1AC", "#EEF3F5")
+                    .clock(DesktopThemeSpec.ClockStyle.SEGMENTED_INDUSTRIAL, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.TECHNICAL_COMPACT)
+                    .layout(DesktopThemeSpec.WidgetLayout.EDGE_PANELS)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.CPU, DesktopThemeSpec.Widget.RAM, DesktopThemeSpec.Widget.STORAGE, DesktopThemeSpec.Widget.TASKS, DesktopThemeSpec.Widget.CALENDAR)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.TELEMETRY_BARS)
+                    .motion(DesktopThemeSpec.Motion.STANDARD)
+                    .scene(DesktopThemeSpec.Scene.ARCHITECTURE_GLASS, 11111)
+                    .fonts("sans", "mono")
+                    .description("""
+                    Develop a practical all-purpose workstation with system monitoring, clock, tasks, calendar, and shortcuts. Use a dark professional palette with clear visual separation between functional areas.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(112, "Mindful Desk", "المكتب الواعي")
+                    .category(DesktopThemeSpec.Category.PRODUCTIVITY)
+                    .palette("#EDF0E8", "#F8FAF4", "#7FA383", "#C8C3B2", "#262B24")
+                    .clock(DesktopThemeSpec.ClockStyle.NATURAL_GEOMETRIC, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.BOTANICAL_SOFT)
+                    .layout(DesktopThemeSpec.WidgetLayout.CORNER_CLUSTER)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.TASKS, DesktopThemeSpec.Widget.CALENDAR, DesktopThemeSpec.Widget.WEATHER)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.PLANT_WAVES)
+                    .motion(DesktopThemeSpec.Motion.CALM)
+                    .scene(DesktopThemeSpec.Scene.SOFT_SHAPES, 11212)
+                    .fonts("sans", "sans")
+                    .description("""
+                    Create a calm workspace focused on balanced daily routines. Include a clock, task list, calendar, optional break reminders, and weather. Use soft green, beige, and light gray.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(113, "Scholar Space", "مساحة الباحث")
+                    .category(DesktopThemeSpec.Category.PRODUCTIVITY)
+                    .palette("#101A2E", "#1B2740", "#C8A96B", "#E8DFC9", "#F2EEE2")
+                    .clock(DesktopThemeSpec.ClockStyle.ANTIQUE_SERIF, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.WOODEN_REFINED)
+                    .layout(DesktopThemeSpec.WidgetLayout.LEFT_COLUMN)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.CALENDAR, DesktopThemeSpec.Widget.TASKS, DesktopThemeSpec.Widget.NOTES)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.AMBER_WAVE)
+                    .motion(DesktopThemeSpec.Motion.CALM)
+                    .scene(DesktopThemeSpec.Scene.PAPER_DESK, 11313)
+                    .fonts("serif", "sans")
+                    .description("""
+                    Build an academic workstation with timetable, calendar, notes shortcuts, research links, and task management. Use deep navy, parchment, and muted gold. Keep the layout suitable for long study sessions.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(114, "Meeting Ready", "جاهز للاجتماع")
+                    .category(DesktopThemeSpec.Category.PRODUCTIVITY)
+                    .palette("#1B1F24", "#262C33", "#4F7FA8", "#8C949C", "#F1F4F7")
+                    .clock(DesktopThemeSpec.ClockStyle.FLIGHT_STATUS, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.PRODUCTIVITY_COMPACT)
+                    .layout(DesktopThemeSpec.WidgetLayout.TOP_BAR_CLUSTER)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.CALENDAR, DesktopThemeSpec.Widget.TASKS, DesktopThemeSpec.Widget.NETWORK)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.THIN_LINE)
+                    .motion(DesktopThemeSpec.Motion.STANDARD)
+                    .scene(DesktopThemeSpec.Scene.GEOMETRIC_PANELS, 11414)
+                    .fonts("sans", "sans")
+                    .description("""
+                    Design a professional desktop with a prominent schedule, upcoming events, clock, microphone status where supported, and quick application shortcuts. Use neutral gray, navy, and subtle blue.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(115, "Flow State", "حالة الانسياب")
+                    .category(DesktopThemeSpec.Category.PRODUCTIVITY)
+                    .palette("#0A0F1E", "#141C33", "#818CF8", "#5EEAD4", "#EFF2FF")
+                    .clock(DesktopThemeSpec.ClockStyle.GLASS_LAYERED, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.FLOATING_GLASS_METAL)
+                    .layout(DesktopThemeSpec.WidgetLayout.CENTER_ORBIT)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.TASKS, DesktopThemeSpec.Widget.MEDIA, DesktopThemeSpec.Widget.CALENDAR)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.FLUID_WAVE)
+                    .motion(DesktopThemeSpec.Motion.CALM)
+                    .scene(DesktopThemeSpec.Scene.GLASS_AURORA, 11515)
+                    .fonts("sans", "sans")
+                    .description("""
+                    Create a workspace that visually guides the user through focused work sessions. Include a focus timer, current task, music controls, and a compact daily agenda. Use flowing gradients and calm blue-purple tones.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(116, "Minimal Office", "المكتب البسيط")
+                    .category(DesktopThemeSpec.Category.PRODUCTIVITY)
+                    .palette("#F0EDE8", "#FBF9F5", "#A08A72", "#CFC7BA", "#2A2723")
+                    .clock(DesktopThemeSpec.ClockStyle.ANALOG_WOODEN, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.WOODEN_COMPACT)
+                    .layout(DesktopThemeSpec.WidgetLayout.DASHBOARD_SPLIT)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.CALENDAR, DesktopThemeSpec.Widget.TASKS, DesktopThemeSpec.Widget.WEATHER)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.WARM_PULSE)
+                    .motion(DesktopThemeSpec.Motion.CALM)
+                    .scene(DesktopThemeSpec.Scene.WOOD_INTERIOR, 11616)
+                    .fonts("serif", "sans")
+                    .description("""
+                    Build a clean office-inspired desktop with a simple clock, calendar, task list, and weather. Use warm gray, white, and muted brown. Avoid unnecessary decoration and excessive information density.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(117, "Productivity Grid", "شبكة الإنتاجية")
+                    .category(DesktopThemeSpec.Category.PRODUCTIVITY)
+                    .palette("#0E1319", "#1A222B", "#38BDF8", "#94A3B8", "#EEF4F8")
+                    .clock(DesktopThemeSpec.ClockStyle.GRID_STRICT, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.OPERATIONS_COMPACT)
+                    .layout(DesktopThemeSpec.WidgetLayout.GRID_PANELS)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.TASKS, DesktopThemeSpec.Widget.CALENDAR, DesktopThemeSpec.Widget.CPU, DesktopThemeSpec.Widget.RAM)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.TELEMETRY_BARS)
+                    .motion(DesktopThemeSpec.Motion.STATIC)
+                    .scene(DesktopThemeSpec.Scene.GRID_FLOOR, 11717)
+                    .fonts("sans", "mono")
+                    .description("""
+                    Design a modular desktop grid where every widget occupies a clearly defined area. Include tasks, calendar, time, system status, and shortcuts. Support rearrangement without breaking the visual grid.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(118, "Workflow Central", "مركز سير العمل")
+                    .category(DesktopThemeSpec.Category.PRODUCTIVITY)
+                    .palette("#0A1526", "#132238", "#22D3EE", "#7C93A8", "#ECF3FA")
+                    .clock(DesktopThemeSpec.ClockStyle.TACTICAL_DIGITAL, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.DARK_ELECTRIC)
+                    .layout(DesktopThemeSpec.WidgetLayout.SIDE_RAIL)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.TASKS, DesktopThemeSpec.Widget.CALENDAR, DesktopThemeSpec.Widget.NETWORK, DesktopThemeSpec.Widget.CPU)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.CIRCUIT_SPECTRUM)
+                    .motion(DesktopThemeSpec.Motion.STANDARD)
+                    .scene(DesktopThemeSpec.Scene.NETWORK_NODES, 11818)
+                    .fonts("mono", "sans")
+                    .description("""
+                    Create a workflow-oriented desktop with task stages, recent activity, shortcuts, and calendar information. Use dark blue and cyan. The design should make it easy to identify current priorities.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(119, "Priority First", "الأولوية أولًا")
+                    .category(DesktopThemeSpec.Category.PRODUCTIVITY)
+                    .palette("#1A1815", "#262320", "#F97316", "#A8A29E", "#F5F3EF")
+                    .clock(DesktopThemeSpec.ClockStyle.BILLBOARD_VERTICAL, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.HEAVY_RECTANGULAR)
+                    .layout(DesktopThemeSpec.WidgetLayout.TOP_BAR_CLUSTER)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.TASKS, DesktopThemeSpec.Widget.CALENDAR)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.THIN_LINE)
+                    .motion(DesktopThemeSpec.Motion.CALM)
+                    .scene(DesktopThemeSpec.Scene.GEOMETRIC_LINES, 11919)
+                    .fonts("sans", "sans")
+                    .description("""
+                    Build a desktop that emphasizes the user's most important tasks. Place a large priority panel near the top, with calendar, clock, and secondary tasks below. Use restrained orange and charcoal accents.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(120, "Balanced Routine", "الروتين المتوازن")
+                    .category(DesktopThemeSpec.Category.PRODUCTIVITY)
+                    .palette("#EFEAE1", "#FAF7F1", "#7FA383", "#C9C0B2", "#2A2823")
+                    .clock(DesktopThemeSpec.ClockStyle.ROUNDED_SOFT, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.SUBTLE_FLOAT)
+                    .layout(DesktopThemeSpec.WidgetLayout.EDGE_PANELS)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.WEATHER, DesktopThemeSpec.Widget.TASKS, DesktopThemeSpec.Widget.CALENDAR)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.PLANT_WAVES)
+                    .motion(DesktopThemeSpec.Motion.CALM)
+                    .scene(DesktopThemeSpec.Scene.MINIMAL_HORIZON, 12020)
+                    .fonts("sans", "sans")
+                    .description("""
+                    Create a balanced daily desktop with time, weather, schedule, tasks, and optional wellness reminders. Use warm neutral colors and soft green accents. Keep the experience calm and practical.
+                    """)
                     .build()
     );
 }

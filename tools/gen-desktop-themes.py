@@ -5,7 +5,7 @@ His names, Arabic names and descriptions are copied out of his file character fo
 tools/theme-design.py is mine: one palette, one clock, one dock, one layout, one visualizer and one wallpaper
 recipe per theme, chosen from what he asked for in that theme's description.
 
-    python3 tools/gen-desktop-themes.py /downloads/themes-001-100-d3a7bc5b.txt
+    python3 tools/gen-desktop-themes.py /downloads/themes-001-240-a6d608c1.txt
 """
 import importlib.util
 import os
@@ -55,7 +55,9 @@ def esc(s):
 
 
 def main():
-    src = sys.argv[1] if len(sys.argv) > 1 else "/downloads/themes-001-100-d3a7bc5b.txt"
+    # his whole catalogue, not the 1-100 extract: the default used to stop at a hundred and silently
+    # dropped every theme designed after it
+    src = sys.argv[1] if len(sys.argv) > 1 else "/downloads/themes-001-240-a6d608c1.txt"
     themes = parse(src)
     design = design_table()
     numbers = sorted(n for n in design if n in themes)
