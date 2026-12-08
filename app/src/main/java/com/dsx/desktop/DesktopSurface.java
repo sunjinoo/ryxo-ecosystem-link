@@ -181,10 +181,18 @@ public final class DesktopSurface extends StackPane {
         lockLayer.getChildren().add(box);
     }
 
-    /** Shows the wallpaper the user last chose for this application, if that file still exists. */
+    /**
+     * Shows the wallpaper for the desktop: the image the user chose, or the background that came with the desktop
+     * theme, or the plain gradient when neither exists. A file that is not on disk is skipped, never invented.
+     */
     private void applyWallpaper() {
-        String saved = ctx.settings.getString("desktop.wallpaper.lastPath", "");
         wallpaperLayer.getChildren().clear();
+        Path themed = themeBackground();
+        if (themed != null) {
+            showImage(themed);
+            return;
+        }
+        String saved = ctx.settings.getString("desktop.wallpaper.lastPath", "");
         if (saved.isBlank()) return;
         try {
             Path p = Path.of(saved);
@@ -200,6 +208,31 @@ public final class DesktopSurface extends StackPane {
             wallpaperLayer.getChildren().add(view);
         } catch (Exception e) {
             Log.warn("the saved wallpaper could not be loaded: " + e.getMessage());
+        }
+    }
+
+    /** The background shipped with the active desktop theme, or null when that theme has none here. */
+    private Path themeBackground() {
+        try {
+            String id = ctx.themeEngine.current() == null ? "" : ctx.themeEngine.current().id;
+            if (id == null || id.isBlank()) return null;
+            Path p = com.dsx.core.AppPaths.root().resolve("backgrounds").resolve(id + ".jpg");
+            return Files.isRegularFile(p) ? p : null;
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    private void showImage(Path p) {
+        try {
+            ImageView view = new ImageView(new Image(p.toUri().toString(), 0, 0, true, true, true));
+            view.setPreserveRatio(false);
+            view.setSmooth(true);
+            view.fitWidthProperty().bind(wallpaperLayer.widthProperty());
+            view.fitHeightProperty().bind(wallpaperLayer.heightProperty());
+            wallpaperLayer.getChildren().add(view);
+        } catch (Exception e) {
+            Log.warn("the theme background could not be loaded: " + e.getMessage());
         }
     }
 
