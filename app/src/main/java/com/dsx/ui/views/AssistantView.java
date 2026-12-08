@@ -543,7 +543,8 @@ public final class AssistantView implements View {
                 profileNote, speakReplies);
         // A switch that cannot work is a promise. The microphone row exists only when a recogniser is installed.
         if (ctx.voice.recognition().available()) {
-            body.getChildren().addAll(wakeWord, phraseRow, wakePhraseList, wakeNote);
+            // A switch whose only outcome would be a refusal is not offered: without a recogniser the row is absent.
+            if (ctx.voice.canWakeWord()) body.getChildren().addAll(wakeWord, phraseRow, wakePhraseList, wakeNote);
         }
         card.setBody(body);
 

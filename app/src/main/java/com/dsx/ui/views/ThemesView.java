@@ -659,7 +659,8 @@ public final class ThemesView implements View {
             }
         });
 
-        HBox actions2 = new HBox(6, export, importBtn, delete);
+        // A built-in theme cannot be deleted, so it is not offered a delete button at all.
+        HBox actions2 = Themes.isBuiltIn(draft.id) ? new HBox(6, export, importBtn) : new HBox(6, export, importBtn, delete);
         HBox actions3 = new HBox(6, pkgBtn);
         VBox sliders = new VBox(6, small("FONT FAMILY"), fonts, small("FONT SIZE"), size, small("CORNER RADIUS"), radius, small("GLOW STRENGTH"), glow);
 

@@ -167,6 +167,9 @@ public final class VoiceService {
 
     public boolean wakeWordRunning() { return wakeRunning; }
 
+    /** Whether this machine has a recogniser, and therefore whether a wake-word switch belongs on the page. */
+    public boolean canWakeWord() { return recognition().available(); }
+
     private volatile boolean wakeRunning;
 
     private void wakeLoop() {
