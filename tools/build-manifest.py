@@ -100,7 +100,17 @@ def totals(components, platforms):
                             'optional_bytes': e['size_bytes'] + extras_bytes,
                             'complete_package_bytes': core + e['size_bytes'] + extras_bytes,
                             'installed_bytes': core_installed + (e.get('installed_bytes') or 0) + extras_installed})
+        # The archive the user actually downloads, as its own field: the site was hardcoding this figure in the page
+        # builder because the manifest only carried per-component installed sizes and hashes.
+        archive = None
+        core_component = next((c for c in components if c.get('required') and c.get('platform') == plat), None)
+        if core_component:
+            archive = {'file': os.path.basename(core_component['url']),
+                       'url': core_component['url'],
+                       'size_bytes': core_component['size_bytes'],
+                       'sha256': core_component['sha256']}
         out[plat] = {'core_bytes': core, 'installer_bytes': core, 'required_bytes': core,
+                     'archive': archive,
                      'configurations': configs}
     return out
 

@@ -447,6 +447,8 @@ public final class DesktopExperience extends StackPane {
         double fill = lightTheme ? (busyWallpaper() ? 0.97 : 0.94) : (busyWallpaper() ? 0.93 : 0.66);
         double brightest = wallpaperImage != null
                 ? lumaPercentile(wallpaperImage, 0.5, 0.5, 0.5, 0.5, 0.98) : -1;
+        if (!lightTheme) fill = Math.max(fill, 0.97); // a card whose own surface is not almost solid cannot hold
+                                                      // readable small text over artwork with bright figures in it
         if (!lightTheme && brightest > 0) {
             Color ink = Color.web(captionInk);
             for (double a = fill; a <= 1.0; a += 0.02) {

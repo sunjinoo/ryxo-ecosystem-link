@@ -10,14 +10,14 @@
       "name": "Infinity",
       "master": true,
       "tagline": "Everything the desktop does.",
-      "description": "The master build: every page and editor, every theme and skin, Icon Studio, the widget studio, Mod Forge, window effects and multi-monitor.",
+      "description": "The master build: every page and editor, every theme and skin, Icon Studio, the widget studio, Mod Forge and window effects.",
       "features": [
         "Every page and every editor",
         "300 desktop themes and 20 skins",
         "Icon Studio and Mod Forge",
-        "Widget studio, window effects and multi-monitor"
+        "Widget studio and window effects"
       ],
-      "limit": "The theme and skin packs still ship inside the application package; splitting them into a separate download is not done yet. The last 25 of the 300 themes are the deep ones (animated backgrounds, Arabic backgrounds, backgrounds that reshape the window edges and backgrounds that change the application from the inside); the build today carries 275 and the 25 are being built.",
+      "limit": "The theme and skin packs still ship inside the application package; splitting them into a separate download is not done yet. The last 25 of the 300 themes are the deep ones (animated backgrounds, Arabic backgrounds, backgrounds that reshape the window edges and backgrounds that change the application from the inside); the build today carries 275 and the 25 are being built. Multi-monitor is not implemented in any edition yet, so no edition lists it as a feature.",
       "includes": [
         "core-app",
         "core-runtime",
@@ -47,7 +47,7 @@
         "300 desktop themes and every skin, including the extra skins",
         "Gaming mode and its pages"
       ],
-      "limit": "Icon Studio, the deep Windows themes, the widget studio, Mod Forge, window effects and multi-monitor are Infinity only.",
+      "limit": "Icon Studio, the deep Windows themes, the widget studio and Mod Forge are Infinity only. Window effects are in every edition; multi-monitor is not implemented in any edition yet.",
       "removes": [
         "icon-studio",
         "widget-studio",
@@ -76,7 +76,7 @@
         "The desktop, its editors and its pages",
         "No gaming mode"
       ],
-      "limit": "No gaming mode: the Gaming Center is not in this build.",
+      "limit": "No gaming mode: the Gaming Center is not in this build. Icon Studio, the widget studio, Mod Forge and the deep Windows themes are Infinity only; multi-monitor is not implemented in any edition yet.",
       "removes": [
         "gaming",
         "icon-studio",
