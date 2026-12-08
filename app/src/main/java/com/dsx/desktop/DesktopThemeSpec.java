@@ -152,6 +152,22 @@ public final class DesktopThemeSpec {
         if (widgets.isEmpty()) throw new IllegalArgumentException("theme " + number + " defines no widgets");
     }
 
+    /**
+     * This theme's palette with another theme's look: the clock style, format and typefaces, the dock style, the widget
+     * set and layout, and the visualiser. That is what "take the clock from theme 07" means - the element is drawn the
+     * way that theme draws it, on this desktop's own colours.
+     */
+    public DesktopThemeSpec withLook(DesktopThemeSpec other) {
+        if (other == null) return this;
+        return new DesktopThemeSpec(builder(number, nameEn, nameAr)
+                .description(description).category(category)
+                .palette(background, panel, accent, accentAlt, text)
+                .clock(other.clock, other.clockFormat).dock(other.dock).layout(other.layout)
+                .widgets(other.widgets.toArray(new Widget[0]))
+                .visualizer(other.visualizer).motion(motion).scene(scene, sceneSeed)
+                .fonts(other.displayFont, other.bodyFont).deep(deep, deepStyle));
+    }
+
     /** The same theme with a different accent, for an element that carries a colour of its own. */
     public DesktopThemeSpec withAccent(String accent) {
         Builder b = builder(number, nameEn, nameAr)

@@ -101,6 +101,8 @@ public final class DesktopExperience extends StackPane {
     private volatile MediaSession.Now now = MediaSession.Now.none("Nothing is playing yet.");
     /** The owner's named per-element colours; empty means every element keeps the theme's own accent. */
     private ElementThemes elementThemes;
+    /** Each element resolved to the theme it is drawn from: the look can come from another theme than the palette. */
+    private DesktopThemeSpec clockSpec, dockSpec, widgetSpec, vizSpec;
     private volatile double[] bands;
     private DeepWalls animatedWalls;
 
@@ -165,6 +167,10 @@ public final class DesktopExperience extends StackPane {
         mediaPlay = null;
 
         elementThemes = new ElementThemes(ctx.settings);
+        clockSpec = elementThemes.specFor(ElementTheme.CLOCK, spec);
+        dockSpec = elementThemes.specFor(ElementTheme.DOCK, spec);
+        widgetSpec = elementThemes.specFor(ElementTheme.WIDGETS, spec);
+        vizSpec = elementThemes.specFor(ElementTheme.VISUALIZER, spec);
         applyWallpaper();
         applyPalette();
         double baseLuma = wallpaperLuma >= 0 ? wallpaperLuma : luminance(spec.background);
@@ -179,7 +185,7 @@ public final class DesktopExperience extends StackPane {
         cardInk = cardIsLight ? shadeHex(spec.background, 0.30) : spec.text;
         cardSoftInk = cardIsLight ? shadeHex(spec.background, 0.55) : spec.text;
 
-        int faceSize = switch (spec.layout) {
+        int faceSize = switch (widgetSpec.layout) {
             case CENTER_ORBIT, RING_AROUND_CLOCK, DASHBOARD_SPLIT, TWO_PANEL, ASYMMETRIC -> 300;
             default -> 220;
         };
@@ -189,7 +195,7 @@ public final class DesktopExperience extends StackPane {
         // that background and not the wallpaper behind it: a measured wallpaper luma made the ink flip between themes
         // whose artwork happened to cross the threshold, and one flip made the digits invisible.
         clockDarkInk = lightTheme || luminance(spec.background) > 0.50;
-        clock = new ClockFace(themed(ElementTheme.CLOCK), faceSize, clockDarkInk);
+        clock = new ClockFace(clockSpec, faceSize, clockDarkInk);
         clock.getStyleClass().add("desktop-clock");
 
         composition.getChildren().add(buildLayout());
@@ -209,10 +215,10 @@ public final class DesktopExperience extends StackPane {
     // ------------------------------------------------------------------ layout
 
     private Node buildLayout() {
-        List<DesktopThemeSpec.Widget> others = new ArrayList<>(spec.widgets);
+        List<DesktopThemeSpec.Widget> others = new ArrayList<>(widgetSpec.widgets);
         others.remove(DesktopThemeSpec.Widget.CLOCK);
 
-        switch (spec.layout) {
+        switch (widgetSpec.layout) {
             case EDGE_PANELS -> {
                 java.util.List<DesktopThemeSpec.Widget> leftItems = new ArrayList<>();
                 java.util.List<DesktopThemeSpec.Widget> rightItems = new ArrayList<>();
@@ -420,8 +426,8 @@ public final class DesktopExperience extends StackPane {
 
     /** The theme as one element sees it, with the owner's colour for that element in place of the theme's. */
     private DesktopThemeSpec themed(String element) {
-        if (elementThemes == null || !elementThemes.overrides(element)) return spec;
-        return spec.withAccent(accentOf(element));
+        if (elementThemes == null) return spec;
+        return elementThemes.specFor(element, spec);
     }
 
     // ------------------------------------------------------------------ widgets
@@ -750,7 +756,7 @@ public final class DesktopExperience extends StackPane {
     }
 
     private Node spectrumNode() {
-        spectrum = new SpectrumView(themed(ElementTheme.VISUALIZER), 220, 54);
+        spectrum = new SpectrumView(vizSpec, 220, 54);
         return spectrum;
     }
 
@@ -856,7 +862,7 @@ public final class DesktopExperience extends StackPane {
                 new Item("\u25A4", "Desktop", "desktop"),
                 new Item("\u25CE", "Lisa", "assistant"),
                 new Item("\u25A6", "System", "system"));
-        boolean labels = switch (spec.dock) {
+        boolean labels = switch (dockSpec.dock) {
             case WOODEN_LABELLED, HEAVY_RECTANGULAR, OPERATIONS_COMPACT, TRANSIT_STRIP, PRODUCTIVITY_COMPACT -> true;
             default -> false;
         };
@@ -884,12 +890,12 @@ public final class DesktopExperience extends StackPane {
         }
         dock.setStyle("-fx-background-color: " + rgba(spec.panel, 0.82) + ";"
                 + "-fx-background-radius: " + dockRadius() + ";"
-                + (spec.dock == DesktopThemeSpec.DockStyle.NEARLY_INVISIBLE || spec.dock == DesktopThemeSpec.DockStyle.DISCREET_REVEAL
+                + (dockSpec.dock == DesktopThemeSpec.DockStyle.NEARLY_INVISIBLE || dockSpec.dock == DesktopThemeSpec.DockStyle.DISCREET_REVEAL
                 ? "-fx-opacity: 0.55;" : ""));
     }
 
     private double dockRadius() {
-        return switch (spec.dock) {
+        return switch (dockSpec.dock) {
             case PILL_SOFT, FLOATING_GLASS_METAL, BOTANICAL_SOFT, SUBTLE_FLOAT, DELICATE_PINK, GLASS_GOLD,
                  GLASS_REFLECTIVE, BRIGHT_TRANSLUCENT, UNDERWATER_FLOAT, STREAMLINED_LUMINOUS, SIGNATURE_RYXO,
                  GREEN_ACCENTED, DISCREET_REVEAL -> 22;
@@ -974,7 +980,7 @@ public final class DesktopExperience extends StackPane {
         javafx.scene.image.PixelReader pr = image.getPixelReader();
         if (pr == null) return -1;
         double fx0, fy0;
-        switch (spec.layout) {
+        switch (widgetSpec.layout) {
             case TWO_PANEL -> { fx0 = 0.18; fy0 = 0.50; }
             case LEFT_COLUMN -> { fx0 = 0.70; fy0 = 0.50; }
             case TOP_BAR_CLUSTER -> { fx0 = 0.50; fy0 = 0.62; }

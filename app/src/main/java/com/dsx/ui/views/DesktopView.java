@@ -428,17 +428,30 @@ public final class DesktopView implements View {
         com.dsx.desktop.ElementThemes store = new com.dsx.desktop.ElementThemes(ctx.settings);
         java.util.Map<String, TextField> fields = new java.util.LinkedHashMap<>();
         VBox rows = new VBox(6);
+        java.util.Map<String, javafx.scene.control.ComboBox<String>> sources = new java.util.LinkedHashMap<>();
+        java.util.List<com.dsx.desktop.DesktopThemeSpec> catalogue = com.dsx.desktop.DesktopThemes.ALL;
         for (String element : com.dsx.desktop.ElementTheme.ELEMENTS) {
             Label name = new Label(element);
             name.setMinWidth(110);
+            // Which theme this element is drawn from: the clock from one theme, the dock from another.
+            javafx.scene.control.ComboBox<String> source = new javafx.scene.control.ComboBox<>();
+            source.getItems().add(T.t("(this theme)"));
+            for (com.dsx.desktop.DesktopThemeSpec t : catalogue) source.getItems().add(t.key() + " - " + t.nameEn);
+            String current = store.sourceOf(element);
+            if (current.isBlank()) source.setValue(T.t("(this theme)"));
+            else {
+                for (String item : source.getItems()) if (item.startsWith(current + " - ")) source.setValue(item);
+            }
+            source.setPrefWidth(260);
+            sources.put(element, source);
             TextField field = new TextField();
             String set = store.active() == null ? "" : store.active().accent(element);
             field.setText(set);
             String fallback = selectedTheme == null ? "" : store.accentFor(element, selectedTheme.accent);
             field.setPromptText(fallback.isBlank() ? "#RRGGBB" : fallback);
-            field.setPrefWidth(140);
+            field.setPrefWidth(120);
             fields.put(element, field);
-            HBox row = new HBox(8, name, field);
+            HBox row = new HBox(8, name, source, field);
             row.setAlignment(Pos.CENTER_LEFT);
             rows.getChildren().add(row);
         }
@@ -460,6 +473,11 @@ public final class DesktopView implements View {
         save.getStyleClass().add("primary-button");
         save.setOnAction(e -> {
             com.dsx.desktop.ElementTheme theme = new com.dsx.desktop.ElementTheme(comboName.getText());
+            for (java.util.Map.Entry<String, javafx.scene.control.ComboBox<String>> en : sources.entrySet()) {
+                String chosen = en.getValue().getValue();
+                if (chosen == null || chosen.equals(T.t("(this theme)"))) continue;
+                theme.setSource(en.getKey(), chosen.contains(" - ") ? chosen.substring(0, chosen.indexOf(" - ")) : chosen);
+            }
             for (java.util.Map.Entry<String, TextField> en : fields.entrySet()) {
                 String colour = en.getValue().getText() == null ? "" : en.getValue().getText().trim();
                 if (colour.isEmpty()) continue;

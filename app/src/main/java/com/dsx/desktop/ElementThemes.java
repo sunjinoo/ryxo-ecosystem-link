@@ -56,14 +56,15 @@ public final class ElementThemes {
         if (theme == null) return "Nothing saved: no combination was given.";
         String name = theme.name == null ? "" : theme.name.trim();
         if (name.isEmpty()) return "Nothing saved: a combination needs a name.";
-        if (theme.size() == 0) return "Nothing saved: " + name + " sets no element colours.";
+        if (theme.size() == 0 && theme.sourced() == 0) return "Nothing saved: " + name + " sets no element.";
         theme.name = name;
         ElementTheme existing = find(name);
         if (existing != null) saved.set(saved.indexOf(existing), theme);
         else saved.add(theme);
         active = name;
         persist();
-        return "Saved " + name + " with " + theme.size() + (theme.size() == 1 ? " element colour." : " element colours.");
+        return "Saved " + name + " with " + theme.size() + (theme.size() == 1 ? " colour" : " colours")
+                + " and " + theme.sourced() + (theme.sourced() == 1 ? " element from another theme." : " elements from other themes.");
     }
 
     /** Puts a saved combination on the desktop. */
@@ -91,6 +92,37 @@ public final class ElementThemes {
         if (t == null) return themeAccent;
         String c = t.accent(element);
         return c == null || c.isBlank() ? themeAccent : c;
+    }
+
+    /** The theme a key names, or null. */
+    public static DesktopThemeSpec themeFor(String key) {
+        if (key == null || key.isBlank()) return null;
+        for (DesktopThemeSpec t : DesktopThemes.ALL) {
+            if (t.key().equals(key) || String.valueOf(t.number).equals(key)) return t;
+        }
+        return null;
+    }
+
+    /**
+     * The theme an element is drawn with: the current theme's palette, the look of the theme the combination names for
+     * that element, and that element's colour if the combination sets one.
+     */
+    public DesktopThemeSpec specFor(String element, DesktopThemeSpec current) {
+        if (current == null) return null;
+        ElementTheme t = active();
+        DesktopThemeSpec out = current;
+        if (t != null) {
+            DesktopThemeSpec source = themeFor(t.source(element));
+            if (source != null) out = current.withLook(source);
+        }
+        String accent = accentFor(element, current.accent);
+        return accent.equals(out.accent) ? out : out.withAccent(accent);
+    }
+
+    /** Which theme key an element takes its look from, or empty. */
+    public String sourceOf(String element) {
+        ElementTheme t = active();
+        return t == null ? "" : t.source(element);
     }
 
     /** True when the element's colour comes from the combination rather than the theme. */

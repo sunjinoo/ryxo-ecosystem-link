@@ -25,6 +25,8 @@ public final class ElementTheme {
     public String name = "";
     /** element -> #RRGGBB. An element with no entry keeps the theme's own colour. */
     public final Map<String, String> accents = new LinkedHashMap<>();
+    /** element -> theme key ("01"): the theme that element is drawn from. Empty means the desktop's own theme. */
+    public final Map<String, String> sources = new LinkedHashMap<>();
 
     public ElementTheme() { }
 
@@ -38,6 +40,18 @@ public final class ElementTheme {
 
     public String accent(String element) { return accents.getOrDefault(element, ""); }
 
+    /** Which theme this element is drawn from; empty puts it back on the desktop's own theme. */
+    public ElementTheme setSource(String element, String themeKey) {
+        if (themeKey == null || themeKey.isBlank()) sources.remove(element);
+        else sources.put(element, themeKey.trim());
+        return this;
+    }
+
+    public String source(String element) { return sources.getOrDefault(element, ""); }
+
+    /** How many elements take their look from another theme. */
+    public int sourced() { return sources.size(); }
+
     /** How many elements this combination sets, for the list the owner sees. */
     public int size() { return accents.size(); }
 
@@ -46,6 +60,7 @@ public final class ElementTheme {
         m.put("name", name);
         Map<String, Object> colours = new LinkedHashMap<>(accents);
         m.put("accents", colours);
+        m.put("sources", new LinkedHashMap<>(sources));
         return m;
     }
 
@@ -55,6 +70,12 @@ public final class ElementTheme {
         if (colours instanceof Map) {
             for (Map.Entry<?, ?> e : ((Map<?, ?>) colours).entrySet()) {
                 if (e.getKey() != null && e.getValue() != null) t.set(String.valueOf(e.getKey()), String.valueOf(e.getValue()));
+            }
+        }
+        Object src = m.get("sources");
+        if (src instanceof Map) {
+            for (Map.Entry<?, ?> e : ((Map<?, ?>) src).entrySet()) {
+                if (e.getKey() != null && e.getValue() != null) t.setSource(String.valueOf(e.getKey()), String.valueOf(e.getValue()));
             }
         }
         return t;
