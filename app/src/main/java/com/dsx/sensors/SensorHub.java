@@ -45,6 +45,7 @@ public final class SensorHub {
         p.add(new NvmlProvider());
         p.add(new LibreHardwareMonitorProvider());
         p.add(new FrameSourceProvider());
+        p.add(new PresentMonProvider());
         return new SensorHub(p);
     }
 
