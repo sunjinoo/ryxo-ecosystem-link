@@ -143,7 +143,7 @@ public final class I18n {
         m.put("page.themes.title", "محرك الثيمات");
         m.put("page.studio.title", "الاستوديو المرئي");
         m.put("page.desktop.title", "تخصيص سطح المكتب");
-        m.put("page.gaming.title", "وضع الألعاب");
+        m.put("page.gaming.title", "مركز الألعاب");
         m.put("page.automation.title", "الأتمتة والملفات الجاهزة");
         m.put("page.clipboard.title", "مركز الحافظة");
         m.put("page.launcher.title", "المشغّل");
