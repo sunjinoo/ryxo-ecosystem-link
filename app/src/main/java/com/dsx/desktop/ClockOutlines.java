@@ -58,21 +58,26 @@ public final class ClockOutlines {
         };
     }
 
+    /**
+     * The face a style draws, read from the style itself. Kept free of JavaFX on purpose: the theme catalogue is
+     * built by headless tests that have no toolkit, and loading ClockFace from here would need one.
+     */
+    public static Face faceOf(DesktopThemeSpec.ClockStyle style) {
+        return switch (style) {
+            case GRID_STRICT, GLASS_LAYERED, ARCHIVE_PLAIN, NORDIC_SIMPLE, MONO_MINIMAL -> Face.SQUARE;
+            case NATURAL_GEOMETRIC, PRISM_SPLIT, SPHERE_HOLO -> Face.HEX;
+            case THIN_ATMOSPHERIC, PHANTOM_THIN, SUNLIT_TYPO, PEARL_SOFT -> Face.ARC;
+            case BILLBOARD_VERTICAL, VERTICAL_BAND -> Face.COLON;
+            case TYPO_DELICATE, TYPO_PRECISE -> Face.STACKED;
+            case TIMELINE_DUAL -> Face.BAR;
+            case ANALOG_BOTANICAL, ANALOG_WOODEN, ANALOG_SERIF, ANTIQUE_SERIF, TRADITIONAL_BOLD -> Face.RING_ANALOG;
+            default -> Face.RING_DIGITAL;
+        };
+    }
+
     /** The face a theme actually draws today, read back from its style. */
     public static Face faceOf(DesktopThemeSpec theme) {
-        ClockFace.Shape shape = ClockFace.shapeFor(theme.clock);
-        boolean analog = !ClockFace.showsDigital(theme.clock);
-        return switch (shape) {
-            case SQUARE -> Face.SQUARE;
-            case HEX -> Face.HEX;
-            case ARC -> Face.ARC;
-            case COLUMNS -> switch (theme.clock) {
-                case TYPO_DELICATE, TYPO_PRECISE -> Face.STACKED;
-                case TIMELINE_DUAL -> Face.BAR;
-                default -> Face.COLON;
-            };
-            default -> analog ? Face.RING_ANALOG : Face.RING_DIGITAL;
-        };
+        return faceOf(theme.clock);
     }
 
     /** The theme with the clock this theme should carry. A theme already on the right face is returned unchanged. */

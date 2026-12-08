@@ -32,6 +32,23 @@ public final class ClockShapeTest {
             else perShape.merge(shape, 1, Integer::sum);
         }
         check("every one of the " + styles + " clock styles draws on an outline", allMapped);
+        // ClockOutlines maps styles to faces without JavaFX so headless tests can read the catalogue; this keeps that
+        // map and the renderer's own shape map telling the same story.
+        boolean consistent = true;
+        for (DesktopThemeSpec.ClockStyle style : DesktopThemeSpec.ClockStyle.values()) {
+            ClockOutlines.Face face = ClockOutlines.faceOf(style);
+            ClockFace.Shape shape = ClockFace.shapeFor(style);
+            boolean shapeAgrees = switch (face) {
+                case SQUARE -> shape == ClockFace.Shape.SQUARE;
+                case HEX -> shape == ClockFace.Shape.HEX;
+                case ARC -> shape == ClockFace.Shape.ARC;
+                case COLON, STACKED, BAR -> shape == ClockFace.Shape.COLUMNS;
+                case RING_ANALOG -> shape == ClockFace.Shape.RING && !ClockFace.showsDigital(style);
+                case RING_DIGITAL -> shape == ClockFace.Shape.RING && ClockFace.showsDigital(style);
+            };
+            if (!shapeAgrees) consistent = false;
+        }
+        check("the face map and the renderer's outline map agree on every style", consistent);
         check("the styles are spread over " + ClockFace.Shape.values().length + " outlines, not one: " + perShape,
                 perShape.size() == ClockFace.Shape.values().length);
 
