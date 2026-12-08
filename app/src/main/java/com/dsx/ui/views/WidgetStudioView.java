@@ -116,13 +116,17 @@ public final class WidgetStudioView implements View {
 
     private Card addCard() {
         Card c = new Card(T.t("ADD A WIDGET"));
-        Label note = new Label(T.t("Every widget here reads the same counters as the dashboard. Two kinds the brief asks for cannot exist in this build, and they are named below rather than offered and then failing."));
+        int missing = 0;
+        for (WidgetKind k : WidgetKind.values()) if (!k.functional) missing++;
+        Label note = new Label(T.t("Every widget here reads the same counters as the dashboard.")
+                + " " + (missing == 1
+                ? "One kind the brief asks for cannot exist in this build; it is named below rather than offered and then failing."
+                : missing + " kinds the brief asks for cannot exist in this build; they are named below rather than offered and then failing."));
         note.getStyleClass().add("metric-note");
         note.setWrapText(true);
 
         ComboBox<WidgetKind> pick = new ComboBox<>();
         for (WidgetKind k : WidgetKind.values()) if (k.functional) pick.getItems().add(k);
-        pick.setValue(WidgetKind.CLOCK);
         pick.setCellFactory(v -> new ListCell<>() {
             @Override protected void updateItem(WidgetKind k, boolean empty) {
                 super.updateItem(k, empty);
@@ -135,6 +139,8 @@ public final class WidgetStudioView implements View {
                 setText(empty || k == null ? "" : k.label);
             }
         });
+        // The value goes in after the button cell is set, or the box shows the last kind it built a cell for.
+        pick.setValue(WidgetKind.CLOCK);
         Button add = new Button(T.t("Add"));
         add.getStyleClass().add("primary-button");
         add.setOnAction(e -> {

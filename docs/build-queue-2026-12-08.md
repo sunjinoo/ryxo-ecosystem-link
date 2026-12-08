@@ -163,3 +163,19 @@ page is where its settings stay reachable.
 Status: the menu is VISUALLY VERIFIED. The studio row is built and the suite is green, but I have not yet captured the
 Widget Studio page with the new row in it - two attempts landed on the wrong sidebar item - so it is not visually
 verified. Next run starts there.
+
+### Spec 7 verified, and two widget defects found on the way
+
+Captured and looked at (`/downloads/widget-studio6.png`): the Widget Studio row carries Pin on top and Pass clicks
+through beside Showing, Duplicate and Remove, with the pass-through box greyed on this machine and the reason on it.
+The Add card offers Digital clock and names the one kind this build cannot draw - the audio visualiser - rather than
+offering it and failing.
+
+Two defects the capture exposed, both fixed:
+
+- `WidgetHost` loaded the saved widgets twice (once in its constructor, once when the application restored the
+  desktop), so every saved widget came back twice and every save wrote both copies back. A settings file that had been
+  through that is now healed on load: load() replaces the list and takes each id once. Verified by launching twice -
+  the saved count stays at one.
+- The Add card's kind box showed "Audio visualiser", a kind it cannot add, because its value was set before its button
+  cell was: the box displayed the last kind it had built a cell for. The value is set after the cell now.

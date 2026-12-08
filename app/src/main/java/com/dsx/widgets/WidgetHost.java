@@ -40,7 +40,8 @@ public final class WidgetHost {
 
     public WidgetHost(AppContext ctx) {
         this.ctx = ctx;
-        load();
+        // load() is called once by the application when the desktop is restored; calling it here as well put every
+        // saved widget on the desktop twice, and each save then wrote both copies back.
         ctx.metrics.addListener(s -> Platform.runLater(() -> render(s)));
         javafx.animation.Timeline clock = new javafx.animation.Timeline(
                 new javafx.animation.KeyFrame(javafx.util.Duration.seconds(1), e -> renderClock()));
@@ -78,12 +79,19 @@ public final class WidgetHost {
     /** Why it cannot, for the places that have to say so. */
     public String passThroughWhy() { return com.dsx.desktop.ClickThrough.why(); }
 
-    /** Reads the widgets saved in settings. Called at startup, so the desktop comes back as he left it. */
+    /**
+     * Reads the widgets saved in settings. Called at startup, so the desktop comes back as he left it.
+     * It replaces what is in memory rather than adding to it, and a repeated id is only taken once, so a settings file
+     * that already carries duplicates heals instead of growing.
+     */
     public void load() {
+        widgets.clear();
+        Set<String> seen = new LinkedHashSet<>();
         for (Object o : ctx.settings.getList("desktop.widgets")) {
             if (o instanceof Map) {
                 @SuppressWarnings("unchecked") Map<String, Object> m = (Map<String, Object>) o;
-                widgets.add(Widget.fromMap(m));
+                Widget w = Widget.fromMap(m);
+                if (seen.add(w.id)) widgets.add(w);
             }
         }
     }
