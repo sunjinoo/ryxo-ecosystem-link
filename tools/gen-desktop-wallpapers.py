@@ -1474,27 +1474,45 @@ def scene_reactor_vault(size, p, rnd):
 
 
 def scene_forest_whisper(size, p, rnd):
-    """Dense trunks with sunlight filtering through: vertical shafts, warm haze at the floor."""
+    """A forest in depth: faint far trunks, sun shafts, a darker mid stand and three near trunks."""
     w, h = size
     bg, panel, accent, alt, text = p
-    img = vertical_gradient(size, mix(bg, panel, 0.5), mix(bg, accent, 0.18))
+    img = vertical_gradient(size, mix(bg, panel, 0.60), mix(bg, accent, 0.26))
     g = ImageDraw.Draw(img)
-    for i in range(9):
-        x = int(w * (0.02 + 0.115 * i)) + rnd.randint(-40, 40)
-        tw = rnd.randint(int(w * 0.012), int(w * 0.035))
-        g.rectangle([x, 0, x + tw, h], fill=mix(bg, shade(bg, 0.5), 0.55))
-        for k in range(6):
-            y = rnd.randint(0, h)
-            g.line([(x - 10, y), (x + tw + 10, y + rnd.randint(-14, 14))], fill=mix(bg, panel, 0.55), width=2)
-    for i in range(5):
-        x = int(w * (0.12 + 0.2 * i)) + rnd.randint(-50, 50)
-        spread = rnd.randint(int(w * 0.03), int(w * 0.07))
-        g.polygon([(x, 0), (x + spread, 0), (x + spread * 3, h), (x + spread * 1.5, h)],
-                  fill=mix(bg, text, 0.05 + 0.03 * rnd.random()))
-    img = blend_lighter(img, radial_glow(size, (int(w * 0.6), int(h * 0.15)), int(w * 0.5), alt, 0.16))
-    for i in range(900):
+
+    def trunk(x, tw, tint, lean):
+        top_x = x + rnd.randint(-lean, lean)
+        g.polygon([(top_x, -10), (top_x + tw, -10),
+                   (x + tw + rnd.randint(-4, 4), h + 10), (x + rnd.randint(-4, 4), h + 10)], fill=tint)
+        for k in range(4):
+            yy = rnd.randint(0, h)
+            g.line([(x - tw, yy), (x + tw * 2, yy + rnd.randint(-16, 16)),
+                    (x + tw * 3, yy + rnd.randint(-26, 26))], fill=tint, width=max(2, tw // 4))
+
+    for i in range(18):
+        trunk(rnd.randint(-40, w), rnd.randint(max(4, w // 320), max(6, w // 150)),
+              mix(bg, panel, 0.48), 5)
+    for i in range(4):
+        x = int(w * (0.10 + 0.26 * i)) + rnd.randint(-40, 40)
+        spread = rnd.randint(int(w * 0.03), int(w * 0.06))
+        shaft = Image.new("RGB", size, (0, 0, 0))
+        ImageDraw.Draw(shaft).polygon([(x, 0), (x + spread, 0), (x + spread * 3, h), (x + spread * 1.4, h)],
+                                      fill=mix(bg, text, 0.20))
+        img = blend_lighter(img, shaft.filter(ImageFilter.GaussianBlur(22)))
+        g = ImageDraw.Draw(img)
+    for i in range(7):
+        trunk(rnd.randint(-60, w), rnd.randint(max(8, w // 160), max(12, w // 80)),
+              mix(bg, shade(bg, 0.5), 0.62), 12)
+    for i in range(3):
+        trunk(rnd.randint(0, w), rnd.randint(max(14, w // 90), max(20, w // 52)), shade(bg, 0.40), 18)
+    haze = vertical_gradient(size, (0, 0, 0), mix(bg, accent, 0.20))
+    img = blend_lighter(img, haze.point(lambda v: v // 4))
+    img = img.filter(ImageFilter.GaussianBlur(0.7))
+    img = blend_lighter(img, radial_glow(size, (int(w * 0.62), int(h * 0.16)), int(w * 0.42), alt, 0.18))
+    g = ImageDraw.Draw(img)
+    for i in range(600):
         x, y = rnd.randint(0, w), rnd.randint(0, h)
-        g.point((x, y), fill=mix(bg, text, rnd.random() * 0.15))
+        g.point((x, y), fill=mix(bg, text, rnd.random() * 0.20))
     return img
 
 
@@ -1561,6 +1579,8 @@ def scene_desert_mirage(size, p, rnd):
         pts = [(x, y + int(amp * __import__("math").sin(x / float(w) * 3.1 + i))) for x in range(0, w, 12)]
         pts += [(w, h), (0, h)]
         g.polygon(pts, fill=mix(bg, alt, 0.10 + 0.10 * i))
+    img = img.filter(ImageFilter.GaussianBlur(1.4))
+    g = ImageDraw.Draw(img)
     for i in range(24):
         y = int(h * (0.50 + 0.02 * i))
         g.line([(0, y), (w, y)], fill=mix(bg, text, 0.05 + 0.02 * rnd.random()), width=rnd.choice([1, 2]))
