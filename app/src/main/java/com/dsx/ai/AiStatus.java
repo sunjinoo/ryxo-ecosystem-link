@@ -84,34 +84,44 @@ public final class AiStatus {
         return out;
     }
 
-    /** Reads a link descriptor: the folder that holds the engine, and the engine's id. */
+    /**
+     * Reads a RYXO AI link file. The contract is theirs, key for key: schema, product, assistant, engine
+     * {id, name, quantization, license, contextTokens, files, paths}, runtime {kind, server}, filesDir,
+     * complete, updated. The link is trusted only when complete is true and every path it lists exists.
+     *
+     * @return {engineDir, engineId, runtimePath} or null when the link cannot be trusted
+     */
     public static String[] readLink(Path descriptor) {
         try {
-            String text = Files.readString(descriptor);
-            String dirPath = field(text, "engine_dir");
-            String id = field(text, "engine");
-            if (dirPath.isBlank()) return null;
-            Path d = Path.of(dirPath);
-            if (!Files.isDirectory(d)) return null;
-            EngineManifest.Engine e = EngineManifest.byId(id);
-            if (e == null) e = EngineManifest.SMALL;
-            for (EngineManifest.Part part : e.parts) if (!Files.isRegularFile(d.resolve(part.name))) return null;
-            return new String[]{d.toString(), e.id};
+            java.util.Map<String, Object> root =
+                    com.dsx.core.Json.parseObject(Files.readString(descriptor));
+            if (root == null) return null;
+            if (!com.dsx.core.Json.bool(root, "complete", false)) return null;
+            java.util.Map<String, Object> engine = com.dsx.core.Json.obj(root, "engine");
+            if (engine == null) return null;
+            java.util.List<Object> paths = com.dsx.core.Json.list(engine, "paths");
+            if (paths == null || paths.isEmpty()) return null;
+            for (Object o : paths) {
+                Path f = Path.of(String.valueOf(o));
+                if (!Files.isRegularFile(f)) return null;
+            }
+            Path first = Path.of(String.valueOf(paths.get(0)));
+            Path engineDir = first.getParent() == null ? Path.of(".") : first.getParent();
+            String id = com.dsx.core.Json.str(engine, "id", "");
+            if (EngineManifest.byId(id) == null) {
+                // an engine the desktop does not know by name is still usable; the files are what matter
+                id = EngineManifest.SMALL.id;
+            }
+            String runtime = "";
+            java.util.Map<String, Object> rt = com.dsx.core.Json.obj(root, "runtime");
+            if (rt != null) {
+                String server = com.dsx.core.Json.str(rt, "server", "");
+                if (!server.isBlank() && Files.isRegularFile(Path.of(server))) runtime = server;
+            }
+            return new String[]{engineDir.toString(), id, runtime};
         } catch (Exception ex) {
             return null;
         }
-    }
-
-    private static String field(String json, String key) {
-        int i = json.indexOf("\"" + key + "\"");
-        if (i < 0) return "";
-        int colon = json.indexOf(':', i);
-        if (colon < 0) return "";
-        int q1 = json.indexOf('"', colon);
-        if (q1 < 0) return "";
-        int q2 = json.indexOf('"', q1 + 1);
-        if (q2 < 0) return "";
-        return json.substring(q1 + 1, q2).trim();
     }
 
     /** Reads the disk and answers, in a sentence a person can act on. */

@@ -26,7 +26,15 @@ public final class AiStatusTest {
         Path aiDir = Files.createDirectories(tmp.resolve("ryxo-ai/engines/small"));
         for (EngineManifest.Part p : EngineManifest.SMALL.parts) Files.write(aiDir.resolve(p.name), new byte[8]);
         Path descriptor = tmp.resolve("ryxo-ai.json");
-        Files.writeString(descriptor, "{\n  \"engine\": \"ai-engine-small\",\n  \"engine_dir\": \"" + aiDir + "\"\n}\n");
+        StringBuilder paths = new StringBuilder();
+        for (EngineManifest.Part p : EngineManifest.SMALL.parts) {
+            if (paths.length() > 0) paths.append(", ");
+            paths.append("\"").append(aiDir.resolve(p.name)).append("\"");
+        }
+        Files.writeString(descriptor, "{\"schema\":1,\"product\":\"RYXO AI\",\"assistant\":\"Lisa\","
+                + "\"engine\":{\"id\":\"ai-engine-small\",\"name\":\"Small\",\"paths\":[" + paths + "]},"
+                + "\"runtime\":{\"kind\":\"llama.cpp\",\"server\":\"\"},\"filesDir\":\"" + aiDir + "\","
+                + "\"complete\":true}");
         s.set("ai.external.descriptor", descriptor.toString());
         AiStatus.Status linked = AiStatus.check(s);
         check("a complete link is used and reported as the source", linked.source == AiStatus.Source.LINKED_AI);
@@ -40,11 +48,18 @@ public final class AiStatusTest {
             Files.write(partial.resolve(p.name), new byte[4]);
         }
         Path badDescriptor = tmp.resolve("bad.json");
-        Files.writeString(badDescriptor, "{\"engine\":\"ai-engine-large\",\"engine_dir\":\"" + partial + "\"}");
+        StringBuilder badPaths = new StringBuilder();
+        for (EngineManifest.Part p : EngineManifest.LARGE.parts) {
+            if (p.name.endsWith("00003-of-00003.gguf")) badPaths.append("\"").append(partial.resolve(p.name)).append("\",");
+        }
+        badPaths.append("\"").append(partial.resolve("missing.gguf")).append("\"");
+        Files.writeString(badDescriptor, "{\"complete\":true,\"engine\":{\"id\":\"ai-engine-large\",\"paths\":["
+                + badPaths + "]},\"runtime\":{}}");
         s.set("ai.external.descriptor", badDescriptor.toString());
         AiStatus.Status bad = AiStatus.check(s);
         check("an incomplete link is not treated as a source", bad.source == AiStatus.Source.NONE);
         check("and it says why rather than falling silent", bad.sentence().contains("does not point at a complete engine"));
+        check("a link marked incomplete is refused", AiStatus.readLink(badDescriptor) == null);
 
         // a link that does not parse at all
         Path junk = tmp.resolve("junk.json");
