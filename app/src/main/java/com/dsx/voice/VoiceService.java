@@ -19,7 +19,7 @@ public final class VoiceService {
     public enum State { IDLE, LISTENING, PROCESSING, SPEAKING, ERROR }
 
     private final Settings settings;
-    private final SpeechEngine detectedSpeech = CommandSpeechEngine.detect();
+    private final SpeechEngine detectedSpeech = com.dsx.voice.tts.TtsEngines.detect();
     private final RecognitionEngine detectedRecognition = RecognitionEngine.detect();
     private final List<Consumer<State>> listeners = new ArrayList<>();
     private State state = State.IDLE;

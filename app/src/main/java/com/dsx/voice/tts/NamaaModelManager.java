@@ -117,7 +117,7 @@ public final class NamaaModelManager {
                 if (progress != null) progress.update(c.name + " already here", done, total);
                 continue;
             }
-            URI uri = URI.create(manifest.sourceUrl + "/resolve/" + manifest.revision + "/" + c.name);
+            URI uri = URI.create(c.url());
             HttpRequest request = HttpRequest.newBuilder(uri).timeout(Duration.ofMinutes(30)).GET().build();
             Path part = dir.resolve(c.name + ".part");
             HttpResponse<InputStream> response = client.send(request, HttpResponse.BodyHandlers.ofInputStream());

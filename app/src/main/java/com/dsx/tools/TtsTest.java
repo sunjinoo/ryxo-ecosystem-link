@@ -19,7 +19,7 @@ public final class TtsTest {
         int failures = 0;
 
         TtsModelManifest m = TtsModelManifest.namaa();
-        failures += check("the manifest totals the publisher's file sizes", m.totalBytes() == 5350363469L);
+        failures += check("the manifest totals the publisher's file sizes", m.totalBytes() == 3208977218L);
         failures += check("the required set is smaller than the whole repository", m.requiredBytes() < m.totalBytes());
         failures += check("the manifest states the licence", "MIT".equals(m.license));
         failures += check("commercial use is recorded as permitted", m.commercialUse);
@@ -68,6 +68,33 @@ public final class TtsTest {
         failures += check("no piece is longer than the limit", parts.stream().allMatch(p -> p.length() <= 121));
         failures += check("no text is lost in the split",
                 String.join(" ", parts).replace(" ", "").equals(longText.trim().replace(" ", "")));
+
+        // ---- the engine adapter, with no model and no worker running
+        com.dsx.voice.tts.NamaaSpeechEngine engine =
+                new com.dsx.voice.tts.NamaaSpeechEngine(new NamaaModelManager(m));
+        failures += check("the engine reports itself unavailable without the model", !engine.available());
+        failures += check("its reason names the missing download", engine.reason().contains("not downloaded"));
+        boolean refused = false;
+        try {
+            engine.speak("أهلا", null, "ar");
+        } catch (Exception e) {
+            refused = true;
+        }
+        failures += check("speaking without the model raises instead of pretending", refused);
+        failures += check("the worker script is written next to the model",
+                Files.isRegularFile(engine.workerScript()) && Files.readString(engine.workerScript()).contains("language_id"));
+        failures += check("the worker refuses to reach the network",
+                Files.readString(engine.workerScript()).contains("from_local"));
+
+        // ---- two sources, each file attributed to the repository it comes from
+        long fromNamaa = m.components.stream().filter(c -> c.repoUrl.contains("NAMAA")).count();
+        long fromBase = m.components.stream().filter(c -> c.repoUrl.contains("ResembleAI")).count();
+        failures += check("the Egyptian transformer is attributed to the NAMAA repository", fromNamaa == 1);
+        failures += check("the rest of the pipeline is attributed to the base repository", fromBase >= 4);
+        failures += check("every file has a pinned revision",
+                m.components.stream().allMatch(c -> c.revision.length() == 40));
+        failures += check("every file has a checksum",
+                m.components.stream().allMatch(c -> c.sha256.length() == 64));
 
         System.out.println(failures == 0 ? "ALL PASS" : failures + " FAILED");
         System.exit(failures == 0 ? 0 : 1);

@@ -54,25 +54,35 @@ public final class TtsModelManifest {
         this.openQuestions = openQuestions;
     }
 
-    /** The NAMAA Egyptian Arabic model, as the publisher publishes it. */
+    /**
+     * The NAMAA Egyptian Arabic model as it actually loads: the Egyptian fine-tune supplies the text-to-speech
+     * transformer, and the rest of the pipeline comes from the Chatterbox base repository the publisher names.
+     * Both are MIT; each file is attributed to the repository it comes from.
+     */
     public static TtsModelManifest namaa() {
+        final String namaa = "https://huggingface.co/NAMAA-Space/NAMAA-Egyptian-TTS";
+        final String namaaRev = "bee585b6bc3a3180e257f57d5fd84fa14c31db83";
+        final String base = "https://huggingface.co/ResembleAI/chatterbox";
+        final String baseRev = "5bb1f6ee58e50c3b8d408bc82a6d3740c2db6e18";
+
         List<TtsComponent> files = new ArrayList<>();
-        // the four checkpoints the multilingual Chatterbox pipeline loads, then the two tokenizers
-        files.add(new TtsComponent("t3_mtl23ls_v2.safetensors", 2143989752L,
-                "091507e8c2b2918061879f5477f5b43b15d13a7569ac38edc32def959fedc567", true));
-        files.add(new TtsComponent("s3gen.safetensors", 1056486308L,
-                "fce6ae1147836ca28ad31696e6dafb9963bfbbbdc293765d3948b44ea9835035", true));
-        files.add(new TtsComponent("ve.safetensors", 5695784L,
-                "f0921cab452fa278bc25cd23ffd59d36f816d7dc5181dd1bef9751a7fb61f63c", true));
-        files.add(new TtsComponent("conds.pt", 107374L,
-                "6552d70568833628ba019c6b03459e77fe71ca197d5c560cef9411bee9d87f4e", true));
-        files.add(new TtsComponent("tokenizer.json", 25470L,
-                "d71e3a44eabb1784df9a68e9f95b251ecbf1a7af6a9f50835856b2ca9d8c14a5", true));
-        files.add(new TtsComponent("mtl_tokenizer.json", 68125L,
-                "e7f9364e2c279b2de19f417a83624d9887532a56daec2ddddac470cc71693253", true));
-        // published alongside the checkpoints; not needed by the multilingual pipeline, so a failed copy does not block speech
-        files.add(new TtsComponent("model.safetensors", 2143990656L,
-                "450cca6349f1cb31ac7c48611956ac8d64bfb18c782a31ccba075be4512c9eb0", false));
+        // the Egyptian fine-tune itself: the multilingual text-to-speech transformer
+        files.add(new TtsComponent("t3_mtl23ls_v2.safetensors", "t3_mtl23ls_v2.safetensors", namaa, namaaRev,
+                2143989752L, "091507e8c2b2918061879f5477f5b43b15d13a7569ac38edc32def959fedc567", true));
+        // the rest of the pipeline, from the base repository the publisher's own example loads it from
+        files.add(new TtsComponent("s3gen.pt", "s3gen.pt", base, baseRev,
+                1057165844L, "9b9ff07e60b20c136e2b1b3d7563a24604e8d2c4c267888d1ee929dd0151d2a3", true));
+        files.add(new TtsComponent("ve.pt", "ve.pt", base, baseRev,
+                5698626L, "4b16d836bc598509860f6fa068165a8bb5e9ac84f05582dfcf278a5a372879f1", true));
+        files.add(new TtsComponent("conds.pt", "conds.pt", base, baseRev,
+                107374L, "6552d70568833628ba019c6b03459e77fe71ca197d5c560cef9411bee9d87f4e", true));
+        files.add(new TtsComponent("grapheme_mtl_merged_expanded_v1.json", "grapheme_mtl_merged_expanded_v1.json",
+                base, baseRev, 69989L, "69632f47220a788a52ce2661d096453c5655e9bf25289d89a8d832c46ee07dbf", true));
+        files.add(new TtsComponent("tokenizer.json", "tokenizer.json", base, baseRev,
+                25470L, "d71e3a44eabb1784df9a68e9f95b251ecbf1a7af6a9f50835856b2ca9d8c14a5", true));
+        // only the Chinese path reads this; speech works without it
+        files.add(new TtsComponent("Cangjie5_TC.json", "Cangjie5_TC.json", base, baseRev,
+                1920163L, "7073fd9de919443ae88e0bd2449917a65fe54898a4413ed1edcc4b67f28bce8c", false));
 
         List<String> open = new ArrayList<>();
         open.add("The reference voice in conds.pt: the MIT licence covers the file, but the speaker's own permission "
@@ -80,14 +90,18 @@ public final class TtsModelManifest {
         open.add("Training data: the publisher states no data provenance, so no training-data restriction can be confirmed or ruled out.");
         open.add("The Python package pykakasi, pulled in by the Chatterbox runtime for Japanese, is GPL-3.0-or-later. "
                 + "RYXO must not redistribute a bundle containing it; the runtime is installed on the user's machine instead.");
+        open.add("The model loads through the Chatterbox multilingual pipeline, not through the model card's own example "
+                + "verbatim: the card loads the base weights first and then the Egyptian transformer over them, which "
+                + "needs a network fetch. This build downloads the same files up front and loads them from disk, so it "
+                + "can run offline.");
 
         return new TtsModelManifest(
                 "namaa-egyptian-tts",
                 "NAMAA-Egyptian-TTS",
-                "bee585b6bc3a3180e257f57d5fd84fa14c31db83",
-                "https://huggingface.co/NAMAA-Space/NAMAA-Egyptian-TTS",
+                namaaRev,
+                namaa,
                 "ResembleAI/chatterbox",
-                "https://huggingface.co/ResembleAI/chatterbox",
+                base,
                 "MIT",
                 true,
                 true,
@@ -96,7 +110,7 @@ public final class TtsModelManifest {
                 "Not documented by the publisher.",
                 "Not documented by the publisher.",
                 4096,
-                6100,
+                4900,
                 "Python 3.10 or newer with torch 2.6, torchaudio, transformers 5.2, diffusers 0.29 and the chatterbox-tts package",
                 files,
                 open);
