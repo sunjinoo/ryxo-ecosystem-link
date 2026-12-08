@@ -155,3 +155,23 @@ adapter cannot write an entry, with the "unsupported on this platform" string go
 Optional parts are offered at install time, first thing. Later, Settings has one section listing the downloadable
 files: the owner clicks one and it downloads. No badges, no explanations, no extra surface. Anything with no source is
 not in the list at all.
+
+## No Mac version (owner's ruling, 8 Dec) - do this first next run
+There is no Mac version of RYXO, so macOS goes entirely: no LaunchAgent path, no macOS branch in the platform adapter,
+no macOS wording in the product. Remove it rather than leaving it dormant. The eleven places that mention it today:
+
+1. platform/MacAdapter.java - delete the class.
+2. platform/Platforms.java:24 - drop the mac/darwin branch; those systems fall to UnsupportedAdapter.
+3. components/Edition.java:97 - the operating systems line becomes Windows 10 and 11, and Linux.
+4. tools/EditionTest.java:50-51 - the check that asserts the macOS sentence; replace with a check that no macOS wording
+   survives in the requirement lines.
+5. ai/Preset.java:110, 116, 118 - the assistant's own answers mention macOS and osascript, in English and Arabic.
+6. selftest/SelfTest.java:67 - the message naming a macOS machine.
+7. desktop/WallpaperService.java:15 - the class comment describing the macOS route.
+8. desktop/MediaSession.java:16 and the whole macOS block at 199-240 - the osascript reader goes.
+9. core/Autostart.java:16 - the LaunchAgent line in the comment.
+10. voice/CommandSpeechEngine.java:10, 42, 68 - the `say` engine kind goes, leaving espeak on Linux.
+11. pkg/PackageService.java:70 - the os.name mac branch in the platform tag.
+
+After the removal: build, run selftest, and grep the whole tree for macos|darwin|osascript|LaunchAgent|`say` to prove it is
+gone. Report the grep output, not an assurance.
