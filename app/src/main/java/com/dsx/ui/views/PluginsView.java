@@ -47,7 +47,20 @@ public final class PluginsView implements View {
     private Card catalogueCard() {
         Card c = new Card(T.t("OFFICIAL CATALOGUE")).withAccentBar();
         com.dsx.pkg.OfficialCatalogue cat = com.dsx.pkg.OfficialCatalogue.loadInstalled();
-        Label status = new Label(cat.status + "  -  " + cat.detail);
+        // The status enum was printed raw, so a machine with no catalogue showed "MISSING - no catalogue file at
+        // /home/<user>/.local/share/official-catalogue.json" across the top of the page: a screaming word, an
+        // absolute home path, and a sentence repeated by the line underneath it. The page now says what is true in
+        // words a person reads, and the paths keep their own line at the bottom where they are useful.
+        String statusWord;
+        switch (cat.status) {
+            case VERIFIED: statusWord = T.t("Signed and verified"); break;
+            case UNSIGNED: statusWord = T.t("No signature"); break;
+            case TAMPERED: statusWord = T.t("Signature does not match"); break;
+            case NO_KEY: statusWord = T.t("No publisher key installed"); break;
+            default: statusWord = T.t("No catalogue yet");
+        }
+        Label status = new Label(cat.status == com.dsx.pkg.OfficialCatalogue.Status.MISSING
+                ? statusWord : statusWord + "  -  " + cat.detail);
         status.setWrapText(true);
         String why;
         switch (cat.status) {
