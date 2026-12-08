@@ -77,3 +77,24 @@ Points 4, 6 and 7 are what make this real rather than a gallery.
   1200x630 crop of the live desktop capture.
 - The mock desktop image has been replaced by `assets/img/desktop/desk-real-01.png`, a real capture of theme 01 from the
   running app, and the old file is deleted (404).
+
+### What the twelve element names actually map to (checked 23:54)
+
+`WidgetKind` in this build carries nine widgets: CLOCK, CALENDAR, CPU, MEMORY, NETWORK, STORAGE, NOTES, and two marked
+**not functional** - MUSIC ("needs the OS media session; no portable API, so it shows the reason instead of fake track
+data") and VISUALIZER ("needs audio capture from the output device, which this build does not implement").
+
+So of the twelve images the desktop page asks for:
+
+| page name | in the build? |
+|---|---|
+| desk-clock | yes - clock faces exist in `desktop/ClockFace` |
+| desk-desktop-surface | yes - `desktop/DesktopSurface` |
+| desk-dock | yes - the dock is drawn by the desktop surface |
+| desk-media-card | the desktop experience draws a media tile from `desktop/MediaSession`; the MUSIC *widget* is marked non-functional, and that note now looks stale |
+| desk-notifications | `core/Notifications` exists; the notification element needs a capture to prove it |
+| desk-visualizer | `desktop/SpectrumView` and `AudioSpectrum` exist, but the VISUALIZER widget is marked non-functional - capture only if the element really renders |
+| desk-widget-bar, desk-widget-ring, desk-widget-dot-matrix, desk-widget-figure-delta, desk-widget-radial-gauge, desk-widget-ticker | **no such widget styles exist in `WidgetKind`** - these look like invented styles |
+
+Rule for the page, from the publisher: an element that is not in the build is dropped from the list or the page says it
+is not there. No picture is captured for something the build does not draw.
