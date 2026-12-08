@@ -56,7 +56,7 @@ public final class SettingsView implements View {
         sub.getStyleClass().add("section-sub");
         titles.getChildren().addAll(t, sub);
 
-        content.getChildren().addAll(titles, languageCard(), startupCard(), performanceCard());
+        content.getChildren().addAll(titles, languageCard(), startupCard(), performanceCard(), windowEffectsCard());
         // capture mode: the storage card prints this machine's folders, which are not the reader's
         if (!com.dsx.core.PlatformInfo.PRESENT_AS_WINDOWS) content.getChildren().add(storageCard());
         content.getChildren().addAll(restoreCard(), dangerCard());
@@ -93,6 +93,65 @@ public final class SettingsView implements View {
         return c;
     }
 
+
+
+    /**
+     * Window effects: one JSON file the owner can read, edit, reload and export. The file is the definition;
+     * this card only reports what it says and offers the two operations that matter.
+     */
+    private Card windowEffectsCard() {
+        Card c = new Card(T.t("WINDOW EFFECTS")).withAccentBar();
+        com.dsx.desktop.WindowEffects fx = com.dsx.desktop.WindowEffects.load();
+        javafx.scene.control.Label values = new javafx.scene.control.Label(describe(fx));
+        values.setWrapText(true);
+        javafx.scene.control.Label where = new javafx.scene.control.Label(
+                T.t("Definition file") + ": " + com.dsx.desktop.WindowEffects.path());
+        where.getStyleClass().add("metric-note");
+        where.setWrapText(true);
+        javafx.scene.control.Label note = new javafx.scene.control.Label(T.t(
+                "Rounded corners, shadow and window opacity are applied by the app itself. Blurring what is behind the window is not possible from JavaFX, so the file records it as unavailable rather than pretending."));
+        note.getStyleClass().add("metric-note");
+        note.setWrapText(true);
+        javafx.scene.control.Button reload = new javafx.scene.control.Button(T.t("Reload from file"));
+        reload.setOnAction(e -> {
+            com.dsx.desktop.WindowEffects fresh = com.dsx.desktop.WindowEffects.load();
+            applyWindowEffects(fresh);
+            values.setText(describe(fresh));
+            ctx.notifications.success(T.t("Window effects reloaded"), com.dsx.desktop.WindowEffects.path().getFileName().toString());
+        });
+        javafx.scene.control.Button export = new javafx.scene.control.Button(T.t("Export a copy"));
+        export.setOnAction(e -> {
+            java.nio.file.Path out = com.dsx.desktop.WindowEffects.path().resolveSibling("window-effects.export.json");
+            com.dsx.desktop.WindowEffects.save(com.dsx.desktop.WindowEffects.load(), out);
+            ctx.notifications.success(T.t("Exported"), out.toString());
+        });
+        javafx.scene.control.Button reset = new javafx.scene.control.Button(T.t("Reset to defaults"));
+        reset.setOnAction(e -> {
+            com.dsx.desktop.WindowEffects defaults = com.dsx.desktop.WindowEffects.defaults();
+            com.dsx.desktop.WindowEffects.save(defaults, com.dsx.desktop.WindowEffects.path());
+            applyWindowEffects(defaults);
+            values.setText(describe(defaults));
+            ctx.notifications.success(T.t("Window effects reset"), T.t("Defaults written to the definition file"));
+        });
+        javafx.scene.layout.HBox row = new javafx.scene.layout.HBox(10, reload, export, reset);
+        row.setAlignment(javafx.geometry.Pos.CENTER_LEFT);
+        javafx.scene.layout.VBox body = new javafx.scene.layout.VBox(8, values, where, note, row);
+        c.setBody(body);
+        return c;
+    }
+
+    private static String describe(com.dsx.desktop.WindowEffects fx) {
+        return (fx.enabled ? "On" : "Off")
+                + "  -  corners " + Math.round(fx.cornerRadius) + " px"
+                + "  -  shadow " + Math.round(fx.shadowRadius) + " px at " + Math.round(fx.shadowOpacity * 100) + "%"
+                + "  -  window opacity " + Math.round(fx.windowOpacity * 100) + "%"
+                + "  -  background blur: " + fx.backgroundBlur;
+    }
+
+    private void applyWindowEffects(com.dsx.desktop.WindowEffects fx) {
+        if (root.getScene() == null || !(root.getScene().getWindow() instanceof javafx.stage.Stage stage)) return;
+        fx.apply(stage, root.getScene().getRoot());
+    }
 
     /** Tray, close-to-tray and start with the system. Every control writes through and reports what it observed. */
     private Card startupCard() {

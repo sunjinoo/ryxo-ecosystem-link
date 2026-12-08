@@ -200,6 +200,9 @@ public final class DsxApp extends Application {
             }
         }
         stage.setScene(scene);
+        // window effects come from a JSON file the owner can edit and export
+        com.dsx.desktop.WindowEffects windowEffects = com.dsx.desktop.WindowEffects.load();
+        windowEffects.apply(stage, rootNode);
         stage.setMinWidth(1080);
         stage.setMinHeight(700);
         stage.show();
