@@ -245,11 +245,14 @@ public final class SystemView implements View {
             grid.add(verdict, 3, r);
             r++;
         }
+        Label enforcement = new Label(T.t(com.dsx.system.LimitsReport.enforcementNote()));
+        enforcement.getStyleClass().add("metric-note");
+        enforcement.setWrapText(true);
         Label note = new Label(T.t("A value this build cannot measure says so instead of showing a number from "
                 + "somewhere else."));
         note.getStyleClass().add("metric-note");
         note.setWrapText(true);
-        card.setBody(new VBox(10, grid, note));
+        card.setBody(new VBox(10, grid, enforcement, note));
         return card;
     }
 

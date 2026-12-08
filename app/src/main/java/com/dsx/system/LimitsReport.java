@@ -69,6 +69,18 @@ public final class LimitsReport {
         return out;
     }
 
+    /**
+     * What these rows do and do not promise, in the interface's own words.
+     *
+     * <p>Showing a cap beside a measured value reads as a promise that the cap is being kept. It is not, yet: only the
+     * parallel-download cap is consulted by the app's own work, so this says so plainly rather than leaving the reader
+     * to assume.
+     */
+    public static String enforcementNote() {
+        return "Memory and thread caps are recorded and shown here; this build does not enforce them on its own work. "
+                + "The parallel download cap is the one the app consults.";
+    }
+
     public static String humanMb(long bytes) {
         return String.format(Locale.ROOT, "%d MB", bytes / (1024L * 1024L));
     }
