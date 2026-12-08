@@ -62,6 +62,7 @@ public final class Shell extends BorderPane {
         register(new LauncherView(ctx, this));
         register(new ProfilesView(ctx, this));
         register(new PluginsView(ctx, this));
+        register(new RecoveryView(ctx, this));
         register(new AssistantView(ctx, this));
         register(new SystemView(ctx));
         register(new SettingsView(ctx, this));
@@ -209,6 +210,7 @@ public final class Shell extends BorderPane {
         navItem("launcher", "\u2318", "nav.launcher");
         navItem("profiles", "\u25C9", "nav.profiles");
         navItem("plugins", "\u2B22", "nav.plugins");
+        navItem("recovery", "\u21BA", "nav.recovery");
         navItem("assistant", "\u2726", "nav.assistant");
         section("nav.info");
         navItem("system", "\u25A3", "nav.systeminfo");

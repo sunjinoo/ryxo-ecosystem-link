@@ -55,6 +55,8 @@ public final class I18n {
         m.put("nav.studio", "Visual Studio");
         m.put("nav.desktop", "Desktop");
         m.put("nav.gaming", "Gaming Mode");
+        m.put("nav.recovery", "Recovery & Backup");
+        m.put("page.recovery.title", "Recovery & Backup");
         m.put("nav.automation", "Automation");
         m.put("nav.profiles", "Profiles");
         m.put("nav.plugins", "Plugins");
