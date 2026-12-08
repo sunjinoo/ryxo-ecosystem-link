@@ -177,19 +177,27 @@ public final class DesktopExperience extends StackPane {
                 return grid;
             }
             case CORNER_CLUSTER -> {
-                VBox topLeft = new VBox(10);
-                VBox bottomRight = new VBox(10);
+                java.util.List<DesktopThemeSpec.Widget> firstHalf = new ArrayList<>();
+                java.util.List<DesktopThemeSpec.Widget> secondHalf = new ArrayList<>();
                 for (int i = 0; i < others.size(); i++) {
-                    (i < others.size() / 2 + others.size() % 2 ? topLeft : bottomRight).getChildren().add(tile(others.get(i)));
+                    (i < others.size() / 2 + others.size() % 2 ? firstHalf : secondHalf).add(others.get(i));
                 }
-                Region gap = new Region();
-                VBox.setVgrow(gap, Priority.ALWAYS);
-                StackPane centre = new StackPane(clock);
-                StackPane.setAlignment(topLeft, Pos.TOP_LEFT);
-                StackPane.setAlignment(bottomRight, Pos.BOTTOM_RIGHT);
-                StackPane stack = new StackPane(centre, topLeft, bottomRight);
-                stack.setMinHeight(420);
-                return stack;
+                // corners, not a stack: one column anchored top-left, one bottom-right, the clock between them
+                FlowPane topLeft = column(firstHalf);
+                topLeft.setPrefWrapLength(250);
+                topLeft.setAlignment(Pos.TOP_LEFT);
+                FlowPane bottomRight = column(secondHalf);
+                bottomRight.setPrefWrapLength(250);
+                bottomRight.setAlignment(Pos.BOTTOM_RIGHT);
+                VBox leftSide = new VBox(topLeft);
+                VBox.setVgrow(topLeft, Priority.ALWAYS);
+                VBox rightSide = new VBox(bottomRight);
+                rightSide.setAlignment(Pos.BOTTOM_RIGHT);
+                VBox.setVgrow(bottomRight, Priority.ALWAYS);
+                HBox row = new HBox(16, leftSide, centre(clock), rightSide);
+                HBox.setHgrow(leftSide, Priority.ALWAYS);
+                HBox.setHgrow(rightSide, Priority.ALWAYS);
+                return row;
             }
             case GRID_PANELS -> {
                 FlowPane grid = new FlowPane(10, 10);

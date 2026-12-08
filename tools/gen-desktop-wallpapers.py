@@ -596,6 +596,66 @@ def scene_speed_lines(size, p, rnd):
     return vignette(img, 0.55)
 
 
+def scene_circuit_traces(size, p, rnd):
+    """Traces that run like a board: right-angled paths with vias, fading into the dark."""
+    w, h = size
+    bg, panel, accent, alt, text = p
+    img = vertical_gradient(size, shade(bg, 0.75), mix(bg, panel, 0.85))
+    img = blend_lighter(img, radial_glow(size, (int(w * 0.30), int(h * 0.35)), int(w * 0.45), accent, 0.14))
+    g = ImageDraw.Draw(img)
+    for i in range(110):
+        x = rnd.randint(-80, w)
+        y = rnd.randint(-80, h)
+        pts = [(x, y)]
+        for _ in range(rnd.randint(4, 9)):
+            if rnd.random() < 0.5:
+                x += rnd.choice([-1, 1]) * rnd.randint(40, 230)
+            else:
+                y += rnd.choice([-1, 1]) * rnd.randint(30, 170)
+            pts.append((x, y))
+        col = accent if rnd.random() < 0.62 else alt
+        col = mix(col, bg, rnd.random() * 0.45)
+        width = rnd.choice([1, 1, 2])
+        g.line(pts, fill=col, width=width, joint="curve")
+        for (vx, vy) in pts[1::3]:
+            r = rnd.choice([3, 4, 5])
+            g.ellipse([vx - r, vy - r, vx + r, vy + r], outline=mix(col, text, 0.35), width=1)
+    img = Image.blend(img, img.filter(ImageFilter.GaussianBlur(6)), 0.26)
+    return img
+
+
+def scene_glitch_bands(size, p, rnd):
+    """Controlled signal corruption: offset slices of a quiet grid, kept away from the centre."""
+    w, h = size
+    bg, panel, accent, alt, text = p
+    img = Image.new("RGB", size, mix(bg, panel, 0.25))
+    g = ImageDraw.Draw(img)
+    step = max(28, w // 46)
+    grid = mix(bg, panel, 0.75)
+    for x in range(0, w, step):
+        g.line([(x, 0), (x, h)], fill=grid, width=1)
+    for y in range(0, h, step):
+        g.line([(0, y), (w, y)], fill=grid, width=1)
+    for _ in range(46):
+        y = rnd.randint(0, h)
+        bh = rnd.randint(3, 26)
+        x0 = rnd.randint(0, w // 2)
+        x1 = x0 + rnd.randint(w // 8, w)
+        col = accent if rnd.random() < 0.55 else alt
+        g.rectangle([x0, y, x1, y + bh], fill=mix(bg, col, rnd.randint(12, 45) / 100.0))
+        if rnd.random() < 0.5:
+            g.rectangle([x0 + rnd.randint(0, 40), y, x0 + rnd.randint(60, 200), y + 2], fill=mix(bg, col, 0.85))
+    for _ in range(14):
+        y = rnd.randint(0, h)
+        for k in range(rnd.randint(2, 5)):
+            col = accent if k % 2 else alt
+            g.rectangle([rnd.randint(0, w // 3), y + k * 3, rnd.randint(w // 2, w), y + k * 3 + 1],
+                        fill=mix(bg, col, 0.6))
+    band = img.crop((0, h // 2, w, h // 2 + 40))
+    img.paste(band, (rnd.randint(-40, 40), h // 2))
+    return img
+
+
 SCENES = {
     "CITY_SKYLINE": scene_city_skyline,
     "CITY_NEON_DENSE": scene_city_neon_dense,
@@ -619,6 +679,8 @@ SCENES = {
     "ARCHITECTURE_GLASS": scene_architecture_glass,
     "METAL_BRUSHED": scene_metal_brushed,
     "SPEED_LINES": scene_speed_lines,
+    "CIRCUIT_TRACES": scene_circuit_traces,
+    "GLITCH_BANDS": scene_glitch_bands,
 }
 
 

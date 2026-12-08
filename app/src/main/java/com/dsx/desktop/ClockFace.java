@@ -150,7 +150,7 @@ public final class ClockFace extends Canvas {
             for (String part : time.split("\n")) if (part.length() > longest.length()) longest = part;
             javafx.scene.text.Text probe = new javafx.scene.text.Text(longest);
             probe.setFont(f);
-            double wanted = w * (c.hybrid ? 0.42 : 0.80);
+            double wanted = w * (c.hybrid ? 0.42 : (c.rings > 0 ? 0.62 : 0.80));
             double measured = probe.getLayoutBounds().getWidth();
             if (measured > wanted && measured > 0) {
                 size = size * wanted / measured;

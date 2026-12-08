@@ -311,6 +311,306 @@ public final class DesktopThemes {
                     .description("""
                     Build a futuristic information-library desktop inspired by advanced digital archives. Include file shortcuts, recent activity, tasks, calendar, and system status. Use clean glass panels, dark blue surfaces, thin white borders, and restrained cyan accents.
                     """)
+                    .build(),
+            DesktopThemeSpec.builder(21, "Neon Tokyo", "طوكيو النيون")
+                    .category(DesktopThemeSpec.Category.CYBERPUNK)
+                    .palette("#0A0510", "#150820", "#FF2E9A", "#22E6FF", "#F5EEFF")
+                    .clock(DesktopThemeSpec.ClockStyle.SEGMENTED_ELECTRONIC, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.TRANSPARENT_BOTTOM)
+                    .layout(DesktopThemeSpec.WidgetLayout.CORNER_CLUSTER)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.WEATHER, DesktopThemeSpec.Widget.MEDIA, DesktopThemeSpec.Widget.TASKS, DesktopThemeSpec.Widget.CPU)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.EQUALIZER_BARS)
+                    .motion(DesktopThemeSpec.Motion.STANDARD)
+                    .scene(DesktopThemeSpec.Scene.CITY_NEON_DENSE, 2101)
+                    .fonts("mono", "sans")
+                    .description("""
+                    Create a dense futuristic Tokyo-inspired night environment with illuminated signs, layered buildings, and wet-street reflections. Use magenta, cyan, and black. Include a Japanese-inspired digital clock, weather widget, music controls, and a transparent dock.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(22, "Night District", "حي الليل")
+                    .category(DesktopThemeSpec.Category.CYBERPUNK)
+                    .palette("#0B0618", "#1A0F33", "#E879F9", "#8B5CF6", "#F6EEFF")
+                    .clock(DesktopThemeSpec.ClockStyle.IMPERIAL_RING, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.FLOATING_GLASS_METAL)
+                    .layout(DesktopThemeSpec.WidgetLayout.SIDE_RAIL)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.WEATHER, DesktopThemeSpec.Widget.CPU, DesktopThemeSpec.Widget.RAM, DesktopThemeSpec.Widget.NETWORK, DesktopThemeSpec.Widget.MEDIA)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.CIRCULAR_RINGS)
+                    .motion(DesktopThemeSpec.Motion.CALM)
+                    .scene(DesktopThemeSpec.Scene.CITY_SKYLINE, 2202)
+                    .fonts("serif", "sans")
+                    .description("""
+                    Design a mysterious futuristic city district after dark. Use deep purple, dark navy, and pink lighting. Include a large clock, compact weather panel, system statistics, and floating shortcut panels. The wallpaper should establish a cinematic nighttime atmosphere.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(23, "Chrome Alley", "زقاق الكروم")
+                    .category(DesktopThemeSpec.Category.CYBERPUNK)
+                    .palette("#0C0E12", "#1A1E24", "#C9D3DE", "#22D3EE", "#F2F6FA")
+                    .clock(DesktopThemeSpec.ClockStyle.SEGMENTED_INDUSTRIAL, "HH:mm:ss")
+                    .dock(DesktopThemeSpec.DockStyle.TECHNICAL_COMPACT)
+                    .layout(DesktopThemeSpec.WidgetLayout.GRID_PANELS)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.CPU, DesktopThemeSpec.Widget.RAM, DesktopThemeSpec.Widget.STORAGE, DesktopThemeSpec.Widget.NETWORK)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.MECHANICAL_BARS)
+                    .motion(DesktopThemeSpec.Motion.STANDARD)
+                    .scene(DesktopThemeSpec.Scene.CITY_ALLEY, 2303)
+                    .fonts("mono", "mono")
+                    .description("""
+                    Build a cyberpunk industrial alley with reflective metallic architecture and colored neon signage. Use chrome silver, dark graphite, and cyan. Arrange widgets as compact urban information screens with clear typography and subtle glowing borders.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(24, "Redline City", "مدينة الخط الأحمر")
+                    .category(DesktopThemeSpec.Category.CYBERPUNK)
+                    .palette("#08060A", "#161014", "#EF4444", "#F97316", "#FFF2F2")
+                    .clock(DesktopThemeSpec.ClockStyle.DASHBOARD_RACING, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.COMPACT_DARK_CRIMSON)
+                    .layout(DesktopThemeSpec.WidgetLayout.ASYMMETRIC)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.CPU, DesktopThemeSpec.Widget.GPU, DesktopThemeSpec.Widget.RAM, DesktopThemeSpec.Widget.TASKS, DesktopThemeSpec.Widget.TEMPERATURE)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.CRIMSON_STROKES)
+                    .motion(DesktopThemeSpec.Motion.QUICK)
+                    .scene(DesktopThemeSpec.Scene.GEOMETRIC_LINES, 2404)
+                    .fonts("sans", "sans")
+                    .description("""
+                    Create an aggressive cyberpunk city identity using red illumination, black architecture, and sharp geometric forms. Include a prominent clock, hardware monitoring, task list, and a red-accented dock. Keep all information readable against the dramatic background.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(25, "Ghost Circuit", "الدائرة الشبحية")
+                    .category(DesktopThemeSpec.Category.CYBERPUNK)
+                    .palette("#05080A", "#0D1412", "#10B981", "#9CA3AF", "#EAF7F1")
+                    .clock(DesktopThemeSpec.ClockStyle.TACTICAL_DIGITAL, "HH:mm:ss")
+                    .dock(DesktopThemeSpec.DockStyle.NARROW_ELECTRONIC)
+                    .layout(DesktopThemeSpec.WidgetLayout.TWO_PANEL)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.CALENDAR, DesktopThemeSpec.Widget.CPU, DesktopThemeSpec.Widget.RAM, DesktopThemeSpec.Widget.NETWORK)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.CIRCUIT_SPECTRUM)
+                    .motion(DesktopThemeSpec.Motion.STANDARD)
+                    .scene(DesktopThemeSpec.Scene.CIRCUIT_TRACES, 2505)
+                    .fonts("mono", "mono")
+                    .description("""
+                    Design a mysterious digital environment with glowing circuit paths and fragmented electronic patterns. Use black, emerald green, and muted gray. Include compact system monitoring, clock, calendar, and notifications styled as digital terminals.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(26, "Neon Rain", "المطر النيون")
+                    .category(DesktopThemeSpec.Category.CYBERPUNK)
+                    .palette("#060B1A", "#101A33", "#60A5FA", "#8B5CF6", "#EAF2FF")
+                    .clock(DesktopThemeSpec.ClockStyle.GLASS_LAYERED, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.BRIGHT_TRANSLUCENT)
+                    .layout(DesktopThemeSpec.WidgetLayout.EDGE_PANELS)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.WEATHER, DesktopThemeSpec.Widget.MEDIA, DesktopThemeSpec.Widget.TASKS, DesktopThemeSpec.Widget.RAM)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.FLUID_WAVE)
+                    .motion(DesktopThemeSpec.Motion.CALM)
+                    .scene(DesktopThemeSpec.Scene.CITY_RAIN_REFLECT, 2606)
+                    .fonts("sans", "sans")
+                    .description("""
+                    Create a rainy futuristic city atmosphere with reflections, illuminated windows, and layered rain effects. Use blue and violet lighting. Include translucent widgets for weather, time, media playback, and tasks. Animations should be lightweight and optional.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(27, "Black Market 2099", "السوق السوداء 2099")
+                    .category(DesktopThemeSpec.Category.CYBERPUNK)
+                    .palette("#0A0806", "#1C1710", "#F59E0B", "#DC2626", "#FBF3E4")
+                    .clock(DesktopThemeSpec.ClockStyle.SEGMENTED_INDUSTRIAL, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.HEAVY_RECTANGULAR)
+                    .layout(DesktopThemeSpec.WidgetLayout.DASHBOARD_SPLIT)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.CPU, DesktopThemeSpec.Widget.RAM, DesktopThemeSpec.Widget.STORAGE, DesktopThemeSpec.Widget.NOTES, DesktopThemeSpec.Widget.TASKS)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.AMBER_WAVE)
+                    .motion(DesktopThemeSpec.Motion.STANDARD)
+                    .scene(DesktopThemeSpec.Scene.CITY_UNDERGROUND, 2707)
+                    .fonts("mono", "sans")
+                    .description("""
+                    Build a fictional underground cyberpunk trading-district aesthetic. Use dark metallic surfaces, amber signage, red accents, and dense information panels. Include a clock, system monitoring, shortcuts, and a customizable activity panel.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(28, "Tokyo Afterdark", "طوكيو بعد منتصف الليل")
+                    .category(DesktopThemeSpec.Category.CYBERPUNK)
+                    .palette("#070612", "#141029", "#F0ABFC", "#818CF8", "#F5F2FF")
+                    .clock(DesktopThemeSpec.ClockStyle.TYPO_DELICATE, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.DISCREET_REVEAL)
+                    .layout(DesktopThemeSpec.WidgetLayout.CENTER_ORBIT)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.CALENDAR, DesktopThemeSpec.Widget.MEDIA, DesktopThemeSpec.Widget.WEATHER)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.PASTEL_CURVES)
+                    .motion(DesktopThemeSpec.Motion.CALM)
+                    .scene(DesktopThemeSpec.Scene.CITY_SKYLINE, 2808)
+                    .fonts("sans", "sans")
+                    .description("""
+                    Create a calmer Japanese metropolitan night scene with distant skyscrapers, illuminated windows, and subtle signage. Use indigo, purple, and soft pink. Arrange the clock and calendar on one side and media and weather widgets on the other.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(29, "Glitch Avenue", "شارع التشويش")
+                    .category(DesktopThemeSpec.Category.CYBERPUNK)
+                    .palette("#06060A", "#141420", "#22D3EE", "#FF00A0", "#F5F5FF")
+                    .clock(DesktopThemeSpec.ClockStyle.PIXEL_DIGITAL, "HH:mm:ss")
+                    .dock(DesktopThemeSpec.DockStyle.ARCADE_PIXEL)
+                    .layout(DesktopThemeSpec.WidgetLayout.BOTTOM_STRIP)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.CPU, DesktopThemeSpec.Widget.RAM, DesktopThemeSpec.Widget.NETWORK, DesktopThemeSpec.Widget.MEDIA)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.PIXEL_BARS)
+                    .motion(DesktopThemeSpec.Motion.QUICK)
+                    .scene(DesktopThemeSpec.Scene.GLITCH_BANDS, 2909)
+                    .fonts("mono", "mono")
+                    .description("""
+                    Design a digital city environment inspired by controlled screen glitches and corrupted visual signals. Use black, white, cyan, and magenta. Include modular panels, a digital clock, system status, and a distinctive glitch-inspired dock. Glitch effects must never interfere with text readability.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(30, "Synthetic Soul", "الروح الاصطناعية")
+                    .category(DesktopThemeSpec.Category.CYBERPUNK)
+                    .palette("#0A0618", "#1B0E36", "#C084FC", "#F472B6", "#F7EEFF")
+                    .clock(DesktopThemeSpec.ClockStyle.SPHERE_HOLO, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.PILL_SOFT)
+                    .layout(DesktopThemeSpec.WidgetLayout.RING_AROUND_CLOCK)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.WEATHER, DesktopThemeSpec.Widget.TASKS, DesktopThemeSpec.Widget.CPU, DesktopThemeSpec.Widget.RAM)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.LUMINOUS_PARTICLES)
+                    .motion(DesktopThemeSpec.Motion.CALM)
+                    .scene(DesktopThemeSpec.Scene.SPACE_NEBULA, 3010)
+                    .fonts("sans", "sans")
+                    .description("""
+                    Create a cyberpunk environment exploring the relationship between artificial intelligence and digital identity. Use violet, electric pink, and deep blue. Include a central abstract visual, time, weather, tasks, and system widgets with soft animated gradients.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(31, "Red Signal", "الإشارة الحمراء")
+                    .category(DesktopThemeSpec.Category.CYBERPUNK)
+                    .palette("#0A0708", "#1A1013", "#DC2626", "#F87171", "#FFF1F1")
+                    .clock(DesktopThemeSpec.ClockStyle.PRESSURE_GAUGE, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.OPERATIONS_COMPACT)
+                    .layout(DesktopThemeSpec.WidgetLayout.TOP_BAR_CLUSTER)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.TEMPERATURE, DesktopThemeSpec.Widget.CPU, DesktopThemeSpec.Widget.RAM, DesktopThemeSpec.Widget.STORAGE, DesktopThemeSpec.Widget.NETWORK)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.TACTICAL_TRACE)
+                    .motion(DesktopThemeSpec.Motion.STANDARD)
+                    .scene(DesktopThemeSpec.Scene.GEOMETRIC_PANELS, 3111)
+                    .fonts("mono", "sans")
+                    .description("""
+                    Build a warning-inspired futuristic control interface with red status indicators and dark technical surfaces. Include hardware temperature monitoring, resource gauges, storage status, and notifications. Red should communicate visual hierarchy, not imply fake system warnings.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(32, "Midnight Protocol", "بروتوكول منتصف الليل")
+                    .category(DesktopThemeSpec.Category.CYBERPUNK)
+                    .palette("#050A14", "#0D1524", "#38BDF8", "#94A3B8", "#EAF3FF")
+                    .clock(DesktopThemeSpec.ClockStyle.MONO_MINIMAL, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.MINIMAL_LINE)
+                    .layout(DesktopThemeSpec.WidgetLayout.LEFT_COLUMN)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.CALENDAR, DesktopThemeSpec.Widget.TASKS, DesktopThemeSpec.Widget.CPU, DesktopThemeSpec.Widget.RAM)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.THIN_LINE)
+                    .motion(DesktopThemeSpec.Motion.CALM)
+                    .scene(DesktopThemeSpec.Scene.ARCHITECTURE_CONCRETE, 3212)
+                    .fonts("sans", "mono")
+                    .description("""
+                    Create a sophisticated nighttime workstation with dark blue surfaces, subtle cyan lines, and compact information panels. Include time, calendar, tasks, and system monitoring. The overall appearance should feel restrained, professional, and technologically advanced.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(33, "Neon Samurai", "الساموراي النيون")
+                    .category(DesktopThemeSpec.Category.CYBERPUNK)
+                    .palette("#0B0509", "#1A0A16", "#DC2626", "#8B5CF6", "#FFF1F2")
+                    .clock(DesktopThemeSpec.ClockStyle.RING_ASTRONOMICAL, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.SUBTLE_FLOAT)
+                    .layout(DesktopThemeSpec.WidgetLayout.EDGE_PANELS)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.WEATHER, DesktopThemeSpec.Widget.MEDIA, DesktopThemeSpec.Widget.TASKS)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.ORBITAL_RINGS)
+                    .motion(DesktopThemeSpec.Motion.STANDARD)
+                    .scene(DesktopThemeSpec.Scene.CITY_NEON_DENSE, 3313)
+                    .fonts("serif", "sans")
+                    .description("""
+                    Design a Japanese cyberpunk desktop featuring a futuristic samurai-inspired environment, illuminated architecture, and atmospheric lighting. Use crimson, violet, and cyan. Include a Japanese-inspired clock, weather, music controls, and a clean shortcut dock.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(34, "Cyber Ronin", "الرونين السيبراني")
+                    .category(DesktopThemeSpec.Category.CYBERPUNK)
+                    .palette("#0A0A0B", "#1B1B1E", "#B91C1C", "#A1A1AA", "#F4F4F5")
+                    .clock(DesktopThemeSpec.ClockStyle.INSTRUMENT_DIAL, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.WOODEN_COMPACT)
+                    .layout(DesktopThemeSpec.WidgetLayout.CORNER_CLUSTER)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.TASKS, DesktopThemeSpec.Widget.CPU, DesktopThemeSpec.Widget.RAM, DesktopThemeSpec.Widget.TEMPERATURE)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.MIST_WAVE)
+                    .motion(DesktopThemeSpec.Motion.CALM)
+                    .scene(DesktopThemeSpec.Scene.CITY_ALLEY, 3414)
+                    .fonts("serif", "sans")
+                    .description("""
+                    Create a solitary futuristic warrior-inspired environment with dark urban scenery and red illuminated details. Use charcoal, crimson, and muted silver. Arrange the clock, tasks, and system information in compact panels that complement the wallpaper.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(35, "Digital Outlaw", "الخارج عن القانون الرقمي")
+                    .category(DesktopThemeSpec.Category.CYBERPUNK)
+                    .palette("#0B0B0D", "#191A1F", "#F97316", "#3B82F6", "#F5F5F7")
+                    .clock(DesktopThemeSpec.ClockStyle.BILLBOARD_VERTICAL, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.DOCK_TILTED)
+                    .layout(DesktopThemeSpec.WidgetLayout.ASYMMETRIC)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.MEDIA, DesktopThemeSpec.Widget.CPU, DesktopThemeSpec.Widget.RAM, DesktopThemeSpec.Widget.STORAGE, DesktopThemeSpec.Widget.NETWORK)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.LIGHTNING_WAVE)
+                    .motion(DesktopThemeSpec.Motion.QUICK)
+                    .scene(DesktopThemeSpec.Scene.METAL_BRUSHED, 3515)
+                    .fonts("mono", "sans")
+                    .description("""
+                    Build a rebellious cyberpunk identity featuring industrial textures, fragmented signage, and asymmetrical layouts. Use dark gray, orange, and electric blue. Include a large clock, shortcut launcher, media panel, and compact hardware indicators.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(36, "Toxic Neon", "النيون السام")
+                    .category(DesktopThemeSpec.Category.CYBERPUNK)
+                    .palette("#04070A", "#0A1410", "#22C55E", "#A3E635", "#EDFFF4")
+                    .clock(DesktopThemeSpec.ClockStyle.SEGMENTED_LAYERED, "HH:mm:ss")
+                    .dock(DesktopThemeSpec.DockStyle.GREEN_ACCENTED)
+                    .layout(DesktopThemeSpec.WidgetLayout.GRID_PANELS)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.CPU, DesktopThemeSpec.Widget.RAM, DesktopThemeSpec.Widget.STORAGE, DesktopThemeSpec.Widget.NETWORK, DesktopThemeSpec.Widget.MEDIA)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.GREEN_FLOW)
+                    .motion(DesktopThemeSpec.Motion.STANDARD)
+                    .scene(DesktopThemeSpec.Scene.NETWORK_NODES, 3616)
+                    .fonts("mono", "mono")
+                    .description("""
+                    Create a high-contrast cyberpunk environment with toxic green illumination and black metallic surfaces. Include glowing data panels, system monitoring, a clock, and a customizable dock. Use green as the primary visual accent while keeping important text accessible.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(37, "Purple District", "الحي البنفسجي")
+                    .category(DesktopThemeSpec.Category.CYBERPUNK)
+                    .palette("#0A0616", "#180F2E", "#A855F7", "#E9D5FF", "#F7F0FF")
+                    .clock(DesktopThemeSpec.ClockStyle.SIGNATURE_RING, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.FLOATING_GLASS_METAL)
+                    .layout(DesktopThemeSpec.WidgetLayout.TWO_PANEL)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.WEATHER, DesktopThemeSpec.Widget.CALENDAR, DesktopThemeSpec.Widget.MEDIA)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.FLUID_WAVE)
+                    .motion(DesktopThemeSpec.Motion.CALM)
+                    .scene(DesktopThemeSpec.Scene.CITY_BOULEVARD, 3717)
+                    .fonts("serif", "sans")
+                    .description("""
+                    Design a futuristic city scene dominated by violet and purple lighting. Include a large elegant clock, translucent weather and calendar panels, media controls, and a bottom dock. The design should feel atmospheric rather than aggressive.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(38, "Underground 2099", "عالم الأنفاق 2099")
+                    .category(DesktopThemeSpec.Category.CYBERPUNK)
+                    .palette("#07090B", "#121619", "#FACC15", "#38BDF8", "#F5F7F8")
+                    .clock(DesktopThemeSpec.ClockStyle.FLIGHT_STATUS, "HH:mm:ss")
+                    .dock(DesktopThemeSpec.DockStyle.TRANSIT_STRIP)
+                    .layout(DesktopThemeSpec.WidgetLayout.BOTTOM_STRIP)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.CALENDAR, DesktopThemeSpec.Widget.TASKS, DesktopThemeSpec.Widget.CPU, DesktopThemeSpec.Widget.RAM, DesktopThemeSpec.Widget.STORAGE)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.TELEMETRY_BARS)
+                    .motion(DesktopThemeSpec.Motion.STANDARD)
+                    .scene(DesktopThemeSpec.Scene.CITY_UNDERGROUND, 3818)
+                    .fonts("mono", "sans")
+                    .description("""
+                    Create a futuristic underground transit environment with industrial architecture, illuminated route indicators, and digital signage. Include time, calendar, task information, and resource monitoring styled as transit control displays.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(39, "Neon Boulevard", "شارع النيون")
+                    .category(DesktopThemeSpec.Category.CYBERPUNK)
+                    .palette("#070A18", "#121A33", "#F472B6", "#3B82F6", "#F0F4FF")
+                    .clock(DesktopThemeSpec.ClockStyle.THIN_ATMOSPHERIC, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.NEARLY_INVISIBLE)
+                    .layout(DesktopThemeSpec.WidgetLayout.EDGE_PANELS)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.WEATHER, DesktopThemeSpec.Widget.MEDIA, DesktopThemeSpec.Widget.TASKS)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.COASTAL_WAVE)
+                    .motion(DesktopThemeSpec.Motion.CALM)
+                    .scene(DesktopThemeSpec.Scene.CITY_BOULEVARD, 3919)
+                    .fonts("sans", "sans")
+                    .description("""
+                    Build a wide futuristic boulevard with bright storefronts and glowing road lines. Use blue, pink, and dark purple. Place the clock and weather on the left, media and tasks on the right, and a floating translucent dock at the bottom.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(40, "Cyber Eclipse", "الكسوف السيبراني")
+                    .category(DesktopThemeSpec.Category.CYBERPUNK)
+                    .palette("#05060E", "#0E1224", "#6366F1", "#8B5CF6", "#EEF0FF")
+                    .clock(DesktopThemeSpec.ClockStyle.ORBITAL_RING, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.DISCREET_REVEAL)
+                    .layout(DesktopThemeSpec.WidgetLayout.CENTER_ORBIT)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.CPU, DesktopThemeSpec.Widget.RAM, DesktopThemeSpec.Widget.WEATHER)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.SOLAR_RAYS)
+                    .motion(DesktopThemeSpec.Motion.CALM)
+                    .scene(DesktopThemeSpec.Scene.SPACE_ECLIPSE, 4020)
+                    .fonts("sans", "sans")
+                    .description("""
+                    Create a dramatic eclipse-inspired cyberpunk environment with a luminous circular eclipse against a dark city skyline. Use black, blue, and violet. Include a large clock, compact system gauges, weather, and a minimal shortcut panel.
+                    """)
                     .build()
     );
 }
