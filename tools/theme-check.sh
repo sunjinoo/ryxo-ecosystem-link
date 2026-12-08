@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+# Gates a desktop theme on the two things a theme cannot be finished without: its clock, date and widget text have to
+# be readable on its own background, and its widgets have to sit inside the pane and out of the strip the artwork
+# reserves for itself. Both are measured from a real render, so a theme that regresses fails here rather than on the
+# publisher's eye.
+#
+# Usage: tools/theme-check.sh 287 286 288 [--size 1000x1200] [--min 4.5]
+set -uo pipefail
+cd "$(dirname "$0")/.."
+JH="${JH:-$HOME/jdk/jdk-17.0.21.1+2}"
+JFX="${JFX:-$HOME/jfx}"
+LIBS="${LIBS:-$HOME/libs}"
+SIZE="1000x1200"
+MIN="4.5"
+THEMES=()
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --size) SIZE="$2"; shift 2 ;;
+    --min) MIN="$2"; shift 2 ;;
+    *) THEMES+=("$1"); shift ;;
+  esac
+done
+[ ${#THEMES[@]} -eq 0 ] && { echo "usage: theme-check.sh <theme number>..." >&2; exit 2; }
+FXCP=$(ls "$JFX"/javafx-*-17.0.13-linux.jar | tr '\n' ':')
+CP="build/ryxo.jar:${FXCP}$(ls "$LIBS"/*.jar | tr '\n' ':')"
+OUT=$(mktemp -d)
+failed=0
+for n in "${THEMES[@]}"; do
+  pkill -x Xvfb 2>/dev/null; sleep 0.3; rm -f /tmp/.X99-lock
+  Xvfb :99 -screen 0 1440x900x24 >"$OUT/xvfb.log" 2>&1 &
+  sleep 1
+  rm -f "$OUT/rects-$n.json"
+  DISPLAY=:99 "$JH/bin/java" -Dprism.order=sw -Ddsx.debug.bounds=1 -Ddsx.debug.rects="$OUT/rects-$n.json" \
+    -cp "$CP" com.dsx.ui.Main --snapshot="$OUT/render-$n.png" --snapshot-delay=7 --exit-after-snapshot \
+    --nav=desktop --desk-theme="$n" --size="$SIZE" >"$OUT/run-$n.log" 2>&1
+  pkill -x Xvfb 2>/dev/null
+  if [ ! -f "$OUT/rects-$n.json" ]; then
+    echo "FAIL theme $n: no render was produced"; failed=1; continue
+  fi
+  echo "== theme $n"
+  report=$(python3 -W ignore tools/theme-legibility.py "$OUT/render-$n.png" "$OUT/rects-$n.json" --min "$MIN")
+  status=$?
+  echo "$report" | tail -3
+  [ "$status" -ne 0 ] && failed=1
+done
+echo
+if [ "$failed" -eq 0 ]; then echo "ALL THEMES PASS"; else echo "AT LEAST ONE THEME FAILS"; fi
+exit "$failed"
