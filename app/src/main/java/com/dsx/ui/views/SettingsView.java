@@ -379,8 +379,7 @@ public final class SettingsView implements View {
 
     private void openPath(java.nio.file.Path p) {
         try {
-            if (Desktop.isDesktopSupported()) Desktop.getDesktop().open(p.toFile());
-            else ctx.notifications.warn("Cannot open folder", "This platform has no desktop integration for opening folders.");
+            com.dsx.core.FileOpener.open(p);
         } catch (Exception e) {
             ctx.notifications.warn("Cannot open folder", p.toString());
         }

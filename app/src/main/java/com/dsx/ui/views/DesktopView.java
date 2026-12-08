@@ -119,7 +119,7 @@ public final class DesktopView implements View {
             final java.nio.file.Path target = p;
             tile.setOnMouseClicked(e -> {
                 try {
-                    java.awt.Desktop.getDesktop().open(target.toFile());
+                    com.dsx.core.FileOpener.open(target);
                     ctx.notifications.info(T.t("Folder opened"), target.toString());
                 } catch (Exception ex) {
                     ctx.notifications.warn(T.t("Could not open the folder"), target + " - " + com.dsx.core.Log.describe(ex));

@@ -169,7 +169,7 @@ public final class IconStudioView implements View {
         Button reveal = new Button(T.t("Open icon folder"));
         reveal.setOnAction(e -> {
             try {
-                java.awt.Desktop.getDesktop().open(IconTargets.iconsDir().toFile());
+                com.dsx.core.FileOpener.open(IconTargets.iconsDir());
             } catch (Exception ex) {
                 status.setText(IconTargets.iconsDir().toString());
             }

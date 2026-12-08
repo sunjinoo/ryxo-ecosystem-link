@@ -126,10 +126,9 @@ public final class PluginsView implements View {
 
     private void openFolder() {
         try {
-            if (java.awt.Desktop.isDesktopSupported()) java.awt.Desktop.getDesktop().open(ctx.plugins.pluginsDir().toFile());
-            else ctx.notifications.warn("Cannot open folder", ctx.plugins.pluginsDir().toString());
+            com.dsx.core.FileOpener.open(ctx.plugins.pluginsDir());
         } catch (Exception ex) {
-            ctx.notifications.warn("Cannot open folder", ctx.plugins.pluginsDir().toString());
+            ctx.notifications.warn("Cannot open folder", ctx.plugins.pluginsDir().toString() + " - " + com.dsx.core.Log.describe(ex));
         }
     }
 
