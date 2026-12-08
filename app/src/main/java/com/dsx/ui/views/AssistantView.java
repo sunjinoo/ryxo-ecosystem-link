@@ -225,7 +225,7 @@ public final class AssistantView implements View {
         endpointField.textProperty().addListener((o, ov, nv) -> a0().setEndpoint(nv));
         modelField.textProperty().addListener((o, ov, nv) -> a0().setModel(nv));
 
-        content.getChildren().addAll(titles, columns, voiceCard());
+        content.getChildren().addAll(titles, columns, voiceCard(), new VoiceEnginePanel().node());
 
         transcript.getChildren().add(starters);
         addBubble("assistant", "Ready. " + (assistant().configured()
