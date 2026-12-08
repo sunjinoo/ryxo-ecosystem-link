@@ -25,7 +25,21 @@ def design_table():
     return mod.DESIGN
 
 
-def parse(path):
+def order(first, second):
+    """Which of the two names is the English one. His messages are not consistent: some entries lead with the
+    Arabic title, some with the English one, and one message mixes both. The script decides, not the file."""
+    if has_arabic(first) and not has_arabic(second):
+        return second, first
+    return first, second
+
+
+def has_arabic(text):
+    return any("\u0600" <= ch <= "\u06ff" for ch in text)
+
+
+def parse(path, arabic_first=False):
+    """His catalogue, as he wrote it. One message puts the Arabic name first and the English second;
+    reading that with the other order would print his Arabic names as the English titles."""
     themes = {}
     current = None
     body = []
@@ -33,20 +47,23 @@ def parse(path):
         m = HEAD.match(line)
         if m:
             if current:
-                themes[current[0]] = (current[1], current[2], "\n".join(body).strip())
+                en, ar = order(current[1], current[2])
+                themes[current[0]] = (en, ar, "\n".join(body).strip())
             current = (int(m.group(1)), m.group(2).strip(), m.group(3).strip())
             body = []
             continue
         if current is None:
             continue
         if line.strip() == "---":
-            themes[current[0]] = (current[1], current[2], "\n".join(body).strip())
+            en, ar = order(current[1], current[2])
+            themes[current[0]] = (en, ar, "\n".join(body).strip())
             current = None
             body = []
             continue
         body.append(line.rstrip())
     if current:
-        themes[current[0]] = (current[1], current[2], "\n".join(body).strip())
+        en, ar = order(current[1], current[2])
+        themes[current[0]] = (en, ar, "\n".join(body).strip())
     return themes
 
 
@@ -58,7 +75,14 @@ def main():
     # his whole catalogue, not the 1-100 extract: the default used to stop at a hundred and silently
     # dropped every theme designed after it
     src = sys.argv[1] if len(sys.argv) > 1 else "/downloads/themes-001-240-a6d608c1.txt"
-    themes = parse(src)
+    themes = {}
+    for path in src.split(","):
+        path = path.strip()
+        if not path:
+            continue
+        # the 241-270 message names the Arabic title first; the master and 271-300 name the English one first
+        arabic_first = "241-270" in os.path.basename(path)
+        themes.update(parse(path, arabic_first))
     design = design_table()
     numbers = sorted(n for n in design if n in themes)
     blocks = []
