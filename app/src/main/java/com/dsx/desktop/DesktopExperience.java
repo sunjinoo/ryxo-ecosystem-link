@@ -495,7 +495,10 @@ public final class DesktopExperience extends StackPane {
         // the wallpaper behind it until the caption's own ink clears 4.5:1, and use that. A fixed 0.66 fill left the
         // caption at 3.8:1 on artwork with bright figures behind the card.
         String cardSurfaceForInk = lightTheme ? "#FFFFFF" : spec.panel;
-        boolean accentClears = contrast(Color.web(spec.accent), Color.web(cardSurfaceForInk)) >= 4.5;
+        // The gate needs 5.5:1, so an accent that only clears the 4.5:1 floor is not readable enough to be a caption.
+        // Weighing it at the floor the gate actually applies is what keeps blocks 97-112's captions out of the
+        // failure list instead of tuning each theme's accent by hand.
+        boolean accentClears = contrast(Color.web(spec.accent), Color.web(cardSurfaceForInk)) >= 5.5;
         String captionInk = accentClears
                 ? (luminance(cardSurfaceForInk) > 0.50 ? rgba(shadeHex(spec.accent, 0.62), 0.95) : rgba(spec.accent, 0.95))
                 : (luminance(cardSurfaceForInk) > 0.50 ? shadeHex(spec.background, 0.35) : spec.text);
