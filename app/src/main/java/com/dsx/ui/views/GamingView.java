@@ -538,7 +538,7 @@ public final class GamingView implements View {
         overlay.setSelected(ctx.overlay.visible());
         overlay.setOnAction(e -> {
             if (overlay.isSelected()) {
-                ctx.overlay.show(shell.stage(), ctx.metrics);
+                ctx.overlay.show(shell.stage(), sensors);
                 ctx.notifications.info(T.t("Overlay on"),
                         T.t("The strip floats over windowed and borderless games. An exclusive-fullscreen game owns the whole display, and no ordinary window can appear over it."));
             } else {

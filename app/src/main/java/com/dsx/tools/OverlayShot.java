@@ -27,11 +27,10 @@ public final class OverlayShot {
         CountDownLatch done = new CountDownLatch(1);
         Platform.startup(() -> {
             try {
-                MetricsService metrics = new MetricsService();
-                metrics.start(1000);
+                com.dsx.sensors.SensorHub hub = com.dsx.sensors.SensorHub.standard();
                 Stage owner = new Stage();
                 MonitorOverlay overlay = new MonitorOverlay(settings);
-                overlay.show(owner, metrics);
+                overlay.show(owner, hub);
                 new Thread(() -> {
                     try { Thread.sleep(4000); } catch (InterruptedException ignored) { }
                     Platform.runLater(() -> {
@@ -40,6 +39,9 @@ public final class OverlayShot {
                                     .filter(w -> w instanceof Stage && ((Stage) w).getTitle().equals("RYXO overlay"))
                                     .findFirst().orElse(null);
                             if (s == null) { System.out.println("overlay window not found"); return; }
+                            s.sizeToScene();
+                            for (javafx.scene.Node n : ((javafx.scene.layout.VBox) s.getScene().getRoot()).getChildren())
+                                if (n instanceof javafx.scene.control.Label l) System.out.println("row: " + l.getText());
                             WritableImage img = s.getScene().snapshot(null);
                             int w = (int) img.getWidth(), h = (int) img.getHeight();
                             BufferedImage bi = new BufferedImage(w, h, BufferedImage.TYPE_INT_ARGB);
