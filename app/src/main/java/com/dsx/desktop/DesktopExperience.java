@@ -638,6 +638,12 @@ public final class DesktopExperience extends StackPane {
                 GridPane grid = new GridPane();
                 grid.setHgap(6);
                 grid.setVgap(4);
+                // The first day's number used to be the accent unconditionally, which on theme 86 drew a pale blue
+                // 163,181,198 on white: 2.08:1 measured. An accent is decoration until it clears the floor as text,
+                // so it is weighed against the card's own ground and falls back to the card ink when it does not.
+                Color numGround = luminance(spec.background) > 0.50 ? Color.WHITE : Color.web(spec.panel);
+                String accentNumInk = contrast(Color.web(spec.accent), numGround) >= 5.5
+                        ? rgba(spec.accent, 0.95) : cardInk;
                 LocalDate today = LocalDate.now();
                 for (int i = 0; i < 7; i++) {
                     LocalDate d = today.plusDays(i);
@@ -646,7 +652,7 @@ public final class DesktopExperience extends StackPane {
                     day.setStyle("-fx-text-fill: " + rgba(cardSoftInk, 0.85) + ";");
                     Label num = new Label(String.valueOf(d.getDayOfMonth()));
                     num.getStyleClass().add(i == 0 ? "desktop-widget-value" : "metric-note");
-                    num.setStyle("-fx-text-fill: " + (i == 0 ? rgba(spec.accent, 0.95) : rgba(cardSoftInk, 0.90)) + ";");
+                    num.setStyle("-fx-text-fill: " + (i == 0 ? accentNumInk : rgba(cardSoftInk, 0.90)) + ";");
                     grid.add(day, 0, i);
                     grid.add(num, 1, i);
                 }
@@ -1043,7 +1049,7 @@ public final class DesktopExperience extends StackPane {
             if (measured >= 0) luma = measured;
         }
         Color background = Color.web(spec.background);
-        Color ink = clockDarkInk ? background.darker().darker() : Color.web(spec.text);
+        Color ink = clockDarkInk ? background.interpolate(Color.BLACK, 0.78) : Color.web(spec.text);
         double weight = 0.90;
         for (double a = 0.04; a <= 0.96; a += 0.02) {
             // The plate is drawn over the wallpaper at alpha a, so the ground the ink lands on is the wallpaper

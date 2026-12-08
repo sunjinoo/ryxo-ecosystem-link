@@ -133,7 +133,9 @@ public final class ClockFace extends Canvas {
         Color accent = Color.web(spec.accent);
         Color alt = Color.web(spec.accentAlt);
         // over a light wallpaper the digits have to go dark or they disappear
-        Color text = lightInk ? Color.web(spec.background).darker().darker() : Color.web(spec.text);
+        // Darker twice is not dark: on a near-white background it lands on mid-grey, which measured 4.04:1 against
+        // the plate. The dark ink is a proper step towards black, so the digits clear the floor on every light theme.
+        Color text = lightInk ? Color.web(spec.background).interpolate(Color.BLACK, 0.78) : Color.web(spec.text);
         double cx = w / 2;
         double cy = h / 2;
         double radius = Math.min(w, h) * 0.42;
