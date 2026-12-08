@@ -242,3 +242,24 @@ Spread evidence: `/downloads/clock-spread.png`, sixteen real themes, two per
 face (the lightest and darkest that carry it), each drawn in its own palette.
 Looked at: no clipped text; the stacked face's rule sits close to the date at
 190px, which is tight but not overlapping.
+
+### Spec 5 — widgets move anywhere and onto a second monitor: 2026-12-09 00:34
+
+What already worked: dragging set the window's screen position from the mouse's screen position, so a widget could
+already be dragged past the edge of the first display; positions were saved on release and restored on launch.
+
+What was missing, and is now in `WidgetHost`:
+- `clampToScreens(x, y, w, h, screens)`: a widget keeps its place while a grabbable part of it (80 x 40) sits on some
+  screen, so a deliberate half-off position survives. A position on a display that is gone, above the top edge, or
+  otherwise unreachable moves onto the nearest screen, inset 24px, and an oversized widget keeps its corner reachable.
+- Applied in three places: when a widget opens (a stale saved position is corrected before it shows), when a drag ends,
+  and through `reflowToScreens()` whenever the screen list changes, so unplugging a monitor brings its widgets back.
+
+Evidence: `tools/WidgetBoundsTest` (in `selftest.sh`) covers eight cases headless: second-monitor position kept,
+chosen half-off position kept, position on a vanished monitor recovered, unplugged second monitor, above the top edge,
+oversized widget on screen, oversized widget with its corner off the edge, and no screens reported.
+
+Honest limit: this machine reports a single screen. `Screen.getScreens()` returns one 1280x800 display under Xvfb, and
+an Xvfb with two screens merged by Xinerama still reports one. The two-screen cases in the test are geometry, not a
+real second monitor. So the multi-monitor behaviour is IMPLEMENTED NOT FULLY VERIFIED: the clamp logic is proven, the
+real second-display path is not, and the same is true on Windows.

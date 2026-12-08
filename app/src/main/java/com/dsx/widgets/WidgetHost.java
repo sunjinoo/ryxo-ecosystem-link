@@ -5,6 +5,7 @@ import com.dsx.metrics.Snapshot;
 import com.dsx.ui.AppContext;
 import javafx.application.Platform;
 import javafx.geometry.Insets;
+import javafx.geometry.Rectangle2D;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
@@ -14,6 +15,7 @@ import javafx.scene.control.TextArea;
 import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
 import javafx.stage.Stage;
+import javafx.stage.Screen;
 import javafx.stage.StageStyle;
 
 import java.time.LocalDate;
@@ -210,7 +212,69 @@ public final class WidgetHost {
         }
     }
 
+    /** How much of a widget has to stay on a screen for the mouse to reach it. */
+    static final double GRAB_W = 80, GRAB_H = 40;
+
+    /**
+     * Pulls a widget back onto a visible screen. A widget keeps its place while a grabbable part of it sits on some
+     * screen, so a deliberate half-off position survives. One that would be lost, because a monitor was unplugged, the
+     * resolution changed or a saved position is off every display, moves onto the nearest screen, inset from its edge.
+     */
+    public static double[] clampToScreens(double x, double y, double w, double h, List<Rectangle2D> screens) {
+        if (screens == null || screens.isEmpty()) return new double[]{x, y};
+        double bestDistance = Double.MAX_VALUE;
+        Rectangle2D nearest = screens.get(0);
+        for (Rectangle2D s : screens) {
+            double overlapW = Math.min(x + w, s.getMaxX()) - Math.max(x, s.getMinX());
+            double overlapH = Math.min(y + h, s.getMaxY()) - Math.max(y, s.getMinY());
+            if (overlapW >= GRAB_W && overlapH >= GRAB_H) return new double[]{x, y};
+            double nearX = Math.max(s.getMinX(), Math.min(x, s.getMaxX()));
+            double nearY = Math.max(s.getMinY(), Math.min(y, s.getMaxY()));
+            double distance = Math.hypot(nearX - x, nearY - y);
+            if (distance < bestDistance) {
+                bestDistance = distance;
+                nearest = s;
+            }
+        }
+        double width = Math.min(w, nearest.getWidth());
+        double height = Math.min(h, nearest.getHeight());
+        double fixedX = Math.max(nearest.getMinX() + 24, Math.min(x, nearest.getMaxX() - width - 24));
+        double fixedY = Math.max(nearest.getMinY() + 24, Math.min(y, nearest.getMaxY() - height - 24));
+        return new double[]{fixedX, fixedY};
+    }
+
+    /** Every screen's usable area, in one place so the widgets and their test ask the same question. */
+    public static List<Rectangle2D> screenBounds() {
+        List<Rectangle2D> out = new ArrayList<>();
+        for (Screen s : Screen.getScreens()) out.add(s.getVisualBounds());
+        return out;
+    }
+
+    /** Re-clamps every open widget after a display is added, removed or resized, so none is left off the desktop. */
+    public void reflowToScreens() {
+        for (Widget w : widgets) {
+            Stage s = stages.get(w.id);
+            if (s == null) continue;
+            double[] fixed = clampToScreens(w.x, w.y, w.w, w.h, screenBounds());
+            if (fixed[0] != w.x || fixed[1] != w.y) {
+                Log.info("widget " + w.kind.label + " brought back on screen from " + (int) w.x + "," + (int) w.y);
+                w.x = fixed[0];
+                w.y = fixed[1];
+                s.setX(w.x);
+                s.setY(w.y);
+            }
+        }
+        save();
+    }
+
+    private boolean screensWatched;
+
     public void openAll() {
+        if (!screensWatched) {
+            screensWatched = true;
+            // A display added, removed or resized re-clamps every widget, so none is left off the desktop.
+            Screen.getScreens().addListener((javafx.collections.ListChangeListener<Screen>) change -> reflowToScreens());
+        }
         for (Widget w : widgets) if (w.visible) open(w);
     }
 
@@ -322,10 +386,22 @@ public final class WidgetHost {
             w.x = s.getX();
             w.y = s.getY();
         });
-        box.setOnMouseReleased(e -> save());
+        box.setOnMouseReleased(e -> {
+            double[] fixed = clampToScreens(w.x, w.y, w.w, w.h, screenBounds());
+            if (fixed[0] != w.x || fixed[1] != w.y) {
+                w.x = fixed[0];
+                w.y = fixed[1];
+                s.setX(w.x);
+                s.setY(w.y);
+            }
+            save();
+        });
 
         Scene scene = new Scene(box, w.w, w.h, Color.TRANSPARENT);
         s.setScene(scene);
+        double[] onScreen = clampToScreens(w.x, w.y, w.w, w.h, screenBounds());
+        w.x = onScreen[0];
+        w.y = onScreen[1];
         s.setX(w.x);
         s.setY(w.y);
         s.setWidth(w.w);
