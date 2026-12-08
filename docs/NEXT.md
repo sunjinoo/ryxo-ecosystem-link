@@ -139,3 +139,19 @@ no limited set of commands. Do not act on it until the publisher confirms what i
 - Verification honesty is unchanged internally: no Windows behaviour is ever reported to the owner as tested when it was
   not, and that internal record never appears as product copy inside the app.
 - Block 4's nine verification items stand; item 7 is reported to the owner as unverified here, not written into the product.
+
+## Autostart (owner's clarification, 8 Dec: essential, not optional)
+The app must start with the system the way Discord, WhatsApp, MSI and Rainmeter do, as a normal entry the OS itself
+lists and the owner can switch off from the system's own startup manager as well as from Settings. No control that
+reports itself unsupported.
+
+Current state: Autostart.java already writes a real entry per OS through the platform adapter - a .cmd in the Windows
+Startup folder (the shell runs it and Task Manager lists it in Startup), a freedesktop entry in
+$XDG_CONFIG_HOME/autostart on Linux, a LaunchAgent plist on macOS - and reads it back rather than assuming. What is
+missing is that the Settings control must be present and working on those three platforms and simply absent where the
+adapter cannot write an entry, with the "unsupported on this platform" string gone.
+
+## Components (owner's flow, exact, nothing added)
+Optional parts are offered at install time, first thing. Later, Settings has one section listing the downloadable
+files: the owner clicks one and it downloads. No badges, no explanations, no extra surface. Anything with no source is
+not in the list at all.
