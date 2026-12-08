@@ -58,7 +58,12 @@ public final class SensorsTest {
 
         Sensors none = Sensors.readFrom(root.resolve("does-not-exist"));
         failures += check("a missing sensor root is unavailable, not empty", !none.available());
-        failures += check("the reason names the path", none.unavailableReason.contains("does-not-exist"));
+        // On Windows the reason is deliberately a fixed sentence about /sys/class/hwmon and the vendor tool, and it
+        // does not quote a path: asserting the path there failed the Windows run for a message that is correct.
+        failures += check("the reason is stated, and names the path where the platform uses one",
+                !none.unavailableReason.isBlank()
+                        && (com.dsx.core.PlatformInfo.WINDOWS
+                            || none.unavailableReason.contains("does-not-exist")));
 
         Path bare = Files.createTempDirectory("ryxo-hwmon-bare");
         Files.createDirectories(bare.resolve("hwmon0"));

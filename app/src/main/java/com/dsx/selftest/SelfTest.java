@@ -159,10 +159,18 @@ public final class SelfTest {
         check("package key is reused across reads",
                 java.util.Arrays.equals(keys.key().getEncoded(), keys.key().getEncoded()));
         java.nio.file.Path kf = keys.keyFile();
-        java.util.Set<java.nio.file.attribute.PosixFilePermission> perms =
-                java.nio.file.Files.getPosixFilePermissions(kf);
-        check("package key file is owner-only",
-                perms.equals(java.nio.file.attribute.PosixFilePermissions.fromString("rw-------")));
+        // POSIX permissions do not exist on Windows: asking for them threw UnsupportedOperationException and took the
+        // whole Windows run down. The claim is only made where the filesystem can answer it, and where it cannot the
+        // line says so instead of passing quietly.
+        if (java.nio.file.FileSystems.getDefault().supportedFileAttributeViews().contains("posix")) {
+            java.util.Set<java.nio.file.attribute.PosixFilePermission> perms =
+                    java.nio.file.Files.getPosixFilePermissions(kf);
+            check("package key file is owner-only",
+                    perms.equals(java.nio.file.attribute.PosixFilePermissions.fromString("rw-------")));
+        } else {
+            System.out.println("SKIP  package key file is owner-only (this filesystem has no POSIX permissions; "
+                    + "the Windows ACL is not asserted here)");
+        }
         check("package key is 256 bits", java.nio.file.Files.size(kf) == 32);
 
         try (var walk = java.nio.file.Files.walk(tmp)) {
