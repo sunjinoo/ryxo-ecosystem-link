@@ -44,6 +44,7 @@ public final class DesktopSurface extends StackPane {
     private final AppContext ctx;
     private final Shell shell;
     private final StackPane wallpaperLayer = new StackPane();
+    private String screenWallpaper = "";
     private final FlowPane widgetLayer = new FlowPane(14, 14);
     private final HBox taskbar = new HBox(8);
     private final StackPane lockLayer = new StackPane();
@@ -187,6 +188,20 @@ public final class DesktopSurface extends StackPane {
      */
     private void applyWallpaper() {
         wallpaperLayer.getChildren().clear();
+        // a wallpaper chosen for this screen on the Screens page wins over the theme background and the desktop-wide
+        // setting; a path that is no longer on disk falls through instead of leaving an empty layer
+        if (!screenWallpaper.isBlank()) {
+            try {
+                Path chosen = Path.of(screenWallpaper);
+                if (Files.isRegularFile(chosen)) {
+                    showImage(chosen);
+                    return;
+                }
+                Log.warn("the wallpaper chosen for this screen is no longer on disk: " + screenWallpaper);
+            } catch (Exception e) {
+                Log.warn("the wallpaper chosen for this screen could not be read: " + e.getMessage());
+            }
+        }
         Path themed = themeBackground();
         if (themed != null) {
             showImage(themed);
@@ -237,6 +252,12 @@ public final class DesktopSurface extends StackPane {
     }
 
     // ------------------------------------------------------------------ live state
+
+    /** The wallpaper this screen carries, from the Screens page; blank means the theme or desktop-wide setting. */
+    public void setScreenWallpaper(String path) {
+        this.screenWallpaper = path == null ? "" : path.trim();
+        applyWallpaper();
+    }
 
     public void lock() {
         lockLayer.setVisible(true);

@@ -86,6 +86,17 @@ public final class ScreenTheme {
         return out;
     }
 
+    /** The saved record for the screen the window is on, or null when the toolkit reports no screens. */
+    public static Monitor monitorFor(Path storeFile, int windowX, int windowY, MonitorUniverse.Screens screens) {
+        MonitorUniverse u = new MonitorUniverse(screens);
+        try {
+            u.load(storeFile);
+        } catch (Exception ignored) {
+            return null;
+        }
+        return screenFor(u.reconcile().active, windowX, windowY);
+    }
+
     /** Convenience for the tests: keys and numbers of a theme list as plain lists. */
     public static List<String> keysOf(List<String> keys) { return new ArrayList<>(keys); }
 }

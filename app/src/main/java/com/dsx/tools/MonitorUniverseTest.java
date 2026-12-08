@@ -136,6 +136,27 @@ public final class MonitorUniverseTest {
         eq("window off every screen falls back to primary", "S1",
                 ScreenTheme.screenFor(u.active(), 99999, 99999) == null ? "" : ScreenTheme.screenFor(u.active(), 99999, 99999).id);
 
+
+        // the screen record the desktop reads: saved wallpaper for the screen under the window
+        Path conf = Files.createTempDirectory("ryxo-screenconf").resolve("monitors.conf");
+        MonitorUniverse seed = new MonitorUniverse(() -> {
+            List<Monitor> l = new ArrayList<>();
+            l.add(screen("display-0", "Display 1", 0, 1600, 1000, 1.0, true));
+            return l;
+        });
+        seed.reconcile();
+        seed.setWallpaper("display-0", "/tmp/example-wallpaper.png");
+        seed.setTheme("display-0", "290");
+        seed.save(conf);
+        Monitor fromFile = ScreenTheme.monitorFor(conf, 100, 100, () -> {
+            List<Monitor> l = new ArrayList<>();
+            l.add(screen("display-0", "Display 1", 0, 1600, 1000, 1.0, true));
+            return l;
+        });
+        eq("desktop reads the screen's wallpaper", "/tmp/example-wallpaper.png", fromFile == null ? "" : fromFile.wallpaper);
+        eq("desktop reads the screen's theme", "290", fromFile == null ? "" : fromFile.theme);
+        eq("no screens means no record", null, ScreenTheme.monitorFor(conf, 0, 0, ArrayList::new));
+
         System.out.println(failures == 0
                 ? "ALL PASS (" + checks + " checks)"
                 : failures + " FAILURES of " + checks + " checks");

@@ -258,6 +258,11 @@ public final class DesktopView implements View {
     private Card surfaceCard() {
         Card card = new Card(T.t("DESKTOP SURFACE")).withAccentBar();
         com.dsx.desktop.DesktopSurface surface = new com.dsx.desktop.DesktopSurface(ctx, shell);
+        // the wallpaper this screen carries, when the Screens page set one
+        com.dsx.display.MonitorUniverse.Monitor screenHere = com.dsx.display.ScreenTheme.monitorFor(
+                com.dsx.core.AppPaths.root().resolve("monitors.conf"), 0, 0,
+                com.dsx.display.ScreenTheme::toolkitScreens);
+        if (screenHere != null) surface.setScreenWallpaper(screenHere.wallpaper);
         javafx.scene.layout.StackPane holder = new javafx.scene.layout.StackPane(surface);
         holder.setPrefHeight(500);
         holder.setMaxWidth(Double.MAX_VALUE);
