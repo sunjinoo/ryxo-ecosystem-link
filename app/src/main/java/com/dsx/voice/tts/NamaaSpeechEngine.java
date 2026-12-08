@@ -44,12 +44,41 @@ public final class NamaaSpeechEngine implements SpeechEngine {
         return manager;
     }
 
+    /**
+     * The interpreter that ships inside the application, if there is one. A user who installs RYXO must never be
+     * told to install Python, so the bundled interpreter is tried before anything the machine happens to have.
+     */
+    public static Path bundledPython() {
+        String home = System.getProperty("ryxo.home", "");
+        java.util.List<Path> homes = new java.util.ArrayList<>();
+        if (!home.isBlank()) homes.add(Path.of(home));
+        try {
+            java.net.URL url = NamaaSpeechEngine.class.getProtectionDomain().getCodeSource().getLocation();
+            Path jar = Path.of(url.toURI());
+            // <app>/lib/ryxo.jar -> <app>, and <app>/classes -> <app>
+            Path base = Files.isDirectory(jar) ? jar : jar.getParent();
+            if (base != null && base.getParent() != null) homes.add(base.getParent());
+        } catch (Exception ignored) {
+            // no code source: the property or nothing
+        }
+        for (Path h : homes) {
+            for (String rel : new String[]{"python/python.exe", "python/bin/python3", "python/bin/python",
+                                           "runtime-python/python.exe", "runtime-python/bin/python3"}) {
+                Path candidate = h.resolve(rel);
+                if (Files.isExecutable(candidate)) return candidate;
+            }
+        }
+        return null;
+    }
+
     /** The Python this engine will use, or null when none was found. */
     public Path python() {
         if (pythonOverride != null && !pythonOverride.isBlank()) {
             Path p = Path.of(pythonOverride);
             if (Files.isExecutable(p)) return p;
         }
+        Path bundled = bundledPython();
+        if (bundled != null) return bundled;
         Path venv = manager.folder().resolve("venv").resolve("bin").resolve("python");
         if (Files.isExecutable(venv)) return venv;
         Path venvWin = manager.folder().resolve("venv").resolve("Scripts").resolve("python.exe");
@@ -79,8 +108,8 @@ public final class NamaaSpeechEngine implements SpeechEngine {
         List<String> problems = manager.verify();
         if (!problems.isEmpty()) return String.join("; ", problems);
         if (python() == null) {
-            return "Python was not found, so the NAMAA engine cannot start. Install Python 3.10 or newer, "
-                    + "or point DSX_PYTHON at it.";
+            return "The interpreter that ships with RYXO was not found, so the NAMAA engine cannot start. "
+                    + "Reinstall RYXO, or point DSX_PYTHON at a Python 3.10 or newer.";
         }
         return "";
     }
