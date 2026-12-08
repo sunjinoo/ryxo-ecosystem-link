@@ -166,6 +166,8 @@ public final class AiStatus {
                     "The engine files are here, but the program that runs them is not: " + runtime()
                             + ". The assistant cannot answer until it is in place.", e);
         }
+        String refusal = new com.dsx.system.ResourceLimits(s).refusal(e, -1);
+        if (!refusal.isEmpty()) return new Status(State.FAILED, refusal, e, Source.LOCAL, "");
         return new Status(State.READY, "The AI engine (" + e.label + ") is installed and ready.", e, Source.LOCAL, "");
     }
 
