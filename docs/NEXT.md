@@ -83,3 +83,29 @@ arrives with 312 entries, generated descriptions, its own preview and its own pa
   /downloads/site-data/skins-2026-12-08.json.
 - Open: a real start-menu surface (or a plain statement that there is none), the eight-language pass on the new
   strings, and the preview renderer's browser implementation on the site.
+
+## Queue from the publisher, 8 December 2026 (04:55), in his order
+
+1. **Square screen / seams - DONE (e70145d).** Two causes: the pane stretched a 16:9 crop to any window
+   shape (fixed: the crop now carries the pane's own aspect), and terrain layers were hard-edged flat
+   polygons (fixed: composited through blurred masks, desert shimmer no longer runs edge to edge).
+   Audit of all 170 wallpapers: `build/wallpaper-seam-audit.md`, 34 flagged, 5 fixed, the rest triaged
+   (deliberate pixel-art and manga edges stay; abstract ones get feathered next).
+2. **Window effects - DONE (7a13d9c).** `window-effects.json` in the app data folder with enabled,
+   windowOpacity, cornerRadius, shadowRadius, shadowOpacity, shadowOffsetY, shadowColor, contentInset,
+   backgroundBlur. Settings card shows the values, the path, and Reload / Export / Reset. Blur behind the
+   window is stated as unavailable, never faked.
+3. **Plugin catalogue and permissions, inside the install flow.** `PluginApi.permissions()` already declares
+   permissions; `PluginManager` has no catalogue and no approval gate. Next: an official-package catalogue
+   with a trust marker, a permission screen shown before activation, approvals stored in settings, and
+   activation refused until every declared permission is approved.
+4. **Package signing and Lisa command execution with confirmation.** Confirmed by him. Signing: .ryxotheme
+   and package manifests get a signature block verified before install. Lisa: a tool registry where every
+   tool declares its parameters and whether it is destructive, and a physical confirmation step before any
+   destructive or sensitive tool runs.
+5. **Missing pages** against his section 22 list. Walk the list, build what is missing, one capture each.
+6. **Installer and the encryption launcher - last**, by his instruction.
+7. **Games and tools**: start them, same standard as the rest.
+
+Unparsed sentence held for confirmation: something about the whole project being brought in as an AI with
+no limited set of commands. Do not act on it until the publisher confirms what it means.
