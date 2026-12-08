@@ -370,6 +370,12 @@ public final class DesktopExperience extends StackPane {
                     }
                 });
                 box.getChildren().addAll(caption, notes);
+                // the text area paints its own viewport, which keeps the toolkit's default surface unless it is
+                // cleared, so a themed notes card showed a bare blue block instead of a field
+                javafx.application.Platform.runLater(() -> {
+                    javafx.scene.Node inner = notes.lookup(".content");
+                    if (inner != null) inner.setStyle("-fx-background-color: transparent;");
+                });
                 return box;
             }
             case TASKS -> {

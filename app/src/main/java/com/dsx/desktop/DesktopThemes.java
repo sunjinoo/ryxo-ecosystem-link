@@ -3767,6 +3767,81 @@ public final class DesktopThemes {
                     .description("""
                     Create a complete desktop environment inspired by the northern lights, with a high-quality aurora wallpaper featuring realistic atmospheric colors and a dark natural landscape. Use elegant translucent widgets that complement the background without obscuring it. Include clock, weather, calendar, and system monitoring. The overall experience should feel atmospheric, peaceful, and visually immersive.
                     """)
+                    .build(),
+            DesktopThemeSpec.builder(251, "Compiler Garden", "\u062d\u062f\u064a\u0642\u0629 \u0627\u0644\u0645\u062a\u0631\u062c\u0645")
+                    .category(DesktopThemeSpec.Category.TECHNICAL)
+                    .palette("#060D0A", "#0E1A14", "#4ADE80", "#22D3EE", "#E9FFF3")
+                    .clock(DesktopThemeSpec.ClockStyle.TYPO_PRECISE, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.EDGE_RAIL)
+                    .layout(DesktopThemeSpec.WidgetLayout.LEFT_COLUMN)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.CPU, DesktopThemeSpec.Widget.RAM, DesktopThemeSpec.Widget.NETWORK, DesktopThemeSpec.Widget.TASKS)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.GREEN_FLOW)
+                    .motion(DesktopThemeSpec.Motion.STANDARD)
+                    .scene(DesktopThemeSpec.Scene.GLITCH_BANDS, 25113)
+                    .fonts("mono", "mono")
+                    .description("""
+                    A desk for someone who reads build output for a living: dark green terminal light over a wall of banded interference, a narrow column of live counters down the left, and a clock set in precise type rather than a ring. Every number is a real reading; nothing on this desktop pretends to be a compiler run.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(252, "Packet Storm", "\u0639\u0627\u0635\u0641\u0629 \u0627\u0644\u062d\u0632\u0645")
+                    .category(DesktopThemeSpec.Category.TECHNICAL)
+                    .palette("#04070E", "#0B1220", "#38BDF8", "#818CF8", "#E6F1FF")
+                    .clock(DesktopThemeSpec.ClockStyle.TACTICAL_DIGITAL, "HH:mm:ss")
+                    .dock(DesktopThemeSpec.DockStyle.PERFORMANCE_BOLD)
+                    .layout(DesktopThemeSpec.WidgetLayout.CORNER_CLUSTER)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.NETWORK, DesktopThemeSpec.Widget.CPU, DesktopThemeSpec.Widget.RAM, DesktopThemeSpec.Widget.TEMPERATURE)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.TELEMETRY_BARS)
+                    .motion(DesktopThemeSpec.Motion.QUICK)
+                    .scene(DesktopThemeSpec.Scene.NETWORK_NODES, 25207)
+                    .fonts("mono", "sans")
+                    .description("""
+                    Traffic as weather: a field of connected nodes under a cold blue sky, widgets gathered in the corners so the middle of the screen stays clear, and a seconds clock for someone watching latency. Built for a network engineer's desk, not for a film set.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(253, "Night Shift Terminal", "\u0648\u0631\u062f\u064a\u0629 \u0627\u0644\u0644\u064a\u0644")
+                    .category(DesktopThemeSpec.Category.TECHNICAL)
+                    .palette("#0B0A08", "#1A1712", "#FBBF24", "#A3A3A3", "#FFF7E6")
+                    .clock(DesktopThemeSpec.ClockStyle.MONO_MINIMAL, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.FROSTED_CLEAN)
+                    .layout(DesktopThemeSpec.WidgetLayout.BOTTOM_STRIP)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.CPU, DesktopThemeSpec.Widget.STORAGE, DesktopThemeSpec.Widget.TASKS, DesktopThemeSpec.Widget.NOTES)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.THIN_LINE)
+                    .motion(DesktopThemeSpec.Motion.CALM)
+                    .scene(DesktopThemeSpec.Scene.DIAGNOSTIC_WALL, 25319)
+                    .fonts("mono", "sans")
+                    .description("""
+                    The 3am desk: amber monospace on charcoal, a diagnostic wall behind it, and one quiet strip along the bottom holding the numbers that matter when nobody else is awake. Deliberately dim so a bright window is the only thing that glares.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(254, "Vinyl Loft", "\u0639\u0644\u064a\u0629 \u0627\u0644\u0623\u0633\u0637\u0648\u0627\u0646\u0627\u062a")
+                    .category(DesktopThemeSpec.Category.OTHER)
+                    .palette("#120C08", "#241811", "#F59E0B", "#E11D48", "#FFF4E3")
+                    .clock(DesktopThemeSpec.ClockStyle.ANALOG_WOODEN, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.WOODEN_LABELLED)
+                    .layout(DesktopThemeSpec.WidgetLayout.TWO_PANEL)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.MEDIA, DesktopThemeSpec.Widget.CALENDAR, DesktopThemeSpec.Widget.CPU)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.AMBER_WAVE)
+                    .motion(DesktopThemeSpec.Motion.STANDARD)
+                    .scene(DesktopThemeSpec.Scene.WOOD_INTERIOR, 25411)
+                    .fonts("serif", "sans")
+                    .description("""
+                    A listening room: warm wood, a low amber lamp, an analogue clock instead of digits, and the media widget given the same weight as the clock because the music is the point. Two panels, one for time and one for sound.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(255, "Arena Lights", "\u0623\u0636\u0648\u0627\u0621 \u0627\u0644\u0633\u0627\u062d\u0629")
+                    .category(DesktopThemeSpec.Category.OTHER)
+                    .palette("#0A0610", "#1B0E2A", "#F472B6", "#60A5FA", "#FDF2FF")
+                    .clock(DesktopThemeSpec.ClockStyle.BILLBOARD_VERTICAL, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.STREAMLINED_LUMINOUS)
+                    .layout(DesktopThemeSpec.WidgetLayout.CENTER_ORBIT)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.MEDIA, DesktopThemeSpec.Widget.WEATHER, DesktopThemeSpec.Widget.NETWORK)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.STUDIO_SPECTRUM)
+                    .motion(DesktopThemeSpec.Motion.STANDARD)
+                    .scene(DesktopThemeSpec.Scene.ARENA_STAGE, 25523)
+                    .fonts("sans", "sans")
+                    .description("""
+                    Stage light rather than desk light: a vertical billboard clock, the media widget orbiting the centre, and a spectrum that reads the room. For streaming and for a screen that is watched rather than worked on.
+                    """)
                     .build()
     );
 }

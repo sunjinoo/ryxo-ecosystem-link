@@ -120,6 +120,16 @@ def main():
 
     design = load_design()
     numbers = sorted(design)
+    # the design registry is a mirror of the app's theme list, so a theme added to the app and not here would
+    # be silently left out of the audit and the report would vouch for a subset. Refuse that instead.
+    import re
+    src = open(os.path.join(ROOT, "app", "src", "main", "java", "com", "dsx", "desktop", "DesktopThemes.java"),
+               encoding="utf-8").read()
+    in_app = {int(m) for m in re.findall(r"DesktopThemeSpec\.builder\((\d+),", src)}
+    if in_app != set(numbers):
+        print("audit refused: the app has themes %s that the design registry does not, or the reverse"
+              % sorted(in_app.symmetric_difference(set(numbers))))
+        sys.exit(2)
     theme_pairs = []
     for i, j in itertools.combinations(numbers, 2):
         score, shared = theme_similarity(design[i], design[j])
