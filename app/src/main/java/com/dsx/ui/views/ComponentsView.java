@@ -58,8 +58,8 @@ public final class ComponentsView implements View {
         VBox titles = new VBox(2);
         Label t = new Label(T.t("Components"));
         t.getStyleClass().add("section-title");
-        Label sub = new Label(T.t("Every part of RYXO, what it does, how big it is and what licence it carries. "
-                + "The theme pack still ships inside the application package, so there is nothing to download here yet."));
+        Label sub = new Label(T.t("Everything this build carries, what each part does, how big it is and what licence "
+                + "it carries. All of it ships inside the application package."));
         sub.getStyleClass().add("section-sub");
         sub.setWrapText(true);
         titles.getChildren().addAll(t, sub);
