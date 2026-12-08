@@ -1351,6 +1351,127 @@ def scene_seaside_day(size, p, rnd):
     return vignette(img, 0.18)
 
 
+
+def scene_inferno_heat(size, p, rnd):
+    """Heat from below: a molten glow along the floor, rising ember specks, wavering bands."""
+    w, h = size
+    bg, panel, accent, alt, text = p
+    img = vertical_gradient(size, mix(bg, panel, 0.55), shade(bg, 0.75))
+    img = blend_lighter(img, radial_glow(size, (int(w * 0.50), int(h * 1.02)), int(w * 0.75), accent, 0.55))
+    img = blend_lighter(img, radial_glow(size, (int(w * 0.22), int(h * 1.0)), int(w * 0.40), alt, 0.30))
+    g = ImageDraw.Draw(img)
+    for i in range(26):
+        y = int(h * (0.42 + 0.58 * (i / 26.0) ** 1.7)) + rnd.randint(-6, 6)
+        amp = rnd.randint(2, 9)
+        col = mix(bg, alt if i % 2 else accent, 0.20 + 0.30 * (i / 26.0))
+        pts = [(x, y + int(amp * ((x // 40) % 2))) for x in range(0, w, 40)]
+        g.line(pts, fill=col, width=rnd.choice([1, 1, 2]))
+    for i in range(260):
+        x = rnd.randint(0, w)
+        y = int(h * (1.0 - rnd.random() ** 1.6))
+        r = rnd.choice([1, 1, 2, 3])
+        col = mix(bg, alt if rnd.random() < 0.4 else accent, 0.35 + 0.5 * rnd.random())
+        g.ellipse([x, y, x + r, y + r], fill=col)
+    return img
+
+
+def scene_idol_stage(size, p, rnd):
+    """A concert stage from the floor: spotlights rising, haze, a dark crowd along the bottom."""
+    w, h = size
+    bg, panel, accent, alt, text = p
+    img = vertical_gradient(size, shade(bg, 0.7), mix(bg, panel, 0.5))
+    img = blend_lighter(img, radial_glow(size, (int(w * 0.5), int(h * 0.16)), int(w * 0.55), accent, 0.30))
+    g = ImageDraw.Draw(img)
+    for i in range(7):
+        x = int(w * (0.08 + 0.14 * i)) + rnd.randint(-30, 30)
+        top = (x, int(h * 0.02))
+        spread = rnd.randint(int(w * 0.05), int(w * 0.13))
+        col = alt if i % 2 else accent
+        g.polygon([top, (x - spread, h), (x + spread, h)], fill=mix(bg, col, 0.10 + 0.05 * rnd.random()))
+        g.line([top, (x - int(spread * 0.35), h)], fill=mix(bg, col, 0.45), width=2)
+    floor = int(h * 0.78)
+    g.rectangle([0, floor, w, h], fill=shade(bg, 0.55))
+    g.line([(0, floor), (w, floor)], fill=mix(bg, accent, 0.55), width=2)
+    x = 0
+    while x < w:
+        hw = rnd.randint(10, 26)
+        top = floor - rnd.randint(0, 26)
+        g.ellipse([x, top, x + hw, top + hw], fill=shade(bg, 0.35))
+        g.rectangle([x + 4, top + hw // 2, x + hw - 4, h], fill=shade(bg, 0.35))
+        x += hw - rnd.randint(2, 8)
+    for i in range(9):
+        cx, cy = rnd.randint(0, w), rnd.randint(int(h * 0.1), int(h * 0.6))
+        img = blend_lighter(img, radial_glow(size, (cx, cy), rnd.randint(60, 200), text, 0.05))
+    return img
+
+
+def scene_diagnostic_wall(size, p, rnd):
+    """A wall of readouts: stacked strips, each with its own waveform, ticks and a status lamp."""
+    w, h = size
+    bg, panel, accent, alt, text = p
+    img = Image.new("RGB", size, mix(bg, panel, 0.18))
+    g = ImageDraw.Draw(img)
+    rows = 7
+    rh = h // rows
+    for r in range(rows):
+        y0 = r * rh + int(rh * 0.16)
+        y1 = y0 + int(rh * 0.68)
+        g.rectangle([int(w * 0.06), y0, int(w * 0.94), y1], fill=mix(bg, panel, 0.42),
+                    outline=mix(bg, panel, 0.9))
+        mid = (y0 + y1) // 2
+        col = accent if r % 3 else alt
+        pts = []
+        for x in range(int(w * 0.07), int(w * 0.93), 6):
+            amp = (rh * 0.30) * (0.35 + 0.65 * abs(((x // 37) % 9) - 4) / 4.0)
+            pts.append((x, mid + int(amp * (1 if ((x // 53) % 2) else -1))))
+        g.line(pts, fill=mix(bg, col, 0.75), width=2)
+        for t in range(int(w * 0.07), int(w * 0.94), max(12, w // 90)):
+            g.line([(t, y1 - 6), (t, y1)], fill=mix(bg, text, 0.25), width=1)
+        lamp = int(w * 0.955)
+        g.ellipse([lamp, mid - 6, lamp + 12, mid + 6], fill=mix(bg, col, 0.9))
+    for y in range(0, h, max(24, h // 40)):
+        g.line([(0, y), (w, y)], fill=mix(bg, panel, 0.55), width=1)
+    return img
+
+
+
+def scene_reactor_vault(size, p, rnd):
+    """A containment vault head-on: concentric rings with segment ticks, coolant lines, a lit core slit."""
+    w, h = size
+    bg, panel, accent, alt, text = p
+    img = Image.new("RGB", size, mix(bg, panel, 0.20))
+    cx, cy = int(w * 0.5), int(h * 0.52)
+    for i in range(5):
+        r = int(min(w, h) * (0.16 + 0.11 * i))
+        col = mix(bg, panel, 0.85 - 0.1 * i)
+        ImageDraw.Draw(img).ellipse([cx - r, cy - r, cx + r, cy + r], outline=col, width=max(2, w // 700))
+    g = ImageDraw.Draw(img)
+    for i, rr in enumerate((0.20, 0.31, 0.42)):
+        r = int(min(w, h) * rr)
+        seg = 36 + i * 12
+        col = mix(bg, accent if i % 2 == 0 else alt, 0.45)
+        for k in range(seg):
+            a0 = 360.0 * k / seg
+            if k % 3 == 0:
+                continue
+            g.arc([cx - r, cy - r, cx + r, cy + r], a0, a0 + 360.0 / seg * 0.55, fill=col,
+                  width=max(2, w // 900))
+    for k in range(14):
+        a = 6.28318 * k / 14.0
+        r0, r1 = int(min(w, h) * 0.46), int(min(w, h) * 0.52)
+        g.line([(cx + r0 * __import__("math").cos(a), cy + r0 * __import__("math").sin(a)),
+                (cx + r1 * __import__("math").cos(a), cy + r1 * __import__("math").sin(a))],
+               fill=mix(bg, panel, 0.95), width=max(2, w // 800))
+    core = int(min(w, h) * 0.055)
+    g.ellipse([cx - core, cy - core, cx + core, cy + core], fill=mix(bg, accent, 0.30))
+    g.rectangle([cx - core * 2, cy - 3, cx + core * 2, cy + 3], fill=mix(bg, text, 0.85))
+    img = blend_lighter(img, radial_glow(size, (cx, cy), int(min(w, h) * 0.34), accent, 0.30))
+    for i in range(700):
+        x, y = rnd.randint(0, w), rnd.randint(0, h)
+        g.point((x, y), fill=mix(bg, text, rnd.random() * 0.10))
+    return img
+
+
 SCENES = {
     "CITY_SKYLINE": scene_city_skyline,
     "CITY_NEON_DENSE": scene_city_neon_dense,
@@ -1397,6 +1518,10 @@ SCENES = {
     "ANIME_CASTLE": scene_anime_castle,
     "MANGA_PANELS": scene_manga_panels,
     "SEASIDE_DAY": scene_seaside_day,
+    "INFERNO_HEAT": scene_inferno_heat,
+    "IDOL_STAGE": scene_idol_stage,
+    "DIAGNOSTIC_WALL": scene_diagnostic_wall,
+    "REACTOR_VAULT": scene_reactor_vault,
 }
 
 
