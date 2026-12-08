@@ -145,7 +145,7 @@ public final class ComponentsView implements View {
                     store.remove(c);
                     progress.setText(T.t("Removed") + " " + c.name + ". " + T.t("The app keeps working without it."));
                 } catch (Exception ex) {
-                    progress.setText(T.t("Could not remove") + " " + c.name + ": " + ex.getMessage());
+                    progress.setText(T.t("Could not remove") + " " + c.name + ": " + com.dsx.core.Log.describe(ex));
                 }
                 rebuild();
             });

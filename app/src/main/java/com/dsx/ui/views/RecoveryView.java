@@ -75,7 +75,7 @@ public final class RecoveryView implements View {
                         + T.t("files, checksums recorded") + ".");
                 refresh();
             } catch (Exception ex) {
-                backupResult.setText(T.t("The backup failed") + ": " + ex.getMessage());
+                backupResult.setText(T.t("The backup failed") + ": " + com.dsx.core.Log.describe(ex));
             }
         });
         backupResult.getStyleClass().add("metric-note");
@@ -100,7 +100,7 @@ public final class RecoveryView implements View {
             try {
                 restoreResult.setText(Backup.inspect(p).describe());
             } catch (Exception ex) {
-                restoreResult.setText(T.t("Cannot read that file") + ": " + ex.getMessage());
+                restoreResult.setText(T.t("Cannot read that file") + ": " + com.dsx.core.Log.describe(ex));
             }
         });
         Button doRestore = new Button(T.t("Restore this backup"));
@@ -125,7 +125,7 @@ public final class RecoveryView implements View {
                         + T.t("A copy of the previous state is in the backups folder."));
                 refresh();
             } catch (Exception ex) {
-                restoreResult.setText(T.t("The restore failed") + ": " + ex.getMessage());
+                restoreResult.setText(T.t("The restore failed") + ": " + com.dsx.core.Log.describe(ex));
             }
         });
         HBox actions = new HBox(8, verify, doRestore);
@@ -148,7 +148,7 @@ public final class RecoveryView implements View {
         try {
             details.setText(Backup.inspect(p).describe());
         } catch (Exception ex) {
-            details.setText(T.t("Cannot read that file") + ": " + ex.getMessage());
+            details.setText(T.t("Cannot read that file") + ": " + com.dsx.core.Log.describe(ex));
         }
     }
 

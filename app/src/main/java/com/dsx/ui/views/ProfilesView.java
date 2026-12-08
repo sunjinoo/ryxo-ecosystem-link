@@ -171,7 +171,7 @@ public final class ProfilesView implements View {
                 ctx.notifications.success("Profile imported", p.name);
                 refresh();
             } catch (Exception ex) {
-                ctx.notifications.error("Profile not imported", ex.getMessage());
+                ctx.notifications.error("Profile not imported", com.dsx.core.Log.describe(ex));
             }
         });
         Label note = new Label(T.t("A profile is a JSON file in the application's data folder. Export copies it somewhere else; import adds a copy under a new id so it cannot overwrite an existing profile."));
@@ -281,7 +281,7 @@ public final class ProfilesView implements View {
                 ProfileStore.exportTo(p, f.toPath());
                 ctx.notifications.success("Profile exported", f.getAbsolutePath());
             } catch (Exception ex) {
-                ctx.notifications.error("Profile not exported", ex.getMessage());
+                ctx.notifications.error("Profile not exported", com.dsx.core.Log.describe(ex));
             }
         });
 

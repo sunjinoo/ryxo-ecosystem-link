@@ -157,7 +157,7 @@ public final class ModForgeView implements View {
                 buildResult.setText(T.t("Built") + " " + f.getFileName() + " " + T.t("in the mods folder") + ".");
                 refreshBuilt();
             } catch (Exception ex) {
-                buildResult.setText(T.t("Not built") + ": " + ex.getMessage());
+                buildResult.setText(T.t("Not built") + ": " + com.dsx.core.Log.describe(ex));
             }
         });
         buildResult.getStyleClass().add("metric-note");

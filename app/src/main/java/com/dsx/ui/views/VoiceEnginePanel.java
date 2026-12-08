@@ -108,7 +108,7 @@ public final class VoiceEnginePanel {
                 manager.remove();
                 progress.setText(T.t("The model files were deleted. Lisa keeps working without them."));
             } catch (Exception ex) {
-                progress.setText(T.t("Could not remove the model") + ": " + ex.getMessage());
+                progress.setText(T.t("Could not remove the model") + ": " + com.dsx.core.Log.describe(ex));
             }
             refresh();
         });
@@ -154,7 +154,7 @@ public final class VoiceEnginePanel {
                 });
             } catch (Exception ex) {
                 Platform.runLater(() -> {
-                    progress.setText(T.t("The download failed") + ": " + ex.getMessage());
+                    progress.setText(T.t("The download failed") + ": " + com.dsx.core.Log.describe(ex));
                     install.setDisable(false);
                     refresh();
                 });

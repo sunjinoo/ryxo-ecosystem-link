@@ -87,7 +87,7 @@ public final class DsxApp extends Application {
                         com.dsx.pkg.PackageService.install(java.nio.file.Path.of(forcedPackage), VERSION);
                 Log.info("package installed at start: " + r.summary() + " signed by " + r.publisher);
             } catch (com.dsx.pkg.PackageException ex) {
-                Log.warn("package refused at start: " + ex.getMessage());
+                Log.warn("package refused at start: " + com.dsx.core.Log.describe(ex));
             }
         }
         if (forcedTheme != null) settings.set("ui.theme", forcedTheme);

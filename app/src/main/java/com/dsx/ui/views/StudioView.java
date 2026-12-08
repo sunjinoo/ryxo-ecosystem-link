@@ -417,7 +417,7 @@ public final class StudioView implements View {
             ctx.notifications.success("Layout exported", f.toString() + " (" + elements.size() + " panels)");
             Log.info("layout exported to " + f);
         } catch (Exception e) {
-            ctx.notifications.error("Export failed", String.valueOf(e.getMessage()));
+            ctx.notifications.error("Export failed", com.dsx.core.Log.describe(e));
         }
     }
 

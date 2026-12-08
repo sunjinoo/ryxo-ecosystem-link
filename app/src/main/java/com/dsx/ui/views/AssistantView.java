@@ -233,7 +233,7 @@ public final class AssistantView implements View {
                 java.nio.file.Files.writeString(f.toPath(), b.toString());
                 ctx.notifications.success(T.t("Exported"), f.getAbsolutePath());
             } catch (Exception ex) {
-                ctx.notifications.error(T.t("Could not export"), String.valueOf(ex.getMessage()));
+                ctx.notifications.error(T.t("Could not export"), com.dsx.core.Log.describe(ex));
             }
         });
 
@@ -327,7 +327,7 @@ public final class AssistantView implements View {
                 keyField.clear();
                 ctx.notifications.success("Key saved", "Stored on this machine only, owner-readable only. It is never shown again.");
             } catch (Exception ex) {
-                ctx.notifications.error("Could not save the key", String.valueOf(ex.getMessage()));
+                ctx.notifications.error("Could not save the key", com.dsx.core.Log.describe(ex));
             }
             refreshStatus();
         });
@@ -620,7 +620,7 @@ public final class AssistantView implements View {
             try {
                 heard = rec.listenOnce(6);
             } catch (Exception ex) {
-                error = String.valueOf(ex.getMessage());
+                error = com.dsx.core.Log.describe(ex);
             }
             final String h = heard;
             final String err = error;

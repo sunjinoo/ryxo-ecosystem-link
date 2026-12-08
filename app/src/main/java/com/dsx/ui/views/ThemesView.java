@@ -652,7 +652,7 @@ public final class ThemesView implements View {
                         r.summary() + " - " + r.publisher + " (" + r.publisherFingerprint + ")");
             } catch (PackageException ex) {
                 // the refusal reason is shown as it is; a package is never half installed
-                ctx.notifications.error(T.t("Package refused"), ex.getMessage());
+                ctx.notifications.error(T.t("Package refused"), com.dsx.core.Log.describe(ex));
             } catch (Exception ex) {
                 Log.error("package install failed", ex);
                 ctx.notifications.error(T.t("Package failed"), Log.describe(ex));

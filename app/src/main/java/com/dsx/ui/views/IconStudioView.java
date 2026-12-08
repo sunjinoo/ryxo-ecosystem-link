@@ -162,8 +162,8 @@ public final class IconStudioView implements View {
                 status.setText(T.t("Exported") + ": " + ico + "  (" + IcoWriter.SIZES.length + " " + T.t("sizes") + ")");
                 ctx.notifications.success(T.t("Icon exported"), ico.toString());
             } catch (Exception ex) {
-                status.setText(T.t("Export failed") + ": " + ex.getMessage());
-                ctx.notifications.error(T.t("Export failed"), ex.getMessage());
+                status.setText(T.t("Export failed") + ": " + com.dsx.core.Log.describe(ex));
+                ctx.notifications.error(T.t("Export failed"), com.dsx.core.Log.describe(ex));
             }
         });
         Button reveal = new Button(T.t("Open icon folder"));
@@ -202,8 +202,8 @@ public final class IconStudioView implements View {
                 ctx.notifications.success(T.t("Icon applied"), t.name);
                 refreshApps();
             } catch (Exception ex) {
-                status.setText(T.t("Could not apply") + ": " + ex.getMessage());
-                ctx.notifications.error(T.t("Could not apply the icon"), ex.getMessage());
+                status.setText(T.t("Could not apply") + ": " + com.dsx.core.Log.describe(ex));
+                ctx.notifications.error(T.t("Could not apply the icon"), com.dsx.core.Log.describe(ex));
             }
         });
         Button restore = new Button(T.t("Put the original back"));
@@ -215,7 +215,7 @@ public final class IconStudioView implements View {
                 ctx.notifications.success(T.t("Restored"), t.name);
                 refreshApps();
             } catch (Exception ex) {
-                status.setText(T.t("Could not restore") + ": " + ex.getMessage());
+                status.setText(T.t("Could not restore") + ": " + com.dsx.core.Log.describe(ex));
             }
         });
         HBox row = new HBox(10, refresh, apply, restore);
@@ -244,7 +244,7 @@ public final class IconStudioView implements View {
             int bytes = IcoWriter.build(design).length;
             sizeLine.setText(T.t("The exported .ico would be") + " " + (bytes / 1024) + " KB");
         } catch (Exception e) {
-            sizeLine.setText(T.t("Preview failed") + ": " + e.getMessage());
+            sizeLine.setText(T.t("Preview failed") + ": " + com.dsx.core.Log.describe(e));
         }
     }
 

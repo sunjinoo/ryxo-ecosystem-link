@@ -122,7 +122,7 @@ public final class DesktopView implements View {
                     java.awt.Desktop.getDesktop().open(target.toFile());
                     ctx.notifications.info(T.t("Folder opened"), target.toString());
                 } catch (Exception ex) {
-                    ctx.notifications.warn(T.t("Could not open the folder"), target + " - " + ex.getMessage());
+                    ctx.notifications.warn(T.t("Could not open the folder"), target + " - " + com.dsx.core.Log.describe(ex));
                 }
             });
             row.getChildren().add(tile);
