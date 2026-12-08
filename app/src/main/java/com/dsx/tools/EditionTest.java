@@ -33,9 +33,8 @@ public final class EditionTest {
         failures += check("Lite carries fewer components than Max, and no more measured bytes",
                 lite.componentIds().size() < max.componentIds().size() && lite.bytes() <= max.bytes());
         failures += check("Max measures no more than Infinity", max.bytes() <= inf.bytes());
-        failures += check("Infinity is larger than Max by exactly the medium and largest engines, which are the only "
-                        + "payloads that separate them today",
-                inf.bytes() - max.bytes() == 8098525408L + 1464178720L && Editions.removed("max").contains("lisa-hearing"));
+        failures += check("Infinity is larger than Max by exactly the largest engine, the only payload that separates them today",
+                inf.bytes() - max.bytes() == 8098525408L && Editions.removed("max").contains("lisa-hearing"));
         failures += check("Max needs what Infinity needs, because both carry the voice engine, and Lite needs less",
                 inf.ramMb() == max.ramMb() && lite.ramMb() <= inf.ramMb());
         failures += check("no edition claims a graphics card is needed", !inf.needsGpu() && !max.needsGpu() && !lite.needsGpu());

@@ -73,7 +73,6 @@
         "voice-reading-simple",
         "icon-studio",
         "deep-windows-themes",
-        "model-strong",
         "model-largest"
       ],
       "reasons": {
@@ -82,7 +81,6 @@
         "voice-reading-simple": "Max reads with the strong voice, not the simple one",
         "icon-studio": "Icon Studio is Infinity only",
         "deep-windows-themes": "the deep Windows themes are Infinity only",
-        "model-strong": "the stronger engine belongs to Infinity; Max stays on medium",
         "model-largest": "the largest engine needs about 8 GB of disk and 8 GB of memory, so it is offered only in Infinity"
       },
       "voice": {

@@ -78,9 +78,9 @@ public final class ComponentCatalogue {
                 "The engine that covers everything the other two do and more, for a machine that can hold it.",
                 8098525408L, true, "Apache-2.0", "https://www.apache.org/licenses/LICENSE-2.0",
                 "https://huggingface.co/Qwen/Qwen2.5-7B-Instruct-GGUF",
-                "", false, Component.Readiness.PENDING, List.of("core-app"),
-                "The publisher serves this one as three files, each with its own SHA-256, listed in docs/AI-ENGINES.md. "
-                        + "Downloading and verifying a set of files is not wired yet, so it is listed as pending rather than offered.",
+                "", false, Component.Readiness.READY, List.of("core-app"),
+                "The publisher serves this one as three files. Each is downloaded and checked against its own published "
+                        + "size and SHA-256, and the engine counts as installed only when all three pass.",
                 8192, 9000, false));
 
         return out;
