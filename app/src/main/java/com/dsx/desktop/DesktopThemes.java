@@ -3611,6 +3611,83 @@ public final class DesktopThemes {
                     .description("""
                     Design a flagship mixed-environment desktop combining cosmic scenery, advanced glass panels, and carefully structured productivity widgets. Use deep navy, cyan, and violet. Include clock, calendar, weather, hardware monitoring, and a customizable dock. It should feel like a complete, premium RYXO desktop experience.
                     """)
+                    .build(),
+            DesktopThemeSpec.builder(241, "Vertical Metropolis", "المدينة العمودية")
+                    .category(DesktopThemeSpec.Category.ARCHITECTURE)
+                    .palette("#070A10", "#0F1620", "#6EA8FE", "#94A3B8", "#E8EEF7")
+                    .clock(DesktopThemeSpec.ClockStyle.FLIGHT_STATUS, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.OPERATIONS_COMPACT)
+                    .layout(DesktopThemeSpec.WidgetLayout.EDGE_PANELS)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.WEATHER, DesktopThemeSpec.Widget.CALENDAR, DesktopThemeSpec.Widget.CPU, DesktopThemeSpec.Widget.GPU, DesktopThemeSpec.Widget.RAM, DesktopThemeSpec.Widget.NETWORK)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.HI_FI_BARS)
+                    .motion(DesktopThemeSpec.Motion.CALM)
+                    .scene(DesktopThemeSpec.Scene.VERTICAL_CITY, 24101)
+                    .fonts("sans", "mono")
+                    .description("""
+                    Create a futuristic vertical-city desktop environment inspired by enormous architectural towers, elevated transit systems, and layered urban infrastructure. Use a cinematic skyline wallpaper with strong depth and atmospheric perspective. Arrange system-monitoring widgets as compact floating information panels positioned around the screen edges, leaving the central workspace clear. Include a clock, weather panel, system performance monitor, and calendar with a sophisticated architectural visual language.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(242, "Concrete Architecture", "العمارة الخرسانية")
+                    .category(DesktopThemeSpec.Category.ARCHITECTURE)
+                    .palette("#0E0E0F", "#1A1A1C", "#C9C4BA", "#8C8880", "#F2F0EC")
+                    .clock(DesktopThemeSpec.ClockStyle.GRID_STRICT, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.MINIMAL_LINE)
+                    .layout(DesktopThemeSpec.WidgetLayout.DASHBOARD_SPLIT)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.CALENDAR, DesktopThemeSpec.Widget.CPU, DesktopThemeSpec.Widget.RAM)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.THIN_LINE)
+                    .motion(DesktopThemeSpec.Motion.STATIC)
+                    .scene(DesktopThemeSpec.Scene.BRUTALIST_FORMS, 24202)
+                    .fonts("sans", "sans")
+                    .description("""
+                    Build a minimalist architectural desktop experience inspired by modern brutalist structures, geometric concrete forms, and monumental proportions. Use a high-resolution architectural wallpaper with natural shadows and realistic material textures. Widgets should resemble carefully integrated architectural information plaques, with a structured grid layout, restrained typography, and clear spacing. Avoid decorative clutter and prioritize readability.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(243, "Coastal Cityscape", "المدينة الساحلية")
+                    .category(DesktopThemeSpec.Category.ARCHITECTURE)
+                    .palette("#0B1418", "#16242A", "#5FB3C9", "#E8D9B5", "#F2F7F8")
+                    .clock(DesktopThemeSpec.ClockStyle.TYPO_DELICATE, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.BRIGHT_TRANSLUCENT)
+                    .layout(DesktopThemeSpec.WidgetLayout.TOP_BAR_CLUSTER)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.WEATHER, DesktopThemeSpec.Widget.CALENDAR, DesktopThemeSpec.Widget.MEDIA)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.COASTAL_WAVE)
+                    .motion(DesktopThemeSpec.Motion.CALM)
+                    .scene(DesktopThemeSpec.Scene.COASTAL_CITY, 24303)
+                    .fonts("sans", "sans")
+                    .description("""
+                    Design a desktop environment inspired by peaceful coastal cities, waterfront buildings, harbors, and Mediterranean architecture. Use a realistic coastal-city wallpaper with natural daylight and atmospheric depth. Integrate weather, clock, calendar, and media widgets using subtle translucent panels. The layout should feel open, balanced, and connected to the waterfront environment.
+                    
+                    Category 14 — Scientific & Experimental
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(244, "Quantum Laboratory", "المختبر الكمي")
+                    .category(DesktopThemeSpec.Category.TECHNICAL)
+                    .palette("#060B14", "#0E1A26", "#38BDF8", "#7C3AED", "#E6F2FA")
+                    .clock(DesktopThemeSpec.ClockStyle.CIRCULAR_METALLIC, "HH:mm:ss")
+                    .dock(DesktopThemeSpec.DockStyle.TECHNICAL_COMPACT)
+                    .layout(DesktopThemeSpec.WidgetLayout.SIDE_RAIL)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.CPU, DesktopThemeSpec.Widget.RAM, DesktopThemeSpec.Widget.STORAGE, DesktopThemeSpec.Widget.TEMPERATURE)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.TACTICAL_TRACE)
+                    .motion(DesktopThemeSpec.Motion.QUICK)
+                    .scene(DesktopThemeSpec.Scene.QUANTUM_LAB, 24404)
+                    .fonts("mono", "mono")
+                    .description("""
+                    Create a scientific desktop experience inspired by quantum physics laboratories, particle visualization, and experimental research interfaces. Use a dark scientific environment with subtle particle structures and precise technical details. Include system monitoring, time, resource graphs, and information widgets arranged like a professional laboratory control interface. All data must remain readable and functional.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(245, "Stellar Observatory", "المرصد النجمي")
+                    .category(DesktopThemeSpec.Category.TECHNICAL)
+                    .palette("#04060E", "#0A1020", "#A5B4FC", "#F0D9A8", "#EEF1FA")
+                    .clock(DesktopThemeSpec.ClockStyle.RING_ASTRONOMICAL, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.NEARLY_INVISIBLE)
+                    .layout(DesktopThemeSpec.WidgetLayout.RING_AROUND_CLOCK)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.MOON_PHASE, DesktopThemeSpec.Widget.STAR_MAP, DesktopThemeSpec.Widget.WEATHER, DesktopThemeSpec.Widget.CPU)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.ORBITAL_RINGS)
+                    .motion(DesktopThemeSpec.Motion.CALM)
+                    .scene(DesktopThemeSpec.Scene.OBSERVATORY_DOME, 24505)
+                    .fonts("serif", "sans")
+                    .description("""
+                    Design an observatory-inspired desktop with a realistic astronomical background featuring distant stars, celestial objects, and deep-space structures. Widgets should resemble instruments used for observation and measurement, including time, date, weather, system statistics, and optional astronomy information when supported. Maintain a calm scientific atmosphere rather than an overly decorative science-fiction appearance.
+                    """)
                     .build()
     );
 }

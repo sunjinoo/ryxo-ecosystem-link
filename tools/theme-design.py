@@ -984,4 +984,27 @@ DESIGN = {
               clock="REACTOR_RING", format="HH:mm", dock="BRIGHT_TRANSLUCENT", layout="CENTER_ORBIT",
               widgets=["CLOCK", "DATE", "CALENDAR", "WEATHER", "CPU", "RAM", "STORAGE", "NETWORK"],
               viz="EQUALIZER_BARS", motion="STANDARD", scene="ETERNAL_NEXUS", seed=24010, fonts=("sans", "sans")),
+
+    # ---------------------------------------------------------------- CATEGORY 13 - ARCHITECTURE & URBAN
+    241: dict(category="ARCHITECTURE", palette=("#070A10", "#0F1620", "#6EA8FE", "#94A3B8", "#E8EEF7"),
+              clock="FLIGHT_STATUS", format="HH:mm", dock="OPERATIONS_COMPACT", layout="EDGE_PANELS",
+              widgets=["CLOCK", "DATE", "WEATHER", "CALENDAR", "CPU", "GPU", "RAM", "NETWORK"],
+              viz="HI_FI_BARS", motion="CALM", scene="VERTICAL_CITY", seed=24101, fonts=("sans", "mono")),
+    242: dict(category="ARCHITECTURE", palette=("#0E0E0F", "#1A1A1C", "#C9C4BA", "#8C8880", "#F2F0EC"),
+              clock="GRID_STRICT", format="HH:mm", dock="MINIMAL_LINE", layout="DASHBOARD_SPLIT",
+              widgets=["CLOCK", "DATE", "CALENDAR", "CPU", "RAM"],
+              viz="THIN_LINE", motion="STATIC", scene="BRUTALIST_FORMS", seed=24202, fonts=("sans", "sans")),
+    243: dict(category="ARCHITECTURE", palette=("#0B1418", "#16242A", "#5FB3C9", "#E8D9B5", "#F2F7F8"),
+              clock="TYPO_DELICATE", format="HH:mm", dock="BRIGHT_TRANSLUCENT", layout="TOP_BAR_CLUSTER",
+              widgets=["CLOCK", "DATE", "WEATHER", "CALENDAR", "MEDIA"],
+              viz="COASTAL_WAVE", motion="CALM", scene="COASTAL_CITY", seed=24303, fonts=("sans", "sans")),
+    # ---------------------------------------------------------------- CATEGORY 14 - SCIENTIFIC
+    244: dict(category="TECHNICAL", palette=("#060B14", "#0E1A26", "#38BDF8", "#7C3AED", "#E6F2FA"),
+              clock="CIRCULAR_METALLIC", format="HH:mm:ss", dock="TECHNICAL_COMPACT", layout="SIDE_RAIL",
+              widgets=["CLOCK", "DATE", "CPU", "RAM", "STORAGE", "TEMPERATURE"],
+              viz="TACTICAL_TRACE", motion="QUICK", scene="QUANTUM_LAB", seed=24404, fonts=("mono", "mono")),
+    245: dict(category="TECHNICAL", palette=("#04060E", "#0A1020", "#A5B4FC", "#F0D9A8", "#EEF1FA"),
+              clock="RING_ASTRONOMICAL", format="HH:mm", dock="NEARLY_INVISIBLE", layout="RING_AROUND_CLOCK",
+              widgets=["CLOCK", "DATE", "MOON_PHASE", "STAR_MAP", "WEATHER", "CPU"],
+              viz="ORBITAL_RINGS", motion="CALM", scene="OBSERVATORY_DOME", seed=24505, fonts=("serif", "sans")),
 }

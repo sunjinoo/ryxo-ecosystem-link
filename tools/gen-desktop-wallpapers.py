@@ -2449,7 +2449,147 @@ def scene_eternal_nexus(size, p, rnd):
     return vignette(img, 0.45)
 
 
+def scene_vertical_city(size, p, rnd):
+    """Towers in layers with elevated transit lines between them, fading with distance."""
+    w, h = size
+    bg, panel, accent, alt, text = p
+    img = vertical_gradient(size, mix(bg, panel, 0.45), shade(bg, 0.75))
+    for depth in range(3):
+        layer = Image.new("RGB", size, (0, 0, 0))
+        lg = ImageDraw.Draw(layer)
+        far = 0.35 + depth * 0.25
+        x = -int(w * 0.05)
+        while x < w:
+            bw = rnd.randint(int(w * 0.03), int(w * 0.09))
+            bh = rnd.randint(int(h * (0.25 + depth * 0.18)), int(h * (0.55 + depth * 0.2)))
+            top = h - bh
+            col = mix(mix(bg, panel, 0.5), accent if rnd.random() < 0.3 else alt, far * 0.45)
+            lg.rectangle([x, top, x + bw, h], fill=col)
+            for k in range(int(bh / (h * 0.045))):
+                if rnd.random() < 0.5:
+                    wy = top + int(h * 0.02) + k * int(h * 0.045)
+                    lg.rectangle([x + bw * 0.2, wy, x + bw * 0.8, wy + max(2, int(h * 0.008))],
+                                 fill=mix(col, text, 0.35))
+            x += bw + rnd.randint(int(w * 0.005), int(w * 0.02))
+        img = blend_lighter(img, layer)
+        # elevated transit line
+        y = int(h * (0.72 - depth * 0.14))
+        tl = Image.new("RGB", size, (0, 0, 0))
+        ImageDraw.Draw(tl).line([(0, y), (w, y - int(h * 0.02))], fill=mix(bg, accent, 0.45),
+                                width=max(2, int(h * 0.004)))
+        img = blend_lighter(img, tl.filter(ImageFilter.GaussianBlur(1.5)))
+    return vignette(img, 0.45)
+
+
+def scene_brutalist_forms(size, p, rnd):
+    """Concrete masses and long shadows: big rectangles, one slanted plane, no decoration."""
+    w, h = size
+    bg, panel, accent, alt, text = p
+    img = vertical_gradient(size, mix(bg, panel, 0.35), shade(bg, 0.85))
+    lg = ImageDraw.Draw(img)
+    lg.polygon([(0, int(h * 0.55)), (w, int(h * 0.42)), (w, h), (0, h)], fill=shade(panel, 0.8))
+    for i in range(5):
+        bw = rnd.randint(int(w * 0.12), int(w * 0.34))
+        bh = rnd.randint(int(h * 0.3), int(h * 0.7))
+        x = rnd.randint(-int(w * 0.05), w - int(bw * 0.6))
+        y = h - bh
+        face = mix(panel, alt, rnd.uniform(0.15, 0.35))
+        lg.rectangle([x, y, x + bw, h], fill=face)
+        lg.polygon([(x + bw, y), (x + bw + int(bw * 0.25), y - int(bh * 0.12)),
+                    (x + bw + int(bw * 0.25), h), (x + bw, h)], fill=shade(face, 0.62))
+        lg.polygon([(x, y), (x + bw, y), (x + bw + int(bw * 0.25), y - int(bh * 0.12)),
+                    (x + int(bw * 0.25), y - int(bh * 0.12))], fill=mix(face, text, 0.18))
+    img = blend_lighter(img, radial_glow(size, (int(w * 0.2), int(h * 0.1)), int(w * 0.5), text, 0.10))
+    return vignette(img, 0.35)
+
+
+def scene_coastal_city(size, p, rnd):
+    """A waterfront: buildings along a harbour, light on the water, a low horizon."""
+    w, h = size
+    bg, panel, accent, alt, text = p
+    img = vertical_gradient(size, mix(bg, accent, 0.35), mix(bg, panel, 0.6))
+    water = int(h * 0.62)
+    lg = ImageDraw.Draw(img)
+    lg.rectangle([0, water, w, h], fill=mix(panel, accent, 0.28))
+    x = 0
+    while x < w:
+        bw = rnd.randint(int(w * 0.04), int(w * 0.1))
+        bh = rnd.randint(int(h * 0.12), int(h * 0.3))
+        col = mix(mix(bg, panel, 0.5), alt, rnd.uniform(0.2, 0.5))
+        lg.rectangle([x, water - bh, x + bw, water], fill=col)
+        for k in range(rnd.randint(2, 6)):
+            wx = x + rnd.randint(2, max(3, bw - 6))
+            wy = water - bh + rnd.randint(4, max(5, bh - 6))
+            lg.rectangle([wx, wy, wx + max(2, bw // 8), wy + max(2, bh // 14)],
+                         fill=mix(col, text, rnd.uniform(0.2, 0.6)))
+        x += bw + rnd.randint(1, int(w * 0.01))
+    for i in range(40):
+        y = water + rnd.randint(0, h - water)
+        x0 = rnd.randint(0, w)
+        lg.line([(x0, y), (x0 + rnd.randint(int(w * 0.02), int(w * 0.08)), y)],
+                fill=mix(panel, text, rnd.uniform(0.1, 0.3)), width=rnd.choice([1, 2]))
+    img = blend_lighter(img, radial_glow(size, (int(w * 0.75), int(h * 0.15)), int(w * 0.4), text, 0.18))
+    return vignette(img, 0.3)
+
+
+def scene_quantum_lab(size, p, rnd):
+    """A dark instrument bay: fine grids, concentric detector rings, particle tracks."""
+    w, h = size
+    bg, panel, accent, alt, text = p
+    img = vertical_gradient(size, shade(bg, 0.8), mix(bg, panel, 0.5))
+    lg = ImageDraw.Draw(img)
+    step = int(w * 0.03)
+    for x in range(0, w, step):
+        lg.line([(x, 0), (x, h)], fill=mix(bg, panel, 0.75), width=1)
+    for y in range(0, h, step):
+        lg.line([(0, y), (w, y)], fill=mix(bg, panel, 0.75), width=1)
+    cx, cy = int(w * 0.34), int(h * 0.44)
+    for i in range(4):
+        r = int(min(w, h) * (0.08 + i * 0.05))
+        lg.ellipse([cx - r, cy - r, cx + r, cy + r], outline=mix(bg, accent if i % 2 else alt, 0.35),
+                   width=max(1, int(w * 0.0015)))
+    for i in range(60):
+        x, y = cx, cy
+        pts = [(x, y)]
+        for k in range(rnd.randint(4, 10)):
+            x += rnd.randint(-int(w * 0.04), int(w * 0.04))
+            y += rnd.randint(-int(h * 0.05), int(h * 0.05))
+            pts.append((x, y))
+        lg.line(pts, fill=mix(bg, text, rnd.uniform(0.08, 0.3)), width=1)
+    for i in range(5):
+        bx = rnd.randint(0, w)
+        by = rnd.randint(0, h)
+        img = blend_lighter(img, radial_glow(size, (bx, by), int(w * 0.05), alt, 0.30))
+    img = blend_lighter(img, radial_glow(size, (cx, cy), int(w * 0.16), accent, 0.25))
+    return vignette(img, 0.5)
+
+
+def scene_observatory_dome(size, p, rnd):
+    """Deep sky through an open dome: stars, one bright object, the dome's rim in silhouette."""
+    w, h = size
+    bg, panel, accent, alt, text = p
+    img = vertical_gradient(size, shade(bg, 0.7), mix(bg, panel, 0.6))
+    lg = ImageDraw.Draw(img)
+    for i in range(320):
+        x, y = rnd.randint(0, w), rnd.randint(0, int(h * 0.85))
+        r = rnd.choice([1, 1, 2])
+        lg.ellipse([x, y, x + r, y + r], fill=mix(bg, text, rnd.uniform(0.2, 0.9)))
+    img = blend_lighter(img, radial_glow(size, (int(w * 0.68), int(h * 0.3)), int(w * 0.22), accent, 0.35))
+    rim = Image.new("RGB", size, (0, 0, 0))
+    rg = ImageDraw.Draw(rim)
+    rg.arc([-int(w * 0.2), int(h * 0.55), int(w * 1.2), int(h * 1.8)], 180, 360,
+           fill=mix(bg, alt, 0.5), width=max(3, int(w * 0.006)))
+    rg.rectangle([0, int(h * 0.9), w, h], fill=shade(bg, 0.6))
+    img = blend_lighter(img, rim)
+    return vignette(img, 0.55)
+
+
 SCENES = {
+    "VERTICAL_CITY": scene_vertical_city,
+    "BRUTALIST_FORMS": scene_brutalist_forms,
+    "COASTAL_CITY": scene_coastal_city,
+    "QUANTUM_LAB": scene_quantum_lab,
+    "OBSERVATORY_DOME": scene_observatory_dome,
     "BLACKOUT_VOID": scene_blackout_void,
     "UNDERWATER_GLASS": scene_underwater_glass,
     "EMBERFALL": scene_emberfall,
