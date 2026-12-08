@@ -58,9 +58,9 @@ public final class RecognitionEngine {
         String vosk = firstOnPath("vosk-transcriber");
         String pocketsphinx = firstOnPath("pocketsphinx_continuous");
         String rec = whisper != null ? whisper : vosk != null ? vosk : pocketsphinx;
-        String capture = firstOnPath("arecord", "rec", "sox");
-        // The JDK can record on its own, so a missing arecord no longer disables the microphone.
-        if (capture == null && Microphone.available()) capture = "jdk";
+        // A capture program with no audio device behind it cannot record either, so the device is what decides.
+        String external = firstOnPath("arecord", "rec", "sox");
+        String capture = Microphone.available() ? "jdk" : null;
         if (rec == null) {
             return new RecognitionEngine(null, capture,
                     "No local speech recogniser is installed, so the microphone stays off. Install whisper.cpp"
@@ -72,9 +72,9 @@ public final class RecognitionEngine {
                     "whisper.cpp is installed but no acoustic model was found, so nothing can be transcribed.", null);
         }
         if (capture == null) {
-            return new RecognitionEngine(rec, null,
-                    "A recogniser was found but nothing on this machine can capture audio (arecord, rec or sox),"
-                            + " so the microphone stays off.", model);
+            return new RecognitionEngine(rec, null, Microphone.reason()
+                    + (external == null ? "" : " " + new File(external).getName()
+                            + " is installed but it needs an audio device too."), model);
         }
         return new RecognitionEngine(rec, capture, "", model);
     }

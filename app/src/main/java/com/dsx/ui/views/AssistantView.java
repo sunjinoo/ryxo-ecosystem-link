@@ -121,7 +121,7 @@ public final class AssistantView implements View {
         VBox.setVgrow(transcriptScroll, Priority.ALWAYS);
         transcriptScroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
 
-        input.setPromptText(T.t("Ask about themes, the current counters, plugins, rules, widgets, or connecting a model..."));
+        input.setPromptText(T.t("Ask about themes, the current counters, plugins, rules or widgets, or tell her what to do in RYXO..."));
         input.setWrapText(true);
         input.setPrefRowCount(2);
         input.setPrefHeight(62);
