@@ -54,6 +54,28 @@ public final class ClockFace extends Canvas {
         this.lightInk = lightInk;
     }
 
+    /**
+     * The outline a style is built on. Shapes are not decoration: a square frame, a hexagon, a horizon arc and a
+     * two-column face read differently at a glance, where recolouring a ring does not.
+     */
+    public enum Shape { RING, SQUARE, HEX, ARC, COLUMNS }
+
+    /** Which outline this style draws. */
+    Shape shape() {
+        return shapeFor(spec.clock);
+    }
+
+    /** The outline for a style, with no JavaFX object needed: the test checks this without a toolkit. */
+    public static Shape shapeFor(DesktopThemeSpec.ClockStyle clock) {
+        return switch (clock) {
+            case GRID_STRICT, GLASS_LAYERED, ARCHIVE_PLAIN, NORDIC_SIMPLE, MONO_MINIMAL -> Shape.SQUARE;
+            case NATURAL_GEOMETRIC, PRISM_SPLIT, SPHERE_HOLO -> Shape.HEX;
+            case THIN_ATMOSPHERIC, PHANTOM_THIN, SUNLIT_TYPO, PEARL_SOFT -> Shape.ARC;
+            case BILLBOARD_VERTICAL, TIMELINE_DUAL, VERTICAL_BAND, TYPO_DELICATE, TYPO_PRECISE -> Shape.COLUMNS;
+            default -> Shape.RING;
+        };
+    }
+
     /** Everything that makes one clock style different from another. */
     private record Cfg(boolean analogue, boolean digital, boolean hybrid, int rings, int ticks, boolean moon,
                        double glow, boolean pixel, boolean arc, boolean dateUnder, boolean seconds) { }
@@ -110,7 +132,60 @@ public final class ClockFace extends Canvas {
 
         if (c.glow > 0) g.setEffect(new javafx.scene.effect.Glow(c.glow));
 
-        for (int i = 0; i < c.rings; i++) {
+        Shape shape = shape();
+        if (shape == Shape.SQUARE) {
+            double side = Math.min(w, h) * 0.44;
+            g.setStroke(accent.deriveColor(0, 1, 1, 0.75));
+            g.setLineWidth(1.6);
+            g.strokeRoundRect(cx - side, cy - side, side * 2, side * 2, radius * 0.22, radius * 0.22);
+            g.setStroke(alt.deriveColor(0, 1, 1, 0.45));
+            g.setLineWidth(0.9);
+            g.strokeRoundRect(cx - side * 0.86, cy - side * 0.86, side * 1.72, side * 1.72, radius * 0.18, radius * 0.18);
+            // corner marks: what makes a square frame read as a frame rather than a box
+            g.setStroke(accent);
+            g.setLineWidth(2.2);
+            double t = side * 0.22;
+            for (int sx = -1; sx <= 1; sx += 2) {
+                for (int sy = -1; sy <= 1; sy += 2) {
+                    double px = cx + sx * side, py = cy + sy * side;
+                    g.strokeLine(px, py, px - sx * t, py);
+                    g.strokeLine(px, py, px, py - sy * t);
+                }
+            }
+        } else if (shape == Shape.HEX) {
+            for (int i = 0; i < 2; i++) {
+                double r = radius * (i == 0 ? 1.0 : 0.9);
+                double[] xs = new double[6];
+                double[] ys = new double[6];
+                for (int k = 0; k < 6; k++) {
+                    double a = Math.toRadians(60 * k - 90);
+                    xs[k] = cx + Math.cos(a) * r;
+                    ys[k] = cy + Math.sin(a) * r;
+                }
+                g.setStroke(i == 0 ? accent.deriveColor(0, 1, 1, 0.8) : alt.deriveColor(0, 1, 1, 0.45));
+                g.setLineWidth(i == 0 ? 1.6 : 0.9);
+                g.strokePolygon(xs, ys, 6);
+                if (i == 0) {
+                    g.setFill(accent);
+                    for (int k = 0; k < 6; k++) g.fillOval(xs[k] - 2, ys[k] - 2, 4, 4);
+                }
+            }
+        } else if (shape == Shape.ARC) {
+            // a horizon: the day's progress is the arc, the time sits above it
+            double r = radius * 1.05;
+            double sweep = 360.0 * ((now.getHour() * 3600 + now.getMinute() * 60 + now.getSecond()) / 86400.0);
+            g.setStroke(text.deriveColor(0, 1, 1, 0.22));
+            g.setLineWidth(2.4);
+            g.strokeArc(cx - r, cy - r, r * 2, r * 2, 180, 180, javafx.scene.shape.ArcType.OPEN);
+            g.setStroke(accent);
+            g.setLineWidth(2.8);
+            g.strokeArc(cx - r, cy - r, r * 2, r * 2, 180, Math.min(180, sweep), javafx.scene.shape.ArcType.OPEN);
+            g.setStroke(alt.deriveColor(0, 1, 1, 0.5));
+            g.setLineWidth(1.0);
+            g.strokeLine(cx - r, cy, cx + r, cy);
+        }
+
+        for (int i = 0; shape == Shape.RING && i < c.rings; i++) {
             double r = radius * (1 - i * 0.12);
             g.setStroke(i % 2 == 0 ? accent.deriveColor(0, 1, 1, 0.75) : alt.deriveColor(0, 1, 1, 0.45));
             g.setLineWidth(i == 0 ? 1.6 : 0.9);
@@ -122,7 +197,7 @@ public final class ClockFace extends Canvas {
             }
         }
 
-        if (c.ticks > 0) {
+        if (c.ticks > 0 && (shape == Shape.RING || shape == Shape.HEX)) {
             for (int i = 0; i < c.ticks; i++) {
                 double a = Math.toRadians(i * 360.0 / c.ticks - 90);
                 boolean major = c.ticks % 12 == 0 && i % (c.ticks / 12) == 0;
@@ -165,7 +240,57 @@ public final class ClockFace extends Canvas {
             g.fillArc(mx - mr, my - mr, mr * 2, mr * 2, 90, -180 * phase, javafx.scene.shape.ArcType.ROUND);
         }
 
-        if (c.digital) {
+        if (shape == Shape.COLUMNS) {
+            String hours = String.format(java.util.Locale.ROOT, "%02d", now.getHour());
+            String minutes = String.format(java.util.Locale.ROOT, "%02d", now.getMinute());
+            String seconds = String.format(java.util.Locale.ROOT, "%02d", now.getSecond());
+            boolean stacked = spec.clock == DesktopThemeSpec.ClockStyle.TYPO_DELICATE
+                    || spec.clock == DesktopThemeSpec.ClockStyle.TYPO_PRECISE;
+            boolean timeline = spec.clock == DesktopThemeSpec.ClockStyle.TIMELINE_DUAL;
+            if (stacked) {
+                // hours over minutes, hard left, with a rule that carries the seconds
+                double size = Math.min(w, h) * 0.34;
+                g.setFont(Font.font(fontFamily(spec.displayFont), FontWeight.NORMAL, size));
+                g.setTextAlign(TextAlignment.LEFT);
+                g.setFill(text);
+                g.fillText(hours, cx - w * 0.34, cy - size * 0.10);
+                g.fillText(minutes, cx - w * 0.34, cy + size * 0.92);
+                g.setStroke(accent);
+                g.setLineWidth(2.0);
+                g.strokeLine(cx - w * 0.34, cy + size * 1.10, cx + w * 0.10, cy + size * 1.10);
+                g.setFont(Font.font(fontFamily(spec.bodyFont), FontWeight.NORMAL, Math.max(9, size * 0.20)));
+                g.setFill(accent);
+                g.fillText(seconds, cx + w * 0.14, cy + size * 1.06);
+            } else {
+                double size = Math.min(w, h) * (timeline ? 0.26 : 0.28);
+                g.setFont(Font.font(fontFamily(spec.displayFont), FontWeight.NORMAL, size));
+                g.setTextAlign(TextAlignment.CENTER);
+                g.setFill(text);
+                g.fillText(hours, cx - w * 0.22, cy + size * 0.34);
+                g.fillText(minutes, cx + w * 0.22, cy + size * 0.34);
+                g.setFill(accent);
+                double dot = Math.max(2.4, size * 0.07);
+                g.fillOval(cx - dot / 2, cy - size * 0.30, dot, dot);
+                g.fillOval(cx - dot / 2, cy - size * 0.02, dot, dot);
+                g.setFont(Font.font(fontFamily(spec.bodyFont), FontWeight.NORMAL, Math.max(9, size * 0.22)));
+                g.setFill(text.deriveColor(0, 1, 1, 0.75));
+                g.fillText(seconds, cx, cy + size * 0.92);
+                if (timeline) {
+                    // the day so far, as a bar across the face
+                    double frac = (now.getHour() * 3600 + now.getMinute() * 60 + now.getSecond()) / 86400.0;
+                    double y = cy + size * 0.72;
+                    g.setStroke(alt.deriveColor(0, 1, 1, 0.35));
+                    g.setLineWidth(3.0);
+                    g.strokeLine(cx - w * 0.36, y, cx + w * 0.36, y);
+                    g.setStroke(accent);
+                    g.strokeLine(cx - w * 0.36, y, cx - w * 0.36 + w * 0.72 * frac, y);
+                } else {
+                    g.setStroke(alt.deriveColor(0, 1, 1, 0.5));
+                    g.setLineWidth(1.0);
+                    g.strokeLine(cx - w * 0.34, cy + size * 0.62, cx + w * 0.34, cy + size * 0.62);
+                }
+            }
+        } else if (c.digital) {
             String time = now.format(formatter());
             double size = c.hybrid ? Math.min(w, h) * 0.13 : Math.min(w, h) * 0.26;
             Font f = Font.font(fontFamily(spec.displayFont), c.pixel ? FontWeight.BOLD : FontWeight.NORMAL, size);
@@ -196,6 +321,7 @@ public final class ClockFace extends Canvas {
             g.setTextAlign(TextAlignment.CENTER);
             String dateText = date.format(dateFormat());
             double dateY = h - Math.max(6, h * 0.04);
+            if (shape == Shape.SQUARE) dateY -= Math.min(w, h) * 0.10;
             // the date used to carry a blurred dark halo; canvas effects are not rendered on this path, so the halo
             // only drew a second copy of the same glyphs underneath and greyed them. The date is drawn once, at full
             // ink, and the ink itself is chosen from the wallpaper behind the clock.
