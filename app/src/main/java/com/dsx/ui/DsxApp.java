@@ -493,12 +493,17 @@ public final class DsxApp extends Application {
     private static void writeRects(javafx.scene.Node root, String path, boolean append) {
         java.util.ArrayDeque<javafx.scene.Node> q = new java.util.ArrayDeque<>();
         q.add(root);
+        javafx.geometry.Bounds win = root.localToScene(root.getLayoutBounds());
         try (java.io.FileWriter fw = new java.io.FileWriter(path, append)) {
             while (!q.isEmpty()) {
                 javafx.scene.Node n = q.poll();
                 String cls = String.join(".", n.getStyleClass());
-                if (cls.contains("desktop-experience") || cls.contains("desktop-clock")
-                        || cls.contains("widget") || cls.contains("desktop-date") || cls.contains("clock")) {
+                // Only what is painted is measured. A second desktop experience exists in this window with its
+                // widgets laid out at 0,0 while it is not shown, and measuring those rects read flat sidebar pixels
+                // as if they were a theme's own text: that is where the 1.00:1 and 1.17:1 readings came from.
+                if ((cls.contains("desktop-experience") || cls.contains("desktop-clock")
+                        || cls.contains("widget") || cls.contains("desktop-date") || cls.contains("clock"))
+                        && painted(n, win)) {
                     javafx.geometry.Bounds b = n.localToScene(n.getLayoutBounds());
                     fw.write("{\"class\":\"" + cls + "\",\"x\":" + Math.round(b.getMinX())
                             + ",\"y\":" + Math.round(b.getMinY()) + ",\"w\":" + Math.round(b.getWidth())
@@ -507,6 +512,17 @@ public final class DsxApp extends Application {
                 if (n instanceof javafx.scene.Parent p) for (javafx.scene.Node c : p.getChildrenUnmodifiable()) q.add(c);
             }
         } catch (Exception ignored) { }
+    }
+
+    /** Whether a node is actually drawn: it and every ancestor visible, and its box on screen. */
+    private static boolean painted(javafx.scene.Node n, javafx.geometry.Bounds win) {
+        for (javafx.scene.Node p = n; p != null; p = p.getParent()) {
+            if (!p.isVisible() || p.getOpacity() <= 0.01) return false;
+        }
+        javafx.geometry.Bounds b = n.localToScene(n.getLayoutBounds());
+        if (b.getWidth() < 4 || b.getHeight() < 4) return false;
+        return b.getMaxX() > win.getMinX() && b.getMinX() < win.getMaxX()
+                && b.getMaxY() > win.getMinY() && b.getMinY() < win.getMaxY();
     }
 
     /** The desktop experience node, wherever the shell put it. */
@@ -588,6 +604,7 @@ public final class DsxApp extends Application {
         System.out.println("BOUNDS window=" + win);
         java.util.ArrayDeque<javafx.scene.Node> q = new java.util.ArrayDeque<>();
         q.add(root);
+        boolean first = true;
         while (!q.isEmpty()) {
             javafx.scene.Node n = q.poll();
             String cls = String.join(".", n.getStyleClass());
@@ -596,7 +613,9 @@ public final class DsxApp extends Application {
             boolean outside = b.getMaxY() > win.getMaxY() + 0.5 || b.getMaxX() > win.getMaxX() + 0.5
                     || b.getMinY() < win.getMinY() - 0.5 || b.getMinX() < win.getMinX() - 0.5;
             String rects = System.getProperty("dsx.debug.rects");
-            if (rects != null) writeRects(root, rects, true);
+            // Once, not once per node: this used to run inside the walk, so one snapshot wrote 519 copies of the
+            // same twelve widgets and the measurement walked every duplicate.
+            if (rects != null && first) { writeRects(root, rects, false); first = false; }
             if (interest || outside) {
                 System.out.println("BOUNDS " + n.getClass().getSimpleName() + " [" + cls + "] " + b
                         + " clip=" + (n.getClip() != null ? n.getClip().getClass().getSimpleName() + n.getClip().getLayoutBounds() : "none")

@@ -181,6 +181,12 @@ public final class DesktopExperience extends StackPane {
         clock.getStyleClass().add("desktop-clock");
 
         composition.getChildren().add(buildLayout());
+        // A clip is the backstop, not the fix: if any layout still overflows a narrow window, the card is cut at the
+        // pane's edge instead of drawing over the sidebar. The measurement above is what keeps that from happening.
+        javafx.scene.shape.Rectangle paneClip = new javafx.scene.shape.Rectangle();
+        paneClip.widthProperty().bind(widthProperty());
+        paneClip.heightProperty().bind(heightProperty());
+        setClip(paneClip);
         buildDock();
         Platform.runLater(() -> { applyCss(); layout(); refineClockInk(); fitClockScrim(); });
 
@@ -205,6 +211,10 @@ public final class DesktopExperience extends StackPane {
                 // Two fixed 518-wide columns plus the clock are wider than any pane: they take a share of the width.
                 for (FlowPane side : new FlowPane[]{left, right}) {
                     side.setMinWidth(0);
+                    // column() binds the panel to a share of the width; an edge panel takes a smaller share, so the
+                    // binding it came with is released first rather than set through a bound property.
+                    side.prefWidthProperty().unbind();
+                    side.prefWrapLengthProperty().unbind();
                     side.setPrefWidth(0);
                     side.setMaxWidth(Double.MAX_VALUE);
                     side.prefWidthProperty().bind(widthProperty().multiply(0.30));
@@ -225,6 +235,7 @@ public final class DesktopExperience extends StackPane {
             }
             case LEFT_COLUMN -> {
                 FlowPane col = column(others);
+                col.prefWrapLengthProperty().unbind();
                 col.setPrefWrapLength(250);
                 HBox row = new HBox(14, col, centre(clock));
                 HBox.setHgrow(col, Priority.NEVER);
@@ -261,9 +272,11 @@ public final class DesktopExperience extends StackPane {
                 }
                 // corners, not a stack: one column anchored top-left, one bottom-right, the clock between them
                 FlowPane topLeft = column(firstHalf);
+                topLeft.prefWrapLengthProperty().unbind();
                 topLeft.setPrefWrapLength(250);
                 topLeft.setAlignment(Pos.TOP_LEFT);
                 FlowPane bottomRight = column(secondHalf);
+                bottomRight.prefWrapLengthProperty().unbind();
                 bottomRight.setPrefWrapLength(250);
                 bottomRight.setAlignment(Pos.BOTTOM_RIGHT);
                 VBox leftSide = new VBox(topLeft);
@@ -328,11 +341,17 @@ public final class DesktopExperience extends StackPane {
     /** A column of widgets that wraps two across, so a side panel reads as a panel and not as a list of bands. */
     private FlowPane column(java.util.List<DesktopThemeSpec.Widget> items) {
         FlowPane pane = new FlowPane(10, 10);
-        // two cards across, fixed card width: a panel that shrinks makes values wrap mid-number
-        pane.setPrefWrapLength(518);
-        pane.setPrefWidth(518);
-        pane.setMinWidth(518);
-        pane.setMaxWidth(518);
+        // Two cards across at a comfortable width, and narrower than that when the window is: a fixed 518 next to a
+        // 300px clock was wider than the pane on a 1000px window, the row overflowed and the left-hand card slid out
+        // of the pane, where its caption was clipped to "EATHER" and measured 1.17:1. A share of the width that never
+        // goes below one card means the panel wraps instead of leaving the pane.
+        pane.setMinWidth(0);
+        pane.setPrefWidth(0);
+        pane.setMaxWidth(Double.MAX_VALUE);
+        javafx.beans.binding.DoubleBinding share = javafx.beans.binding.Bindings.createDoubleBinding(
+                () -> Math.max(252, Math.min(518, widthProperty().get() * 0.36)), widthProperty());
+        pane.prefWidthProperty().bind(share);
+        pane.prefWrapLengthProperty().bind(share);
         for (DesktopThemeSpec.Widget w : items) pane.getChildren().add(tile(w));
         return pane;
     }
