@@ -223,7 +223,7 @@ public final class InstallerWindow {
             none.setTextFill(Color.web(DIM));
             rows.getChildren().add(none);
         }
-        for (BundleInstaller.Found f : found) {
+        for (BundleInstaller.Found f : ordered()) {
             Pack pack = openPack(f.file);
             List<RyxoPackage.Component> parts = pack == null ? List.of() : pack.parts;
             if (parts.isEmpty()) {
@@ -241,6 +241,19 @@ public final class InstallerWindow {
         }
         updateTotal();
         return box;
+    }
+
+    /** The seven parts in the order a person expects them, then any package that is not one of the seven. */
+    private List<BundleInstaller.Found> ordered() {
+        List<BundleInstaller.Found> out = new ArrayList<>(found);
+        out.sort((a, b) -> {
+            int ia = BundleInstaller.ROLES.indexOf(a.role);
+            int ib = BundleInstaller.ROLES.indexOf(b.role);
+            if (ia < 0) ia = BundleInstaller.ROLES.size();
+            if (ib < 0) ib = BundleInstaller.ROLES.size();
+            return ia != ib ? Integer.compare(ia, ib) : a.file.getFileName().toString().compareTo(b.file.getFileName().toString());
+        });
+        return out;
     }
 
     private HBox header(String title, String size) {
