@@ -1472,6 +1472,255 @@ def scene_reactor_vault(size, p, rnd):
     return img
 
 
+
+def scene_forest_whisper(size, p, rnd):
+    """Dense trunks with sunlight filtering through: vertical shafts, warm haze at the floor."""
+    w, h = size
+    bg, panel, accent, alt, text = p
+    img = vertical_gradient(size, mix(bg, panel, 0.5), mix(bg, accent, 0.18))
+    g = ImageDraw.Draw(img)
+    for i in range(9):
+        x = int(w * (0.02 + 0.115 * i)) + rnd.randint(-40, 40)
+        tw = rnd.randint(int(w * 0.012), int(w * 0.035))
+        g.rectangle([x, 0, x + tw, h], fill=mix(bg, shade(bg, 0.5), 0.55))
+        for k in range(6):
+            y = rnd.randint(0, h)
+            g.line([(x - 10, y), (x + tw + 10, y + rnd.randint(-14, 14))], fill=mix(bg, panel, 0.55), width=2)
+    for i in range(5):
+        x = int(w * (0.12 + 0.2 * i)) + rnd.randint(-50, 50)
+        spread = rnd.randint(int(w * 0.03), int(w * 0.07))
+        g.polygon([(x, 0), (x + spread, 0), (x + spread * 3, h), (x + spread * 1.5, h)],
+                  fill=mix(bg, text, 0.05 + 0.03 * rnd.random()))
+    img = blend_lighter(img, radial_glow(size, (int(w * 0.6), int(h * 0.15)), int(w * 0.5), alt, 0.16))
+    for i in range(900):
+        x, y = rnd.randint(0, w), rnd.randint(0, h)
+        g.point((x, y), fill=mix(bg, text, rnd.random() * 0.15))
+    return img
+
+
+def scene_ocean_depth(size, p, rnd):
+    """Deep water: a cold gradient, light rays from the surface, a distant ridge and drifting motes."""
+    w, h = size
+    bg, panel, accent, alt, text = p
+    img = vertical_gradient(size, mix(bg, accent, 0.22), shade(bg, 0.55))
+    g = ImageDraw.Draw(img)
+    for i in range(9):
+        x = int(w * (0.1 + 0.1 * i)) + rnd.randint(-60, 60)
+        spread = rnd.randint(int(w * 0.02), int(w * 0.05))
+        g.polygon([(x, 0), (x + spread, 0), (x + spread * 4, h), (x + spread * 2, h)],
+                  fill=mix(bg, text, 0.04 + 0.03 * rnd.random()))
+    base = int(h * 0.86)
+    pts = [(0, h)]
+    x = 0
+    while x < w:
+        x += rnd.randint(int(w * 0.05), int(w * 0.12))
+        pts.append((x, base - rnd.randint(0, int(h * 0.12))))
+    pts += [(w, h)]
+    g.polygon(pts, fill=shade(bg, 0.45))
+    img = blend_lighter(img, radial_glow(size, (int(w * 0.35), int(h * 0.05)), int(w * 0.55), alt, 0.22))
+    for i in range(700):
+        x, y = rnd.randint(0, w), rnd.randint(0, h)
+        r = rnd.choice([1, 1, 2])
+        g.ellipse([x, y, x + r, y + r], fill=mix(bg, text, 0.10 + 0.35 * rnd.random()))
+    return img
+
+
+def scene_mountain_dawn(size, p, rnd):
+    """Layered ridges in morning light: four silhouettes fading back into a warm sky."""
+    w, h = size
+    bg, panel, accent, alt, text = p
+    img = vertical_gradient(size, mix(accent, text, 0.35), mix(bg, alt, 0.30))
+    img = blend_lighter(img, radial_glow(size, (int(w * 0.68), int(h * 0.42)), int(w * 0.45), accent, 0.45))
+    g = ImageDraw.Draw(img)
+    for layer in range(4):
+        base = int(h * (0.60 + 0.10 * layer))
+        pts = [(0, h)]
+        x = 0
+        while x < w:
+            x += rnd.randint(int(w * 0.06), int(w * 0.16))
+            pts.append((x, base - rnd.randint(0, int(h * (0.20 - 0.04 * layer)))))
+        pts += [(w, h)]
+        col = mix(mix(bg, panel, 0.7), bg, 0.15 * (3 - layer))
+        g.polygon(pts, fill=col)
+    for i in range(300):
+        x, y = rnd.randint(0, w), rnd.randint(0, int(h * 0.55))
+        g.point((x, y), fill=mix(bg, text, rnd.random() * 0.10))
+    return img
+
+
+def scene_desert_mirage(size, p, rnd):
+    """Dunes under a pale sky: soft curved ridges, a low sun, shimmer where the sand meets the light."""
+    w, h = size
+    bg, panel, accent, alt, text = p
+    img = vertical_gradient(size, mix(bg, accent, 0.30), mix(accent, text, 0.55))
+    img = blend_lighter(img, radial_glow(size, (int(w * 0.30), int(h * 0.52)), int(w * 0.40), text, 0.35))
+    g = ImageDraw.Draw(img)
+    for i in range(5):
+        y = int(h * (0.52 + 0.11 * i))
+        amp = rnd.randint(int(h * 0.03), int(h * 0.08))
+        pts = [(x, y + int(amp * __import__("math").sin(x / float(w) * 3.1 + i))) for x in range(0, w, 12)]
+        pts += [(w, h), (0, h)]
+        g.polygon(pts, fill=mix(bg, alt, 0.10 + 0.10 * i))
+    for i in range(24):
+        y = int(h * (0.50 + 0.02 * i))
+        g.line([(0, y), (w, y)], fill=mix(bg, text, 0.05 + 0.02 * rnd.random()), width=rnd.choice([1, 2]))
+    return img
+
+
+def scene_arctic_silence(size, p, rnd):
+    """Almost white: a frozen field, hairline cracks, one cold shadow band along the horizon."""
+    w, h = size
+    bg, panel, accent, alt, text = p
+    img = vertical_gradient(size, mix(text, alt, 0.35), mix(bg, text, 0.75))
+    g = ImageDraw.Draw(img)
+    horizon = int(h * 0.46)
+    g.rectangle([0, horizon, w, h], fill=mix(text, alt, 0.25))
+    g.line([(0, horizon), (w, horizon)], fill=mix(alt, bg, 0.45), width=2)
+    for i in range(26):
+        x, y = rnd.randint(0, w), rnd.randint(horizon, h)
+        pts = [(x, y)]
+        for k in range(rnd.randint(2, 6)):
+            x += rnd.randint(-int(w * 0.08), int(w * 0.08))
+            y += rnd.randint(-int(h * 0.04), int(h * 0.04))
+            pts.append((x, y))
+        g.line(pts, fill=mix(alt, bg, 0.30 + 0.2 * rnd.random()), width=1)
+    img = blend_lighter(img, radial_glow(size, (int(w * 0.5), int(h * 0.30)), int(w * 0.5), text, 0.25))
+    return img
+
+
+def scene_tropical_escape(size, p, rnd):
+    """Palms against a bright sky over a band of sea: fronds in silhouette, sun on the water."""
+    w, h = size
+    bg, panel, accent, alt, text = p
+    img = vertical_gradient(size, mix(accent, text, 0.45), mix(panel, accent, 0.35))
+    g = ImageDraw.Draw(img)
+    sea = int(h * 0.62)
+    g.rectangle([0, sea, w, h], fill=mix(bg, panel, 0.45))
+    for i in range(18):
+        y = sea + int((h - sea) * (i / 18.0) ** 1.4)
+        g.line([(0, y), (w, y)], fill=mix(panel, text, 0.10 + 0.02 * i), width=rnd.choice([1, 2]))
+    img = blend_lighter(img, radial_glow(size, (int(w * 0.72), int(h * 0.28)), int(w * 0.28), text, 0.35))
+    for i in range(3):
+        bx = int(w * (0.12 + 0.30 * i)) + rnd.randint(-40, 40)
+        g.line([(bx, sea + 20), (bx + rnd.randint(-40, 40), int(h * 0.18))], fill=shade(bg, 0.45),
+               width=max(6, w // 150))
+        top = (bx + rnd.randint(-40, 40), int(h * 0.18))
+        for k in range(7):
+            a = -0.9 + 0.3 * k
+            ex = int(top[0] + w * 0.13 * __import__("math").cos(a) * (1 if k % 2 else -1))
+            ey = int(top[1] + h * 0.10 * __import__("math").sin(a))
+            g.line([top, (ex, ey)], fill=shade(bg, 0.45), width=max(4, w // 260))
+    return img
+
+
+def scene_rainforest_life(size, p, rnd):
+    """Layered wet foliage: overlapping leaf masses at three depths, dappled light, mist between."""
+    w, h = size
+    bg, panel, accent, alt, text = p
+    img = vertical_gradient(size, mix(bg, panel, 0.35), mix(bg, accent, 0.25))
+    g = ImageDraw.Draw(img)
+    for depth, count in ((0, 40), (1, 30), (2, 22)):
+        for i in range(count):
+            cx = rnd.randint(-int(w * 0.1), int(w * 1.1))
+            cy = rnd.randint(int(h * (0.05 + 0.28 * depth)), int(h * (0.55 + 0.28 * depth)))
+            rx = rnd.randint(int(w * 0.03), int(w * 0.10))
+            ry = rnd.randint(int(h * 0.03), int(h * 0.09))
+            col = mix(bg, accent if i % 3 else alt, 0.10 + 0.12 * (2 - depth))
+            g.ellipse([cx - rx, cy - ry, cx + rx, cy + ry], fill=col)
+    for i in range(90):
+        cx, cy = rnd.randint(0, w), rnd.randint(0, int(h * 0.7))
+        r = rnd.randint(8, 40)
+        img = blend_lighter(img, radial_glow(size, (cx, cy), r, text, 0.05))
+    for i in range(4):
+        y = int(h * (0.35 + 0.12 * i))
+        g.rectangle([0, y, w, y + rnd.randint(6, 20)], fill=mix(bg, text, 0.05))
+    return img
+
+
+def scene_autumn_leaves(size, p, rnd):
+    """A warm canopy and falling leaves: soft amber masses above, single leaves drifting down."""
+    w, h = size
+    bg, panel, accent, alt, text = p
+    img = vertical_gradient(size, mix(bg, accent, 0.20), mix(bg, panel, 0.55))
+    g = ImageDraw.Draw(img)
+    for i in range(46):
+        cx = rnd.randint(-int(w * 0.1), int(w * 1.1))
+        cy = rnd.randint(-int(h * 0.1), int(h * 0.45))
+        rx = rnd.randint(int(w * 0.04), int(w * 0.12))
+        ry = rnd.randint(int(h * 0.03), int(h * 0.10))
+        g.ellipse([cx - rx, cy - ry, cx + rx, cy + ry],
+                  fill=mix(bg, alt if i % 2 else accent, 0.12 + 0.14 * rnd.random()))
+    for i in range(70):
+        cx, cy = rnd.randint(0, w), rnd.randint(0, h)
+        s = rnd.randint(6, 16)
+        g.polygon([(cx, cy - s), (cx + s, cy), (cx, cy + s), (cx - s, cy)],
+                  fill=mix(bg, accent if i % 3 else alt, 0.30 + 0.4 * rnd.random()))
+    for i in range(26):
+        cx, cy = rnd.randint(0, w), rnd.randint(0, h)
+        r = rnd.randint(10, 34)
+        img = blend_lighter(img, radial_glow(size, (cx, cy), r, text, 0.05))
+    return img
+
+
+def scene_winter_cabin(size, p, rnd):
+    """Snow at night: drifts, a cabin silhouette with lit windows, slow snowflakes."""
+    w, h = size
+    bg, panel, accent, alt, text = p
+    img = vertical_gradient(size, mix(bg, panel, 0.45), mix(bg, alt, 0.30))
+    g = ImageDraw.Draw(img)
+    ground = int(h * 0.66)
+    pts = [(0, h)] + [(x, ground - int(h * 0.05 * __import__("math").sin(x / float(w) * 4.2)))
+                      for x in range(0, w, 16)] + [(w, h)]
+    g.polygon(pts, fill=mix(bg, text, 0.30))
+    cx = int(w * 0.66)
+    cw, ch = int(w * 0.16), int(h * 0.20)
+    base = ground - int(h * 0.02)
+    g.rectangle([cx - cw // 2, base - ch, cx + cw // 2, base], fill=shade(bg, 0.35))
+    g.polygon([(cx - cw // 2 - 18, base - ch), (cx, base - ch - int(h * 0.10)), (cx + cw // 2 + 18, base - ch)],
+              fill=shade(bg, 0.30))
+    for i in range(2):
+        wx = cx - cw // 4 + i * (cw // 2)
+        g.rectangle([wx, base - int(ch * 0.66), wx + int(cw * 0.18), base - int(ch * 0.34)],
+                    fill=mix(bg, accent, 0.85))
+    img = blend_lighter(img, radial_glow(size, (cx, base - ch // 2), int(w * 0.10), accent, 0.35))
+    for i in range(420):
+        x, y = rnd.randint(0, w), rnd.randint(0, h)
+        r = rnd.choice([1, 1, 2, 3])
+        g.ellipse([x, y, x + r, y + r], fill=mix(bg, text, 0.35 + 0.45 * rnd.random()))
+    return img
+
+
+def scene_sakura_garden(size, p, rnd):
+    """Blossom branches over a pale garden: clustered petals on dark boughs, petals drifting down."""
+    w, h = size
+    bg, panel, accent, alt, text = p
+    img = vertical_gradient(size, mix(text, accent, 0.30), mix(bg, panel, 0.55))
+    g = ImageDraw.Draw(img)
+    for i in range(4):
+        x0 = rnd.randint(-int(w * 0.1), int(w * 0.4))
+        y0 = rnd.randint(-20, int(h * 0.10))
+        pts = [(x0, y0)]
+        x, y = x0, y0
+        for k in range(6):
+            x += rnd.randint(int(w * 0.06), int(w * 0.14))
+            y += rnd.randint(int(h * 0.03), int(h * 0.09))
+            pts.append((x, y))
+        g.line(pts, fill=mix(bg, shade(bg, 0.5), 0.45), width=max(4, w // 320))
+        for px, py in pts[1:]:
+            for j in range(9):
+                cx = px + rnd.randint(-int(w * 0.05), int(w * 0.05))
+                cy = py + rnd.randint(-int(h * 0.04), int(h * 0.04))
+                r = rnd.randint(int(w * 0.004), int(w * 0.011))
+                g.ellipse([cx - r, cy - r, cx + r, cy + r],
+                          fill=mix(text, accent, 0.15 + 0.5 * rnd.random()))
+    for i in range(120):
+        cx, cy = rnd.randint(0, w), rnd.randint(int(h * 0.1), h)
+        r = rnd.randint(2, 6)
+        g.ellipse([cx, cy, cx + r, cy + r], fill=mix(text, accent, 0.3 + 0.5 * rnd.random()))
+    img = blend_lighter(img, radial_glow(size, (int(w * 0.75), int(h * 0.20)), int(w * 0.45), text, 0.20))
+    return img
+
+
 SCENES = {
     "CITY_SKYLINE": scene_city_skyline,
     "CITY_NEON_DENSE": scene_city_neon_dense,
@@ -1522,6 +1771,16 @@ SCENES = {
     "IDOL_STAGE": scene_idol_stage,
     "DIAGNOSTIC_WALL": scene_diagnostic_wall,
     "REACTOR_VAULT": scene_reactor_vault,
+    "FOREST_WHISPER": scene_forest_whisper,
+    "OCEAN_DEPTH": scene_ocean_depth,
+    "MOUNTAIN_DAWN": scene_mountain_dawn,
+    "DESERT_MIRAGE": scene_desert_mirage,
+    "ARCTIC_SILENCE": scene_arctic_silence,
+    "TROPICAL_ESCAPE": scene_tropical_escape,
+    "RAINFOREST_LIFE": scene_rainforest_life,
+    "AUTUMN_LEAVES": scene_autumn_leaves,
+    "WINTER_CABIN": scene_winter_cabin,
+    "SAKURA_GARDEN": scene_sakura_garden,
 }
 
 
