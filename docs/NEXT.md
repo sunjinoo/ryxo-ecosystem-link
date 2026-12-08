@@ -181,7 +181,7 @@ that listing rather than an assurance.
 This replaces the earlier description of that page. The per-platform jar split remains its own job.
 
 ## Editions are data, not builds (measured 8 Dec)
-editions.json defines three: Infinity (master, 300 themes, everything), Max (Infinity minus voice assistant, hearing,
+editions.json defines three: Infinity (master, 275 themes, everything), Max (Infinity minus voice assistant, hearing,
 simple reading, Icon Studio, deep Windows themes, strong model; 200 themes), Lite (Max minus Lisa chat, gaming, strong
 reading; theme count not stated). The master-minus-list computation and its test are real.
 
@@ -210,7 +210,7 @@ then build Lite, Max and Infinity per platform. Infinity as the complete offline
    in Infinity only.
 6. Downloads page: each edition offers a complete single archive plus, for Max and Infinity only, a selective
    download listing file names. Lite offers the complete package alone.
-7. 300 themes must include the dwarfs set and the Arabic set; confirm each by name and report the names.
+7. The 275 themes must include the dwarfs set and the Arabic set; confirm each by name and report the names.
 
 ## Infinity-only, mandatory (owner ruled: build, do not ask)
 

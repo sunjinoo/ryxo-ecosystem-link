@@ -10,11 +10,11 @@
       "name": "Infinity",
       "master": true,
       "tagline": "Everything the desktop does.",
-      "description": "The master build: every page and editor, every theme and skin, Icon Studio, the deep Windows themes, the widget studio, Mod Forge, window effects and multi-monitor.",
+      "description": "The master build: every page and editor, every theme and skin, Icon Studio, the deep Windows themes (arriving), the widget studio, Mod Forge, window effects and multi-monitor.",
       "features": [
         "Every page and every editor",
-        "300 desktop themes and 20 skins",
-        "Icon Studio and the deep Windows themes",
+        "275 desktop themes and 20 skins",
+        "Icon Studio; deep Windows themes arriving",
         "Widget studio and Mod Forge",
         "Window effects and multi-monitor"
       ],
@@ -36,7 +36,7 @@
       ],
       "removes": [],
       "reasons": {},
-      "themes_included": 300,
+      "themes_included": 275,
       "versioned": true
     },
     {
@@ -46,7 +46,7 @@
       "description": "Everything Lite has, plus gaming mode and its pages.",
       "features": [
         "Every page and every editor",
-        "Skins, themes, languages and extras",
+        "Skins, 275 desktop themes, languages and extras",
         "Gaming mode and its pages"
       ],
       "limit": "Icon Studio, the deep Windows themes, the widget studio, Mod Forge, window effects and multi-monitor are Infinity only.",
@@ -60,13 +60,13 @@
       ],
       "reasons": {
         "icon-studio": "Icon Studio is Infinity only",
-        "deep-windows-themes": "the deep Windows themes are Infinity only",
+        "deep-windows-themes": "the deep Windows themes, when they arrive, are Infinity only",
         "widget-studio": "this belongs to Infinity",
         "mod-forge": "this belongs to Infinity",
         "window-effects": "this belongs to Infinity",
         "multi-monitor": "this belongs to Infinity"
       },
-      "themes_included": 200,
+      "themes_included": 275,
       "versioned": false
     },
     {
@@ -75,7 +75,7 @@
       "tagline": "The desktop work.",
       "description": "Skins, themes, languages and extras: the desktop, its editors and its pages, without gaming mode.",
       "features": [
-        "Skins, themes, languages and extras",
+        "Skins, 275 desktop themes, languages and extras",
         "The desktop, its editors and its pages",
         "No gaming mode"
       ],
@@ -92,13 +92,13 @@
       "reasons": {
         "gaming": "gaming starts at Max",
         "icon-studio": "Icon Studio is Infinity only",
-        "deep-windows-themes": "the deep Windows themes are Infinity only",
+        "deep-windows-themes": "the deep Windows themes, when they arrive, are Infinity only",
         "widget-studio": "this belongs to Infinity",
         "mod-forge": "this belongs to Infinity",
         "window-effects": "this belongs to Infinity",
         "multi-monitor": "this belongs to Infinity"
       },
-      "themes_included": 200,
+      "themes_included": 275,
       "versioned": false
     }
   ]

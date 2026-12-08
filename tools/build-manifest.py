@@ -26,7 +26,7 @@ CORE = {
 
 # what the core package carries inside it, per edition: named on the page, never offered as a download
 INCLUDED = {
-    'themes': ('Themes pack', 'Desktop themes with their wallpapers and accents', ['lite', 'max', 'infinity']),
+    'themes': ('Themes pack', '275 desktop themes with their wallpapers and accents', ['lite', 'max', 'infinity']),
     'skins': ('Skins pack', 'Skins with their window and control shapes', ['lite', 'max', 'infinity']),
     'widgets': ('Widgets and desktop extras', 'Widgets, window frames and desktop extras', ['lite', 'max', 'infinity']),
     'languages': ('Language packs', 'Seven interface languages, complete in the core package', ['lite', 'max', 'infinity']),
