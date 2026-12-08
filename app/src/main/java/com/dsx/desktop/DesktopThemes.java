@@ -990,7 +990,7 @@ public final class DesktopThemes {
                     .build(),
             DesktopThemeSpec.builder(65, "Soft Geometry", "الهندسة الناعمة")
                     .category(DesktopThemeSpec.Category.MINIMAL)
-                    .palette("#F2EDE4", "#FFFFFF", "#7E9CB8", "#D9D2C6", "#2B2A27")
+                    .palette("#F2EDE4", "#FFFFFF", "#435261", "#D9D2C6", "#2B2A27")
                     .clock(DesktopThemeSpec.ClockStyle.ROUNDED_SOFT, "HH:mm")
                     .dock(DesktopThemeSpec.DockStyle.PILL_SOFT)
                     .layout(DesktopThemeSpec.WidgetLayout.RING_AROUND_CLOCK)
@@ -1005,7 +1005,7 @@ public final class DesktopThemes {
                     .build(),
             DesktopThemeSpec.builder(66, "Nordic Calm", "الهدوء الاسكندنافي")
                     .category(DesktopThemeSpec.Category.MINIMAL)
-                    .palette("#E9DFD0", "#F8F3EA", "#A08A6B", "#CFC3AE", "#2E2A24")
+                    .palette("#E9DFD0", "#F8F3EA", "#544838", "#CFC3AE", "#2E2A24")
                     .clock(DesktopThemeSpec.ClockStyle.ANALOG_WOODEN, "HH:mm")
                     .dock(DesktopThemeSpec.DockStyle.WOODEN_LABELLED)
                     .layout(DesktopThemeSpec.WidgetLayout.TWO_PANEL)
@@ -1050,7 +1050,7 @@ public final class DesktopThemes {
                     .build(),
             DesktopThemeSpec.builder(69, "Ivory Morning", "صباح العاج")
                     .category(DesktopThemeSpec.Category.MINIMAL)
-                    .palette("#F5EEE0", "#FFFBF3", "#B08A5A", "#DCCFB8", "#332C22")
+                    .palette("#F5EEE0", "#FFFBF3", "#644E33", "#DCCFB8", "#332C22")
                     .clock(DesktopThemeSpec.ClockStyle.ANALOG_SERIF, "HH:mm")
                     .dock(DesktopThemeSpec.DockStyle.LUXURY_METAL)
                     .layout(DesktopThemeSpec.WidgetLayout.EDGE_PANELS)
@@ -1080,7 +1080,7 @@ public final class DesktopThemes {
                     .build(),
             DesktopThemeSpec.builder(71, "Bare Essentials", "الأساسيات فقط")
                     .category(DesktopThemeSpec.Category.MINIMAL)
-                    .palette("#F0EFEC", "#FFFFFF", "#8C8A84", "#D5D3CD", "#232220")
+                    .palette("#F0EFEC", "#FFFFFF", "#54534F", "#D5D3CD", "#232220")
                     .clock(DesktopThemeSpec.ClockStyle.MONO_MINIMAL, "HH:mm")
                     .dock(DesktopThemeSpec.DockStyle.NEARLY_INVISIBLE)
                     .layout(DesktopThemeSpec.WidgetLayout.CENTER_ORBIT)
@@ -1125,7 +1125,7 @@ public final class DesktopThemes {
                     .build(),
             DesktopThemeSpec.builder(74, "Modern Neutral", "الحياد العصري")
                     .category(DesktopThemeSpec.Category.MINIMAL)
-                    .palette("#EAE5DC", "#F8F5EF", "#8B8578", "#C7C0B4", "#26241F")
+                    .palette("#EAE5DC", "#F8F5EF", "#4E4A43", "#C7C0B4", "#26241F")
                     .clock(DesktopThemeSpec.ClockStyle.SIGNATURE_RING, "HH:mm")
                     .dock(DesktopThemeSpec.DockStyle.SUBTLE_FLOAT)
                     .layout(DesktopThemeSpec.WidgetLayout.LEFT_COLUMN)
@@ -1140,7 +1140,7 @@ public final class DesktopThemes {
                     .build(),
             DesktopThemeSpec.builder(75, "Cloud White", "الأبيض السحابي")
                     .category(DesktopThemeSpec.Category.MINIMAL)
-                    .palette("#EDF3F8", "#FFFFFF", "#9FB6C9", "#D6E2EC", "#243240")
+                    .palette("#EDF3F8", "#FFFFFF", "#4A555E", "#D6E2EC", "#243240")
                     .clock(DesktopThemeSpec.ClockStyle.GLASS_LAYERED, "HH:mm")
                     .dock(DesktopThemeSpec.DockStyle.BRIGHT_TRANSLUCENT)
                     .layout(DesktopThemeSpec.WidgetLayout.CORNER_CLUSTER)
@@ -1155,7 +1155,7 @@ public final class DesktopThemes {
                     .build(),
             DesktopThemeSpec.builder(76, "Deep Minimal", "البساطة العميقة")
                     .category(DesktopThemeSpec.Category.MINIMAL)
-                    .palette("#0B1220", "#141C2B", "#5B8DEF", "#33405A", "#E8EDF5")
+                    .palette("#0B1220", "#141C2B", "#7FA3F5", "#33405A", "#E8EDF5")
                     .clock(DesktopThemeSpec.ClockStyle.PHANTOM_THIN, "HH:mm")
                     .dock(DesktopThemeSpec.DockStyle.SUBTLE_FLOAT)
                     .layout(DesktopThemeSpec.WidgetLayout.BOTTOM_STRIP)
@@ -1170,7 +1170,7 @@ public final class DesktopThemes {
                     .build(),
             DesktopThemeSpec.builder(77, "Calm Structure", "الهيكل الهادئ")
                     .category(DesktopThemeSpec.Category.MINIMAL)
-                    .palette("#EFEDE6", "#FBFAF6", "#6F8F76", "#CFCABC", "#2B2F2A")
+                    .palette("#EFEDE6", "#FBFAF6", "#435748", "#CFCABC", "#2B2F2A")
                     .clock(DesktopThemeSpec.ClockStyle.NORDIC_SIMPLE, "HH:mm")
                     .dock(DesktopThemeSpec.DockStyle.FROSTED_CLEAN)
                     .layout(DesktopThemeSpec.WidgetLayout.DASHBOARD_SPLIT)
@@ -1200,7 +1200,7 @@ public final class DesktopThemes {
                     .build(),
             DesktopThemeSpec.builder(79, "Open Space", "الفضاء المفتوح")
                     .category(DesktopThemeSpec.Category.MINIMAL)
-                    .palette("#E9EFF4", "#F8FBFD", "#7FA6BF", "#CFDDE7", "#233240")
+                    .palette("#E9EFF4", "#F8FBFD", "#425663", "#CFDDE7", "#233240")
                     .clock(DesktopThemeSpec.ClockStyle.MONO_MINIMAL, "HH:mm")
                     .dock(DesktopThemeSpec.DockStyle.NEARLY_INVISIBLE)
                     .layout(DesktopThemeSpec.WidgetLayout.EDGE_PANELS)
@@ -1215,7 +1215,7 @@ public final class DesktopThemes {
                     .build(),
             DesktopThemeSpec.builder(80, "Essential Flow", "التدفق الأساسي")
                     .category(DesktopThemeSpec.Category.MINIMAL)
-                    .palette("#F3F1ED", "#FFFFFF", "#7A8B99", "#D3CEC6", "#242322")
+                    .palette("#F3F1ED", "#FFFFFF", "#49535C", "#D3CEC6", "#242322")
                     .clock(DesktopThemeSpec.ClockStyle.ROUNDED_SOFT, "HH:mm")
                     .dock(DesktopThemeSpec.DockStyle.SUBTLE_FLOAT)
                     .layout(DesktopThemeSpec.WidgetLayout.RING_AROUND_CLOCK)
