@@ -75,6 +75,8 @@ public final class DesktopExperience extends StackPane {
     /** The surface the clock reads against, sized and weighted per theme once the layout is known. */
     private StackPane clockPlate;
     private final HBox dock = new HBox(10);
+    /** The media tile as drawn, kept so the site gallery can capture the real element. */
+    private javafx.scene.Node mediaTile;
     private final List<Runnable> liveUpdaters = new ArrayList<>();
     private final Map<String, Label> mediaLabels = new LinkedHashMap<>();
 
@@ -408,6 +410,7 @@ public final class DesktopExperience extends StackPane {
      */
     private Node tile(DesktopThemeSpec.Widget w) {
         Node made = tileRaw(w);
+        if (w == DesktopThemeSpec.Widget.MEDIA) mediaTile = made;
         if (made instanceof javafx.scene.layout.Region r) {
             r.setMinWidth(0);
             if (r.getPrefWidth() <= 0) r.setPrefWidth(240);
@@ -1278,4 +1281,11 @@ public final class DesktopExperience extends StackPane {
         String hint = animate ? "Turn off" : "Turn on";
         return state + "  -  " + cost + "  -  " + hint;
     }
+
+    /** The real dock, clock and media tile, for capture only: the site shows what ships, not a drawing of it. */
+    public javafx.scene.Node dockNode() { return dock; }
+
+    public javafx.scene.Node clockNode() { return clock; }
+
+    public javafx.scene.Node mediaNode() { return mediaTile; }
 }

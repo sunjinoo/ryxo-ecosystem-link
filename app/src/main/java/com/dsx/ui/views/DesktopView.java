@@ -161,7 +161,15 @@ public final class DesktopView implements View {
         javafx.animation.PauseTransition wait = new javafx.animation.PauseTransition(javafx.util.Duration.seconds(4));
         wait.setOnFinished(t -> javafx.application.Platform.runLater(() -> {
             try {
-                javafx.scene.image.WritableImage img = node.snapshot(null, null);
+                // the elements are drawn for a dark desktop: give the capture the desktop's own fill, not transparency
+                javafx.scene.SnapshotParameters params = new javafx.scene.SnapshotParameters();
+                String fill = System.getProperty("dsx.captureFill", "#0B1220");
+                try {
+                    params.setFill(javafx.scene.paint.Color.web(fill));
+                } catch (Exception ignored) {
+                    params.setFill(javafx.scene.paint.Color.web("#0B1220"));
+                }
+                javafx.scene.image.WritableImage img = node.snapshot(params, null);
                 int w = (int) Math.round(img.getWidth());
                 int h = (int) Math.round(img.getHeight());
                 java.awt.image.BufferedImage out =
@@ -270,6 +278,14 @@ public final class DesktopView implements View {
         // capture hook: -Ddsx.captureExperience=<file.png> writes this desktop node as it is rendered
         String capturePath = System.getProperty("dsx.captureExperience", "");
         if (!capturePath.isBlank()) captureNodeLater(holder, capturePath);
+        // -Ddsx.captureElements=<dir> writes the real elements the site gallery shows, each named for the page
+        String elementDir = System.getProperty("dsx.captureElements", "");
+        if (!elementDir.isBlank()) {
+            captureNodeLater(experience.dockNode(), elementDir + "/desk-dock.png");
+            captureNodeLater(experience.clockNode(), elementDir + "/desk-clock.png");
+            javafx.scene.Node media = experience.mediaNode();
+            if (media != null) captureNodeLater(media, elementDir + "/desk-media-card.png");
+        }
         holder.setPrefHeight(660);
         holder.setMinHeight(620);
         holder.setMaxWidth(Double.MAX_VALUE);
@@ -382,6 +398,11 @@ public final class DesktopView implements View {
         com.dsx.display.MonitorUniverse.Monitor screenHere = com.dsx.display.ScreenTheme.monitorFor(
                 com.dsx.core.AppPaths.root().resolve("monitors.conf"), 0, 0,
                 com.dsx.display.ScreenTheme::toolkitScreens);
+        String elementDir2 = System.getProperty("dsx.captureElements", "");
+        if (!elementDir2.isBlank()) {
+            captureNodeLater(surface.taskbarNode(), elementDir2 + "/desk-taskbar.png");
+            captureNodeLater(surface, elementDir2 + "/desk-desktop-surface.png");
+        }
         if (screenHere != null) {
             surface.setScreenWallpaper(screenHere.wallpaper);
             // the screen's own layout wins; otherwise the layout the architect last applied

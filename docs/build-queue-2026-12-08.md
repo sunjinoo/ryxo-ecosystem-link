@@ -98,3 +98,24 @@ So of the twelve images the desktop page asks for:
 
 Rule for the page, from the publisher: an element that is not in the build is dropped from the list or the page says it
 is not there. No picture is captured for something the build does not draw.
+
+## Desktop page gallery, rebuilt at 23:56 with real elements only
+
+Captured from the running build with `-Ddsx.captureElements=<dir>` (each element is a real node, snapshotted on the
+desktop's own fill, after the sampler had produced live readings):
+
+- `desk-desktop-surface.png` 1286x500 - the surface with the icon column, six live widget tiles (CLOCK, CPU, MEMORY,
+  NETWORK, STORAGE, UPTIME) and the taskbar.
+- `desk-clock.png` 300x300 - the ring clock face at 23:55 with today's date.
+- `desk-dock.png` 1286x75 - the dock as drawn.
+- `desk-real-01.png` 1336x660 - the full desktop, theme 01, already published as the hero image.
+
+Dropped from the page, because the build does not draw them: the media card (the tile renders empty when nothing is
+playing, and the media widget is still marked non-functional), notifications (no such element), the visualizer (the
+widget is marked non-functional) and the six invented widget styles (bar, ring, radial gauge, dot matrix, ticker,
+figure delta - `WidgetKind` has no such styles).
+
+The page also claimed "Seventeen widget types" with chips for GPU, temperature, moon phase, star map, sun position and
+quick info. `WidgetKind` carries nine, seven of which read a real source, so the claim and the chips now say that.
+
+Verified live: all four images return 200 and both language versions of the page reference only those four.

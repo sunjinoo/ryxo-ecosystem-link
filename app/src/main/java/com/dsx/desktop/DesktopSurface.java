@@ -342,4 +342,7 @@ public final class DesktopSurface extends StackPane {
         long m = (seconds % 3600) / 60;
         return h > 0 ? h + "h " + m + "m" : m + "m";
     }
+
+    /** The real taskbar, for capture only. */
+    public javafx.scene.Node taskbarNode() { return taskbar; }
 }
