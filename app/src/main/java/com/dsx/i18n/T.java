@@ -101,7 +101,7 @@ public final class T {
     }
 
     /** The number of content keys the interface asks for. tools/i18n-audit.py reports the same figure. */
-    public static final int REQUIRED_CONTENT_KEYS = 400;
+    public static final int REQUIRED_CONTENT_KEYS = 781;
 
     /** True when this exact English string has a translation in the active language. */
     public static boolean has(String en) {

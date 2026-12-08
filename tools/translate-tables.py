@@ -16,6 +16,7 @@ import subprocess
 import sys
 import time
 import urllib.parse
+import urllib.error
 import urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -79,14 +80,43 @@ def translate(text, code):
     q = urllib.parse.quote(text)
     url = ("https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=%s&dt=t&q=%s"
            % (code, q))
-    for attempt in range(4):
+    for attempt in range(6):
         try:
             with urllib.request.urlopen(url, timeout=25) as r:
                 data = json.loads(r.read().decode("utf-8"))
             parts = [seg[0] for seg in data[0] if seg and seg[0]]
             return "".join(parts).strip()
+        except urllib.error.HTTPError as e:
+            if e.code == 429:
+                time.sleep(min(30, 4 * (attempt + 1)))
+                continue
+            time.sleep(2)
         except Exception:
-            time.sleep(1.5 * (attempt + 1))
+            time.sleep(2)
+    return None
+
+
+def translate_batch(texts, code):
+    """Translates up to 15 strings in one request. The endpoint answers with one string per question, in order."""
+    url = ("https://clients5.google.com/translate_a/t?client=dict-chrome-ex&sl=en&tl=%s&%s"
+           % (code, urllib.parse.urlencode([("q", t) for t in texts])))
+    for attempt in range(6):
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+            with urllib.request.urlopen(req, timeout=30) as r:
+                data = json.loads(r.read().decode("utf-8"))
+            if isinstance(data, str):
+                data = [data]
+            if len(data) != len(texts):
+                return None
+            return [str(x).strip() for x in data]
+        except urllib.error.HTTPError as e:
+            if e.code == 429:
+                time.sleep(min(30, 3 * (attempt + 1)))
+                continue
+            time.sleep(2)
+        except Exception:
+            time.sleep(2)
     return None
 
 
@@ -99,22 +129,26 @@ def run(code):
     path = os.path.join(OUT, code + ".tsv")
     done = 0
     failed = 0
-    with open(path, "a", encoding="utf-8") as f, cf.ThreadPoolExecutor(max_workers=6) as pool:
-        jobs = {}
-        for k in todo:
-            mapping = {}
-            jobs[pool.submit(translate, protect(k, mapping), code)] = (k, mapping)
-        for fut in cf.as_completed(jobs):
-            k, mapping = jobs[fut]
-            v = fut.result()
-            if not v:
-                failed += 1
+    batch = 15
+    with open(path, "a", encoding="utf-8") as f:
+        for i in range(0, len(todo), batch):
+            chunk = todo[i:i + batch]
+            maps = []
+            prepared = []
+            for k in chunk:
+                m = {}
+                prepared.append(protect(k, m))
+                maps.append(m)
+            out = translate_batch(prepared, code)
+            if out is None:
+                failed += len(chunk)
+                time.sleep(2)
                 continue
-            f.write(k + "\t" + restore(v, mapping) + "\n")
-            done += 1
-            if done % 100 == 0:
-                f.flush()
-                print("  %s %d/%d" % (code, done, len(todo)), flush=True)
+            for k, v, m in zip(chunk, out, maps):
+                f.write(k + "\t" + restore(v, m) + "\n")
+                done += 1
+            f.flush()
+            print("  %s %d/%d" % (code, done, len(todo)), flush=True)
     print("%s: wrote %d, failed %d" % (code, done, failed), flush=True)
 
 
