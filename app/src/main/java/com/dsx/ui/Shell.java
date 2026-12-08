@@ -37,6 +37,7 @@ public final class Shell extends BorderPane {
     private final java.util.List<Label> sectionLabels = new java.util.ArrayList<>();
     private String currentViewId = "dashboard";
     private boolean navCollapsed;
+    private Label brandName, brandSub;
 
     private String startOverride;
     private VBox centerBox;
@@ -180,7 +181,9 @@ public final class Shell extends BorderPane {
         VBox brand = new VBox(1);
         Label name = new Label("Ryxo");
         name.getStyleClass().add("brand-title");
+        brandName = name;
         Label sub = new Label(T.t("INFINITY EDITION"));
+        brandSub = sub;
         sub.getStyleClass().add("brand-sub");
         brand.getChildren().addAll(name, sub);
         brand.setPadding(new Insets(2, 8, 16, 8));
@@ -336,8 +339,15 @@ public final class Shell extends BorderPane {
         rail.setPrefWidth(v ? 64 : 228);
         rail.setMinWidth(v ? 64 : 228);
         for (Label l : sectionLabels) { l.setVisible(!v); l.setManaged(!v); }
+        if (brandName != null) { brandName.setVisible(!v); brandName.setManaged(!v); }
+        if (brandSub != null) { brandSub.setVisible(!v); brandSub.setManaged(!v); }
         for (ToggleButton b : navButtons) {
             b.setText(v ? "" : I18n.tr(String.valueOf(b.getProperties().get("key"))));
+            // icons only: the glyph is centred in the narrow rail and the button stops trying to fit a label
+            b.setGraphicTextGap(0);
+            b.setAlignment(v ? javafx.geometry.Pos.CENTER : javafx.geometry.Pos.CENTER_LEFT);
+            if (v) b.setMinWidth(javafx.scene.layout.Region.USE_PREF_SIZE);
+            else b.setMinWidth(javafx.scene.layout.Region.USE_COMPUTED_SIZE);
         }
     }
 
