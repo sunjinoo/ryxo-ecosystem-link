@@ -429,8 +429,10 @@ public final class DashboardView implements View {
             health = T.t("Under pressure");
             detail = T.t("One or more resources are close to their limit right now.");
         } else if (load > 55 || s.ramUsedPct() > 75 || s.diskUsedPct() > 85) {
-            health = T.t("Busy");
-            detail = T.t("The machine is working but nothing is critical.");
+            // "Busy" on a dashboard reads as trouble before anyone reads the sentence under it. The state is a
+            // machine doing its job with headroom left, so it says that.
+            health = T.t("Working");
+            detail = T.t("The machine is working and nothing is close to its limit.");
         } else {
             health = T.t("Healthy");
             detail = T.t("CPU, memory and storage all have headroom.");

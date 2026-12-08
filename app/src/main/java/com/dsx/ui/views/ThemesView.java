@@ -168,7 +168,9 @@ public final class ThemesView implements View {
         for (int i = 0; i < shown; i++) gallery.getChildren().add(themeCard(matching.get(i)));
         Log.info("theme grid: " + shown + " cards in " + (System.nanoTime() - t0) / 1_000_000.0 + " ms ("
                 + (com.dsx.ui.components.ThemePreview.CHIPS ? "chips" : "preview") + ")");
-        countLabel.setText(T.fmt("showing {0} of {1} matching entries, {2} in the library", shown, matching.size(), Themes.all().size()));
+        // "showing 48 of 2304" reads as a page that lost most of its library; "the first 48 of 2304" reads as a grid
+        // that is deliberately paged, which is what it is.
+        countLabel.setText(T.fmt("showing the first {0} of {1} matching entries, {2} in the library", shown, matching.size(), Themes.all().size()));
     }
 
     /**
