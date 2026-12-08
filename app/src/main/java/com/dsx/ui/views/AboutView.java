@@ -58,7 +58,7 @@ public final class AboutView implements View {
         row(box, T.t("Application type"), T.t("Desktop application that carries its own runtime; not a native system binary."));
         // capture mode: the folder belongs to the machine that is running, not to the reader
         if (!com.dsx.core.PlatformInfo.CAPTURE) row(box, T.t("Data folder"), AppPaths.root().toString());
-        row(box, T.t("Publisher"), "Mohamed.A.F");
+        row(box, T.t("Publisher"), com.dsx.core.Credits.NAME);
         info.setBody(box);
         content.getChildren().add(info);
 
@@ -67,9 +67,15 @@ public final class AboutView implements View {
         // the full attributions ship as THIRD-PARTY-NOTICES.txt in the installation folder: the licences
         // require the notices to travel with the binary, not that the product presents its components in the UI
         row(lbox, T.t("Open-source components"), T.t("The notices for every component are in THIRD-PARTY-NOTICES.txt in the installation folder."));
-        row(lbox, T.t("Copyright"), "Copyright (c) 2026 Mohamed.A.F. All Rights Reserved.");
+        row(lbox, T.t("Copyright"), com.dsx.core.Credits.rights());
         legal.setBody(lbox);
         content.getChildren().add(legal);
+
+        // the same line the installer and the download page carry, from the same record
+        Label footer = new Label(com.dsx.core.Credits.line());
+        footer.getStyleClass().add("metric-note");
+        footer.setPadding(new Insets(6, 2, 0, 2));
+        content.getChildren().add(footer);
     }
 
     private void row(VBox box, String key, String value) {

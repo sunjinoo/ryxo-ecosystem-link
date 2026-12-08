@@ -117,25 +117,27 @@ public final class AppSkins {
 
     // ------------------------------------------------------------------ 04
     private static AppSkin arcticMinimal() {
-        return new AppSkin.Builder("arctic-minimal", 4, "Arctic Minimal", "\u0627\u0644\u0628\u0633\u0627\u0637\u0629 \u0627\u0644\u0642\u0637\u0628\u064a\u0629")
-                .tagline("Cold light: white surfaces, hairline rules, nothing that does not carry information.")
-                .description("A bright, precise identity built on snow and engineering paper. White and cool grey "
-                        + "surfaces, hairline rules instead of shadows, tight corners and one restrained blue accent "
-                        + "with a teal second. Spacing is generous and typography does the work. It ships with a dark "
-                        + "variant that keeps the same identity: same hairlines, same restraint, inverted surfaces.")
-                .identity("White ground, cool grey surfaces, hairline rules, tight radius, no shadows, blue accent.")
-                .modes("Light (default) and Dark variant")
-                .fonts("Segoe UI, Carlito, DejaVu Sans", "Segoe UI Semibold, Carlito, DejaVu Sans", "Consolas, DejaVu Sans Mono")
-                .type(13, 21).shape(4, 0.0, 14).motion(0)
-                .structure("outline", "bar-left", "plain", "plain")
-                .dark(AppSkin.palette("#0d1117", "#11161d", "#151b23", "#1b232d", "#2a3441",
-                        "#e6edf5", "#94a3b2", "#4d9bff", "#2ee6c8"))
-                .light(AppSkin.palette("#f7f9fb", "#eef2f6", "#ffffff", "#f3f6fa", "#d5dde6",
-                        "#0f1419", "#5a6675", "#1f6feb", "#0e9f8a"))
+        return new AppSkin.Builder("arctic-minimal", 4, "Arctic Minimal", "\u0623\u0631\u0643\u062a\u064a\u0643 \u0628\u0633\u064a\u0637")
+                .tagline("Snow white and glacier blue: air, light, and almost nothing else.")
+                .description("A light identity that removes weight instead of adding it: white surfaces on a faint "
+                        + "blue-grey ground, thin cool hairlines, small radii, tight type and fast, quiet motion.")
+                .identity("White surfaces, glacier blue accent, thin hairlines, small radii, fast motion.")
+                .modes("Light (default identity), Deep blue dark")
+                .fonts("Segoe UI, Carlito, DejaVu Sans", "Segoe UI Light, Segoe UI, Carlito", "Consolas, DejaVu Sans Mono")
+                .type(12.5, 20).shape(8, 0.12, 14).motion(130)
+                .structure("flat", "pill", "rule", "bordered")
+                .light(AppSkin.palette("#F7FAFC", "#EDF3F8", "#FFFFFF", "#F2F7FB", "#D9E4EE",
+                        "#16232E", "#5F7789", "#2E7CF6", "#5AC8E0"))
+                .dark(AppSkin.palette("#0B141C", "#101C26", "#152430", "#1B2E3C", "#2A4356",
+                        "#E8F1F8", "#8FA8BA", "#4E9BFF", "#6FD8E8"))
                 .defaultMode(false)
-                .extra(".card, .dsx-card, .hero { -fx-effect: none; }\n"
-                        + ".nav-rail { -fx-border-width: 0 1 0 0; }\n"
-                        + ".dsx-card:hover { -fx-border-color: -dsx-accent; }\n")
+                .extra(".page-surface { -fx-background-color: #F4F8FC; }\n"
+                        + ".dsx-card, .card { -fx-border-width: 1; -fx-border-color: #E1EAF3; -fx-background-radius: 8px; -fx-effect: none; }\n"
+                        + ".hero { -fx-background-color: #FFFFFF; -fx-border-width: 1; -fx-border-color: #E1EAF3; -fx-border-radius: 10px; }\n"
+                        + ".topbar { -fx-background-color: #FFFFFF; }\n"
+                        + ".nav-rail { -fx-background-color: #FFFFFF; }\n"
+                        + ".section-title { -fx-font-size: 20px; }\n"
+                        + ".nav-btn:selected { -fx-background-color: #EAF3FF; -fx-border-width: 0 0 0 3; -fx-border-color: #2E7CF6; -fx-background-radius: 0; -fx-border-radius: 0; }\n")
                 .build();
     }
 
@@ -164,21 +166,24 @@ public final class AppSkins {
     // ------------------------------------------------------------------ 06
     private static AppSkin auroraFlow() {
         return new AppSkin.Builder("aurora-flow", 6, "Aurora Flow", "\u062a\u062f\u0641\u0642 \u0627\u0644\u0634\u0641\u0642")
-                .tagline("Aurora light: deep teal to violet gradients, soft green accent, wide rounding.")
-                .description("An atmospheric identity built on aurora light. Deep teal and violet surfaces, soft "
-                        + "green and lilac accents, wide rounding and low contrast. Gradients appear as controlled "
-                        + "accents on the hero panel and the accent bar rather than across every surface, and "
-                        + "transitions are the slowest in the set because the identity is about calm movement.")
-                .identity("Teal-violet gradient ground, soft green accent, wide radius, low contrast, slow transitions.")
-                .modes("Dark (default identity)")
-                .fonts("Segoe UI, Carlito, DejaVu Sans", "Segoe UI Light, Carlito, DejaVu Sans Light", "Consolas, DejaVu Sans Mono")
-                .type(13.5, 23).shape(18, 0.28, 18).motion(240)
-                .structure("gradient", "pill", "plain", "gradient")
-                .dark(AppSkin.palette("#061216", "#08191f", "#0b2229", "#103039", "#1d4550",
-                        "#dff7f3", "#8fb6b8", "#46e0b0", "#a06bff"))
-                .extra(".hero { -fx-background-color: linear-gradient(to bottom right, rgba(16,48,57,0.95), rgba(24,30,60,0.9)); }\n"
-                        + ".dsx-card, .card { -fx-background-color: rgba(11,34,41,0.92); -fx-border-color: rgba(70,224,176,0.16); }\n"
-                        + ".dsx-accent-bar { -fx-background-radius: 999; }\n")
+                .tagline("Pale sky with a violet aurora: airy, luminous, gentle.")
+                .description("A light identity with a cool sky ground, a teal accent and a violet second light, "
+                        + "translucent panels, medium-large radii and soft glow. The one that feels like morning.")
+                .identity("Pale sky ground, teal and violet accents, translucent panels, soft glow, gentle motion.")
+                .modes("Light (default identity), Night aurora")
+                .fonts("Segoe UI, Carlito, DejaVu Sans", "Segoe UI Light, Segoe UI Semibold, Carlito", "Consolas, DejaVu Sans Mono")
+                .type(13.5, 24).shape(16, 0.3, 19).motion(200)
+                .structure("glass", "pill", "rule", "inset")
+                .light(AppSkin.palette("#F6FBFF", "#E8F4FF", "#FFFFFF", "#F0F8FF", "#D3E7F7",
+                        "#1B2B3A", "#5F7C93", "#22A6B3", "#A78BFA"))
+                .dark(AppSkin.palette("#081018", "#0C1822", "#10212E", "#152A3A", "#1F3C51",
+                        "#E6F3FB", "#93AFC4", "#3FC9D6", "#BBA4FF"))
+                .defaultMode(false)
+                .extra(".page-surface { -fx-background-color: linear-gradient(to bottom right, #F2FAFF, #E7F2FF 55%, #F1E9FF); }\n"
+                        + ".dsx-card, .card { -fx-background-color: #FFFFFF; -fx-border-width: 1; -fx-border-color: #DCEBF8; -fx-background-radius: 16px; -fx-effect: dropshadow(gaussian, rgba(90,150,200,0.16), 20, 0.18, 0, 6); }\n"
+                        + ".hero { -fx-background-color: linear-gradient(to right, #FFFFFF, #EFF8FF); }\n"
+                        + ".nav-rail { -fx-background-color: linear-gradient(to bottom, #EAF5FF, #F4F0FF); }\n"
+                        + ".section-title { -fx-font-size: 26px; }\n")
                 .build();
     }
 
@@ -205,67 +210,75 @@ public final class AppSkins {
 
     // ------------------------------------------------------------------ 08
     private static AppSkin royalViolet() {
-        return new AppSkin.Builder("royal-violet", 8, "Royal Violet", "\u0627\u0644\u0628\u0646\u0641\u0633\u062c\u064a \u0627\u0644\u0645\u0644\u0643\u064a")
-                .tagline("Rich violet and lavender on near-black, serif headings, soft light.")
-                .description("A luxurious dark identity built around rich violet, deep purple and lavender rather "
-                        + "than a purple recolour. Serif headings give it a different voice from every other skin, "
-                        + "cards are wide and softly lit, the dashboard and the dialogs share one coordinated "
-                        + "treatment, and transitions are unhurried.")
-                .identity("Deep violet ground, lavender accents, serif headings, wide radius, soft inner light.")
-                .modes("Dark (default identity)")
-                .fonts("Segoe UI, Carlito, DejaVu Sans", "DejaVu Serif, Georgia, Cambria", "Consolas, DejaVu Sans Mono")
-                .type(13.5, 24).shape(14, 0.3, 18).motion(200)
-                .structure("outline", "pill", "rule", "gradient")
-                .dark(AppSkin.palette("#0c0713", "#120b1d", "#180f26", "#201533", "#35254d",
-                        "#f0e9fb", "#a596c0", "#a970ff", "#e0b3ff"))
-                .extra(".section-title, .card-title { -fx-font-family: \"DejaVu Serif\"; }\n"
-                        + ".hero { -fx-background-color: linear-gradient(to bottom right, rgba(32,21,51,0.95), rgba(18,11,29,0.95)); }\n"
-                        + ".dsx-card, .card { -fx-border-color: rgba(169,112,255,0.2); }\n")
+        return new AppSkin.Builder("royal-violet", 8, "Royal Violet", "\u0628\u0646\u0641\u0633\u062c\u064a \u0645\u0644\u0643\u064a")
+                .tagline("Lilac candy: bold violet, pink light, chunky rounded panels.")
+                .description("A playful light identity: lilac ground, white cards with fat corners and a violet "
+                        + "drop edge, a pink second accent, heavy friendly headings and springy motion.")
+                .identity("Lilac ground, violet and pink accents, chunky radii, heavy friendly headings, springy motion.")
+                .modes("Light (default identity), Violet night")
+                .fonts("Segoe UI, Carlito, DejaVu Sans", "Segoe UI Black, Segoe UI Semibold, Carlito", "Consolas, DejaVu Sans Mono")
+                .type(14.5, 30).shape(20, 0.34, 22).motion(210)
+                .structure("stripe-top", "block", "accent-rule", "soft")
+                .light(AppSkin.palette("#FBF7FF", "#F2E9FF", "#FFFFFF", "#F8F1FF", "#E2D1FA",
+                        "#2C1B44", "#7A639B", "#8B5CF6", "#F472B6"))
+                .dark(AppSkin.palette("#150E22", "#1B1230", "#221739", "#2A1E45", "#3D2C60",
+                        "#F1E9FF", "#B4A0D4", "#A98BFF", "#FF8AC8"))
+                .defaultMode(false)
+                .extra(".page-surface { -fx-background-color: linear-gradient(to bottom right, #FDF9FF, #F3E7FF 55%, #EBD9FF); }\n"
+                        + ".dsx-card, .card { -fx-border-width: 0; -fx-background-radius: 20px; -fx-effect: dropshadow(gaussian, rgba(139,92,246,0.30), 22, 0.24, 0, 8); }\n"
+                        + ".hero { -fx-background-color: linear-gradient(to right, #FFFFFF, #F6EBFF); }\n"
+                        + ".nav-rail { -fx-background-color: #FBF5FF; }\n"
+                        + ".nav-btn:selected { -fx-background-color: linear-gradient(to right, #8B5CF6, #A855F7); -fx-border-width: 0; }\n"
+                        + ".nav-btn:selected .label, .nav-btn:selected .nav-icon { -fx-text-fill: #FFFFFF; }\n"
+                        + ".section-title { -fx-font-size: 30px; }\n")
                 .build();
     }
 
     // ------------------------------------------------------------------ 09
     private static AppSkin emeraldIntelligence() {
-        return new AppSkin.Builder("emerald-intelligence", 9, "Emerald Intelligence", "\u0627\u0644\u0630\u0643\u0627\u0621 \u0627\u0644\u0632\u0645\u0631\u062f\u064a")
-                .tagline("Forest green and emerald data on dark neutral, mono figures, clear states.")
-                .description("An identity for a control system that has to be trusted at a glance. Deep forest "
-                        + "green ground, emerald highlights, dark neutral panels and monospaced figures so numbers "
-                        + "line up between cards. Success, warning and error each have their own clear hue, and "
-                        + "monitoring cards are the most distinctive surface in the set.")
-                .identity("Forest green ground, emerald accent, mono figures, distinct success/warn/error hues.")
-                .modes("Dark (default identity)")
+        return new AppSkin.Builder("emerald-intelligence", 9, "Emerald Intelligence", "\u0632\u0645\u0631\u062f\u064a \u0630\u0643\u064a")
+                .tagline("Fresh mint: clean white, green accents, calm and open.")
+                .description("A light working identity in mint and deep green: white surfaces on a pale green "
+                        + "ground, a leaf-green accent with a teal second light, medium radii and steady motion.")
+                .identity("Pale mint ground, white panels, leaf green accent, teal second light, medium radii.")
+                .modes("Light (default identity), Forest dark")
                 .fonts("Segoe UI, Carlito, DejaVu Sans", "Segoe UI Semibold, Carlito, DejaVu Sans", "Consolas, DejaVu Sans Mono")
-                .type(13, 22).shape(10, 0.24, 16).motion(140)
-                .structure("stripe-left", "bar-left", "rule", "plain")
-                .dark(AppSkin.palette("#06110d", "#08170f", "#0b1f16", "#102a1e", "#1d3d2c",
-                        "#e3f5ea", "#8fb5a0", "#21d07a", "#35d0c0", "#21d07a", "#ffc23d", "#ff5a5f"))
-                .extra(".metric-value { -fx-font-family: \"DejaVu Sans Mono\"; }\n"
-                        + ".dsx-card, .card { -fx-border-color: rgba(33,208,122,0.18); }\n"
-                        + ".nav-btn:selected { -fx-background-color: rgba(33,208,122,0.16); }\n")
+                .type(13.5, 23).shape(14, 0.22, 19).motion(170)
+                .structure("outline", "inset", "rule", "bordered")
+                .light(AppSkin.palette("#F4FBF6", "#E6F5EC", "#FFFFFF", "#EEF9F2", "#CBE8D8",
+                        "#16352A", "#5E8574", "#12A66A", "#3FC9A0"))
+                .dark(AppSkin.palette("#07130E", "#0B1B14", "#0F241B", "#142E22", "#1F4433",
+                        "#E6F7EE", "#8FBBA6", "#2ED08A", "#57E0B4"))
+                .defaultMode(false)
+                .extra(".page-surface { -fx-background-color: radial-gradient(center 20% 0%, radius 90%, #EAF9F0, #F4FBF6); }\n"
+                        + ".dsx-card, .card { -fx-border-width: 1; -fx-border-color: #CFE9DA; -fx-background-radius: 14px; }\n"
+                        + ".hero { -fx-background-color: #FFFFFF; -fx-border-width: 1; -fx-border-color: #CFE9DA; -fx-border-radius: 16px; }\n"
+                        + ".nav-rail { -fx-background-color: #EFF9F3; }\n"
+                        + ".section-title { -fx-font-size: 24px; }\n")
                 .build();
     }
 
     // ------------------------------------------------------------------ 10
     private static AppSkin solarFlare() {
-        return new AppSkin.Builder("solar-flare", 10, "Solar Flare", "\u0627\u0644\u062a\u0648\u0647\u062c \u0627\u0644\u0634\u0645\u0633\u064a")
-                .tagline("Warm sunlight: amber and gold on cream, energetic but readable.")
-                .description("A bright, energetic identity: cream and warm neutral surfaces, amber, orange and warm "
-                        + "gold accents. Buttons and selected states carry the warm treatment, while large content "
-                        + "areas stay quiet so saturation never takes over. It ships with a dark variant that keeps "
-                        + "the same warmth on a charcoal ground.")
-                .identity("Cream ground, amber-orange accents, warm gradient buttons, medium radius, light shadows.")
-                .modes("Light (default) and Dark variant")
-                .fonts("Carlito, Segoe UI, DejaVu Sans", "Carlito, Segoe UI Semibold, DejaVu Sans", "Consolas, DejaVu Sans Mono")
-                .type(13, 22).shape(12, 0.2, 16).motion(160)
-                .structure("stripe-top", "block", "rule", "gradient")
-                .dark(AppSkin.palette("#14100c", "#1a1510", "#221a13", "#2b2118", "#43331f",
-                        "#fbeee1", "#b79a80", "#ffa04d", "#ff6b3d"))
-                .light(AppSkin.palette("#fffaf3", "#fdf1e2", "#ffffff", "#fff6ea", "#efdcc6",
-                        "#241a10", "#7a6653", "#e8862a", "#d94f2b"))
+        return new AppSkin.Builder("solar-flare", 10, "Solar Flare", "\u062a\u0648\u0647\u062c \u0634\u0645\u0633\u064a")
+                .tagline("Sunlit amber and peach: warm, bright, and friendly.")
+                .description("A light identity the colour of late afternoon: warm off-white ground, amber accent "
+                        + "with a coral second light, rounded panels, comfortable type and unhurried motion.")
+                .identity("Warm off-white ground, amber and coral accents, rounded panels, comfortable type.")
+                .modes("Light (default identity), Ember dark")
+                .fonts("Segoe UI, Carlito, DejaVu Sans", "Segoe UI Semibold, Carlito, DejaVu Sans", "Consolas, DejaVu Sans Mono")
+                .type(13.5, 26).shape(18, 0.26, 20).motion(190)
+                .structure("elevated", "pill", "accent-rule", "soft")
+                .light(AppSkin.palette("#FFFBF2", "#FFF2DA", "#FFFFFF", "#FFF6E6", "#F2DEC0",
+                        "#3B2A14", "#8B7551", "#F59E0B", "#FB7185"))
+                .dark(AppSkin.palette("#16110A", "#1D1710", "#241C13", "#2C2318", "#42341F",
+                        "#FBEFD9", "#C3AA80", "#FFB020", "#FF8A9A"))
                 .defaultMode(false)
-                .extra(".primary-button { -fx-background-color: linear-gradient(to right, #e8862a, #d94f2b); -fx-text-fill: #ffffff; }\n"
-                        + ".nav-btn:selected { -fx-background-color: rgba(232,134,42,0.18); }\n"
-                        + ".dsx-accent-bar { -fx-background-radius: 999; }\n")
+                .extra(".page-surface { -fx-background-color: linear-gradient(to bottom, #FFF9EC, #FFF0D2 60%, #FFE6C0); }\n"
+                        + ".dsx-card, .card { -fx-border-width: 0; -fx-background-radius: 18px; -fx-effect: dropshadow(gaussian, rgba(214,160,90,0.22), 20, 0.2, 0, 7); }\n"
+                        + ".hero { -fx-background-color: linear-gradient(to right, #FFFFFF, #FFF4DF); -fx-border-width: 1; -fx-border-color: #F6DFB6; -fx-border-radius: 18px; }\n"
+                        + ".nav-rail { -fx-background-color: #FFF8EA; }\n"
+                        + ".section-title { -fx-font-size: 26px; }\n")
                 .build();
     }
 
@@ -314,25 +327,28 @@ public final class AppSkins {
 
     // ------------------------------------------------------------------ 13
     private static AppSkin softHorizon() {
-        return new AppSkin.Builder("soft-horizon", 13, "Soft Horizon", "\u0627\u0644\u0623\u0641\u0642 \u0627\u0644\u0647\u0627\u062f\u0626")
-                .tagline("Warm neutral everyday interface: muted blue and beige, low fatigue.")
-                .description("A comfortable identity for everyday work. Warm neutral surfaces, gentle gradients, "
-                        + "muted blue and beige accents, soft shadows and generous spacing. Nothing shouts, every "
-                        + "control behaves the way it looks, and the type is sized for long reading. It ships with a "
-                        + "dark variant that keeps the same warmth rather than turning cold.")
-                .identity("Warm neutral ground, muted blue and beige accents, soft shadows, comfortable spacing.")
-                .modes("Light (default) and Dark variant")
-                .fonts("Carlito, Segoe UI, DejaVu Sans", "Carlito, Segoe UI Semibold, DejaVu Sans", "Consolas, DejaVu Sans Mono")
-                .type(13.5, 22).shape(14, 0.14, 18).motion(180)
-                .structure("flat", "block", "plain", "plain")
-                .dark(AppSkin.palette("#16130f", "#1c1814", "#241f19", "#2c261f", "#423a30",
-                        "#f4eee6", "#b3a695", "#7fa6c9", "#d0a06a"))
-                .light(AppSkin.palette("#fbf8f4", "#f5efe7", "#ffffff", "#f8f3ec", "#e2d8ca",
-                        "#241f1a", "#6f665c", "#5b7fa8", "#c08a5e"))
+        return new AppSkin.Builder("soft-horizon", 13, "Soft Horizon", "\u0623\u0641\u0642 \u0646\u0627\u0639\u0645")
+                .tagline("Warm cream and apricot: soft corners, generous space, unhurried.")
+                .description("A warm, friendly identity built for comfort rather than density. Cream paper ground, "
+                        + "apricot and butter accents, panels with large soft corners and no hard lines, roomy "
+                        + "padding and slow motion. Nothing on this screen looks like a terminal.")
+                .identity("Cream ground, apricot and butter accents, very large radii, generous padding, no hairlines, slow motion.")
+                .modes("Light (default identity), Warm dark")
+                .fonts("Segoe UI, Carlito, DejaVu Sans", "Segoe UI Semibold, Carlito, DejaVu Sans", "Consolas, DejaVu Sans Mono")
+                .type(13.5, 26).shape(22, 0.18, 22).motion(220)
+                .structure("ruled", "bar-left", "accent-rule", "soft")
+                .light(AppSkin.palette("#FFF7EE", "#FFEFE2", "#FFFFFF", "#FFF3E8", "#F3DAC7",
+                        "#3A2A22", "#8A7266", "#FF8A5B", "#FFC46B"))
+                .dark(AppSkin.palette("#1B1512", "#221A16", "#2A211C", "#332823", "#4A3A31",
+                        "#F6EADF", "#C0A797", "#FF9A6B", "#FFD08A"))
                 .defaultMode(false)
-                .extra(".hero { -fx-background-color: linear-gradient(to bottom right, #fffdfa, #f3ece1); }\n"
-                        + ".dsx-card, .card { -fx-border-color: rgba(226,216,202,0.9); }\n"
-                        + ".nav-btn:selected { -fx-background-color: rgba(91,127,168,0.14); }\n")
+                .extra(".page-surface { -fx-background-color: linear-gradient(to bottom right, #FFF9F2, #FFEFE2 58%, #FFE3D1); }\n"
+                        + ".dsx-card, .card { -fx-border-width: 0; -fx-background-radius: 22px; -fx-effect: dropshadow(gaussian, rgba(214,150,110,0.20), 22, 0.2, 0, 8); }\n"
+                        + ".hero { -fx-background-color: linear-gradient(to right, #FFFFFF, #FFF1E4); }\n"
+                        + ".nav-btn:selected { -fx-background-color: #FFE3D2; -fx-border-width: 0; }\n"
+                        + ".section-title { -fx-font-size: 26px; }\n"
+                        + ".nav-rail { -fx-background-color: linear-gradient(to bottom, #FFF8F0, #FFF2E6); }\n"
+                        + ".metric-value.metric-value { -fx-text-fill: #0000FF; }\n")
                 .build();
     }
 

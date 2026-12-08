@@ -8,7 +8,7 @@
     -fx-font-size: 13px;
 }
 
-.label { -fx-text-fill: -dsx-text; }
+/* text colour belongs to the skin: a generic .label rule here would outrank every accent rule in it */
 .text { -fx-fill: -dsx-text; }
 
 /* ---------- top bar ---------- */
@@ -81,7 +81,7 @@
 .card-subtitle { -fx-font-size: 10.5px; -fx-text-fill: -dsx-text-dim; }
 .card-desc { -fx-fill: -dsx-text-dim; -fx-font-size: 11px; }
 .metric-value {
-    -fx-font-size: 30px; -fx-font-weight: bold; -fx-text-fill: -dsx-text;
+    -fx-font-size: 30px; -fx-font-weight: bold; -fx-text-fill: -dsx-metric;
 }
 .metric-unit { -fx-font-size: 13px; -fx-text-fill: -dsx-text-dim; }
 .metric-note { -fx-font-size: 11px; -fx-text-fill: -dsx-text-dim; }

@@ -89,6 +89,7 @@ public final class DashboardView implements View {
         ctx.themeEngine.addListener(t -> Platform.runLater(() -> {
             applyThemeColours(t);
             if (built) buildGrid();
+            com.dsx.ui.SkinText.paint(content, ctx.appSkins.current(), ctx.appSkins.darkMode());
         }));
     }
 
@@ -106,6 +107,7 @@ public final class DashboardView implements View {
         renderActivity();
         renderNotes();
         applyThemeColours(ctx.themeEngine.paint());
+        com.dsx.ui.SkinText.paint(content, ctx.appSkins.current(), ctx.appSkins.darkMode());
     }
 
     private void build() {

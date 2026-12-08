@@ -129,7 +129,12 @@ public final class DsxApp extends Application {
         com.dsx.appskin.AppSkin wanted = com.dsx.appskin.AppSkins.byId(savedSkin);
         if (wanted != null) {
             // the appearance mode belongs to the skin and survives a restart the same way the skin does
-            boolean dark = !wanted.hasVariant() || !"light".equals(settings.getString("ui.skinMode", ""));
+            // each skin remembers its own appearance mode, and a skin the user has never switched keeps the
+            // mode its identity was built for: a light-first skin must not open in dark because another skin
+            // was last used in dark
+            String savedMode = settings.getString("ui.skinMode." + wanted.id,
+                    settings.getString("ui.skinMode", wanted.darkByDefault ? "dark" : "light"));
+            boolean dark = wanted.hasVariant() && "dark".equals(savedMode);
             ctx.appSkins.apply(wanted, dark);
         } else {
             ctx.notice(com.dsx.i18n.T.fmt("The saved interface skin ({0}) is not in this build, so the default skin is in use.", savedSkin));
@@ -315,6 +320,16 @@ public final class DsxApp extends Application {
         }
     }
 
+
+    private void dumpLabels(javafx.scene.Node n, int depth) {
+        if (n instanceof javafx.scene.control.Label l && l.getText() != null && !l.getText().isEmpty()
+                && depth < 40 && l.getText().matches("^[0-9].*")) {
+            Log.info("DEBUG label '" + l.getText() + "' classes=" + l.getStyleClass() + " fill=" + l.getTextFill()
+                    + " style=" + l.getStyle());
+        }
+        if (n instanceof javafx.scene.Parent p) for (javafx.scene.Node c : p.getChildrenUnmodifiable()) dumpLabels(c, depth + 1);
+    }
+
     private String cssUrl() {
         try {
             java.net.URL u = DsxApp.class.getResource("/app.css");
@@ -326,8 +341,13 @@ public final class DsxApp extends Application {
     /** Test and documentation helper: writes the real rendered window to a PNG without any external capture tool. */
     private void maybeSnapshot(Scene scene) {
         if (snapshotPath == null) return;
+        final boolean debugCss = System.getProperty("dsx.debug.css") != null;
         PauseTransition wait = new PauseTransition(Duration.seconds(snapshotDelay));
         wait.setOnFinished(e -> {
+            if (debugCss) {
+                Log.info("DEBUG stylesheets: " + scene.getStylesheets());
+                dumpLabels(scene.getRoot(), 0);
+            }
             try {
                 javafx.scene.SnapshotParameters params = new javafx.scene.SnapshotParameters();
                 params.setFill(javafx.scene.paint.Color.TRANSPARENT);

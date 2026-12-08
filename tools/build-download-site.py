@@ -103,6 +103,20 @@ def main():
   </section>
 </main>
 </body></html>""".replace("__FILES__", "".join(cards))
+    # the rights notice comes from the same record the installer and the application read, so the three
+    # surfaces can never disagree about the name or the year
+    credits_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "app", "resources", "credits.json")
+    try:
+        record = json.load(open(credits_path, encoding="utf-8"))
+        rights = (record.get("rightsTemplate", "")
+                  .replace("{year}", str(record.get("year", "")))
+                  .replace("{name}", record.get("name", "")))
+    except Exception:
+        rights = ""
+    if rights:
+        page = page.replace("</style>", ".rights { margin:26px 0 40px; color:var(--dim,#8b93a7); font-size:12.5px; text-align:center; }\n</style>", 1)
+        page = page.replace("</main>", '<footer class="rights">%s</footer>\n</main>' % html.escape(rights), 1)
+
     open(os.path.join(out, "index.html"), "w", encoding="utf-8").write(page)
     print("wrote %s with %d files" % (os.path.join(out, "index.html"), len(files)))
 

@@ -49,6 +49,12 @@ public final class Shell extends BorderPane {
     public Shell(AppContext ctx, Stage stage) {
         this.ctx = ctx;
         this.stage = stage;
+        // a skin change repaints the open view, so its accent text follows the new identity immediately
+        ctx.appSkins.addListener(sk -> javafx.application.Platform.runLater(() -> {
+            for (javafx.scene.Node n : content.getChildren()) {
+                SkinText.paint(n, ctx.appSkins.current(), ctx.appSkins.darkMode());
+            }
+        }));
 
         register(new DashboardView(ctx, this));
         register(new ThemesView(ctx, this));
@@ -226,7 +232,11 @@ public final class Shell extends BorderPane {
         Label build = new Label("v" + DsxApp.version() + "  " + DsxApp.build());
         build.getStyleClass().add("metric-note");
         build.setPadding(new Insets(8, 8, 2, 8));
-        rail.getChildren().addAll(spacer, build);
+        Label rights = new Label(com.dsx.core.Credits.line());
+        rights.getStyleClass().add("metric-note");
+        rights.setWrapText(true);
+        rights.setPadding(new Insets(0, 8, 8, 8));
+        rail.getChildren().addAll(spacer, build, rights);
         return rail;
     }
 
@@ -343,6 +353,9 @@ public final class Shell extends BorderPane {
         }
         if (titleLabel != null) titleLabel.setText(v.title());
         v.onShow();
+        // the view paints itself in the skin's colours once it exists; a view built after the sheet was
+        // applied would otherwise keep the colour it was born with
+        SkinText.paint(node, ctx.appSkins.current(), ctx.appSkins.darkMode());
         ctx.settings.set("ui.startView", id);
         for (Node n : rail.getChildren()) {
             if (n instanceof ToggleButton && id.equals(n.getUserData())) ((ToggleButton) n).setSelected(true);

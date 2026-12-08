@@ -108,18 +108,24 @@ public final class AppSkin {
         b.append("  -dsx-text-dim: ").append(p.textDim).append(";\n");
         b.append("  -dsx-accent: ").append(p.accent).append(";\n");
         b.append("  -dsx-accent-2: ").append(p.accent2).append(";\n");
+        b.append("  -dsx-metric: ").append(p.accent).append(";\n");
         b.append("  -dsx-accent-soft: ").append(alpha(p.accent, 0.45)).append(";\n");
         b.append("  -dsx-accent-glow: ").append(alpha(p.accent, glow)).append(";\n");
         b.append("  -dsx-success: ").append(p.success).append(";\n");
         b.append("  -dsx-warn: ").append(p.warn).append(";\n");
         b.append("  -dsx-danger: ").append(p.danger).append(";\n");
         b.append("  -dsx-danger-soft: ").append(alpha(p.danger, 0.45)).append(";\n");
+        // the hero panel belongs to the skin too, and its text keeps the skin's own contrast
+        b.append("  -dsx-hero-a: ").append(p.surface).append(";\n");
+        b.append("  -dsx-hero-b: ").append(p.bgAlt).append(";\n");
         b.append("  -fx-font-family: \"").append(font).append("\";\n");
         b.append("  -fx-font-size: ").append(num(fontSize)).append("px;\n");
         b.append("  -fx-background-color: ").append(p.bg).append(";\n");
         b.append("  -fx-text-fill: ").append(p.text).append(";\n");
         b.append("}\n");
         b.append(".label { -fx-text-fill: ").append(p.text).append("; }\n");
+        b.append(".hero .label, .hero .text { -fx-text-fill: ").append(p.text).append("; }\n");
+        b.append(".hero .metric-note, .hero .section-sub { -fx-text-fill: ").append(p.textDim).append("; }\n");
         b.append(".text { -fx-fill: ").append(p.text).append("; }\n");
         b.append(".mono-small, .technical { -fx-font-family: \"").append(mono).append("\"; }\n");
         // the page surface is the application's own background; scroll panes stay transparent so no page
@@ -172,7 +178,7 @@ public final class AppSkin {
         b.append(".hero .label, .hero .metric-value { -fx-text-fill: ").append(p.text).append("; }\n");
         b.append(".panel-inset { -fx-background-color: ").append(p.bgAlt).append("; -fx-background-radius: ")
                 .append(num(radius)).append("px; }\n");
-        b.append(".metric-value { -fx-font-family: \"").append(heading).append("\"; -fx-font-size: ")
+        b.append(".dsx-card .metric-value, .card .metric-value, .metric-value { -fx-font-family: \"").append(heading).append("\"; -fx-font-size: ")
                 .append(num(fontSize * 2.3)).append("px; -fx-text-fill: ").append(p.accent).append("; }\n");
         b.append(".metric-small { -fx-text-fill: ").append(p.text).append("; }\n");
         b.append(".dsx-accent-bar { -fx-background-color: linear-gradient(to right, ").append(p.accent)
