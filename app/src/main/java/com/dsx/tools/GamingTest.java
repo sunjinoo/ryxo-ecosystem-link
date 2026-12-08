@@ -76,6 +76,51 @@ public final class GamingTest {
         failures += check("the display server is refused", mode.denied("Xwayland"));
         failures += check("the audio server is refused", mode.denied("pipewire"));
 
+        // ---- closing and restoring an application, and the sleep path
+        GameLibrary lib3 = new GameLibrary(s);
+        GamingMode mode3 = new GamingMode(s, new Notifications());
+        Process sleeper = new ProcessBuilder("sleep", "120").start();
+        Thread.sleep(400);
+        GamingMode.AppInfo info = null;
+        for (GamingMode.AppInfo a : mode3.closableProcesses()) {
+            if (a.pid == (int) sleeper.pid()) info = a;
+        }
+        failures += check("a running test process is offered as closable", info != null);
+        if (info != null) {
+            failures += check("nothing is pending before anything is closed", mode3.pendingRestore().isEmpty());
+            StringBuilder rep = new StringBuilder();
+            boolean closed = mode3.closeGracefully(info, rep);
+            failures += check("the test process is closed gracefully", closed);
+            failures += check("closing records it for restore", mode3.pendingRestore().size() == 1);
+            failures += check("the recorded command is the real executable",
+                    mode3.pendingRestore().get(0).command.endsWith("sleep"));
+            failures += check("the recorded arguments are kept", mode3.pendingRestore().get(0).argv.contains("120"));
+            failures += check("the closed process is really gone", !sleeper.isAlive());
+
+            List<String> restored = mode3.restoreClosed();
+            failures += check("restore reports one line per application plus the window caveat", restored.size() == 2);
+            failures += check("restore says it started again", restored.get(0).contains("started again"));
+            failures += check("the pending list is empty after restoring", mode3.pendingRestore().isEmpty());
+        }
+
+        GamingMode.AggressiveReport agg = mode3.startAggressive("Test Game", 0, List.of("no-such-process-xyz"), true, true);
+        failures += check("an absent close target is reported, not closed", agg.text().contains("not running"));
+        failures += check("no game process means priority is stated as not applied", agg.text().contains("No game process to raise"));
+        failures += check("page cache dropping is refused with the reason", agg.text().contains("needs root"));
+
+        int self = (int) ProcessHandle.current().pid();
+        GamingMode.AggressiveReport pr = mode3.applyPriority(self, true);
+        failures += check("raising our own priority either applies or names the missing privilege",
+                pr.text().contains("Priority raised") || pr.text().contains("CAP_SYS_NICE"));
+        failures += check("ending aggressive mode reports what it put back", mode3.endAggressive().text().contains("restore")
+                || mode3.endAggressive().text().contains("Nothing to restore"));
+
+        failures += check("a 2 second tick is not a suspend", !com.dsx.gaming.SessionWatcher.looksLikeSuspend(2_000, 2_000));
+        failures += check("a 90 second gap in a 5 second tick is a suspend",
+                com.dsx.gaming.SessionWatcher.looksLikeSuspend(90_000, 5_000));
+        failures += check("the suspend length is the difference of the clocks",
+                com.dsx.gaming.SessionWatcher.suspendMs(90_000, 5_000) == 85_000);
+
         System.out.println(failures == 0 ? "ALL PASS" : failures + " FAILED");
         if (failures != 0) System.exit(1);
     }

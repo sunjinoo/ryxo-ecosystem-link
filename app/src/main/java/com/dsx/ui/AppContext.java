@@ -29,6 +29,7 @@ public final class AppContext {
     public final ClipboardWatcher clipboardWatcher;
     public final AppSkinEngine appSkins;
     public final com.dsx.voice.VoiceService voice;
+    public final com.dsx.gaming.SessionWatcher sessionWatcher;
 
     public AppContext(Settings settings) {
         this.voice = new com.dsx.voice.VoiceService(settings);
@@ -45,6 +46,14 @@ public final class AppContext {
         this.appSkins = new AppSkinEngine();
         this.clipboardWatcher = new ClipboardWatcher(this.clipboard);
         this.clipboardWatcher.start();
+        this.sessionWatcher = new com.dsx.gaming.SessionWatcher(sleptMs -> {
+            java.util.List<com.dsx.gaming.GamingMode.ClosedApp> pending = this.gaming.pendingRestore();
+            if (pending.isEmpty()) return;
+            java.util.List<String> lines = this.gaming.restoreClosed();
+            this.notifications.info("Back from sleep",
+                    "The machine was asleep for about " + (sleptMs / 1000) + " s. " + String.join(" ", lines));
+        });
+        this.sessionWatcher.start();
     }
 
     /** Things the app had to change on the way in, shown once at the top of the window. */

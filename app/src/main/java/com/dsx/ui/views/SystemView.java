@@ -133,18 +133,55 @@ public final class SystemView implements View {
         content.getChildren().add(netCard);
 
         Card sensorsCard = new Card(T.t("SENSORS AND DISPLAYS")).withAccentBar();
-        VBox sensorBox = new VBox(4);
-        Sensors sensors = hal.getSensors();
-        double temp = sensors.getCpuTemperature();
-        row(sensorBox, T.t("CPU temperature"), temp > 1 ? String.format(Locale.ROOT, "%.1f C", temp) : "Unavailable on this machine");
-        row(sensorBox, T.t("Fan speeds"), sensors.getFanSpeeds().length == 0 ? "Unavailable" : String.valueOf(sensors.getFanSpeeds()[0]));
-        row(sensorBox, T.t("CPU voltage"), sensors.getCpuVoltage() > 0 ? String.format(Locale.ROOT, "%.3f V", sensors.getCpuVoltage()) : "Unavailable");
+        VBox sensorBox = new VBox(6);
+        Sensors oshiSensors = hal.getSensors();
+        double temp = oshiSensors.getCpuTemperature();
+        row(sensorBox, T.t("CPU temperature"), temp > 1 ? String.format(Locale.ROOT, "%.1f C", temp) : T.t("Unavailable on this machine"));
+        row(sensorBox, T.t("Fan speeds"), oshiSensors.getFanSpeeds().length == 0 ? T.t("Unavailable") : String.valueOf(oshiSensors.getFanSpeeds()[0]));
+        row(sensorBox, T.t("CPU voltage"), oshiSensors.getCpuVoltage() > 0 ? String.format(Locale.ROOT, "%.3f V", oshiSensors.getCpuVoltage()) : T.t("Unavailable"));
+
+        com.dsx.system.Sensors raw = com.dsx.system.Sensors.read();
+        Label srcLabel = new Label(raw.available()
+                ? T.fmt("Read from {0}. Each line names the driver chip it came from and the file it was read from, so it can be checked by hand.", raw.source)
+                : raw.unavailableReason);
+        srcLabel.getStyleClass().add("metric-note");
+        srcLabel.setWrapText(true);
+        sensorBox.getChildren().add(new javafx.scene.control.Separator());
+        sensorBox.getChildren().add(srcLabel);
+
+        java.util.Map<String, java.util.List<com.dsx.system.Sensors.Reading>> byChip = new java.util.LinkedHashMap<>();
+        for (com.dsx.system.Sensors.Reading r : raw.readings) byChip.computeIfAbsent(r.chip, k -> new java.util.ArrayList<>()).add(r);
+        for (java.util.Map.Entry<String, java.util.List<com.dsx.system.Sensors.Reading>> e : byChip.entrySet()) {
+            Label chip = new Label(e.getKey());
+            chip.getStyleClass().add("card-title");
+            sensorBox.getChildren().add(chip);
+            for (com.dsx.system.Sensors.Reading r : e.getValue()) {
+                row(sensorBox, "  " + r.kind + " - " + r.label, r.line());
+                Label where = new Label("     " + r.path);
+                where.getStyleClass().add("metric-note");
+                where.setStyle("-fx-opacity: 0.55;");
+                sensorBox.getChildren().add(where);
+            }
+        }
+
+        Label gpuTitle = new Label(T.t("Graphics clocks, fan and utilisation"));
+        gpuTitle.getStyleClass().add("card-title");
+        sensorBox.getChildren().add(gpuTitle);
+        if (raw.gpuClocks.isEmpty()) {
+            Label why = new Label(com.dsx.system.Sensors.graphicsReason());
+            why.getStyleClass().add("metric-note");
+            why.setWrapText(true);
+            sensorBox.getChildren().add(why);
+        } else {
+            for (String line : raw.gpuClocks) row(sensorBox, T.t("Graphics card"), line);
+        }
+
         try {
             java.util.List<Display> displays = hal.getDisplays();
-            if (displays == null || displays.isEmpty()) row(sensorBox, T.t("Displays"), "Not reported");
+            if (displays == null || displays.isEmpty()) row(sensorBox, T.t("Displays"), T.t("Not reported"));
             else for (Display d : displays) row(sensorBox, T.t("Display"), d.toString());
         } catch (Exception e) {
-            row(sensorBox, T.t("Displays"), "Not reported by this platform");
+            row(sensorBox, T.t("Displays"), T.t("Not reported by this platform"));
         }
         sensorsCard.setBody(sensorBox);
         content.getChildren().add(sensorsCard);

@@ -56,6 +56,11 @@ public final class DashboardView implements View {
     private final Sparkline ramSpark = new Sparkline(60);
     private final Sparkline diskSpark = new Sparkline(60);
     private final Sparkline tempSpark = new Sparkline(60);
+    private final Label fanValue = new Label(T.t("--"));
+    private final Label fanNote = new Label(T.t(""));
+    private final Sparkline fanSpark = new Sparkline(60);
+    private com.dsx.system.Sensors lastSensors;
+    private long lastSensorsAt;
     private final Sparkline gpuSpark = new Sparkline(60);
 
     private final Sparkline chartCpu = new Sparkline(90);
@@ -161,6 +166,16 @@ public final class DashboardView implements View {
         return hero;
     }
 
+    /** Sensor reads are cached for a few seconds: the driver files are cheap but not free. */
+    private com.dsx.system.Sensors sensors() {
+        long now = System.currentTimeMillis();
+        if (lastSensors == null || now - lastSensorsAt > 3000) {
+            lastSensors = com.dsx.system.Sensors.read();
+            lastSensorsAt = now;
+        }
+        return lastSensors;
+    }
+
     private Card metricCard(String title, Label value, Label note, Sparkline spark) {
         Card c = new Card(title).withAccentBar();
         c.setPrefWidth(368);
@@ -202,6 +217,7 @@ public final class DashboardView implements View {
         cards.put("storage", metricCard(T.t("STORAGE"), diskValue, diskNote, diskSpark));
         cards.put("network", metricCard(T.t("NETWORK"), netValue, netNote, netSpark));
         cards.put("temp", metricCard(T.t("TEMPERATURE"), tempValue, tempNote, tempSpark));
+        cards.put("fans", metricCard(T.t("FANS"), fanValue, fanNote, fanSpark));
 
         List<Object> order = ctx.settings.getList("ui.dashboardOrder");
         List<Object> hidden = ctx.settings.getList("ui.dashboardHidden");
@@ -223,6 +239,7 @@ public final class DashboardView implements View {
         diskSpark.setLineColor(Color.web(t.warn));
         netSpark.setLineColor(Color.web(t.success));
         tempSpark.setLineColor(Color.web(t.danger));
+        fanSpark.setLineColor(Color.web(t.accent));
         gpuSpark.setLineColor(Color.web(t.accent2));
         chartCpu.setLineColor(Color.web(t.accent));
         chartRam.setLineColor(Color.web(t.accent2));
@@ -357,6 +374,27 @@ public final class DashboardView implements View {
             tempValue.setStyle("");
             tempNote.setText(T.t("CPU package temperature from the system sensor"));
             tempSpark.push(Math.min(100, s.cpuTemp));
+        }
+
+        com.dsx.system.Sensors sn = sensors();
+        java.util.List<com.dsx.system.Sensors.Reading> fans = sn.of("fan");
+        if (fans.isEmpty()) {
+            fanValue.setText(T.t("Not available"));
+            fanValue.setStyle("-fx-font-size:15px;");
+            fanNote.setText(sn.unavailableReason.isBlank()
+                    ? T.t("No fan sensor is exposed to the app on this machine.")
+                    : sn.unavailableReason);
+            fanSpark.push(0);
+        } else {
+            StringBuilder b = new StringBuilder();
+            for (com.dsx.system.Sensors.Reading r : fans) {
+                if (b.length() > 0) b.append("  ");
+                b.append(r.chip).append(" ").append(r.label).append(" ").append(Math.round(r.value)).append(" RPM");
+            }
+            fanValue.setText(Math.round(fans.get(0).value) + " RPM");
+            fanValue.setStyle("");
+            fanNote.setText(b.toString());
+            fanSpark.push(Math.min(100, fans.get(0).value / 30.0));
         }
 
         double load = s.cpuLoad;

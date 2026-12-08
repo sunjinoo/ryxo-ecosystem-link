@@ -18,7 +18,9 @@ import javafx.scene.control.*;
 import javafx.scene.input.KeyCode;
 import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
+import javafx.stage.FileChooser;
 
+import java.io.File;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -53,6 +55,8 @@ public final class StudioView implements View {
     private final Canvas grid = new Canvas(CANVAS_W, CANVAS_H);
     private final VBox layers = new VBox(4);
     private final Label status = new Label();
+    private final VBox savedRows = new VBox(6);
+    private final VBox historyRows = new VBox(4);
     private final ToggleButton snap = new ToggleButton(T.t("Snap to 8 px grid"));
 
     private final List<El> elements = new ArrayList<>();
@@ -167,7 +171,7 @@ public final class StudioView implements View {
         HBox columns = new HBox(14, palette, canvasCard, layerCard);
         HBox.setHgrow(canvasCard, Priority.ALWAYS);
 
-        content.getChildren().addAll(titles, columns);
+        content.getChildren().addAll(titles, columns, filesCard(), savedCard(), historyCard());
 
         root.setOnKeyPressed(e -> {
             if (e.getCode() == KeyCode.DELETE || e.getCode() == KeyCode.BACK_SPACE) removeSelected();
@@ -304,6 +308,7 @@ public final class StudioView implements View {
             layers.getChildren().add(row);
         }
         updateStatus();
+        refreshHistory();
     }
 
     private void updateStatus() {
@@ -414,5 +419,250 @@ public final class StudioView implements View {
         } catch (Exception e) {
             ctx.notifications.error("Export failed", String.valueOf(e.getMessage()));
         }
+    }
+
+    // ---- save, import, duplicate and history (spec section 9)
+    private Path layoutsDir() throws Exception {
+        Path dir = AppPaths.root().resolve("layouts");
+        Files.createDirectories(dir);
+        return dir;
+    }
+
+    private Card filesCard() {
+        Card c = new Card(T.t("SAVE, IMPORT AND DUPLICATE")).withAccentBar();
+        Label note = new Label(T.t("Saved layouts are ordinary JSON files in the layouts folder. An import is checked before it replaces the canvas, and a file that holds no layout entries is refused with the reason."));
+        note.getStyleClass().add("metric-note");
+        note.setWrapText(true);
+
+        Button saveAs = new Button(T.t("Save layout as..."));
+        saveAs.getStyleClass().add("primary-button");
+        saveAs.setOnAction(e -> saveAs());
+
+        Button importJson = new Button(T.t("Import JSON"));
+        importJson.getStyleClass().add("ghost-button");
+        importJson.setOnAction(e -> importLayout());
+
+        Button duplicate = new Button(T.t("Duplicate selected panel"));
+        duplicate.getStyleClass().add("ghost-button");
+        duplicate.setOnAction(e -> duplicateSelected());
+
+        Button export = new Button(T.t("Export JSON"));
+        export.getStyleClass().add("ghost-button");
+        export.setOnAction(e -> exportLayout());
+
+        HBox row = new HBox(8, saveAs, importJson, duplicate, export);
+        row.setAlignment(Pos.CENTER_LEFT);
+        c.setBody(new VBox(10, note, row));
+        return c;
+    }
+
+    private Card savedCard() {
+        Card c = new Card(T.t("SAVED LAYOUTS")).withAccentBar();
+        Button refresh = new Button(T.t("Refresh"));
+        refresh.getStyleClass().add("ghost-button");
+        refresh.setOnAction(e -> refreshSaved());
+        c.headerRight(refresh);
+        c.setBody(savedRows);
+        refreshSaved();
+        return c;
+    }
+
+    private void refreshSaved() {
+        savedRows.getChildren().clear();
+        List<Path> files = new ArrayList<>();
+        try {
+            Path dir = layoutsDir();
+            try (var stream = Files.list(dir)) {
+                stream.filter(f -> f.getFileName().toString().endsWith(".json")).sorted().forEach(files::add);
+            }
+        } catch (Exception e) {
+            Log.warn("could not list saved layouts: " + Log.describe(e));
+        }
+        if (files.isEmpty()) {
+            Label l = new Label(T.t("Nothing saved yet. Save the canvas under a name and it appears here."));
+            l.getStyleClass().add("metric-note");
+            l.setWrapText(true);
+            savedRows.getChildren().add(l);
+            return;
+        }
+        for (Path f : files) {
+            HBox row = new HBox(8);
+            row.setAlignment(Pos.CENTER_LEFT);
+            String name = f.getFileName().toString();
+            String size;
+            try { size = Files.size(f) + " bytes"; } catch (Exception e) { size = T.t("size not readable"); }
+            Label l = new Label(name + "  -  " + size);
+            l.getStyleClass().add("metric-note");
+            l.setMinWidth(260);
+            Button load = new Button(T.t("Load"));
+            load.getStyleClass().add("ghost-button");
+            load.setOnAction(e -> loadSaved(f));
+            Button dup = new Button(T.t("Duplicate"));
+            dup.getStyleClass().add("ghost-button");
+            dup.setOnAction(e -> duplicateSaved(f));
+            Button del = new Button(T.t("Delete"));
+            del.getStyleClass().addAll("ghost-button", "danger-button");
+            del.setOnAction(e -> deleteSaved(f));
+            row.getChildren().addAll(l, load, dup, del);
+            savedRows.getChildren().add(row);
+        }
+    }
+
+    private void saveAs() {
+        TextInputDialog dlg = new TextInputDialog("layout-" + (elements.size()) + "-panels");
+        dlg.setTitle(T.t("Save layout"));
+        dlg.setHeaderText(T.t("Save this canvas under a name"));
+        dlg.setContentText(T.t("Name"));
+        dlg.initOwner(shell.stage());
+        dlg.showAndWait().ifPresent(name -> {
+            String clean = name.trim().replaceAll("[^\\p{L}\\p{N}._-]+", "-");
+            if (clean.isEmpty()) { ctx.notifications.warn(T.t("No name"), T.t("A saved layout needs a name.")); return; }
+            try {
+                Path f = layoutsDir().resolve(clean + ".json");
+                Files.writeString(f, snapshot(), StandardCharsets.UTF_8);
+                refreshSaved();
+                ctx.notifications.success(T.t("Layout saved"), f.getFileName() + " - " + elements.size() + " " + T.t("panels"));
+            } catch (Exception e) {
+                ctx.notifications.error(T.t("Could not save"), Log.describe(e));
+            }
+        });
+    }
+
+    private void loadSaved(Path f) {
+        try {
+            String json = Files.readString(f, StandardCharsets.UTF_8);
+            if (countEntries(json) == 0) {
+                ctx.notifications.error(T.t("Not loaded"), f.getFileName() + " " + T.t("holds no layout entries."));
+                return;
+            }
+            pushUndo();
+            restore(json);
+            persist();
+            ctx.notifications.success(T.t("Layout loaded"), f.getFileName().toString());
+        } catch (Exception e) {
+            ctx.notifications.error(T.t("Could not load"), Log.describe(e));
+        }
+    }
+
+    private void duplicateSaved(Path f) {
+        try {
+            String base = f.getFileName().toString().replaceAll("\\.json$", "");
+            Path copy = layoutsDir().resolve(base + "-copy.json");
+            int n = 2;
+            while (Files.exists(copy)) copy = layoutsDir().resolve(base + "-copy-" + (n++) + ".json");
+            Files.copy(f, copy);
+            refreshSaved();
+            ctx.notifications.success(T.t("Duplicated"), copy.getFileName().toString());
+        } catch (Exception e) {
+            ctx.notifications.error(T.t("Could not duplicate"), Log.describe(e));
+        }
+    }
+
+    private void deleteSaved(Path f) {
+        Alert a = new Alert(Alert.AlertType.CONFIRMATION,
+                T.fmt("Delete {0}? The file is removed from the layouts folder.", f.getFileName().toString()),
+                ButtonType.CANCEL, ButtonType.OK);
+        a.initOwner(shell.stage());
+        a.setHeaderText(T.t("Delete saved layout"));
+        a.showAndWait().ifPresent(bt -> {
+            if (bt != ButtonType.OK) return;
+            try { Files.deleteIfExists(f); refreshSaved(); ctx.notifications.info(T.t("Deleted"), f.getFileName().toString()); }
+            catch (Exception e) { ctx.notifications.error(T.t("Could not delete"), Log.describe(e)); }
+        });
+    }
+
+    private void importLayout() {
+        FileChooser fc = new FileChooser();
+        fc.setTitle(T.t("Import a layout"));
+        fc.getExtensionFilters().add(new FileChooser.ExtensionFilter("Layout JSON", "*.json"));
+        File f = fc.showOpenDialog(shell.stage());
+        if (f == null) return;
+        try {
+            String json = Files.readString(f.toPath(), StandardCharsets.UTF_8);
+            int n = countEntries(json);
+            if (n == 0) {
+                ctx.notifications.error(T.t("Import refused"), T.t("The file holds no layout entries, so the canvas was left as it was."));
+                return;
+            }
+            pushUndo();
+            restore(json);
+            persist();
+            ctx.notifications.success(T.t("Layout imported"), n + " " + T.t("panels from") + " " + f.getName());
+        } catch (Exception e) {
+            ctx.notifications.error(T.t("Import refused"), Log.describe(e));
+        }
+    }
+
+    private int countEntries(String json) {
+        try {
+            int n = 0;
+            for (Object o : Json.parseArray(json)) if (o instanceof Map) n++;
+            return n;
+        } catch (Exception e) {
+            return 0;
+        }
+    }
+
+    private void duplicateSelected() {
+        El src = null;
+        for (El e : elements) if (e.id.equals(selectedId)) src = e;
+        if (src == null) {
+            ctx.notifications.warn(T.t("Nothing selected"), T.t("Pick a panel on the canvas or in the layer list first."));
+            return;
+        }
+        pushUndo();
+        El copy = new El();
+        copy.kind = src.kind;
+        copy.label = src.label + " copy";
+        copy.x = snapValue(src.x + 16);
+        copy.y = snapValue(src.y + 16);
+        copy.w = src.w;
+        copy.h = src.h;
+        elements.add(copy);
+        selectedId = copy.id;
+        render();
+        persist();
+    }
+
+    private Card historyCard() {
+        Card c = new Card(T.t("HISTORY")).withAccentBar();
+        Label note = new Label(T.t("Each step is the canvas as it was before a change. Restoring an older step keeps the newer ones in the redo stack, so nothing is lost by looking back."));
+        note.getStyleClass().add("metric-note");
+        note.setWrapText(true);
+        c.setBody(new VBox(8, note, historyRows));
+        refreshHistory();
+        return c;
+    }
+
+    private void refreshHistory() {
+        if (historyRows == null) return;
+        historyRows.getChildren().clear();
+        if (undo.isEmpty()) {
+            Label l = new Label(T.t("No changes yet in this session."));
+            l.getStyleClass().add("metric-note");
+            historyRows.getChildren().add(l);
+            return;
+        }
+        int step = 1;
+        for (String snap : undo) {
+            int panels = countEntries(snap);
+            HBox row = new HBox(8);
+            row.setAlignment(Pos.CENTER_LEFT);
+            Label l = new Label(T.fmt("Step {0} back: {1} panels", String.valueOf(step), String.valueOf(panels)));
+            l.getStyleClass().add("metric-note");
+            l.setMinWidth(200);
+            final int steps = step;
+            Button back = new Button(T.t("Restore"));
+            back.getStyleClass().add("ghost-button");
+            back.setOnAction(e -> restoreHistory(steps));
+            row.getChildren().addAll(l, back);
+            historyRows.getChildren().add(row);
+            if (step++ >= 12) break;
+        }
+    }
+
+    private void restoreHistory(int stepsBack) {
+        for (int i = 0; i < stepsBack && !undo.isEmpty(); i++) doUndo();
+        refreshHistory();
     }
 }

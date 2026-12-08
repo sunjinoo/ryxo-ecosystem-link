@@ -77,6 +77,7 @@ public final class GamingView implements View {
         refreshWhitelist();
         refreshMode();
         refreshLibrary();
+        refreshRestore();
     }
 
     @Override
@@ -94,7 +95,7 @@ public final class GamingView implements View {
         sub.getStyleClass().add("section-sub");
         sub.setWrapText(true);
         titles.getChildren().addAll(t, sub);
-        content.getChildren().addAll(titles, statusCard(), libraryCard(), monitorCard(), profileCard(), appsCard(), limitsCard());
+        content.getChildren().addAll(titles, statusCard(), libraryCard(), monitorCard(), aggressiveCard(), restoreCard(), profileCard(), appsCard(), limitsCard());
     }
 
     private Card statusCard() {
@@ -160,7 +161,7 @@ public final class GamingView implements View {
 
     private Card appsCard() {
         Card c = new Card(T.t("APPLICATIONS TO CLOSE WHEN A GAME STARTS")).withAccentBar();
-        Label note = new Label(T.t("Pick from running applications. Closing is graceful and always asks first. System, security, driver, audio, input and accessibility processes are refused, and anti-cheat is never touched."));
+        Label note = new Label(T.t("Pick from running applications. Closing is graceful and protected processes are refused. With the aggressive start on, this list is closed when gaming mode begins; with it off, you confirm each close yourself. Anti-cheat is never touched."));
         note.getStyleClass().add("metric-note");
         note.setWrapText(true);
 
@@ -264,7 +265,7 @@ public final class GamingView implements View {
                 "Never interferes with game anti-cheat systems.",
                 "Never disables security software or Windows protections.",
                 "Does not claim frame-rate improvements: it cannot measure FPS without hooking the game.",
-                "Reopens previously closed applications only if you ask it to; anything it cannot restore is reported."
+                "Brings back the applications it closed when the game ends or the machine wakes: the same executable with the same arguments. Window position and anything open inside them cannot be restored by any API this app can use, and it says so rather than implying a full session restore."
         };
         for (String l : limits) {
             Label label = new Label("- " + T.t(l));
@@ -500,6 +501,79 @@ public final class GamingView implements View {
             monGame.setText(hit == null
                     ? T.fmt("Game process: {0} - not among the busiest processes right now, so its own CPU and memory are not shown", game)
                     : T.fmt("Game process: {0} - {1}% CPU, {2} MB resident", hit.name, String.format("%.0f", hit.cpu), String.format("%.0f", hit.memBytes / 1048576.0)));
+        }
+    }
+
+    private final VBox restoreRows = new VBox(6);
+
+    private Card aggressiveCard() {
+        Card c = new Card(T.t("WHAT GAMING MODE ACTUALLY DOES WHEN IT STARTS")).withAccentBar();
+        Label note = new Label(T.t("Switching this on does real work, not a change of colours: the applications on your close list are closed gracefully, the game's process priority is raised, and this app releases what it can. Everything it changes is put back when the game ends."));
+        note.getStyleClass().add("metric-note");
+        note.setWrapText(true);
+
+        CheckBox aggressive = new CheckBox(T.t("Run the aggressive start when gaming mode turns on"));
+        aggressive.setSelected(ctx.settings.getBool("gaming.aggressive", true));
+        aggressive.setOnAction(e -> { ctx.settings.set("gaming.aggressive", aggressive.isSelected()); ctx.settings.save(); });
+
+        CheckBox priority = new CheckBox(T.t("Raise the game's process priority (high; above normal at the very least)"));
+        priority.setSelected(ctx.settings.getBool("gaming.raisePriority", true));
+        priority.setOnAction(e -> { ctx.settings.set("gaming.raisePriority", priority.isSelected()); ctx.settings.save(); });
+
+        CheckBox memory = new CheckBox(T.t("Release memory this app can release"));
+        memory.setSelected(ctx.settings.getBool("gaming.freeMemory", true));
+        memory.setOnAction(e -> { ctx.settings.set("gaming.freeMemory", memory.isSelected()); ctx.settings.save(); });
+
+        CheckBox restore = new CheckBox(T.t("Bring back everything it closed when the game ends or the machine wakes"));
+        restore.setSelected(ctx.settings.getBool("gaming.restoreClosed", true));
+        restore.setOnAction(e -> { ctx.settings.set("gaming.restoreClosed", restore.isSelected()); ctx.settings.save(); });
+
+        Label priv = new Label(PlatformInfo.WINDOWS
+                ? T.t("Privileges: raising a process's priority on Windows is done through the Windows API and works for your own programs. Closing an application needs no elevation; it is a normal close request, and protected processes are refused.")
+                : T.t("Privileges: lowering a process's nice value needs root or the CAP_SYS_NICE capability. Without it the app says so and leaves the priority alone; granting the capability, or running elevated, makes it apply. Closing applications needs no elevation. Dropping the operating system's page cache needs root and is never attempted."));
+        priv.getStyleClass().add("metric-note");
+        priv.setWrapText(true);
+
+        Label last = new Label(T.t("Last run:") + " " + String.join(" | ", ctx.gaming.lastAggressiveReport()));
+        last.getStyleClass().add("metric-note");
+        last.setWrapText(true);
+
+        c.setBody(new VBox(8, note, aggressive, priority, memory, restore, priv, last));
+        return c;
+    }
+
+    private Card restoreCard() {
+        Card c = new Card(T.t("CLOSED AND WAITING TO COME BACK")).withAccentBar();
+        Button now = new Button(T.t("Bring them back now"));
+        now.getStyleClass().add("primary-button");
+        now.setOnAction(e -> {
+            List<String> lines = ctx.gaming.restoreClosed();
+            ctx.notifications.info(T.t("Restore"), String.join(" ", lines));
+            refreshRestore();
+        });
+        c.headerRight(now);
+        Label note = new Label(T.t("Each entry is started again as the same executable with the same arguments. Window position and anything open inside it are not restored: no API this app can use puts another program's windows back where they were, and it does not pretend otherwise."));
+        note.getStyleClass().add("metric-note");
+        note.setWrapText(true);
+        c.setBody(new VBox(8, note, restoreRows));
+        refreshRestore();
+        return c;
+    }
+
+    private void refreshRestore() {
+        restoreRows.getChildren().clear();
+        List<com.dsx.gaming.GamingMode.ClosedApp> pending = ctx.gaming.pendingRestore();
+        if (pending.isEmpty()) {
+            Label l = new Label(T.t("Nothing closed by this app right now."));
+            l.getStyleClass().add("metric-note");
+            restoreRows.getChildren().add(l);
+            return;
+        }
+        for (com.dsx.gaming.GamingMode.ClosedApp a : pending) {
+            Label l = new Label(a.name + "  -  " + (a.commandLine.isBlank() ? a.command : a.commandLine));
+            l.getStyleClass().add("metric-note");
+            l.setWrapText(true);
+            restoreRows.getChildren().add(l);
         }
     }
 }
