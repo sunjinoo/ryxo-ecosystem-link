@@ -66,3 +66,32 @@ these violets, blues, pinks and reds sat between 4.23 and 4.50:1. Each accent wa
 re-measured. That makes five themes repaired this way (11, 18, 19, 21, 24), which is the pattern the remaining blocks
 will keep hitting: the palette pass flagged 93 accents, and the rendered gate is what decides which of them are
 actually used as text.
+
+## Block 33 to 48, measured (work paused after this block at the owner's request)
+
+| theme | worst ratio | verdict |
+|---|---|---|
+| 33 | 17.40:1 | PASS |
+| 34 | 15.80:1 | PASS |
+| 35 | 17.18:1 headline, but FAILS | FAIL, accent used as caption text, not yet repaired |
+| 36 | 19.32:1 | PASS |
+| 37 | 16.90:1 headline, but FAILS | FAIL, same pattern, not yet repaired |
+| 38 | 17.05:1 | PASS |
+| 39 | 15.63:1 | PASS |
+| 40 | 16.53:1 (desktop-clock) | PASS |
+| 41 | 18.66:1 | PASS |
+| 42 | 18.45:1 | PASS |
+| 43 | 17.51:1 headline, but FAILS | FAIL, same pattern, not yet repaired |
+| 44 | 16.74:1 headline, but FAILS | FAIL, same pattern, not yet repaired |
+| 45 | 17.52:1 (desktop-clock) | PASS |
+| 46 | 17.67:1 | PASS |
+| 47 | 16.63:1 | PASS |
+| 48 | 18.37:1 headline, but FAILS | FAIL, same pattern, not yet repaired |
+
+Five of sixteen fail here, the same accent-as-caption defect as 11, 18, 19, 21 and 24, and they are **not repaired
+yet**: the run was paused at the owner's request before their accents were lifted. Themes 35, 37, 43, 44 and 48 stay
+marked FAIL until each is fixed and re-measured. Nothing in this block was left half-applied: the sweep only renders
+and measures, it changes no source.
+
+State of the gate: 50 themes measured (1-14 partly, 15-48 fully), ten failures found, five repaired and re-measured,
+five open. 250 themes not yet rendered.
