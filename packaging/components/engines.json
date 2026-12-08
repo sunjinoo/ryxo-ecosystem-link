@@ -1,0 +1,24 @@
+{
+  "_source": "docs/AI-ENGINES.md: sizes and SHA-256 values read from the Hugging Face Hub API on 2026-12-08 (the size field and the lfs.oid of each file). All three repositories are Apache-2.0.",
+  "engines": [
+    {"id": "ai-engine-small", "name": "Engine, small", "repo": "Qwen/Qwen2.5-0.5B-Instruct-GGUF",
+     "file": "qwen2.5-0.5b-instruct-q5_k_m.gguf", "size_bytes": 522186592,
+     "sha256": "041474553fcabfc2a2d67903f9d2c2e50bd92528e670da4f33b5d0ce6e59fd55",
+     "description": "The light engine. Runs on a small machine; chat quality is basic.",
+     "editions": ["lite", "max", "infinity"]},
+    {"id": "ai-engine-medium", "name": "Engine, medium", "repo": "Qwen/Qwen2.5-1.5B-Instruct-GGUF",
+     "file": "qwen2.5-1.5b-instruct-q6_k.gguf", "size_bytes": 1464178720,
+     "sha256": "e16d94f3b1eb243f6f6be9eee51090ef5dfd741324394fd5b6e0e425c33df5c7",
+     "description": "The working engine for chat.",
+     "editions": ["max", "infinity"]},
+    {"id": "ai-engine-large", "name": "Engine, large", "repo": "Qwen/Qwen2.5-7B-Instruct-GGUF",
+     "file": "qwen2.5-7b-instruct-q8_0.gguf", "size_bytes": 8098525408, "sha256": null,
+     "description": "The largest engine, published as three shards that are downloaded and verified as a set. Needs about 8 GB of disk and 8 GB of memory.",
+     "editions": ["infinity"],
+     "shards": [
+       {"file": "qwen2.5-7b-instruct-q8_0-00001-of-00003.gguf", "size_bytes": 3980069248, "sha256": "26e30cb4559f0d9e9e11f34d351292af6f42199ce3fa742b5e7c5af4bc35b0f0"},
+       {"file": "qwen2.5-7b-instruct-q8_0-00002-of-00003.gguf", "size_bytes": 3942935680, "sha256": "e93856ce0cb05d5abd698eb439c0fea3acd412d9040f5ab7d2d4d088add5287d"},
+       {"file": "qwen2.5-7b-instruct-q8_0-00003-of-00003.gguf", "size_bytes": 175520480, "sha256": "8f29c0e4173d4d92d35c52a7c5807c34a3edfe6bb078ea785d145b7d88c16e44"}
+     ]}
+  ]
+}
