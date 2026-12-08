@@ -5,7 +5,7 @@ Every size is read from the file itself and every hash is computed from it, exce
 whose sizes and hashes come from the publisher's own record in packaging/components/engines.json.
 Nothing is typed by hand into a manifest: this script is the only writer.
 """
-import hashlib, json, os, re, sys, datetime
+import hashlib, json, os, re, sys, datetime, zipfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DIST = os.path.join(ROOT, 'dist')
@@ -64,6 +64,8 @@ def voice_component():
             'size_bytes': total, 'sha256': None, 'url': files[0]['url'], 'required': False,
             'dependencies': [], 'install_destination': 'models', 'install_order': 30, 'offline': True,
             'in_complete_package': True, 'voice_group': 'voice', 'files': files,
+            'installed_bytes': total, 'licences': ['MIT (NAMAA-Space/NAMAA-Egyptian-TTS)',
+                                                   'MIT (ResembleAI/chatterbox)'],
             'fetched_from_upstream': ['pykakasi (GPL-3.0-or-later), installed from its own upstream source, never redistributed by RYXO']}
 
 
@@ -84,6 +86,7 @@ def runtime_component():
             'size_bytes': total, 'sha256': None, 'url': d['interpreter']['url'], 'required': False,
             'dependencies': ['voice-namaa-egyptian'], 'install_destination': 'runtime', 'install_order': 40,
             'offline': True, 'in_complete_package': True, 'files': files,
+            'installed_bytes': d.get('installed_bytes_measured'),
             'licences': ['Python Software Foundation Licence 2.0', 'BSD-3-Clause (torch, numpy, scipy, scikit-learn, llvmlite)',
                          'Apache-2.0 (transformers, tokenizers)', 'BSD (sympy)'],
             'fetched_from_upstream': ['pykakasi (GPL-3.0-or-later)']}
@@ -100,6 +103,10 @@ def core_component(edition, platform):
         'product': 'ryxo-desktop', 'editions': [edition], 'platform': platform,
         'version': '2.0.0' + ('' if platform == 'linux-x64' else '.' + '1'),
         'size_bytes': os.path.getsize(path), 'sha256': sha256(path),
+        'installed_bytes': sum(i.file_size for i in zipfile.ZipFile(path).infolist()),
+        'licences': ['RYXO build; third-party notices inside the package: OpenJDK GPL-2.0 with Classpath Exception, '
+                     'OpenJFX GPL-2.0 with Classpath Exception, JNA Apache-2.0 and LGPL-2.1, OSHI MIT, SLF4J MIT, '
+                     'sqlite-jdbc Apache-2.0, SQLite public domain'],
         'url': BASE_URL + name, 'required': True, 'dependencies': [],
         'install_destination': 'program', 'install_order': 10, 'offline': True,
     }
@@ -117,6 +124,7 @@ def engine_components(edition):
              'url': e['url'], 'revision': e['revision'],
              'required': False, 'dependencies': [], 'install_destination': 'models',
              'install_order': 20, 'offline': True, 'engine_group': 'engine',
+             'installed_bytes': e['size_bytes'], 'licences': ['Apache-2.0'],
              'publisher': {'repo': e['repo'], 'file': e['file']}}
         if e.get('shards'):
             c['shards'] = e['shards']
@@ -140,7 +148,10 @@ def totals(components, platforms):
                      'all_optional_bytes': core + optional,
                      'complete_with_largest_engine_bytes': core + largest,
                      'complete_package_bytes': core + largest + extra,
-                     'installed_bytes': None}
+                     'installed_bytes': (core
+                                         + max([c.get('installed_bytes') or 0 for c in engines], default=0)
+                                         + sum(c.get('installed_bytes') or 0 for c in components
+                                               if c.get('in_complete_package')))}
     return out
 
 def validate(m):
