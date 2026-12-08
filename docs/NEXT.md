@@ -241,3 +241,20 @@ that assistant at 7 GB or more.
 All engines come from the add-ons download path through ComponentInstaller, installed on demand, each with a
 published size and SHA-256 and a verification step. Every state visible with its reason. No key, endpoint or
 credential in the tree.
+
+## State at 26bc2a3
+
+Done since the queue above: all seven languages complete at 781/781 strings; transport layer (system proxy,
+readable failure reasons, verified downloads, verified shard sets); three AI engines in the catalogue with the
+Hub's real sizes and checksums; visible AI state line in Studio and Mod Forge with the install action.
+
+Placement settled by the owner: small in every edition, medium in Max and Infinity, large in Infinity only.
+Infinity adds no content filters or topic limits; limits belong to Lite.
+
+Still to build for the five Infinity components:
+- AI Desktop Architect: no code at all yet. Must produce something the person can run, and show its state.
+- Window effects: applied to a real window.
+- Multi-monitor: real enumeration and placement.
+
+Then: Windows test on the runner, packaging in the order Lite, Max, Infinity, then publishing, which needs the
+Windows test to pass and the release confirmed.
