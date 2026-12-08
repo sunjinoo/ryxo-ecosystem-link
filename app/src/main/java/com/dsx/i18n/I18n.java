@@ -67,6 +67,7 @@ public final class I18n {
         m.put("nav.assistant", "AI Assistant");
         m.put("nav.clipboard", "Clipboard Center");
         m.put("nav.launcher", "Launcher");
+        m.put("nav.startx", "Start X");
         m.put("nav.systeminfo", "System Info");
         m.put("nav.settings", "Settings");
         m.put("nav.about", "About");
@@ -88,6 +89,7 @@ public final class I18n {
         m.put("page.automation.title", "Automation and profiles");
         m.put("page.clipboard.title", "Clipboard center");
         m.put("page.launcher.title", "Launcher");
+        m.put("page.startx.title", "Start X");
         m.put("page.profiles.title", "Profiles");
         m.put("page.plugins.title", "Plugins");
         m.put("page.assistant.title", "AI assistant");
@@ -123,6 +125,7 @@ public final class I18n {
         m.put("nav.assistant", "المساعد الذكي");
         m.put("nav.clipboard", "مركز الحافظة");
         m.put("nav.launcher", "المشغّل");
+        m.put("nav.startx", "ستارت إكس");
         m.put("nav.systeminfo", "معلومات النظام");
         m.put("nav.settings", "الإعدادات");
         m.put("nav.about", "حول البرنامج");
@@ -144,6 +147,7 @@ public final class I18n {
         m.put("page.automation.title", "الأتمتة والملفات الجاهزة");
         m.put("page.clipboard.title", "مركز الحافظة");
         m.put("page.launcher.title", "المشغّل");
+        m.put("page.startx.title", "ستارت إكس");
         m.put("page.plugins.title", "الإضافات");
         m.put("page.assistant.title", "المساعد الذكي");
         m.put("page.system.title", "معلومات النظام");
@@ -198,8 +202,10 @@ public final class I18n {
         m.put("nav.profiles", "Profils");
         m.put("nav.clipboard", "Presse-papiers");
         m.put("nav.launcher", "Lanceur");
+        m.put("nav.startx", "Start X");
         m.put("page.clipboard.title", "Historique du presse-papiers");
         m.put("page.launcher.title", "Lanceur");
+        m.put("page.startx.title", "Start X");
         return m;
     }
 
@@ -248,8 +254,10 @@ public final class I18n {
         m.put("nav.profiles", "Profile");
         m.put("nav.clipboard", "Zwischenablage");
         m.put("nav.launcher", "Starter");
+        m.put("nav.startx", "Start X");
         m.put("page.clipboard.title", "Zwischenablage-Verlauf");
         m.put("page.launcher.title", "Starter");
+        m.put("page.startx.title", "Start X");
         return m;
     }
 
@@ -298,8 +306,10 @@ public final class I18n {
         m.put("nav.profiles", "Perfiles");
         m.put("nav.clipboard", "Portapapeles");
         m.put("nav.launcher", "Lanzador");
+        m.put("nav.startx", "Start X");
         m.put("page.clipboard.title", "Historial del portapapeles");
         m.put("page.launcher.title", "Lanzador");
+        m.put("page.startx.title", "Start X");
         return m;
     }
 
@@ -326,6 +336,7 @@ public final class I18n {
         m.put("nav.assistant", "Assistente de IA");
         m.put("nav.clipboard", "Central de transferência");
         m.put("nav.launcher", "Lançador");
+        m.put("nav.startx", "Start X");
         m.put("nav.systeminfo", "Informações do sistema");
         m.put("nav.settings", "Configurações");
         m.put("nav.about", "Sobre");
@@ -347,6 +358,7 @@ public final class I18n {
         m.put("page.automation.title", "Automação e perfis");
         m.put("page.clipboard.title", "Central de transferência");
         m.put("page.launcher.title", "Lançador");
+        m.put("page.startx.title", "Start X");
         m.put("page.profiles.title", "Perfis");
         m.put("page.plugins.title", "Complementos");
         m.put("page.assistant.title", "Assistente de IA");
@@ -371,6 +383,7 @@ public final class I18n {
         m.put("nav.automation", "自动化");
         m.put("nav.clipboard", "剪贴板");
         m.put("nav.launcher", "启动器");
+        m.put("nav.startx", "Start X");
         m.put("nav.profiles", "配置文件");
         m.put("nav.plugins", "插件");
         m.put("nav.assistant", "AI 助手");
@@ -397,6 +410,7 @@ public final class I18n {
         m.put("page.assistant.title", "AI 助手");
         m.put("page.clipboard.title", "剪贴板中心");
         m.put("page.launcher.title", "启动器");
+        m.put("page.startx.title", "Start X");
         m.put("page.system.title", "系统信息");
         m.put("page.settings.title", "设置");
         m.put("page.about.title", "关于");

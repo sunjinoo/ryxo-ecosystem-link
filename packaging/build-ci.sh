@@ -48,4 +48,17 @@ cp -r app/resources/* build/classes/
 mkdir -p build/classes/META-INF
 jar --create --file build/ryxo.jar --main-class com.dsx.ui.Main -C build/classes .
 echo "built build/ryxo.jar ($(stat -c%s build/ryxo.jar 2>/dev/null || wc -c < build/ryxo.jar) bytes)"
-echo "$CP" > "$WORK/classpath.txt"
+# The classpath file must be written in the form the java on this host reads: semicolons and drive-letter
+# paths on Windows, colons and plain paths elsewhere. The workflow splits it on semicolons, so it stays unchanged.
+case "$(uname -s)" in
+  MINGW*|MSYS*|CYGWIN*)
+    if command -v cygpath >/dev/null 2>&1; then
+      cygpath -w -p "$CP" > "$WORK/classpath.txt"
+    else
+      printf '%s' "$CP" | sed 's/:/;/g' > "$WORK/classpath.txt"
+    fi
+    ;;
+  *)
+    echo "$CP" > "$WORK/classpath.txt"
+    ;;
+esac

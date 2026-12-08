@@ -979,3 +979,33 @@ Your desktop theme stays {0}, and the interface now uses its own skin ({1}). The
 The interface now uses its own skin ({0}). Your desktop theme is unchanged.	الواجهة الآن تستخدم سكينها الخاص ({0}). ثيم سطح مكتبك لم يتغير.
 The interface keeps its skin ({0}). No desktop theme was recorded before, so the desktop keeps its default.	الواجهة تحتفظ بسكينها ({0}). لم يُسجَّل ثيم سطح مكتب سابقاً، فيبقى سطح المكتب على افتراضيه.
 Your desktop theme is recorded as {0}; the interface keeps its skin ({1}).	ثيم سطح مكتبك مسجّل كـ {0}؛ والواجهة تحتفظ بسكينها ({1}).
+Start X	ستارت إكس
+Everything installed on this machine, with the ones you keep close held in place.	كل ما هو مثبّت على هذا الجهاز، مع ما تحتفظ به قريبًا في مكانه.
+Type to search applications	اكتب للبحث عن التطبيقات
+Switch to list	التبديل إلى قائمة
+Switch to grid	التبديل إلى شبكة
+Results	النتائج
+Groups	المجموعات
+Recently started	المفتوحة حديثًا
+No application shortcuts were found on this machine.	لم يتم العثور على أي اختصارات تطبيقات على هذا الجهاز.
+{0} applications found.	تم العثور على {0} تطبيقًا.
+Nothing installed to show yet.	لا يوجد شيء مثبّت لعرضه بعد.
+Open	فتح
+That application did not start	لم يبدأ هذا التطبيق
+Nothing is pinned yet. Pin an application from the results above.	لا شيء مثبّت بعد. ثبّت تطبيقًا من النتائج أعلاه.
+Move to group	نقل إلى مجموعة
+New group name	اسم مجموعة جديد
+Create group	إنشاء مجموعة
+No groups yet. A group holds pinned applications together.	لا توجد مجموعات بعد. المجموعة تجمع التطبيقات المثبّتة معًا.
+Remove group	حذف المجموعة
+Empty	فارغة
+Take out	إخراج
+Nothing started from Start X yet.	لم يتم تشغيل شيء من ستارت إكس بعد.
+\u2191	\u2191
+Linux desktop	Linux سطح المكتب
+Close-to-tray takes effect from the next window close.	يسري مفعول إغلاق الدرج اعتبارًا من إغلاق النافذة التالية.
+Closing the window keeps Ryxo running in the notification area	يؤدي إغلاق النافذة إلى استمرار تشغيل Ryxo في منطقة الإعلام
+RYXO installs small and grows on request. Each part says what it does, how big it is 	RYXO يتم تركيبه صغيراً وينمو حسب الطلب. كل جزء يقول ما يفعله، وكم هو كبير
+Read from the operating system.	القراءة من نظام التشغيل.
+\u2193	\u2193
+wake word \	كلمة التنبيه \

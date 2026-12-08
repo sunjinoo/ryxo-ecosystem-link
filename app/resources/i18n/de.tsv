@@ -1,0 +1,500 @@
+A backup holds this app's own data: settings, profiles, theme choices and widget layouts. 	Ein Backup enthält die eigenen Daten dieser App: Einstellungen, Profile, Themenauswahl und Widget-Layouts.
+A copy of the previous state is in the backups folder.	Eine Kopie des vorherigen Zustands befindet sich im Backup-Ordner.
+ · commercial use permitted	· Kommerzielle Nutzung gestattet
+ · commercial use NOT permitted	· Kommerzielle Nutzung NICHT gestattet
+ - the file is removed from disk. This does not change the desktop.	- Die Datei wird von der Festplatte entfernt. Der Desktop wird dadurch nicht verändert.
+  - active: 	- aktiv:
+A persona needs a name.	Eine Persona braucht einen Namen.
+A profile sets the speaking rate and pitch handed to the system voice. 	Ein Profil legt die Sprechgeschwindigkeit und die Tonhöhe fest, die der Systemstimme übermittelt werden.
+A panel shows live content as soon as a widget of that kind is bound to it on the Desktop page.	Ein Panel zeigt Live-Inhalte an, sobald ein solches Widget auf der Desktop-Seite daran gebunden ist.
+A profile remembers the whole desktop: the theme, the widgets and where they sit, 	Ein Profil merkt sich den gesamten Desktop: das Thema, die Widgets und wo sie sich befinden.
+A plugin is a folder with plugin.json and its jars. Nothing executes until you have seen what it asks for and approved it.	Ein Plugin ist ein Ordner mit der Datei „plugin.json“ und seinen JAR-Dateien. Nichts wird ausgeführt, bis Sie gesehen haben, worum es geht, und es genehmigt haben.
+A persona is the name it answers to, the voice it uses and the language it speaks. They live in personas.json in the app's folder: add as many as you like, and add a language, without rebuilding anything.	Eine Persona ist der Name, auf den sie antwortet, die Stimme, die sie verwendet, und die Sprache, die sie spricht. Sie befinden sich in personas.json im Ordner der App: Fügen Sie so viele hinzu, wie Sie möchten, und fügen Sie eine Sprache hinzu, ohne etwas neu zu erstellen.
+ACCENT	AKZENT
+ACTIVE	AKTIV
+A profile is a JSON file in the application's data folder. Export copies it somewhere else; import adds a copy under a new id so it cannot overwrite an existing profile.	Ein Profil ist eine JSON-Datei im Datenordner der Anwendung. Export kopiert es woanders hin; Der Import fügt eine Kopie unter einer neuen ID hinzu, sodass ein vorhandenes Profil nicht überschrieben werden kann.
+A saved layout needs a name.	Ein gespeichertes Layout benötigt einen Namen.
+APPLICATIONS	ANWENDUNGEN
+ADD PANEL	PANEL HINZUFÜGEN
+ACTIONS LISA CAN TAKE	MASSNAHMEN, DIE LISA ERGREIFEN KANN
+ACTIVE THEME	AKTIVES THEMA
+A restore point copies your settings and user themes so a bad change can be undone.	Ein Wiederherstellungspunkt kopiert Ihre Einstellungen und Benutzerthemen, sodass eine fehlerhafte Änderung rückgängig gemacht werden kann.
+APPLICATIONS TO CLOSE WHEN A GAME STARTS	ANWENDUNGEN, DIE BEI ​​SPIELBEGINN GESCHLOSSEN WERDEN
+ASSISTANT PERSONAS AND LANGUAGES	ASSISTENTENPERSONEN UND SPRACHEN
+AUTHOR	AUTOR
+APPLY TO AN APPLICATION	BEWERBEN SIE SICH AUF EINE BEWERBUNG
+ARGUMENTS	ARGUMENTE
+AI assistant	KI-Assistent
+Adapter	Adapter
+Add a language as id|name|native name, for example fr|French|Francais	Fügen Sie eine Sprache als id|name|native name hinzu, zum Beispiel fr|French|Francais
+Add a wake phrase, for example: hey lisa	Fügen Sie eine Weckphrase hinzu, zum Beispiel: „Hey Lisa“.
+Activate gaming mode	Aktivieren Sie den Spielemodus
+Add a task	Fügen Sie eine Aufgabe hinzu
+Active persona	Aktive Person
+AUTOMATIC ROTATION	AUTOMATISCHE ROTATION
+Added	Hinzugefügt
+Add language	Sprache hinzufügen
+Add to library	Zur Bibliothek hinzufügen
+Add phrase	Satz hinzufügen
+Add persona	Persona hinzufügen
+Application Skin Library	Anwendungs-Skin-Bibliothek
+Appearance modes	Erscheinungsmodi
+Apply	Anwenden
+Apply to application	Bewerben Sie sich auf die Bewerbung
+Application skin	Anwendungshaut
+Application skin changed	Anwendungs-Skin geändert
+Application type	Anwendungstyp
+Apply wallpaper	Tapete anbringen
+Apply this icon	Wenden Sie dieses Symbol an
+Arguments	Argumente
+Architecture	Architektur
+Arrange overlay panels on a canvas, snap them to a grid, reorder layers, undo, and export the layout as JSON. 	Ordnen Sie Overlay-Panels auf einer Leinwand an, richten Sie sie an einem Raster aus, ordnen Sie Ebenen neu an, machen Sie sie rückgängig und exportieren Sie das Layout als JSON.
+Ask about themes, the current counters, plugins, rules or widgets, or tell her what to do in RYXO...	Fragen Sie nach Themen, den aktuellen Zählern, Plugins, Regeln oder Widgets oder sagen Sie ihr, was sie in RYXO tun soll...
+Attribution	Namensnennung
+Available	Verfügbar
+Ask {0} to close? Unsaved work in it may be lost.	{0} bitten, zu schließen? Nicht gespeicherte Arbeiten darin gehen möglicherweise verloren.
+Arguments (optional)	Argumente (optional)
+Automation and profiles	Automatisierung und Profile
+BACKUP	BACKUP
+Apply {0}	Bewerben {0}
+Ask something first.	Fragen Sie zuerst etwas.
+Back	Zurück
+BACKUPS	BACKUPS
+BASE THEME	GRUNDTHEMA
+BUILT MODS	GEBAUTE MODS
+Background listening is optional and off by default. With the switch on, 	Das Abhören im Hintergrund ist optional und standardmäßig deaktiviert. Wenn der Schalter eingeschaltet ist,
+BUILT-IN PROFILES	EINGEBAUTE PROFILE
+BUILD INFORMATION	BUILDING-INFORMATIONEN
+Bring back everything it closed when the game ends or the machine wakes	Bringen Sie alles zurück, was geschlossen wurde, wenn das Spiel endet oder die Maschine aufwacht
+Backups are written to the backups folder inside this app's data folder. 	Backups werden in den Backup-Ordner im Datenordner dieser App geschrieben.
+Build	Bauen
+Browse	Durchsuchen
+Bottom colour	Untere Farbe
+Base frequency	Grundfrequenz
+Bring them back now	Bring sie jetzt zurück
+Build the package	Erstellen Sie das Paket
+Bad answer	Schlechte Antwort
+Built	Gebaut
+CANVAS	LEINWAND
+Busy	Beschäftigt
+CALENDAR	KALENDER
+CLOCK	UHR
+Build a modification from components this copy really has: a desktop theme, a skin, an accent and a set of widgets. 	Erstellen Sie eine Modifikation aus den Komponenten, die diese Kopie wirklich hat: ein Desktop-Design, ein Skin, ein Akzent und eine Reihe von Widgets.
+COMPOSE FROM PARTS	AUS TEILEN ZUSAMMENSTELLEN
+CHECK AND BUILD	PRÜFEN UND BAUEN
+Build verified	Build überprüft
+CONVERSATION	GESPRÄCH
+CPU	CPU
+CPU temperature	CPU-Temperatur
+CLOSED AND WAITING TO COME BACK	GESCHLOSSEN UND WARTEN DARAUF, ZURÜCK ZU KOMMEN
+COMPONENTS FROM THIS BUILD	KOMPONENTEN AUS DIESEM GEBÄUDE
+CPU USAGE	CPU-NUTZUNG
+COMPOSED	KOMPOSIERT
+CPU voltage	CPU-Spannung
+Cancel	Stornieren
+CPU temperature: {0} C	CPU-Temperatur: {0} C
+CPU, memory and storage all have headroom.	CPU, Arbeitsspeicher und Speicher verfügen alle über Spielraum.
+CPU: {0}% of {1} logical processors	CPU: {0} % von {1} logischen Prozessoren
+CPU package temperature from the system sensor	CPU-Pakettemperatur vom Systemsensor
+CPU temperature: not exposed by this platform	CPU-Temperatur: wird von dieser Plattform nicht angezeigt
+Catalogue	Katalog
+Check	Überprüfen
+Cannot speak	Kann nicht sprechen
+Captured views	Erfasste Ansichten
+Check the selected package	Überprüfen Sie das ausgewählte Paket
+Check now	Jetzt prüfen
+Cannot read that file	Die Datei kann nicht gelesen werden
+Choose a profile file	Wählen Sie eine Profildatei
+Choose a folder	Wählen Sie einen Ordner
+Choose an application first.	Wählen Sie zunächst eine Anwendung aus.
+Choose a wallpaper	Wählen Sie ein Hintergrundbild
+Choose an image first.	Wählen Sie zunächst ein Bild aus.
+Choose an action	Wählen Sie eine Aktion
+Choose image...	Bild auswählen...
+Choose which cards appear on the dashboard.	Wählen Sie aus, welche Karten im Dashboard angezeigt werden.
+Clear	Klar
+Chosen:	Gewählt:
+Clear unpinned	Klar, nicht angepinnt
+Choose folder...	Ordner auswählen...
+Close	Schließen
+Clipboard	Zwischenablage
+Clipboard history	Verlauf der Zwischenablage
+Close now (asks first)	Jetzt schließen (fragt zuerst)
+Close window	Fenster schließen
+Close-to-tray takes effect from the next window close.	„Close-to-Tray“ wird ab dem nächsten Schließen des Fensters wirksam.
+Closing the window keeps Ryxo running in the notification area	Wenn Sie das Fenster schließen, läuft Ryxo weiterhin im Benachrichtigungsbereich
+Copied	Kopiert
+Components	Komponenten
+Confirm action	Aktion bestätigen
+Compatibility	Kompatibilität
+Copy	Kopie
+Copy last answer	Letzte Antwort kopieren
+Corner	Ecke
+Copyright	Copyright
+Could not apply	Konnte nicht angewendet werden
+Could not delete	Konnte nicht gelöscht werden
+Could not open the folder	Der Ordner konnte nicht geöffnet werden
+Could not load	Konnte nicht geladen werden
+Could not remove	Konnte nicht entfernt werden
+Could not duplicate	Konnte nicht dupliziert werden
+Could not apply the icon	Das Symbol konnte nicht angewendet werden
+Could not export	Konnte nicht exportiert werden
+Could not remove the model	Das Modell konnte nicht entfernt werden
+Current wallpaper	Aktuelles Hintergrundbild
+Could not restore	Konnte nicht wiederhergestellt werden
+Create backup now	Jetzt Backup erstellen
+Could not save	Konnte nicht gespeichert werden
+Create group	Gruppe erstellen
+Create restore point	Wiederherstellungspunkt erstellen
+DATE	DATUM
+DESCRIPTION	BESCHREIBUNG
+DESIGN	DESIGN
+Customise cards	Passen Sie Karten an
+DATA AND LOGS	DATEN UND PROTOKOLLE
+DESKTOP WIDGETS	DESKTOP-WIDGETS
+DESKTOP THEME	DESKTOP-THEMA
+DESKTOP SURFACE	DESKTOP-OBERFLÄCHE
+DESKTOP EXPERIENCE	DESKTOP-ERFAHRUNG
+Dashboard	Armaturenbrett
+Dark	Dunkel
+Delete	Löschen
+Defaults written to the definition file	Standardwerte werden in die Definitionsdatei geschrieben
+Delete this profile?	Dieses Profil löschen?
+Delete saved layout	Gespeichertes Layout löschen
+Data folder	Datenordner
+Dashboard cards	Dashboard-Karten
+DEVELOPER NOTES	HINWEISE FÜR ENTWICKLER
+Definition file	Definitionsdatei
+Deleted	Gelöscht
+Dependencies	Abhängigkeiten
+Design an icon, export it as a multi-size .ico, or put it straight onto an application's shortcut.	Entwerfen Sie ein Symbol, exportieren Sie es als ICO in mehreren Größen oder fügen Sie es direkt in die Verknüpfung einer Anwendung ein.
+Detect automatically (checks every 4 seconds while this page is open)	Automatisch erkennen (überprüft alle 4 Sekunden, während diese Seite geöffnet ist)
+Desktop customisation	Desktop-Anpassung
+Detection failed: 	Erkennung fehlgeschlagen:
+Disk	Scheibe
+Dismiss	Zurückweisen
+Display	Anzeige
+Displays	Zeigt an
+Done	Erledigt
+Download	Herunterladen
+Download 	Herunterladen
+Detection support: {0} - {1}	Erkennungsunterstützung: {0} - {1}
+Delete {0}? The file is removed from the layouts folder.	{0} löschen? Die Datei wird aus dem Layouts-Ordner entfernt.
+Desktop application that carries its own runtime; not a native system binary.	Desktop-Anwendung, die über eine eigene Laufzeit verfügt; keine native Systembinärdatei.
+Detects a fullscreen game where the operating system allows it, applies your profile, and restores everything when it ends.	Erkennt ein Vollbildspiel, wenn das Betriebssystem dies zulässt, wendet Ihr Profil an und stellt alles wieder her, wenn es beendet wird.
+Downloading	Herunterladen
+Duplicate	Duplikat
+Download a component	Laden Sie eine Komponente herunter
+EDITOR	EDITOR
+ENGINE	MOTOR
+EXPORT	EXPORT
+Each entry is started again as the same executable with the same arguments. Window position and anything open inside it are not restored: no API this app can use puts another program's windows back where they were, and it does not pretend otherwise.	Jeder Eintrag wird als dieselbe ausführbare Datei mit denselben Argumenten erneut gestartet. Die Fensterposition und alles, was darin geöffnet ist, wird nicht wiederhergestellt: Keine API, die diese App verwenden kann, setzt die Fenster eines anderen Programms wieder an die Stelle, an der sie waren, und es wird nicht vorgetäuscht, etwas anderes zu haben.
+Download cancelled; nothing was fetched.	Download abgebrochen; es wurde nichts abgeholt.
+Duplicated	Dupliziert
+Download the voice model	Laden Sie das Sprachmodell herunter
+Download and install	Herunterladen und installieren
+Duplicate selected panel	Ausgewähltes Panel duplizieren
+Every	Jeder
+Empty	Leer
+Edit	Bearbeiten
+Every file is checked against the publisher's checksum before anything is installed, 	Jede Datei wird vor der Installation mit der Prüfsumme des Herausgebers verglichen.
+Each step is the canvas as it was before a change. Restoring an older step keeps the newer ones in the redo stack, so nothing is lost by looking back.	Jeder Schritt ist die Leinwand, wie sie vor einer Änderung war. Durch das Wiederherstellen eines älteren Schritts bleiben die neueren im Redo-Stapel, sodass beim Zurückblicken nichts verloren geht.
+Every application this machine already has, read from the system's own shortcuts. Nothing is downloaded and nothing is bundled.	Jede Anwendung, über die dieser Computer bereits verfügt, wird über die systemeigenen Verknüpfungen gelesen. Es wird nichts heruntergeladen und nichts gebündelt.
+Every entry	Jeder Eintrag
+Every colour, font and corner radius is applied to the whole application instantly. Nothing needs a restart.	Jede Farbe, Schriftart und jeder Eckenradius wird sofort auf die gesamte Anwendung angewendet. Nichts braucht einen Neustart.
+Effects	Effekte
+Every saved item is pinned.	Jedes gespeicherte Element wird angeheftet.
+Export	Export
+Every part	Jedes Teil
+Everything checks out; this can be built.	Alles passt; das lässt sich bauen.
+Export JSON	JSON exportieren
+Export failed	Der Export ist fehlgeschlagen
+Everything installed on this machine, with the ones you keep close held in place.	Alles, was auf dieser Maschine installiert ist, und diejenigen, die Sie festhalten, bleiben an Ort und Stelle.
+Every switch keeps what the desktop looked like before it, so a profile you did not like can be undone.	Bei jedem Wechsel bleibt das vorherige Aussehen des Desktops erhalten, sodass ein Profil, das Ihnen nicht gefällt, rückgängig gemacht werden kann.
+Every visible window, with the three things you can ask of it: bring it to the front, minimise it, or ask it to close. A close is a normal request to the application, never a kill.	Jedes sichtbare Fenster mit den drei Dingen, die Sie von ihm verlangen können: Bringen Sie es in den Vordergrund, minimieren Sie es oder bitten Sie es, es zu schließen. Ein Schließen ist eine normale Anfrage an die Anwendung, niemals ein Kill.
+FANS	FANS
+Export a copy	Exportieren Sie eine Kopie
+Exported	Exportiert
+Export theme	Thema exportieren
+Export the conversation	Exportieren Sie die Konversation
+Export .ico	.ico exportieren
+Favourite	Favorit
+File name	Dateiname
+Fit	Fit
+FILES THAT WILL BE DOWNLOADED	DATEIEN, DIE HERUNTERGELADEN WERDEN
+Find applications	Anwendungen finden
+Fan speeds	Lüftergeschwindigkeiten
+FOLDERS	ORDNER
+Folder of wallpapers	Ordner mit Hintergrundbildern
+Folder opened	Ordner geöffnet
+Forget	Vergessen
+Front	Front
+GAME LIBRARY	SPIELBIBLIOTHEK
+Full themes	Vollständige Themen
+GPU	GPU
+GRAPHICS	GRAFIK
+Frame rate: not measured - reading a game's frame rate needs to hook its renderer, which this build does not do.	Bildrate: nicht gemessen – das Lesen der Bildrate eines Spiels muss seinen Renderer einbinden, was bei diesem Build nicht möglich ist.
+Fullscreen application detected: {0} - {1}	Vollbildanwendung erkannt: {0} - {1}
+Frame rate: not measured - this app does not hook a game's renderer.	Bildrate: nicht gemessen – diese App bindet den Renderer eines Spiels nicht ein.
+Game name	Spielname
+Foreground application: {0} - {1}	Vordergrundanwendung: {0} - {1}
+Game process: {0} - {1}% CPU, {2} MB resident	Spielprozess: {0} – {1} % CPU, {2} MB resident
+Game process: {0} - not among the busiest processes right now, so its own CPU and memory are not shown	Spielprozess: {0} – gehört derzeit nicht zu den am stärksten ausgelasteten Prozessen, daher werden die eigene CPU und der eigene Speicher nicht angezeigt
+Game process: none active	Spielablauf: keiner aktiv
+GPU load	GPU-Last
+Games you add yourself. Nothing is scanned or guessed: an entry exists because you pointed at its executable, and launching runs exactly that file.	Spiele, die Sie selbst hinzufügen. Es wird nichts gescannt oder erraten: Ein Eintrag existiert, weil Sie auf seine ausführbare Datei gezeigt haben, und beim Starten wird genau diese Datei ausgeführt.
+Game launched	Spiel gestartet
+Graphics	Grafik
+Good answer	Gute Antwort
+Gaming mode: off	Gaming-Modus: aus
+Gaming mode: ON	Gaming-Modus: EIN
+Graphics card	Grafikkarte
+Gaming mode	Gaming-Modus
+Glyph colour	Glyphenfarbe
+HISTORY	GESCHICHTE
+Healthy	Gesund
+Groups	Gruppen
+Hello! I'm Lisa, your personal assistant. How can I help you?	Hallo! Ich bin Lisa, Ihr persönlicher Assistent. Wie kann ich dir helfen?
+Graphics clocks, fan and utilisation	Grafiktakte, Lüfter und Auslastung
+ID	AUSWEIS
+Hear the greeting	Hören Sie die Begrüßung
+Hide desktop widgets	Desktop-Widgets ausblenden
+HH:mm, e.g. 20:30	HH:mm, z.B. 20:30
+Graphics usage: not measured - the platform reports the card and its memory, not its load.	Grafiknutzung: nicht gemessen – die Plattform meldet die Karte und ihren Speicher, nicht ihre Auslastung.
+Hide desktop widgets so they cannot overlap the game	Blenden Sie Desktop-Widgets aus, damit sie das Spiel nicht überlappen
+INSTALLED AND VERIFIED	INSTALLIERT UND GEPRÜFT
+INFINITY EDITION	INFINITY EDITION
+INSTALLED PACKAGES	INSTALLIERTE PAKETE
+INSTALLED PLUGINS	INSTALLIERTE PLUGINS
+IMPORT AND EXPORT	IMPORT UND EXPORT
+Icon Studio	Icon Studio
+Implemented	Umgesetzt
+Import JSON	JSON importieren
+Import	Import
+Import it anyway and it will report these again when you apply it?	Importieren Sie es trotzdem und es werden diese erneut gemeldet, wenn Sie es anwenden?
+Import refused	Import abgelehnt
+Icon exported	Symbol exportiert
+Icon applied	Symbol angewendet
+Import a profile file	Importieren Sie eine Profildatei
+Import a layout	Importieren Sie ein Layout
+Import theme	Thema importieren
+Install	Installieren
+Install a local recogniser and the switch will work.	Installieren Sie einen lokalen Erkenner und der Schalter funktioniert.
+Infinity Edition  ·  installer	Infinity Edition · Installationsprogramm
+It records the state as it is now. Changing the desktop afterwards does not change the profile until you update it.	Es zeichnet den Zustand auf, wie er jetzt ist. Durch eine nachträgliche Änderung des Desktops wird das Profil erst geändert, wenn Sie es aktualisieren.
+Inner ring	Innenring
+Keep the base	Behalten Sie die Basis
+Install a signed package	Installieren Sie ein signiertes Paket
+Keep this skin	Behalten Sie diese Haut
+Install package	Paket installieren
+LANGUAGE	SPRACHE
+LIBRARY	BIBLIOTHEK
+Its own bundled runtime - nothing to install separately	Eine eigene gebündelte Laufzeitumgebung – keine separate Installation erforderlich
+LIVE MONITORING WHILE YOU PLAY	LIVE-ÜBERWACHUNG WÄHREND SIE SPIELEN
+LISA - VOICE ENGINE	LISA – SPRACHMASCHINE
+LISA - VOICE ASSISTANT	LISA – SPRACHASSISTENTIN
+Knowledge: {0}	Wissen: {0}
+Kernel / build	Kernel / Build
+Language added	Sprache hinzugefügt
+LAYERS	SCHICHTEN
+Last run:	Letzter Lauf:
+Launch	Start
+Launcher	Launcher
+Layout saved	Layout gespeichert
+Licence	Lizenz
+Light	Licht
+Last error: 	Letzter Fehler:
+Languages: 	Sprachen:
+Letter or symbol	Buchstabe oder Symbol
+Linux desktop	Linux Desktop
+Layout imported	Layout importiert
+Layout loaded	Layout geladen
+Listening is not available	Zuhören ist nicht möglich
+Lisa controls this application, not the operating system. RYXO performs these itself; none of them is a shell command. 	Lisa steuert diese Anwendung, nicht das Betriebssystem. RYXO führt diese selbst aus; Keiner von ihnen ist ein Shell-Befehl.
+Lisa answers with the language model installed on this machine. The badge above the conversation 	Lisa antwortet mit dem auf diesem Computer installierten Sprachmodell. Das Abzeichen über der Konversation
+Load	Laden
+Listening for: {0}	Hören auf: {0}
+Listen once	Hören Sie einmal zu
+Listening failed	Zuhören ist fehlgeschlagen
+Lock	Sperren
+MEMORY	ERINNERUNG
+MEDIA	MEDIEN
+MOON	MOND
+Made	Gemacht
+Mark read	Mark hat gelesen
+Marked as a bad answer.	Als schlechte Antwort markiert.
+Log file: 	Protokolldatei:
+MAKE A BACKUP	ERSTELLEN SIE EIN BACKUP
+Logical threads	Logische Threads
+Marked as a good answer.	Als gute Antwort markiert.
+Memory	Erinnerung
+Media	Medien
+Minimise	Minimieren
+Model	Modell
+Mod Forge	Mod Forge
+Move to group	In die Gruppe verschieben
+NETWORK	NETZWERK
+NAME	NAME
+Model: {0}, {1} MB, {2}.	Modell: {0}, {1} MB, {2}.
+Memory: {0} GB in use of {1} GB	Speicher: {0} GB belegt, {1} GB
+Mechanism on this system: 	Mechanismus auf diesem System:
+NOT INSTALLED	NICHT INSTALLIERT
+NOT VERIFIED	NICHT VERIFIZIERT
+My accent	Mein Akzent
+NO BACKUPS YET	NOCH KEINE BACKUPS
+NOTES	HINWEISE
+NOTIFICATIONS	MITTEILUNGEN
+NETWORK ADAPTERS	NETZWERKADAPTER
+No activity yet.	Noch keine Aktivität.
+Name	Name
+New rule	Neue Regel
+No answer yet in this conversation.	In diesem Gespräch gibt es noch keine Antwort.
+Network: {0} KB/s down, {1} KB/s up	Netzwerk: {0} KB/s Down, {1} KB/s Up
+No application shortcuts found on this system.	Auf diesem System wurden keine Anwendungsverknüpfungen gefunden.
+No application matches that search.	Keine Anwendung entspricht dieser Suche.
+No application shortcuts were found on this machine.	Auf diesem Computer wurden keine Anwendungsverknüpfungen gefunden.
+New conversation	Neues Gespräch
+New group name	Neuer Gruppenname
+No capture from the running application yet	Noch keine Erfassung aus der laufenden Anwendung
+No desktop theme is implemented in this build.	In diesem Build ist kein Desktop-Design implementiert.
+No applications were found on this machine.	Auf diesem Computer wurden keine Anwendungen gefunden.
+No closable applications found.	Keine schließbaren Anwendungen gefunden.
+No catalogue is installed yet. Packages can still be added by hand, and they stay third party.	Es ist noch kein Katalog installiert. Pakete können weiterhin manuell hinzugefügt werden und bleiben von Drittanbietern erhalten.
+No changes yet in this session.	In dieser Sitzung gibt es noch keine Änderungen.
+No file chosen	Keine Datei ausgewählt
+No executable	Keine ausführbare Datei
+No frame-rate promises. This build measures CPU and memory before and after the mode changes, not frames per second, because it cannot hook a game's renderer.	Keine Framerate-Versprechen. Dieser Build misst CPU und Speicher vor und nach dem Moduswechsel, nicht die Bilder pro Sekunde, da er den Renderer eines Spiels nicht einbinden kann.
+No games added yet. Add one above and it gets its own profile and launch shortcut.	Noch keine Spiele hinzugefügt. Fügen Sie oben eines hinzu und es erhält ein eigenes Profil und eine eigene Startverknüpfung.
+No name	Kein Name
+No groups yet. A group holds pinned applications together.	Noch keine Gruppen. Eine Gruppe hält angeheftete Bewerbungen zusammen.
+No panels yet. Add one from the left.	Noch keine Panels. Fügen Sie eine von links hinzu.
+No plugins installed. Drop a plugin folder into {0} and press Rescan.	Keine Plugins installiert. Legen Sie einen Plugin-Ordner in {0} ab und klicken Sie auf „Erneut scannen“.
+No profiles yet. Set the desktop the way you want it, then save it here.	Noch keine Profile. Stellen Sie den Desktop nach Ihren Wünschen ein und speichern Sie ihn dann hier.
+No note yet	Noch keine Notiz
+No packages installed.	Keine Pakete installiert.
+No package files in this folder. Choose the folder that holds them.	In diesem Ordner befinden sich keine Paketdateien. Wählen Sie den Ordner aus, der sie enthält.
+No session	Keine Sitzung
+No restore points yet.	Noch keine Wiederherstellungspunkte.
+No rules yet. A rule is a trigger plus the settings it changes.	Noch keine Regeln. Eine Regel ist ein Auslöser und die Einstellungen, die er ändert.
+No skin	Keine Haut
+No saved item matches that search.	Kein gespeicherter Artikel entspricht dieser Suche.
+No publisher public key is installed, so no catalogue can be verified. Nothing is official until the key is in place.	Es ist kein öffentlicher Schlüssel des Herausgebers installiert, daher kann kein Katalog überprüft werden. Nichts ist offiziell, bis der Schlüssel vorhanden ist.
+No widgets yet.	Noch keine Widgets.
+No tasks yet.	Noch keine Aufgaben.
+Not added	Nicht hinzugefügt
+No standard folders were found in your home directory.	In Ihrem Home-Verzeichnis wurden keine Standardordner gefunden.
+No star catalogue is included in this build, so no sky map is drawn.	In diesem Build ist kein Sternenkatalog enthalten, daher wird keine Himmelskarte gezeichnet.
+Not built	Nicht gebaut
+Not available	Nicht verfügbar
+None of the usual application folders exist on this machine, so the list is empty. Nothing is invented to fill it.	Auf diesem Rechner ist keiner der üblichen Anwendungsordner vorhanden, daher ist die Liste leer. Es wird nichts erfunden, um es zu füllen.
+Not reported	Nicht gemeldet
+Notes you asked it to keep, stored in a plain file on this machine and searched by word overlap before each answer. Nothing is remembered that was not put here.	Notizen, um deren Aufbewahrung Sie gebeten haben, werden in einer einfachen Datei auf diesem Computer gespeichert und vor jeder Antwort nach Wortüberschneidungen durchsucht. Es wird an nichts erinnert, was nicht hierher gebracht wurde.
+Not reported by this platform	Von dieser Plattform nicht gemeldet
+Not launched	Nicht gestartet
+Not loaded	Nicht geladen
+Not run	Nicht laufen
+Not packaged yet	Noch nicht verpackt
+Nothing closed by this app right now.	Im Moment wird von dieser App nichts geschlossen.
+Nothing chosen yet.	Noch nichts ausgewählt.
+Nothing copied yet. Copy text anywhere and it appears here.	Noch nichts kopiert. Kopieren Sie den Text an eine beliebige Stelle und er erscheint hier.
+Nothing is pinned yet. Pin an application from the results above.	Es ist noch nichts angepinnt. Pinnen Sie eine Bewerbung aus den Ergebnissen oben.
+Nothing has been applied. The file names things this build does not have:	Es wurde nichts angewendet. Die Datei benennt Dinge, die dieser Build nicht hat:
+Nothing installed to show yet.	Es ist noch nichts installiert, was angezeigt werden könnte.
+Nothing new on the clipboard.	Nichts Neues in der Zwischenablage.
+Nothing remembered matches that search.	Nichts, woran Sie sich erinnern, passt zu dieser Suche.
+Nothing started from Start X yet.	Bei Start X hat noch nichts angefangen.
+Nothing recorded yet. The first switch will keep a copy of the state before it.	Noch nichts aufgezeichnet. Der erste Switch behält eine Kopie des Status davor.
+Nothing selected	Nichts ausgewählt
+Nothing remembered yet. Use Remember this on an answer to keep it.	Noch nichts erinnert. Verwenden Sie „Merken Sie dies“ für eine Antwort, um sie beizubehalten.
+Nothing saved yet. Save the canvas under a name and it appears here.	Noch nichts gespeichert. Speichern Sie die Leinwand unter einem Namen und sie erscheint hier.
+Nothing to install: no package files were found in the chosen folder.	Nichts zu installieren: Im ausgewählten Ordner wurden keine Paketdateien gefunden.
+Nothing to regenerate	Nichts zum Regenerieren
+Nothing to clear	Nichts zu klären
+Nothing to rate	Nichts zu bewerten
+Nothing to copy	Nichts zum Kopieren
+Nothing to export	Nichts zum Exportieren
+OPERATING SYSTEM	BETRIEBSSYSTEM
+Nothing to report.	Nichts zu berichten.
+Off	Aus
+Nothing was recognised, so no command was run.	Da nichts erkannt wurde, wurde kein Befehl ausgeführt.
+Nothing to remember	Nichts, woran man sich erinnern könnte
+On-screen overlay	Overlay auf dem Bildschirm
+OFFICIAL CATALOGUE	OFFIZIELLER KATALOG
+Open	Offen
+Open data folder	Datenordner öffnen
+On Linux the icon goes into the application's .desktop file. The original is backed up first, and where the file belongs to the system a user-level override is written instead. Windows shortcuts use a different format and are not covered yet, so this list is empty there rather than pretending.	Am Linux wird das Symbol in die .desktop-Datei der Anwendung verschoben. Das Original wird zuerst gesichert, und dort, wo die Datei zum System gehört, wird stattdessen eine Überschreibung auf Benutzerebene geschrieben. Windows Verknüpfungen verwenden ein anderes Format und werden noch nicht behandelt, daher ist diese Liste hier leer und nicht vorgetäuscht.
+Now playing and the audio visualiser read the media session your desktop exposes. 	Jetzt läuft die Wiedergabe ab und der Audiovisualisierer liest die Mediensitzung vor, die Ihr Desktop anzeigt.
+One or more resources are close to their limit right now.	Eine oder mehrere Ressourcen sind derzeit nahe an ihrer Grenze.
+Open log folder	Log-Ordner öffnen
+Open theme engine	Öffnen Sie die Theme-Engine
+Open plugins folder	Öffnen Sie den Plugins-Ordner
+Open-source components	Open-Source-Komponenten
+Open Ryxo	Öffnen Sie Ryxo
+Open icon folder	Symbolordner öffnen
+PLATFORM	PLATTFORM
+PREVIEW	VORSCHAU
+PROCESSOR	PROZESSOR
+PERFORMANCE AND APPEARANCE	LEISTUNG UND AUSSEHEN
+PROFILE APPLIED IN GAMING MODE	IM SPIELMODUS ANGEWENDETES PROFIL
+PERFORMANCE, LAST 90 SECONDS	LEISTUNG, LETZTE 90 SEKUNDEN
+PROJECT	PROJEKT
+PLATFORM CAPABILITIES	PLATTFORMFÄHIGKEITEN
+Overlay on	Overlay an
+PREVIOUS STATES	VORHERIGE STAATEN
+Package installed	Paket installiert
+Package refused	Paket abgelehnt
+Package failed	Paket fehlgeschlagen
+Page size	Seitengröße
+Package size	Packungsgröße
+Performance mode: reduce visual effects and glow	Leistungsmodus: Reduzieren Sie visuelle Effekte und Glanz
+Path to the game executable	Pfad zur ausführbaren Spieldatei
+Permissions: 	Berechtigungen:
+Physical cores	Physische Kerne
+Persona added	Persona hinzugefügt
+Persona name	Persona-Name
+Pick a backup first.	Wählen Sie zunächst ein Backup aus.
+Physical modules	Physische Module
+Pick the game's executable first.	Wählen Sie zuerst die ausführbare Datei des Spiels aus.
+Pin	Stift
+Pick a panel on the canvas or in the layer list first.	Wählen Sie zunächst ein Panel auf der Leinwand oder in der Ebenenliste aus.
+Pick from running applications. Closing is graceful and protected processes are refused. With the aggressive start on, this list is closed when gaming mode begins; with it off, you confirm each close yourself. Anti-cheat is never touched.	Wählen Sie aus laufenden Anwendungen. Das Schließen erfolgt ordnungsgemäß und geschützte Prozesse werden abgelehnt. Wenn der aggressive Start aktiviert ist, wird diese Liste geschlossen, wenn der Spielemodus beginnt. Wenn es deaktiviert ist, bestätigen Sie jeden Abschluss selbst. Anti-Cheat wird nie angetastet.
+Pinned	Angepinnt
+Platform	Plattform
+Plugins	Plugins
+Preview	Vorschau
+Pin this conversation	Pinne dieses Gespräch
+Pick an action first.	Wählen Sie zunächst eine Aktion aus.
+Pick the game executable	Wählen Sie die ausführbare Datei des Spiels aus
+Plugin panel failed: 	Plugin-Panel fehlgeschlagen:
+Previewing {0} - not saved	Vorschau {0} – nicht gespeichert
+Process	Verfahren
+Process names to close gracefully when this game starts, separated by commas	Prozessnamen, die beim Start dieses Spiels ordnungsgemäß geschlossen werden, durch Kommas getrennt
+Privileges: raising a process's priority on Windows is done through the Windows API and works for your own programs. Closing an application needs no elevation; it is a normal close request, and protected processes are refused.	Berechtigungen: Das Erhöhen der Priorität eines Prozesses auf Windows erfolgt über die Windows-API und funktioniert für Ihre eigenen Programme. Zum Schließen einer Anwendung ist keine Erhöhung erforderlich. Es handelt sich um eine normale Schließanforderung und geschützte Prozesse werden abgelehnt.
+Privileges: lowering a process's nice value needs root or the CAP_SYS_NICE capability. Without it the app says so and leaves the priority alone; granting the capability, or running elevated, makes it apply. Closing applications needs no elevation. Dropping the operating system's page cache needs root and is never attempted.	Privilegien: Zum Verringern des Nice-Werts eines Prozesses ist Root oder die Fähigkeit CAP_SYS_NICE erforderlich. Ohne diese Angabe sagt die App dies und lässt die Priorität unberücksichtigt. Durch die Gewährung der Fähigkeit oder die Ausführung mit erhöhten Rechten wird sie angewendet. Für das Schließen von Anwendungen ist keine Erhöhung erforderlich. Das Löschen des Seitencaches des Betriebssystems erfordert Root und wird nie versucht.
+Previewing a skin	Vorschau eines Skins
+Preview failed	Vorschau fehlgeschlagen
+Profile	Profil
+Publisher	Herausgeber
+Processes	Prozesse
+Profile name	Profilname
+Python found at 	Python gefunden bei
+Pick a package first.	Wählen Sie zunächst ein Paket aus.
+Profiles	Profile
+Put the original back	Legen Sie das Original zurück
+Quit	Aufhören
+RESET	ZURÜCKSETZEN
+RESTORE	WIEDERHERSTELLEN
+RULES	REGELN
+RYXO installs small and grows on request. Each part says what it does, how big it is 	RYXO Lässt sich klein installieren und wächst auf Anfrage. Jedes Teil sagt, was es tut, wie groß es ist
+RYXO installer	RYXO Installationsprogramm
+RESTORE POINTS	WIEDERHERSTELLUNGSPUNKTE
+QUICK INFO	SCHNELLE INFO
+RECENT ACTIVITY	LETZTE AKTIVITÄT
+RYXO overlay	RYXO Überlagerung
+Rated	Bewertet
+RYXO package	RYXO Paket
+Read clipboard now	Jetzt Zwischenablage lesen
+Python was not found on this machine, so the engine cannot start even once the model is here. 	Python wurde auf dieser Maschine nicht gefunden, daher kann die Engine nicht starten, selbst wenn das Modell hier ist.
+Raise the game's process priority (high; above normal at the very least)	Erhöhen Sie die Prozesspriorität des Spiels (hoch; zumindest über dem Normalwert).
+Read from this machine's own counters every few seconds while this page is open. A value the platform does not expose is marked unmeasured rather than estimated.	Lesen Sie alle paar Sekunden von den eigenen Zählern dieser Maschine ab, während diese Seite geöffnet ist. Ein Wert, den die Plattform nicht offenlegt, wird als nicht gemessen und nicht als geschätzt markiert.
+Read from the operating system.	Vom Betriebssystem lesen.
