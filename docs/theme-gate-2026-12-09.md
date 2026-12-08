@@ -95,3 +95,48 @@ and measures, it changes no source.
 
 State of the gate: 50 themes measured (1-14 partly, 15-48 fully), ten failures found, five repaired and re-measured,
 five open. 250 themes not yet rendered.
+
+## Blocks 49-96, and the two root causes the measurements found
+
+Blocks 49-64, 65-80 and 81-96 were rendered and measured with `tools/theme-sweep.py --workers 2 --delay 4`, which
+takes about five seconds per theme; six workers timed out and two is the setting that holds. Sixteen themes per block,
+each block recorded here.
+
+Failures found in 15-96: 32 themes - 11, 18, 19, 21, 24, 35, 37, 43, 44, 48, 49, 60, 61, 62, 64, 65, 66, 69, 70, 71,
+74, 75, 76, 77, 78, 79, 80, 82, 86, 90, 91, 93.
+
+All 32 are repaired and re-measured. The first 27 were the defect already described above: an accent used as caption
+text, lifted on dark themes and darkened on light themes, one theme at a time against the gate's own measurement.
+A catalogue-wide automatic tune was tried first and reverted: it fixed 7 of 12 in one block but regressed a theme that
+had been passing, so accents are tuned per theme and nothing is applied in bulk.
+
+The last five did not yield to accent tuning, and looking at which element actually failed, rather than which one was
+expected to fail, found two defects in the desktop itself:
+
+1. **The clock's dark ink was mid-grey.** `ClockFace` drew dark ink as `background.darker().darker()`. On a near-white
+   background that lands around #9c9d9f, which is 2.5:1 against the background and measured 4.04:1 against theme 86's
+   plate. It is now a 78% step towards black, in both the clock face and the scrim fit that weighs the plate's weight.
+2. **The calendar's first day number was the accent, unconditionally.** On theme 86 that drew a pale blue (163,181,198)
+   on white: 2.08:1 measured, on a box 11x21 pixels. An accent is decoration until it clears the floor as text, so the
+   number is now weighed against the card's own ground and falls back to the card ink when the accent cannot carry it.
+
+| Theme | Worst contrast after repair | Verdict |
+|---|---|---|
+| 70 | 6.60:1 | PASS |
+| 78 | 10.65:1 | PASS |
+| 86 | 7.35:1 | PASS |
+| 91 | 7.20:1 | PASS |
+| 93 | 6.94:1 | PASS |
+| 11 | 6.02:1 | PASS (re-measured after the ink change) |
+| 65 | 7.06:1 | PASS (re-measured after the ink change) |
+
+## What is certified, and what is not
+
+Themes 15-96 were each measured and repaired. The repairs for 49-80 were measured **before** the two root-cause fixes
+above landed, and only 11, 65, 70, 78, 86, 91 and 93 have been re-measured since. The ink change makes light-theme ink
+darker, which can only raise a dark-ink ratio, but "can only" is an argument and not a measurement, so the honest state
+is: **1-14 partly measured, 15-96 repaired, and a re-sweep of 1-96 under the current build is owed before this range is
+called certified.** Themes 97-300 have not been rendered at all.
+
+The gate remains open. Nothing here is a claim about artwork quality, only that the clock, the date and every widget
+label clear 5.5:1 on rendered pixels.
