@@ -179,3 +179,17 @@ that listing rather than an assurance.
 - The optional files are selectable, one by one, and the download button at the end starts the single action.
 - That one action delivers everything selected as a single compressed archive, not one file at a time.
 This replaces the earlier description of that page. The per-platform jar split remains its own job.
+
+## Editions are data, not builds (measured 8 Dec)
+editions.json defines three: Infinity (master, 300 themes, everything), Max (Infinity minus voice assistant, hearing,
+simple reading, Icon Studio, deep Windows themes, strong model; 200 themes), Lite (Max minus Lisa chat, gaming, strong
+reading; theme count not stated). The master-minus-list computation and its test are real.
+
+The build produces two profiles per platform, "lite" and "full", which are JDK module profiles, not editions: the jar,
+themes, skins and backgrounds are identical in both, and full only adds jdk.jshell, jdk.compiler, javafx-media,
+javafx-web and the sdk folder. No packaging script reads editions.json and the app has no edition switch at runtime, so
+both published packages are the complete product under two names.
+
+To make the editions real: enforce them at build time from editions.json, so each package contains only its own parts,
+then build Lite, Max and Infinity per platform. Infinity as the complete offline bundle adds the voice model files
+(about 3.2 GB). Windows packaging needs an unpacked Windows x64 JDK 17 with jmods, which is not on this machine.
