@@ -2711,6 +2711,156 @@ public final class DesktopThemes {
                     .description("""
                     Create a quiet lunar environment featuring a detailed moon surface and distant Earth. Use silver, charcoal, and deep navy. Include a futuristic clock, system monitoring, and a compact information dock.
                     """)
+                    .build(),
+            DesktopThemeSpec.builder(181, "Retro Wave", "الموجة القديمة")
+                    .category(DesktopThemeSpec.Category.OTHER)
+                    .palette("#0B0620", "#170A38", "#FF2D95", "#22D3EE", "#FFF0FB")
+                    .clock(DesktopThemeSpec.ClockStyle.PIXEL_DIGITAL, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.ARCADE_PIXEL)
+                    .layout(DesktopThemeSpec.WidgetLayout.BOTTOM_STRIP)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.MEDIA)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.SPECTRUM_TRACES)
+                    .motion(DesktopThemeSpec.Motion.QUICK)
+                    .scene(DesktopThemeSpec.Scene.GRID_FLOOR, 18101)
+                    .fonts("mono", "mono")
+                    .description("""
+                    Create an 1980s-inspired synthwave desktop with a glowing sunset, grid horizon, and neon mountains. Use magenta, cyan, and deep purple. Include a retro digital clock and media controls.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(182, "VHS Memories", "ذكريات VHS")
+                    .category(DesktopThemeSpec.Category.OTHER)
+                    .palette("#14161A", "#1E2228", "#9FB0A8", "#C98A5B", "#EDEFEA")
+                    .clock(DesktopThemeSpec.ClockStyle.SEGMENTED_ELECTRONIC, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.HEAVY_RECTANGULAR)
+                    .layout(DesktopThemeSpec.WidgetLayout.CORNER_CLUSTER)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.CALENDAR, DesktopThemeSpec.Widget.MEDIA)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.AMBER_WAVE)
+                    .motion(DesktopThemeSpec.Motion.STATIC)
+                    .scene(DesktopThemeSpec.Scene.GLITCH_BANDS, 18202)
+                    .fonts("mono", "sans")
+                    .description("""
+                    Build a nostalgic analog-video desktop with subtle tape textures, scanline-inspired details, and muted colors. Include a clock, calendar, and media widget. Make visual distortion optional.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(183, "Pixel Era", "عصر البكسل")
+                    .category(DesktopThemeSpec.Category.OTHER)
+                    .palette("#0A0A12", "#161626", "#E8E8F0", "#FFD166", "#FFFFFF")
+                    .clock(DesktopThemeSpec.ClockStyle.PIXEL_DIGITAL, "HH:mm:ss")
+                    .dock(DesktopThemeSpec.DockStyle.EDGE_RAIL)
+                    .layout(DesktopThemeSpec.WidgetLayout.GRID_PANELS)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.CALENDAR, DesktopThemeSpec.Widget.TASKS)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.PIXEL_BARS)
+                    .motion(DesktopThemeSpec.Motion.STANDARD)
+                    .scene(DesktopThemeSpec.Scene.PIXEL_ART, 18303)
+                    .fonts("mono", "mono")
+                    .description("""
+                    Design a classic pixel-art desktop with an 8-bit visual language and retro game-inspired elements. Include a pixel clock, calendar, shortcuts, and a compact task panel.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(184, "Analog Dreams", "أحلام تناظرية")
+                    .category(DesktopThemeSpec.Category.OTHER)
+                    .palette("#F2E8D8", "#FFFBF2", "#8A5A34", "#C08A54", "#2E2419")
+                    .clock(DesktopThemeSpec.ClockStyle.ANALOG_SERIF, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.WOODEN_LABELLED)
+                    .layout(DesktopThemeSpec.WidgetLayout.TWO_PANEL)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.CALENDAR)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.WARM_PULSE)
+                    .motion(DesktopThemeSpec.Motion.CALM)
+                    .scene(DesktopThemeSpec.Scene.MINIMAL_HORIZON, 18411)
+                    .fonts("serif", "serif")
+                    .description("""
+                    Create a warm vintage desktop inspired by analog photography and old electronic devices. Use cream, brown, and faded orange. Include a classic clock, calendar, and soft paper-like panels.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(185, "Synthwave Sunset", "غروب السينث ويف")
+                    .category(DesktopThemeSpec.Category.OTHER)
+                    .palette("#160726", "#2A0C42", "#FF6FB5", "#FFA14A", "#FFEAF6")
+                    .clock(DesktopThemeSpec.ClockStyle.BILLBOARD_VERTICAL, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.DOCK_TILTED)
+                    .layout(DesktopThemeSpec.WidgetLayout.ASYMMETRIC)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.MEDIA)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.SOLAR_RAYS)
+                    .motion(DesktopThemeSpec.Motion.STANDARD)
+                    .scene(DesktopThemeSpec.Scene.GEOMETRIC_LINES, 18505)
+                    .fonts("sans", "sans")
+                    .description("""
+                    Build a dramatic retro-futuristic sunset with a glowing sun and geometric landscape. Use purple, pink, and orange. Include a digital clock and a neon shortcut dock.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(186, "Classic Terminal", "الطرفية الكلاسيكية")
+                    .category(DesktopThemeSpec.Category.OTHER)
+                    .palette("#030A05", "#07160C", "#39FF88", "#7BE0A6", "#D8FFE4")
+                    .clock(DesktopThemeSpec.ClockStyle.MONO_MINIMAL, "HH:mm:ss")
+                    .dock(DesktopThemeSpec.DockStyle.NARROW_ELECTRONIC)
+                    .layout(DesktopThemeSpec.WidgetLayout.SIDE_RAIL)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.CPU, DesktopThemeSpec.Widget.RAM, DesktopThemeSpec.Widget.NETWORK, DesktopThemeSpec.Widget.STORAGE)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.TELEMETRY_BARS)
+                    .motion(DesktopThemeSpec.Motion.STATIC)
+                    .scene(DesktopThemeSpec.Scene.TELEMETRY_WALL, 18606)
+                    .fonts("mono", "mono")
+                    .description("""
+                    Design a vintage computer-terminal desktop with dark green backgrounds, monospaced typography, and simple information panels. Display only actual system information, not fake command output.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(187, "Arcade 1985", "أركيد 1985")
+                    .category(DesktopThemeSpec.Category.OTHER)
+                    .palette("#0D0418", "#1B0A2E", "#FFD400", "#FF3CAC", "#FFF7E0")
+                    .clock(DesktopThemeSpec.ClockStyle.GRID_STRICT, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.TRANSIT_STRIP)
+                    .layout(DesktopThemeSpec.WidgetLayout.GRID_PANELS)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.MEDIA, DesktopThemeSpec.Widget.TASKS)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.EQUALIZER_BARS)
+                    .motion(DesktopThemeSpec.Motion.QUICK)
+                    .scene(DesktopThemeSpec.Scene.CITY_NEON_DENSE, 18712)
+                    .fonts("sans", "mono")
+                    .description("""
+                    Create a colorful 1980s arcade environment with cabinet-inspired shapes and retro neon typography. Include clock, media controls, and a pixel-art dock.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(188, "Vintage Office", "المكتب القديم")
+                    .category(DesktopThemeSpec.Category.OTHER)
+                    .palette("#E8DCC4", "#F6EEDC", "#6B5B3E", "#8C6A3F", "#2A241A")
+                    .clock(DesktopThemeSpec.ClockStyle.TRADITIONAL_BOLD, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.WOODEN_COMPACT)
+                    .layout(DesktopThemeSpec.WidgetLayout.DASHBOARD_SPLIT)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.CALENDAR, DesktopThemeSpec.Widget.TASKS)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.THIN_LINE)
+                    .motion(DesktopThemeSpec.Motion.CALM)
+                    .scene(DesktopThemeSpec.Scene.WOOD_INTERIOR, 18808)
+                    .fonts("serif", "sans")
+                    .description("""
+                    Build a nostalgic office desktop inspired by classic paper documents, wooden desks, and old stationery. Use beige, brown, and muted olive. Include calendar, tasks, and a traditional clock.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(189, "Old School Tech", "التقنية القديمة")
+                    .category(DesktopThemeSpec.Category.OTHER)
+                    .palette("#D9D2C2", "#EFE9DB", "#4E5B4A", "#3A3F3A", "#23261F")
+                    .clock(DesktopThemeSpec.ClockStyle.SEGMENTED_INDUSTRIAL, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.TECHNICAL_COMPACT)
+                    .layout(DesktopThemeSpec.WidgetLayout.LEFT_COLUMN)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.CPU, DesktopThemeSpec.Widget.RAM, DesktopThemeSpec.Widget.STORAGE)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.MECHANICAL_BARS)
+                    .motion(DesktopThemeSpec.Motion.STATIC)
+                    .scene(DesktopThemeSpec.Scene.METAL_BRUSHED, 18909)
+                    .fonts("mono", "sans")
+                    .description("""
+                    Design a desktop inspired by classic computers and early electronic devices. Use beige plastic, dark gray, and green display accents. Include a retro clock, system indicators, and shortcuts.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(190, "Cassette Dreams", "أحلام الكاسيت")
+                    .category(DesktopThemeSpec.Category.OTHER)
+                    .palette("#1E1408", "#2E2012", "#E0913A", "#B4611F", "#FBF0DC")
+                    .clock(DesktopThemeSpec.ClockStyle.SUNLIT_TYPO, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.LUXURY_METAL)
+                    .layout(DesktopThemeSpec.WidgetLayout.RING_AROUND_CLOCK)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.MEDIA)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.FLUID_WAVE)
+                    .motion(DesktopThemeSpec.Motion.CALM)
+                    .scene(DesktopThemeSpec.Scene.MINIMAL_PLAIN, 19010)
+                    .fonts("serif", "sans")
+                    .description("""
+                    Create a music-inspired vintage desktop featuring cassette imagery and warm analog textures. Use brown, orange, and muted cream. Include media controls, clock, and music visualization where supported.
+                    """)
                     .build()
     );
 }
