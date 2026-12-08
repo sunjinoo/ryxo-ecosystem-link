@@ -1,56 +1,67 @@
 {
-  "_note": "The three editions, exactly as the owner set them. One list of parts, and an edition is which parts it carries. The installer reads this to decide what a given edition offers; nothing here invents a part that does not exist.",
+  "_note": "The three editions, exactly as the owner set them. One list of parts, and an edition is which parts it carries. Nothing here invents a part that does not exist.",
   "editions": [
     {
       "id": "lite",
       "name": "Lite",
-      "summary": "The light things and the skins, with a simple voice that reads text aloud. No chat and no assistant of any kind.",
+      "summary": "Skins, themes, languages and extras, with a simple voice that reads text aloud. No chat and no assistant of any kind.",
       "voice": {
         "kind": "reading",
         "quality": "simple",
         "note": "Reads written text aloud. It is a reading voice, not an assistant: it does not answer, chat or listen for a wake word."
       },
+      "assistant": false,
+      "engine": { "tier": "medium", "note": "The engine the build ships with today." },
       "includes": ["skins", "themes", "languages", "other", "voice-reading-simple"],
-      "excludes": ["lisa-chat", "lisa-voice", "gaming", "model-large"],
+      "excludes": ["lisa-chat", "lisa-voice", "gaming", "model-strong"],
       "excluded_reasons": {
         "lisa-chat": "chat starts at Max; Lite has no chat interface",
-        "lisa-voice": "the assistant voice is not in Lite; Lite carries only the simple reading voice",
+        "lisa-voice": "the voice assistant is Infinity only",
         "gaming": "gaming starts at Max",
-        "model-large": "the large model belongs to Infinity and is optional elsewhere"
+        "model-strong": "the stronger engine belongs to Infinity"
       }
     },
     {
       "id": "max",
       "name": "Max",
-      "summary": "Chat and gaming, with the strong reading voice.",
+      "summary": "Everything Lite has, plus chat and gaming, with the strong reading voice and no voice assistant.",
       "voice": {
         "kind": "reading",
         "quality": "strong",
         "note": "The strong reading voice. NAMAA remains the shipped Egyptian voice for reading."
       },
+      "assistant": false,
+      "engine": { "tier": "medium", "note": "Max stays on the medium engine: the 0.5B the build ships with today." },
       "includes": ["skins", "themes", "languages", "other", "lisa-chat", "gaming", "voice-reading-strong"],
-      "excludes": ["model-large"],
+      "excludes": ["lisa-voice", "model-strong"],
       "excluded_reasons": {
-        "model-large": "the large model belongs to Infinity; a Max user can add it as an optional download"
+        "lisa-voice": "the voice assistant is Infinity only: Max has the strong reading voice but no assistant",
+        "model-strong": "the stronger engine belongs to Infinity"
       }
     },
     {
       "id": "infinity",
       "name": "Infinity",
-      "summary": "Everything, including the large model.",
+      "summary": "Everything, including the voice assistant and the stronger engine.",
       "voice": {
         "kind": "reading",
         "quality": "strong",
-        "note": "The strong reading voice, as on Max."
+        "note": "The strong reading voice, as on Max, plus the assistant."
       },
-      "includes": ["skins", "themes", "languages", "other", "lisa-chat", "lisa-voice", "gaming", "voice-reading-strong", "model-large"],
+      "assistant": true,
+      "engine": {
+        "tier": "strong-optional",
+        "note": "The stronger engine is Infinity's option, selectable. The medium engine is still valid in Infinity, so no particular larger model is a requirement."
+      },
+      "includes": ["skins", "themes", "languages", "other", "lisa-chat", "lisa-voice", "gaming", "voice-reading-strong", "model-strong"],
       "excludes": [],
       "excluded_reasons": {}
     }
   ],
   "rules": {
+    "max_vs_infinity": "The difference is exactly two things: the voice assistant and the engine. Max has the strong reading voice and no assistant; Infinity is the only edition with an assistant.",
+    "engine": "The stronger engine is an option inside Infinity, never a requirement: Infinity also runs on the medium engine.",
     "themes": "The whole themes package downloads at once, all 300 in one file. The per-part choice happens inside it at install time: the app edges alone, the desktop alone, or the whole theme.",
-    "large_model": "Optional everywhere, included in Infinity. It is never a requirement for the base experience.",
     "chat": "Chat exists in Max and Infinity only. Lite has neither the assistant nor the chat interface."
   }
 }
