@@ -36,14 +36,20 @@ public final class Assistant {
     public static final class Reply {
         public final String text;
         public final boolean fromModel;
+        public final String source;      // "local model" when this machine answered, null otherwise
         public final String suggestedTheme; // nullable
         public final String error;         // nullable, human readable
 
         Reply(String text, boolean fromModel, String suggestedTheme, String error) {
+            this(text, fromModel, suggestedTheme, error, null);
+        }
+
+        Reply(String text, boolean fromModel, String suggestedTheme, String error, String source) {
             this.text = text;
             this.fromModel = fromModel;
             this.suggestedTheme = suggestedTheme;
             this.error = error;
+            this.source = source;
         }
     }
 
@@ -55,12 +61,14 @@ public final class Assistant {
     }
 
     private final Settings settings;
+    private final com.dsx.ai.llm.LocalLlm localModel;
     private final Path keyFile;
     private final HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(15)).build();
 
     public Assistant(Settings settings) {
         this.settings = settings;
         this.keyFile = AppPaths.root().resolve("ai.key");
+        this.localModel = new com.dsx.ai.llm.LocalLlm(settings);
     }
 
     public String endpoint() {
@@ -118,7 +126,22 @@ public final class Assistant {
 
     /** Blocking. Call from a worker thread, never from the JavaFX thread. */
     public Reply ask(String userText, List<Turn> history) {
-        if (!configured()) return Preset.answer(userText, this);
+        String localWhy = localModel.readiness();
+        if (localWhy.isEmpty()) {
+            StringBuilder prompt = new StringBuilder();
+            for (Turn t : history.subList(Math.max(0, history.size() - 6), history.size())) {
+                prompt.append(t.role).append(": ").append(t.text).append('\n');
+            }
+            prompt.append("user: ").append(userText).append("\nassistant:");
+            com.dsx.ai.llm.LocalLlm.Answer a = localModel.generate(prompt.toString(), 160);
+            if (a.ok) return new Reply(a.text, true, null, null, "local model");
+            Log.warn("local model did not answer: " + a.error);
+            return new Reply(null, false, null, "Local model: " + a.error);
+        }
+        if (!configured()) {
+            Reply r = Preset.answer(userText, this);
+            return r;
+        }
         try {
             return callModel(userText, history);
         } catch (Exception e) {
