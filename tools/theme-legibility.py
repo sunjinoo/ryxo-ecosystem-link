@@ -6,8 +6,8 @@ the pixels. Then:
 
     tools/theme-legibility.py render.png rects.json [--min 3.0]
 
-For each rectangle it reports the WCAG contrast ratio between the ink and the ground it actually sits on: the 90th
-and 10th percentile relative luminance inside the box. A theme whose clock reads below the threshold is unfinished,
+For each rectangle it reports the WCAG contrast ratio between the ink and the ground it actually sits on: the ink is
+the median of the extreme luminance cluster in the box and the ground is the box's median. A theme whose clock reads below the threshold is unfinished,
 whatever its artwork looks like. The measurement is of rendered pixels, so a scrim, a different ink or moved artwork
 all count, and a declared colour in the spec does not.
 """
@@ -32,6 +32,29 @@ def percentile(values, q):
     ordered = sorted(values)
     i = min(len(ordered) - 1, max(0, int(round(q * (len(ordered) - 1)))))
     return ordered[i]
+
+
+def ink_estimate(values, ground):
+    """The tone the glyphs are actually drawn in, and which side of the ground it sits on.
+
+    A percentile of the whole box measures how much of the box the ink covers, not what colour it is. Theme 284's
+    analogue face draws thin strokes over half a percent of its box, so its 98th percentile was antialiasing
+    mid-grey and the theme measured 4.51:1 while its strokes sat at 0.90 luminance on a 0.01 ground, which is 15:1
+    by eye and by the pixels. So the ink is the median of the extreme cluster, taken from whichever side of the
+    ground is further away, and the cluster is kept wide enough to hold a stroke's core rather than one hot pixel.
+    """
+    ordered = sorted(values)
+    n = len(ordered)
+    if n == 0:
+        return ground, "none"
+    k = min(n, max(12, int(round(0.005 * n))))
+    dark = ordered[:k]
+    bright = ordered[n - k:]
+    dark_ink = dark[len(dark) // 2]
+    bright_ink = bright[len(bright) // 2]
+    if contrast(bright_ink, ground) >= contrast(dark_ink, ground):
+        return bright_ink, "light"
+    return dark_ink, "dark"
 
 
 def contrast(a, b):
@@ -75,35 +98,35 @@ def main():
             # ink is the brightest two percent of the box, ground is its median: an analogue face draws thin
             # strokes, so a 90th-percentile reading would call a legible ring illegible, while a digital face whose
             # digits match its ground still measures near 1:1 because nothing in the box stands out from it.
-            ink = percentile(values, 0.98)
             ground = percentile(values, 0.50)
+            ink, side = ink_estimate(values, ground)
             ratio = contrast(ink, ground)
             if box["class"] == "desktop-experience":
                 pane = box
                 continue
             if box["class"].rstrip("s") == "desktop-widget" or box["class"].startswith("desktop-widgets"):
                 continue  # a container's own box is mostly the ground behind it; its labels are what is measured
-            rows.append((ratio, box["class"], (x, y, x2 - x, y2 - y)))
+            rows.append((ratio, box["class"], (x, y, x2 - x, y2 - y), side))
 
     # A theme's artwork strip is reserved: a widget label inside it is the same defect as a label outside the pane.
     if reserved and viewport and pane:
         fy0, fh = viewport[1], viewport[3]
         band_top = pane["y"] + ((reserved[0] - fy0) / fh) * pane["h"]
         band_bottom = pane["y"] + ((reserved[1] - fy0) / fh) * pane["h"]
-        for ratio, cls, rect in list(rows):
+        for ratio, cls, rect, side in list(rows):
             if rect[0] < pane["x"] - 1 or rect[0] + rect[2] > pane["x"] + pane["w"] + 1:
-                rows.append((0.0, "outside the pane: " + cls, rect))
+                rows.append((0.0, "outside the pane: " + cls, rect, side))
             elif band_top <= rect[1] + rect[3] / 2 <= band_bottom:
-                rows.append((0.0, "inside the artwork strip: " + cls, rect))
+                rows.append((0.0, "inside the artwork strip: " + cls, rect, side))
 
     if not rows:
         print("no clock, date or widget rectangles were recorded for this render")
         return 1
     rows.sort()
     worst = rows[0][0]
-    for ratio, cls, rect in rows:
+    for ratio, cls, rect, side in rows:
         flag = "FAIL" if ratio < minimum else "ok  "
-        print(f"{flag} {ratio:5.2f}:1  {cls:34s} at {rect[0]},{rect[1]} {rect[2]}x{rect[3]}")
+        print(f"{flag} {ratio:5.2f}:1  {cls:34s} at {rect[0]},{rect[1]} {rect[2]}x{rect[3]}  {side} ink")
     print(f"\nworst contrast {worst:.2f}:1 against a floor of {minimum:.1f}:1 "
           f"({'PASSES' if worst >= minimum else 'FAILS'})")
     return 0 if worst >= minimum else 1

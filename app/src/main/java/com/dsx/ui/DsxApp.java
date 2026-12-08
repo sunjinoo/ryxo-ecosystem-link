@@ -33,9 +33,20 @@ public final class DsxApp extends Application {
     private int windowWidth = 1420, windowHeight = 900;
     private boolean exitAfterSnapshot;
     private boolean startHidden;
+    private String sweepDir;
+    private int sweepFrom = 1, sweepTo = 0;
+    private double sweepDelay = 0.9;
     private final TrayService tray = new TrayService();
 
-    public static void main(String[] args) { launch(args); }
+    public static void main(String[] args) {
+        // --data has to be read before anything opens the data directory: AppPaths caches its root on first use, and
+        // init() asks for the log folder, so parsing the arguments inside start() was too late and --data was
+        // silently ignored, which is also why a capture session kept reading the profile of every earlier session.
+        for (String a : args) {
+            if (a.startsWith("--data=")) System.setProperty("dsx.home", a.substring(7));
+        }
+        launch(args);
+    }
 
     public static String version() { return VERSION; }
     public static String build() { return BUILD; }
@@ -78,6 +89,10 @@ public final class DsxApp extends Application {
                 windowWidth = Integer.parseInt(wh[0].trim());
                 windowHeight = Integer.parseInt(wh[1].trim());
             }
+            if (a.startsWith("--sweep-dir=")) sweepDir = a.substring(12);
+            if (a.startsWith("--sweep-from=")) sweepFrom = Integer.parseInt(a.substring(13));
+            if (a.startsWith("--sweep-to=")) sweepTo = Integer.parseInt(a.substring(11));
+            if (a.startsWith("--sweep-delay=")) sweepDelay = Double.parseDouble(a.substring(14));
             if (a.equals("--exit-after-snapshot")) exitAfterSnapshot = true;
             if (a.equals("--tray")) startHidden = true;
         }
@@ -252,6 +267,7 @@ public final class DsxApp extends Application {
             }
         });
         maybeSnapshot(scene);
+        maybeSweep(scene);
     }
 
     private com.dsx.core.PlaybackWatcher playback;
@@ -297,6 +313,12 @@ public final class DsxApp extends Application {
 
     /** Tray presence plus close-to-tray. If the desktop has no tray host the window keeps its normal close. */
     private void wireTray(Stage stage, Scene scene) {
+        // A capture session runs headless, where there is no notification area to install into; the warning it would
+        // raise describes the capture machine, not the product, so the capture does not attempt it.
+        if (snapshotPath != null) {
+            Log.info("capture session: no tray is installed");
+            return;
+        }
         boolean wanted = ctx.settings.getBool("ui.closeToTray", true);
         if (!wanted) {
             Log.info("close to tray is off in settings");
@@ -439,14 +461,21 @@ public final class DsxApp extends Application {
     }
 
     private void shutdown() {
+        // The clean exit is recorded first, before anything is torn down: it used to be written after the widgets were
+        // closed, so a widget that threw on the way out left the flag false and the next start told the user their
+        // previous session had ended unexpectedly and put the app in safe mode. A teardown fault is not a crash.
+        try {
+            ctx.settings.set("app.cleanExit", true);
+            ctx.settings.save();
+            Log.info("clean exit recorded");
+        } catch (Exception e) {
+            Log.error("could not record the clean exit", e);
+        }
         try {
             Log.info("shutting down");
             ctx.metrics.stop();
             ctx.widgets.closeAll();
             if (tray != null) tray.remove();
-            ctx.settings.set("app.cleanExit", true);
-            ctx.settings.save();
-            Log.info("clean exit recorded");
         } catch (Exception e) {
             Log.error("shutdown problem", e);
         }
@@ -454,6 +483,99 @@ public final class DsxApp extends Application {
 
     @Override
     public void stop() { shutdown(); }
+    /**
+     * Writes the scene rectangles the legibility checker measures: the desktop pane, the clock, the date and every
+     * widget label, with the class names the checker reads.
+     */
+    private static void writeRects(javafx.scene.Node root, String path, boolean append) {
+        java.util.ArrayDeque<javafx.scene.Node> q = new java.util.ArrayDeque<>();
+        q.add(root);
+        try (java.io.FileWriter fw = new java.io.FileWriter(path, append)) {
+            while (!q.isEmpty()) {
+                javafx.scene.Node n = q.poll();
+                String cls = String.join(".", n.getStyleClass());
+                if (cls.contains("desktop-experience") || cls.contains("desktop-clock")
+                        || cls.contains("widget") || cls.contains("desktop-date") || cls.contains("clock")) {
+                    javafx.geometry.Bounds b = n.localToScene(n.getLayoutBounds());
+                    fw.write("{\"class\":\"" + cls + "\",\"x\":" + Math.round(b.getMinX())
+                            + ",\"y\":" + Math.round(b.getMinY()) + ",\"w\":" + Math.round(b.getWidth())
+                            + ",\"h\":" + Math.round(b.getHeight()) + "}\n");
+                }
+                if (n instanceof javafx.scene.Parent p) for (javafx.scene.Node c : p.getChildrenUnmodifiable()) q.add(c);
+            }
+        } catch (Exception ignored) { }
+    }
+
+    /** The desktop experience node, wherever the shell put it. */
+    private static com.dsx.desktop.DesktopExperience findExperience(javafx.scene.Node n) {
+        if (n instanceof com.dsx.desktop.DesktopExperience e) return e;
+        if (n instanceof javafx.scene.Parent p) {
+            for (javafx.scene.Node c : p.getChildrenUnmodifiable()) {
+                com.dsx.desktop.DesktopExperience found = findExperience(c);
+                if (found != null) return found;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Renders a range of desktop themes in one run. The gate over the whole catalogue needs 275 renders, and a fresh
+     * JVM and window per theme cost more than the render itself; the theme is switched through the same setTheme the
+     * picker calls, so the desktop measured here is the one a user gets. Each theme writes its PNG and its rectangles,
+     * and a SWEEP line names the theme so a log with many renders can still be read per theme.
+     */
+    private void maybeSweep(Scene scene) {
+        if (sweepDir == null || sweepTo < sweepFrom) return;
+        com.dsx.desktop.DesktopExperience experience = findExperience(scene.getRoot());
+        if (experience == null) {
+            Log.error("sweep: no desktop experience was found in the scene");
+            if (exitAfterSnapshot) { shutdown(); Platform.exit(); }
+            return;
+        }
+        java.util.List<com.dsx.desktop.DesktopThemeSpec> run = new java.util.ArrayList<>();
+        for (com.dsx.desktop.DesktopThemeSpec t : com.dsx.desktop.DesktopThemes.ALL) {
+            if (t.number >= sweepFrom && t.number <= sweepTo) run.add(t);
+        }
+        Log.info("sweep of " + run.size() + " themes into " + sweepDir);
+        final int[] at = {0};
+        final Runnable[] step = new Runnable[1];
+        step[0] = () -> {
+            if (at[0] >= run.size()) {
+                System.out.println("SWEEP done " + run.size());
+                shutdown();
+                Platform.exit();
+                return;
+            }
+            com.dsx.desktop.DesktopThemeSpec spec = run.get(at[0]);
+            experience.setTheme(spec);
+            PauseTransition wait = new PauseTransition(Duration.seconds(sweepDelay));
+            wait.setOnFinished(e -> {
+                try {
+                    scene.getRoot().applyCss();
+                    scene.getRoot().layout();
+                    javafx.scene.SnapshotParameters params = new javafx.scene.SnapshotParameters();
+                    params.setFill(javafx.scene.paint.Color.TRANSPARENT);
+                    WritableImage img = new WritableImage((int) Math.round(windowWidth * snapshotScale),
+                            (int) Math.round(windowHeight * snapshotScale));
+                    Path png = Paths.get(sweepDir, "render-" + spec.number + ".png");
+                    Files.createDirectories(png.getParent());
+                    Path rectPath = Paths.get(sweepDir, "rects-" + spec.number + ".json");
+                    Files.deleteIfExists(rectPath);
+                    writeRects(scene.getRoot(), rectPath.toString(), false);
+                    scene.getRoot().snapshot(params, img);
+                    writePng(img, png);
+                    System.out.println("SWEEP " + spec.number + " " + png.toAbsolutePath());
+                } catch (Exception ex) {
+                    Log.error("sweep failed for theme " + spec.number, ex);
+                }
+                at[0]++;
+                Platform.runLater(step[0]);
+            });
+            wait.play();
+        };
+        Platform.runLater(step[0]);
+    }
+
     /**
      * Temporary diagnostic: prints every node that paints wallpaper or desktop content, with its scene bounds
      * and whether it is clipped. Used to find what draws a theme's artwork outside the desktop pane.
@@ -471,14 +593,7 @@ public final class DsxApp extends Application {
             boolean outside = b.getMaxY() > win.getMaxY() + 0.5 || b.getMaxX() > win.getMaxX() + 0.5
                     || b.getMinY() < win.getMinY() - 0.5 || b.getMinX() < win.getMinX() - 0.5;
             String rects = System.getProperty("dsx.debug.rects");
-            if (rects != null && (cls.contains("desktop-experience") || cls.contains("desktop-clock")
-                    || cls.contains("widget") || cls.contains("desktop-date") || cls.contains("clock"))) {
-                try (java.io.FileWriter fw = new java.io.FileWriter(rects, true)) {
-                    fw.write("{\"class\":\"" + cls + "\",\"x\":" + Math.round(b.getMinX())
-                            + ",\"y\":" + Math.round(b.getMinY()) + ",\"w\":" + Math.round(b.getWidth())
-                            + ",\"h\":" + Math.round(b.getHeight()) + "}\n");
-                } catch (Exception ignored) { }
-            }
+            if (rects != null) writeRects(root, rects, true);
             if (interest || outside) {
                 System.out.println("BOUNDS " + n.getClass().getSimpleName() + " [" + cls + "] " + b
                         + " clip=" + (n.getClip() != null ? n.getClip().getClass().getSimpleName() + n.getClip().getLayoutBounds() : "none")
