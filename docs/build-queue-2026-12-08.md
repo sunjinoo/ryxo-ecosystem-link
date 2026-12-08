@@ -119,3 +119,20 @@ The page also claimed "Seventeen widget types" with chips for GPU, temperature, 
 quick info. `WidgetKind` carries nine, seven of which read a real source, so the claim and the chips now say that.
 
 Verified live: all four images return 200 and both language versions of the page reference only those four.
+
+## Right-click menu on a desktop widget (spec 6, in progress)
+
+Each widget window now carries a right-click menu: Close, Pin on top, and Pass clicks through. Pin and pass-through
+are saved per widget with the rest of its state, so a widget comes back the way it was left.
+
+Pass-through is the one widget behaviour the toolkit does not offer, so it goes to the platform: on Windows
+`ClickThrough` sets WS_EX_TRANSPARENT and WS_EX_LAYERED on the window and reads the style back to confirm. On Linux
+and macOS this build cannot set it, so the menu item is disabled and says why rather than doing nothing when clicked.
+
+`WidgetMenu` holds the rules away from the window and a test checks them: a refusal leaves the widget taking the
+mouse, an applied change is recorded, close keeps the widget in the studio with its state, and both new fields
+survive a save and reload.
+
+Status: rules TESTED HERE. The Windows call is IMPLEMENTED NOT VERIFIED (no Windows machine here). The menu itself has
+not been opened and clicked in a running window yet, so it is not visually verified. Spec 7 - a pass-through widget's
+settings staying reachable inside the app - is not written yet.

@@ -187,7 +187,7 @@ public final class WidgetHost {
         }
         Stage s = new Stage(StageStyle.TRANSPARENT);
         s.initOwner(null);
-        s.setAlwaysOnTop(true);
+        s.setAlwaysOnTop(w.pinned);
         s.setTitle("Ryxo " + w.kind.label);
 
         VBox box = new VBox(4);
@@ -249,6 +249,31 @@ public final class WidgetHost {
             ensureMediaWorker();
             applyMedia(ctx.media.snapshot());
         }
+
+        // Right-click: close, pin, pass clicks through. The menu is attached to the widget's own surface, so a
+        // pass-through widget is the only case where it cannot be reached from the widget - the studio covers that.
+        javafx.scene.control.ContextMenu menu = new javafx.scene.control.ContextMenu();
+        javafx.scene.control.MenuItem close = new javafx.scene.control.MenuItem("Close");
+        close.setOnAction(e -> { WidgetMenu.close(w); save(); openAll(); });
+        javafx.scene.control.CheckMenuItem pin = new javafx.scene.control.CheckMenuItem("Pin on top");
+        pin.setSelected(w.pinned);
+        pin.setOnAction(e -> { WidgetMenu.setPinned(w, pin.isSelected()); s.setAlwaysOnTop(w.pinned); save(); });
+        javafx.scene.control.CheckMenuItem through = new javafx.scene.control.CheckMenuItem("Pass clicks through");
+        through.setSelected(w.passThrough);
+        if (!com.dsx.desktop.ClickThrough.supported()) {
+            through.setDisable(true);
+            through.setText("Pass clicks through - " + com.dsx.desktop.ClickThrough.why());
+        }
+        through.setOnAction(e -> {
+            boolean applied = com.dsx.desktop.ClickThrough.apply(s.getTitle(), through.isSelected());
+            String said = WidgetMenu.setPassThrough(w, through.isSelected(), applied,
+                    com.dsx.desktop.ClickThrough.why());
+            through.setSelected(w.passThrough);
+            save();
+            ctx.notifications.info(w.kind.label, said);
+        });
+        menu.getItems().addAll(close, pin, through);
+        box.setOnContextMenuRequested(e -> menu.show(box, e.getScreenX(), e.getScreenY()));
 
         final double[] drag = new double[2];
         box.setOnMousePressed(e -> { drag[0] = e.getSceneX(); drag[1] = e.getSceneY(); });

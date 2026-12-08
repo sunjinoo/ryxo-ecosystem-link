@@ -11,6 +11,10 @@ public final class Widget {
     public WidgetKind kind;
     public double x = 120, y = 120, w = 240, h = 140;
     public boolean visible = true;
+    /** Pinned means the widget stays above other windows; unpinned lets it fall behind them. */
+    public boolean pinned = true;
+    /** Pass-through means the window ignores the mouse so clicks reach the desktop underneath it. */
+    public boolean passThrough = false;
     public String text = "";
 
     public Map<String, Object> toMap() {
@@ -19,6 +23,8 @@ public final class Widget {
         m.put("kind", kind.name());
         m.put("x", x); m.put("y", y); m.put("w", w); m.put("h", h);
         m.put("visible", visible);
+        m.put("pinned", pinned);
+        m.put("passThrough", passThrough);
         m.put("text", text);
         return m;
     }
@@ -30,6 +36,8 @@ public final class Widget {
         w.x = Json.dbl(m, "x", w.x); w.y = Json.dbl(m, "y", w.y);
         w.w = Json.dbl(m, "w", w.w); w.h = Json.dbl(m, "h", w.h);
         w.visible = Json.bool(m, "visible", true);
+        w.pinned = Json.bool(m, "pinned", true);
+        w.passThrough = Json.bool(m, "passThrough", false);
         w.text = Json.str(m, "text", "");
         return w;
     }
