@@ -24,6 +24,11 @@ public final class OverlayShot {
         Settings settings = new Settings(dir.resolve("settings.json"));
         settings.load();
         String out = args.length > 0 ? args[0] : "/tmp/overlay.png";
+        String rows = args.length > 1 ? args[1] : com.dsx.overlay.MonitorOverlay.DEFAULT_ROWS;
+        double scale = args.length > 2 ? Double.parseDouble(args[2]) : 1.0;
+        settings.set("overlay.rows", rows);
+        settings.set("overlay.scale", scale);
+        settings.set("overlay.locked", false);
         CountDownLatch done = new CountDownLatch(1);
         Platform.startup(() -> {
             try {

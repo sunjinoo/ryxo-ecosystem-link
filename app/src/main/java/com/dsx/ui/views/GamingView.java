@@ -99,7 +99,7 @@ public final class GamingView implements View {
         sub.getStyleClass().add("section-sub");
         sub.setWrapText(true);
         titles.getChildren().addAll(t, sub);
-        content.getChildren().addAll(titles, statusCard(), libraryCard(), monitorCard(), sensorsCard(), windowsCard(), aggressiveCard(), restoreCard(), profileCard(), appsCard(), limitsCard());
+        content.getChildren().addAll(titles, statusCard(), libraryCard(), monitorCard(), sensorsCard(), overlayCard(), windowsCard(), aggressiveCard(), restoreCard(), profileCard(), appsCard(), limitsCard());
     }
 
     private Card statusCard() {
@@ -453,6 +453,79 @@ public final class GamingView implements View {
         actions.setAlignment(Pos.CENTER_LEFT);
         box.getChildren().addAll(title, path, actions, profileBox);
         return box;
+    }
+
+    /** What the strip shows, how big it is and how solid: settings, not constants. */
+    private Card overlayCard() {
+        Card c = new Card(T.t("ON-SCREEN OVERLAY")).withAccentBar();
+        Label note = new Label(T.t("The strip floats over windowed and borderless games. An exclusive-fullscreen game "
+                + "owns the display, and no ordinary window can appear over it. Locked means it is click-through: the "
+                + "game receives every click and the strip cannot be moved by accident."));
+        note.getStyleClass().add("metric-note");
+        note.setWrapText(true);
+        note.setMaxWidth(700);
+
+        VBox rows = new VBox(6);
+        List<String> chosen = new ArrayList<>();
+        for (com.dsx.overlay.MonitorOverlay.Row r : com.dsx.overlay.MonitorOverlay.ROWS) {
+            CheckBox cb = new CheckBox(r.label);
+            cb.setSelected(ctx.overlay.chosenRows().stream().anyMatch(x -> x.id.equals(r.id)));
+            cb.selectedProperty().addListener((o, was, is) -> {
+                List<String> ids = new ArrayList<>();
+                for (com.dsx.overlay.MonitorOverlay.Row x : com.dsx.overlay.MonitorOverlay.ROWS) {
+                    if (x.id.equals(r.id) ? is : ctx.overlay.chosenRows().stream().anyMatch(y -> y.id.equals(x.id))) {
+                        ids.add(x.id);
+                    }
+                }
+                if (ids.isEmpty()) {
+                    cb.setSelected(true);
+                    return;
+                }
+                ctx.overlay.setRows(ids);
+                restartOverlay();
+            });
+            rows.getChildren().add(cb);
+        }
+
+        Label sizeLabel = new Label(T.fmt("Text size: {0}x", String.format(java.util.Locale.ROOT, "%.1f", ctx.overlay.scale())));
+        sizeLabel.getStyleClass().add("metric-note");
+        Slider size = new Slider(0.7, 2.0, ctx.overlay.scale());
+        size.setMajorTickUnit(0.3);
+        size.valueProperty().addListener((o, was, is) -> {
+            ctx.overlay.setScale(is.doubleValue());
+            sizeLabel.setText(T.fmt("Text size: {0}x", String.format(java.util.Locale.ROOT, "%.1f", is.doubleValue())));
+            restartOverlay();
+        });
+
+        Label opacityLabel = new Label(T.fmt("Transparency: {0}% opaque", Math.round(ctx.overlay.opacity() * 100)));
+        opacityLabel.getStyleClass().add("metric-note");
+        Slider opacity = new Slider(0.25, 1.0, ctx.overlay.opacity());
+        opacity.valueProperty().addListener((o, was, is) -> {
+            ctx.overlay.setOpacity(is.doubleValue());
+            opacityLabel.setText(T.fmt("Transparency: {0}% opaque", Math.round(is.doubleValue() * 100)));
+        });
+
+        CheckBox locked = new CheckBox(T.t("Locked: clicks pass through to the game"));
+        locked.setSelected(ctx.overlay.locked());
+        locked.selectedProperty().addListener((o, was, is) -> {
+            ctx.overlay.setLocked(is);
+            if (!is) ctx.notifications.info(T.t("Overlay unlocked"),
+                    T.t("Drag it where you want it, then lock it again so clicks reach the game."));
+        });
+
+        Button reset = new Button(T.t("Put it back in the corner"));
+        reset.getStyleClass().add("ghost-button");
+        reset.setOnAction(e -> ctx.overlay.resetPosition());
+
+        c.setBody(new VBox(10, note, rows, sizeLabel, size, opacityLabel, opacity, locked, reset));
+        return c;
+    }
+
+    /** The strip reads its settings when it opens, so a change redraws it rather than waiting for the next game. */
+    private void restartOverlay() {
+        if (!ctx.overlay.visible()) return;
+        ctx.overlay.hide();
+        ctx.overlay.show(shell.stage(), sensors);
     }
 
     private Card sensorsCard() {
