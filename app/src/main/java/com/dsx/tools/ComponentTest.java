@@ -38,7 +38,8 @@ public final class ComponentTest {
                 ComponentCatalogue.byId("core-app").bytes == 15763097L);
         failures += check("nothing is left out: the assistant's hearing and language model appear as pending",
                 all.stream().anyMatch(c -> c.id.equals("lisa-asr") && c.readiness == Component.Readiness.PENDING)
-                        && all.stream().anyMatch(c -> c.id.equals("lisa-llm") && c.readiness == Component.Readiness.PENDING));
+                        && all.stream().anyMatch(c -> c.id.equals("lisa-llm") && c.readiness == Component.Readiness.READY
+                                && c.bytes == 522186592L && !c.sha256.isEmpty()));
 
         // ---- the wizard's arithmetic
         ComponentSelection sel = ComponentSelection.defaults();

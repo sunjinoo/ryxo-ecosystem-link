@@ -47,13 +47,14 @@ public final class ComponentCatalogue {
                         + "speaker rights are not documented, and the runtime pulls in a GPL package that RYXO must not redistribute.",
                 8192, 4900, false));
 
-        out.add(new Component("lisa-llm", Component.Group.LISA, "Lisa's language model",
-                "Answers questions offline instead of the preset rules.",
-                0L, false, "not chosen yet", "", "", "", false,
-                Component.Readiness.PENDING, List.of("core-app"),
-                "No model has been selected for this yet, so no size and no licence are claimed. It appears here so it "
-                        + "is visibly not installed rather than silently missing.",
-                0, 0, false));
+        out.add(new Component("lisa-llm", Component.Group.LISA, "AI engine - small, about 500 MB",
+                "Answers on this machine with no key and no internet once installed.",
+                522186592L, true, "Apache-2.0", "https://www.apache.org/licenses/LICENSE-2.0",
+                "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF/resolve/main/qwen2.5-0.5b-instruct-q5_k_m.gguf",
+                "041474553fcabfc2a2d67903f9d2c2e50bd92528e670da4f33b5d0ce6e59fd55", false,
+                Component.Readiness.READY, List.of("core-app"),
+                "Size and SHA-256 are the Hub's published values for this file; the download is checked against them.",
+                1024, 800, false));
 
         out.add(new Component("lisa-asr", Component.Group.LISA, "Lisa's hearing",
                 "Turns your speech into text on this machine. Separate from the voice engine and left untouched by it.",
@@ -61,6 +62,26 @@ public final class ComponentCatalogue {
                 Component.Readiness.PENDING, List.of("core-app"),
                 "Not packaged yet. The speech-recognition engine stays independent of the voice engine by design.",
                 0, 0, false));
+
+
+        // The two larger engines. Sizes and checksums are the publisher's own file metadata.
+        out.add(new Component("ai-engine-medium", Component.Group.LISA, "AI engine - medium, about 1.4 GB",
+                "The same local answers with more room to think. Still no key and no internet once installed.",
+                1464178720L, true, "Apache-2.0", "https://www.apache.org/licenses/LICENSE-2.0",
+                "https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/resolve/main/qwen2.5-1.5b-instruct-q6_k.gguf",
+                "e16d94f3b1eb243f6f6be9eee51090ef5dfd741324394fd5b6e0e425c33df5c7", false,
+                Component.Readiness.READY, List.of("core-app"),
+                "Size and SHA-256 are the Hub's published values for this file; the download is checked against them.",
+                2048, 1600, false));
+
+        out.add(new Component("ai-engine-large", Component.Group.LISA, "AI engine - large, about 8 GB",
+                "The engine that covers everything the other two do and more, for a machine that can hold it.",
+                8098525408L, true, "Apache-2.0", "https://www.apache.org/licenses/LICENSE-2.0",
+                "https://huggingface.co/Qwen/Qwen2.5-7B-Instruct-GGUF",
+                "", false, Component.Readiness.PENDING, List.of("core-app"),
+                "The publisher serves this one as three files, each with its own SHA-256, listed in docs/AI-ENGINES.md. "
+                        + "Downloading and verifying a set of files is not wired yet, so it is listed as pending rather than offered.",
+                8192, 9000, false));
 
         return out;
     }

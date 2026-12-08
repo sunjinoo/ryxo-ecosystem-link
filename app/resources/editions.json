@@ -5,7 +5,9 @@
     "themes": "themes-pack",
     "lisa-chat": "lisa-llm",
     "voice-reading-strong": "lisa-voice-namaa",
-    "lisa-hearing": "lisa-asr"
+    "lisa-hearing": "lisa-asr",
+    "model-strong": "ai-engine-medium",
+    "model-largest": "ai-engine-large"
   },
   "editions": [
     {
@@ -23,15 +25,32 @@
       ],
       "limit": "The stronger engine is an optional download, so the shipped build runs on the medium engine until it is fetched.",
       "includes": [
-        "core-app", "core-runtime", "skins", "themes", "languages", "other",
-        "lisa-chat", "voice-assistant", "lisa-hearing",
-        "gaming", "voice-reading-simple", "voice-reading-strong",
-        "icon-studio", "deep-windows-themes", "model-strong"
+        "core-app",
+        "core-runtime",
+        "skins",
+        "themes",
+        "languages",
+        "other",
+        "lisa-chat",
+        "voice-assistant",
+        "lisa-hearing",
+        "gaming",
+        "voice-reading-simple",
+        "voice-reading-strong",
+        "icon-studio",
+        "deep-windows-themes",
+        "model-strong",
+        "model-largest"
       ],
       "removes": [],
       "reasons": {},
-      "voice": { "kind": "reading", "quality": "strong" },
-      "engine": { "tier": "strong-optional" },
+      "voice": {
+        "kind": "reading",
+        "quality": "strong"
+      },
+      "engine": {
+        "tier": "strong-optional"
+      },
       "themes_included": 300,
       "versioned": true
     },
@@ -48,17 +67,31 @@
         "The medium engine, fixed"
       ],
       "limit": "The engine is fixed at medium in Max; the stronger engine is Infinity only.",
-      "removes": ["voice-assistant", "lisa-hearing", "voice-reading-simple", "icon-studio", "deep-windows-themes", "model-strong"],
+      "removes": [
+        "voice-assistant",
+        "lisa-hearing",
+        "voice-reading-simple",
+        "icon-studio",
+        "deep-windows-themes",
+        "model-strong",
+        "model-largest"
+      ],
       "reasons": {
         "voice-assistant": "the voice assistant is Infinity only: Max reads aloud but does not answer or listen",
         "lisa-hearing": "hearing belongs to the voice assistant, which Max does not have",
         "voice-reading-simple": "Max reads with the strong voice, not the simple one",
         "icon-studio": "Icon Studio is Infinity only",
         "deep-windows-themes": "the deep Windows themes are Infinity only",
-        "model-strong": "the stronger engine belongs to Infinity; Max stays on medium"
+        "model-strong": "the stronger engine belongs to Infinity; Max stays on medium",
+        "model-largest": "the largest engine needs about 8 GB of disk and 8 GB of memory, so it is offered only in Infinity"
       },
-      "voice": { "kind": "reading", "quality": "strong" },
-      "engine": { "tier": "medium" },
+      "voice": {
+        "kind": "reading",
+        "quality": "strong"
+      },
+      "engine": {
+        "tier": "medium"
+      },
       "themes_included": 200,
       "versioned": false
     },
@@ -74,7 +107,17 @@
         "No assistant, no wake word"
       ],
       "limit": "No chat and no assistant: Lite reads text aloud, but it does not answer, chat or listen for a wake word.",
-      "removes": ["lisa-chat", "voice-assistant", "lisa-hearing", "gaming", "voice-reading-strong", "icon-studio", "deep-windows-themes", "model-strong"],
+      "removes": [
+        "lisa-chat",
+        "voice-assistant",
+        "lisa-hearing",
+        "gaming",
+        "voice-reading-strong",
+        "icon-studio",
+        "deep-windows-themes",
+        "model-strong",
+        "model-largest"
+      ],
       "reasons": {
         "lisa-chat": "chat starts at Max; Lite has no chat interface",
         "voice-assistant": "the voice assistant is Infinity only",
@@ -83,10 +126,16 @@
         "voice-reading-strong": "Lite reads with the simple voice",
         "icon-studio": "Icon Studio is Infinity only",
         "deep-windows-themes": "the deep Windows themes are Infinity only",
-        "model-strong": "the stronger engine belongs to Infinity"
+        "model-strong": "the stronger engine belongs to Infinity",
+        "model-largest": "the largest engine needs about 8 GB of disk and 8 GB of memory, so it is offered only in Infinity"
       },
-      "voice": { "kind": "reading", "quality": "simple" },
-      "engine": { "tier": "medium" },
+      "voice": {
+        "kind": "reading",
+        "quality": "simple"
+      },
+      "engine": {
+        "tier": "medium"
+      },
       "themes_included": 200,
       "versioned": false
     }
