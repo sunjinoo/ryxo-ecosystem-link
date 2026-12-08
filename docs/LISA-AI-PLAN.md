@@ -23,9 +23,9 @@ Runtime choices, from the spec's own candidates:
 | Engine | Runtime | Model files | State |
 | --- | --- | --- | --- |
 | LLM | llama.cpp `llama-server` over HTTP | Qwen3 GGUF (0.6B / 1.7B / 4B tiers) | runtime chosen, no model downloaded yet |
-| TTS | audio.cpp (`omnivoice` family) | VoiceTut-TTS GGUF, 1.26 GiB Q8 | model verified, runtime licence unread |
-| ASR | audio.cpp or whisper.cpp | QwenCleo-ASR or Whisper | candidates only |
-| VAD | audio.cpp VAD or Silero | small | candidates only |
+| TTS | audio.cpp (`omnivoice` family) | VoiceTut-TTS GGUF, 1.26 GiB Q8 | model verified, weights non-commercial, see licence findings |
+| ASR | audio.cpp (`qwen3_asr` family) | QwenCleo-ASR or Qwen3-ASR 0.6B / 1.7B | Apache 2.0, commercial use allowed |
+| VAD | audio.cpp (`silero_vad`) | Silero VAD v6.2 | MIT, bundled with the runtime |
 | Wake word | openWakeWord or equivalent | pretrained words only, no "Lisa" model exists | blocker for the "Lisa" word itself |
 
 The LLM engine plugs into the existing own-key client shape: a local `llama-server` is just
@@ -52,11 +52,24 @@ clears, one runtime serves three engines and the installer ships one process to 
   https://huggingface.co/mohammedaly22/QwenCleo-ASR - not examined yet.
 - Qwen3-ASR 1.7B and 0.6B are open sourced. https://huggingface.co/Qwen/Qwen3-ASR-1.7B
 
-## Open licence question, blocking shipment
+## Licence findings (read 2026-12-08)
 
-audio.cpp's custom licence and the `omnivoice` family entry in its model-licence table must be
-read before either goes inside a product the owner sells. VoiceTut-TTS itself is Apache 2.0,
-so the model side is clear.
+- audio.cpp itself is Apache 2.0. The GitHub badge saying "Other" is a detection failure; the
+  project's own licence document states Apache 2.0.
+- The `omnivoice` family is listed in that document as commercial use: No. The base OmniVoice
+  weights moved from Apache 2.0 to CC-BY-NC on 2026-07-03 because of training-data constraints,
+  and the audio tokenizer VoiceTut reuses unchanged is under the Boson Higgs Audio 2 Community
+  License. VoiceTut-TTS's card declares Apache 2.0, but a fine-tune cannot relicense inherited
+  weights or a tokenizer.
+  https://github.com/0xShug0/audio.cpp/blob/main/docs/model_licenses.md
+- Clean for commercial use in the same table: Qwen3-ASR 0.6B and 1.7B and QwenCleo-ASR
+  (Apache 2.0), Silero VAD (MIT), Qwen3-TTS 0.6B and 1.7B (Apache 2.0), CosyVoice3 (Apache 2.0).
+
+Consequence: speech recognition, VAD and the LLM have clean paths. An Egyptian-dialect voice
+with a commercial licence has not been found. The options, which are the owner's decision, are
+to ship Qwen3-TTS labelled honestly as Arabic rather than Egyptian, to accept a non-commercial
+voice for personal use, or to license an Egyptian voice. Section 23 forbids relabelling a
+generic Arabic voice as Egyptian, so that shortcut is not available.
 
 ## Stages (spec section 22 order)
 
