@@ -2,8 +2,8 @@
 
 Status: design only. No code written, nothing in the tree but this document.
 
-Scope: RYXO Desktop Infinity connects to RYXO AI Infinity. One connection, one direction of control
-(Desktop shows and manages it), both sides able to refuse.
+Scope: RYXO Desktop Infinity connects to RYXO AI Infinity. One connection, Desktop shows and manages it,
+and either side can refuse.
 
 ## 1. The question this has to answer
 
@@ -12,6 +12,10 @@ genuinely RYXO AI Infinity, rather than a Lite build, a renamed copy, or a line 
 
 The owner's constraint: a config flag a user can edit is not proof. So the answer cannot be a settings key,
 a value in `editions.json`, a window title, or a string baked into a jar that anyone can repack.
+
+The question is asked in exactly one place, at the handshake, behind one check: "does the other side prove
+it is this product at this edition?" Everything below is how that check is answered today. If an entitlement
+layer is ever wanted, it goes behind the same check and nothing else changes.
 
 ## 2. What exists to build on
 
@@ -30,31 +34,35 @@ These are real, in the tree today:
 
 `edition.txt` and `editions.json` live inside the jar, and the jar is not signed. Anyone can unzip, edit,
 re-zip. The build's edition is a convenience for the sidebar, not evidence. It stays that way and is never
-used to decide entitlement.
+used to decide the integration.
 
-## 4. The entitlement record
+## 4. What proves the product and its edition: the signed build identity
 
-A small signed record, in the same cryptographic family as packages, so no new key infrastructure is needed.
+Each product package is signed at packaging time with the publisher key, and carries a small identity record
+inside it:
 
-    entitlement.json   { format, product_id, edition, issued_to, issued_at, expires_at, machine, serial }
-    entitlement.sig    Ed25519 over the exact bytes of entitlement.json, by the publisher key
+    build-identity.json   { format, product_id, edition, version, build_sha256, signed_at }
+    build-identity.sig    Ed25519 over the exact bytes of build-identity.json, by the publisher key
 
-Rules:
-
-- Desktop verifies the signature against `PublisherKeys.trusted()`, then checks `product_id = ryxo-ai`,
-  `edition = infinity`, and the expiry. Any failure is a refusal with the reason named.
-- `product_id` is inside the signed bytes, so an Infinity entitlement for one product cannot be pasted onto
-  the other. The two records are separate.
-- It is written by the installer of the product it belongs to, into that product's own directory and its
-  app-data, and read by the other side. It is never written into Desktop by RYXO AI or the reverse.
-- It lives on disk, so it can be copied between machines unless `machine` is filled. Whether to bind it is a
-  decision for the owner (section 9).
+- `build_sha256` is the hash of the jar the record belongs to. Verification is two checks, and both must
+  pass: the signature verifies against `PublisherKeys.trusted()`, and the hash of the running jar matches
+  `build_sha256`. The first stops a hand-written record; the second stops a record lifted out of another
+  build and dropped into this one.
+- `product_id` and `edition` are inside the signed bytes, so the Infinity record of one product cannot be
+  pasted onto the other, and a Lite build cannot present Infinity's record.
+- The installer verifies the record before it installs anything, and records what it verified, next to the
+  signed package record `PackageService` already writes. The running product presents the same record at the
+  handshake and the other side verifies it the same way, so neither side takes the other's word.
+- There is no user identity, no machine binding, no serial and no expiry in it. It says what the build is,
+  not who owns it. Nothing to issue, nothing to renew, nothing that can break for a user who has done
+  nothing wrong.
 - What it does not do: it does not stop an administrator on their own machine from patching binaries. The
-  claim it supports is narrower and honest: a text edit cannot fake an edition, and an edition cannot be
-  borrowed across products.
+  claim it supports is narrower and honest: a text edit cannot fake an edition, and one product's edition
+  cannot be borrowed by the other.
 
-Corroboration, not proof: the signed package record `PackageService` already writes tells Desktop the
-product was installed from a signed package, and which publisher. It is shown next to the entitlement.
+If an entitlement is ever needed, it is one more check behind the same question: the handshake asks "prove
+it", and the answer can grow from "signed build identity" to "signed build identity plus a signed
+entitlement" without touching the channel, the handshake shape, the version rules or disconnect.
 
 ## 5. The local channel
 
@@ -75,16 +83,17 @@ product was installed from a signed package, and which publisher. It is shown ne
 One exchange, JSON over loopback, both directions carrying the same evidence:
 
 1. Desktop: `GET /integration/v1/hello` with the session token in a header and a nonce.
-2. RYXO AI returns: protocol version, `product_id`, product version, edition, its entitlement bytes and
+2. RYXO AI returns: protocol version, product id, product version, edition, its build identity record and
    signature, its capability list, its public key, the nonce echoed.
-3. Desktop checks, in this order: token, loopback source, protocol major, pinned key, entitlement signature,
-   `product_id`, `edition = infinity`, expiry. All must pass. Anything that fails ends the attempt with the
-   reason shown, and nothing is written.
-4. Desktop answers `POST /integration/v1/accept` with its own entitlement, its version and its public key.
-   RYXO AI runs the same checks on Desktop. If it refuses, Desktop shows the refusal and stays unconnected.
-5. Both sides write one line to their own log: connected, product versions, licence serial.
+3. Desktop checks, in this order: token, loopback source, protocol major, pinned key, identity signature,
+   jar hash against `build_sha256`, `product_id = ryxo-ai`, `edition = infinity`. All must pass. Anything that
+   fails ends the attempt with the reason shown, and nothing is written.
+4. Desktop answers `POST /integration/v1/accept` with its own build identity, its version and its public
+   key. RYXO AI runs the same checks on Desktop. If it refuses, Desktop shows the refusal and stays
+   unconnected.
+5. Both sides write one line to their own log: connected, product versions, edition.
 
-Neither side trusts a claim the other makes about itself without the signature behind it.
+Neither side trusts a claim the other makes about itself without the signature and the hash behind it.
 
 ## 7. Version mismatch
 
@@ -101,8 +110,8 @@ Neither side trusts a claim the other makes about itself without the signature b
 
 - Not connected (the default, and a complete state): one line saying Desktop works fully without it, and a
   button to look for RYXO AI.
-- Connected: product name, edition, version, licence serial, issued to, expiry, the pinned key fingerprint,
-  what the connection enables, and Disconnect.
+- Connected: product name, edition, version, the build identity fingerprint, the pinned key fingerprint, what
+  the connection enables, and Disconnect.
 - Failed: the exact check that failed and what it means, never a generic "something went wrong".
 
 ## 9. Disconnect restores
@@ -113,15 +122,14 @@ placeholder, no disabled button. Desktop behaves as a product that has never hea
 Removed on disconnect: the pairing record, the session file Desktop wrote, the cached capability list, any
 settings keys the integration created, and the log line that says it was removed.
 
-Left alone: the RYXO AI installation and its files, its entitlement, Desktop's own settings, themes and
+Left alone: the RYXO AI installation and its files, its build identity, Desktop's own settings, themes and
 profiles. Reconnecting re-runs the handshake and needs nothing reinstalled. Disconnect is therefore
 reversible in both directions and costs the user nothing but the click.
 
-## 10. Decisions this design needs from the owner
+## 10. What this needs from the owner
 
-1. Where does an entitlement come from: a purchase flow, a manually issued file, or an account service? The
-   design works with any of them, but the issue path decides who writes the file.
-2. Machine binding: bind it (copies do not travel, re-issue needed when hardware changes) or leave it open?
-3. Expiry: perpetual, or annual with a renewal date shown in the manager?
-4. Does the AI product's installer require the entitlement to install at all, or only to integrate? The
-   second is easier to explain and harder to abuse.
+Nothing tonight. RYXO AI installs and runs with nothing asked of him; the edition matters only at the moment
+of integration, and the manager says so plainly then.
+
+Settled: no purchase flow, no account, no serial, no machine binding, no expiry. If he ever sells an edition,
+that arrives as one more check behind the same handshake question.
