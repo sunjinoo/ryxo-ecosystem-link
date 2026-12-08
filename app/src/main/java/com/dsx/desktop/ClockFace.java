@@ -24,10 +24,16 @@ public final class ClockFace extends Canvas {
     private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("EEE d MMMM yyyy");
 
     private final DesktopThemeSpec spec;
+    private final boolean lightInk;
 
     public ClockFace(DesktopThemeSpec spec, double size) {
+        this(spec, size, false);
+    }
+
+    public ClockFace(DesktopThemeSpec spec, double size, boolean lightInk) {
         super(size, size);
         this.spec = spec;
+        this.lightInk = lightInk;
     }
 
     /** Everything that makes one clock style different from another. */
@@ -78,7 +84,8 @@ public final class ClockFace extends Canvas {
         Cfg c = cfg();
         Color accent = Color.web(spec.accent);
         Color alt = Color.web(spec.accentAlt);
-        Color text = Color.web(spec.text);
+        // over a light wallpaper the digits have to go dark or they disappear
+        Color text = lightInk ? Color.web(spec.background).darker().darker() : Color.web(spec.text);
         double cx = w / 2;
         double cy = h / 2;
         double radius = Math.min(w, h) * 0.42;

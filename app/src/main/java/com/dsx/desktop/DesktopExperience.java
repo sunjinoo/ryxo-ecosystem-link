@@ -76,6 +76,12 @@ public final class DesktopExperience extends StackPane {
 
     private DesktopThemeSpec spec;
     private ClockFace clock;
+    /** True when the theme's own background is light, so ink has to go dark to stay readable. */
+    private boolean lightTheme;
+    private String ink;
+    private String softInk;
+    /** Mean brightness of the wallpaper's middle, where the clock and most cards sit. -1 until it is measured. */
+    private double wallpaperLuma = -1;
     private SpectrumView spectrum;
     private ScheduledExecutorService worker;
     private volatile Snapshot latest;
@@ -117,12 +123,16 @@ public final class DesktopExperience extends StackPane {
 
         applyWallpaper();
         applyPalette();
+        double baseLuma = wallpaperLuma >= 0 ? wallpaperLuma : luminance(spec.background);
+        lightTheme = baseLuma > 0.52;
+        ink = lightTheme ? shadeHex(spec.background, 0.60) : spec.text;
+        softInk = lightTheme ? shadeHex(spec.background, 0.80) : spec.text;
 
         int faceSize = switch (spec.layout) {
             case CENTER_ORBIT, RING_AROUND_CLOCK, DASHBOARD_SPLIT, TWO_PANEL, ASYMMETRIC -> 300;
             default -> 220;
         };
-        clock = new ClockFace(spec, faceSize);
+        clock = new ClockFace(spec, faceSize, lightTheme);
         clock.getStyleClass().add("desktop-clock");
 
         composition.getChildren().add(buildLayout());
@@ -263,9 +273,10 @@ public final class DesktopExperience extends StackPane {
     private Node tile(DesktopThemeSpec.Widget w) {
         VBox box = new VBox(6);
         box.getStyleClass().add("desktop-widget");
-        box.setStyle("-fx-background-color: " + rgba(spec.panel, 0.66) + ";"
+        box.setStyle("-fx-background-color: " + (lightTheme ? rgba(mixHex(spec.text, spec.background, 0.07), 0.94)
+                : rgba(spec.panel, 0.66)) + ";"
                 + "-fx-background-radius: 14;"
-                + "-fx-border-color: " + rgba(spec.accent, 0.20) + ";"
+                + "-fx-border-color: " + (lightTheme ? rgba(spec.background, 0.22) : rgba(spec.accent, 0.20)) + ";"
                 + "-fx-border-radius: 14;");
         box.setPadding(new Insets(12, 14, 12, 14));
         box.setMinWidth(252);
@@ -274,13 +285,14 @@ public final class DesktopExperience extends StackPane {
         box.setMaxHeight(javafx.scene.layout.Region.USE_PREF_SIZE);
         Label caption = new Label(T.t(label(w)));
         caption.getStyleClass().add("desktop-widget-caption");
-        caption.setStyle("-fx-text-fill: " + rgba(spec.accent, 0.92) + "; -fx-font-size: 10px;");
+        caption.setStyle("-fx-text-fill: " + (lightTheme ? rgba(shadeHex(spec.accent, 0.72), 0.95)
+                : rgba(spec.accent, 0.92)) + "; -fx-font-size: 10px;");
         Label value = new Label("...");
         value.getStyleClass().add("desktop-widget-value");
-        value.setStyle("-fx-text-fill: " + spec.text + ";");
+        value.setStyle("-fx-text-fill: " + ink + ";");
         value.setWrapText(true);
         // a metric that breaks mid-number is unreadable: shrink the type before letting it wrap
-        value.textProperty().addListener((o, was, is) -> value.setStyle("-fx-text-fill: " + spec.text + ";"
+        value.textProperty().addListener((o, was, is) -> value.setStyle("-fx-text-fill: " + ink + ";"
                 + "-fx-font-size: " + (is != null && is.length() > 22 ? 12 : is != null && is.length() > 16 ? 14 : 16) + "px;"));
 
         switch (w) {
@@ -291,6 +303,10 @@ public final class DesktopExperience extends StackPane {
             }
             case NOTES -> {
                 TextArea notes = new TextArea(ctx.settings.getString("desktop.notes", ""));
+                notes.setStyle("-fx-control-inner-background: " + (lightTheme ? rgba(spec.text, 0.98) : rgba(spec.panel, 0.35)) + ";"
+                        + "-fx-text-fill: " + ink + "; -fx-highlight-fill: " + rgba(spec.accent, 0.35) + ";"
+                        + "-fx-background-color: " + (lightTheme ? rgba(spec.text, 0.98) : "transparent") + ";"
+                        + "-fx-border-color: " + rgba(spec.background, 0.18) + "; -fx-border-radius: 6;");
                 notes.setPrefRowCount(3);
                 notes.setWrapText(true);
                 notes.focusedProperty().addListener((o, was, is) -> {
@@ -306,6 +322,10 @@ public final class DesktopExperience extends StackPane {
                 VBox list = new VBox(4);
                 TextField add = new TextField();
                 add.setPromptText(T.t("Add a task"));
+                add.setStyle("-fx-control-inner-background: " + (lightTheme ? rgba(spec.text, 0.98) : rgba(spec.panel, 0.35)) + ";"
+                        + "-fx-text-fill: " + ink + "; -fx-prompt-text-fill: " + rgba(softInk, 0.75) + ";"
+                        + "-fx-background-color: " + (lightTheme ? rgba(spec.text, 0.98) : rgba(spec.panel, 0.35)) + ";"
+                        + "-fx-border-color: " + rgba(spec.background, 0.20) + "; -fx-border-radius: 6;");
                 Runnable refresh = () -> {
                     list.getChildren().clear();
                     for (String task : tasks()) {
@@ -342,8 +362,10 @@ public final class DesktopExperience extends StackPane {
                     LocalDate d = today.plusDays(i);
                     Label day = new Label(d.getDayOfWeek().getDisplayName(java.time.format.TextStyle.SHORT, Locale.getDefault()));
                     day.getStyleClass().add("metric-note");
+                    day.setStyle("-fx-text-fill: " + rgba(softInk, 0.85) + ";");
                     Label num = new Label(String.valueOf(d.getDayOfMonth()));
                     num.getStyleClass().add(i == 0 ? "desktop-widget-value" : "metric-note");
+                    num.setStyle("-fx-text-fill: " + (i == 0 ? rgba(spec.accent, 0.95) : rgba(softInk, 0.90)) + ";");
                     grid.add(day, 0, i);
                     grid.add(num, 1, i);
                 }
@@ -560,8 +582,12 @@ public final class DesktopExperience extends StackPane {
         String uri = Files.isRegularFile(file) ? file.toUri().toString()
                 : (DesktopExperience.class.getResource(resource) != null
                     ? DesktopExperience.class.getResource(resource).toExternalForm() : null);
+        wallpaperLuma = -1;
         if (uri != null) {
-            ImageView view = new ImageView(new Image(uri, 0, 0, true, true, true));
+            // synchronous load: the pixels have to be readable to measure the wallpaper's brightness
+            Image image = new Image(uri, 0, 0, true, true, false);
+            wallpaperLuma = middleLuma(image);
+            ImageView view = new ImageView(image);
             view.setPreserveRatio(false);
             view.setSmooth(true);
             view.fitWidthProperty().bind(widthProperty());
@@ -619,6 +645,56 @@ public final class DesktopExperience extends StackPane {
     protected void layoutChildren() {
         super.layoutChildren();
         alignWallpaper();
+    }
+
+    /** Mean brightness of the middle of an image, where the clock and most cards sit. */
+    private static double middleLuma(Image image) {
+        javafx.scene.image.PixelReader pr = image.getPixelReader();
+        if (pr == null) return -1;
+        int w = (int) image.getWidth();
+        int h = (int) image.getHeight();
+        int step = Math.max(1, w / 72);
+        double sum = 0;
+        int n = 0;
+        for (int y = (int) (h * 0.10); y < h * 0.90; y += step) {
+            for (int x = (int) (w * 0.15); x < w * 0.85; x += step) {
+                javafx.scene.paint.Color c = pr.getColor(x, y);
+                sum += 0.2126 * c.getRed() + 0.7152 * c.getGreen() + 0.0722 * c.getBlue();
+                n++;
+            }
+        }
+        return n == 0 ? -1 : sum / n;
+    }
+
+    /** Rough perceived brightness of a #RRGGBB colour, 0 dark to 1 light. */
+    private static double luminance(String hex) {
+        String h = hex.startsWith("#") ? hex.substring(1) : hex;
+        int r = Integer.parseInt(h.substring(0, 2), 16);
+        int g = Integer.parseInt(h.substring(2, 4), 16);
+        int b = Integer.parseInt(h.substring(4, 6), 16);
+        return (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255.0;
+    }
+
+    /** Blends two #RRGGBB colours, t of the way from a to b. */
+    private static String mixHex(String a, String b, double t) {
+        String ha = a.startsWith("#") ? a.substring(1) : a;
+        String hb = b.startsWith("#") ? b.substring(1) : b;
+        int[] out = new int[3];
+        for (int i = 0; i < 3; i++) {
+            int ca = Integer.parseInt(ha.substring(i * 2, i * 2 + 2), 16);
+            int cb = Integer.parseInt(hb.substring(i * 2, i * 2 + 2), 16);
+            out[i] = (int) Math.round(ca + (cb - ca) * t);
+        }
+        return String.format("#%02X%02X%02X", out[0], out[1], out[2]);
+    }
+
+    /** Multiplies a #RRGGBB colour by a factor, for ink derived from the theme's own background. */
+    private static String shadeHex(String hex, double factor) {
+        String h = hex.startsWith("#") ? hex.substring(1) : hex;
+        int r = (int) Math.round(Math.min(255, Integer.parseInt(h.substring(0, 2), 16) * factor));
+        int g = (int) Math.round(Math.min(255, Integer.parseInt(h.substring(2, 4), 16) * factor));
+        int b = (int) Math.round(Math.min(255, Integer.parseInt(h.substring(4, 6), 16) * factor));
+        return String.format("#%02X%02X%02X", r, g, b);
     }
 
     private static String rgba(String hex, double alpha) {
