@@ -114,7 +114,7 @@ def engine_components(edition):
         c = {'id': e['id'], 'name': e['name'], 'kind': 'model', 'description': e['description'],
              'product': 'ryxo-desktop', 'editions': e['editions'], 'platform': 'any',
              'version': '2.0.0', 'size_bytes': e['size_bytes'], 'sha256': e['sha256'],
-             'url': 'https://huggingface.co/%s/resolve/main/%s' % (e['repo'], e['file']),
+             'url': e['url'], 'revision': e['revision'],
              'required': False, 'dependencies': [], 'install_destination': 'models',
              'install_order': 20, 'offline': True, 'engine_group': 'engine',
              'publisher': {'repo': e['repo'], 'file': e['file']}}

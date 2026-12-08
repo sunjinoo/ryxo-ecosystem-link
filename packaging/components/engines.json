@@ -1,5 +1,5 @@
 {
-  "_source": "docs/AI-ENGINES.md: sizes and SHA-256 values read from the Hugging Face Hub API on 2026-12-08 (the size field and the lfs.oid of each file). All three repositories are Apache-2.0.",
+  "_source": "docs/AI-ENGINES.md: sizes and SHA-256 values read from the Hugging Face Hub API on 2026-12-08 (the size field and the lfs.oid of each file). All three repositories are Apache-2.0. Revisions read from the Hub API on 2026-12-08 and pinned in every URL, so a moving branch cannot change what a user downloads.",
   "engines": [
     {
       "id": "ai-engine-small",
@@ -10,7 +10,9 @@
       "sha256": "041474553fcabfc2a2d67903f9d2c2e50bd92528e670da4f33b5d0ce6e59fd55",
       "description": "The light engine. Runs on a small machine; chat quality is basic.",
       "editions": [],
-      "_note": "No edition selects this engine: Lite has no assistant and no chat, and Max and Infinity use the medium and large engines. Kept as a real artifact; it appears in no manifest until an edition offers it."
+      "_note": "No edition selects this engine: Lite has no assistant and no chat, and Max and Infinity use the medium and large engines. Kept as a real artifact; it appears in no manifest until an edition offers it.",
+      "revision": "9217f5db79a29953eb74d5343926648285ec7e67",
+      "url": "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF/resolve/9217f5db79a29953eb74d5343926648285ec7e67/qwen2.5-0.5b-instruct-q5_k_m.gguf"
     },
     {
       "id": "ai-engine-medium",
@@ -23,7 +25,9 @@
       "editions": [
         "max",
         "infinity"
-      ]
+      ],
+      "revision": "91cad51170dc346986eccefdc2dd33a9da36ead9",
+      "url": "https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/resolve/91cad51170dc346986eccefdc2dd33a9da36ead9/qwen2.5-1.5b-instruct-q6_k.gguf"
     },
     {
       "id": "ai-engine-large",
@@ -40,19 +44,24 @@
         {
           "file": "qwen2.5-7b-instruct-q8_0-00001-of-00003.gguf",
           "size_bytes": 3980069248,
-          "sha256": "26e30cb4559f0d9e9e11f34d351292af6f42199ce3fa742b5e7c5af4bc35b0f0"
+          "sha256": "26e30cb4559f0d9e9e11f34d351292af6f42199ce3fa742b5e7c5af4bc35b0f0",
+          "url": "https://huggingface.co/Qwen/Qwen2.5-7B-Instruct-GGUF/resolve/bb5d59e06d9551d752d08b292a50eb208b07ab1f/qwen2.5-7b-instruct-q8_0-00001-of-00003.gguf"
         },
         {
           "file": "qwen2.5-7b-instruct-q8_0-00002-of-00003.gguf",
           "size_bytes": 3942935680,
-          "sha256": "e93856ce0cb05d5abd698eb439c0fea3acd412d9040f5ab7d2d4d088add5287d"
+          "sha256": "e93856ce0cb05d5abd698eb439c0fea3acd412d9040f5ab7d2d4d088add5287d",
+          "url": "https://huggingface.co/Qwen/Qwen2.5-7B-Instruct-GGUF/resolve/bb5d59e06d9551d752d08b292a50eb208b07ab1f/qwen2.5-7b-instruct-q8_0-00002-of-00003.gguf"
         },
         {
           "file": "qwen2.5-7b-instruct-q8_0-00003-of-00003.gguf",
           "size_bytes": 175520480,
-          "sha256": "8f29c0e4173d4d92d35c52a7c5807c34a3edfe6bb078ea785d145b7d88c16e44"
+          "sha256": "8f29c0e4173d4d92d35c52a7c5807c34a3edfe6bb078ea785d145b7d88c16e44",
+          "url": "https://huggingface.co/Qwen/Qwen2.5-7B-Instruct-GGUF/resolve/bb5d59e06d9551d752d08b292a50eb208b07ab1f/qwen2.5-7b-instruct-q8_0-00003-of-00003.gguf"
         }
-      ]
+      ],
+      "revision": "bb5d59e06d9551d752d08b292a50eb208b07ab1f",
+      "url": "https://huggingface.co/Qwen/Qwen2.5-7B-Instruct-GGUF/resolve/bb5d59e06d9551d752d08b292a50eb208b07ab1f/qwen2.5-7b-instruct-q8_0.gguf"
     }
   ]
 }
