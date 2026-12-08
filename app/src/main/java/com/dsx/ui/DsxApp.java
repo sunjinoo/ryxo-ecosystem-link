@@ -62,7 +62,7 @@ public final class DsxApp extends Application {
             if (a.startsWith("--theme=")) forcedTheme = a.substring(8);
             if (a.startsWith("--lang=")) forcedLang = a.substring(7);
             if (a.startsWith("--skin=")) forcedSkin = a.substring(7);
-            if (a.startsWith("--nav=")) forcedNav = a.substring(10);
+            if (a.startsWith("--nav=")) forcedNav = a.substring(6);
             if (a.startsWith("--data=")) System.setProperty("dsx.home", a.substring(7));
             if (a.startsWith("--snapshot=")) snapshotPath = a.substring(11);
             if (a.startsWith("--snapshot-delay=")) snapshotDelay = Double.parseDouble(a.substring(17));
