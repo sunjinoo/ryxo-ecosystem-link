@@ -28,8 +28,10 @@ public final class AppContext {
     public final ClipboardStore clipboard;
     public final ClipboardWatcher clipboardWatcher;
     public final AppSkinEngine appSkins;
+    public final com.dsx.voice.VoiceService voice;
 
     public AppContext(Settings settings) {
+        this.voice = new com.dsx.voice.VoiceService(settings);
         this.settings = settings;
         this.themeEngine = new ThemeEngine();
         this.metrics = new MetricsService();

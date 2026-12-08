@@ -42,6 +42,15 @@ public final class AssistantView implements View {
     private boolean built;
     private boolean busy;
 
+    private final Label voiceState = new Label();
+    private final Label voiceCapability = new Label();
+    private final ComboBox<String> voiceProfile = new ComboBox<>();
+    private final CheckBox speakReplies = new CheckBox();
+    private final CheckBox wakeWord = new CheckBox();
+    private final TextField wakePhraseField = new TextField();
+    private final Label wakePhraseList = new Label();
+    private boolean voiceWiring;
+
     public AssistantView(AppContext ctx, Shell shell) {
         this.ctx = ctx;
         this.shell = shell;
@@ -58,6 +67,7 @@ public final class AssistantView implements View {
     public void onShow() {
         if (!built) build();
         refreshStatus();
+        if (built) refreshVoice();
     }
 
     private void build() {
@@ -215,12 +225,193 @@ public final class AssistantView implements View {
         endpointField.textProperty().addListener((o, ov, nv) -> a0().setEndpoint(nv));
         modelField.textProperty().addListener((o, ov, nv) -> a0().setModel(nv));
 
-        content.getChildren().addAll(titles, columns);
+        content.getChildren().addAll(titles, columns, voiceCard());
 
         transcript.getChildren().add(starters);
         addBubble("assistant", "Ready. " + (assistant().configured()
                 ? "A key is stored, so answers come from your configured model."
                 : "No key is stored, so I am answering from the preset rules built into this copy."));
+    }
+
+
+    /** Lisa: her two greetings, the six voices, spoken replies, the wake phrase and the real capability line. */
+    private Card voiceCard() {
+        Card card = new Card(T.t("LISA - VOICE ASSISTANT")).withAccentBar();
+        voiceState.getStyleClass().addAll("badge", "badge-ok");
+        card.headerRight(voiceState);
+
+        Label greetingEn = new Label(T.t("Hello! I'm Lisa, your personal assistant. How can I help you?"));
+        greetingEn.getStyleClass().add("metric-note");
+        greetingEn.setWrapText(true);
+        Label greetingAr = new Label(T.t("أهلًا! أنا Lisa، مساعدتك الشخصية. أقدر أساعدك في إيه؟"));
+        greetingAr.getStyleClass().add("metric-note");
+        greetingAr.setWrapText(true);
+        greetingAr.setNodeOrientation(javafx.geometry.NodeOrientation.RIGHT_TO_LEFT);
+
+        Button greet = new Button(T.t("Hear the greeting"));
+        greet.getStyleClass().add("ghost-button");
+        greet.setOnAction(e -> {
+            boolean arabic = "ar".equals(com.dsx.i18n.I18n.code());
+            if (!ctx.voice.speak(arabic ? greetingAr.getText() : greetingEn.getText())) {
+                ctx.notifications.warn(T.t("Cannot speak"), ctx.voice.lastError());
+            }
+            refreshVoice();
+        });
+
+        Button stop = new Button(T.t("Stop"));
+        stop.getStyleClass().add("danger-button");
+        stop.setOnAction(e -> { ctx.voice.stop(); refreshVoice(); });
+
+        Button listen = new Button(T.t("Listen once"));
+        listen.getStyleClass().add("ghost-button");
+        listen.setOnAction(e -> listenOnce());
+
+        HBox greetRow = new HBox(8, greet, listen, stop);
+        greetRow.setAlignment(Pos.CENTER_LEFT);
+
+        voiceCapability.getStyleClass().add("metric-note");
+        voiceCapability.setWrapText(true);
+
+        Label profileLbl = new Label(T.t("VOICE"));
+        profileLbl.getStyleClass().add("eyebrow");
+        java.util.List<com.dsx.voice.VoiceProfile> profiles = com.dsx.voice.VoiceProfile.ALL;
+        for (com.dsx.voice.VoiceProfile p : profiles) {
+            voiceProfile.getItems().add(p.name + " · " + p.nameAr + " · " + T.fmt("{0} words a minute", p.wordsPerMinute));
+        }
+        voiceProfile.setMaxWidth(Double.MAX_VALUE);
+        voiceProfile.setOnAction(e -> {
+            if (voiceWiring) return;
+            int i = voiceProfile.getSelectionModel().getSelectedIndex();
+            if (i < 0 || i >= profiles.size()) return;
+            ctx.voice.setProfile(profiles.get(i).id);
+            refreshVoice();
+        });
+        Label profileNote = new Label(T.t("A profile sets the speaking rate and pitch handed to the system voice. "
+                + "Nothing is recorded and nothing is uploaded."));
+        profileNote.getStyleClass().add("metric-note");
+        profileNote.setWrapText(true);
+
+        speakReplies.setText(T.t("Speak replies aloud"));
+        speakReplies.setOnAction(e -> {
+            if (voiceWiring) return;
+            ctx.voice.setSpokenReplies(speakReplies.isSelected());
+            refreshVoice();
+        });
+
+        wakeWord.setText(T.t("Wake word"));
+        wakeWord.setOnAction(e -> {
+            if (voiceWiring) return;
+            if (wakeWord.isSelected()) {
+                if (!ctx.voice.startWakeWord()) {
+                    ctx.notifications.warn(T.t("Wake word is not available"),
+                            ctx.voice.lastError() + " " + T.t("Install a local recogniser and the switch will work."));
+                    voiceWiring = true;
+                    wakeWord.setSelected(false);
+                    voiceWiring = false;
+                }
+            } else {
+                ctx.voice.stopWakeWord();
+            }
+            refreshVoice();
+        });
+
+        wakePhraseField.setPromptText(T.t("Add a wake phrase, for example: hey lisa"));
+        Button addPhrase = new Button(T.t("Add phrase"));
+        addPhrase.getStyleClass().add("ghost-button");
+        addPhrase.setOnAction(e -> {
+            String p = wakePhraseField.getText() == null ? "" : wakePhraseField.getText().trim();
+            if (p.isEmpty()) return;
+            ctx.voice.addWakePhrase(p);
+            wakePhraseField.clear();
+            refreshVoice();
+        });
+        wakePhraseList.getStyleClass().add("metric-note");
+        wakePhraseList.setWrapText(true);
+
+        Label wakeNote = new Label(T.t("Background listening is optional and off by default. With the switch on, "
+                + "the microphone is used only to look for these phrases; the audio is transcribed on this machine "
+                + "and the clip is deleted straight away."));
+        wakeNote.getStyleClass().add("metric-note");
+        wakeNote.setWrapText(true);
+
+        HBox phraseRow = new HBox(8, wakePhraseField, addPhrase);
+        HBox.setHgrow(wakePhraseField, Priority.ALWAYS);
+        phraseRow.setAlignment(Pos.CENTER_LEFT);
+
+        VBox body = new VBox(8, greetingEn, greetingAr, greetRow, voiceCapability, profileLbl, voiceProfile,
+                profileNote, speakReplies, wakeWord, phraseRow, wakePhraseList, wakeNote);
+        card.setBody(body);
+
+        ctx.voice.onCommand(text -> Platform.runLater(() -> {
+            if (!built) return;
+            input.setText(text);
+            sendMessage();
+        }));
+        refreshVoice();
+        return card;
+    }
+
+    private void listenOnce() {
+        com.dsx.voice.RecognitionEngine rec = ctx.voice.recognition();
+        if (!rec.available()) {
+            ctx.notifications.warn(T.t("Listening is not available"), rec.reason());
+            refreshVoice();
+            return;
+        }
+        ctx.voice.markListening();
+        refreshVoice();
+        new Thread(() -> {
+            String heard = null;
+            String error = null;
+            try {
+                heard = rec.listenOnce(6);
+            } catch (Exception ex) {
+                error = String.valueOf(ex.getMessage());
+            }
+            final String h = heard;
+            final String err = error;
+            Platform.runLater(() -> {
+                if (err != null) {
+                    ctx.voice.markError(err);
+                    ctx.notifications.error(T.t("Listening failed"), err);
+                } else if (h == null || h.isBlank()) {
+                    ctx.voice.markIdle();
+                    addBubble("error", T.t("Nothing was recognised, so no command was run."));
+                } else {
+                    ctx.voice.markProcessing();
+                    addBubble("user", h);
+                    history.add(new Assistant.Turn("user", h));
+                    ctx.voice.markIdle();
+                    input.setText(h);
+                }
+                refreshVoice();
+            });
+        }, "dsx-listen").start();
+    }
+
+    private void refreshVoice() {
+        com.dsx.voice.VoiceService v = ctx.voice;
+        voiceState.setText(v.state().name());
+        voiceState.getStyleClass().setAll("badge", switch (v.state()) {
+            case ERROR -> "badge-bad";
+            case LISTENING, PROCESSING, SPEAKING -> "badge-warn";
+            default -> "badge-ok";
+        });
+        String caps = v.describe();
+        if (v.state() == com.dsx.voice.VoiceService.State.ERROR && !v.lastError().isBlank()) {
+            caps = caps + "\n" + T.t("Last error: ") + v.lastError();
+        }
+        voiceCapability.setText(caps);
+        voiceWiring = true;
+        int idx = 0;
+        for (int i = 0; i < com.dsx.voice.VoiceProfile.ALL.size(); i++) {
+            if (com.dsx.voice.VoiceProfile.ALL.get(i).id.equals(v.profile().id)) idx = i;
+        }
+        if (voiceProfile.getSelectionModel().getSelectedIndex() != idx) voiceProfile.getSelectionModel().select(idx);
+        speakReplies.setSelected(v.spokenReplies());
+        wakeWord.setSelected(v.wakeWordEnabled());
+        voiceWiring = false;
+        wakePhraseList.setText(T.fmt("Listening for: {0}", String.join(", ", v.wakePhrases())));
     }
 
     private Assistant assistant() { return ctx.assistant; }
@@ -262,6 +453,7 @@ public final class AssistantView implements View {
                 } else {
                     addBubble("assistant", r.text);
                     history.add(new Assistant.Turn("assistant", r.text));
+                    if (ctx.voice.spokenReplies()) ctx.voice.speak(r.text);
                     if (r.suggestedTheme != null) addThemeOffer(r.suggestedTheme);
                 }
                 transcriptScroll.setVvalue(1.0);
@@ -293,6 +485,16 @@ public final class AssistantView implements View {
         Label tag = new Label("user".equals(who) ? "YOU" : ("error".equals(who) ? "ERROR" : "ASSISTANT"));
         tag.getStyleClass().add("eyebrow");
         VBox box = new VBox(3, tag, l);
+        if ("assistant".equals(who)) {
+            Button speak = new Button(T.t("Speak"));
+            speak.getStyleClass().add("ghost-button");
+            speak.setOnAction(e -> {
+                if (!ctx.voice.speak(text)) ctx.notifications.warn(T.t("Cannot speak"), ctx.voice.lastError());
+            });
+            HBox row = new HBox(speak);
+            row.setAlignment(Pos.CENTER_LEFT);
+            box.getChildren().add(row);
+        }
         box.setFillWidth(true);
         transcript.getChildren().add(box);
         Platform.runLater(() -> transcriptScroll.setVvalue(1.0));

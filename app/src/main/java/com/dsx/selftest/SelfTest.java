@@ -57,6 +57,7 @@ public final class SelfTest {
         PackageFormat();
         PackageInstall();
         ThemePartsReachRealSurfaces();
+        VoiceProfilesAndSpeech();
 
         System.out.println();
         System.out.println("passed: " + passed + "   failed: " + failures.size());
@@ -309,6 +310,80 @@ public final class SelfTest {
         String lockScoped = red.scopedCss(com.dsx.theme.Theme.selectorFor("lock-screen"));
         check("a lock screen part writes rules for the lock screen",
                 lockScoped != null && lockScoped.contains(".lock-screen"));
+    }
+
+
+    /** Lisa's voice: six real profiles, and an engine that says plainly when it cannot speak. */
+    private static void VoiceProfilesAndSpeech() throws Exception {
+        java.util.List<com.dsx.voice.VoiceProfile> all = com.dsx.voice.VoiceProfile.ALL;
+        check("Lisa offers six voice profiles", all.size() == 6);
+        java.util.Set<String> ids = new java.util.HashSet<>();
+        boolean shaped = true;
+        for (com.dsx.voice.VoiceProfile p : all) {
+            ids.add(p.id);
+            if (p.nameAr == null || p.nameAr.isBlank() || p.description == null || p.description.isBlank()
+                    || p.wordsPerMinute < 100 || p.wordsPerMinute > 220 || p.pitch < 0 || p.pitch > 99) shaped = false;
+        }
+        check("every voice profile has an id, an Arabic name, a description and usable parameters",
+                ids.size() == 6 && shaped);
+        check("an unknown voice id falls back to the default rather than failing",
+                com.dsx.voice.VoiceProfile.byId("nope").id.equals(com.dsx.voice.VoiceProfile.defaultId()));
+
+        java.nio.file.Path dir = java.nio.file.Files.createTempDirectory("ryxo-voice");
+        com.dsx.core.Settings settings = new com.dsx.core.Settings(dir.resolve("settings.json"));
+        settings.load();
+
+        // an engine that is not there must refuse, name the reason, and never pretend to have spoken
+        com.dsx.voice.SpeechEngine absent = new com.dsx.voice.SpeechEngine() {
+            public boolean available() { return false; }
+            public String mechanism() { return "no speech engine"; }
+            public String reason() { return "espeak-ng is not installed on this machine."; }
+            public void speak(String text, com.dsx.voice.VoiceProfile p, String lang) { }
+            public void stop() { }
+            public boolean speaking() { return false; }
+        };
+        com.dsx.voice.VoiceService silent = new com.dsx.voice.VoiceService(settings, absent,
+                com.dsx.voice.RecognitionEngine.unavailable("no recogniser installed"));
+        check("speaking is refused when no engine is installed", !silent.speak("hello"));
+        check("the refusal is reported as an error state",
+                silent.state() == com.dsx.voice.VoiceService.State.ERROR);
+        check("the refusal carries the reason", silent.lastError().contains("espeak-ng"));
+        check("the voice status line states both speech and microphone honestly",
+                silent.describe().contains("Speech:") && silent.describe().contains("Microphone:"));
+
+        // an engine that is there speaks, and the state follows the process
+        final boolean[] spoke = {false};
+        com.dsx.voice.SpeechEngine working = new com.dsx.voice.SpeechEngine() {
+            public boolean available() { return true; }
+            public String mechanism() { return "test engine"; }
+            public String reason() { return ""; }
+            public void speak(String text, com.dsx.voice.VoiceProfile p, String lang) { spoke[0] = true; }
+            public void stop() { }
+            public boolean speaking() { return false; }
+        };
+        com.dsx.voice.VoiceService voice = new com.dsx.voice.VoiceService(settings, working,
+                com.dsx.voice.RecognitionEngine.unavailable("no recogniser installed"));
+        check("speaking goes through the installed engine", voice.speak("hello") && spoke[0]);
+        Thread.sleep(400);
+        check("the state returns to idle once the engine has finished",
+                voice.state() == com.dsx.voice.VoiceService.State.IDLE);
+
+        // the wake word always includes her name, and a duplicate phrase is not stored twice
+        voice.addWakePhrase("Hey Lisa");
+        voice.addWakePhrase("hey lisa");
+        java.util.List<String> phrases = voice.wakePhrases();
+        check("the wake phrase list always starts with her name", phrases.get(0).equals("lisa"));
+        check("a repeated wake phrase is stored once",
+                phrases.stream().filter(p -> p.equals("hey lisa")).count() == 1);
+
+        // the chosen profile is remembered
+        voice.setProfile("deep");
+        com.dsx.core.Settings reread = new com.dsx.core.Settings(dir.resolve("settings.json"));
+        reread.load();
+        check("the chosen voice profile survives a restart",
+                "deep".equals(reread.getString("voice.profile", "")));
+        check("spoken replies are off until the user turns them on",
+                !new com.dsx.voice.VoiceService(reread).spokenReplies());
     }
 
     private static com.dsx.pkg.PackageException.Reason reasonOf(java.nio.file.Path file,

@@ -559,3 +559,25 @@ free	متاح
 CLOCK	الساعة
 UPTIME	مدة التشغيل
 The wallpaper, icons, widgets, taskbar and lock screen above are the desktop surface. Desktop themes restyle it; every number on it is read from this machine.	الخلفية والأيقونات والودجات وشريط المهام وشاشة القفل فوق هي سطح المكتب. ثيمات سطح المكتب تغيّر شكله، وكل رقم عليه مقروء من هذا الجهاز.
+A profile sets the speaking rate and pitch handed to the system voice. Nothing is recorded and nothing is uploaded.	النمط بيحدد سرعة الكلام والنغمة اللي بتتبعت لصوت النظام. مفيش حاجة بتتسجل ومفيش حاجة بتترفع.
+Add a wake phrase, for example: hey lisa	ضيف جملة تنبيه، مثال: hey lisa
+Add phrase	ضيف جملة
+Background listening is optional and off by default. With the switch on, the microphone is used only to look for these phrases; the audio is transcribed on this machine and the clip is deleted straight away.	الاستماع في الخلفية اختياري ومقفول في الأصل. لما يكون مفتوح، الميكروفون بيتستخدم بس عشان يدور على الجمل دي؛ الصوت بيتحول لنص على الجهاز والملف بيتمسح على طول.
+Cannot speak	مش قادر أتكلم
+Hear the greeting	اسمع التحية
+Hello! I'm Lisa, your personal assistant. How can I help you?	أهلًا! أنا Lisa، مساعدتك الشخصية. أقدر أساعدك في إيه؟
+Install a local recogniser and the switch will work.	ثبّت مُحوِّل صوت محلي والمفتاح هيشتغل.
+LISA - VOICE ASSISTANT	LISA - المساعدة الصوتية
+Listen once	اسمع مرة واحدة
+Listening failed	الاستماع فشل
+Listening for: {0}	بيسمع على: {0}
+Listening is not available	الاستماع مش متاح
+Nothing was recognised, so no command was run.	مفيش حاجة اتفهمت، فمفيش أمر اتنفذ.
+Speak	اتكلم
+Speak replies aloud	قول الردود بصوت عالي
+Stop	قف
+VOICE	الصوت
+Wake word	كلمة التنبيه
+Wake word is not available	كلمة التنبيه مش متاحة
+{0} words a minute	{0} كلمة في الدقيقة
+أهلًا! أنا Lisa، مساعدتك الشخصية. أقدر أساعدك في إيه؟	أهلًا! أنا Lisa، مساعدتك الشخصية. أقدر أساعدك في إيه؟
