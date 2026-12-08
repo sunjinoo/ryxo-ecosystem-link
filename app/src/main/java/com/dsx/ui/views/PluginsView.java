@@ -42,6 +42,47 @@ public final class PluginsView implements View {
         refresh();
     }
 
+
+    /** The official catalogue: what is on it, and whether its signature actually verifies. */
+    private Card catalogueCard() {
+        Card c = new Card(T.t("OFFICIAL CATALOGUE")).withAccentBar();
+        com.dsx.pkg.OfficialCatalogue cat = com.dsx.pkg.OfficialCatalogue.loadInstalled();
+        Label status = new Label(cat.status + "  -  " + cat.detail);
+        status.setWrapText(true);
+        String why;
+        switch (cat.status) {
+            case VERIFIED:
+                why = T.t("The publisher's signature over these entries is valid, so these packages are official.");
+                break;
+            case UNSIGNED:
+                why = T.t("The catalogue carries no signature. Its packages are treated as third party until it is signed.");
+                break;
+            case TAMPERED:
+                why = T.t("The entries do not match the signature. Do not install from this catalogue; it has been edited after signing.");
+                break;
+            case NO_KEY:
+                why = T.t("No publisher public key is installed, so no catalogue can be verified. Nothing is official until the key is in place.");
+                break;
+            default:
+                why = T.t("No catalogue is installed yet. Packages can still be added by hand, and they stay third party.");
+        }
+        Label detail = new Label(why);
+        detail.getStyleClass().add("metric-note");
+        detail.setWrapText(true);
+        javafx.scene.layout.VBox list = new javafx.scene.layout.VBox(4);
+        for (com.dsx.pkg.OfficialCatalogue.Entry e : cat.entries) {
+            Label row = new Label("  " + e.name + "  " + e.version + "  (" + e.kind + ", " + (e.sizeBytes / 1024) + " KB)");
+            row.getStyleClass().add("metric-note");
+            list.getChildren().add(row);
+        }
+        Label where = new Label(T.t("Catalogue") + ": " + com.dsx.pkg.OfficialCatalogue.catalogueFile()
+                + "   " + T.t("key") + ": " + com.dsx.pkg.OfficialCatalogue.keyFile());
+        where.getStyleClass().add("metric-note");
+        where.setWrapText(true);
+        c.setBody(new javafx.scene.layout.VBox(8, status, detail, list, where));
+        return c;
+    }
+
     private void build() {
         built = true;
         VBox titles = new VBox(2);
@@ -80,7 +121,7 @@ public final class PluginsView implements View {
         }
         sdk.setBody(sdkBox);
 
-        content.getChildren().addAll(titles, host, sdk);
+        content.getChildren().addAll(titles, catalogueCard(), host, sdk);
     }
 
     private void openFolder() {
