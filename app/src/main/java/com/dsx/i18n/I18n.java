@@ -54,7 +54,7 @@ public final class I18n {
         m.put("page.skins.title", "Skin Library");
         m.put("nav.studio", "Visual Studio");
         m.put("nav.desktop", "Desktop");
-        m.put("nav.gaming", "Gaming Mode");
+        m.put("nav.gaming", "Gaming Center");
         m.put("nav.recovery", "Recovery & Backup");
         m.put("page.recovery.title", "Recovery & Backup");
         m.put("nav.modforge", "Mod Forge");
@@ -118,7 +118,7 @@ public final class I18n {
         m.put("page.skins.title", "مكتبة الأسطح");
         m.put("nav.studio", "الاستوديو المرئي");
         m.put("nav.desktop", "سطح المكتب");
-        m.put("nav.gaming", "وضع الألعاب");
+        m.put("nav.gaming", "مركز الألعاب");
         m.put("nav.automation", "الأتمتة");
         m.put("nav.profiles", "الملفات الجاهزة");
         m.put("nav.plugins", "الإضافات");
