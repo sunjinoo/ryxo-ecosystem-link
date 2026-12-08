@@ -112,6 +112,16 @@
 .primary-button:hover { -fx-opacity: 0.92; }
 .danger-button { -fx-text-fill: -dsx-danger; -fx-border-color: -dsx-danger-soft; }
 .ghost-button { -fx-background-color: transparent; -fx-border-color: -dsx-border; }
+/* The value side of a file or folder picker: a field, so a picker never renders as a raw file input. */
+.picker-value {
+    -fx-font-size: 11px;
+    -fx-text-fill: -dsx-text-dim;
+    -fx-background-color: -dsx-bg-alt;
+    -fx-border-color: -dsx-border;
+    -fx-border-radius: 6;
+    -fx-background-radius: 6;
+    -fx-padding: 5 10 5 10;
+}
 .toggle-button:selected {
     -fx-background-color: -dsx-glass-strong;
     -fx-border-color: -dsx-accent;

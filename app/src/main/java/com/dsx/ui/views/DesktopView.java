@@ -247,8 +247,14 @@ public final class DesktopView implements View {
 
         Button choose = new Button(T.t("Choose image..."));
         choose.getStyleClass().add("ghost-button");
+        // A ghost button beside a bare dim label reads as an unstyled file input. The value gets a field: it fills
+        // the row, ellipsises a long path instead of pushing the row wide, and keeps the muted tone until there is
+        // something in it.
         Label chosen = new Label(T.t("No file chosen"));
-        chosen.getStyleClass().add("metric-note");
+        chosen.getStyleClass().add("picker-value");
+        chosen.setMaxWidth(Double.MAX_VALUE);
+        chosen.setTextOverrun(javafx.scene.control.OverrunStyle.CENTER_ELLIPSIS);
+        javafx.scene.layout.HBox.setHgrow(chosen, javafx.scene.layout.Priority.ALWAYS);
         choose.setOnAction(e -> {
             FileChooser fc = new FileChooser();
             fc.setTitle(T.t("Choose a wallpaper"));
@@ -322,7 +328,9 @@ public final class DesktopView implements View {
         Button pickFolder = new Button(T.t("Choose folder..."));
         pickFolder.getStyleClass().add("ghost-button");
         Label folderLabel = new Label(ctx.settings.getString("desktop.wallpaper.rotation.folder", "No folder chosen"));
-        folderLabel.getStyleClass().add("metric-note");
+        folderLabel.getStyleClass().add("picker-value");
+        folderLabel.setMaxWidth(Double.MAX_VALUE);
+        folderLabel.setTextOverrun(javafx.scene.control.OverrunStyle.CENTER_ELLIPSIS);
         pickFolder.setOnAction(e -> {
             javafx.stage.DirectoryChooser dc = new javafx.stage.DirectoryChooser();
             dc.setTitle(T.t("Folder of wallpapers"));

@@ -104,7 +104,7 @@ public final class ThemesView implements View {
         targetBox.getItems().add(T.t("Every part"));
         for (String p : PARTS) targetBox.getItems().add(T.t(Theme.partName(p)));
         targetBox.getSelectionModel().selectFirst();
-        search.setPromptText(T.t("Search by name or identity"));
+        search.setPromptText(T.t("Search by name or key"));
         search.setPrefWidth(240);
         search.setMinWidth(160);
         scopeBox.setPrefWidth(150);
@@ -156,8 +156,10 @@ public final class ThemesView implements View {
         String q = search.getText() == null ? "" : search.getText().trim().toLowerCase();
         List<Theme> matching = new java.util.ArrayList<>();
         for (Theme th : Themes.all()) {
-            if (scopeIdx == 1 && !th.isFullTheme()) continue;
-            if (scopeIdx == 2 && !"component".equals(th.scope)) continue;
+            // The three choices sat one place out of step with their labels: "Full themes" filtered nothing,
+            // "Single-part changes" showed only full themes and "Every entry" showed only the single-part ones.
+            if (scopeIdx == 0 && !th.isFullTheme()) continue;
+            if (scopeIdx == 1 && !"component".equals(th.scope)) continue;
             if (part != null && !part.equals(th.target)) continue;
             if (!q.isEmpty() && !(th.name.toLowerCase().contains(q) || th.description.toLowerCase().contains(q)
                     || th.id.contains(q))) continue;
@@ -168,9 +170,10 @@ public final class ThemesView implements View {
         for (int i = 0; i < shown; i++) gallery.getChildren().add(themeCard(matching.get(i)));
         Log.info("theme grid: " + shown + " cards in " + (System.nanoTime() - t0) / 1_000_000.0 + " ms ("
                 + (com.dsx.ui.components.ThemePreview.CHIPS ? "chips" : "preview") + ")");
-        // "showing 48 of 2304" reads as a page that lost most of its library; "the first 48 of 2304" reads as a grid
-        // that is deliberately paged, which is what it is.
-        countLabel.setText(T.fmt("showing the first {0} of {1} matching entries, {2} in the library", shown, matching.size(), Themes.all().size()));
+        // This page lists skins, not the desktop themes the Desktop page lists, and the two counts are different
+        // numbers. Saying "skins" in both halves is what stops the bigger number being read as a theme count, and
+        // both numbers are read from the build's own list rather than typed.
+        countLabel.setText(T.fmt("showing the first {0} of {1} skins matching these filters, {2} skins in this build", shown, matching.size(), Themes.all().size()));
     }
 
     /**
