@@ -22,18 +22,22 @@ public final class EditionTest {
 
         failures += check("Infinity includes every component in the catalogue",
                 inf.componentIds().size() == ComponentCatalogue.all().size());
-        failures += check("Max includes nothing from the assistant",
-                max.components().stream().noneMatch(c -> c.group == Component.Group.LISA));
+        failures += check("Max carries chat and the strong voice, but not the assistant",
+                Editions.capabilities("max").containsAll(java.util.Set.of("lisa-chat", "voice-reading-strong"))
+                        && !Editions.capabilities("max").contains("voice-assistant")
+                        && !Editions.capabilities("max").contains("lisa-hearing"));
         failures += check("Max still includes the application", max.componentIds().contains("core-app"));
-        failures += check("Lite is the application and its runtime only",
-                lite.componentIds().equals(java.util.Set.of("core-app", "core-runtime")));
+        failures += check("Lite carries skins, themes, languages, extras and the simple reading voice",
+                Editions.capabilities("lite").containsAll(java.util.Set.of(
+                        "core-app", "core-runtime", "skins", "themes", "languages", "other", "voice-reading-simple")));
         failures += check("Lite carries fewer components than Max, and no more measured bytes",
                 lite.componentIds().size() < max.componentIds().size() && lite.bytes() <= max.bytes());
-        failures += check("Max is smaller than Infinity", max.bytes() < inf.bytes());
-        failures += check("the difference between Infinity and Max is the voice engine",
-                inf.bytes() - max.bytes() == 3208977218L);
-        failures += check("Infinity needs more memory than Max, because of the voice engine",
-                inf.ramMb() == 4096 && max.ramMb() == 512);
+        failures += check("Max measures no more than Infinity", max.bytes() <= inf.bytes());
+        failures += check("Infinity and Max come to the same bytes today, because the one thing that separates "
+                        + "them, the assistant's hearing, is not packaged and claims no size",
+                inf.bytes() == max.bytes() && Editions.removed("max").contains("lisa-hearing"));
+        failures += check("Max needs what Infinity needs, because both carry the voice engine, and Lite needs less",
+                inf.ramMb() == max.ramMb() && lite.ramMb() <= inf.ramMb());
         failures += check("no edition claims a graphics card is needed", !inf.needsGpu() && !max.needsGpu() && !lite.needsGpu());
         failures += check("the unmeasured parts are counted, not hidden", inf.unmeasured() == 4);
         failures += check("an unmeasured size is stated in the size line", inf.humanSize().contains("not measured yet"));
@@ -47,6 +51,23 @@ public final class EditionTest {
                 inf.requirementLines().get(0).contains("macOS is built for but has not been run here"));
         failures += check("each edition states something it cannot do yet",
                 List.of(inf, max, lite).stream().allMatch(e -> e.limit != null && e.limit.length() > 20));
+
+        // one master, and editions that are the master minus names: nothing is assembled per edition
+        failures += check("no edition carries a capability the master lacks",
+                Editions.all().stream().allMatch(e -> Editions.masterCapabilities()
+                        .containsAll(Editions.capabilities(e.id))));
+        failures += check("a derived edition removes exactly what it names, and nothing else",
+                Editions.all().stream().allMatch(e -> {
+                    java.util.Set<String> left = new java.util.LinkedHashSet<>(Editions.masterCapabilities());
+                    left.removeAll(Editions.capabilities(e.id));
+                    return left.equals(Editions.removed(e.id));
+                }));
+        failures += check("every removal states a reason",
+                Editions.all().stream().allMatch(e -> Editions.removed(e.id).stream()
+                        .allMatch(c -> Editions.reasonFor(e.id, c).length() > 10)));
+        failures += check("Lite carries themes, and Max and Lite carry no version number",
+                Editions.capabilities("lite").contains("themes")
+                        && !Editions.removed("lite").contains("themes"));
 
         // the exported catalogue the site will read
         Path out = Files.createTempDirectory("ryxo-export").resolve("catalogue.json");

@@ -1,159 +1,94 @@
 {
-  "_note": "The three editions, exactly as the owner set them. One list of parts, and an edition is which parts it carries. Nothing here invents a part that does not exist.",
+  "_note": "One master build. Infinity is the master and carries every capability the product has. Max and Lite are that same build with capabilities removed, never with anything added, so a capability cannot exist in a lower edition and be missing from the master.",
+  "master": "infinity",
+  "capability_components": {
+    "themes": "themes-pack",
+    "lisa-chat": "lisa-llm",
+    "voice-reading-strong": "lisa-voice-namaa",
+    "lisa-hearing": "lisa-asr"
+  },
   "editions": [
     {
       "id": "infinity",
       "name": "Infinity",
-      "summary": "Everything, including the voice assistant and the stronger engine.",
-      "voice": {
-        "kind": "reading",
-        "quality": "strong",
-        "note": "The strong reading voice, as on Max, plus the assistant."
-      },
-      "assistant": true,
-      "engine": {
-        "tier": "strong-optional",
-        "note": "The stronger engine is Infinity's option, selectable. The medium engine is still valid in Infinity, so no particular larger model is a requirement."
-      },
-      "includes": [
-        "skins",
-        "themes",
-        "languages",
-        "other",
-        "lisa-chat",
-        "lisa-voice",
-        "gaming",
-        "voice-reading-strong",
-        "model-strong"
+      "master": true,
+      "tagline": "Everything, with the assistant.",
+      "description": "The master build: every page and editor, every theme and skin, Lisa's chat, her hearing and her Egyptian voice, Icon Studio, the deep Windows themes, and the engine in medium or strong at the user's choice.",
+      "features": [
+        "Every page and every editor",
+        "300 desktop themes and 20 skins",
+        "Lisa's chat, hearing and Egyptian voice",
+        "Icon Studio and the deep Windows themes",
+        "The engine in medium or strong, the user's choice"
       ],
-      "excludes": [],
-      "excluded_reasons": {},
+      "limit": "The stronger engine is an optional download, so the shipped build runs on the medium engine until it is fetched.",
+      "includes": [
+        "core-app", "core-runtime", "skins", "themes", "languages", "other",
+        "lisa-chat", "voice-assistant", "lisa-hearing",
+        "gaming", "voice-reading-simple", "voice-reading-strong",
+        "icon-studio", "deep-windows-themes", "model-strong"
+      ],
+      "removes": [],
+      "reasons": {},
+      "voice": { "kind": "reading", "quality": "strong" },
+      "engine": { "tier": "strong-optional" },
       "themes_included": 300,
       "versioned": true
     },
     {
       "id": "max",
       "name": "Max",
-      "summary": "Everything Lite has, plus chat and gaming, with the strong reading voice and no voice assistant.",
-      "voice": {
-        "kind": "reading",
-        "quality": "strong",
-        "note": "The strong reading voice. NAMAA remains the shipped Egyptian voice for reading."
-      },
-      "assistant": false,
-      "engine": {
-        "tier": "medium",
-        "note": "Max stays on the medium engine: the 0.5B the build ships with today."
-      },
-      "includes": [
-        "skins",
-        "themes",
-        "languages",
-        "other",
-        "lisa-chat",
-        "gaming",
-        "voice-reading-strong"
+      "tagline": "Everything but the assistant.",
+      "description": "Everything Lite has, plus chat and gaming, with the strong reading voice and no voice assistant. The engine is fixed at medium.",
+      "features": [
+        "Every page and every editor",
+        "Skins, themes, languages and extras",
+        "Chat and gaming",
+        "The strong reading voice",
+        "The medium engine, fixed"
       ],
-      "excludes": [
-        "lisa-voice",
-        "model-strong"
-      ],
-      "excluded_reasons": {
-        "lisa-voice": "the voice assistant is Infinity only: Max has the strong reading voice but no assistant",
-        "model-strong": "the stronger engine belongs to Infinity",
-        "icon_studio": "Icon Studio is Infinity only",
-        "deep_windows_themes": "the deep Windows themes are Infinity only"
+      "limit": "The engine is fixed at medium in Max; the stronger engine is Infinity only.",
+      "removes": ["voice-assistant", "lisa-hearing", "voice-reading-simple", "icon-studio", "deep-windows-themes", "model-strong"],
+      "reasons": {
+        "voice-assistant": "the voice assistant is Infinity only: Max reads aloud but does not answer or listen",
+        "lisa-hearing": "hearing belongs to the voice assistant, which Max does not have",
+        "voice-reading-simple": "Max reads with the strong voice, not the simple one",
+        "icon-studio": "Icon Studio is Infinity only",
+        "deep-windows-themes": "the deep Windows themes are Infinity only",
+        "model-strong": "the stronger engine belongs to Infinity; Max stays on medium"
       },
+      "voice": { "kind": "reading", "quality": "strong" },
+      "engine": { "tier": "medium" },
       "themes_included": 200,
       "versioned": false
     },
     {
       "id": "lite",
       "name": "Lite",
-      "summary": "Skins, themes, languages and extras, with a simple voice that reads text aloud. No chat and no assistant of any kind.",
-      "voice": {
-        "kind": "reading",
-        "quality": "simple",
-        "note": "Reads written text aloud. It is a reading voice, not an assistant: it does not answer, chat or listen for a wake word."
-      },
-      "assistant": false,
-      "engine": {
-        "tier": "medium",
-        "note": "The engine the build ships with today."
-      },
-      "includes": [
-        "skins",
-        "themes",
-        "languages",
-        "other",
-        "voice-reading-simple"
+      "tagline": "The desktop work, read aloud.",
+      "description": "Skins, themes, languages and extras, with a simple voice that reads written text aloud. No chat, no gaming and no assistant of any kind.",
+      "features": [
+        "Skins, themes, languages and extras",
+        "A simple voice that reads written text aloud",
+        "No chat and no gaming",
+        "No assistant, no wake word"
       ],
-      "excludes": [
-        "lisa-chat",
-        "lisa-voice",
-        "gaming",
-        "model-strong"
-      ],
-      "excluded_reasons": {
+      "limit": "No chat and no assistant: Lite reads text aloud, but it does not answer, chat or listen for a wake word.",
+      "removes": ["lisa-chat", "voice-assistant", "lisa-hearing", "gaming", "voice-reading-strong", "icon-studio", "deep-windows-themes", "model-strong"],
+      "reasons": {
         "lisa-chat": "chat starts at Max; Lite has no chat interface",
-        "lisa-voice": "the voice assistant is Infinity only",
+        "voice-assistant": "the voice assistant is Infinity only",
+        "lisa-hearing": "hearing belongs to the voice assistant",
         "gaming": "gaming starts at Max",
-        "model-strong": "the stronger engine belongs to Infinity",
-        "icon_studio": "Icon Studio is Infinity only",
-        "deep_windows_themes": "the deep Windows themes are Infinity only"
+        "voice-reading-strong": "Lite reads with the simple voice",
+        "icon-studio": "Icon Studio is Infinity only",
+        "deep-windows-themes": "the deep Windows themes are Infinity only",
+        "model-strong": "the stronger engine belongs to Infinity"
       },
+      "voice": { "kind": "reading", "quality": "simple" },
+      "engine": { "tier": "medium" },
       "themes_included": null,
       "versioned": false
     }
-  ],
-  "rules": {
-    "max_vs_infinity": "The difference is exactly two things: the voice assistant and the engine. Max has the strong reading voice and no assistant; Infinity is the only edition with an assistant.",
-    "engine": "The stronger engine is an option inside Infinity, never a requirement: Infinity also runs on the medium engine.",
-    "themes": "The whole themes package downloads at once, all 300 in one file. The per-part choice happens inside it at install time: the app edges alone, the desktop alone, or the whole theme.",
-    "chat": "Chat exists in Max and Infinity only. Lite has neither the assistant nor the chat interface.",
-    "themes_split": "How many of the 300 desktop themes an edition carries, as one number per edition: Max 200, Infinity 300. Lite is not decided yet, so it is null rather than a guess. The split is NOT built: nothing reads this number at run time, and it changes no package until the owner confirms.",
-    "themes_download": "When the split is confirmed, an edition's themes still arrive as one package that downloads whole, with the per-part choice inside it at install time.",
-    "presentation_order": "Infinity first, then Max, then Lite.",
-    "version_numbers": "Infinity carries a version number, a large one, larger than the others. Max and Lite carry no version numbers. This changes presentation only, not package contents."
-  },
-  "capabilities": {
-    "icon_studio": {
-      "editions": [
-        "infinity"
-      ],
-      "packaged": false,
-      "note": "Icon Studio is code inside the application, not a set of files, so it has no downloadable pack. It is an edition gate: the module is present in the build and Infinity is what unlocks it."
-    },
-    "deep_windows_themes": {
-      "editions": [
-        "infinity"
-      ],
-      "packaged": false,
-      "note": "Infinity only, as an edition gate. Nothing about it is packaged separately."
-    },
-    "voice_assistant": {
-      "editions": [
-        "infinity"
-      ],
-      "packaged": false
-    },
-    "large_engine": {
-      "editions": [
-        "infinity"
-      ],
-      "packaged": true,
-      "note": "Optional download; Infinity also runs on the medium engine."
-    }
-  },
-  "parts": {
-    "_note": "The whole set. There is no seventh pack: Icon Studio is an edition gate, not a package.",
-    "application": "The application itself.",
-    "skins": "The 20 application skins.",
-    "chat": "The chat model package.",
-    "voice": "The voice model package.",
-    "languages": "Language tables beyond Arabic and English, which ship inside the application.",
-    "other": "Wallpapers and extras.",
-    "themes": "One package carrying all 300 desktop themes; the part choice happens inside it at install time.",
-    "model_large": "Optional larger engine, Infinity's option."
-  }
+  ]
 }
