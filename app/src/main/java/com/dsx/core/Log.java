@@ -69,6 +69,15 @@ public final class Log {
     public static void error(String m) { add(Level.ERROR, m); }
     public static void error(String m, Throwable t) { add(Level.ERROR, m + ": " + describe(t)); }
 
+    /**
+     * Records something the user did or was told. The dashboard's activity card shows these and nothing else: what the
+     * app found on this machine while starting up is a log, not an activity feed, and a buyer reading "nvidia-smi not
+     * usable here" on the dashboard reads a defect.
+     */
+    public static void user(String m) { add(Level.INFO, USER_PREFIX + m); }
+
+    public static final String USER_PREFIX = "user: ";
+
     public static void crash(String m, Throwable t) {
         add(Level.CRASH, m + ": " + describe(t));
         try {

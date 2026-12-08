@@ -442,14 +442,18 @@ public final class DashboardView implements View {
     private void renderActivity() {
         if (!built) return;
         activityBox.getChildren().clear();
-        List<Log.Entry> entries = Log.recent(7);
-        for (int i = entries.size() - 1; i >= 0; i--) {
+        List<Log.Entry> entries = Log.recent(40);
+        int shown = 0;
+        for (int i = entries.size() - 1; i >= 0 && shown < 7; i--) {
             Log.Entry e = entries.get(i);
+            if (!e.message.startsWith(Log.USER_PREFIX)) continue;
+            shown++;
+            String text = e.message.substring(Log.USER_PREFIX.length());
             HBox row = new HBox(8);
             Label time = new Label(e.timeText());
             time.getStyleClass().add("metric-note");
             time.setMinWidth(58);
-            Label msg = new Label(shorten(e.message, 90));
+            Label msg = new Label(shorten(text, 90));
             msg.getStyleClass().add("metric-note");
             if (e.level == Log.Level.ERROR || e.level == Log.Level.CRASH) msg.setStyle("-fx-text-fill: -dsx-danger;");
             row.getChildren().addAll(time, msg);

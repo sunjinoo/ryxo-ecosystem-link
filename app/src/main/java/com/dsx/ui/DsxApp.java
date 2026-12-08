@@ -165,8 +165,11 @@ public final class DsxApp extends Application {
 
         String savedTheme = com.dsx.theme.SkinMigration.desktopThemeFor(
                 com.dsx.theme.SkinMigration.flat(settings), "stealth-black");
-        if (!com.dsx.theme.Themes.exists(savedTheme)) {
-            ctx.notice(com.dsx.i18n.T.fmt("The saved skin ({0}) is not in this build, so the default skin is in use.", savedTheme));
+        // A desktop theme key was being checked against the skin catalogue, so a perfectly good desktop theme was
+        // announced as missing on every start. The two catalogues are different lists; the check belongs to the one
+        // the value came from.
+        if (!desktopThemeExists(savedTheme)) {
+            ctx.notice(com.dsx.i18n.T.fmt("The saved desktop theme ({0}) is not in this build, so the default is in use.", savedTheme));
         }
         String savedBaseId = settings.getString("ui.themeBase", "stealth-black");
         if (!com.dsx.theme.Themes.exists(savedBaseId)) {
@@ -603,4 +606,13 @@ public final class DsxApp extends Application {
         }
     }
 
+
+    /** Whether a saved desktop theme key or number is one of the themes this build carries. */
+    private static boolean desktopThemeExists(String key) {
+        if (key == null || key.isEmpty()) return false;
+        for (com.dsx.desktop.DesktopThemeSpec t : com.dsx.desktop.DesktopThemes.ALL) {
+            if (t.key().equals(key) || String.valueOf(t.number).equals(key)) return true;
+        }
+        return false;
+    }
 }

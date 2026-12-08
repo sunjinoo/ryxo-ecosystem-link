@@ -826,8 +826,8 @@ public final class SelfTest {
         java.util.Map<String, Object> skinOnly = new java.util.LinkedHashMap<>();
         skinOnly.put("ui.skin", "midnight");
         com.dsx.theme.SkinMigration.Result r3 = com.dsx.theme.SkinMigration.plan(skinOnly, "classic");
-        check("a skin with no desktop theme recorded keeps the skin and says the desktop is unchanged",
-                r3.needed && "midnight".equals(r3.skin) && r3.note.toLowerCase().contains("desktop"));
+        check("a skin with no desktop theme recorded keeps the skin and announces nothing",
+                r3.needed && "midnight".equals(r3.skin) && r3.note == null);
 
         Path dir = Files.createTempDirectory("ryxo-migrate");
         Path file = dir.resolve("settings.json");

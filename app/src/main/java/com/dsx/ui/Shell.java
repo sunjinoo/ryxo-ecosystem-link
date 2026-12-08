@@ -356,6 +356,8 @@ public final class Shell extends BorderPane {
         View v = views.get(id);
         if (v == null) return;
         View current = (View) content.getProperties().get("current");
+        // A page the user moved to is activity; the page the app opens on at startup is not, so it is not recorded.
+        if (current != null && !current.id().equals(v.id())) Log.user("Opened " + v.title());
         if (current != null) current.onHide();
         content.getProperties().put("current", v);
         Node node = v.node();

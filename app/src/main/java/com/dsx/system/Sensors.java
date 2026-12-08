@@ -22,6 +22,7 @@ import java.util.concurrent.TimeUnit;
  * unavailable with the reason, never filled in.
  */
 public final class Sensors {
+    private static boolean nvidiaAbsent;
 
     /** One sensor reading as the driver published it. */
     public static final class Reading {
@@ -189,7 +190,11 @@ public final class Sensors {
                         + trim(f[6]) + " of " + trim(f[7]) + " MB memory");
             }
         } catch (Exception e) {
-            Log.info("nvidia-smi not usable here: " + Log.describe(e));
+            if (!nvidiaAbsent) {
+                nvidiaAbsent = true;
+                Log.info("no NVIDIA GPU on this machine: nvidia-smi is not available, so graphics readings come from "
+                        + "what the operating system publishes");
+            }
         }
         return out;
     }

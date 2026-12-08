@@ -59,7 +59,10 @@ public final class SkinMigration {
         } else if (skin.isEmpty()) {
             note = com.dsx.i18n.T.fmt("The interface now uses its own skin ({0}). Your desktop theme is unchanged.", skinOut);
         } else if (desktopOut.isEmpty()) {
-            note = com.dsx.i18n.T.fmt("The interface keeps its skin ({0}). No desktop theme was recorded before, so the desktop keeps its default.", skinOut);
+            // Nothing was recorded, so nothing was changed either: the desktop keeps the theme it would have shown
+            // anyway, and that choice is written down. Announcing it was the first thing a new user saw, across the
+            // top of the dashboard, which reads as the application complaining about itself.
+            note = null;
         } else {
             note = com.dsx.i18n.T.fmt("Your desktop theme is recorded as {0}; the interface keeps its skin ({1}).", desktopOut, skinOut);
         }
@@ -71,11 +74,15 @@ public final class SkinMigration {
         Map<String, Object> raw = flat(settings);
         Result r = plan(raw, defaultSkin);
         if (!r.needed) return r;
-        if (!r.desktopTheme.isEmpty()) settings.set(KEY_DESKTOP_THEME, r.desktopTheme);
+        String desktop = r.desktopTheme;
+        if (desktop.isEmpty()) {
+            desktop = com.dsx.desktop.DesktopThemes.ALL.isEmpty() ? "" : com.dsx.desktop.DesktopThemes.ALL.get(0).key();
+        }
+        if (!desktop.isEmpty()) settings.set(KEY_DESKTOP_THEME, desktop);
         settings.set(KEY_SKIN, r.skin);
         settings.save();
-        Log.info("settings migrated to separate skin and desktop theme: skin=" + r.skin + " desktop=" + r.desktopTheme);
-        return r;
+        Log.info("settings migrated to separate skin and desktop theme: skin=" + r.skin + " desktop=" + desktop);
+        return new Result(true, desktop, r.skin, r.note);
     }
 
     /** The three keys as a flat map. Settings nests on dots, so they are read through its own accessors. */
