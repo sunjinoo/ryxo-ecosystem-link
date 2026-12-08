@@ -390,8 +390,10 @@ public final class SelfTest {
         check("the refusal is reported as an error state",
                 silent.state() == com.dsx.voice.VoiceService.State.ERROR);
         check("the refusal carries the reason", silent.lastError().contains("espeak-ng"));
-        check("the voice status line states both speech and microphone honestly",
-                silent.describe().contains("Speech:") && silent.describe().contains("Microphone:"));
+        // the owner's rule: the interface never advertises a capability it does not have. With no recogniser
+        // installed the line must name speech and must say nothing at all about a microphone.
+        check("the voice status line states speech, and stays silent about a microphone that is not there",
+                silent.describe().contains("Speech:") && !silent.describe().contains("Microphone:"));
 
         // an engine that is there speaks, and the state follows the process
         final boolean[] spoke = {false};
