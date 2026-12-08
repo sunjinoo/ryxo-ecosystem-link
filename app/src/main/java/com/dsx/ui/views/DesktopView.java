@@ -152,6 +152,12 @@ public final class DesktopView implements View {
         javafx.scene.layout.StackPane holder = new javafx.scene.layout.StackPane(experience);
         holder.setPrefHeight(660);
         holder.setMinHeight(620);
+        // The experience layer may not paint outside this holder. It did not fix the block reported under theme
+        // 287 (that one survived this clip), so it stays as hardening and not as the fix.
+        javafx.scene.shape.Rectangle holderClip = new javafx.scene.shape.Rectangle();
+        holderClip.widthProperty().bind(holder.widthProperty());
+        holderClip.heightProperty().bind(holder.heightProperty());
+        holder.setClip(holderClip);
 
         javafx.scene.control.ComboBox<String> picker = new javafx.scene.control.ComboBox<>();
         for (com.dsx.desktop.DesktopThemeSpec t : themes) picker.getItems().add(t.key() + " - " + t.nameEn + " / " + t.nameAr);
