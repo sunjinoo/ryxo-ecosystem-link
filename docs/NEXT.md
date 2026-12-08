@@ -156,25 +156,14 @@ Optional parts are offered at install time, first thing. Later, Settings has one
 files: the owner clicks one and it downloads. No badges, no explanations, no extra surface. Anything with no source is
 not in the list at all.
 
-## No Mac version (owner's ruling, 8 Dec) - do this first next run
-There is no Mac version of RYXO, so macOS goes entirely: no LaunchAgent path, no macOS branch in the platform adapter,
-no macOS wording in the product. Remove it rather than leaving it dormant. The eleven places that mention it today:
+## Mac: kept, not deleted (owner reversed the ruling, 8 Dec)
+The macOS paths stay in the code. Deleting them would guarantee there can never be a Mac version. They are simply not
+compiled into a Windows or Linux build: the Mac path lives only in a Mac build, which does not exist yet. Nothing about
+Mac appears on the site until it has actually run on a Mac, and there is no Mac here to test on.
 
-1. platform/MacAdapter.java - delete the class.
-2. platform/Platforms.java:24 - drop the mac/darwin branch; those systems fall to UnsupportedAdapter.
-3. components/Edition.java:97 - the operating systems line becomes Windows 10 and 11, and Linux.
-4. tools/EditionTest.java:50-51 - the check that asserts the macOS sentence; replace with a check that no macOS wording
-   survives in the requirement lines.
-5. ai/Preset.java:110, 116, 118 - the assistant's own answers mention macOS and osascript, in English and Arabic.
-6. selftest/SelfTest.java:67 - the message naming a macOS machine.
-7. desktop/WallpaperService.java:15 - the class comment describing the macOS route.
-8. desktop/MediaSession.java:16 and the whole macOS block at 199-240 - the osascript reader goes.
-9. core/Autostart.java:16 - the LaunchAgent line in the comment.
-10. voice/CommandSpeechEngine.java:10, 42, 68 - the `say` engine kind goes, leaving espeak on Linux.
-11. pkg/PackageService.java:70 - the os.name mac branch in the platform tag.
-
-After the removal: build, run selftest, and grep the whole tree for macos|darwin|osascript|LaunchAgent|`say` to prove it is
-gone. Report the grep output, not an assurance.
+The Mac surface, measured: 32 hits in the application source across ten files - MacAdapter (8), MediaSession's osascript
+reader (9), CommandSpeechEngine's `say` route (3), Preset's two language answers (3), the platform selector (2), the
+edition test (2), and one each in SelfTest, PackageService, WallpaperService, Autostart and Edition.
 
 ## Separate per-platform builds (owner's requirement, 8 Dec) - today this is a defect
 The Windows build and the Linux build are different builds. No artifact may contain both platforms' code.

@@ -13,7 +13,7 @@ site rather than left out. Counts are from the code today, not from the plan.
 - Desktop surface: wallpaper, layered glass cards, a live clock, a dock (34 dock styles), a media card with transport controls, a spectrum visualizer, and an in-app notification centre.
 - Desktop widgets: clock, calendar, CPU/memory/network/storage monitors and notes, with positions remembered between runs.
 - Visual Studio: arrange overlay panels on a canvas, snap to an 8 px grid, reorder layers, undo and redo, save layouts as JSON and import them back with a check before they replace the canvas.
-- Wallpaper changes go through each system's own API (Windows, GNOME, macOS), and where the system will not allow it the app says so instead of pretending.
+- Wallpaper changes go through the system's own API on Windows and on GNOME, and where the system will not allow it the app says so instead of pretending.
 
 ## Dashboard and system
 - Live CPU, RAM, storage and network, sampled every second and drawn as sparklines.
