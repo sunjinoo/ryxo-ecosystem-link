@@ -95,7 +95,7 @@ public final class GamingView implements View {
         sub.getStyleClass().add("section-sub");
         sub.setWrapText(true);
         titles.getChildren().addAll(t, sub);
-        content.getChildren().addAll(titles, statusCard(), libraryCard(), monitorCard(), aggressiveCard(), restoreCard(), profileCard(), appsCard(), limitsCard());
+        content.getChildren().addAll(titles, statusCard(), libraryCard(), monitorCard(), windowsCard(), aggressiveCard(), restoreCard(), profileCard(), appsCard(), limitsCard());
     }
 
     private Card statusCard() {
@@ -469,6 +469,19 @@ public final class GamingView implements View {
         });
         Snapshot now = ctx.metrics.latest();
         if (now != null) updateMonitor(now);
+        ToggleButton overlay = new ToggleButton(T.t("On-screen overlay"));
+        overlay.getStyleClass().add("ghost-button");
+        overlay.setSelected(ctx.overlay.visible());
+        overlay.setOnAction(e -> {
+            if (overlay.isSelected()) {
+                ctx.overlay.show(shell.stage(), ctx.metrics);
+                ctx.notifications.info(T.t("Overlay on"),
+                        T.t("The strip floats over windowed and borderless games. An exclusive-fullscreen game owns the whole display, and no ordinary window can appear over it."));
+            } else {
+                ctx.overlay.hide();
+            }
+        });
+        c.headerRight(overlay);
         monitorBox.getChildren().addAll(monCpu, monRam, monNet, monTemp, monGame, monGpu, monFps);
         c.setBody(new VBox(8, note, monitorBox));
         return c;
@@ -555,7 +568,13 @@ public final class GamingView implements View {
         Label note = new Label(T.t("Each entry is started again as the same executable with the same arguments. Window position and anything open inside it are not restored: no API this app can use puts another program's windows back where they were, and it does not pretend otherwise."));
         note.getStyleClass().add("metric-note");
         note.setWrapText(true);
-        c.setBody(new VBox(8, note, restoreRows));
+        Label restart = new Label(ctx.restartSelf.report);
+        restart.getStyleClass().add("metric-note");
+        restart.setWrapText(true);
+        Label limits = new Label(com.dsx.gaming.RestartSupport.otherAppsLimits());
+        limits.getStyleClass().add("metric-note");
+        limits.setWrapText(true);
+        c.setBody(new VBox(8, note, restart, limits, restoreRows));
         refreshRestore();
         return c;
     }
@@ -574,6 +593,67 @@ public final class GamingView implements View {
             l.getStyleClass().add("metric-note");
             l.setWrapText(true);
             restoreRows.getChildren().add(l);
+        }
+    }
+
+    private final VBox windowRows = new VBox(4);
+
+    private Card windowsCard() {
+        Card c = new Card(T.t("WINDOWS AND PROCESSES")).withAccentBar();
+        Button refresh = new Button(T.t("Refresh window list"));
+        refresh.getStyleClass().add("ghost-button");
+        refresh.setOnAction(e -> refreshWindows());
+        c.headerRight(refresh);
+        String why = com.dsx.desktop.WindowManager.unavailableReason();
+        Label note = new Label(why.isEmpty()
+                ? T.t("Every visible window, with the three things you can ask of it: bring it to the front, minimise it, or ask it to close. A close is a normal request to the application, never a kill.")
+                : why);
+        note.getStyleClass().add("metric-note");
+        note.setWrapText(true);
+        c.setBody(new VBox(8, note, windowRows));
+        refreshWindows();
+        return c;
+    }
+
+    private void refreshWindows() {
+        windowRows.getChildren().clear();
+        if (!com.dsx.desktop.WindowManager.available()) return;
+        List<com.dsx.desktop.WindowManager.Win> wins = com.dsx.desktop.WindowManager.list();
+        if (wins.isEmpty()) {
+            Label l = new Label(T.t("The window tool answered but listed no windows."));
+            l.getStyleClass().add("metric-note");
+            windowRows.getChildren().add(l);
+            return;
+        }
+        int shown = 0;
+        for (com.dsx.desktop.WindowManager.Win w : wins) {
+            if (shown++ >= 20) break;
+            HBox row = new HBox(8);
+            row.setAlignment(Pos.CENTER_LEFT);
+            Label l = new Label(w.line());
+            l.getStyleClass().add("metric-note");
+            l.setWrapText(true);
+            l.setMinWidth(320);
+            Button front = new Button(T.t("Front"));
+            front.getStyleClass().add("ghost-button");
+            front.setOnAction(e -> ctx.notifications.info(T.t("Window"), com.dsx.desktop.WindowManager.focus(w)));
+            Button min = new Button(T.t("Minimise"));
+            min.getStyleClass().add("ghost-button");
+            min.setOnAction(e -> { ctx.notifications.info(T.t("Window"), com.dsx.desktop.WindowManager.minimize(w)); refreshWindows(); });
+            Button close = new Button(T.t("Close"));
+            close.getStyleClass().addAll("ghost-button", "danger-button");
+            close.setOnAction(e -> {
+                Alert a = new Alert(Alert.AlertType.CONFIRMATION,
+                        T.fmt("Ask {0} to close? Unsaved work in it may be lost.", w.title),
+                        ButtonType.CANCEL, ButtonType.OK);
+                a.initOwner(shell.stage());
+                a.setHeaderText(T.t("Close window"));
+                a.showAndWait().ifPresent(bt -> {
+                    if (bt == ButtonType.OK) { ctx.notifications.info(T.t("Window"), com.dsx.desktop.WindowManager.close(w)); refreshWindows(); }
+                });
+            });
+            row.getChildren().addAll(l, front, min, close);
+            windowRows.getChildren().add(row);
         }
     }
 }

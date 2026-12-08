@@ -30,6 +30,8 @@ public final class AppContext {
     public final AppSkinEngine appSkins;
     public final com.dsx.voice.VoiceService voice;
     public final com.dsx.gaming.SessionWatcher sessionWatcher;
+    public final com.dsx.overlay.MonitorOverlay overlay;
+    public final com.dsx.gaming.RestartSupport.Self restartSelf;
 
     public AppContext(Settings settings) {
         this.voice = new com.dsx.voice.VoiceService(settings);
@@ -54,6 +56,8 @@ public final class AppContext {
                     "The machine was asleep for about " + (sleptMs / 1000) + " s. " + String.join(" ", lines));
         });
         this.sessionWatcher.start();
+        this.overlay = new com.dsx.overlay.MonitorOverlay(settings);
+        this.restartSelf = com.dsx.gaming.RestartSupport.registerSelf();
     }
 
     /** Things the app had to change on the way in, shown once at the top of the window. */
