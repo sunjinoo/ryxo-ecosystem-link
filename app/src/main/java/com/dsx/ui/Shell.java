@@ -62,7 +62,7 @@ public final class Shell extends BorderPane {
         registerOptional("com.dsx.ui.views.StudioView");
         registerOptional("com.dsx.ui.views.IconStudioView");
         register(new DesktopView(ctx, this));
-        register(new GamingView(ctx, this));
+        registerOptional("com.dsx.ui.views.GamingView");
         register(new AutomationView(ctx, this));
         register(new ClipboardView(ctx, this));
         register(new StartXView(ctx, this));
