@@ -162,7 +162,10 @@ public final class RecognitionEngine {
                 captureCmd.add("-d"); captureCmd.add(String.valueOf(seconds));
                 captureCmd.add(wav.toString());
             }
-            run(captureCmd, seconds + 10);
+            Run captured = run(captureCmd, seconds + 10);
+            if (captured.code != 0) {
+                throw new IllegalStateException("the microphone command failed: " + captured.why());
+            }
 
             return transcribe(wav.toString());
         } finally {
@@ -183,7 +186,11 @@ public final class RecognitionEngine {
             recognise.add("-f"); recognise.add(wavPath);
             recognise.add("-nt");
         }
-        String out = run(recognise, 60);
+        Run result = run(recognise, 60);
+        if (result.code != 0) {
+            throw new IllegalStateException("the recogniser could not read the recording: " + result.why());
+        }
+        String out = result.out;
         if (out == null) return "";
         StringBuilder text = new StringBuilder();
         for (String line : out.split("\\R")) {
@@ -197,21 +204,48 @@ public final class RecognitionEngine {
         return text.toString().trim();
     }
 
-    private static String run(List<String> cmd, int timeoutSeconds) throws Exception {
+    /** What a recogniser command actually did: its exit status, what it printed, and why it failed if it did. */
+    private static final class Run {
+        final int code;
+        final String out;
+        final String err;
+        final boolean timedOut;
+        Run(int code, String out, String err, boolean timedOut) {
+            this.code = code; this.out = out; this.err = err; this.timedOut = timedOut;
+        }
+        /** The first line of the error stream that says something, for a message a person can act on. */
+        String why() {
+            if (timedOut) return "the recogniser did not finish in time";
+            if (err != null) {
+                for (String line : err.split("\\R")) {
+                    String t = line.trim();
+                    if (t.isEmpty()) continue;
+                    if (t.startsWith("whisper_") || t.startsWith("ggml_") || t.startsWith("system_info")
+                            || t.startsWith("main:") || t.contains("trying to decode")) continue;
+                    return t;
+                }
+            }
+            return "the recogniser exited with status " + code;
+        }
+    }
+
+    private static Run run(List<String> cmd, int timeoutSeconds) throws Exception {
         ProcessBuilder pb = new ProcessBuilder(cmd);
-        // stdout only: whisper.cpp narrates its progress on stderr, and that narration is not speech
+        // stdout carries the transcript; stderr carries the recogniser's own narration and its errors, which are kept
+        // so a failure can be explained instead of being reported as silence.
         pb.redirectErrorStream(false);
-        pb.redirectError(ProcessBuilder.Redirect.DISCARD);
         Process p = pb.start();
         String out;
-        try (var in = p.getInputStream()) {
+        String err;
+        try (var in = p.getInputStream(); var es = p.getErrorStream()) {
             out = new String(in.readAllBytes(), StandardCharsets.UTF_8);
+            err = new String(es.readAllBytes(), StandardCharsets.UTF_8);
         }
         if (!p.waitFor(timeoutSeconds, TimeUnit.SECONDS)) {
             p.destroyForcibly();
             Log.warn("speech command timed out: " + cmd.get(0));
-            return "";
+            return new Run(-1, out, err, true);
         }
-        return out;
+        return new Run(p.exitValue(), out, err, false);
     }
 }
