@@ -793,6 +793,91 @@ def scene_minimal_horizon(size, p, rnd):
     return img
 
 
+def scene_minimal_plain(size, p, rnd):
+    """A flat wash with one soft light source and a vignette. Nothing else."""
+    w, h = size
+    bg, panel, accent, alt, text = p
+    img = vertical_gradient(size, mix(bg, text, 0.06), mix(bg, panel, 0.35))
+    img = blend_lighter(img, radial_glow(size, (int(w * rnd.uniform(0.25, 0.75)), int(h * 0.35)),
+                                        int(w * 0.7), accent, 0.08))
+    vig = Image.new("L", size, 0)
+    vg = ImageDraw.Draw(vig)
+    vg.ellipse([-int(w * 0.25), -int(h * 0.35), int(w * 1.25), int(h * 1.35)], fill=255)
+    vig = vig.filter(ImageFilter.GaussianBlur(int(w * 0.06)))
+    dark = Image.new("RGB", size, shade(bg, 0.88))
+    img = Image.composite(img, dark, vig)
+    return img
+
+
+def scene_wood_interior(size, p, rnd):
+    """Light wood planks under daylight: vertical boards, grain, a bright band from a window."""
+    w, h = size
+    bg, panel, accent, alt, text = p
+    img = Image.new("RGB", size, mix(bg, panel, 0.5))
+    g = ImageDraw.Draw(img)
+    plank = max(90, w // 12)
+    x = 0
+    while x < w:
+        tone = mix(mix(bg, panel, 0.35), mix(panel, text, 0.25), rnd.random() * 0.55)
+        g.rectangle([x, 0, x + plank, h], fill=tone)
+        g.line([(x, 0), (x, h)], fill=shade(tone, 0.80), width=2)
+        for i in range(9):
+            gx = x + rnd.randint(4, plank - 6)
+            g.line([(gx, 0), (gx + rnd.randint(-8, 8), h)], fill=shade(tone, 0.90), width=1)
+        for i in range(2):
+            gy = rnd.randint(0, h)
+            kx = x + rnd.randint(6, max(7, plank - 40))
+            kw = rnd.randint(10, 26)
+            kh = rnd.randint(8, 22)
+            g.ellipse([kx, gy, kx + kw, gy + kh], outline=shade(tone, 0.82), width=1)
+        x += plank
+    img = blend_lighter(img, radial_glow(size, (int(w * 0.15), int(h * 0.25)), int(w * 0.75), text, 0.20))
+    return img
+
+
+def scene_cloud_sky(size, p, rnd):
+    """Soft daylight clouds: stacked blurred lobes over a pale gradient."""
+    w, h = size
+    bg, panel, accent, alt, text = p
+    img = vertical_gradient(size, mix(bg, accent, 0.30), mix(bg, text, 0.55))
+    for i in range(26):
+        cx = rnd.randint(-int(w * 0.1), int(w * 1.1))
+        cy = rnd.randint(0, int(h * 0.85))
+        cw = rnd.randint(int(w * 0.12), int(w * 0.42))
+        ch = int(cw * rnd.uniform(0.18, 0.34))
+        layer = Image.new("RGB", size, (0, 0, 0))
+        lg = ImageDraw.Draw(layer)
+        for k in range(rnd.randint(3, 6)):
+            ox = cx + rnd.randint(-cw // 2, cw // 2)
+            oy = cy + rnd.randint(-ch // 3, ch // 3)
+            rw = rnd.randint(cw // 3, cw)
+            rh = rnd.randint(max(8, ch // 2), ch)
+            lg.ellipse([ox - rw // 2, oy - rh // 2, ox + rw // 2, oy + rh // 2],
+                       fill=mix(panel, text, rnd.uniform(0.25, 0.75)))
+        layer = layer.filter(ImageFilter.GaussianBlur(int(w * 0.012)))
+        img = blend_lighter(img, layer)
+    return img
+
+
+def scene_soft_shapes(size, p, rnd):
+    """A few large rounded forms, low contrast, for the softer minimal themes."""
+    w, h = size
+    bg, panel, accent, alt, text = p
+    img = Image.new("RGB", size, mix(bg, panel, 0.25))
+    layer = Image.new("RGB", size, (0, 0, 0))
+    lg = ImageDraw.Draw(layer)
+    for i in range(6):
+        cw = rnd.randint(int(w * 0.18), int(w * 0.5))
+        ch = rnd.randint(int(h * 0.18), int(h * 0.55))
+        x = rnd.randint(-cw // 3, w - cw // 2)
+        y = rnd.randint(-ch // 3, h - ch // 2)
+        col = mix(mix(bg, panel, 0.55), accent if rnd.random() < 0.5 else alt, rnd.uniform(0.10, 0.30))
+        lg.rounded_rectangle([x, y, x + cw, y + ch], radius=min(cw, ch) // 3, fill=col)
+    layer = layer.filter(ImageFilter.GaussianBlur(int(w * 0.01)))
+    img = blend_lighter(img, layer)
+    return img
+
+
 
 SCENES = {
     "CITY_SKYLINE": scene_city_skyline,
@@ -824,6 +909,10 @@ SCENES = {
     "PIXEL_ART": scene_pixel_art,
     "CRYSTAL": scene_crystal,
     "MINIMAL_HORIZON": scene_minimal_horizon,
+    "MINIMAL_PLAIN": scene_minimal_plain,
+    "WOOD_INTERIOR": scene_wood_interior,
+    "CLOUD_SKY": scene_cloud_sky,
+    "SOFT_SHAPES": scene_soft_shapes,
 }
 
 

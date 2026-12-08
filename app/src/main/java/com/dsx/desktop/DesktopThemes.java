@@ -911,6 +911,306 @@ public final class DesktopThemes {
                     .description("""
                     Create a unified gaming workstation with an organized launcher area, system monitoring, media playback, calendar, and task widgets. Use a balanced dark blue and purple identity. The layout should be practical for everyday gaming and general desktop use.
                     """)
+                    .build(),
+            DesktopThemeSpec.builder(61, "Pure Space", "المساحة النقية")
+                    .category(DesktopThemeSpec.Category.MINIMAL)
+                    .palette("#F4F2EE", "#FFFFFF", "#8A8578", "#C9C4B8", "#1C1B19")
+                    .clock(DesktopThemeSpec.ClockStyle.MONO_MINIMAL, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.MINIMAL_LINE)
+                    .layout(DesktopThemeSpec.WidgetLayout.LEFT_COLUMN)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.CALENDAR, DesktopThemeSpec.Widget.TASKS)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.THIN_LINE)
+                    .motion(DesktopThemeSpec.Motion.CALM)
+                    .scene(DesktopThemeSpec.Scene.MINIMAL_PLAIN, 6101)
+                    .fonts("sans", "sans")
+                    .description("""
+                    Create an exceptionally clean desktop with a soft neutral wallpaper and generous empty space. Use white, warm gray, and subtle black typography. Include a simple clock, compact calendar, and discreet bottom dock. Prioritize clarity and minimal visual noise.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(62, "Quiet Horizon", "الأفق الهادئ")
+                    .category(DesktopThemeSpec.Category.MINIMAL)
+                    .palette("#E8E2D6", "#F7F3EA", "#7C93A8", "#C8BFB0", "#2A2A28")
+                    .clock(DesktopThemeSpec.ClockStyle.TYPO_DELICATE, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.SUBTLE_FLOAT)
+                    .layout(DesktopThemeSpec.WidgetLayout.CORNER_CLUSTER)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.WEATHER, DesktopThemeSpec.Widget.TASKS)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.COASTAL_WAVE)
+                    .motion(DesktopThemeSpec.Motion.CALM)
+                    .scene(DesktopThemeSpec.Scene.MINIMAL_HORIZON, 6202)
+                    .fonts("sans", "sans")
+                    .description("""
+                    Design a peaceful desktop with a soft distant-horizon landscape and gentle natural lighting. Use beige, pale blue, and muted gray. Place a clean clock and weather panel in one corner with a small task widget and unobtrusive dock.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(63, "Monochrome", "أحادي اللون")
+                    .category(DesktopThemeSpec.Category.MINIMAL)
+                    .palette("#0E0E0F", "#1A1A1B", "#F2F2F2", "#8A8A8A", "#F7F7F7")
+                    .clock(DesktopThemeSpec.ClockStyle.GRID_STRICT, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.NARROW_ELECTRONIC)
+                    .layout(DesktopThemeSpec.WidgetLayout.GRID_PANELS)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.CALENDAR, DesktopThemeSpec.Widget.CPU, DesktopThemeSpec.Widget.RAM, DesktopThemeSpec.Widget.STORAGE)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.THIN_LINE)
+                    .motion(DesktopThemeSpec.Motion.STATIC)
+                    .scene(DesktopThemeSpec.Scene.GEOMETRIC_LINES, 6303)
+                    .fonts("sans", "mono")
+                    .description("""
+                    Build a strictly monochromatic desktop using black, white, and carefully selected gray tones. Use strong typography and geometric alignment. Include clock, calendar, system status, and shortcuts without decorative color accents.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(64, "White Canvas", "اللوحة البيضاء")
+                    .category(DesktopThemeSpec.Category.MINIMAL)
+                    .palette("#FBFBFB", "#FFFFFF", "#9AA0A6", "#DADCE0", "#202124")
+                    .clock(DesktopThemeSpec.ClockStyle.ARCHIVE_PLAIN, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.FROSTED_CLEAN)
+                    .layout(DesktopThemeSpec.WidgetLayout.DASHBOARD_SPLIT)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.CALENDAR, DesktopThemeSpec.Widget.TASKS, DesktopThemeSpec.Widget.CPU)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.THIN_LINE)
+                    .motion(DesktopThemeSpec.Motion.CALM)
+                    .scene(DesktopThemeSpec.Scene.GEOMETRIC_SOFT, 6404)
+                    .fonts("sans", "sans")
+                    .description("""
+                    Create a bright desktop with an almost-white background and delicate gray interface elements. Use soft shadows and thin borders. Include a clean clock, calendar, task list, and dock, ensuring sufficient contrast and readability.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(65, "Soft Geometry", "الهندسة الناعمة")
+                    .category(DesktopThemeSpec.Category.MINIMAL)
+                    .palette("#F2EDE4", "#FFFFFF", "#7E9CB8", "#D9D2C6", "#2B2A27")
+                    .clock(DesktopThemeSpec.ClockStyle.ROUNDED_SOFT, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.PILL_SOFT)
+                    .layout(DesktopThemeSpec.WidgetLayout.RING_AROUND_CLOCK)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.WEATHER, DesktopThemeSpec.Widget.TASKS, DesktopThemeSpec.Widget.CALENDAR)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.PASTEL_CURVES)
+                    .motion(DesktopThemeSpec.Motion.CALM)
+                    .scene(DesktopThemeSpec.Scene.SOFT_SHAPES, 6505)
+                    .fonts("sans", "sans")
+                    .description("""
+                    Design a minimalist desktop with large geometric shapes and rounded forms. Use cream, muted blue, and soft gray. Organize time, weather, and tasks into simple floating cards with consistent spacing.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(66, "Nordic Calm", "الهدوء الاسكندنافي")
+                    .category(DesktopThemeSpec.Category.MINIMAL)
+                    .palette("#E9DFD0", "#F8F3EA", "#A08A6B", "#CFC3AE", "#2E2A24")
+                    .clock(DesktopThemeSpec.ClockStyle.ANALOG_WOODEN, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.WOODEN_LABELLED)
+                    .layout(DesktopThemeSpec.WidgetLayout.TWO_PANEL)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.WEATHER, DesktopThemeSpec.Widget.CALENDAR)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.WARM_PULSE)
+                    .motion(DesktopThemeSpec.Motion.CALM)
+                    .scene(DesktopThemeSpec.Scene.WOOD_INTERIOR, 6606)
+                    .fonts("serif", "sans")
+                    .description("""
+                    Create a Scandinavian-inspired desktop with light wood textures, soft daylight, and natural neutral colors. Include a simple clock, weather panel, calendar, and minimal dock. Keep the arrangement balanced and comfortable.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(67, "Silent Grid", "الشبكة الصامتة")
+                    .category(DesktopThemeSpec.Category.MINIMAL)
+                    .palette("#17181A", "#232527", "#E8E6E1", "#4FA3A5", "#F5F4F1")
+                    .clock(DesktopThemeSpec.ClockStyle.GRID_STRICT, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.MINIMAL_LINE)
+                    .layout(DesktopThemeSpec.WidgetLayout.GRID_PANELS)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.CALENDAR, DesktopThemeSpec.Widget.TASKS, DesktopThemeSpec.Widget.CPU, DesktopThemeSpec.Widget.RAM)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.TELEMETRY_BARS)
+                    .motion(DesktopThemeSpec.Motion.STATIC)
+                    .scene(DesktopThemeSpec.Scene.GEOMETRIC_PANELS, 6707)
+                    .fonts("sans", "mono")
+                    .description("""
+                    Build a strict grid-based desktop with carefully aligned information cards. Use charcoal, off-white, and one restrained accent color. Include clock, calendar, tasks, and system information within a precise modular layout.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(68, "Minimal Black", "الأسود البسيط")
+                    .category(DesktopThemeSpec.Category.MINIMAL)
+                    .palette("#08080A", "#111113", "#3F3F46", "#71717A", "#D4D4D8")
+                    .clock(DesktopThemeSpec.ClockStyle.THIN_ATMOSPHERIC, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.DISCREET_REVEAL)
+                    .layout(DesktopThemeSpec.WidgetLayout.BOTTOM_STRIP)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.CPU, DesktopThemeSpec.Widget.RAM, DesktopThemeSpec.Widget.TASKS)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.THIN_LINE)
+                    .motion(DesktopThemeSpec.Motion.STATIC)
+                    .scene(DesktopThemeSpec.Scene.MINIMAL_PLAIN, 6808)
+                    .fonts("mono", "sans")
+                    .description("""
+                    Design a deep-black desktop with subtle gray typography and minimal decoration. Include a thin digital clock, compact system indicators, and a small dock. Avoid large bright surfaces and unnecessary animations.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(69, "Ivory Morning", "صباح العاج")
+                    .category(DesktopThemeSpec.Category.MINIMAL)
+                    .palette("#F5EEE0", "#FFFBF3", "#B08A5A", "#DCCFB8", "#332C22")
+                    .clock(DesktopThemeSpec.ClockStyle.ANALOG_SERIF, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.LUXURY_METAL)
+                    .layout(DesktopThemeSpec.WidgetLayout.EDGE_PANELS)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.CALENDAR, DesktopThemeSpec.Widget.WEATHER, DesktopThemeSpec.Widget.TASKS)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.WARM_PULSE)
+                    .motion(DesktopThemeSpec.Motion.CALM)
+                    .scene(DesktopThemeSpec.Scene.MINIMAL_HORIZON, 6909)
+                    .fonts("serif", "sans")
+                    .description("""
+                    Create a warm ivory desktop inspired by morning sunlight and clean interiors. Use ivory, beige, and muted brown. Include a gentle clock, calendar, weather, and small productivity panel.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(70, "Slate Balance", "توازن الأردواز")
+                    .category(DesktopThemeSpec.Category.MINIMAL)
+                    .palette("#3A3F45", "#4A5057", "#8FB0C9", "#6B7178", "#F0F2F4")
+                    .clock(DesktopThemeSpec.ClockStyle.INSTRUMENT_DIAL, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.TECHNICAL_COMPACT)
+                    .layout(DesktopThemeSpec.WidgetLayout.SIDE_RAIL)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.CALENDAR, DesktopThemeSpec.Widget.TASKS, DesktopThemeSpec.Widget.CPU, DesktopThemeSpec.Widget.RAM)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.THIN_LINE)
+                    .motion(DesktopThemeSpec.Motion.CALM)
+                    .scene(DesktopThemeSpec.Scene.ARCHITECTURE_CONCRETE, 7010)
+                    .fonts("sans", "sans")
+                    .description("""
+                    Build a balanced desktop with slate-gray surfaces and muted blue accents. Include clearly separated clock, calendar, tasks, and hardware widgets. Use restrained shadows and consistent typography.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(71, "Bare Essentials", "الأساسيات فقط")
+                    .category(DesktopThemeSpec.Category.MINIMAL)
+                    .palette("#F0EFEC", "#FFFFFF", "#8C8A84", "#D5D3CD", "#232220")
+                    .clock(DesktopThemeSpec.ClockStyle.MONO_MINIMAL, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.NEARLY_INVISIBLE)
+                    .layout(DesktopThemeSpec.WidgetLayout.CENTER_ORBIT)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.WEATHER)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.THIN_LINE)
+                    .motion(DesktopThemeSpec.Motion.STATIC)
+                    .scene(DesktopThemeSpec.Scene.MINIMAL_PLAIN, 7111)
+                    .fonts("sans", "sans")
+                    .description("""
+                    Create a desktop that displays only essential information: time, date, weather, and a small shortcut dock. Use a quiet wallpaper and very limited decoration. Allow users to reveal additional widgets when needed.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(72, "Linear Form", "الشكل الخطي")
+                    .category(DesktopThemeSpec.Category.MINIMAL)
+                    .palette("#FAFAF8", "#FFFFFF", "#2E2E2E", "#22B8CF", "#1A1A1A")
+                    .clock(DesktopThemeSpec.ClockStyle.TYPO_PRECISE, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.MINIMAL_LINE)
+                    .layout(DesktopThemeSpec.WidgetLayout.TOP_BAR_CLUSTER)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.CALENDAR, DesktopThemeSpec.Widget.TASKS, DesktopThemeSpec.Widget.CPU, DesktopThemeSpec.Widget.NETWORK)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.THIN_LINE)
+                    .motion(DesktopThemeSpec.Motion.CALM)
+                    .scene(DesktopThemeSpec.Scene.GEOMETRIC_LINES, 7212)
+                    .fonts("sans", "sans")
+                    .description("""
+                    Design a linear desktop composed of clean horizontal and vertical information bands. Use white, charcoal, and a subtle cyan accent. Include clock, calendar, tasks, and system status with precise alignment.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(73, "Soft Contrast", "التباين الهادئ")
+                    .category(DesktopThemeSpec.Category.MINIMAL)
+                    .palette("#2A2C2E", "#3A3D40", "#E6E2DA", "#8A8F94", "#F4F2EE")
+                    .clock(DesktopThemeSpec.ClockStyle.ROUNDED_SOFT, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.PILL_SOFT)
+                    .layout(DesktopThemeSpec.WidgetLayout.ASYMMETRIC)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.WEATHER, DesktopThemeSpec.Widget.CALENDAR, DesktopThemeSpec.Widget.TASKS)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.PASTEL_CURVES)
+                    .motion(DesktopThemeSpec.Motion.CALM)
+                    .scene(DesktopThemeSpec.Scene.GEOMETRIC_SOFT, 7313)
+                    .fonts("sans", "sans")
+                    .description("""
+                    Create a minimalist desktop using carefully balanced light and dark surfaces. Include a clear clock, weather, calendar, and compact shortcuts. Use gentle contrast rather than harsh black-and-white transitions.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(74, "Modern Neutral", "الحياد العصري")
+                    .category(DesktopThemeSpec.Category.MINIMAL)
+                    .palette("#EAE5DC", "#F8F5EF", "#8B8578", "#C7C0B4", "#26241F")
+                    .clock(DesktopThemeSpec.ClockStyle.SIGNATURE_RING, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.SUBTLE_FLOAT)
+                    .layout(DesktopThemeSpec.WidgetLayout.LEFT_COLUMN)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.TASKS, DesktopThemeSpec.Widget.CALENDAR, DesktopThemeSpec.Widget.CPU)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.THIN_LINE)
+                    .motion(DesktopThemeSpec.Motion.CALM)
+                    .scene(DesktopThemeSpec.Scene.MINIMAL_HORIZON, 7414)
+                    .fonts("sans", "sans")
+                    .description("""
+                    Build a modern neutral desktop with warm gray, sand, and charcoal tones. Use a large elegant clock and simple productivity cards. Avoid decorative clutter and prioritize practical everyday readability.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(75, "Cloud White", "الأبيض السحابي")
+                    .category(DesktopThemeSpec.Category.MINIMAL)
+                    .palette("#EDF3F8", "#FFFFFF", "#9FB6C9", "#D6E2EC", "#243240")
+                    .clock(DesktopThemeSpec.ClockStyle.GLASS_LAYERED, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.BRIGHT_TRANSLUCENT)
+                    .layout(DesktopThemeSpec.WidgetLayout.CORNER_CLUSTER)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.WEATHER, DesktopThemeSpec.Widget.CALENDAR)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.COASTAL_WAVE)
+                    .motion(DesktopThemeSpec.Motion.CALM)
+                    .scene(DesktopThemeSpec.Scene.CLOUD_SKY, 7515)
+                    .fonts("sans", "sans")
+                    .description("""
+                    Create a bright airy desktop inspired by soft clouds and daylight. Use white, pale blue, and subtle silver. Include a clean weather widget, calendar, clock, and translucent dock.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(76, "Deep Minimal", "البساطة العميقة")
+                    .category(DesktopThemeSpec.Category.MINIMAL)
+                    .palette("#0B1220", "#141C2B", "#5B8DEF", "#33405A", "#E8EDF5")
+                    .clock(DesktopThemeSpec.ClockStyle.THIN_ATMOSPHERIC, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.SUBTLE_FLOAT)
+                    .layout(DesktopThemeSpec.WidgetLayout.BOTTOM_STRIP)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.CPU, DesktopThemeSpec.Widget.RAM, DesktopThemeSpec.Widget.STORAGE)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.THIN_LINE)
+                    .motion(DesktopThemeSpec.Motion.STATIC)
+                    .scene(DesktopThemeSpec.Scene.MINIMAL_PLAIN, 7616)
+                    .fonts("sans", "mono")
+                    .description("""
+                    Design a minimalist dark desktop with deep navy and graphite surfaces. Use restrained blue accents, a compact clock, system indicators, and a carefully spaced dock. Maintain high readability without excessive glow.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(77, "Calm Structure", "الهيكل الهادئ")
+                    .category(DesktopThemeSpec.Category.MINIMAL)
+                    .palette("#EFEDE6", "#FBFAF6", "#6F8F76", "#CFCABC", "#2B2F2A")
+                    .clock(DesktopThemeSpec.ClockStyle.NORDIC_SIMPLE, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.FROSTED_CLEAN)
+                    .layout(DesktopThemeSpec.WidgetLayout.DASHBOARD_SPLIT)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.TASKS, DesktopThemeSpec.Widget.CALENDAR, DesktopThemeSpec.Widget.WEATHER, DesktopThemeSpec.Widget.CPU)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.PLANT_WAVES)
+                    .motion(DesktopThemeSpec.Motion.CALM)
+                    .scene(DesktopThemeSpec.Scene.SOFT_SHAPES, 7717)
+                    .fonts("sans", "sans")
+                    .description("""
+                    Create a structured desktop using soft rectangular cards and a balanced information hierarchy. Include time, tasks, calendar, weather, and system information. Use muted green, cream, and gray.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(78, "Mono Architecture", "العمارة الأحادية")
+                    .category(DesktopThemeSpec.Category.MINIMAL)
+                    .palette("#8E8E8B", "#A6A6A2", "#2E2E2C", "#6E6E6A", "#141413")
+                    .clock(DesktopThemeSpec.ClockStyle.BILLBOARD_VERTICAL, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.MINIMAL_LINE)
+                    .layout(DesktopThemeSpec.WidgetLayout.LEFT_COLUMN)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.CALENDAR, DesktopThemeSpec.Widget.CPU, DesktopThemeSpec.Widget.RAM)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.THIN_LINE)
+                    .motion(DesktopThemeSpec.Motion.STATIC)
+                    .scene(DesktopThemeSpec.Scene.ARCHITECTURE_CONCRETE, 7818)
+                    .fonts("sans", "mono")
+                    .description("""
+                    Build an architectural minimalist environment featuring concrete textures, strong lines, and monochromatic composition. Include a vertical clock, compact calendar, and small system panels.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(79, "Open Space", "الفضاء المفتوح")
+                    .category(DesktopThemeSpec.Category.MINIMAL)
+                    .palette("#E9EFF4", "#F8FBFD", "#7FA6BF", "#CFDDE7", "#233240")
+                    .clock(DesktopThemeSpec.ClockStyle.MONO_MINIMAL, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.NEARLY_INVISIBLE)
+                    .layout(DesktopThemeSpec.WidgetLayout.EDGE_PANELS)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.WEATHER, DesktopThemeSpec.Widget.TASKS)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.MIST_WAVE)
+                    .motion(DesktopThemeSpec.Motion.CALM)
+                    .scene(DesktopThemeSpec.Scene.MINIMAL_HORIZON, 7919)
+                    .fonts("sans", "sans")
+                    .description("""
+                    Create a wide, uncluttered desktop with a landscape or abstract open-space wallpaper. Place widgets along the edges, leaving the center almost entirely free. Use pale blue, white, and soft gray.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(80, "Essential Flow", "التدفق الأساسي")
+                    .category(DesktopThemeSpec.Category.MINIMAL)
+                    .palette("#F3F1ED", "#FFFFFF", "#7A8B99", "#D3CEC6", "#242322")
+                    .clock(DesktopThemeSpec.ClockStyle.ROUNDED_SOFT, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.SUBTLE_FLOAT)
+                    .layout(DesktopThemeSpec.WidgetLayout.RING_AROUND_CLOCK)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.TASKS, DesktopThemeSpec.Widget.CALENDAR, DesktopThemeSpec.Widget.CPU)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.FLUID_WAVE)
+                    .motion(DesktopThemeSpec.Motion.CALM)
+                    .scene(DesktopThemeSpec.Scene.GEOMETRIC_SOFT, 8020)
+                    .fonts("sans", "sans")
+                    .description("""
+                    Design a simple productivity-focused desktop with a flowing arrangement of clock, tasks, calendar, and shortcuts. Use neutral colors, consistent rounded cards, and subtle transitions.
+                    """)
                     .build()
     );
 }
