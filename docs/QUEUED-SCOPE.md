@@ -46,3 +46,22 @@ line is what was asked, not what exists.
   themes. The animated backgrounds and the gnome scene sit inside the 300.
 - Ten of the thirty named themes (271-300) are dropped, chosen on similarity; the worse of each pair goes.
   Recorded in docs/THEME-DROPS.md.
+
+## 6. The gnome scene (inside the 300; one wallpaper any theme can wear)
+Interaction, not a video loop. A small physics loop plus a per-gnome state machine, so the interactions
+compose instead of breaking each other.
+
+Required behaviours:
+- flee the pointer when it approaches;
+- a hit reaction on left click;
+- drag and carry while the button is held;
+- release throws the gnome with a real trajectory (velocity from the drag, gravity, landing);
+- collision transfers the hit to the gnome that was struck and knocks it about;
+- on a track starting: dance, chase, and the pyramid sequence.
+
+Composition rule: a thrown gnome landing on a dancing one has to produce something sensible, so state
+transitions are defined for every pair (carried, thrown, hit, dancing, chasing, pyramid) rather than only for
+the calm state.
+
+Art: drawn procedurally, because there is no artist. If the first style reads as poor, change the style and
+say so; it does not ship presented as good. No stock, no AI art, no mockup.
