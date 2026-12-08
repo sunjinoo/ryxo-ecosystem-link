@@ -193,3 +193,21 @@ both published packages are the complete product under two names.
 To make the editions real: enforce them at build time from editions.json, so each package contains only its own parts,
 then build Lite, Max and Infinity per platform. Infinity as the complete offline bundle adds the voice model files
 (about 3.2 GB). Windows packaging needs an unpacked Windows x64 JDK 17 with jmods, which is not on this machine.
+
+## Queue as of 3d36e38
+
+1. Inventory of everything removed, hidden or weakened because it could not be tested on Windows, project-wide,
+   with the reason each was pulled and the test it now needs. Then put each back and test it on the runner.
+   Anything that truly cannot run there stays out and is reported as unverified with the exact reason.
+2. Finish the German table (500 of 781), write Portuguese (Brazil) and Simplified Chinese against the same 781
+   keys, then rerun tools/i18n-coverage.py. Arabic, Spanish and French are complete at 781/781.
+   The four newer tables are a machine first pass with product names held in English; say so in the report.
+3. Packaging order: Lite first, then Max, then Infinity. Each ships only when it matches its own edition.
+4. Installed-copy inventory view: what is installed, what has an update, download missing or newer from the
+   site with a real size and hash and verify it. Driven by the same inventory the installer's component
+   selection uses, in all three editions.
+5. Widget Studio, Mod Forge, AI Desktop Architect, window effects and multi-monitor are mandatory and belong
+   in Infinity only.
+6. Downloads page: each edition offers a complete single archive plus, for Max and Infinity only, a selective
+   download listing file names. Lite offers the complete package alone.
+7. 300 themes must include the dwarfs set and the Arabic set; confirm each by name and report the names.
