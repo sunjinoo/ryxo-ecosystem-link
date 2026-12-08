@@ -22,6 +22,8 @@ CORE = {
     ('max', 'windows-x64'): 'ryxo-2.0.0.1-max.1-windows-x64.zip',
     ('infinity', 'windows-x64'): 'ryxo-2.0.0.1-infinity.1-windows-x64.zip',
     ('infinity', 'linux-x64'): 'ryxo-2.0.0-infinity-linux-x64.zip',
+    ('lite', 'linux-x64'): 'ryxo-2.0.0-lite-linux-x64.zip',
+    ('max', 'linux-x64'): 'ryxo-2.0.0-max-linux-x64.zip',
 }
 
 # what the core package carries inside it, per edition: named on the page, never offered as a download
