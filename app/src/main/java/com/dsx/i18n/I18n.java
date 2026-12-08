@@ -102,6 +102,12 @@ public final class I18n {
         m.put("app.title", "ريكسو");
         m.put("app.edition", "إصدار إنفينيتي");
         m.put("nav.main", "الرئيسية");
+        m.put("nav.components", "المكوّنات");
+        m.put("nav.modforge", "مصنع التعديلات");
+        m.put("nav.recovery", "الاستعادة والنسخ الاحتياطي");
+        m.put("page.components.title", "المكوّنات");
+        m.put("page.modforge.title", "مصنع التعديلات");
+        m.put("page.recovery.title", "الاستعادة والنسخ الاحتياطي");
         m.put("nav.system", "النظام");
         m.put("nav.info", "معلومات");
         m.put("nav.dashboard", "لوحة النظام");

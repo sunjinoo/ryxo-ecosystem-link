@@ -53,22 +53,17 @@ public final class SkinMigration {
         }
         String desktopOut = !desktop.isEmpty() ? desktop : (legacy.isEmpty() ? "" : legacy);
         String skinOut = !skin.isEmpty() ? skin : defaultSkin;
-        StringBuilder note = new StringBuilder();
+        String note;
         if (desktop.isEmpty() && !legacy.isEmpty()) {
-            note.append("Your desktop theme stays ").append(legacy)
-                .append(", and the interface now uses its own skin (").append(skinOut)
-                .append("). The two are separate from now on.");
+            note = com.dsx.i18n.T.fmt("Your desktop theme stays {0}, and the interface now uses its own skin ({1}). The two are separate from now on.", legacy, skinOut);
         } else if (skin.isEmpty()) {
-            note.append("The interface now uses its own skin (").append(skinOut)
-                .append("). Your desktop theme is unchanged.");
+            note = com.dsx.i18n.T.fmt("The interface now uses its own skin ({0}). Your desktop theme is unchanged.", skinOut);
         } else if (desktopOut.isEmpty()) {
-            note.append("The interface keeps its skin (").append(skinOut)
-                .append("). No desktop theme was recorded before, so the desktop keeps its default.");
+            note = com.dsx.i18n.T.fmt("The interface keeps its skin ({0}). No desktop theme was recorded before, so the desktop keeps its default.", skinOut);
         } else {
-            note.append("Your desktop theme is recorded as ").append(desktopOut)
-                .append("; the interface keeps its skin (").append(skinOut).append(").");
+            note = com.dsx.i18n.T.fmt("Your desktop theme is recorded as {0}; the interface keeps its skin ({1}).", desktopOut, skinOut);
         }
-        return new Result(true, desktopOut, skinOut, note.toString());
+        return new Result(true, desktopOut, skinOut, note);
     }
 
     /** Applies the plan to the live settings and saves. The old key stays on disk, unread, so a downgrade loses nothing. */
