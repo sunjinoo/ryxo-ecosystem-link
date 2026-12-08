@@ -37,3 +37,32 @@ as text has to be checked the same way rather than darkened on a ratio alone.
 Themes 1-10 were started in an earlier block and their renders completed for 1-4, but that block was cut before its
 summary lines were captured, so they are not recorded here. They will be re-measured with the rest rather than
 claimed.
+
+## Block 15 to 32, measured
+
+| theme | worst ratio | verdict |
+|---|---|---|
+| 15 | 16.46:1 | PASS |
+| 16 | 17.99:1 | PASS |
+| 17 | 17.14:1 | PASS |
+| 18 | 4.50:1 before, 6.40:1 after | FAILED, accent lifted, PASS |
+| 19 | 4.23:1 before, 6.22:1 after | FAILED, accent lifted, PASS |
+| 20 | 16.25:1 | PASS |
+| 21 | accent lifted, 6.49:1 after | FAILED, PASS |
+| 22 | 16.99:1 | PASS |
+| 23 | 15.41:1 | PASS |
+| 24 | accent lifted, 5.94:1 after | FAILED, PASS |
+| 25 | 17.11:1 | PASS |
+| 26 | 15.86:1 | PASS |
+| 27 | 16.30:1 | PASS |
+| 28 | 17.53:1 | PASS |
+| 29 | 18.16:1 | PASS |
+| 30 | 18.01:1 | PASS |
+| 31 | 17.08:1 (desktop-clock) | PASS |
+| 32 | 16.46:1 | PASS |
+
+Four of eighteen failed, all the same defect: the accent is also used as caption text, and on a near-black wallpaper
+these violets, blues, pinks and reds sat between 4.23 and 4.50:1. Each accent was lifted one step on its own hue and
+re-measured. That makes five themes repaired this way (11, 18, 19, 21, 24), which is the pattern the remaining blocks
+will keep hitting: the palette pass flagged 93 accents, and the rendered gate is what decides which of them are
+actually used as text.
