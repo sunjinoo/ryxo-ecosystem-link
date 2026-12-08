@@ -745,7 +745,8 @@ public final class DesktopThemes {
                     .build(),
             DesktopThemeSpec.builder(49, "Dark Respawn", "العودة المظلمة")
                     .category(DesktopThemeSpec.Category.GAMING)
-                    .palette("#07070A", "#121218", "#EF4444", "#71717A", "#FAFAFA")
+                    // accent used as caption text measured 4.37:1; same red, lifted
+                    .palette("#07070A", "#121218", "#F87171", "#71717A", "#FAFAFA")
                     .clock(DesktopThemeSpec.ClockStyle.SEGMENTED_INDUSTRIAL, "HH:mm")
                     .dock(DesktopThemeSpec.DockStyle.MINIMAL_LINE)
                     .layout(DesktopThemeSpec.WidgetLayout.TWO_PANEL)
@@ -910,7 +911,8 @@ public final class DesktopThemes {
                     .build(),
             DesktopThemeSpec.builder(60, "Nexus Player", "مركز اللاعب")
                     .category(DesktopThemeSpec.Category.GAMING)
-                    .palette("#070A16", "#111830", "#818CF8", "#C084FC", "#F1F2FF")
+                    // accent caption measured 5.14:1; same indigo, lifted
+                    .palette("#070A16", "#111830", "#A5B4FC", "#C084FC", "#F1F2FF")
                     .clock(DesktopThemeSpec.ClockStyle.SEGMENTED_LAYERED, "HH:mm")
                     .dock(DesktopThemeSpec.DockStyle.DELICATE_PINK)
                     .layout(DesktopThemeSpec.WidgetLayout.GRID_PANELS)
@@ -925,7 +927,8 @@ public final class DesktopThemes {
                     .build(),
             DesktopThemeSpec.builder(61, "Pure Space", "المساحة النقية")
                     .category(DesktopThemeSpec.Category.MINIMAL)
-                    .palette("#F4F2EE", "#FFFFFF", "#8A8578", "#C9C4B8", "#1C1B19")
+                    // a light theme: the accent has to go darker, not lighter, to clear the floor
+                    .palette("#F4F2EE", "#FFFFFF", "#4F4B3F", "#C9C4B8", "#1C1B19")
                     .clock(DesktopThemeSpec.ClockStyle.MONO_MINIMAL, "HH:mm")
                     .dock(DesktopThemeSpec.DockStyle.GLASS_GOLD)
                     .layout(DesktopThemeSpec.WidgetLayout.LEFT_COLUMN)
@@ -940,7 +943,8 @@ public final class DesktopThemes {
                     .build(),
             DesktopThemeSpec.builder(62, "Quiet Horizon", "الأفق الهادئ")
                     .category(DesktopThemeSpec.Category.MINIMAL)
-                    .palette("#E8E2D6", "#F7F3EA", "#7C93A8", "#C8BFB0", "#2A2A28")
+                    // light theme: accent darkened to clear the floor on its pale panel
+                    .palette("#E8E2D6", "#F7F3EA", "#3C5265", "#C8BFB0", "#2A2A28")
                     .clock(DesktopThemeSpec.ClockStyle.TYPO_DELICATE, "HH:mm")
                     .dock(DesktopThemeSpec.DockStyle.SUBTLE_FLOAT)
                     .layout(DesktopThemeSpec.WidgetLayout.CORNER_CLUSTER)
@@ -970,7 +974,8 @@ public final class DesktopThemes {
                     .build(),
             DesktopThemeSpec.builder(64, "White Canvas", "اللوحة البيضاء")
                     .category(DesktopThemeSpec.Category.MINIMAL)
-                    .palette("#FBFBFB", "#FFFFFF", "#9AA0A6", "#DADCE0", "#202124")
+                    // light theme: the grey accent was 2.47:1 as caption text, darkened
+                    .palette("#FBFBFB", "#FFFFFF", "#3C4043", "#DADCE0", "#202124")
                     .clock(DesktopThemeSpec.ClockStyle.ARCHIVE_PLAIN, "HH:mm")
                     .dock(DesktopThemeSpec.DockStyle.FROSTED_CLEAN)
                     .layout(DesktopThemeSpec.WidgetLayout.DASHBOARD_SPLIT)
