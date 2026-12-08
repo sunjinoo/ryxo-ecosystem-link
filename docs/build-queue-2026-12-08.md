@@ -47,3 +47,33 @@ The one-shot wake `wakeschedule-01M9BPRF2T6B609NKB2Y28YVD6` (23:05, "continue th
 command") has fired and is spent. Its sweep instruction is void: the publisher stopped the sweep at 23:03 and
 the set is now complete at 300, so the next measurement is the single contrast pass across all 300, not chunks.
 Nothing was measured from that wake.
+
+## Added 23:53, dictated by the publisher (widgets and theme composition)
+
+Every point is a feature, not a preference. Nothing is reported as done until the control actually changes something.
+
+1. **A widget knows what is actually running.** The media widget must reflect the real player on the machine and its
+   own controls must act on that player: stop, next, previous. Not a display of a state the app invented.
+2. **The media widget shows the length of the track**, not only its title.
+3. **Clock shapes: several genuinely different ones**, distinctive rather than the same ring in another colour. He said
+   "distinctive" three times.
+4. **Per-element theming.** Applying a theme means either the whole theme, or one element from one theme combined with
+   an element from another, saved as a combination.
+5. **Widgets can be moved anywhere on the screen.**
+6. **Right-click a widget gives a menu**: close, pin, and pass clicks through it.
+7. **A widget whose clicks pass through must still be reachable.** Once clicks pass through, the right-click menu is
+   gone, so its settings must be reachable inside the app, from its own page. Otherwise the widget becomes
+   unmanageable.
+
+Points 4, 6 and 7 are what make this real rather than a gallery.
+
+## Live site defects found at 23:54 while replacing the mock desktop image
+
+- `desktop.html` and `desktop-ar.html` reference twelve images under `assets/img/desktop/` that do not exist:
+  desk-clock, desk-desktop-surface, desk-dock, desk-media-card, desk-notifications, desk-visualizer, desk-widget-bar,
+  desk-widget-dot-matrix, desk-widget-figure-delta, desk-widget-radial-gauge, desk-widget-ring, desk-widget-ticker.
+  All return 404 on the live site, so the element gallery on the desktop page is broken in both languages.
+- `assets/img/og-1200.png`, the share card, did not exist either (404) although every page names it. It is now a real
+  1200x630 crop of the live desktop capture.
+- The mock desktop image has been replaced by `assets/img/desktop/desk-real-01.png`, a real capture of theme 01 from the
+  running app, and the old file is deleted (404).
