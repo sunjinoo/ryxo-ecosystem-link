@@ -57,6 +57,8 @@ public final class I18n {
         m.put("nav.gaming", "Gaming Mode");
         m.put("nav.recovery", "Recovery & Backup");
         m.put("page.recovery.title", "Recovery & Backup");
+        m.put("nav.modforge", "Mod Forge");
+        m.put("page.modforge.title", "Mod Forge");
         m.put("nav.automation", "Automation");
         m.put("nav.profiles", "Profiles");
         m.put("nav.plugins", "Plugins");
