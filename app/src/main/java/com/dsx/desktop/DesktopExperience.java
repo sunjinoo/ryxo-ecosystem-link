@@ -72,6 +72,8 @@ public final class DesktopExperience extends StackPane {
     /** How far the wallpaper is cropped in, so the visible part can slide without showing an edge. */
     private static final double WALLPAPER_CROP = 1.16;
     private final VBox composition = new VBox(14);
+    /** The surface the clock reads against, sized and weighted per theme once the layout is known. */
+    private StackPane clockPlate;
     private final HBox dock = new HBox(10);
     private final List<Runnable> liveUpdaters = new ArrayList<>();
     private final Map<String, Label> mediaLabels = new LinkedHashMap<>();
@@ -129,6 +131,9 @@ public final class DesktopExperience extends StackPane {
     /** Rebuilds the whole desktop for another theme. Nothing is carried over from the previous one. */
     public void setTheme(DesktopThemeSpec spec) {
         this.spec = spec;
+        // The plate holds the previous theme's clock canvas, so it has to be rebuilt with the new one: reusing it
+        // showed the old theme's clock face over the new theme's wallpaper.
+        clockPlate = null;
         // A theme that carries an interface language switches the interface when it is applied, and the desktop
         // mirrors with it. The language then stays until it is changed in Settings: a theme is not a mode that
         // reverts behind the user's back when they move to a theme that carries no language.
@@ -177,7 +182,7 @@ public final class DesktopExperience extends StackPane {
 
         composition.getChildren().add(buildLayout());
         buildDock();
-        Platform.runLater(() -> { applyCss(); layout(); refineClockInk(); });
+        Platform.runLater(() -> { applyCss(); layout(); refineClockInk(); fitClockScrim(); });
 
         tick();
         startWorker();
@@ -336,13 +341,15 @@ public final class DesktopExperience extends StackPane {
         Node shown = clockNode;
         if (clockNode == clock) {
             // The clock can sit on the theme's own artwork, and a theme whose clock cannot be read has failed at its
-            // one job. A scrim of the theme's own background fixes the ground under the digits, so the ink is decided
-            // once from that ground instead of flipping with whatever brightness happens to be behind the clock.
-            StackPane plate = new StackPane(clock);
-            plate.setPadding(new Insets(16, 26, 16, 26));
-            plate.setMaxSize(javafx.scene.layout.Region.USE_PREF_SIZE, javafx.scene.layout.Region.USE_PREF_SIZE);
-            plate.setStyle("-fx-background-color: " + rgba(spec.background, 0.42) + "; -fx-background-radius: 24;");
-            shown = plate;
+            // one job. This is a surface the clock reads against, not a card: no corner radius, no border, and it runs
+            // the width of the pane. Its weight is decided per theme by fitClockScrim once the ground is measured.
+            if (clockPlate == null) {
+                clockPlate = new StackPane(clock);
+                clockPlate.setPadding(new Insets(14, 26, 14, 26));
+                clockPlate.setMaxWidth(Double.MAX_VALUE);
+                clockPlate.setStyle("-fx-background-color: " + rgba(spec.background, 0.35) + ";");
+            }
+            shown = clockPlate;
         }
         StackPane pane = new StackPane(shown);
         pane.setAlignment(Pos.CENTER);
@@ -790,6 +797,50 @@ public final class DesktopExperience extends StackPane {
             clock.setLightInk(darkInk);
             clock.render(LocalTime.now(), LocalDate.now());
         }
+    }
+
+    /**
+     * Gives the clock the lightest surface that keeps its own ink readable on the ground actually behind it: the
+     * wallpaper's brightness under the clock is blended towards the theme's background until the ink clears 4.5:1,
+     * and that blend becomes the surface's weight. One fixed weight either washes out a bright theme or leaves a
+     * heavy card on a dark one, and the minimum that works is the only weight that is right for both.
+     */
+    private void fitClockScrim() {
+        if (clockPlate == null || clock == null) return;
+        double luma = 0.5;
+        if (wallpaperImage != null) {
+            javafx.geometry.Bounds b = clock.localToScene(clock.getBoundsInLocal());
+            javafx.geometry.Point2D centre = sceneToLocal((b.getMinX() + b.getMaxX()) / 2,
+                    (b.getMinY() + b.getMaxY()) / 2);
+            double measured = lumaInBox(wallpaperImage, centre.getX() / Math.max(1, getWidth()),
+                    centre.getY() / Math.max(1, getHeight()), 0.07, 0.09);
+            if (measured >= 0) luma = measured;
+        }
+        Color background = Color.web(spec.background);
+        Color ink = clockDarkInk ? background.darker().darker() : Color.web(spec.text);
+        double weight = 0.90;
+        for (double a = 0.04; a <= 0.90; a += 0.02) {
+            if (contrast(ink, background.interpolate(Color.gray(luma), a)) >= 4.5) {
+                weight = a;
+                break;
+            }
+        }
+        clockPlate.setStyle("-fx-background-color: " + rgba(spec.background, weight) + ";");
+    }
+
+    /** WCAG contrast ratio between two colours. */
+    private static double contrast(Color a, Color b) {
+        double la = relative(a);
+        double lb = relative(b);
+        return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
+    }
+
+    private static double relative(Color c) {
+        return 0.2126 * channel(c.getRed()) + 0.7152 * channel(c.getGreen()) + 0.0722 * channel(c.getBlue());
+    }
+
+    private static double channel(double v) {
+        return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
     }
 
     private void applyWallpaper() {

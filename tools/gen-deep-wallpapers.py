@@ -227,9 +227,11 @@ def scene_kufic_horizon(size, p, rnd):
     # showing and makes the band read as a mosaic of modules instead of the solid slab an uninset fill produced.
     # The pane shows only the middle of the image vertically: measured on a render, image y 0.34 lands at render
     # y 546 and the pane bottom sits near image y 0.65, so a band below the widget row belongs around 0.45.
+    # Mapping measured from the render: the pane shows image y 0.14 to 0.65, the widget row sits at pane 0.44 to
+    # 0.52 and the dock starts near pane 0.85, so the band belongs at image 0.53 to 0.69 to clear both.
     band_h = int(h * 0.16)
-    band_y = int(h * 0.42)
-    tile = max(14, band_h // 7)
+    band_y = int(h * 0.53)
+    tile = max(9, band_h // 12)   # about one stroke wide, so the letter structure survives the grid
     font = arabic(os.path.join(NOTO, "NotoKufiArabic-Black.ttf"), int(band_h * 0.72), ARABIC_WORDS[287])
     mask = Image.new("L", (w, band_h), 0)
     ImageDraw.Draw(mask).text((w // 2, band_h // 2), ARABIC_WORDS[287], font=font, fill=255,
@@ -248,7 +250,7 @@ def scene_kufic_horizon(size, p, rnd):
             cell = mask.crop((x, y, min(w, x + tile), min(band_h, y + tile)))
             if not cell.getbbox():
                 continue
-            if sum(cell.getdata()) / (255.0 * tile * tile) < 0.35:
+            if sum(cell.getdata()) / (255.0 * tile * tile) < 0.45:
                 continue
             od.rectangle([x + 1, y + 1, x + tile - 2, y + tile - 2],
                          fill=lit.getpixel((min(w - 1, x + tile // 2), min(band_h - 1, y + tile // 2))) + (255,))
