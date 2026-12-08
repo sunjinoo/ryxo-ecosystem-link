@@ -56,6 +56,15 @@ public final class InstallerWindow {
     private static final String LINE = "rgba(255,255,255,0.13)";
 
     private final List<BundleInstaller.Found> found = new ArrayList<>();
+    private final Map<String, Long> sizeByKey = new LinkedHashMap<>();
+    /** Public keys trusted in addition to the shipped ones. Empty in the application; used only by the preview. */
+    /** A package larger than this is not opened just to list its parts. */
+    private static final long MAX_PACKAGE_BYTES = 64L * 1024 * 1024;
+    private static List<java.security.PublicKey> extraTrust = List.of();
+    /** Set only by the preview: the package key a locally made package was sealed with. */
+    private static Path packageKey;
+    public static void packageKey(Path keyFile) { packageKey = keyFile; }
+    public static void extraTrust(List<java.security.PublicKey> keys) { extraTrust = List.copyOf(keys); }
     private final Map<String, CheckBox> boxes = new LinkedHashMap<>();
     private final java.util.Set<String> chosen = new java.util.LinkedHashSet<>();
     private final VBox rows = new VBox(6);
@@ -72,6 +81,7 @@ public final class InstallerWindow {
         this.step = Math.max(1, Math.min(2, step));
         if (source != null) {
             found.addAll(BundleInstaller.scan(source));
+            found.addAll(BundleInstaller.themePackages(source));
             for (BundleInstaller.Found f : found) chosen.add(f.role);
         }
     }
@@ -193,51 +203,112 @@ public final class InstallerWindow {
 
     private Parent filesStep() {
         VBox box = new VBox(10);
-        Label hint = new Label("Tick the parts to install. Every part you tick adds its size to the total.");
+        Label hint = new Label("Tick the parts to install. A theme can be taken whole or a part at a time: the app edges alone, the desktop alone, or one piece of it.");
         hint.setTextFill(Color.web(DIM));
         hint.setFont(Font.font("Segoe UI", 12.5));
         hint.setWrapText(true);
         box.getChildren().addAll(hint, rows);
         rows.getChildren().clear();
         boxes.clear();
+        chosen.clear();
+        sizeByKey.clear();
         if (found.isEmpty()) {
             Label none = new Label("No package files in this folder. Choose the folder that holds them.");
             none.setTextFill(Color.web(DIM));
             rows.getChildren().add(none);
         }
         for (BundleInstaller.Found f : found) {
+            List<RyxoPackage.Component> parts = partsOf(f.file);
+            if (parts.isEmpty()) {
+                rows.getChildren().add(row(pretty(f.role), f.file.getFileName().toString(), human(f.bytes), f.role, true));
+            } else {
+                long sum = 0;
+                for (RyxoPackage.Component c : parts) sum += c.size;
+                rows.getChildren().add(header(f.file.getFileName().toString(), human(sum)));
+                for (RyxoPackage.Component c : parts) {
+                    String key = f.role + "#" + c.id;
+                    rows.getChildren().add(row(c.name + (c.required ? "" : ""),
+                            c.kind + (c.required ? " \u00b7 required" : " \u00b7 optional"), human(c.size), key, true));
+                }
+            }
+        }
+        updateTotal();
+        return box;
+    }
+
+    private HBox header(String title, String size) {
+        Label name = new Label(title);
+        name.setTextFill(Color.web(INK));
+        name.setFont(Font.font("Segoe UI", FontWeight.SEMI_BOLD, 13));
+        Label tag = new Label("theme package");
+        tag.setTextFill(Color.web(DIM));
+        tag.setFont(Font.font("Segoe UI", 11.5));
+        VBox names = new VBox(1, name, tag);
+        Region spacer = new Region();
+        HBox.setHgrow(spacer, Priority.ALWAYS);
+        Label bytes = new Label(size);
+        bytes.setTextFill(Color.web(DIM));
+        bytes.setFont(Font.font("Consolas", 12));
+        HBox h = new HBox(12, names, spacer, bytes);
+        h.setAlignment(Pos.CENTER_LEFT);
+        h.setPadding(new Insets(12, 12, 4, 12));
+        return h;
+    }
+
+    private HBox row(String title, String subtitle, String size, String key, boolean tickable) {
+        Label name = new Label(title);
+        name.setTextFill(Color.web(INK));
+        name.setFont(Font.font("Segoe UI", FontWeight.SEMI_BOLD, 13));
+        Label sub = new Label(subtitle);
+        sub.setTextFill(Color.web(DIM));
+        sub.setFont(Font.font("Segoe UI", 11.5));
+        VBox names = new VBox(1, name, sub);
+        Region spacer = new Region();
+        HBox.setHgrow(spacer, Priority.ALWAYS);
+        Label bytes = new Label(size);
+        bytes.setTextFill(Color.web(INK));
+        bytes.setFont(Font.font("Consolas", 12.5));
+        HBox h = new HBox(12, names, spacer, bytes);
+        h.setAlignment(Pos.CENTER_LEFT);
+        h.setPadding(new Insets(9, 12, 9, 12));
+        h.setStyle("-fx-background-color: rgba(255,255,255,0.04); -fx-background-radius: 12;");
+        if (tickable) {
             CheckBox cb = new CheckBox();
             cb.setSelected(true);
             cb.setStyle("-fx-text-fill: " + INK + ";");
-            cb.setSelected(chosen.contains(f.role));
+            chosen.add(key);
             cb.selectedProperty().addListener((o, was, is) -> {
-                if (is) chosen.add(f.role); else chosen.remove(f.role);
+                if (is) chosen.add(key); else chosen.remove(key);
                 updateTotal();
             });
-            boxes.put(f.role, cb);
-
-            Label role = new Label(pretty(f.role));
-            role.setTextFill(Color.web(INK));
-            role.setFont(Font.font("Segoe UI", FontWeight.SEMI_BOLD, 13));
-            Label file = new Label(f.file.getFileName().toString());
-            file.setTextFill(Color.web(DIM));
-            file.setFont(Font.font("Segoe UI", 11.5));
-            VBox names = new VBox(1, role, file);
-
-            Label size = new Label(human(f.bytes));
-            size.setTextFill(Color.web(INK));
-            size.setFont(Font.font("Consolas", 12.5));
-
-            Region spacer = new Region();
-            HBox.setHgrow(spacer, Priority.ALWAYS);
-            HBox row = new HBox(12, cb, names, spacer, size);
-            row.setAlignment(Pos.CENTER_LEFT);
-            row.setPadding(new Insets(9, 12, 9, 12));
-            row.setStyle("-fx-background-color: rgba(255,255,255,0.04); -fx-background-radius: 12;");
-            rows.getChildren().add(row);
+            boxes.put(key, cb);
+            h.getChildren().add(0, cb);
         }
-        return box;
+        return h;
     }
+
+    private static List<RyxoPackage.Component> partsOf(Path file) {
+        String n = file.getFileName().toString().toLowerCase();
+        if (!n.endsWith(".ryxotheme") && !n.endsWith(".ryxo")) return List.of();
+        // a package is opened whole, so a large file is not a package we can list: never pull it into memory to find out
+        try {
+            if (Files.size(file) > MAX_PACKAGE_BYTES) return List.of();
+        } catch (Exception e) {
+            return List.of();
+        }
+        try {
+            List<java.security.PublicKey> trust = new ArrayList<>(PublisherKeys.trusted());
+            trust.addAll(extraTrust);
+            RyxoPackage pkg = RyxoPackage.open(file, trust,
+                    packageKey == null ? new LocalKeyProvider() : new LocalKeyProvider(packageKey),
+                    BundleInstaller.APP_VERSION, "linux");
+            return pkg.components();
+        } catch (Exception e) {
+            return List.of();
+        }
+    }
+
+    
 
     private Parent folderStep() {
         VBox box = new VBox(12);
@@ -311,17 +382,23 @@ public final class InstallerWindow {
     }
 
     private void updateTotal() {
-        long sum = 0;
-        int count = 0;
-        for (BundleInstaller.Found f : found) {
-            if (chosen.contains(f.role)) {
-                sum += f.bytes;
-                count++;
+        long bytes = 0;
+        for (String key : chosen) {
+            if (key.contains("#")) {
+                for (BundleInstaller.Found f : found) {
+                    if (!key.startsWith(f.role + "#")) continue;
+                    String id = key.substring(key.indexOf('#') + 1);
+                    for (RyxoPackage.Component c : partsOf(f.file)) if (c.id.equals(id)) bytes += c.size;
+                }
+            } else {
+                for (BundleInstaller.Found f : found) if (f.role.equals(key)) bytes += f.bytes;
             }
         }
-        totalValue.setText(human(sum));
-        totalNote.setText(count + (count == 1 ? " part chosen of " : " parts chosen of ") + found.size());
+        totalValue.setText(human(bytes));
+        totalNote.setText(chosen.size() + (chosen.size() == 1 ? " part chosen" : " parts chosen"));
     }
+
+    
 
     private static String pretty(String role) {
         return switch (role) {

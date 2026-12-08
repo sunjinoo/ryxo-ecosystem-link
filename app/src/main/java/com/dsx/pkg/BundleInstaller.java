@@ -85,6 +85,20 @@ public final class BundleInstaller {
     }
 
     /** Roles present in the folder that are not among the found files, in the publisher's order. */
+    /** Theme packages in the folder: each carries its own parts, so it is listed apart from the seven roles. */
+    public static List<Found> themePackages(Path folder) {
+        List<Found> out = new ArrayList<>();
+        try (var stream = Files.list(folder)) {
+            for (Path p : stream.sorted().toList()) {
+                if (!p.getFileName().toString().toLowerCase().endsWith(".ryxotheme")) continue;
+                try {
+                    out.add(new Found("theme:" + p.getFileName(), p, Files.size(p)));
+                } catch (Exception ignored) { }
+            }
+        } catch (Exception ignored) { }
+        return out;
+    }
+
     public static List<String> missing(List<Found> found) {
         List<String> have = new ArrayList<>();
         for (Found f : found) have.add(f.role);

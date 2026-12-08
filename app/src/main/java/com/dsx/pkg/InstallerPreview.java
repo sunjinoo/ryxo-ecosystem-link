@@ -36,6 +36,17 @@ public final class InstallerPreview {
         String shot = arg(args, "--snapshot", null);
         double delay = Double.parseDouble(arg(args, "--delay", "2.2"));
 
+        // preview only: an extra publisher key so a locally made package can be opened for its parts list
+        String devTrust = System.getProperty("dsx.pkg.devTrustFile");
+        if (devTrust != null && !devTrust.isBlank()) {
+            try {
+                String b64 = java.nio.file.Files.readString(Path.of(devTrust)).trim();
+                InstallerWindow.extraTrust(List.of(RyxoPackage.publicKey(java.util.Base64.getDecoder().decode(b64))));
+            } catch (Exception e) {
+                System.out.println("preview trust key not loaded: " + e);
+            }
+        }
+
         int w = 1280, h = 800;
         int x = size.indexOf('x');
         if (x > 0) {
@@ -44,6 +55,9 @@ public final class InstallerPreview {
                 h = Integer.parseInt(size.substring(x + 1).trim());
             } catch (NumberFormatException ignored) { }
         }
+
+        String keyFile = System.getProperty("dsx.pkg.keyFile");
+        if (keyFile != null && !keyFile.isBlank()) InstallerWindow.packageKey(Path.of(keyFile));
 
         Parent root = InstallerWindow.build(folder, target, step);
         Scene scene = new Scene(root, w, h);
