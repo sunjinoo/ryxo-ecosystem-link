@@ -95,17 +95,31 @@ arrives with 312 entries, generated descriptions, its own preview and its own pa
    windowOpacity, cornerRadius, shadowRadius, shadowOpacity, shadowOffsetY, shadowColor, contentInset,
    backgroundBlur. Settings card shows the values, the path, and Reload / Export / Reset. Blur behind the
    window is stated as unavailable, never faked.
-3. **Plugin catalogue and permissions, inside the install flow.** `PluginApi.permissions()` already declares
+3. **Plugin catalogue and permissions, inside the install flow.** Catalogue signing DONE (e465ea7):
+   Ed25519 signature over the official catalogue, status card on the Plugins page, proven UNSIGNED /
+   VERIFIED / TAMPERED. The permission screen shown before activation is still open. `PluginApi.permissions()` already declares
    permissions; `PluginManager` has no catalogue and no approval gate. Next: an official-package catalogue
    with a trust marker, a permission screen shown before activation, approvals stored in settings, and
    activation refused until every declared permission is approved.
-4. **Package signing and Lisa command execution with confirmation.** Confirmed by him. Signing: .ryxotheme
-   and package manifests get a signature block verified before install. Lisa: a tool registry where every
-   tool declares its parameters and whether it is destructive, and a physical confirmation step before any
-   destructive or sensitive tool runs.
-5. **Missing pages** against his section 22 list. Walk the list, build what is missing, one capture each.
+4. **Package signing and Lisa command execution with confirmation - DONE.** Confirmed by him. Signing
+   (e465ea7) as above. Lisa (398ee16): a tool registry where every tool declares its parameters and its
+   sensitivity, and a gate that refuses a sensitive or destructive call without a yes for that exact call.
+   The assistant page runs the actions with a confirmation dialog; 6/6 gate checks and the four screen
+   states are captured in docs/lisa-*.png. Limit: no model chooses tools yet, because no model is installed.
+5. **Missing pages** against his section 22 list - first pass done. All fifteen pages in section 22 exist
+   as real views and the stub class is unused. Section 19 had no page and no code: Recovery & Backup is now
+   built (d3467f0 backend with 12 checks, 39a8ea0 page, capture in docs/recovery-page.png). Section 17 Mod
+   Forge authoring half is built (a0439a5, 15 checks, docs/mod-forge.png); applying and importing a mod,
+   developer docs and SDK remain. Section 26 encrypted files is untouched and belongs with the installer.
 6. **Installer and the encryption launcher - last**, by his instruction.
-7. **Games and tools**: start them, same standard as the rest.
+7. **Games and tools**: start them, same standard as the rest. Not started yet.
+
+## Theme queue
+Next block is 171-180 (Golden Coast, Midnight Ocean, Wild Savannah, Misty Valley, Blooming Fields,
+Volcanic Earth, Celestial Earth, River Serenity, Cloud Kingdom, Lunar Landscape). Each needs its own scene
+recipe rather than a reused one: GOLDEN_COAST, MIDNIGHT_OCEAN, SAVANNAH_SUNSET, MISTY_VALLEY, FLOWER_FIELD,
+VOLCANIC_LAVA, EARTH_ORBIT, RIVER_BEND, CLOUD_LAYERS, LUNAR_SURFACE. Reusing the existing coastal or forest
+scenes would create exactly the family resemblance he called a defect.
 
 Unparsed sentence held for confirmation: something about the whole project being brought in as an AI with
 no limited set of commands. Do not act on it until the publisher confirms what it means.
