@@ -19,7 +19,7 @@ import java.util.List;
 
 /**
  * The assistant page. Two answering paths exist and the page states which one is live:
- * a configured model endpoint, or the preset assistant that ships with the build.
+ * the language model installed on this machine, or the preset assistant that ships with the build.
  */
 public final class AssistantView implements View {
     private final AppContext ctx;
@@ -33,10 +33,6 @@ public final class AssistantView implements View {
     private final Button send = new Button(T.t("Send"));
     private final Label statusBadge = new Label();
     private final Label statusLine = new Label();
-    private final Label keyState = new Label();
-    private final TextField endpointField = new TextField();
-    private final TextField modelField = new TextField();
-    private final PasswordField keyField = new PasswordField();
     private final List<Assistant.Turn> history = new ArrayList<>();
     private final VBox starters = new VBox(8);
     private boolean built;
@@ -106,9 +102,8 @@ public final class AssistantView implements View {
         VBox titles = new VBox(2);
         Label t = new Label(T.t("AI assistant"));
         t.getStyleClass().add("section-title");
-        Label sub = new Label(T.t("Lisa answers with the language model installed on this machine, or with a model endpoint you configure "
-                + "with your own key. The badge above the conversation always names the engine that is answering, and the actions card "
-                + "lists what she can do inside RYXO."));
+        Label sub = new Label(T.t("Lisa answers with the language model installed on this machine. The badge above the conversation "
+                + "always names the engine that is answering, and the actions card lists what she can do inside RYXO."));
         sub.getStyleClass().add("section-sub");
         sub.setWrapText(true);
         titles.getChildren().addAll(t, sub);
@@ -263,7 +258,7 @@ public final class AssistantView implements View {
         knowledge.getStyleClass().add("metric-note");
         knowledge.setWrapText(true);
 
-        Label memoryNote = new Label(T.t("This conversation is written to disk on this machine and comes back when you reopen the app. Nothing is sent anywhere unless you configure your own endpoint."));
+        Label memoryNote = new Label(T.t("This conversation is written to disk on this machine and comes back when you reopen the app. Nothing is sent anywhere at all."));
         memoryNote.getStyleClass().add("metric-note");
         memoryNote.setWrapText(true);
 
@@ -300,55 +295,24 @@ public final class AssistantView implements View {
         chat.setMaxHeight(Double.MAX_VALUE);
         chat.setBody(chatBody);
 
-        // ---- right column: connection + what it knows
-        Card conn = new Card(T.t("MODEL CONNECTION")).withAccentBar();
-        keyState.getStyleClass().addAll("badge", "badge-warn");
-
-        Label endpointLbl = new Label(T.t("ENDPOINT"));
-        endpointLbl.getStyleClass().add("eyebrow");
-        endpointField.setPromptText(T.t("https://api.openai.com/v1/chat/completions"));
-        Label modelLbl = new Label(T.t("MODEL"));
-        modelLbl.getStyleClass().add("eyebrow");
-        modelField.setPromptText(T.t("gpt-4o-mini"));
-        Label keyLbl = new Label(T.t("API KEY"));
-        keyLbl.getStyleClass().add("eyebrow");
-        keyField.setPromptText(T.t("Stored in ai.key with owner-only permissions"));
-
-        Button saveKey = new Button(T.t("Save key"));
-        saveKey.getStyleClass().add("primary-button");
-        saveKey.setOnAction(e -> {
-            String k = keyField.getText() == null ? "" : keyField.getText().trim();
-            if (k.isEmpty()) {
-                ctx.notifications.warn("Nothing saved", "The key field was empty.");
-                return;
-            }
-            try {
-                assistant().saveKey(k);
-                keyField.clear();
-                ctx.notifications.success("Key saved", "Stored on this machine only, owner-readable only. It is never shown again.");
-            } catch (Exception ex) {
-                ctx.notifications.error("Could not save the key", com.dsx.core.Log.describe(ex));
-            }
-            refreshStatus();
-        });
-        Button test = new Button(T.t("Test connection"));
-        test.getStyleClass().add("ghost-button");
-        test.setOnAction(e -> testConnection());
-        Button removeKey = new Button(T.t("Remove key"));
-        removeKey.getStyleClass().add("danger-button");
-        removeKey.setOnAction(e -> { assistant().clearKey(); refreshStatus(); });
-
-        HBox connActions = new HBox(8, saveKey, test, removeKey);
-        connActions.setAlignment(Pos.CENTER_LEFT);
-
-        Label keyHelp = new Label(T.t("The key is written to ai.key in this app's data folder, readable by your user account only. "
-                + "It is never logged, never shown back in this page, and never sent anywhere except the endpoint above. "
-                + "Leave it empty to keep answering with the engine the badge names."));
-        keyHelp.getStyleClass().add("metric-note");
-        keyHelp.setWrapText(true);
-
-        VBox connBox = new VBox(6, keyState, endpointLbl, endpointField, modelLbl, modelField, keyLbl, keyField, connActions, keyHelp);
-        conn.setBody(connBox);
+        // ---- right column: the engine that answers, and what she knows
+        Card engine = new Card(T.t("ENGINE")).withAccentBar();
+        Label engineName = new Label();
+        engineName.getStyleClass().add("metric-note");
+        engineName.setWrapText(true);
+        Label engineState = new Label();
+        engineState.getStyleClass().add("metric-note");
+        engineState.setWrapText(true);
+        Label enginePrivacy = new Label(T.t("There is no endpoint, no key and no network path: the model file is on this "
+                + "machine and every answer is computed here."));
+        enginePrivacy.getStyleClass().add("metric-note");
+        enginePrivacy.setWrapText(true);
+        com.dsx.ai.llm.LlmManifest.Entry model = com.dsx.ai.llm.LlmManifest.QWEN_05B_Q4KM;
+        engineName.setText(T.fmt("Model: {0}, {1} MB, {2}.", model.id, String.valueOf(model.bytes / (1024 * 1024)), model.licence));
+        engineState.setText(assistant().localModel().ready()
+                ? T.t("Running on this machine.")
+                : assistant().localModel().readiness());
+        engine.setBody(new VBox(6, engineName, engineState, enginePrivacy));
 
         Card knows = new Card(T.t("WHAT SHE CAN ANSWER AND DO")).withAccentBar();
         VBox list = new VBox(5);
@@ -369,7 +333,7 @@ public final class AssistantView implements View {
         }
         knows.setBody(list);
 
-        VBox right = new VBox(14, conn, toolsCard(), memoryCard(), knows);
+        VBox right = new VBox(14, engine, toolsCard(), memoryCard(), knows);
         HBox.setHgrow(right, Priority.ALWAYS);
 
         HBox columns = new HBox(14, chat, right);
@@ -377,9 +341,6 @@ public final class AssistantView implements View {
         chat.setMaxWidth(Double.MAX_VALUE);
         right.setPrefWidth(430);
         right.setMinWidth(360);
-
-        endpointField.textProperty().addListener((o, ov, nv) -> a0().setEndpoint(nv));
-        modelField.textProperty().addListener((o, ov, nv) -> a0().setModel(nv));
 
         content.getChildren().addAll(titles, columns);
         // One rule for every control on this page: it appears only when the machine can actually carry it out.
@@ -390,14 +351,12 @@ public final class AssistantView implements View {
 
         transcript.getChildren().add(starters);
         String greet;
-        if (assistant().configured()) {
-            greet = "A key is stored, so answers come from your configured model.";
-        } else if (assistant().localModel().ready()) {
+        if (assistant().localModel().ready()) {
             greet = "Running the language model on this machine, with no key and no network.";
         } else if (!assistant().localModel().runtimePath().toString().isBlank()) {
             greet = "The local model is set up but cannot start right now: " + assistant().localModel().readiness();
         } else {
-            greet = "No key is stored, so I am answering from the preset rules built into this copy.";
+            greet = "The local model cannot start, so I am answering from the preset rules built into this copy.";
         }
         addBubble("assistant", "Ready. " + greet);
     }
@@ -674,24 +633,14 @@ public final class AssistantView implements View {
 
     private void refreshStatus() {
         Assistant a = assistant();
-        boolean configured = a.configured();
         boolean local = a.localModel().ready();
-        boolean localConfigured = !a.localModel().runtimePath().toString().isBlank();
-        String why = local ? "" : a.localModel().readiness();
-        if (localConfigured) {
-            statusBadge.setText("LOCAL MODEL: " + com.dsx.ai.llm.LlmManifest.QWEN_05B_Q4KM.id
-                    + (local ? "" : " - NOT READY"));
-            keyState.setText(local ? "LOCAL MODEL ON THIS MACHINE - NO KEY NEEDED"
-                                   : "LOCAL MODEL CONFIGURED - NO KEY NEEDED");
-        } else {
-            statusBadge.setText(configured ? "MODEL: " + a.model() : "PRESET ASSISTANT - NO MODEL");
-            keyState.setText(configured ? "KEY STORED ON THIS MACHINE" : "NO KEY STORED");
-        }
-        statusBadge.getStyleClass().setAll("badge", (local || (configured && !localConfigured)) ? "badge-ok" : "badge-warn");
-        keyState.getStyleClass().setAll("badge", (local || (configured && !localConfigured)) ? "badge-ok" : "badge-warn");
-        if (localConfigured && !local) { statusBadge.setTooltip(new javafx.scene.control.Tooltip(why)); }
-        endpointField.setText(a.endpoint());
-        modelField.setText(a.model());
+        boolean set = !a.localModel().runtimePath().toString().isBlank();
+        statusBadge.setText(local
+                ? "LOCAL MODEL: " + com.dsx.ai.llm.LlmManifest.QWEN_05B_Q4KM.id
+                : (set ? "LOCAL MODEL: " + com.dsx.ai.llm.LlmManifest.QWEN_05B_Q4KM.id + " - NOT READY"
+                       : "PRESET ASSISTANT - NO MODEL INSTALLED"));
+        statusBadge.getStyleClass().setAll("badge", local ? "badge-ok" : "badge-warn");
+        statusBadge.setTooltip(local ? null : new javafx.scene.control.Tooltip(a.localModel().readiness()));
         statusLine.setText(T.t(""));
     }
 
@@ -707,7 +656,7 @@ public final class AssistantView implements View {
         persistConversation();
         busy = true;
         send.setDisable(true);
-        Label thinking = addBubble("assistant", assistant().configured() ? "Asking the configured model..." : "Thinking...");
+        Label thinking = addBubble("assistant", T.t("Thinking..."));
 
         new Thread(() -> {
             Assistant.Reply r = assistant().ask(text, history);
@@ -768,21 +717,6 @@ public final class AssistantView implements View {
         transcript.getChildren().add(box);
         Platform.runLater(() -> transcriptScroll.setVvalue(1.0));
         return l;
-    }
-
-    private void testConnection() {
-        if (!assistant().configured()) {
-            ctx.notifications.warn("No key stored", "Store a key first; there is nothing to test yet.");
-            return;
-        }
-        ctx.notifications.info("Testing", "Sending one short request to " + assistant().endpoint());
-        new Thread(() -> {
-            Assistant.Reply r = assistant().test();
-            Platform.runLater(() -> {
-                if (r.error != null) ctx.notifications.error("Connection failed", r.error);
-                else ctx.notifications.success("Connection works", r.text);
-            });
-        }, "dsx-assistant-test").start();
     }
 
     private final VBox memoryRows = new VBox(4);

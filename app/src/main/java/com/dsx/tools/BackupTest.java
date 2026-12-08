@@ -19,14 +19,12 @@ public final class BackupTest {
         Files.writeString(AppPaths.root().resolve("settings.properties"), "ui.language=en\nui.theme=01\n");
         Files.createDirectories(AppPaths.root().resolve("profiles"));
         Files.writeString(AppPaths.root().resolve("profiles/work.properties"), "name=Work\n");
-        Files.writeString(AppPaths.root().resolve("ai.key"), "sk-secret-value");
         Files.writeString(AppPaths.root().resolve("ryxo.log"), "log line\n");
 
         Backup.Summary made = Backup.create("1.0");
         List<String> names = made.entries.stream().map(e -> e.name).toList();
         failures += check("backup holds the settings file", names.contains("settings.properties"));
         failures += check("backup holds the profile", names.contains("profiles/work.properties"));
-        failures += check("backup leaves the model key out", !names.contains("ai.key"));
         failures += check("backup leaves the log out", !names.contains("ryxo.log"));
 
         Backup.Summary read = Backup.inspect(made.file);
@@ -42,8 +40,6 @@ public final class BackupTest {
                 Files.readString(AppPaths.root().resolve("settings.properties")).contains("ui.language=en"));
         failures += check("restore brings the deleted profile back",
                 Files.isRegularFile(AppPaths.root().resolve("profiles/work.properties")));
-        failures += check("restore keeps the model key untouched",
-                Files.isRegularFile(AppPaths.root().resolve("ai.key")));
         failures += check("restore leaves a before-restore copy behind",
                 Backup.history().stream().anyMatch(p -> p.getFileName().toString().startsWith("before-restore-")));
 

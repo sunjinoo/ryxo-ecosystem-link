@@ -120,13 +120,20 @@ final class Preset {
         }
 
         if (has(s, "key", "api", "openai", "model", "gpt", "مفتاح", "نموذج")) {
-            return reply(arabic
-                    ? "أنا الآن مساعد بقواعد ثابتة، بدون نموذج لغة.\n"
-                    + "لتوصيل نموذج: ضع مفتاحك في بطاقة الاتصال على اليمين، وحدد العنوان والنموذج.\n"
-                    + "المفتاح يُحفظ في ملف ai.key بصلاحيات المالك فقط، ولا يُكتب في السجل ولا يُعاد عرضه في الواجهة."
-                    : "Right now I am the preset assistant, with no language model behind me.\n"
-                    + "To connect one: store your key in the connection card on the right, and set the endpoint and model name.\n"
-                    + "The key is kept in ai.key with owner-only permissions, is never written to the log, and is never shown back in the interface.");
+            String why = assistant.localModel().readiness();
+            String id = com.dsx.ai.llm.LlmManifest.QWEN_05B_Q4KM.id;
+            if (arabic) {
+                return reply(why.isEmpty()
+                        ? "أنا أعمل بموديل اللغة المنزّل على هذا الجهاز: " + id + ".\n"
+                        + "كل شيء يُحسب هنا: لا مفتاح، ولا عنوان، ولا إنترنت."
+                        : "موديل اللغة المنزّل لا يستطيع البدء الآن: " + why + "\n"
+                        + "وفي هذه الأثناء أجيب من قواعد هذا البناء نفسها.");
+            }
+            return reply(why.isEmpty()
+                    ? "I answer with the language model installed on this machine: " + id + ".\n"
+                    + "Everything is computed here: no key, no endpoint and no network."
+                    : "The installed language model cannot start right now: " + why + "\n"
+                    + "Until it can, I answer from this build's own preset rules.");
         }
 
         if (has(s, "what can", "what does this", "what is this app", "help me", "capabilit", "features", "ماذا", "تقدر", "مساعدة", "ساعدني", "قدرات")) {

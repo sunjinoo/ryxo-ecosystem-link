@@ -51,8 +51,6 @@ public final class Settings {
         m.put("automation.rules", new ArrayList<Object>());
         m.put("plugins.enabled", new ArrayList<Object>());
         m.put("plugins.approved", new ArrayList<Object>());
-        m.put("ai.endpoint", "https://api.openai.com/v1/chat/completions");
-        m.put("ai.model", "gpt-4o-mini");
         return m;
     }
 

@@ -28,9 +28,6 @@ import java.util.zip.ZipOutputStream;
  */
 public final class Backup {
 
-    /** The file left out of every backup, on purpose. */
-    public static final String EXCLUDED_KEY = "ai.key";
-
     private static final String MANIFEST = "manifest.txt";
     private static final DateTimeFormatter STAMP = DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss");
 
@@ -101,7 +98,7 @@ public final class Backup {
             Path abs = p.toAbsolutePath();
             if (abs.startsWith(backups)) return true;
             String name = abs.getFileName().toString();
-            return name.equals(EXCLUDED_KEY) || name.endsWith(".log") || name.equals("activity.jsonl");
+            return name.endsWith(".log") || name.equals("activity.jsonl");
         });
         files.sort(Comparator.comparing(Path::toString));
 
