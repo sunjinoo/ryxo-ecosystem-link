@@ -36,7 +36,9 @@ public final class MakePackage {
         Path installKey = Paths.get(args[4]);
 
         Map<String, Object> manifest = Json.parseObject(Files.readString(manifestFile, StandardCharsets.UTF_8));
-        Map<String, byte[]> files = new LinkedHashMap<>();
+        // the files are never read into memory here: a 491 MB payload would not fit
+        Map<String, Path> onDisk = new LinkedHashMap<>();
+        long total = 0;
         for (Object o : Json.list(manifest, "components")) {
             @SuppressWarnings("unchecked") Map<String, Object> c = (Map<String, Object>) o;
             String id = Json.str(c, "id", "");
@@ -45,16 +47,23 @@ public final class MakePackage {
                 System.out.println("missing component file: " + src);
                 System.exit(1);
             }
-            files.put(id, Files.readAllBytes(src));
+            onDisk.put(id, src);
+            total += Files.size(src);
         }
 
         PrivateKey key = KeyFactory.getInstance("Ed25519")
                 .generatePrivate(new PKCS8EncodedKeySpec(Files.readAllBytes(privateKey)));
         com.dsx.pkg.LocalKeyProvider install = new com.dsx.pkg.LocalKeyProvider(installKey);
-        RyxoPackage.write(out, manifest, files, install.key(), key);
+        if (total > 64L * 1024 * 1024) {
+            RyxoPackage.writeStreaming(out, manifest, onDisk, install.key(), key);
+        } else {
+            Map<String, byte[]> inMemory = new LinkedHashMap<>();
+            for (Map.Entry<String, Path> e : onDisk.entrySet()) inMemory.put(e.getKey(), Files.readAllBytes(e.getValue()));
+            RyxoPackage.write(out, manifest, inMemory, install.key(), key);
+        }
 
-        System.out.println("wrote " + out + "  " + Files.size(out) + " bytes  " + files.size() + " components");
-        System.out.println("sha256 " + RyxoPackage.sha256(Files.readAllBytes(out)));
+        System.out.println("wrote " + out + "  " + Files.size(out) + " bytes  " + onDisk.size() + " components");
+        System.out.println("sha256 " + RyxoPackage.sha256File(out));
     }
 
     private MakePackage() { }

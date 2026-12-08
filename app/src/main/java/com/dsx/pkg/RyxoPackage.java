@@ -237,6 +237,82 @@ public final class RyxoPackage {
         }
     }
 
+    /**
+     * Writes a package from files on disk without holding the payload in memory: sizes and hashes are computed by
+     * streaming, the inner zip and the sealed payload are built in temporary files, and the payload is copied into
+     * the package as it is read. The bytes and the format are identical to write(); only the memory use differs.
+     */
+    public static void writeStreaming(Path out, Map<String, Object> manifest, Map<String, Path> sources,
+                                      SecretKey key, PrivateKey signer) throws PackageException {
+        Path inner = null;
+        Path sealed = null;
+        try {
+            List<Object> comps = new ArrayList<>();
+            for (Object o : Json.list(manifest, "components")) {
+                if (!(o instanceof Map)) continue;
+                @SuppressWarnings("unchecked") Map<String, Object> m = new LinkedHashMap<>((Map<String, Object>) o);
+                String id = Json.str(m, "id", "");
+                Path src = sources.get(id);
+                if (src == null) throw new PackageException(PackageException.Reason.BAD_MANIFEST);
+                long[] size = new long[1];
+                m.put("size", size[0] = Files.size(src));
+                m.put("sha256", sha256File(src));
+                comps.add(m);
+            }
+            Map<String, Object> signed = new LinkedHashMap<>(manifest);
+            signed.put("format", FORMAT);
+            signed.put("formatVersion", FORMAT_VERSION);
+            signed.put("components", comps);
+            byte[] manifestBytes = Json.write(signed).getBytes(StandardCharsets.UTF_8);
+            Signature s = Signature.getInstance("Ed25519");
+            s.initSign(signer);
+            s.update(manifestBytes);
+            byte[] signature = s.sign();
+
+            inner = Files.createTempFile("ryxo-inner", ".zip");
+            try (ZipOutputStream zos = new ZipOutputStream(Files.newOutputStream(inner))) {
+                for (Map.Entry<String, Path> e : sources.entrySet()) {
+                    zos.putNextEntry(new ZipEntry(e.getKey()));
+                    Files.copy(e.getValue(), zos);
+                    zos.closeEntry();
+                }
+            }
+            sealed = Files.createTempFile("ryxo-payload", ".bin");
+            try (var in = Files.newInputStream(inner); var os = Files.newOutputStream(sealed)) {
+                PackageCrypto.encryptTo(in, os, key);
+            }
+
+            Files.createDirectories(out.toAbsolutePath().getParent());
+            try (ZipOutputStream zos = new ZipOutputStream(Files.newOutputStream(out))) {
+                put(zos, ENTRY_MANIFEST, manifestBytes);
+                put(zos, ENTRY_SIGNATURE, signature);
+                zos.putNextEntry(new ZipEntry(ENTRY_PAYLOAD));
+                Files.copy(sealed, zos);
+                zos.closeEntry();
+            }
+        } catch (PackageException e) {
+            throw e;
+        } catch (Exception e) {
+            throw new PackageException(PackageException.Reason.IO, e);
+        } finally {
+            try { if (inner != null) Files.deleteIfExists(inner); } catch (Exception ignored) { }
+            try { if (sealed != null) Files.deleteIfExists(sealed); } catch (Exception ignored) { }
+        }
+    }
+
+    /** SHA-256 of a file, read in chunks so a large payload never has to fit in memory. */
+    public static String sha256File(Path file) throws Exception {
+        MessageDigest md = MessageDigest.getInstance("SHA-256");
+        try (var in = Files.newInputStream(file)) {
+            byte[] buf = new byte[1 << 20];
+            int n;
+            while ((n = in.read(buf)) > 0) md.update(buf, 0, n);
+        }
+        StringBuilder b = new StringBuilder();
+        for (byte x : md.digest()) b.append(String.format("%02x", x));
+        return b.toString();
+    }
+
     private static void put(ZipOutputStream zos, String name, byte[] bytes) throws Exception {
         zos.putNextEntry(new ZipEntry(name));
         zos.write(bytes);
