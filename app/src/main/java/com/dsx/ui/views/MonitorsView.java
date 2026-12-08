@@ -56,7 +56,7 @@ public final class MonitorsView implements View {
 
     public MonitorsView(AppContext ctx, Shell shell) {
         this.ctx = ctx;
-        this.universe = new MonitorUniverse(MonitorsView::platformScreens);
+        this.universe = new MonitorUniverse(com.dsx.display.ScreenTheme::toolkitScreens);
         this.store = AppPaths.root().resolve("monitors.conf");
         try {
             universe.load(store);

@@ -174,6 +174,15 @@ public final class DesktopView implements View {
         String wanted = System.getProperty("dsx.deskTheme", ctx.settings.getString("desktop.experience.theme", ""));
         int index = 0;
         for (int i = 0; i < themes.size(); i++) if (themes.get(i).key().equals(wanted) || String.valueOf(themes.get(i).number).equals(wanted)) index = i;
+        // a theme chosen for this screen on the Screens page wins over the desktop-wide setting
+        java.util.List<String> themeKeys = new java.util.ArrayList<>();
+        java.util.List<Integer> themeNumbers = new java.util.ArrayList<>();
+        for (com.dsx.desktop.DesktopThemeSpec t : themes) { themeKeys.add(t.key()); themeNumbers.add(t.number); }
+        int fromScreen = com.dsx.display.ScreenTheme.indexFor(
+                com.dsx.display.ScreenTheme.savedThemeFor(com.dsx.core.AppPaths.root().resolve("monitors.conf"),
+                        0, 0, com.dsx.display.ScreenTheme::toolkitScreens),
+                themeKeys, themeNumbers);
+        if (fromScreen >= 0) index = fromScreen;
         final boolean[] wiring = {true};
         picker.getSelectionModel().select(index);
         wiring[0] = false;

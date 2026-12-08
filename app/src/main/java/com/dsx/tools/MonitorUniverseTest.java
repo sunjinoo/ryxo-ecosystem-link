@@ -3,6 +3,7 @@ package com.dsx.tools;
 import com.dsx.display.MonitorUniverse;
 import com.dsx.display.MonitorUniverse.Monitor;
 import com.dsx.display.MonitorUniverse.Reconciliation;
+import com.dsx.display.ScreenTheme;
 
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -119,6 +120,21 @@ public final class MonitorUniverseTest {
         check("statement does not claim the OS wallpaper", statement.contains("does not change it"));
 
         eq("summary counts screens", true, u.reconcile().summary().startsWith("3 screens"));
+
+
+        // a screen's saved theme id becomes an index into the desktop's theme list
+        java.util.List<String> keys = java.util.List.of("dwarf", "stealth-black", "dwarf-ember");
+        java.util.List<Integer> numbers = java.util.List.of(290, 12, 300);
+        eq("theme by key", 1, ScreenTheme.indexFor("stealth-black", keys, numbers));
+        eq("theme by number as text", 2, ScreenTheme.indexFor("300", keys, numbers));
+        eq("blank theme means no preference", -1, ScreenTheme.indexFor("  ", keys, numbers));
+        eq("theme the build no longer carries", -1, ScreenTheme.indexFor("retired-theme", keys, numbers));
+        eq("null theme means no preference", -1, ScreenTheme.indexFor(null, keys, numbers));
+        eq("case does not matter", 0, ScreenTheme.indexFor("DWARF", keys, numbers));
+        eq("screen by window position", "S2",
+                ScreenTheme.screenFor(u.active(), 2000, 100) == null ? "" : ScreenTheme.screenFor(u.active(), 2000, 100).id);
+        eq("window off every screen falls back to primary", "S1",
+                ScreenTheme.screenFor(u.active(), 99999, 99999) == null ? "" : ScreenTheme.screenFor(u.active(), 99999, 99999).id);
 
         System.out.println(failures == 0
                 ? "ALL PASS (" + checks + " checks)"
