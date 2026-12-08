@@ -51,6 +51,9 @@ public final class GamingView implements View {
     private final Label monTemp = new Label(T.t("-"));
     private final Label monGpu = new Label(T.t("-"));
     private final Label monFps = new Label(T.t("-"));
+    private final com.dsx.sensors.SensorHub sensors = com.dsx.sensors.SensorHub.standard();
+    private final VBox sensorBox = new VBox(6);
+    private final VBox sourceBox = new VBox(4);
     private final Label monGame = new Label(T.t("-"));
 
     public GamingView(AppContext ctx, Shell shell) {
@@ -69,10 +72,11 @@ public final class GamingView implements View {
     @Override
     public void onShow() {
         if (!built) build();
-        poll = new Timeline(new KeyFrame(Duration.seconds(4), e -> refreshDetection()));
+        poll = new Timeline(new KeyFrame(Duration.seconds(4), e -> { refreshDetection(); refreshSensors(); }));
         poll.setCycleCount(Timeline.INDEFINITE);
         poll.play();
         monitorLive = true;
+        refreshSensors();
         refreshDetection();
         refreshWhitelist();
         refreshMode();
@@ -95,7 +99,7 @@ public final class GamingView implements View {
         sub.getStyleClass().add("section-sub");
         sub.setWrapText(true);
         titles.getChildren().addAll(t, sub);
-        content.getChildren().addAll(titles, statusCard(), libraryCard(), monitorCard(), windowsCard(), aggressiveCard(), restoreCard(), profileCard(), appsCard(), limitsCard());
+        content.getChildren().addAll(titles, statusCard(), libraryCard(), monitorCard(), sensorsCard(), windowsCard(), aggressiveCard(), restoreCard(), profileCard(), appsCard(), limitsCard());
     }
 
     private Card statusCard() {
@@ -451,6 +455,74 @@ public final class GamingView implements View {
         return box;
     }
 
+    private Card sensorsCard() {
+        Card c = new Card(T.t("SENSORS ON THIS MACHINE")).withAccentBar();
+        Label note = new Label(T.t("Every number below is read from this machine and says where it came from. Where a "
+                + "sensor does not exist, the row says what was looked for instead of showing a figure."));
+        note.getStyleClass().add("metric-note");
+        note.setWrapText(true);
+        Label sourcesTitle = new Label(T.t("Sources"));
+        sourcesTitle.getStyleClass().add("metric-note");
+        c.setBody(new VBox(10, note, sensorBox, sourcesTitle, sourceBox));
+        refreshSensors();
+        return c;
+    }
+
+    /** Reads the sensor hub off the interface thread, then draws what came back: measured or plainly absent. */
+    private void refreshSensors() {
+        Thread t = new Thread(() -> {
+            List<com.dsx.sensors.Reading> readings;
+            List<com.dsx.sensors.SensorHub.ProviderStatus> statuses;
+            try {
+                readings = sensors.read();
+                statuses = sensors.providers();
+            } catch (Exception e) {
+                com.dsx.core.Log.warn("sensor refresh failed: " + e.getMessage());
+                return;
+            }
+            Platform.runLater(() -> {
+                updateMonitor(readings);
+                sensorBox.getChildren().clear();
+                for (String id : SENSOR_ROWS) {
+                    com.dsx.sensors.Reading r = null;
+                    for (com.dsx.sensors.Reading x : readings) if (x.metric.equals(id)) r = x;
+                    if (r == null) continue;
+                    com.dsx.sensors.Metric m = com.dsx.sensors.Metric.byId(id);
+                    String label = m == null ? id : m.label;
+                    Label line = new Label(r.measured
+                            ? T.fmt("{0}: {1}", label, r.display())
+                            : T.fmt("{0}: not available - {1}", label, r.reason));
+                    line.getStyleClass().add(r.measured ? "metric-small" : "metric-note");
+                    line.setWrapText(true);
+                    sensorBox.getChildren().add(line);
+                    if (r.measured && !r.source.isEmpty()) {
+                        Label src = new Label(T.fmt("read from {0}", r.source));
+                        src.getStyleClass().add("metric-note");
+                        src.setWrapText(true);
+                        sensorBox.getChildren().add(src);
+                    }
+                }
+                sourceBox.getChildren().clear();
+                for (com.dsx.sensors.SensorHub.ProviderStatus st : statuses) {
+                    Label line = new Label(st.available
+                            ? T.fmt("{0}: {1}", st.id, st.describe)
+                            : T.fmt("{0}: not available - {1}", st.id, st.reason));
+                    line.getStyleClass().add("metric-note");
+                    line.setWrapText(true);
+                    sourceBox.getChildren().add(line);
+                }
+            });
+        }, "ryxo-sensors");
+        t.setDaemon(true);
+        t.start();
+    }
+
+    /** The rows the Gaming Center shows, in order. Every one of them comes from the catalogue, never invented here. */
+    private static final String[] SENSOR_ROWS = {
+            "cpu.load.total", "cpu.temp", "cpu.clock", "ram.used", "ram.percent",
+            "gpu.name", "gpu.load", "gpu.temp", "gpu.mem.used", "gpu.mem.total", "gpu.clock", "gpu.power", "gpu.fan",
+            "fps.current", "fps.average", "fps.low1", "frametime.average"};
+
     private Card monitorCard() {
         Card c = new Card(T.t("LIVE MONITORING WHILE YOU PLAY")).withAccentBar();
         Label note = new Label(T.t("Read from this machine's own counters every few seconds while this page is open. A value the platform does not expose is marked unmeasured rather than estimated."));
@@ -461,14 +533,6 @@ public final class GamingView implements View {
             l.setWrapText(true);
         }
         monCpu.getStyleClass().add("metric-value");
-        monFps.setText(T.t("Frame rate: not measured - reading a game's frame rate needs to hook its renderer, which this build does not do."));
-        monGpu.setText(T.t("Graphics usage: not measured - the platform reports the card and its memory, not its load."));
-        ctx.metrics.addListener(s -> {
-            if (!monitorLive) return;
-            try { Platform.runLater(() -> updateMonitor(s)); } catch (Exception ignored) { }
-        });
-        Snapshot now = ctx.metrics.latest();
-        if (now != null) updateMonitor(now);
         ToggleButton overlay = new ToggleButton(T.t("On-screen overlay"));
         overlay.getStyleClass().add("ghost-button");
         overlay.setSelected(ctx.overlay.visible());
@@ -487,34 +551,78 @@ public final class GamingView implements View {
         return c;
     }
 
-    private void updateMonitor(Snapshot s) {
-        monCpu.setText(T.fmt("CPU: {0}% of {1} logical processors", String.format("%.0f", s.cpuLoad), s.cores));
-        double usedGb = (s.ramTotal - s.ramAvailable) / 1073741824.0;
-        double totalGb = s.ramTotal / 1073741824.0;
-        monRam.setText(T.fmt("Memory: {0} GB in use of {1} GB", String.format("%.2f", usedGb), String.format("%.2f", totalGb)));
-        monNet.setText(T.fmt("Network: {0} KB/s down, {1} KB/s up", String.format("%.0f", s.netRxPerSec / 1024.0), String.format("%.0f", s.netTxPerSec / 1024.0)));
-        monTemp.setText(s.cpuTemp == null
-                ? T.t("CPU temperature: not exposed by this platform")
-                : T.fmt("CPU temperature: {0} C", String.format("%.1f", s.cpuTemp)));
+    /** The live card and the sensors card read the same numbers from the same place, so they cannot disagree. */
+    private void updateMonitor(List<com.dsx.sensors.Reading> readings) {
+        java.util.Map<String, com.dsx.sensors.Reading> by = new java.util.HashMap<>();
+        for (com.dsx.sensors.Reading r : readings) by.put(r.metric, r);
+        java.util.function.Function<String, com.dsx.sensors.Reading> at = id -> by.get(id);
+
+        com.dsx.sensors.Reading load = at.apply("cpu.load.total");
+        com.dsx.sensors.Reading cores = at.apply("cpu.cores");
+        if (load != null && load.measured) {
+            monCpu.setText(cores != null && cores.measured
+                    ? T.fmt("CPU: {0} of {1} logical processors", load.display(), cores.display())
+                    : T.fmt("CPU: {0}", load.display()));
+        } else if (load != null) {
+            monCpu.setText(T.fmt("CPU: not available - {0}", load.reason));
+        }
+
+        com.dsx.sensors.Reading used = at.apply("ram.used");
+        com.dsx.sensors.Reading total = at.apply("ram.total");
+        if (used != null && total != null && used.measured && total.measured) {
+            monRam.setText(T.fmt("Memory: {0} in use of {1}", used.display(), total.display()));
+        } else if (used != null) {
+            monRam.setText(T.fmt("Memory: not available - {0}", used.reason));
+        }
+
+        com.dsx.sensors.Reading rx = at.apply("net.rx");
+        com.dsx.sensors.Reading tx = at.apply("net.tx");
+        if (rx != null && tx != null && rx.measured && tx.measured) {
+            monNet.setText(T.fmt("Network: {0} down, {1} up", rx.display(), tx.display()));
+        } else if (rx != null) {
+            monNet.setText(T.fmt("Network: not available - {0}", rx.reason));
+        }
+
+        monTemp.setText(line("CPU temperature", at.apply("cpu.temp")));
+        com.dsx.sensors.Reading gpu = at.apply("gpu.load");
+        if (gpu != null && gpu.measured) {
+            monGpu.setText(T.fmt("Graphics usage: {0}", gpu.display()));
+        } else {
+            com.dsx.sensors.Reading name = at.apply("gpu.name");
+            monGpu.setText(name != null && name.measured
+                    ? T.fmt("Graphics usage: not available - {0}", gpu == null ? "" : gpu.reason)
+                    : line("Graphics card", name));
+        }
+        monFps.setText(line("Frame rate", at.apply("fps.current")));
+
+        Snapshot s = ctx.metrics.latest();
+        if (s == null) return;
         String game = ctx.gaming.activeGame();
         if (game == null || game.isBlank()) {
             monGame.setText(T.t("Game process: none active"));
-        } else {
-            String want = game.toLowerCase(java.util.Locale.ROOT);
-            int dot = want.lastIndexOf('.');
-            if (dot > 0) want = want.substring(0, dot);
-            Snapshot.Proc hit = null;
-            for (Snapshot.Proc p : s.topProcesses) {
-                if (p.name == null) continue;
-                String n = p.name.toLowerCase(java.util.Locale.ROOT);
-                int d2 = n.lastIndexOf('.');
-                if (d2 > 0) n = n.substring(0, d2);
-                if (n.equals(want) || n.contains(want)) { hit = p; break; }
-            }
-            monGame.setText(hit == null
-                    ? T.fmt("Game process: {0} - not among the busiest processes right now, so its own CPU and memory are not shown", game)
-                    : T.fmt("Game process: {0} - {1}% CPU, {2} MB resident", hit.name, String.format("%.0f", hit.cpu), String.format("%.0f", hit.memBytes / 1048576.0)));
+            return;
         }
+        String want = game.toLowerCase(java.util.Locale.ROOT);
+        int dot = want.lastIndexOf('.');
+        if (dot > 0) want = want.substring(0, dot);
+        Snapshot.Proc hit = null;
+        for (Snapshot.Proc p : s.topProcesses) {
+            if (p.name == null) continue;
+            String n = p.name.toLowerCase(java.util.Locale.ROOT);
+            int d2 = n.lastIndexOf('.');
+            if (d2 > 0) n = n.substring(0, d2);
+            if (n.equals(want) || n.contains(want)) { hit = p; break; }
+        }
+        monGame.setText(hit == null
+                ? T.fmt("Game process: {0} - not among the busiest processes right now, so its own CPU and memory are not shown", game)
+                : T.fmt("Game process: {0} - {1}% CPU, {2} MB resident", hit.name, String.format("%.0f", hit.cpu), String.format("%.0f", hit.memBytes / 1048576.0)));
+    }
+
+    /** One line for one metric: the measured value, or the reason there is none. */
+    private String line(String label, com.dsx.sensors.Reading r) {
+        if (r == null) return T.fmt("{0}: not available - no source for it in this build", label);
+        return r.measured ? T.fmt("{0}: {1}", label, r.display())
+                : T.fmt("{0}: not available - {1}", label, r.reason);
     }
 
     private final VBox restoreRows = new VBox(6);
