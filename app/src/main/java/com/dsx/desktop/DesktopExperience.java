@@ -101,6 +101,13 @@ public final class DesktopExperience extends StackPane {
         this.weather = new WeatherService(ctx.settings);
         getStyleClass().add("desktop-experience");
         wallpaperLayer.getStyleClass().add("desktop-wallpaper");
+        // The wallpaper may only paint inside the pane. Without this, a wallpaper whose visible crop is smaller
+        // than the node can spill past the pane's edge and appear as a block of its own artwork somewhere else
+        // on the page, which is what theme 287 did below the pane's bottom edge.
+        javafx.scene.shape.Rectangle wallpaperClip = new javafx.scene.shape.Rectangle();
+        wallpaperClip.widthProperty().bind(wallpaperLayer.widthProperty());
+        wallpaperClip.heightProperty().bind(wallpaperLayer.heightProperty());
+        wallpaperLayer.setClip(wallpaperClip);
         composition.setPadding(new Insets(26, 30, 26, 30));
         composition.setAlignment(Pos.CENTER_LEFT);
 
