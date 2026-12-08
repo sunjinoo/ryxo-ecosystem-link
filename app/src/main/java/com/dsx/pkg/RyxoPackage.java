@@ -9,6 +9,7 @@ import java.io.ByteArrayOutputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.security.KeyFactory;
 import java.security.MessageDigest;
 import java.security.PrivateKey;
@@ -69,6 +70,8 @@ public final class RyxoPackage {
 
     private final Map<String, Object> manifest;
     private final Map<String, byte[]> files;
+    /** When a package was opened by streaming, its parts live here as files instead of in memory. */
+    private Map<String, Path> onDisk = Map.of();
     private final String publisherId;
 
     private RyxoPackage(Map<String, Object> manifest, Map<String, byte[]> files, String publisherId) {
@@ -102,6 +105,9 @@ public final class RyxoPackage {
         byte[] b = files.get(componentId);
         return b == null ? null : b.clone();
     }
+
+    /** Where one component's bytes are, when the package was opened by streaming. Null when it is in memory. */
+    public Path path(String componentId) { return onDisk.get(componentId); }
 
     public int fileCount() { return files.size(); }
 
@@ -157,6 +163,84 @@ public final class RyxoPackage {
         }
         Log.info("package verified: " + pkg.name() + " " + pkg.version() + " by " + publisherId);
         return pkg;
+    }
+
+    /**
+     * Opens a package without holding it in memory: the sealed payload goes to a temporary file, is decrypted as a
+     * stream, and its parts are written out one by one. Every check open() makes is made here too, by streaming the
+     * hash of each part instead of hashing a byte array.
+     */
+    public static RyxoPackage openStreaming(Path file, List<PublicKey> trustedPublishers, KeyProvider keys,
+                                            String appVersion, String platform) throws PackageException {
+        Path payloadFile = null, inner = null, dir = null;
+        try {
+            payloadFile = Files.createTempFile("ryxo-pay", ".bin");
+            byte[] manifestBytes = null, signature = null;
+            try (ZipInputStream zis = new ZipInputStream(Files.newInputStream(file))) {
+                ZipEntry e;
+                while ((e = zis.getNextEntry()) != null) {
+                    if (ENTRY_MANIFEST.equals(e.getName())) manifestBytes = zis.readAllBytes();
+                    else if (ENTRY_SIGNATURE.equals(e.getName())) signature = zis.readAllBytes();
+                    else if (ENTRY_PAYLOAD.equals(e.getName())) Files.copy(zis, payloadFile, StandardCopyOption.REPLACE_EXISTING);
+                }
+            }
+            if (manifestBytes == null) throw new PackageException(PackageException.Reason.BAD_MANIFEST);
+            if (signature == null) throw new PackageException(PackageException.Reason.UNSIGNED);
+            if (Files.size(payloadFile) == 0) throw new PackageException(PackageException.Reason.BAD_FORMAT);
+
+            Map<String, Object> manifest;
+            try {
+                manifest = Json.parseObject(new String(manifestBytes, StandardCharsets.UTF_8));
+            } catch (Exception e) {
+                throw new PackageException(PackageException.Reason.BAD_MANIFEST, e);
+            }
+            if (!FORMAT.equals(Json.str(manifest, "format", ""))) throw new PackageException(PackageException.Reason.BAD_FORMAT);
+            if (Json.i(manifest, "formatVersion", 0) != FORMAT_VERSION) throw new PackageException(PackageException.Reason.INCOMPATIBLE);
+            String publisherId = verifySignature(manifestBytes, signature, trustedPublishers);
+
+            Map<String, Object> compat = Json.obj(manifest, "compatibility");
+            String needs = Json.str(compat, "minApp", "");
+            if (!needs.isBlank() && compareVersions(appVersion, needs) < 0) throw new PackageException(PackageException.Reason.INCOMPATIBLE);
+            String needsPlatform = Json.str(compat, "platform", "any");
+            if (!needsPlatform.isBlank() && !"any".equalsIgnoreCase(needsPlatform) && !needsPlatform.equalsIgnoreCase(platform))
+                throw new PackageException(PackageException.Reason.INCOMPATIBLE);
+
+            inner = Files.createTempFile("ryxo-in", ".zip");
+            try (var in = Files.newInputStream(payloadFile); var out = Files.newOutputStream(inner)) {
+                PackageCrypto.decryptTo(in, out, keys.key());
+            }
+            dir = Files.createTempDirectory("ryxo-parts");
+            Map<String, Path> paths = new LinkedHashMap<>();
+            try (ZipInputStream zis = new ZipInputStream(Files.newInputStream(inner))) {
+                ZipEntry e;
+                while ((e = zis.getNextEntry()) != null) {
+                    if (e.isDirectory()) continue;
+                    Path p = dir.resolve(e.getName().replace('/', '_').replace('\\', '_'));
+                    Files.copy(zis, p, StandardCopyOption.REPLACE_EXISTING);
+                    paths.put(e.getName(), p);
+                }
+            }
+            RyxoPackage pkg = new RyxoPackage(manifest, Map.of(), publisherId);
+            pkg.onDisk = paths;
+            for (Component c : pkg.components()) {
+                Path p = paths.get(c.id);
+                if (p == null) {
+                    if (c.required) throw new PackageException(PackageException.Reason.TAMPERED);
+                    continue;
+                }
+                if (Files.size(p) != c.size || !sha256File(p).equalsIgnoreCase(c.sha256))
+                    throw new PackageException(PackageException.Reason.TAMPERED);
+            }
+            Log.info("package verified by streaming: " + pkg.name() + " " + pkg.version() + " by " + publisherId);
+            return pkg;
+        } catch (PackageException e) {
+            throw e;
+        } catch (Exception e) {
+            throw new PackageException(PackageException.Reason.IO, e);
+        } finally {
+            try { if (payloadFile != null) Files.deleteIfExists(payloadFile); } catch (Exception ignored) { }
+            try { if (inner != null) Files.deleteIfExists(inner); } catch (Exception ignored) { }
+        }
     }
 
     private static String verifySignature(byte[] manifestBytes, byte[] signature, List<PublicKey> trusted) throws PackageException {
