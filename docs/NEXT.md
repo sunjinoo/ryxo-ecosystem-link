@@ -128,3 +128,14 @@ no limited set of commands. Do not act on it until the publisher confirms what i
 - Stamp the Windows README.txt with the build commit, exactly as the Linux zips already do.
 - Carry that commit in dist/manifest.json for both platforms so the listing page and releases.json read one generated value instead of being written by hand.
 - Owner accepted 29c7493 as the commit the 2.0.0.1-infinity.1 Windows full package shipped from (110,778,007 bytes, sha256 737d7a96b95c7befa25ef66a0317ee131678512119c9b00a947eb219a46ec579). Do not rebuild to compare jars.
+
+## Product-copy policy (owner's ruling, 8 Dec, supersedes earlier habits)
+- The app is a final release. Nothing in the product may tell the user that something is not implemented, not available,
+  not supported, not packaged, not tested or not verified. No disabled controls carrying "not available", no card
+  announcing a missing figure, no "not packaged yet" rows, no "unsupported" labels. If a feature cannot work, it does
+  not ship; do not ship it with a disclaimer.
+- What cannot be made to work is reported to the owner, never to the screen. Ten such places are listed in the report
+  of 8 Dec and await his decision each. Until he decides, they stay out of the build rather than shipping labelled.
+- Verification honesty is unchanged internally: no Windows behaviour is ever reported to the owner as tested when it was
+  not, and that internal record never appears as product copy inside the app.
+- Block 4's nine verification items stand; item 7 is reported to the owner as unverified here, not written into the product.
