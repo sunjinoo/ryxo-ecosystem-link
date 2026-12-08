@@ -70,8 +70,8 @@ def main():
             ink = percentile(values, 0.98)
             ground = percentile(values, 0.50)
             ratio = contrast(ink, ground)
-            if box["class"] == "desktop-widget":
-                continue  # the container's own box is mostly the wallpaper behind it; its labels are measured
+            if box["class"].rstrip("s") == "desktop-widget" or box["class"].startswith("desktop-widgets"):
+                continue  # a container's own box is mostly the ground behind it; its labels are what is measured
             rows.append((ratio, box["class"], (x, y, x2 - x, y2 - y)))
 
     if not rows:

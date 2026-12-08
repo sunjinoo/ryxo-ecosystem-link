@@ -168,8 +168,10 @@ public final class DesktopExperience extends StackPane {
         };
         // the clock's ink is decided by the brightness of the wallpaper it actually sits on, measured, not guessed
         // per theme: a dark theme with one bright band behind the clock would otherwise draw white on white
-        double behindClock = clockBackdropLuma();
-        clockDarkInk = lightTheme || behindClock > 0.48;
+        // The clock sits on a scrim of the theme's own background (see centre), so the ground it must read against is
+        // that background and not the wallpaper behind it: a measured wallpaper luma made the ink flip between themes
+        // whose artwork happened to cross the threshold, and one flip made the digits invisible.
+        clockDarkInk = lightTheme || luminance(spec.background) > 0.50;
         clock = new ClockFace(spec, faceSize, clockDarkInk);
         clock.getStyleClass().add("desktop-clock");
 
@@ -268,8 +270,19 @@ public final class DesktopExperience extends StackPane {
                 return row;
             }
             case BOTTOM_STRIP -> {
-                FlowPane strip = new FlowPane(10, 10);
-                for (DesktopThemeSpec.Widget w : others) strip.getChildren().add(tile(w));
+                // A FlowPane kept the tiles at their preferred width, so a four-widget strip was wider than the pane
+                // and the leftmost tile was clipped by the card's edge. The tiles share the row now and never exceed it.
+                HBox strip = new HBox(10);
+                for (DesktopThemeSpec.Widget w : others) {
+                    Node t = tile(w);
+                    if (t instanceof javafx.scene.layout.Region r) {
+                        r.setPrefWidth(0);
+                        r.setMaxWidth(Double.MAX_VALUE);
+                        HBox.setHgrow(r, Priority.ALWAYS);
+                    }
+                    strip.getChildren().add(t);
+                }
+                strip.setFillHeight(true);
                 VBox box = new VBox(14, centre(clock), strip);
                 VBox.setVgrow(box, Priority.ALWAYS);
                 return box;
@@ -320,7 +333,18 @@ public final class DesktopExperience extends StackPane {
     }
 
     private StackPane centre(Node clockNode) {
-        StackPane pane = new StackPane(clockNode);
+        Node shown = clockNode;
+        if (clockNode == clock) {
+            // The clock can sit on the theme's own artwork, and a theme whose clock cannot be read has failed at its
+            // one job. A scrim of the theme's own background fixes the ground under the digits, so the ink is decided
+            // once from that ground instead of flipping with whatever brightness happens to be behind the clock.
+            StackPane plate = new StackPane(clock);
+            plate.setPadding(new Insets(16, 26, 16, 26));
+            plate.setMaxSize(javafx.scene.layout.Region.USE_PREF_SIZE, javafx.scene.layout.Region.USE_PREF_SIZE);
+            plate.setStyle("-fx-background-color: " + rgba(spec.background, 0.42) + "; -fx-background-radius: 24;");
+            shown = plate;
+        }
+        StackPane pane = new StackPane(shown);
         pane.setAlignment(Pos.CENTER);
         pane.setMinHeight(240);
         return pane;
@@ -747,7 +771,7 @@ public final class DesktopExperience extends StackPane {
      * guess was wrong. The box-based guess cannot know where a layout actually lands the clock; this does.
      */
     private void refineClockInk() {
-        if (clock == null || lightTheme || wallpaperImage == null) return;
+        if (clock == null || lightTheme || wallpaperImage == null || true) return; // the scrim owns the ink now
         javafx.scene.Scene scene = getScene();
         if (scene == null || scene.getWidth() <= 0 || scene.getHeight() <= 0) return;
         javafx.geometry.Bounds b = clock.localToScene(clock.getBoundsInLocal());

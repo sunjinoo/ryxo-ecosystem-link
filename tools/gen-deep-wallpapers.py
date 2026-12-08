@@ -226,10 +226,10 @@ def scene_kufic_horizon(size, p, rnd):
     # grid and only the modules its letters actually cover become tiles. Each tile is inset, which leaves the joints
     # showing and makes the band read as a mosaic of modules instead of the solid slab an uninset fill produced.
     # The pane shows only the middle of the image vertically: measured on a render, image y 0.34 lands at render
-    # y 546 and the pane bottom sits near image y 0.65, so a band below the widget row belongs around 0.47.
-    tile = max(18, w // 70)
-    band_h = tile * 4
-    band_y = int(h * 0.47)
+    # y 546 and the pane bottom sits near image y 0.65, so a band below the widget row belongs around 0.45.
+    band_h = int(h * 0.16)
+    band_y = int(h * 0.42)
+    tile = max(14, band_h // 7)
     font = arabic(os.path.join(NOTO, "NotoKufiArabic-Black.ttf"), int(band_h * 0.72), ARABIC_WORDS[287])
     mask = Image.new("L", (w, band_h), 0)
     ImageDraw.Draw(mask).text((w // 2, band_h // 2), ARABIC_WORDS[287], font=font, fill=255,
@@ -238,18 +238,21 @@ def scene_kufic_horizon(size, p, rnd):
     ld = ImageDraw.Draw(lit)
     for y in range(band_h):
         ld.line([(0, y), (w, y)], fill=mix(shade(ink, 1.30), ink, y / max(1, band_h - 1)))
-    band = Image.new("RGB", (w, band_h), shade(hex2rgb(p["panel"]), 0.45))
-    bd = ImageDraw.Draw(band)
+    # The tiles are pasted straight onto the theme's own ground: a rectangular backing panel read as a hole
+    # punched through the wallpaper, so the ground behind the band stays the wallpaper and only the modules are ink.
+    img = glow(img, (w * 0.5, band_y + band_h * 0.5), band_h * 1.9, ink, 0.30)
+    overlay = Image.new("RGBA", (w, band_h), (0, 0, 0, 0))
+    od = ImageDraw.Draw(overlay)
     for x in range(0, w, tile):
         for y in range(0, band_h, tile):
             cell = mask.crop((x, y, min(w, x + tile), min(band_h, y + tile)))
             if not cell.getbbox():
                 continue
-            if sum(cell.getdata()) / (255.0 * tile * tile) < 0.42:
+            if sum(cell.getdata()) / (255.0 * tile * tile) < 0.35:
                 continue
-            bd.rectangle([x + 1, y + 1, x + tile - 2, y + tile - 2],
-                         fill=lit.getpixel((min(w - 1, x + tile // 2), min(band_h - 1, y + tile // 2))))
-    img.paste(band, (0, band_y))
+            od.rectangle([x + 1, y + 1, x + tile - 2, y + tile - 2],
+                         fill=lit.getpixel((min(w - 1, x + tile // 2), min(band_h - 1, y + tile // 2))) + (255,))
+    img.paste(overlay, (0, band_y), overlay)
     d.rectangle([0, band_y - 3, w, band_y - 1], fill=shade(alt, 0.45))
     d.rectangle([0, band_y + band_h + 1, w, band_y + band_h + 3], fill=shade(alt, 0.45))
     return img
