@@ -175,3 +175,16 @@ no macOS wording in the product. Remove it rather than leaving it dormant. The e
 
 After the removal: build, run selftest, and grep the whole tree for macos|darwin|osascript|LaunchAgent|`say` to prove it is
 gone. Report the grep output, not an assurance.
+
+## Separate per-platform builds (owner's requirement, 8 Dec) - today this is a defect
+The Windows build and the Linux build are different builds. No artifact may contain both platforms' code.
+
+Measured today, plainly: they are merged. Both the Linux package and the Windows package carry the same application
+jar, byte for byte the same class list (77 classes), and that jar holds every platform adapter plus the Windows
+User32 wrapper, so the Linux package contains Windows code and the Windows package contains Linux code. What does
+differ between the two packages is the bundled runtime and the JavaFX natives, and nothing else.
+
+The fix, to do with the macOS removal: build the application jar per platform, excluding the adapters and resources
+that belong to the other systems, so a Windows jar has no Linux adapter and a Linux jar has no Windows adapter. Then
+prove it by listing the classes inside each packaged jar and grepping for the other platform's adapter, and report
+that listing rather than an assurance.
