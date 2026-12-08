@@ -144,11 +144,13 @@ def totals(components, platforms):
         engines = [c for c in components if c.get('engine_group') == 'engine']
         largest = max([c['size_bytes'] for c in engines], default=0)
         extra = sum(c['size_bytes'] for c in components if c.get('in_complete_package'))
+        core_installed = sum(c.get('installed_bytes') or 0 for c in components
+                             if c['required'] and c['platform'] == plat)
         out[plat] = {'core_bytes': core, 'required_bytes': core, 'optional_bytes': optional,
                      'all_optional_bytes': core + optional,
                      'complete_with_largest_engine_bytes': core + largest,
                      'complete_package_bytes': core + largest + extra,
-                     'installed_bytes': (core
+                     'installed_bytes': (core_installed
                                          + max([c.get('installed_bytes') or 0 for c in engines], default=0)
                                          + sum(c.get('installed_bytes') or 0 for c in components
                                                if c.get('in_complete_package')))}
