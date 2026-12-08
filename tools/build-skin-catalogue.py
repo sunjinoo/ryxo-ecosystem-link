@@ -35,12 +35,19 @@ def main():
     if len(sys.argv) < 4:
         print("usage: build-skin-catalogue.py <skins.json> <captures-dir> <out-dir>")
         sys.exit(2)
+    public = "--public" in sys.argv
     skins = load(sys.argv[1])
     captures = sys.argv[2]
     out = sys.argv[3]
     shots = os.path.join(out, "captures")
     os.makedirs(shots, exist_ok=True)
 
+    intro = ("Twenty interface skins, each with its own construction: card geometry, navigation indicator, "
+             "header and hero treatment, typography and palette." if public else
+             "Twenty interface skins, each with its own construction: card geometry, navigation indicator, header "
+             "and hero treatment, typography and palette. Every capture below is a render of the running "
+             "application taken from this build - none is a mockup, a stock image or a preview of something that "
+             "does not exist.")
     cards = []
     missing_total = 0
     for s in skins:
@@ -71,6 +78,11 @@ def main():
         search = esc((" ".join([s["name"], s["nameAr"], s["tagline"], s["description"],
                                 s["cardStyle"], s["navStyle"], s["headerStyle"], s["heroStyle"]])).lower())
 
+        status_html = "" if public else """
+  <footer class="status">
+    <span class="ok">Implemented</span><span class="ok">Build verified</span>
+    <span class="warn">Visual review of all seven captures pending</span>
+  </footer>"""
         cards.append("""
 <article class="card" data-modes="%s" data-search="%s">
   <header>
@@ -97,14 +109,11 @@ def main():
     </dl>
   </details>
   <div class="tiles">%s</div>
-  <footer class="status">
-    <span class="ok">Implemented</span><span class="ok">Build verified</span>
-    <span class="warn">Visual review of all seven captures pending</span>
-  </footer>
+  %s
 </article>""" % (modes_key, search, s["number"], esc(s["name"]), esc(s["nameAr"]), esc(s["tagline"]),
                  swatches, chips, esc(s["visualIdentity"]), modes, esc(s["requiredAssets"]),
                  esc(s["optionalAssets"]), esc(s["dependencies"]), esc(s["compatibility"]),
-                 esc(s["installNote"]), esc(s["packageSize"]), "".join(tiles)))
+                 esc(s["installNote"]), esc(s["packageSize"]), "".join(tiles), status_html))
 
     page = """<!doctype html>
 <html lang="en">
@@ -173,9 +182,7 @@ body.lb { overflow: hidden; }
 <body>
 <header class="top">
   <h1>RYXO - Application Skin Catalogue</h1>
-  <p>Twenty interface skins, each with its own construction: card geometry, navigation indicator, header and hero
-  treatment, typography and palette. Every capture below is a render of the running application taken from this
-  build - none is a mockup, a stock image or a preview of something that does not exist.</p>
+  <p>__INTRO__</p>
   <div class="controls">
     <input id="q" type="search" placeholder="Search by name, construction or identity" aria-label="Search skins">
     <button class="filter" data-mode="all" aria-pressed="true">All skins</button>
@@ -254,7 +261,7 @@ body.lb { overflow: hidden; }
 </script>
 </body>
 </html>
-""".replace("__CARDS__", "".join(cards))
+""".replace("__CARDS__", "".join(cards)).replace("__INTRO__", intro)
 
     index = os.path.join(out, "index.html")
     with open(index, "w", encoding="utf-8") as f:
