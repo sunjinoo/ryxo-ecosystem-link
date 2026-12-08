@@ -14,11 +14,16 @@ public final class LlmManifest {
         public final int minRamMb;
         public final String licence;
         public final String source;
+        public final String knowledgeCutoff;
+        public final boolean vision;      // can it look at an image?
+        public final boolean audio;       // can it hear audio?
 
         public Entry(String id, String fileName, long bytes, String sha256, int contextSize, int minRamMb,
-                     String licence, String source) {
+                     String licence, String source, String knowledgeCutoff, boolean vision, boolean audio) {
             this.id = id; this.fileName = fileName; this.bytes = bytes; this.sha256 = sha256;
             this.contextSize = contextSize; this.minRamMb = minRamMb; this.licence = licence; this.source = source;
+            this.knowledgeCutoff = knowledgeCutoff;
+            this.vision = vision; this.audio = audio;
         }
     }
 
@@ -34,7 +39,10 @@ public final class LlmManifest {
             512,
             900,
             "Apache-2.0",
-            "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF");
+            "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF",
+            "The publisher does not declare a knowledge cut-off date for this model; it was published in 2024, "
+                    + "so it does not know anything after that.",
+            false, false);
 
     public static final List<Entry> ALL = List.of(QWEN_05B_Q4KM);
 

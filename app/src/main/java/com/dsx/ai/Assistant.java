@@ -62,6 +62,9 @@ public final class Assistant {
 
     private final Settings settings;
     private final com.dsx.ai.llm.LocalLlm localModel;
+    private final ChatStore chatStore;
+    private final MemoryStore memoryStore;
+    private final Personas personas;
     private final Path keyFile;
     private final HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(15)).build();
 
@@ -69,6 +72,10 @@ public final class Assistant {
         this.settings = settings;
         this.keyFile = AppPaths.root().resolve("ai.key");
         this.localModel = new com.dsx.ai.llm.LocalLlm(settings);
+        this.chatStore = new ChatStore(AppPaths.root().resolve("conversation.json"));
+        this.memoryStore = new MemoryStore(AppPaths.root().resolve("memory-notes.json"));
+        this.personas = new Personas(AppPaths.root().resolve("personas.json"));
+        this.personas.ensureDefaults();
     }
 
     public String endpoint() {
@@ -128,7 +135,12 @@ public final class Assistant {
     public Reply ask(String userText, List<Turn> history) {
         String localWhy = localModel.readiness();
         if (localWhy.isEmpty()) {
-            StringBuilder prompt = new StringBuilder();
+            StringBuilder prompt = new StringBuilder(personaPrompt());
+            String recalled = memoryStore.contextFor(userText, 4);
+            if (!recalled.isEmpty()) {
+                prompt.append("Things the user asked you to remember, from this machine only:\n")
+                        .append(recalled).append("\n\n");
+            }
             for (Turn t : history.subList(Math.max(0, history.size() - 6), history.size())) {
                 prompt.append(t.role).append(": ").append(t.text).append('\n');
             }
@@ -149,6 +161,29 @@ public final class Assistant {
             Log.error("AI request failed", e);
             return new Reply(null, true, null, "Request failed: " + msg);
         }
+    }
+
+    /** The conversation as stored on disk, and what the assistant remembers. */
+    public ChatStore chat() { return chatStore; }
+
+    public MemoryStore memory() { return memoryStore; }
+
+    public com.dsx.ai.llm.LocalLlm localModel() { return localModel; }
+
+    public Personas personas() { return personas; }
+
+    /** The persona and language the user picked, in the words the model is given. */
+    private String personaPrompt() {
+        Personas.Persona p = personas.active();
+        String name = p == null ? "the assistant" : p.name;
+        String lang = personas.activeLanguageId();
+        String language = "ar-EG".equals(lang) ? "Egyptian Arabic (write in Arabic, as Egyptians speak it)"
+                : ("en".equals(lang) ? "English" : lang);
+        String cutoff = com.dsx.ai.llm.LlmManifest.QWEN_05B_Q4KM.knowledgeCutoff;
+        return "You are " + name + ", the assistant inside RYXO, a desktop customisation app running on this machine. "
+                + "Answer in " + language + ". Be brief and concrete. "
+                + "Your knowledge ends in 2024 and the publisher declares no exact cut-off, so if you are asked about anything later, say so plainly. "
+                + "Never invent system values, download links, version numbers or test results.\n\n";
     }
 
     private Reply callModel(String userText, List<Turn> history) throws IOException, InterruptedException {

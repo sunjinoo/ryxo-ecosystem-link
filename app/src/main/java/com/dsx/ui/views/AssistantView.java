@@ -68,6 +68,36 @@ public final class AssistantView implements View {
         if (!built) build();
         refreshStatus();
         if (built) refreshVoice();
+        loadConversation();
+        refreshMemory();
+    }
+
+    private boolean conversationLoaded;
+    private String lastUserText = "";
+    private Label lastAssistantBubble;
+
+    /** Puts the stored conversation back on screen, so it survives a restart. */
+    private void loadConversation() {
+        if (conversationLoaded) return;
+        conversationLoaded = true;
+        for (com.dsx.ai.ChatStore.Msg m : assistant().chat().load()) {
+            history.add(new Assistant.Turn(m.role, m.text));
+            if ("user".equals(m.role)) lastUserText = m.text;
+            Label bubble = addBubble(m.role, m.text);
+            if ("assistant".equals(m.role)) lastAssistantBubble = bubble;
+        }
+        if (!history.isEmpty()) {
+            starters.setVisible(false);
+            starters.setManaged(false);
+            transcriptScroll.setVvalue(1.0);
+        }
+    }
+
+    private void persistConversation() {
+        List<com.dsx.ai.ChatStore.Msg> msgs = new ArrayList<>();
+        long now = System.currentTimeMillis();
+        for (Assistant.Turn t : history) msgs.add(new com.dsx.ai.ChatStore.Msg(t.role, t.text, now));
+        assistant().chat().save(msgs);
     }
 
     private void build() {
@@ -137,11 +167,109 @@ public final class AssistantView implements View {
         grid.getColumnConstraints().addAll(c1, c2);
         starters.getChildren().addAll(startLbl, grid);
 
-        Label memoryNote = new Label(T.t("Conversation history stays in memory for this session only; it is not written to disk."));
+        Button newChat = new Button(T.t("New conversation"));
+        newChat.getStyleClass().add("ghost-button");
+        newChat.setOnAction(e -> {
+            java.nio.file.Path archived = assistant().chat().newConversation();
+            history.clear();
+            transcript.getChildren().clear();
+            lastUserText = "";
+            lastAssistantBubble = null;
+            starters.setVisible(true);
+            starters.setManaged(true);
+            ctx.notifications.info(T.t("New conversation"), archived == null
+                    ? T.t("Started a new conversation.")
+                    : T.t("The previous conversation was archived as ") + archived.getFileName());
+        });
+
+        Button copy = new Button(T.t("Copy last answer"));
+        copy.getStyleClass().add("ghost-button");
+        copy.setOnAction(e -> {
+            String text = lastAssistantBubble == null ? "" : lastAssistantBubble.getText();
+            if (text.isBlank()) { ctx.notifications.warn(T.t("Nothing to copy"), T.t("No answer yet in this conversation.")); return; }
+            javafx.scene.input.ClipboardContent cc = new javafx.scene.input.ClipboardContent();
+            cc.putString(text);
+            javafx.scene.input.Clipboard.getSystemClipboard().setContent(cc);
+            ctx.notifications.success(T.t("Copied"), T.t("The last answer is on the clipboard."));
+        });
+
+        Button again = new Button(T.t("Regenerate"));
+        again.getStyleClass().add("ghost-button");
+        again.setOnAction(e -> {
+            if (lastUserText.isBlank()) { ctx.notifications.warn(T.t("Nothing to regenerate"), T.t("Ask something first.")); return; }
+            if (lastAssistantBubble != null) {
+                transcript.getChildren().remove(lastAssistantBubble);
+                if (!history.isEmpty() && "assistant".equals(history.get(history.size() - 1).role)) {
+                    history.remove(history.size() - 1);
+                }
+            }
+            input.setText(lastUserText);
+            sendMessage();
+        });
+
+        Button remember = new Button(T.t("Remember this"));
+        remember.getStyleClass().add("ghost-button");
+        remember.setOnAction(e -> {
+            String text = lastAssistantBubble == null ? "" : lastAssistantBubble.getText();
+            if (text.isBlank()) { ctx.notifications.warn(T.t("Nothing to remember"), T.t("There is no answer to keep yet.")); return; }
+            assistant().memory().remember(text, new ArrayList<>(List.of("chat")));
+            refreshMemory();
+            ctx.notifications.success(T.t("Remembered"), T.t("Stored on this machine and searchable from the memory card."));
+        });
+
+        Button export = new Button(T.t("Export"));
+        export.getStyleClass().add("ghost-button");
+        export.setOnAction(e -> {
+            if (history.isEmpty()) { ctx.notifications.warn(T.t("Nothing to export"), T.t("The conversation is empty.")); return; }
+            javafx.stage.FileChooser fc = new javafx.stage.FileChooser();
+            fc.setTitle(T.t("Export the conversation"));
+            fc.setInitialFileName("ryxo-conversation.txt");
+            java.io.File f = fc.showSaveDialog(shell.stage());
+            if (f == null) return;
+            StringBuilder b = new StringBuilder();
+            for (Assistant.Turn turn : history) b.append(turn.role.toUpperCase()).append(": ").append(turn.text).append("\n\n");
+            try {
+                java.nio.file.Files.writeString(f.toPath(), b.toString());
+                ctx.notifications.success(T.t("Exported"), f.getAbsolutePath());
+            } catch (Exception ex) {
+                ctx.notifications.error(T.t("Could not export"), String.valueOf(ex.getMessage()));
+            }
+        });
+
+        CheckBox pin = new CheckBox(T.t("Pin this conversation"));
+        pin.setSelected(assistant().chat().pinned());
+        pin.setOnAction(e -> {
+            assistant().chat().setPinned(pin.isSelected());
+            ctx.notifications.info(T.t("Pinned"), pin.isSelected()
+                    ? T.t("This conversation is pinned and stays at the top of the list.")
+                    : T.t("This conversation is no longer pinned."));
+        });
+
+        Button good = new Button(T.t("Good answer"));
+        good.getStyleClass().add("ghost-button");
+        good.setOnAction(e -> rateLast("good"));
+        Button bad = new Button(T.t("Bad answer"));
+        bad.getStyleClass().add("ghost-button");
+        bad.setOnAction(e -> rateLast("bad"));
+
+        javafx.scene.layout.FlowPane chatControls = new javafx.scene.layout.FlowPane(8, 6,
+                newChat, copy, again, remember, export, pin, good, bad);
+        chatControls.setPrefWrapLength(620);
+        chatControls.setAlignment(Pos.CENTER_LEFT);
+
+        String cutoff = com.dsx.ai.llm.LlmManifest.QWEN_05B_Q4KM.knowledgeCutoff;
+        String capability = com.dsx.ai.llm.LlmManifest.QWEN_05B_Q4KM.vision
+                ? T.t("This engine can look at an image you send.")
+                : T.t("This engine is text only: it cannot see an image or hear audio, and it says so instead of pretending it looked.");
+        Label knowledge = new Label(T.fmt("Knowledge: {0}", cutoff) + "  " + capability);
+        knowledge.getStyleClass().add("metric-note");
+        knowledge.setWrapText(true);
+
+        Label memoryNote = new Label(T.t("This conversation is written to disk on this machine and comes back when you reopen the app. Nothing is sent anywhere unless you configure your own endpoint."));
         memoryNote.getStyleClass().add("metric-note");
         memoryNote.setWrapText(true);
 
-        VBox chatBody = new VBox(10, transcriptScroll, inputRow, memoryNote);
+        VBox chatBody = new VBox(10, transcriptScroll, chatControls, inputRow, knowledge, memoryNote);
         VBox.setVgrow(chatBody, Priority.ALWAYS);
         chat.setMaxHeight(Double.MAX_VALUE);
         chat.setBody(chatBody);
@@ -213,7 +341,7 @@ public final class AssistantView implements View {
         }
         knows.setBody(list);
 
-        VBox right = new VBox(14, conn, toolsCard(), knows);
+        VBox right = new VBox(14, conn, toolsCard(), memoryCard(), knows);
         HBox.setHgrow(right, Priority.ALWAYS);
 
         HBox columns = new HBox(14, chat, right);
@@ -228,9 +356,17 @@ public final class AssistantView implements View {
         content.getChildren().addAll(titles, columns, voiceCard(), new VoiceEnginePanel().node());
 
         transcript.getChildren().add(starters);
-        addBubble("assistant", "Ready. " + (assistant().configured()
-                ? "A key is stored, so answers come from your configured model."
-                : "No key is stored, so I am answering from the preset rules built into this copy."));
+        String greet;
+        if (assistant().configured()) {
+            greet = "A key is stored, so answers come from your configured model.";
+        } else if (assistant().localModel().ready()) {
+            greet = "Running the language model on this machine, with no key and no network.";
+        } else if (!assistant().localModel().runtimePath().toString().isBlank()) {
+            greet = "The local model is set up but cannot start right now: " + assistant().localModel().readiness();
+        } else {
+            greet = "No key is stored, so I am answering from the preset rules built into this copy.";
+        }
+        addBubble("assistant", "Ready. " + greet);
     }
 
 
@@ -488,10 +624,21 @@ public final class AssistantView implements View {
     private void refreshStatus() {
         Assistant a = assistant();
         boolean configured = a.configured();
-        statusBadge.setText(configured ? "MODEL: " + a.model() : "PRESET ASSISTANT - NO MODEL");
-        statusBadge.getStyleClass().setAll("badge", configured ? "badge-ok" : "badge-warn");
-        keyState.setText(configured ? "KEY STORED ON THIS MACHINE" : "NO KEY STORED");
-        keyState.getStyleClass().setAll("badge", configured ? "badge-ok" : "badge-warn");
+        boolean local = a.localModel().ready();
+        boolean localConfigured = !a.localModel().runtimePath().toString().isBlank();
+        String why = local ? "" : a.localModel().readiness();
+        if (localConfigured) {
+            statusBadge.setText("LOCAL MODEL: " + com.dsx.ai.llm.LlmManifest.QWEN_05B_Q4KM.id
+                    + (local ? "" : " - NOT READY"));
+            keyState.setText(local ? "LOCAL MODEL ON THIS MACHINE - NO KEY NEEDED"
+                                   : "LOCAL MODEL CONFIGURED - NO KEY NEEDED");
+        } else {
+            statusBadge.setText(configured ? "MODEL: " + a.model() : "PRESET ASSISTANT - NO MODEL");
+            keyState.setText(configured ? "KEY STORED ON THIS MACHINE" : "NO KEY STORED");
+        }
+        statusBadge.getStyleClass().setAll("badge", (local || (configured && !localConfigured)) ? "badge-ok" : "badge-warn");
+        keyState.getStyleClass().setAll("badge", (local || (configured && !localConfigured)) ? "badge-ok" : "badge-warn");
+        if (localConfigured && !local) { statusBadge.setTooltip(new javafx.scene.control.Tooltip(why)); }
         endpointField.setText(a.endpoint());
         modelField.setText(a.model());
         statusLine.setText(T.t(""));
@@ -504,7 +651,9 @@ public final class AssistantView implements View {
         starters.setVisible(false);
         starters.setManaged(false);
         addBubble("user", text);
+        lastUserText = text;
         history.add(new Assistant.Turn("user", text));
+        persistConversation();
         busy = true;
         send.setDisable(true);
         Label thinking = addBubble("assistant", assistant().configured() ? "Asking the configured model..." : "Thinking...");
@@ -518,11 +667,13 @@ public final class AssistantView implements View {
                 if (r.error != null) {
                     addBubble("error", r.error + "\n\nNo answer was produced, so nothing is being presented as an answer.");
                 } else {
-                    addBubble("assistant", r.text);
+                    Label answer = addBubble("assistant", r.text);
+                    lastAssistantBubble = answer;
                     history.add(new Assistant.Turn("assistant", r.text));
                     if (ctx.voice.spokenReplies()) ctx.voice.speak(r.text);
                     if (r.suggestedTheme != null) addThemeOffer(r.suggestedTheme);
                 }
+                persistConversation();
                 transcriptScroll.setVvalue(1.0);
             });
         }, "dsx-assistant").start();
@@ -581,5 +732,59 @@ public final class AssistantView implements View {
                 else ctx.notifications.success("Connection works", r.text);
             });
         }, "dsx-assistant-test").start();
+    }
+
+    private final VBox memoryRows = new VBox(4);
+    private final TextField memorySearch = new TextField();
+
+    private Card memoryCard() {
+        Card c = new Card(T.t("WHAT IT REMEMBERS")).withAccentBar();
+        Label note = new Label(T.t("Notes you asked it to keep, stored in a plain file on this machine and searched by word overlap before each answer. Nothing is remembered that was not put here."));
+        note.getStyleClass().add("metric-note");
+        note.setWrapText(true);
+        memorySearch.setPromptText(T.t("Search what it remembers"));
+        memorySearch.textProperty().addListener((o, a, b) -> refreshMemory());
+        c.setBody(new VBox(8, note, memorySearch, memoryRows));
+        refreshMemory();
+        return c;
+    }
+
+    private void refreshMemory() {
+        if (memoryRows == null) return;
+        memoryRows.getChildren().clear();
+        List<com.dsx.ai.MemoryStore.Note> notes = assistant().memory().search(memorySearch.getText(), 12);
+        if (notes.isEmpty()) {
+            Label l = new Label(memorySearch.getText() == null || memorySearch.getText().isBlank()
+                    ? T.t("Nothing remembered yet. Use Remember this on an answer to keep it.")
+                    : T.t("Nothing remembered matches that search."));
+            l.getStyleClass().add("metric-note");
+            l.setWrapText(true);
+            memoryRows.getChildren().add(l);
+            return;
+        }
+        for (com.dsx.ai.MemoryStore.Note n : notes) {
+            HBox row = new HBox(8);
+            row.setAlignment(Pos.CENTER_LEFT);
+            String shortText = n.text.length() > 120 ? n.text.substring(0, 120) + "..." : n.text;
+            Label l = new Label(shortText.replace('\n', ' '));
+            l.getStyleClass().add("metric-note");
+            l.setWrapText(true);
+            l.setMaxWidth(360);
+            Button del = new Button(T.t("Forget"));
+            del.getStyleClass().addAll("ghost-button", "danger-button");
+            del.setOnAction(e -> { assistant().memory().forget(n.id); refreshMemory(); });
+            row.getChildren().addAll(l, del);
+            memoryRows.getChildren().add(row);
+        }
+    }
+
+    private void rateLast(String rating) {
+        int index = -1;
+        for (int i = history.size() - 1; i >= 0; i--) {
+            if ("assistant".equals(history.get(i).role)) { index = i; break; }
+        }
+        if (index < 0) { ctx.notifications.warn(T.t("Nothing to rate"), T.t("There is no answer yet.")); return; }
+        assistant().chat().rate(index, rating);
+        ctx.notifications.info(T.t("Rated"), "good".equals(rating) ? T.t("Marked as a good answer.") : T.t("Marked as a bad answer."));
     }
 }
