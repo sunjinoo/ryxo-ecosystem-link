@@ -174,15 +174,35 @@ public final class SkinLibraryView implements View {
         });
 
         HBox actions = new HBox(6, apply, previewBtn, keep, revert);
+        if (s.hasVariant()) {
+            // the four skins that carry both palettes expose the choice here; a skin without a light palette
+            // shows no control rather than a control that would do nothing
+            Button lightMode = new Button(T.t("Light"));
+            lightMode.getStyleClass().add("ghost-button");
+            lightMode.setOnAction(e -> { applyMode(s, false); refresh(); });
+            Button darkMode = new Button(T.t("Dark"));
+            darkMode.getStyleClass().add("ghost-button");
+            darkMode.setOnAction(e -> { applyMode(s, true); refresh(); });
+            actions.getChildren().addAll(new Label(T.t("Variant")), lightMode, darkMode);
+        }
         actions.setAlignment(Pos.CENTER_LEFT);
 
         box.getChildren().addAll(titleRow, tagline, description, meta, status, preview, actions);
         return box;
     }
 
+    private void applyMode(AppSkin s, boolean dark) {
+        if (!ctx.appSkins.apply(s, dark)) return;
+        ctx.settings.set(SkinMigration.KEY_SKIN, s.id);
+        ctx.settings.set("ui.skinMode", dark ? "dark" : "light");
+        ctx.settings.save();
+        ctx.notifications.info(T.t("Application skin changed"), s.name);
+    }
+
     private void applyAndSave(AppSkin s) {
         if (!ctx.appSkins.apply(s)) return;
         ctx.settings.set(SkinMigration.KEY_SKIN, s.id);
+        ctx.settings.set("ui.skinMode", s.darkByDefault ? "dark" : "light");
         ctx.settings.save();
         ctx.notifications.info(T.t("Application skin changed"), s.name);
     }

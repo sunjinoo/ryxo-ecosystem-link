@@ -111,7 +111,12 @@ public final class DsxApp extends Application {
         // a skin named on the command line is used for this run only and is not written to the settings, so a
         // capture run can never change which skin the user has chosen
         if (forcedSkin != null && com.dsx.appskin.AppSkins.exists(forcedSkin)) savedSkin = forcedSkin;
-        if (!ctx.appSkins.apply(savedSkin)) {
+        com.dsx.appskin.AppSkin wanted = com.dsx.appskin.AppSkins.byId(savedSkin);
+        if (wanted != null) {
+            // the appearance mode belongs to the skin and survives a restart the same way the skin does
+            boolean dark = !wanted.hasVariant() || !"light".equals(settings.getString("ui.skinMode", ""));
+            ctx.appSkins.apply(wanted, dark);
+        } else {
             ctx.notice(com.dsx.i18n.T.fmt("The saved interface skin ({0}) is not in this build, so the default skin is in use.", savedSkin));
         }
         // the migration note is written after the skin is in place, and it names the skin actually in use:

@@ -552,6 +552,20 @@ public final class SelfTest {
                 !engine.apply("skin-that-does-not-exist") && engine.current() == before);
         check("a skin that exists is applied", engine.apply("arctic-minimal") && "arctic-minimal".equals(engine.current().id));
 
+        // appearance modes: a skin with a light palette can be shown either way, one without keeps its own
+        com.dsx.appskin.AppSkin arctic = com.dsx.appskin.AppSkins.byId("arctic-minimal");
+        engine.apply(arctic, true);
+        String darkCss = engine.lastCss();
+        engine.apply(arctic, false);
+        String lightCss = engine.lastCss();
+        check("a skin with both palettes renders a different stylesheet in each mode",
+                arctic.hasVariant() && darkCss != null && lightCss != null && !darkCss.equals(lightCss)
+                        && lightCss.contains(arctic.light.bg) && darkCss.contains(arctic.dark.bg));
+        com.dsx.appskin.AppSkin terminal = com.dsx.appskin.AppSkins.byId("midnight-terminal");
+        engine.apply(terminal, false);
+        check("a skin with one palette ignores a request for the other instead of inventing it",
+                !terminal.hasVariant() && engine.lastCss() != null && engine.lastCss().contains(terminal.dark.bg));
+
         // the two systems keep their own keys: one changes, the other does not
         java.util.Map<String, Object> raw = new java.util.LinkedHashMap<>();
         raw.put("ui.skin", "arctic-minimal");

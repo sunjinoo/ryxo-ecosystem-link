@@ -24,10 +24,17 @@ public final class AppSkinEngine {
     private final List<Scene> scenes = new ArrayList<>();
     private final List<Consumer<AppSkin>> listeners = new CopyOnWriteArrayList<>();
     private AppSkin current = AppSkins.defaultSkin();
+    /** Which appearance mode of the current skin is on. A skin without a light palette stays in its dark mode. */
+    private boolean darkMode = AppSkins.defaultSkin().darkByDefault;
     private int generation;
     private String lastCss;
 
     public AppSkin current() { return current; }
+
+    public boolean darkMode() { return darkMode; }
+
+    /** The stylesheet most recently applied, for tests and for the diagnostics page. */
+    public String lastCss() { return lastCss; }
 
     public int generation() { return generation; }
 
@@ -35,7 +42,7 @@ public final class AppSkinEngine {
 
     public void register(Scene s) {
         scenes.add(s);
-        String css = lastCss != null ? lastCss : current.toCss();
+        String css = lastCss != null ? lastCss : current.toCss(darkMode);
         Path p = write(css);
         if (p != null) attach(s, p);
     }
@@ -51,8 +58,14 @@ public final class AppSkinEngine {
     }
 
     public boolean apply(AppSkin s) {
+        return s != null && apply(s, s.darkByDefault);
+    }
+
+    /** Applies one skin in one appearance mode. A skin with no light palette ignores the mode and keeps its own. */
+    public boolean apply(AppSkin s, boolean dark) {
         if (s == null) return false;
-        lastCss = s.toCss();
+        darkMode = dark && s.hasVariant();
+        lastCss = s.toCss(darkMode);
         current = s;
         generation++;
         Path p = write(lastCss);

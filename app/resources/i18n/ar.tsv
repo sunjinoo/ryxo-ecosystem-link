@@ -538,3 +538,6 @@ Previewing a skin	معاينة سطح
 Previewing {0} - not saved	معاينة {0} - غير محفوظة
 Application skin	سطح التطبيق
 The saved interface skin ({0}) is not in this build, so the default skin is in use.	السطح المحفوظ للواجهة ({0}) غير موجود في هذا الإصدار، لذلك يُستخدم السطح الافتراضي.
+Light	فاتح
+Dark	داكن
+Variant	الوضع
