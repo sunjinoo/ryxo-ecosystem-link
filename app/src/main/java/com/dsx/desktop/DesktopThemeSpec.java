@@ -152,6 +152,17 @@ public final class DesktopThemeSpec {
         if (widgets.isEmpty()) throw new IllegalArgumentException("theme " + number + " defines no widgets");
     }
 
+    /** The same theme with a different accent, for an element that carries a colour of its own. */
+    public DesktopThemeSpec withAccent(String accent) {
+        Builder b = builder(number, nameEn, nameAr)
+                .description(description).category(category).palette(background, panel, accent, accentAlt, text)
+                .clock(clock, clockFormat).dock(dock).layout(layout).widgets(widgets.toArray(new Widget[0]))
+                .visualizer(visualizer).motion(motion).scene(scene, sceneSeed)
+                .fonts(displayFont, bodyFont).deep(deep, deepStyle);
+        if (uiLanguage != null) b.language(uiLanguage);
+        return new DesktopThemeSpec(b);
+    }
+
     /** "01", the number the catalogue and the owner use. */
     public String key() { return String.format("%02d", number); }
 

@@ -41,6 +41,9 @@ public final class DesktopView implements View {
     private Path selected;
     private Timeline rotation;
     private boolean built;
+    private com.dsx.desktop.DesktopThemeSpec selectedTheme;
+    /** The live desktop experience, so a colour change can be shown at once instead of after a restart. */
+    private com.dsx.desktop.DesktopExperience experience;
 
     public DesktopView(AppContext ctx, Shell shell) {
         this.ctx = ctx;
@@ -77,7 +80,7 @@ public final class DesktopView implements View {
         sub.getStyleClass().add("section-sub");
         sub.setWrapText(true);
         titles.getChildren().addAll(t, sub);
-        content.getChildren().addAll(titles, architectCard(), experienceCard(), surfaceCard(), wallpaperCard(), foldersCard(), rotationCard(), widgetsCard());
+        content.getChildren().addAll(titles, architectCard(), experienceCard(), elementThemeCard(), surfaceCard(), wallpaperCard(), foldersCard(), rotationCard(), widgetsCard());
     }
 
     /**
@@ -291,7 +294,7 @@ public final class DesktopView implements View {
             card.setBody(new Label(T.t("No desktop theme is implemented in this build.")));
             return card;
         }
-        com.dsx.desktop.DesktopExperience experience = new com.dsx.desktop.DesktopExperience(ctx, shell);
+        experience = new com.dsx.desktop.DesktopExperience(ctx, shell);
         javafx.scene.layout.StackPane holder = new javafx.scene.layout.StackPane(experience);
         // capture hook: -Ddsx.captureExperience=<file.png> writes this desktop node as it is rendered
         String capturePath = System.getProperty("dsx.captureExperience", "");
@@ -339,12 +342,14 @@ public final class DesktopView implements View {
         final boolean[] wiring = {true};
         picker.getSelectionModel().select(index);
         wiring[0] = false;
+        selectedTheme = themes.get(index);
         experience.setTheme(themes.get(index));
         picker.setOnAction(e -> {
             if (wiring[0]) return;
             int i = picker.getSelectionModel().getSelectedIndex();
             if (i < 0 || i >= themes.size()) return;
             com.dsx.desktop.DesktopThemeSpec t = themes.get(i);
+            selectedTheme = t;
             experience.setTheme(t);
             ctx.settings.set("desktop.experience.theme", t.key());
             ctx.settings.save();
@@ -384,7 +389,8 @@ public final class DesktopView implements View {
             ctx.settings.set("desktop.dwarf.appearance", com.dsx.desktop.DwarfOptions.appearance());
             ctx.settings.set("desktop.dwarf.environment", com.dsx.desktop.DwarfOptions.environment());
             ctx.settings.save();
-            experience.setTheme(themes.get(picker.getSelectionModel().getSelectedIndex()));
+            selectedTheme = themes.get(picker.getSelectionModel().getSelectedIndex());
+            experience.setTheme(selectedTheme);
         });
         place.setOnAction(e -> {
             com.dsx.desktop.DwarfOptions.set(look.getSelectionModel().getSelectedIndex(),
@@ -392,7 +398,8 @@ public final class DesktopView implements View {
             ctx.settings.set("desktop.dwarf.appearance", com.dsx.desktop.DwarfOptions.appearance());
             ctx.settings.set("desktop.dwarf.environment", com.dsx.desktop.DwarfOptions.environment());
             ctx.settings.save();
-            experience.setTheme(themes.get(picker.getSelectionModel().getSelectedIndex()));
+            selectedTheme = themes.get(picker.getSelectionModel().getSelectedIndex());
+            experience.setTheme(selectedTheme);
         });
 
         javafx.scene.control.Label note = new javafx.scene.control.Label(T.t(
@@ -408,6 +415,95 @@ public final class DesktopView implements View {
     }
 
     /** The desktop itself: wallpaper layer, icon column, live widgets, taskbar and lock screen. */
+    /**
+     * Per-element colours, saved as one named combination. Each element can be given its own accent; saving the set
+     * under a name and choosing that name puts every element back at once.
+     */
+    private Card elementThemeCard() {
+        Card card = new Card(T.t("ELEMENT COLOURS")).withAccentBar();
+        Label note = new Label(T.t("Each element can carry a colour of its own instead of the theme's accent. Save the set under a name and choosing that name puts every element back at once."));
+        note.getStyleClass().add("metric-note");
+        note.setWrapText(true);
+
+        com.dsx.desktop.ElementThemes store = new com.dsx.desktop.ElementThemes(ctx.settings);
+        java.util.Map<String, TextField> fields = new java.util.LinkedHashMap<>();
+        VBox rows = new VBox(6);
+        for (String element : com.dsx.desktop.ElementTheme.ELEMENTS) {
+            Label name = new Label(element);
+            name.setMinWidth(110);
+            TextField field = new TextField();
+            String set = store.active() == null ? "" : store.active().accent(element);
+            field.setText(set);
+            String fallback = selectedTheme == null ? "" : store.accentFor(element, selectedTheme.accent);
+            field.setPromptText(fallback.isBlank() ? "#RRGGBB" : fallback);
+            field.setPrefWidth(140);
+            fields.put(element, field);
+            HBox row = new HBox(8, name, field);
+            row.setAlignment(Pos.CENTER_LEFT);
+            rows.getChildren().add(row);
+        }
+
+        TextField comboName = new TextField();
+        comboName.setPromptText(T.t("Name this combination"));
+        comboName.setPrefWidth(220);
+        Label report = new Label();
+        report.getStyleClass().add("metric-note");
+        report.setWrapText(true);
+
+        Runnable redraw = () -> {
+            com.dsx.desktop.ElementThemes latest = new com.dsx.desktop.ElementThemes(ctx.settings);
+            report.setText(latest.summary());
+            if (selectedTheme != null) experience.setTheme(selectedTheme);
+        };
+
+        Button save = new Button(T.t("Save combination"));
+        save.getStyleClass().add("primary-button");
+        save.setOnAction(e -> {
+            com.dsx.desktop.ElementTheme theme = new com.dsx.desktop.ElementTheme(comboName.getText());
+            for (java.util.Map.Entry<String, TextField> en : fields.entrySet()) {
+                String colour = en.getValue().getText() == null ? "" : en.getValue().getText().trim();
+                if (colour.isEmpty()) continue;
+                try {
+                    theme.set(en.getKey(), colour);
+                } catch (IllegalArgumentException bad) {
+                    report.setText(T.t("Not a colour") + ": " + en.getKey() + " " + colour);
+                    return;
+                }
+            }
+            report.setText(new com.dsx.desktop.ElementThemes(ctx.settings).save(theme));
+            redraw.run();
+        });
+
+        javafx.scene.control.ComboBox<String> pick = new javafx.scene.control.ComboBox<>();
+        for (com.dsx.desktop.ElementTheme t : store.saved()) pick.getItems().add(t.name);
+        pick.setPrefWidth(220);
+        if (!store.activeName().isBlank()) pick.setValue(store.activeName());
+        Button apply = new Button(T.t("Apply"));
+        apply.getStyleClass().add("ghost-button");
+        apply.setOnAction(e -> {
+            if (pick.getValue() == null) { report.setText(T.t("Choose a combination first.")); return; }
+            report.setText(new com.dsx.desktop.ElementThemes(ctx.settings).apply(pick.getValue()));
+            redraw.run();
+        });
+        Button drop = new Button(T.t("Remove"));
+        drop.getStyleClass().add("ghost-button");
+        drop.setOnAction(e -> {
+            if (pick.getValue() == null) { report.setText(T.t("Choose a combination first.")); return; }
+            report.setText(new com.dsx.desktop.ElementThemes(ctx.settings).delete(pick.getValue()));
+            pick.getItems().remove(pick.getValue());
+            pick.setValue(null);
+            redraw.run();
+        });
+
+        HBox saveRow = new HBox(8, comboName, save);
+        saveRow.setAlignment(Pos.CENTER_LEFT);
+        HBox applyRow = new HBox(8, pick, apply, drop);
+        applyRow.setAlignment(Pos.CENTER_LEFT);
+        redraw.run();
+        card.setBody(new VBox(10, note, rows, saveRow, applyRow, report));
+        return card;
+    }
+
     private Card surfaceCard() {
         Card card = new Card(T.t("DESKTOP SURFACE")).withAccentBar();
         com.dsx.desktop.DesktopSurface surface = new com.dsx.desktop.DesktopSurface(ctx, shell);

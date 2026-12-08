@@ -99,6 +99,8 @@ public final class DesktopExperience extends StackPane {
     private ScheduledExecutorService worker;
     private volatile Snapshot latest;
     private volatile MediaSession.Now now = MediaSession.Now.none("Nothing is playing yet.");
+    /** The owner's named per-element colours; empty means every element keeps the theme's own accent. */
+    private ElementThemes elementThemes;
     private volatile double[] bands;
     private DeepWalls animatedWalls;
 
@@ -162,6 +164,7 @@ public final class DesktopExperience extends StackPane {
         mediaButtons.clear();
         mediaPlay = null;
 
+        elementThemes = new ElementThemes(ctx.settings);
         applyWallpaper();
         applyPalette();
         double baseLuma = wallpaperLuma >= 0 ? wallpaperLuma : luminance(spec.background);
@@ -186,7 +189,7 @@ public final class DesktopExperience extends StackPane {
         // that background and not the wallpaper behind it: a measured wallpaper luma made the ink flip between themes
         // whose artwork happened to cross the threshold, and one flip made the digits invisible.
         clockDarkInk = lightTheme || luminance(spec.background) > 0.50;
-        clock = new ClockFace(spec, faceSize, clockDarkInk);
+        clock = new ClockFace(themed(ElementTheme.CLOCK), faceSize, clockDarkInk);
         clock.getStyleClass().add("desktop-clock");
 
         composition.getChildren().add(buildLayout());
@@ -409,6 +412,18 @@ public final class DesktopExperience extends StackPane {
         return pane;
     }
 
+    /** The accent an element draws with: the owner's combination if it sets one, otherwise the theme's. */
+    private String accentOf(String element) {
+        if (elementThemes == null) return spec.accent;
+        return elementThemes.accentFor(element, spec.accent);
+    }
+
+    /** The theme as one element sees it, with the owner's colour for that element in place of the theme's. */
+    private DesktopThemeSpec themed(String element) {
+        if (elementThemes == null || !elementThemes.overrides(element)) return spec;
+        return spec.withAccent(accentOf(element));
+    }
+
     // ------------------------------------------------------------------ widgets
 
     /**
@@ -528,14 +543,14 @@ public final class DesktopExperience extends StackPane {
                 track.setMaxWidth(Double.MAX_VALUE);
                 track.setMinHeight(6);
                 track.setPrefHeight(6);
-                track.setStyle("-fx-accent: " + spec.accent + "; -fx-control-inner-background: " + rgba(spec.background, 0.55) + ";");
+                track.setStyle("-fx-accent: " + accentOf(ElementTheme.MEDIA) + "; -fx-control-inner-background: " + rgba(spec.background, 0.55) + ";");
                 track.setVisible(false);
                 track.setManaged(false);
                 // The toolkit's own bar paints its fill from a gradient that reads as a hairline on a dark card, so the
                 // two parts are given the theme's colours once the control has built them.
                 javafx.application.Platform.runLater(() -> {
                     javafx.scene.Node barFill = track.lookup(".bar");
-                    if (barFill != null) barFill.setStyle("-fx-background-color: " + spec.accent + "; -fx-background-radius: 3;"
+                    if (barFill != null) barFill.setStyle("-fx-background-color: " + accentOf(ElementTheme.MEDIA) + "; -fx-background-radius: 3;"
                             + " -fx-background-insets: 0; -fx-padding: 3;");
                     javafx.scene.Node barGroove = track.lookup(".track");
                     if (barGroove != null) barGroove.setStyle("-fx-background-color: " + rgba(spec.background, 0.70) + ";"
@@ -688,16 +703,17 @@ public final class DesktopExperience extends StackPane {
     }
 
     private Node mediaControls() {
+        String mediaAccent = accentOf(ElementTheme.MEDIA);
         Button prev = new Button("\u23EE");
         Button play = new Button(now.playGlyph());
         Button next = new Button("\u23ED");
         for (Button b : new Button[]{prev, play, next}) {
             // Not the shared ghost button: its text colour is a stylesheet lookup that does not resolve inside this
             // scene, which left dark glyphs on a dark card. These carry the card's own ink and a visible surface.
-            b.setStyle("-fx-background-color: " + rgba(spec.accent, 0.18) + ";"
+            b.setStyle("-fx-background-color: " + rgba(mediaAccent, 0.18) + ";"
                     + "-fx-text-fill: " + cardInk + ";"
                     + "-fx-background-radius: 9; -fx-border-radius: 9;"
-                    + "-fx-border-color: " + rgba(spec.accent, 0.34) + ";"
+                    + "-fx-border-color: " + rgba(mediaAccent, 0.34) + ";"
                     + "-fx-font-size: 12px; -fx-padding: 4 10 4 10;");
             b.setMinWidth(38);
             // With no player on the machine these would be controls that change nothing, so they are not offered.
@@ -734,7 +750,7 @@ public final class DesktopExperience extends StackPane {
     }
 
     private Node spectrumNode() {
-        spectrum = new SpectrumView(spec, 220, 54);
+        spectrum = new SpectrumView(themed(ElementTheme.VISUALIZER), 220, 54);
         return spectrum;
     }
 
@@ -887,7 +903,7 @@ public final class DesktopExperience extends StackPane {
     private void applyPalette() {
         setStyle("-fx-background-color: " + spec.background + ";");
         composition.setStyle("-fx-font-family: " + fontName(spec.bodyFont) + ";");
-        dock.setStyle(dock.getStyle() + "-fx-border-color: " + rgba(spec.accent, 0.35) + ";");
+        dock.setStyle(dock.getStyle() + "-fx-border-color: " + rgba(accentOf(ElementTheme.DOCK), 0.35) + ";");
     }
 
     private static String fontName(String role) {
