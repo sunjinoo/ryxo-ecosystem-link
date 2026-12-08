@@ -1,0 +1,177 @@
+# RYXO master register — Desktop
+
+Built 2026-12-09 00:35 from the source, the build queue and the tests actually run. Statuses are the seven
+the mission brief allows and nothing else. Counts below are computed from the records, not written by hand.
+
+**RYXO AI records are not in this file**: they belong to the AI workstream and are not mine to invent.
+
+## Counts
+
+| status | records | share |
+|---|---|---|
+| VERIFIED COMPLETE | 11 | 28% |
+| IMPLEMENTED NOT FULLY VERIFIED | 14 | 35% |
+| PARTIALLY IMPLEMENTED | 11 | 28% |
+| NOT IMPLEMENTED | 0 | 0% |
+| BLOCKED | 3 | 8% |
+| INTENTIONALLY REMOVED | 1 | 2% |
+| SUPERSEDED | 0 | 0% |
+| **total** | **40** | |
+
+Nothing here is a percentage of "done": a record is only VERIFIED COMPLETE when the behaviour was exercised
+and the evidence is named. Windows is WINDOWS-UNVERIFIED in every record that touches it.
+
+## A themes
+
+| ID | feature | editions | status | priority | evidence | missing / required verification |
+|---|---|---|---|---|---|---|
+| D-THM-001 | 300-theme catalogue | Lite, Max, Infinity | **VERIFIED COMPLETE** | P0 | ThemeDump over DesktopThemes.ALL: 300 records, unique numbers and names | none; platform: Linux tested; Windows inherits, WINDOWS-UNVERIFIED |
+| D-THM-002 | Eight clock faces distributed across the 300 | Lite, Max, Infinity | **VERIFIED COMPLETE** | P0 | ClockShapeTest: 8 faces, ring 50/300 (16%), no face under 24 themes; sheet /downloads/clock-spread.png looked at | none; platform: Linux tested; Windows WINDOWS-UNVERIFIED |
+| D-THM-003 | Per-theme contrast verification, all 300 | Lite, Max, Infinity | **PARTIALLY IMPLEMENTED** | P0 | element-level contrast gate exists and has caught real defects; a sweep over all 300 themes has not completed | the full 300-theme sweep and per-theme report; platform: Linux; Windows WINDOWS-UNVERIFIED |
+| D-THM-004 | Per-element theme combination saved as a named composition | Lite, Max, Infinity | **VERIFIED COMPLETE** | P0 | ElementThemeTest: save, reload, apply, delete; capture /downloads/mixed-themes.png | none; platform: Linux tested |
+| D-THM-005 | Arabic RTL theme layouts | Lite, Max, Infinity | **IMPLEMENTED NOT FULLY VERIFIED** | P1 | Arabic desktop captured full-bleed (/downloads/desktop-card-ar.png), RTL mirrored, labels and date localised | RTL audit over the theme set, not one theme; platform: Linux tested on one theme; Windows WINDOWS-UNVERIFIED |
+| D-THM-006 | Themes genuinely distinct, not renamed copies | Lite, Max, Infinity | **PARTIALLY IMPLEMENTED** | P1 | palette and look fields differ per theme; no duplicate-palette sweep has run | a duplicate detector over palette+look and a report of any collisions; platform: Linux |
+
+## B widgets
+
+| ID | feature | editions | status | priority | evidence | missing / required verification |
+|---|---|---|---|---|---|---|
+| D-WDG-001 | Media widget reads and controls the real player | Lite, Max, Infinity | **VERIFIED COMPLETE** | P0 | MediaTest against a real MPRIS player on a private bus; capture with a track playing and 0:42/3:18 position | none; platform: Linux tested; Windows WINDOWS-UNVERIFIED |
+| D-WDG-002 | Track length and position shown | Lite, Max, Infinity | **VERIFIED COMPLETE** | P0 | MediaTest asserts the length from the player, not a guess | none; platform: Linux tested |
+| D-WDG-003 | Right-click close, pin, pass clicks through | Lite, Max, Infinity | **VERIFIED COMPLETE** | P0 | WidgetMenuTest; menu captured with a window manager (/downloads/widget-menu4.png) | pass-through depends on the platform helper; where unsupported the item is disabled with the reason; platform: Linux tested; Windows WINDOWS-UNVERIFIED |
+| D-WDG-004 | Pass-through settings reachable inside the app | Lite, Max, Infinity | **VERIFIED COMPLETE** | P0 | capture /downloads/widget-studio6.png | none; platform: Linux tested |
+| D-WDG-005 | Widgets move anywhere; positions survive restart | Lite, Max, Infinity | **VERIFIED COMPLETE** | P0 | drag writes screen position on release; positions restored on launch (seen in every capture session) | none; platform: Linux tested |
+| D-WDG-006 | Widgets on a second monitor; disconnect and resolution changes | Lite, Max, Infinity | **IMPLEMENTED NOT FULLY VERIFIED** | P0 | WidgetBoundsTest: 8 headless cases including a vanished monitor and an unplugged second display | no second display exists in this environment; platform: Linux single display; Windows WINDOWS-UNVERIFIED |
+| D-WDG-007 | Widgets cannot be lost off the desktop | Lite, Max, Infinity | **VERIFIED COMPLETE** | P0 | WidgetBoundsTest covers open, drag release and screen-list change | none; platform: Linux tested |
+
+## C remaining four
+
+| ID | feature | editions | status | priority | evidence | missing / required verification |
+|---|---|---|---|---|---|---|
+| D-REG-001 | Multi-monitor support | Lite, Max, Infinity | **IMPLEMENTED NOT FULLY VERIFIED** | P0 | see D-WDG-006 | real two-display test; platform: Linux single display |
+| D-REG-002 | Smart Engineer | Lite, Max, Infinity | **PARTIALLY IMPLEMENTED** | P1 | the page and the architect exist; end-to-end behaviour not verified this session | identity from the source register, then finish and test; platform: Linux |
+| D-REG-003 | Installation modes | Lite, Max, Infinity | **IMPLEMENTED NOT FULLY VERIFIED** | P0 | full install exercised; Minimal and Custom tested headlessly only | Minimal and Custom never installed on a real machine; platform: Linux partial; Windows WINDOWS-UNVERIFIED |
+| D-REG-004 | Upgrade and removal behaviour | Lite, Max, Infinity | **IMPLEMENTED NOT FULLY VERIFIED** | P0 | documented and unit-tested; not exercised as a real upgrade over an installed copy | a real upgrade and a real uninstall run; platform: Linux partial |
+| D-REG-005 | Encryption and package boundaries | Lite, Max, Infinity | **IMPLEMENTED NOT FULLY VERIFIED** | P0 | encrypted files and the launcher handshake exist; at-rest proof not captured this session | prove files are encrypted at rest, keys handled, edition boundaries enforced; platform: Linux |
+
+## D import/export
+
+| ID | feature | editions | status | priority | evidence | missing / required verification |
+|---|---|---|---|---|---|---|
+| D-IEX-001 | Theme import and export with round trip | Lite, Max, Infinity | **PARTIALLY IMPLEMENTED** | P0 | editor writes and reads theme JSON; a round-trip test has not been run for every resource type | round-trip tests per resource, schema validation, corrupt-file rejection; platform: Linux |
+| D-IEX-002 | Composition, skin, widget and icon import/export | Lite, Max, Infinity | **PARTIALLY IMPLEMENTED** | P0 | each surface has a save path; round trips unproven | the same round-trip proof for each; platform: Linux |
+
+## E skins/studios
+
+| ID | feature | editions | status | priority | evidence | missing / required verification |
+|---|---|---|---|---|---|---|
+| D-SKN-001 | Twenty application skins with real visual differences | Lite, Max, Infinity | **PARTIALLY IMPLEMENTED** | P0 | the earlier matrix recorded fourteen skins; the library plan asks for a larger set with families | reconcile the actual skin count against the approved plan and render each; platform: Linux |
+| D-SKN-002 | Theme Studio creates, saves, reopens and exports a real theme | Lite, Max, Infinity | **IMPLEMENTED NOT FULLY VERIFIED** | P0 | editor writes through to a stylesheet and applies instantly (earlier phases); reopen and export of a created theme not re-tested this session | a create/save/reopen/export proof; platform: Linux |
+| D-SKN-003 | Widget Studio creates, saves, reopens and exports a widget | Lite, Max, Infinity | **IMPLEMENTED NOT FULLY VERIFIED** | P0 | spec 7 verified: settings reachable in the app and captured | a create/save/reopen/export proof for a widget definition; platform: Linux |
+| D-SKN-004 | Icon Studio | Lite, Max, Infinity | **PARTIALLY IMPLEMENTED** | P1 | page and export exist (docs/icon-studio-export.png); round trip unproven | create/save/reopen/export proof; platform: Linux |
+| D-SKN-005 | Mod Forge | Lite, Max, Infinity | **PARTIALLY IMPLEMENTED** | P1 | not verified this session | identity and state from the source register; platform: Linux |
+
+## F gaming
+
+| ID | feature | editions | status | priority | evidence | missing / required verification |
+|---|---|---|---|---|---|---|
+| D-GAM-001 | Gaming Center detection and library sources (Steam, Epic, GOG separately) | Lite, Max, Infinity | **PARTIALLY IMPLEMENTED** | P1 | reported complete by the owner; not re-tested this session, and Steam, Epic and GOG have not been verified separately | a separate test per launcher; platform: Linux |
+| D-GAM-002 | Per-game profiles and safe launch/close | Lite, Max, Infinity | **IMPLEMENTED NOT FULLY VERIFIED** | P1 | profiles and protected-process deny list exist | a real launch and close run; platform: Linux |
+
+## G telemetry
+
+| ID | feature | editions | status | priority | evidence | missing / required verification |
+|---|---|---|---|---|---|---|
+| D-GAM-003 | FPS, frame time, 1% low, GPU load, temperatures | Lite, Max, Infinity | **BLOCKED** | P1 | no sensor and no GPU on this machine; the interface says unavailable rather than inventing numbers | real hardware and the approved RTSS/Afterburner path; platform: not available here |
+| D-GAM-004 | Overlay behaviour | Lite, Max, Infinity | **IMPLEMENTED NOT FULLY VERIFIED** | P1 | overlay renders in captures | a real game overlay test; platform: Linux captures only |
+
+## H integration
+
+| ID | feature | editions | status | priority | evidence | missing / required verification |
+|---|---|---|---|---|---|---|
+| D-INT-001 | Integration Manager: nine edition combinations | Lite, Max, Infinity | **PARTIALLY IMPLEMENTED** | P0 | design exists; the nine combinations have not been tested | the manager itself, then nine combination tests; platform: Linux |
+| D-INT-002 | Old bridge file stays removed | Lite, Max, Infinity | **INTENTIONALLY REMOVED** | P0 | no bridge file in the tree (checked by build) | none, by decision; platform: n/a |
+
+## 5 packaging
+
+| ID | feature | editions | status | priority | evidence | missing / required verification |
+|---|---|---|---|---|---|---|
+| D-PKG-001 | Linux Infinity package from current source | Infinity | **IMPLEMENTED NOT FULLY VERIFIED** | P0 | packages built earlier tonight are stale after tonight's changes | rebuild from the current commit; platform: Linux |
+| D-PKG-002 | Lite and Max packages with edition boundaries | Lite, Max | **IMPLEMENTED NOT FULLY VERIFIED** | P0 | edition definitions preserved; packages not rebuilt from current source | rebuild both and prove a page an edition does not carry is absent from its jar; platform: Linux |
+| D-PKG-003 | SHA-256 checksums and measured sizes from real files | Lite, Max, Infinity | **IMPLEMENTED NOT FULLY VERIFIED** | P0 | checksums computed from bytes in earlier phases; must be recomputed after the rebuild | recompute after rebuild; platform: Linux |
+
+## 6 signing
+
+| ID | feature | editions | status | priority | evidence | missing / required verification |
+|---|---|---|---|---|---|---|
+| D-SGN-001 | Package signing readiness | Lite, Max, Infinity | **BLOCKED** | P1 | no certificate and none may be bought without the owner | the owner's production certificate and key storage; platform: n/a |
+
+## 7 windows
+
+| ID | feature | editions | status | priority | evidence | missing / required verification |
+|---|---|---|---|---|---|---|
+| D-WIN-001 | Windows build and verification | Lite, Max, Infinity | **IMPLEMENTED NOT FULLY VERIFIED** | P0 | script stops with an explanation when Windows jmods are absent; never claims a result | a Windows machine or CI; platform: WINDOWS-UNVERIFIED |
+
+## 8 manifest
+
+| ID | feature | editions | status | priority | evidence | missing / required verification |
+|---|---|---|---|---|---|---|
+| D-MAN-001 | One authoritative modular manifest shared by site and installer | Lite, Max, Infinity | **PARTIALLY IMPLEMENTED** | P0 | a manifest exists for the site; the modular component manifest with per-component sizes and hashes is not complete | the component manifest; platform: Linux |
+
+## 9 website
+
+| ID | feature | editions | status | priority | evidence | missing / required verification |
+|---|---|---|---|---|---|---|
+| D-SIT-001 | Website: product cards from real captures | Lite, Max, Infinity | **VERIFIED COMPLETE** | P1 | five real element captures and two full-bleed card captures, all verified 200 | none for the desktop card; platform: Linux |
+| D-SIT-002 | Website publication | Lite, Max, Infinity | **BLOCKED** | P0 | live site is unpublished pending the owner's word | the owner's go-ahead; platform: n/a |
+
+## 10 testing
+
+| ID | feature | editions | status | priority | evidence | missing / required verification |
+|---|---|---|---|---|---|---|
+| D-TST-001 | Complete test suite, Linux | Lite, Max, Infinity | **VERIFIED COMPLETE** | P0 | 191 core checks and the per-class tests including ClockShapeTest and WidgetBoundsTest: 0 failed | none; platform: Linux |
+
+## Source files and tests
+
+| ID | source |
+|---|---|
+| D-THM-001 | desktop/DesktopThemes.java, desktop/DesktopThemesDeep.java |
+| D-THM-002 | desktop/ClockFace.java, desktop/ClockOutlines.java, tools/ClockShapeTest.java |
+| D-THM-003 | desktop/ContrastGate (element gate), tools contrast sweeps |
+| D-THM-004 | desktop/ElementTheme.java, desktop/ElementThemes.java, tools/ElementThemeTest.java |
+| D-THM-005 | desktop surface mirroring, ui i18n |
+| D-THM-006 | desktop/DesktopThemes*.java |
+| D-WDG-001 | widgets/WidgetHost.java, desktop/MediaSession.java, desktop/MediaTest.java, tools/fake-mpris.py |
+| D-WDG-002 | desktop/MediaSession.java |
+| D-WDG-003 | widgets/WidgetMenu.java, desktop/ClickThrough.java, tools/WidgetMenuTest.java |
+| D-WDG-004 | widgets/WidgetStudio.java |
+| D-WDG-005 | widgets/WidgetHost.java |
+| D-WDG-006 | widgets/WidgetHost.java, tools/WidgetBoundsTest.java |
+| D-WDG-007 | widgets/WidgetHost.java |
+| D-REG-001 | widgets/WidgetHost.java |
+| D-REG-002 | ui Smart Engineer page, desktop/DesktopArchitect.java |
+| D-REG-003 | pkg install modes, docs/install-modes-2026-12-08.md |
+| D-REG-004 | pkg upgrade/uninstall, docs/upgrade-uninstall-2026-12-08.md |
+| D-REG-005 | pkg encryption, docs/encrypted-2026-12-08.md |
+| D-IEX-001 | theme editor export/import |
+| D-IEX-002 | ElementThemes, skins, widget studio, icon studio |
+| D-SKN-001 | skin engine, docs/SKIN-LIBRARY-PLAN.md |
+| D-SKN-002 | ui theme editor |
+| D-SKN-003 | widgets/WidgetStudio.java |
+| D-SKN-004 | icon studio page |
+| D-SKN-005 | mod forge module |
+| D-GAM-001 | gaming module |
+| D-GAM-002 | gaming profiles, deny list |
+| D-GAM-003 | gaming telemetry, Afterburner/RTSS integration |
+| D-GAM-004 | gaming overlay |
+| D-INT-001 | docs/INTEGRATION-MANAGER-DESIGN.md, integration module |
+| D-INT-002 | none |
+| D-PKG-001 | build.sh, packaging |
+| D-PKG-002 | edition definitions, package build |
+| D-PKG-003 | dist/SHA256SUMS.txt, dist/manifest.json |
+| D-SGN-001 | docs on signing |
+| D-WIN-001 | packaging/build-windows.sh |
+| D-MAN-001 | site manifest generation, pkg manifest |
+| D-SIT-001 | site desktop.html, desktop-ar.html, desktop/index*.html |
+| D-SIT-002 | site |
+| D-TST-001 | selftest.sh and per-class tests |

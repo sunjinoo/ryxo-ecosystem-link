@@ -1,0 +1,45 @@
+{
+  "version": "1.0.0",
+  "components": [
+    {
+      "id": "desktop.core",
+      "name": "RYXO Desktop core",
+      "description": "The application jar: shell, dashboard, themes, desktop surface, widgets, gaming, automation, plugins.",
+      "licence": "LicenseRef-Proprietary",
+      "licence_note": "Owner-authored application code. Redistribution is only permitted in packages the owner publishes.",
+      "editions": ["lite", "max", "infinity"],
+      "kind": "runtime",
+      "platform": "any",
+      "file": "build/ryxo.jar",
+      "available": true,
+      "optional": false
+    },
+    {
+      "id": "desktop.installer.linux",
+      "name": "RYXO Desktop installer (Linux)",
+      "description": "Self-contained Linux installer carrying its own Java runtime.",
+      "licence": "LicenseRef-Proprietary",
+      "editions": ["infinity"],
+      "kind": "installer",
+      "platform": "linux",
+      "file": "dist/ryxo-desktop-infinity-linux.zip",
+      "requires": ["desktop.core"],
+      "available": false,
+      "availability_note": "rebuilt from current source in this run; not yet packaged",
+      "optional": false
+    },
+    {
+      "id": "desktop.installer.windows",
+      "name": "RYXO Desktop installer (Windows)",
+      "description": "Windows installer built from Windows jmods.",
+      "licence": "LicenseRef-Proprietary",
+      "editions": ["infinity"],
+      "kind": "installer",
+      "platform": "windows",
+      "requires": ["desktop.core"],
+      "available": false,
+      "availability_note": "WINDOWS-UNVERIFIED: no Windows machine in this environment",
+      "optional": false
+    }
+  ]
+}
