@@ -279,7 +279,8 @@ public final class DesktopExperience extends StackPane {
         return switch (spec.scene) {
             case TELEMETRY_WALL, DIAGNOSTIC_WALL, GLITCH_BANDS, SCHEMATIC, GRID_FLOOR, NETWORK_NODES,
                  CIRCUIT_TRACES, GEOMETRIC_LINES, SPEED_LINES, PIXEL_ART, CITY_NEON_DENSE, ARENA_STAGE, LAB_GRID,
-                 GEOMETRIC_RINGS, CRYSTAL, GLASS_LAYERS, GLASS_PRISM -> true;
+                 GEOMETRIC_RINGS, CRYSTAL, GLASS_LAYERS, GLASS_PRISM,
+                 MARBLE_VEINS, OPTICAL_ART, LOW_POLY, PIXEL_FUSION, SPECTRUM_PANELS -> true;
             default -> false;
         };
     }

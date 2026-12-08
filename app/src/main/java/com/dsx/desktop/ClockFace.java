@@ -178,12 +178,10 @@ public final class ClockFace extends Canvas {
             g.setTextAlign(TextAlignment.CENTER);
             String dateText = date.format(DATE);
             double dateY = h - Math.max(6, h * 0.04);
-            // a soft dark halo under the date so it stays readable where the wallpaper is bright
-            g.setFill(Color.web("#000000", 0.62));
-            g.setEffect(new javafx.scene.effect.GaussianBlur(3));
-            g.fillText(dateText, cx, dateY);
-            g.setEffect(null);
-            g.setFill(text.deriveColor(0, 1, 1, 0.92));
+            // the date used to carry a blurred dark halo; canvas effects are not rendered on this path, so the halo
+            // only drew a second copy of the same glyphs underneath and greyed them. The date is drawn once, at full
+            // ink, and the ink itself is chosen from the wallpaper behind the clock.
+            g.setFill(text);
             g.fillText(dateText, cx, dateY);
         }
         g.setEffect(null);

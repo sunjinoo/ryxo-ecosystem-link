@@ -1764,7 +1764,236 @@ def scene_sakura_garden(size, p, rnd):
     return img
 
 
+def scene_gradient_zones(size, p, rnd):
+    """Warm and cool gradients kept in separate zones, meeting at a soft diagonal seam."""
+    w, h = size
+    bg, panel, accent, alt, text = p
+    img = vertical_gradient(size, shade(bg, 0.85), mix(bg, panel, 0.8))
+    img = blend_lighter(img, radial_glow(size, (int(w * 0.18), int(h * 0.30)), int(w * 0.72), accent, 0.42))
+    img = blend_lighter(img, radial_glow(size, (int(w * 0.84), int(h * 0.72)), int(w * 0.78), alt, 0.42))
+    seam = mix(bg, mix(accent, alt, 0.5), 0.22)
+    pts = [(-int(w * 0.1), 0), (int(w * 0.52), 0), (int(w * 0.86), h), (int(w * 0.20), h)]
+    img = feathered_polygon(img, pts, seam, blur=int(w * 0.035))
+    return vignette(img, 0.35)
+
+
+def scene_marble_veins(size, p, rnd):
+    """Polished stone: a dark field, pale veins that wander as they run, and a few gold seams."""
+    w, h = size
+    bg, panel, accent, alt, text = p
+    img = vertical_gradient(size, shade(bg, 0.75), mix(bg, panel, 0.65))
+    img = blend_lighter(img, radial_glow(size, (int(w * 0.30), int(h * 0.20)), int(w * 0.7), text, 0.10))
+    for i in range(16):
+        layer = Image.new("RGB", size, (0, 0, 0))
+        lg = ImageDraw.Draw(layer)
+        gold = rnd.random() < 0.22
+        col = mix(text, accent, 0.75) if gold else mix(panel, text, rnd.uniform(0.35, 0.75))
+        y = rnd.uniform(0, h)
+        x = -int(w * 0.05)
+        pts = [(x, y)]
+        slope = rnd.uniform(-0.35, 0.35)
+        step = int(w * 0.06)
+        while x < w * 1.05:
+            x += step
+            y += slope * step + rnd.uniform(-h * 0.05, h * 0.05)
+            pts.append((x, y))
+        lg.line(pts, fill=col, width=rnd.randint(2, 5) if gold else rnd.randint(1, 3), joint="curve")
+        layer = layer.filter(ImageFilter.GaussianBlur(1.4))
+        img = blend_lighter(img, layer)
+    return vignette(img, 0.45)
+
+
+def scene_spectrum_wave(size, p, rnd):
+    """Ribbons of light stacked like a sound wave, cyan through purple to pink."""
+    w, h = size
+    bg, panel, accent, alt, text = p
+    img = vertical_gradient(size, shade(bg, 0.8), mix(bg, panel, 0.9))
+    tones = [accent, mix(accent, alt, 0.33), mix(accent, alt, 0.66), alt, mix(alt, text, 0.35)]
+    for i in range(9):
+        layer = Image.new("RGB", size, (0, 0, 0))
+        lg = ImageDraw.Draw(layer)
+        col = mix(bg, tones[i % len(tones)], rnd.uniform(0.35, 0.8))
+        amp = h * rnd.uniform(0.05, 0.16)
+        freq = rnd.uniform(0.6, 1.8)
+        phase = rnd.uniform(0, 6.28)
+        base = h * rnd.uniform(0.25, 0.8)
+        thick = h * rnd.uniform(0.02, 0.07)
+        upper, lower = [], []
+        for k in range(0, w + 1, max(4, w // 90)):
+            yy = base + amp * math.sin(freq * 6.283 * k / w + phase)
+            upper.append((k, yy - thick / 2))
+            lower.append((k, yy + thick / 2))
+        lg.polygon(upper + lower[::-1], fill=col)
+        layer = layer.filter(ImageFilter.GaussianBlur(int(h * 0.008)))
+        img = blend_lighter(img, layer)
+    return img
+
+
+def scene_low_poly(size, p, rnd):
+    """A faceted landscape: flat triangles stepping back to a horizon, then foreground shards."""
+    w, h = size
+    bg, panel, accent, alt, text = p
+    img = vertical_gradient(size, mix(bg, accent, 0.25), mix(bg, panel, 0.7))
+    lg = ImageDraw.Draw(img)
+    horizon = int(h * 0.62)
+    step = int(w / 14)
+    ridge = [(x, horizon + rnd.randint(-int(h * 0.08), int(h * 0.06)))
+             for x in range(-step, w + step, step)]
+    for i in range(len(ridge) - 1):
+        x1, y1 = ridge[i]
+        x2, y2 = ridge[i + 1]
+        peak = ((x1 + x2) // 2, min(y1, y2) - rnd.randint(int(h * 0.05), int(h * 0.22)))
+        col = mix(mix(bg, panel, 0.5), accent if rnd.random() < 0.5 else alt, rnd.uniform(0.25, 0.6))
+        lg.polygon([(x1, y1), peak, (x2, y2)], fill=col)
+        lg.polygon([(x1, h), (x2, h), (x2, y2), (x1, y1)], fill=shade(col, 0.65))
+    for i in range(8):
+        x1 = rnd.randint(0, w)
+        x2 = min(w, x1 + rnd.randint(int(w * 0.1), int(w * 0.3)))
+        col = mix(mix(bg, panel, 0.4), accent if rnd.random() < 0.4 else alt, rnd.uniform(0.2, 0.5))
+        lg.polygon([(x1, h), (x2, h),
+                    (x2 + rnd.randint(-int(w * 0.1), int(w * 0.1)), horizon + rnd.randint(0, int(h * 0.25)))],
+                   fill=shade(col, 0.8))
+    return vignette(img, 0.3)
+
+
+def scene_optical_art(size, p, rnd):
+    """Optical art: regular stripes bent into one controlled wave, with a few restrained accent bands."""
+    w, h = size
+    bg, panel, accent, alt, text = p
+    img = Image.new("RGB", size, bg)
+    lg = ImageDraw.Draw(img)
+    lines = 26
+    for i in range(lines):
+        t = i / (lines - 1)
+        y0 = int(h * t)
+        col = mix(bg, text, 0.14 if i % 2 == 0 else 0.05)
+        pts = [(k, y0 + int(h * 0.06 * math.sin(6.283 * k / w * 2 + t * 6.283)))
+               for k in range(0, w + 1, max(4, w // 120))]
+        lg.line(pts, fill=col, width=max(2, int(h / lines * (0.42 if i % 2 == 0 else 0.22))), joint="curve")
+    for i in range(3):
+        y0 = int(h * rnd.uniform(0.15, 0.85))
+        pts = [(k, y0 + int(h * 0.06 * math.sin(6.283 * k / w * 2)))
+               for k in range(0, w + 1, max(4, w // 120))]
+        lg.line(pts, fill=mix(bg, accent, 0.85), width=3, joint="curve")
+    img = img.filter(ImageFilter.GaussianBlur(0.6))
+    return vignette(img, 0.25)
+
+
+def scene_morph_clouds(size, p, rnd):
+    """Soft forms that melt into one another: cream light with lavender and blue in the folds."""
+    w, h = size
+    bg, panel, accent, alt, text = p
+    img = vertical_gradient(size, mix(bg, panel, 0.6), mix(bg, alt, 0.18))
+    for i in range(9):
+        layer = Image.new("RGB", size, (0, 0, 0))
+        lg = ImageDraw.Draw(layer)
+        cw = rnd.randint(int(w * 0.25), int(w * 0.6))
+        ch = rnd.randint(int(h * 0.2), int(h * 0.5))
+        x = rnd.randint(-cw // 2, w - cw // 2)
+        y = rnd.randint(-ch // 2, h - ch // 2)
+        col = mix(mix(bg, panel, 0.5), accent if rnd.random() < 0.6 else alt, rnd.uniform(0.10, 0.28))
+        lg.ellipse([x, y, x + cw, y + ch], fill=col)
+        layer = layer.filter(ImageFilter.GaussianBlur(int(w * 0.03)))
+        img = blend_lighter(img, layer)
+    return img
+
+
+def scene_monolith_blocks(size, p, rnd):
+    """Heavy slabs lit hard from one edge, with dark gaps between them."""
+    w, h = size
+    bg, panel, accent, alt, text = p
+    img = Image.new("RGB", size, shade(bg, 0.85))
+    lg = ImageDraw.Draw(img)
+    x = -int(w * 0.05)
+    while x < w:
+        bw = rnd.randint(int(w * 0.08), int(w * 0.22))
+        top = rnd.randint(-int(h * 0.15), int(h * 0.35))
+        col = mix(mix(bg, panel, 0.5), alt, rnd.uniform(0.15, 0.45))
+        lg.rectangle([x, top, x + bw, h], fill=col)
+        lg.rectangle([x, top, x + max(3, bw // 14), h], fill=mix(col, text, 0.45))
+        if rnd.random() < 0.35:
+            lg.rectangle([x + bw // 3, top, x + bw // 3 + max(3, bw // 20), h], fill=mix(col, accent, 0.55))
+        x += bw + rnd.randint(int(w * 0.01), int(w * 0.05))
+    img = blend_lighter(img, radial_glow(size, (int(w * 0.12), int(h * 0.15)), int(w * 0.5), accent, 0.14))
+    return vignette(img, 0.5)
+
+
+def scene_floating_geometry(size, p, rnd):
+    """Surreal geometry: solid shapes hovering over a pastel haze, each ringed by its own glow."""
+    w, h = size
+    bg, panel, accent, alt, text = p
+    img = vertical_gradient(size, mix(bg, panel, 0.5), mix(bg, alt, 0.25))
+    img = blend_lighter(img, radial_glow(size, (int(w * 0.7), int(h * 0.3)), int(w * 0.6), accent, 0.18))
+    for i in range(11):
+        cx = rnd.randint(0, w)
+        cy = rnd.randint(int(h * 0.1), int(h * 0.85))
+        r = rnd.randint(int(w * 0.03), int(w * 0.11))
+        sides = rnd.choice([3, 4, 5, 6])
+        rot = rnd.uniform(0, 6.28)
+        pts = [(cx + r * math.cos(rot + k * 6.283 / sides), cy + r * math.sin(rot + k * 6.283 / sides))
+               for k in range(sides)]
+        col = mix(mix(bg, panel, 0.55), accent if rnd.random() < 0.5 else alt, rnd.uniform(0.35, 0.7))
+        halo = Image.new("RGB", size, (0, 0, 0))
+        ImageDraw.Draw(halo).polygon(pts, fill=mix(col, bg, 0.5))
+        img = blend_lighter(img, halo.filter(ImageFilter.GaussianBlur(int(r * 0.5))))
+        layer = Image.new("RGB", size, (0, 0, 0))
+        lg = ImageDraw.Draw(layer)
+        lg.polygon(pts, fill=col, outline=mix(col, text, 0.4))
+        img = blend_lighter(img, layer.filter(ImageFilter.GaussianBlur(0.8)))
+    return img
+
+
+def scene_pixel_fusion(size, p, rnd):
+    """Pixel blocks on one side, a smooth abstract wash on the other, meeting at a stepped seam."""
+    w, h = size
+    bg, panel, accent, alt, text = p
+    img = vertical_gradient(size, shade(bg, 0.9), mix(bg, panel, 0.85))
+    img = blend_lighter(img, radial_glow(size, (int(w * 0.78), int(h * 0.25)), int(w * 0.6), alt, 0.18))
+    lg = ImageDraw.Draw(img)
+    cell = max(12, int(w / 34))
+    for gy in range(0, h, cell):
+        for gx in range(0, int(w * 0.55), cell):
+            if rnd.random() < 0.42:
+                col = mix(mix(bg, panel, 0.6), accent if rnd.random() < 0.6 else alt, rnd.uniform(0.25, 0.85))
+                lg.rectangle([gx, gy, gx + cell - 2, gy + cell - 2], fill=col)
+    for i in range(9):
+        x = int(w * (0.55 + i * 0.012))
+        lg.rectangle([x, 0, x + int(w * 0.006), h], fill=mix(bg, accent, max(0.05, 0.5 - i * 0.05)))
+    return img
+
+
+def scene_spectrum_panels(size, p, rnd):
+    """A wall of modular panels, each a hue from one balanced spectrum, even gaps between them."""
+    w, h = size
+    bg, panel, accent, alt, text = p
+    img = Image.new("RGB", size, mix(bg, panel, 0.5))
+    lg = ImageDraw.Draw(img)
+    cols, rows = 6, 4
+    gap = int(w * 0.012)
+    pw = (w - gap * (cols + 1)) // cols
+    ph = (h - gap * (rows + 1)) // rows
+    hues = [accent, mix(accent, alt, 0.25), mix(accent, alt, 0.5), mix(accent, alt, 0.75), alt, mix(alt, text, 0.4)]
+    for r in range(rows):
+        for c in range(cols):
+            x = gap + c * (pw + gap)
+            y = gap + r * (ph + gap)
+            base = hues[(c + r * 2) % len(hues)]
+            lg.rectangle([x, y, x + pw, y + ph], fill=mix(mix(bg, panel, 0.45), base, rnd.uniform(0.30, 0.75)))
+    img = img.filter(ImageFilter.GaussianBlur(int(w * 0.004)))
+    return vignette(img, 0.3)
+
+
 SCENES = {
+    "GRADIENT_ZONES": scene_gradient_zones,
+    "MARBLE_VEINS": scene_marble_veins,
+    "SPECTRUM_WAVE": scene_spectrum_wave,
+    "LOW_POLY": scene_low_poly,
+    "OPTICAL_ART": scene_optical_art,
+    "MORPH_CLOUDS": scene_morph_clouds,
+    "MONOLITH_BLOCKS": scene_monolith_blocks,
+    "FLOATING_GEOMETRY": scene_floating_geometry,
+    "PIXEL_FUSION": scene_pixel_fusion,
+    "SPECTRUM_PANELS": scene_spectrum_panels,
     "CITY_SKYLINE": scene_city_skyline,
     "CITY_NEON_DENSE": scene_city_neon_dense,
     "CITY_RAIN_REFLECT": scene_city_rain_reflect,
