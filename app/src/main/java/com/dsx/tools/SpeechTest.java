@@ -65,6 +65,52 @@ public final class SpeechTest {
                     !withoutModel.canTranscribe() && refused);
         }
 
+        // 3. where the speech actually is in a recording
+        if (Files.isRegularFile(wav)) {
+            java.util.List<com.dsx.voice.Vad.Segment> segs = com.dsx.voice.Vad.segments(wav);
+            check("speech is found in a recording that has speech", !segs.isEmpty());
+            if (!segs.isEmpty()) {
+                double total = 0;
+                for (com.dsx.voice.Vad.Segment s : segs) total += s.length();
+                System.out.println("      speech in " + segs.size() + " segment(s), " + String.format(java.util.Locale.ROOT, "%.2f", total) + " s");
+                check("the speech stretches cover most of the recording", total > 4.0);
+            }
+            Path quiet = Files.createTempFile("ryxo-quiet-", ".wav");
+            byte[] silent = new byte[44 + 32000];
+            java.nio.ByteBuffer q = java.nio.ByteBuffer.wrap(silent).order(java.nio.ByteOrder.LITTLE_ENDIAN);
+            q.put("RIFF".getBytes()); q.putInt(36 + 32000); q.put("WAVE".getBytes());
+            q.put("fmt ".getBytes()); q.putInt(16); q.putShort((short) 1); q.putShort((short) 1);
+            q.putInt(16000); q.putInt(32000); q.putShort((short) 2); q.putShort((short) 16);
+            q.put("data".getBytes()); q.putInt(32000);
+            Files.write(quiet, silent);
+            check("silence reports no speech rather than one long segment",
+                    com.dsx.voice.Vad.segments(quiet).isEmpty());
+            Files.deleteIfExists(quiet);
+        }
+
+        // 4. the microphone, which the JDK provides without any external capture program
+        java.util.List<String> devices = com.dsx.voice.Microphone.devices();
+        System.out.println("      capture devices: " + (devices.isEmpty() ? "none" : String.join(", ", devices)));
+        if (devices.isEmpty()) {
+            String why = com.dsx.voice.Microphone.reason();
+            check("with no capture device the reason names what was actually found",
+                    why.contains("mixer") && why.length() > 40);
+            boolean refused = false;
+            try {
+                com.dsx.voice.Microphone.record(Files.createTempFile("ryxo-mic-", ".wav"), 1);
+            } catch (IllegalStateException e) {
+                refused = true;
+            } catch (Exception e) {
+                refused = true;
+            }
+            check("recording with no device refuses instead of writing a silent file", refused);
+        } else {
+            Path clip = Files.createTempFile("ryxo-mic-", ".wav");
+            com.dsx.voice.Microphone.record(clip, 3);
+            check("a recording was written", Files.size(clip) > 16000);
+            Files.deleteIfExists(clip);
+        }
+
         System.out.println("SpeechTest: " + checks + " checks, " + failed + " failed");
         if (failed > 0) System.exit(1);
     }

@@ -59,6 +59,8 @@ public final class RecognitionEngine {
         String pocketsphinx = firstOnPath("pocketsphinx_continuous");
         String rec = whisper != null ? whisper : vosk != null ? vosk : pocketsphinx;
         String capture = firstOnPath("arecord", "rec", "sox");
+        // The JDK can record on its own, so a missing arecord no longer disables the microphone.
+        if (capture == null && Microphone.available()) capture = "jdk";
         if (rec == null) {
             return new RecognitionEngine(null, capture,
                     "No local speech recogniser is installed, so the microphone stays off. Install whisper.cpp"
@@ -139,7 +141,11 @@ public final class RecognitionEngine {
         Path wav = Files.createTempFile("ryxo-listen-", ".wav");
         try {
             List<String> captureCmd = new ArrayList<>();
-            String captureName = new File(capture).getName();
+            String captureName = capture.equals("jdk") ? "jdk" : new File(capture).getName();
+            if (captureName.equals("jdk")) {
+                Microphone.record(wav, seconds);
+                return transcribe(wav.toString());
+            }
             if (captureName.equals("arecord")) {
                 captureCmd.add(capture);
                 captureCmd.add("-q");
