@@ -105,7 +105,6 @@ public final class DsxApp extends Application {
         // the window says so rather than changing a selection behind the user's back
         com.dsx.theme.SkinMigration.Result migrated =
                 com.dsx.theme.SkinMigration.applyTo(settings, com.dsx.appskin.AppSkins.defaultSkin().id);
-        if (migrated.needed && migrated.note != null) ctx.notice(migrated.note);
 
         String savedSkin = com.dsx.theme.SkinMigration.skinFor(
                 com.dsx.theme.SkinMigration.flat(settings), com.dsx.appskin.AppSkins.defaultSkin().id);
@@ -114,6 +113,14 @@ public final class DsxApp extends Application {
         if (forcedSkin != null && com.dsx.appskin.AppSkins.exists(forcedSkin)) savedSkin = forcedSkin;
         if (!ctx.appSkins.apply(savedSkin)) {
             ctx.notice(com.dsx.i18n.T.fmt("The saved interface skin ({0}) is not in this build, so the default skin is in use.", savedSkin));
+        }
+        // the migration note is written after the skin is in place, and it names the skin actually in use:
+        // a notice that claims one skin while another is on screen is a false statement in the window
+        if (migrated.needed && migrated.note != null) {
+            String actualSkin = ctx.appSkins.current().id;
+            String note = (migrated.skin == null || migrated.skin.equals(actualSkin))
+                    ? migrated.note : migrated.note.replace(migrated.skin, actualSkin);
+            ctx.notice(note);
         }
 
         String savedTheme = com.dsx.theme.SkinMigration.desktopThemeFor(
