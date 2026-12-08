@@ -1,0 +1,748 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RYXO - Application Skin Catalogue</title>
+<style>
+:root { color-scheme: dark; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #0b0d12; color: #e8ecf4;
+  font: 15px/1.55 -apple-system, "Segoe UI", Roboto, "Noto Sans Arabic", sans-serif; }
+header.top { padding: 32px 28px 20px; border-bottom: 1px solid #1e2430;
+  background: linear-gradient(180deg, #11151d, #0b0d12); position: sticky; top: 0; z-index: 5; }
+header.top h1 { margin: 0 0 6px; font-size: 26px; letter-spacing: .2px; }
+header.top p { margin: 0; color: #93a0b5; max-width: 760px; }
+.controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 16px; }
+.controls input { background: #131824; border: 1px solid #222a3a; color: #e8ecf4;
+  padding: 8px 12px; border-radius: 8px; min-width: 260px; font: inherit; }
+.filter { background: #131824; border: 1px solid #222a3a; color: #c7d2e2; padding: 7px 13px;
+  border-radius: 999px; cursor: pointer; font: inherit; }
+.filter[aria-pressed="true"] { border-color: #4f7cff; color: #fff; background: #16203a; }
+.count { color: #7f8ca3; margin-left: auto; font-variant-numeric: tabular-nums; }
+main { padding: 24px 28px 80px; display: grid; gap: 20px;
+  grid-template-columns: repeat(auto-fill, minmax(520px, 1fr)); }
+.card { border: 1px solid #1c2330; border-radius: 14px; background: #0f131b; padding: 18px; }
+.card header { display: flex; gap: 14px; align-items: flex-start; }
+.num { font: 600 13px/1 ui-monospace, monospace; color: #7f8ca3; border: 1px solid #222a3a;
+  border-radius: 8px; padding: 7px 9px; }
+.names h2 { margin: 0; font-size: 19px; }
+.ar { color: #9fb0c8; font-size: 15px; margin-top: 2px; }
+.tag { margin: 6px 0 0; color: #93a0b5; font-size: 14px; }
+.swatches { margin-left: auto; display: flex; gap: 4px; }
+.swatches i { width: 18px; height: 34px; border-radius: 4px; border: 1px solid #2a3345; display: block; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0 10px; }
+.chip { font: 12px/1 ui-monospace, monospace; color: #a9b6cb; border: 1px solid #222a3a;
+  background: #121722; border-radius: 6px; padding: 6px 8px; }
+details { border-top: 1px solid #1a2130; padding-top: 10px; }
+summary { cursor: pointer; color: #8fa6ff; font-size: 14px; }
+dl { display: grid; grid-template-columns: 150px 1fr; gap: 6px 12px; margin: 12px 0 0; font-size: 13.5px; }
+dt { color: #7f8ca3; }
+dd { margin: 0; color: #c7d2e2; }
+.tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 14px; }
+.tile { position: relative; padding: 0; border: 1px solid #222a3a; border-radius: 8px; overflow: hidden;
+  background: #0a0d13; cursor: zoom-in; }
+.tile img { display: block; width: 100%; height: 84px; object-fit: cover; object-position: top left; }
+.tile span { display: block; font-size: 11.5px; color: #8fa0b8; padding: 5px 6px; text-align: left; }
+.tile.missing { cursor: default; display: flex; flex-direction: column; justify-content: center;
+  align-items: center; height: 110px; color: #6d7a90; border-style: dashed; }
+.status { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.status span { font-size: 12px; border-radius: 999px; padding: 4px 9px; border: 1px solid; }
+.ok { color: #7ee0a8; border-color: #1f4a33; background: #0f1d16; }
+.warn { color: #f0c46b; border-color: #4a3a1f; background: #1d180f; }
+#lightbox { position: fixed; inset: 0; background: #05070b; display: none; z-index: 20;
+  flex-direction: column; }
+#lightbox.open { display: flex; }
+#lightbox .bar { display: flex; gap: 12px; align-items: center; padding: 12px 18px; color: #c7d2e2;
+  border-bottom: 1px solid #1c2330; }
+#lightbox .bar button { background: #131824; color: #e8ecf4; border: 1px solid #222a3a;
+  border-radius: 8px; padding: 6px 12px; cursor: pointer; font: inherit; }
+#lightbox .stage { flex: 1; display: flex; align-items: center; justify-content: center; overflow: auto; padding: 12px; }
+#lightbox img { max-width: 100%; max-height: 100%; box-shadow: 0 12px 40px #000a; }
+body.lb { overflow: hidden; }
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>RYXO - Application Skin Catalogue</h1>
+  <p>Twenty interface skins, each with its own construction: card geometry, navigation indicator, header and hero
+  treatment, typography and palette. Every capture below is a render of the running application taken from this
+  build - none is a mockup, a stock image or a preview of something that does not exist.</p>
+  <div class="controls">
+    <input id="q" type="search" placeholder="Search by name, construction or identity" aria-label="Search skins">
+    <button class="filter" data-mode="all" aria-pressed="true">All skins</button>
+    <button class="filter" data-mode="both" aria-pressed="false">Light and dark</button>
+    <button class="filter" data-mode="single" aria-pressed="false">Single palette</button>
+    <span class="count" id="count"></span>
+  </div>
+</header>
+<main id="grid">
+<article class="card" data-modes="single" data-search="ryxo nexus ريكزو نيكسوس the flagship command center: deep navy, violet and cyan, calm depth. ryxo's default identity and the quality bar for the other nineteen. a deep navy and near-black foundation, an electric violet to cyan accent pair, layered panels with luminous hairline borders and restrained gradients. the navigation is a clean vertical rail, the workspace is spacious, and performance figures sit in modular cards above the quick actions. lisa is part of the surface, not a decoration beside it. elevated pill rule bordered">
+  <header>
+    <div class="num">01</div>
+    <div class="names">
+      <h2>RYXO Nexus</h2>
+      <div class="ar" dir="rtl" lang="ar">ريكزو نيكسوس</div>
+      <p class="tag">The flagship command center: deep navy, violet and cyan, calm depth.</p>
+    </div>
+    <div class="swatches"><i style="background:#070b14" title="Background"></i><i style="background:#0e1626" title="Surface"></i><i style="background:#6c7bff" title="Accent"></i><i style="background:#35e0d0" title="Second accent"></i><i style="background:#e8eefb" title="Text"></i></div>
+  </header>
+  <div class="chips"><span class="chip">Card: elevated</span><span class="chip">Nav: pill</span><span class="chip">Header: rule</span><span class="chip">Hero: bordered</span></div>
+  <details>
+    <summary>Catalogue metadata</summary>
+    <dl>
+      <dt>Visual identity</dt><dd>Navy foundation, violet-to-cyan accent pair, layered panels, hairline luminous borders, medium radius, soft depth, restrained motion.</dd>
+      <dt>Appearance modes</dt><dd>Dark (default identity)</dd>
+      <dt>Required assets</dt><dd>None - the whole identity is drawn by its stylesheet</dd>
+      <dt>Optional assets</dt><dd>None</dd>
+      <dt>Dependencies</dt><dd>None</dd>
+      <dt>Compatibility</dt><dd>RYXO 2.0.0.1 Infinity - Linux and Windows</dd>
+      <dt>Install note</dt><dd>Built in. Choose it in the Skin Library or in Settings &gt; Appearance.</dd>
+      <dt>Package size</dt><dd>8.6 KB (stylesheet as shipped)</dd>
+    </dl>
+  </details>
+  <div class="tiles"><button class="tile" data-img="captures/01-ryxo-nexus-dashboard.png" data-cap="RYXO Nexus - Dashboard"><img loading="lazy" src="captures/01-ryxo-nexus-dashboard.png" alt="RYXO Nexus Dashboard"><span>Dashboard</span></button><button class="tile" data-img="captures/01-ryxo-nexus-navigation.png" data-cap="RYXO Nexus - Navigation"><img loading="lazy" src="captures/01-ryxo-nexus-navigation.png" alt="RYXO Nexus Navigation"><span>Navigation</span></button><button class="tile" data-img="captures/01-ryxo-nexus-themes.png" data-cap="RYXO Nexus - Theme engine"><img loading="lazy" src="captures/01-ryxo-nexus-themes.png" alt="RYXO Nexus Theme engine"><span>Theme engine</span></button><button class="tile" data-img="captures/01-ryxo-nexus-settings.png" data-cap="RYXO Nexus - Settings"><img loading="lazy" src="captures/01-ryxo-nexus-settings.png" alt="RYXO Nexus Settings"><span>Settings</span></button><button class="tile" data-img="captures/01-ryxo-nexus-system.png" data-cap="RYXO Nexus - System info"><img loading="lazy" src="captures/01-ryxo-nexus-system.png" alt="RYXO Nexus System info"><span>System info</span></button><button class="tile" data-img="captures/01-ryxo-nexus-lisa.png" data-cap="RYXO Nexus - Lisa"><img loading="lazy" src="captures/01-ryxo-nexus-lisa.png" alt="RYXO Nexus Lisa"><span>Lisa</span></button><button class="tile" data-img="captures/01-ryxo-nexus-dialogwindow.png" data-cap="RYXO Nexus - Dialog"><img loading="lazy" src="captures/01-ryxo-nexus-dialogwindow.png" alt="RYXO Nexus Dialog"><span>Dialog</span></button></div>
+  <footer class="status">
+    <span class="ok">Implemented</span><span class="ok">Build verified</span>
+    <span class="warn">Visual review of all seven captures pending</span>
+  </footer>
+</article>
+<article class="card" data-modes="single" data-search="msi overdrive إم إس آي أوفردرايف performance red on black: hard edges, dense readouts, one hot accent. a gaming and performance identity: black foundation, metallic grey structure, a single aggressive red accent and an orange second light. corners are almost square, section headings are heavy, monitoring panels are compact and the active state is marked with a hard edge rather than a glow. an original ryxo interpretation of the performance aesthetic, with no vendor artwork or logos. stripe-left block double-rule inset">
+  <header>
+    <div class="num">02</div>
+    <div class="names">
+      <h2>MSI Overdrive</h2>
+      <div class="ar" dir="rtl" lang="ar">إم إس آي أوفردرايف</div>
+      <p class="tag">Performance red on black: hard edges, dense readouts, one hot accent.</p>
+    </div>
+    <div class="swatches"><i style="background:#08080a" title="Background"></i><i style="background:#121218" title="Surface"></i><i style="background:#ff2d3f" title="Accent"></i><i style="background:#ff7a1a" title="Second accent"></i><i style="background:#f2f3f6" title="Text"></i></div>
+  </header>
+  <div class="chips"><span class="chip">Card: stripe-left</span><span class="chip">Nav: block</span><span class="chip">Header: double-rule</span><span class="chip">Hero: inset</span></div>
+  <details>
+    <summary>Catalogue metadata</summary>
+    <dl>
+      <dt>Visual identity</dt><dd>Black ground, metallic grey panels, red accent bar on every card, square corners, heavy headings.</dd>
+      <dt>Appearance modes</dt><dd>Dark (default identity)</dd>
+      <dt>Required assets</dt><dd>None - the whole identity is drawn by its stylesheet</dd>
+      <dt>Optional assets</dt><dd>None</dd>
+      <dt>Dependencies</dt><dd>None</dd>
+      <dt>Compatibility</dt><dd>RYXO 2.0.0.1 Infinity - Linux and Windows</dd>
+      <dt>Install note</dt><dd>Built in. Choose it in the Skin Library or in Settings &gt; Appearance.</dd>
+      <dt>Package size</dt><dd>8.7 KB (stylesheet as shipped)</dd>
+    </dl>
+  </details>
+  <div class="tiles"><button class="tile" data-img="captures/02-msi-overdrive-dashboard.png" data-cap="MSI Overdrive - Dashboard"><img loading="lazy" src="captures/02-msi-overdrive-dashboard.png" alt="MSI Overdrive Dashboard"><span>Dashboard</span></button><button class="tile" data-img="captures/02-msi-overdrive-navigation.png" data-cap="MSI Overdrive - Navigation"><img loading="lazy" src="captures/02-msi-overdrive-navigation.png" alt="MSI Overdrive Navigation"><span>Navigation</span></button><button class="tile" data-img="captures/02-msi-overdrive-themes.png" data-cap="MSI Overdrive - Theme engine"><img loading="lazy" src="captures/02-msi-overdrive-themes.png" alt="MSI Overdrive Theme engine"><span>Theme engine</span></button><button class="tile" data-img="captures/02-msi-overdrive-settings.png" data-cap="MSI Overdrive - Settings"><img loading="lazy" src="captures/02-msi-overdrive-settings.png" alt="MSI Overdrive Settings"><span>Settings</span></button><button class="tile" data-img="captures/02-msi-overdrive-system.png" data-cap="MSI Overdrive - System info"><img loading="lazy" src="captures/02-msi-overdrive-system.png" alt="MSI Overdrive System info"><span>System info</span></button><button class="tile" data-img="captures/02-msi-overdrive-lisa.png" data-cap="MSI Overdrive - Lisa"><img loading="lazy" src="captures/02-msi-overdrive-lisa.png" alt="MSI Overdrive Lisa"><span>Lisa</span></button><button class="tile" data-img="captures/02-msi-overdrive-dialogwindow.png" data-cap="MSI Overdrive - Dialog"><img loading="lazy" src="captures/02-msi-overdrive-dialogwindow.png" alt="MSI Overdrive Dialog"><span>Dialog</span></button></div>
+  <footer class="status">
+    <span class="ok">Implemented</span><span class="ok">Build verified</span>
+    <span class="warn">Visual review of all seven captures pending</span>
+  </footer>
+</article>
+<article class="card" data-modes="single" data-search="obsidian glass زجاج الأوبسيديان black glass: translucent layered panels, wide corners, one cool violet light. a quiet, premium glass identity. near-black ground, translucent panels that sit in layers above it, wide corners and a single cool violet light with a cyan second. the navigation reads as a separate sheet from the workspace, dialogs feel like refined glass, and nothing glows more than it needs to. where transparency is unavailable the surfaces stay opaque and readable. glass outline plain gradient">
+  <header>
+    <div class="num">03</div>
+    <div class="names">
+      <h2>Obsidian Glass</h2>
+      <div class="ar" dir="rtl" lang="ar">زجاج الأوبسيديان</div>
+      <p class="tag">Black glass: translucent layered panels, wide corners, one cool violet light.</p>
+    </div>
+    <div class="swatches"><i style="background:#06070a" title="Background"></i><i style="background:#0c1016" title="Surface"></i><i style="background:#8f7bff" title="Accent"></i><i style="background:#4ad4ff" title="Second accent"></i><i style="background:#eef1f7" title="Text"></i></div>
+  </header>
+  <div class="chips"><span class="chip">Card: glass</span><span class="chip">Nav: outline</span><span class="chip">Header: plain</span><span class="chip">Hero: gradient</span></div>
+  <details>
+    <summary>Catalogue metadata</summary>
+    <dl>
+      <dt>Visual identity</dt><dd>Near-black ground, translucent layered panels, wide radius, violet light, no hard borders.</dd>
+      <dt>Appearance modes</dt><dd>Dark (default identity)</dd>
+      <dt>Required assets</dt><dd>None - the whole identity is drawn by its stylesheet</dd>
+      <dt>Optional assets</dt><dd>None</dd>
+      <dt>Dependencies</dt><dd>None</dd>
+      <dt>Compatibility</dt><dd>RYXO 2.0.0.1 Infinity - Linux and Windows</dd>
+      <dt>Install note</dt><dd>Built in. Choose it in the Skin Library or in Settings &gt; Appearance.</dd>
+      <dt>Package size</dt><dd>8.6 KB (stylesheet as shipped)</dd>
+    </dl>
+  </details>
+  <div class="tiles"><button class="tile" data-img="captures/03-obsidian-glass-dashboard.png" data-cap="Obsidian Glass - Dashboard"><img loading="lazy" src="captures/03-obsidian-glass-dashboard.png" alt="Obsidian Glass Dashboard"><span>Dashboard</span></button><button class="tile" data-img="captures/03-obsidian-glass-navigation.png" data-cap="Obsidian Glass - Navigation"><img loading="lazy" src="captures/03-obsidian-glass-navigation.png" alt="Obsidian Glass Navigation"><span>Navigation</span></button><button class="tile" data-img="captures/03-obsidian-glass-themes.png" data-cap="Obsidian Glass - Theme engine"><img loading="lazy" src="captures/03-obsidian-glass-themes.png" alt="Obsidian Glass Theme engine"><span>Theme engine</span></button><button class="tile" data-img="captures/03-obsidian-glass-settings.png" data-cap="Obsidian Glass - Settings"><img loading="lazy" src="captures/03-obsidian-glass-settings.png" alt="Obsidian Glass Settings"><span>Settings</span></button><button class="tile" data-img="captures/03-obsidian-glass-system.png" data-cap="Obsidian Glass - System info"><img loading="lazy" src="captures/03-obsidian-glass-system.png" alt="Obsidian Glass System info"><span>System info</span></button><button class="tile" data-img="captures/03-obsidian-glass-lisa.png" data-cap="Obsidian Glass - Lisa"><img loading="lazy" src="captures/03-obsidian-glass-lisa.png" alt="Obsidian Glass Lisa"><span>Lisa</span></button><button class="tile" data-img="captures/03-obsidian-glass-dialogwindow.png" data-cap="Obsidian Glass - Dialog"><img loading="lazy" src="captures/03-obsidian-glass-dialogwindow.png" alt="Obsidian Glass Dialog"><span>Dialog</span></button></div>
+  <footer class="status">
+    <span class="ok">Implemented</span><span class="ok">Build verified</span>
+    <span class="warn">Visual review of all seven captures pending</span>
+  </footer>
+</article>
+<article class="card" data-modes="both" data-search="arctic minimal البساطة القطبية cold light: white surfaces, hairline rules, nothing that does not carry information. a bright, precise identity built on snow and engineering paper. white and cool grey surfaces, hairline rules instead of shadows, tight corners and one restrained blue accent with a teal second. spacing is generous and typography does the work. it ships with a dark variant that keeps the same identity: same hairlines, same restraint, inverted surfaces. outline bar-left plain plain">
+  <header>
+    <div class="num">04</div>
+    <div class="names">
+      <h2>Arctic Minimal</h2>
+      <div class="ar" dir="rtl" lang="ar">البساطة القطبية</div>
+      <p class="tag">Cold light: white surfaces, hairline rules, nothing that does not carry information.</p>
+    </div>
+    <div class="swatches"><i style="background:#0d1117" title="Background"></i><i style="background:#151b23" title="Surface"></i><i style="background:#4d9bff" title="Accent"></i><i style="background:#2ee6c8" title="Second accent"></i><i style="background:#e6edf5" title="Text"></i></div>
+  </header>
+  <div class="chips"><span class="chip">Card: outline</span><span class="chip">Nav: bar-left</span><span class="chip">Header: plain</span><span class="chip">Hero: plain</span></div>
+  <details>
+    <summary>Catalogue metadata</summary>
+    <dl>
+      <dt>Visual identity</dt><dd>White ground, cool grey surfaces, hairline rules, tight radius, no shadows, blue accent.</dd>
+      <dt>Appearance modes</dt><dd>Light (default) and Dark variant</dd>
+      <dt>Required assets</dt><dd>None - the whole identity is drawn by its stylesheet</dd>
+      <dt>Optional assets</dt><dd>None</dd>
+      <dt>Dependencies</dt><dd>None</dd>
+      <dt>Compatibility</dt><dd>RYXO 2.0.0.1 Infinity - Linux and Windows</dd>
+      <dt>Install note</dt><dd>Built in. Choose it in the Skin Library or in Settings &gt; Appearance.</dd>
+      <dt>Package size</dt><dd>8.4 KB (stylesheet as shipped)</dd>
+    </dl>
+  </details>
+  <div class="tiles"><button class="tile" data-img="captures/04-arctic-minimal-dashboard.png" data-cap="Arctic Minimal - Dashboard"><img loading="lazy" src="captures/04-arctic-minimal-dashboard.png" alt="Arctic Minimal Dashboard"><span>Dashboard</span></button><button class="tile" data-img="captures/04-arctic-minimal-navigation.png" data-cap="Arctic Minimal - Navigation"><img loading="lazy" src="captures/04-arctic-minimal-navigation.png" alt="Arctic Minimal Navigation"><span>Navigation</span></button><button class="tile" data-img="captures/04-arctic-minimal-themes.png" data-cap="Arctic Minimal - Theme engine"><img loading="lazy" src="captures/04-arctic-minimal-themes.png" alt="Arctic Minimal Theme engine"><span>Theme engine</span></button><button class="tile" data-img="captures/04-arctic-minimal-settings.png" data-cap="Arctic Minimal - Settings"><img loading="lazy" src="captures/04-arctic-minimal-settings.png" alt="Arctic Minimal Settings"><span>Settings</span></button><button class="tile" data-img="captures/04-arctic-minimal-system.png" data-cap="Arctic Minimal - System info"><img loading="lazy" src="captures/04-arctic-minimal-system.png" alt="Arctic Minimal System info"><span>System info</span></button><button class="tile" data-img="captures/04-arctic-minimal-lisa.png" data-cap="Arctic Minimal - Lisa"><img loading="lazy" src="captures/04-arctic-minimal-lisa.png" alt="Arctic Minimal Lisa"><span>Lisa</span></button><button class="tile" data-img="captures/04-arctic-minimal-dialogwindow.png" data-cap="Arctic Minimal - Dialog"><img loading="lazy" src="captures/04-arctic-minimal-dialogwindow.png" alt="Arctic Minimal Dialog"><span>Dialog</span></button></div>
+  <footer class="status">
+    <span class="ok">Implemented</span><span class="ok">Build verified</span>
+    <span class="warn">Visual review of all seven captures pending</span>
+  </footer>
+</article>
+<article class="card" data-modes="single" data-search="cyberpunk circuit الدائرة السيبرانية circuit neon: charcoal ground, magenta and cyan traces, square edges, deliberate glow. a digital operations center. deep charcoal surfaces, magenta and cyan traces, technical separators, luminous active indicators and compact information panels. corners are square, the selected navigation item is a gradient block, and glow is spent on the active element only so a long session stays readable. outline gradient rule bordered">
+  <header>
+    <div class="num">05</div>
+    <div class="names">
+      <h2>Cyberpunk Circuit</h2>
+      <div class="ar" dir="rtl" lang="ar">الدائرة السيبرانية</div>
+      <p class="tag">Circuit neon: charcoal ground, magenta and cyan traces, square edges, deliberate glow.</p>
+    </div>
+    <div class="swatches"><i style="background:#05060a" title="Background"></i><i style="background:#0b0f1a" title="Surface"></i><i style="background:#ff2bd6" title="Accent"></i><i style="background:#00e5ff" title="Second accent"></i><i style="background:#e6f6ff" title="Text"></i></div>
+  </header>
+  <div class="chips"><span class="chip">Card: outline</span><span class="chip">Nav: gradient</span><span class="chip">Header: rule</span><span class="chip">Hero: bordered</span></div>
+  <details>
+    <summary>Catalogue metadata</summary>
+    <dl>
+      <dt>Visual identity</dt><dd>Charcoal ground, magenta/cyan neon pair, square corners, technical separators, single glow point.</dd>
+      <dt>Appearance modes</dt><dd>Dark (default identity)</dd>
+      <dt>Required assets</dt><dd>None - the whole identity is drawn by its stylesheet</dd>
+      <dt>Optional assets</dt><dd>None</dd>
+      <dt>Dependencies</dt><dd>None</dd>
+      <dt>Compatibility</dt><dd>RYXO 2.0.0.1 Infinity - Linux and Windows</dd>
+      <dt>Install note</dt><dd>Built in. Choose it in the Skin Library or in Settings &gt; Appearance.</dd>
+      <dt>Package size</dt><dd>8.7 KB (stylesheet as shipped)</dd>
+    </dl>
+  </details>
+  <div class="tiles"><button class="tile" data-img="captures/05-cyberpunk-circuit-dashboard.png" data-cap="Cyberpunk Circuit - Dashboard"><img loading="lazy" src="captures/05-cyberpunk-circuit-dashboard.png" alt="Cyberpunk Circuit Dashboard"><span>Dashboard</span></button><button class="tile" data-img="captures/05-cyberpunk-circuit-navigation.png" data-cap="Cyberpunk Circuit - Navigation"><img loading="lazy" src="captures/05-cyberpunk-circuit-navigation.png" alt="Cyberpunk Circuit Navigation"><span>Navigation</span></button><button class="tile" data-img="captures/05-cyberpunk-circuit-themes.png" data-cap="Cyberpunk Circuit - Theme engine"><img loading="lazy" src="captures/05-cyberpunk-circuit-themes.png" alt="Cyberpunk Circuit Theme engine"><span>Theme engine</span></button><button class="tile" data-img="captures/05-cyberpunk-circuit-settings.png" data-cap="Cyberpunk Circuit - Settings"><img loading="lazy" src="captures/05-cyberpunk-circuit-settings.png" alt="Cyberpunk Circuit Settings"><span>Settings</span></button><button class="tile" data-img="captures/05-cyberpunk-circuit-system.png" data-cap="Cyberpunk Circuit - System info"><img loading="lazy" src="captures/05-cyberpunk-circuit-system.png" alt="Cyberpunk Circuit System info"><span>System info</span></button><button class="tile" data-img="captures/05-cyberpunk-circuit-lisa.png" data-cap="Cyberpunk Circuit - Lisa"><img loading="lazy" src="captures/05-cyberpunk-circuit-lisa.png" alt="Cyberpunk Circuit Lisa"><span>Lisa</span></button><button class="tile" data-img="captures/05-cyberpunk-circuit-dialogwindow.png" data-cap="Cyberpunk Circuit - Dialog"><img loading="lazy" src="captures/05-cyberpunk-circuit-dialogwindow.png" alt="Cyberpunk Circuit Dialog"><span>Dialog</span></button></div>
+  <footer class="status">
+    <span class="ok">Implemented</span><span class="ok">Build verified</span>
+    <span class="warn">Visual review of all seven captures pending</span>
+  </footer>
+</article>
+<article class="card" data-modes="single" data-search="aurora flow تدفق الشفق aurora light: deep teal to violet gradients, soft green accent, wide rounding. an atmospheric identity built on aurora light. deep teal and violet surfaces, soft green and lilac accents, wide rounding and low contrast. gradients appear as controlled accents on the hero panel and the accent bar rather than across every surface, and transitions are the slowest in the set because the identity is about calm movement. gradient pill plain gradient">
+  <header>
+    <div class="num">06</div>
+    <div class="names">
+      <h2>Aurora Flow</h2>
+      <div class="ar" dir="rtl" lang="ar">تدفق الشفق</div>
+      <p class="tag">Aurora light: deep teal to violet gradients, soft green accent, wide rounding.</p>
+    </div>
+    <div class="swatches"><i style="background:#061216" title="Background"></i><i style="background:#0b2229" title="Surface"></i><i style="background:#46e0b0" title="Accent"></i><i style="background:#a06bff" title="Second accent"></i><i style="background:#dff7f3" title="Text"></i></div>
+  </header>
+  <div class="chips"><span class="chip">Card: gradient</span><span class="chip">Nav: pill</span><span class="chip">Header: plain</span><span class="chip">Hero: gradient</span></div>
+  <details>
+    <summary>Catalogue metadata</summary>
+    <dl>
+      <dt>Visual identity</dt><dd>Teal-violet gradient ground, soft green accent, wide radius, low contrast, slow transitions.</dd>
+      <dt>Appearance modes</dt><dd>Dark (default identity)</dd>
+      <dt>Required assets</dt><dd>None - the whole identity is drawn by its stylesheet</dd>
+      <dt>Optional assets</dt><dd>None</dd>
+      <dt>Dependencies</dt><dd>None</dd>
+      <dt>Compatibility</dt><dd>RYXO 2.0.0.1 Infinity - Linux and Windows</dd>
+      <dt>Install note</dt><dd>Built in. Choose it in the Skin Library or in Settings &gt; Appearance.</dd>
+      <dt>Package size</dt><dd>8.5 KB (stylesheet as shipped)</dd>
+    </dl>
+  </details>
+  <div class="tiles"><button class="tile" data-img="captures/06-aurora-flow-dashboard.png" data-cap="Aurora Flow - Dashboard"><img loading="lazy" src="captures/06-aurora-flow-dashboard.png" alt="Aurora Flow Dashboard"><span>Dashboard</span></button><button class="tile" data-img="captures/06-aurora-flow-navigation.png" data-cap="Aurora Flow - Navigation"><img loading="lazy" src="captures/06-aurora-flow-navigation.png" alt="Aurora Flow Navigation"><span>Navigation</span></button><button class="tile" data-img="captures/06-aurora-flow-themes.png" data-cap="Aurora Flow - Theme engine"><img loading="lazy" src="captures/06-aurora-flow-themes.png" alt="Aurora Flow Theme engine"><span>Theme engine</span></button><button class="tile" data-img="captures/06-aurora-flow-settings.png" data-cap="Aurora Flow - Settings"><img loading="lazy" src="captures/06-aurora-flow-settings.png" alt="Aurora Flow Settings"><span>Settings</span></button><button class="tile" data-img="captures/06-aurora-flow-system.png" data-cap="Aurora Flow - System info"><img loading="lazy" src="captures/06-aurora-flow-system.png" alt="Aurora Flow System info"><span>System info</span></button><button class="tile" data-img="captures/06-aurora-flow-lisa.png" data-cap="Aurora Flow - Lisa"><img loading="lazy" src="captures/06-aurora-flow-lisa.png" alt="Aurora Flow Lisa"><span>Lisa</span></button><button class="tile" data-img="captures/06-aurora-flow-dialogwindow.png" data-cap="Aurora Flow - Dialog"><img loading="lazy" src="captures/06-aurora-flow-dialogwindow.png" alt="Aurora Flow Dialog"><span>Dialog</span></button></div>
+  <footer class="status">
+    <span class="ok">Implemented</span><span class="ok">Build verified</span>
+    <span class="warn">Visual review of all seven captures pending</span>
+  </footer>
+</article>
+<article class="card" data-modes="single" data-search="graphite pro الجرافيت الاحترافي graphite and amber: dense, precise, built for diagnostics and long sessions. a professional technical identity for people who live in settings, diagnostics and system tools. graphite grey surfaces, restrained amber and blue highlights, compact spacing, smaller type and precise rules. tables, configuration panels and monitoring readouts are the surfaces it treats best: density without crowding. ruled inset rule inset">
+  <header>
+    <div class="num">07</div>
+    <div class="names">
+      <h2>Graphite Pro</h2>
+      <div class="ar" dir="rtl" lang="ar">الجرافيت الاحترافي</div>
+      <p class="tag">Graphite and amber: dense, precise, built for diagnostics and long sessions.</p>
+    </div>
+    <div class="swatches"><i style="background:#1b2027" title="Background"></i><i style="background:#252c35" title="Surface"></i><i style="background:#ff9f43" title="Accent"></i><i style="background:#4aa3ff" title="Second accent"></i><i style="background:#eef2f7" title="Text"></i></div>
+  </header>
+  <div class="chips"><span class="chip">Card: ruled</span><span class="chip">Nav: inset</span><span class="chip">Header: rule</span><span class="chip">Hero: inset</span></div>
+  <details>
+    <summary>Catalogue metadata</summary>
+    <dl>
+      <dt>Visual identity</dt><dd>Graphite grey surfaces, amber accent, compact spacing, small type, ruled tables.</dd>
+      <dt>Appearance modes</dt><dd>Dark (default identity)</dd>
+      <dt>Required assets</dt><dd>None - the whole identity is drawn by its stylesheet</dd>
+      <dt>Optional assets</dt><dd>None</dd>
+      <dt>Dependencies</dt><dd>None</dd>
+      <dt>Compatibility</dt><dd>RYXO 2.0.0.1 Infinity - Linux and Windows</dd>
+      <dt>Install note</dt><dd>Built in. Choose it in the Skin Library or in Settings &gt; Appearance.</dd>
+      <dt>Package size</dt><dd>8.6 KB (stylesheet as shipped)</dd>
+    </dl>
+  </details>
+  <div class="tiles"><button class="tile" data-img="captures/07-graphite-pro-dashboard.png" data-cap="Graphite Pro - Dashboard"><img loading="lazy" src="captures/07-graphite-pro-dashboard.png" alt="Graphite Pro Dashboard"><span>Dashboard</span></button><button class="tile" data-img="captures/07-graphite-pro-navigation.png" data-cap="Graphite Pro - Navigation"><img loading="lazy" src="captures/07-graphite-pro-navigation.png" alt="Graphite Pro Navigation"><span>Navigation</span></button><button class="tile" data-img="captures/07-graphite-pro-themes.png" data-cap="Graphite Pro - Theme engine"><img loading="lazy" src="captures/07-graphite-pro-themes.png" alt="Graphite Pro Theme engine"><span>Theme engine</span></button><button class="tile" data-img="captures/07-graphite-pro-settings.png" data-cap="Graphite Pro - Settings"><img loading="lazy" src="captures/07-graphite-pro-settings.png" alt="Graphite Pro Settings"><span>Settings</span></button><button class="tile" data-img="captures/07-graphite-pro-system.png" data-cap="Graphite Pro - System info"><img loading="lazy" src="captures/07-graphite-pro-system.png" alt="Graphite Pro System info"><span>System info</span></button><button class="tile" data-img="captures/07-graphite-pro-lisa.png" data-cap="Graphite Pro - Lisa"><img loading="lazy" src="captures/07-graphite-pro-lisa.png" alt="Graphite Pro Lisa"><span>Lisa</span></button><button class="tile" data-img="captures/07-graphite-pro-dialogwindow.png" data-cap="Graphite Pro - Dialog"><img loading="lazy" src="captures/07-graphite-pro-dialogwindow.png" alt="Graphite Pro Dialog"><span>Dialog</span></button></div>
+  <footer class="status">
+    <span class="ok">Implemented</span><span class="ok">Build verified</span>
+    <span class="warn">Visual review of all seven captures pending</span>
+  </footer>
+</article>
+<article class="card" data-modes="single" data-search="royal violet البنفسجي الملكي rich violet and lavender on near-black, serif headings, soft light. a luxurious dark identity built around rich violet, deep purple and lavender rather than a purple recolour. serif headings give it a different voice from every other skin, cards are wide and softly lit, the dashboard and the dialogs share one coordinated treatment, and transitions are unhurried. outline pill rule gradient">
+  <header>
+    <div class="num">08</div>
+    <div class="names">
+      <h2>Royal Violet</h2>
+      <div class="ar" dir="rtl" lang="ar">البنفسجي الملكي</div>
+      <p class="tag">Rich violet and lavender on near-black, serif headings, soft light.</p>
+    </div>
+    <div class="swatches"><i style="background:#0c0713" title="Background"></i><i style="background:#180f26" title="Surface"></i><i style="background:#a970ff" title="Accent"></i><i style="background:#e0b3ff" title="Second accent"></i><i style="background:#f0e9fb" title="Text"></i></div>
+  </header>
+  <div class="chips"><span class="chip">Card: outline</span><span class="chip">Nav: pill</span><span class="chip">Header: rule</span><span class="chip">Hero: gradient</span></div>
+  <details>
+    <summary>Catalogue metadata</summary>
+    <dl>
+      <dt>Visual identity</dt><dd>Deep violet ground, lavender accents, serif headings, wide radius, soft inner light.</dd>
+      <dt>Appearance modes</dt><dd>Dark (default identity)</dd>
+      <dt>Required assets</dt><dd>None - the whole identity is drawn by its stylesheet</dd>
+      <dt>Optional assets</dt><dd>None</dd>
+      <dt>Dependencies</dt><dd>None</dd>
+      <dt>Compatibility</dt><dd>RYXO 2.0.0.1 Infinity - Linux and Windows</dd>
+      <dt>Install note</dt><dd>Built in. Choose it in the Skin Library or in Settings &gt; Appearance.</dd>
+      <dt>Package size</dt><dd>8.6 KB (stylesheet as shipped)</dd>
+    </dl>
+  </details>
+  <div class="tiles"><button class="tile" data-img="captures/08-royal-violet-dashboard.png" data-cap="Royal Violet - Dashboard"><img loading="lazy" src="captures/08-royal-violet-dashboard.png" alt="Royal Violet Dashboard"><span>Dashboard</span></button><button class="tile" data-img="captures/08-royal-violet-navigation.png" data-cap="Royal Violet - Navigation"><img loading="lazy" src="captures/08-royal-violet-navigation.png" alt="Royal Violet Navigation"><span>Navigation</span></button><button class="tile" data-img="captures/08-royal-violet-themes.png" data-cap="Royal Violet - Theme engine"><img loading="lazy" src="captures/08-royal-violet-themes.png" alt="Royal Violet Theme engine"><span>Theme engine</span></button><button class="tile" data-img="captures/08-royal-violet-settings.png" data-cap="Royal Violet - Settings"><img loading="lazy" src="captures/08-royal-violet-settings.png" alt="Royal Violet Settings"><span>Settings</span></button><button class="tile" data-img="captures/08-royal-violet-system.png" data-cap="Royal Violet - System info"><img loading="lazy" src="captures/08-royal-violet-system.png" alt="Royal Violet System info"><span>System info</span></button><button class="tile" data-img="captures/08-royal-violet-lisa.png" data-cap="Royal Violet - Lisa"><img loading="lazy" src="captures/08-royal-violet-lisa.png" alt="Royal Violet Lisa"><span>Lisa</span></button><button class="tile" data-img="captures/08-royal-violet-dialogwindow.png" data-cap="Royal Violet - Dialog"><img loading="lazy" src="captures/08-royal-violet-dialogwindow.png" alt="Royal Violet Dialog"><span>Dialog</span></button></div>
+  <footer class="status">
+    <span class="ok">Implemented</span><span class="ok">Build verified</span>
+    <span class="warn">Visual review of all seven captures pending</span>
+  </footer>
+</article>
+<article class="card" data-modes="single" data-search="emerald intelligence الذكاء الزمردي forest green and emerald data on dark neutral, mono figures, clear states. an identity for a control system that has to be trusted at a glance. deep forest green ground, emerald highlights, dark neutral panels and monospaced figures so numbers line up between cards. success, warning and error each have their own clear hue, and monitoring cards are the most distinctive surface in the set. stripe-left bar-left rule plain">
+  <header>
+    <div class="num">09</div>
+    <div class="names">
+      <h2>Emerald Intelligence</h2>
+      <div class="ar" dir="rtl" lang="ar">الذكاء الزمردي</div>
+      <p class="tag">Forest green and emerald data on dark neutral, mono figures, clear states.</p>
+    </div>
+    <div class="swatches"><i style="background:#06110d" title="Background"></i><i style="background:#0b1f16" title="Surface"></i><i style="background:#21d07a" title="Accent"></i><i style="background:#35d0c0" title="Second accent"></i><i style="background:#e3f5ea" title="Text"></i></div>
+  </header>
+  <div class="chips"><span class="chip">Card: stripe-left</span><span class="chip">Nav: bar-left</span><span class="chip">Header: rule</span><span class="chip">Hero: plain</span></div>
+  <details>
+    <summary>Catalogue metadata</summary>
+    <dl>
+      <dt>Visual identity</dt><dd>Forest green ground, emerald accent, mono figures, distinct success/warn/error hues.</dd>
+      <dt>Appearance modes</dt><dd>Dark (default identity)</dd>
+      <dt>Required assets</dt><dd>None - the whole identity is drawn by its stylesheet</dd>
+      <dt>Optional assets</dt><dd>None</dd>
+      <dt>Dependencies</dt><dd>None</dd>
+      <dt>Compatibility</dt><dd>RYXO 2.0.0.1 Infinity - Linux and Windows</dd>
+      <dt>Install note</dt><dd>Built in. Choose it in the Skin Library or in Settings &gt; Appearance.</dd>
+      <dt>Package size</dt><dd>8.5 KB (stylesheet as shipped)</dd>
+    </dl>
+  </details>
+  <div class="tiles"><button class="tile" data-img="captures/09-emerald-intelligence-dashboard.png" data-cap="Emerald Intelligence - Dashboard"><img loading="lazy" src="captures/09-emerald-intelligence-dashboard.png" alt="Emerald Intelligence Dashboard"><span>Dashboard</span></button><button class="tile" data-img="captures/09-emerald-intelligence-navigation.png" data-cap="Emerald Intelligence - Navigation"><img loading="lazy" src="captures/09-emerald-intelligence-navigation.png" alt="Emerald Intelligence Navigation"><span>Navigation</span></button><button class="tile" data-img="captures/09-emerald-intelligence-themes.png" data-cap="Emerald Intelligence - Theme engine"><img loading="lazy" src="captures/09-emerald-intelligence-themes.png" alt="Emerald Intelligence Theme engine"><span>Theme engine</span></button><button class="tile" data-img="captures/09-emerald-intelligence-settings.png" data-cap="Emerald Intelligence - Settings"><img loading="lazy" src="captures/09-emerald-intelligence-settings.png" alt="Emerald Intelligence Settings"><span>Settings</span></button><button class="tile" data-img="captures/09-emerald-intelligence-system.png" data-cap="Emerald Intelligence - System info"><img loading="lazy" src="captures/09-emerald-intelligence-system.png" alt="Emerald Intelligence System info"><span>System info</span></button><button class="tile" data-img="captures/09-emerald-intelligence-lisa.png" data-cap="Emerald Intelligence - Lisa"><img loading="lazy" src="captures/09-emerald-intelligence-lisa.png" alt="Emerald Intelligence Lisa"><span>Lisa</span></button><button class="tile" data-img="captures/09-emerald-intelligence-dialogwindow.png" data-cap="Emerald Intelligence - Dialog"><img loading="lazy" src="captures/09-emerald-intelligence-dialogwindow.png" alt="Emerald Intelligence Dialog"><span>Dialog</span></button></div>
+  <footer class="status">
+    <span class="ok">Implemented</span><span class="ok">Build verified</span>
+    <span class="warn">Visual review of all seven captures pending</span>
+  </footer>
+</article>
+<article class="card" data-modes="both" data-search="solar flare التوهج الشمسي warm sunlight: amber and gold on cream, energetic but readable. a bright, energetic identity: cream and warm neutral surfaces, amber, orange and warm gold accents. buttons and selected states carry the warm treatment, while large content areas stay quiet so saturation never takes over. it ships with a dark variant that keeps the same warmth on a charcoal ground. stripe-top block rule gradient">
+  <header>
+    <div class="num">10</div>
+    <div class="names">
+      <h2>Solar Flare</h2>
+      <div class="ar" dir="rtl" lang="ar">التوهج الشمسي</div>
+      <p class="tag">Warm sunlight: amber and gold on cream, energetic but readable.</p>
+    </div>
+    <div class="swatches"><i style="background:#14100c" title="Background"></i><i style="background:#221a13" title="Surface"></i><i style="background:#ffa04d" title="Accent"></i><i style="background:#ff6b3d" title="Second accent"></i><i style="background:#fbeee1" title="Text"></i></div>
+  </header>
+  <div class="chips"><span class="chip">Card: stripe-top</span><span class="chip">Nav: block</span><span class="chip">Header: rule</span><span class="chip">Hero: gradient</span></div>
+  <details>
+    <summary>Catalogue metadata</summary>
+    <dl>
+      <dt>Visual identity</dt><dd>Cream ground, amber-orange accents, warm gradient buttons, medium radius, light shadows.</dd>
+      <dt>Appearance modes</dt><dd>Light (default) and Dark variant</dd>
+      <dt>Required assets</dt><dd>None - the whole identity is drawn by its stylesheet</dd>
+      <dt>Optional assets</dt><dd>None</dd>
+      <dt>Dependencies</dt><dd>None</dd>
+      <dt>Compatibility</dt><dd>RYXO 2.0.0.1 Infinity - Linux and Windows</dd>
+      <dt>Install note</dt><dd>Built in. Choose it in the Skin Library or in Settings &gt; Appearance.</dd>
+      <dt>Package size</dt><dd>8.6 KB (stylesheet as shipped)</dd>
+    </dl>
+  </details>
+  <div class="tiles"><button class="tile" data-img="captures/10-solar-flare-dashboard.png" data-cap="Solar Flare - Dashboard"><img loading="lazy" src="captures/10-solar-flare-dashboard.png" alt="Solar Flare Dashboard"><span>Dashboard</span></button><button class="tile" data-img="captures/10-solar-flare-navigation.png" data-cap="Solar Flare - Navigation"><img loading="lazy" src="captures/10-solar-flare-navigation.png" alt="Solar Flare Navigation"><span>Navigation</span></button><button class="tile" data-img="captures/10-solar-flare-themes.png" data-cap="Solar Flare - Theme engine"><img loading="lazy" src="captures/10-solar-flare-themes.png" alt="Solar Flare Theme engine"><span>Theme engine</span></button><button class="tile" data-img="captures/10-solar-flare-settings.png" data-cap="Solar Flare - Settings"><img loading="lazy" src="captures/10-solar-flare-settings.png" alt="Solar Flare Settings"><span>Settings</span></button><button class="tile" data-img="captures/10-solar-flare-system.png" data-cap="Solar Flare - System info"><img loading="lazy" src="captures/10-solar-flare-system.png" alt="Solar Flare System info"><span>System info</span></button><button class="tile" data-img="captures/10-solar-flare-lisa.png" data-cap="Solar Flare - Lisa"><img loading="lazy" src="captures/10-solar-flare-lisa.png" alt="Solar Flare Lisa"><span>Lisa</span></button><button class="tile" data-img="captures/10-solar-flare-dialogwindow.png" data-cap="Solar Flare - Dialog"><img loading="lazy" src="captures/10-solar-flare-dialogwindow.png" alt="Solar Flare Dialog"><span>Dialog</span></button></div>
+  <footer class="status">
+    <span class="ok">Implemented</span><span class="ok">Build verified</span>
+    <span class="warn">Visual review of all seven captures pending</span>
+  </footer>
+</article>
+<article class="card" data-modes="single" data-search="midnight terminal طرفية منتصف الليل console identity: monospaced everywhere, green on black, square corners. an advanced technical identity for people who read logs. near-black surfaces, monospaced type throughout, green and cyan indicators, hairline rules and square corners. diagnostic output, code and system information get the best treatment here. it stays a normal graphical application: navigation, buttons and dialogs keep their usual shapes. ruled bracket double-rule inset">
+  <header>
+    <div class="num">11</div>
+    <div class="names">
+      <h2>Midnight Terminal</h2>
+      <div class="ar" dir="rtl" lang="ar">طرفية منتصف الليل</div>
+      <p class="tag">Console identity: monospaced everywhere, green on black, square corners.</p>
+    </div>
+    <div class="swatches"><i style="background:#040704" title="Background"></i><i style="background:#091009" title="Surface"></i><i style="background:#29ff6a" title="Accent"></i><i style="background:#00c2a8" title="Second accent"></i><i style="background:#b9f6c1" title="Text"></i></div>
+  </header>
+  <div class="chips"><span class="chip">Card: ruled</span><span class="chip">Nav: bracket</span><span class="chip">Header: double-rule</span><span class="chip">Hero: inset</span></div>
+  <details>
+    <summary>Catalogue metadata</summary>
+    <dl>
+      <dt>Visual identity</dt><dd>Near-black ground, monospaced type, green indicator, zero radius, hairline rules.</dd>
+      <dt>Appearance modes</dt><dd>Dark (default identity)</dd>
+      <dt>Required assets</dt><dd>None - the whole identity is drawn by its stylesheet</dd>
+      <dt>Optional assets</dt><dd>None</dd>
+      <dt>Dependencies</dt><dd>None</dd>
+      <dt>Compatibility</dt><dd>RYXO 2.0.0.1 Infinity - Linux and Windows</dd>
+      <dt>Install note</dt><dd>Built in. Choose it in the Skin Library or in Settings &gt; Appearance.</dd>
+      <dt>Package size</dt><dd>8.7 KB (stylesheet as shipped)</dd>
+    </dl>
+  </details>
+  <div class="tiles"><button class="tile" data-img="captures/11-midnight-terminal-dashboard.png" data-cap="Midnight Terminal - Dashboard"><img loading="lazy" src="captures/11-midnight-terminal-dashboard.png" alt="Midnight Terminal Dashboard"><span>Dashboard</span></button><button class="tile" data-img="captures/11-midnight-terminal-navigation.png" data-cap="Midnight Terminal - Navigation"><img loading="lazy" src="captures/11-midnight-terminal-navigation.png" alt="Midnight Terminal Navigation"><span>Navigation</span></button><button class="tile" data-img="captures/11-midnight-terminal-themes.png" data-cap="Midnight Terminal - Theme engine"><img loading="lazy" src="captures/11-midnight-terminal-themes.png" alt="Midnight Terminal Theme engine"><span>Theme engine</span></button><button class="tile" data-img="captures/11-midnight-terminal-settings.png" data-cap="Midnight Terminal - Settings"><img loading="lazy" src="captures/11-midnight-terminal-settings.png" alt="Midnight Terminal Settings"><span>Settings</span></button><button class="tile" data-img="captures/11-midnight-terminal-system.png" data-cap="Midnight Terminal - System info"><img loading="lazy" src="captures/11-midnight-terminal-system.png" alt="Midnight Terminal System info"><span>System info</span></button><button class="tile" data-img="captures/11-midnight-terminal-lisa.png" data-cap="Midnight Terminal - Lisa"><img loading="lazy" src="captures/11-midnight-terminal-lisa.png" alt="Midnight Terminal Lisa"><span>Lisa</span></button><button class="tile" data-img="captures/11-midnight-terminal-dialogwindow.png" data-cap="Midnight Terminal - Dialog"><img loading="lazy" src="captures/11-midnight-terminal-dialogwindow.png" alt="Midnight Terminal Dialog"><span>Dialog</span></button></div>
+  <footer class="status">
+    <span class="ok">Implemented</span><span class="ok">Build verified</span>
+    <span class="warn">Visual review of all seven captures pending</span>
+  </footer>
+</article>
+<article class="card" data-modes="single" data-search="neo blueprint المخطط الرقمي blueprint blue, fine grid, precise lines, geometric structure. an interface drawn like an engineering drawing. deep blueprint blue, a fine grid across the workspace, precise thin rules, rectangular structure and monospaced labels for technical values. navigation and cards read as blocks on a drawing sheet, and the grid is kept faint so it never competes with the content. outline bar-left rule bordered">
+  <header>
+    <div class="num">12</div>
+    <div class="names">
+      <h2>Neo Blueprint</h2>
+      <div class="ar" dir="rtl" lang="ar">المخطط الرقمي</div>
+      <p class="tag">Blueprint blue, fine grid, precise lines, geometric structure.</p>
+    </div>
+    <div class="swatches"><i style="background:#061428" title="Background"></i><i style="background:#0a1f3a" title="Surface"></i><i style="background:#4db8ff" title="Accent"></i><i style="background:#a5f3fc" title="Second accent"></i><i style="background:#dcecff" title="Text"></i></div>
+  </header>
+  <div class="chips"><span class="chip">Card: outline</span><span class="chip">Nav: bar-left</span><span class="chip">Header: rule</span><span class="chip">Hero: bordered</span></div>
+  <details>
+    <summary>Catalogue metadata</summary>
+    <dl>
+      <dt>Visual identity</dt><dd>Blueprint blue ground, faint grid, thin cyan rules, square radius, monospaced labels.</dd>
+      <dt>Appearance modes</dt><dd>Dark (default identity)</dd>
+      <dt>Required assets</dt><dd>None - the whole identity is drawn by its stylesheet</dd>
+      <dt>Optional assets</dt><dd>None</dd>
+      <dt>Dependencies</dt><dd>None</dd>
+      <dt>Compatibility</dt><dd>RYXO 2.0.0.1 Infinity - Linux and Windows</dd>
+      <dt>Install note</dt><dd>Built in. Choose it in the Skin Library or in Settings &gt; Appearance.</dd>
+      <dt>Package size</dt><dd>8.8 KB (stylesheet as shipped)</dd>
+    </dl>
+  </details>
+  <div class="tiles"><button class="tile" data-img="captures/12-neo-blueprint-dashboard.png" data-cap="Neo Blueprint - Dashboard"><img loading="lazy" src="captures/12-neo-blueprint-dashboard.png" alt="Neo Blueprint Dashboard"><span>Dashboard</span></button><button class="tile" data-img="captures/12-neo-blueprint-navigation.png" data-cap="Neo Blueprint - Navigation"><img loading="lazy" src="captures/12-neo-blueprint-navigation.png" alt="Neo Blueprint Navigation"><span>Navigation</span></button><button class="tile" data-img="captures/12-neo-blueprint-themes.png" data-cap="Neo Blueprint - Theme engine"><img loading="lazy" src="captures/12-neo-blueprint-themes.png" alt="Neo Blueprint Theme engine"><span>Theme engine</span></button><button class="tile" data-img="captures/12-neo-blueprint-settings.png" data-cap="Neo Blueprint - Settings"><img loading="lazy" src="captures/12-neo-blueprint-settings.png" alt="Neo Blueprint Settings"><span>Settings</span></button><button class="tile" data-img="captures/12-neo-blueprint-system.png" data-cap="Neo Blueprint - System info"><img loading="lazy" src="captures/12-neo-blueprint-system.png" alt="Neo Blueprint System info"><span>System info</span></button><button class="tile" data-img="captures/12-neo-blueprint-lisa.png" data-cap="Neo Blueprint - Lisa"><img loading="lazy" src="captures/12-neo-blueprint-lisa.png" alt="Neo Blueprint Lisa"><span>Lisa</span></button><button class="tile" data-img="captures/12-neo-blueprint-dialogwindow.png" data-cap="Neo Blueprint - Dialog"><img loading="lazy" src="captures/12-neo-blueprint-dialogwindow.png" alt="Neo Blueprint Dialog"><span>Dialog</span></button></div>
+  <footer class="status">
+    <span class="ok">Implemented</span><span class="ok">Build verified</span>
+    <span class="warn">Visual review of all seven captures pending</span>
+  </footer>
+</article>
+<article class="card" data-modes="both" data-search="soft horizon الأفق الهادئ warm neutral everyday interface: muted blue and beige, low fatigue. a comfortable identity for everyday work. warm neutral surfaces, gentle gradients, muted blue and beige accents, soft shadows and generous spacing. nothing shouts, every control behaves the way it looks, and the type is sized for long reading. it ships with a dark variant that keeps the same warmth rather than turning cold. flat block plain plain">
+  <header>
+    <div class="num">13</div>
+    <div class="names">
+      <h2>Soft Horizon</h2>
+      <div class="ar" dir="rtl" lang="ar">الأفق الهادئ</div>
+      <p class="tag">Warm neutral everyday interface: muted blue and beige, low fatigue.</p>
+    </div>
+    <div class="swatches"><i style="background:#16130f" title="Background"></i><i style="background:#241f19" title="Surface"></i><i style="background:#7fa6c9" title="Accent"></i><i style="background:#d0a06a" title="Second accent"></i><i style="background:#f4eee6" title="Text"></i></div>
+  </header>
+  <div class="chips"><span class="chip">Card: flat</span><span class="chip">Nav: block</span><span class="chip">Header: plain</span><span class="chip">Hero: plain</span></div>
+  <details>
+    <summary>Catalogue metadata</summary>
+    <dl>
+      <dt>Visual identity</dt><dd>Warm neutral ground, muted blue and beige accents, soft shadows, comfortable spacing.</dd>
+      <dt>Appearance modes</dt><dd>Light (default) and Dark variant</dd>
+      <dt>Required assets</dt><dd>None - the whole identity is drawn by its stylesheet</dd>
+      <dt>Optional assets</dt><dd>None</dd>
+      <dt>Dependencies</dt><dd>None</dd>
+      <dt>Compatibility</dt><dd>RYXO 2.0.0.1 Infinity - Linux and Windows</dd>
+      <dt>Install note</dt><dd>Built in. Choose it in the Skin Library or in Settings &gt; Appearance.</dd>
+      <dt>Package size</dt><dd>8.4 KB (stylesheet as shipped)</dd>
+    </dl>
+  </details>
+  <div class="tiles"><button class="tile" data-img="captures/13-soft-horizon-dashboard.png" data-cap="Soft Horizon - Dashboard"><img loading="lazy" src="captures/13-soft-horizon-dashboard.png" alt="Soft Horizon Dashboard"><span>Dashboard</span></button><button class="tile" data-img="captures/13-soft-horizon-navigation.png" data-cap="Soft Horizon - Navigation"><img loading="lazy" src="captures/13-soft-horizon-navigation.png" alt="Soft Horizon Navigation"><span>Navigation</span></button><button class="tile" data-img="captures/13-soft-horizon-themes.png" data-cap="Soft Horizon - Theme engine"><img loading="lazy" src="captures/13-soft-horizon-themes.png" alt="Soft Horizon Theme engine"><span>Theme engine</span></button><button class="tile" data-img="captures/13-soft-horizon-settings.png" data-cap="Soft Horizon - Settings"><img loading="lazy" src="captures/13-soft-horizon-settings.png" alt="Soft Horizon Settings"><span>Settings</span></button><button class="tile" data-img="captures/13-soft-horizon-system.png" data-cap="Soft Horizon - System info"><img loading="lazy" src="captures/13-soft-horizon-system.png" alt="Soft Horizon System info"><span>System info</span></button><button class="tile" data-img="captures/13-soft-horizon-lisa.png" data-cap="Soft Horizon - Lisa"><img loading="lazy" src="captures/13-soft-horizon-lisa.png" alt="Soft Horizon Lisa"><span>Lisa</span></button><button class="tile" data-img="captures/13-soft-horizon-dialogwindow.png" data-cap="Soft Horizon - Dialog"><img loading="lazy" src="captures/13-soft-horizon-dialogwindow.png" alt="Soft Horizon Dialog"><span>Dialog</span></button></div>
+  <footer class="status">
+    <span class="ok">Implemented</span><span class="ok">Build verified</span>
+    <span class="warn">Visual review of all seven captures pending</span>
+  </footer>
+</article>
+<article class="card" data-modes="single" data-search="quantum interface الواجهة الكمية deep indigo instrument panels, cool cyan, layered data surfaces. a scientific identity: deep indigo and cool cyan, layered data surfaces, monospaced figures and instrument-like monitoring panels. it borrows the language of research equipment without inventing measurements: every figure it shows is a real value the application already has, and missing values still say they are missing. elevated pill rule inset">
+  <header>
+    <div class="num">14</div>
+    <div class="names">
+      <h2>Quantum Interface</h2>
+      <div class="ar" dir="rtl" lang="ar">الواجهة الكمية</div>
+      <p class="tag">Deep indigo instrument panels, cool cyan, layered data surfaces.</p>
+    </div>
+    <div class="swatches"><i style="background:#070a1f" title="Background"></i><i style="background:#0d1332" title="Surface"></i><i style="background:#4f7cff" title="Accent"></i><i style="background:#35f0ff" title="Second accent"></i><i style="background:#e7ecff" title="Text"></i></div>
+  </header>
+  <div class="chips"><span class="chip">Card: elevated</span><span class="chip">Nav: pill</span><span class="chip">Header: rule</span><span class="chip">Hero: inset</span></div>
+  <details>
+    <summary>Catalogue metadata</summary>
+    <dl>
+      <dt>Visual identity</dt><dd>Indigo ground, cyan accent, layered panels, mono figures, instrument-style readouts.</dd>
+      <dt>Appearance modes</dt><dd>Dark (default identity)</dd>
+      <dt>Required assets</dt><dd>None - the whole identity is drawn by its stylesheet</dd>
+      <dt>Optional assets</dt><dd>None</dd>
+      <dt>Dependencies</dt><dd>None</dd>
+      <dt>Compatibility</dt><dd>RYXO 2.0.0.1 Infinity - Linux and Windows</dd>
+      <dt>Install note</dt><dd>Built in. Choose it in the Skin Library or in Settings &gt; Appearance.</dd>
+      <dt>Package size</dt><dd>8.6 KB (stylesheet as shipped)</dd>
+    </dl>
+  </details>
+  <div class="tiles"><button class="tile" data-img="captures/14-quantum-interface-dashboard.png" data-cap="Quantum Interface - Dashboard"><img loading="lazy" src="captures/14-quantum-interface-dashboard.png" alt="Quantum Interface Dashboard"><span>Dashboard</span></button><button class="tile" data-img="captures/14-quantum-interface-navigation.png" data-cap="Quantum Interface - Navigation"><img loading="lazy" src="captures/14-quantum-interface-navigation.png" alt="Quantum Interface Navigation"><span>Navigation</span></button><button class="tile" data-img="captures/14-quantum-interface-themes.png" data-cap="Quantum Interface - Theme engine"><img loading="lazy" src="captures/14-quantum-interface-themes.png" alt="Quantum Interface Theme engine"><span>Theme engine</span></button><button class="tile" data-img="captures/14-quantum-interface-settings.png" data-cap="Quantum Interface - Settings"><img loading="lazy" src="captures/14-quantum-interface-settings.png" alt="Quantum Interface Settings"><span>Settings</span></button><button class="tile" data-img="captures/14-quantum-interface-system.png" data-cap="Quantum Interface - System info"><img loading="lazy" src="captures/14-quantum-interface-system.png" alt="Quantum Interface System info"><span>System info</span></button><button class="tile" data-img="captures/14-quantum-interface-lisa.png" data-cap="Quantum Interface - Lisa"><img loading="lazy" src="captures/14-quantum-interface-lisa.png" alt="Quantum Interface Lisa"><span>Lisa</span></button><button class="tile" data-img="captures/14-quantum-interface-dialogwindow.png" data-cap="Quantum Interface - Dialog"><img loading="lazy" src="captures/14-quantum-interface-dialogwindow.png" alt="Quantum Interface Dialog"><span>Dialog</span></button></div>
+  <footer class="status">
+    <span class="ok">Implemented</span><span class="ok">Build verified</span>
+    <span class="warn">Visual review of all seven captures pending</span>
+  </footer>
+</article>
+<article class="card" data-modes="single" data-search="titanium edge حافة التيتانيوم brushed titanium: metallic greys, silver highlights, strong structure. an industrial identity built on brushed titanium and precision hardware. metallic grey surfaces, dark graphite structure, restrained silver highlights and firm dividers. panels carry precise borders and a controlled top highlight instead of texture noise, so the interface reads as machined rather than busy. gradient inset rule gradient">
+  <header>
+    <div class="num">15</div>
+    <div class="names">
+      <h2>Titanium Edge</h2>
+      <div class="ar" dir="rtl" lang="ar">حافة التيتانيوم</div>
+      <p class="tag">Brushed titanium: metallic greys, silver highlights, strong structure.</p>
+    </div>
+    <div class="swatches"><i style="background:#15171a" title="Background"></i><i style="background:#1f2328" title="Surface"></i><i style="background:#b8c2cc" title="Accent"></i><i style="background:#7fa8d9" title="Second accent"></i><i style="background:#f0f2f4" title="Text"></i></div>
+  </header>
+  <div class="chips"><span class="chip">Card: gradient</span><span class="chip">Nav: inset</span><span class="chip">Header: rule</span><span class="chip">Hero: gradient</span></div>
+  <details>
+    <summary>Catalogue metadata</summary>
+    <dl>
+      <dt>Visual identity</dt><dd>Metallic grey surfaces, graphite structure, silver highlights, precise borders, no texture noise.</dd>
+      <dt>Appearance modes</dt><dd>Dark (default identity)</dd>
+      <dt>Required assets</dt><dd>None - the whole identity is drawn by its stylesheet</dd>
+      <dt>Optional assets</dt><dd>None</dd>
+      <dt>Dependencies</dt><dd>None</dd>
+      <dt>Compatibility</dt><dd>RYXO 2.0.0.1 Infinity - Linux and Windows</dd>
+      <dt>Install note</dt><dd>Built in. Choose it in the Skin Library or in Settings &gt; Appearance.</dd>
+      <dt>Package size</dt><dd>8.7 KB (stylesheet as shipped)</dd>
+    </dl>
+  </details>
+  <div class="tiles"><button class="tile" data-img="captures/15-titanium-edge-dashboard.png" data-cap="Titanium Edge - Dashboard"><img loading="lazy" src="captures/15-titanium-edge-dashboard.png" alt="Titanium Edge Dashboard"><span>Dashboard</span></button><button class="tile" data-img="captures/15-titanium-edge-navigation.png" data-cap="Titanium Edge - Navigation"><img loading="lazy" src="captures/15-titanium-edge-navigation.png" alt="Titanium Edge Navigation"><span>Navigation</span></button><button class="tile" data-img="captures/15-titanium-edge-themes.png" data-cap="Titanium Edge - Theme engine"><img loading="lazy" src="captures/15-titanium-edge-themes.png" alt="Titanium Edge Theme engine"><span>Theme engine</span></button><button class="tile" data-img="captures/15-titanium-edge-settings.png" data-cap="Titanium Edge - Settings"><img loading="lazy" src="captures/15-titanium-edge-settings.png" alt="Titanium Edge Settings"><span>Settings</span></button><button class="tile" data-img="captures/15-titanium-edge-system.png" data-cap="Titanium Edge - System info"><img loading="lazy" src="captures/15-titanium-edge-system.png" alt="Titanium Edge System info"><span>System info</span></button><button class="tile" data-img="captures/15-titanium-edge-lisa.png" data-cap="Titanium Edge - Lisa"><img loading="lazy" src="captures/15-titanium-edge-lisa.png" alt="Titanium Edge Lisa"><span>Lisa</span></button><button class="tile" data-img="captures/15-titanium-edge-dialogwindow.png" data-cap="Titanium Edge - Dialog"><img loading="lazy" src="captures/15-titanium-edge-dialogwindow.png" alt="Titanium Edge Dialog"><span>Dialog</span></button></div>
+  <footer class="status">
+    <span class="ok">Implemented</span><span class="ok">Build verified</span>
+    <span class="warn">Visual review of all seven captures pending</span>
+  </footer>
+</article>
+<article class="card" data-modes="single" data-search="retro digital الرقمي الكلاسيكي retro computing: amber on black, thick rules, monospaced, square. an original retro-computing identity. amber display text on near-black, thick square rules, monospaced type and blocky panels with the feel of a classic information system. retro elements are used where they do not cost usability: type stays readable, controls stay full size, and there is no fake scanline or pixel noise over content. ruled block double-rule inset">
+  <header>
+    <div class="num">16</div>
+    <div class="names">
+      <h2>Retro Digital</h2>
+      <div class="ar" dir="rtl" lang="ar">الرقمي الكلاسيكي</div>
+      <p class="tag">Retro computing: amber on black, thick rules, monospaced, square.</p>
+    </div>
+    <div class="swatches"><i style="background:#0a0a0c" title="Background"></i><i style="background:#15161b" title="Surface"></i><i style="background:#ffb03a" title="Accent"></i><i style="background:#6ee7a0" title="Second accent"></i><i style="background:#ffd98a" title="Text"></i></div>
+  </header>
+  <div class="chips"><span class="chip">Card: ruled</span><span class="chip">Nav: block</span><span class="chip">Header: double-rule</span><span class="chip">Hero: inset</span></div>
+  <details>
+    <summary>Catalogue metadata</summary>
+    <dl>
+      <dt>Visual identity</dt><dd>Amber on black, thick square rules, monospaced type, zero radius, blocky panels.</dd>
+      <dt>Appearance modes</dt><dd>Dark (default identity)</dd>
+      <dt>Required assets</dt><dd>None - the whole identity is drawn by its stylesheet</dd>
+      <dt>Optional assets</dt><dd>None</dd>
+      <dt>Dependencies</dt><dd>None</dd>
+      <dt>Compatibility</dt><dd>RYXO 2.0.0.1 Infinity - Linux and Windows</dd>
+      <dt>Install note</dt><dd>Built in. Choose it in the Skin Library or in Settings &gt; Appearance.</dd>
+      <dt>Package size</dt><dd>8.7 KB (stylesheet as shipped)</dd>
+    </dl>
+  </details>
+  <div class="tiles"><button class="tile" data-img="captures/16-retro-digital-dashboard.png" data-cap="Retro Digital - Dashboard"><img loading="lazy" src="captures/16-retro-digital-dashboard.png" alt="Retro Digital Dashboard"><span>Dashboard</span></button><button class="tile" data-img="captures/16-retro-digital-navigation.png" data-cap="Retro Digital - Navigation"><img loading="lazy" src="captures/16-retro-digital-navigation.png" alt="Retro Digital Navigation"><span>Navigation</span></button><button class="tile" data-img="captures/16-retro-digital-themes.png" data-cap="Retro Digital - Theme engine"><img loading="lazy" src="captures/16-retro-digital-themes.png" alt="Retro Digital Theme engine"><span>Theme engine</span></button><button class="tile" data-img="captures/16-retro-digital-settings.png" data-cap="Retro Digital - Settings"><img loading="lazy" src="captures/16-retro-digital-settings.png" alt="Retro Digital Settings"><span>Settings</span></button><button class="tile" data-img="captures/16-retro-digital-system.png" data-cap="Retro Digital - System info"><img loading="lazy" src="captures/16-retro-digital-system.png" alt="Retro Digital System info"><span>System info</span></button><button class="tile" data-img="captures/16-retro-digital-lisa.png" data-cap="Retro Digital - Lisa"><img loading="lazy" src="captures/16-retro-digital-lisa.png" alt="Retro Digital Lisa"><span>Lisa</span></button><button class="tile" data-img="captures/16-retro-digital-dialogwindow.png" data-cap="Retro Digital - Dialog"><img loading="lazy" src="captures/16-retro-digital-dialogwindow.png" alt="Retro Digital Dialog"><span>Dialog</span></button></div>
+  <footer class="status">
+    <span class="ok">Implemented</span><span class="ok">Build verified</span>
+    <span class="warn">Visual review of all seven captures pending</span>
+  </footer>
+</article>
+<article class="card" data-modes="single" data-search="crimson dominion الهيمنة القرمزية deep crimson on charcoal, bold headers, confident geometry. a dramatic dark identity: deep crimson accents on charcoal, bold serif headings and strong geometric structure. red is used for identity and emphasis, not as the universal warning colour, so an actual error still stands out from the furniture of the skin. stripe-left block rule bordered">
+  <header>
+    <div class="num">17</div>
+    <div class="names">
+      <h2>Crimson Dominion</h2>
+      <div class="ar" dir="rtl" lang="ar">الهيمنة القرمزية</div>
+      <p class="tag">Deep crimson on charcoal, bold headers, confident geometry.</p>
+    </div>
+    <div class="swatches"><i style="background:#0d0709" title="Background"></i><i style="background:#1a0e12" title="Surface"></i><i style="background:#e01f3d" title="Accent"></i><i style="background:#ff6b81" title="Second accent"></i><i style="background:#f7ecee" title="Text"></i></div>
+  </header>
+  <div class="chips"><span class="chip">Card: stripe-left</span><span class="chip">Nav: block</span><span class="chip">Header: rule</span><span class="chip">Hero: bordered</span></div>
+  <details>
+    <summary>Catalogue metadata</summary>
+    <dl>
+      <dt>Visual identity</dt><dd>Charcoal ground, crimson identity accent, bold serif headings, square structure.</dd>
+      <dt>Appearance modes</dt><dd>Dark (default identity)</dd>
+      <dt>Required assets</dt><dd>None - the whole identity is drawn by its stylesheet</dd>
+      <dt>Optional assets</dt><dd>None</dd>
+      <dt>Dependencies</dt><dd>None</dd>
+      <dt>Compatibility</dt><dd>RYXO 2.0.0.1 Infinity - Linux and Windows</dd>
+      <dt>Install note</dt><dd>Built in. Choose it in the Skin Library or in Settings &gt; Appearance.</dd>
+      <dt>Package size</dt><dd>8.7 KB (stylesheet as shipped)</dd>
+    </dl>
+  </details>
+  <div class="tiles"><button class="tile" data-img="captures/17-crimson-dominion-dashboard.png" data-cap="Crimson Dominion - Dashboard"><img loading="lazy" src="captures/17-crimson-dominion-dashboard.png" alt="Crimson Dominion Dashboard"><span>Dashboard</span></button><button class="tile" data-img="captures/17-crimson-dominion-navigation.png" data-cap="Crimson Dominion - Navigation"><img loading="lazy" src="captures/17-crimson-dominion-navigation.png" alt="Crimson Dominion Navigation"><span>Navigation</span></button><button class="tile" data-img="captures/17-crimson-dominion-themes.png" data-cap="Crimson Dominion - Theme engine"><img loading="lazy" src="captures/17-crimson-dominion-themes.png" alt="Crimson Dominion Theme engine"><span>Theme engine</span></button><button class="tile" data-img="captures/17-crimson-dominion-settings.png" data-cap="Crimson Dominion - Settings"><img loading="lazy" src="captures/17-crimson-dominion-settings.png" alt="Crimson Dominion Settings"><span>Settings</span></button><button class="tile" data-img="captures/17-crimson-dominion-system.png" data-cap="Crimson Dominion - System info"><img loading="lazy" src="captures/17-crimson-dominion-system.png" alt="Crimson Dominion System info"><span>System info</span></button><button class="tile" data-img="captures/17-crimson-dominion-lisa.png" data-cap="Crimson Dominion - Lisa"><img loading="lazy" src="captures/17-crimson-dominion-lisa.png" alt="Crimson Dominion Lisa"><span>Lisa</span></button><button class="tile" data-img="captures/17-crimson-dominion-dialogwindow.png" data-cap="Crimson Dominion - Dialog"><img loading="lazy" src="captures/17-crimson-dominion-dialogwindow.png" alt="Crimson Dominion Dialog"><span>Dialog</span></button></div>
+  <footer class="status">
+    <span class="ok">Implemented</span><span class="ok">Build verified</span>
+    <span class="warn">Visual review of all seven captures pending</span>
+  </footer>
+</article>
+<article class="card" data-modes="single" data-search="oceanic depth أعماق المحيط deep ocean navy with turquoise light, layered dimensional panels. a calm, dimensional identity drawn from deep water. dark navy ground, ocean blue and turquoise light, layered gradient panels and gentle highlights. movement is slow and the contrast stays strong enough to read at a glance, so the calm never costs clarity. glass bar-left plain inset">
+  <header>
+    <div class="num">18</div>
+    <div class="names">
+      <h2>Oceanic Depth</h2>
+      <div class="ar" dir="rtl" lang="ar">أعماق المحيط</div>
+      <p class="tag">Deep ocean navy with turquoise light, layered dimensional panels.</p>
+    </div>
+    <div class="swatches"><i style="background:#041018" title="Background"></i><i style="background:#082230" title="Surface"></i><i style="background:#22c9d6" title="Accent"></i><i style="background:#3d7bff" title="Second accent"></i><i style="background:#dff4fa" title="Text"></i></div>
+  </header>
+  <div class="chips"><span class="chip">Card: glass</span><span class="chip">Nav: bar-left</span><span class="chip">Header: plain</span><span class="chip">Hero: inset</span></div>
+  <details>
+    <summary>Catalogue metadata</summary>
+    <dl>
+      <dt>Visual identity</dt><dd>Navy ground, turquoise accent, layered gradients, wide radius, gentle highlights.</dd>
+      <dt>Appearance modes</dt><dd>Dark (default identity)</dd>
+      <dt>Required assets</dt><dd>None - the whole identity is drawn by its stylesheet</dd>
+      <dt>Optional assets</dt><dd>None</dd>
+      <dt>Dependencies</dt><dd>None</dd>
+      <dt>Compatibility</dt><dd>RYXO 2.0.0.1 Infinity - Linux and Windows</dd>
+      <dt>Install note</dt><dd>Built in. Choose it in the Skin Library or in Settings &gt; Appearance.</dd>
+      <dt>Package size</dt><dd>8.6 KB (stylesheet as shipped)</dd>
+    </dl>
+  </details>
+  <div class="tiles"><button class="tile" data-img="captures/18-oceanic-depth-dashboard.png" data-cap="Oceanic Depth - Dashboard"><img loading="lazy" src="captures/18-oceanic-depth-dashboard.png" alt="Oceanic Depth Dashboard"><span>Dashboard</span></button><button class="tile" data-img="captures/18-oceanic-depth-navigation.png" data-cap="Oceanic Depth - Navigation"><img loading="lazy" src="captures/18-oceanic-depth-navigation.png" alt="Oceanic Depth Navigation"><span>Navigation</span></button><button class="tile" data-img="captures/18-oceanic-depth-themes.png" data-cap="Oceanic Depth - Theme engine"><img loading="lazy" src="captures/18-oceanic-depth-themes.png" alt="Oceanic Depth Theme engine"><span>Theme engine</span></button><button class="tile" data-img="captures/18-oceanic-depth-settings.png" data-cap="Oceanic Depth - Settings"><img loading="lazy" src="captures/18-oceanic-depth-settings.png" alt="Oceanic Depth Settings"><span>Settings</span></button><button class="tile" data-img="captures/18-oceanic-depth-system.png" data-cap="Oceanic Depth - System info"><img loading="lazy" src="captures/18-oceanic-depth-system.png" alt="Oceanic Depth System info"><span>System info</span></button><button class="tile" data-img="captures/18-oceanic-depth-lisa.png" data-cap="Oceanic Depth - Lisa"><img loading="lazy" src="captures/18-oceanic-depth-lisa.png" alt="Oceanic Depth Lisa"><span>Lisa</span></button><button class="tile" data-img="captures/18-oceanic-depth-dialogwindow.png" data-cap="Oceanic Depth - Dialog"><img loading="lazy" src="captures/18-oceanic-depth-dialogwindow.png" alt="Oceanic Depth Dialog"><span>Dialog</span></button></div>
+  <footer class="status">
+    <span class="ok">Implemented</span><span class="ok">Build verified</span>
+    <span class="warn">Visual review of all seven captures pending</span>
+  </footer>
+</article>
+<article class="card" data-modes="both" data-search="monochrome studio الاستوديو الأحادي black, white and grey: structure and type instead of colour. a monochromatic workspace where type, spacing, contrast and layout do the work. black, white and a small ladder of greys, serif headings against a sans body, and cards that differ by structure and weight rather than by a bright accent. it ships with a dark variant, and it is the identity that depends most on alignment, so it is the strictest test of the layout grid. outline outline plain plain">
+  <header>
+    <div class="num">19</div>
+    <div class="names">
+      <h2>Monochrome Studio</h2>
+      <div class="ar" dir="rtl" lang="ar">الاستوديو الأحادي</div>
+      <p class="tag">Black, white and grey: structure and type instead of colour.</p>
+    </div>
+    <div class="swatches"><i style="background:#0b0b0b" title="Background"></i><i style="background:#161616" title="Surface"></i><i style="background:#f2f2f2" title="Accent"></i><i style="background:#a8a8a8" title="Second accent"></i><i style="background:#f2f2f2" title="Text"></i></div>
+  </header>
+  <div class="chips"><span class="chip">Card: outline</span><span class="chip">Nav: outline</span><span class="chip">Header: plain</span><span class="chip">Hero: plain</span></div>
+  <details>
+    <summary>Catalogue metadata</summary>
+    <dl>
+      <dt>Visual identity</dt><dd>Grey ladder only, serif headings, structural rules, no colour accent.</dd>
+      <dt>Appearance modes</dt><dd>Light (default) and Dark variant</dd>
+      <dt>Required assets</dt><dd>None - the whole identity is drawn by its stylesheet</dd>
+      <dt>Optional assets</dt><dd>None</dd>
+      <dt>Dependencies</dt><dd>None</dd>
+      <dt>Compatibility</dt><dd>RYXO 2.0.0.1 Infinity - Linux and Windows</dd>
+      <dt>Install note</dt><dd>Built in. Choose it in the Skin Library or in Settings &gt; Appearance.</dd>
+      <dt>Package size</dt><dd>8.4 KB (stylesheet as shipped)</dd>
+    </dl>
+  </details>
+  <div class="tiles"><button class="tile" data-img="captures/19-monochrome-studio-dashboard.png" data-cap="Monochrome Studio - Dashboard"><img loading="lazy" src="captures/19-monochrome-studio-dashboard.png" alt="Monochrome Studio Dashboard"><span>Dashboard</span></button><button class="tile" data-img="captures/19-monochrome-studio-navigation.png" data-cap="Monochrome Studio - Navigation"><img loading="lazy" src="captures/19-monochrome-studio-navigation.png" alt="Monochrome Studio Navigation"><span>Navigation</span></button><button class="tile" data-img="captures/19-monochrome-studio-themes.png" data-cap="Monochrome Studio - Theme engine"><img loading="lazy" src="captures/19-monochrome-studio-themes.png" alt="Monochrome Studio Theme engine"><span>Theme engine</span></button><button class="tile" data-img="captures/19-monochrome-studio-settings.png" data-cap="Monochrome Studio - Settings"><img loading="lazy" src="captures/19-monochrome-studio-settings.png" alt="Monochrome Studio Settings"><span>Settings</span></button><button class="tile" data-img="captures/19-monochrome-studio-system.png" data-cap="Monochrome Studio - System info"><img loading="lazy" src="captures/19-monochrome-studio-system.png" alt="Monochrome Studio System info"><span>System info</span></button><button class="tile" data-img="captures/19-monochrome-studio-lisa.png" data-cap="Monochrome Studio - Lisa"><img loading="lazy" src="captures/19-monochrome-studio-lisa.png" alt="Monochrome Studio Lisa"><span>Lisa</span></button><button class="tile" data-img="captures/19-monochrome-studio-dialogwindow.png" data-cap="Monochrome Studio - Dialog"><img loading="lazy" src="captures/19-monochrome-studio-dialogwindow.png" alt="Monochrome Studio Dialog"><span>Dialog</span></button></div>
+  <footer class="status">
+    <span class="ok">Implemented</span><span class="ok">Build verified</span>
+    <span class="warn">Visual review of all seven captures pending</span>
+  </footer>
+</article>
+<article class="card" data-modes="single" data-search="holographic infinity الهولوغرام اللانهائي iridescent cyan and violet on near-black, layered depth, spectral highlights. a futuristic identity for holographic information surfaces. near-black foundation, controlled iridescent cyan and violet, spectral gradient accents and refined layered depth. highlights appear on the selected element and the accent bar, never everywhere, so the interface stays readable while it still feels like light on glass. glass gradient rule bordered">
+  <header>
+    <div class="num">20</div>
+    <div class="names">
+      <h2>Holographic Infinity</h2>
+      <div class="ar" dir="rtl" lang="ar">الهولوغرام اللانهائي</div>
+      <p class="tag">Iridescent cyan and violet on near-black, layered depth, spectral highlights.</p>
+    </div>
+    <div class="swatches"><i style="background:#05060f" title="Background"></i><i style="background:#0b0e22" title="Surface"></i><i style="background:#35e0ff" title="Accent"></i><i style="background:#b06bff" title="Second accent"></i><i style="background:#eef0ff" title="Text"></i></div>
+  </header>
+  <div class="chips"><span class="chip">Card: glass</span><span class="chip">Nav: gradient</span><span class="chip">Header: rule</span><span class="chip">Hero: bordered</span></div>
+  <details>
+    <summary>Catalogue metadata</summary>
+    <dl>
+      <dt>Visual identity</dt><dd>Near-black ground, iridescent cyan-violet gradients, layered depth, spectral highlights.</dd>
+      <dt>Appearance modes</dt><dd>Dark (default identity)</dd>
+      <dt>Required assets</dt><dd>None - the whole identity is drawn by its stylesheet</dd>
+      <dt>Optional assets</dt><dd>None</dd>
+      <dt>Dependencies</dt><dd>None</dd>
+      <dt>Compatibility</dt><dd>RYXO 2.0.0.1 Infinity - Linux and Windows</dd>
+      <dt>Install note</dt><dd>Built in. Choose it in the Skin Library or in Settings &gt; Appearance.</dd>
+      <dt>Package size</dt><dd>8.9 KB (stylesheet as shipped)</dd>
+    </dl>
+  </details>
+  <div class="tiles"><button class="tile" data-img="captures/20-holographic-infinity-dashboard.png" data-cap="Holographic Infinity - Dashboard"><img loading="lazy" src="captures/20-holographic-infinity-dashboard.png" alt="Holographic Infinity Dashboard"><span>Dashboard</span></button><button class="tile" data-img="captures/20-holographic-infinity-navigation.png" data-cap="Holographic Infinity - Navigation"><img loading="lazy" src="captures/20-holographic-infinity-navigation.png" alt="Holographic Infinity Navigation"><span>Navigation</span></button><button class="tile" data-img="captures/20-holographic-infinity-themes.png" data-cap="Holographic Infinity - Theme engine"><img loading="lazy" src="captures/20-holographic-infinity-themes.png" alt="Holographic Infinity Theme engine"><span>Theme engine</span></button><button class="tile" data-img="captures/20-holographic-infinity-settings.png" data-cap="Holographic Infinity - Settings"><img loading="lazy" src="captures/20-holographic-infinity-settings.png" alt="Holographic Infinity Settings"><span>Settings</span></button><button class="tile" data-img="captures/20-holographic-infinity-system.png" data-cap="Holographic Infinity - System info"><img loading="lazy" src="captures/20-holographic-infinity-system.png" alt="Holographic Infinity System info"><span>System info</span></button><button class="tile" data-img="captures/20-holographic-infinity-lisa.png" data-cap="Holographic Infinity - Lisa"><img loading="lazy" src="captures/20-holographic-infinity-lisa.png" alt="Holographic Infinity Lisa"><span>Lisa</span></button><button class="tile" data-img="captures/20-holographic-infinity-dialogwindow.png" data-cap="Holographic Infinity - Dialog"><img loading="lazy" src="captures/20-holographic-infinity-dialogwindow.png" alt="Holographic Infinity Dialog"><span>Dialog</span></button></div>
+  <footer class="status">
+    <span class="ok">Implemented</span><span class="ok">Build verified</span>
+    <span class="warn">Visual review of all seven captures pending</span>
+  </footer>
+</article>
+</main>
+<div id="lightbox" role="dialog" aria-modal="true" aria-label="Capture viewer">
+  <div class="bar">
+    <button id="prev">&larr; Previous</button>
+    <button id="next">Next &rarr;</button>
+    <span id="cap"></span>
+    <button id="close" style="margin-left:auto">Close</button>
+  </div>
+  <div class="stage"><img id="big" alt=""></div>
+</div>
+<script>
+(function () {
+  var cards = Array.prototype.slice.call(document.querySelectorAll('.card'));
+  var q = document.getElementById('q');
+  var count = document.getElementById('count');
+  var mode = 'all';
+  function apply() {
+    var text = q.value.trim().toLowerCase();
+    var shown = 0;
+    cards.forEach(function (c) {
+      var okText = !text || c.dataset.search.indexOf(text) !== -1;
+      var okMode = mode === 'all' || c.dataset.modes === mode;
+      var on = okText && okMode;
+      c.style.display = on ? '' : 'none';
+      if (on) shown++;
+    });
+    count.textContent = shown + ' of ' + cards.length + ' skins shown';
+  }
+  q.addEventListener('input', apply);
+  Array.prototype.forEach.call(document.querySelectorAll('.filter'), function (b) {
+    b.addEventListener('click', function () {
+      mode = b.dataset.mode;
+      Array.prototype.forEach.call(document.querySelectorAll('.filter'), function (o) {
+        o.setAttribute('aria-pressed', o === b ? 'true' : 'false');
+      });
+      apply();
+    });
+  });
+  var lb = document.getElementById('lightbox'), big = document.getElementById('big'),
+      cap = document.getElementById('cap'), list = [], at = 0;
+  function show(i) {
+    at = (i + list.length) % list.length;
+    big.src = list[at].img;
+    cap.textContent = list[at].cap + '  (' + (at + 1) + ' of ' + list.length + ')';
+  }
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest ? e.target.closest('.tile') : null;
+    if (t && t.dataset.img) {
+      list = Array.prototype.slice.call(document.querySelectorAll('.tile[data-img]'));
+      show(list.indexOf(t));
+      lb.classList.add('open'); document.body.classList.add('lb');
+    }
+  });
+  document.getElementById('prev').onclick = function () { show(at - 1); };
+  document.getElementById('next').onclick = function () { show(at + 1); };
+  document.getElementById('close').onclick = close;
+  function close() { lb.classList.remove('open'); document.body.classList.remove('lb'); }
+  document.addEventListener('keydown', function (e) {
+    if (!lb.classList.contains('open')) return;
+    if (e.key === 'Escape') close();
+    if (e.key === 'ArrowLeft') show(at - 1);
+    if (e.key === 'ArrowRight') show(at + 1);
+  });
+  lb.addEventListener('click', function (e) { if (e.target === lb || e.target.className === 'stage') close(); });
+  apply();
+})();
+</script>
+</body>
+</html>
