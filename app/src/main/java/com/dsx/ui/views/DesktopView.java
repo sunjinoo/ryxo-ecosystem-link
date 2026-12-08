@@ -152,6 +152,14 @@ public final class DesktopView implements View {
         javafx.scene.layout.StackPane holder = new javafx.scene.layout.StackPane(experience);
         holder.setPrefHeight(660);
         holder.setMinHeight(620);
+        holder.setMaxWidth(Double.MAX_VALUE);
+        // The experience sizes itself from its wallpaper image unless the holder owns its size, and at the image's
+        // native 2560x1440 it laid out far outside the card: the visible pane was a translated slice of it and the
+        // wallpaper's own bottom edge showed below the frame. The holder's width and height are the truth now.
+        experience.setMinSize(0, 0);
+        experience.setMaxSize(Double.MAX_VALUE, Double.MAX_VALUE);
+        experience.prefWidthProperty().bind(holder.widthProperty());
+        experience.prefHeightProperty().bind(holder.heightProperty());
         // The experience layer may not paint outside this holder. It did not fix the block reported under theme
         // 287 (that one survived this clip), so it stays as hardening and not as the fix.
         javafx.scene.shape.Rectangle holderClip = new javafx.scene.shape.Rectangle();
@@ -198,6 +206,11 @@ public final class DesktopView implements View {
         com.dsx.desktop.DesktopSurface surface = new com.dsx.desktop.DesktopSurface(ctx, shell);
         javafx.scene.layout.StackPane holder = new javafx.scene.layout.StackPane(surface);
         holder.setPrefHeight(500);
+        holder.setMaxWidth(Double.MAX_VALUE);
+        surface.setMinSize(0, 0);
+        surface.setMaxSize(Double.MAX_VALUE, Double.MAX_VALUE);
+        surface.prefWidthProperty().bind(holder.widthProperty());
+        surface.prefHeightProperty().bind(holder.heightProperty());
         holder.setMinHeight(440);
         javafx.scene.control.Button lock = new javafx.scene.control.Button(T.t("Lock"));
         lock.getStyleClass().add("ghost-button");

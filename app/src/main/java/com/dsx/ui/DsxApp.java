@@ -356,6 +356,7 @@ public final class DsxApp extends Application {
                     params.setTransform(new javafx.scene.transform.Scale(snapshotScale, snapshotScale));
                 }
                 WritableImage img = new WritableImage((int) Math.round(windowWidth * snapshotScale), (int) Math.round(windowHeight * snapshotScale));
+                if (System.getProperty("dsx.debug.bounds") != null) dumpBounds(scene.getRoot());
                 scene.getRoot().snapshot(params, img);
                 Path out = Paths.get(snapshotPath);
                 if (out.getParent() != null) Files.createDirectories(out.getParent());
@@ -453,4 +454,29 @@ public final class DsxApp extends Application {
 
     @Override
     public void stop() { shutdown(); }
+    /**
+     * Temporary diagnostic: prints every node that paints wallpaper or desktop content, with its scene bounds
+     * and whether it is clipped. Used to find what draws a theme's artwork outside the desktop pane.
+     */
+    private static void dumpBounds(javafx.scene.Node root) {
+        javafx.geometry.Bounds win = root.localToScene(root.getLayoutBounds());
+        System.out.println("BOUNDS window=" + win);
+        java.util.ArrayDeque<javafx.scene.Node> q = new java.util.ArrayDeque<>();
+        q.add(root);
+        while (!q.isEmpty()) {
+            javafx.scene.Node n = q.poll();
+            String cls = String.join(".", n.getStyleClass());
+            javafx.geometry.Bounds b = n.localToScene(n.getLayoutBounds());
+            boolean interest = cls.contains("wallpaper") || cls.contains("desktop") || cls.contains("deep");
+            boolean outside = b.getMaxY() > win.getMaxY() + 0.5 || b.getMaxX() > win.getMaxX() + 0.5
+                    || b.getMinY() < win.getMinY() - 0.5 || b.getMinX() < win.getMinX() - 0.5;
+            if (interest || outside) {
+                System.out.println("BOUNDS " + n.getClass().getSimpleName() + " [" + cls + "] " + b
+                        + " clip=" + (n.getClip() != null ? n.getClip().getClass().getSimpleName() + n.getClip().getLayoutBounds() : "none")
+                        + (outside ? "  <-- outside window" : ""));
+            }
+            if (n instanceof javafx.scene.Parent par) for (javafx.scene.Node c : par.getChildrenUnmodifiable()) q.add(c);
+        }
+    }
+
 }
