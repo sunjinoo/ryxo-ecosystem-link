@@ -68,6 +68,7 @@ public final class DesktopExperience extends StackPane {
 
     private final StackPane wallpaperLayer = new StackPane();
     private ImageView wallpaperView;
+    private Image wallpaperImage;
     /** How far the wallpaper is cropped in, so the visible part can slide without showing an edge. */
     private static final double WALLPAPER_CROP = 1.16;
     private final VBox composition = new VBox(14);
@@ -138,7 +139,10 @@ public final class DesktopExperience extends StackPane {
             case CENTER_ORBIT, RING_AROUND_CLOCK, DASHBOARD_SPLIT, TWO_PANEL, ASYMMETRIC -> 300;
             default -> 220;
         };
-        clock = new ClockFace(spec, faceSize, lightTheme);
+        // the clock's ink is decided by the brightness of the wallpaper it actually sits on, measured, not guessed
+        // per theme: a dark theme with one bright band behind the clock would otherwise draw white on white
+        double behindClock = clockBackdropLuma();
+        clock = new ClockFace(spec, faceSize, lightTheme || behindClock > 0.48);
         clock.getStyleClass().add("desktop-clock");
 
         composition.getChildren().add(buildLayout());
@@ -618,6 +622,42 @@ public final class DesktopExperience extends StackPane {
         };
     }
 
+    /**
+     * Mean luma of the wallpaper in the box the clock occupies, 0..1, or -1 when there is no wallpaper image.
+     * Each layout anchors the clock somewhere different, so the box moves with it: this is the wallpaper behind the
+     * clock, not the wallpaper as a whole, and it is what decides the clock's ink.
+     */
+    private double clockBackdropLuma() {
+        Image image = wallpaperImage;
+        if (image == null) return -1;
+        javafx.scene.image.PixelReader pr = image.getPixelReader();
+        if (pr == null) return -1;
+        int w = (int) image.getWidth();
+        int h = (int) image.getHeight();
+        if (w <= 0 || h <= 0) return -1;
+        double fx0, fy0;
+        switch (spec.layout) {
+            case TWO_PANEL -> { fx0 = 0.18; fy0 = 0.50; }
+            case LEFT_COLUMN -> { fx0 = 0.70; fy0 = 0.50; }
+            case TOP_BAR_CLUSTER -> { fx0 = 0.50; fy0 = 0.62; }
+            case GRID_PANELS -> { fx0 = 0.50; fy0 = 0.30; }
+            case BOTTOM_STRIP -> { fx0 = 0.50; fy0 = 0.40; }
+            default -> { fx0 = 0.50; fy0 = 0.50; }
+        }
+        double sum = 0;
+        int n = 0;
+        for (double fx = fx0 - 0.15; fx <= fx0 + 0.15; fx += 0.02) {
+            for (double fy = fy0 - 0.20; fy <= fy0 + 0.20; fy += 0.02) {
+                int x = Math.max(0, Math.min(w - 1, (int) Math.round(fx * w)));
+                int y = Math.max(0, Math.min(h - 1, (int) Math.round(fy * h)));
+                Color c = pr.getColor(x, y);
+                sum += 0.2126 * c.getRed() + 0.7152 * c.getGreen() + 0.0722 * c.getBlue();
+                n++;
+            }
+        }
+        return n == 0 ? -1 : sum / n;
+    }
+
     private void applyWallpaper() {
         wallpaperLayer.getChildren().clear();
         Path file = AppPaths.root().resolve("backgrounds").resolve(spec.key() + ".jpg");
@@ -629,6 +669,7 @@ public final class DesktopExperience extends StackPane {
         if (uri != null) {
             // synchronous load: the pixels have to be readable to measure the wallpaper's brightness
             Image image = new Image(uri, 0, 0, true, true, false);
+            wallpaperImage = image;
             wallpaperLuma = middleLuma(image);
             ImageView view = new ImageView(image);
             view.setPreserveRatio(false);
@@ -641,6 +682,7 @@ public final class DesktopExperience extends StackPane {
             return;
         }
         wallpaperView = null;
+        wallpaperImage = null;
         Region gradient = new Region();
         gradient.setBackground(new javafx.scene.layout.Background(new javafx.scene.layout.BackgroundFill(
                 new LinearGradient(0, 0, 1, 1, true, CycleMethod.NO_CYCLE,
