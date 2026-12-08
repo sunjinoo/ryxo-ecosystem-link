@@ -136,24 +136,34 @@ def included_for(edition):
             for key, (n, d, eds) in INCLUDED.items() if edition in eds]
 
 def totals(components, platforms):
-    """One total per platform: a complete bundle is one platform, never a mix of them."""
+    """One total per platform and per engine choice: engines are alternatives, never a sum.
+
+    A user picks one engine. So "optional" and "complete" are reported per configuration, medium and large,
+    and never as a single number that adds two engines together.
+    """
     out = {}
     for plat in platforms:
         core = sum(c['size_bytes'] for c in components if c['required'] and c['platform'] == plat)
-        optional = sum(c['size_bytes'] for c in components if not c['required'])
-        engines = [c for c in components if c.get('engine_group') == 'engine']
-        largest = max([c['size_bytes'] for c in engines], default=0)
-        extra = sum(c['size_bytes'] for c in components if c.get('in_complete_package'))
         core_installed = sum(c.get('installed_bytes') or 0 for c in components
                              if c['required'] and c['platform'] == plat)
-        out[plat] = {'core_bytes': core, 'required_bytes': core, 'optional_bytes': optional,
-                     'all_optional_bytes': core + optional,
-                     'complete_with_largest_engine_bytes': core + largest,
-                     'complete_package_bytes': core + largest + extra,
-                     'installed_bytes': (core_installed
-                                         + max([c.get('installed_bytes') or 0 for c in engines], default=0)
-                                         + sum(c.get('installed_bytes') or 0 for c in components
-                                               if c.get('in_complete_package')))}
+        extras = [c for c in components if c.get('in_complete_package')]
+        extras_bytes = sum(c['size_bytes'] for c in extras)
+        extras_installed = sum(c.get('installed_bytes') or 0 for c in extras)
+        engines = [c for c in components if c.get('engine_group') == 'engine']
+        configs = []
+        if not engines:
+            configs.append({'id': 'core', 'label': 'No engine', 'engine': None,
+                            'required_bytes': core, 'optional_bytes': extras_bytes,
+                            'complete_package_bytes': core + extras_bytes,
+                            'installed_bytes': core_installed + extras_installed})
+        for e in engines:
+            configs.append({'id': e['id'].replace('ai-engine-', ''), 'label': e['name'], 'engine': e['id'],
+                            'required_bytes': core,
+                            'optional_bytes': e['size_bytes'] + extras_bytes,
+                            'complete_package_bytes': core + e['size_bytes'] + extras_bytes,
+                            'installed_bytes': core_installed + (e.get('installed_bytes') or 0) + extras_installed})
+        out[plat] = {'core_bytes': core, 'installer_bytes': core, 'required_bytes': core,
+                     'configurations': configs}
     return out
 
 def validate(m):
@@ -230,8 +240,9 @@ def main():
         if not m['totals']:
             print('%-34s %-14s %-16s no components yet' % (os.path.basename(p), m['product'], m['status']))
         for plat, t in m['totals'].items():
-            print('%-34s %-14s %-16s %-12s core=%-11s complete=%-13s components=%d'
-                  % (os.path.basename(p), m['product'], m['status'], plat, t['core_bytes'],
-                     t['complete_package_bytes'], len(m['components'])))
+            for cfg in t['configurations']:
+                print('%-24s %-10s %-7s core=%-11s complete=%-13s installed=%-13s'
+                      % (os.path.basename(p), plat, cfg['id'], t['core_bytes'],
+                         cfg['complete_package_bytes'], cfg['installed_bytes']))
 
 main()
