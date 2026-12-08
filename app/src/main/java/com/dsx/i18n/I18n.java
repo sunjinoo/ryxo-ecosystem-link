@@ -55,6 +55,8 @@ public final class I18n {
         m.put("nav.studio", "Visual Studio");
         m.put("nav.desktop", "Desktop");
         m.put("nav.widgetstudio", "Widget Studio");
+        m.put("nav.monitors", "Screens");
+        m.put("page.monitors.title", "Screens");
         m.put("nav.gaming", "Gaming Center");
         m.put("nav.recovery", "Recovery & Backup");
         m.put("page.recovery.title", "Recovery & Backup");
@@ -121,6 +123,8 @@ public final class I18n {
         m.put("nav.studio", "الاستوديو المرئي");
         m.put("nav.desktop", "سطح المكتب");
         m.put("nav.widgetstudio", "استوديو الودجات");
+        m.put("nav.monitors", "الشاشات");
+        m.put("page.monitors.title", "الشاشات");
         m.put("nav.gaming", "مركز الألعاب");
         m.put("nav.automation", "الأتمتة");
         m.put("nav.profiles", "الملفات الجاهزة");
@@ -175,6 +179,8 @@ public final class I18n {
         m.put("nav.studio", "Studio visuel");
         m.put("nav.desktop", "Bureau");
         m.put("nav.widgetstudio", "Studio de widgets");
+        m.put("nav.monitors", "Écrans");
+        m.put("page.monitors.title", "Écrans");
         m.put("nav.gaming", "Mode jeu");
         m.put("nav.automation", "Automatisation");
         m.put("nav.plugins", "Extensions");
@@ -229,6 +235,8 @@ public final class I18n {
         m.put("nav.studio", "Visuelles Studio");
         m.put("nav.desktop", "Schreibtisch");
         m.put("nav.widgetstudio", "Widget-Studio");
+        m.put("nav.monitors", "Bildschirme");
+        m.put("page.monitors.title", "Bildschirme");
         m.put("nav.gaming", "Spielmodus");
         m.put("nav.automation", "Automatisierung");
         m.put("nav.plugins", "Erweiterungen");
@@ -283,6 +291,8 @@ public final class I18n {
         m.put("nav.studio", "Estudio visual");
         m.put("nav.desktop", "Escritorio");
         m.put("nav.widgetstudio", "Estudio de widgets");
+        m.put("nav.monitors", "Pantallas");
+        m.put("page.monitors.title", "Pantallas");
         m.put("nav.gaming", "Modo juego");
         m.put("nav.automation", "Automatización");
         m.put("nav.plugins", "Extensiones");
@@ -340,6 +350,8 @@ public final class I18n {
         m.put("nav.studio", "Estúdio visual");
         m.put("nav.desktop", "Área de trabalho");
         m.put("nav.widgetstudio", "Estúdio de widgets");
+        m.put("nav.monitors", "Telas");
+        m.put("page.monitors.title", "Telas");
         m.put("nav.gaming", "Modo jogo");
         m.put("nav.automation", "Automação");
         m.put("nav.profiles", "Perfis");
