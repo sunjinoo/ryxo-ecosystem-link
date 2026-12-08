@@ -79,7 +79,7 @@ public final class GamingTest {
         // ---- closing and restoring an application, and the sleep path
         GameLibrary lib3 = new GameLibrary(s);
         GamingMode mode3 = new GamingMode(s, new Notifications());
-        Process sleeper = new ProcessBuilder("sleep", "120").start();
+        Process sleeper = new ProcessBuilder("sleep", "3").start();
         Thread.sleep(400);
         GamingMode.AppInfo info = null;
         for (GamingMode.AppInfo a : mode3.closableProcesses()) {
@@ -94,7 +94,7 @@ public final class GamingTest {
             failures += check("closing records it for restore", mode3.pendingRestore().size() == 1);
             failures += check("the recorded command is the real executable",
                     mode3.pendingRestore().get(0).command.endsWith("sleep"));
-            failures += check("the recorded arguments are kept", mode3.pendingRestore().get(0).argv.contains("120"));
+            failures += check("the recorded arguments are kept", mode3.pendingRestore().get(0).argv.contains("3"));
             failures += check("the closed process is really gone", !sleeper.isAlive());
 
             List<String> restored = mode3.restoreClosed();
