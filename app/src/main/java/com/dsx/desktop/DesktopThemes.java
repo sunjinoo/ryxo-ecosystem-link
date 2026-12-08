@@ -4156,6 +4156,9 @@ public final class DesktopThemes {
     private static List<DesktopThemeSpec> all() {
         java.util.List<DesktopThemeSpec> out = new java.util.ArrayList<>(CORE);
         out.addAll(DesktopThemesDeep.ALL);
+        // The clock face is assigned from what each theme is, so the set spreads over all eight faces instead of
+        // falling back to one ring. Done here, once, so every consumer sees the same catalogue.
+        out.replaceAll(ClockOutlines::fit);
         return List.copyOf(out);
     }
 }

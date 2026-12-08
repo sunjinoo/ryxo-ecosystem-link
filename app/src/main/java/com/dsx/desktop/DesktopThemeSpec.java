@@ -168,6 +168,18 @@ public final class DesktopThemeSpec {
                 .fonts(other.displayFont, other.bodyFont).deep(deep, deepStyle));
     }
 
+    /** The same theme with another clock style and format, everything else kept: what the shape assignment needs. */
+    public DesktopThemeSpec withClock(ClockStyle style, String format) {
+        Builder b = builder(number, nameEn, nameAr)
+                .description(description).category(category).palette(background, panel, accent, accentAlt, text)
+                .clock(style, format == null ? clockFormat : format).dock(dock).layout(layout)
+                .widgets(widgets.toArray(new Widget[0]))
+                .visualizer(visualizer).motion(motion).scene(scene, sceneSeed)
+                .fonts(displayFont, bodyFont).deep(deep, deepStyle);
+        if (uiLanguage != null) b.language(uiLanguage);
+        return new DesktopThemeSpec(b);
+    }
+
     /** The same theme with a different accent, for an element that carries a colour of its own. */
     public DesktopThemeSpec withAccent(String accent) {
         Builder b = builder(number, nameEn, nameAr)

@@ -212,3 +212,33 @@ and the COLUMNS seconds sat past the right edge and were clipped.
 Honest limit: 23 of the 40 styles are still on the ring outline, distinguished
 by ticks, glow, pixel weight, date placement and colour rather than by outline.
 That is a real difference, but it is not 40 shapes.
+
+### Spec 3b — the eight faces distributed across the 300 themes: 2026-12-09 00:33
+
+The owner counted eight faces, not five, and asked for them spread across the
+300 themes so the ring is not the default. That is what `ClockOutlines` does: it
+assigns a face from what a theme is, not from its position in the list.
+
+| face | drawn by | themes |
+|---|---|---|
+| horizon arc | THIN_ATMOSPHERIC | 42 (NATURE, GLASS) |
+| square frame | GRID_STRICT | 33 (ARCHITECTURE, MINIMAL) |
+| hexagon | NATURAL_GEOMETRIC | 44 (SCI_FI, CYBERPUNK) |
+| two columns, day bar | TIMELINE_DUAL | 63 (TECHNICAL, PRODUCTIVITY) |
+| two columns, colon | BILLBOARD_VERTICAL | 41 (GAMING, ANIME) |
+| two columns, stacked | TYPO_PRECISE | 27 (OTHER, number % 3 == 0) |
+| ring, hands only | ANALOG_SERIF | 24 (OTHER, number % 3 == 1) |
+| ring, digital readout | RING_ASTRONOMICAL | 26 (OTHER, number % 3 == 2) |
+
+Ring total 50 of 300, 16%. No face below 24 themes. `ClockShapeTest` asserts
+all of it: 300 themes, every theme on the face its category calls for, all eight
+faces carried, no face under 5%, ring at or under 20%.
+
+Applied once in `DesktopThemes.all()` through `DesktopThemeSpec.withClock`, so
+the catalogue, the studio, the gallery captures and the packages all see the
+same assignment.
+
+Spread evidence: `/downloads/clock-spread.png`, sixteen real themes, two per
+face (the lightest and darkest that carry it), each drawn in its own palette.
+Looked at: no clipped text; the stacked face's rule sits close to the date at
+190px, which is tight but not overlapping.

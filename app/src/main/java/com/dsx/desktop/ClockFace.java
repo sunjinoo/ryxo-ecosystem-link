@@ -80,6 +80,14 @@ public final class ClockFace extends Canvas {
     private record Cfg(boolean analogue, boolean digital, boolean hybrid, int rings, int ticks, boolean moon,
                        double glow, boolean pixel, boolean arc, boolean dateUnder, boolean seconds) { }
 
+    /** Whether this style prints the time as digits. The five serif analogue styles are hands only. */
+    public static boolean showsDigital(DesktopThemeSpec.ClockStyle clock) {
+        return switch (clock) {
+            case ANALOG_BOTANICAL, ANALOG_WOODEN, ANALOG_SERIF, ANTIQUE_SERIF, TRADITIONAL_BOLD -> false;
+            default -> true;
+        };
+    }
+
     private Cfg cfg() {
         return switch (spec.clock) {
             case RING_ASTRONOMICAL, IMPERIAL_RING, SIGNATURE_RING ->
