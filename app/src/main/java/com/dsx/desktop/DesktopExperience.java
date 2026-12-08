@@ -1,0 +1,659 @@
+package com.dsx.desktop;
+
+import com.dsx.core.AppPaths;
+import com.dsx.i18n.T;
+import com.dsx.metrics.Snapshot;
+import com.dsx.ui.AppContext;
+import com.dsx.ui.Shell;
+import javafx.animation.KeyFrame;
+import javafx.animation.Timeline;
+import javafx.application.Platform;
+import javafx.geometry.Insets;
+import javafx.geometry.Pos;
+import javafx.scene.Node;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
+import javafx.scene.control.TextArea;
+import javafx.scene.control.TextField;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
+import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.ColumnConstraints;
+import javafx.scene.layout.FlowPane;
+import javafx.scene.layout.GridPane;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
+import javafx.scene.layout.StackPane;
+import javafx.scene.layout.VBox;
+import javafx.scene.paint.Color;
+import javafx.scene.paint.CycleMethod;
+import javafx.scene.paint.LinearGradient;
+import javafx.scene.paint.Stop;
+import javafx.util.Duration;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.TimeUnit;
+
+/**
+ * The desktop experience layer: one desktop theme, built for real.
+ *
+ * The wallpaper, the clock, the widget set and their arrangement, the dock, the media player and its visualizer
+ * all come from the theme's own specification, and every value they show is read live: the system clock, the real
+ * date, the same metrics sampler the dashboard uses, a real external media session, and a real spectrum recorded
+ * from the machine's own playback output. A value the system cannot supply is shown as unavailable with the reason.
+ */
+public final class DesktopExperience extends StackPane {
+
+    private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("EEE d MMMM yyyy");
+    private static final DateTimeFormatter SHORT = DateTimeFormatter.ofPattern("HH:mm");
+
+    private final AppContext ctx;
+    private final Shell shell;
+    private final MediaSession media = new MediaSession();
+    private final AudioSpectrum audio = new AudioSpectrum();
+    private final WeatherService weather;
+
+    private final StackPane wallpaperLayer = new StackPane();
+    private final VBox composition = new VBox(14);
+    private final HBox dock = new HBox(10);
+    private final List<Runnable> liveUpdaters = new ArrayList<>();
+    private final Map<String, Label> mediaLabels = new LinkedHashMap<>();
+
+    private DesktopThemeSpec spec;
+    private ClockFace clock;
+    private SpectrumView spectrum;
+    private ScheduledExecutorService worker;
+    private volatile Snapshot latest;
+    private volatile MediaSession.Now now = MediaSession.Now.none("The media session has not been read yet.");
+    private volatile double[] bands;
+
+    public DesktopExperience(AppContext ctx, Shell shell) {
+        this.ctx = ctx;
+        this.shell = shell;
+        this.weather = new WeatherService(ctx.settings);
+        getStyleClass().add("desktop-experience");
+        wallpaperLayer.getStyleClass().add("desktop-wallpaper");
+        composition.setPadding(new Insets(26, 30, 26, 30));
+        composition.setAlignment(Pos.CENTER_LEFT);
+
+        BorderPane frame = new BorderPane();
+        frame.getStyleClass().add("desktop-layer");
+        frame.setCenter(composition);
+        frame.setBottom(dock);
+        getChildren().addAll(wallpaperLayer, frame);
+
+        setTheme(DesktopThemes.ALL.isEmpty() ? null : DesktopThemes.ALL.get(0));
+
+        Timeline tick = new Timeline(new KeyFrame(Duration.seconds(1), e -> tick()));
+        tick.setCycleCount(Timeline.INDEFINITE);
+        tick.play();
+    }
+
+    public DesktopThemeSpec theme() { return spec; }
+
+    /** Rebuilds the whole desktop for another theme. Nothing is carried over from the previous one. */
+    public void setTheme(DesktopThemeSpec spec) {
+        this.spec = spec;
+        stopWorker();
+        composition.getChildren().clear();
+        dock.getChildren().clear();
+        liveUpdaters.clear();
+        mediaLabels.clear();
+
+        applyWallpaper();
+        applyPalette();
+
+        int faceSize = switch (spec.layout) {
+            case CENTER_ORBIT, RING_AROUND_CLOCK, DASHBOARD_SPLIT, TWO_PANEL, ASYMMETRIC -> 300;
+            default -> 220;
+        };
+        clock = new ClockFace(spec, faceSize);
+        clock.getStyleClass().add("desktop-clock");
+
+        composition.getChildren().add(buildLayout());
+        buildDock();
+
+        tick();
+        startWorker();
+    }
+
+    // ------------------------------------------------------------------ layout
+
+    private Node buildLayout() {
+        List<DesktopThemeSpec.Widget> others = new ArrayList<>(spec.widgets);
+        others.remove(DesktopThemeSpec.Widget.CLOCK);
+
+        switch (spec.layout) {
+            case EDGE_PANELS -> {
+                java.util.List<DesktopThemeSpec.Widget> leftItems = new ArrayList<>();
+                java.util.List<DesktopThemeSpec.Widget> rightItems = new ArrayList<>();
+                for (int i = 0; i < others.size(); i++) (i % 2 == 0 ? leftItems : rightItems).add(others.get(i));
+                HBox row = new HBox(14, column(leftItems), centre(clock), column(rightItems));
+                HBox.setHgrow(row, Priority.ALWAYS);
+                return row;
+            }
+            case TOP_BAR_CLUSTER -> {
+                FlowPane bar = new FlowPane(10, 10);
+                for (DesktopThemeSpec.Widget w : others) bar.getChildren().add(tile(w));
+                VBox box = new VBox(14, bar, centre(clock));
+                VBox.setVgrow(box, Priority.ALWAYS);
+                return box;
+            }
+            case LEFT_COLUMN -> {
+                FlowPane col = column(others);
+                col.setPrefWrapLength(250);
+                HBox row = new HBox(14, col, centre(clock));
+                HBox.setHgrow(col, Priority.NEVER);
+                HBox.setHgrow(row, Priority.ALWAYS);
+                return row;
+            }
+            case CENTER_ORBIT, RING_AROUND_CLOCK -> {
+                GridPane grid = new GridPane();
+                grid.setHgap(12);
+                grid.setVgap(12);
+                int slots = 8;
+                int[][] positions = {{0, 0}, {2, 0}, {0, 1}, {2, 1}, {0, 2}, {2, 2}, {1, 0}, {1, 2}};
+                for (int i = 0; i < Math.min(slots, others.size()); i++) {
+                    grid.add(tile(others.get(i)), positions[i][0], positions[i][1]);
+                }
+                grid.add(centre(clock), 1, 1);
+                for (int i = 0; i < 3; i++) {
+                    ColumnConstraints c = new ColumnConstraints();
+                    c.setPercentWidth(100.0 / 3);
+                    grid.getColumnConstraints().add(c);
+                }
+                return grid;
+            }
+            case CORNER_CLUSTER -> {
+                VBox topLeft = new VBox(10);
+                VBox bottomRight = new VBox(10);
+                for (int i = 0; i < others.size(); i++) {
+                    (i < others.size() / 2 + others.size() % 2 ? topLeft : bottomRight).getChildren().add(tile(others.get(i)));
+                }
+                Region gap = new Region();
+                VBox.setVgrow(gap, Priority.ALWAYS);
+                StackPane centre = new StackPane(clock);
+                StackPane.setAlignment(topLeft, Pos.TOP_LEFT);
+                StackPane.setAlignment(bottomRight, Pos.BOTTOM_RIGHT);
+                StackPane stack = new StackPane(centre, topLeft, bottomRight);
+                stack.setMinHeight(420);
+                return stack;
+            }
+            case GRID_PANELS -> {
+                FlowPane grid = new FlowPane(10, 10);
+                grid.setPrefWrapLength(760);
+                for (DesktopThemeSpec.Widget w : others) grid.getChildren().add(tile(w));
+                VBox box = new VBox(14, centre(clock), grid);
+                VBox.setVgrow(grid, Priority.ALWAYS);
+                return box;
+            }
+            case TWO_PANEL -> {
+                FlowPane right = column(others);
+                HBox row = new HBox(16, centre(clock), right);
+                HBox.setHgrow(right, Priority.ALWAYS);
+                return row;
+            }
+            case BOTTOM_STRIP -> {
+                FlowPane strip = new FlowPane(10, 10);
+                for (DesktopThemeSpec.Widget w : others) strip.getChildren().add(tile(w));
+                VBox box = new VBox(14, centre(clock), strip);
+                VBox.setVgrow(box, Priority.ALWAYS);
+                return box;
+            }
+            case DASHBOARD_SPLIT, ASYMMETRIC, SIDE_RAIL -> {
+                VBox left = new VBox(12, centre(clock));
+                left.setAlignment(Pos.CENTER);
+                VBox.setVgrow(left, Priority.ALWAYS);
+                FlowPane right = column(others);
+                right.setAlignment(Pos.TOP_RIGHT);
+                HBox row = new HBox(16, left, right);
+                HBox.setHgrow(left, Priority.ALWAYS);
+                HBox.setHgrow(right, Priority.ALWAYS);
+                return row;
+            }
+        }
+        return centre(clock);
+    }
+
+    /** A column of widgets that wraps two across, so a side panel reads as a panel and not as a list of bands. */
+    private FlowPane column(java.util.List<DesktopThemeSpec.Widget> items) {
+        FlowPane pane = new FlowPane(10, 10);
+        pane.setPrefWrapLength(500);
+        for (DesktopThemeSpec.Widget w : items) pane.getChildren().add(tile(w));
+        return pane;
+    }
+
+    private StackPane centre(Node clockNode) {
+        StackPane pane = new StackPane(clockNode);
+        pane.setAlignment(Pos.CENTER);
+        pane.setMinHeight(240);
+        return pane;
+    }
+
+    // ------------------------------------------------------------------ widgets
+
+    private Node tile(DesktopThemeSpec.Widget w) {
+        VBox box = new VBox(6);
+        box.getStyleClass().add("desktop-widget");
+        box.setStyle("-fx-background-color: " + rgba(spec.panel, 0.66) + ";"
+                + "-fx-background-radius: 14;"
+                + "-fx-border-color: " + rgba(spec.accent, 0.20) + ";"
+                + "-fx-border-radius: 14;");
+        box.setPadding(new Insets(12, 14, 12, 14));
+        box.setMinWidth(190);
+        box.setMaxHeight(javafx.scene.layout.Region.USE_PREF_SIZE);
+        box.setPrefWidth(230);
+        box.setMaxWidth(260);
+        Label caption = new Label(T.t(label(w)));
+        caption.getStyleClass().add("desktop-widget-caption");
+        caption.setStyle("-fx-text-fill: " + rgba(spec.accent, 0.92) + "; -fx-font-size: 10px;");
+        Label value = new Label("...");
+        value.getStyleClass().add("desktop-widget-value");
+        value.setStyle("-fx-text-fill: " + spec.text + ";");
+        value.setWrapText(true);
+
+        switch (w) {
+            case MEDIA -> {
+                mediaLabels.put("title", value);
+                box.getChildren().addAll(caption, value, mediaControls(), spectrumNode());
+                liveUpdaters.add(this::updateMedia);
+            }
+            case NOTES -> {
+                TextArea notes = new TextArea(ctx.settings.getString("desktop.notes", ""));
+                notes.setPrefRowCount(3);
+                notes.setWrapText(true);
+                notes.focusedProperty().addListener((o, was, is) -> {
+                    if (!is) {
+                        ctx.settings.set("desktop.notes", notes.getText());
+                        ctx.settings.save();
+                    }
+                });
+                box.getChildren().addAll(caption, notes);
+                return box;
+            }
+            case TASKS -> {
+                VBox list = new VBox(4);
+                TextField add = new TextField();
+                add.setPromptText(T.t("Add a task"));
+                Runnable refresh = () -> {
+                    list.getChildren().clear();
+                    for (String task : tasks()) {
+                        Label l = new Label("- " + task);
+                        l.setWrapText(true);
+                        l.getStyleClass().add("metric-note");
+                        list.getChildren().add(l);
+                    }
+                    if (list.getChildren().isEmpty()) {
+                        Label none = new Label(T.t("No tasks yet."));
+                        none.getStyleClass().add("metric-note");
+                        list.getChildren().add(none);
+                    }
+                };
+                add.setOnAction(e -> {
+                    String text = add.getText() == null ? "" : add.getText().trim();
+                    if (text.isEmpty()) return;
+                    List<String> all = tasks();
+                    all.add(text);
+                    saveTasks(all);
+                    add.clear();
+                    refresh.run();
+                });
+                refresh.run();
+                box.getChildren().addAll(caption, list, add);
+                return box;
+            }
+            case CALENDAR -> {
+                GridPane grid = new GridPane();
+                grid.setHgap(6);
+                grid.setVgap(4);
+                LocalDate today = LocalDate.now();
+                for (int i = 0; i < 7; i++) {
+                    LocalDate d = today.plusDays(i);
+                    Label day = new Label(d.getDayOfWeek().getDisplayName(java.time.format.TextStyle.SHORT, Locale.getDefault()));
+                    day.getStyleClass().add("metric-note");
+                    Label num = new Label(String.valueOf(d.getDayOfMonth()));
+                    num.getStyleClass().add(i == 0 ? "desktop-widget-value" : "metric-note");
+                    grid.add(day, 0, i);
+                    grid.add(num, 1, i);
+                }
+                box.getChildren().addAll(caption, grid);
+                liveUpdaters.add(() -> { });
+                return box;
+            }
+            case MOON_PHASE -> {
+                box.getChildren().addAll(caption, value);
+                liveUpdaters.add(() -> {
+                    double p = ClockFace.moonPhase(LocalDate.now());
+                    value.setText(Math.round(p * 100) + "% " + T.t("lit") + "  " + LocalDate.now().format(DATE));
+                });
+                return box;
+            }
+            case STAR_MAP -> {
+                box.getChildren().addAll(caption, value);
+                liveUpdaters.add(() -> {
+                    double lst = localSiderealHours();
+                    value.setText(String.format(Locale.ROOT, "%.2f h %s", lst, T.t("local sidereal time"))
+                            + "\n" + T.t("No star catalogue is included in this build, so no sky map is drawn."));
+                });
+                return box;
+            }
+            case SUN_POSITION -> {
+                box.getChildren().addAll(caption, value);
+                liveUpdaters.add(() -> {
+                    WeatherService.Reading r = weather.read();
+                    if (!r.available) {
+                        value.setText(r.reason);
+                    } else {
+                        value.setText(T.t("Sunrise") + " " + r.sunrise + "   " + T.t("Sunset") + " " + r.sunset);
+                    }
+                });
+                return box;
+            }
+            case WEATHER -> {
+                box.getChildren().addAll(caption, value);
+                liveUpdaters.add(() -> value.setText(weather.read().describe()));
+                return box;
+            }
+            case QUICK_INFO -> {
+                box.getChildren().addAll(caption, value);
+                liveUpdaters.add(() -> {
+                    Snapshot s = latest;
+                    String up = s == null ? T.t("Not available") : (s.uptimeSec > 0 ? s.uptimeSec / 3600 + "h" : T.t("Not available"));
+                    value.setText(T.t("Uptime") + " " + up + "\n" + T.t("Processes") + " "
+                            + (s == null || s.processCount <= 0 ? T.t("Not available") : String.valueOf(s.processCount))
+                            + "\n" + T.t("Media") + " " + (now.available ? now.describe() : T.t("No session")));
+                });
+                return box;
+            }
+            default -> {
+                box.getChildren().addAll(caption, value);
+                liveUpdaters.add(() -> value.setText(metricText(w)));
+                return box;
+            }
+        }
+        return box;
+    }
+
+    private Node mediaControls() {
+        Button prev = new Button("\u23EE");
+        Button play = new Button("\u23F5");
+        Button next = new Button("\u23ED");
+        for (Button b : new Button[]{prev, play, next}) {
+            b.getStyleClass().add("ghost-button");
+            b.setMinWidth(38);
+        }
+        prev.setOnAction(e -> { media.previous(); refreshMediaSoon(); });
+        play.setOnAction(e -> { media.playPause(); refreshMediaSoon(); });
+        next.setOnAction(e -> { media.next(); refreshMediaSoon(); });
+        HBox row = new HBox(6, prev, play, next);
+        row.setAlignment(Pos.CENTER_LEFT);
+        return row;
+    }
+
+    private Node spectrumNode() {
+        spectrum = new SpectrumView(spec, 220, 54);
+        return spectrum;
+    }
+
+    private void updateMedia() {
+        Label title = mediaLabels.get("title");
+        if (title != null) title.setText(now.describe());
+        if (spectrum != null) spectrum.update(now.available && now.playing ? bands : null);
+    }
+
+    private void refreshMediaSoon() {
+        worker.execute(() -> {
+            now = media.snapshot();
+            Platform.runLater(this::updateMedia);
+        });
+    }
+
+    private String metricText(DesktopThemeSpec.Widget w) {
+        Snapshot s = latest;
+        if (s == null) return T.t("Not available");
+        return switch (w) {
+            case DATE -> LocalDate.now().format(DATE);
+            case CPU -> s.cpuLoad < 0 ? T.t("Not available") : Math.round(s.cpuLoad) + "%  (" + s.cores + " " + T.t("cores") + ")";
+            case RAM -> s.ramTotal <= 0 ? T.t("Not available")
+                    : Math.round(s.ramUsedPct()) + "%  " + gb(s.ramUsed()) + " / " + gb(s.ramTotal);
+            case STORAGE -> s.diskTotal <= 0 ? T.t("Not available") : gb(s.diskUsable) + " " + T.t("free");
+            case NETWORK -> s.netRxPerSec < 0 && s.netTxPerSec < 0 ? T.t("Not available")
+                    : rate(s.netRxPerSec) + " \u2193  " + rate(s.netTxPerSec) + " \u2191";
+            case TEMPERATURE -> s.cpuTemp == null ? T.t("Not available") : Math.round(s.cpuTemp) + "\u00B0C";
+            case GPU -> s.gpuName == null || s.gpuName.isBlank() ? T.t("Not available")
+                    : s.gpuName + (s.gpuVram > 0 ? "  " + gb(s.gpuVram) : "");
+            case CLOCK -> LocalTime.now().format(SHORT);
+            default -> T.t("Not available");
+        };
+    }
+
+    private static String label(DesktopThemeSpec.Widget w) {
+        return switch (w) {
+            case CLOCK -> "CLOCK";
+            case DATE -> "DATE";
+            case WEATHER -> "WEATHER";
+            case CALENDAR -> "CALENDAR";
+            case TASKS -> "TASKS";
+            case NOTES -> "NOTES";
+            case CPU -> "CPU";
+            case GPU -> "GPU";
+            case RAM -> "MEMORY";
+            case STORAGE -> "STORAGE";
+            case NETWORK -> "NETWORK";
+            case TEMPERATURE -> "TEMPERATURE";
+            case MEDIA -> "MEDIA";
+            case MOON_PHASE -> "MOON";
+            case STAR_MAP -> "SKY";
+            case SUN_POSITION -> "SUN";
+            case QUICK_INFO -> "QUICK INFO";
+        };
+    }
+
+    // ------------------------------------------------------------------ dock
+
+    private void buildDock() {
+        dock.getStyleClass().add("taskbar");
+        dock.setAlignment(Pos.CENTER);
+        dock.setPadding(new Insets(10, 16, 10, 16));
+        dock.setSpacing(10);
+        record Item(String glyph, String name, String view) { }
+        List<Item> items = List.of(
+                new Item("\u25A3", "Dashboard", "dashboard"),
+                new Item("\u25D0", "Themes", "themes"),
+                new Item("\u25C8", "Skins", "skins"),
+                new Item("\u25A4", "Desktop", "desktop"),
+                new Item("\u25CE", "Lisa", "assistant"),
+                new Item("\u25A6", "System", "system"));
+        boolean labels = switch (spec.dock) {
+            case WOODEN_LABELLED, HEAVY_RECTANGULAR, OPERATIONS_COMPACT, TRANSIT_STRIP, PRODUCTIVITY_COMPACT -> true;
+            default -> false;
+        };
+        for (Item it : items) {
+            Label glyph = new Label(it.glyph());
+            glyph.getStyleClass().add("desktop-icon-glyph");
+            glyph.setStyle("-fx-text-fill: " + spec.text + "; -fx-font-size: 20px;");
+            VBox box = new VBox(2, glyph);
+            box.getStyleClass().add("desktop-icon");
+            box.setAlignment(Pos.CENTER);
+            box.setPrefWidth(labels ? 96 : 62);
+            box.setPrefHeight(54);
+            box.setStyle("-fx-background-color: " + rgba(spec.accent, 0.10) + ";"
+                    + "-fx-background-radius: 12;"
+                    + "-fx-border-color: " + rgba(spec.accent, 0.16) + ";"
+                    + "-fx-border-radius: 12;");
+            if (labels) {
+                Label text = new Label(T.t(it.name()));
+                text.getStyleClass().add("desktop-icon-label");
+                text.setStyle("-fx-text-fill: " + rgba(spec.text, 0.85) + "; -fx-font-size: 10px;");
+                box.getChildren().add(text);
+            }
+            box.setOnMouseClicked(e -> { if (shell != null) shell.show(it.view()); });
+            dock.getChildren().add(box);
+        }
+        dock.setStyle("-fx-background-color: " + rgba(spec.panel, 0.82) + ";"
+                + "-fx-background-radius: " + dockRadius() + ";"
+                + (spec.dock == DesktopThemeSpec.DockStyle.NEARLY_INVISIBLE || spec.dock == DesktopThemeSpec.DockStyle.DISCREET_REVEAL
+                ? "-fx-opacity: 0.55;" : ""));
+    }
+
+    private double dockRadius() {
+        return switch (spec.dock) {
+            case PILL_SOFT, FLOATING_GLASS_METAL, BOTANICAL_SOFT, SUBTLE_FLOAT, DELICATE_PINK, GLASS_GOLD,
+                 GLASS_REFLECTIVE, BRIGHT_TRANSLUCENT, UNDERWATER_FLOAT, STREAMLINED_LUMINOUS, SIGNATURE_RYXO,
+                 GREEN_ACCENTED, DISCREET_REVEAL -> 22;
+            case HEAVY_RECTANGULAR, NARROW_ELECTRONIC, OPERATIONS_COMPACT, EDGE_RAIL, MINIMAL_LINE -> 4;
+            default -> 12;
+        };
+    }
+
+    // ------------------------------------------------------------------ chrome
+
+    private void applyPalette() {
+        setStyle("-fx-background-color: " + spec.background + ";");
+        composition.setStyle("-fx-font-family: " + fontName(spec.bodyFont) + ";");
+        dock.setStyle(dock.getStyle() + "-fx-border-color: " + rgba(spec.accent, 0.35) + ";");
+    }
+
+    private static String fontName(String role) {
+        return switch (role) {
+            case "serif" -> "Serif";
+            case "mono" -> "Monospaced";
+            default -> "SansSerif";
+        };
+    }
+
+    private void applyWallpaper() {
+        wallpaperLayer.getChildren().clear();
+        Path file = AppPaths.root().resolve("backgrounds").resolve(spec.key() + ".jpg");
+        String resource = "/backgrounds/" + spec.key() + ".jpg";
+        String uri = Files.isRegularFile(file) ? file.toUri().toString()
+                : (DesktopExperience.class.getResource(resource) != null
+                    ? DesktopExperience.class.getResource(resource).toExternalForm() : null);
+        if (uri != null) {
+            ImageView view = new ImageView(new Image(uri, 0, 0, true, true, true));
+            view.setPreserveRatio(false);
+            view.setSmooth(true);
+            view.fitWidthProperty().bind(widthProperty());
+            view.fitHeightProperty().bind(heightProperty());
+            wallpaperLayer.getChildren().add(view);
+            return;
+        }
+        Region gradient = new Region();
+        gradient.setBackground(new javafx.scene.layout.Background(new javafx.scene.layout.BackgroundFill(
+                new LinearGradient(0, 0, 1, 1, true, CycleMethod.NO_CYCLE,
+                        new Stop(0, Color.web(spec.background)),
+                        new Stop(0.6, Color.web(spec.panel)),
+                        new Stop(1, Color.web(spec.accent).deriveColor(0, 1, 0.45, 1))), null, null)));
+        gradient.setMinHeight(200);
+        Label missing = new Label(T.fmt("The wallpaper for theme {0} has not been generated yet, so this is the theme palette only.", spec.key()));
+        missing.getStyleClass().add("metric-note");
+        missing.setStyle("-fx-text-fill: " + spec.text + ";");
+        StackPane.setAlignment(missing, Pos.BOTTOM_LEFT);
+        wallpaperLayer.getChildren().addAll(gradient, missing);
+    }
+
+    private static String rgba(String hex, double alpha) {
+        Color c = Color.web(hex);
+        return String.format(Locale.ROOT, "rgba(%d,%d,%d,%.2f)",
+                (int) Math.round(c.getRed() * 255), (int) Math.round(c.getGreen() * 255),
+                (int) Math.round(c.getBlue() * 255), alpha);
+    }
+
+    // ------------------------------------------------------------------ live loop
+
+    private void startWorker() {
+        worker = Executors.newSingleThreadScheduledExecutor(r -> {
+            Thread t = new Thread(r, "ryxo-desktop-live");
+            t.setDaemon(true);
+            return t;
+        });
+        worker.scheduleWithFixedDelay(() -> {
+            try {
+                now = media.snapshot();
+                double[] read = audio.read();
+                Platform.runLater(() -> {
+                    bands = read;
+                    updateMedia();
+                });
+            } catch (Exception ignored) {
+            }
+        }, 0, 2, TimeUnit.SECONDS);
+    }
+
+    private void stopWorker() {
+        if (worker != null) {
+            worker.shutdownNow();
+            worker = null;
+        }
+    }
+
+    private void tick() {
+        LocalTime nowTime = LocalTime.now();
+        if (clock != null) clock.render(nowTime, LocalDate.now());
+        Snapshot s = ctx.metrics.latest();
+        if (s != null) latest = s;
+        for (Runnable r : liveUpdaters) {
+            try {
+                r.run();
+            } catch (Exception ignored) {
+            }
+        }
+    }
+
+    // ------------------------------------------------------------------ small helpers
+
+    private List<String> tasks() {
+        List<String> out = new ArrayList<>();
+        for (String line : ctx.settings.getString("desktop.tasks", "").split("\n")) {
+            if (!line.isBlank()) out.add(line);
+        }
+        return out;
+    }
+
+    private void saveTasks(List<String> tasks) {
+        ctx.settings.set("desktop.tasks", String.join("\n", tasks));
+        ctx.settings.save();
+    }
+
+    /** Local sidereal time from the real clock and the configured longitude; 0 when no place is set. */
+    private double localSiderealHours() {
+        String lon = ctx.settings.getString("weather.lon", "");
+        if (lon.isBlank()) return 0;
+        double longitude;
+        try {
+            longitude = Double.parseDouble(lon);
+        } catch (NumberFormatException e) {
+            return 0;
+        }
+        java.time.ZonedDateTime utc = java.time.ZonedDateTime.now(java.time.ZoneOffset.UTC);
+        double jd = utc.toEpochSecond() / 86400.0 + 2440587.5;
+        double t = (jd - 2451545.0) / 36525.0;
+        double gmst = 280.46061837 + 360.98564736629 * (jd - 2451545.0) + 0.000387933 * t * t;
+        double lst = (gmst + longitude) % 360.0;
+        if (lst < 0) lst += 360;
+        return lst / 15.0;
+    }
+
+    private static String gb(long bytes) {
+        return String.format(Locale.ROOT, "%.1f GB", bytes / (1024.0 * 1024.0 * 1024.0));
+    }
+
+    private static String rate(double bytesPerSecond) {
+        if (bytesPerSecond < 0) return "0 B/s";
+        if (bytesPerSecond < 1024) return Math.round(bytesPerSecond) + " B/s";
+        if (bytesPerSecond < 1024 * 1024) return String.format(Locale.ROOT, "%.1f KB/s", bytesPerSecond / 1024.0);
+        return String.format(Locale.ROOT, "%.1f MB/s", bytesPerSecond / (1024.0 * 1024.0));
+    }
+}

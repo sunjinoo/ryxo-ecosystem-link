@@ -1,0 +1,661 @@
+#!/usr/bin/env python3
+"""Build-time wallpaper generator for the RYXO desktop themes.
+
+Every background is drawn here from the theme's own palette and its own scene recipe. No photographs, no AI
+images, no reused asset: each theme's scene function composes the picture from primitives, and the seed varies
+the structure (building heights, node placement, ring counts, star density) so two themes that share a recipe are
+still different pictures rather than one picture in two tints.
+
+    python3 tools/gen-desktop-wallpapers.py [--only 01,02] [--size 2560x1440]
+"""
+import math
+import os
+import random
+import sys
+
+from PIL import Image, ImageDraw, ImageFilter
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+OUT = os.path.join(ROOT, "app", "resources", "backgrounds")
+
+
+def hex2rgb(h):
+    h = h.lstrip("#")
+    return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
+
+
+def mix(a, b, t):
+    return tuple(int(round(a[i] + (b[i] - a[i]) * t)) for i in range(3))
+
+
+def shade(c, f):
+    return tuple(max(0, min(255, int(c[i] * f))) for i in range(3))
+
+
+def vertical_gradient(size, top, bottom):
+    w, h = size
+    img = Image.new("RGB", (1, h))
+    d = ImageDraw.Draw(img)
+    for y in range(h):
+        d.point((0, y), mix(top, bottom, y / max(1, h - 1)))
+    return img.resize((w, h), Image.BILINEAR)
+
+
+def radial_glow(size, center, radius, color, strength=1.0):
+    w, h = size
+    layer = Image.new("RGB", (w, h), (0, 0, 0))
+    d = ImageDraw.Draw(layer)
+    steps = 28
+    for i in range(steps, 0, -1):
+        r = radius * i / steps
+        f = strength * (1 - i / steps) ** 2
+        c = tuple(int(color[k] * f) for k in range(3))
+        d.ellipse([center[0] - r, center[1] - r, center[0] + r, center[1] + r], fill=c)
+    return layer.filter(ImageFilter.GaussianBlur(radius * 0.16))
+
+
+def add(base, layer):
+    return Image.blend(base, Image.blend(base, layer, 0.0), 0.0) if False else Image.eval(
+        Image.merge("RGB", [
+            Image.blend(base.split()[i], layer.split()[i], 0.0) for i in range(3)]), lambda v: v)
+
+
+def screen(base, layer):
+    """Additive-ish combination that keeps highlights from clipping to white."""
+    b = base.split()
+    l = layer.split()
+    out = []
+    for i in range(3):
+        out.append(Image.eval(Image.merge("L", [b[i]]), lambda v: v))
+    import PIL.ImageChops as chops
+    inv = Image.eval(layer, lambda v: 255 - v)
+    return chops.multiply(base, inv).point(lambda v: v) if False else chops.add(
+        chops.multiply(base, Image.eval(layer, lambda v: 255 - v).point(lambda v: v)), layer)
+
+
+def blend_lighter(base, layer):
+    import PIL.ImageChops as chops
+    return chops.add(base, layer)
+
+
+def vignette(img, strength=0.55):
+    w, h = img.size
+    mask = Image.new("L", (w, h), 0)
+    d = ImageDraw.Draw(mask)
+    d.ellipse([-w * 0.25, -h * 0.35, w * 1.25, h * 1.35], fill=255)
+    mask = mask.filter(ImageFilter.GaussianBlur(min(w, h) * 0.08))
+    dark = Image.new("RGB", (w, h), (0, 0, 0))
+    return Image.composite(img, Image.blend(img, dark, strength), mask)
+
+
+# ---------------------------------------------------------------------------- scenes
+
+def scene_city_skyline(size, p, rnd):
+    """Layered skyline with sparse lit windows, atmospheric haze and a glow at the horizon."""
+    w, h = size
+    bg, panel, accent, alt, text = p
+    img = vertical_gradient(size, shade(bg, 0.45), mix(bg, accent, 0.22))
+    img = blend_lighter(img, radial_glow(size, (int(w * 0.62), int(h * 0.60)), int(w * 0.55), accent, 0.30))
+    d = ImageDraw.Draw(img)
+    for i in range(int(500 * (0.5 + rnd.random()))):
+        x, y = rnd.randint(0, w), rnd.randint(0, int(h * 0.62))
+        r = rnd.choice([1, 1, 2])
+        d.ellipse([x, y, x + r, y + r], fill=mix(text, accent, rnd.random() * 0.4))
+
+    layers = 4
+    for layer in range(layers):
+        depth = layer / (layers - 1.0)          # 0 far, 1 near
+        body = mix(mix(bg, panel, 0.35 + 0.45 * depth), bg, 0.55 * (1 - depth))
+        haze = mix(bg, accent, 0.20 * (1 - depth))
+        base_y = int(h * (0.58 + 0.10 * depth))
+        x = -60
+        while x < w + 60:
+            bw = int(w * rnd.uniform(0.045, 0.10) * (0.75 + 0.45 * depth))
+            bh = int(h * rnd.uniform(0.14, 0.40) * (0.45 + 0.75 * depth))
+            top = base_y - bh
+            d.rectangle([x, top, x + bw, h], fill=mix(body, haze, 0.35))
+            if rnd.random() < 0.4:
+                sw = int(bw * rnd.uniform(0.25, 0.5))
+                d.rectangle([x + (bw - sw) // 2, top - int(bh * 0.14), x + (bw + sw) // 2, top],
+                            fill=mix(body, haze, 0.45))
+            win = mix(accent, alt, rnd.random() * 0.5)
+            density = 0.10 + 0.06 * depth
+            for wy in range(top + 14, min(h, top + int(bh * 0.92)), 16):
+                for wx in range(x + 7, x + bw - 6, 12):
+                    if rnd.random() < density:
+                        d.rectangle([wx, wy, wx + 3, wy + 6],
+                                    fill=shade(mix(win, haze, 0.45), rnd.uniform(0.55, 1.05)))
+            x += bw + int(w * rnd.uniform(0.003, 0.012))
+
+    haze_band = Image.new("RGB", size, (0, 0, 0))
+    hd = ImageDraw.Draw(haze_band)
+    for i in range(40):
+        y = int(h * (0.52 + i * 0.004))
+        hd.line([0, y, w, y], fill=shade(mix(bg, accent, 0.35), 0.06 + 0.004 * i))
+    img = blend_lighter(img, haze_band.filter(ImageFilter.GaussianBlur(h * 0.01)))
+    return vignette(img, 0.55)
+
+
+def scene_city_neon_dense(size, p, rnd):
+    """Dense signage wall: stacked lit panels with vertical and horizontal signs."""
+    w, h = size
+    bg, panel, accent, alt, text = p
+    img = vertical_gradient(size, shade(bg, 0.8), shade(panel, 0.9))
+    d = ImageDraw.Draw(img)
+    for i in range(70):
+        x = rnd.randint(0, w)
+        y = rnd.randint(0, h)
+        bw = rnd.randint(int(w * 0.02), int(w * 0.09))
+        bh = rnd.randint(int(h * 0.02), int(h * 0.16))
+        col = mix(accent, alt, rnd.random())
+        d.rectangle([x, y, x + bw, y + bh], outline=shade(col, 0.7), width=2)
+        for k in range(rnd.randint(2, 6)):
+            yy = y + 8 + k * (bh // 7)
+            d.line([x + 6, yy, x + bw - 6, yy], fill=shade(col, rnd.uniform(0.4, 1.0)), width=2)
+    for i in range(18):
+        x = rnd.randint(0, w)
+        y = rnd.randint(0, int(h * 0.6))
+        bw = rnd.randint(int(w * 0.012), int(w * 0.03))
+        bh = rnd.randint(int(h * 0.12), int(h * 0.4))
+        col = mix(accent, alt, rnd.random())
+        d.rectangle([x, y, x + bw, y + bh], fill=shade(col, 0.35), outline=col, width=3)
+        for k in range(6):
+            yy = y + 14 + k * (bh // 7)
+            d.line([x + 5, yy, x + bw - 5, yy], fill=col, width=3)
+    glow = radial_glow(size, (int(w * 0.3), int(h * 0.45)), int(w * 0.4), accent, 0.35)
+    img = blend_lighter(img, glow)
+    glow2 = radial_glow(size, (int(w * 0.78), int(h * 0.35)), int(w * 0.35), alt, 0.3)
+    img = blend_lighter(img, glow2)
+    return vignette(img, 0.6)
+
+
+def scene_city_rain_reflect(size, p, rnd):
+    """Wet street: buildings above, their light smeared into reflections below."""
+    w, h = size
+    bg, panel, accent, alt, text = p
+    horizon = int(h * 0.52)
+    img = vertical_gradient(size, shade(bg, 0.7), shade(panel, 0.8))
+    d = ImageDraw.Draw(img)
+    x = -30
+    while x < w + 30:
+        bw = int(w * rnd.uniform(0.04, 0.10))
+        bh = int(h * rnd.uniform(0.12, 0.42))
+        col = mix(panel, bg, rnd.random() * 0.5)
+        d.rectangle([x, horizon - bh, x + bw, horizon], fill=col)
+        for wy in range(horizon - bh + 10, horizon - 6, 14):
+            for wx in range(x + 6, x + bw - 6, 12):
+                if rnd.random() < 0.4:
+                    d.rectangle([wx, wy, wx + 5, wy + 7],
+                                fill=mix(accent, alt, rnd.random()))
+        x += bw + rnd.randint(3, 14)
+    top = img.crop((0, 0, w, horizon))
+    mirror = top.transpose(Image.FLIP_TOP_BOTTOM)
+    mirror = mirror.filter(ImageFilter.GaussianBlur(w * 0.006))
+    street = Image.new("RGB", (w, h - horizon), shade(panel, 0.6))
+    street.paste(Image.blend(street, mirror.resize((w, h - horizon)), 0.55), (0, 0))
+    img.paste(street, (0, horizon))
+    d = ImageDraw.Draw(img)
+    for i in range(int(w * 0.5)):
+        x = rnd.randint(0, w)
+        y = rnd.randint(0, h)
+        ln = rnd.randint(10, 40)
+        d.line([x, y, x + 2, y + ln], fill=mix(text, accent, 0.4), width=1)
+    glow = radial_glow(size, (int(w * 0.5), horizon), int(w * 0.6), accent, 0.25)
+    img = blend_lighter(img, glow)
+    return vignette(img, 0.5)
+
+
+def scene_city_alley(size, p, rnd):
+    """One-point perspective alley with neon signs receding."""
+    w, h = size
+    bg, panel, accent, alt, text = p
+    img = vertical_gradient(size, shade(bg, 0.85), shade(panel, 0.5))
+    d = ImageDraw.Draw(img)
+    vx, vy = w * 0.52, h * 0.5
+    for i in range(14):
+        t = i / 14
+        lw = int(w * 0.42 * (1 - t) + w * 0.02)
+        lh = int(h * 0.5 * (1 - t) + h * 0.02)
+        col = mix(panel, bg, t)
+        d.polygon([(vx - lw, vy - lh), (vx - lw * 0.92, vy + lh * 1.2), (vx - lw * 0.5, vy + lh * 0.7),
+                   (vx - lw * 0.5, vy - lh * 0.6)], fill=col)
+        d.polygon([(vx + lw, vy - lh), (vx + lw * 0.92, vy + lh * 1.2), (vx + lw * 0.5, vy + lh * 0.7),
+                   (vx + lw * 0.5, vy - lh * 0.6)], fill=shade(col, 0.9))
+    for i in range(9):
+        side = rnd.choice([-1, 1])
+        t = rnd.uniform(0.1, 0.8)
+        x = vx + side * (w * 0.40 * (1 - t))
+        y = vy - h * 0.35 * (1 - t)
+        bw, bh = int(w * 0.05 * (1 - t) + 6), int(h * 0.14 * (1 - t) + 8)
+        col = mix(accent, alt, rnd.random())
+        d.rectangle([x, y, x + bw, y + bh], fill=shade(col, 0.3), outline=col, width=2)
+    glow = radial_glow(size, (int(vx), int(vy)), int(w * 0.3), accent, 0.5)
+    img = blend_lighter(img, glow)
+    return vignette(img, 0.6)
+
+
+def scene_city_boulevard(size, p, rnd):
+    """Wide road: converging lane lines, storefronts either side."""
+    w, h = size
+    bg, panel, accent, alt, text = p
+    img = vertical_gradient(size, shade(bg, 0.75), mix(panel, accent, 0.12))
+    d = ImageDraw.Draw(img)
+    horizon = int(h * 0.46)
+    d.rectangle([0, horizon, w, h], fill=shade(panel, 0.55))
+    for i in range(20):
+        t = i / 20
+        y = horizon + (h - horizon) * (t ** 1.7)
+        half = w * 0.06 + w * 0.7 * (t ** 1.8)
+        d.line([w / 2 - half, y, w / 2 + half, y], fill=shade(panel, 0.35), width=2)
+    for i in range(-6, 7):
+        x0 = w / 2 + i * w * 0.06
+        x1 = w / 2 + i * w * 0.55
+        d.line([x0, horizon, x1, h], fill=mix(accent, alt, 0.3 if i % 2 else 0.7), width=3)
+    for side in (-1, 1):
+        for k in range(8):
+            t = k / 8
+            bw = int(w * 0.07 * (1 - t * 0.6))
+            bh = int(h * 0.26 * (1 - t * 0.5))
+            x = w / 2 + side * (w * 0.10 + w * 0.42 * t)
+            d.rectangle([x - bw / 2, horizon - bh, x + bw / 2, horizon], fill=mix(panel, bg, t))
+            for wy in range(int(horizon - bh + 8), horizon - 6, 16):
+                if rnd.random() < 0.6:
+                    d.rectangle([x - bw / 2 + 6, wy, x + bw / 2 - 6, wy + 6],
+                                fill=mix(accent, text, rnd.random() * 0.5))
+    glow = radial_glow(size, (int(w / 2), horizon), int(w * 0.45), accent, 0.35)
+    img = blend_lighter(img, glow)
+    return vignette(img, 0.45)
+
+
+def scene_city_underground(size, p, rnd):
+    """Transit tunnel: ribbed arches and route indicator strips."""
+    w, h = size
+    bg, panel, accent, alt, text = p
+    img = vertical_gradient(size, shade(panel, 0.6), shade(bg, 0.7))
+    d = ImageDraw.Draw(img)
+    for i in range(9):
+        t = i / 9
+        inset = w * 0.06 + w * 0.42 * t
+        top = h * 0.08 + h * 0.30 * t
+        d.arc([inset, top, w - inset, h * 1.6 - inset * 0.4], 180, 360,
+              fill=mix(panel, accent, 0.15 + 0.1 * t), width=max(2, int(8 * (1 - t))))
+    for i in range(6):
+        y = int(h * (0.18 + i * 0.11))
+        d.line([w * 0.08, y, w * 0.34, y], fill=mix(accent, text, 0.2), width=4)
+        for k in range(4):
+            d.rectangle([w * 0.09 + k * w * 0.06, y - 12, w * 0.11 + k * w * 0.06, y - 2], fill=accent)
+    glow = radial_glow(size, (int(w * 0.5), int(h * 0.55)), int(w * 0.4), accent, 0.3)
+    img = blend_lighter(img, glow)
+    return vignette(img, 0.55)
+
+
+def scene_space_starfield(size, p, rnd):
+    w, h = size
+    bg, panel, accent, alt, text = p
+    img = vertical_gradient(size, shade(bg, 0.45), mix(bg, panel, 0.5))
+    d = ImageDraw.Draw(img)
+    band = radial_glow(size, (int(w * 0.62), int(h * 0.38)), int(w * 0.55), accent, 0.18)
+    img = blend_lighter(img, band)
+    d = ImageDraw.Draw(img)
+    for i in range(int(2600 * (0.6 + rnd.random() * 0.8))):
+        x, y = rnd.randint(0, w), rnd.randint(0, h)
+        r = rnd.choice([0, 0, 1, 1, 2])
+        c = mix(text, accent, rnd.random() * 0.6)
+        d.ellipse([x, y, x + r, y + r], fill=c)
+    for i in range(7):
+        x0, y0 = rnd.randint(0, w), rnd.randint(0, h)
+        pts = [(x0, y0)]
+        for k in range(rnd.randint(4, 9)):
+            x0 += rnd.randint(-int(w * 0.03), int(w * 0.03))
+            y0 += rnd.randint(-int(h * 0.03), int(h * 0.03))
+            pts.append((x0, y0))
+        d.line(pts, fill=shade(alt, 0.5), width=1)
+    return vignette(img, 0.45)
+
+
+def scene_space_orbit(size, p, rnd):
+    w, h = size
+    bg, panel, accent, alt, text = p
+    img = vertical_gradient(size, shade(bg, 0.5), shade(panel, 0.7))
+    cx, cy = int(w * 0.34), int(h * 0.55)
+    r = int(min(w, h) * 0.22)
+    glow = radial_glow(size, (cx, cy), int(r * 2.4), accent, 0.35)
+    img = blend_lighter(img, glow)
+    d = ImageDraw.Draw(img)
+    d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=mix(panel, bg, 0.35), outline=shade(accent, 0.8), width=3)
+    for i in range(14):
+        yy = cy - r + i * (2 * r / 14)
+        d.arc([cx - r, yy - 10, cx + r, yy + 10], 200, 340, fill=shade(accent, 0.35), width=2)
+    for i in range(4):
+        rr = r * (1.35 + i * 0.28)
+        d.ellipse([cx - rr, cy - rr * 0.42, cx + rr, cy + rr * 0.42],
+                  outline=mix(accent, alt, i / 4), width=max(1, 3 - i // 2))
+    for i in range(900):
+        x, y = rnd.randint(0, w), rnd.randint(0, h)
+        d.point((x, y), fill=mix(text, accent, rnd.random()))
+    return vignette(img, 0.5)
+
+
+def scene_space_blackhole(size, p, rnd):
+    w, h = size
+    bg, panel, accent, alt, text = p
+    img = vertical_gradient(size, shade(bg, 0.35), shade(panel, 0.6))
+    cx, cy = w // 2, int(h * 0.52)
+    for i in range(900):
+        x, y = rnd.randint(0, w), rnd.randint(0, h)
+        d0 = math.hypot(x - cx, y - cy)
+        if d0 < min(w, h) * 0.16:
+            continue
+        ImageDraw.Draw(img).point((x, y), fill=mix(text, accent, rnd.random() * 0.7))
+    disk = radial_glow(size, (cx, cy), int(min(w, h) * 0.42), mix(accent, alt, 0.4), 0.55)
+    img = blend_lighter(img, disk)
+    d = ImageDraw.Draw(img)
+    for i in range(46):
+        rr = min(w, h) * (0.17 + i * 0.004)
+        col = mix(accent, alt, (i % 7) / 7.0)
+        d.ellipse([cx - rr * 1.9, cy - rr * 0.5, cx + rr * 1.9, cy + rr * 0.5],
+                  outline=shade(col, 0.35 + 0.02 * i), width=2)
+    d.ellipse([cx - min(w, h) * 0.115, cy - min(w, h) * 0.115,
+               cx + min(w, h) * 0.115, cy + min(w, h) * 0.115], fill=(2, 2, 4))
+    ring = radial_glow(size, (cx, cy), int(min(w, h) * 0.17), text, 0.35)
+    img = blend_lighter(img, ring)
+    return vignette(img, 0.55)
+
+
+def scene_space_nebula(size, p, rnd):
+    w, h = size
+    bg, panel, accent, alt, text = p
+    img = vertical_gradient(size, shade(bg, 0.4), shade(panel, 0.55))
+    for i in range(9):
+        cx = rnd.randint(int(w * 0.1), int(w * 0.9))
+        cy = rnd.randint(int(h * 0.1), int(h * 0.9))
+        col = mix(accent, alt, rnd.random())
+        img = blend_lighter(img, radial_glow(size, (cx, cy), int(min(w, h) * rnd.uniform(0.15, 0.45)),
+                                             col, rnd.uniform(0.10, 0.26)))
+    img = img.filter(ImageFilter.GaussianBlur(w * 0.004))
+    d = ImageDraw.Draw(img)
+    for i in range(1400):
+        x, y = rnd.randint(0, w), rnd.randint(0, h)
+        d.point((x, y), fill=mix(text, accent, rnd.random()))
+    return vignette(img, 0.5)
+
+
+def scene_space_tunnel(size, p, rnd):
+    w, h = size
+    bg, panel, accent, alt, text = p
+    img = vertical_gradient(size, shade(bg, 0.5), shade(panel, 0.8))
+    d = ImageDraw.Draw(img)
+    cx, cy = w // 2, h // 2
+    for i in range(60):
+        t = (i / 60) ** 2.2
+        rr = min(w, h) * (0.04 + t * 0.9)
+        col = mix(accent, alt, (i % 5) / 5.0)
+        d.ellipse([cx - rr * 1.5, cy - rr, cx + rr * 1.5, cy + rr],
+                  outline=shade(col, 0.25 + 0.5 * (1 - t)), width=max(1, int(6 * (1 - t))))
+    glow = radial_glow(size, (cx, cy), int(min(w, h) * 0.35), mix(accent, text, 0.3), 0.5)
+    img = blend_lighter(img, glow)
+    return vignette(img, 0.6)
+
+
+def scene_space_eclipse(size, p, rnd):
+    w, h = size
+    bg, panel, accent, alt, text = p
+    img = vertical_gradient(size, shade(bg, 0.3), shade(panel, 0.7))
+    cx, cy, r = w // 2, int(h * 0.45), int(min(w, h) * 0.20)
+    img = blend_lighter(img, radial_glow(size, (cx, cy), int(r * 3.2), accent, 0.42))
+    d = ImageDraw.Draw(img)
+    d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=mix(accent, text, 0.5))
+    d.ellipse([cx - r * 1.02, cy - r * 1.02, cx + r * 1.02, cy + r * 1.02], outline=text, width=6)
+    skyline = int(h * 0.72)
+    x = -20
+    while x < w + 20:
+        bw = int(w * rnd.uniform(0.03, 0.08))
+        bh = int(h * rnd.uniform(0.06, 0.22))
+        d.rectangle([x, skyline - bh, x + bw, h], fill=shade(bg, 0.4))
+        for wy in range(skyline - bh + 8, h, 14):
+            if rnd.random() < 0.5:
+                d.point((x + rnd.randint(4, max(5, bw - 4)), wy), fill=shade(alt, 0.8))
+        x += bw + rnd.randint(2, 10)
+    return vignette(img, 0.5)
+
+
+def scene_lab_reactor(size, p, rnd):
+    w, h = size
+    bg, panel, accent, alt, text = p
+    img = vertical_gradient(size, shade(bg, 0.8), shade(panel, 0.9))
+    d = ImageDraw.Draw(img)
+    step = int(w / 34)
+    for x in range(0, w, step):
+        d.line([x, 0, x, h], fill=shade(panel, 1.4), width=1)
+    for y in range(0, h, step):
+        d.line([0, y, w, y], fill=shade(panel, 1.4), width=1)
+    cx, cy = w // 2, h // 2
+    for i in range(11):
+        rr = min(w, h) * (0.08 + i * 0.028)
+        d.ellipse([cx - rr, cy - rr, cx + rr, cy + rr],
+                  outline=mix(accent, alt, i / 11), width=3 if i % 3 == 0 else 1)
+    spokes = 24
+    for i in range(spokes):
+        a = 2 * math.pi * i / spokes
+        r0, r1 = min(w, h) * 0.30, min(w, h) * 0.34
+        d.line([cx + math.cos(a) * r0, cy + math.sin(a) * r0,
+                cx + math.cos(a) * r1, cy + math.sin(a) * r1], fill=accent, width=3)
+    img = blend_lighter(img, radial_glow(size, (cx, cy), int(min(w, h) * 0.45), accent, 0.45))
+    return vignette(img, 0.55)
+
+
+def scene_network_nodes(size, p, rnd):
+    w, h = size
+    bg, panel, accent, alt, text = p
+    img = vertical_gradient(size, shade(bg, 0.75), shade(panel, 0.85))
+    d = ImageDraw.Draw(img)
+    nodes = [(rnd.randint(int(w * 0.06), int(w * 0.94)), rnd.randint(int(h * 0.08), int(h * 0.92)))
+             for _ in range(int(34 * (0.7 + rnd.random())))]
+    for i, (x, y) in enumerate(nodes):
+        for j in range(i + 1, len(nodes)):
+            x2, y2 = nodes[j]
+            if math.hypot(x2 - x, y2 - y) < min(w, h) * 0.22:
+                d.line([x, y, x2, y2], fill=shade(mix(accent, alt, rnd.random()), 0.45), width=1)
+    for x, y in nodes:
+        r = rnd.randint(3, 8)
+        d.ellipse([x - r, y - r, x + r, y + r], fill=mix(accent, text, rnd.random() * 0.5))
+        img = blend_lighter(img, radial_glow(size, (x, y), r * 12, accent, 0.10))
+    d = ImageDraw.Draw(img)
+    return vignette(img, 0.55)
+
+
+def scene_geometric_panels(size, p, rnd):
+    w, h = size
+    bg, panel, accent, alt, text = p
+    img = vertical_gradient(size, shade(bg, 0.85), shade(panel, 0.9))
+    for i in range(9):
+        layer = Image.new("RGB", size, (0, 0, 0))
+        d = ImageDraw.Draw(layer)
+        x = rnd.randint(-int(w * 0.1), int(w * 0.8))
+        y = rnd.randint(-int(h * 0.1), int(h * 0.8))
+        bw = rnd.randint(int(w * 0.15), int(w * 0.5))
+        bh = rnd.randint(int(h * 0.10), int(h * 0.4))
+        col = mix(accent, alt, rnd.random())
+        d.polygon([(x, y), (x + bw, y + int(bh * 0.12)), (x + bw - int(bw * 0.1), y + bh), (x, y + bh)],
+                  fill=shade(col, 0.10), outline=shade(col, 0.55))
+        img = blend_lighter(img, layer)
+    return vignette(img, 0.5)
+
+
+def scene_geometric_rings(size, p, rnd):
+    w, h = size
+    bg, panel, accent, alt, text = p
+    img = vertical_gradient(size, shade(bg, 0.7), shade(panel, 0.9))
+    d = ImageDraw.Draw(img)
+    for i in range(16):
+        cx = rnd.choice([w // 2, int(w * 0.28), int(w * 0.72)])
+        cy = rnd.choice([h // 2, int(h * 0.35), int(h * 0.68)])
+        rr = min(w, h) * rnd.uniform(0.08, 0.42)
+        d.ellipse([cx - rr, cy - rr, cx + rr, cy + rr],
+                  outline=mix(accent, alt, rnd.random()), width=rnd.randint(1, 3))
+    img = blend_lighter(img, radial_glow(size, (w // 2, h // 2), int(min(w, h) * 0.5), accent, 0.18))
+    return vignette(img, 0.5)
+
+
+def scene_geometric_lines(size, p, rnd):
+    w, h = size
+    bg, panel, accent, alt, text = p
+    img = vertical_gradient(size, shade(bg, 0.8), shade(panel, 0.85))
+    d = ImageDraw.Draw(img)
+    angle = rnd.uniform(-0.5, 0.5)
+    for i in range(int(90)):
+        x = rnd.randint(-int(w * 0.2), int(w * 1.1))
+        y = rnd.randint(-int(h * 0.2), int(h * 1.1))
+        ln = rnd.randint(int(w * 0.08), int(w * 0.6))
+        d.line([x, y, x + ln * math.cos(angle), y + ln * math.sin(angle)],
+               fill=shade(mix(accent, alt, rnd.random()), rnd.uniform(0.2, 0.7)), width=rnd.choice([1, 1, 2]))
+    return vignette(img, 0.5)
+
+
+def scene_geometric_soft(size, p, rnd):
+    w, h = size
+    bg, panel, accent, alt, text = p
+    img = vertical_gradient(size, shade(bg, 0.9), shade(panel, 0.95))
+    for i in range(6):
+        cx = rnd.randint(int(w * 0.1), int(w * 0.9))
+        cy = rnd.randint(int(h * 0.1), int(h * 0.9))
+        img = blend_lighter(img, radial_glow(size, (cx, cy), int(min(w, h) * rnd.uniform(0.2, 0.5)),
+                                             mix(accent, alt, rnd.random()), rnd.uniform(0.05, 0.14)))
+    return vignette(img, 0.35)
+
+
+def scene_architecture_concrete(size, p, rnd):
+    w, h = size
+    bg, panel, accent, alt, text = p
+    img = vertical_gradient(size, shade(panel, 0.75), shade(bg, 0.8))
+    d = ImageDraw.Draw(img)
+    for i in range(7):
+        x0 = int(w * (i / 7.0))
+        x1 = int(w * ((i + 1) / 7.0)) + 20
+        top = int(h * rnd.uniform(0.05, 0.35))
+        col = shade(panel, rnd.uniform(0.7, 1.25))
+        d.polygon([(x0, h), (x0 + 40, top), (x1, top - 30), (x1 - 20, h)], fill=col)
+        d.line([(x0 + 40, top), (x0, h)], fill=shade(accent, 0.5), width=3)
+    for i in range(5):
+        y = int(h * rnd.uniform(0.2, 0.9))
+        d.line([0, y, w, y], fill=shade(accent, 0.25), width=2)
+    img = blend_lighter(img, radial_glow(size, (int(w * 0.75), int(h * 0.2)), int(w * 0.4), accent, 0.14))
+    return vignette(img, 0.6)
+
+
+def scene_architecture_glass(size, p, rnd):
+    w, h = size
+    bg, panel, accent, alt, text = p
+    img = vertical_gradient(size, shade(panel, 0.8), shade(bg, 0.85))
+    d = ImageDraw.Draw(img)
+    for i in range(6):
+        x = int(w * rnd.uniform(0.05, 0.8))
+        bw = int(w * rnd.uniform(0.08, 0.22))
+        top = int(h * rnd.uniform(0.02, 0.3))
+        d.polygon([(x, h), (x + bw * 0.15, top), (x + bw, top + 30), (x + bw * 0.9, h)],
+                  fill=shade(panel, 1.1), outline=shade(accent, 0.6))
+        for k in range(12):
+            yy = top + 40 + k * int(h * 0.06)
+            d.line([x + bw * 0.15, yy, x + bw * 0.9, yy + 6], fill=shade(accent, 0.3), width=1)
+    img = blend_lighter(img, radial_glow(size, (int(w * 0.3), int(h * 0.25)), int(w * 0.5), accent, 0.18))
+    return vignette(img, 0.5)
+
+
+def scene_metal_brushed(size, p, rnd):
+    w, h = size
+    bg, panel, accent, alt, text = p
+    img = vertical_gradient(size, shade(panel, 0.9), shade(bg, 0.9))
+    d = ImageDraw.Draw(img)
+    for i in range(int(h * 0.7)):
+        y = rnd.randint(0, h)
+        x0 = rnd.randint(-100, w)
+        ln = rnd.randint(int(w * 0.1), int(w * 0.8))
+        d.line([x0, y, x0 + ln, y], fill=shade(mix(panel, text, rnd.random() * 0.4), rnd.uniform(0.4, 1.0)), width=1)
+    for i in range(4):
+        y = int(h * (0.2 + i * 0.2))
+        d.line([0, y, w, y], fill=shade(accent, 0.5), width=2)
+    img = blend_lighter(img, radial_glow(size, (int(w * 0.7), int(h * 0.3)), int(w * 0.45), accent, 0.12))
+    return vignette(img, 0.5)
+
+
+def scene_speed_lines(size, p, rnd):
+    w, h = size
+    bg, panel, accent, alt, text = p
+    img = vertical_gradient(size, shade(bg, 0.6), shade(panel, 0.85))
+    d = ImageDraw.Draw(img)
+    cx, cy = w // 2, h // 2
+    for i in range(180):
+        a = rnd.uniform(0, 2 * math.pi)
+        r0 = min(w, h) * rnd.uniform(0.05, 0.2)
+        r1 = min(w, h) * rnd.uniform(0.35, 0.95)
+        col = mix(accent, alt, rnd.random())
+        d.line([cx + math.cos(a) * r0, cy + math.sin(a) * r0,
+                cx + math.cos(a) * r1, cy + math.sin(a) * r1],
+               fill=shade(col, rnd.uniform(0.15, 0.75)), width=rnd.choice([1, 1, 2, 3]))
+    img = blend_lighter(img, radial_glow(size, (cx, cy), int(min(w, h) * 0.5), accent, 0.4))
+    return vignette(img, 0.55)
+
+
+SCENES = {
+    "CITY_SKYLINE": scene_city_skyline,
+    "CITY_NEON_DENSE": scene_city_neon_dense,
+    "CITY_RAIN_REFLECT": scene_city_rain_reflect,
+    "CITY_ALLEY": scene_city_alley,
+    "CITY_BOULEVARD": scene_city_boulevard,
+    "CITY_UNDERGROUND": scene_city_underground,
+    "SPACE_STARFIELD": scene_space_starfield,
+    "SPACE_ORBIT": scene_space_orbit,
+    "SPACE_BLACKHOLE": scene_space_blackhole,
+    "SPACE_NEBULA": scene_space_nebula,
+    "SPACE_TUNNEL": scene_space_tunnel,
+    "SPACE_ECLIPSE": scene_space_eclipse,
+    "LAB_REACTOR": scene_lab_reactor,
+    "NETWORK_NODES": scene_network_nodes,
+    "GEOMETRIC_PANELS": scene_geometric_panels,
+    "GEOMETRIC_RINGS": scene_geometric_rings,
+    "GEOMETRIC_LINES": scene_geometric_lines,
+    "GEOMETRIC_SOFT": scene_geometric_soft,
+    "ARCHITECTURE_CONCRETE": scene_architecture_concrete,
+    "ARCHITECTURE_GLASS": scene_architecture_glass,
+    "METAL_BRUSHED": scene_metal_brushed,
+    "SPEED_LINES": scene_speed_lines,
+}
+
+
+def main():
+    import importlib.util
+    size = (2560, 1440)
+    only = None
+    args = sys.argv[1:]
+    for i, a in enumerate(args):
+        if a == "--size":
+            w, h = args[i + 1].split("x")
+            size = (int(w), int(h))
+        if a == "--only":
+            only = {int(x) for x in args[i + 1].split(",")}
+    spec = importlib.util.spec_from_file_location(
+        "theme_design", os.path.join(ROOT, "tools", "theme-design.py"))
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    os.makedirs(OUT, exist_ok=True)
+    made = []
+    for n, d in sorted(mod.DESIGN.items()):
+        if only and n not in only:
+            continue
+        scene = d["scene"]
+        fn = SCENES.get(scene)
+        if fn is None:
+            print("no scene generator for %s (theme %02d)" % (scene, n))
+            continue
+        palette = [hex2rgb(c) for c in d["palette"]]
+        rnd = random.Random(d["seed"] * 7919 + n)
+        img = fn(size, palette, rnd)
+        path = os.path.join(OUT, "%02d.jpg" % n)
+        img.save(path, "JPEG", quality=88, optimize=True)
+        made.append((n, scene, os.path.getsize(path)))
+    for n, scene, b in made:
+        print("%02d  %-22s %8d bytes" % (n, scene, b))
+
+
+if __name__ == "__main__":
+    main()

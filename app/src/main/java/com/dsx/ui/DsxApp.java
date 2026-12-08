@@ -62,6 +62,8 @@ public final class DsxApp extends Application {
         for (String a : getParameters().getRaw()) {
             if (a.startsWith("--view=")) forcedView = a.substring(7);
             if (a.startsWith("--theme=")) forcedTheme = a.substring(8);
+            if (a.startsWith("--desk-theme=")) System.setProperty("dsx.deskTheme", a.substring(13));
+            if (a.startsWith("--desk-capture=")) System.setProperty("dsx.deskCapture", a.substring(15));
             if (a.startsWith("--lang=")) forcedLang = a.substring(7);
             if (a.startsWith("--skin=")) forcedSkin = a.substring(7);
             if (a.startsWith("--nav=")) forcedNav = a.substring(6);
@@ -170,7 +172,18 @@ public final class DsxApp extends Application {
         shell = new Shell(ctx, stage);
         if ("collapsed".equals(forcedNav)) shell.setNavCollapsed(true);
         if (forcedView != null) { shell.setStartOverride(forcedView); shell.show(forcedView); }
-        Scene scene = new Scene(shell, windowWidth, windowHeight);
+        javafx.scene.Parent rootNode = shell;
+        String deskCapture = System.getProperty("dsx.deskCapture");
+        if (deskCapture != null && !deskCapture.isBlank()) {
+            com.dsx.desktop.DesktopThemeSpec spec = null;
+            for (com.dsx.desktop.DesktopThemeSpec t : com.dsx.desktop.DesktopThemes.ALL) {
+                if (t.key().equals(deskCapture) || String.valueOf(t.number).equals(deskCapture)) spec = t;
+            }
+            com.dsx.desktop.DesktopExperience exp = new com.dsx.desktop.DesktopExperience(ctx, shell);
+            if (spec != null) exp.setTheme(spec);
+            rootNode = exp;
+        }
+        Scene scene = new Scene(rootNode, windowWidth, windowHeight);
         ctx.themeEngine.register(scene);
         ctx.appSkins.register(scene);
         Theme t = ctx.themeEngine.current();

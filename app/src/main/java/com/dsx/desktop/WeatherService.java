@@ -1,0 +1,129 @@
+package com.dsx.desktop;
+
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.time.Duration;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+/**
+ * Weather for the desktop widgets, from a real provider or not at all.
+ *
+ * The place comes from the location the owner sets in settings; without one the widget says so. With a place set
+ * the widget asks Open-Meteo (no key, no account) and, when the machine is offline or the provider does not answer,
+ * it says that in words. It never shows a plausible-looking temperature it did not receive.
+ */
+public final class WeatherService {
+
+    public static final class Reading {
+        public final boolean available;
+        public final String reason;
+        public final String place;
+        public final double tempC;
+        public final double windKmh;
+        public final int humidity;
+        public final String conditions;
+        public final String sunrise;
+        public final String sunset;
+        public final long fetchedAt;
+
+        Reading(boolean available, String reason, String place, double tempC, double windKmh, int humidity,
+                String conditions, String sunrise, String sunset, long fetchedAt) {
+            this.available = available;
+            this.reason = reason == null ? "" : reason;
+            this.place = place == null ? "" : place;
+            this.tempC = tempC;
+            this.windKmh = windKmh;
+            this.humidity = humidity;
+            this.conditions = conditions == null ? "" : conditions;
+            this.sunrise = sunrise == null ? "" : sunrise;
+            this.sunset = sunset == null ? "" : sunset;
+            this.fetchedAt = fetchedAt;
+        }
+
+        static Reading none(String reason, String place) {
+            return new Reading(false, reason, place, Double.NaN, Double.NaN, -1, "", "", "", System.currentTimeMillis());
+        }
+
+        public String describe() {
+            if (!available) return reason;
+            return Math.round(tempC) + "\u00B0C  " + conditions;
+        }
+    }
+
+    private static final Pattern NUM = Pattern.compile("\"%s\"\\s*:\\s*(-?\\d+(?:\\.\\d+)?)");
+    private static final long TTL_MS = 10 * 60 * 1000;
+
+    private final com.dsx.core.Settings settings;
+    private Reading cached;
+
+    public WeatherService(com.dsx.core.Settings settings) {
+        this.settings = settings;
+    }
+
+    public Reading read() {
+        if (cached != null && System.currentTimeMillis() - cached.fetchedAt < TTL_MS) return cached;
+        String place = settings.getString("weather.place", "");
+        String lat = settings.getString("weather.lat", "");
+        String lon = settings.getString("weather.lon", "");
+        if (lat.isBlank() || lon.isBlank()) {
+            cached = Reading.none("No place is set, so there is no weather to show. Set one in settings.", place);
+            return cached;
+        }
+        String url = "https://api.open-meteo.com/v1/forecast?latitude=" + lat + "&longitude=" + lon
+                + "&current=temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code"
+                + "&daily=sunrise,sunset&timezone=auto&forecast_days=1";
+        try {
+            HttpClient client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(4)).build();
+            HttpRequest req = HttpRequest.newBuilder(URI.create(url)).timeout(Duration.ofSeconds(6)).GET().build();
+            HttpResponse<String> res = client.send(req, HttpResponse.BodyHandlers.ofString());
+            if (res.statusCode() != 200) {
+                cached = Reading.none("The weather provider answered " + res.statusCode() + ", so no weather is shown.", place);
+                return cached;
+            }
+            String body = res.body();
+            double temp = number(body, "temperature_2m");
+            double wind = number(body, "wind_speed_10m");
+            double humidity = number(body, "relative_humidity_2m");
+            double code = number(body, "weather_code");
+            cached = new Reading(true, "", place, temp, wind, (int) humidity, conditions(code),
+                    text(body, "sunrise"), text(body, "sunset"), System.currentTimeMillis());
+            return cached;
+        } catch (Exception e) {
+            cached = Reading.none("Offline, so the last weather could not be refreshed.", place);
+            return cached;
+        }
+    }
+
+    /** Drops the cache so the next read asks the provider again. */
+    public void invalidate() { cached = null; }
+
+    private static double number(String body, String key) {
+        Matcher m = Pattern.compile(String.format(NUM.pattern(), key)).matcher(body);
+        return m.find() ? Double.parseDouble(m.group(1)) : Double.NaN;
+    }
+
+    private static String text(String body, String key) {
+        Matcher m = Pattern.compile("\"" + key + "\"\\s*:\\s*\"([^\"]+)\"").matcher(body);
+        return m.find() ? m.group(1) : "";
+    }
+
+    /** WMO weather codes, as the provider documents them. */
+    static String conditions(double code) {
+        int c = (int) Math.round(code);
+        if (c == 0) return "clear";
+        if (c == 1) return "mostly clear";
+        if (c == 2) return "partly cloudy";
+        if (c == 3) return "overcast";
+        if (c == 45 || c == 48) return "fog";
+        if (c >= 51 && c <= 57) return "drizzle";
+        if (c >= 61 && c <= 67) return "rain";
+        if (c >= 71 && c <= 77) return "snow";
+        if (c >= 80 && c <= 82) return "rain showers";
+        if (c == 85 || c == 86) return "snow showers";
+        if (c >= 95) return "thunderstorm";
+        return "unknown conditions";
+    }
+}

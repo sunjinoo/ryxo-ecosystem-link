@@ -1,0 +1,111 @@
+#!/usr/bin/env python3
+"""Generate the Java theme table from the owner's catalogue and the design table.
+
+His names, Arabic names and descriptions are copied out of his file character for character. The design table in
+tools/theme-design.py is mine: one palette, one clock, one dock, one layout, one visualizer and one wallpaper
+recipe per theme, chosen from what he asked for in that theme's description.
+
+    python3 tools/gen-desktop-themes.py /downloads/themes-001-100-d3a7bc5b.txt
+"""
+import importlib.util
+import os
+import re
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+OUT = os.path.join(ROOT, "app", "src", "main", "java", "com", "dsx", "desktop", "DesktopThemes.java")
+HEAD = re.compile(r"^(\d{1,3})\.\s+(.+?)\s+—\s+(.+?)\s*$")
+
+
+def design_table():
+    path = os.path.join(ROOT, "tools", "theme-design.py")
+    spec = importlib.util.spec_from_file_location("theme_design", path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod.DESIGN
+
+
+def parse(path):
+    themes = {}
+    current = None
+    body = []
+    for line in open(path, encoding="utf-8").read().splitlines():
+        m = HEAD.match(line)
+        if m:
+            if current:
+                themes[current[0]] = (current[1], current[2], "\n".join(body).strip())
+            current = (int(m.group(1)), m.group(2).strip(), m.group(3).strip())
+            body = []
+            continue
+        if current is None:
+            continue
+        if line.strip() == "---":
+            themes[current[0]] = (current[1], current[2], "\n".join(body).strip())
+            current = None
+            body = []
+            continue
+        body.append(line.rstrip())
+    if current:
+        themes[current[0]] = (current[1], current[2], "\n".join(body).strip())
+    return themes
+
+
+def esc(s):
+    return s.replace("\\", "\\\\").replace('"', '\\"')
+
+
+def main():
+    src = sys.argv[1] if len(sys.argv) > 1 else "/downloads/themes-001-100-d3a7bc5b.txt"
+    themes = parse(src)
+    design = design_table()
+    numbers = sorted(n for n in design if n in themes)
+    blocks = []
+    for n in numbers:
+        name_en, name_ar, desc = themes[n]
+        d = design[n]
+        widgets = ", ".join("DesktopThemeSpec.Widget." + w for w in d["widgets"])
+        b = []
+        b.append('            DesktopThemeSpec.builder(%d, "%s", "%s")' % (n, esc(name_en), esc(name_ar)))
+        b.append('                    .category(DesktopThemeSpec.Category.%s)' % d["category"])
+        b.append('                    .palette("%s", "%s", "%s", "%s", "%s")' % tuple(d["palette"]))
+        b.append('                    .clock(DesktopThemeSpec.ClockStyle.%s, "%s")' % (d["clock"], d["format"]))
+        b.append('                    .dock(DesktopThemeSpec.DockStyle.%s)' % d["dock"])
+        b.append('                    .layout(DesktopThemeSpec.WidgetLayout.%s)' % d["layout"])
+        b.append('                    .widgets(%s)' % widgets)
+        b.append('                    .visualizer(DesktopThemeSpec.VisualizerStyle.%s)' % d["viz"])
+        b.append('                    .motion(DesktopThemeSpec.Motion.%s)' % d["motion"])
+        b.append('                    .scene(DesktopThemeSpec.Scene.%s, %d)' % (d["scene"], d["seed"]))
+        b.append('                    .fonts("%s", "%s")' % (d["fonts"][0], d["fonts"][1]))
+        b.append('                    .description("""')
+        for line in desc.splitlines():
+            b.append("                    " + line.replace('"""', '\\"\\"\\"'))
+        b.append('                    """)')
+        b.append('                    .build()')
+        blocks.append("\n".join(b))
+
+    head = []
+    head.append("package com.dsx.desktop;")
+    head.append("")
+    head.append("import java.util.List;")
+    head.append("")
+    head.append("/**")
+    head.append(" * The desktop themes that are implemented, generated from the owner's catalogue by")
+    head.append(" * tools/gen-desktop-themes.py. Names, Arabic names and descriptions are his text verbatim; the palette")
+    head.append(" * and the named style of each surface are the design work for that theme.")
+    head.append(" */")
+    head.append("public final class DesktopThemes {")
+    head.append("")
+    head.append("    private DesktopThemes() { }")
+    head.append("")
+    head.append("    public static final List<DesktopThemeSpec> ALL = List.of(")
+    text = "\n".join(head) + "\n" + ",\n".join(blocks) + "\n    );\n}\n"
+    with open(OUT, "w", encoding="utf-8") as f:
+        f.write(text)
+    print("wrote %s with %d themes: %s" % (OUT, len(numbers), ", ".join("%02d" % n for n in numbers)))
+    missing = sorted(n for n in themes if 1 <= n <= 100 and n not in design)
+    if missing:
+        print("in his catalogue but not designed yet: " + ", ".join("%02d" % n for n in missing))
+
+
+if __name__ == "__main__":
+    main()

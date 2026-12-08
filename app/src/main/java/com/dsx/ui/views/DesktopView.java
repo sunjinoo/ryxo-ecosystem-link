@@ -72,7 +72,7 @@ public final class DesktopView implements View {
         sub.getStyleClass().add("section-sub");
         sub.setWrapText(true);
         titles.getChildren().addAll(t, sub);
-        content.getChildren().addAll(titles, surfaceCard(), wallpaperCard(), foldersCard(), rotationCard(), widgetsCard(), unsupportedCard());
+        content.getChildren().addAll(titles, experienceCard(), surfaceCard(), wallpaperCard(), foldersCard(), rotationCard(), widgetsCard(), unsupportedCard());
     }
 
     /**
@@ -134,6 +134,56 @@ public final class DesktopView implements View {
         }
         c.setBody(row);
         return c;
+    }
+
+
+    /**
+     * The desktop experience layer: one theme built for real, with its own wallpaper, clock, widgets, dock, media
+     * player and visualizer. Everything on it is live, and anything the machine cannot supply says so.
+     */
+    private Card experienceCard() {
+        Card card = new Card(T.t("DESKTOP EXPERIENCE")).withAccentBar();
+        java.util.List<com.dsx.desktop.DesktopThemeSpec> themes = com.dsx.desktop.DesktopThemes.ALL;
+        if (themes.isEmpty()) {
+            card.setBody(new Label(T.t("No desktop theme is implemented in this build.")));
+            return card;
+        }
+        com.dsx.desktop.DesktopExperience experience = new com.dsx.desktop.DesktopExperience(ctx, shell);
+        javafx.scene.layout.StackPane holder = new javafx.scene.layout.StackPane(experience);
+        holder.setPrefHeight(660);
+        holder.setMinHeight(620);
+
+        javafx.scene.control.ComboBox<String> picker = new javafx.scene.control.ComboBox<>();
+        for (com.dsx.desktop.DesktopThemeSpec t : themes) picker.getItems().add(t.key() + " - " + t.nameEn + " / " + t.nameAr);
+        picker.setMaxWidth(Double.MAX_VALUE);
+
+        String wanted = System.getProperty("dsx.deskTheme", ctx.settings.getString("desktop.experience.theme", ""));
+        int index = 0;
+        for (int i = 0; i < themes.size(); i++) if (themes.get(i).key().equals(wanted) || String.valueOf(themes.get(i).number).equals(wanted)) index = i;
+        final boolean[] wiring = {true};
+        picker.getSelectionModel().select(index);
+        wiring[0] = false;
+        experience.setTheme(themes.get(index));
+        picker.setOnAction(e -> {
+            if (wiring[0]) return;
+            int i = picker.getSelectionModel().getSelectedIndex();
+            if (i < 0 || i >= themes.size()) return;
+            com.dsx.desktop.DesktopThemeSpec t = themes.get(i);
+            experience.setTheme(t);
+            ctx.settings.set("desktop.experience.theme", t.key());
+            ctx.settings.save();
+        });
+
+        javafx.scene.control.Label note = new javafx.scene.control.Label(T.t(
+                "This is the desktop theme itself, not the application skin: its wallpaper, clock, widgets, dock and "
+                + "media player. The clock reads the system time, the calendar real dates, the meters the same sampler "
+                + "as the dashboard, the player the media session this machine exposes, and the visualizer a real "
+                + "recording of the output. Anything the system does not supply is shown as unavailable."));
+        note.getStyleClass().add("section-sub");
+        note.setWrapText(true);
+        javafx.scene.layout.VBox body = new javafx.scene.layout.VBox(10, picker, holder, note);
+        card.setBody(body);
+        return card;
     }
 
     /** The desktop itself: wallpaper layer, icon column, live widgets, taskbar and lock screen. */
