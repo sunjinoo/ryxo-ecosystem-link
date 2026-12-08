@@ -65,3 +65,10 @@ the calm state.
 
 Art: drawn procedurally, because there is no artist. If the first style reads as poor, change the style and
 say so; it does not ship presented as good. No stock, no AI art, no mockup.
+
+### Gnome scene, further detail
+- Count: between 11 and 15 gnomes. The number is chosen by measurement, not by taste: enough for the crowd to
+  read as a crowd and for the pyramid to hold, few enough that the physics and the frame budget stay sound.
+  The chosen number and the reason are reported when the scene lands.
+- Options inside the theme, not fixed: the choice of how the gnomes look, and the choice of their environment.
+  Both are theme options the owner picks, and both have to survive a restart like any other theme setting.
