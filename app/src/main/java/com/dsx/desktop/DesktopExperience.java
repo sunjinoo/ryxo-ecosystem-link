@@ -451,7 +451,7 @@ public final class DesktopExperience extends StackPane {
             Color ink = Color.web(captionInk);
             for (double a = fill; a <= 1.0; a += 0.02) {
                 fill = Math.min(1.0, a);
-                if (contrast(ink, Color.gray(brightest).interpolate(Color.web(spec.panel), fill)) >= 5.6) break;
+                if (contrast(ink, Color.gray(brightest).interpolate(Color.web(spec.panel), fill)) >= 7.0) break;
             }
         }
         box.setStyle("-fx-background-color: " + (lightTheme ? rgba("#FFFFFF", fill) : rgba(spec.panel, fill)) + ";"
@@ -909,7 +909,7 @@ public final class DesktopExperience extends StackPane {
             // for a theme whose artwork was bright and left the clock at 2.5:1.
             // A margin over the floor: the fit measures the ground in a box, and the ink can land on the brightest few
             // pixels of it, which measured 4.24:1 when the fit had aimed at exactly 4.5.
-            if (contrast(ink, Color.gray(luma).interpolate(background, a)) >= 5.6) {
+            if (contrast(ink, Color.gray(luma).interpolate(background, a)) >= 6.5) {
                 weight = a;
                 break;
             }

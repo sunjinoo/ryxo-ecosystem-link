@@ -4,14 +4,17 @@
 # reserves for itself. Both are measured from a real render, so a theme that regresses fails here rather than on the
 # publisher's eye.
 #
-# Usage: tools/theme-check.sh 287 286 288 [--size 1000x1200] [--min 4.5]
+# Usage: tools/theme-check.sh 287 286 288 [--size 1000x1200] [--min 5.5]
 set -uo pipefail
 cd "$(dirname "$0")/.."
 JH="${JH:-$HOME/jdk/jdk-17.0.21.1+2}"
 JFX="${JFX:-$HOME/jfx}"
 LIBS="${LIBS:-$HOME/libs}"
 SIZE="1000x1200"
-MIN="4.5"
+# The gate requires headroom, not the bare threshold: 4.5:1 is the WCAG AA floor for small text, and a theme that
+# measures exactly 4.5 here would fail on a machine whose antialiasing or DPI differs slightly. 5.5:1 keeps a pass
+# here a pass there without demanding a slab behind every clock.
+MIN="5.5"
 THEMES=()
 while [ $# -gt 0 ]; do
   case "$1" in
