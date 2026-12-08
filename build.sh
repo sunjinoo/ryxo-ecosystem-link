@@ -11,6 +11,12 @@ rm -rf build/classes && mkdir -p build/classes
 find app/src/main/java -name '*.java' > build/sources.txt
 "$JH/bin/javac" --release 17 -encoding UTF-8 -cp "$CP" -d build/classes @build/sources.txt
 cp -r app/resources/* build/classes/
+if [ -n "${EXCLUDE:-}" ]; then
+  # An edition leaves pages out of the package itself: the class files are removed before the jar is made.
+  for pat in $EXCLUDE; do
+    find build/classes -name "$pat" -print -delete | sed 's/^/  cut /'
+  done
+fi
 if [ -n "${EDITION:-}" ]; then
   printf '%s' "$EDITION" > build/classes/edition.txt
   echo "baking edition: $EDITION"

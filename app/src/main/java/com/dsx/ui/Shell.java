@@ -59,8 +59,8 @@ public final class Shell extends BorderPane {
         register(new DashboardView(ctx, this));
         register(new ThemesView(ctx, this));
         register(new SkinLibraryView(ctx, this));
-        register(new StudioView(ctx, this));
-        register(new IconStudioView(ctx, this));
+        registerOptional("com.dsx.ui.views.StudioView");
+        registerOptional("com.dsx.ui.views.IconStudioView");
         register(new DesktopView(ctx, this));
         register(new GamingView(ctx, this));
         register(new AutomationView(ctx, this));
@@ -70,9 +70,9 @@ public final class Shell extends BorderPane {
         register(new ProfilesView(ctx, this));
         register(new PluginsView(ctx, this));
         register(new RecoveryView(ctx, this));
-        register(new ModForgeView(ctx, this));
+        registerOptional("com.dsx.ui.views.ModForgeView");
         register(new ComponentsView(ctx, this));
-        register(new AssistantView(ctx, this));
+        registerOptional("com.dsx.ui.views.AssistantView");
         register(new SystemView(ctx));
         register(new SettingsView(ctx, this));
         register(new AboutView(ctx));
@@ -123,6 +123,12 @@ public final class Shell extends BorderPane {
             "assistant", "voice-assistant",
             "modforge", "mod-forge",
             "studio", "widget-studio");
+
+    /** Registers a page this build may not carry; a missing class is not an error, it is the edition. */
+    private void registerOptional(String className) {
+        View v = com.dsx.ui.views.OptionalViews.create(className, ctx, this);
+        if (v != null) register(v);
+    }
 
     private void register(View v) {
         String cap = PAGE_CAPABILITY.get(v.id());

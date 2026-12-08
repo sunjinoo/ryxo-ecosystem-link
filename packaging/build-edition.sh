@@ -22,7 +22,11 @@ DIST="$ROOT/dist"
 mkdir -p "$DIST"
 
 echo "== cutting $EDITION for $PLATFORM"
-EDITION="$EDITION" ./build.sh
+case "$EDITION" in
+  lite|max) EXCLUDES="StudioView*.class ModForgeView*.class AssistantView*.class IconStudioView*.class" ;;
+  *) EXCLUDES="" ;;
+esac
+EDITION="$EDITION" EXCLUDE="$EXCLUDES" ./build.sh
 
 baked=$(unzip -p build/ryxo.jar edition.txt 2>/dev/null || true)
 if [ "$baked" != "$EDITION" ]; then
