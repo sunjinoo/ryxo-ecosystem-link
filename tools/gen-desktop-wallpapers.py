@@ -756,24 +756,35 @@ def scene_pixel_art(size, p, rnd):
 
 
 def scene_crystal(size, p, rnd):
-    """Cold facets: long prisms of ice light over a dark blue field."""
+    """Ice: clusters of long prisms, each lit from above with a bright edge and a cold glow behind."""
     w, h = size
     bg, panel, accent, alt, text = p
-    img = vertical_gradient(size, mix(bg, panel, 0.5), shade(bg, 0.6))
-    img = blend_lighter(img, radial_glow(size, (int(w * 0.5), int(h * 0.3)), int(w * 0.55), accent, 0.25))
+    img = vertical_gradient(size, mix(bg, panel, 0.45), shade(bg, 0.55))
+    img = blend_lighter(img, radial_glow(size, (int(w * 0.55), int(h * 0.28)), int(w * 0.55), accent, 0.22))
+    shards = Image.new("RGB", size, (0, 0, 0))
+    sg = ImageDraw.Draw(shards)
+    for i in range(20):
+        cx = int(w * rnd.uniform(0.05, 0.95))
+        cy = int(h * rnd.uniform(0.0, 0.9))
+        wdt = rnd.randint(int(w * 0.03), int(w * 0.10))
+        hgt = rnd.randint(int(h * 0.25), int(h * 0.85))
+        lean = rnd.randint(-int(w * 0.05), int(w * 0.05))
+        top = [(cx - wdt // 2, cy), (cx + wdt // 2, cy)]
+        bottom = [(cx + wdt // 2 + lean, cy + hgt), (cx - wdt // 2 + lean, cy + hgt)]
+        body = mix(mix(bg, panel, 0.45), accent if rnd.random() < 0.65 else alt, rnd.uniform(0.15, 0.45))
+        sg.polygon([top[0], top[1], bottom[0], bottom[1]], fill=body)
+        # the lower half sits in shadow, the upper edge catches the light
+        sg.polygon([(cx - wdt // 4, cy + hgt // 2), (cx + wdt // 4, cy + hgt // 2),
+                    bottom[0], bottom[1]], fill=mix(body, bg, 0.55))
+        sg.line([top[0], bottom[1]], fill=mix(body, text, 0.75), width=2)
+        sg.line([top[1], bottom[0]], fill=mix(body, text, 0.35), width=1)
+        sg.line([top[0], top[1]], fill=mix(body, text, 0.85), width=2)
+    soft = shards.filter(ImageFilter.GaussianBlur(int(w * 0.01)))
+    img = blend_lighter(img, soft)
+    img = blend_lighter(img, shards)
     g = ImageDraw.Draw(img)
-    for i in range(26):
-        x = rnd.randint(-100, w)
-        y = rnd.randint(-80, h)
-        wdt = rnd.randint(30, 150)
-        hgt = rnd.randint(120, 520)
-        pts = [(x, y), (x + wdt, y + rnd.randint(10, 50)), (x + wdt - rnd.randint(0, 40), y + hgt),
-               (x + rnd.randint(-30, 20), y + hgt - rnd.randint(0, 60))]
-        col = mix(mix(bg, panel, 0.5), accent if rnd.random() < 0.6 else alt, rnd.random() * 0.55)
-        g.polygon(pts, fill=col, outline=mix(col, text, 0.35))
-    for i in range(90):
-        x = rnd.randint(0, w)
-        y = rnd.randint(0, h)
+    for i in range(120):
+        x, y = rnd.randint(0, w), rnd.randint(0, h)
         r = rnd.choice([1, 1, 2])
         g.ellipse([x, y, x + r, y + r], fill=mix(bg, text, rnd.random() * 0.7))
     return img
@@ -944,6 +955,46 @@ def scene_glass_aurora(size, p, rnd):
     return img
 
 
+def scene_paper_desk(size, p, rnd):
+    """Warm paper under a lamp: a faint rule grid, soft edge shadow, one bright pool."""
+    w, h = size
+    bg, panel, accent, alt, text = p
+    img = Image.new("RGB", size, mix(bg, panel, 0.45))
+    g = ImageDraw.Draw(img)
+    rule = mix(bg, panel, 0.85)
+    step = max(40, h // 26)
+    for y in range(step, h, step):
+        g.line([(0, y), (w, y)], fill=rule, width=1)
+    g.line([(int(w * 0.12), 0), (int(w * 0.12), h)], fill=mix(rule, accent, 0.25), width=2)
+    img = blend_lighter(img, radial_glow(size, (int(w * 0.72), int(h * 0.22)), int(w * 0.6), text, 0.16))
+    edge = Image.new("RGB", size, shade(bg, 0.82))
+    mask = Image.new("L", size, 0)
+    md = ImageDraw.Draw(mask)
+    md.rectangle([int(w * 0.02), int(h * 0.02), int(w * 0.98), int(h * 0.98)], fill=255)
+    mask = mask.filter(ImageFilter.GaussianBlur(int(w * 0.02)))
+    img = Image.composite(img, edge, mask)
+    return img
+
+
+def scene_studio_dark(size, p, rnd):
+    """A dark studio wall: soft pools of light, one diagonal band, quiet texture."""
+    w, h = size
+    bg, panel, accent, alt, text = p
+    img = vertical_gradient(size, shade(bg, 0.8), mix(bg, panel, 0.85))
+    img = blend_lighter(img, radial_glow(size, (int(w * 0.25), int(h * 0.30)), int(w * 0.45), accent, 0.20))
+    img = blend_lighter(img, radial_glow(size, (int(w * 0.80), int(h * 0.70)), int(w * 0.40), alt, 0.16))
+    g = ImageDraw.Draw(img)
+    for i in range(3):
+        x0 = rnd.randint(-int(w * 0.2), w)
+        wd = rnd.randint(int(w * 0.05), int(w * 0.12))
+        g.polygon([(x0, 0), (x0 + wd, 0), (x0 + wd - int(w * 0.18), h), (x0 - int(w * 0.18), h)],
+                  fill=mix(bg, panel, 0.55))
+    for i in range(1400):
+        x, y = rnd.randint(0, w), rnd.randint(0, h)
+        g.point((x, y), fill=mix(bg, text, rnd.random() * 0.12))
+    return img
+
+
 
 SCENES = {
     "CITY_SKYLINE": scene_city_skyline,
@@ -982,6 +1033,8 @@ SCENES = {
     "GLASS_LAYERS": scene_glass_layers,
     "GLASS_PRISM": scene_glass_prism,
     "GLASS_AURORA": scene_glass_aurora,
+    "PAPER_DESK": scene_paper_desk,
+    "STUDIO_DARK": scene_studio_dark,
 }
 
 

@@ -228,7 +228,6 @@ public final class DesktopExperience extends StackPane {
                 right.setAlignment(Pos.TOP_RIGHT);
                 HBox row = new HBox(16, left, right);
                 HBox.setHgrow(left, Priority.ALWAYS);
-                HBox.setHgrow(right, Priority.ALWAYS);
                 return row;
             }
         }
@@ -239,6 +238,8 @@ public final class DesktopExperience extends StackPane {
     private FlowPane column(java.util.List<DesktopThemeSpec.Widget> items) {
         FlowPane pane = new FlowPane(10, 10);
         pane.setPrefWrapLength(500);
+        // keep the panel a panel: without a cap the row stretches to the window and every card lands in one band
+        pane.setMaxWidth(510);
         for (DesktopThemeSpec.Widget w : items) pane.getChildren().add(tile(w));
         return pane;
     }
