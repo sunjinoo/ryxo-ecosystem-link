@@ -27,7 +27,7 @@ and the evidence is named. Windows is WINDOWS-UNVERIFIED in every record that to
 |---|---|---|---|---|---|---|
 | D-THM-001 | 300-theme catalogue | Lite, Max, Infinity | **VERIFIED COMPLETE** | P0 | ThemeDump over DesktopThemes.ALL: 300 records, unique numbers and names | none; platform: Linux tested; Windows inherits, WINDOWS-UNVERIFIED |
 | D-THM-002 | Eight clock faces distributed across the 300 | Lite, Max, Infinity | **VERIFIED COMPLETE** | P0 | ClockShapeTest: 8 faces, ring 50/300 (16%), no face under 24 themes; sheet /downloads/clock-spread.png looked at | none; platform: Linux tested; Windows WINDOWS-UNVERIFIED |
-| D-THM-003 | Per-theme contrast verification, all 300 | Lite, Max, Infinity | **PARTIALLY IMPLEMENTED** | P0 | element-level contrast gate exists and has caught real defects; a sweep over all 300 themes has not completed | the full 300-theme sweep and per-theme report; platform: Linux; Windows WINDOWS-UNVERIFIED |
+| D-THM-003 | Per-theme contrast verification, all 300 | Lite, Max, Infinity | **PARTIALLY IMPLEMENTED** | P0 | palette pass over all 300: reading ink clears 5.5:1 everywhere (worst 5.61), ThemeContrastTest pins it; theme 258 was 1.57:1 and is fixed | the rendered-pixel gate has not been run over all 300, and 93 themes have an accent below 5.5:1 that needs a use-level check; platform: Linux; Windows WINDOWS-UNVERIFIED |
 | D-THM-004 | Per-element theme combination saved as a named composition | Lite, Max, Infinity | **VERIFIED COMPLETE** | P0 | ElementThemeTest: save, reload, apply, delete; capture /downloads/mixed-themes.png | none; platform: Linux tested |
 | D-THM-005 | Arabic RTL theme layouts | Lite, Max, Infinity | **IMPLEMENTED NOT FULLY VERIFIED** | P1 | Arabic desktop captured full-bleed (/downloads/desktop-card-ar.png), RTL mirrored, labels and date localised | RTL audit over the theme set, not one theme; platform: Linux tested on one theme; Windows WINDOWS-UNVERIFIED |
 | D-THM-006 | Themes genuinely distinct, not renamed copies | Lite, Max, Infinity | **PARTIALLY IMPLEMENTED** | P1 | palette and look fields differ per theme; no duplicate-palette sweep has run | a duplicate detector over palette+look and a report of any collisions; platform: Linux |
@@ -137,7 +137,7 @@ and the evidence is named. Windows is WINDOWS-UNVERIFIED in every record that to
 |---|---|
 | D-THM-001 | desktop/DesktopThemes.java, desktop/DesktopThemesDeep.java |
 | D-THM-002 | desktop/ClockFace.java, desktop/ClockOutlines.java, tools/ClockShapeTest.java |
-| D-THM-003 | desktop/ContrastGate (element gate), tools contrast sweeps |
+| D-THM-003 | desktop/ContrastGate, tools/ThemeContrastReport.java, tools/ThemeContrastTest.java, docs/theme-contrast-2026-12-09.md |
 | D-THM-004 | desktop/ElementTheme.java, desktop/ElementThemes.java, tools/ElementThemeTest.java |
 | D-THM-005 | desktop surface mirroring, ui i18n |
 | D-THM-006 | desktop/DesktopThemes*.java |

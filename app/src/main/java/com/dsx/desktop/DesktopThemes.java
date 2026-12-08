@@ -3875,7 +3875,9 @@ public final class DesktopThemes {
                     .build(),
             DesktopThemeSpec.builder(258, "Stack Trace", "\u0623\u062b\u0631 \u0627\u0644\u0645\u0643\u062f\u0633")
                     .category(DesktopThemeSpec.Category.TECHNICAL)
-                    .palette("#4B3A6E", "#6B5590", "#F5F3FF", "#FDE68A", "#2A1B4A")
+                    // the ink and the wallpaper were both dark purple here: 1.57:1, unreadable. The ink is the
+                    // light lavender now and the amber stays as the second accent.
+                    .palette("#4B3A6E", "#6B5590", "#F5F3FF", "#FDE68A", "#F7F4FF")
                     .clock(DesktopThemeSpec.ClockStyle.PIXEL_DIGITAL, "HH:mm")
                     .dock(DesktopThemeSpec.DockStyle.TECHNICAL_COMPACT)
                     .layout(DesktopThemeSpec.WidgetLayout.GRID_PANELS)
