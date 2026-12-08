@@ -271,7 +271,8 @@ public final class DesktopThemes {
                     .build(),
             DesktopThemeSpec.builder(18, "Photon Drive", "محرك الفوتون")
                     .category(DesktopThemeSpec.Category.SCI_FI)
-                    .palette("#06080F", "#0E1220", "#3B82F6", "#EAF2FF", "#F4F8FF")
+                    // accent used as caption text on near-black measured 4.50:1 in the rendered gate; same hue, lifted
+                    .palette("#06080F", "#0E1220", "#60A5FA", "#EAF2FF", "#F4F8FF")
                     .clock(DesktopThemeSpec.ClockStyle.SEGMENTED_LAYERED, "HH:mm")
                     .dock(DesktopThemeSpec.DockStyle.STREAMLINED_LUMINOUS)
                     .layout(DesktopThemeSpec.WidgetLayout.TOP_BAR_CLUSTER)
@@ -286,7 +287,8 @@ public final class DesktopThemes {
                     .build(),
             DesktopThemeSpec.builder(19, "Infinity Reactor", "مفاعل اللانهاية")
                     .category(DesktopThemeSpec.Category.SCI_FI)
-                    .palette("#04040A", "#0C0A18", "#A855F7", "#22D3EE", "#F2EEFF")
+                    // 4.23:1 as caption text in the rendered gate; same hue, lifted
+                    .palette("#04040A", "#0C0A18", "#C084FC", "#22D3EE", "#F2EEFF")
                     .clock(DesktopThemeSpec.ClockStyle.REACTOR_RING, "HH:mm:ss")
                     .dock(DesktopThemeSpec.DockStyle.NARROW_ELECTRONIC)
                     .layout(DesktopThemeSpec.WidgetLayout.RING_AROUND_CLOCK)
@@ -316,7 +318,8 @@ public final class DesktopThemes {
                     .build(),
             DesktopThemeSpec.builder(21, "Neon Tokyo", "طوكيو النيون")
                     .category(DesktopThemeSpec.Category.CYBERPUNK)
-                    .palette("#0A0510", "#150820", "#FF2E9A", "#22E6FF", "#F5EEFF")
+                    // caption contrast in the rendered gate; same hot pink, lifted
+                    .palette("#0A0510", "#150820", "#FF6FB5", "#22E6FF", "#F5EEFF")
                     .clock(DesktopThemeSpec.ClockStyle.SEGMENTED_ELECTRONIC, "HH:mm")
                     .dock(DesktopThemeSpec.DockStyle.TRANSPARENT_BOTTOM)
                     .layout(DesktopThemeSpec.WidgetLayout.CORNER_CLUSTER)
@@ -361,7 +364,8 @@ public final class DesktopThemes {
                     .build(),
             DesktopThemeSpec.builder(24, "Redline City", "مدينة الخط الأحمر")
                     .category(DesktopThemeSpec.Category.CYBERPUNK)
-                    .palette("#08060A", "#161014", "#EF4444", "#F97316", "#FFF2F2")
+                    // caption contrast in the rendered gate; same red, lifted
+                    .palette("#08060A", "#161014", "#F87171", "#F97316", "#FFF2F2")
                     .clock(DesktopThemeSpec.ClockStyle.DASHBOARD_RACING, "HH:mm")
                     .dock(DesktopThemeSpec.DockStyle.COMPACT_DARK_CRIMSON)
                     .layout(DesktopThemeSpec.WidgetLayout.ASYMMETRIC)
