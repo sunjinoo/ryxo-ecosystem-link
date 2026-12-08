@@ -72,3 +72,17 @@ say so; it does not ship presented as good. No stock, no AI art, no mockup.
   The chosen number and the reason are reported when the scene lands.
 - Options inside the theme, not fixed: the choice of how the gnomes look, and the choice of their environment.
   Both are theme options the owner picks, and both have to survive a restart like any other theme setting.
+
+## 7. Queue after the themes (owner's order, do not reorder)
+1. Theme 258's contrast on its light wallpaper: one ink rule, and a defect he would see.
+2. Dock and taskbar variants, including the real Windows taskbar form; the Windows package cannot be honest
+   without it and the Windows package is next after the themes.
+3. Widget Studio.
+4. Theme Compatibility Scanner.
+5. Icon Studio's generation engine, audited and completed.
+6. Architect to a real page.
+7. Upgrade and uninstall.
+8. Multi-monitor.
+9. Localisation coverage, which is the largest and can run alongside.
+
+Nothing above starts before themes 261-300 are finished.
