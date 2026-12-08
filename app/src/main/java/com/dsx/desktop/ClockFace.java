@@ -23,6 +23,19 @@ public final class ClockFace extends Canvas {
 
     private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("EEE d MMMM yyyy");
 
+    /** The date under the clock in the interface's own language; an Arabic desktop does not print "Tue". */
+    private static String dateLanguage;
+    private static DateTimeFormatter dateFormatter = DATE;
+    private static DateTimeFormatter dateFormat() {
+        String code = com.dsx.i18n.I18n.code();
+        if (!code.equals(dateLanguage)) {
+            dateLanguage = code;
+            java.util.Locale locale = "ar".equals(code) ? java.util.Locale.forLanguageTag("ar-EG") : java.util.Locale.getDefault();
+            dateFormatter = DateTimeFormatter.ofPattern("EEE d MMMM yyyy", locale);
+        }
+        return dateFormatter;
+    }
+
     private final DesktopThemeSpec spec;
     private boolean lightInk;
 
@@ -181,7 +194,7 @@ public final class ClockFace extends Canvas {
         if (c.dateUnder) {
             g.setFont(Font.font(fontFamily(spec.bodyFont), FontWeight.NORMAL, Math.max(10, Math.min(w, h) * 0.055)));
             g.setTextAlign(TextAlignment.CENTER);
-            String dateText = date.format(DATE);
+            String dateText = date.format(dateFormat());
             double dateY = h - Math.max(6, h * 0.04);
             // the date used to carry a blurred dark halo; canvas effects are not rendered on this path, so the halo
             // only drew a second copy of the same glyphs underneath and greyed them. The date is drawn once, at full

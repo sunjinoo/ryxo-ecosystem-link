@@ -581,3 +581,23 @@ Wake word	كلمة التنبيه
 Wake word is not available	كلمة التنبيه مش متاحة
 {0} words a minute	{0} كلمة في الدقيقة
 أهلًا! أنا Lisa، مساعدتك الشخصية. أقدر أساعدك في إيه؟	أهلًا! أنا Lisa، مساعدتك الشخصية. أقدر أساعدك في إيه؟
+DATE	التاريخ
+WEATHER	الطقس
+CALENDAR	التقويم
+TASKS	المهام
+NOTES	الملاحظات
+GPU	كرت الرسوميات
+MEDIA	الوسائط
+MOON	القمر
+SKY	السماء
+SUN	الشمس
+QUICK INFO	معلومات سريعة
+No tasks yet.	لا مهام بعد.
+Add a task	أضف مهمة
+No place is set, so there is no weather to show. Set one in settings.	لم يُحدَّد مكان، فلا يوجد طقس لعرضه. حدّد مكاناً من الإعدادات.
+No note yet	لا ملاحظة بعد
+No media session is active. Open a player that supports MPRIS and its track appears here.	لا توجد جلسة وسائط. افتح مشغلاً يدعم MPRIS وسيظهر المسار هنا.
+No media session is active. Play something and its track appears here.	لا توجد جلسة وسائط. شغّل شيئاً وسيظهر المسار هنا.
+No media session is active. Open Spotify or Music and its track appears here.	لا توجد جلسة وسائط. افتح سبوتيفاي أو الموسيقى وسيظهر المسار هنا.
+The media session has not been read yet.	لم تُقرأ جلسة الوسائط بعد.
+No session	لا جلسة

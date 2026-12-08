@@ -105,6 +105,12 @@ public final class DesktopThemeSpec {
     public final int sceneSeed;
     public final String displayFont;
     public final String bodyFont;
+    /**
+     * Interface language this theme carries, or null for "leave the interface as it is". The three
+     * Arabic-interface themes set "ar": switching to one switches the whole interface to Arabic and mirrors the
+     * desktop, because an Arabic-interface theme whose interface is still English is not that theme.
+     */
+    public final String uiLanguage;
 
     private DesktopThemeSpec(Builder b) {
         this.number = b.number;
@@ -128,6 +134,7 @@ public final class DesktopThemeSpec {
         this.sceneSeed = b.sceneSeed;
         this.displayFont = b.displayFont;
         this.bodyFont = b.bodyFont;
+        this.uiLanguage = b.uiLanguage;
         if (nameEn == null || nameEn.isBlank()) throw new IllegalArgumentException("theme " + number + " has no English name");
         if (nameAr == null || nameAr.isBlank()) throw new IllegalArgumentException("theme " + number + " has no Arabic name");
         if (widgets.isEmpty()) throw new IllegalArgumentException("theme " + number + " defines no widgets");
@@ -164,6 +171,7 @@ public final class DesktopThemeSpec {
         private int sceneSeed = 1;
         private String displayFont = "sans";
         private String bodyFont = "sans";
+        private String uiLanguage;
 
         private Builder(int number, String nameEn, String nameAr) {
             this.number = number;
@@ -172,6 +180,8 @@ public final class DesktopThemeSpec {
         }
 
         public Builder description(String v) { this.description = v; return this; }
+        /** Language code this theme carries into the interface (see {@link #uiLanguage}). */
+        public Builder language(String code) { this.uiLanguage = code; return this; }
         public Builder category(Category v) { this.category = v; return this; }
         public Builder palette(String bg, String panel, String accent, String accentAlt, String text) {
             this.background = bg; this.panel = panel; this.accent = accent; this.accentAlt = accentAlt; this.text = text;

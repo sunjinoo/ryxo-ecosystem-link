@@ -120,6 +120,15 @@ public final class DesktopExperience extends StackPane {
     /** Rebuilds the whole desktop for another theme. Nothing is carried over from the previous one. */
     public void setTheme(DesktopThemeSpec spec) {
         this.spec = spec;
+        // A theme that carries an interface language switches the interface when it is applied, and the desktop
+        // mirrors with it. The language then stays until it is changed in Settings: a theme is not a mode that
+        // reverts behind the user's back when they move to a theme that carries no language.
+        if (spec != null && spec.uiLanguage != null && !spec.uiLanguage.equals(com.dsx.i18n.I18n.code())) {
+            com.dsx.i18n.I18n.set(spec.uiLanguage);
+        }
+        setNodeOrientation(com.dsx.i18n.I18n.rtl()
+                ? javafx.geometry.NodeOrientation.RIGHT_TO_LEFT
+                : javafx.geometry.NodeOrientation.LEFT_TO_RIGHT);
         stopWorker();
         composition.getChildren().clear();
         dock.getChildren().clear();
@@ -337,7 +346,7 @@ public final class DesktopExperience extends StackPane {
         box.setPrefWidth(252);
         box.setMaxWidth(252);
         box.setMaxHeight(javafx.scene.layout.Region.USE_PREF_SIZE);
-        Label caption = new Label(T.t(label(w)));
+        Label caption = new Label(label(w));
         caption.getStyleClass().add("desktop-widget-caption");
         caption.setStyle("-fx-text-fill: " + (lightTheme ? rgba(shadeHex(spec.accent, 0.72), 0.95)
                 : rgba(spec.accent, 0.92)) + "; -fx-font-size: 10px;");
@@ -361,6 +370,7 @@ public final class DesktopExperience extends StackPane {
                         + "-fx-text-fill: " + (lightTheme ? cardInk : ink) + "; -fx-highlight-fill: " + rgba(spec.accent, 0.35) + ";"
                         + "-fx-background-color: " + (lightTheme ? "#FFFFFF" : shadeHex(spec.panel, 0.92)) + ";"
                         + "-fx-border-color: " + (lightTheme ? rgba(cardInk, 0.28) : rgba(spec.background, 0.18)) + "; -fx-border-radius: 6;");
+                notes.setPromptText(T.t("No note yet"));
                 notes.setPrefRowCount(3);
                 notes.setWrapText(true);
                 notes.focusedProperty().addListener((o, was, is) -> {
@@ -422,7 +432,7 @@ public final class DesktopExperience extends StackPane {
                 LocalDate today = LocalDate.now();
                 for (int i = 0; i < 7; i++) {
                     LocalDate d = today.plusDays(i);
-                    Label day = new Label(d.getDayOfWeek().getDisplayName(java.time.format.TextStyle.SHORT, Locale.getDefault()));
+                    Label day = new Label(d.getDayOfWeek().getDisplayName(java.time.format.TextStyle.SHORT, com.dsx.i18n.I18n.rtl() ? Locale.forLanguageTag("ar-EG") : Locale.getDefault()));
                     day.getStyleClass().add("metric-note");
                     day.setStyle("-fx-text-fill: " + rgba(softInk, 0.85) + ";");
                     Label num = new Label(String.valueOf(d.getDayOfMonth()));
@@ -439,7 +449,7 @@ public final class DesktopExperience extends StackPane {
                 box.getChildren().addAll(caption, value);
                 liveUpdaters.add(() -> {
                     double p = ClockFace.moonPhase(LocalDate.now());
-                    value.setText(Math.round(p * 100) + "% " + T.t("lit") + "  " + LocalDate.now().format(DATE));
+                    value.setText(Math.round(p * 100) + "% " + T.t("lit") + "  " + LocalDate.now().format(dateFormat()));
                 });
                 return box;
             }
@@ -466,7 +476,7 @@ public final class DesktopExperience extends StackPane {
             }
             case WEATHER -> {
                 box.getChildren().addAll(caption, value);
-                liveUpdaters.add(() -> value.setText(weather.read().describe()));
+                liveUpdaters.add(() -> value.setText(T.t(weather.read().describe())));
                 return box;
             }
             case QUICK_INFO -> {
@@ -512,7 +522,7 @@ public final class DesktopExperience extends StackPane {
 
     private void updateMedia() {
         Label title = mediaLabels.get("title");
-        if (title != null) title.setText(now.describe());
+        if (title != null) title.setText(T.t(now.describe()));
         if (spectrum != null) spectrum.update(now.available && now.playing ? bands : null);
     }
 
@@ -527,7 +537,7 @@ public final class DesktopExperience extends StackPane {
         Snapshot s = latest;
         if (s == null) return T.t("Not available");
         return switch (w) {
-            case DATE -> LocalDate.now().format(DATE);
+            case DATE -> LocalDate.now().format(dateFormat());
             case CPU -> s.cpuLoad < 0 ? T.t("Not available") : Math.round(s.cpuLoad) + "%  (" + s.cores + " " + T.t("cores") + ")";
             case RAM -> s.ramTotal <= 0 ? T.t("Not available")
                     : Math.round(s.ramUsedPct()) + "%  " + gb(s.ramUsed()) + " / " + gb(s.ramTotal);
@@ -543,25 +553,40 @@ public final class DesktopExperience extends StackPane {
     }
 
     private static String label(DesktopThemeSpec.Widget w) {
+        // Card titles go through the translation table: an Arabic-interface theme that still labels its cards
+        // "TASKS" and "WEATHER" in English is not an Arabic-interface theme.
         return switch (w) {
-            case CLOCK -> "CLOCK";
-            case DATE -> "DATE";
-            case WEATHER -> "WEATHER";
-            case CALENDAR -> "CALENDAR";
-            case TASKS -> "TASKS";
-            case NOTES -> "NOTES";
-            case CPU -> "CPU";
-            case GPU -> "GPU";
-            case RAM -> "MEMORY";
-            case STORAGE -> "STORAGE";
-            case NETWORK -> "NETWORK";
-            case TEMPERATURE -> "TEMPERATURE";
-            case MEDIA -> "MEDIA";
-            case MOON_PHASE -> "MOON";
-            case STAR_MAP -> "SKY";
-            case SUN_POSITION -> "SUN";
-            case QUICK_INFO -> "QUICK INFO";
+            case CLOCK -> T.t("CLOCK");
+            case DATE -> T.t("DATE");
+            case WEATHER -> T.t("WEATHER");
+            case CALENDAR -> T.t("CALENDAR");
+            case TASKS -> T.t("TASKS");
+            case NOTES -> T.t("NOTES");
+            case CPU -> T.t("CPU");
+            case GPU -> T.t("GPU");
+            case RAM -> T.t("MEMORY");
+            case STORAGE -> T.t("STORAGE");
+            case NETWORK -> T.t("NETWORK");
+            case TEMPERATURE -> T.t("TEMPERATURE");
+            case MEDIA -> T.t("MEDIA");
+            case MOON_PHASE -> T.t("MOON");
+            case STAR_MAP -> T.t("SKY");
+            case SUN_POSITION -> T.t("SUN");
+            case QUICK_INFO -> T.t("QUICK INFO");
         };
+    }
+
+    /** The long date in the interface's own language, so an Arabic desktop does not print "Tue 8 December". */
+    private static String dateLanguage = null;
+    private static DateTimeFormatter dateFormatter = DATE;
+    private static DateTimeFormatter dateFormat() {
+        String code = com.dsx.i18n.I18n.code();
+        if (!code.equals(dateLanguage)) {
+            dateLanguage = code;
+            Locale locale = "ar".equals(code) ? Locale.forLanguageTag("ar-EG") : Locale.getDefault();
+            dateFormatter = DateTimeFormatter.ofPattern("EEE d MMMM yyyy", locale);
+        }
+        return dateFormatter;
     }
 
     // ------------------------------------------------------------------ dock

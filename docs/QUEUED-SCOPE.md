@@ -86,3 +86,13 @@ say so; it does not ship presented as good. No stock, no AI art, no mockup.
 9. Localisation coverage, which is the largest and can run alongside.
 
 Nothing above starts before themes 261-300 are finished.
+
+## 8. The Windows rule (owner's ruling, this run)
+
+A part that fundamentally needs Windows is finished here once it is written properly against the real Windows API
+and labelled with its true state. It is then closed, with one line saying what would confirm it on a real Windows
+machine (for example: "start a media player and check the card fills; enable Focus Assist and check the badge
+appears"). What the owner will not accept is a fake: a stub that pretends, a simulated value, or a Windows claim
+that was never run. Writing against the API and saying exactly what is unverified is the accepted form.
+
+This replaces the older habit of leaving every Windows part open until a Windows machine was available.

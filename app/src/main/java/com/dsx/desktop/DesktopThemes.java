@@ -4022,6 +4022,54 @@ public final class DesktopThemes {
                     .description("""
                     An edit bay at the end of a render: rose and amber over pixel blocks, the media card and the storage card side by side in the bottom strip, and seconds on the clock because a render finishes when it finishes.
                     """)
+                    .build(),
+            DesktopThemeSpec.builder(268, "Majlis", "المجلس")
+                    .category(DesktopThemeSpec.Category.OTHER)
+                    .language("ar")
+                    .palette("#1A120B", "#2B1D12", "#E0A458", "#8C3A2B", "#FDF6EC")
+                    .clock(DesktopThemeSpec.ClockStyle.ANALOG_WOODEN, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.WOODEN_REFINED)
+                    .layout(DesktopThemeSpec.WidgetLayout.EDGE_PANELS)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.WEATHER, DesktopThemeSpec.Widget.CALENDAR, DesktopThemeSpec.Widget.TASKS)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.WARM_PULSE)
+                    .motion(DesktopThemeSpec.Motion.CALM)
+                    .scene(DesktopThemeSpec.Scene.WOOD_INTERIOR, 26821)
+                    .fonts("serif", "serif")
+                    .description("""
+                    An Arabic-interface theme: warm sand and terracotta with brass, the interface in Arabic and the whole desktop mirrored so the clock and the panels sit where an Arabic reader looks first.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(269, "Mashrabiya", "المشربية")
+                    .category(DesktopThemeSpec.Category.OTHER)
+                    .language("ar")
+                    .palette("#08201E", "#0E302C", "#D9B26A", "#2F9E8F", "#F2FBF7")
+                    .clock(DesktopThemeSpec.ClockStyle.IMPERIAL_RING, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.GLASS_GOLD)
+                    .layout(DesktopThemeSpec.WidgetLayout.CORNER_CLUSTER)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.TASKS, DesktopThemeSpec.Widget.NOTES, DesktopThemeSpec.Widget.NETWORK)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.CRYSTAL_STRUCTURE)
+                    .motion(DesktopThemeSpec.Motion.STANDARD)
+                    .scene(DesktopThemeSpec.Scene.SCHEMATIC, 26923)
+                    .fonts("sans", "sans")
+                    .description("""
+                    A lattice screen in teal and brass, drawn as a technical screen: an Arabic interface, mirrored, with the day's tasks and notes where the lattice opens.
+                    """)
+                    .build(),
+            DesktopThemeSpec.builder(270, "Thuluth", "خط الثلث")
+                    .category(DesktopThemeSpec.Category.OTHER)
+                    .language("ar")
+                    .palette("#0B0A1F", "#171533", "#C7B27A", "#5B5BD6", "#F5F2E8")
+                    .clock(DesktopThemeSpec.ClockStyle.ANALOG_SERIF, "HH:mm")
+                    .dock(DesktopThemeSpec.DockStyle.MINIMAL_LINE)
+                    .layout(DesktopThemeSpec.WidgetLayout.LEFT_COLUMN)
+                    .widgets(DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.CALENDAR, DesktopThemeSpec.Widget.MEDIA, DesktopThemeSpec.Widget.STORAGE)
+                    .visualizer(DesktopThemeSpec.VisualizerStyle.MIST_WAVE)
+                    .motion(DesktopThemeSpec.Motion.CALM)
+                    .scene(DesktopThemeSpec.Scene.MARBLE_VEINS, 27029)
+                    .fonts("serif", "serif")
+                    .description("""
+                    Indigo and cream on marble, for the script that fills a page: an Arabic interface, mirrored, with a serif clock and the calendar in the column an Arabic reader starts from.
+                    """)
                     .build()
     );
 }
