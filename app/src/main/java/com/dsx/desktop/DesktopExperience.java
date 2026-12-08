@@ -200,7 +200,18 @@ public final class DesktopExperience extends StackPane {
                 java.util.List<DesktopThemeSpec.Widget> rightItems = new ArrayList<>();
                 for (int i = 0; i < others.size(); i++) (i % 2 == 0 ? leftItems : rightItems).add(others.get(i));
                 StackPane mid = centre(clock);
-                HBox row = new HBox(14, column(leftItems), mid, column(rightItems));
+                FlowPane left = column(leftItems);
+                FlowPane right = column(rightItems);
+                // Two fixed 518-wide columns plus the clock are wider than any pane: they take a share of the width.
+                for (FlowPane side : new FlowPane[]{left, right}) {
+                    side.setMinWidth(0);
+                    side.setPrefWidth(0);
+                    side.setMaxWidth(Double.MAX_VALUE);
+                    side.prefWidthProperty().bind(widthProperty().multiply(0.30));
+                    side.prefWrapLengthProperty().bind(widthProperty().multiply(0.30));
+                    HBox.setHgrow(side, Priority.ALWAYS);
+                }
+                HBox row = new HBox(14, left, mid, right);
                 HBox.setHgrow(row, Priority.ALWAYS);
                 HBox.setHgrow(mid, Priority.ALWAYS);
                 return row;
@@ -235,6 +246,11 @@ public final class DesktopExperience extends StackPane {
                     c.setPercentWidth(100.0 / 3);
                     grid.getColumnConstraints().add(c);
                 }
+                // Percentage columns do not constrain the grid itself: without this the grid sized to its widest child
+                // and the right-hand cards were laid out past the pane's edge.
+                grid.setMinWidth(0);
+                grid.setPrefWidth(0);
+                grid.setMaxWidth(Double.MAX_VALUE);
                 return grid;
             }
             case CORNER_CLUSTER -> {
@@ -281,6 +297,9 @@ public final class DesktopExperience extends StackPane {
                 for (DesktopThemeSpec.Widget w : others) {
                     Node t = tile(w);
                     if (t instanceof javafx.scene.layout.Region r) {
+                        // A tile's computed minimum was its preferred width, so the row overflowed the pane by a few
+                        // pixels at each end instead of sharing the width: the minimum has to be released as well.
+                        r.setMinWidth(0);
                         r.setPrefWidth(0);
                         r.setMaxWidth(Double.MAX_VALUE);
                         HBox.setHgrow(r, Priority.ALWAYS);
@@ -359,7 +378,21 @@ public final class DesktopExperience extends StackPane {
 
     // ------------------------------------------------------------------ widgets
 
+    /**
+     * A widget card that can share the width it is given. Each tile used to carry a fixed preferred width, which in a
+     * three-column grid or a two-column row made the row wider than the pane and pushed the last card past its edge.
+     */
     private Node tile(DesktopThemeSpec.Widget w) {
+        Node made = tileRaw(w);
+        if (made instanceof javafx.scene.layout.Region r) {
+            r.setMinWidth(0);
+            if (r.getPrefWidth() <= 0) r.setPrefWidth(240);
+            r.setMaxWidth(Double.MAX_VALUE);
+        }
+        return made;
+    }
+
+    private Node tileRaw(DesktopThemeSpec.Widget w) {
         if (!hasReading(w)) {
             // A widget for a reading this machine does not have is not drawn at all: no empty frame, no caption
             // explaining the absence. The theme's other widgets take the space.
@@ -812,8 +845,13 @@ public final class DesktopExperience extends StackPane {
             javafx.geometry.Bounds b = clock.localToScene(clock.getBoundsInLocal());
             javafx.geometry.Point2D centre = sceneToLocal((b.getMinX() + b.getMaxX()) / 2,
                     (b.getMinY() + b.getMaxY()) / 2);
-            double measured = lumaInBox(wallpaperImage, centre.getX() / Math.max(1, getWidth()),
-                    centre.getY() / Math.max(1, getHeight()), 0.07, 0.09);
+            // The pane shows a cropped, zoomed slice of the image, so a pane fraction is not an image fraction. The
+            // viewport is the mapping between them, and skipping it measured the wrong part of the wallpaper: the
+            // clock was weighed against a dark corner while bright artwork sat behind it.
+            double[] at = imageFraction(centre.getX() / Math.max(1, getWidth()),
+                    centre.getY() / Math.max(1, getHeight()));
+            double measured = lumaInBox(wallpaperImage, at[0], at[1],
+                    0.07 * at[2], 0.09 * at[3]);
             if (measured >= 0) luma = measured;
         }
         Color background = Color.web(spec.background);
@@ -826,6 +864,22 @@ public final class DesktopExperience extends StackPane {
             }
         }
         clockPlate.setStyle("-fx-background-color: " + rgba(spec.background, weight) + ";");
+        if (Boolean.getBoolean("dsx.debug.wall")) {
+            System.out.println("SCRIM theme=" + spec.number + " luma=" + luma + " ink=" + ink + " weight=" + weight
+                    + " plateInScene=" + (clockPlate.getScene() != null));
+        }
+    }
+
+    /** Pane fraction to image fraction, through the wallpaper's viewport, with the zoom factors that go with it. */
+    private double[] imageFraction(double paneFx, double paneFy) {
+        javafx.geometry.Rectangle2D vp = wallpaperView != null ? wallpaperView.getViewport() : null;
+        if (vp == null || wallpaperImage == null) return new double[]{paneFx, paneFy, 1, 1};
+        double imageW = wallpaperImage.getWidth();
+        double imageH = wallpaperImage.getHeight();
+        if (imageW <= 0 || imageH <= 0) return new double[]{paneFx, paneFy, 1, 1};
+        double fx = (vp.getMinX() + paneFx * vp.getWidth()) / imageW;
+        double fy = (vp.getMinY() + paneFy * vp.getHeight()) / imageH;
+        return new double[]{fx, fy, vp.getWidth() / imageW, vp.getHeight() / imageH};
     }
 
     /** WCAG contrast ratio between two colours. */
@@ -931,6 +985,9 @@ public final class DesktopExperience extends StackPane {
         if (Boolean.getBoolean("dsx.debug.wall")) {
             System.out.println("WALLDBG dx=" + dx + " shiftWin=" + shiftWin + " srcX=" + srcX
                     + " view=" + viewW + "x" + viewH);
+            // the visible slice of the image as fractions, so a check can map image coordinates into the pane
+            System.out.println("VIEWPORT " + (srcX / imageW) + " " + (srcY / imageH) + " "
+                    + (viewW / imageW) + " " + (viewH / imageH));
         }
     }
 

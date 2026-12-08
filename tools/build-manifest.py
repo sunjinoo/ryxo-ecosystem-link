@@ -88,7 +88,14 @@ def totals(components, platforms):
                             'complete_package_bytes': core + extras_bytes,
                             'installed_bytes': core_installed + extras_installed})
         for e in engines:
+            # The quantisation travels with the engine so a page can tell two engines of the same parameter count
+            # apart: a bare "Engine, large" next to a 2.65 GB size difference reads as an error rather than a choice.
             configs.append({'id': e['id'].replace('ai-engine-', ''), 'label': e['name'], 'engine': e['id'],
+                            'quantisation': e.get('quantisation'),
+                            'parameters': e.get('parameters'),
+                            'model_family': e.get('model_family'),
+                            'engine_file': e.get('file'),
+                            'engine_size_bytes': e.get('size_bytes'),
                             'required_bytes': core,
                             'optional_bytes': e['size_bytes'] + extras_bytes,
                             'complete_package_bytes': core + e['size_bytes'] + extras_bytes,

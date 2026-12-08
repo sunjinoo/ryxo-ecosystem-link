@@ -23,6 +23,11 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "app", "resources", "backgrounds")
 NOTO = "/usr/share/fonts/truetype/noto"
 
+# Each scene records the strip of the image its own artwork claims, in image fractions of the height. The layout and
+# the legibility gate both read this, so a widget that strays into a theme's artwork strip fails the check instead of
+# being noticed in a screenshot.
+RESERVED = {}
+
 THEMES = {
     284: dict(scene="MASHRABIYA_LIGHT", palette=dict(bg="#0E0B07", panel="#1C1509", accent="#D9A441", alt="#8C5A2B", text="#FBF3E2")),
     285: dict(scene="GIRIH_CONSTELLATION", palette=dict(bg="#070A14", panel="#101A2E", accent="#7DD3FC", alt="#C4B5FD", text="#F2F7FF")),
@@ -210,6 +215,7 @@ def scene_naskh_manuscript(size, p, rnd):
 
 
 def scene_kufic_horizon(size, p, rnd):
+    RESERVED[287] = (0.53, 0.69)  # the band's own strip, in image fractions
     w, h = size
     img = gradient(size, shade(hex2rgb(p["bg"]), 2.4), hex2rgb(p["bg"]))
     ink = hex2rgb(p["accent"])
@@ -367,6 +373,7 @@ def main():
             continue
         i += 1
     os.makedirs(OUT, exist_ok=True)
+    reserved = {}
     for number, theme in sorted(THEMES.items()):
         if only and number not in only:
             continue
@@ -376,8 +383,17 @@ def main():
         img = vignette(img, 0.35)
         img = grain(img, 4)
         path = os.path.join(OUT, "%d.jpg" % number)
+        if number in RESERVED:
+            reserved[number] = RESERVED[number]
         img.convert("RGB").save(path, quality=92, optimize=True)
         print("wrote", path, img.size)
+    if reserved:
+        sidecar = os.path.join(ROOT, "tools", "theme-artwork.json")
+        with open(sidecar, "w", encoding="utf-8") as fh:
+            import json
+            json.dump({"note": "strips of the wallpaper each theme's artwork claims, as fractions of image height",
+                       "reserved": {str(k): v for k, v in sorted(reserved.items())}}, fh, indent=1)
+        print("wrote", sidecar)
 
 
 if __name__ == "__main__":

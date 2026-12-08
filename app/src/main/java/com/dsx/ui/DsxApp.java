@@ -471,8 +471,8 @@ public final class DsxApp extends Application {
             boolean outside = b.getMaxY() > win.getMaxY() + 0.5 || b.getMaxX() > win.getMaxX() + 0.5
                     || b.getMinY() < win.getMinY() - 0.5 || b.getMinX() < win.getMinX() - 0.5;
             String rects = System.getProperty("dsx.debug.rects");
-            if (rects != null && (cls.contains("desktop-clock") || cls.contains("widget")
-                    || cls.contains("desktop-date") || cls.contains("clock"))) {
+            if (rects != null && (cls.contains("desktop-experience") || cls.contains("desktop-clock")
+                    || cls.contains("widget") || cls.contains("desktop-date") || cls.contains("clock"))) {
                 try (java.io.FileWriter fw = new java.io.FileWriter(rects, true)) {
                     fw.write("{\"class\":\"" + cls + "\",\"x\":" + Math.round(b.getMinX())
                             + ",\"y\":" + Math.round(b.getMinY()) + ",\"w\":" + Math.round(b.getWidth())

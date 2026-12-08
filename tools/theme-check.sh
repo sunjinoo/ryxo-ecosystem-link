@@ -30,7 +30,7 @@ for n in "${THEMES[@]}"; do
   Xvfb :99 -screen 0 1440x900x24 >"$OUT/xvfb.log" 2>&1 &
   sleep 1
   rm -f "$OUT/rects-$n.json"
-  DISPLAY=:99 "$JH/bin/java" -Dprism.order=sw -Ddsx.debug.bounds=1 -Ddsx.debug.rects="$OUT/rects-$n.json" \
+  DISPLAY=:99 "$JH/bin/java" -Dprism.order=sw -Ddsx.debug.bounds=1 -Ddsx.debug.wall=1 -Ddsx.debug.rects="$OUT/rects-$n.json" \
     -cp "$CP" com.dsx.ui.Main --snapshot="$OUT/render-$n.png" --snapshot-delay=7 --exit-after-snapshot \
     --nav=desktop --desk-theme="$n" --size="$SIZE" >"$OUT/run-$n.log" 2>&1
   pkill -x Xvfb 2>/dev/null
@@ -38,7 +38,12 @@ for n in "${THEMES[@]}"; do
     echo "FAIL theme $n: no render was produced"; failed=1; continue
   fi
   echo "== theme $n"
-  report=$(python3 -W ignore tools/theme-legibility.py "$OUT/render-$n.png" "$OUT/rects-$n.json" --min "$MIN")
+  viewport=$(grep -m1 '^VIEWPORT ' "$OUT/run-$n.log" | cut -d' ' -f2- | tr ' ' ',')
+  strip=$(python3 -c "import json,sys;d=json.load(open('tools/theme-artwork.json'))['reserved'];v=d.get('$n');print('%s,%s'%tuple(v) if v else '')")
+  extra=()
+  [ -n "$viewport" ] && extra+=(--viewport "$viewport")
+  [ -n "$strip" ] && extra+=(--reserved "$strip")
+  report=$(python3 -W ignore tools/theme-legibility.py "$OUT/render-$n.png" "$OUT/rects-$n.json" --min "$MIN" "${extra[@]}")
   status=$?
   echo "$report" | tail -3
   [ "$status" -ne 0 ] && failed=1

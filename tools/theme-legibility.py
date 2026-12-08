@@ -48,9 +48,17 @@ def main():
         print(__doc__)
         return 2
     render, rects = args[0], args[1]
+    reserved = None
+    if "--reserved" in sys.argv:
+        y0, y1 = [float(v) for v in sys.argv[sys.argv.index("--reserved") + 1].split(",")]
+        reserved = (y0, y1)
+    viewport = None
+    if "--viewport" in sys.argv:
+        viewport = [float(v) for v in sys.argv[sys.argv.index("--viewport") + 1].split(",")]
     image = Image.open(render).convert("RGB")
     width, height = image.size
     rows = []
+    pane = None
     with open(rects, encoding="utf-8") as handle:
         for line in handle:
             line = line.strip()
@@ -70,9 +78,23 @@ def main():
             ink = percentile(values, 0.98)
             ground = percentile(values, 0.50)
             ratio = contrast(ink, ground)
+            if box["class"] == "desktop-experience":
+                pane = box
+                continue
             if box["class"].rstrip("s") == "desktop-widget" or box["class"].startswith("desktop-widgets"):
                 continue  # a container's own box is mostly the ground behind it; its labels are what is measured
             rows.append((ratio, box["class"], (x, y, x2 - x, y2 - y)))
+
+    # A theme's artwork strip is reserved: a widget label inside it is the same defect as a label outside the pane.
+    if reserved and viewport and pane:
+        fy0, fh = viewport[1], viewport[3]
+        band_top = pane["y"] + ((reserved[0] - fy0) / fh) * pane["h"]
+        band_bottom = pane["y"] + ((reserved[1] - fy0) / fh) * pane["h"]
+        for ratio, cls, rect in list(rows):
+            if rect[0] < pane["x"] - 1 or rect[0] + rect[2] > pane["x"] + pane["w"] + 1:
+                rows.append((0.0, "outside the pane: " + cls, rect))
+            elif band_top <= rect[1] + rect[3] / 2 <= band_bottom:
+                rows.append((0.0, "inside the artwork strip: " + cls, rect))
 
     if not rows:
         print("no clock, date or widget rectangles were recorded for this render")
