@@ -657,12 +657,6 @@ public final class ThemesView implements View {
         Node preview = com.dsx.ui.components.ThemePreview.CHIPS ? chips(th) : new com.dsx.ui.components.ThemePreview(th, 244, 104);
         if (!com.dsx.ui.components.ThemePreview.CHIPS) {
             preview.getStyleClass().add("theme-preview");
-            // ThemePreview is a Canvas built mouse-transparent, so the click handler and the hand cursor below
-            // could never fire: the press went to the card behind it and only selected the card. The preview
-            // takes mouse events here, where the click is meant to open this theme's detail.
-            preview.setMouseTransparent(false);
-            preview.setCursor(javafx.scene.Cursor.HAND);
-            preview.setOnMouseClicked(e -> openDetail(th));
         }
 
         boolean active = th.id.equals(ctx.themeEngine.current().id);
@@ -723,6 +717,18 @@ public final class ThemesView implements View {
         box.setAlignment(Pos.TOP_LEFT);
         c.setBody(box);
         c.headerRight(badge);
+
+        // one click anywhere on the card opens that theme's detail; a click on the card's own buttons is
+        // left to them, so Apply and Edit still act instead of navigating
+        c.setCursor(javafx.scene.Cursor.HAND);
+        c.setOnMouseClicked(e -> {
+            javafx.scene.Node n = e.getTarget() instanceof javafx.scene.Node ? (javafx.scene.Node) e.getTarget() : null;
+            while (n != null && n != c) {
+                if (n instanceof javafx.scene.control.ButtonBase) return;
+                n = n.getParent();
+            }
+            openDetail(th);
+        });
         return c;
     }
 
