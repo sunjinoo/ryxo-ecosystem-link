@@ -16,7 +16,9 @@ import sys
 from PIL import Image, ImageDraw, ImageFilter
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-OUT = os.path.join(ROOT, "app", "resources", "backgrounds")
+OUT = os.environ.get("RYXO_WALL_OUT") or os.path.join(ROOT, "app", "resources", "backgrounds")
+# The size is a parameter so the same generator can produce the masters an edition ships.
+WALL_SIZE = os.environ.get("RYXO_WALL_SIZE", "")
 
 
 def hex2rgb(h):
