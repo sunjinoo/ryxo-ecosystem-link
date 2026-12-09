@@ -1,0 +1,41 @@
+package com.ryxo.ai.ui;
+
+import com.ryxo.ai.bridge.IntegrationBridge;
+import com.ryxo.ai.core.Log;
+
+import java.nio.file.Path;
+
+/**
+ * The person's switch for the desktop connection: turning it on starts the bridge listening on loopback, turning it
+ * off closes it at once. Kept out of the panel so the effect can be tested without a window.
+ */
+public final class IntegrationSwitch {
+
+    private IntegrationSwitch() { }
+
+    /**
+     * @return whether the bridge is listening after the call: true when it was already up, or came up; false when it
+     *         was turned off, or when it could not open the port (another program holding it, usually).
+     */
+    public static boolean apply(boolean allow, Path auditDir, String aiEdition, boolean bridge, boolean control,
+                                boolean voice) {
+        if (!allow) {
+            IntegrationBridge live = App.desktopBridge;
+            App.desktopBridge = null;
+            if (live != null) {
+                live.close();
+                Log.info("integration", "desktop bridge closed at the person's request");
+            }
+            return false;
+        }
+        if (App.desktopBridge != null) return true;
+        try {
+            App.desktopBridge = IntegrationBridge.start(auditDir, aiEdition, bridge, control, voice);
+            return true;
+        } catch (Exception e) {
+            App.desktopBridge = null;
+            Log.warn("integration", "the desktop bridge did not start: " + e.getMessage());
+            return false;
+        }
+    }
+}

@@ -54,6 +54,22 @@ public final class App {
 
     private App() { }
 
+    /**
+     * Turns the desktop connection on or off, and remembers the choice. One path for the start-up call and the
+     * switch in Settings, so the two can never disagree about whether it is listening.
+     *
+     * @return whether the bridge is listening after the call
+     */
+    public static boolean applyDesktopBridge(boolean allow) {
+        if (settings != null) settings.set("integration.allowDesktop", allow);
+        boolean listening = com.ryxo.ai.ui.IntegrationSwitch.apply(allow, AppPaths.root().resolve("audit"),
+                editions == null ? "infinity" : editions.activeId(),
+                editions == null || editions.active().has("desktop-bridge"),
+                editions != null && editions.active().has("lisa-desktop-control"),
+                editions != null && editions.active().has("lisa-voice"));
+        return listening;
+    }
+
 
     public static void boot(String[] args) {
         AppPaths.init(args.length > 0 ? java.nio.file.Paths.get(args[0]) : null);
@@ -72,15 +88,7 @@ public final class App {
         }
         // The desktop bridge listens only when the person has allowed it, and only on loopback (see the integration
         // contract). Off by default, and nothing here advertises the app to anything.
-        if (settings.getBool("integration.allowDesktop", false)) {
-            try {
-                desktopBridge = com.ryxo.ai.bridge.IntegrationBridge.start(AppPaths.root().resolve("audit"),
-                        editions.activeId(), editions.active().has("desktop-bridge"),
-                        editions.active().has("lisa-desktop-control"), editions.active().has("lisa-voice"));
-            } catch (Exception e) {
-                com.ryxo.ai.core.Log.warn("integration", "the desktop bridge did not start: " + e.getMessage());
-            }
-        }
+        applyDesktopBridge(settings.getBool("integration.allowDesktop", false));
         models = ModelCatalog.load();
         modelManager = new ModelManager(models, AppPaths.models());
         runtimes = RuntimeCatalog.load();

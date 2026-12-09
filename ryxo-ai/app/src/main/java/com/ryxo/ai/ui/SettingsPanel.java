@@ -113,7 +113,8 @@ public final class SettingsPanel {
         box.getChildren().addAll(title,
                 section(I18n.t("settings.appearance")), skins, dark, accents,
                 section(I18n.t("settings.language")), language,
-                section(I18n.t("settings.desktop")), linkBox(), section(I18n.t("settings.about")), aboutBox());
+                section(I18n.t("settings.desktop")), connectBox(), linkBox(),
+                section(I18n.t("settings.about")), aboutBox());
     }
 
     /** The skin on screen, read the same way the window reads it, so the highlighted chip is the real one. */
@@ -129,6 +130,41 @@ public final class SettingsPanel {
         Label l = new Label(text);
         l.getStyleClass().add("dim");
         return l;
+    }
+
+    /**
+     * The switch for the desktop connection. It is a real control: turning it on opens the connection, turning it off
+     * closes it at once, and when the connection cannot be opened the panel says so rather than showing it as on.
+     */
+    private Region connectBox() {
+        VBox v = new VBox(6);
+        boolean allowed = App.settings.getBool("integration.allowDesktop", false);
+        CheckBox allow = new CheckBox(I18n.t("settings.connect.allow"));
+        allow.setSelected(allowed);
+        // The state line exists only when the connection is on: an empty label would leave a gap under the switch.
+        Region state = allowed
+                ? Paragraph.of(App.desktopBridge != null ? I18n.t("settings.connect.on") : I18n.t("settings.connect.failed"), "dim")
+                : new Region();
+        allow.setOnAction(e -> {
+            boolean listening = App.applyDesktopBridge(allow.isSelected());
+            if (allow.isSelected() && !listening) {
+                // The switch must not sit on while nothing is listening: put it back and say why.
+                App.settings.set("integration.allowDesktop", false);
+                allow.setSelected(false);
+            }
+            refresh();
+        });
+        Region note = Paragraph.of(I18n.t("settings.connect.note"), "dim");
+        v.getChildren().addAll(allow);
+        if (allowed) v.getChildren().add(state);
+        v.getChildren().add(note);
+        // Until this build carries a desktop key, a connection can never be full; say so before it is turned on, in
+        // the person's words, not the protocol's.
+        if (com.ryxo.ai.bridge.IntegrationRecord.pinnedKeys(
+                com.ryxo.ai.core.PackagedEdition.installDir()).isEmpty()) {
+            v.getChildren().add(Paragraph.of(I18n.t("settings.connect.noFull"), "dim"));
+        }
+        return v;
     }
 
     /** Finds the desktop app by itself, remembers the choice, and can be undone at any time. */

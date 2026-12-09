@@ -1219,6 +1219,44 @@ public final class TestMain {
         } finally {
             if (live != null) live.close();
         }
+
+        // The switch in Settings goes through IntegrationSwitch, so this is what is asserted: on listens, off stops.
+        com.ryxo.ai.ui.App.desktopBridge = null;
+        boolean on = com.ryxo.ai.ui.IntegrationSwitch.apply(true, auditDir, "infinity", true, true, true);
+        check("the switch turned on opens the connection",
+                on && com.ryxo.ai.ui.App.desktopBridge != null, String.valueOf(on));
+        boolean off = com.ryxo.ai.ui.IntegrationSwitch.apply(false, auditDir, "infinity", true, true, true);
+        check("the switch turned off closes the connection and forgets it",
+                !off && com.ryxo.ai.ui.App.desktopBridge == null, String.valueOf(off));
+        check("after the switch is off, a connection is refused at once", refused(), "");
+
+        java.nio.file.Path freshDir = java.nio.file.Files.createTempDirectory("settings-default");
+        com.ryxo.ai.core.Settings fresh = com.ryxo.ai.core.Settings.load(freshDir.resolve("settings.json"));
+        check("the desktop connection is off unless the person turned it on",
+                !fresh.getBool("integration.allowDesktop", false), "");
+
+        String was = com.ryxo.ai.core.I18n.lang();
+        com.ryxo.ai.core.I18n.load("en");
+        check("the connection switch speaks English",
+                !com.ryxo.ai.core.I18n.t("settings.connect.note").startsWith("settings."),
+                com.ryxo.ai.core.I18n.t("settings.connect.note"));
+        com.ryxo.ai.core.I18n.load("ar");
+        check("the connection switch speaks Arabic",
+                !com.ryxo.ai.core.I18n.t("settings.connect.note").startsWith("settings.")
+                        && com.ryxo.ai.core.I18n.t("settings.connect.note").matches(".*[\u0600-\u06FF].*"),
+                com.ryxo.ai.core.I18n.t("settings.connect.note"));
+        com.ryxo.ai.core.I18n.load(was);
+    }
+
+    /** True when a connection to the bridge port is refused, which is what an off switch has to mean. */
+    private static boolean refused() {
+        try (java.net.Socket s = new java.net.Socket()) {
+            s.connect(new java.net.InetSocketAddress(java.net.InetAddress.getLoopbackAddress(),
+                    com.ryxo.ai.bridge.IntegrationBridge.PORT), 2000);
+            return false;
+        } catch (java.io.IOException expected) {
+            return true;
+        }
     }
 
     /** The package's own stamp decides the edition; a data folder left by another edition cannot relabel the build. */

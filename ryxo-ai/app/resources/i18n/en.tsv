@@ -497,3 +497,8 @@ docs.compare	Compare with another document
 docs.compareRun	Compare
 docs.compareEmpty	Nothing to compare: one of the two documents has no readable text.
 docs.compareSummary	What changed: {summary}
+settings.connect.allow	Allow RYXO Desktop to connect
+settings.connect.note	Lets a RYXO Desktop on this machine connect to RYXO AI. It is off until you turn it on, and turning it off closes the connection at once.
+settings.connect.on	On: a RYXO Desktop on this machine can connect.
+settings.connect.failed	The connection could not be opened. Another program may be using it.
+settings.connect.noFull	A connected desktop asks you before every action, and full integration is not available in this build yet.
