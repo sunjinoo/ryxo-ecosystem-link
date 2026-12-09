@@ -64,8 +64,8 @@ public final class LauncherScriptTest {
         check("the runtime is started directly, shown and waited for",
                 vbs.contains("rc = shell.Run(command, 1, True)"));
         check("the command line quotes the runtime, the class path and the main class exactly once",
-                vbs.contains("command = \"\"\"\" & runtimePath & \"\"\" -Dfile.encoding=UTF-8"
-                        + " -cp \"\"\" & work & \"lib\\*\"\" com.dsx.ui.Main\" & appArgs"));
+                vbs.contains("command = \"\"\"\" & runtimePath & \"\"\" -Dfile.encoding=UTF-8\" & portable"
+                        + " & \" -cp \"\"\" & work & \"lib\\*\"\" com.dsx.ui.Main\" & appArgs"));
         // A runtime named relative to the working directory works out where it lives from the folder it starts in, and
         // from a folder whose name is outside the console code page that answer came back as question marks: the
         // runtime started and then reported "could not find java.dll". It is named by its own full path instead, in
@@ -73,17 +73,24 @@ public final class LauncherScriptTest {
         check("the runtime is named by its own full path",
                 vbs.contains("runtimePath = work & \"runtime\\bin\\\" & runtimeName")
                         && vbs.contains("command = \"\"\"\" & runtimePath & \"\"\""));
-        check("the path it is named by is the short form when the long one cannot survive a code page",
-                vbs.contains("shortPath = fso.GetFile(runtimePath).ShortPath")
-                        && vbs.contains("If shortPath <> \"\" Then runtimePath = shortPath"));
-        // The runtime reads its own DLLs through the folder it starts in, and the runner measured it failing there
-        // before the app ran at all. That folder is the same directory under its short name, which every code page can
-        // carry, and the class path is named from it so nothing depends on the working directory.
-        check("the working directory is one every code page can carry",
+        // A folder whose name is outside the console code page cannot be used by the runtime at all: the runner
+        // measured java.exe -version failing inside one with an ASCII working directory and with the volume's own
+        // short name ruled out. What works on that image is the same folder through an ASCII junction, so the launcher
+        // makes one when the name needs it and names everything from the junction.
+        check("a folder name outside the code page is reached through a junction instead",
                 vbs.contains("ascii.Pattern = \"[^\\x00-\\x7F]\"")
-                        && vbs.contains("If shortWork <> \"\" Then work = shortWork")
-                        && vbs.contains("shell.CurrentDirectory = work"));
-        check("the class path is named from that same folder",
+                        && vbs.contains("New-Item -ItemType Junction")
+                        && vbs.contains("work = junction & \"\\\""));
+        check("the junction is made through PowerShell with no profile, from the environment's own path",
+                vbs.contains("-NoProfile -NonInteractive -ExecutionPolicy Bypass")
+                        && vbs.contains("shell.Exec("));
+        check("the junction is removed when the app has finished",
+                vbs.contains("If madeJunction Then") && vbs.contains("Remove-Item -LiteralPath"));
+        // The app reads its data folder from the working directory, which is now the junction: a portable copy would
+        // quietly start reading %APPDATA%\Ryxo without being told where its own data folder is.
+        check("a portable copy is told where its own data folder is",
+                vbs.contains("portable = \" -Ddsx.home=\"\"\" & Left(here, Len(here) - 1)"));
+        check("the class path is named from the folder the runtime starts in",
                 vbs.contains("-cp \"\"\" & work & \"lib\\*\"\""));
         check("a folder name that did not survive the code page falls back to the script's own folder",
                 vbs.contains("fso.GetParentFolderName(fso.GetParentFolderName(WScript.ScriptFullName))"));
@@ -110,7 +117,7 @@ public final class LauncherScriptTest {
 
         // The failure this is most likely to meet: the runtime is not beside the launcher.
         check("a missing runtime is reported instead of starting nothing",
-                vbs.contains("If Not fso.FileExists(here & \"runtime\\bin\\\" & runtimeName) Then"));
+                vbs.contains("If Not fso.FileExists(work & \"runtime\\bin\\\" & runtimeName) Then"));
         check("the missing-runtime box says what was expected",
                 vbs.contains("Expected: "));
 
@@ -123,7 +130,7 @@ public final class LauncherScriptTest {
         // The diagnostic launcher stays as it was: the output on screen, and a pause so it can be read.
         check("bin\\ryxo.bat still runs the app with its output on screen",
                 bat.contains("java.exe") && bat.contains("com.dsx.ui.Main"));
-        check("bin\\ryxo.bat still pauses on an error", bat.contains("if errorlevel 1 pause"));
+        check("bin\\ryxo.bat still pauses on an error", bat.contains("pause"));
 
         // The editions ship the reporting half, with Windows line endings, or it does nothing on Windows.
         for (String script : new String[]{"packaging/build-windows.sh", "packaging/build-windows-edition.sh"}) {

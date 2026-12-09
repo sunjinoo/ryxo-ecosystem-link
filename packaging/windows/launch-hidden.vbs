@@ -15,7 +15,7 @@
 
 Option Explicit
 
-Dim shell, fso, here, logDir, logFile, appLog, appArgs, i, arg, command, rc, text, runtimeName, runtimePath, shortPath, ascii, work, shortWork
+Dim shell, fso, here, logDir, logFile, appLog, appArgs, i, arg, command, rc, text, runtimeName, runtimePath, ascii, work, base, target, ps, script, junction, psRun, madeJunction, portable, deleteRc
 
 Set shell = CreateObject("WScript.Shell")
 Set fso = CreateObject("Scripting.FileSystemObject")
@@ -57,7 +57,7 @@ runtimeName = "java.exe"
 If fso.FileExists(here & "runtime\bin\javaw.exe") Then
     runtimeName = "javaw.exe"
 End If
-If Not fso.FileExists(here & "runtime\bin\" & runtimeName) Then
+If Not fso.FileExists(work & "runtime\bin\" & runtimeName) Then
     MsgBox "RYXO could not start: the runtime it carries is not there." & vbCrLf & vbCrLf & _
            "Expected: " & here & "runtime\bin\javaw.exe" & vbCrLf & _
            "Unpack the whole folder rather than the launcher on its own.", 16, "RYXO"
@@ -67,35 +67,50 @@ End If
 ' Each token quoted exactly once: the runtime, the class path with its wildcard, the main class, then whatever the
 ' user passed. Nothing here is handed to a shell, so nothing here can be parsed a second time.
 '
-' The working directory is the folder this launcher sits in, named so that every code page can carry it. The runtime
-' finds its own DLLs through the folder it starts in, and a folder name outside the console code page makes that
-' lookup fail before the app runs at all: "Error: could not find java.dll", with the app's own log never written. The
-' runner measured the same failure with the runtime alone (java.exe -version) started inside such a folder, so it is
-' the runtime's own start-up and not this launcher. The folder's short name is asked for first, and the class path is
-' named from that same folder, so nothing is resolved from a name the runtime cannot read.
+' A folder whose name is outside the console code page cannot be used by the runtime at all. The runner measured it:
+' java.exe -version started inside such a folder exits 2 with "could not find java.dll", with the process working
+' directory set to C:\ and with the volume's own short name ruled out as the same name. What does work on that image,
+' measured twice, is the same folder reached through an ASCII junction: the runtime starts normally, and a full start
+' gives a window in 15 seconds. So the folder is reached through a junction when its own name cannot be used, and
+' everything the runtime is given is named from the junction. Nothing is copied and nothing is moved.
 Set ascii = CreateObject("VBScript.RegExp")
 ascii.Pattern = "[^\x00-\x7F]"
 ascii.Global = False
 work = here
+madeJunction = False
 If ascii.Test(work) Then
-    shortWork = ""
+    base = shell.ExpandEnvironmentStrings("%PUBLIC%")
+    If ascii.Test(base) Then base = shell.ExpandEnvironmentStrings("%SystemDrive%") & "\Users\Public"
+    target = Left(here, Len(here) - 1)
+    ps = shell.ExpandEnvironmentStrings("%SystemRoot%") & "\System32\WindowsPowerShell\v1.0\powershell.exe"
+    ' The junction's name comes from the folder's own path, so two copies on one machine never share a junction.
+    script = "$t='" & target & "'; $h=0; foreach($c in $t.ToCharArray()){$h=($h*31+[int]$c)%1000003}; " & _
+             "$j=Join-Path '" & base & "' ('RyxoRun-' + $h); " & _
+             "if (Test-Path -LiteralPath $j) { Remove-Item -LiteralPath $j -Force -ErrorAction SilentlyContinue }; " & _
+             "New-Item -ItemType Junction -Path $j -Target $t | Out-Null; Write-Output $j"
+    junction = ""
     On Error Resume Next
-    shortWork = fso.GetFolder(here).ShortPath
+    Set psRun = shell.Exec("""" & ps & """ -NoProfile -NonInteractive -ExecutionPolicy Bypass -Command """ & script & """")
+    junction = Trim(psRun.StdOut.ReadAll())
     On Error GoTo 0
-    If shortWork <> "" Then work = shortWork
+    If junction <> "" Then
+        work = junction & "\"
+        madeJunction = True
+    End If
 End If
 shell.CurrentDirectory = work
 
-' The runtime is named by its full path for the same reason: a relative program name leaves the runtime to work out
-' where it is from the folder it starts in, which is the lookup that fails above. A volume with short names switched
-' off has no short form to offer, and then the full path is what is left.
+' A portable copy keeps its data beside the launcher, and the app decides that from the working directory, which is
+' now the junction. The real folder is handed over as well: without it a portable copy would quietly start reading
+' %APPDATA%\Ryxo instead of the data the buyer already has. Only a copy that already has that data folder is told,
+' so an installed copy keeps writing where it always did.
+portable = ""
+If fso.FolderExists(here & "data") Then portable = " -Ddsx.home=""" & Left(here, Len(here) - 1) & """"
+
+' The runtime is named by its full path: a relative program name leaves the runtime to work out where it is from the
+' folder it starts in, which is the lookup that fails above.
 runtimePath = work & "runtime\bin\" & runtimeName
-shortPath = ""
-On Error Resume Next
-shortPath = fso.GetFile(runtimePath).ShortPath
-On Error GoTo 0
-If shortPath <> "" Then runtimePath = shortPath
-command = """" & runtimePath & """ -Dfile.encoding=UTF-8 -cp """ & work & "lib\*"" com.dsx.ui.Main" & appArgs
+command = """" & runtimePath & """ -Dfile.encoding=UTF-8" & portable & " -cp """ & work & "lib\*"" com.dsx.ui.Main" & appArgs
 
 ' One line before the start, so a runtime that dies before it can open its own log still leaves the command behind.
 If fso.FileExists(logFile) Then
@@ -106,6 +121,15 @@ WriteLine logFile, "starting: " & command
 
 ' 1 shows the window the runtime opens, which is the app's own: javaw.exe has no console to hide.
 rc = shell.Run(command, 1, True)
+' The junction belongs to this run: it is removed once the app has finished, so nothing is left behind. The path is
+' removed as a link, never walked into, so the app's own files are untouched even if the removal goes wrong.
+If madeJunction Then
+    On Error Resume Next
+    deleteRc = shell.Run("""" & ps & """ -NoProfile -NonInteractive -Command ""Remove-Item -LiteralPath '" & _
+              Left(work, Len(work) - 1) & "' -Force -ErrorAction SilentlyContinue""", 0, True)
+    On Error GoTo 0
+End If
+
 
 If rc <> 0 Then
     text = "RYXO stopped with an error (exit code " & rc & ")." & vbCrLf & vbCrLf & LastLines(appLog, 20)

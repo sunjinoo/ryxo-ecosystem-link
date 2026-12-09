@@ -72,8 +72,11 @@ public final class StartWindowTest {
         String bat = Files.readString(Path.of("packaging/windows/ryxo.bat"));
         check("the console launcher builds its paths from the folder that holds bin",
                 bat.contains("set \"HERE=%~dp0..\""));
+        // The runtime and the libraries are named from the folder the launcher chose: the real one, or the ASCII
+        // junction that reaches it when its own name cannot be used by the runtime.
         check("and asks for the runtime and the libraries there",
-                bat.contains("\"%HERE%\\runtime\\bin\\java.exe\"") && bat.contains("\"%HERE%\\lib\\*\""));
+                bat.contains("\"%RUN%\\runtime\\bin\\java.exe\"") && bat.contains("\"%RUN%\\lib\\*\"")
+                        && bat.contains("set \"RUN=%HERE%\""));
         check("the console launcher starts no copy of the app by a path inside bin",
                 !bat.contains("%~dp0runtime") && !bat.contains("%~dp0lib"));
 

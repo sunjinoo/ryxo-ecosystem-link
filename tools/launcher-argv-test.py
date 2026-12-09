@@ -177,7 +177,14 @@ class Shell:
         return self.rc
 
     def ExpandEnvironmentStrings(self, s):
-        return s.replace("%APPDATA%", self.appdata)
+        for name, value in (("%APPDATA%", self.appdata), ("%PUBLIC%", r"C:\Users\Public"),
+                            ("%SystemDrive%", "C:"), ("%SystemRoot%", r"C:\Windows")):
+            s = s.replace(name, value)
+        return s
+
+    def Exec(self, command):
+        """PowerShell as the launcher uses it: it prints the path of the junction it made, and nothing else."""
+        return PsRun(command)
 
 
 def short_path(path):
@@ -195,6 +202,19 @@ def short_path(path):
             part = "SHORT~%d" % i
         out.append(part)
     return "\\".join(out)
+
+
+class PsRun:
+    """The one thing the launcher reads back from PowerShell: the junction path it printed."""
+
+    def __init__(self, command):
+        self.command = command
+        self.StdOut = self
+
+    def ReadAll(self):
+        if "New-Item -ItemType Junction" in self.command:
+            return "C:\\Users\\Public\\RyxoRun-123456\r\n"
+        return ""
 
 
 class FakeFolder:
@@ -438,6 +458,8 @@ def vbs_str(v):
 
 
 BUILTINS = {
+    "true": True,
+    "false": False,
     "instr": lambda hay, needle: (hay.find(needle) + 1) if needle in hay else 0,
     "left": lambda s, n: s[:int(n)],
     "right": lambda s, n: s[len(s) - int(n):] if int(n) else "",
@@ -464,6 +486,10 @@ def execute(nodes, env):
             if m is None and "." in target:
                 obj_name, prop = target.split(".", 1)
                 setattr(env[obj_name], prop, Parser(lex(expr), env).parse())
+                continue
+            if m is None:
+                # Set name = shell.Exec(...): the object the expression returns
+                env[target] = Parser(lex(expr), env).parse()
                 continue
             obj = env["_objects"][m.group(1)]
             env[target] = obj
@@ -603,14 +629,22 @@ def run_bat(path, root):
             continue
         if low.startswith("@echo") or low in ("setlocal", "endlocal", "pause"):
             continue
-        if low.startswith("if errorlevel"):
+        if low.startswith("if ") and "java.exe" not in low:
             continue
         if low.startswith("set "):
             m = re.match(r'set\s+"?([A-Za-z_]\w*)=(.*?)"?$', line, re.I)
             env[m.group(1).upper()] = m.group(2).replace("%~dp0", dp0)
             continue
         command = line
-    expanded = re.sub(r"%([A-Za-z_]\w*)%", lambda m: env.get(m.group(1).upper(), ""), command).replace("%*", "")
+        if "java.exe" in low:
+            break
+    # a variable may name another variable, so the expansion runs until nothing changes
+    for _ in range(5):
+        before = command
+        command = re.sub(r"%([A-Za-z_]\w*)%", lambda m: env.get(m.group(1).upper(), ""), command)
+        if command == before:
+            break
+    expanded = command.replace("%*", "")
     return win_argv(expanded)
 
 
@@ -682,6 +716,13 @@ def main():
     check("and the launcher writes its record there too",
           bool(written) and "data\\logs\\launcher.log" in written[0], str(written))
 
+    # A portable copy: the app reads its data from the working directory, which is now the junction, so the real folder
+    # is handed over as well. Without it the copy would quietly start reading %APPDATA%\Ryxo.
+    shell, fso, written, boxes = run_launcher(vbs, [here], rc=0, data_folder=True)
+    tokens = win_argv(shell.runs[0] if shell.runs else "")
+    check("a portable copy is told where its own data folder really is",
+          "-Ddsx.home=" + here.rstrip("\\") in tokens, str(tokens))
+
     # Without a data folder the logs go where the app puts them.
     shell, fso, written, boxes = run_launcher(vbs, [here], rc=1, data_folder=False)
     check("without a data folder the logs go to the app's own folder",
@@ -717,6 +758,12 @@ def main():
     check("the class path is named from that same short form",
           bool(tokens) and all(ord(c) < 128 for c in tokens[tokens.index("-cp") + 1])
           and tokens[tokens.index("-cp") + 1].startswith(shell.CurrentDirectory), str(tokens))
+    # The folder is reached through a junction, which is what the runner measured working twice: an ASCII path in
+    # front of the same bytes, with nothing copied and nothing moved.
+    check("the folder is reached through the junction PowerShell made",
+          bool(tokens) and tokens[0].startswith("C:\\Users\\Public\\RyxoRun-"), str(tokens[:1]))
+    check("the junction is removed once the app has finished, as a link and never walked into",
+          any("Remove-Item -LiteralPath" in r for r in shell.runs), str(shell.runs))
 
     # The console launcher: it sits in bin, and the runtime and the libraries sit beside bin. With %~dp0 alone it
     # asked for bin\runtime\bin\java.exe and bin\lib\*, printed "The system cannot find the path specified." and
