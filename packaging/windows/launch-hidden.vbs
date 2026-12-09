@@ -57,9 +57,15 @@ runtimeName = "java.exe"
 If fso.FileExists(here & "runtime\bin\javaw.exe") Then
     runtimeName = "javaw.exe"
 End If
-If Not fso.FileExists(work & "runtime\bin\" & runtimeName) Then
+' The folder the launcher sits in, not the folder the app is started from. This test used to read "work", which is
+' only set further down, next to the junction: an unset variable is an empty string, so the path it tested was the
+' relative "runtime\bin\javaw.exe", resolved against whatever folder the script host happened to be started in. From
+' the extracted package the current folder is the package, so a double-click worked and hid the defect; started from
+' anywhere else - an installed copy launched by a script, or a shortcut whose working directory is not the app folder -
+' the same file was reported missing while the dialog printed the correct path underneath it.
+If Not fso.FileExists(here & "runtime\bin\" & runtimeName) Then
     MsgBox "RYXO could not start: the runtime it carries is not there." & vbCrLf & vbCrLf & _
-           "Expected: " & here & "runtime\bin\javaw.exe" & vbCrLf & _
+           "Expected: " & here & "runtime\bin\" & runtimeName & vbCrLf & _
            "Unpack the whole folder rather than the launcher on its own.", 16, "RYXO"
     WScript.Quit 1
 End If
