@@ -118,6 +118,10 @@ public final class App {
         extensions.scan();
         permissions = new com.ryxo.ai.assistant.PermissionStore(AppPaths.root().resolve("permissions"));
         audit = new com.ryxo.ai.assistant.AuditLog(AppPaths.root().resolve("audit"));
+        // The ecosystem entry is written at start, and only where the edition carries the code: no code, no file.
+        if (editions != null && editions.active().has("ecosystem-link")) {
+            com.ryxo.ai.link.EcosystemLink.write(com.ryxo.ai.link.EcosystemLink.SELF, editions.activeId());
+        }
         internet = new com.ryxo.ai.net.InternetGate(settings, VERSION,
                 editions != null && editions.active().has("internet-access"), AppPaths.root().resolve("audit"));
         images = new ImageService(runtimeManager, runtimes, AppPaths.models(), AppPaths.root().resolve("images"));

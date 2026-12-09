@@ -120,12 +120,31 @@ public final class SettingsPanel {
                 section(I18n.t("settings.desktop")), connectBox(), linkBox()));
         // Internet access exists only where the edition includes it: in Lite the control is not built at all, so there
         // is nothing to switch on rather than a switch that refuses.
+        // The ecosystem entry is written again when this view is opened, and the peers that open under the same
+        // code are listed. With no code nothing is written and nothing is listed, which is the default state.
+        if (App.editions != null && App.editions.active().has("ecosystem-link")) {
+            com.ryxo.ai.link.EcosystemLink.write(com.ryxo.ai.link.EcosystemLink.SELF, App.editions.activeId());
+            java.util.List<com.ryxo.ai.link.EcosystemLink.Peer> peers = com.ryxo.ai.link.EcosystemLink.peers();
+            children.add(section(I18n.t("settings.ecosystem")));
+            children.add(Paragraph.of(peers.isEmpty() ? I18n.t("settings.ecosystem.none")
+                    : I18n.t("settings.ecosystem.linked", "apps", peerNames(peers)), "dim", CONTENT_WIDTH));
+        }
         if (App.internet != null && App.internet.available()) {
             children.add(section(I18n.t("settings.internet")));
             children.add(internetBox());
         }
         children.addAll(java.util.Arrays.<javafx.scene.Node>asList(section(I18n.t("settings.about")), aboutBox()));
         box.getChildren().addAll(children);
+    }
+
+    /** The linked peers as a person reads them: "desktop", "desktop and player". */
+    private static String peerNames(java.util.List<com.ryxo.ai.link.EcosystemLink.Peer> peers) {
+        StringBuilder b = new StringBuilder();
+        for (com.ryxo.ai.link.EcosystemLink.Peer p : peers) {
+            if (b.length() > 0) b.append(", ");
+            b.append(p.app);
+        }
+        return b.toString();
     }
 
     /** The skin on screen, read the same way the window reads it, so the highlighted chip is the real one. */

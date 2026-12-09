@@ -1,0 +1,238 @@
+package com.ryxo.ai.link;
+
+import com.ryxo.ai.core.AppPaths;
+import com.ryxo.ai.core.Json;
+import com.ryxo.ai.core.Log;
+
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.security.SecureRandom;
+import java.util.ArrayList;
+import java.util.Base64;
+import java.util.List;
+import java.util.Map;
+import javax.crypto.Cipher;
+import javax.crypto.Mac;
+import javax.crypto.spec.GCMParameterSpec;
+import javax.crypto.spec.SecretKeySpec;
+
+/**
+ * The ecosystem linking code, AI side: how the RYXO apps recognise each other as one family.
+ *
+ * <p>Membership, not authority. A linked peer never raises a pair's state, never grants Full and never grants machine
+ * control; the signed record and its pinned fingerprint remain the only thing that does. What this class answers is
+ * "is that app one of ours", by reading a file the peer wrote and opening it with the same code this build carries.
+ *
+ * <p>An app without the code sees nothing: it cannot open the file, cannot learn the code from it, and cannot forge
+ * one, because the key is derived from the code itself.
+ *
+ * <p>This is the reference implementation from the contract (section 14) and the reference page, carried over with the
+ * same file path shape, the same KDF info string, the same associated data and the same envelope. Do not invent a
+ * variant: two apps that each invent their own envelope link with nothing.
+ */
+public final class EcosystemLink {
+
+    public static final String FILE_NAME = "ecosystem.link";
+    public static final String INFO = "ryxo-link-v1:";
+    public static final int VERSION = 1;
+
+    /** The app names the contract knows. The AI writes {@code ai} and reads the others. */
+    public static final String SELF = "ai";
+    public static final String[] KNOWN_APPS = {"desktop", "ai", "player"};
+
+    /** Set by tests to keep every file out of the real home directories. */
+    public static String dataHomeOverride;
+    public static String configHomeOverride;
+
+    private EcosystemLink() {
+    }
+
+    /** What a peer's file turned out to be. */
+    public static final class Peer {
+        public final String app;
+        public final String edition;
+        public final boolean linked;
+        public final String problem;
+
+        Peer(String app, String edition, boolean linked, String problem) {
+            this.app = app;
+            this.edition = edition;
+            this.linked = linked;
+            this.problem = problem;
+        }
+    }
+
+    /** This app's own file, in this app's settings folder. */
+    public static Path ownFile() {
+        return AppPaths.root().resolve("link").resolve(FILE_NAME);
+    }
+
+    /** Another app's file, in that app's own settings folder. Never written here, only read. */
+    public static Path peerFile(String app) {
+        String data = dataHomeOverride != null ? dataHomeOverride : System.getenv("XDG_DATA_HOME");
+        String config = configHomeOverride != null ? configHomeOverride : System.getenv("XDG_CONFIG_HOME");
+        Path dataRoot = (data == null || data.isBlank())
+                ? Paths.get(System.getProperty("user.home"), ".local", "share")
+                : Paths.get(data);
+        Path configRoot = (config == null || config.isBlank())
+                ? Paths.get(System.getProperty("user.home"), ".config")
+                : Paths.get(config);
+        if ("desktop".equals(app)) return configRoot.resolve("ryxo").resolve("link").resolve(FILE_NAME);
+        if ("ai".equals(app)) return dataRoot.resolve("ryxo-ai").resolve("link").resolve(FILE_NAME);
+        return dataRoot.resolve("ryxo-" + app).resolve("link").resolve(FILE_NAME);
+    }
+
+    /**
+     * The code this build carries: a property for tests, a provisioned file the installer writes, or the packaged
+     * resource. Null when it has none, which is the default for Lite and for any Max build without the capability.
+     */
+    public static byte[] code() {
+        String prop = System.getProperty("ryxo.ecosystemCode", "");
+        if (!prop.isBlank()) {
+            try {
+                return Base64.getDecoder().decode(prop.trim());
+            } catch (Exception ignored) {
+                return null;
+            }
+        }
+        Path provisioned = AppPaths.root().resolve("ecosystem-code.txt");
+        try {
+            if (Files.isRegularFile(provisioned)) {
+                return Base64.getDecoder().decode(Files.readString(provisioned).trim());
+            }
+        } catch (Exception ignored) {
+            // fall through to the packaged resource
+        }
+        try (InputStream in = EcosystemLink.class.getResourceAsStream("/ecosystem-code.txt")) {
+            if (in != null) {
+                return Base64.getDecoder().decode(new String(in.readAllBytes(), StandardCharsets.UTF_8).trim());
+            }
+        } catch (Exception ignored) {
+            // no code
+        }
+        return null;
+    }
+
+    /** Writes this app's file. Returns the path written, or null when this build carries no code. */
+    public static Path write(String app, String edition) {
+        byte[] code = code();
+        if (code == null) return null;
+        try {
+            byte[] salt = new byte[16];
+            byte[] nonce = new byte[12];
+            new SecureRandom().nextBytes(salt);
+            new SecureRandom().nextBytes(nonce);
+            String payload = "{\"code\":\"" + Base64.getEncoder().encodeToString(code)
+                    + "\",\"written_at\":\"" + java.time.OffsetDateTime.now() + "\"}";
+            String aad = VERSION + "|" + app + "|" + edition;
+            Cipher c = Cipher.getInstance("AES/GCM/NoPadding");
+            c.init(Cipher.ENCRYPT_MODE, new SecretKeySpec(hkdf(code, salt, INFO + app), "AES"),
+                    new GCMParameterSpec(128, nonce));
+            c.updateAAD(aad.getBytes(StandardCharsets.UTF_8));
+            byte[] ct = c.doFinal(payload.getBytes(StandardCharsets.UTF_8));
+            String line = "{\"v\":" + VERSION + ",\"app\":" + quote(app) + ",\"edition\":" + quote(edition)
+                    + ",\"alg\":\"AES-256-GCM\",\"kdf\":\"HKDF-SHA256\",\"salt\":\""
+                    + Base64.getEncoder().encodeToString(salt) + "\",\"nonce\":\""
+                    + Base64.getEncoder().encodeToString(nonce) + "\",\"ct\":\""
+                    + Base64.getEncoder().encodeToString(ct) + "\"}";
+            Path file = ownFile();
+            Files.createDirectories(file.getParent());
+            Files.writeString(file, line + "\n", StandardCharsets.UTF_8);
+            return file;
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    /** Writes an entry at an explicit path, so a test can stand in for another app without touching the real home. */
+    public static Path writeForTest(Path file, String app, String edition) {
+        byte[] code = code();
+        if (code == null) return null;
+        try {
+            byte[] salt = new byte[16];
+            byte[] nonce = new byte[12];
+            new SecureRandom().nextBytes(salt);
+            new SecureRandom().nextBytes(nonce);
+            String payload = "{\"code\":\"" + Base64.getEncoder().encodeToString(code)
+                    + "\",\"written_at\":\"" + java.time.OffsetDateTime.now() + "\"}";
+            Cipher c = Cipher.getInstance("AES/GCM/NoPadding");
+            c.init(Cipher.ENCRYPT_MODE, new SecretKeySpec(hkdf(code, salt, INFO + app), "AES"),
+                    new GCMParameterSpec(128, nonce));
+            c.updateAAD((VERSION + "|" + app + "|" + edition).getBytes(StandardCharsets.UTF_8));
+            byte[] ct = c.doFinal(payload.getBytes(StandardCharsets.UTF_8));
+            String line = "{\"v\":" + VERSION + ",\"app\":" + quote(app) + ",\"edition\":" + quote(edition)
+                    + ",\"alg\":\"AES-256-GCM\",\"kdf\":\"HKDF-SHA256\",\"salt\":\""
+                    + Base64.getEncoder().encodeToString(salt) + "\",\"nonce\":\""
+                    + Base64.getEncoder().encodeToString(nonce) + "\",\"ct\":\""
+                    + Base64.getEncoder().encodeToString(ct) + "\"}";
+            Files.createDirectories(file.getParent());
+            Files.writeString(file, line + "\n", StandardCharsets.UTF_8);
+            return file;
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    /** Reads a peer's file with this build's code. Never throws: anything unreadable is simply not a peer. */
+    public static Peer read(Path file) {
+        byte[] code = code();
+        if (code == null) return new Peer("", "", false, "this build carries no code");
+        if (file == null || !Files.isRegularFile(file)) return new Peer("", "", false, "no file");
+        try {
+            Map<String, Object> m = Json.parseObject(Files.readString(file, StandardCharsets.UTF_8).trim());
+            int v = (int) Json.dbl(m.get("v"), 0);
+            String app = Json.str(m.get("app"), "");
+            String edition = Json.str(m.get("edition"), "");
+            if (v != VERSION) return new Peer(app, edition, false, "unknown version " + v);
+            if (app.isBlank()) return new Peer(app, edition, false, "no app name");
+            byte[] salt = Base64.getDecoder().decode(Json.str(m.get("salt"), ""));
+            byte[] nonce = Base64.getDecoder().decode(Json.str(m.get("nonce"), ""));
+            byte[] ct = Base64.getDecoder().decode(Json.str(m.get("ct"), ""));
+            Cipher c = Cipher.getInstance("AES/GCM/NoPadding");
+            c.init(Cipher.DECRYPT_MODE, new SecretKeySpec(hkdf(code, salt, INFO + app), "AES"),
+                    new GCMParameterSpec(128, nonce));
+            c.updateAAD((v + "|" + app + "|" + edition).getBytes(StandardCharsets.UTF_8));
+            byte[] plain = c.doFinal(ct);
+            String text = new String(plain, StandardCharsets.UTF_8);
+            if (!text.contains("\"code\"")) return new Peer(app, edition, false, "no code inside");
+            return new Peer(app, edition, true, "");
+        } catch (javax.crypto.AEADBadTagException e) {
+            // A different code. One log line, the file is left alone, and the person is shown nothing.
+            Log.info("link", "a peer file did not open under this build's code");
+            return new Peer("", "", false, "the codes do not match");
+        } catch (Exception e) {
+            return new Peer("", "", false, "unreadable: " + e.getClass().getSimpleName());
+        }
+    }
+
+    /** Every known app except this one, read at the moment the person or the start-up asks. */
+    public static List<Peer> peers() {
+        List<Peer> out = new ArrayList<Peer>();
+        for (String app : KNOWN_APPS) {
+            if (SELF.equals(app)) continue;
+            Peer p = read(peerFile(app));
+            if (p.linked) out.add(p);
+        }
+        return out;
+    }
+
+    static byte[] hkdf(byte[] ikm, byte[] salt, String info) throws Exception {
+        Mac mac = Mac.getInstance("HmacSHA256");
+        mac.init(new SecretKeySpec(salt.length == 0 ? new byte[32] : salt, "HmacSHA256"));
+        byte[] prk = mac.doFinal(ikm);
+        mac.init(new SecretKeySpec(prk, "HmacSHA256"));
+        mac.update(info.getBytes(StandardCharsets.UTF_8));
+        mac.update((byte) 1);
+        byte[] out = mac.doFinal();
+        byte[] key = new byte[32];
+        System.arraycopy(out, 0, key, 0, 32);
+        return key;
+    }
+
+    private static String quote(String s) {
+        return "\"" + (s == null ? "" : s.replace("\\", "\\\\").replace("\"", "\\\"")) + "\"";
+    }
+}

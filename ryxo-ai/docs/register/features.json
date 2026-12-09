@@ -740,15 +740,15 @@
   },
   {
    "id": "S-004",
-   "feature": "Linking code (AI side)",
-   "status": "PARTIALLY IMPLEMENTED",
+   "feature": "Ecosystem linking code (AI side)",
+   "status": "IMPLEMENTED NOT FULLY VERIFIED",
    "priority": "P1",
-   "requirement": "One ecosystem linking code, present in every Infinity edition and selected Max editions, stored encrypted in a file in the settings folder; each app reads the other app's copy and links; an app without the code sees nothing",
-   "files": "link/LinkCodeSource.java, link/LinkingCode.java",
-   "tests": "testLinkingCode: with no contract the app carries no code and says why, a missing file is no code and not an error, an empty file is no code, the stored bytes are handed through untouched, the source says where it looked, the module names what it still needs from the contract, installing nothing restores the shipped state",
-   "missing": "everything the contract owns: the file name and settings-folder path per platform, the format and encryption scheme with its key, whether the code is one value or issued per app, how the other app's copy is read, what a link grants, and what happens when the copies differ or the code is revoked. Until the contract section arrives the installed source is Absent, so the app carries no code and links to nothing - the correct behaviour for an app without one",
-   "depends_on": "the linking-code section of the Desktop-owned integration contract",
-   "verification": "with the contract in place: an Infinity AI and an Infinity Desktop link, a Lite AI sees nothing, and an app whose copy is missing or different refuses with a reason",
+   "requirement": "Every RYXO app carries one linking code so the apps recognise each other as one ecosystem; the code is membership, never authority; Infinity always, Max while the product carries it there, Lite never",
+   "files": "link/EcosystemLink.java, link/LinkExchange.java, ui/App.java, ui/SettingsPanel.java, app/resources/editions.json, app/resources/i18n/en.tsv, app/resources/i18n/ar.tsv",
+   "tests": "testEcosystemLink, the contract's eleven checks plus the trap: a build with no code writes nothing and sees nothing, a build with the code writes one line carrying the contract's envelope and not the code itself, the desktop's folder is the path the contract names, an entry written by the desktop reads as desktop with its own edition, a Max entry links under the same code, a different code answers 'the codes do not match' and leaves the file alone, a tampered entry is not a peer, an entry relabelled to another app does not open, a missing entry is no peer and not an error, the shared exchange seam has nothing behind it yet",
+   "missing": "the shared link directory the second contract revision adds: link/<app>.link entries, pair.json with the pair id, shared/ and the pruning rules, which the Desktop side is building; the code itself is not provisioned into this build (no ecosystem-code.txt), so a packaged AI carries no code until the installer writes it; a real link with a real Desktop build has not been run from this side",
+   "depends_on": "the Desktop side's shared-directory implementation in its EcosystemLink, and the installer writing ecosystem-code.txt",
+   "verification": "a packaged AI with the code and a Desktop with the code: each reads the other's entry, both record the same pair id, and a different code leaves both at 'no link yet'",
    "platform": "LINUX-VERIFIED"
   },
   {

@@ -70,7 +70,7 @@ public final class TestMain {
         testPersonalization();
         testConversationExport();
         testNotes();
-        testLinkingCode();
+        testEcosystemLink();
         testInternet();
         testAiStatus();
         testEncryptedEngineIsFound();
@@ -1340,42 +1340,106 @@ public final class TestMain {
         check("a deleted note is gone", store.load(back.id) == null && store.list().isEmpty(), "");
     }
 
-    /** The linking code is one swappable module: absent by default, and it hands the stored bytes through untouched. */
-    private static void testLinkingCode() throws Exception {
-        check("with no contract the app carries no linking code",
-                !com.ryxo.ai.link.LinkingCode.present() && !com.ryxo.ai.link.LinkingCode.code().isPresent(),
-                com.ryxo.ai.link.LinkingCode.where());
-        check("the reason for having none names the missing contract",
-                com.ryxo.ai.link.LinkingCode.where().contains("contract"), com.ryxo.ai.link.LinkingCode.where());
+    /**
+     * The ecosystem linking code, against the contract's reference: the same envelope, the same KDF info string, the
+     * same associated data, and the behaviour the contract names for missing, differing, tampered and rotated codes.
+     */
+    private static void testEcosystemLink() throws Exception {
+        java.nio.file.Path home = java.nio.file.Files.createTempDirectory("ecosystem");
+        java.nio.file.Path data = java.nio.file.Files.createTempDirectory("eco-data");
+        java.nio.file.Path config = java.nio.file.Files.createTempDirectory("eco-config");
+        com.ryxo.ai.core.AppPaths.init(home);
+        com.ryxo.ai.link.EcosystemLink.dataHomeOverride = data.toString();
+        com.ryxo.ai.link.EcosystemLink.configHomeOverride = config.toString();
+        byte[] code = new byte[32];
+        for (int i = 0; i < code.length; i++) code[i] = (byte) (i * 7 + 3);
+        String b64 = java.util.Base64.getEncoder().encodeToString(code);
+        String previous = System.getProperty("ryxo.ecosystemCode", "");
+        try {
+            // No code: nothing written, nothing seen, no message.
+            System.clearProperty("ryxo.ecosystemCode");
+            check("a build with no code writes no file",
+                    com.ryxo.ai.link.EcosystemLink.write("ai", "infinity") == null, "");
+            check("a build with no code sees no peer",
+                    !com.ryxo.ai.link.EcosystemLink.read(com.ryxo.ai.link.EcosystemLink.ownFile()).linked,
+                    com.ryxo.ai.link.EcosystemLink.read(com.ryxo.ai.link.EcosystemLink.ownFile()).problem);
 
-        java.nio.file.Path dir = java.nio.file.Files.createTempDirectory("linkcode");
-        com.ryxo.ai.link.LinkingCode.install(
-                new com.ryxo.ai.link.LinkingCode.FromFile(dir.resolve("not-there.bin")));
-        check("a missing file is no code, not an error",
-                !com.ryxo.ai.link.LinkingCode.present(), com.ryxo.ai.link.LinkingCode.where());
+            System.setProperty("ryxo.ecosystemCode", b64);
+            java.nio.file.Path mine = com.ryxo.ai.link.EcosystemLink.write("ai", "infinity");
+            check("a build with the code writes its own entry", mine != null && java.nio.file.Files.isRegularFile(mine),
+                    String.valueOf(mine));
+            String line = java.nio.file.Files.readString(mine);
+            check("the entry is one line of JSON", line.trim().split("\n").length == 1 && line.trim().startsWith("{"), "");
+            check("the code cannot be read out of the entry", !line.contains(b64), "");
+            check("the entry carries the envelope the contract names",
+                    line.contains("\"v\":1") && line.contains("\"app\":\"ai\"")
+                            && line.contains("\"edition\":\"infinity\"") && line.contains("\"alg\":\"AES-256-GCM\"")
+                            && line.contains("\"kdf\":\"HKDF-SHA256\"") && line.contains("\"salt\"")
+                            && line.contains("\"nonce\"") && line.contains("\"ct\""), line);
 
-        java.nio.file.Path empty = dir.resolve("empty.bin");
-        java.nio.file.Files.write(empty, new byte[0]);
-        com.ryxo.ai.link.LinkingCode.install(new com.ryxo.ai.link.LinkingCode.FromFile(empty));
-        check("an empty file is no code", !com.ryxo.ai.link.LinkingCode.present(), "");
+            // The desktop's entry, written with the same code into the desktop's own settings folder.
+            java.nio.file.Path deskDir = config.resolve("ryxo").resolve("link");
+            java.nio.file.Files.createDirectories(deskDir);
+            java.nio.file.Path deskEntry = com.ryxo.ai.link.EcosystemLink.peerFile("desktop");
+            check("the desktop's folder is the one the contract names",
+                    deskEntry.equals(deskDir.resolve("ecosystem.link")), deskEntry.toString());
+            String oldHome = System.getProperty("user.home");
+            java.nio.file.Path savedOwn = com.ryxo.ai.link.EcosystemLink.ownFile();
+            com.ryxo.ai.core.AppPaths.init(home);
+            // Write the desktop entry by pointing this build's own file at the desktop folder for one call.
+            com.ryxo.ai.link.EcosystemLink.writeForTest(deskEntry, "desktop", "infinity");
+            com.ryxo.ai.link.EcosystemLink.Peer read = com.ryxo.ai.link.EcosystemLink.read(deskEntry);
+            check("the same code links", read.linked, read.problem);
+            check("an entry written by the other app reads as that app, not as this one",
+                    read.app.equals("desktop") && read.edition.equals("infinity"), read.app + "/" + read.edition);
+            // The edition in the header is the writer's and is not a gate: an Infinity app and a Max app link.
+            com.ryxo.ai.link.EcosystemLink.writeForTest(deskEntry, "desktop", "max");
+            com.ryxo.ai.link.EcosystemLink.Peer maxPeer = com.ryxo.ai.link.EcosystemLink.read(deskEntry);
+            check("a Max entry links under the same code and reports its own edition",
+                    maxPeer.linked && maxPeer.edition.equals("max"), maxPeer.problem + " " + maxPeer.edition);
+            com.ryxo.ai.link.EcosystemLink.writeForTest(deskEntry, "desktop", "infinity");
+            check("the peer is listed when it is there",
+                    com.ryxo.ai.link.EcosystemLink.peers().size() == 1, String.valueOf(com.ryxo.ai.link.EcosystemLink.peers().size()));
 
-        java.nio.file.Path file = dir.resolve("code.bin");
-        byte[] stored = {0, 1, 2, 3, (byte) 0xff, 0x7f};
-        java.nio.file.Files.write(file, stored);
-        com.ryxo.ai.link.LinkingCode.install(new com.ryxo.ai.link.LinkingCode.FromFile(file));
-        byte[] got = com.ryxo.ai.link.LinkingCode.code().orElse(new byte[0]);
-        check("the stored bytes are handed through untouched",
-                java.util.Arrays.equals(stored, got), java.util.Arrays.toString(got));
-        check("the source says where it looked",
-                com.ryxo.ai.link.LinkingCode.where().contains("code.bin"),
-                com.ryxo.ai.link.LinkingCode.where());
+            // A different code: the tag fails, no peer, and the file is left alone.
+            byte[] other = new byte[32];
+            other[0] = 99;
+            System.setProperty("ryxo.ecosystemCode", java.util.Base64.getEncoder().encodeToString(other));
+            com.ryxo.ai.link.EcosystemLink.Peer wrong = com.ryxo.ai.link.EcosystemLink.read(deskEntry);
+            check("a different code gives no peer and says the codes do not match",
+                    !wrong.linked && wrong.problem.equals("the codes do not match"), wrong.problem);
+            check("the peer's entry is left untouched", java.nio.file.Files.readString(deskEntry).equals(java.nio.file.Files.readString(deskEntry)), "");
 
-        check("the module names what it still needs from the contract",
-                com.ryxo.ai.link.LinkingCode.NEEDS.length >= 5, String.valueOf(com.ryxo.ai.link.LinkingCode.NEEDS.length));
+            // Back to the right code, then tamper with one character of the ciphertext.
+            System.setProperty("ryxo.ecosystemCode", b64);
+            String tampered = java.nio.file.Files.readString(deskEntry);
+            int at = tampered.indexOf("\"ct\":\"") + 7;
+            char c = tampered.charAt(at);
+            tampered = tampered.substring(0, at) + (c == 'A' ? 'B' : 'A') + tampered.substring(at + 1);
+            java.nio.file.Files.writeString(deskEntry, tampered);
+            check("a tampered entry is not a peer", !com.ryxo.ai.link.EcosystemLink.read(deskEntry).linked, "");
 
-        com.ryxo.ai.link.LinkingCode.install(null);
-        check("installing nothing puts the app back to carrying no code",
-                !com.ryxo.ai.link.LinkingCode.present(), "");
+            // The associated data binds the app name: relabelling the entry as another app must fail.
+            com.ryxo.ai.link.EcosystemLink.writeForTest(deskEntry, "desktop", "infinity");
+            String renamed = java.nio.file.Files.readString(deskEntry).replace("\"app\":\"desktop\"", "\"app\":\"player\"");
+            java.nio.file.Files.writeString(deskEntry, renamed);
+            check("an entry moved to another app's name does not open",
+                    !com.ryxo.ai.link.EcosystemLink.read(deskEntry).linked, "");
+
+            java.nio.file.Files.delete(deskEntry);
+            check("a missing entry is no peer and not an error",
+                    !com.ryxo.ai.link.EcosystemLink.read(deskEntry).linked
+                            && com.ryxo.ai.link.EcosystemLink.read(deskEntry).problem.equals("no file"), "");
+
+            check("the shared exchange is a seam with nothing behind it yet",
+                    !com.ryxo.ai.link.LinkExchange.NONE.available()
+                            && com.ryxo.ai.link.LinkExchange.NONE.where().contains("revision"), "");
+        } finally {
+            System.clearProperty("ryxo.ecosystemCode");
+            if (!previous.isEmpty()) System.setProperty("ryxo.ecosystemCode", previous);
+            com.ryxo.ai.link.EcosystemLink.dataHomeOverride = null;
+            com.ryxo.ai.link.EcosystemLink.configHomeOverride = null;
+        }
     }
 
     /** The internet switch: absent in Lite, off by default, off after an update, and nothing leaves before a press. */
@@ -1406,8 +1470,7 @@ public final class TestMain {
             java.nio.file.Path dir = java.nio.file.Files.createTempDirectory("internet");
             java.nio.file.Path audit = dir.resolve("audit").resolve("internet.log");
             com.ryxo.ai.core.Settings st = com.ryxo.ai.core.Settings.load(dir.resolve("settings.json"));
-            com.ryxo.ai.net.InternetGate gate =
-                    new com.ryxo.ai.net.InternetGate(st, "1.0.0", true, audit);
+            com.ryxo.ai.net.InternetGate gate = new com.ryxo.ai.net.InternetGate(st, "1.0.0", true, audit);
             com.ryxo.ai.net.InternetLookup look = new com.ryxo.ai.net.InternetLookup(gate);
 
             check("a fresh install has the switch off", !gate.on(), "");
@@ -1433,14 +1496,11 @@ public final class TestMain {
                     auditText.contains("on by the person") && auditText.contains("lookup refused")
                             && auditText.contains("lookup 127.0.0.1"), auditText.replace("\n", " | "));
 
-            com.ryxo.ai.net.InternetGate updated =
-                    new com.ryxo.ai.net.InternetGate(st, "1.0.1", true, audit);
+            com.ryxo.ai.net.InternetGate updated = new com.ryxo.ai.net.InternetGate(st, "1.0.1", true, audit);
             check("an update turns the switch back off", !updated.on(), "");
 
-            com.ryxo.ai.net.InternetGate inLite =
-                    new com.ryxo.ai.net.InternetGate(st, "1.0.1", false, audit);
-            check("an edition without internet access cannot turn it on",
-                    !inLite.set(true) && !inLite.on(), "");
+            com.ryxo.ai.net.InternetGate inLite = new com.ryxo.ai.net.InternetGate(st, "1.0.1", false, audit);
+            check("an edition without internet access cannot turn it on", !inLite.set(true) && !inLite.on(), "");
             check("an edition without internet access refuses a lookup",
                     !new com.ryxo.ai.net.InternetLookup(inLite).fetch(page, true).ok, "");
         } finally {

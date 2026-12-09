@@ -103,12 +103,16 @@
         "unrestricted-topics",
         "voice-egyptian",
         "voice-piper",
-        "internet-access"
+        "internet-access",
+        "ecosystem-link"
       ],
       "capabilities_added": [],
       "components": [
         "core"
-      ]
+      ],
+      "reasons": {
+        "ecosystem-link": "the linking code is not in Lite"
+      }
     }
   ],
   "capabilities": {
@@ -159,6 +163,7 @@
     "unrestricted-topics": "Talk about any subject. This application adds no topic limits, no refusals and no content filters of its own; the local model answers with whatever its own training gives it. Nothing leaves the machine.",
     "voice-egyptian": "The Egyptian Arabic voice, spoken the way people speak it, with the portable runtime that makes it work on a machine with nothing installed.",
     "voice-piper": "A lightweight Arabic voice that needs no Python runtime. It speaks Modern Standard Arabic rather than the Egyptian dialect.",
-    "internet-access": "Fetches a page the person names over their own connection, behind a switch that is off by default"
+    "internet-access": "Fetches a page the person names over their own connection, behind a switch that is off by default",
+    "ecosystem-link": "Carries the ecosystem linking code, so the RYXO apps recognise each other as one family. Membership only: it never raises a pair's state and never grants control"
   }
 }

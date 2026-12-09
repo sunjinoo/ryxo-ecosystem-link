@@ -509,6 +509,9 @@ settings.internet.on	مفتوح: تُجلب الصفحة عبر اتصالك.
 settings.internet.off	مقفول: لا شيء يخرج من الجهاز.
 settings.internet.prompt	عنوان الصفحة https://
 settings.internet.go	اجلب الصفحة
+settings.ecosystem	المنظومة
+settings.ecosystem.none	لا رابط بعد: لا يوجد تطبيق RYXO آخر كتب ملفه بنفس الشيفرة.
+settings.ecosystem.linked	مرتبط بـ {apps}.
 settings.personal	التخصيص
 settings.personal.use	استخدم تعليماتي
 settings.personal.hint	أي شيء تريد أن يعرفه المساعد، بكلماتك.

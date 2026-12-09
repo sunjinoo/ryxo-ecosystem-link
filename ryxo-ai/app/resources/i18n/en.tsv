@@ -509,6 +509,9 @@ settings.internet.on	On: a page you name is fetched over your connection.
 settings.internet.off	Off: nothing leaves this machine.
 settings.internet.prompt	Address of the page, https://...
 settings.internet.go	Fetch the page
+settings.ecosystem	Ecosystem
+settings.ecosystem.none	No link yet: no other RYXO app has written its entry under the same code.
+settings.ecosystem.linked	Linked with {apps}.
 settings.personal	Personalisation
 settings.personal.use	Use my instructions
 settings.personal.hint	Anything you want the assistant to know or to keep doing, in your own words.
