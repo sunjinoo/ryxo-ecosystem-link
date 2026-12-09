@@ -91,8 +91,7 @@ public final class NamaaSpeechEngine implements SpeechEngine {
         List<String> problems = manager.verify();
         if (!problems.isEmpty()) return String.join("; ", problems);
         if (python() == null) {
-            return "Python was not found, so the speech model cannot start. Install Python 3.10 or newer with the "
-                    + "chatterbox package, or point RYXO_AI_PYTHON at it.";
+            return com.ryxo.ai.core.I18n.t("voice.reason.noPython");
         }
         return "";
     }

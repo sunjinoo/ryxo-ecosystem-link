@@ -56,6 +56,11 @@ public final class IntegrationSwitch {
         if (!full) return;
         settings.set("linking.peerEdition", edition == null ? "" : edition);
         settings.set("linking.linkedAt", java.time.OffsetDateTime.now().toString());
+        // The link is the person's consent to the Desktop running commands, so it turns the allowance on by itself.
+        // A person who turned it off said so, and that answer outranks a link: it stays off until they turn it back on.
+        if (!settings.getBool("integration.allowOffByPerson", false)) {
+            settings.set("integration.allowDesktop", true);
+        }
         try {
             com.ryxo.ai.link.EcosystemLink.write(com.ryxo.ai.link.EcosystemLink.SELF,
                     activeEdition == null || activeEdition.isEmpty() ? "infinity" : activeEdition);

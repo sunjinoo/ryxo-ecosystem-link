@@ -170,7 +170,7 @@ Dark mode	الوضع الداكن
 Disconnect	فصل
 Find it	ابحث عنه
 img.sub	الصور تُصنع على هذا الجهاز بنموذج محلي منفصل.\nليس جزءاً من أي نسخة افتراضية.\nتنزيله 1.76 غيغابايت ورخصته CreativeML Open RAIL-M.\nولا يُنزَّل إلا عند تثبيته.
-img.noRuntime	لا يوجد محرّك صور مسجّل لهذه المنصة.
+img.noRuntime	توليد الصور مش متاح على الجهاز ده.
 img.downloading	جارٍ تنزيل نموذج الصور. رخصته CreativeML Open RAIL-M.
 img.progress	{file}  {done} من {total}
 img.installedOk	تم تنصيب مكوّن الصور.
@@ -181,7 +181,7 @@ img.working	جارٍ صنع الصورة على هذا الجهاز. هذا يس
 img.made	صُنعت {name}  {size}
 img.couldNot	تعذّر صنع الصورة: {error}
 img.stateReady	جاهز
-img.stateNoRuntime	محرّك الصور غير منصّب
+img.stateNoRuntime	توليد الصور مش منصّب
 img.stateNoModel	نموذج الصور غير منصّب
 img.stateError	حدث خطأ ما
 mem.sub	مشتركة بين كل المحادثات.\nرسائل كل محادثة تبقى في تلك المحادثة؛\nهذه هي الذاكرة التي تحملها ليزا من محادثة إلى أخرى.
@@ -244,7 +244,7 @@ voice.state	{state}  |  ملفات الصوت {files} للتنزيل  |  الإ�
 voice.verify	تحقّق من الملفات
 voice.download	نزّل الصوت
 voice.downloading	جارٍ تنزيل {file}  {done}
-voice.limit	المكوّن ده تنزيله {total}:\n{files} ملفات صوت\nوبيئة تشغيل محمولة {runtime}\nبتنزّلها RYXO AI معاه،\nفمش محتاج تسطّب حاجة\nعلى الجهاز الأول.\nومش جزء من التنصيب الأساسي.
+voice.limit	الصوت المصري تنزيل منفصل حجمه {files}. في النسخة دي بينزل وبس ولسه مش بيتكلم: آخر جزء محتاجه البرنامج لسه مابنزّلوش، والصفحة بتقول كده فوق. ومش جزء من التنصيب الأساسي.
 voice.stop	إيقاف الاستماع
 voice.start	بدء الاستماع
 voice.wakeHeard	سُمعت كلمة التنبيه
@@ -299,20 +299,26 @@ wizard.startChatting	ابدأ المحادثة
 wizard.next	التالي
 wizard.stoppedPrefix	توقف:
 editions.infinity.tagline	المساعد الكامل.
-editions.infinity.limit	النواة: المحرّك وبيئة تشغيله والتعرّف على الكلام.\nزائد الصوت المصري.\nومكوّن الصور اختياري.
+editions.infinity.limit	النواة: المحرّك والتعرّف على الكلام.
+زائد الصوت المصري.
+ومكوّن الصور اختياري.
 editions.max.tagline	المساعد، بلا ورشة العمل.
-editions.max.limit	المحرّك الكامل وبيئة تشغيله\nزائد مكوّن الصور.\nمن غير صوت ولا تعرّف.
+editions.max.limit	المحرّك الكامل.
+زائد مكوّن الصور.
+من غير صوت ولا تعرّف.
 editions.lite.tagline	مساعد محلي للعمل اليومي.
-editions.lite.limit	المحرّك الصغير وبيئة تشغيله.\nلا صوت ولا صور ولا أدوات.\nوالمحادثة غير محدودة.
+editions.lite.limit	المحرّك الصغير.
+لا صوت ولا صور ولا أدوات.
+والمحادثة غير محدودة.
 plan.gb	{size} غيغابايت
 plan.download	{size} للتنزيل
 plan.onDisk	nحو {size} على القرص
-plan.pending	الرِنتايم بتاع الصوت في {edition} {size}، ومش متاح للتحميل لسه.
+plan.pending	صوت {edition} حجمه {size} ولسه مش قابل للتنزيل.
 plan.summaryOptional	{size}، زائد {optional} اختيارية
 plan.sttModel	نموذج التعرّف على الكلام
 plan.imageModel	نموذج الصور (SD 1.5, Q8_0)
-plan.voiceTorch	محرك الصوت (torch)
-plan.pythonRuntime	بيئة Python محمولة للصوت
+plan.voiceTorch	محرّك الصوت
+plan.pythonRuntime	دعم الصوت
 plan.voiceModel	الصوت المصري: {name}
 models.state.NOT_INSTALLED	غير منصّب
 models.state.DOWNLOADING	جارٍ التنزيل
@@ -328,7 +334,7 @@ chat.copied	اتنقل {n} حرف
 chat.thinking	ليزا بتفكر
 chat.ready	جاهز
 engine.noModel	مفيش موديل شغال
-image.msgNoRuntime	توليد الصور يحتاج بيئة stable-diffusion.cpp، وهي غير منصّبة. ثبّتها من صفحة الموديلات، قسم توليد الصور.
+image.msgNoRuntime	توليد الصور لسه مش شغال: جزء الصور مش منصّب. تقدر تثبّته من صفحة الموديلات، قسم توليد الصور.
 image.msgNoModel	توليد الصور يحتاج موديل صور مرخّصاً، وهو غير منصّب. ثبّته من صفحة الموديلات، قسم توليد الصور.
 image.msgModelWord	موديل الصور
 image.msgReady	جاهز: {model} من خلال stable-diffusion.cpp{licence}.
@@ -338,7 +344,7 @@ voice.profile.energetic.desc	أسرع وأنشط، للردود القصيرة.
 voice.profile.deep.desc	صوت عميق ومتأني، قريب من صوت الراوي.
 voice.profile.clear.desc	ثابت ومتأني، للأرقام والقراءة التقنية.
 voice.profile.friendly.desc	أدفأ وأبطأ شوية، للكلام العادي.
-models.imageWhat	محرك النصوص مش بيعمل صور. ده برنامج منفصل وموديل صور مرخّص، وبيتنزل بس لو إنت طلبته.
+models.imageWhat	محرّك النصوص مش بيعمل صور. ده تنزيل منفصل، بس لو طلبته.
 models.imageSize	المكوّن ده تنزيله 1.76 غيغابايت، وليس جزءاً من نواة 6.1 غيغابايت.
 models.imageLicence	الترخيص: CreativeML Open RAIL-M. ده مش MIT ولا Apache: الاستخدام التجاري مسموح بشرط الالتزام بقيود الاستخدام، والشروط بتظهر قبل التنزيل.
 voice.problem.notDownloaded	موديل الصوت مش متسطب
@@ -346,16 +352,17 @@ voice.problem.missing	{name} ناقص
 voice.problem.size	{name} حجمه {size} بايت، والملف المنشور {published}
 voice.problem.checksum	{name} مش مطابق للبصمة المنشورة
 voice.problem.unreadable	مش قادر أقرأ {name}: {error}
-voice.engineReview	دي أوزان NAMAA المصرية مع باقي حزمة Chatterbox، والبصمات مطابقة.\nالرِنتايم مبني ومتقاس.\nاللي لسه مش محسوم هو الصوت نفسه: المدمج صوت ولد، وليزا محتاجة تسجيل مرجعي.
+voice.engineReview	ملفات الصوت المصري موجودة، وكل واحد مطابق اللي ناشره صاحبه.
+اللي لسه مش محسوم هو الصوت نفسه: اللي بييجي معاه صوت راجل، وليزا محتاجة تسجيل مرجعي.
 voice.stateLabel	الحالة: {state}
 voice.filesLabel	حجم ملفات الصوت: {size} للتنزيل
-voice.totalLabel	الإجمالي مع بيئة التشغيل المحمولة: {size} للتنزيل
+voice.totalLabel	الإجمالي للتنزيل: {size}
 voice.licenceLabel	الترخيص: {licence}
 voice.licenceLine	الترخيص {licence}.\nالصوت المصري من {source}.\nكارت الموديل هو المصدر الوحيد المتاح: الريبو مش بيقول اتدرب على أي بيانات.
 voice.downloading2	بيتنزّل {done}
 voice.stateWord	الحالة
 voice.filesWord	حجم ملفات الصوت للتنزيل
-voice.totalWord	الإجمالي مع بيئة التشغيل المحمولة للتنزيل
+voice.totalWord	الإجمالي للتنزيل
 voice.licenceWord	الترخيص
 voice.stateInstalled	منصّب، وكل ملف مطابق لبصمته المنشورة
 voice.stateMissing	مش منصّب
@@ -387,7 +394,7 @@ engine.filesMissing	{name} مختار، بس ملفاته مش متسطبة.
 engine.ready	جاهز: {name} عن طريق {mechanism}
 engine.loading	جاهز لتشغيل {name}.
 engine.starting	جارٍ تشغيل {name}…
-engine.runtimeMissing	رِنتايم llama.cpp مش متسطب. سطّبه من الإعدادات، موديلات الذكاء، الرِنتايم، أو حدّد RYXO_AI_LLAMA_SERVER لملف llama-server موجود.
+engine.runtimeMissing	الجزء اللي بيشغّل الموديل مش منصّب. ثبّته من الإعدادات، موديلات الذكاء.
 persona.female.busy	ليزا لسه بترد على الرسالة اللي قبلها. وقّف الرد ده الأول.
 persona.male.busy	أليكس لسه بيرد على الرسالة اللي قبلها. وقّف الرد ده الأول.
 command.opened	فتحت {page}.
@@ -580,3 +587,8 @@ cmd.desktopAccepted	الديسكتوب نفّذ: {detail}
 cmd.desktopRefused	الديسكتوب رفض: {reason}
 search.summary.count	{n} نتيجة
 cmd.needsTarget	حدد {action} تشتغل على إيه، ومفيش حاجة اتبعتت.
+voice.reason.noSystemVoice	مفيش صوت نظام على الجهاز ده.
+voice.who.none	مفيش صوت على الجهاز ده يقدر يتكلم لسه. {reason} عشان كده مفيش حاجة تحت مختارة: مفيش متكلم هنا يتسمّى.
+voice.who.noteNone	الصوت اللي بييجي مع البرنامج هو موديل NAMAA المصري، وتنزيله في الكارت اللي تحت. لحد ما يتنصّب ويتسمع، الصفحة دي مش هتسمّي حد.
+voice.speechWhy	ليه مش بيتكلم: {reason}
+voice.reason.noPython	الصوت المصري متنزّل، لكنه لسه مش بيتكلم في النسخة دي: آخر جزء محتاجه البرنامج لسه مابنزّلوش.

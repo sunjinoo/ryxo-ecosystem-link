@@ -54,7 +54,9 @@ public final class CommandSpeechEngine implements SpeechEngine {
 
     @Override public String mechanism() { return mechanism; }
 
-    @Override public String reason() { return available() ? "" : "No system voice was found on this machine."; }
+    @Override public String reason() {
+        return available() ? "" : com.ryxo.ai.core.I18n.t("voice.reason.noSystemVoice");
+    }
 
     @Override public boolean speaking() { return speaking; }
 

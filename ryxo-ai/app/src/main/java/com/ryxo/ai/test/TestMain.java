@@ -945,6 +945,36 @@ public final class TestMain {
 
     /** The wake words are data: defaults ship, a phrase finds the voice it selects, and the list is editable. */
     private static void testPersonas() throws Exception {
+        // A page must never name a speaker that cannot speak: the rule lives in one function and is checked here.
+        com.ryxo.ai.voice.SpeechEngine silent = new com.ryxo.ai.voice.SpeechEngine() {
+            public boolean available() { return false; }
+            public String mechanism() { return "nothing"; }
+            public String reason() { return "no voice"; }
+            public void speak(String t, com.ryxo.ai.voice.VoiceProfile p, String l) { }
+            public void stop() { }
+            public boolean speaking() { return false; }
+        };
+        com.ryxo.ai.voice.SpeechEngine voiced = new com.ryxo.ai.voice.SpeechEngine() {
+            public boolean available() { return true; }
+            public String mechanism() { return "a real voice"; }
+            public String reason() { return ""; }
+            public void speak(String t, com.ryxo.ai.voice.VoiceProfile p, String l) { }
+            public void stop() { }
+            public boolean speaking() { return false; }
+            public String builtinPersona() { return "male"; }
+        };
+        check("an engine that cannot speak has no voice to name",
+                "".equals(com.ryxo.ai.voice.VoiceService.personaOf(silent))
+                        && "".equals(com.ryxo.ai.voice.VoiceService.personaOf(null)), "");
+        check("an engine that can speak names its own voice",
+                "male".equals(com.ryxo.ai.voice.VoiceService.personaOf(voiced)), "");
+        String wasLang = com.ryxo.ai.core.I18n.lang();
+        com.ryxo.ai.core.I18n.load("ar");
+        String arReason = com.ryxo.ai.core.I18n.t("voice.reason.noSystemVoice");
+        com.ryxo.ai.core.I18n.load(wasLang);
+        check("the no-system-voice reason is written in the person's language, not fixed in the code",
+                !arReason.contains("No system voice") && arReason.trim().length() > 0, arReason);
+
         java.nio.file.Path dir = java.nio.file.Files.createTempDirectory("ryxo-wake-");
         com.ryxo.ai.chat.Personas p = new com.ryxo.ai.chat.Personas(dir.resolve("wake-words.json"));
         p.ensureDefaults();

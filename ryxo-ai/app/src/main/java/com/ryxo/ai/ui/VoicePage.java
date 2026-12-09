@@ -86,10 +86,17 @@ public final class VoicePage implements Page {
         // instead of offering a button that would change nothing.
         VBox who = card(I18n.t("voice.who"));
         String engineVoice = svc().speechPersona();
-        String chosen = App.settings.getString("voice.persona", engineVoice);
+        boolean canSpeak = svc().canSpeak();
+        // A page that names a speaker who cannot speak is worse than one that says nothing: when nothing on this
+        // machine can speak, the card says so in words, with the engine's own reason, before it lists any name.
+        if (!canSpeak) {
+            who.getChildren().add(Paragraph.of(I18n.t("voice.who.none", "reason", svc().speechReason()), "dim"));
+        }
+        String chosen = canSpeak ? App.settings.getString("voice.persona", engineVoice) : "";
         for (String id : new String[]{com.ryxo.ai.chat.Persona.FEMALE, com.ryxo.ai.chat.Persona.MALE}) {
-            boolean has = id.equals(engineVoice);
-            Button b = new Button(I18n.t("voice.who." + id) + (id.equals(chosen) ? "   " + I18n.t("voice.who.chosen") : ""));
+            boolean has = canSpeak && id.equals(engineVoice);
+            Button b = new Button(I18n.t("voice.who." + id)
+                    + (has && id.equals(chosen) ? "   " + I18n.t("voice.who.chosen") : ""));
             b.setMaxWidth(Double.MAX_VALUE);
             b.setDisable(!has);
             b.setOnAction(e -> {
@@ -99,7 +106,7 @@ public final class VoicePage implements Page {
             });
             who.getChildren().add(b);
         }
-        Label whoNote = new Label(I18n.t("voice.who.note"));
+        Label whoNote = new Label(I18n.t(canSpeak ? "voice.who.note" : "voice.who.noteNone"));
         whoNote.getStyleClass().add("dim");
         whoNote.setWrapText(true);
         who.getChildren().add(whoNote);
@@ -271,7 +278,14 @@ public final class VoicePage implements Page {
         // The licence and its provenance belong with the voice, not with the download, and the download card was
         // pushing them past its own bottom edge.
         voices.getChildren().add(licenceRow);
-        speech.getChildren().addAll(review, stateRow, problems, filesRow, install, speechLimit);
+        if (svc().canSpeak()) {
+            speech.getChildren().addAll(review, stateRow, problems, filesRow, install, speechLimit);
+        } else {
+            // The same reason the speak button carries in its tooltip, said on the page where the voice is chosen.
+            speech.getChildren().addAll(review, stateRow,
+                    Paragraph.of(I18n.t("voice.speechWhy", "reason", svc().speechReason()), "dim"),
+                    problems, filesRow, install, speechLimit);
+        }
 
         VBox wake = card(I18n.t("Wake word"));
         boolean canChoose = App.editions.active().has("wake-word-custom");

@@ -239,6 +239,9 @@ public final class SettingsPanel {
                         : I18n.t("settings.connect.failed"), "dim", CONTENT_WIDTH)
                 : new Region();
         allow.setOnAction(e -> {
+            // What the person says here is final: turning it on clears the refusal a link must respect, turning it off
+            // records it, so a later pairing cannot switch the allowance back on behind their back.
+            App.settings.set("integration.allowOffByPerson", !allow.isSelected());
             boolean listening = App.applyDesktopBridge(allow.isSelected());
             if (allow.isSelected() && !listening) {
                 // The switch must not sit on while nothing is listening: put it back and say why.
@@ -248,6 +251,11 @@ public final class SettingsPanel {
             refresh();
         });
         Region note = Paragraph.of(I18n.t("settings.connect.note"), "dim", CONTENT_WIDTH);
+        // Said plainly when the link, not the person, is what turned it on, and that it stays off if they turn it off.
+        if (allowed && App.settings.getBool("linking.linked", false)
+                && !App.settings.getBool("integration.allowOffByPerson", false)) {
+            v.getChildren().add(Paragraph.of(I18n.t("settings.connect.byLink"), "dim", CONTENT_WIDTH));
+        }
         v.getChildren().addAll(allow);
         if (allowed) v.getChildren().add(state);
         v.getChildren().add(note);

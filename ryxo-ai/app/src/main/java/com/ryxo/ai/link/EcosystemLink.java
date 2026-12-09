@@ -284,4 +284,126 @@ public final class EcosystemLink {
     private static String quote(String s) {
         return "\"" + (s == null ? "" : s.replace("\\", "\\\\").replace("\"", "\\\"")) + "\"";
     }
+
+    /** The pair record both apps share: written by whichever syncs first, and never rewritten while it opens. */
+    public static final String PAIR_APP = "pair";
+
+    public static Path pairFile() { return sharedRoot().resolve("pair.json"); }
+
+    /** What a pair record says, and whether this build could open it. */
+    public static final class Pair {
+        public final String id;
+        public final String linkedAt;
+        public final java.util.List<String> apps;
+        public final boolean valid;
+        public final String problem;
+
+        Pair(boolean valid, String problem, String id, String linkedAt, java.util.List<String> apps) {
+            this.valid = valid;
+            this.problem = problem;
+            this.id = id == null ? "" : id;
+            this.linkedAt = linkedAt == null ? "" : linkedAt;
+            this.apps = apps == null ? java.util.List.of() : apps;
+        }
+    }
+
+    /** Reads the shared pair record. Never throws: anything unreadable is simply not a pair record. */
+    public static Pair readPair() {
+        byte[] code = code();
+        if (code == null) return new Pair(false, "this build carries no code", null, null, null);
+        Path f = pairFile();
+        if (!Files.isRegularFile(f)) return new Pair(false, "no pair record", null, null, null);
+        try {
+            Map<String, Object> m = Json.parseObject(Files.readString(f, StandardCharsets.UTF_8).trim());
+            int v = Json.i(m.get("v"), 0);
+            String app = Json.str(m.get("app"), "");
+            String edition = Json.str(m.get("edition"), "");
+            if (v != VERSION || !PAIR_APP.equals(app)) return new Pair(false, "not a pair record", null, null, null);
+            byte[] salt = Base64.getDecoder().decode(Json.str(m.get("salt"), ""));
+            byte[] nonce = Base64.getDecoder().decode(Json.str(m.get("nonce"), ""));
+            byte[] ct = Base64.getDecoder().decode(Json.str(m.get("ct"), ""));
+            Cipher c = Cipher.getInstance("AES/GCM/NoPadding");
+            c.init(Cipher.DECRYPT_MODE, new SecretKeySpec(hkdf(code, salt, INFO + app), "AES"),
+                    new GCMParameterSpec(128, nonce));
+            c.updateAAD((v + "|" + app + "|" + edition).getBytes(StandardCharsets.UTF_8));
+            Map<String, Object> p = Json.parseObject(new String(c.doFinal(ct), StandardCharsets.UTF_8));
+            java.util.List<String> apps = new ArrayList<String>();
+            for (Object o : Json.arr(p.get("apps"))) {
+                Map<String, Object> a = Json.obj(o);
+                apps.add(Json.str(a.get("app"), "") + ":" + Json.str(a.get("edition"), ""));
+            }
+            String id = Json.str(p.get("id"), "");
+            if (id.length() != 32) return new Pair(false, "no id inside", null, null, null);
+            return new Pair(true, "", id, Json.str(p.get("linked_at"), ""), apps);
+        } catch (javax.crypto.AEADBadTagException e) {
+            return new Pair(false, "the codes do not match", null, null, null);
+        } catch (Exception e) {
+            return new Pair(false, "unreadable: " + e.getClass().getSimpleName(), null, null, null);
+        }
+    }
+
+    /**
+     * The pair record, kept as it is when it already opens: the id belongs to the pair, not to a sync, so it stays the
+     * same for as long as the two apps are paired. A fresh one is written only when there is nothing to keep.
+     */
+    public static Pair ensurePair(java.util.List<String[]> apps) {
+        Pair existing = readPair();
+        if (existing.valid) return existing;
+        byte[] code = code();
+        if (code == null) return existing;
+        try {
+            byte[] salt = new byte[16];
+            byte[] nonce = new byte[12];
+            new SecureRandom().nextBytes(salt);
+            new SecureRandom().nextBytes(nonce);
+            byte[] idBytes = new byte[16];
+            new SecureRandom().nextBytes(idBytes);
+            StringBuilder hex = new StringBuilder();
+            for (byte b : idBytes) hex.append(String.format("%02x", b));
+            java.util.List<Object> list = new ArrayList<Object>();
+            for (String[] a : apps) list.add(Json.map("app", a[0], "edition", a[1]));
+            Map<String, Object> payload = Json.map("id", hex.toString(), "apps", list,
+                    "linked_at", java.time.OffsetDateTime.now().toString());
+            Cipher c = Cipher.getInstance("AES/GCM/NoPadding");
+            c.init(Cipher.ENCRYPT_MODE, new SecretKeySpec(hkdf(code, salt, INFO + PAIR_APP), "AES"),
+                    new GCMParameterSpec(128, nonce));
+            c.updateAAD((VERSION + "|" + PAIR_APP + "|" + PAIR_APP).getBytes(StandardCharsets.UTF_8));
+            byte[] ct = c.doFinal(Json.write(payload).getBytes(StandardCharsets.UTF_8));
+            String line = "{\"v\":" + VERSION + ",\"app\":" + quote(PAIR_APP) + ",\"edition\":" + quote(PAIR_APP)
+                    + ",\"alg\":\"AES-256-GCM\",\"kdf\":\"HKDF-SHA256\",\"salt\":\""
+                    + Base64.getEncoder().encodeToString(salt) + "\",\"nonce\":\""
+                    + Base64.getEncoder().encodeToString(nonce) + "\",\"ct\":\""
+                    + Base64.getEncoder().encodeToString(ct) + "\"}";
+            Path file = pairFile();
+            Files.createDirectories(file.getParent());
+            Files.writeString(file, line + "\n", StandardCharsets.UTF_8);
+            return readPair();
+        } catch (Exception e) {
+            return new Pair(false, "could not write: " + e.getClass().getSimpleName(), null, null, null);
+        }
+    }
+
+    /** Drops the shared pair record: two apps that are no longer linked must not leave a record saying they are. */
+    public static boolean deletePair() {
+        try {
+            return Files.deleteIfExists(pairFile());
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    /**
+     * One sync of the shared folder: this app's own entry, then the pair record. A record is written only when a peer
+     * opens; when none does it is removed, and the answer is that nothing is linked.
+     */
+    public static Pair syncPair(String ownEdition) {
+        write(SELF, ownEdition);
+        Peer peer = read(peerFile("desktop"));
+        if (!peer.linked) {
+            deletePair();
+            return new Pair(false, "no peer", null, null, null);
+        }
+        return ensurePair(java.util.List.of(new String[]{SELF, ownEdition},
+                new String[]{peer.app, peer.edition}));
+    }
 }

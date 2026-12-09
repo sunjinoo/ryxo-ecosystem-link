@@ -49,7 +49,15 @@ public final class VoiceService implements com.ryxo.ai.core.Speech {
     public SpeechEngine speech() { return speech; }
 
     /** Which voice the installed engine really has, so the interface names the assistant honestly. */
-    public String speechPersona() { return speech.builtinPersona(); }
+    public String speechPersona() { return personaOf(speech); }
+
+    /**
+     * The rule in one place, so a page cannot name a speaker that cannot speak: an engine that is not available on
+     * this machine has no voice to name, whatever it would have said about itself.
+     */
+    public static String personaOf(SpeechEngine engine) {
+        return engine != null && engine.available() ? engine.builtinPersona() : "";
+    }
 
     public NamaaModelManager speechModels() { return speechModels; }
 
