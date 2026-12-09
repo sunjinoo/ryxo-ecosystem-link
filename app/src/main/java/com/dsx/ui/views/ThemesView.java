@@ -2,6 +2,7 @@ package com.dsx.ui.views;
 
 import com.dsx.i18n.T;
 
+import com.dsx.core.BundleAssets;
 import com.dsx.core.Log;
 import com.dsx.pkg.PackageException;
 import com.dsx.pkg.PackageService;
@@ -12,11 +13,14 @@ import com.dsx.theme.Themes;
 import com.dsx.ui.AppContext;
 import com.dsx.ui.Shell;
 import com.dsx.ui.View;
+import com.dsx.desktop.WallpaperService;
 import com.dsx.ui.components.Card;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.control.*;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
 import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
@@ -25,6 +29,7 @@ import javafx.stage.FileChooser;
 import java.io.File;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
@@ -144,8 +149,158 @@ public final class ThemesView implements View {
         right.setPrefWidth(400);
         right.setMinWidth(400);
         body.getChildren().addAll(left, right);
-        content.getChildren().addAll(titles, perf, body);
+        content.getChildren().addAll(titles, perf, wallpaperCard(), body);
         root.setContent(content);
+    }
+
+
+    /**
+     * The bundled wallpaper set. Every edition carries the themes, so every edition carries the wallpapers beside the
+     * application rather than on the site. Everything here is read through {@link BundleAssets}, so the picture on screen
+     * is the file that shipped in the package and the label says which file it was.
+     */
+    private Card wallpaperCard() {
+        Card card = new Card(T.t("BUNDLED WALLPAPERS")).withAccentBar();
+        VBox box = new VBox(10);
+
+        List<Path> dirs = BundleAssets.folders("wallpapers");
+        if (dirs.isEmpty()) {
+            Label none = new Label(T.t("This build carries no bundled wallpapers, so this section shows nothing rather than a placeholder."));
+            none.getStyleClass().add("metric-note");
+            none.setWrapText(true);
+            box.getChildren().add(none);
+            card.setBody(box);
+            return card;
+        }
+
+        Label sub = new Label(T.t("Each theme's wallpaper ships inside this package at 4K. Browsing and applying here reads the file in the package folder, not the site and not the jar."));
+        sub.getStyleClass().add("metric-note");
+        sub.setWrapText(true);
+
+        ImageView preview = new ImageView();
+        preview.setFitWidth(700);
+        preview.setFitHeight(394);
+        preview.setPreserveRatio(true);
+        preview.setSmooth(true);
+        preview.setVisible(false);
+
+        Label source = new Label(T.t("Choose a wallpaper to see it."));
+        source.getStyleClass().add("metric-note");
+        source.setWrapText(true);
+
+        ComboBox<String> fit = new ComboBox<>();
+        fit.getItems().addAll("fill", "fit", "stretch", "center");
+        fit.setValue(ctx.settings.getString("desktop.wallpaper.fit", "fill"));
+
+        Button apply = new Button(T.t("Set as desktop wallpaper"));
+        apply.setDisable(true);
+
+        Label support = new Label(WallpaperService.supported()
+                ? T.t("Applying goes through the operating system's own wallpaper mechanism.")
+                : T.t("This machine has no supported way for an application to set the desktop wallpaper, so applying is unavailable here. Browsing is unaffected."));
+        support.getStyleClass().add("metric-note");
+        support.setWrapText(true);
+
+        java.util.concurrent.atomic.AtomicReference<Path> chosen = new java.util.concurrent.atomic.AtomicReference<>();
+        FlowPane strip = new FlowPane(10, 10);
+        int shown = 0;
+        for (Path dir : dirs) {
+            Path file = wallpaperFile(dir);
+            if (file == null) continue;
+            Path bundled = BundleAssets.file("wallpapers/" + dir.getFileName() + "/" + file.getFileName());
+            if (bundled == null) continue;
+            ImageView thumb = new ImageView(new Image(bundled.toUri().toString(), 200, 112, true, true, true));
+            thumb.setFitWidth(200);
+            thumb.setFitHeight(112);
+            thumb.setPreserveRatio(false);
+            thumb.setSmooth(true);
+            Button pick = new Button(pretty(dir.getFileName().toString()), thumb);
+            pick.setContentDisplay(ContentDisplay.TOP);
+            pick.getStyleClass().add("ghost-button");
+            pick.setOnAction(e -> {
+                Image full = new Image(bundled.toUri().toString());
+                preview.setImage(full);
+                preview.setVisible(true);
+                chosen.set(bundled);
+                source.setText(T.t("Reading from the package:") + " " + bundled + "  ("
+                        + (int) full.getWidth() + " x " + (int) full.getHeight() + ", " + megabytes(bundled) + ")");
+                apply.setDisable(!WallpaperService.supported());
+            });
+            strip.getChildren().add(pick);
+            shown++;
+        }
+        card.headerRight(new Label(shown + " " + T.t("bundled")));
+        // Capture hook: selecting a wallpaper without a pointer, so the read path can be photographed.
+        String pick = System.getProperty("dsx.pickWallpaper", "");
+        if (!pick.isBlank()) {
+            int idx = Integer.parseInt(pick.trim());
+            if (idx >= 0 && idx < strip.getChildren().size()) ((Button) strip.getChildren().get(idx)).fire();
+        }
+
+        apply.setOnAction(e -> {
+            Path image = chosen.get();
+            if (image == null) return;
+            Alert confirm = new Alert(Alert.AlertType.CONFIRMATION,
+                    T.t("This changes your desktop wallpaper to:") + "\n" + image + "\n\n"
+                            + T.t("Your current wallpaper is replaced. RYXO does not back up the previous image; the operating system keeps its own history."),
+                    ButtonType.CANCEL, ButtonType.OK);
+            confirm.initOwner(shell.stage());
+            confirm.setHeaderText(T.t("Change desktop wallpaper"));
+            confirm.showAndWait().ifPresent(bt -> {
+                if (bt != ButtonType.OK) return;
+                WallpaperService.Result r = WallpaperService.apply(image, fit.getValue());
+                ctx.settings.set("desktop.wallpaper.fit", fit.getValue());
+                ctx.settings.set("desktop.wallpaper.lastPath", image.toString());
+                ctx.settings.save();
+                source.setText(r.message);
+                if (r.ok) ctx.notifications.success(T.t("Wallpaper changed"), r.message);
+                else ctx.notifications.error(T.t("Wallpaper not changed"), r.message);
+            });
+        });
+
+        box.getChildren().addAll(sub, strip, preview, source, new HBox(10, new Label(T.t("Fit")), fit, apply), support);
+        card.setBody(box);
+        return card;
+    }
+
+    /** The 4K file of a wallpaper folder, or the largest file it holds when the set has no 4K copy. */
+    private static Path wallpaperFile(Path dir) {
+        Path best = null;
+        long bestSize = -1;
+        try (java.util.stream.Stream<Path> s = Files.list(dir)) {
+            for (Path p : s.filter(Files::isRegularFile).toList()) {
+                try {
+                    long size = Files.size(p);
+                    boolean is4k = p.getFileName().toString().contains("3840x2160");
+                    if (is4k && (best == null || !best.getFileName().toString().contains("3840x2160"))) { best = p; bestSize = size; continue; }
+                    if (best != null && best.getFileName().toString().contains("3840x2160")) continue;
+                    if (size > bestSize) { best = p; bestSize = size; }
+                } catch (java.io.IOException ignored) {
+                }
+            }
+        } catch (java.io.IOException e) {
+            return null;
+        }
+        return best;
+    }
+
+    private static String pretty(String folder) {
+        String[] parts = folder.split("-");
+        StringBuilder b = new StringBuilder();
+        for (String p : parts) {
+            if (p.isEmpty()) continue;
+            if (b.length() > 0) b.append(' ');
+            b.append(Character.toUpperCase(p.charAt(0))).append(p.substring(1));
+        }
+        return b.toString();
+    }
+
+    private static String megabytes(Path p) {
+        try {
+            return String.format(java.util.Locale.ROOT, "%.1f MB", Files.size(p) / 1048576.0);
+        } catch (java.io.IOException e) {
+            return "?";
+        }
     }
 
     private void refreshGallery() {

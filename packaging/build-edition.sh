@@ -23,8 +23,8 @@ mkdir -p "$DIST"
 
 echo "== cutting $EDITION for $PLATFORM"
 case "$EDITION" in
-  lite) EXCLUDES="StudioView*.class WidgetStudioView*.class ModForgeView*.class IconStudioView*.class GamingView*.class IntegrationView*.class AssistantView*.class AiLink*.class BuildRecord*.class EcosystemLink*.class" ;;
-  max) EXCLUDES="StudioView*.class WidgetStudioView*.class ModForgeView*.class IconStudioView*.class" ;;
+  lite) EXCLUDES="StudioView*.class WidgetStudioView*.class ModForgeView*.class IconStudioView*.class GamingView*.class MonitorsView*.class IntegrationView*.class AssistantView*.class AiLink*.class BuildRecord*.class EcosystemLink*.class DesktopView*.class AutomationView*.class ClipboardView*.class StartXView*.class LauncherView*.class ProfilesView*.class PluginsView*.class RecoveryView*.class ComponentsView*.class" ;;
+  max) EXCLUDES="StudioView*.class WidgetStudioView*.class ModForgeView*.class IconStudioView*.class MonitorsView*.class IntegrationView*.class AssistantView*.class AiLink*.class BuildRecord*.class EcosystemLink*.class DesktopView*.class AutomationView*.class ClipboardView*.class StartXView*.class LauncherView*.class ProfilesView*.class PluginsView*.class RecoveryView*.class ComponentsView*.class" ;;
   *) EXCLUDES="" ;;
 esac
 # The linking code is baked into the editions that carry it, and into no other, so a fresh install links with nothing

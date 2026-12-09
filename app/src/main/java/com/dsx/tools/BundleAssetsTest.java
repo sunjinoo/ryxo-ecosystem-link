@@ -21,6 +21,9 @@ public final class BundleAssetsTest {
         check("its bytes are the bundled ones",
                 "bundled".equals(new String(BundleAssets.open("renders/theme-1.txt").readAllBytes(), StandardCharsets.UTF_8)));
         check("listing returns the bundled file", BundleAssets.files("renders").size() == 1);
+        check("the subfolder listing finds the folder",
+                BundleAssets.folders(".").size() == 1
+                        && BundleAssets.folders(".").get(0).getFileName().toString().equals("renders"));
         check("a file that is not bundled is not invented", BundleAssets.file("renders/theme-2.txt") == null);
         check("a path climbing out is refused", BundleAssets.file("../secret.txt") == null);
         check("a jar resource still opens when the bundle lacks it",

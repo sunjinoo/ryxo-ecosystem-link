@@ -59,7 +59,7 @@ public final class Shell extends BorderPane {
         register(new SkinLibraryView(ctx, this));
         registerOptional("com.dsx.ui.views.StudioView");
         registerOptional("com.dsx.ui.views.IconStudioView");
-        register(new DesktopView(ctx, this));
+        registerOptional("com.dsx.ui.views.DesktopView");
         registerOptional("com.dsx.ui.views.WidgetStudioView");
         registerOptional("com.dsx.ui.views.IntegrationView");
         // The AI surfaces exist only while the two apps are linked; their absence is the default state.
@@ -67,17 +67,17 @@ public final class Shell extends BorderPane {
                 com.dsx.ui.DsxApp.version()).linked) {
             registerOptional("com.dsx.ui.views.AssistantView");
         }
-        register(new MonitorsView(ctx, this));
+        registerOptional("com.dsx.ui.views.MonitorsView");
         registerOptional("com.dsx.ui.views.GamingView");
-        register(new AutomationView(ctx, this));
-        register(new ClipboardView(ctx, this));
-        register(new StartXView(ctx, this));
-        register(new LauncherView(ctx, this));
-        register(new ProfilesView(ctx, this));
-        register(new PluginsView(ctx, this));
-        register(new RecoveryView(ctx, this));
+        registerOptional("com.dsx.ui.views.AutomationView");
+        registerOptional("com.dsx.ui.views.ClipboardView");
+        registerOptional("com.dsx.ui.views.StartXView");
+        registerOptional("com.dsx.ui.views.LauncherView");
+        registerOptional("com.dsx.ui.views.ProfilesView");
+        registerOptional("com.dsx.ui.views.PluginsView");
+        registerOptional("com.dsx.ui.views.RecoveryView");
         registerOptional("com.dsx.ui.views.ModForgeView");
-        register(new ComponentsView(ctx, this));
+        registerOptional("com.dsx.ui.views.ComponentsView");
         register(new SystemView(ctx));
         register(new SettingsView(ctx, this));
         register(new AboutView(ctx));

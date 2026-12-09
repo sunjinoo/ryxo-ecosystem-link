@@ -65,6 +65,21 @@ public final class BundleAssets {
         return out;
     }
 
+    /** The bundled subfolders of a relative folder, sorted, or an empty list when there is no such folder. */
+    public static List<Path> folders(String relative) {
+        Path root = root();
+        List<Path> out = new ArrayList<>();
+        if (root == null) return out;
+        Path dir = root.resolve(relative).normalize();
+        if (!dir.startsWith(root) || !Files.isDirectory(dir)) return out;
+        try (Stream<Path> s = Files.list(dir)) {
+            s.filter(Files::isDirectory).sorted().forEach(out::add);
+        } catch (IOException e) {
+            return out;
+        }
+        return out;
+    }
+
     /**
      * The bytes for a relative path: the bundled file when the installation carries one, otherwise the jar resource of
      * the same name, otherwise null. The caller cannot tell which it got, which is the point.
