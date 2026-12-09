@@ -1533,6 +1533,22 @@ public final class TestMain {
                 com.ryxo.ai.net.Search.fromSitePage(kept, "example.com", "thing-").size() == 1,
                 String.valueOf(com.ryxo.ai.net.Search.fromSitePage(kept, "example.com", "thing-").size()));
 
+        java.util.List<com.ryxo.ai.net.Search.Result> priced = java.util.Arrays.asList(
+                new com.ryxo.ai.net.Search.Result("Cable A", "https://x/1", "EGP 120", "Amazon Egypt"),
+                new com.ryxo.ai.net.Search.Result("Cable B", "https://x/2", "price 340 EGP", "Amazon Egypt"),
+                new com.ryxo.ai.net.Search.Result("Cable C", "https://x/3", "no price here", "Amazon Egypt"));
+        String sentence = com.ryxo.ai.ui.SearchSummary.text(priced, java.util.Arrays.asList("Amazon Egypt"));
+        check("the sentence above the rows gives a price range and says how many rows it covers",
+                sentence.contains("120") && sentence.contains("340") && sentence.contains("2"), sentence);
+        String noPrices = com.ryxo.ai.ui.SearchSummary.text(
+                java.util.Arrays.asList(new com.ryxo.ai.net.Search.Result("Thing", "https://x/4", "", "Shop")),
+                java.util.Arrays.asList("Shop"));
+        check("with no price on any row the sentence says so instead of inventing one",
+                noPrices.contains("showed a price") && !noPrices.contains("run from"), noPrices);
+        check("with nothing back there is one plain sentence",
+                !com.ryxo.ai.ui.SearchSummary.text(new java.util.ArrayList<com.ryxo.ai.net.Search.Result>(),
+                        new java.util.ArrayList<String>()).isEmpty(), "");
+
         java.nio.file.Path cdir = java.nio.file.Files.createTempDirectory("composer");
         com.ryxo.ai.core.Settings csettings = com.ryxo.ai.core.Settings.load(cdir.resolve("settings.json"));
         java.nio.file.Path clog = cdir.resolve("internet.log");

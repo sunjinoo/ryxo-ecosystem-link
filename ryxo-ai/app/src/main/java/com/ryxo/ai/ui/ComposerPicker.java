@@ -32,6 +32,9 @@ public final class ComposerPicker extends HBox {
     private final InternetGate gate;
     private final Consumer<String> say;
     private final Label caption = new Label();
+    private final Label dot = new Label("·");
+    private final Label searching = new Label();
+    private final HBox captionBox = new HBox(6);
     private final Button icon = new Button();
     private String mode = "fast";
 
@@ -55,7 +58,15 @@ public final class ComposerPicker extends HBox {
         spark.setScaleY(0.5);
         icon.setGraphic(spark);
         caption.getStyleClass().add("dim");
-        caption.setMinWidth(javafx.scene.layout.Region.USE_PREF_SIZE);
+        // A fixed width: the composer must not reflow when the mode or the search state changes the label's length.
+        captionBox.setMinWidth(132);
+        captionBox.setPrefWidth(132);
+        captionBox.setMaxWidth(132);
+        captionBox.setAlignment(Pos.CENTER_LEFT);
+        captionBox.setNodeOrientation(I18n.isRtl()
+                ? javafx.geometry.NodeOrientation.RIGHT_TO_LEFT : javafx.geometry.NodeOrientation.LEFT_TO_RIGHT);
+        dot.getStyleClass().add("dim");
+        searching.getStyleClass().add("dim");
         ContextMenu menu = new ContextMenu();
         ToggleGroup modes = new ToggleGroup();
         RadioMenuItem fast = new RadioMenuItem(I18n.t("composer.fast"));
@@ -82,7 +93,8 @@ public final class ComposerPicker extends HBox {
             menu.show(icon, javafx.geometry.Side.TOP, 0, 0);
         });
         MenuItem unused = null; // keeps the import list honest for older JavaFX builds
-        getChildren().addAll(icon, caption);
+        captionBox.getChildren().addAll(caption, dot, searching);
+        getChildren().addAll(icon, captionBox);
         paint();
     }
 
@@ -98,6 +110,9 @@ public final class ComposerPicker extends HBox {
         }
         paint();
     }
+
+    /** The icon itself, for a capture that has to open the menu the way a person would. */
+    public Button menuButton() { return icon; }
 
     /** The mode for the message being written. */
     public String mode() { return mode; }
@@ -117,7 +132,14 @@ public final class ComposerPicker extends HBox {
     }
 
     private void paint() {
-        caption.setText(I18n.t("thinking".equals(mode) ? "composer.thinking" : "composer.fast")
-                + (searchOn() ? " · " + I18n.t("composer.searchOn") : ""));
+        // Two runs and a dot between them, never one string: a dot inside a line of Arabic loses its spaces and
+        // comes out in the wrong order, which is exactly what a person notices first.
+        boolean thinking = "thinking".equals(mode);
+        caption.setText(I18n.t(thinking ? "composer.thinking" : "composer.fast"));
+        searching.setText(searchOn() ? I18n.t("composer.searchOn") : "");
+        dot.setVisible(searchOn());
+        dot.setManaged(searchOn());
+        searching.setVisible(searchOn());
+        searching.setManaged(searchOn());
     }
 }

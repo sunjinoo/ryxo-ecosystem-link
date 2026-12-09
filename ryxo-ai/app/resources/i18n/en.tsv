@@ -556,3 +556,10 @@ composer.thinking	Thinking
 composer.search	Search the web for this message
 composer.searchOn	search on
 composer.searchNote	Search asks the sites that answer this kind of question. Nothing is sent until you press send, and the switch in Settings is now on too.
+search.summary.head	{n} results, from {sites}.
+search.summary.oneSite	the site that answered
+search.summary.noPrices	None of them showed a price, so there is no range to give.
+search.summary.prices	Prices run from {range}, on {k} of the {n}.
+search.summary.range	{low} to {high}
+search.summary.mixed	{k} of the {n} carried a price, in more than one currency, so no single range is given.
+search.summary.none	Nothing came back for that.

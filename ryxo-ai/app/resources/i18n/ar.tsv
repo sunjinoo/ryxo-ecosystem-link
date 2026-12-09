@@ -556,3 +556,10 @@ composer.thinking	تفكير
 composer.search	ابحث في الويب لهذه الرسالة
 composer.searchOn	البحث مفتوح
 composer.searchNote	البحث يسأل المواقع المسؤولة عن هذا النوع من السؤال. لا شيء يُرسل قبل أن تضغط إرسال، والمفتاح في الإعدادات أصبح مفتوحًا أيضًا.
+search.summary.head	{n} نتيجة، من {sites}.
+search.summary.oneSite	الموقع الذي أجاب
+search.summary.noPrices	ولا واحدة منها أظهرت سعرًا، فلا مدى أذكره.
+search.summary.prices	الأسعار من {range}، في {k} من {n}.
+search.summary.range	{low} إلى {high}
+search.summary.mixed	{k} من {n} حملت سعرًا، بأكثر من عملة، فلا مدى واحد أذكره.
+search.summary.none	لم يرجع شيء عن ذلك.

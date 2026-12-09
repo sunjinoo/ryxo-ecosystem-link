@@ -283,6 +283,8 @@ public final class SettingsPanel {
         };
         // One flat button per result rather than a table: in this narrow column a table drew no rows at all, and a
         // button carries its own wrapping and its own click.
+        // The written answer sits above the rows: what was found, how many, who answered, what the prices run from.
+        VBox summary = new VBox(4);
         VBox results = new VBox(4);
         allow.setOnAction(e -> {
             if (App.internet == null) return;
@@ -298,10 +300,15 @@ public final class SettingsPanel {
             com.ryxo.ai.net.Search.Answer found = new com.ryxo.ai.net.Search(App.internet)
                     .search(query.getText(), site.getText(), true);
             results.getChildren().clear();
+            summary.getChildren().clear();
             if (!found.ok) {
                 say.accept(found.reason);
                 return;
             }
+            String told = SearchSummary.text(found.results, found.used);
+            Region said = Bidi.apply(Paragraph.of(told, "dim", CONTENT_WIDTH), told);
+            said.setMaxWidth(CONTENT_WIDTH);
+            summary.getChildren().setAll(said);
             for (com.ryxo.ai.net.Search.Result r : found.results) {
                 // The site is named on the row itself: a merged list is only honest if a person can see who said it.
                 Button b = new Button(r.source.isEmpty() ? r.title : r.source + ": " + r.title);
@@ -321,10 +328,7 @@ public final class SettingsPanel {
                 });
                 results.getChildren().add(b);
             }
-            say.accept(found.used.isEmpty()
-                    ? I18n.t("settings.search.count", "n", String.valueOf(found.results.size()))
-                    : I18n.t("settings.search.count", "n", String.valueOf(found.results.size()))
-                            + "\n" + String.join(", ", found.used));
+            say.accept("");
         });
         Button openWeb = new Button(I18n.t("settings.search.web"));
         openWeb.setMaxWidth(CONTENT_WIDTH);
@@ -342,7 +346,7 @@ public final class SettingsPanel {
             say.accept(opened ? I18n.t("settings.search.webOpened") : I18n.t("settings.search.webFailed"));
         });
         Region webNote = Paragraph.of(I18n.t("settings.search.webNote"), "dim", CONTENT_WIDTH);
-        v.getChildren().addAll(allow, state, note, query, site, go, results, answer, openWeb, webNote);
+        v.getChildren().addAll(allow, state, note, query, site, go, summary, results, answer, openWeb, webNote);
         return v;
     }
 
