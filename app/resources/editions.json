@@ -46,11 +46,11 @@
    "tagline": "The desktop with gaming.",
    "description": "Everything Lite has, plus gaming mode and its pages.",
    "features": [
-    "Every page and every editor",
+    "Every page and every editor, with the Theme Studio reserved for Infinity",
     "300 desktop themes and every skin, including the extra skins",
     "Gaming mode and its pages"
    ],
-   "limit": "Icon Studio, the deep Windows themes, the widget studio and Mod Forge are Infinity only. Window effects are in every edition; multi-monitor is not implemented in any edition yet.",
+   "limit": "The Theme Studio, Icon Studio, the deep Windows themes, the widget studio and Mod Forge are Infinity only. Window effects are in every edition; multi-monitor is not implemented in any edition yet.",
    "removes": [
     "icon-studio",
     "widget-studio",
