@@ -1,0 +1,37 @@
+# Known defects
+
+A defect goes here when it is real, reproduced, and not fixed yet. It is written down so it does not disappear
+silently, and so the next person does not spend a night rediscovering it.
+
+## D-001 - Arabic paragraphs in the settings panel duplicate the tail of a wrapped line
+
+**What happens.** At the panel's real width, a wrapped Arabic paragraph draws the last words of a line a second time on
+the following line. The connection note ends "... وإغلاقه يقطع الاتصال في الحال." and then a line reads "الاتصال في الحال.".
+The folder-link note and the About licence do the same. English at the same width is correct.
+
+**Where.** `ui/SettingsPanel` paragraphs: the desktop connection note, the "full integration is not available" line, the
+folder-link note and the About licence. Strings are plain sentences in `app/resources/i18n/ar.tsv`; the duplication is
+not in the text.
+
+**Width and environment.** Text width 292 px inside a 320 px card (the settings panel is 320 wide, 14 padding a side).
+JavaFX 17.0.13, JDK 21.0.13.1, Linux, `-Dprism.allowhidpi=true`.
+
+**What was tried, in order.**
+
+| Rendering | Arabic result |
+|---|---|
+| `TextFlow` with a fixed width | Wraps, and duplicates the tail of a wrapped line. |
+| `Label` with `wrapText`, min/pref/max width 292 | Does not wrap Arabic at all: one unbroken line, and the card widens to 686 px. English wraps correctly with the same settings. |
+| `Text` with its own `wrappingWidth` 292 in a 320-wide pane | Wraps, and duplicates the tail of a wrapped line, as the `TextFlow` does. |
+| Authored line breaks in the Arabic strings | Renders correctly, but a translated string then carries its own wrapping, which is a property of the card and the language, not of the sentence. Rejected. |
+
+**What this means.** This JavaFX build cannot lay out that Arabic paragraph at 292 px without repeating the end of a
+wrapped line. It is a line-breaking defect in the bidi layout, not in the strings, the panel or the skin.
+
+**Impact.** Cosmetic. Every word stays readable, nothing is hidden, the panel is usable, and English is unaffected. It
+is not a release blocker, and it must not be used as one. It is recorded here so it is a known defect rather than a
+silent one.
+
+**Where it is now.** The committed rendering is the `TextFlow` one: alignment is right for Arabic and left for English,
+set by the active language, and the duplication remains at 292 px. The two older paragraphs (folder link, About
+licence) also run past the card's edge in Arabic at this width.
