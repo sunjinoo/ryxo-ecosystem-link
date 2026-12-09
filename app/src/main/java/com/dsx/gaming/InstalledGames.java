@@ -22,9 +22,9 @@ import java.util.stream.Stream;
  * the user confirms. Nothing is added to the library on its own: a candidate is a suggestion with the file it came
  * from printed next to it, and the user ticks what is a game.
  *
- * <p>Only sources that name a game and a place on disk are read: Steam's own library and app manifests, and Epic's
- * manifest files. A launcher whose library lives somewhere this build does not read is reported as not read rather
- * than guessed at.
+ * <p>Only sources that name a game and a place on disk are read: Steam's own library and app manifests, Epic's
+ * manifest files, and GOG's per-game info files (or Heroic's GOG library, where Galaxy is not installed). A launcher
+ * whose library lives somewhere this build does not read is reported as not read rather than guessed at.
  */
 public final class InstalledGames {
 
@@ -82,11 +82,14 @@ public final class InstalledGames {
                 Path epic = Path.of(programData == null ? "C:\\ProgramData" : programData, "Epic", "EpicGamesLauncher", "Data", "Manifests");
                 readEpic(epic, r);
             }
-            r.notRead.add("GOG Galaxy keeps its library where this build does not read it, so GOG games are not listed");
+            if (pf86 != null) readGog(Path.of(pf86, "GOG Galaxy", "Games"), r);
+            if (pf != null) readGog(Path.of(pf, "GOG Galaxy", "Games"), r);
         } else {
             roots.add(Path.of(home, ".steam", "steam"));
             roots.add(Path.of(home, ".local", "share", "Steam"));
-            r.notRead.add("Epic and GOG are not read on this platform by this build");
+            r.notRead.add("Epic is not read on this platform by this build");
+            // GOG on Linux is Heroic's library file: Galaxy itself does not run here
+            readGogHeroic(Path.of(home, ".config", "heroic", "store_cache", "gog_library.json"), r);
         }
         for (Path root : roots) readSteam(root, r);
         if (r.candidates.isEmpty() && r.notRead.size() < 3) {
@@ -167,6 +170,68 @@ public final class InstalledGames {
             }
         } catch (IOException e) {
             Log.warn("could not list " + manifests + ": " + e.getMessage());
+        }
+    }
+
+    /**
+     * Reads GOG games from the folders Galaxy installed them into. Each game folder carries a goggame-<id>.info file
+     * naming the game and, usually, the executable its play task runs.
+     */
+    public static void readGog(Path gamesRoot, Report r) {
+        if (!Files.isDirectory(gamesRoot)) return;
+        try (Stream<Path> folders = Files.list(gamesRoot)) {
+            for (Path folder : folders.filter(Files::isDirectory).toList()) {
+                Path info = null;
+                try (Stream<Path> files = Files.list(folder)) {
+                    info = files.filter(p -> {
+                        String n = p.getFileName().toString();
+                        return n.startsWith("goggame-") && n.endsWith(".info");
+                    }).findFirst().orElse(null);
+                } catch (IOException e) {
+                    continue;
+                }
+                if (info == null) continue;
+                try {
+                    String text = Files.readString(info, StandardCharsets.UTF_8);
+                    String name = jsonString(text, "name");
+                    if (name == null || name.isBlank()) continue;
+                    String exe = jsonString(text, "path");
+                    List<String> evidence = new ArrayList<>();
+                    evidence.add("GOG " + info.getFileName());
+                    r.candidates.add(new Candidate(name, "GOG", folder, exe,
+                            evidence, exe == null || exe.isBlank() ? executables(folder) : List.of()));
+                } catch (IOException e) {
+                    Log.warn("could not read " + info + ": " + e.getMessage());
+                }
+            }
+        } catch (IOException e) {
+            Log.warn("could not list " + gamesRoot + ": " + e.getMessage());
+        }
+    }
+
+    /** Reads the GOG library Heroic keeps, which is how GOG games exist on a machine without Galaxy. */
+    public static void readGogHeroic(Path cache, Report r) {
+        if (!Files.isRegularFile(cache)) return;
+        try {
+            java.util.Map<String, Object> root = com.dsx.core.Json.parseObject(Files.readString(cache, StandardCharsets.UTF_8));
+            for (Object o : com.dsx.core.Json.list(root, "games")) {
+                if (!(o instanceof java.util.Map)) continue;
+                @SuppressWarnings("unchecked") java.util.Map<String, Object> g = (java.util.Map<String, Object>) o;
+                String title = com.dsx.core.Json.str(g, "title", com.dsx.core.Json.str(g, "app_name", ""));
+                Object rawInstall = g.get("install");
+                java.util.Map<String, Object> install = rawInstall instanceof java.util.Map
+                        ? (java.util.Map<String, Object>) rawInstall : java.util.Map.of();
+                String dir = com.dsx.core.Json.str(install, "install_path", "");
+                if (title == null || title.isBlank() || dir.isBlank()) continue;
+                String exe = com.dsx.core.Json.str(install, "executable", "");
+                Path where = Path.of(dir);
+                List<String> evidence = new ArrayList<>();
+                evidence.add("Heroic GOG library " + cache.getFileName());
+                r.candidates.add(new Candidate(title, "GOG", where, exe,
+                        evidence, exe == null || exe.isBlank() ? executables(where) : List.of()));
+            }
+        } catch (Exception e) {
+            Log.warn("could not read " + cache + ": " + e.getMessage());
         }
     }
 

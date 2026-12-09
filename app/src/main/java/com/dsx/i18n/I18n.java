@@ -68,6 +68,8 @@ public final class I18n {
         m.put("page.modforge.title", "Mod Forge");
         m.put("nav.automation", "Automation");
         m.put("nav.profiles", "Profiles");
+        m.put("nav.integration", "Integration Manager");
+        m.put("page.integration.title", "Integration Manager");
         m.put("nav.plugins", "Plugins");
         m.put("nav.assistant", "AI Assistant");
         m.put("nav.clipboard", "Clipboard Center");
@@ -132,6 +134,8 @@ public final class I18n {
         m.put("nav.gaming", "مركز الألعاب");
         m.put("nav.automation", "الأتمتة");
         m.put("nav.profiles", "الملفات الجاهزة");
+        m.put("nav.integration", "مدير التكامل");
+        m.put("page.integration.title", "مدير التكامل");
         m.put("nav.plugins", "الإضافات");
         m.put("nav.assistant", "المساعد الذكي");
         m.put("nav.clipboard", "مركز الحافظة");
@@ -218,6 +222,8 @@ public final class I18n {
         m.put("page.about.title", "À propos");
         m.put("page.profiles.title", "Profils");
         m.put("nav.profiles", "Profils");
+        m.put("nav.integration", "Gestionnaire d'intégration");
+        m.put("page.integration.title", "Gestionnaire d'intégration");
         m.put("nav.clipboard", "Presse-papiers");
         m.put("nav.launcher", "Lanceur");
         m.put("nav.startx", "Start X");
@@ -276,6 +282,8 @@ public final class I18n {
         m.put("page.about.title", "Über das Programm");
         m.put("page.profiles.title", "Profile");
         m.put("nav.profiles", "Profile");
+        m.put("nav.integration", "Integrationsmanager");
+        m.put("page.integration.title", "Integrationsmanager");
         m.put("nav.clipboard", "Zwischenablage");
         m.put("nav.launcher", "Starter");
         m.put("nav.startx", "Start X");
@@ -334,6 +342,8 @@ public final class I18n {
         m.put("page.about.title", "Acerca del programa");
         m.put("page.profiles.title", "Perfiles");
         m.put("nav.profiles", "Perfiles");
+        m.put("nav.integration", "Gestor de integración");
+        m.put("page.integration.title", "Gestor de integración");
         m.put("nav.clipboard", "Portapapeles");
         m.put("nav.launcher", "Lanzador");
         m.put("nav.startx", "Start X");
@@ -367,6 +377,8 @@ public final class I18n {
         m.put("nav.gaming", "Modo jogo");
         m.put("nav.automation", "Automação");
         m.put("nav.profiles", "Perfis");
+        m.put("nav.integration", "Gerenciador de integração");
+        m.put("page.integration.title", "Gerenciador de integração");
         m.put("nav.plugins", "Complementos");
         m.put("nav.assistant", "Assistente de IA");
         m.put("nav.clipboard", "Central de transferência");
@@ -424,6 +436,8 @@ public final class I18n {
         m.put("nav.launcher", "启动器");
         m.put("nav.startx", "Start X");
         m.put("nav.profiles", "配置文件");
+        m.put("nav.integration", "集成管理器");
+        m.put("page.integration.title", "集成管理器");
         m.put("nav.plugins", "插件");
         m.put("nav.assistant", "AI 助手");
         m.put("nav.systeminfo", "系统信息");

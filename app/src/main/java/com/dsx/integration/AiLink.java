@@ -1,0 +1,179 @@
+package com.dsx.integration;
+
+import com.dsx.core.Json;
+
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.io.OutputStream;
+import java.net.InetAddress;
+import java.net.InetSocketAddress;
+import java.net.Socket;
+import java.nio.charset.StandardCharsets;
+import java.util.LinkedHashMap;
+import java.util.Map;
+
+/**
+ * The desktop half of the RYXO AI link, written against the integration contract v1.
+ *
+ * <p>The desktop asks and never advertises: nothing here runs until a person presses connect, one request goes out,
+ * one answer comes back, and the connection closes. A refusal is an answer: this class never retries a pair with a
+ * different edition string, and it never decides the state itself - the AI app decides, and this reads what it said.
+ */
+public final class AiLink {
+
+    public static final String HOST = "127.0.0.1";
+    public static final int PORT = 47211;
+    /** The contract's line limit: a longer line is refused as malformed by the AI side, so it is never sent. */
+    public static final int MAX_LINE = 8192;
+
+    private AiLink() {
+    }
+
+    /** What the AI app answered. Fields default to the refused state, so a half-read answer cannot look like a grant. */
+    public static final class Answer {
+        public boolean ok;
+        public String product = "";
+        public String edition = "";
+        public String state = "off";
+        public String reason = "";
+        public String audit = "";
+        public boolean control;
+        public boolean voice;
+
+        /** The sentence the person sees for this answer, from the contract's own table. */
+        public String sentence() {
+            return reasonSentence(reason);
+        }
+
+        public String describe() {
+            if ("off".equals(state)) return sentence();
+            StringBuilder b = new StringBuilder();
+            b.append("assisted".equals(state) ? "Connected for this session only." : "Full integration.");
+            if (!edition.isBlank()) b.append(" RYXO AI is ").append(edition).append(".");
+            b.append(' ').append(sentence());
+            if (control) b.append(" Machine control is available in this session.");
+            if (voice) b.append(" Lisa can speak in this session.");
+            return b.toString().trim();
+        }
+    }
+
+    /** The refusal and grant sentences, verbatim from section 8 of the contract. */
+    public static String reasonSentence(String reason) {
+        if (reason == null) return "";
+        switch (reason) {
+            case "version": return "This version of the desktop link is not one this build understands.";
+            case "wrong-product": return "That request did not come from RYXO Desktop.";
+            case "unknown-edition": return "That desktop did not say which edition it is, or named one this build does not know.";
+            case "desktop-has-no-integration": return "This desktop edition does not include the Integration Manager, so it cannot connect to RYXO AI.";
+            case "ai-has-no-bridge": return "This AI edition does not include the desktop bridge.";
+            case "pair-capped": return "Connected for this session only. Full integration needs RYXO Desktop Infinity with RYXO AI Infinity.";
+            case "needs-confirmation": return "That action needs your confirmation before it runs.";
+            case "no-control": return "This AI edition cannot operate the machine.";
+            case "no-voice": return "This AI edition has no voice, so Lisa cannot speak this answer.";
+            case "session-ended": return "The desktop session ended.";
+            case "both-infinity": return "RYXO Desktop Infinity and RYXO AI Infinity are connected.";
+            case "malformed": return "";
+            default: return "";
+        }
+    }
+
+    /** The pair request as exactly one line of JSON. A blank record is left out rather than sent as an empty object. */
+    public static String pairRequest(String edition, String recordJson, String scope, String nonce) {
+        StringBuilder b = new StringBuilder(160);
+        b.append("{\"v\":1");
+        b.append(",\"kind\":\"pair\"");
+        b.append(",\"product\":\"RYXO Desktop\"");
+        b.append(",\"edition\":").append(quote(edition == null ? "" : edition));
+        if (recordJson != null && !recordJson.isBlank()) b.append(",\"record\":").append(oneLine(recordJson));
+        if (scope != null && !scope.isBlank()) b.append(",\"scope\":").append(quote(scope));
+        if (nonce != null && !nonce.isBlank()) b.append(",\"nonce\":").append(quote(nonce));
+        b.append('}');
+        return b.toString();
+    }
+
+    private static String quote(String value) {
+        StringBuilder b = new StringBuilder(value.length() + 2).append('"');
+        for (int i = 0; i < value.length(); i++) {
+            char c = value.charAt(i);
+            if (c == '"' || c == '\\') b.append('\\').append(c);
+            else if (c == '\n') b.append("\\n");
+            else if (c == '\r') b.append("\\r");
+            else if (c == '\t') b.append("\\t");
+            else if (c < 0x20) b.append(String.format("\\u%04x", (int) c));
+            else b.append(c);
+        }
+        return b.append('"').toString();
+    }
+
+    /**
+     * Collapses JSON that a file or a map produced onto one line. The contract allows one object per line and 8 KiB,
+     * so a pretty-printed request would be read as a malformed first line and refused.
+     */
+    public static String oneLine(String json) {
+        StringBuilder b = new StringBuilder(json.length());
+        boolean inString = false;
+        boolean escape = false;
+        for (int i = 0; i < json.length(); i++) {
+            char c = json.charAt(i);
+            if (inString) {
+                b.append(c);
+                if (escape) escape = false;
+                else if (c == '\\') escape = true;
+                else if (c == '"') inString = false;
+                continue;
+            }
+            if (c == '"') { inString = true; b.append(c); continue; }
+            if (c == ' ' || c == '\n' || c == '\r' || c == '\t') continue;
+            b.append(c);
+        }
+        return b.toString();
+    }
+
+    /** Asks the AI app on this machine. Nothing is retried: one connection, one request, one answer. */
+    public static Answer pair(String edition, String recordJson, String scope, String nonce) throws IOException {
+        return ask(PORT, pairRequest(edition, recordJson, scope, nonce));
+    }
+
+    /** One request on one connection, on the given port so a test can answer instead of the real app. */
+    public static Answer ask(int port, String line) throws IOException {
+        if (line == null || line.getBytes(StandardCharsets.UTF_8).length > MAX_LINE) {
+            throw new IOException("the request is longer than the " + MAX_LINE + " byte line the contract allows");
+        }
+        try (Socket socket = new Socket()) {
+            socket.connect(new InetSocketAddress(InetAddress.getByName(HOST), port), 4000);
+            socket.setSoTimeout(10000);
+            OutputStream out = socket.getOutputStream();
+            out.write((line + "\n").getBytes(StandardCharsets.UTF_8));
+            out.flush();
+            BufferedReader in = new BufferedReader(new InputStreamReader(socket.getInputStream(), StandardCharsets.UTF_8));
+            String answer = in.readLine();
+            if (answer == null) throw new IOException("the AI app closed the connection without answering");
+            return parse(answer);
+        }
+    }
+
+    /** Reads the answer line. A line that is not a JSON object is refused as malformed, never read as a grant. */
+    public static Answer parse(String line) throws IOException {
+        Answer a = new Answer();
+        Map<String, Object> m;
+        try {
+            m = Json.parseObject(line);
+        } catch (RuntimeException e) {
+            a.ok = false;
+            a.state = "off";
+            a.reason = "malformed";
+            return a;
+        }
+        a.ok = Json.bool(m, "ok", false);
+        a.product = Json.str(m, "product", "");
+        a.edition = Json.str(m, "edition", "");
+        String state = Json.str(m, "state", "off");
+        a.state = state.equals("full") || state.equals("assisted") ? state : "off";
+        a.reason = Json.str(m, "reason", a.state.equals("off") ? "malformed" : "");
+        a.audit = Json.str(m, "audit", "");
+        a.control = Json.bool(m, "control", false);
+        a.voice = Json.bool(m, "voice", false);
+        return a;
+    }
+}

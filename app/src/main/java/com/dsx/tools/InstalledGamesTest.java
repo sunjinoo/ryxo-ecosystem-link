@@ -61,6 +61,37 @@ public final class InstalledGamesTest {
                         && epicOnly.candidates.get(0).launcher.equals("Epic"));
         failures += check("a broken Epic manifest is skipped, not guessed at", epicOnly.candidates.size() == 1);
 
+        // ---- a GOG game folder, with the info file Galaxy writes beside the game
+        Path gogRoot = Files.createDirectories(root.resolve("gog-games"));
+        Path witcher = Files.createDirectories(gogRoot.resolve("The Witcher 3"));
+        Files.writeString(witcher.resolve("witcher3.exe"), "x");
+        Files.writeString(witcher.resolve("goggame-1207664643.info"),
+                "{\n \"gameId\": \"1207664643\",\n \"rootGameId\": \"1207664643\",\n"
+                        + " \"name\": \"The Witcher 3: Wild Hunt\",\n"
+                        + " \"playTasks\": [ { \"category\": \"game\", \"path\": \"witcher3.exe\", \"type\": \"FileTask\" } ]\n}\n");
+        Files.createDirectories(gogRoot.resolve("not-a-game"));
+        InstalledGames.Report gog = new InstalledGames.Report();
+        InstalledGames.readGog(gogRoot, gog);
+        failures += check("a GOG game is found from its goggame info file, with the executable its play task names",
+                gog.candidates.size() == 1
+                        && gog.candidates.get(0).name.equals("The Witcher 3: Wild Hunt")
+                        && gog.candidates.get(0).launcher.equals("GOG")
+                        && "witcher3.exe".equals(gog.candidates.get(0).executable));
+        failures += check("a GOG folder with no info file is skipped instead of being named as a game",
+                gog.candidates.size() == 1);
+
+        // ---- Heroic's GOG library, which is how GOG games exist on a machine without Galaxy
+        Path heroic = root.resolve("gog_library.json");
+        Files.writeString(heroic, "{\"games\":[{\"app_name\":\"1207658924\",\"title\":\"Disco Elysium\","
+                + "\"install\":{\"install_path\":\"" + root.resolve("disco").toString().replace("\\", "\\\\")
+                + "\",\"executable\":\"disco.exe\"}}]}");
+        InstalledGames.Report heroicReport = new InstalledGames.Report();
+        InstalledGames.readGogHeroic(heroic, heroicReport);
+        failures += check("a GOG game in Heroic's library is found with Galaxy not installed",
+                heroicReport.candidates.size() == 1
+                        && heroicReport.candidates.get(0).name.equals("Disco Elysium")
+                        && heroicReport.candidates.get(0).launcher.equals("GOG"));
+
         // ---- nothing is added to a library by scanning
         failures += check("scanning only returns candidates; it does not write a library",
                 !Files.exists(root.resolve("library.json")));

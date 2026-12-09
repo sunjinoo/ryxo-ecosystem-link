@@ -1,0 +1,51 @@
+# Launcher detection and the Integration Manager
+
+## Steam, Epic and GOG
+
+`com.dsx.gaming.InstalledGames` reads what the launchers themselves wrote and offers candidates; it never adds a game
+to the library on its own, and each candidate carries the file it came from.
+
+| Launcher | Read from | Notes |
+| --- | --- | --- |
+| Steam | `libraryfolders.vdf`, then each `appmanifest_*.acf` | every library, not only the first; a manifest that is not a manifest is skipped |
+| Epic | `%PROGRAMDATA%\Epic\EpicGamesLauncher\Data\Manifests\*.item` | the manifest names the executable |
+| GOG (Galaxy) | each game folder's `goggame-<id>.info` | the play task names the executable; a folder with no info file is not a game |
+| GOG (no Galaxy) | Heroic's `store_cache/gog_library.json` | how GOG games exist on a Linux machine without Galaxy |
+
+Windows reads the Galaxy Games folders under Program Files and Program Files (x86). Linux reads Heroic's library.
+Anything not read is named in the report's "not read" list rather than guessed at.
+
+`InstalledGamesTest` covers 13 checks, three of them new for GOG: an info file is read with its play-task executable,
+a folder without an info file is skipped, and Heroic's library is read without Galaxy.
+
+## The Integration Manager
+
+New page, `com.dsx.ui.views.IntegrationView`, id `integration`, gated by a new `desktop-bridge` capability: Infinity
+carries it, Max carries it, Lite does not, and the Lite packaging excludes `IntegrationView*.class` from the jar.
+
+`com.dsx.integration.AiLink` is the desktop half of the contract:
+
+- one request, one connection, one answer, on loopback only; nothing is sent until a person presses connect
+- the request is exactly one line of JSON (`oneLine()` collapses a nested record), never more than 8192 bytes
+- the answer is read into a state of `off`, `assisted` or `full`; a state this build does not know is treated as `off`
+- a line that is not a JSON object is refused as `malformed`, never read as a grant
+- the refusal sentences are the contract's own words, verbatim
+- no automatic retry, and never a second attempt with a different edition string
+
+`IntegrationLinkTest` proves it against a stand-in for the AI app over a real socket: 12 checks, including that one ask
+opens exactly one connection.
+
+## What is not there yet, and is said on the page
+
+The page opens the connection, reads the answer and shows it, then closes. It does not hold a session open after the
+answer, so "assisted" is shown as the AI app's verdict on the pair, not as a live session this build is holding. The
+page says that in words under "What this build can reach".
+
+The build record the contract's section 6a defines is not shipped yet, so a pair can never reach `full` from this
+build: it sends no `record` field at all rather than an empty or unsigned one. That is the next piece, and it needs
+the release key (free, self-signed, kept outside the repository) and the public certificate handed to the AI side to
+pin.
+
+The AI app is not running on this machine, so the two halves have not been run against each other here. The desktop
+half is proved against a stand-in that answers with the contract's own payloads; the AI half is the AI side's 226
+tests.

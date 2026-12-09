@@ -15,7 +15,7 @@
         "Every page and every editor",
         "300 desktop themes and 20 skins",
         "Icon Studio and Mod Forge",
-        "Widget studio and window effects"
+        "Widget studio, window effects and the AI integration manager"
       ],
       "limit": "The theme and skin packs still ship inside the application package; splitting them into a separate download is not done yet. The last 25 of the 300 themes are the deep ones (animated backgrounds, Arabic backgrounds, backgrounds that reshape the window edges and backgrounds that change the application from the inside); the build today carries 275 and the 25 are being built. Multi-monitor is not implemented in any edition yet, so no edition lists it as a feature.",
       "includes": [
@@ -28,6 +28,7 @@
         "gaming",
         "icon-studio",
         "widget-studio",
+        "desktop-bridge",
         "mod-forge",
         "window-effects",
         "multi-monitor"
@@ -79,6 +80,7 @@
       "limit": "No gaming mode: the Gaming Center is not in this build. Icon Studio, the widget studio, Mod Forge and the deep Windows themes are Infinity only; multi-monitor is not implemented in any edition yet.",
       "removes": [
         "gaming",
+        "desktop-bridge",
         "icon-studio",
         "widget-studio",
         "mod-forge",
@@ -87,6 +89,7 @@
       ],
       "reasons": {
         "gaming": "gaming starts at Max",
+        "desktop-bridge": "the Integration Manager is not in Lite",
         "icon-studio": "Icon Studio is Infinity only",
         "widget-studio": "this belongs to Infinity",
         "mod-forge": "this belongs to Infinity",
