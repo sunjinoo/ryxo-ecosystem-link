@@ -29,7 +29,8 @@ nothing can sit waiting on a terminal that will never answer. It does not mean s
 
 Exit codes: 0 done, 1 bad usage or the wrong edition, 2 the folder is not a complete package, 3 the jar is not the file
 this Setup was cut with, 4 the checksum tool did not run, 5 the copy failed, 6 the files could not be moved into place,
-8 some files could not be removed. Code 6 also covers an uninstaller that could not make its working copy. A failure
+8 some files could not be removed. Code 6 also covers an install that could not write its uninstaller beside the
+settings, and an uninstall that had to write one and could not. A failure
 prints the step it failed at, by number.
 
 An uninstall that finds nothing to remove exits 0. Nothing left is the end state that was asked for, so it is not a
@@ -159,21 +160,34 @@ nothing beyond the confirmation Windows has already shown, then:
 
 A batch file cannot delete the folder it is being read from: cmd wants the next line, the folder is gone, and the run
 dies with `The batch file cannot be found` after doing all of the work. So `/uninstall` always hands off to a working
-copy first, unconditionally and before anything is removed:
+copy first, before anything is removed.
 
-1. It copies itself to `%APPDATA%\Ryxo\ryxo-uninstall-<n>.cmd`, the folder the removal never touches because it holds
-   the buyer's settings. The copy is printed, and if it cannot be made the run stops with a named failure and code 6
-   rather than carrying on in place.
-2. It starts that copy with `start /wait` and exits on the same line, so nothing here is read again once the folder is
+**The copy is written at install time, in step 8.** That is the whole of it: the installer creates `%APPDATA%\Ryxo` if it
+is not there, copies itself to `%APPDATA%\Ryxo\ryxo-uninstall.cmd`, checks the folder and the file are on disk, and
+fails the install with code 6 if either is missing. An install that cannot leave a way to remove itself is a failed
+install, and the buyer finds out then rather than a year later. The folder is the one this removal is built to leave
+alone, because it holds the buyer's settings.
+
+Nothing in that step is judged by `ERRORLEVEL`. A copy into a folder that does not exist prints `0 file(s) copied.` and
+`The system cannot find the path specified.` and still returns 0, and a redirect that fails does the same, so the step
+creates the folder, copies once, and then asks the disk whether the folder and the file are there. The folder is made
+with `mkdir "%APPDATA%\Ryxo"`, with no trailing backslash inside the quotes, and checked as `"%APPDATA%\Ryxo\."` for
+the same reason. The command it runs is printed before it runs and its errors are left on the screen.
+
+Then:
+
+1. `/uninstall` checks that the copy is there and hands off to it. It writes one only when an install made before this
+   left none, and that path is as loud as the install's: the folder, the command, its errors, and the file checked
+   afterwards.
+2. It starts the copy with `start /wait` and exits on the same line, so nothing here is read again once the folder is
    gone, and the code this process returns is the copy's own. That code is corrected once against the end state: if the
    install folder is gone, the run returns 0 whatever the copy said on the way out. A non-zero code survives only when
    something is still on disk, which is the one case worth reporting to Add or remove programs.
 3. The copy removes itself when it finishes, with `(goto) 2>nul & del`. A copy that survives that - a locked file, an
-   antivirus holding it - is swept up by the next run, which clears `ryxo-uninstall-*.cmd` before it makes its own.
+   antivirus holding it - is swept up by the next install, which clears `ryxo-uninstall-*.cmd` in step 8.
 
-The copy went in `%TEMP%` before. `%TEMP%` can be missing, redirected, or cleaned while a run is in progress, and two
-rounds were spent on handoffs that never had a file to call. `%APPDATA%\Ryxo` is the one folder this removal is built
-to leave alone.
+The copy went in `%TEMP%` before, then in `%APPDATA%\Ryxo` under a process-id name. Both were written at uninstall
+time, where the folder might not exist yet, and both judged the copy by a value that lied about it.
 
 **A leftover folder is something to remove, not "nothing is installed".** Step 1 checks the install folder as well as
 the registry. When the folder is there without `Ryxo.cmd` in it - an earlier removal that failed, an entry deleted by
@@ -218,11 +232,11 @@ four now run on every cut, before the zip is made.
 
 | Edition | Asked for | This package | Short by |
 |---|---|---|---|
-| Lite | 250,000,000 bytes | 129,066,564 bytes | 120,933,436 bytes |
-| Max | 500,000,000 bytes | 147,603,418 bytes | 352,396,582 bytes |
-| Infinity | 800,000,000 bytes | 147,665,532 bytes | 652,334,468 bytes |
+| Lite | 250,000,000 bytes | 129,067,205 bytes | 120,932,795 bytes |
+| Max | 500,000,000 bytes | 147,604,155 bytes | 352,395,845 bytes |
+| Infinity | 800,000,000 bytes | 147,666,423 bytes | 652,333,577 bytes |
 
-Sizes are of the published `.13` zips, measured on copies downloaded back from the release. Each package holds:
+Sizes are of the published `.14` zips, measured on copies downloaded back from the release. Each package holds:
 
 | Edition | Files | Folders |
 |---|---|---|
