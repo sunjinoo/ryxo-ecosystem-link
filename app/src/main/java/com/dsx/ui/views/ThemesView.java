@@ -575,7 +575,18 @@ public final class ThemesView implements View {
     }
 
     /** Applies a theme or a component skin and records the choice, the same way a card's Apply does. */
+    /** The colours SkinText writes are inline, so a change of owner has to repaint the nodes that carry them. */
+    private void repaintChrome() {
+        javafx.scene.Node root = node() == null ? null : node().getScene() == null ? null : node().getScene().getRoot();
+        if (root != null) {
+            com.dsx.ui.SkinText.paint(root, ctx.appSkins.current(), ctx.appSkins.darkMode());
+        }
+    }
+
     private void applyTheme(Theme th) {
+        // the person chose a theme, so the theme owns the interface chrome from here until a skin is chosen
+        com.dsx.theme.SceneStyles.setThemeChosen(true);
+        ctx.settings.set("ui.themeChosen", true);
         if (th.isComposite()) {
             int n = ctx.themeEngine.applyComposite(th);
             ctx.settings.set("ui.theme", th.id);
@@ -604,6 +615,7 @@ public final class ThemesView implements View {
             ctx.notifications.success("Skin applied", th.name + " - " + th.effectSummary());
             com.dsx.ui.DsxApp.refreshDesktopLayer();
         }
+        repaintChrome();
         shell.refreshThemeChips(ctx.themeEngine.current());
         draft = th.copy();
         buildEditor();
@@ -645,6 +657,10 @@ public final class ThemesView implements View {
         Node preview = com.dsx.ui.components.ThemePreview.CHIPS ? chips(th) : new com.dsx.ui.components.ThemePreview(th, 244, 104);
         if (!com.dsx.ui.components.ThemePreview.CHIPS) {
             preview.getStyleClass().add("theme-preview");
+            // ThemePreview is a Canvas built mouse-transparent, so the click handler and the hand cursor below
+            // could never fire: the press went to the card behind it and only selected the card. The preview
+            // takes mouse events here, where the click is meant to open this theme's detail.
+            preview.setMouseTransparent(false);
             preview.setCursor(javafx.scene.Cursor.HAND);
             preview.setOnMouseClicked(e -> openDetail(th));
         }
