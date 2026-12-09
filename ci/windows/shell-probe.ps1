@@ -51,21 +51,23 @@ public class Win {
 function Show-Class($cls) {
   $h = [Win]::FindWindow($cls, $null)
   $vis = if ($h -ne [IntPtr]::Zero) { [Win]::IsWindowVisible($h) } else { $false }
-  "FindWindow $cls -> $h visible=$vis"
+  # Write-Host, not a bare string: a string on the pipeline would join the return value and the handle would come
+  # back as an array, which is what broke the handle numbers in the first run of this probe.
+  Write-Host "FindWindow $cls -> $h visible=$vis"
   return $h
 }
 $progman = Show-Class 'Progman'
 $workerw = Show-Class 'WorkerW'
 $tray = Show-Class 'Shell_TrayWnd'
-$defview = [Win]::FindWindowEx($progman, [IntPtr]::Zero, 'SHELLDLL_DefView', $null)
+$defview = if ($progman -ne [IntPtr]::Zero) { [Win]::FindWindowEx($progman, [IntPtr]::Zero, 'SHELLDLL_DefView', $null) } else { [IntPtr]::Zero }
 "FindWindowEx Progman/SHELLDLL_DefView -> $defview visible=$([Win]::IsWindowVisible($defview))"
-$iconList = [Win]::FindWindowEx($defview, [IntPtr]::Zero, 'SysListView32', $null)
+$iconList = if ($defview -ne [IntPtr]::Zero) { [Win]::FindWindowEx($defview, [IntPtr]::Zero, 'SysListView32', $null) } else { [IntPtr]::Zero }
 "FindWindowEx SHELLDLL_DefView/SysListView32 (the icon list) -> $iconList"
 
 # the WorkerW windows that sit behind the icons: one of them carries SHELLDLL_DefView, the others are the host a
 # wallpaper has to be parented to
 $top = @([Win]::Top())
-$workerws = @($top | Where-Object { $_ -split '\|' | Select-Object -Index 1 -eq 'WorkerW' })
+$workerws = @($top | Where-Object { ($_ -split '\|')[1] -eq 'WorkerW' })
 "WorkerW windows in the top-level list: $($workerws.Count)"
 $workerws | ForEach-Object {
   $p = $_ -split '\|'
@@ -108,3 +110,4 @@ $result.desktopShell = $shell
 $result.verdict = if ($shell) { 'INTERACTIVE DESKTOP WITH THE SHELL RUNNING' } else { 'NO SHELL IN THIS SESSION' }
 "--- verdict: $($result.verdict)"
 $result | ConvertTo-Json -Depth 4 | Set-Content -Path (Join-Path $out 'desktop-shell.json') -Encoding utf8
+if (Test-Path (Join-Path $out 'desktop-shell.json')) { exit 0 }
