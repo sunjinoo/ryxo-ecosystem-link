@@ -38,6 +38,8 @@ public final class AiLink {
         public String state = "off";
         public String reason = "";
         public String audit = "";
+        /** The action answer's own word: allowed, needs-confirmation, no-control, no-voice, unknown-kind. */
+        public String result = "";
         public boolean control;
         public boolean voice;
 
@@ -78,6 +80,8 @@ public final class AiLink {
             case "fingerprint-not-pinned": return "This AI build does not pin the key that signed that desktop's record.";
             case "signature-invalid": return "The signed build record from the desktop did not check out.";
             case "record-mismatch": return "The signed build record does not match the desktop that sent it.";
+            case "allowed": return "RYXO AI allowed the action.";
+            case "unknown-kind": return "RYXO AI does not know that kind of request.";
             case "malformed": return "";
             default: return "";
         }
@@ -177,8 +181,90 @@ public final class AiLink {
         a.state = state.equals("full") || state.equals("assisted") ? state : "off";
         a.reason = Json.str(m, "reason", a.state.equals("off") ? "malformed" : "");
         a.audit = Json.str(m, "audit", "");
+        a.result = Json.str(m, "result", "");
         a.control = Json.bool(m, "control", false);
         a.voice = Json.bool(m, "voice", false);
         return a;
+    }
+
+    /** The action line: an id from the closed set this desktop publishes, a target it resolved, and the person's yes. */
+    public static String actionRequest(String actionId, String target, boolean confirm) {
+        StringBuilder b = new StringBuilder(120);
+        b.append("{\"v\":1");
+        b.append(",\"kind\":\"control\"");
+        b.append(",\"id\":").append(quote(actionId == null ? "" : actionId));
+        b.append(",\"target\":").append(quote(target == null ? "" : target));
+        b.append(",\"confirm\":").append(confirm);
+        b.append('}');
+        return b.toString();
+    }
+
+    /**
+     * One open session: the pairing answer, and the actions that may follow on the same connection. The AI app keeps
+     * the session open after a pair, so an action is a second line on the same socket rather than a second pairing.
+     */
+    public static final class Session implements AutoCloseable {
+        private final Socket socket;
+        private final java.io.Writer out;
+        private final BufferedReader in;
+        public final Answer answer;
+
+        private Session(Socket socket, java.io.Writer out, BufferedReader in, Answer answer) {
+            this.socket = socket;
+            this.out = out;
+            this.in = in;
+            this.answer = answer;
+        }
+
+        public static Session open(String edition, String recordJson, String nonce) throws IOException {
+            return open(PORT, edition, recordJson, nonce);
+        }
+
+        /** Pairs on the given port and keeps the connection open. A test passes a port of its own. */
+        public static Session open(int port, String edition, String recordJson, String nonce) throws IOException {
+            String line = pairRequest(edition, recordJson, "control", nonce);
+            if (line.getBytes(StandardCharsets.UTF_8).length > MAX_LINE) {
+                throw new IOException("the request is longer than the " + MAX_LINE + " byte line the contract allows");
+            }
+            Socket socket = new Socket();
+            try {
+                socket.connect(new InetSocketAddress(InetAddress.getByName(HOST), port), 4000);
+                socket.setSoTimeout(10000);
+                java.io.Writer out = new java.io.OutputStreamWriter(socket.getOutputStream(), StandardCharsets.UTF_8);
+                BufferedReader in = new BufferedReader(
+                        new InputStreamReader(socket.getInputStream(), StandardCharsets.UTF_8));
+                out.write(line + "\n");
+                out.flush();
+                String first = in.readLine();
+                if (first == null) throw new IOException("the AI app closed the connection without answering");
+                return new Session(socket, out, in, parse(first));
+            } catch (IOException e) {
+                try { socket.close(); } catch (IOException ignored) { }
+                throw e;
+            }
+        }
+
+        /** True when the pair was granted something: a refused pair has no session for an action to travel on. */
+        public boolean usable() {
+            return !"off".equals(answer.state);
+        }
+
+        /** One action line, one answer line, on this same session. */
+        public Answer control(String actionId, String target, boolean confirm) throws IOException {
+            String line = actionRequest(actionId, target, confirm);
+            if (line.getBytes(StandardCharsets.UTF_8).length > MAX_LINE) {
+                throw new IOException("the action is longer than the " + MAX_LINE + " byte line the contract allows");
+            }
+            out.write(line + "\n");
+            out.flush();
+            String reply = in.readLine();
+            if (reply == null) throw new IOException("the AI app closed the connection without answering the action");
+            return parse(reply);
+        }
+
+        @Override
+        public void close() {
+            try { socket.close(); } catch (IOException ignored) { }
+        }
     }
 }

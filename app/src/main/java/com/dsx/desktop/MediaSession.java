@@ -121,6 +121,12 @@ public final class MediaSession {
 
     public boolean playPause() { return command("PlayPause"); }
 
+    /** A real Play. MPRIS has one; the Windows and macOS paths only toggle, which is why media-play is published on Linux. */
+    public boolean play() { return command("Play"); }
+
+    /** A real Pause, on the same terms as play(). */
+    public boolean pause() { return command("Pause"); }
+
     public boolean next() { return command("Next"); }
 
     public boolean previous() { return command("Previous"); }
