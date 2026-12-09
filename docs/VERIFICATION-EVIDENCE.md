@@ -144,3 +144,16 @@ is reachable from the interface.
 |---|---|---|
 | `RYXO_TRAY_FAIL` | `TrayService.install` refuses, with the status `tray install refused by RYXO_TRAY_FAIL=<value> (test switch)`, before it looks for a notification area. The app then takes the path a desktop without a tray takes: it logs the warning, brings the window back if it had already hidden, and closing the window ends the app. | The tray-fails-after-hide path could not be reached by removing `TrayService.class` (that stopped the app before the window, which is now fixed separately) and could not be reached by removing the icon asset (the app falls back to a drawn mark and reports `tray: active, 16 px icon, drawn mark (branding asset missing)`). |
 
+
+## Why 2,808 single-part skins have no whole-window capture
+
+The Theme engine page lists 3,134 skins: 326 complete theme skins and 2,808 single-part skins. A capture is one
+screenshot of the whole application window with one skin applied, so it can only honestly represent a complete skin. A
+single-part skin changes one part of the interface and keeps every other part as it is; a whole-window screenshot of it
+would show a look the skin never produces, and a gallery of them would read as 2,808 themes that do not exist.
+
+So the capture set covers the 326 complete skins, one capture each, and the single-part skins keep the presentation the
+page already gives them: they appear only under the "Single-part changes" scope, each states "Changes: only the <part>;
+every other part keeps the current theme", and their preview is the component chip preview rather than a window
+screenshot. The two lists are exclusive in the code: the complete list is filtered by `isFullTheme()` and the
+single-part list by `scope == component`.
