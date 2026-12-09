@@ -80,7 +80,7 @@ def main():
     parser.add_argument("--from", dest="start", type=int, required=True)
     parser.add_argument("--to", dest="end", type=int, required=True)
     parser.add_argument("--workers", type=int, default=8)
-    parser.add_argument("--size", default="1000x1200")
+    parser.add_argument("--size", default="1280x1000")  # the gate size; theme-check.sh uses the same
     parser.add_argument("--min", dest="minimum", type=float, default=5.5)
     parser.add_argument("--first-display", type=int, default=90)
     parser.add_argument("--delay", default="6", help="seconds the app waits before it snapshots a theme")
