@@ -234,8 +234,10 @@ public final class SettingsPanel {
         VBox v = new VBox(6);
         CheckBox allow = new CheckBox(I18n.t("settings.internet.allow"));
         allow.setSelected(App.internet != null && App.internet.on());
-        Label state = new Label(allow.isSelected() ? I18n.t("settings.internet.on") : I18n.t("settings.internet.off"));
-        state.getStyleClass().add("dim");
+        // A Paragraph, not a Label: a Label in this column truncates with an ellipsis instead of wrapping.
+        VBox state = new VBox();
+        state.getChildren().add(Paragraph.of(allow.isSelected() ? I18n.t("settings.internet.on")
+                : I18n.t("settings.internet.off"), "dim", CONTENT_WIDTH));
         Region note = Paragraph.of(I18n.t("settings.internet.note"), "dim", CONTENT_WIDTH);
         javafx.scene.control.TextField address = new javafx.scene.control.TextField();
         address.setPromptText(I18n.t("settings.internet.prompt"));
@@ -248,7 +250,8 @@ public final class SettingsPanel {
             if (App.internet == null) return;
             App.internet.set(allow.isSelected());
             allow.setSelected(App.internet.on());
-            state.setText(allow.isSelected() ? I18n.t("settings.internet.on") : I18n.t("settings.internet.off"));
+            state.getChildren().setAll(Paragraph.of(allow.isSelected() ? I18n.t("settings.internet.on")
+                    : I18n.t("settings.internet.off"), "dim", CONTENT_WIDTH));
             answer.setText("");
         });
         go.setOnAction(e -> {
