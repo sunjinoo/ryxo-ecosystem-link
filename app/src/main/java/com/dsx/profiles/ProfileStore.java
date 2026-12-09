@@ -117,7 +117,7 @@ public final class ProfileStore {
 
     /** Reads a profile back from a file the user chose. The id is replaced so it cannot overwrite another. */
     public static Profile importFrom(Path source) throws Exception {
-        Profile p = Profile.fromMap(Json.parseObject(new String(Files.readAllBytes(source), StandardCharsets.UTF_8)));
+        Profile p = Profile.fromMap(Json.parseObjectStrict(new String(Files.readAllBytes(source), StandardCharsets.UTF_8)));
         p.id = "profile-" + (System.currentTimeMillis() % 1000000);
         return p;
     }

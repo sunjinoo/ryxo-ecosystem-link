@@ -209,7 +209,14 @@ public final class Themes {
     }
 
     public static Theme importFile(Path p) throws Exception {
-        Theme t = Theme.fromMap(Json.parseObject(new String(Files.readAllBytes(p), StandardCharsets.UTF_8)));
+        java.util.Map<String, Object> m =
+                Json.parseObjectStrict(new String(Files.readAllBytes(p), StandardCharsets.UTF_8));
+        // A file that carries none of the fields a theme is made of is refused rather than imported as a blank theme.
+        if (!(m.containsKey("id") || m.containsKey("name") || m.containsKey("bg") || m.containsKey("accent"))) {
+            throw new IllegalArgumentException(
+                    "The file is not a RYXO theme: it carries no theme fields, so nothing was imported.");
+        }
+        Theme t = Theme.fromMap(m);
         if (t.id == null || t.id.isBlank()) t.id = "imported-" + System.currentTimeMillis();
         if (isBuiltIn(t.id)) t.id = t.id + "-custom";
         save(t);

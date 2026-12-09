@@ -669,7 +669,7 @@ public final class StudioView implements View {
     private int countEntries(String json) {
         try {
             int n = 0;
-            for (Object o : Json.parseArray(json)) if (o instanceof Map) n++;
+            for (Object o : Json.parseArrayStrict(json)) if (o instanceof Map) n++;
             return n;
         } catch (Exception e) {
             return 0;

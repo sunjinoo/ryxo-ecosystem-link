@@ -7,9 +7,48 @@ public final class Json {
     private final String s;
     private int i;
 
+    private boolean strict;
+
     private Json(String s) { this.s = s; }
 
+    private Json(String s, boolean strict) { this.s = s; this.strict = strict; }
+
     public static Object parse(String text) { Json p = new Json(text == null ? "" : text); p.ws(); return p.value(); }
+
+    /**
+     * Parses a file the user chose, where a half-written or hand-edited file must be refused rather than read as
+     * whatever could be understood before the damage. The lenient parser above stays as it is for stored settings.
+     */
+    public static Object parseStrict(String text) {
+        if (text == null || text.trim().isEmpty()) throw new IllegalArgumentException("the file is empty");
+        Json p = new Json(text, true);
+        p.ws();
+        Object v = p.value();
+        p.ws();
+        if (p.i < p.s.length()) throw new IllegalArgumentException("the file holds more than one value");
+        if (v == null) throw new IllegalArgumentException("the file holds no JSON value");
+        return v;
+    }
+
+    @SuppressWarnings("unchecked")
+    public static Map<String, Object> parseObjectStrict(String text) {
+        Object o = parseStrict(text);
+        if (!(o instanceof Map)) {
+            throw new IllegalArgumentException("the file holds "
+                    + (o instanceof List ? "a list" : "a single value") + " where an object belongs");
+        }
+        return (Map<String, Object>) o;
+    }
+
+    @SuppressWarnings("unchecked")
+    public static List<Object> parseArrayStrict(String text) {
+        Object o = parseStrict(text);
+        if (!(o instanceof List)) {
+            throw new IllegalArgumentException("the file holds "
+                    + (o instanceof Map ? "an object" : "a single value") + " where a list belongs");
+        }
+        return (List<Object>) o;
+    }
 
     @SuppressWarnings("unchecked")
     public static Map<String, Object> parseObject(String text) {
@@ -32,10 +71,17 @@ public final class Json {
         if (c == '{') return obj();
         if (c == '[') return arr();
         if (c == '"') return str();
-        if (c == 't') { i += 4; return Boolean.TRUE; }
-        if (c == 'f') { i += 5; return Boolean.FALSE; }
-        if (c == 'n') { i += 4; return null; }
+        if (c == 't') { literal("true"); return Boolean.TRUE; }
+        if (c == 'f') { literal("false"); return Boolean.FALSE; }
+        if (c == 'n') { literal("null"); return null; }
         return num();
+    }
+
+    private void literal(String word) {
+        if (strict && !s.startsWith(word, i)) {
+            throw new IllegalArgumentException("the file is not valid JSON at position " + i);
+        }
+        i += word.length();
     }
 
     private Map<String, Object> obj() {
@@ -50,9 +96,10 @@ public final class Json {
             m.put(k, value());
             ws();
             if (i < s.length() && s.charAt(i) == ',') { i++; continue; }
-            if (i < s.length() && s.charAt(i) == '}') i++;
+            if (i < s.length() && s.charAt(i) == '}') { i++; return m; }
             break;
         }
+        if (strict) throw new IllegalArgumentException("the file ends inside an object");
         return m;
     }
 
@@ -64,9 +111,10 @@ public final class Json {
             l.add(value());
             ws();
             if (i < s.length() && s.charAt(i) == ',') { i++; continue; }
-            if (i < s.length() && s.charAt(i) == ']') i++;
+            if (i < s.length() && s.charAt(i) == ']') { i++; return l; }
             break;
         }
+        if (strict) throw new IllegalArgumentException("the file ends inside a list");
         return l;
     }
 
@@ -74,9 +122,11 @@ public final class Json {
         StringBuilder b = new StringBuilder();
         ws();
         if (i < s.length() && s.charAt(i) == '"') i++;
+        else if (strict) throw new IllegalArgumentException("the file is not valid JSON at position " + i);
+        boolean closed = false;
         while (i < s.length()) {
             char c = s.charAt(i++);
-            if (c == '"') break;
+            if (c == '"') { closed = true; break; }
             if (c == '\\') {
                 char e = s.charAt(i++);
                 switch (e) {
@@ -90,13 +140,18 @@ public final class Json {
                 }
             } else b.append(c);
         }
+        if (strict && !closed) throw new IllegalArgumentException("the file ends inside a quoted value");
         return b.toString();
     }
 
     private Object num() {
         int st = i;
         while (i < s.length() && "+-0123456789.eE".indexOf(s.charAt(i)) >= 0) i++;
-        if (st == i) { i++; return null; }
+        if (st == i) {
+            if (strict) throw new IllegalArgumentException("the file is not valid JSON at position " + i);
+            i++;
+            return null;
+        }
         try { return Double.valueOf(s.substring(st, i)); } catch (Exception e) { return null; }
     }
 

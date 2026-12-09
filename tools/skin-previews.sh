@@ -22,7 +22,7 @@ for id in $IDS; do
   png="/tmp/skin-$id.png"
   rm -rf "/tmp/dsxSkin$id"
   DISPLAY=":$DISPLAY_NUM" timeout 45 "$JH/bin/java" -Dprism.order=sw -Ddsx.home="/tmp/dsxSkin$id" -cp "$CP" \
-    com.dsx.ui.Main --nav=desktop --skin="$id" --size=1280x800 --snapshot="$png" \
+    com.dsx.ui.Main --nav=${NAV:-desktop} --skin="$id" --size=1280x800 --snapshot="$png" \
     --snapshot-delay=4 --exit-after-snapshot >/dev/null 2>&1
   if [ -f "$png" ]; then
     python3 - "$png" "$OUT/$id.jpg" <<'PY'
