@@ -270,10 +270,16 @@ public final class SettingsPanel {
                 answer.getChildren().clear();
                 return;
             }
-            Region line = Bidi.apply(Paragraph.of(text, "dim", CONTENT_WIDTH), text);
-            line.setMaxWidth(CONTENT_WIDTH);
-            line.setPrefWidth(CONTENT_WIDTH);
-            answer.getChildren().setAll(line);
+            // One paragraph per line: a line that is only Latin names sits right-aligned in the Arabic column and
+            // never shares a wrapped paragraph with Arabic words, which is what pushed it against the left edge.
+            answer.getChildren().clear();
+            for (String one : text.split("\n")) {
+                if (one.isEmpty()) continue;
+                Region line = Bidi.apply(Paragraph.of(one, "dim", CONTENT_WIDTH), one);
+                line.setMaxWidth(CONTENT_WIDTH);
+                line.setPrefWidth(CONTENT_WIDTH);
+                answer.getChildren().add(line);
+            }
         };
         // One flat button per result rather than a table: in this narrow column a table drew no rows at all, and a
         // button carries its own wrapping and its own click.
@@ -317,8 +323,8 @@ public final class SettingsPanel {
             }
             say.accept(found.used.isEmpty()
                     ? I18n.t("settings.search.count", "n", String.valueOf(found.results.size()))
-                    : I18n.t("settings.search.countFrom", "n", String.valueOf(found.results.size()),
-                            "sites", String.join(", ", found.used)));
+                    : I18n.t("settings.search.count", "n", String.valueOf(found.results.size()))
+                            + "\n" + String.join(", ", found.used));
         });
         Button openWeb = new Button(I18n.t("settings.search.web"));
         openWeb.setMaxWidth(CONTENT_WIDTH);

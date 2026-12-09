@@ -53,7 +53,14 @@ at the 420 px it was asked for (it used to widen to 586) and no paragraph repeat
 linking note and the footer licence sentence all render once. Latin text still uses the toolkit's own wrapping, which
 was never wrong. The history below is kept because the width and version are worth knowing if it returns.
 
-## D-001c: an Arabic line with a Latin name inside it touches the left edge of the column
+## D-001c: FIXED (2026-12-09)
+
+The count line is no longer one mixed paragraph. The sentence and the names of the sites are separate paragraphs, so
+the Arabic sentence wraps as Arabic and the Latin names sit on their own right-aligned line. Measured in the Arabic
+capture: the sentence ends inside the column and the names line starts at the right edge. The history below is kept
+for the width and the version.
+
+## D-001c (history): an Arabic line with a Latin name inside it touches the left edge of the column
 
 The settings panel's result count ("11 نتيجة، من Amazon Egypt, Spinneys Egypt. اختر واحدة لعرضها هنا.") is laid out
 right to left and reads in the right order, but at a 320 px column (measured 585 px at 2x) the wrapped line runs to the

@@ -144,13 +144,20 @@ public final class Search {
         String group = SiteDirectory.route(query);
         List<Result> merged = new ArrayList<Result>();
         List<String> used = new ArrayList<String>();
-        for (SiteDirectory.Site site : SiteDirectory.inGroup(group)) {
-            if (merged.size() >= 12) break;
+        for (SiteDirectory.Site site : SiteDirectory.forQuery(group, query)) {
+            if (merged.size() >= 24) break;
             try {
                 List<Result> found;
                 if ("wikipedia".equals(site.id)) found = labelled(wikipedia(query), site.name);
                 else if ("osm".equals(site.id)) found = labelled(nominatim(query), site.name);
-                else found = labelled(fromSitePage(get(site.url(query)), site.host, site.keep), site.name);
+                else {
+                    found = labelled(fromSitePage(get(site.url(query)), site.host, site.keep), site.name);
+                    // A site that answers without its result markers has not been asked properly: one more form of
+                    // the same search, and only then is it counted as empty.
+                    if (found.isEmpty() && !site.alt.isEmpty()) {
+                        found = labelled(fromSitePage(get(site.altUrl(query)), site.host, site.keep), site.name);
+                    }
+                }
                 if (!found.isEmpty()) {
                     merged.addAll(found);
                     used.add(site.name);
@@ -159,12 +166,37 @@ public final class Search {
                 // One site failing must not sink the others: the rest of the group is still asked.
             }
         }
+        merged = rank(query, merged);
         if (merged.isEmpty()) {
             gate.audit("routed search in " + group + " found nothing");
             return new Answer(false, group, merged, SiteDirectory.emptyGroupReason(group), used);
         }
         gate.audit("routed search in " + group + " answered by " + used);
         return new Answer(true, group, merged, "", used);
+    }
+
+    /**
+     * The order a person reads in: rows that carry the words they asked about first, so ten rows from a shop that
+     * answered beat one row from a shop that half answered, and a row that merely matched the site's own navigation
+     * falls to the end instead of leading the list.
+     */
+    public static List<Result> rank(String query, List<Result> rows) {
+        final List<String> words = new ArrayList<String>();
+        for (String w : (query == null ? "" : query.toLowerCase(java.util.Locale.ROOT)).split("\\s+")) {
+            if (w.length() >= 3) words.add(w);
+        }
+        List<Result> out = new ArrayList<Result>(rows);
+        java.util.Collections.sort(out, new java.util.Comparator<Result>() {
+            @Override public int compare(Result a, Result b) { return score(b, words) - score(a, words); }
+        });
+        return out.size() > 12 ? new ArrayList<Result>(out.subList(0, 12)) : out;
+    }
+
+    private static int score(Result r, List<String> words) {
+        String t = (r.title == null ? "" : r.title).toLowerCase(java.util.Locale.ROOT);
+        int n = 0;
+        for (String w : words) if (t.contains(w)) n += 2;
+        return n;
     }
 
     private static List<Result> labelled(List<Result> found, String site) {
@@ -217,6 +249,29 @@ public final class Search {
         String json = get("https://nominatim.openstreetmap.org/search?q=" + urlEncode(q)
                 + "&format=json&limit=4&countrycodes=eg", "RYXO-AI/1.0");
         return fromNominatim(json);
+    }
+
+    /**
+     * The everyday product words, in the words the shops index.
+     *
+     * <p>A shop abroad indexes "cable", not "كابل": an Arabic question sent as Arabic to a shop outside Egypt comes
+     * back with nothing. Only the common nouns are mapped, and only for the shop's own search address, so the words a
+     * person typed are still the words the app shows and the words the ranking uses.
+     */
+    public static String englishProductWords(String query) {
+        String q = query == null ? "" : query;
+        String[][] map = {
+                {"كابل", "cable"}, {"شاحن", "charger"}, {"سماعة", "headphones"}, {"سماعات", "headphones"},
+                {"طابعة", "printer"}, {"شاشة", "monitor"}, {"لابتوب", "laptop"}, {"موبايل", "phone"},
+                {"تليفون", "phone"}, {"بطارية", "battery"}, {"كمبيوتر", "computer"}, {"كيبورد", "keyboard"},
+                {"ماوس", "mouse"}, {"فلاشة", "usb flash drive"}, {"راوتر", "router"}, {"تلفزيون", "tv"},
+                {"لبن", "milk"}, {"جبن", "cheese"}, {"لحمة", "meat"}, {"فراخ", "chicken"}, {"أرز", "rice"},
+                {"ارز", "rice"}, {"سكر", "sugar"}, {"زيت", "oil"}};
+        String out = q;
+        for (String[] pair : map) out = out.replace(pair[0], pair[1]);
+        return out.replace("سعر", "").replace("بكام", "").replace("بكم", "").replace("أرخص", "")
+                .replace("ارخص", "").replace("اشتري", "").replace("منين", "").replace("price", "")
+                .replace("cost", "").trim().replaceAll("\\s+", " ");
     }
 
     /** The everyday place words, in the words the map holds. Nothing else is translated. */
@@ -309,7 +364,9 @@ public final class Search {
     }
 
     private String get(String url, String userAgent) throws Exception {
+        // Plain HTTP/1.1: some shops answer an HTTP/2 request with a page that carries no results at all.
         HttpClient client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(15))
+                .version(HttpClient.Version.HTTP_1_1)
                 .followRedirects(HttpClient.Redirect.NORMAL).build();
         HttpRequest request = HttpRequest.newBuilder(URI.create(url)).timeout(Duration.ofSeconds(25))
                 .header("User-Agent", userAgent)
@@ -345,6 +402,12 @@ public final class Search {
         while (m.find() && out.size() < 10) {
             String href = m.group(1);
             String text = InternetLookup.toText(m.group(2));
+            // Many shops wrap the picture in the link and keep the product's name in the picture's own label.
+            if (text.length() < 8) {
+                java.util.regex.Matcher alt = java.util.regex.Pattern
+                        .compile("(?is)(?:alt|title)=\"([^\"]{8,})\"").matcher(m.group(2));
+                if (alt.find()) text = alt.group(1).trim();
+            }
             if (text.length() < 8) continue;
             // A site's results page is mostly navigation. Drop the chrome by its own addresses, and keep the links a
             // result would actually be: a product page, an article, a search hit.
@@ -353,7 +416,13 @@ public final class Search {
                     || lower.contains("/deals") || lower.contains("customer-preferences")
                     || lower.contains("/help") || lower.contains("javascript:")) continue;
             if (text.contains("\n")) continue;
-            String absolute = href.startsWith("http") ? href : (href.startsWith("/") ? "https://www." + host + href : null);
+            // A shop's own result rows carry their title and nothing else: "See options" is a control, not a result.
+            String plain = text.toLowerCase(Locale.ROOT).trim();
+            if (plain.length() < 12 || plain.equals("see options") || plain.equals("add to cart")
+                    || plain.equals("add to basket") || plain.startsWith("sponsored")) continue;
+            String absolute = href.startsWith("http") ? href
+                    : (href.startsWith("//") ? "https:" + href
+                    : (href.startsWith("/") ? "https://www." + host + href : null));
             if (absolute == null) continue;
             String hostOf = hostOf(absolute);
             if (!(hostOf.endsWith(host) || host.endsWith(hostOf))) continue;

@@ -1495,8 +1495,27 @@ public final class TestMain {
                 com.ryxo.ai.net.SiteDirectory.route("فين أقرب صيدلية").equals(com.ryxo.ai.net.SiteDirectory.PLACES), "");
         check("a question about news goes to news",
                 com.ryxo.ai.net.SiteDirectory.route("أخبار مصر").equals(com.ryxo.ai.net.SiteDirectory.NEWS), "");
-        check("a plain noun goes to reference",
-                com.ryxo.ai.net.SiteDirectory.route("receipt printer").equals(com.ryxo.ai.net.SiteDirectory.REFERENCE), "");
+        check("a bare thing goes to the shops, because it is something he may buy",
+                com.ryxo.ai.net.SiteDirectory.route("receipt printer").equals(com.ryxo.ai.net.SiteDirectory.SHOPS), "");
+        check("a question about what a thing is goes to reference",
+                com.ryxo.ai.net.SiteDirectory.route("ما هو كابل USB-C")
+                        .equals(com.ryxo.ai.net.SiteDirectory.REFERENCE), "");
+        check("a shop that does not sell the thing is not asked",
+                com.ryxo.ai.net.SiteDirectory.forQuery(com.ryxo.ai.net.SiteDirectory.SHOPS, "سعر كابل USB-C")
+                        .stream().noneMatch(s -> s.id.equals("spinneys"))
+                        && com.ryxo.ai.net.SiteDirectory.forQuery(com.ryxo.ai.net.SiteDirectory.SHOPS,
+                                "سعر كابل USB-C").stream().anyMatch(s -> s.id.equals("amazon-eg")), "");
+        check("a food question asks the supermarket",
+                com.ryxo.ai.net.SiteDirectory.forQuery(com.ryxo.ai.net.SiteDirectory.SHOPS, "سعر لبن")
+                        .stream().anyMatch(s -> s.id.equals("spinneys")), "");
+        check("a shop abroad is asked in the words it indexes",
+                com.ryxo.ai.net.Search.englishProductWords("سعر كابل USB-C").equals("cable USB-C"),
+                com.ryxo.ai.net.Search.englishProductWords("سعر كابل USB-C"));
+        java.util.List<com.ryxo.ai.net.Search.Result> rows = java.util.Arrays.asList(
+                new com.ryxo.ai.net.Search.Result("A banner", "https://x/1", "", "Shop"),
+                new com.ryxo.ai.net.Search.Result("Anker USB-C cable 2m", "https://x/2", "", "Shop"));
+        check("a row that carries the words asked about comes first",
+                com.ryxo.ai.net.Search.rank("usb-c cable", rows).get(0).title.startsWith("Anker"), "");
         check("an Arabic place word is asked in the word the map holds",
                 com.ryxo.ai.net.Search.englishPlaceWords("فين أقرب صيدلية").equals("pharmacy"),
                 com.ryxo.ai.net.Search.englishPlaceWords("فين أقرب صيدلية"));
