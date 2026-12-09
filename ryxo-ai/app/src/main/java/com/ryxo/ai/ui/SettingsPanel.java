@@ -112,12 +112,20 @@ public final class SettingsPanel {
             javafx.application.Platform.runLater(onLanguageChange);
         });
 
-        box.getChildren().addAll(title,
+        java.util.List<javafx.scene.Node> children = new java.util.ArrayList<javafx.scene.Node>();
+        children.addAll(java.util.Arrays.<javafx.scene.Node>asList(title,
                 section(I18n.t("settings.appearance")), skins, dark, accents,
                 section(I18n.t("settings.language")), language,
                 section(I18n.t("settings.personal")), personalBox(),
-                section(I18n.t("settings.desktop")), connectBox(), linkBox(),
-                section(I18n.t("settings.about")), aboutBox());
+                section(I18n.t("settings.desktop")), connectBox(), linkBox()));
+        // Internet access exists only where the edition includes it: in Lite the control is not built at all, so there
+        // is nothing to switch on rather than a switch that refuses.
+        if (App.internet != null && App.internet.available()) {
+            children.add(section(I18n.t("settings.internet")));
+            children.add(internetBox());
+        }
+        children.addAll(java.util.Arrays.<javafx.scene.Node>asList(section(I18n.t("settings.about")), aboutBox()));
+        box.getChildren().addAll(children);
     }
 
     /** The skin on screen, read the same way the window reads it, so the highlighted chip is the real one. */
@@ -215,6 +223,46 @@ public final class SettingsPanel {
                 com.ryxo.ai.core.PackagedEdition.installDir()).isEmpty()) {
             v.getChildren().add(Paragraph.of(I18n.t("settings.connect.noFull"), "dim", CONTENT_WIDTH));
         }
+        return v;
+    }
+
+    /**
+     * The internet switch. Off until a person turns it on, off again after an update, and a lookup happens only when
+     * they press the button for a specific address: the app proposes, the person acts.
+     */
+    private Region internetBox() {
+        VBox v = new VBox(6);
+        CheckBox allow = new CheckBox(I18n.t("settings.internet.allow"));
+        allow.setSelected(App.internet != null && App.internet.on());
+        Label state = new Label(allow.isSelected() ? I18n.t("settings.internet.on") : I18n.t("settings.internet.off"));
+        state.getStyleClass().add("dim");
+        Region note = Paragraph.of(I18n.t("settings.internet.note"), "dim", CONTENT_WIDTH);
+        javafx.scene.control.TextField address = new javafx.scene.control.TextField();
+        address.setPromptText(I18n.t("settings.internet.prompt"));
+        Button go = new Button(I18n.t("settings.internet.go"));
+        Label answer = new Label();
+        answer.getStyleClass().add("dim");
+        answer.setWrapText(true);
+        answer.setMaxWidth(CONTENT_WIDTH);
+        allow.setOnAction(e -> {
+            if (App.internet == null) return;
+            App.internet.set(allow.isSelected());
+            allow.setSelected(App.internet.on());
+            state.setText(allow.isSelected() ? I18n.t("settings.internet.on") : I18n.t("settings.internet.off"));
+            answer.setText("");
+        });
+        go.setOnAction(e -> {
+            // The press is the confirmation. Nothing is sent before it, and the address is the one on screen.
+            com.ryxo.ai.net.InternetLookup.Result r =
+                    new com.ryxo.ai.net.InternetLookup(App.internet).fetch(address.getText(), true);
+            if (!r.ok) {
+                answer.setText(r.reason);
+                return;
+            }
+            String body = r.title.isEmpty() ? r.text : r.title + ": " + r.text;
+            answer.setText(body.length() > 600 ? body.substring(0, 600) + " ..." : body);
+        });
+        v.getChildren().addAll(allow, state, note, address, go, answer);
         return v;
     }
 

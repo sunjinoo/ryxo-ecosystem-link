@@ -502,6 +502,13 @@ settings.connect.note	Lets a RYXO Desktop on this machine connect to RYXO AI. It
 settings.connect.on	On: a RYXO Desktop on this machine can connect.
 settings.connect.failed	The connection could not be opened. Another program may be using it.
 settings.connect.noFull	A connected desktop asks you before every action, and full integration is not available in this build yet.
+settings.internet	Internet
+settings.internet.allow	Let RYXO AI reach the internet
+settings.internet.note	Off until you turn it on, and off again after an update. When it is on, RYXO AI can fetch a page you name over your own connection: the address you type and the request leave this machine, and the page comes back. Nothing else is sent: no account, no key, no usage report, and nothing is fetched that you did not ask for.
+settings.internet.on	On: a page you name is fetched over your connection.
+settings.internet.off	Off: nothing leaves this machine.
+settings.internet.prompt	Address of the page, https://...
+settings.internet.go	Fetch the page
 settings.personal	Personalisation
 settings.personal.use	Use my instructions
 settings.personal.hint	Anything you want the assistant to know or to keep doing, in your own words.

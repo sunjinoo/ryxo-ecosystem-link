@@ -880,6 +880,19 @@
    "depends_on": "F-051",
    "verification": "captures and diff unit tests",
    "platform": "LINUX-VERIFIED"
+  },
+  {
+   "id": "F-053",
+   "feature": "Internet switch (Max and Infinity)",
+   "status": "IMPLEMENTED NOT FULLY VERIFIED",
+   "priority": "P1",
+   "requirement": "Max and Infinity can reach the internet behind a switch in Settings, off by default, able to look things up and open the browser; Lite cannot reach the network at all",
+   "files": "net/InternetGate.java, net/InternetLookup.java, ui/SettingsPanel.java, ui/App.java, app/resources/editions.json, app/resources/i18n/en.tsv, app/resources/i18n/ar.tsv",
+   "tests": "testInternet: internet access is in Infinity and Max and not in Lite, a fresh install is off, nothing is fetched with the switch off, nothing is sent before a person presses, a page comes back as readable text with its title and without scripts or styles, every decision writes an audit line, an update turns the switch back off, an edition without it cannot turn it on and refuses a lookup; captured runs of the panel in English (off and on) and Arabic (off)",
+   "missing": "opening a result in the person's browser is not built; there is no search index and no key of any kind, so a lookup is a page the person names, not a query answered by a search service; no real site has been fetched from the app, the tests and captures use a local page",
+   "depends_on": "none for the switch; the browser-opening half waits on the action path the final cut carries",
+   "verification": "a real page fetched from the panel on a machine with a connection, then the same page opened in the browser",
+   "platform": "LINUX-VERIFIED"
   }
  ]
 }

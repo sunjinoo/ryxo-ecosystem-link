@@ -35,3 +35,11 @@ silent one.
 **Where it is now.** The committed rendering is the `TextFlow` one: alignment is right for Arabic and left for English,
 set by the active language, and the duplication remains at 292 px. The two older paragraphs (folder link, About
 licence) also run past the card's edge in Arabic at this width.
+
+## D-001b: the settings panel widens in Arabic and long wrapped lines repeat their tail
+
+Same cause as D-001, seen in another place. With the interface in Arabic at a 320 px panel width, a paragraph long
+enough to wrap draws its last line twice and the panel's preferred width grows past the window (measured 586 px wide
+for a panel asked for 320, JavaFX 17.0.13 on JDK 21.0.13.1). Strings written as several short authored lines render
+correctly, so the internet switch's Arabic note is written that way. The existing connection note still duplicates its
+tail in this panel; that is the defect, not a regression from the switch.

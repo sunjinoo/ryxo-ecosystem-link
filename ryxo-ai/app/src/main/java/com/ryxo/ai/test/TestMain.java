@@ -71,6 +71,7 @@ public final class TestMain {
         testConversationExport();
         testNotes();
         testLinkingCode();
+        testInternet();
         testAiStatus();
         testEncryptedEngineIsFound();
         testI18n();
@@ -1375,6 +1376,76 @@ public final class TestMain {
         com.ryxo.ai.link.LinkingCode.install(null);
         check("installing nothing puts the app back to carrying no code",
                 !com.ryxo.ai.link.LinkingCode.present(), "");
+    }
+
+    /** The internet switch: absent in Lite, off by default, off after an update, and nothing leaves before a press. */
+    private static void testInternet() throws Exception {
+        com.ryxo.ai.editions.EditionRegistry inf = com.ryxo.ai.editions.EditionRegistry.load("infinity");
+        com.ryxo.ai.editions.EditionRegistry max = com.ryxo.ai.editions.EditionRegistry.load("max");
+        com.ryxo.ai.editions.EditionRegistry lite = com.ryxo.ai.editions.EditionRegistry.load("lite");
+        check("internet access is in Infinity and in Max and not in Lite",
+                inf.active().has("internet-access") && max.active().has("internet-access")
+                        && !lite.active().has("internet-access"),
+                inf.active().has("internet-access") + "/" + max.active().has("internet-access")
+                        + "/" + lite.active().has("internet-access"));
+
+        com.sun.net.httpserver.HttpServer server =
+                com.sun.net.httpserver.HttpServer.create(new java.net.InetSocketAddress("127.0.0.1", 0), 0);
+        server.createContext("/page", ex -> {
+            byte[] body = ("<html><head><title>Bakery</title><style>p{color:red}</style></head><body>"
+                    + "<script>var x = 1;</script><p>The bakery opens at seven in the morning.</p>"
+                    + "<p>Closed on Friday.</p></body></html>").getBytes(java.nio.charset.StandardCharsets.UTF_8);
+            ex.getResponseHeaders().add("Content-Type", "text/html; charset=utf-8");
+            ex.sendResponseHeaders(200, body.length);
+            ex.getResponseBody().write(body);
+            ex.close();
+        });
+        server.start();
+        String page = "http://127.0.0.1:" + server.getAddress().getPort() + "/page";
+        try {
+            java.nio.file.Path dir = java.nio.file.Files.createTempDirectory("internet");
+            java.nio.file.Path audit = dir.resolve("audit").resolve("internet.log");
+            com.ryxo.ai.core.Settings st = com.ryxo.ai.core.Settings.load(dir.resolve("settings.json"));
+            com.ryxo.ai.net.InternetGate gate =
+                    new com.ryxo.ai.net.InternetGate(st, "1.0.0", true, audit);
+            com.ryxo.ai.net.InternetLookup look = new com.ryxo.ai.net.InternetLookup(gate);
+
+            check("a fresh install has the switch off", !gate.on(), "");
+            com.ryxo.ai.net.InternetLookup.Result off = look.fetch(page, true);
+            check("with the switch off nothing is fetched and the reason says so",
+                    !off.ok && off.reason.contains("off"), off.reason);
+
+            check("the switch can be turned on", gate.set(true) && gate.on(), "");
+            com.ryxo.ai.net.InternetLookup.Result unconfirmed = look.fetch(page, false);
+            check("a request is not sent until the person presses for it",
+                    !unconfirmed.ok && unconfirmed.reason.contains("confirm"), unconfirmed.reason);
+
+            com.ryxo.ai.net.InternetLookup.Result got = look.fetch(page, true);
+            check("with the switch on and a press, the page comes back as readable text",
+                    got.ok && got.text.contains("bakery opens at seven") && got.text.contains("Closed on Friday"),
+                    got.reason + " " + got.text);
+            check("the page title is read", got.title.equals("Bakery"), got.title);
+            check("scripts and styles do not reach the text",
+                    !got.text.contains("var x") && !got.text.contains("color:red"), got.text);
+
+            String auditText = java.nio.file.Files.readString(audit);
+            check("every decision writes an audit line",
+                    auditText.contains("on by the person") && auditText.contains("lookup refused")
+                            && auditText.contains("lookup 127.0.0.1"), auditText.replace("\n", " | "));
+
+            com.ryxo.ai.net.InternetGate updated =
+                    new com.ryxo.ai.net.InternetGate(st, "1.0.1", true, audit);
+            check("an update turns the switch back off", !updated.on(), "");
+
+            com.ryxo.ai.net.InternetGate inLite =
+                    new com.ryxo.ai.net.InternetGate(st, "1.0.1", false, audit);
+            check("an edition without internet access cannot turn it on",
+                    !inLite.set(true) && !inLite.on(), "");
+            check("an edition without internet access refuses a lookup",
+                    !new com.ryxo.ai.net.InternetLookup(inLite).fetch(page, true).ok, "");
+        } finally {
+            server.stop(0);
+        }
     }
 
     /** The export is the conversation as it was said: same turns, same order, nothing added. */

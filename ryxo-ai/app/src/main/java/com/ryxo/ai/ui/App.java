@@ -49,6 +49,8 @@ public final class App {
     public static com.ryxo.ai.ext.ExtensionManager extensions;
     public static com.ryxo.ai.assistant.PermissionStore permissions;
     public static com.ryxo.ai.assistant.AuditLog audit;
+    /** The internet switch: present only in the editions that include it, off until a person turns it on. */
+    public static com.ryxo.ai.net.InternetGate internet;
     /** The desktop bridge, when the person has allowed it to listen. Null otherwise. */
     public static com.ryxo.ai.bridge.IntegrationBridge desktopBridge;
     /** Where notes live: one JSON file per note, inside the app's own folder. */
@@ -116,6 +118,8 @@ public final class App {
         extensions.scan();
         permissions = new com.ryxo.ai.assistant.PermissionStore(AppPaths.root().resolve("permissions"));
         audit = new com.ryxo.ai.assistant.AuditLog(AppPaths.root().resolve("audit"));
+        internet = new com.ryxo.ai.net.InternetGate(settings, VERSION,
+                editions != null && editions.active().has("internet-access"), AppPaths.root().resolve("audit"));
         images = new ImageService(runtimeManager, runtimes, AppPaths.models(), AppPaths.root().resolve("images"));
         voice = (com.ryxo.ai.core.Speech) com.ryxo.ai.core.Ports.create("com.ryxo.ai.voice.VoiceService",
                 settings, AppPaths.runtimes(), AppPaths.models());
