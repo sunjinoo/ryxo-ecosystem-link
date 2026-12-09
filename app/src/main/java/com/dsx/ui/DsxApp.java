@@ -33,6 +33,10 @@ public final class DsxApp extends Application {
     private int windowWidth = 1420, windowHeight = 900;
     private boolean exitAfterSnapshot;
     private boolean startHidden;
+    /** True on the very first start after installing: that start always shows the window. */
+    private boolean firstRun;
+    /** The teardown runs once, however many paths ask for it. */
+    private boolean shutDown;
     private String sweepDir;
     private boolean desktopLayer;
     private int sweepFrom = 1, sweepTo = 0;
@@ -131,6 +135,8 @@ public final class DsxApp extends Application {
         else if (System.getProperty("dsx.lang") != null) I18n.set(System.getProperty("dsx.lang"));
         else I18n.set(settings.getString("ui.language", "en"));
 
+        // Read before the flag below is written: this is the only moment that knows whether this is the first start.
+        firstRun = !settings.getBool("app.firstRunDone", false);
         boolean crashedLastTime = settings.getBool("app.cleanExit", true) == false && settings.getBool("app.firstRunDone", false);
         if (crashedLastTime) {
             Log.warn("previous run did not exit cleanly - starting in safe mode (effects reduced, plugins off)");
@@ -258,8 +264,28 @@ public final class DsxApp extends Application {
         // window effects come from a JSON file the owner can edit and export
         com.dsx.desktop.WindowEffects windowEffects = com.dsx.desktop.WindowEffects.load();
         windowEffects.apply(stage, rootNode);
-        stage.setMinWidth(1080);
-        stage.setMinHeight(700);
+        // A window larger than the screen opens with its title bar above the top edge, where nobody can drag it back:
+        // on a 1024x768 screen the 1420x900 window the app asks for landed at -206,-73. The remembered size is cut
+        // down to the usable area and centred in it, and the minimum size with it, because a 1080 wide minimum cannot
+        // be honoured by a 1024 wide screen. A capture session keeps the size it asked for.
+        if (snapshotPath == null) {
+            javafx.geometry.Rectangle2D usable = javafx.stage.Screen.getPrimary().getVisualBounds();
+            double[] fit = StartWindow.fitWindow(windowWidth, windowHeight,
+                    usable.getMinX(), usable.getMinY(), usable.getWidth(), usable.getHeight());
+            stage.setMinWidth(StartWindow.fitMinimum(1080, usable.getWidth()));
+            stage.setMinHeight(StartWindow.fitMinimum(700, usable.getHeight()));
+            stage.setWidth(fit[2]);
+            stage.setHeight(fit[3]);
+            stage.setX(fit[0]);
+            stage.setY(fit[1]);
+            if (fit[2] != windowWidth || fit[3] != windowHeight) {
+                Log.info("window cut down to this screen: " + Math.round(fit[2]) + "x" + Math.round(fit[3])
+                        + " on " + Math.round(usable.getWidth()) + "x" + Math.round(usable.getHeight()));
+            }
+        } else {
+            stage.setMinWidth(1080);
+            stage.setMinHeight(700);
+        }
         stage.show();
         wireTray(stage, scene);
 
@@ -397,9 +423,14 @@ public final class DsxApp extends Application {
             Log.warn("tray unavailable: " + tray.status());
             ctx.notifications.warn("No notification area", "This desktop does not expose a system tray, so the window closes normally. " + tray.status());
         }
-        if (startHidden && ok && snapshotPath == null) {
+        // A first run always shows the window, whatever flags it was started with: a tray icon and a dock with no
+        // window reads as a broken app to someone who has just double-clicked the shortcut.
+        if (StartWindow.startsHidden(startHidden, ctx.settings.getBool("ui.startMinimised", false),
+                firstRun, ok, snapshotPath != null)) {
             stage.hide();
-            Log.info("started hidden in the tray");
+            Log.info("started hidden in the notification area");
+        } else if (startHidden) {
+            Log.info("the window is shown: " + (firstRun ? "this is the first run" : "the notification area is unavailable"));
         }
         // The layer is part of the product, not a command-line trick: when the switch is on it comes up whether the
         // app was opened by a person or started hidden at sign-in.
@@ -576,6 +607,16 @@ public final class DsxApp extends Application {
     }
 
     private void shutdown() {
+        // A launch that never got as far as building the context - the second copy, which asks the running one to
+        // come forward and exits - has nothing to tear down. It used to run the whole teardown against a null context
+        // and throw on the way out, so a normal double-click wrote a NullPointerException into the log.
+        if (ctx == null) {
+            SingleInstance.release();
+            Log.info("nothing to shut down: this launch never built a context");
+            return;
+        }
+        if (shutDown) return;
+        shutDown = true;
         // The clean exit is recorded first, before anything is torn down: it used to be written after the widgets were
         // closed, so a widget that threw on the way out left the flag false and the next start told the user their
         // previous session had ended unexpectedly and put the app in safe mode. A teardown fault is not a crash.

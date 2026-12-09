@@ -525,6 +525,30 @@ def run_stub(tokens, workdir):
         return [line for line in f.read().split("\n") if line != ""]
 
 
+def run_bat(path, root):
+    """Evaluates the console launcher's own lines with %~dp0 pointing at its bin folder, and returns its tokens."""
+    lines = open(path, encoding="utf-8-sig").read().replace("\r\n", "\n").split("\n")
+    env = {}
+    dp0 = os.path.join(root, "bin") + os.sep
+    command = ""
+    for line in lines:
+        line = line.strip()
+        low = line.lower()
+        if not line or low.startswith("rem") or low.startswith("::"):
+            continue
+        if low.startswith("@echo") or low in ("setlocal", "endlocal", "pause"):
+            continue
+        if low.startswith("if errorlevel"):
+            continue
+        if low.startswith("set "):
+            m = re.match(r'set\s+"?([A-Za-z_]\w*)=(.*?)"?$', line, re.I)
+            env[m.group(1).upper()] = m.group(2).replace("%~dp0", dp0)
+            continue
+        command = line
+    expanded = re.sub(r"%([A-Za-z_]\w*)%", lambda m: env.get(m.group(1).upper(), ""), command).replace("%*", "")
+    return win_argv(expanded)
+
+
 def main():
     here = "C:\\Program Files\\RYXO\\"
     vbs = "packaging/windows/launch-hidden.vbs"
@@ -584,6 +608,26 @@ def main():
     tokens = win_argv(shell.runs[0] if shell.runs else "")
     check("a folder without a trailing backslash still finds the runtime",
           tokens[:1] == ["C:\\RYXO\\runtime\\bin\\java.exe"], str(tokens))
+
+    # The console launcher: it sits in bin, and the runtime and the libraries sit beside bin. With %~dp0 alone it
+    # asked for bin\runtime\bin\java.exe and bin\lib\*, printed "The system cannot find the path specified." and
+    # started nothing. The paths are resolved against a tree laid out the way an install is.
+    with tempfile.TemporaryDirectory() as tree:
+        os.makedirs(os.path.join(tree, "bin"))
+        os.makedirs(os.path.join(tree, "runtime", "bin"))
+        os.makedirs(os.path.join(tree, "lib"))
+        open(os.path.join(tree, "runtime", "bin", "java.exe"), "w").write("stub")
+        open(os.path.join(tree, "lib", "ryxo.jar"), "w").write("stub")
+        tokens = run_bat("packaging/windows/ryxo.bat", tree)
+        runtime = os.path.normpath(tokens[0].replace("\\", "/")) if tokens else ""
+        check("the console launcher finds the runtime beside bin", os.path.isfile(runtime), runtime)
+        cp = os.path.normpath(tokens[tokens.index("-cp") + 1].replace("\\", "/").rstrip("*").rstrip("/")) \
+            if "-cp" in tokens else ""
+        check("and the libraries beside bin", os.path.isdir(cp), cp)
+        check("it passes the runtime the main class and the encoding flag",
+              "com.dsx.ui.Main" in tokens and "-Dfile.encoding=UTF-8" in tokens, str(tokens))
+        recorded = run_stub(tokens[1:], tree)
+        check("a stub runtime records exactly those tokens", recorded == tokens[1:], str(recorded))
 
     print("launcher-argv-test: all checks passed" if not FAILS
           else "launcher-argv-test: %d FAILED" % len(FAILS))
