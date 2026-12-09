@@ -46,6 +46,8 @@ public final class IntegrationBridge implements AutoCloseable {
     private Thread thread;
     /** What the desktop may ask of the assistant; null when this build has no answer or voice path. */
     private volatile Assistant assistant;
+    /** The session that published a port the AI may connect back to, if any. */
+    private volatile Session desktopSession;
 
     private IntegrationBridge(ServerSocket server, Path auditFile, String aiEdition,
                               boolean bridge, boolean control, boolean voice, java.util.List<String> pinnedKeys) {
@@ -106,6 +108,22 @@ public final class IntegrationBridge implements AutoCloseable {
     }
 
     public int port() { return server == null ? -1 : server.getLocalPort(); }
+
+    /** Whether a Desktop has paired and published the port it listens on. */
+    public boolean desktopPaired() {
+        Session s = desktopSession;
+        return s != null && s.desktopPort() > 0;
+    }
+
+    /**
+     * Sends one command to the paired Desktop, on the reverse connection, and returns what it answered. A refusal is
+     * returned as a refusal; there is no second attempt and no fallback to this machine.
+     */
+    public ControlResult sendToDesktop(String action, String target, boolean confirmed, String source) {
+        Session s = desktopSession;
+        if (s == null) return ControlResult.refused("desktop-not-paired", "no Desktop has paired with a listen_port");
+        return s.control(action, target, confirmed, source);
+    }
 
     /** Sets the answer and voice path the desktop may use. Without it, both kinds answer with the error kind. */
     public void setAssistant(Assistant a) { this.assistant = a; }
@@ -487,8 +505,10 @@ public final class IntegrationBridge implements AutoCloseable {
                 }
             }
         }
-        return new Session(id, d, json(id, d.state, d.control, d.voice, d.reason, nonce), listenPort, edition,
-                recordKey);
+        Session session = new Session(id, d, json(id, d.state, d.control, d.voice, d.reason, nonce), listenPort,
+                edition, recordKey);
+        if (listenPort > 0 && d.control) desktopSession = session;
+        return session;
     }
 
     private String json(String id, String state, boolean control, boolean voice, String reason, String nonce) {

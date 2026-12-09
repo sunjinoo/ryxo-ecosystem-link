@@ -569,3 +569,12 @@ settings.ecosystem.state.desktop.other-code	سطح المكتب كتب ملف ر
 settings.ecosystem.state.desktop.old-version	سطح المكتب كتب ملف ربط بصيغة لا تعرفها هذه النسخة.
 settings.ecosystem.state.desktop.unreadable	سطح المكتب كتب ملف ربط تعذّرت قراءته.
 settings.ecosystem.state.no-code-here	هذه النسخة لا تحمل رمز الربط، فلا تستطيع الارتباط بتطبيق RYXO آخر.
+target.local	هذا الجهاز
+target.desktop	الديسكتوب
+target.note	الأوامر بقت تروح للديسكتوب المتصل. جهازك هو الأصل.
+cmd.localTarget	الأمر ده بيتنفذ على ديسكتوب متصل. الهدف على جهازك، فمفيش حاجة اتبعتت.
+cmd.noDesktop	مفيش ديسكتوب متصل دلوقتي، فمفيش حاجة اتبعتت.
+cmd.confirm	أبعت {action} لـ {target} على الديسكتوب؟
+cmd.notSent	متبعتش.
+cmd.desktopAccepted	الديسكتوب نفّذ: {detail}
+cmd.desktopRefused	الديسكتوب رفض: {reason}

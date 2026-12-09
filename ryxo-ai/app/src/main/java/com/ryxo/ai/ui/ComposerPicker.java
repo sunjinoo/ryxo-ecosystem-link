@@ -36,11 +36,24 @@ public final class ComposerPicker extends HBox {
     private final Label searching = new Label();
     private final HBox captionBox = new HBox(6);
     private final Button icon = new Button();
+    private final Label targetLabel = new Label();
+    private final Label dot2 = new Label("·");
     private String mode = "fast";
+    /** Where a command runs: this machine, or the Desktop the person paired. Local is the default and stays it. */
+    private String target = "local";
+    private final com.ryxo.ai.core.Settings settings;
 
     public ComposerPicker(InternetGate gate, Consumer<String> say) {
+        this(gate, null, say);
+    }
+
+    public ComposerPicker(InternetGate gate, com.ryxo.ai.core.Settings settings, Consumer<String> say) {
         super(6);
         this.gate = gate;
+        this.settings = settings;
+        if (settings != null) {
+            target = "desktop".equals(settings.getString("commands.target", "local")) ? "desktop" : "local";
+        }
         this.say = say;
         setAlignment(Pos.CENTER_LEFT);
         // The icon takes the theme's own colour from the primary style class, so it changes with the skin.
@@ -59,9 +72,9 @@ public final class ComposerPicker extends HBox {
         icon.setGraphic(spark);
         caption.getStyleClass().add("dim");
         // A fixed width: the composer must not reflow when the mode or the search state changes the label's length.
-        captionBox.setMinWidth(132);
-        captionBox.setPrefWidth(132);
-        captionBox.setMaxWidth(132);
+        captionBox.setMinWidth(196);
+        captionBox.setPrefWidth(196);
+        captionBox.setMaxWidth(196);
         captionBox.setAlignment(Pos.CENTER_LEFT);
         captionBox.setNodeOrientation(I18n.isRtl()
                 ? javafx.geometry.NodeOrientation.RIGHT_TO_LEFT : javafx.geometry.NodeOrientation.LEFT_TO_RIGHT);
@@ -86,20 +99,49 @@ public final class ComposerPicker extends HBox {
             }
             paint();
         });
-        menu.getItems().addAll(fast, thinking, new SeparatorMenuItem(), search);
+        ToggleGroup targets = new ToggleGroup();
+        RadioMenuItem local = new RadioMenuItem(I18n.t("target.local"));
+        RadioMenuItem desktop = new RadioMenuItem(I18n.t("target.desktop"));
+        local.setToggleGroup(targets);
+        desktop.setToggleGroup(targets);
+        local.setOnAction(e -> chooseTarget("local"));
+        desktop.setOnAction(e -> chooseTarget("desktop"));
+        menu.getItems().addAll(fast, thinking, new SeparatorMenuItem(), search, new SeparatorMenuItem(),
+                local, desktop);
         icon.setOnAction(e -> {
             // The menu shows what is true now, so the composer and Settings can never say different things.
             // The menu shows what is true now: the switch's real state, and the mode this message is set to.
             search.setSelected(gate != null && gate.on());
             fast.setSelected(!"thinking".equals(mode));
             thinking.setSelected("thinking".equals(mode));
+            local.setSelected(!"desktop".equals(target));
+            desktop.setSelected("desktop".equals(target));
             menu.show(icon, javafx.geometry.Side.TOP, 0, 0);
         });
         MenuItem unused = null; // keeps the import list honest for older JavaFX builds
-        captionBox.getChildren().addAll(caption, dot, searching);
+        targetLabel.getStyleClass().add("dim");
+        dot2.getStyleClass().add("dim");
+        captionBox.getChildren().addAll(caption, dot, searching, dot2, targetLabel);
         getChildren().addAll(icon, captionBox);
         paint();
     }
+
+    /**
+     * Where a command runs. Chosen here, in the composer, so the target is on screen before anything is sent: a person
+     * who means the Desktop sees the Desktop before they press send, and a person who means this machine is never moved
+     * off it by a default.
+     */
+    public void chooseTarget(String t) {
+        target = "desktop".equals(t) ? "desktop" : "local";
+        if (settings != null) settings.set("commands.target", target);
+        if ("desktop".equals(target)) {
+            say.accept(I18n.t("target.note"));
+        }
+        paint();
+    }
+
+    /** The target a command from this composer would run on. */
+    public String target() { return target; }
 
     /** Chooses a mode as the menu does, for a capture or a test to show the state before a message is sent. */
     public void choose(String m) { mode = "thinking".equals(m) ? "thinking" : "fast"; paint(); }
@@ -144,5 +186,10 @@ public final class ComposerPicker extends HBox {
         dot.setManaged(searchOn());
         searching.setVisible(searchOn());
         searching.setManaged(searchOn());
+        boolean toDesktop = "desktop".equals(target);
+        targetLabel.setText(I18n.t(toDesktop ? "target.desktop" : "target.local"));
+        // The dot belongs between the two runs only when search is on; the target run stands on its own.
+        dot2.setVisible(true);
+        dot2.setManaged(true);
     }
 }

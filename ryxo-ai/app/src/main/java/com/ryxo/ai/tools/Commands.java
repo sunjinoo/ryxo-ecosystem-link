@@ -89,6 +89,61 @@ public final class Commands {
             {"notifications", "notifications", "الإشعارات", "اشعارات", "الاشعارات"},
             {"models", "models", "model", "النماذج", "نماذج", "الموديلات", "موديلات"}};
 
+    /**
+     * The actions that belong to the paired Desktop, read from the same sentence a person types.
+     *
+     * <p>Only the closed set of the contract, and only when the sentence names both the action and its target: the AI
+     * never invents a target for the Desktop, because a target the Desktop did not publish is a refusal on its side.
+     * A sentence with no target is left to the assistant to ask about, not guessed at here.
+     */
+    public static Match parseDesktop(String raw) {
+        if (raw == null) return null;
+        String s = raw.trim().toLowerCase(java.util.Locale.ROOT).replaceAll("\\s+", " ");
+        for (String courtesy : ADDRESS) s = s.replace(courtesy, " ").trim();
+        String[][] nouns = {{"open-app", "app", "application", "تطبيق", "برنامج"},
+                {"open-game", "game", "لعبة", "لعب"},
+                {"open-url", "url", "link", "رابط", "لينك"},
+                {"open-file", "file", "ملف", "مستند"}};
+        for (String[] row : nouns) {
+            for (int i = 1; i < row.length; i++) {
+                for (String verb : OPEN) {
+                    String head = verb + " " + row[i] + " ";
+                    int at = s.indexOf(head);
+                    if (at >= 0) {
+                        String target = s.substring(at + head.length()).trim();
+                        if (!target.isEmpty()) return match(row[0], target);
+                    }
+                }
+            }
+        }
+        // Media: the player is named after "on" / "على", and without one there is nothing to send.
+        String[][] media = {{"media-play", "play", "شغل"}, {"media-pause", "pause", "وقف"},
+                {"media-next", "next", "بعدين"}};
+        for (String[] row : media) {
+            for (int i = 1; i < row.length; i++) {
+                if (!s.startsWith(row[i] + " ") && !s.contains(" " + row[i] + " ")) continue;
+                for (String on : new String[]{" on ", " على "}) {
+                    int at = s.indexOf(on);
+                    if (at < 0) continue;
+                    String target = s.substring(at + on.length()).trim();
+                    if (target.isEmpty()) continue;
+                    if ("media-play".equals(row[0]) && !(s.contains("music") || s.contains("media")
+                            || s.contains("الموسيقى") || s.contains("الأغاني") || s.contains("الاغاني"))) {
+                        continue;
+                    }
+                    return match(row[0], target);
+                }
+            }
+        }
+        return null;
+    }
+
+    private static Match match(String tool, String target) {
+        Map<String, Object> args = new java.util.LinkedHashMap<String, Object>();
+        args.put("target", target);
+        return new Match(tool, args);
+    }
+
     /** Null when nothing in the sentence is one of the application's actions. */
     public static Match parse(String raw, Collection<String> pageIds) {
         if (raw == null) return null;

@@ -569,3 +569,12 @@ settings.ecosystem.state.desktop.other-code	The Desktop wrote a link file that d
 settings.ecosystem.state.desktop.old-version	The Desktop wrote a link file in a format this build does not know.
 settings.ecosystem.state.desktop.unreadable	The Desktop wrote a link file that could not be read.
 settings.ecosystem.state.no-code-here	This build carries no linking code, so it cannot link with another RYXO app.
+target.local	This machine
+target.desktop	Desktop
+target.note	Commands now go to the paired Desktop. This machine is still the default.
+cmd.localTarget	That action runs on a paired Desktop. The target is this machine, so nothing was sent.
+cmd.noDesktop	No Desktop is paired right now, so nothing was sent.
+cmd.confirm	Send {action} for {target} to the Desktop?
+cmd.notSent	Not sent.
+cmd.desktopAccepted	The Desktop did it: {detail}
+cmd.desktopRefused	The Desktop refused: {reason}

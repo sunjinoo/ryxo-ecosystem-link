@@ -1390,6 +1390,8 @@ public final class TestMain {
                         && pairBack[0].contains("\"product\":\"RYXO AI\"")
                         && pairBack[0].contains("\"session\":\"" + outbound.id + "\"")
                         && pairBack[0].contains("\"fingerprint\":\""), String.valueOf(pairBack[0]));
+        check("the bridge remembers the session that published a port, so a command can be sent from the window",
+                bridge.desktopPaired(), "");
         check("a refused control line is a refusal with the desktop's reason, not a success",
                 !refusal.ok && "the person said no".equals(refusal.reason), refusal.reason);
         check("a refusal is not retried", connects.get() == 1, String.valueOf(connects.get()));
@@ -1426,6 +1428,29 @@ public final class TestMain {
                         .contains("allowed")
                         && java.nio.file.Files.readString(auditDir.resolve("integration.log"))
                                 .contains("fingerprint-form=spki"), "");
+        // The window's own reading of a command for the Desktop: the closed set, and never an invented target.
+        check("a typed sentence names the Desktop action and its target",
+                com.ryxo.ai.tools.Commands.parseDesktop("open app firefox") != null
+                        && "open-app".equals(com.ryxo.ai.tools.Commands.parseDesktop("open app firefox").tool)
+                        && "firefox".equals(com.ryxo.ai.tools.Commands.parseDesktop("open app firefox").arg("target")),
+                "");
+        check("the same sentence in Arabic names the same action",
+                com.ryxo.ai.tools.Commands.parseDesktop("افتح تطبيق فايرفوكس") != null
+                        && "open-app".equals(com.ryxo.ai.tools.Commands.parseDesktop("افتح تطبيق فايرفوكس").tool), "");
+        check("a media command names the player after on",
+                "media-play".equals(com.ryxo.ai.tools.Commands.parseDesktop("play music on spotify").tool)
+                        && "spotify".equals(com.ryxo.ai.tools.Commands.parseDesktop("play music on spotify")
+                                .arg("target")), "");
+        check("a media command with no player is not guessed at",
+                com.ryxo.ai.tools.Commands.parseDesktop("play music") == null, "");
+        check("a page command is not a Desktop command",
+                com.ryxo.ai.tools.Commands.parseDesktop("open the memory page") == null, "");
+        check("a command with no target is left to the assistant, not sent with an empty one",
+                com.ryxo.ai.tools.Commands.parseDesktop("open app") == null, "");
+        check("a Desktop that has not paired is named, and nothing is sent",
+                !bare.desktopPaired()
+                        && "desktop-not-paired".equals(bare.sendToDesktop("media-play", "spotify", true, "typed")
+                                .reason), "");
         check("the two pinned forms are different values of the same key",
                 !com.ryxo.ai.bridge.IntegrationRecord.DESKTOP_KEY_DER_CERT
                         .equals(com.ryxo.ai.bridge.IntegrationRecord.DESKTOP_KEY_SPKI)

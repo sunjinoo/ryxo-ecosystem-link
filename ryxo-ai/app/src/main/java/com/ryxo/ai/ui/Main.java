@@ -504,7 +504,7 @@ public final class Main extends Application {
         speechRow.setAlignment(Pos.CENTER_LEFT);
 
         // One small icon by the input: Fast or Thinking for this message, and search on or off for it.
-        picker = new ComposerPicker(App.internet, line -> status.setText(line));
+        picker = new ComposerPicker(App.internet, App.settings, line -> status.setText(line));
         HBox row = new HBox(8, picker, input, mic, image, attach, send);
         row.setPadding(new Insets(10));
         row.setAlignment(Pos.CENTER_LEFT);
@@ -977,10 +977,57 @@ public final class Main extends Application {
         refreshList();
     }
 
+    /**
+     * A command for the paired Desktop. Nothing leaves this machine unless the composer's target is the Desktop, and a
+     * typed command is confirmed before it is sent; a refusal is shown with the reason the Desktop gave.
+     */
+    private void runDesktopCommand(Conversation c, String text, com.ryxo.ai.tools.Commands.Match match) {
+        c.messages.add(Message.user(text));
+        transcript.getChildren().add(bubble(Message.user(text)));
+        String action = match.tool;
+        String target = match.arg("target");
+        String reply;
+        if (picker == null || !"desktop".equals(picker.target())) {
+            reply = I18n.t("cmd.localTarget", "action", action);
+        } else if (App.desktopBridge == null || !App.desktopBridge.desktopPaired()) {
+            reply = I18n.t("cmd.noDesktop");
+        } else if (!confirmOnDesktop(action, target)) {
+            reply = I18n.t("cmd.notSent");
+        } else {
+            com.ryxo.ai.bridge.IntegrationBridge.ControlResult r =
+                    App.desktopBridge.sendToDesktop(action, target, true, com.ryxo.ai.bridge.ActionPermission.TYPED);
+            reply = r.ok
+                    ? I18n.t("cmd.desktopAccepted", "detail", r.detail == null || r.detail.isEmpty() ? action : r.detail)
+                    : I18n.t("cmd.desktopRefused", "reason", r.reason);
+        }
+        Message answer = Message.assistant(reply, "command");
+        c.messages.add(answer);
+        App.conversations.save(c);
+        transcript.getChildren().add(bubble(answer));
+        status.setText(reply);
+        refreshList();
+    }
+
+    /** The person's yes for this action and this target, asked before anything is sent. */
+    private boolean confirmOnDesktop(String action, String target) {
+        javafx.scene.control.Alert ask = new javafx.scene.control.Alert(
+                javafx.scene.control.Alert.AlertType.CONFIRMATION,
+                I18n.t("cmd.confirm", "action", action, "target", target),
+                javafx.scene.control.ButtonType.OK, javafx.scene.control.ButtonType.CANCEL);
+        ask.setHeaderText(null);
+        ask.setTitle(I18n.t("target.desktop"));
+        return ask.showAndWait().filter(b -> b == javafx.scene.control.ButtonType.OK).isPresent();
+    }
+
     private void sendMessage(String text) {
         final Conversation c = current;
         // A sentence the application can carry out itself is answered here, by the application, and never sent to
         // the model to be talked about. Anything unrecognised goes to the assistant untouched.
+        com.ryxo.ai.tools.Commands.Match toDesktop = com.ryxo.ai.tools.Commands.parseDesktop(text);
+        if (toDesktop != null) {
+            runDesktopCommand(c, text, toDesktop);
+            return;
+        }
         com.ryxo.ai.tools.Commands.Match match = com.ryxo.ai.tools.Commands.parse(text, PAGE_IDS);
         if (match != null && commands != null) {
             runCommand(c, text, match);
