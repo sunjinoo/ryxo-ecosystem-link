@@ -69,7 +69,7 @@ jobs:
           Copy-Item build/ryxo.jar $stage
           $cp = (Get-Content build/ci/classpath.txt -Raw).Trim().TrimEnd(';')
           foreach ($j in $cp.Split(';')) { if ($j) { Copy-Item $j $stage } }
-          jpackage --type app-image --name RYXO --input $stage --main-jar ryxo.jar --main-class com.dsx.ui.Main --java-options -Dprism.order=sw --dest build/dist-win
+          jpackage --type app-image --name RYXO --input $stage --main-jar ryxo.jar --main-class com.dsx.ui.Main --java-options '-Dprism.order=sw' --dest build/dist-win
           Get-ChildItem build/dist-win -Recurse -Filter '*.exe' | Select-Object FullName, Length | Format-Table | Out-String
 
       - name: Start the application and capture the screen
