@@ -56,7 +56,7 @@ public final class DesktopThemesDeep {
                             + "pass, so the desktop reads as forward motion rather than a picture of space.")
                     .build(),
 
-            DesktopThemeSpec.builder(278, "Neon Rain", "مطر النيون")
+            DesktopThemeSpec.builder(278, "Rainlit Alley", "زقاق المطر المضيء")
                     .category(DesktopThemeSpec.Category.CYBERPUNK)
                     .palette("#07030F", "#150A24", "#F0ABFC", "#38BDF8", "#F8F0FF")
                     .clock(DesktopThemeSpec.ClockStyle.PIXEL_DIGITAL, "HH:mm")

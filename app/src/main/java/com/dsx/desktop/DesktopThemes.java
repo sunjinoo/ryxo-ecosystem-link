@@ -3583,7 +3583,7 @@ public final class DesktopThemes {
                     Create an energetic solar-inspired desktop with luminous orange gradients and abstract solar flares. Use black, orange, and gold. Include system monitoring, a digital clock, and a performance-focused dock.
                     """)
                     .build(),
-            DesktopThemeSpec.builder(238, "Ancient Future", "المستقبل القديم")
+            DesktopThemeSpec.builder(238, "Ancient Future", "المستقبل الأثري")
                     .category(DesktopThemeSpec.Category.OTHER)
                     .palette("#14100A", "#221A10", "#C08A3E", "#3B82F6", "#F5EEDF")
                     .clock(DesktopThemeSpec.ClockStyle.TRADITIONAL_BOLD, "HH:mm")
