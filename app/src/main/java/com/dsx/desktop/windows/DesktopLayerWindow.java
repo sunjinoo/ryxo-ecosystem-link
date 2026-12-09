@@ -59,6 +59,25 @@ public final class DesktopLayerWindow {
         stage.setX(bounds.getMinX());
         stage.setY(bounds.getMinY());
         stage.show();
+        String shot = System.getProperty("dsx.captureLayer", "");
+        if (!shot.isBlank()) {
+            javafx.animation.PauseTransition wait = new javafx.animation.PauseTransition(javafx.util.Duration.seconds(8));
+            wait.setOnFinished(e -> {
+                try {
+                    javafx.scene.image.WritableImage img = scene.snapshot(null);
+                    int w = (int) img.getWidth();
+                    int h = (int) img.getHeight();
+                    java.awt.image.BufferedImage bi = new java.awt.image.BufferedImage(w, h, java.awt.image.BufferedImage.TYPE_INT_ARGB);
+                    javafx.scene.image.PixelReader pr = img.getPixelReader();
+                    for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) bi.setRGB(x, y, pr.getArgb(x, y));
+                    javax.imageio.ImageIO.write(bi, "png", new java.io.File(shot));
+                    Log.info("desktop layer: captured to " + shot);
+                } catch (Exception ex) {
+                    Log.error("desktop layer: capture failed", ex);
+                }
+            });
+            wait.play();
+        }
         if (!DesktopLayer.available()) {
             Log.warn("desktop layer: this build is not on Windows, so the layer runs as an ordinary window");
             return stage;
