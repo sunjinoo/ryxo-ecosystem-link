@@ -45,8 +45,10 @@ public final class LauncherScriptTest {
                         && vbs.contains("For i = 1 To WScript.Arguments.Count - 1"));
 
         // What the reporting half runs: the runtime in this folder, the main class, the bundled libraries.
+        // javaw.exe, not java.exe: a console-free runtime has nothing to hide, so the app's own window is shown
+        // instead of inheriting a hidden start. java.exe stays as the fallback where javaw is missing.
         check("it runs the runtime that travels with the app",
-                vbs.contains("runtime\\bin\\java.exe"));
+                vbs.contains("runtime\\bin\\javaw.exe") && vbs.contains("runtimeName = \"javaw.exe\""));
         check("it starts the app's own entry point from the bundled libraries",
                 vbs.contains("com.dsx.ui.Main") && vbs.contains("lib\\*"));
         // The failure this launcher shipped with: the command line went through cmd.exe, which parsed it a second
@@ -59,11 +61,22 @@ public final class LauncherScriptTest {
         String runs = code.toString().toLowerCase();
         check("nothing is handed to a shell",
                 !runs.contains("cmd.exe") && !runs.contains("cmd /c"));
-        check("the runtime is started directly and waited for",
-                vbs.contains("rc = shell.Run(command, 0, True)"));
+        check("the runtime is started directly, shown and waited for",
+                vbs.contains("rc = shell.Run(command, 1, True)"));
         check("the command line quotes the runtime, the class path and the main class exactly once",
-                vbs.contains("command = \"\"\"\" & here & \"runtime\\bin\\java.exe\"\" -Dfile.encoding=UTF-8"
-                        + " -cp \"\"\" & here & \"lib\\*\"\" com.dsx.ui.Main\" & appArgs"));
+                vbs.contains("command = \"\"\"\" & \"runtime\\bin\\\" & runtimeName & \"\"\" -Dfile.encoding=UTF-8"
+                        + " -cp \"\"lib\\*\"\" com.dsx.ui.Main\" & appArgs"));
+        // A folder named in a command line is converted to the console code page, so a folder with Arabic characters
+        // reached the runtime as question marks and nothing started. The folder is handed over as a property.
+        String builtCommand = "";
+        for (String line : vbs.split("\n")) {
+            if (line.trim().startsWith("command = ")) builtCommand = line.trim();
+        }
+        check("no folder name travels in the command line",
+                !builtCommand.isEmpty() && !builtCommand.contains("here")
+                        && vbs.contains("shell.CurrentDirectory = here"));
+        check("a folder name that did not survive the code page falls back to the script's own folder",
+                vbs.contains("fso.GetParentFolderName(fso.GetParentFolderName(WScript.ScriptFullName))"));
 
         // Reporting: on a non-zero exit, and only then.
         check("it waits for the exit code", vbs.contains("True)") && vbs.contains("rc = shell.Run"));
@@ -85,7 +98,7 @@ public final class LauncherScriptTest {
 
         // The failure this is most likely to meet: the runtime is not beside the launcher.
         check("a missing runtime is reported instead of starting nothing",
-                vbs.contains("If Not fso.FileExists(here & \"runtime\\bin\\java.exe\") Then"));
+                vbs.contains("If Not fso.FileExists(here & \"runtime\\bin\\\" & runtimeName) Then"));
         check("the missing-runtime box says what was expected",
                 vbs.contains("Expected: "));
 
