@@ -85,10 +85,22 @@ if [ "${RYXO_SKIP_ASSETS:-0}" != "1" ] && [ -d assets/wallpapers ]; then
       [ -f "$d$theme-$r.png" ] && cp "$d$theme-$r.png" "$work/ryxo/assets/wallpapers/$theme/"
     done
   done
-  # The theme renders ship only when this build has a page that shows them: the theme gallery reads renders/.
-  if [ -n "${RYXO_RENDERS:-}" ] && [ -d "$RYXO_RENDERS" ]; then
-    cp -r "$RYXO_RENDERS" "$work/ryxo/assets/renders"
+  # The theme renders ship in every edition: the Themes page shows a gallery of all three hundred themes and reads
+  # renders/theme-N.jpg from the package. A build without them shows "This build carries no theme renders" instead,
+  # which is a real surface with nothing in it, so the renders are part of the package, not an optional extra.
+  RENDERS="${RYXO_RENDERS:-$ROOT/assets/renders}"
+  if [ -d "$RENDERS" ]; then
+    mkdir -p "$work/ryxo/assets/renders"
+    cp "$RENDERS"/*.jpg "$work/ryxo/assets/renders/" 2>/dev/null || true
   fi
+  # Video wallpapers are the animated desktop, so the editions that carry them ship the clips inside the same file.
+  case "$EDITION" in
+    lite) ;;
+    *) if [ -d assets/video-wallpapers ]; then
+         mkdir -p "$work/ryxo/assets/video-wallpapers"
+         cp assets/video-wallpapers/*.mp4 "$work/ryxo/assets/video-wallpapers/" 2>/dev/null || true
+       fi ;;
+  esac
   echo "   assets: $(find "$work/ryxo/assets" -type f | wc -l) files, $(du -sb "$work/ryxo/assets" | cut -f1) bytes, resolutions: $RESOLUTIONS"
 fi
 

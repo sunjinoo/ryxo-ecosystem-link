@@ -664,6 +664,19 @@ public final class DsxApp extends Application {
                     writeRects(scene.getRoot(), rectPath.toString(), false);
                     scene.getRoot().snapshot(params, img);
                     writePng(img, png);
+                    // The theme gallery reads renders/theme-N.jpg, so a render set can be produced in one process
+                    // instead of one application start per theme.
+                    if (System.getProperty("dsx.sweepJpg") != null) {
+                        java.awt.image.BufferedImage bi = new java.awt.image.BufferedImage(
+                                (int) img.getWidth(), (int) img.getHeight(),
+                                java.awt.image.BufferedImage.TYPE_INT_RGB);
+                        PixelReader pr = img.getPixelReader();
+                        for (int y = 0; y < bi.getHeight(); y++)
+                            for (int x = 0; x < bi.getWidth(); x++) bi.setRGB(x, y, pr.getArgb(x, y));
+                        java.nio.file.Path jpg = Paths.get(sweepDir, "theme-" + spec.number + ".jpg");
+                        ImageIO.write(bi, "jpg", jpg.toFile());
+                        Files.deleteIfExists(png);
+                    }
                     System.out.println("SWEEP " + spec.number + " " + png.toAbsolutePath());
                 } catch (Exception ex) {
                     Log.error("sweep failed for theme " + spec.number, ex);
