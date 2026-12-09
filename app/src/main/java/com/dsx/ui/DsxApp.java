@@ -238,7 +238,7 @@ public final class DsxApp extends Application {
         Theme t = ctx.themeEngine.current();
         shell.refreshThemeChips(t);
 
-        stage.setTitle("Ryxo - Infinity Edition " + VERSION);
+        stage.setTitle("Ryxo - " + com.dsx.core.AppPaths.editionLabel() + " Edition " + VERSION);
         // the mark, at every size the window and the taskbar ask for
         for (int size : new int[]{16, 24, 32, 48, 64, 128, 256}) {
             java.io.InputStream in = DsxApp.class.getResourceAsStream("/branding/ryxo-" + size + ".png");
