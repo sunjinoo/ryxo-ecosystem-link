@@ -146,7 +146,7 @@ public final class SettingsPanel {
 
         javafx.scene.control.TextArea text = new javafx.scene.control.TextArea(
                 com.ryxo.ai.chat.Personalization.instructions);
-        text.setPromptText(I18n.t("settings.personal.hint"));
+        text.setPromptText(I18n.t("settings.personal.prompt"));
         text.setWrapText(true);
         text.setPrefRowCount(3);
         text.setMaxWidth(Double.MAX_VALUE);
@@ -175,7 +175,10 @@ public final class SettingsPanel {
 
         Label lengthLabel = new Label(I18n.t("settings.personal.length"));
         lengthLabel.getStyleClass().add("dim");
-        v.getChildren().addAll(use, text, Paragraph.of(I18n.t("settings.personal.hint"), "dim"), lengthLabel, length, save, saved);
+        v.getChildren().addAll(use, text,
+                Paragraph.of(I18n.t("settings.personal.hint"), "dim"),
+                Paragraph.of(I18n.t("settings.personal.hint2"), "dim"),
+                lengthLabel, length, save, saved);
         return v;
     }
 
