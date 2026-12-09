@@ -239,6 +239,15 @@ public final class Shell extends BorderPane {
         railScroll.setVbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
         railScroll.setPannable(true);
         railScroll.getStyleClass().add("nav-scroll");
+        // The rail takes focus itself, so a wheel or a key press reaches it even when nothing inside it holds focus.
+        // Windows never scrolled the rail: the only movement there would have come from the focus system bringing a
+        // selected button into view, and with no focus owner inside the pane that never happened.
+        railScroll.setFocusTraversable(true);
+        railScroll.addEventFilter(javafx.scene.input.MouseEvent.MOUSE_PRESSED, e -> {
+            javafx.scene.Scene sc = railScroll.getScene();
+            javafx.scene.Node owner = sc == null ? null : sc.getFocusOwner();
+            if (owner == null || !isInside(railScroll, owner)) railScroll.requestFocus();
+        });
         railScroll.setPrefWidth(228);
         railScroll.setMinWidth(228);
         railScroll.setMaxWidth(228);
@@ -248,6 +257,8 @@ public final class Shell extends BorderPane {
         // reporting itself vertically scrollable at 0 percent while three wheel notches over the rail moved nothing, so
         // the rail does not rely on the default wheel path: a notch moves a third of a viewport, and the event is
         // consumed so nothing behind the rail sees it too.
+        // A resize changes what is visible; the selected item stays visible after it, not only when it is chosen.
+        railScroll.viewportBoundsProperty().addListener((o, was, now) -> revealActive());
         railScroll.addEventFilter(javafx.scene.input.ScrollEvent.SCROLL, e -> {
             double dy = e.getDeltaY();
             // TEMPORARY DIAGNOSTIC (rev 26): every wheel event that reaches this pane, and what the pane did with it.
@@ -360,6 +371,73 @@ public final class Shell extends BorderPane {
     }
 
     /**
+     * Brings the selected item into view through the pane's own scroll position, every time the page changes and once
+     * the pane has a height. It does not rely on the focus system or on the default scroll-into-view path: on Windows
+     * the rail never moved and Settings sat below the bottom edge at every size the runner tried, while on Linux the
+     * only movement came from JavaFX scrolling a focused button into view.
+     */
+    public void revealActive() {
+        if (taskbarBottom) return;
+        ToggleButton target = null;
+        for (ToggleButton b : navButtons) {
+            if (currentViewId != null && currentViewId.equals(b.getUserData())) { target = b; break; }
+        }
+        if (target == null) return;
+        final ToggleButton b = target;
+        javafx.application.Platform.runLater(() -> {
+            try {
+                double view = railScroll.getViewportBounds().getHeight();
+                double content = rail.getLayoutBounds().getHeight();
+                double range = content - view;
+                if (range <= 1 || view <= 0) {
+                    Log.info("RAILREVEAL " + currentViewId + " nothing to scroll: viewport=" + Math.round(view)
+                            + " content=" + Math.round(content) + " range=" + Math.round(range));
+                    return;
+                }
+                double top = b.getBoundsInParent().getMinY();
+                double bottom = b.getBoundsInParent().getMaxY();
+                double margin = 12;
+                double offset = railScroll.getVvalue() * range;
+                double next = offset;
+                if (top - margin < offset) next = Math.max(0, top - margin);
+                else if (bottom + margin > offset + view) next = Math.min(range, bottom + margin - view);
+                if (Math.abs(next - offset) > 0.5) railScroll.setVvalue(next / range);
+                Log.info("RAILREVEAL " + currentViewId + " itemY=" + Math.round(top) + ".." + Math.round(bottom)
+                        + " offset " + Math.round(offset) + " -> " + Math.round(next)
+                        + " of " + Math.round(range) + " vvalue=" + fmt(railScroll.getVvalue()));
+            } catch (Throwable t) {
+                Log.warn("RAILREVEAL " + currentViewId + " failed: " + t);
+            }
+        });
+    }
+
+    /**
+     * The second way into the rail: a wheel event that reached this window while the pointer sat over the rail but was
+     * aimed at something else. The pane's own filter only sees events targeted inside it, and a window layer over the
+     * rail would take them instead. Same step as the filter, so the two paths cannot disagree.
+     */
+    public boolean railWheelFallback(double deltaY, double sceneX, double sceneY) {
+        if (taskbarBottom || deltaY == 0) return false;
+        javafx.geometry.Bounds b = railScroll.localToScene(railScroll.getBoundsInLocal());
+        if (!b.contains(sceneX, sceneY)) return false;
+        double view = railScroll.getViewportBounds().getHeight();
+        double range = rail.getLayoutBounds().getHeight() - view;
+        if (range <= 0) return false;
+        double before = railScroll.getVvalue();
+        double amount = Math.min(range, Math.max(40, view * 0.33));
+        double v = before + (deltaY < 0 ? amount : -amount) / range;
+        railScroll.setVvalue(Math.max(0, Math.min(1, v)));
+        Log.info("RAILWHEEL fallback: deltaY=" + deltaY + " at x=" + Math.round(sceneX) + " y=" + Math.round(sceneY)
+                + " range=" + Math.round(range) + " vvalue " + fmt(before) + " -> " + fmt(railScroll.getVvalue()));
+        return true;
+    }
+
+    private static boolean isInside(javafx.scene.Node ancestor, javafx.scene.Node n) {
+        for (javafx.scene.Node p = n; p != null; p = p.getParent()) if (p == ancestor) return true;
+        return false;
+    }
+
+    /**
      * TEMPORARY DIAGNOSTIC (rev 26). One line per fact the next Windows run needs: whether the items really are the
      * scroll pane's content, how tall that content is against the viewport, what the pane's scroll range is, and where
      * the last navigation button sits in the window. Called at startup, again after two seconds, and after each wheel.
@@ -384,7 +462,13 @@ public final class Shell extends BorderPane {
                     + " fitToWidth=" + railScroll.isFitToWidth() + " fitToHeight=" + railScroll.isFitToHeight()
                     + " leftOfShellIsPane=" + (getLeft() == railScroll)
                     + " lastNavItemY=" + (last == null ? -1 : Math.round(last.getMinY()) + ".." + Math.round(last.getMaxY()))
-                    + " sceneHeight=" + Math.round(getScene() == null ? -1 : getScene().getHeight()));
+                    + " sceneHeight=" + Math.round(getScene() == null ? -1 : getScene().getHeight())
+                    + " sceneWidth=" + Math.round(getScene() == null ? -1 : getScene().getWidth())
+                    + " railInScene=" + (rail.getScene() != null)
+                    + " railWidth=" + Math.round(rail.getWidth())
+                    + " paneWidth=" + Math.round(railScroll.getWidth())
+                    + " railVisible=" + rail.isVisible()
+                    + " paneScrollY=" + Math.round(railScroll.getViewportBounds().getMinY()));
         } catch (Throwable t) {
             Log.warn("RAILGEOM " + when + " failed: " + t);
         }
@@ -515,6 +599,7 @@ public final class Shell extends BorderPane {
             if (n instanceof ToggleButton && shown.equals(n.getUserData())) ((ToggleButton) n).setSelected(true);
         }
         currentViewId = shown;
+        revealActive();
         Label top = (Label) lookup("#topTitle");
         if (top != null) top.setText(I18n.tr("page." + shown + ".title"));
         Log.debug("view shown: " + shown);

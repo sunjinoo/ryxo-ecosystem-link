@@ -301,10 +301,16 @@ public final class DsxApp extends Application {
         // TEMPORARY DIAGNOSTIC (rev 26): whether a wheel event reaches this application's scene at all, what it was
         // aimed at, and whether anything consumed it before it left. If neither line appears for a wheel over the rail,
         // the event never got to this window and the cause is outside the layout.
-        scene.addEventFilter(javafx.scene.input.ScrollEvent.SCROLL, e -> Log.info("SCROLL into scene: target="
+        scene.addEventFilter(javafx.scene.input.ScrollEvent.SCROLL, e -> {
+            Log.info("SCROLL into scene: target="
                 + (e.getTarget() == null ? "null" : e.getTarget().getClass().getSimpleName())
                 + " deltaY=" + e.getDeltaY() + " x=" + Math.round(e.getSceneX()) + " y=" + Math.round(e.getSceneY())
-                + " appFocused=" + stage.isFocused() + " appShowing=" + stage.isShowing()));
+                + " appFocused=" + stage.isFocused() + " appShowing=" + stage.isShowing());
+            // A wheel aimed at anything else while the pointer sits over the rail still scrolls the rail.
+            if (e.getTarget() != null && !shell.railWheelFallback(e.getDeltaY(), e.getSceneX(), e.getSceneY())) {
+                // nothing to do: not over the rail, or nothing to scroll
+            }
+        });
         scene.addEventHandler(javafx.scene.input.ScrollEvent.SCROLL, e -> Log.info("SCROLL leaving scene: consumed="
                 + e.isConsumed() + " deltaY=" + e.getDeltaY()));
         ctx.themeEngine.register(scene);
@@ -361,7 +367,10 @@ public final class DsxApp extends Application {
         try {
             shell.dumpRail("startup");
             javafx.animation.PauseTransition settle = new javafx.animation.PauseTransition(javafx.util.Duration.seconds(2));
-            settle.setOnFinished(ev -> shell.dumpRail("settled"));
+            settle.setOnFinished(ev -> {
+                shell.revealActive();
+                shell.dumpRail("settled");
+            });
             settle.play();
         } catch (Throwable railDumpFailed) {
             Log.warn("RAILGEOM startup dump failed: " + railDumpFailed);
