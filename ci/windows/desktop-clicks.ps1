@@ -1,0 +1,313 @@
+# Proves what a real mouse does to the RYXO desktop layer on this Windows session, one click at a time: a click on a
+# dock item, a right-click on a desktop widget, a widget dragged with the left button, and the layer staying on the
+# desktop when the app's own window leaves it. Every check is a log line, a saved setting, a window handle or a
+# captured screen. A click that does nothing is reported as a click that did nothing.
+param(
+  [Parameter(Mandatory = $true)][string]$Edition,
+  [Parameter(Mandatory = $true)][string]$OutDir
+)
+$ErrorActionPreference = 'Continue'
+$env:JAVA_TOOL_OPTIONS = '-Dprism.order=sw -Ddsx.debug.mouse=true'
+$app = Join-Path $env:LOCALAPPDATA 'Ryxo'
+$data = Join-Path $env:APPDATA 'Ryxo'
+$log = Join-Path $data 'logs\ryxo.log'
+$settingsFile = Join-Path $data "settings-$Edition.json"
+New-Item -ItemType Directory -Force -Path $OutDir | Out-Null
+$checks = New-Object System.Collections.ArrayList
+function Add-Check($name, $state, $detail) {
+  [void]$checks.Add([ordered]@{ check = $name; state = $state; detail = $detail })
+  "{0,-11} {1}: {2}" -f $state, $name, $detail | Write-Host
+}
+
+Add-Type -TypeDefinition @'
+using System;
+using System.Text;
+using System.Collections.Generic;
+using System.Runtime.InteropServices;
+public class DX {
+  [DllImport("user32.dll", SetLastError=true, EntryPoint="FindWindowW", CharSet=CharSet.Unicode)] public static extern IntPtr FindWindowN(IntPtr c, IntPtr n);
+  [DllImport("user32.dll", SetLastError=true, EntryPoint="FindWindowW", CharSet=CharSet.Unicode)] public static extern IntPtr FindByTitle(IntPtr c, string n);
+  [DllImport("user32.dll", SetLastError=true, EntryPoint="GetWindowTextW", CharSet=CharSet.Unicode)] public static extern int GetWindowText(IntPtr h, StringBuilder s, int m);
+  [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr h);
+  [DllImport("user32.dll")] public static extern bool IsWindow(IntPtr h);
+  [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out RECT r);
+  [DllImport("user32.dll", CharSet=CharSet.Unicode)] public static extern int GetClassName(IntPtr h, StringBuilder s, int m);
+  [DllImport("user32.dll")] public static extern IntPtr GetParent(IntPtr h);
+  [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);
+  [DllImport("user32.dll")] public static extern bool EnumWindows(EnumProc f, IntPtr l);
+  [DllImport("user32.dll")] public static extern bool EnumChildWindows(IntPtr p, EnumProc f, IntPtr l);
+  [DllImport("user32.dll")] public static extern bool PostMessage(IntPtr h, int msg, IntPtr w, IntPtr l);
+  [DllImport("user32.dll")] public static extern IntPtr SendMessage(IntPtr h, int msg, IntPtr w, IntPtr l);
+  [DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y);
+  [DllImport("user32.dll")] public static extern bool GetCursorPos(out POINT p);
+  [DllImport("user32.dll")] public static extern void mouse_event(uint f, uint dx, uint dy, uint d, IntPtr e);
+  [DllImport("user32.dll")] public static extern IntPtr WindowFromPoint(POINT p);
+  [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h, int cmd);
+  [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
+  public delegate bool EnumProc(IntPtr h, IntPtr l);
+  [StructLayout(LayoutKind.Sequential)] public struct RECT { public int Left, Top, Right, Bottom; }
+  [StructLayout(LayoutKind.Sequential)] public struct POINT { public int X, Y; }
+  public static List<IntPtr> TopLevel() { var f = new List<IntPtr>(); EnumWindows((h,l)=>{f.Add(h);return true;}, IntPtr.Zero); return f; }
+  public static List<IntPtr> Children(IntPtr p) { var f = new List<IntPtr>(); EnumChildWindows(p, (h,l)=>{f.Add(h);return true;}, IntPtr.Zero); return f; }
+  public static string ClassOf(IntPtr h) { var s = new StringBuilder(256); GetClassName(h, s, 256); return s.ToString(); }
+  public static string TitleOf(IntPtr h) { var s = new StringBuilder(512); GetWindowText(h, s, 512); return s.ToString(); }
+  public static int PidOf(IntPtr h) { uint p; GetWindowThreadProcessId(h, out p); return (int)p; }
+  public static string Hex(IntPtr h) { return "0x" + h.ToInt64().ToString("x"); }
+  public static string RectOf(IntPtr h) { RECT r; if (!GetWindowRect(h, out r)) return "?"; return r.Left + "," + r.Top + "," + r.Right + "," + r.Bottom; }
+  public static string Under(int x, int y) { POINT p; p.X = x; p.Y = y; IntPtr h = WindowFromPoint(p); if (h == IntPtr.Zero) return "nothing"; return TitleOf(h) + " [" + ClassOf(h) + " " + Hex(h) + "]"; }
+  public static IntPtr P(int x, int y) { return (IntPtr)((y << 16) | (x & 0xFFFF)); }
+}
+'@
+
+function Log-Count($pattern) {
+  if (-not (Test-Path $log)) { return 0 }
+  return @(Select-String -Path $log -Pattern $pattern -SimpleMatch -ErrorAction SilentlyContinue).Count
+}
+function Log-Last($pattern) {
+  if (-not (Test-Path $log)) { return '' }
+  $hit = Select-String -Path $log -Pattern $pattern -SimpleMatch -ErrorAction SilentlyContinue | Select-Object -Last 1
+  if ($hit) { return $hit.Line.Trim() }
+  return ''
+}
+function Move-To($x, $y) {
+  [void][DX]::SetCursorPos([int]$x, [int]$y)
+  Start-Sleep -Milliseconds 45
+}
+function Click-At($x, $y, $button) {
+  Move-To $x $y
+  if ($button -eq 'right') {
+    [DX]::mouse_event(0x0008, 0, 0, 0, [IntPtr]::Zero)
+    Start-Sleep -Milliseconds 70
+    [DX]::mouse_event(0x0010, 0, 0, 0, [IntPtr]::Zero)
+  } else {
+    [DX]::mouse_event(0x0002, 0, 0, 0, [IntPtr]::Zero)
+    Start-Sleep -Milliseconds 70
+    [DX]::mouse_event(0x0004, 0, 0, 0, [IntPtr]::Zero)
+  }
+  Start-Sleep -Milliseconds 140
+}
+function Save-Screen($name) {
+  Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+  $b = [System.Windows.Forms.SystemInformation]::VirtualScreen
+  $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+  $g = [System.Drawing.Graphics]::FromImage($bmp)
+  try { $g.CopyFromScreen($b.Left, $b.Top, 0, 0, $bmp.Size) } catch { Write-Host "capture failed: $_" }
+  $p = Join-Path $OutDir $name
+  $bmp.Save($p, [System.Drawing.Imaging.ImageFormat]::Png)
+  $g.Dispose(); $bmp.Dispose()
+  Write-Host "captured $p"
+}
+function Find-MainWindow {
+  foreach ($h in @([DX]::TopLevel())) {
+    $t = [DX]::TitleOf($h)
+    if ($t -like 'Ryxo - *' -and [DX]::ClassOf($h) -notlike '*Glass*') { return $h }
+  }
+  return [IntPtr]::Zero
+}
+function Find-Surface($title) {
+  for ($i = 0; $i -lt 25; $i++) {
+    $h = [DX]::FindByTitle([IntPtr]::Zero, $title)
+    if ($h -ne [IntPtr]::Zero) { return $h }
+    Start-Sleep -Seconds 1
+  }
+  return [IntPtr]::Zero
+}
+function Start-Layer {
+  Start-Process -FilePath 'cmd.exe' -ArgumentList "/c `"$app\Ryxo.cmd`" --desktop-layer" -WorkingDirectory $app | Out-Null
+  $deadline = (Get-Date).AddSeconds(200)
+  while ((Get-Date) -lt $deadline) {
+    if (Log-Last 'desktop layer: attached to the desktop background layer (') { return $true }
+    Start-Sleep -Seconds 4
+  }
+  return $false
+}
+function Set-Setting($key, $value) {
+  try {
+    $json = Get-Content $settingsFile -Raw | ConvertFrom-Json
+    $json | Add-Member -NotePropertyName $key -NotePropertyValue $value -Force
+    $json | ConvertTo-Json -Depth 20 | Set-Content $settingsFile -Encoding utf8
+    return $true
+  } catch { Write-Host "could not set ${key}: $($_.Exception.Message)"; return $false }
+}
+
+# --- 0. the layer is up, and the three surfaces are real windows -----------------------------------------------
+$attachBefore = Log-Count 'desktop layer: attached to the desktop background layer ('
+$up = Start-Layer
+$attachLine = Log-Last 'desktop layer: attached to the desktop background layer ('
+if ($up -and (Log-Count 'desktop layer: attached to the desktop background layer (') -gt $attachBefore) {
+  Add-Check 'the layer is attached before the first click' 'PASS' $attachLine
+} else {
+  Add-Check 'the layer is attached before the first click' 'FAIL' "no new attach line in ryxo.log; last one was: $attachLine"
+}
+Start-Sleep -Seconds 8
+
+$layerWin = Find-Surface 'RYXO Desktop Layer'
+$dockWin = Find-Surface 'RYXO Desktop Dock'
+$widgetWin = Find-Surface 'RYXO Desktop Widgets'
+$foundSurfaces = @(@($layerWin, $dockWin, $widgetWin) | Where-Object { $_ -ne [IntPtr]::Zero }).Count
+Add-Check 'the layer, the dock and the widgets are three windows on this desktop' $(if ($foundSurfaces -eq 3) { 'PASS' } else { 'FAIL' }) ("layer=$(if ($layerWin -ne [IntPtr]::Zero) { [DX]::Hex($layerWin) + ' rect ' + [DX]::RectOf($layerWin) } else { 'absent' }); dock=$(if ($dockWin -ne [IntPtr]::Zero) { [DX]::Hex($dockWin) + ' rect ' + [DX]::RectOf($dockWin) } else { 'absent' }); widgets=$(if ($widgetWin -ne [IntPtr]::Zero) { [DX]::Hex($widgetWin) + ' rect ' + [DX]::RectOf($widgetWin) } else { 'absent' })")
+
+# --- 1. can a real click reach those surfaces where they are? --------------------------------------------------
+# A click goes to whatever window is under the cursor, so the first measurement is which window that is.
+$mainWin = Find-MainWindow
+"main window: $(if ($mainWin -ne [IntPtr]::Zero) { [DX]::TitleOf($mainWin) + ' ' + [DX]::Hex($mainWin) } else { 'not found' })"
+if ($mainWin -ne [IntPtr]::Zero) {
+  [void][DX]::ShowWindow($mainWin, 6)   # minimise: a real click has to land on the desktop, not on the app's window
+  Start-Sleep -Seconds 3
+}
+$probePoints = @(@(512, 300), @(300, 400), @(700, 500), @(512, 690))
+foreach ($pt in $probePoints) { "window under $($pt[0]),$($pt[1]): $([DX]::Under($pt[0], $pt[1]))" }
+$reachable = @($probePoints | Where-Object { [DX]::Under($_[0], $_[1]) -like '*RYXO Desktop Widgets*' -or [DX]::Under($_[0], $_[1]) -like '*RYXO Desktop Dock*' }).Count
+Add-Check 'a real click can reach the dock and widget surfaces where they are' $(if ($reachable -gt 0) { 'PASS' } else { 'FAIL' }) "of $($probePoints.Count) probe points, $reachable had a RYXO surface under the cursor. The window under the cursor is the one a real click goes to."
+if ($reachable -eq 0) {
+  # The product's own setting raises each surface above ordinary windows; without it the desktop's icon view is on
+  # top of them and no click can land. Record that, then measure the clicks in the state where they can land.
+  "raising the two surfaces with the product's own settings (desktop.dock.aboveWindows, desktop.widgets.aboveWindows)"
+  [void](Set-Setting 'desktop.dock.aboveWindows' $true)
+  [void](Set-Setting 'desktop.widgets.aboveWindows' $true)
+  Get-Process -Name java, javaw -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+  Start-Sleep -Seconds 6
+  $up2 = Start-Layer
+  Start-Sleep -Seconds 8
+  $layerWin = Find-Surface 'RYXO Desktop Layer'
+  $dockWin = Find-Surface 'RYXO Desktop Dock'
+  $widgetWin = Find-Surface 'RYXO Desktop Widgets'
+  $mainWin = Find-MainWindow
+  if ($mainWin -ne [IntPtr]::Zero) { [void][DX]::ShowWindow($mainWin, 6); Start-Sleep -Seconds 3 }
+  $reachable2 = @($probePoints | Where-Object { [DX]::Under($_[0], $_[1]) -like '*RYXO Desktop Widgets*' -or [DX]::Under($_[0], $_[1]) -like '*RYXO Desktop Dock*' }).Count
+  Add-Check 'with the surfaces above ordinary windows, a real click can reach them' $(if ($reachable2 -gt 0) { 'PASS' } else { 'FAIL' }) "of $($probePoints.Count) probe points, $reachable2 had a RYXO surface under the cursor after the switch. The window under the cursor is the one a real click goes to."
+  Save-Screen "$Edition-clicks-0-raised.png"
+}
+
+# --- 2. find a widget with a real left click, then prove the right-click menu ---------------------------------
+$widgetsBefore = Log-Count 'widget press '
+$hit = $null
+$tried = 0
+for ($y = 60; $y -le 600 -and -not $hit; $y += 40) {
+  for ($x = 60; $x -le 960 -and -not $hit; $x += 40) {
+    Click-At $x $y 'left'
+    $tried++
+    if ((Log-Count 'widget press ') -gt $widgetsBefore) { $hit = @($x, $y) }
+  }
+}
+if ($hit) {
+  $pressLine = Log-Last 'widget press '
+  Add-Check 'a real left click lands on a desktop widget' 'PASS' ("$pressLine (clicked $($hit[0]),$($hit[1]) after $tried points; window under the cursor: $([DX]::Under($hit[0], $hit[1])))")
+  $m = [regex]::Match($pressLine, 'widget press (\S+) button=(\S+) surface=(\S+)')
+  $widgetName = if ($m.Success) { $m.Groups[1].Value } else { '' }
+  Save-Screen "$Edition-clicks-1-widget-found.png"
+  # the widget's own menu, on a real right click
+  $menuBefore = Log-Count 'widget menu opened for '
+  Click-At $hit[0] $hit[1] 'right'
+  Start-Sleep -Seconds 2
+  $menuLine = Log-Last 'widget menu opened for '
+  if ((Log-Count 'widget menu opened for ') -gt $menuBefore) {
+    Add-Check 'a right-click on a desktop widget opens its menu' 'PASS' ("$menuLine (right-clicked $($hit[0]),$($hit[1]) on $widgetName)")
+  } else {
+    Add-Check 'a right-click on a desktop widget opens its menu' 'FAIL' "no 'widget menu opened for' line after a right click at $($hit[0]),$($hit[1]) on $widgetName"
+  }
+  Save-Screen "$Edition-clicks-2-widget-menu.png"
+  Click-At 20 640 'left'   # a click away from the widget closes the menu again
+  Start-Sleep -Seconds 1
+
+  # --- 3. drag the same widget with the left button --------------------------------------------------------
+  $dragX = $hit[0] + 110
+  $dragY = $hit[1] + 70
+  Move-To $hit[0] $hit[1]
+  [DX]::mouse_event(0x0002, 0, 0, 0, [IntPtr]::Zero)
+  for ($i = 1; $i -le 11; $i++) {
+    Move-To ($hit[0] + [int](110 * $i / 11)) ($hit[1] + [int](70 * $i / 11))
+    Start-Sleep -Milliseconds 60
+  }
+  [DX]::mouse_event(0x0004, 0, 0, 0, [IntPtr]::Zero)
+  Start-Sleep -Seconds 3
+  $offsetValue = ''
+  $offsetKey = ''
+  if (Test-Path $settingsFile) {
+    try {
+      $json = Get-Content $settingsFile -Raw | ConvertFrom-Json
+      foreach ($p in @($json.PSObject.Properties | Where-Object { $_.Name -like 'desktop.widget.*.offset' })) {
+        if ("$($p.Value)" -ne '' -and "$($p.Value)" -ne '0,0') { $offsetKey = $p.Name; $offsetValue = "$($p.Value)" }
+      }
+    } catch { "could not read ${settingsFile}: $($_.Exception.Message)" }
+  }
+  if ($offsetKey -ne '') {
+    Add-Check 'dragging a desktop widget with the left button moves it' 'PASS' ("dragged $widgetName from $($hit[0]),$($hit[1]) to $dragX,$dragY; the app saved ${offsetKey}=$offsetValue")
+  } else {
+    Add-Check 'dragging a desktop widget with the left button moves it' 'FAIL' "dragged $widgetName from $($hit[0]),$($hit[1]) to $dragX,$dragY; no desktop.widget.*.offset was saved in $settingsFile"
+  }
+  Save-Screen "$Edition-clicks-3-widget-dragged.png"
+} else {
+  Add-Check 'a real left click lands on a desktop widget' 'FAIL' ("$tried real left clicks across the desktop and not one reached a widget: no 'widget press' line appeared with mouse logging on. Window under the cursor at 512,300: $([DX]::Under(512, 300))")
+  Add-Check 'a right-click on a desktop widget opens its menu' 'UNVERIFIED' 'no widget answered a click, so there was no widget to right-click'
+  Add-Check 'dragging a desktop widget with the left button moves it' 'UNVERIFIED' 'no widget answered a click, so there was no widget to drag'
+}
+
+# --- 4. a click on a dock item ------------------------------------------------------------------------------
+$viewBefore = Log-Count 'view shown: '
+$dockHit = $null
+$dockTried = 0
+for ($y = 648; $y -le 714 -and -not $dockHit; $y += 12) {
+  for ($x = 150; $x -le 880 -and -not $dockHit; $x += 18) {
+    Click-At $x $y 'left'
+    $dockTried++
+    if ((Log-Count 'view shown: ') -gt $viewBefore) { $dockHit = @($x, $y) }
+  }
+}
+if ($dockHit) {
+  $viewLine = Log-Last 'view shown: '
+  $winNow = Find-MainWindow
+  $visible = if ($winNow -ne [IntPtr]::Zero) { [DX]::IsWindowVisible($winNow) } else { $false }
+  Add-Check 'a real click on a dock item reaches the dock' 'PASS' ("$viewLine (clicked $($dockHit[0]),$($dockHit[1]) after $dockTried points; window under the cursor: $([DX]::Under($dockHit[0], $dockHit[1])))")
+  Add-Check 'a click on a dock item opens its window' $(if ($visible -and $mainWin -ne [IntPtr]::Zero) { 'PASS' } else { 'FAIL' }) ("after the click the app's window $(if ($winNow -eq [IntPtr]::Zero) { 'does not exist' } else { ([DX]::TitleOf($winNow) + ' ' + [DX]::Hex($winNow) + ' visible=' + [DX]::IsWindowVisible($winNow) + ' rect=' + [DX]::RectOf($winNow)) }). The click switched the app to $(if ($viewLine) { $viewLine } else { 'no page' }); it did not bring the window up by itself.")
+  if ($winNow -ne [IntPtr]::Zero) {
+    [void][DX]::ShowWindow($winNow, 9)   # SW_RESTORE, so the capture shows the page the dock opened
+    Start-Sleep -Seconds 3
+    $winNow = Find-MainWindow
+    "after restoring: $(if ($winNow -ne [IntPtr]::Zero) { [DX]::TitleOf($winNow) + ' ' + [DX]::Hex($winNow) + ' rect=' + [DX]::RectOf($winNow) } else { 'window gone' })"
+  }
+  Save-Screen "$Edition-clicks-4-dock-page.png"
+} else {
+  Add-Check 'a real click on a dock item reaches the dock' 'FAIL' ("$dockTried real left clicks along the dock band and not one reached a dock item: no 'view shown:' line appeared. Window under the cursor at 512,690: $([DX]::Under(512, 690))")
+  Add-Check 'a click on a dock item opens its window' 'UNVERIFIED' 'no dock item answered a click, so there was no window to open'
+}
+
+# --- 5. the layer stays on the desktop when the app's window leaves it ----------------------------------------
+$winNow = Find-MainWindow
+if ($winNow -ne [IntPtr]::Zero) {
+  # (a) the window hidden, which is what close-to-tray does on a machine that has a notification area
+  [void][DX]::ShowWindow($winNow, 0)   # SW_HIDE
+  Start-Sleep -Seconds 5
+  $stillLayer = [DX]::FindByTitle([IntPtr]::Zero, 'RYXO Desktop Layer')
+  $stillDock = [DX]::FindByTitle([IntPtr]::Zero, 'RYXO Desktop Dock')
+  $parent = if ($stillLayer -ne [IntPtr]::Zero) { [DX]::GetParent($stillLayer) } else { [IntPtr]::Zero }
+  $parentClass = if ($parent -ne [IntPtr]::Zero) { [DX]::ClassOf($parent) } else { '' }
+  $winVisible = [DX]::IsWindowVisible($winNow)
+  Add-Check 'the layer stays attached with the app window off the desktop' $(if ($stillLayer -ne [IntPtr]::Zero -and [DX]::IsWindowVisible($stillLayer) -and -not $winVisible) { 'PASS' } else { 'FAIL' }) ("app window visible=$winVisible; layer=$(if ($stillLayer -ne [IntPtr]::Zero) { [DX]::Hex($stillLayer) + ' visible=' + [DX]::IsWindowVisible($stillLayer) + ' parent=' + [DX]::Hex($parent) + ' (' + $parentClass + ')' } else { 'gone' }); dock=$(if ($stillDock -ne [IntPtr]::Zero) { [DX]::Hex($stillDock) } else { 'gone' })")
+  Save-Screen "$Edition-clicks-5-window-hidden.png"
+  # (b) the window closed the way a user closes it
+  $beforeClose = Log-Count 'shutting down'
+  [void][DX]::PostMessage($winNow, 0x0010, [IntPtr]::Zero, [IntPtr]::Zero)   # WM_CLOSE
+  Start-Sleep -Seconds 10
+  $afterClose = Log-Count 'shutting down'
+  $layerAfter = [DX]::FindByTitle([IntPtr]::Zero, 'RYXO Desktop Layer')
+  $javaAfter = @(Get-Process -Name java, javaw -ErrorAction SilentlyContinue).Count
+  $trayLine = Log-Last 'tray unavailable'
+  Add-Check 'the layer stays attached after the app window is closed' $(if ($layerAfter -ne [IntPtr]::Zero) { 'PASS' } else { 'FAIL' }) ("closed the app window with WM_CLOSE; shutdown lines before=$beforeClose after=$afterClose; java processes left=$javaAfter; layer=$(if ($layerAfter -ne [IntPtr]::Zero) { [DX]::Hex($layerAfter) } else { 'gone' }). $(if ($afterClose -gt $beforeClose) { 'The close ended the app: ' + $(if ($trayLine) { $trayLine } else { 'no notification area, so close-to-tray cannot keep it running' }) } else { 'the app did not shut down' })")
+  Save-Screen "$Edition-clicks-6-window-closed.png"
+} else {
+  Add-Check 'the layer stays attached with the app window off the desktop' 'UNVERIFIED' 'the app window was not found, so there was nothing to take off the desktop'
+  Add-Check 'the layer stays attached after the app window is closed' 'UNVERIFIED' 'the app window was not found, so there was nothing to close'
+}
+
+Get-Process -Name java, javaw -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+if (Test-Path $log) { Copy-Item $log (Join-Path $OutDir "$Edition-clicks-ryxo.log") -Force }
+$result = [ordered]@{
+  edition = $Edition
+  ranAt = (Get-Date).ToString('s')
+  checks = $checks
+}
+$result | ConvertTo-Json -Depth 6 | Set-Content (Join-Path $OutDir "desktop-clicks-$Edition.json") -Encoding utf8
+$failed = @($checks | Where-Object { $_.state -eq 'FAIL' }).Count
+"--- $failed check(s) failed"
+if ($failed -gt 0) { exit 4 } else { exit 0 }
