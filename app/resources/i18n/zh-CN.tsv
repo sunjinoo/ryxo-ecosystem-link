@@ -811,3 +811,21 @@ Folder	文件夹
 
 Open RYXO	打开 RYXO
 Exit RYXO	退出 RYXO
+Ask RYXO AI	询问 RYXO AI
+Asking RYXO AI...	正在询问 RYXO AI…
+Assistant	助手
+Linked	已连接
+No session with RYXO AI.	没有与 RYXO AI 的会话。
+Not linked. Link this desktop to RYXO AI in the Integration Manager, and this page starts working.	未连接。在集成管理器中将此桌面连接到 RYXO AI，此页面即可使用。
+Nothing asked yet.	尚未提问。
+RYXO AI answered with a reason	RYXO AI 给出了原因
+RYXO AI answers over the link this desktop holds. The page exists only while the two are linked; nothing here runs on its own.	RYXO AI 通过此桌面持有的连接作答。只有在两者连接期间此页面才会出现；这里没有任何东西自行运行。
+Read it aloud	朗读
+The AI answered with nothing.	AI 没有返回任何内容。
+The AI app did not answer	AI 应用没有回应
+The AI's voice was written here	AI 的语音已写在这里
+The link	连接
+The reply did not match the request, so it was not shown	回复与请求不符，因此未显示
+Type a question first.	请先输入问题。
+Type a question for RYXO AI	输入要问 RYXO AI 的问题
+Ask	询问

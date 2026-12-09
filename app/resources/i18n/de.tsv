@@ -811,3 +811,21 @@ Folder	Ordner
 
 Open RYXO	RYXO öffnen
 Exit RYXO	RYXO beenden
+Ask RYXO AI	RYXO AI fragen
+Asking RYXO AI...	RYXO AI wird gefragt...
+Assistant	Assistent
+Linked	Verbunden
+No session with RYXO AI.	Keine Sitzung mit RYXO AI.
+Not linked. Link this desktop to RYXO AI in the Integration Manager, and this page starts working.	Nicht verbunden. Verbinde diesen Desktop im Integrationsmanager mit RYXO AI, dann funktioniert diese Seite.
+Nothing asked yet.	Noch nichts gefragt.
+RYXO AI answered with a reason	RYXO AI hat mit einer Begründung geantwortet
+RYXO AI answers over the link this desktop holds. The page exists only while the two are linked; nothing here runs on its own.	RYXO AI antwortet über die Verbindung, die dieser Desktop hält. Diese Seite gibt es nur, solange beide verbunden sind; hier läuft nichts von selbst.
+Read it aloud	Vorlesen
+The AI answered with nothing.	Die KI hat nichts geantwortet.
+The AI app did not answer	Die KI-App hat nicht geantwortet
+The AI's voice was written here	Die Stimme der KI wurde hier geschrieben
+The link	Die Verbindung
+The reply did not match the request, so it was not shown	Die Antwort passte nicht zur Anfrage und wurde nicht angezeigt
+Type a question first.	Erst eine Frage eingeben.
+Type a question for RYXO AI	Eine Frage an RYXO AI eingeben
+Ask	Fragen

@@ -230,7 +230,7 @@ Transport work that applies to all of them:
 ## AI engines (owner spec, 09:18)
 
 Three selectable engines by size, none baked into the main package:
-- normal, about 500 MB (the Qwen2.5-0.5B already in ai/llm/LlmManifest.java)
+- normal, 522 MB (522,186,592 bytes; the Qwen2.5-0.5B already in ai/llm/LlmManifest.java)
 - a second, roughly 1 GB or a little more
 - a third, very large, that covers everything
 

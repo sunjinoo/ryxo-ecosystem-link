@@ -7,7 +7,7 @@ here was measured locally and nothing here was chosen by guesswork.
 
 All three repositories are Apache-2.0, so redistribution by download is permitted.
 
-## Small engine, about 500 MB
+## Small engine, 522 MB (522,186,592 bytes)
 Repository: Qwen/Qwen2.5-0.5B-Instruct-GGUF
 File: qwen2.5-0.5b-instruct-q5_k_m.gguf
 Size: 522,186,592 bytes
