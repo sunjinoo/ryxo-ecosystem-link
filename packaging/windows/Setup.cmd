@@ -543,8 +543,8 @@ echo   %C_DIM%handoffs     : [%UNINST_GEN%]%C_OFF%
 echo   %C_DIM%Nothing was removed. This is a fault in the uninstaller, not in your installation.%C_OFF%
 call :log "FAILED: the uninstaller handed off to itself, [%~f0] to [%UNINST_COPY%], %UNINST_GEN% handoffs; nothing was removed"
 call :say_log
-endlocal
-exit /b 6
+set "BYE_RC=6"
+goto :bye
 
 
 :fail_no_copy
@@ -555,8 +555,8 @@ echo   %C_DIM%Nothing was removed. A batch file cannot delete the folder it is b
 echo   %C_DIM%run from a copy, and without one there is nothing safe to do.%C_OFF%
 call :log "FAILED step 0/4: could not copy this file to [%UNINST_COPY%]"
 call :say_log
-endlocal
-exit /b 6
+set "BYE_RC=6"
+goto :bye
 
 :cancelled
 echo.
@@ -582,13 +582,10 @@ if exist "%~2.old" rd /s /q "%~2.old"
 exit /b 0
 
 :stop_running
-rem Stop the copy that is running, by the process id it wrote itself. Never by image name: the package carries no
-rem Ryxo.exe, so a taskkill by name matches nothing. With no pid file, or a pid that is not a running Java process,
-rem nothing is killed and this returns.
+rem The uninstall path has already left the install folder, at its own top and again in the copy: a folder cannot be
+rem removed while any process has it as its current directory.
 set "RyxoPid="
 if exist "%APPDATA%\%APPNAME%\desktop-layer.pid" set /p RyxoPid=<"%APPDATA%\%APPNAME%\desktop-layer.pid"
-rem !RyxoPid!, not %RyxoPid%, because these are blocks and the value can be cleared inside one of them: a %VAR%
-rem read inside a block is expanded before the block runs, so the second test would use the pid the first rejected.
 if defined RyxoPid (
   echo !RyxoPid!| findstr /r /c:"^[0-9][0-9]*$" >nul
   if errorlevel 1 set "RyxoPid="
@@ -597,12 +594,34 @@ if defined RyxoPid (
   tasklist /fi "PID eq !RyxoPid!" /nh 2>nul | findstr /i "java.exe javaw.exe" >nul
   if errorlevel 1 set "RyxoPid="
 )
-if defined RyxoPid (
-  taskkill /f /pid !RyxoPid! >nul 2>&1
-  echo   %C_DIM%      stopped the running copy: process !RyxoPid!%C_OFF%
-) else (
-  echo   %C_DIM%      no running copy to stop%C_OFF%
-)
+if not defined RyxoPid goto :stop_running_none
+taskkill /f /pid !RyxoPid! >nul 2>&1
+rem Wait for the process to be gone rather than issuing the kill and moving on. A process that is still exiting keeps
+rem the files it has open, and the removal then runs against a folder that is still in use.
+set "STOP_WAIT=0"
+:stop_running_wait
+tasklist /fi "PID eq !RyxoPid!" /nh 2>nul | findstr /i "java.exe javaw.exe" >nul
+if errorlevel 1 goto :stop_running_gone
+set /a STOP_WAIT+=1
+if %STOP_WAIT% GEQ 10 goto :stop_running_slow
+ping -n 2 127.0.0.1 >nul
+goto :stop_running_wait
+:stop_running_gone
+echo   %C_DIM%      stopped the running copy: process !RyxoPid!, and it is gone%C_OFF%
+goto :stop_running_launcher
+:stop_running_slow
+echo   %C_WARN%      process !RyxoPid! was still there after ten seconds; going on with the removal%C_OFF%
+goto :stop_running_launcher
+:stop_running_none
+echo   %C_DIM%      no running copy to stop%C_OFF%
+:stop_running_launcher
+rem The launcher that started the app waits for it and keeps this folder as its own current directory, and when the app
+rem stops with an error it puts a box on the screen and waits for a person to dismiss it. Either one keeps the folder
+rem from being removed, and the box is what the last run left on the screen three minutes after the uninstall. It
+rem carries the app's own name and nothing else on the machine does, so it is closed here, before the removal runs. The
+rem title is the literal the launcher puts on that box, not %APPNAME%: the comparison then needs no case folding.
+ping -n 2 127.0.0.1 >nul
+taskkill /f /fi "WINDOWTITLE eq RYXO" >nul 2>&1
 exit /b 0
 
 :make_shortcut
@@ -701,6 +720,9 @@ rem
 rem start /wait, not call, and the exit on the same line. A call comes back into this file and cmd then wants its next
 rem line from a folder that no longer exists. A line is read before it runs, so with the whole handoff on one line
 rem nothing here is read again, and the exit code this process returns is the copy's own.
+rem Leave the folder before anything else: cmd starts in the folder this file was run from, and the folder being removed
+rem cannot be removed while any process has it as its current directory.
+cd /d "%TEMP%"
 set "UNINST_COPY=%APPDATA%\%APPNAME%\ryxo-uninstall.cmd"
 rem The number of times this file has handed off to its own copy. It starts at 0 here so that the count below is a
 rem number rather than an empty string, and it is carried into the copy through the environment.
@@ -740,6 +762,8 @@ start /b /wait "" "%UNINST_COPY%" /uninstall /quiet /from-copy & set "UNINST_RC=
 
 :uninstall_from_copy
 set "SELF_COPY=1"
+rem The copy is started from wherever the original was, so it leaves the folder as well before anything is removed.
+cd /d "%TEMP%"
 
 :uninstall_check
 call :log_start
@@ -767,8 +791,8 @@ reg delete "%UNINSTALL_KEY%" /f >nul 2>&1
 if defined INTERACTIVE goto :uninstall_none_menu
 call :log "      the end state is what was asked for: nothing of this app is left"
 call :say_log
-endlocal
-exit /b 0
+set "BYE_RC=0"
+goto :bye
 :uninstall_none_menu
 timeout /t 3 >nul
 call :banner
@@ -804,15 +828,37 @@ del /q "%USERPROFILE%\Desktop\%APPNAME%.lnk" 2>nul
 del /q "%START_MENU%" 2>nul
 echo   [4/4] removing %INSTALL_DIR%
 call :log "[4/4] removing [%INSTALL_DIR%]"
+rem Five attempts, a second apart. A folder held by a process that is only just exiting goes on the next attempt; a
+rem folder held for good is named at the end rather than reported as "some files could not be removed".
+set "RM_TRIES=0"
+:uninstall_4_retry
+taskkill /f /fi "WINDOWTITLE eq RYXO" >nul 2>&1
 rd /s /q "%INSTALL_DIR%" 2>nul
-if not exist "%INSTALL_DIR%" goto :uninstall_done
-echo   %C_ERR%step 4/4 failed: some files could not be removed.%C_OFF%
-echo   %C_DIM%Close %APPNAME% and run this again. Everything else was removed.%C_OFF%
-call :log "FAILED step 4/4: [%INSTALL_DIR%] is still there"
+if not exist "%INSTALL_DIR%\." goto :uninstall_done
+set /a RM_TRIES+=1
+if %RM_TRIES% GEQ 5 goto :uninstall_4_stuck
+echo   %C_DIM%      the folder is still there, trying again in a second (%RM_TRIES% of 5)%C_OFF%
+ping -n 2 127.0.0.1 >nul
+goto :uninstall_4_retry
+:uninstall_4_stuck
+echo   %C_ERR%step 4/4 failed: %INSTALL_DIR% could not be removed after five tries.%C_OFF%
+echo   %C_DIM%what is still in it:%C_OFF%
+dir /a /b "%INSTALL_DIR%" 2>nul
+echo   %C_DIM%processes still running:%C_OFF%
+tasklist /fi "IMAGENAME eq javaw.exe" /nh 2>nul
+tasklist /fi "IMAGENAME eq java.exe" /nh 2>nul
+tasklist /fi "IMAGENAME eq wscript.exe" /nh 2>nul
+tasklist /fi "IMAGENAME eq cmd.exe" /nh 2>nul
+echo   %C_DIM%this run is working in: [%CD%]%C_OFF%
+echo   %C_DIM%Close %APPNAME% and anything that started it, then run this again. Everything else was removed.%C_OFF%
+call :log "FAILED step 4/4: [%INSTALL_DIR%] is still there after five tries; the lines above name what is left"
 call :say_log
-if not defined INTERACTIVE goto :fail_end
+if not defined INTERACTIVE goto :uninstall_4_stuck_exit
 pause
-goto :menu
+:uninstall_4_stuck_exit
+set "BYE_RC=8"
+goto :bye
+
 
 :uninstall_done
 echo.
@@ -826,21 +872,18 @@ pause
 call :banner
 goto :menu
 
-:fail_end
-endlocal
-exit /b 8
-
 rem ===========================================================================
 :end_ok
 echo.
-if defined SELF_COPY goto :end_selfdelete
-endlocal
-exit /b 0
+set "BYE_RC=0"
+goto :bye
 
-rem The working copy removes itself, so a removal leaves nothing behind. (goto) with no label ends this batch context,
-rem which closes the file, and the del after it can then delete it; the exit code the caller sees is del's, which is 0
-rem when the file went. A copy that survives this - a locked file, an antivirus holding it - is swept by the next run.
-:end_selfdelete
-endlocal
-(goto) 2>nul & del /q "%~f0" >nul 2>&1
-exit /b 0
+rem Every end of this file goes through here, so the working copy deletes itself on the way out whatever happened: a
+rem failed uninstall must not leave litter behind either. The copy is this file, and a batch file cannot delete itself
+rem while cmd is reading it, so (goto) closes the batch context first and the del then runs. The exit code is the one
+rem set above, read before the context closes.
+:bye
+if defined SELF_COPY goto :bye_delete
+endlocal & exit /b %BYE_RC%
+:bye_delete
+(goto) 2>nul & del /q "%~f0" >nul 2>&1 & exit /b %BYE_RC%
