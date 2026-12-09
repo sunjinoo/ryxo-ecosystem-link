@@ -172,6 +172,17 @@ public final class DesktopLayer {
         // The second shell shape: Progman holds the icons itself and there is no background WorkerW to find. Drawing
         // into Progman puts the layer behind its child icon view, which is where a wallpaper belongs.
         if (coversScreen(pm)) {
+            // Progman on this shape paints the wallpaper itself, over every child it has, so a layer parented to
+            // Progman renders and is never seen: the runner measured exactly that, a scene with a background and a
+            // desktop showing the stock wallpaper. SHELLDLL_DefView is the window that paints it, and a child of
+            // DefView draws above that painting and below the icon list, which is where a wallpaper belongs.
+            HWND defView = User32.INSTANCE.FindWindowEx(pm, null, "SHELLDLL_DefView", null);
+            if (defView != null && coversScreen(defView)) {
+                Log.info("desktop layer: no screen-sized WorkerW in this session; painting into SHELLDLL_DefView "
+                        + hex(defView) + " inside Progman " + hex(pm) + " (" + width(defView) + "x"
+                        + height(defView) + "), above its wallpaper and below the icon list");
+                return handleOf(defView);
+            }
             Log.info("desktop layer: no screen-sized WorkerW in this session; Progman " + hex(pm) + " ("
                     + width(pm) + "x" + height(pm) + ") carries the desktop, drawing behind its icon view");
             return handleOf(pm);
@@ -279,7 +290,7 @@ public final class DesktopLayer {
         HWND parent = User32.INSTANCE.GetParent(new HWND(new Pointer(hwnd)));
         if (parent == null) return false;
         String cls = className(parent);
-        return cls.equals("WorkerW") || cls.equals("Progman");
+        return cls.equals("WorkerW") || cls.equals("Progman") || cls.equals("SHELLDLL_DefView");
     }
 
     private static final HWND HWND_BOTTOM = new HWND(new Pointer(1));

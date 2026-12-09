@@ -1426,6 +1426,10 @@ public final class DesktopExperience extends StackPane {
                     ? DesktopExperience.class.getResource(resource).toExternalForm() : null);
         wallpaperLuma = -1;
         if (uri != null) {
+            // Which background, and where it came from: the layer's own path had no line saying this, so a scene that
+            // painted the theme and a desktop that did not could not be told apart from the log.
+            com.dsx.core.Log.info("desktop layer: theme background " + spec.key() + " from "
+                    + (Files.isRegularFile(file) ? file.toString() : "inside the package"));
             // synchronous load: the pixels have to be readable to measure the wallpaper's brightness
             Image image = new Image(uri, 0, 0, true, true, false);
             wallpaperImage = image;

@@ -63,6 +63,17 @@ public final class DesktopLayerTest {
         failures += check("wallpaper fit on the themes page asks for the layer",
                 themes.contains("desktop.wallpaper.fit\", fit.getValue());\n                // the fit is a desktop setting"));
         failures += check("skin mode asks for the layer", count(skins, "refreshDesktopLayer()") >= 2);
+        // The shell that keeps its icons in Progman paints the wallpaper itself, over every child it has, so a layer
+        // parented to Progman renders and is never seen. The window that paints it is SHELLDLL_DefView, and a child of
+        // that draws above the painting and below the icon list.
+        String layer = read("app/src/main/java/com/dsx/desktop/windows/DesktopLayer.java");
+        failures += check("the layer asks the icon view for its own surface before falling back to Progman",
+                layer.contains("FindWindowEx(pm, null, \"SHELLDLL_DefView\", null)"));
+        failures += check("a layer inside the icon view counts as attached",
+                layer.contains("cls.equals(\"SHELLDLL_DefView\")"));
+        String experience = read("app/src/main/java/com/dsx/desktop/DesktopExperience.java");
+        failures += check("the path that paints the layer says which background it loaded",
+                experience.contains("theme background \" + spec.key()"));
 
         System.out.println(failures == 0 ? "DesktopLayerTest: all checks passed" : "DesktopLayerTest: " + failures + " FAILED");
         if (failures > 0) System.exit(1);
