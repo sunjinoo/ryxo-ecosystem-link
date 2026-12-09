@@ -384,7 +384,10 @@ public final class DsxApp extends Application {
             Log.info("close to tray is off in settings");
             return;
         }
-        boolean ok = tray.install("Ryxo - Infinity Edition", () -> Platform.runLater(() -> bringForward(stage)),
+        // The window's title names the edition this build is, and bringing it forward is the shared helper: it
+        // un-minimises as well as showing, which is what a tray click has to do.
+        boolean ok = tray.install("Ryxo - " + com.dsx.core.AppPaths.editionLabel() + " Edition",
+                () -> Platform.runLater(() -> bringForward(stage)),
                 () -> Platform.runLater(() -> {
             shutdown();
             Platform.exit();
