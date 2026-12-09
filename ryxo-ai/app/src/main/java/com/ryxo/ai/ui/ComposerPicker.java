@@ -36,6 +36,7 @@ public final class ComposerPicker extends HBox {
     private final Label searching = new Label();
     private final HBox captionBox = new HBox(6);
     private final Button icon = new Button();
+    private ContextMenu menu;
     private final Label targetLabel = new Label();
     private final Label dot2 = new Label("·");
     private String mode = "fast";
@@ -80,7 +81,7 @@ public final class ComposerPicker extends HBox {
                 ? javafx.geometry.NodeOrientation.RIGHT_TO_LEFT : javafx.geometry.NodeOrientation.LEFT_TO_RIGHT);
         dot.getStyleClass().add("dim");
         searching.getStyleClass().add("dim");
-        ContextMenu menu = new ContextMenu();
+        menu = new ContextMenu();
         ToggleGroup modes = new ToggleGroup();
         RadioMenuItem fast = new RadioMenuItem(I18n.t("composer.fast"));
         RadioMenuItem thinking = new RadioMenuItem(I18n.t("composer.thinking"));
@@ -108,6 +109,10 @@ public final class ComposerPicker extends HBox {
         desktop.setOnAction(e -> chooseTarget("desktop"));
         menu.getItems().addAll(fast, thinking, new SeparatorMenuItem(), search, new SeparatorMenuItem(),
                 local, desktop);
+        // A person clicks the words, not the little icon: the whole control opens the menu, so the target can be
+        // changed where it is written.
+        setOnMouseClicked(e -> openMenu());
+        icon.setOnAction(e -> openMenu());
         icon.setOnAction(e -> {
             // The menu shows what is true now, so the composer and Settings can never say different things.
             // The menu shows what is true now: the switch's real state, and the mode this message is set to.
@@ -154,6 +159,23 @@ public final class ComposerPicker extends HBox {
             say.accept(I18n.t("composer.searchNote"));
         }
         paint();
+    }
+
+    /** Opens the menu the way a click on the control does, with the state it really has. */
+    public void openMenu() {
+        if (menu == null) return;
+        for (javafx.scene.control.MenuItem item : menu.getItems()) {
+            if (item instanceof CheckMenuItem check && check.getText().equals(I18n.t("composer.search"))) {
+                check.setSelected(gate != null && gate.on());
+            }
+            if (item instanceof RadioMenuItem radio) {
+                if (radio.getText().equals(I18n.t("composer.fast"))) radio.setSelected(!"thinking".equals(mode));
+                if (radio.getText().equals(I18n.t("composer.thinking"))) radio.setSelected("thinking".equals(mode));
+                if (radio.getText().equals(I18n.t("target.local"))) radio.setSelected(!"desktop".equals(target));
+                if (radio.getText().equals(I18n.t("target.desktop"))) radio.setSelected("desktop".equals(target));
+            }
+        }
+        menu.show(icon, javafx.geometry.Side.TOP, 0, 0);
     }
 
     /** The icon itself, for a capture that has to open the menu the way a person would. */

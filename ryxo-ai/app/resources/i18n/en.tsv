@@ -579,3 +579,4 @@ cmd.notSent	Not sent.
 cmd.desktopAccepted	The Desktop did it: {detail}
 cmd.desktopRefused	The Desktop refused: {reason}
 search.summary.count	{n} results
+cmd.needsTarget	Name what {action} should act on, and nothing was sent.

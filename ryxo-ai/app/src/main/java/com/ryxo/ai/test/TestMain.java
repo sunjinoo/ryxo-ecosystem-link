@@ -1447,6 +1447,16 @@ public final class TestMain {
                 com.ryxo.ai.tools.Commands.parseDesktop("open the memory page") == null, "");
         check("a command with no target is left to the assistant, not sent with an empty one",
                 com.ryxo.ai.tools.Commands.parseDesktop("open app") == null, "");
+        check("a published action id typed on its own is a Desktop command, so it never goes to the model",
+                com.ryxo.ai.tools.Commands.parseDesktop("media-next") != null
+                        && "media-next".equals(com.ryxo.ai.tools.Commands.parseDesktop("media-next").tool)
+                        && com.ryxo.ai.tools.Commands.parseDesktop("media-next").arg("target").isEmpty(), "");
+        check("a published action id with its target names both",
+                "open-app".equals(com.ryxo.ai.tools.Commands.parseDesktop("open-app firefox").tool)
+                        && "firefox".equals(com.ryxo.ai.tools.Commands.parseDesktop("open-app firefox").arg("target")),
+                "");
+        check("a word that is not a published action is left to the assistant",
+                com.ryxo.ai.tools.Commands.parseDesktop("what is the weather") == null, "");
         check("a Desktop that has not paired is named, and nothing is sent",
                 !bare.desktopPaired()
                         && "desktop-not-paired".equals(bare.sendToDesktop("media-play", "spotify", true, "typed")

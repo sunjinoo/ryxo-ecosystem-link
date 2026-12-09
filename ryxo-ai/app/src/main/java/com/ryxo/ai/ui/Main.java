@@ -991,6 +991,8 @@ public final class Main extends Application {
             reply = I18n.t("cmd.localTarget", "action", action);
         } else if (App.desktopBridge == null || !App.desktopBridge.desktopPaired()) {
             reply = I18n.t("cmd.noDesktop");
+        } else if (target.isEmpty()) {
+            reply = I18n.t("cmd.needsTarget", "action", action);
         } else if (!confirmOnDesktop(action, target)) {
             reply = I18n.t("cmd.notSent");
         } else {

@@ -579,3 +579,4 @@ cmd.notSent	متبعتش.
 cmd.desktopAccepted	الديسكتوب نفّذ: {detail}
 cmd.desktopRefused	الديسكتوب رفض: {reason}
 search.summary.count	{n} نتيجة
+cmd.needsTarget	حدد {action} تشتغل على إيه، ومفيش حاجة اتبعتت.

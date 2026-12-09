@@ -116,6 +116,13 @@ public final class Commands {
                 }
             }
         }
+        // A published action id, alone or followed by its target, is the command itself: with the Desktop chosen as the
+        // target a person may type the action's own name, and it must reach the Desktop rather than the assistant.
+        String[] words = s.split(" ");
+        if (words.length > 0 && com.ryxo.ai.bridge.ActionPermission.published(words[0])) {
+            return match(words[0], words.length > 1 ? String.join(" ", java.util.Arrays.copyOfRange(words, 1,
+                    words.length)) : "");
+        }
         // Media: the player is named after "on" / "على", and without one there is nothing to send.
         String[][] media = {{"media-play", "play", "شغل"}, {"media-pause", "pause", "وقف"},
                 {"media-next", "next", "بعدين"}};
