@@ -104,15 +104,25 @@ if (-not $reference) {
 } else {
   Add-Check 'the layer photographs itself' 'PASS' $reference
   foreach ($c in $controls) {
-    Set-Setting $c.key $c.value
-    $shot = Capture-Layer ("effects-" + ($c.name -replace '[^A-Za-z0-9]+', '-'))
-    if (-not $shot) {
-      Add-Check ("desktop shows the change: " + $c.name) 'UNVERIFIED' "no capture for $($c.key)=$($c.value)"
+    # valueA is the state captured first, valueB the one it is compared with. A control that only carries a single
+    # value is compared with the reference instead, which is the state the app started in.
+    $a = if ($c.valueA) { $c.valueA } else { $c.value }
+    $b = if ($c.valueB) { $c.valueB } else { $c.value }
+    Set-Setting $c.key $a
+    $shotA = Capture-Layer ("effects-" + ($c.name -replace '[^A-Za-z0-9]+', '-') + "-A")
+    if (-not $shotA) {
+      Add-Check ("desktop shows the change: " + $c.name) 'UNVERIFIED' "no capture for $($c.key)=$a"
       continue
     }
-    $cmp = Compare-Shots $reference $shot
+    Set-Setting $c.key $b
+    $shot = Capture-Layer ("effects-" + ($c.name -replace '[^A-Za-z0-9]+', '-') + "-B")
+    if (-not $shot) {
+      Add-Check ("desktop shows the change: " + $c.name) 'UNVERIFIED' "no capture for $($c.key)=$b"
+      continue
+    }
+    $cmp = Compare-Shots $shotA $shot
     $state = if ($cmp.diff -lt 0) { 'UNVERIFIED' } elseif ($cmp.diff -ge $MinChangedPermille) { 'PASS' } else { 'FAIL' }
-    $detail = "key=$($c.key) value=$($c.value); $($cmp.note); $($cmp.diff)/1000 sampled pixels changed (threshold $MinChangedPermille)"
+    $detail = "key=$($c.key) $a -> $b; $($cmp.note); $($cmp.diff)/1000 sampled pixels changed (threshold $MinChangedPermille)"
     if ($c.expect) {
       $hits = Find-Colour $shot $c.expect
       $detail += "; pixels near $($c.expect): $hits"
