@@ -61,6 +61,32 @@ settings; the switch is off by default and turning it off closes the listener im
 | `scope` | no | `read` (default) or `control`. `control` is a request, not a grant. |
 | `nonce` | no | Echoed back so the Desktop can match the answer. |
 
+### The build record, field by field
+
+| Field | Required | Meaning |
+|---|---|---|
+| `product` | yes | `RYXO Desktop`. |
+| `edition` | yes | The edition of the build that is asking: `max` or `infinity`. |
+| `version` | yes | The build's version, `1.0.0`. |
+| `source_commit` | yes | The commit the jar was built from. |
+| `jar_sha256` | yes | SHA-256 of the shipped jar. |
+| `publicKey` | yes | Base64 of the **DER certificate** (X.509), not a bare SubjectPublicKeyInfo. The fingerprint that gets pinned is the SHA-256 of these bytes, so the pin and this field are the same object. |
+| `signature` | yes | Base64 of SHA256withRSA over the signed bytes below. |
+
+### The signed byte string, exactly
+
+The signature covers one line of UTF-8: the five fields, in this order, with no spaces anywhere and no trailing
+newline. Nothing else is signed; `publicKey` and `signature` travel beside it, never inside it. A literal example,
+with example values (this is the byte string, not a sketch of one):
+
+```
+{"product":"RYXO Desktop","edition":"infinity","version":"1.0.0","source_commit":"cd4e065","jar_sha256":"9e9af540d146c8225e1991d008dc0fa58fdd855e42d2ba0e0931095c81ba9359"}
+```
+
+A signer that adds a space, reorders the fields, sorts them, or appends a newline produces a record that will not
+verify, and the pair answers `signature-invalid`. The Desktop's signer builds this string with `printf` and signs
+those bytes with `openssl dgst -sha256 -sign`, which is what the shipped record was made with.
+
 ## 6. Answer (AI to Desktop)
 
 ```json
@@ -87,7 +113,11 @@ The AI app answers with the first rule that applies:
 4. Desktop edition is `lite` -> `off`, reason `desktop-has-no-integration`.
 5. The AI package carries no `desktop-bridge` -> `off`, reason `ai-has-no-bridge`. (No shipped edition is in this
    state today; the rule exists so a future one cannot slip through.)
-6. Both editions are `infinity` **and** the Desktop sent a `record` -> `full`, reason `both-infinity`.
+6. Both editions are `infinity`, the Desktop sent a `record`, **and** that record verifies against a key this AI
+   build pins -> `full`, reason `both-infinity`. A record that carries its own certificate proves nothing by itself:
+   any program can embed a certificate and sign with the matching key, so on its own it would let anything claim
+   Full. What makes a Desktop trusted is the fingerprint of that key being pinned inside the AI build. The pin is the
+   trust anchor; the record only says which build is asking.
 7. Both editions are `infinity` and the Desktop sent a record that does not hold up -> `assisted`, with the specific
    reason: `record-missing` when nothing was sent, `no-pinned-key` when this AI build pins no key at all,
    `fingerprint-not-pinned` when the record's key is not one this build pins, `signature-invalid` when the signature

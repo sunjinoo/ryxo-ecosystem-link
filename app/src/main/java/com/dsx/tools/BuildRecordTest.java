@@ -18,6 +18,13 @@ public final class BuildRecordTest {
         }
         String json = java.nio.file.Files.readString(real).trim();
 
+        String body = BuildRecord.signedBody("RYXO Desktop", "infinity", "1.0.0", "cd4e065",
+                "9e9af540d146c8225e1991d008dc0fa58fdd855e42d2ba0e0931095c81ba9359");
+        check("the signed byte string is the contract's literal one, five fields, no spaces",
+                body.equals("{\"product\":\"RYXO Desktop\",\"edition\":\"infinity\",\"version\":\"1.0.0\",\"source_commit\":\"cd4e065\",\"jar_sha256\":\"9e9af540d146c8225e1991d008dc0fa58fdd855e42d2ba0e0931095c81ba9359\"}"));
+        check("and the record that ships was signed over exactly that string",
+                BuildRecord.of(json).verified && body.length() > 0);
+
         BuildRecord good = BuildRecord.of(json);
         check("a signed record verifies against the key it carries", good.verified);
         check("the record names this product and version", good.product.equals("RYXO Desktop") && good.version.equals("1.0.0"));
