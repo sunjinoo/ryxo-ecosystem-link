@@ -32,8 +32,9 @@
    "requires": [
     "desktop.core"
    ],
-   "available": true,
-   "optional": false
+   "available": false,
+   "optional": false,
+   "availability_note": "No package has been cut for this build yet. The installers are cut from the commit, opened once on the platform they target, and their checksums published with them before this link goes live."
   },
   {
    "id": "desktop.installer.linux.max",
@@ -49,8 +50,9 @@
    "requires": [
     "desktop.core"
    ],
-   "available": true,
-   "optional": false
+   "available": false,
+   "optional": false,
+   "availability_note": "No package has been cut for this build yet. The installers are cut from the commit, opened once on the platform they target, and their checksums published with them before this link goes live."
   },
   {
    "id": "desktop.installer.linux.infinity",
@@ -66,8 +68,9 @@
    "requires": [
     "desktop.core"
    ],
-   "available": true,
-   "optional": false
+   "available": false,
+   "optional": false,
+   "availability_note": "No package has been cut for this build yet. The installers are cut from the commit, opened once on the platform they target, and their checksums published with them before this link goes live."
   },
   {
    "id": "desktop.installer.windows",
