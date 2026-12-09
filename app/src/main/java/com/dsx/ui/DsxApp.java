@@ -309,6 +309,13 @@ public final class DsxApp extends Application {
                 + " deltaY=" + e.getDeltaY() + " x=" + Math.round(e.getSceneX()) + " y=" + Math.round(e.getSceneY())
                 + " appFocused=" + stage.isFocused() + " appShowing=" + stage.isShowing()
                 + " path=" + path(e.getTarget()));
+            // The surfaces are logged again here, on the first wheel of the run, so the two readings sit at the same
+            // moment: if a desktop-layer window sits over the rail and takes the wheel, it is named in the same run.
+            if (!surfacesLoggedAtWheel && com.dsx.core.PlatformInfo.WINDOWS) {
+                surfacesLoggedAtWheel = true;
+                Log.info("SURFACES at the first wheel of this run");
+                logSurfaceStack(stage);
+            }
             // A wheel aimed at anything else while the pointer sits over the rail still scrolls the rail.
             if (e.getTarget() != null && !shell.railWheelFallback(e.getDeltaY(), e.getSceneX(), e.getSceneY())) {
                 // nothing to do: not over the rail, or nothing to scroll
@@ -609,6 +616,9 @@ public final class DsxApp extends Application {
      * TEMPORARY DIAGNOSTIC (rev 26). The chain from the node that received the wheel up to the root, so the line names
      * every container the event passed through instead of only its first target.
      */
+    /** Whether the surface stack has already been logged on the first wheel of this run. */
+    private boolean surfacesLoggedAtWheel;
+
     private static String path(javafx.event.EventTarget target) {
         if (!(target instanceof javafx.scene.Node)) return String.valueOf(target);
         StringBuilder sb = new StringBuilder();

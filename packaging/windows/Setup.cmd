@@ -1000,6 +1000,11 @@ endlocal & exit /b %BYE_RC%
 echo   %C_DIM%      the working copy removes itself in a moment%C_OFF%
 call :log "      the working copy removes itself from a detached command"
 start "" /b cmd /c "ping -n 3 127.0.0.1 >nul & del /q "%UNINST_COPY%" >nul 2>&1"
+rem The copy this removal was launched from is the other file that used to survive: %TEMP%\ryxo-uninstall-launcher.cmd.
+rem It is a full copy of this file, so a removal that left it behind left 51,903 bytes of the installer in the user's
+rem TEMP folder on every path the runner tried. It is deleted from outside too, and later than the working copy, because
+rem it is the process waiting for this one and it is still running while this line executes.
+if defined REEXEC_COPY start "" /b cmd /c "ping -n 6 127.0.0.1 >nul & del /q "%REEXEC_COPY%" >nul 2>&1"
 endlocal & exit /b %BYE_RC%
 
 rem ===========================================================================

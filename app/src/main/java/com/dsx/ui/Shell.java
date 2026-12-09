@@ -257,6 +257,31 @@ public final class Shell extends BorderPane {
         // reporting itself vertically scrollable at 0 percent while three wheel notches over the rail moved nothing, so
         // the rail does not rely on the default wheel path: a notch moves a third of a viewport, and the event is
         // consumed so nothing behind the rail sees it too.
+        // The keyboard scrolls the rail as well. The wheel never reached this pane on Windows, so a user whose selected
+        // item is below the fold could not reach Settings at all; a rail that answers the keyboard cannot strand anyone,
+        // and reaching the page by keyboard is part of the requirement rather than a way around the wheel.
+        railScroll.addEventFilter(javafx.scene.input.KeyEvent.KEY_PRESSED, e -> {
+            double view = railScroll.getViewportBounds().getHeight();
+            double range = rail.getLayoutBounds().getHeight() - view;
+            if (range <= 0) return;
+            double step = Math.max(40, view * 0.33);
+            Double move = switch (e.getCode()) {
+                case UP -> -step;
+                case DOWN -> step;
+                case PAGE_UP -> -view * 0.9;
+                case PAGE_DOWN -> view * 0.9;
+                case HOME -> -range;
+                case END -> range;
+                default -> null;
+            };
+            if (move == null) return;
+            double before = railScroll.getVvalue();
+            double v = before + move / range;
+            railScroll.setVvalue(Math.max(0, Math.min(1, v)));
+            Log.info("RAILKEY " + e.getCode() + " range=" + Math.round(range) + " vvalue " + fmt(before)
+                    + " -> " + fmt(railScroll.getVvalue()));
+            e.consume();
+        });
         // A resize changes what is visible; the selected item stays visible after it, not only when it is chosen.
         railScroll.viewportBoundsProperty().addListener((o, was, now) -> revealActive());
         railScroll.addEventFilter(javafx.scene.input.ScrollEvent.SCROLL, e -> {
