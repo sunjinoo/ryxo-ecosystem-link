@@ -246,6 +246,22 @@ jobs:
           "verify exit code: $LASTEXITCODE"
           if ($LASTEXITCODE -ne 0) { throw "the installed ${{ matrix.edition }} edition did not pass every check (exit $LASTEXITCODE)" }
 
+      - name: Dump what the application left in its data folder
+        if: always()
+        shell: pwsh
+        run: |
+          $data = Join-Path $env:APPDATA 'Ryxo'
+          if (Test-Path $data) {
+            Get-ChildItem $data -Recurse -File | Select-Object FullName, Length, LastWriteTime |
+              Format-Table -AutoSize | Out-String | Write-Host
+            $log = Join-Path $data 'logs\ryxo.log'
+            if (Test-Path $log) {
+              "--- last 150 lines of $log"
+              Get-Content $log -Tail 150 | Write-Host
+            } else { "no $log" }
+            Copy-Item (Join-Path $data 'logs') (Join-Path "$PWD/shots" 'appdata-logs') -Recurse -Force -ErrorAction SilentlyContinue
+          } else { "$data does not exist" }
+
       - name: Uninstall and check what was left
         if: always()
         shell: pwsh

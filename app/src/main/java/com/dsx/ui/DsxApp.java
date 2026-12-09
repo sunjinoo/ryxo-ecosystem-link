@@ -367,7 +367,7 @@ public final class DsxApp extends Application {
             Log.info("close to tray is off in settings");
             return;
         }
-        boolean ok = tray.install("Ryxo - Infinity Edition", () -> Platform.runLater(() -> {
+        boolean ok = tray.install("Ryxo - " + com.dsx.core.AppPaths.editionLabel() + " Edition", () -> Platform.runLater(() -> {
             stage.show();
             stage.toFront();
             stage.requestFocus();
