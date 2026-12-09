@@ -107,6 +107,31 @@ public final class DesktopExperience extends StackPane {
     private DeepWalls animatedWalls;
     private javafx.scene.media.MediaPlayer videoPlayer;
 
+    /**
+     * Which half of the desktop this instance draws. The real desktop needs two windows: the wallpaper and theme
+     * background behind the icons, which must never take a click, and the dock and widgets in front of the desktop,
+     * which must take one. A node cannot live in two windows, so each window carries its own instance and each
+     * instance draws only its half. The theme model and the renderer are the same for both.
+     */
+    public enum Surface { FULL, BACKGROUND_ONLY, OVERLAY_ONLY }
+
+    private Surface surface = Surface.FULL;
+
+    /** Sets which half this instance draws. Call it after the theme is set, so the visibility it applies sticks. */
+    public void setSurface(Surface s) {
+        this.surface = s == null ? Surface.FULL : s;
+        boolean bg = this.surface == Surface.BACKGROUND_ONLY;
+        boolean overlay = this.surface == Surface.OVERLAY_ONLY;
+        wallpaperLayer.setVisible(!overlay);
+        wallpaperLayer.setManaged(!overlay);
+        composition.setVisible(!bg);
+        composition.setManaged(!bg);
+        dock.setVisible(!bg);
+        dock.setManaged(!bg);
+    }
+
+    public Surface surface() { return surface; }
+
     public DesktopExperience(AppContext ctx, Shell shell) {
         this.media = ctx.media;
         this.ctx = ctx;
@@ -1138,7 +1163,7 @@ public final class DesktopExperience extends StackPane {
 
     private void applyWallpaper() {
         // A video wallpaper, when one is chosen, is the wallpaper: the layer holds the playing clip instead of a still.
-        String video = ctx.settings.getString("desktop.videoWallpaper", "");
+        String video = surface == Surface.OVERLAY_ONLY ? "" : ctx.settings.getString("desktop.videoWallpaper", "");
         if (!video.isBlank()) {
             java.nio.file.Path clip = com.dsx.core.BundleAssets.file(video);
             if (clip != null) {

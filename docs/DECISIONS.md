@@ -1,0 +1,18 @@
+# Decisions taken without the owner
+
+One line per decision, with the alternative rejected and why. Owner asleep from 07:20 on 9 December 2026 and every
+pending decision delegated to the coordinating agent. Newest last.
+
+1. Desktop layer paints into the empty WorkerW behind the icon host, never into the icon host itself. Rejected: painting into the WorkerW that carries SHELLDLL_DefView, which fights the icon list view for the same window. Why: the icons must stay Explorer's and stay clickable.
+
+2. Two surfaces for the real desktop: the theme background behind the icons and click-through, and the dock and widgets in their own window at desktop level. Rejected: one click-through window, which makes widgets unclickable; and one interactive window over the icons, which steals their clicks. Why: a window behind the icon host receives no clicks at all on Windows, so interactivity and background cannot be the same window.
+
+3. No injection into explorer.exe, no msstyles patching, no DWM hooking, whatever a competitor does. Rejected: StartAllBack, WindowBlinds and ExplorerPatcher style injection. Why: it breaks on Windows updates and is the behaviour Defender flags; the owner forbade bypassing Defender.
+
+4. The real taskbar is set to auto-hide while a RYXO taskbar is active and restored exactly when it is turned off. Rejected: covering it with our own bar. Why: the roadmap forbids covering or disabling the taskbar, and a documented setting we undo is the only route that leaves the shell untouched.
+
+5. Applying selected theme parts works on the theme that is running, not on a rebuild from the library. Rejected: rebuilding from the stored base theme. Why: a draft that has not been saved has no library entry, so a rebuild would refuse its own parts.
+
+6. The desktop wallpaper is read and recorded at attach and detach, never written. Rejected: saving and restoring it on disable. Why: RYXO never changes it, so restoring would undo a wallpaper change the user made on purpose.
+
+7. Cursor and sound packs are in-app: image cursors per role, short generated audio per event, applied and reverted through the same parts path as the other theme parts. Rejected: changing the system cursor scheme or sound scheme. Why: that writes the user's Windows settings, is hard to undo, and would need approval for every switch.

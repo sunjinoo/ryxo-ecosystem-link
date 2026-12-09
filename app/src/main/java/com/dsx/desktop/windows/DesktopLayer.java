@@ -199,6 +199,25 @@ public final class DesktopLayer {
         return cls.equals("WorkerW") || cls.equals("Progman");
     }
 
+    private static final HWND HWND_BOTTOM = new HWND(new Pointer(1));
+    private static final HWND HWND_TOPMOST = new HWND(new Pointer(-1));
+    private static final int SWP_NOSIZE = 0x0001;
+    private static final int SWP_NOMOVE = 0x0002;
+    private static final int SWP_NOACTIVATE = 0x0010;
+
+    /**
+     * Sets where the dock and widget surface sits in the window order. Desktop level is the bottom of the ordinary
+     * order: every other window covers it, and it still receives a click where it draws. topmost is the per-dock and
+     * per-widget option for anyone who wants it above other windows. Neither touches the shell or another program.
+     */
+    public static void setDesktopLevel(long hwnd, boolean topmost) {
+        if (!available() || hwnd == 0) return;
+        User32.INSTANCE.SetWindowPos(new HWND(new Pointer(hwnd)), topmost ? HWND_TOPMOST : HWND_BOTTOM,
+                0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
+        Log.info("desktop layer: surface 0x" + Long.toHexString(hwnd) + " placed "
+                + (topmost ? "above ordinary windows" : "at desktop level"));
+    }
+
     /**
      * Takes the window back out of the desktop layer and restores the styles it had, so closing or disabling RYXO
      * leaves the desktop exactly as it was. Nothing was written to the system, so there is nothing else to undo.

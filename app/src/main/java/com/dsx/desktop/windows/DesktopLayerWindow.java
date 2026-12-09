@@ -28,6 +28,9 @@ public final class DesktopLayerWindow {
 
     private static final String TITLE = "RYXO Desktop Layer";
 
+    /** The dock and widget surface is a second window, found by this title when its level is set on Windows. */
+    private static final String OVERLAY_TITLE = "RYXO Desktop Dock";
+
     private DesktopLayerWindow() {
     }
 
@@ -77,6 +80,39 @@ public final class DesktopLayerWindow {
         Screen.getScreens().addListener(screens);
         stage.addEventHandler(javafx.stage.WindowEvent.WINDOW_HIDDEN, ev -> Screen.getScreens().removeListener(screens));
         stage.show();
+
+        // The dock and the widgets cannot be clicked inside a click-through background, and on Windows that background
+        // also sits behind the icon host. They get their own window at desktop level: it takes a click only where the
+        // dock or a widget actually draws, and every other click falls through to the desktop. Same theme, same
+        // renderer, one instance per surface because a node cannot live in two windows.
+        Stage overlay = new Stage(StageStyle.TRANSPARENT);
+        overlay.setTitle(OVERLAY_TITLE);
+        DesktopExperience front = new DesktopExperience(ctx, shell);
+        front.setTheme(themeFor(ctx));
+        front.setSurface(DesktopExperience.Surface.OVERLAY_ONLY);
+        StackPane frontRoot = new StackPane(front);
+        frontRoot.setPickOnBounds(false);
+        front.setPickOnBounds(false);
+        Scene frontScene = new Scene(frontRoot, bounds.getWidth(), bounds.getHeight());
+        frontScene.setFill(javafx.scene.paint.Color.TRANSPARENT);
+        overlay.setScene(frontScene);
+        overlay.setX(bounds.getMinX());
+        overlay.setY(bounds.getMinY());
+        overlay.show();
+        // The background instance keeps only its half.
+        experience.setSurface(DesktopExperience.Surface.BACKGROUND_ONLY);
+        final boolean aboveWindows = ctx.settings.getBool("desktop.overlay.aboveWindows", false);
+        Log.info("desktop layer: dock and widgets drawn on their own surface, "
+                + (aboveWindows ? "set above ordinary windows" : "at desktop level, under ordinary windows"));
+        stage.addEventHandler(javafx.stage.WindowEvent.WINDOW_HIDDEN, ev -> overlay.close());
+        Screen.getScreens().addListener((javafx.collections.ListChangeListener<javafx.stage.Screen>) c -> {
+            javafx.geometry.Rectangle2D b = Screen.getPrimary().getVisualBounds();
+            overlay.setX(b.getMinX());
+            overlay.setY(b.getMinY());
+            overlay.setWidth(b.getWidth());
+            overlay.setHeight(b.getHeight());
+        });
+
         String shot = System.getProperty("dsx.captureLayer", "");
         if (!shot.isBlank()) {
             javafx.animation.PauseTransition wait = new javafx.animation.PauseTransition(javafx.util.Duration.seconds(8));
@@ -120,6 +156,16 @@ public final class DesktopLayerWindow {
                 DesktopLayer.Result r = DesktopLayer.attach(handle);
                 if (r.ok) Log.info("desktop layer: " + r.message + ", WorkerW 0x" + Long.toHexString(r.workerw));
                 else Log.error("desktop layer refused: " + r.message);
+                // The dock surface is an ordinary window, not part of the desktop background, so it is placed in the
+                // window order rather than attached: desktop level by default, above other windows when asked for.
+                if (DesktopLayer.available()) {
+                    HWND dockHwnd = User32.INSTANCE.FindWindow(null, OVERLAY_TITLE);
+                    if (dockHwnd != null) {
+                        DesktopLayer.setDesktopLevel(com.sun.jna.Pointer.nativeValue(dockHwnd.getPointer()), aboveWindows);
+                    } else {
+                        Log.warn("desktop layer: the dock surface window was not found, so its level was left alone");
+                    }
+                }
                 // Explorer restarting takes the layer with it; notice and put the layer back rather than vanishing.
                 javafx.animation.Timeline watch = new javafx.animation.Timeline(
                         new javafx.animation.KeyFrame(javafx.util.Duration.seconds(5), ev -> {
