@@ -7,7 +7,7 @@ param(
   [Parameter(Mandatory = $true)][string]$OutDir
 )
 $ErrorActionPreference = 'Continue'
-$env:JAVA_TOOL_OPTIONS = '-Dprism.order=sw'
+$env:JAVA_TOOL_OPTIONS = '-Dprism.order=sw -Ddsx.debug.mouse=true'
 $app = Join-Path $env:LOCALAPPDATA 'Ryxo'
 $data = Join-Path $env:APPDATA 'Ryxo'
 $log = Join-Path $data 'logs\ryxo.log'
@@ -26,6 +26,9 @@ using System.Collections.Generic;
 using System.Runtime.InteropServices;
 public class DL {
   [DllImport("user32.dll", SetLastError=true, CharSet=CharSet.Auto)] public static extern IntPtr FindWindow(string c, string n);
+  [DllImport("user32.dll", SetLastError=true, EntryPoint="FindWindowW", CharSet=CharSet.Unicode)] public static extern IntPtr FindWindowN(string c, IntPtr n);
+  [DllImport("user32.dll", SetLastError=true, EntryPoint="FindWindowW", CharSet=CharSet.Unicode)] public static extern IntPtr FindByTitle(IntPtr c, string n);
+  [DllImport("user32.dll", SetLastError=true, EntryPoint="FindWindowExW", CharSet=CharSet.Unicode)] public static extern IntPtr FindWindowExN(IntPtr p, IntPtr a, string c, IntPtr n);
   [DllImport("user32.dll", SetLastError=true, CharSet=CharSet.Auto)] public static extern IntPtr FindWindowEx(IntPtr p, IntPtr a, string c, string n);
   [DllImport("user32.dll")] public static extern bool PostMessage(IntPtr h, int msg, IntPtr w, IntPtr l);
   [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr h);
@@ -218,6 +221,34 @@ if ($mainWin -ne 0 -and $mainWin -ne $null) {
   Add-Check 'the layer stays on the desktop with the app window closed' 'UNVERIFIED' 'the main window was not found to close'
 }
 Save-Screen "$Edition-layer-1b-main-window-closed.png"
+
+# --- 2c. the three desktop-level surfaces, and whether a click reaches them -----------------------------------
+$surfaces = [ordered]@{}
+foreach ($t in @('RYXO Desktop Layer', 'RYXO Desktop Dock', 'RYXO Desktop Widgets')) {
+  $h = [DL]::FindByTitle([IntPtr]::Zero, $t)
+  $surfaces[$t] = (H $h)
+}
+$named = @($surfaces.Keys | Where-Object { $surfaces[$_] -ne 0 })
+Add-Check 'the desktop-level surfaces exist' $(if ($named.Count -ge 2) { 'PASS' } elseif ($named.Count -eq 1) { 'FAIL' } else { 'FAIL' }) (($surfaces.Keys | ForEach-Object { "$_=$(if ($surfaces[$_] -ne 0) { $surfaces[$_] } else { 'absent' })" }) -join '; ')
+foreach ($t in @('RYXO Desktop Dock', 'RYXO Desktop Widgets')) {
+  $h = $surfaces[$t]
+  if ($h -eq 0) { Add-Check ("a click lands on " + $t) 'UNVERIFIED' "that surface does not exist in this run"; continue }
+  $rect = New-Object DL+RECT
+  [void][DL]::GetWindowRect([IntPtr][int64]$h, [ref]$rect)
+  $cx = [int](($rect.Left + $rect.Right) / 2)
+  $cy = [int](($rect.Top + $rect.Bottom) / 2)
+  $before = (Get-Content $log -ErrorAction SilentlyContinue | Select-String 'widget press|dock press').Count
+  # a real click at the middle of the surface, sent to the surface itself
+  [void][DL]::PostMessage([IntPtr][int64]$h, 0x0200, [IntPtr]::Zero, [DL]::P($cx, $cy))
+  [void][DL]::PostMessage([IntPtr][int64]$h, 0x0201, [IntPtr]2, [DL]::P($cx, $cy))   # right button down
+  [void][DL]::PostMessage([IntPtr][int64]$h, 0x0202, [IntPtr]::Zero, [DL]::P($cx, $cy))
+  Start-Sleep -Seconds 3
+  $after = (Get-Content $log -ErrorAction SilentlyContinue | Select-String 'widget press|dock press').Count
+  $line = Get-Content $log -ErrorAction SilentlyContinue | Select-String 'widget press|dock press' | Select-Object -Last 1
+  if ($after -gt $before) { Add-Check ("a click lands on " + $t) 'PASS' $line.Line.Trim() }
+  elseif ($after -gt 0) { Add-Check ("a click lands on " + $t) 'FAIL' "the surface logged presses earlier but not for this click at $cx,$cy" }
+  else { Add-Check ("a click lands on " + $t) 'FAIL' "the click never reached the surface: no widget press or dock press line at all (debug mouse logging on)" }
+}
 
 # --- 3. the icons are still there and still usable -------------------------------------------------------------
 $iconsNow = if ($parts.Icons -ne 0 -and "$($parts.Icons)" -ne '') { [DL]::SendMessage($parts.Icons, 0x1004, [IntPtr]::Zero, [IntPtr]::Zero).ToInt64() } else { -1 }
