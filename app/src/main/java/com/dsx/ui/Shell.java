@@ -250,14 +250,21 @@ public final class Shell extends BorderPane {
         // consumed so nothing behind the rail sees it too.
         railScroll.addEventFilter(javafx.scene.input.ScrollEvent.SCROLL, e -> {
             double dy = e.getDeltaY();
-            if (dy == 0) return;
+            // TEMPORARY DIAGNOSTIC (rev 26): every wheel event that reaches this pane, and what the pane did with it.
+            double before = railScroll.getVvalue();
             double content = rail.getLayoutBounds().getHeight();
             double view = railScroll.getViewportBounds().getHeight();
             double range = content - view;
-            if (range <= 0) return;
-            double amount = Math.min(range, Math.max(40, view * 0.33));
-            double v = railScroll.getVvalue() + (dy < 0 ? amount : -amount) / range;
-            railScroll.setVvalue(Math.max(0, Math.min(1, v)));
+            Log.info("RAILWHEEL filter ran: deltaY=" + dy + " target="
+                    + (e.getTarget() == null ? "null" : e.getTarget().getClass().getSimpleName())
+                    + " content=" + Math.round(content) + " viewport=" + Math.round(view)
+                    + " range=" + Math.round(range) + " vvalue " + fmt(before) + " vmax=" + fmt(railScroll.getVmax()));
+            if (dy != 0 && range > 0) {
+                double amount = Math.min(range, Math.max(40, view * 0.33));
+                double v = before + (dy < 0 ? amount : -amount) / range;
+                railScroll.setVvalue(Math.max(0, Math.min(1, v)));
+            }
+            Log.info("RAILWHEEL after: vvalue " + fmt(before) + " -> " + fmt(railScroll.getVvalue()));
             e.consume();
         });
         return railScroll;
@@ -350,6 +357,41 @@ public final class Shell extends BorderPane {
         sectionLabels.add(l);
         l.getStyleClass().add("nav-section");
         rail.getChildren().add(l);
+    }
+
+    /**
+     * TEMPORARY DIAGNOSTIC (rev 26). One line per fact the next Windows run needs: whether the items really are the
+     * scroll pane's content, how tall that content is against the viewport, what the pane's scroll range is, and where
+     * the last navigation button sits in the window. Called at startup, again after two seconds, and after each wheel.
+     */
+    public void dumpRail(String when) {
+        try {
+            javafx.scene.Node content = railScroll.getContent();
+            javafx.geometry.Bounds view = railScroll.getViewportBounds();
+            javafx.geometry.Bounds last = null;
+            if (!navButtons.isEmpty()) {
+                javafx.scene.control.ToggleButton b = navButtons.get(navButtons.size() - 1);
+                last = b.localToScene(b.getLayoutBounds());
+            }
+            Log.info("RAILGEOM " + when
+                    + " contentClass=" + (content == null ? "null" : content.getClass().getSimpleName())
+                    + " contentChildren=" + (content instanceof javafx.scene.Parent p ? p.getChildrenUnmodifiable().size() : -1)
+                    + " railChildren=" + rail.getChildren().size()
+                    + " navButtons=" + navButtons.size()
+                    + " contentHeight=" + (content == null ? -1 : Math.round(content.getLayoutBounds().getHeight()))
+                    + " viewportHeight=" + Math.round(view.getHeight())
+                    + " vvalue=" + fmt(railScroll.getVvalue()) + " vmax=" + fmt(railScroll.getVmax())
+                    + " fitToWidth=" + railScroll.isFitToWidth() + " fitToHeight=" + railScroll.isFitToHeight()
+                    + " leftOfShellIsPane=" + (getLeft() == railScroll)
+                    + " lastNavItemY=" + (last == null ? -1 : Math.round(last.getMinY()) + ".." + Math.round(last.getMaxY()))
+                    + " sceneHeight=" + Math.round(getScene() == null ? -1 : getScene().getHeight()));
+        } catch (Throwable t) {
+            Log.warn("RAILGEOM " + when + " failed: " + t);
+        }
+    }
+
+    private static String fmt(double d) {
+        return String.format(java.util.Locale.ROOT, "%.3f", d);
     }
 
     private void navItem(String id, String glyph, String key) {

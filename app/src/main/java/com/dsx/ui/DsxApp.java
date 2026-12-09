@@ -298,6 +298,15 @@ public final class DsxApp extends Application {
             rootNode = exp;
         }
         Scene scene = new Scene(rootNode, windowWidth, windowHeight);
+        // TEMPORARY DIAGNOSTIC (rev 26): whether a wheel event reaches this application's scene at all, what it was
+        // aimed at, and whether anything consumed it before it left. If neither line appears for a wheel over the rail,
+        // the event never got to this window and the cause is outside the layout.
+        scene.addEventFilter(javafx.scene.input.ScrollEvent.SCROLL, e -> Log.info("SCROLL into scene: target="
+                + (e.getTarget() == null ? "null" : e.getTarget().getClass().getSimpleName())
+                + " deltaY=" + e.getDeltaY() + " x=" + Math.round(e.getSceneX()) + " y=" + Math.round(e.getSceneY())
+                + " appFocused=" + stage.isFocused() + " appShowing=" + stage.isShowing()));
+        scene.addEventHandler(javafx.scene.input.ScrollEvent.SCROLL, e -> Log.info("SCROLL leaving scene: consumed="
+                + e.isConsumed() + " deltaY=" + e.getDeltaY()));
         ctx.themeEngine.register(scene);
         ctx.appSkins.register(scene);
         Theme t = ctx.themeEngine.current();
@@ -348,7 +357,23 @@ public final class DsxApp extends Application {
         javafx.application.Platform.setImplicitExit(false);
         stage.setOnCloseRequest(e -> handleCloseRequest(e, stage));
         stage.show();
+        // TEMPORARY DIAGNOSTIC (rev 26): the rail as laid out at the first frame and again once it has settled.
+        try {
+            shell.dumpRail("startup");
+            javafx.animation.PauseTransition settle = new javafx.animation.PauseTransition(javafx.util.Duration.seconds(2));
+            settle.setOnFinished(ev -> shell.dumpRail("settled"));
+            settle.play();
+        } catch (Throwable railDumpFailed) {
+            Log.warn("RAILGEOM startup dump failed: " + railDumpFailed);
+        }
         wireTray(stage, scene);
+        // TEMPORARY DIAGNOSTIC (rev 26): which windows exist over the app window, where they are, and whether they take
+        // the mouse. The dock surface was measured at desktop 0,640 1024x80, which overlaps a 1024x720 window.
+        if (com.dsx.core.PlatformInfo.WINDOWS) {
+            javafx.animation.PauseTransition surfaces = new javafx.animation.PauseTransition(javafx.util.Duration.seconds(3));
+            surfaces.setOnFinished(ev -> logSurfaceStack(stage));
+            surfaces.play();
+        }
 
         // A second launch asks this one to come forward rather than opening its own window.
         final long[] focusSeen = {SingleInstance.focusRequestedAt()};
@@ -564,6 +589,39 @@ public final class DsxApp extends Application {
         // ended holding the wallpaper was settled there too.
     }
 
+
+    /**
+     * TEMPORARY DIAGNOSTIC (rev 26): every top-level window of this process with its rectangle and the extended styles
+     * that decide whether it is hit-testable, plus the app window's own handle, so a surface sitting over the rail can be
+     * named instead of guessed at.
+     */
+    private static void logSurfaceStack(Stage stage) {
+        try {
+            com.sun.jna.platform.win32.User32 u = com.sun.jna.platform.win32.User32.INSTANCE;
+            com.sun.jna.platform.win32.WinDef.HWND app = u.FindWindow(null, stage.getTitle());
+            Log.info("SURFACES app=\"" + stage.getTitle() + "\" handle=" + (app == null ? "not found" : hex(app))
+                    + " x=" + Math.round(stage.getX()) + " y=" + Math.round(stage.getY())
+                    + " w=" + Math.round(stage.getWidth()) + " h=" + Math.round(stage.getHeight()));
+            for (String title : new String[]{"RYXO Desktop Dock", "RYXO Desktop Widgets", "RYXO Desktop Layer"}) {
+                com.sun.jna.platform.win32.WinDef.HWND h = u.FindWindow(null, title);
+                if (h == null) { Log.info("SURFACES \"" + title + "\" not found"); continue; }
+                com.sun.jna.platform.win32.WinDef.RECT r = new com.sun.jna.platform.win32.WinDef.RECT();
+                u.GetWindowRect(h, r);
+                int ex = u.GetWindowLong(h, com.sun.jna.platform.win32.WinUser.GWL_EXSTYLE);
+                Log.info("SURFACES \"" + title + "\" handle=" + hex(h) + " rect=" + r.left + "," + r.top + " "
+                        + (r.right - r.left) + "x" + (r.bottom - r.top)
+                        + " exStyle=0x" + Integer.toHexString(ex)
+                        + " clickThrough=" + ((ex & 0x20) != 0) + " layered=" + ((ex & 0x80000) != 0)
+                        + " visible=" + u.IsWindowVisible(h));
+            }
+        } catch (Throwable t) {
+            Log.warn("SURFACES dump failed: " + t);
+        }
+    }
+
+    private static String hex(com.sun.jna.platform.win32.WinDef.HWND h) {
+        return "0x" + Long.toHexString(com.sun.jna.Pointer.nativeValue(h.getPointer()));
+    }
 
     private void dumpLabels(javafx.scene.Node n, int depth) {
         if (n instanceof javafx.scene.control.Label l && l.getText() != null && !l.getText().isEmpty()
