@@ -93,6 +93,11 @@ public final class AiLink {
 
     /** The pair request as exactly one line of JSON. A blank record is left out rather than sent as an empty object. */
     public static String pairRequest(String edition, String recordJson, String scope, String nonce) {
+        return pairRequest(edition, recordJson, scope, nonce, -1);
+    }
+
+    /** The pair line, carrying listen_port when this desktop is listening for the AI's own commands. */
+    public static String pairRequest(String edition, String recordJson, String scope, String nonce, int listenPort) {
         StringBuilder b = new StringBuilder(160);
         b.append("{\"v\":1");
         b.append(",\"kind\":\"pair\"");
@@ -101,11 +106,12 @@ public final class AiLink {
         if (recordJson != null && !recordJson.isBlank()) b.append(",\"record\":").append(oneLine(recordJson));
         if (scope != null && !scope.isBlank()) b.append(",\"scope\":").append(quote(scope));
         if (nonce != null && !nonce.isBlank()) b.append(",\"nonce\":").append(quote(nonce));
+        if (listenPort > 0) b.append(",\"listen_port\":").append(listenPort);
         b.append('}');
         return b.toString();
     }
 
-    private static String quote(String value) {
+    public static String quote(String value) {
         StringBuilder b = new StringBuilder(value.length() + 2).append('"');
         for (int i = 0; i < value.length(); i++) {
             char c = value.charAt(i);
