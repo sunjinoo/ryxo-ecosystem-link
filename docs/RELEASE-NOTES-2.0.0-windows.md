@@ -1,30 +1,30 @@
-# RYXO 1.0.0 for Windows x64
+# RYXO 2.0.0 for Windows x64
 
 Three editions of the same application, cut three ways. Each zip carries its own Java runtime, so nothing
 needs installing first: unpack the folder and double-click `Ryxo.cmd`. Windows 10 or later, x64.
 
 ## Infinity
 
-96,265,857 bytes
+`ryxo-2.0.0-infinity.1-windows-x64.zip`, 96,265,807 bytes
 
-    sha256 941f00f917f55d3e99e4012dd66d5fe3fd3470350678ecbefdf31d3db051d717
+    sha256 c1f234c38acc97e06d678a8120758f51c60587eb25e0d73e8b9801faa5cdfb7f
 
 Everything: every page and every editor, 300 desktop themes and 20 skins, Icon Studio, Mod Forge, the
 widget studio, window effects and the AI integration manager.
 
 ## Max
 
-96,203,786 bytes
+`ryxo-2.0.0-max.1-windows-x64.zip`, 96,203,838 bytes
 
-    sha256 18642c687c99df0733517ae304340481a704e868cca18405d535b41ef29dd7a6
+    sha256 4976cbf1ca572d794c622fa60ea0d2f16ea7e234c2d9fd094a2888bcaae87d41
 
 Everything Lite has, plus gaming mode and its pages, and every skin.
 
 ## Lite
 
-96,122,456 bytes
+`ryxo-2.0.0-lite.1-windows-x64.zip`, 96,122,342 bytes
 
-    sha256 2143f0d45c537e4801979dc2e0b69049a90a6e6f1bbcab1de9390a86a85eb890
+    sha256 2066062280521e59bca443ef0938d89a17b29eca24ccb0f25271fef9b78d2a78
 
 The desktop, its editors and its pages: 300 desktop themes and the essential skins. No gaming mode.
 
