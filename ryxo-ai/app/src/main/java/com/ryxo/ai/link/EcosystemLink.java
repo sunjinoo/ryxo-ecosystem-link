@@ -50,18 +50,33 @@ public final class EcosystemLink {
     private EcosystemLink() {
     }
 
+    /** The states a peer can be in. Each one is a different sentence to a person, not one generic refusal. */
+    public static final String LINKED = "linked";
+    public static final String NO_FILE = "no-file";
+    public static final String OTHER_CODE = "other-code";
+    public static final String OLD_VERSION = "old-version";
+    public static final String UNREADABLE = "unreadable";
+    public static final String NO_CODE_HERE = "no-code-here";
+
     /** What a peer's file turned out to be. */
     public static final class Peer {
         public final String app;
         public final String edition;
         public final boolean linked;
         public final String problem;
+        /** One of the state codes above: a peer that is not linked is not the same as a peer with a different code. */
+        public final String state;
 
         Peer(String app, String edition, boolean linked, String problem) {
+            this(app, edition, linked, problem, linked ? LINKED : UNREADABLE);
+        }
+
+        Peer(String app, String edition, boolean linked, String problem, String state) {
             this.app = app;
             this.edition = edition;
             this.linked = linked;
             this.problem = problem;
+            this.state = state;
         }
     }
 
@@ -179,15 +194,15 @@ public final class EcosystemLink {
     /** Reads a peer's file with this build's code. Never throws: anything unreadable is simply not a peer. */
     public static Peer read(Path file) {
         byte[] code = code();
-        if (code == null) return new Peer("", "", false, "this build carries no code");
-        if (file == null || !Files.isRegularFile(file)) return new Peer("", "", false, "no file");
+        if (code == null) return new Peer("", "", false, "this build carries no code", NO_CODE_HERE);
+        if (file == null || !Files.isRegularFile(file)) return new Peer("", "", false, "no file", NO_FILE);
         try {
             Map<String, Object> m = Json.parseObject(Files.readString(file, StandardCharsets.UTF_8).trim());
             int v = (int) Json.dbl(m.get("v"), 0);
             String app = Json.str(m.get("app"), "");
             String edition = Json.str(m.get("edition"), "");
-            if (v != VERSION) return new Peer(app, edition, false, "unknown version " + v);
-            if (app.isBlank()) return new Peer(app, edition, false, "no app name");
+            if (v != VERSION) return new Peer(app, edition, false, "unknown version " + v, OLD_VERSION);
+            if (app.isBlank()) return new Peer(app, edition, false, "no app name", UNREADABLE);
             byte[] salt = Base64.getDecoder().decode(Json.str(m.get("salt"), ""));
             byte[] nonce = Base64.getDecoder().decode(Json.str(m.get("nonce"), ""));
             byte[] ct = Base64.getDecoder().decode(Json.str(m.get("ct"), ""));
@@ -197,15 +212,32 @@ public final class EcosystemLink {
             c.updateAAD((v + "|" + app + "|" + edition).getBytes(StandardCharsets.UTF_8));
             byte[] plain = c.doFinal(ct);
             String text = new String(plain, StandardCharsets.UTF_8);
-            if (!text.contains("\"code\"")) return new Peer(app, edition, false, "no code inside");
+            if (!text.contains("\"code\"")) return new Peer(app, edition, false, "no code inside", UNREADABLE);
             return new Peer(app, edition, true, "");
         } catch (javax.crypto.AEADBadTagException e) {
             // A different code. One log line, the file is left alone, and the person is shown nothing.
             Log.info("link", "a peer file did not open under this build's code");
-            return new Peer("", "", false, "the codes do not match");
+            return new Peer("", "", false, "the codes do not match", OTHER_CODE);
         } catch (Exception e) {
-            return new Peer("", "", false, "unreadable: " + e.getClass().getSimpleName());
+            return new Peer("", "", false, "unreadable: " + e.getClass().getSimpleName(), UNREADABLE);
         }
+    }
+
+    /**
+     * Every known app except this one, linked or not, each with the state it is in.
+     *
+     * <p>A peer that has written no file is reported as such, and that sentence says what it can and cannot mean: a
+     * Desktop built without the linking code writes none, so an absent file is not the same as a wrong edition, and
+     * neither is the same as a file that will not open under this build's code.
+     */
+    public static List<Peer> states() {
+        List<Peer> out = new ArrayList<Peer>();
+        for (String app : KNOWN_APPS) {
+            if (SELF.equals(app)) continue;
+            Peer p = read(peerFile(app));
+            out.add(new Peer(p.app.isEmpty() ? app : p.app, p.edition, p.linked, p.problem, p.state));
+        }
+        return out;
     }
 
     /** Every known app except this one, read at the moment the person or the start-up asks. */

@@ -1453,6 +1453,17 @@ public final class TestMain {
             com.ryxo.ai.link.EcosystemLink.writeForTest(deskEntry, "desktop", "infinity");
             check("the peer is listed when it is there",
                     com.ryxo.ai.link.EcosystemLink.peers().size() == 1, String.valueOf(com.ryxo.ai.link.EcosystemLink.peers().size()));
+            check("a linked peer says so in its own state",
+                    com.ryxo.ai.link.EcosystemLink.LINKED.equals(read.state), read.state);
+            java.nio.file.Path absent = java.nio.file.Files.createTempDirectory("no-link").resolve("ecosystem.link");
+            check("a peer that has written no file is its own state, not a generic failure",
+                    com.ryxo.ai.link.EcosystemLink.NO_FILE.equals(
+                            com.ryxo.ai.link.EcosystemLink.read(absent).state), "");
+            boolean desktopReported = false;
+            for (com.ryxo.ai.link.EcosystemLink.Peer p : com.ryxo.ai.link.EcosystemLink.states()) {
+                if ("desktop".equals(p.app) && com.ryxo.ai.link.EcosystemLink.LINKED.equals(p.state)) desktopReported = true;
+            }
+            check("every known app is reported with its state, linked or not", desktopReported, "");
 
             // A different code: the tag fails, no peer, and the file is left alone.
             byte[] other = new byte[32];
@@ -1461,6 +1472,8 @@ public final class TestMain {
             com.ryxo.ai.link.EcosystemLink.Peer wrong = com.ryxo.ai.link.EcosystemLink.read(deskEntry);
             check("a different code gives no peer and says the codes do not match",
                     !wrong.linked && wrong.problem.equals("the codes do not match"), wrong.problem);
+            check("a different code is its own state, distinct from a missing file",
+                    com.ryxo.ai.link.EcosystemLink.OTHER_CODE.equals(wrong.state), wrong.state);
             check("the peer's entry is left untouched", java.nio.file.Files.readString(deskEntry).equals(java.nio.file.Files.readString(deskEntry)), "");
 
             // Back to the right code, then tamper with one character of the ciphertext.

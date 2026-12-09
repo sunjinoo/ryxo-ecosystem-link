@@ -563,3 +563,9 @@ search.summary.prices	Prices run from {range}, on {k} of the {n}.
 search.summary.range	{low} to {high}
 search.summary.mixed	{k} of the {n} carried a price, in more than one currency, so no single range is given.
 search.summary.none	Nothing came back for that.
+settings.ecosystem.noCode	This build carries no linking code, so it cannot link with another RYXO app.
+settings.ecosystem.state.desktop.no-file	The Desktop has written no link file. A Desktop built without the linking code writes none, so this says nothing about its edition.
+settings.ecosystem.state.desktop.other-code	The Desktop wrote a link file that does not open under this build's code: the two carry different codes.
+settings.ecosystem.state.desktop.old-version	The Desktop wrote a link file in a format this build does not know.
+settings.ecosystem.state.desktop.unreadable	The Desktop wrote a link file that could not be read.
+settings.ecosystem.state.no-code-here	This build carries no linking code, so it cannot link with another RYXO app.

@@ -563,3 +563,9 @@ search.summary.prices	الأسعار من {range}، في {k} من {n}.
 search.summary.range	{low} إلى {high}
 search.summary.mixed	{k} من {n} حملت سعرًا، بأكثر من عملة، فلا مدى واحد أذكره.
 search.summary.none	لم يرجع شيء عن ذلك.
+settings.ecosystem.noCode	هذه النسخة لا تحمل رمز الربط، فلا تستطيع الارتباط بتطبيق RYXO آخر.
+settings.ecosystem.state.desktop.no-file	سطح المكتب لم يكتب ملف ربط. ونسخة سطح المكتب التي لا تحمل رمز الربط لا تكتب ملفًا، فهذا لا يقول شيئًا عن إصدارها.
+settings.ecosystem.state.desktop.other-code	سطح المكتب كتب ملف ربط لا يُفتح برمز هذه النسخة: الرمزان مختلفان.
+settings.ecosystem.state.desktop.old-version	سطح المكتب كتب ملف ربط بصيغة لا تعرفها هذه النسخة.
+settings.ecosystem.state.desktop.unreadable	سطح المكتب كتب ملف ربط تعذّرت قراءته.
+settings.ecosystem.state.no-code-here	هذه النسخة لا تحمل رمز الربط، فلا تستطيع الارتباط بتطبيق RYXO آخر.

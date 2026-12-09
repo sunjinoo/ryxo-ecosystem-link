@@ -124,10 +124,25 @@ public final class SettingsPanel {
         // code are listed. With no code nothing is written and nothing is listed, which is the default state.
         if (App.editions != null && App.editions.active().has("ecosystem-link")) {
             com.ryxo.ai.link.EcosystemLink.write(com.ryxo.ai.link.EcosystemLink.SELF, App.editions.activeId());
-            java.util.List<com.ryxo.ai.link.EcosystemLink.Peer> peers = com.ryxo.ai.link.EcosystemLink.peers();
             children.add(section(I18n.t("settings.ecosystem")));
-            children.add(Paragraph.of(peers.isEmpty() ? I18n.t("settings.ecosystem.none")
-                    : I18n.t("settings.ecosystem.linked", "apps", peerNames(peers)), "dim", CONTENT_WIDTH));
+            // One sentence per app, in the state it is actually in: linked, no file, a different code, an older format.
+            // "no file" and "a different code" are different things to a person, and neither means "wrong edition".
+            java.util.List<com.ryxo.ai.link.EcosystemLink.Peer> states = com.ryxo.ai.link.EcosystemLink.states();
+            java.util.List<String> linked = new java.util.ArrayList<String>();
+            for (com.ryxo.ai.link.EcosystemLink.Peer p : states) if (p.linked) linked.add(p.app);
+            if (!linked.isEmpty()) {
+                children.add(Paragraph.of(I18n.t("settings.ecosystem.linked",
+                        "apps", String.join(", ", linked)), "dim", CONTENT_WIDTH));
+            }
+            if (com.ryxo.ai.link.EcosystemLink.code() == null) {
+                children.add(Paragraph.of(I18n.t("settings.ecosystem.noCode"), "dim", CONTENT_WIDTH));
+            } else {
+                for (com.ryxo.ai.link.EcosystemLink.Peer p : states) {
+                    if (p.linked) continue;
+                    String key = "settings.ecosystem.state." + ("desktop".equals(p.app) ? "desktop." : "") + p.state;
+                    children.add(Paragraph.of(I18n.t(key), "dim", CONTENT_WIDTH));
+                }
+            }
         }
         if (App.internet != null && App.internet.available()) {
             children.add(section(I18n.t("settings.internet")));
