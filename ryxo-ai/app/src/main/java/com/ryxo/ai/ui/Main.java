@@ -741,6 +741,22 @@ public final class Main extends Application {
     }
 
     /** Everything the owner can do to one conversation, on that conversation's row. */
+    /** Writes the conversation out as a text file the person picks, with nothing rewritten. */
+    private void exportConversation(Conversation c) {
+        javafx.stage.FileChooser fc = new javafx.stage.FileChooser();
+        fc.setTitle(I18n.t("conv.exportTitle"));
+        fc.setInitialFileName(com.ryxo.ai.chat.ConversationExport.fileName(c));
+        fc.getExtensionFilters().add(new javafx.stage.FileChooser.ExtensionFilter("Text", "*.txt"));
+        java.io.File f = fc.showSaveDialog(stage);
+        if (f == null) return;
+        try {
+            java.nio.file.Files.writeString(f.toPath(), com.ryxo.ai.chat.ConversationExport.asText(c),
+                    java.nio.charset.StandardCharsets.UTF_8);
+        } catch (Exception e) {
+            com.ryxo.ai.core.Log.warn("conversations", "export failed: " + e.getMessage());
+        }
+    }
+
     private List<MenuItem> rowMenu(Conversation c) {
         List<MenuItem> items = new ArrayList<MenuItem>();
         MenuItem rename = new MenuItem(I18n.t("conv.rename"));
@@ -756,12 +772,15 @@ public final class Main extends Application {
             refreshList();
             if (c.archived && !showingArchived && c == current) openFirstOrNew();
         });
+        MenuItem export = new MenuItem(I18n.t("conv.export"));
+        export.setOnAction(e -> exportConversation(c));
         MenuItem delete = new MenuItem(I18n.t("conv.delete"));
         delete.setOnAction(e -> deleteConversation(c));
         items.add(rename);
         items.add(pin);
         items.add(folder);
         items.add(archive);
+        items.add(export);
         items.add(new SeparatorMenuItem());
         items.add(delete);
         return items;

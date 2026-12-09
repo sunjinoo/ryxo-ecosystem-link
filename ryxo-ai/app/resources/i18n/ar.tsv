@@ -513,3 +513,5 @@ settings.personal.save	حفظ
 settings.personal.saved	تم الحفظ. الإجابات الجديدة تتبع هذا.
 settings.personal.prompt	اكتب هنا
 settings.personal.hint2	يبقى على هذا الجهاز.
+conv.export	تصدير كنص
+conv.exportTitle	حفظ المحادثة

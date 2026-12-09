@@ -513,3 +513,5 @@ settings.personal.save	Save
 settings.personal.saved	Saved. New answers follow this.
 settings.personal.prompt	Type here
 settings.personal.hint2	It stays on this machine.
+conv.export	Export as text
+conv.exportTitle	Save the conversation

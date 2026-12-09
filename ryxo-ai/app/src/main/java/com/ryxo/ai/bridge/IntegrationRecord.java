@@ -47,7 +47,9 @@ public final class IntegrationRecord {
     public static Verdict verify(Object node, String claimedProduct, String claimedEdition, List<String> pinnedKeys) {
         if (!(node instanceof Map<?, ?> m)) return Verdict.MISSING;
         String body = Json.str(m.get("body"), "");
-        String key = Json.str(m.get("key"), "");
+        // The field is documented as "key"; the desktop side sends "publicKey". Both name the same thing, and a pair
+        // must not answer record-missing because the two sides used different words for it.
+        String key = Json.str(m.get("key"), Json.str(m.get("publicKey"), ""));
         String signature = Json.str(m.get("signature"), "");
         if (body.isEmpty()) return Verdict.MISSING;
         // A record with fields but no signature is the honest state of a Desktop that has no key yet: name it, do not

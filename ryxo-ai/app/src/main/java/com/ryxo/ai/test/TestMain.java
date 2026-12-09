@@ -1134,6 +1134,13 @@ public final class TestMain {
                         java.util.List.of(pin)) == com.ryxo.ai.bridge.IntegrationRecord.Verdict.SIGNATURE_INVALID, "");
         java.util.Map<String, Object> unsigned = new java.util.LinkedHashMap<String, Object>();
         unsigned.put("body", body);
+        java.util.Map<String, Object> asPublicKey = new java.util.LinkedHashMap<String, Object>();
+        asPublicKey.put("body", body);
+        asPublicKey.put("publicKey", key);
+        asPublicKey.put("signature", signature);
+        check("the desktop's name for the key field, publicKey, is read the same as key",
+                com.ryxo.ai.bridge.IntegrationRecord.verify(asPublicKey, "RYXO Desktop", "infinity",
+                        java.util.List.of(pin)) == com.ryxo.ai.bridge.IntegrationRecord.Verdict.VERIFIED, "");
         check("a record with fields but no signature is named unsigned, not missing",
                 com.ryxo.ai.bridge.IntegrationRecord.verify(unsigned, "RYXO Desktop", "infinity",
                         java.util.List.of(pin)) == com.ryxo.ai.bridge.IntegrationRecord.Verdict.UNSIGNED, "");
