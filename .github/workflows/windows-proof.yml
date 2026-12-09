@@ -164,28 +164,80 @@ jobs:
           "sha256: $hash"
           if ($hash -ne $recorded.sha256) { throw "hash mismatch: recorded $($recorded.sha256), got $hash" }
           if ($setup.Length -ne $recorded.bytes) { throw "size mismatch: recorded $($recorded.bytes), got $($setup.Length)" }
+          $signature = Get-AuthenticodeSignature $setup.FullName
+          "signature: $($signature.Status)  (an unsigned installer is expected here: the owner signs releases himself)"
 
-      - name: Block the installer's network access
+      - name: Install from the single Setup file with the network off, capturing every page
         shell: pwsh
         run: |
-          $setup = (Get-ChildItem dl -Filter '*setup.exe' | Select-Object -First 1).FullName
-          $tag = "ryxo-proof-${{ matrix.edition }}"
-          Remove-NetFirewallRule -DisplayName "$tag-out", "$tag-in" -ErrorAction SilentlyContinue
-          New-NetFirewallRule -DisplayName "$tag-out" -Direction Outbound -Program $setup -Action Block -Profile Any | Out-Null
-          New-NetFirewallRule -DisplayName "$tag-in" -Direction Inbound -Program $setup -Action Block -Profile Any | Out-Null
-          Get-NetFirewallRule -DisplayName "$tag-*" | Select-Object DisplayName, Enabled, Direction, Action, Profile | Format-Table | Out-String
-          "the setup process has no inbound or outbound network access for the rest of this job"
+          function Test-Online([string]$target, [int]$port) {
+            try {
+              $client = New-Object System.Net.Sockets.TcpClient
+              $task = $client.ConnectAsync($target, $port)
+              if ($task.Wait(4000) -and $client.Connected) { $client.Close(); return $true }
+              $client.Close()
+              return $false
+            } catch { return $false }
+          }
 
-      - name: Install from the single Setup file, capturing every page
-        shell: pwsh
-        run: |
           $setup = (Get-ChildItem dl -Filter '*setup.exe' | Select-Object -First 1).FullName
-          # this runner has no GPU: the app is started with software rendering so that a headless session can
-          # still draw a window. It changes nothing about the install.
+          # this runner has no GPU: the app is started with software rendering so a headless session can still
+          # draw a window. It changes nothing about the install.
           $env:JAVA_TOOL_OPTIONS = '-Dprism.order=sw'
-          & ./ci/windows/install-with-shots.ps1 -Setup $setup -OutDir "$PWD/shots" -Prefix '${{ matrix.edition }}'
-          "driver exit code: $LASTEXITCODE"
-          if ($LASTEXITCODE -ne 0) { throw "the installer did not reach its last page (exit $LASTEXITCODE)" }
+
+          "network reachable before the install: $(Test-Online 'api.github.com' 443)"
+          $up = @(Get-NetAdapter | Where-Object { $_.Status -eq 'Up' })
+          "adapters up before the install: $(($up | ForEach-Object { $_.Name }) -join ', ')"
+
+          $tag = "ryxo-proof-${{ matrix.edition }}"
+          $disabled = @()
+          foreach ($adapter in $up) {
+            try {
+              Disable-NetAdapter -Name $adapter.Name -Confirm:$false -ErrorAction Stop
+              $disabled += $adapter.Name
+              "took down adapter: $($adapter.Name)"
+            } catch {
+              "could not take down $($adapter.Name): $_"
+            }
+          }
+
+          if ($disabled.Count -gt 0) {
+            "network reachable while the install runs: $(Test-Online '1.1.1.1' 443)   (False means this machine is offline)"
+            Get-NetAdapter | Select-Object Name, Status | Format-Table | Out-String | Write-Host
+          } else {
+            "no adapter could be taken down; falling back to a firewall block on the setup program and the copy of itself it runs"
+            foreach ($program in @($setup, "$setup.tmp")) {
+              New-NetFirewallRule -DisplayName "$tag-out" -Direction Outbound -Program $program -Action Block -Profile Any -ErrorAction SilentlyContinue | Out-Null
+              New-NetFirewallRule -DisplayName "$tag-in" -Direction Inbound -Program $program -Action Block -Profile Any -ErrorAction SilentlyContinue | Out-Null
+            }
+            Get-NetFirewallRule -DisplayName "$tag-*" | Select-Object DisplayName, Direction, Action | Format-Table | Out-String | Write-Host
+          }
+
+          $code = 99
+          try {
+            & ./ci/windows/install-with-shots.ps1 -Setup $setup -OutDir "$PWD/shots" -Prefix '${{ matrix.edition }}'
+            $code = $LASTEXITCODE
+          } finally {
+            if ($disabled.Count -gt 0) {
+              foreach ($name in $disabled) {
+                try { Enable-NetAdapter -Name $name -Confirm:$false -ErrorAction Stop; "brought adapter back up: $name" }
+                catch { "could not bring $name back up: $_" }
+              }
+              $deadline = (Get-Date).AddSeconds(180)
+              $back = $false
+              while ((Get-Date) -lt $deadline) {
+                if (Test-Online 'api.github.com' 443) { $back = $true; break }
+                Start-Sleep -Seconds 3
+              }
+              "network reachable after the install: $back"
+            } else {
+              Remove-NetFirewallRule -DisplayName "$tag-out", "$tag-in" -ErrorAction SilentlyContinue
+              "firewall block removed"
+            }
+          }
+
+          "driver exit code: $code"
+          if ($code -ne 0) { throw "the installer did not reach its last page (exit $code)" }
 
       - name: Capture the installed application
         shell: pwsh
@@ -230,14 +282,6 @@ jobs:
           "uninstall string: $($entry.UninstallString)"
           Get-ChildItem (Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs') -Recurse -Filter '*Ryxo*' -ErrorAction SilentlyContinue |
             Select-Object FullName | Format-Table | Out-String
-
-      - name: Remove the network block
-        if: always()
-        shell: pwsh
-        run: |
-          $tag = "ryxo-proof-${{ matrix.edition }}"
-          Remove-NetFirewallRule -DisplayName "$tag-out", "$tag-in" -ErrorAction SilentlyContinue
-          "blocked rules still present: $((Get-NetFirewallRule -DisplayName "$tag-*" -ErrorAction SilentlyContinue | Measure-Object).Count)"
 
       - name: Uninstall and check what was left
         if: always()
