@@ -746,7 +746,13 @@ rem
 rem /launched marks the copy, so it does the work instead of re-executing itself and there is no loop. REEXEC_GEN is
 rem the second net: the copy inherits it, and a second re-execution fails loudly instead of starting another copy.
 if defined LAUNCHED goto :uninstall_launched
-if defined REEXEC_GEN if %REEXEC_GEN% GEQ 1 goto :fail_reexec_loop
+rem REEXEC_GEN is given a value before it is compared. cmd expands %VAR% in a line before it runs any of it, so
+rem `if defined X if %X% GEQ 1` becomes `if defined X if  GEQ 1` when X is unset, and cmd then aborts the whole batch
+rem file there. REEXEC_GEN is set further down, after the copy is made, so that line read an unset name on every
+rem ordinary removal: the .18 package could not uninstall at all, on any entry point, exit 255 with
+rem "1 was unexpected at this time." and nothing after it run.
+if not defined REEXEC_GEN set "REEXEC_GEN=0"
+if %REEXEC_GEN% GEQ 1 goto :fail_reexec_loop
 set "REEXEC_COPY=%TEMP%\ryxo-uninstall-launcher.cmd"
 echo   %C_DIM%      re-exec     : copy /y "%~f0" "%REEXEC_COPY%"%C_OFF%
 call :log "      re-exec: copy /y [%~f0] [%REEXEC_COPY%]"
