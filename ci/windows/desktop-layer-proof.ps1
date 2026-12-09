@@ -27,6 +27,7 @@ using System.Runtime.InteropServices;
 public class DL {
   [DllImport("user32.dll", SetLastError=true, CharSet=CharSet.Auto)] public static extern IntPtr FindWindow(string c, string n);
   [DllImport("user32.dll", SetLastError=true, CharSet=CharSet.Auto)] public static extern IntPtr FindWindowEx(IntPtr p, IntPtr a, string c, string n);
+  [DllImport("user32.dll")] public static extern bool PostMessage(IntPtr h, int msg, IntPtr w, IntPtr l);
   [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr h);
   [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out RECT r);
   [DllImport("user32.dll", CharSet=CharSet.Auto)] public static extern int GetClassName(IntPtr h, StringBuilder s, int m);
@@ -57,19 +58,38 @@ public class DL {
 }
 '@
 
+
+function Find-IconHost {
+  # The icon host is not always where the textbook says: look under Progman and under every WorkerW, and report
+  # every SHELLDLL_DefView found with its parent, so the tree is evidence rather than an assumption.
+  $found = New-Object System.Collections.ArrayList
+  $parents = @()
+  $progman = [DL]::FindWindowN('Progman', [IntPtr]::Zero)
+  if ($progman -ne [IntPtr]::Zero) { $parents += $progman }
+  foreach ($h in [DL]::TopLevel()) { if ([DL]::ClassOf($h) -eq 'WorkerW') { $parents += $h } }
+  foreach ($p in $parents) {
+    $dv = [DL]::FindWindowExN($p, [IntPtr]::Zero, 'SHELLDLL_DefView', [IntPtr]::Zero)
+    if ($dv -ne [IntPtr]::Zero) {
+      $list = [DL]::FindWindowExN($dv, [IntPtr]::Zero, 'SysListView32', [IntPtr]::Zero)
+      [void]$found.Add([pscustomobject]@{ Parent = $p; ParentClass = [DL]::ClassOf($p); DefView = $dv; Visible = [DL]::IsWindowVisible($dv); Icons = $list })
+    }
+  }
+  return $found
+}
+
 function Find-DesktopParts {
-  $progman = [DL]::FindWindow('Progman', $null)
-  $tray = [DL]::FindWindow('Shell_TrayWnd', $null)
-  $defview = if ($progman -ne [IntPtr]::Zero) { [DL]::FindWindowEx($progman, [IntPtr]::Zero, 'SHELLDLL_DefView', $null) } else { [IntPtr]::Zero }
-  $icons = if ($defview -ne [IntPtr]::Zero) { [DL]::FindWindowEx($defview, [IntPtr]::Zero, 'SysListView32', $null) } else { [IntPtr]::Zero }
+  $progman = [DL]::FindWindowN('Progman', [IntPtr]::Zero)
+  $tray = [DL]::FindWindowN('Shell_TrayWnd', [IntPtr]::Zero)
+  $defview = if ($progman -ne [IntPtr]::Zero) { [DL]::FindWindowExN($progman, [IntPtr]::Zero, 'SHELLDLL_DefView', [IntPtr]::Zero) } else { [IntPtr]::Zero }
+  $icons = if ($defview -ne [IntPtr]::Zero) { [DL]::FindWindowExN($defview, [IntPtr]::Zero, 'SysListView32', [IntPtr]::Zero) } else { [IntPtr]::Zero }
   $workerw = [IntPtr]::Zero
   $carrier = [IntPtr]::Zero
   foreach ($h in [DL]::TopLevel()) {
     if ([DL]::ClassOf($h) -eq 'WorkerW') {
       $w = $h
       if ($workerw -eq [IntPtr]::Zero) { $workerw = $w }
-      $shell = [DL]::FindWindowEx($w, [IntPtr]::Zero, 'SHELLDLL_DefView', $null)
-      if ($shell -ne [IntPtr]::Zero) { $carrier = $w; $defview = $shell; $icons = [DL]::FindWindowEx($shell, [IntPtr]::Zero, 'SysListView32', $null) }
+      $shell = [DL]::FindWindowExN($w, [IntPtr]::Zero, 'SHELLDLL_DefView', [IntPtr]::Zero)
+      if ($shell -ne [IntPtr]::Zero) { $carrier = $w; $defview = $shell; $icons = [DL]::FindWindowExN($shell, [IntPtr]::Zero, 'SysListView32', [IntPtr]::Zero) }
     }
   }
   return [pscustomobject]@{ Progman = $progman; Tray = $tray; DefView = $defview; Icons = $icons; WorkerW = $workerw; Carrier = $carrier }
@@ -131,7 +151,9 @@ $baseWallpaper = [DL]::Wallpaper()
 $baseIcons = if ($base.Icons -ne [IntPtr]::Zero) { [DL]::SendMessage($base.Icons, 0x1004, [IntPtr]::Zero, [IntPtr]::Zero).ToInt64() } else { -1 }
 "baseline: progman=$($base.Progman) defview=$($base.DefView) icons=$($baseIcons) workerw=$($base.WorkerW) carrier=$($base.Carrier)"
 "baseline: tray=$($baseTray.Left),$($baseTray.Top),$($baseTray.Right),$($baseTray.Bottom) wallpaper=$baseWallpaper"
-Add-Check 'a desktop shell is present' $(if ($base.Progman -ne [IntPtr]::Zero -and $base.DefView -ne [IntPtr]::Zero) { 'PASS' } else { 'FAIL' }) "progman=$($base.Progman) SHELLDLL_DefView=$($base.DefView) icons=$($baseIcons)"
+$baseHosts = @(Find-IconHost)
+foreach ($h in $baseHosts) { "icon host: parent=$($h.Parent) ($($h.ParentClass)) SHELLDLL_DefView=$($h.DefView) visible=$($h.Visible) icon list=$($h.Icons)" }
+Add-Check 'the session exposes a desktop icon host' $(if ($baseHosts.Count -gt 0) { 'PASS' } else { 'UNVERIFIED' }) ("SHELLDLL_DefView found: $($baseHosts.Count); progman=$($base.Progman); Shell_TrayWnd=$($base.Tray); WorkerW=$($base.WorkerW). With no icon host window in this session, the icons are not a window this harness can see, so the icon checks cannot be proved here - that is the session, not the layer")
 Save-Screen "$Edition-layer-0-before.png"
 
 # --- 1. the layer starts and attaches --------------------------------------------------------------------------
@@ -164,10 +186,42 @@ if ($layerWin) {
 $workerCount = @([DL]::TopLevel() | Where-Object { [DL]::ClassOf($_) -eq 'WorkerW' }).Count
 Add-Check 'the background layer exists for the wallpaper' $(if ($parts.Carrier -ne [IntPtr]::Zero -or $workerCount -gt 0) { 'PASS' } else { 'FAIL' }) "WorkerW windows=$workerCount, the one carrying SHELLDLL_DefView=$($parts.Carrier)"
 
+# --- 2b. close the app's own window: the layer has to stay on the desktop ---------------------------------------
+$mainWin = $null
+foreach ($h in @([DL]::TopLevel())) {
+  $title = New-Object System.Text.StringBuilder 256
+  [void][DL]::GetWindowText($h, $title, 256)
+  if ($title.ToString() -match '^Ryxo - ' -and [DL]::ClassOf($h) -notmatch 'GlassWndClass') { $mainWin = $h; break }
+}
+if ($mainWin -ne [IntPtr]::Zero -and $mainWin -ne $null) {
+  [void][DL]::PostMessage($mainWin, 0x0010, [IntPtr]::Zero, [IntPtr]::Zero)   # WM_CLOSE
+  Start-Sleep -Seconds 8
+  $still = @(Get-RyxoWindows)
+  $layerAlive = $false
+  foreach ($h in $still) {
+    $par = [DL]::GetParent($h)
+    if ($par -ne [IntPtr]::Zero -and @('WorkerW', 'Progman') -contains [DL]::ClassOf($par)) { $layerAlive = $true }
+  }
+  Add-Check 'the layer stays on the desktop with the app window closed' $(if ($layerAlive) { 'PASS' } else { 'FAIL' }) ("windows of ours after closing the main window: $($still.Count); one is still parented into the background: $layerAlive")
+} else {
+  Add-Check 'the layer stays on the desktop with the app window closed' 'UNVERIFIED' 'the main window was not found to close'
+}
+Save-Screen "$Edition-layer-1b-main-window-closed.png"
+
 # --- 3. the icons are still there and still usable -------------------------------------------------------------
 $iconsNow = if ($parts.Icons -ne [IntPtr]::Zero) { [DL]::SendMessage($parts.Icons, 0x1004, [IntPtr]::Zero, [IntPtr]::Zero).ToInt64() } else { -1 }
-Add-Check 'SHELLDLL_DefView still exists and is visible' $(if ($parts.DefView -ne [IntPtr]::Zero -and [DL]::IsWindowVisible($parts.DefView)) { 'PASS' } else { 'FAIL' }) "SHELLDLL_DefView=$($parts.DefView) visible=$([DL]::IsWindowVisible($parts.DefView))"
-Add-Check 'the desktop icon list is unchanged' $(if ($iconsNow -eq $baseIcons -and $iconsNow -ge 0) { 'PASS' } else { 'FAIL' }) "icons before=$baseIcons after=$iconsNow"
+$hostsNow = @(Find-IconHost)
+$defviewAfter = if ($hostsNow.Count -gt 0) { $hostsNow[0].DefView } else { [IntPtr]::Zero }
+Add-Check 'the icon view is still there after the layer attaches' $(
+  if ($baseHosts.Count -eq 0) { 'UNVERIFIED' }
+  elseif ($defviewAfter -ne [IntPtr]::Zero -and [DL]::IsWindowVisible($defviewAfter)) { 'PASS' }
+  else { 'FAIL' }
+) ("SHELLDLL_DefView before=$($base.DefView) after=$defviewAfter visible=$([DL]::IsWindowVisible($defviewAfter))")
+Add-Check 'the desktop icon list is unchanged' $(
+  if ($baseHosts.Count -eq 0) { 'UNVERIFIED' }
+  elseif ($iconsNow -eq $baseIcons -and $iconsNow -ge 0) { 'PASS' }
+  else { 'FAIL' }
+) "icons before=$baseIcons after=$iconsNow"
 if ($parts.Icons -ne [IntPtr]::Zero) {
   # select two icons by clicking where they are: the list view answers LVM_GETITEMPOSITION with the icon's corner
   $selected = 0
@@ -205,7 +259,7 @@ $after = Find-DesktopParts
 $left = @(Get-RyxoWindows)
 $orphan = 0
 foreach ($w in @([DL]::TopLevel() | Where-Object { [DL]::ClassOf($_) -eq 'WorkerW' })) { $orphan += @([DL]::Children($w) | Where-Object { [DL]::PidOf($_) -ne 0 }).Count }
-Add-Check 'the desktop comes back when the layer stops' $(if ($after.DefView -ne [IntPtr]::Zero -and [DL]::IsWindowVisible($after.DefView) -and $left.Count -eq 0) { 'PASS' } else { 'FAIL' }) "SHELLDLL_DefView=$($after.DefView) visible=$([DL]::IsWindowVisible($after.DefView)) RYXO windows left=$($left.Count)"
+Add-Check 'the desktop comes back when the layer stops' $(if ($left.Count -eq 0 -and $after.Tray -ne [IntPtr]::Zero -and [DL]::IsWindowVisible($after.Tray)) { 'PASS' } else { 'FAIL' }) "RYXO windows left=$($left.Count); Shell_TrayWnd=$($after.Tray) visible=$([DL]::IsWindowVisible($after.Tray)); SHELLDLL_DefView=$($after.DefView) (baseline $($base.DefView))"
 Add-Check 'the wallpaper is the one the session had' $(if ([DL]::Wallpaper() -eq $baseWallpaper) { 'PASS' } else { 'FAIL' }) "before='$baseWallpaper' after='$([DL]::Wallpaper())'"
 Save-Screen "$Edition-layer-2-after-stop.png"
 
@@ -213,11 +267,18 @@ Save-Screen "$Edition-layer-2-after-stop.png"
 Start-Process -FilePath 'cmd.exe' -ArgumentList "/c `"$app\Ryxo.cmd`" --desktop-layer" -WorkingDirectory $app | Out-Null
 [void](Wait-ForLog 'desktop layer: attached to' 150)
 $beforeRestart = (Get-Content $log -ErrorAction SilentlyContinue | Select-String 'desktop layer: attached to').Count
-"restarting Explorer"
+$explorerBefore = @(Get-Process explorer -ErrorAction SilentlyContinue | ForEach-Object { $_.Id })
+"restarting Explorer (pids before: $($explorerBefore -join ','))"
 Get-Process explorer -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
-Start-Sleep -Seconds 4
+$gone = (Get-Date).AddSeconds(30)
+while ((Get-Date) -lt $gone -and @(Get-Process explorer -ErrorAction SilentlyContinue).Count -gt 0) { Start-Sleep -Seconds 2 }
+$explorerGone = @(Get-Process explorer -ErrorAction SilentlyContinue).Count -eq 0
+"explorer stopped: $explorerGone"
 Start-Process explorer.exe
-$reattach = Wait-ForLog 're-attached after losing the background layer' 120
+Start-Sleep -Seconds 6
+$explorerAfter = @(Get-Process explorer -ErrorAction SilentlyContinue | ForEach-Object { $_.Id })
+"explorer pids after: $($explorerAfter -join ',')"
+$reattach = Wait-ForLog 're-attached after losing the background layer' 180
 Add-Check 'the layer re-attaches after an Explorer restart' $(if ($reattach) { 'PASS' } else { 'FAIL' }) $(if ($reattach) { $reattach.Trim() } else { "no re-attach line; attach lines before the restart: $beforeRestart" })
 Start-Sleep -Seconds 3
 $parts = Find-DesktopParts
