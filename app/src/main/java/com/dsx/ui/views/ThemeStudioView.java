@@ -1,0 +1,430 @@
+package com.dsx.ui.views;
+
+import com.dsx.core.Log;
+import com.dsx.core.ThemeVault;
+import com.dsx.i18n.T;
+import com.dsx.theme.Theme;
+import com.dsx.theme.Themes;
+import com.dsx.ui.AppContext;
+import com.dsx.ui.Shell;
+import com.dsx.ui.View;
+import com.dsx.ui.components.Card;
+import javafx.geometry.Insets;
+import javafx.scene.Node;
+import javafx.scene.control.*;
+import javafx.scene.layout.*;
+import javafx.scene.paint.Color;
+import javafx.stage.FileChooser;
+
+import java.io.File;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.function.Consumer;
+
+/**
+ * The Theme Studio: build a theme of your own and change every part of it.
+ *
+ * <p>This is the advanced surface and it is Infinity only. It is a different page from the editor card on the Themes
+ * page, which stays where it is: that card changes a handful of values on a copy of the active theme, while this page
+ * starts from nothing or from a base and reaches every field the theme model has, including the ones no other surface
+ * exposes - the alternate surfaces, the dim and status colours, the heading font and title size, the gradient angle, the
+ * card and background treatments, border weight, card padding, chip radius, shadow blur, accent bar height and title case.
+ *
+ * <p>Every change is applied to the running application as it is made, so what is on the page is what the app looks like.
+ * A theme saved here goes into the encrypted store, not into a readable file, and its file name does not name it.
+ */
+public final class ThemeStudioView implements View {
+
+    private final AppContext ctx;
+    private final Shell shell;
+    private final ScrollPane root = new ScrollPane();
+    private final VBox content = new VBox(14);
+
+    /** The theme being built. Every control writes into this and then applies it. */
+    private Theme draft = new Theme();
+
+    public ThemeStudioView(AppContext ctx, Shell shell) {
+        this.ctx = ctx;
+        this.shell = shell;
+        content.setPadding(new Insets(18));
+        root.setFitToWidth(true);
+        root.setContent(content);
+        startFrom(ctx.themeEngine.current().copy());
+    }
+
+    @Override public String id() { return "themestudio"; }
+
+    @Override public String title() { return "THEME STUDIO"; }
+
+    @Override public Node node() { return root; }
+
+    /** Rebuilds the page for the current draft. Called on every change of starting point, not on every slider move. */
+    private void startFrom(Theme t) {
+        draft = t;
+        content.getChildren().clear();
+        content.getChildren().addAll(startCard(), coloursCard(), typeCard(), shapeCard(), partsCard(), saveCard());
+        ctx.themeEngine.apply(draft);
+        shell.refreshThemeChips(draft);
+    }
+
+    // ---------------------------------------------------------------- start
+
+    private Card startCard() {
+        Card c = new Card(T.t("START")).withAccentBar();
+        Button blank = new Button(T.t("New theme from nothing"));
+        blank.setOnAction(e -> {
+            Theme t = new Theme();
+            t.id = "studio-" + (System.currentTimeMillis() % 1000000);
+            t.name = T.t("Untitled theme");
+            startFrom(t);
+            ctx.notifications.info(T.t("New theme"), T.t("A blank theme is open. Every field below starts at its default."));
+        });
+        Button fromCurrent = new Button(T.t("Start from the active theme"));
+        fromCurrent.setOnAction(e -> {
+            Theme t = ctx.themeEngine.current().copy();
+            t.id = "studio-" + (System.currentTimeMillis() % 1000000);
+            t.name = t.name + " " + T.t("edit");
+            startFrom(t);
+        });
+        ComboBox<Theme> library = new ComboBox<>();
+        library.getItems().addAll(Themes.all());
+        library.setButtonCell(themeCell());
+        library.setCellFactory(v -> themeCell());
+        library.setPromptText(T.t("Start from a theme in the library"));
+        library.setOnAction(e -> {
+            Theme picked = library.getValue();
+            if (picked == null) return;
+            Theme t = picked.copy();
+            t.id = "studio-" + (System.currentTimeMillis() % 1000000);
+            t.name = picked.name + " " + T.t("edit");
+            startFrom(t);
+        });
+        Label note = new Label(T.t("Starting from a theme copies it: the library entry itself is never changed by what you do here."));
+        note.getStyleClass().add("metric-note");
+        note.setWrapText(true);
+        HBox row = new HBox(8, blank, fromCurrent, library);
+        VBox body = new VBox(8, row, note);
+        c.setBody(body);
+        return c;
+    }
+
+    private ListCell<Theme> themeCell() {
+        return new ListCell<>() {
+            @Override protected void updateItem(Theme t, boolean empty) {
+                super.updateItem(t, empty);
+                setText(empty || t == null ? null : t.name);
+            }
+        };
+    }
+
+    // ---------------------------------------------------------------- colours
+
+    private Card coloursCard() {
+        Card c = new Card(T.t("COLOURS")).withAccentBar();
+        GridPane g = grid();
+        int row = 0;
+        g.add(picker(T.t("Background"), draft.bg, v -> draft.bg = v), 0, row);
+        g.add(picker(T.t("Background, second"), draft.bgAlt, v -> draft.bgAlt = v), 1, row++);
+        g.add(picker(T.t("Surface"), draft.surface, v -> draft.surface = v), 0, row);
+        g.add(picker(T.t("Surface, second"), draft.surfaceAlt, v -> draft.surfaceAlt = v), 1, row++);
+        g.add(picker(T.t("Border"), draft.border, v -> draft.border = v), 0, row);
+        g.add(picker(T.t("Text"), draft.text, v -> draft.text = v), 1, row++);
+        g.add(picker(T.t("Text, dimmed"), draft.textDim, v -> draft.textDim = v), 0, row);
+        g.add(picker(T.t("Accent"), draft.accent, v -> draft.accent = v), 1, row++);
+        g.add(picker(T.t("Accent, second"), draft.accent2, v -> draft.accent2 = v), 0, row);
+        g.add(picker(T.t("Success"), draft.success, v -> draft.success = v), 1, row++);
+        g.add(picker(T.t("Warning"), draft.warn, v -> draft.warn = v), 0, row);
+        g.add(picker(T.t("Danger"), draft.danger, v -> draft.danger = v), 1, row);
+        c.setBody(g);
+        return c;
+    }
+
+    // ---------------------------------------------------------------- type
+
+    private Card typeCard() {
+        Card c = new Card(T.t("TYPE")).withAccentBar();
+        GridPane g = grid();
+        ComboBox<String> family = new ComboBox<>();
+        family.getItems().addAll(javafx.scene.text.Font.getFamilies());
+        family.setValue(draft.fontFamily);
+        family.setEditable(true);
+        family.setOnAction(e -> { draft.fontFamily = family.getValue(); apply(); });
+        ComboBox<String> heading = new ComboBox<>();
+        heading.getItems().add(T.t("Same as the body font"));
+        heading.getItems().addAll(javafx.scene.text.Font.getFamilies());
+        heading.setValue(draft.headingFont == null || draft.headingFont.isBlank()
+                ? T.t("Same as the body font") : draft.headingFont);
+        heading.setEditable(true);
+        heading.setOnAction(e -> {
+            String v = heading.getValue();
+            draft.headingFont = (v == null || v.equals(T.t("Same as the body font"))) ? "" : v;
+            apply();
+        });
+        g.add(labelled(T.t("Body font"), family), 0, 0);
+        g.add(labelled(T.t("Heading font"), heading), 1, 0);
+        g.add(slider(T.t("Body size"), 9, 20, draft.fontSize, v -> draft.fontSize = v), 0, 1);
+        g.add(slider(T.t("Title size"), 16, 64, draft.titleSize, v -> draft.titleSize = v), 1, 1);
+        CheckBox upper = new CheckBox(T.t("Titles in capitals"));
+        upper.setSelected(draft.uppercaseTitles);
+        upper.setOnAction(e -> { draft.uppercaseTitles = upper.isSelected(); apply(); });
+        g.add(upper, 0, 2, 2, 1);
+        c.setBody(g);
+        return c;
+    }
+
+    // ---------------------------------------------------------------- shape
+
+    private Card shapeCard() {
+        Card c = new Card(T.t("SHAPE, DEPTH AND DENSITY")).withAccentBar();
+        GridPane g = grid();
+        g.add(slider(T.t("Corner radius"), 0, 30, draft.radius, v -> draft.radius = v), 0, 0);
+        g.add(slider(T.t("Glow"), 0, 1, draft.glow, v -> draft.glow = v), 1, 0);
+        g.add(slider(T.t("Gradient angle"), 0, 360, draft.gradientAngle, v -> draft.gradientAngle = v), 0, 1);
+        g.add(slider(T.t("Border width"), 0, 4, draft.borderWidth, v -> draft.borderWidth = v), 1, 1);
+        g.add(slider(T.t("Card padding"), 4, 40, draft.pad, v -> draft.pad = v), 0, 2);
+        g.add(slider(T.t("Chip radius"), 0, 999, draft.chipRadius, v -> draft.chipRadius = v), 1, 2);
+        g.add(slider(T.t("Shadow blur"), 0, 60, draft.shadowBlur, v -> draft.shadowBlur = v), 0, 3);
+        g.add(slider(T.t("Accent bar height"), 0, 8, draft.accentBarHeight, v -> draft.accentBarHeight = v), 1, 3);
+        ComboBox<String> card = new ComboBox<>();
+        card.getItems().addAll("glass", "flat", "outline", "solid", "neon");
+        card.setValue(draft.cardStyle);
+        card.setOnAction(e -> { draft.cardStyle = card.getValue(); apply(); });
+        ComboBox<String> bg = new ComboBox<>();
+        bg.getItems().addAll("gradient", "solid", "radial", "mesh");
+        bg.setValue(draft.bgStyle);
+        bg.setOnAction(e -> { draft.bgStyle = bg.getValue(); apply(); });
+        g.add(labelled(T.t("Card treatment"), card), 0, 4);
+        g.add(labelled(T.t("Background treatment"), bg), 1, 4);
+        CheckBox animated = new CheckBox(T.t("Animated"));
+        animated.setSelected(draft.animated);
+        animated.setOnAction(e -> { draft.animated = animated.isSelected(); apply(); });
+        CheckBox dark = new CheckBox(T.t("Dark"));
+        dark.setSelected(draft.dark);
+        dark.setOnAction(e -> { draft.dark = dark.isSelected(); apply(); });
+        HBox flags = new HBox(14, animated, dark);
+        g.add(flags, 0, 5, 2, 1);
+        c.setBody(g);
+        return c;
+    }
+
+    // ---------------------------------------------------------------- composed parts
+
+    private Card partsCard() {
+        Card c = new Card(T.t("TAKE PARTS FROM OTHER THEMES")).withAccentBar();
+        ComboBox<Theme> source = new ComboBox<>();
+        source.getItems().addAll(Themes.all());
+        source.setCellFactory(v -> themeCell());
+        source.setButtonCell(themeCell());
+        source.setPromptText(T.t("A theme to take a part from"));
+        Label note = new Label(T.t("The part is copied into the theme you are building. The other theme is not changed, and nothing here overwrites the library."));
+        note.getStyleClass().add("metric-note");
+        note.setWrapText(true);
+        HBox row = new HBox(8);
+        for (String part : new String[]{"colours", "type", "shape"}) {
+            Button b = new Button(T.t("Take the ") + T.t(part));
+            b.setOnAction(e -> {
+                Theme from = source.getValue();
+                if (from == null) {
+                    ctx.notifications.warn(T.t("Pick a theme first"), T.t("Choose the theme the part comes from, then take the part."));
+                    return;
+                }
+                takePart(part, from);
+                startFrom(draft);
+                ctx.notifications.success(T.t("Part taken"), T.t(part) + " " + T.t("now come from") + " " + from.name + ".");
+            });
+            row.getChildren().add(b);
+        }
+        c.setBody(new VBox(8, source, row, note));
+        return c;
+    }
+
+    private void takePart(String part, Theme from) {
+        switch (part) {
+            case "colours" -> {
+                draft.bg = from.bg; draft.bgAlt = from.bgAlt; draft.surface = from.surface;
+                draft.surfaceAlt = from.surfaceAlt; draft.border = from.border; draft.text = from.text;
+                draft.textDim = from.textDim; draft.accent = from.accent; draft.accent2 = from.accent2;
+                draft.success = from.success; draft.warn = from.warn; draft.danger = from.danger;
+            }
+            case "type" -> {
+                draft.fontFamily = from.fontFamily; draft.headingFont = from.headingFont;
+                draft.fontSize = from.fontSize; draft.titleSize = from.titleSize;
+                draft.uppercaseTitles = from.uppercaseTitles;
+            }
+            default -> {
+                draft.radius = from.radius; draft.glow = from.glow; draft.gradientAngle = from.gradientAngle;
+                draft.borderWidth = from.borderWidth; draft.pad = from.pad; draft.chipRadius = from.chipRadius;
+                draft.shadowBlur = from.shadowBlur; draft.accentBarHeight = from.accentBarHeight;
+                draft.cardStyle = from.cardStyle; draft.bgStyle = from.bgStyle; draft.animated = from.animated;
+            }
+        }
+    }
+
+    // ---------------------------------------------------------------- save, apply, share
+
+    private Card saveCard() {
+        Card c = new Card(T.t("SAVE, APPLY AND SHARE")).withAccentBar();
+        TextField name = new TextField(draft.name);
+        name.textProperty().addListener((o, a, b) -> draft.name = b);
+        Button apply = new Button(T.t("Apply to the whole app"));
+        apply.setOnAction(e -> { apply(); ctx.notifications.info(T.t("Applied"), draft.name + " " + T.t("is live across the application.")); });
+        Button save = new Button(T.t("Save in my studio library"));
+        save.setOnAction(e -> {
+            if (draft.name == null || draft.name.isBlank()) {
+                ctx.notifications.warn(T.t("The theme needs a name"), T.t("Give it a name before saving."));
+                return;
+            }
+            try {
+                Path p = ThemeVault.save(draft);
+                ctx.settings.set("ui.theme", draft.id);
+                ctx.settings.save();
+                refreshSaved();
+                ctx.notifications.success(T.t("Saved"), draft.name + " " + T.t("is in your studio library, encrypted, as")
+                        + " " + p.getFileName() + ".");
+            } catch (Exception ex) {
+                Log.error("theme studio save failed", ex);
+                ctx.notifications.warn(T.t("Not saved"), String.valueOf(ex.getMessage()));
+            }
+        });
+        ComboBox<Theme> saved = new ComboBox<>();
+        saved.setId("studio-saved");
+        saved.setCellFactory(v -> themeCell());
+        saved.setButtonCell(themeCell());
+        saved.setPromptText(T.t("Themes saved in the studio"));
+        saved.setOnAction(e -> {
+            Theme t = saved.getValue();
+            if (t == null) return;
+            startFrom(t.copy());
+            ctx.notifications.info(T.t("Opened"), t.name);
+        });
+        Button remove = new Button(T.t("Delete the saved copy"));
+        remove.setOnAction(e -> {
+            try {
+                if (ThemeVault.delete(draft.id)) {
+                    refreshSaved();
+                    ctx.notifications.info(T.t("Deleted"), draft.name);
+                } else {
+                    ctx.notifications.warn(T.t("Nothing to delete"), T.t("That theme is not in the studio library."));
+                }
+            } catch (Exception ex) {
+                ctx.notifications.warn(T.t("Could not delete"), String.valueOf(ex.getMessage()));
+            }
+        });
+        Button export = new Button(T.t("Export as a file to share"));
+        export.setOnAction(e -> {
+            FileChooser fc = new FileChooser();
+            fc.setTitle(T.t("Export theme"));
+            fc.setInitialFileName(draft.id + ".json");
+            File f = fc.showSaveDialog(root.getScene() == null ? null : root.getScene().getWindow());
+            if (f == null) return;
+            try {
+                ThemeVault.export(draft, f.toPath());
+                ctx.notifications.success(T.t("Exported"), f.getAbsolutePath());
+            } catch (Exception ex) {
+                ctx.notifications.warn(T.t("Not exported"), String.valueOf(ex.getMessage()));
+            }
+        });
+        Button importBtn = new Button(T.t("Import a theme file"));
+        importBtn.setOnAction(e -> {
+            FileChooser fc = new FileChooser();
+            fc.setTitle(T.t("Import theme"));
+            File f = fc.showOpenDialog(root.getScene() == null ? null : root.getScene().getWindow());
+            if (f == null) return;
+            try {
+                Theme t = Themes.importFile(f.toPath());
+                startFrom(t.copy());
+                refreshSaved();
+                ctx.notifications.success(T.t("Imported"), t.name);
+            } catch (Exception ex) {
+                ctx.notifications.warn(T.t("Import refused"), String.valueOf(ex.getMessage()));
+            }
+        });
+        Label note = new Label(T.t("Saved themes are stored encrypted inside the app, and the file name does not name the theme. Export is the only plain file, and it only happens when you ask for it."));
+        note.getStyleClass().add("metric-note");
+        note.setWrapText(true);
+        VBox body = new VBox(8, labelled(T.t("Name"), name),
+                new HBox(8, apply, save), saved,
+                new HBox(8, remove, export, importBtn), note);
+        c.setBody(body);
+        this.savedPicker = saved;
+        refreshSaved();
+        return c;
+    }
+
+    private ComboBox<Theme> savedPicker;
+
+    /** Refills the saved-theme picker from the encrypted store. Never invents an entry it could not read. */
+    private void refreshSaved() {
+        if (savedPicker == null) return;
+        Theme keep = savedPicker.getValue();
+        savedPicker.getItems().setAll(ThemeVault.all());
+        if (keep != null) savedPicker.setValue(keep);
+    }
+
+    // ---------------------------------------------------------------- helpers
+
+    private void apply() {
+        ctx.themeEngine.apply(draft);
+        shell.refreshThemeChips(draft);
+    }
+
+    private GridPane grid() {
+        GridPane g = new GridPane();
+        g.setHgap(14);
+        g.setVgap(10);
+        ColumnConstraints a = new ColumnConstraints();
+        a.setPercentWidth(50);
+        ColumnConstraints b = new ColumnConstraints();
+        b.setPercentWidth(50);
+        g.getColumnConstraints().addAll(a, b);
+        return g;
+    }
+
+    private Node labelled(String label, Node control) {
+        Label l = new Label(label);
+        l.getStyleClass().add("metric-note");
+        VBox box = new VBox(4, l, control);
+        HBox.setHgrow(box, Priority.ALWAYS);
+        if (control instanceof Region r) r.setMaxWidth(Double.MAX_VALUE);
+        return box;
+    }
+
+    private Node picker(String label, String value, Consumer<String> set) {
+        ColorPicker p = new ColorPicker(safeColor(value));
+        p.setOnAction(e -> {
+            set.accept(hex(p.getValue()));
+            apply();
+        });
+        return labelled(label, p);
+    }
+
+    private Node slider(String label, double min, double max, double value, Consumer<Double> set) {
+        Slider s = new Slider(min, max, value);
+        s.setShowTickMarks(false);
+        Label read = new Label(String.valueOf(Math.round(value)));
+        read.getStyleClass().add("mono-small");
+        s.valueProperty().addListener((o, a, b) -> {
+            set.accept(b.doubleValue());
+            read.setText(String.valueOf(Math.round(b.doubleValue())));
+            apply();
+        });
+        HBox box = new HBox(8, s, read);
+        HBox.setHgrow(s, Priority.ALWAYS);
+        return labelled(label, box);
+    }
+
+    private static Color safeColor(String hex) {
+        try {
+            return Color.web(hex);
+        } catch (Exception e) {
+            return Color.BLACK;
+        }
+    }
+
+    private static String hex(Color c) {
+        return String.format("#%02x%02x%02x",
+                (int) Math.round(c.getRed() * 255),
+                (int) Math.round(c.getGreen() * 255),
+                (int) Math.round(c.getBlue() * 255));
+    }
+}

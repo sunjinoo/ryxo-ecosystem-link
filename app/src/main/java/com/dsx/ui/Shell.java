@@ -56,6 +56,9 @@ public final class Shell extends BorderPane {
 
         register(new DashboardView(ctx, this));
         register(new ThemesView(ctx, this));
+        // The Theme Studio is the advanced surface and ships in Infinity only; the editor card on the Themes page
+        // stays in every edition.
+        registerOptional("com.dsx.ui.views.ThemeStudioView");
         register(new SkinLibraryView(ctx, this));
         registerOptional("com.dsx.ui.views.StudioView");
         registerOptional("com.dsx.ui.views.IconStudioView");
@@ -241,6 +244,15 @@ public final class Shell extends BorderPane {
         section("nav.main");
         navItem("dashboard", "\u25C8", "nav.dashboard");
         navItem("themes", "\u25D1", "nav.themes");
+        // The Theme Studio is an Infinity-only page: the rail carries it only where the class was packaged.
+        boolean hasThemeStudio;
+        try {
+            Class.forName("com.dsx.ui.views.ThemeStudioView");
+            hasThemeStudio = true;
+        } catch (Throwable t) {
+            hasThemeStudio = false;
+        }
+        if (hasThemeStudio) navItem("themestudio", "\u25D0", "nav.themestudio");
         navItem("skins", "\u25C8", "nav.skins");
         navItem("studio", "\u25A6", "nav.studio");
         navItem("iconstudio", "\u25A3", "nav.iconstudio");

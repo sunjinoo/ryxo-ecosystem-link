@@ -90,6 +90,8 @@ public final class I18n {
         m.put("settings.language.hint", "Applies to the whole interface immediately. Arabic switches the layout to right-to-left.");
         m.put("page.dashboard.title", "System dashboard");
         m.put("page.themes.title", "Theme engine");
+        m.put("page.themestudio.title", "Theme Studio");
+        m.put("nav.themestudio", "Theme Studio");
         m.put("page.studio.title", "Visual studio");
         m.put("page.desktop.title", "Desktop customisation");
         m.put("page.gaming.title", "Gaming Center");
@@ -156,6 +158,8 @@ public final class I18n {
         m.put("settings.language.hint", "تُطبَّق على الواجهة بالكامل فوراً. العربية تحوّل التخطيط من اليمين إلى اليسار.");
         m.put("page.dashboard.title", "لوحة النظام");
         m.put("page.themes.title", "محرك الثيمات");
+        m.put("page.themestudio.title", "استوديو الثيمات");
+        m.put("nav.themestudio", "استوديو الثيمات");
         m.put("page.studio.title", "الاستوديو المرئي");
         m.put("page.desktop.title", "تخصيص سطح المكتب");
         m.put("page.gaming.title", "مركز الألعاب");
@@ -210,6 +214,8 @@ public final class I18n {
         m.put("settings.language.hint", "S'applique immédiatement à toute l'interface. L'arabe passe la mise en page en droite à gauche.");
         m.put("page.dashboard.title", "Tableau de bord système");
         m.put("page.themes.title", "Moteur de thèmes");
+        m.put("page.themestudio.title", "Studio de thèmes");
+        m.put("nav.themestudio", "Studio de thèmes");
         m.put("page.studio.title", "Studio visuel");
         m.put("page.desktop.title", "Personnalisation du bureau");
         m.put("page.gaming.title", "Mode jeu");
@@ -270,6 +276,8 @@ public final class I18n {
         m.put("settings.language.hint", "Gilt sofort für die gesamte Oberfläche. Arabisch stellt das Layout auf rechts nach links um.");
         m.put("page.dashboard.title", "Systemübersicht");
         m.put("page.themes.title", "Design-Engine");
+        m.put("page.themestudio.title", "Theme-Studio");
+        m.put("nav.themestudio", "Theme-Studio");
         m.put("page.studio.title", "Visuelles Studio");
         m.put("page.desktop.title", "Schreibtisch anpassen");
         m.put("page.gaming.title", "Spielmodus");
@@ -330,6 +338,8 @@ public final class I18n {
         m.put("settings.language.hint", "Se aplica al instante a toda la interfaz. El árabe cambia el diseño a derecha a izquierda.");
         m.put("page.dashboard.title", "Panel del sistema");
         m.put("page.themes.title", "Motor de temas");
+        m.put("page.themestudio.title", "Estudio de temas");
+        m.put("nav.themestudio", "Estudio de temas");
         m.put("page.studio.title", "Estudio visual");
         m.put("page.desktop.title", "Personalización del escritorio");
         m.put("page.gaming.title", "Modo juego");
