@@ -320,10 +320,15 @@ public final class SettingsPanel {
                 say.accept(found.reason);
                 return;
             }
-            String told = SearchSummary.text(found.results, found.used);
-            Region said = Bidi.apply(Paragraph.of(told, "dim", CONTENT_WIDTH), told);
-            said.setMaxWidth(CONTENT_WIDTH);
-            summary.getChildren().setAll(said);
+            // One run per line: the count, then the names, then the prices. A single line of mixed Arabic and Latin is
+            // reordered by the text engine and comes out scrambled, so the runs are never joined into one label.
+            java.util.List<javafx.scene.Node> runs = new java.util.ArrayList<javafx.scene.Node>();
+            for (String part : SearchSummary.parts(found.results, found.used)) {
+                Region line = Bidi.apply(Paragraph.of(part, "dim", CONTENT_WIDTH), part);
+                line.setMaxWidth(CONTENT_WIDTH);
+                runs.add(line);
+            }
+            summary.getChildren().setAll(runs);
             for (com.ryxo.ai.net.Search.Result r : found.results) {
                 // The site is named on the row itself: a merged list is only honest if a person can see who said it.
                 Button b = new Button(r.source.isEmpty() ? r.title : r.source + ": " + r.title);

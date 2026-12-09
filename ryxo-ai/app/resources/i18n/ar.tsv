@@ -578,3 +578,4 @@ cmd.confirm	أبعت {action} لـ {target} على الديسكتوب؟
 cmd.notSent	متبعتش.
 cmd.desktopAccepted	الديسكتوب نفّذ: {detail}
 cmd.desktopRefused	الديسكتوب رفض: {reason}
+search.summary.count	{n} نتيجة

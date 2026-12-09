@@ -27,10 +27,28 @@ public final class SearchSummary {
 
     private SearchSummary() { }
 
-    public static String text(List<Search.Result> rows, List<String> sites) {
-        if (rows == null || rows.isEmpty()) return I18n.t("search.summary.none");
-        String who = sites == null || sites.isEmpty() ? I18n.t("search.summary.oneSite") : String.join(", ", sites);
-        String head = I18n.t("search.summary.head", "n", String.valueOf(rows.size()), "sites", who);
+    /**
+     * The sentence as separate runs, one per line on screen.
+     *
+     * <p>One label carrying "10 نتيجة، من Amazon Egypt. الأسعار من ..." is reordered by the text engine as a single
+     * paragraph: the Latin site name and the digits land in the wrong places and the sentence reads as nonsense. Each
+     * run is its own node, so the Arabic runs keep their order and the Latin run keeps its own.
+     */
+    public static List<String> parts(List<Search.Result> rows, List<String> sites) {
+        List<String> out = new ArrayList<String>();
+        if (rows == null || rows.isEmpty()) {
+            out.add(I18n.t("search.summary.none"));
+            return out;
+        }
+        out.add(I18n.t("search.summary.count", "n", String.valueOf(rows.size())));
+        if (sites != null && !sites.isEmpty()) out.add(String.join(", ", sites));
+        String rest = tail(rows);
+        if (!rest.isEmpty()) out.add(rest);
+        return out;
+    }
+
+    /** The part of the sentence after the count and the names: what the prices were, or that there were none. */
+    private static String tail(List<Search.Result> rows) {
         Map<String, List<Double>> byCurrency = new LinkedHashMap<String, List<Double>>();
         for (Search.Result r : rows) {
             String[] found = amount(r.title + " " + (r.snippet == null ? "" : r.snippet));
@@ -39,11 +57,11 @@ public final class SearchSummary {
             if (list == null) { list = new ArrayList<Double>(); byCurrency.put(found[0], list); }
             list.add(Double.valueOf(found[1]));
         }
-        if (byCurrency.isEmpty()) return head + " " + I18n.t("search.summary.noPrices");
+        if (byCurrency.isEmpty()) return I18n.t("search.summary.noPrices");
         if (byCurrency.size() > 1) {
             int covered = 0;
             for (List<Double> l : byCurrency.values()) covered += l.size();
-            return head + " " + I18n.t("search.summary.mixed", "k", String.valueOf(covered),
+            return I18n.t("search.summary.mixed", "k", String.valueOf(covered),
                     "n", String.valueOf(rows.size()));
         }
         String currency = byCurrency.keySet().iterator().next();
@@ -52,8 +70,13 @@ public final class SearchSummary {
         for (double v : values) { low = Math.min(low, v); high = Math.max(high, v); }
         String range = low == high ? money(currency, low)
                 : I18n.t("search.summary.range", "low", money(currency, low), "high", money(currency, high));
-        return head + " " + I18n.t("search.summary.prices", "range", range,
+        return I18n.t("search.summary.prices", "range", range,
                 "k", String.valueOf(values.size()), "n", String.valueOf(rows.size()));
+    }
+
+    /** The same sentence as one string, for a log line or a test; the window shows {@link #parts} instead. */
+    public static String text(List<Search.Result> rows, List<String> sites) {
+        return String.join(" ", parts(rows, sites));
     }
 
     private static String money(String currency, double value) {

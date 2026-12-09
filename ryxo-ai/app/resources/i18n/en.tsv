@@ -578,3 +578,4 @@ cmd.confirm	Send {action} for {target} to the Desktop?
 cmd.notSent	Not sent.
 cmd.desktopAccepted	The Desktop did it: {detail}
 cmd.desktopRefused	The Desktop refused: {reason}
+search.summary.count	{n} results
