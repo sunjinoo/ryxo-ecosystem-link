@@ -12,6 +12,39 @@ install time: no download, no update check, no network connection of any kind, b
 That is the whole install. The folder also runs without installing: `Ryxo.cmd` starts the app in place, from the
 extracted folder, with nothing written outside the user profile.
 
+## Switches, for a script
+
+A double-click gets the menu. A script uses a switch, and then the Setup asks nothing and waits for nothing:
+
+| Command | What it does |
+|---|---|
+| `Setup.cmd` | the menu |
+| `Setup.cmd /install [lite\|max\|infinity] /quiet` | installs, no questions. Naming an edition other than this package's is refused rather than installed |
+| `Setup.cmd /uninstall /quiet` | removes, no questions |
+| `Setup.cmd /check` | reports on the folder and the machine, then exits |
+| `Setup.cmd /help` | the switches and the exit codes |
+
+`/quiet` means no question and no key: every prompt in the file sits behind a check that a person is at the menu, so
+nothing can sit waiting on a terminal that will never answer. It does not mean silence: every step still prints a line.
+
+Exit codes: 0 done, 1 bad usage or the wrong edition, 2 the folder is not a complete package, 3 the jar is not the file
+this Setup was cut with, 4 the checksum tool did not run, 5 the copy failed, 6 the files could not be moved into place,
+7 nothing installed to remove, 8 some files could not be removed. A failure prints the step it failed at, by number.
+
+## What a run prints
+
+    [1/8] checking this folder is a complete package
+    [2/8] checking lib\ryxo.jar against the checksum this Setup was cut with
+    [3/8] copying 565 files to C:\Users\<name>\AppData\Local\Ryxo-staging
+          this takes a moment; a line appears for every file copied
+    <one line per file, from robocopy, then its own summary table>
+          copied 565 of 565 files
+    [4/8] checking the copy against the same checksum (a few seconds on a 130 MB file)
+    [5/8] moving the copy into C:\Users\<name>\AppData\Local\Ryxo
+    [6/8] Start menu entry: Ryxo
+    [7/8] registry entries: start with Windows, and Add or remove programs
+    [8/8] done
+
 ## What Setup.cmd does
 
 - Checks that the folder is a complete package: `Ryxo.cmd`, `lib\ryxo.jar`, `runtime\bin\java.exe`,
@@ -100,9 +133,9 @@ left unstamped or a required file is missing.
 
 | Edition | Asked for | This package | Short by |
 |---|---|---|---|
-| Lite | 250,000,000 bytes | 129,061,738 bytes | 120,938,262 bytes |
-| Max | 500,000,000 bytes | 147,598,657 bytes | 352,401,343 bytes |
-| Infinity | 800,000,000 bytes | 147,660,848 bytes | 652,339,152 bytes |
+| Lite | 250,000,000 bytes | 129,063,168 bytes | 120,936,832 bytes |
+| Max | 500,000,000 bytes | 147,600,115 bytes | 352,399,885 bytes |
+| Infinity | 800,000,000 bytes | 147,662,288 bytes | 652,337,712 bytes |
 
 Nothing is padded to close the gap. What is missing is content that does not exist in this repository:
 
