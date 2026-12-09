@@ -16,7 +16,7 @@ name: windows-proof
 
 on:
   push:
-    branches: ['windows-proof-2026-12-09']
+    branches: ['windows-proof-*']
   workflow_dispatch:
 
 permissions:
