@@ -1487,6 +1487,33 @@ public final class TestMain {
                 places.size() == 1 && places.get(0).title.startsWith("Tanta")
                         && places.get(0).url.contains("mlat=30.7885"), places.isEmpty() ? "none" : places.get(0).url);
 
+        check("a question about a price goes to the shops",
+                com.ryxo.ai.net.SiteDirectory.route("سعر كابل USB-C").equals(com.ryxo.ai.net.SiteDirectory.SHOPS)
+                        && com.ryxo.ai.net.SiteDirectory.route("price of a usb cable")
+                                .equals(com.ryxo.ai.net.SiteDirectory.SHOPS), "");
+        check("a question about where something is goes to places",
+                com.ryxo.ai.net.SiteDirectory.route("فين أقرب صيدلية").equals(com.ryxo.ai.net.SiteDirectory.PLACES), "");
+        check("a question about news goes to news",
+                com.ryxo.ai.net.SiteDirectory.route("أخبار مصر").equals(com.ryxo.ai.net.SiteDirectory.NEWS), "");
+        check("a plain noun goes to reference",
+                com.ryxo.ai.net.SiteDirectory.route("receipt printer").equals(com.ryxo.ai.net.SiteDirectory.REFERENCE), "");
+        check("an Arabic place word is asked in the word the map holds",
+                com.ryxo.ai.net.Search.englishPlaceWords("فين أقرب صيدلية").equals("pharmacy"),
+                com.ryxo.ai.net.Search.englishPlaceWords("فين أقرب صيدلية"));
+        check("every site in the directory is a real search address or one of the two lookups",
+                !com.ryxo.ai.net.SiteDirectory.SITES.isEmpty()
+                        && com.ryxo.ai.net.SiteDirectory.SITES.stream()
+                                .allMatch(s -> !s.host.isEmpty() && (s.isLookup() || s.template.contains("{q}"))),
+                String.valueOf(com.ryxo.ai.net.SiteDirectory.SITES.size()));
+        check("Egypt comes before the rest in the shops group",
+                com.ryxo.ai.net.SiteDirectory.inGroup(com.ryxo.ai.net.SiteDirectory.SHOPS).get(0).region.equals("EG"), "");
+
+        String kept = "<a href=\"/en/thing-123\">A real product on this site</a>"
+                + "<a href=\"/en/banner\">A banner that is not a result at all</a>";
+        check("a site's own result marker keeps the results and drops the rest",
+                com.ryxo.ai.net.Search.fromSitePage(kept, "example.com", "thing-").size() == 1,
+                String.valueOf(com.ryxo.ai.net.Search.fromSitePage(kept, "example.com", "thing-").size()));
+
         java.nio.file.Path dir = java.nio.file.Files.createTempDirectory("search");
         com.ryxo.ai.core.Settings st = com.ryxo.ai.core.Settings.load(dir.resolve("settings.json"));
         com.ryxo.ai.net.InternetGate gate = new com.ryxo.ai.net.InternetGate(st, "1.0.0", true,

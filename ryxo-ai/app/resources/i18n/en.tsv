@@ -513,8 +513,9 @@ settings.search.prompt	What to look for
 settings.search.site	Site to search, or empty for the whole web
 settings.search.go	Search
 settings.search.count	{n} results. Pick one to open it here.
+settings.search.countFrom	{n} results, from {sites}. Pick one to open it here.
 settings.search.web	Open the whole web in my browser
-settings.search.webNote	A general web search is done by your own browser, not by this app: it opens a search page for what you typed. With a site named above, the search stays inside the app. With no site, the app answers from Wikipedia and OpenStreetMap, which need no key and no account.
+settings.search.webNote	A question with no site named goes to the sites responsible for that kind of question: shops and prices, makers, news, reference, places. Each row says which site answered. Nothing here searches the whole web; the browser button above is your own browser doing that search, not this app.
 settings.search.webOpened	Opened in your browser.
 settings.search.webFailed	The browser could not be opened.
 settings.ecosystem	Ecosystem

@@ -52,3 +52,11 @@ own single-line flow, which the toolkit never has to wrap. Measured after the fi
 at the 420 px it was asked for (it used to widen to 586) and no paragraph repeats its tail - the connection note, the
 linking note and the footer licence sentence all render once. Latin text still uses the toolkit's own wrapping, which
 was never wrong. The history below is kept because the width and version are worth knowing if it returns.
+
+## D-001c: an Arabic line with a Latin name inside it touches the left edge of the column
+
+The settings panel's result count ("11 نتيجة، من Amazon Egypt, Spinneys Egypt. اختر واحدة لعرضها هنا.") is laid out
+right to left and reads in the right order, but at a 320 px column (measured 585 px at 2x) the wrapped line runs to the
+left edge and the last word sits partly against it. Same family as D-001/D-001b: mixed Arabic and Latin in one wrapped
+paragraph. Tried: a wider constraint and an explicit right-to-left node orientation; neither moved it. Left as it is
+because it is legible and the sentence is short. Recorded at 128 source files, JavaFX 17.0.13 on JDK 21.0.13.1.

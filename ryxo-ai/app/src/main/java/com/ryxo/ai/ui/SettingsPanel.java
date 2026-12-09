@@ -263,10 +263,18 @@ public final class SettingsPanel {
         javafx.scene.control.TextField site = new javafx.scene.control.TextField();
         site.setPromptText(I18n.t("settings.search.site"));
         Button go = new Button(I18n.t("settings.search.go"));
-        Label answer = new Label();
-        answer.getStyleClass().add("dim");
-        answer.setWrapText(true);
-        answer.setMaxWidth(CONTENT_WIDTH);
+        // A Paragraph, not a Label: a Label in this column cuts the line with an ellipsis instead of wrapping it.
+        VBox answer = new VBox();
+        java.util.function.Consumer<String> say = text -> {
+            if (text.isEmpty()) {
+                answer.getChildren().clear();
+                return;
+            }
+            Region line = Bidi.apply(Paragraph.of(text, "dim", CONTENT_WIDTH), text);
+            line.setMaxWidth(CONTENT_WIDTH);
+            line.setPrefWidth(CONTENT_WIDTH);
+            answer.getChildren().setAll(line);
+        };
         // One flat button per result rather than a table: in this narrow column a table drew no rows at all, and a
         // button carries its own wrapping and its own click.
         VBox results = new VBox(4);
@@ -276,7 +284,7 @@ public final class SettingsPanel {
             allow.setSelected(App.internet.on());
             state.getChildren().setAll(Paragraph.of(allow.isSelected() ? I18n.t("settings.internet.on")
                     : I18n.t("settings.internet.off"), "dim", CONTENT_WIDTH));
-            answer.setText("");
+            say.accept("");
             results.getChildren().clear();
         });
         go.setOnAction(e -> {
@@ -285,28 +293,32 @@ public final class SettingsPanel {
                     .search(query.getText(), site.getText(), true);
             results.getChildren().clear();
             if (!found.ok) {
-                answer.setText(found.reason);
+                say.accept(found.reason);
                 return;
             }
             for (com.ryxo.ai.net.Search.Result r : found.results) {
-                Button b = new Button(r.title);
+                // The site is named on the row itself: a merged list is only honest if a person can see who said it.
+                Button b = new Button(r.source.isEmpty() ? r.title : r.source + ": " + r.title);
                 b.setMaxWidth(CONTENT_WIDTH);
                 b.setWrapText(true);
-                b.setStyle("-fx-font-size:11px;-fx-alignment:top-right;");
+                b.setStyle("-fx-font-size:11px;-fx-alignment:top-" + (com.ryxo.ai.core.I18n.isRtl() ? "right" : "left") + ";");
                 b.setOnAction(ev -> {
                     // Picking a result is the second act: this is the page that is fetched.
                     com.ryxo.ai.net.InternetLookup.Result page =
                             new com.ryxo.ai.net.InternetLookup(App.internet).fetch(r.url, true);
                     if (!page.ok) {
-                        answer.setText(page.reason);
+                        say.accept(page.reason);
                         return;
                     }
                     String body = page.title.isEmpty() ? page.text : page.title + ": " + page.text;
-                    answer.setText(body.length() > 600 ? body.substring(0, 600) + " ..." : body);
+                    say.accept(body.length() > 600 ? body.substring(0, 600) + " ..." : body);
                 });
                 results.getChildren().add(b);
             }
-            answer.setText(I18n.t("settings.search.count", "n", String.valueOf(found.results.size())));
+            say.accept(found.used.isEmpty()
+                    ? I18n.t("settings.search.count", "n", String.valueOf(found.results.size()))
+                    : I18n.t("settings.search.countFrom", "n", String.valueOf(found.results.size()),
+                            "sites", String.join(", ", found.used)));
         });
         Button openWeb = new Button(I18n.t("settings.search.web"));
         openWeb.setMaxWidth(CONTENT_WIDTH);
@@ -316,12 +328,12 @@ public final class SettingsPanel {
             // read anyone's results feed.
             String q = query.getText() == null ? "" : query.getText().trim();
             if (q.isEmpty()) {
-                answer.setText(I18n.t("settings.search.prompt"));
+                say.accept(I18n.t("settings.search.prompt"));
                 return;
             }
             boolean opened = new com.ryxo.ai.net.Search(App.internet).openInBrowser(
                     com.ryxo.ai.net.Search.browserUrl(q));
-            answer.setText(opened ? I18n.t("settings.search.webOpened") : I18n.t("settings.search.webFailed"));
+            say.accept(opened ? I18n.t("settings.search.webOpened") : I18n.t("settings.search.webFailed"));
         });
         Region webNote = Paragraph.of(I18n.t("settings.search.webNote"), "dim", CONTENT_WIDTH);
         v.getChildren().addAll(allow, state, note, query, site, go, results, answer, openWeb, webNote);

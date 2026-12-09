@@ -35,14 +35,21 @@ public final class Search {
         public final String title;
         public final String url;
         public final String snippet;
+        /** Which site this row came from, so a merged list still says where each one is from. */
+        public final String source;
 
         public Result(String title, String url, String snippet) {
+            this(title, url, snippet, "");
+        }
+
+        public Result(String title, String url, String snippet, String source) {
             this.title = title;
             this.url = url;
             this.snippet = snippet;
+            this.source = source;
         }
 
-        @Override public String toString() { return title; }
+        @Override public String toString() { return source.isEmpty() ? title : source + ": " + title; }
     }
 
     /** What a query turned into: results, or the reason there are none. */
@@ -51,12 +58,19 @@ public final class Search {
         public final String site;
         public final List<Result> results;
         public final String reason;
+        /** The sites that actually answered, so the panel can name them rather than describing them. */
+        public final List<String> used;
 
         private Answer(boolean ok, String site, List<Result> results, String reason) {
+            this(ok, site, results, reason, new ArrayList<String>());
+        }
+
+        private Answer(boolean ok, String site, List<Result> results, String reason, List<String> used) {
             this.ok = ok;
             this.site = site;
             this.results = results;
             this.reason = reason;
+            this.used = used;
         }
     }
 
@@ -103,7 +117,7 @@ public final class Search {
         if (!confirmedByPerson) return refuse("", "nothing is sent until you confirm the search");
         if (q.isEmpty()) return refuse("", "type what to search for");
         boolean scoped = site != null && !site.trim().isEmpty();
-        if (!scoped) return lookups(q);
+        if (!scoped) return routed(q);
         String target = siteSearchUrl(site.trim(), q);
         try {
             String html = get(target);
@@ -120,6 +134,43 @@ public final class Search {
             gate.audit("search failed at " + hostOf(target) + ": " + e.getClass().getSimpleName());
             return refuse(scoped ? site.trim() : "", "the search failed: " + e.getClass().getSimpleName());
         }
+    }
+
+    /**
+     * A free-form question goes to the sites responsible for that kind of question, and their results are merged into
+     * one list with the site named on each row. No engine, and no group invents a fallback it is not allowed to use.
+     */
+    Answer routed(String query) {
+        String group = SiteDirectory.route(query);
+        List<Result> merged = new ArrayList<Result>();
+        List<String> used = new ArrayList<String>();
+        for (SiteDirectory.Site site : SiteDirectory.inGroup(group)) {
+            if (merged.size() >= 12) break;
+            try {
+                List<Result> found;
+                if ("wikipedia".equals(site.id)) found = labelled(wikipedia(query), site.name);
+                else if ("osm".equals(site.id)) found = labelled(nominatim(query), site.name);
+                else found = labelled(fromSitePage(get(site.url(query)), site.host, site.keep), site.name);
+                if (!found.isEmpty()) {
+                    merged.addAll(found);
+                    used.add(site.name);
+                }
+            } catch (Exception e) {
+                // One site failing must not sink the others: the rest of the group is still asked.
+            }
+        }
+        if (merged.isEmpty()) {
+            gate.audit("routed search in " + group + " found nothing");
+            return new Answer(false, group, merged, SiteDirectory.emptyGroupReason(group), used);
+        }
+        gate.audit("routed search in " + group + " answered by " + used);
+        return new Answer(true, group, merged, "", used);
+    }
+
+    private static List<Result> labelled(List<Result> found, String site) {
+        List<Result> out = new ArrayList<Result>();
+        for (Result r : found) out.add(new Result(r.title, r.url, r.snippet, site));
+        return out;
     }
 
     /**
@@ -154,10 +205,38 @@ public final class Search {
         return fromWikipedia(json);
     }
 
-    /** Places and addresses, from OpenStreetMap's own service, one request at a time as its policy asks. */
+    /**
+     * Places and addresses, from OpenStreetMap's own service.
+     *
+     * <p>Its index holds the names places are signed with, which in Egypt are mostly written in Latin letters, so an
+     * Arabic category word is mapped to the word the map uses before asking. The map is small, it is only the everyday
+     * places a person asks for, and Egypt is passed as the country because that is where he is asking from.
+     */
     List<Result> nominatim(String query) throws Exception {
-        String json = get("https://nominatim.openstreetmap.org/search?q=" + urlEncode(query) + "&format=json&limit=4");
+        String q = englishPlaceWords(query);
+        String json = get("https://nominatim.openstreetmap.org/search?q=" + urlEncode(q)
+                + "&format=json&limit=4&countrycodes=eg", "RYXO-AI/1.0");
         return fromNominatim(json);
+    }
+
+    /** The everyday place words, in the words the map holds. Nothing else is translated. */
+    public static String englishPlaceWords(String query) {
+        String q = query == null ? "" : query;
+        String[][] map = {
+                {"صيدلية", "pharmacy"}, {"مستشفى", "hospital"}, {"مطعم", "restaurant"}, {"كافيه", "cafe"},
+                {"بنك", "bank"}, {"صراف", "atm"}, {"سوق", "market"}, {"مخبز", "bakery"}, {"محطة", "station"},
+                {"مسجد", "mosque"}, {"جامعة", "university"}, {"فندق", "hotel"}, {"مغسلة", "laundry"},
+                {"سوبر ماركت", "supermarket"}, {"جيم", "gym"}, {"حديقة", "park"}};
+        StringBuilder out = new StringBuilder();
+        for (String[] pair : map) {
+            if (q.contains(pair[0])) {
+                q = q.replace(pair[0], "").trim();
+                out.append(pair[1]).append(' ');
+            }
+        }
+        q = q.replace("أقرب", "").replace("اقرب", "").replace("فين", "").replace("مكان", "").trim();
+        if (out.length() == 0) return q;
+        return (q.isEmpty() ? out.toString().trim() : out + q);
     }
 
     /** Reads Wikipedia's search answer: a title, a plain line, and the article's own address. */
@@ -226,11 +305,14 @@ public final class Search {
     }
 
     private String get(String url) throws Exception {
+        return get(url, "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36");
+    }
+
+    private String get(String url, String userAgent) throws Exception {
         HttpClient client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(15))
                 .followRedirects(HttpClient.Redirect.NORMAL).build();
         HttpRequest request = HttpRequest.newBuilder(URI.create(url)).timeout(Duration.ofSeconds(25))
-                .header("User-Agent", "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) "
-                        + "Chrome/124.0.0.0 Safari/537.36")
+                .header("User-Agent", userAgent)
                 .header("Accept", "text/html,application/xhtml+xml")
                 .header("Accept-Language", "en-US,en;q=0.9")
                 .GET().build();
@@ -249,6 +331,11 @@ public final class Search {
      * as the line under it. Deliberately shape-agnostic, because every site writes its page differently.
      */
     public static List<Result> fromSitePage(String html, String site) {
+        return fromSitePage(html, site, "");
+    }
+
+    /** @param keep what a real result's address or markup contains on this site; empty keeps everything on the host. */
+    public static List<Result> fromSitePage(String html, String site, String keep) {
         List<Result> out = new ArrayList<Result>();
         Set<String> seen = new LinkedHashSet<String>();
         String host = site.toLowerCase(Locale.ROOT);
@@ -271,6 +358,7 @@ public final class Search {
             String hostOf = hostOf(absolute);
             if (!(hostOf.endsWith(host) || host.endsWith(hostOf))) continue;
             if (amazon && !(lower.contains("/dp/") || lower.contains("/sspa/") || lower.contains("/gp/product/"))) continue;
+            if (!keep.isEmpty() && !lower.contains(keep.toLowerCase(Locale.ROOT))) continue;
             if (!seen.add(absolute)) continue;
             out.add(new Result(text, absolute, ""));
         }
