@@ -1,0 +1,101 @@
+package com.dsx.tools;
+
+import com.dsx.desktop.WallpaperService;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+
+/**
+ * The theme background is the real desktop wallpaper, set through the documented API, and RYXO holds the wallpaper it
+ * replaced until it hands it back. A buyer must never lose his own picture to a crash, so the parts that make that true
+ * are held here: the read-back, the saved copy, the restore, and where each of them is called from.
+ */
+public final class WallpaperOwnershipTest {
+    public static void main(String[] a) throws Exception {
+        int failures = 0;
+
+        String adapter = read("app/src/main/java/com/dsx/platform/WindowsAdapter.java");
+        failures += check("the current wallpaper is read from the value Explorer reads",
+                adapter.contains("registryGetStringValue(WinReg.HKEY_CURRENT_USER, DESKTOP_KEY, \"WallPaper\")"));
+        failures += check("the read-back is not a placeholder any more",
+                !adapter.contains("read-back not available on this platform"));
+        failures += check("the saved state carries the wallpaper and the two values that place it",
+                adapter.contains("\"WallpaperStyle\"") && adapter.contains("\"TileWallpaper\"")
+                        && adapter.contains("public String wallpaperState()"));
+        failures += check("putting it back goes through the same documented call as setting it",
+                adapter.contains("public Result restoreWallpaperState(String state)")
+                        && adapter.contains("SystemParametersInfoW(SPI_SETDESKWALLPAPER"));
+
+        String service = read("app/src/main/java/com/dsx/desktop/WallpaperService.java");
+        failures += check("the wallpaper that was there is saved before the first change",
+                service.contains("if (!owed()) save();"));
+        failures += check("it is saved somewhere that survives a crash",
+                service.contains("resolve(\"wallpaper-backup.txt\")") && service.contains("Files.writeString(backupFile()"));
+        failures += check("restoring puts it back and forgets it",
+                service.contains("restoreWallpaperState(state)") && service.contains("Files.deleteIfExists(backupFile())"));
+        failures += check("the theme background is written out of the package as a file the system can be pointed at",
+                service.contains("getResourceAsStream(\"/backgrounds/\" + key + \".jpg\")"));
+
+        String app = read("app/src/main/java/com/dsx/ui/DsxApp.java");
+        failures += check("a theme background only reaches the desktop while the switch is on",
+                app.contains("if (!desktopLayerEnabled(ctx.settings, com.dsx.core.PlatformInfo.WINDOWS)) return;")
+                        && app.contains("WallpaperService.takeOwnership(image"));
+        failures += check("a run that ended holding the wallpaper hands it back at the next start",
+                app.contains("else if (com.dsx.desktop.WallpaperService.owed()) com.dsx.desktop.WallpaperService.restorePrevious();"));
+        String themes = read("app/src/main/java/com/dsx/ui/views/ThemesView.java");
+        String desk = read("app/src/main/java/com/dsx/ui/views/DesktopView.java");
+        failures += check("applying a theme from either page sets the background",
+                themes.contains("DsxApp.applyThemeWallpaper(ctx, t.key())")
+                        && desk.contains("DsxApp.applyThemeWallpaper(ctx, t.key())"));
+        String settings = read("app/src/main/java/com/dsx/ui/views/SettingsView.java");
+        failures += check("turning the switch off gives the buyer his own wallpaper back",
+                settings.contains("if (!layer.isSelected()) com.dsx.desktop.WallpaperService.restorePrevious();"));
+        failures += check("the switch says whose background is on the desktop",
+                settings.contains("RYXO is showing its own background instead of yours"));
+
+        // The layer no longer reparents into Explorer: that is injection, which the product rules out, and it did not
+        // show on any shell measured. The old path stays for an animated background and nothing calls it.
+        String layer = read("app/src/main/java/com/dsx/desktop/windows/DesktopLayer.java");
+        failures += check("the layer refuses to reparent into Explorer",
+                layer.contains("not reparenting into Explorer"));
+        int attachBody = layer.indexOf("static Result attachIntoShell(long hwnd)");
+        failures += check("the old attachment path is kept, and nothing calls it",
+                attachBody > 0 && count(layer.substring(0, attachBody), "attachIntoShell(") == 0);
+        String window = read("app/src/main/java/com/dsx/desktop/windows/DesktopLayerWindow.java");
+        failures += check("an unattached background window is hidden instead of left over the desktop",
+                window.contains("stage.hide();"));
+
+        // Behaviour: the background really comes out of the package, as a real file at a real path.
+        Path home = Files.createTempDirectory("ryxo-wallpaper-");
+        System.setProperty("dsx.home", home.toString());
+        Path image = WallpaperService.themeBackground("01");
+        failures += check("a theme background can be handed to the system as a file",
+                image != null && Files.isRegularFile(image) && Files.size(image) > 10000,
+                String.valueOf(image));
+
+        System.out.println(failures == 0 ? "WallpaperOwnershipTest: all checks passed"
+                : "WallpaperOwnershipTest: " + failures + " FAILED");
+        if (failures > 0) System.exit(1);
+    }
+
+    private static int check(String what, boolean ok) {
+        System.out.println((ok ? "PASS  " : "FAIL  ") + what);
+        return ok ? 0 : 1;
+    }
+
+    private static int check(String what, boolean ok, String detail) {
+        System.out.println((ok ? "PASS  " : "FAIL  ") + what + (ok ? "" : "  [" + detail + "]"));
+        return ok ? 0 : 1;
+    }
+
+    private static int count(String haystack, String needle) {
+        int n = 0;
+        for (int i = haystack.indexOf(needle); i >= 0; i = haystack.indexOf(needle, i + 1)) n++;
+        return n;
+    }
+
+    private static String read(String path) throws Exception {
+        return Files.readString(Paths.get(path));
+    }
+}

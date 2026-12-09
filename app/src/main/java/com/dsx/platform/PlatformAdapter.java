@@ -49,6 +49,18 @@ public interface PlatformAdapter {
     /** The wallpaper path the desktop currently reports, or an honest statement that it cannot be read. */
     String currentWallpaper();
 
+    /**
+     * The wallpaper and the two registry values that place it, as one string this platform can put back. RYXO takes the
+     * wallpaper while the themed desktop is on, so it has to be able to hand the previous one back exactly: a buyer
+     * must never lose his own picture to a crash.
+     */
+    default String wallpaperState() { return ""; }
+
+    /** Puts back a state taken by {@link #wallpaperState()}. */
+    default Result restoreWallpaperState(String state) {
+        return new Result(false, "this platform cannot restore a saved wallpaper");
+    }
+
     /** How start-with-the-system is implemented here. */
     String autostartMethod();
 

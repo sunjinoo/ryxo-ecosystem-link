@@ -62,7 +62,68 @@ public final class WindowsAdapter implements PlatformAdapter {
                 : new Result(false, "Windows rejected the wallpaper change (SystemParametersInfo returned false)");
     }
 
-    @Override public String currentWallpaper() { return "read-back not available on this platform"; }
+    private static final String DESKTOP_KEY = "Control Panel\\Desktop";
+
+    /**
+     * The wallpaper Explorer is showing, read from the same registry value it reads. A percentage name in it
+     * (%SystemRoot%\\web\\wallpaper\\...) is expanded, because that is what the value means.
+     */
+    @Override public String currentWallpaper() {
+        try {
+            String path = Advapi32Util.registryGetStringValue(WinReg.HKEY_CURRENT_USER, DESKTOP_KEY, "WallPaper");
+            return path == null || path.isBlank() ? "none" : expand(path);
+        } catch (Throwable t) {
+            Log.warn("wallpaper: could not read the current wallpaper: " + Log.describe(t));
+            return "unknown";
+        }
+    }
+
+    @Override public String wallpaperState() {
+        try {
+            String path = Advapi32Util.registryGetStringValue(WinReg.HKEY_CURRENT_USER, DESKTOP_KEY, "WallPaper");
+            int style = Advapi32Util.registryGetIntValue(WinReg.HKEY_CURRENT_USER, DESKTOP_KEY, "WallpaperStyle");
+            int tile = Advapi32Util.registryGetIntValue(WinReg.HKEY_CURRENT_USER, DESKTOP_KEY, "TileWallpaper");
+            return (path == null ? "" : path) + "\n" + style + "\n" + tile;
+        } catch (Throwable t) {
+            Log.warn("wallpaper: could not read the wallpaper state: " + Log.describe(t));
+            return "";
+        }
+    }
+
+    @Override public Result restoreWallpaperState(String state) {
+        if (state == null || state.isBlank()) return new Result(false, "no saved wallpaper to put back");
+        String[] parts = state.split("\n");
+        String path = expand(parts[0].trim());
+        int style = parts.length > 1 ? number(parts[1].trim(), 10) : 10;
+        int tile = parts.length > 2 ? number(parts[2].trim(), 0) : 0;
+        Advapi32Util.registrySetIntValue(WinReg.HKEY_CURRENT_USER, DESKTOP_KEY, "WallpaperStyle", style);
+        Advapi32Util.registrySetIntValue(WinReg.HKEY_CURRENT_USER, DESKTOP_KEY, "TileWallpaper", tile);
+        if (path.isEmpty() || path.equalsIgnoreCase("none")) {
+            return new Result(true, "there was no wallpaper before RYXO, so none was put back");
+        }
+        boolean ok = User32.INSTANCE.SystemParametersInfoW(SPI_SETDESKWALLPAPER, 0, new WString(path),
+                SPIF_UPDATEINIFILE | SPIF_SENDCHANGE);
+        return ok ? new Result(true, "the wallpaper RYXO found is back")
+                : new Result(false, "Windows rejected the restore of the previous wallpaper");
+    }
+
+    private static int number(String text, int fallback) {
+        try {
+            return Integer.parseInt(text);
+        } catch (NumberFormatException e) {
+            return fallback;
+        }
+    }
+
+    /** A registry wallpaper path in the percentage form Windows writes, with the parts the system knows replaced. */
+    private static String expand(String path) {
+        String out = path;
+        for (String name : new String[]{"SystemRoot", "windir", "USERPROFILE", "APPDATA", "PUBLIC"}) {
+            String value = System.getenv(name);
+            if (value != null) out = out.replace("%" + name + "%", value);
+        }
+        return out;
+    }
 
     private static final String RUN_KEY = "Software\\Microsoft\\Windows\\CurrentVersion\\Run";
     private static final String RUN_VALUE = "Ryxo";

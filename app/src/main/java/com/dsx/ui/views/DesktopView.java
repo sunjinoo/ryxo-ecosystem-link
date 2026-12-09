@@ -356,7 +356,10 @@ public final class DesktopView implements View {
             boolean chosen = !t.key().equals(ctx.settings.getString("desktop.experience.theme", ""));
             ctx.settings.set("desktop.experience.theme", t.key());
             ctx.settings.save();
-            if (chosen) com.dsx.ui.DsxApp.refreshDesktopLayer();
+            if (chosen) {
+                com.dsx.ui.DsxApp.applyThemeWallpaper(ctx, t.key());
+                com.dsx.ui.DsxApp.refreshDesktopLayer();
+            }
         });
 
         // The dwarf theme carries two axes inside itself: how the dwarfs are made and the place they are in. They are

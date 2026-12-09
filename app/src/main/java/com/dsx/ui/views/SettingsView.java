@@ -210,11 +210,13 @@ public final class SettingsView implements View {
         Label layerNote = new Label();
         layerNote.getStyleClass().add("metric-note");
         layerNote.setWrapText(true);
-        layerNote.setText(T.t("On Windows the layer sits behind the desktop icons. It starts with the app and, while this is on, with Windows at sign-in. Turning it off closes it now."));
+        layerNote.setText(T.t("On Windows this puts the theme's own background on your desktop, behind your icons, and it starts with the app and with Windows at sign-in. While it is on, RYXO is showing its own background instead of yours; turning it off gives yours back."));
         layer.setOnAction(e -> {
             ctx.settings.set("ui.desktopLayer", layer.isSelected());
             ctx.settings.save();
             com.dsx.ui.DsxApp.applyDesktopLayer(layer.isSelected());
+            // Off means the buyer's own wallpaper comes back: RYXO was showing its own while this was on.
+            if (!layer.isSelected()) com.dsx.desktop.WallpaperService.restorePrevious();
             // the login command carries the flag, so the desktop is themed before anyone opens the app
             if (com.dsx.core.Autostart.enabled()) {
                 com.dsx.core.Autostart.enable(layer.isSelected() ? "--desktop-layer" : "");

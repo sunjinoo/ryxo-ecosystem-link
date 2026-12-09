@@ -411,6 +411,7 @@ public final class ThemesView implements View {
             if (t == null) return;
             ctx.settings.set("desktop.experience.theme", t.key());
             ctx.settings.save();
+            com.dsx.ui.DsxApp.applyThemeWallpaper(ctx, t.key());
             ctx.notifications.success(T.t("Desktop theme set"), t.nameEn + " - " + T.t("it is what the desktop shows next."));
         });
 

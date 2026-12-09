@@ -295,6 +295,20 @@ public final class DesktopLayer {
             return new Result(false, "the desktop layer is a Windows mechanism; this build is not on Windows", 0);
         }
         if (hwnd == 0) return new Result(false, "no window handle was given", 0);
+        // Reparenting our window into Explorer is injection, which the product rules out, and on every shell measured
+        // it did not show either: Progman paints its own wallpaper over every child it has, and where the icons live in
+        // a child of Progman that child covers the rest. The theme's background is set through the documented wallpaper
+        // API instead, so this refuses by design. attachIntoShell stays below for an animated background, which that
+        // API cannot do, and it is the only caller of the surface search.
+        Log.info("desktop layer: not reparenting into Explorer; the theme background is set as the desktop wallpaper");
+        return new Result(false, "the theme background is set as the desktop wallpaper, not a window inside Explorer", 0);
+    }
+
+    /**
+     * The old attachment path: find a surface inside the shell and put the window in it. Kept for an animated
+     * background, where a still image cannot do the job. Nothing in this build calls it.
+     */
+    static Result attachIntoShell(long hwnd) {
         if (progman() == null) {
             return new Result(false, "no Progman window in this session, so there is no interactive desktop to attach "
                     + "to (a service session, or a session with no signed-in user, has none)", 0);

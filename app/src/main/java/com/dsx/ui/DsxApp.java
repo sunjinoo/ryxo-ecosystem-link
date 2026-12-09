@@ -435,6 +435,9 @@ public final class DsxApp extends Application {
         // The layer is part of the product, not a command-line trick: when the switch is on it comes up whether the
         // app was opened by a person or started hidden at sign-in.
         if (desktopLayer || desktopLayerEnabled(ctx.settings, com.dsx.core.PlatformInfo.WINDOWS)) openLayer();
+        // A run that ended without handing the wallpaper back - a crash, a kill, the machine switched off - is settled
+        // here rather than left for the buyer to notice: with the desktop background off, RYXO owes him his own picture.
+        else if (com.dsx.desktop.WallpaperService.owed()) com.dsx.desktop.WallpaperService.restorePrevious();
     }
 
 
@@ -605,6 +608,22 @@ public final class DsxApp extends Application {
      */
     public static boolean desktopLayerEnabled(Settings settings, boolean windows) {
         return settings.getBool("ui.desktopLayer", windows);
+    }
+
+    /**
+     * The theme's own background on the real desktop, through the documented wallpaper API. Only while the desktop
+     * background switch is on: a theme on its own changes the frames, the taskbar and our Start menu, and it does not
+     * take a buyer's own picture away from him.
+     */
+    public static void applyThemeWallpaper(AppContext ctx, String themeKey) {
+        if (ctx == null) return;
+        if (!desktopLayerEnabled(ctx.settings, com.dsx.core.PlatformInfo.WINDOWS)) return;
+        java.nio.file.Path image = com.dsx.desktop.WallpaperService.themeBackground(themeKey);
+        if (image == null) return;
+        com.dsx.desktop.WallpaperService.Result r = com.dsx.desktop.WallpaperService.takeOwnership(image,
+                ctx.settings.getString("desktop.wallpaper.fit", "fill"));
+        if (r.ok) Log.info("wallpaper: the background of theme " + themeKey + " is the desktop wallpaper now");
+        else Log.warn("wallpaper: " + r.message);
     }
 
     /** Called from Settings when the Desktop layer switch changes, so the change happens now, not at the next start. */

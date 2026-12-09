@@ -175,7 +175,13 @@ public final class DesktopLayerWindow {
                 Log.info(DesktopLayer.describe().trim());
                 DesktopLayer.Result r = DesktopLayer.attach(handle);
                 if (r.ok) Log.info("desktop layer: " + r.message + ", WorkerW 0x" + Long.toHexString(r.workerw));
-                else Log.error("desktop layer refused: " + r.message);
+                else {
+                    // The themed background is the real desktop wallpaper now, so this window has nothing to draw: it
+                    // is hidden rather than left as an undecorated full-screen window over the buyer's desktop. The dock
+                    // and the widgets are separate windows and are unaffected.
+                    Log.info("desktop layer: no background window; " + r.message);
+                    stage.hide();
+                }
                 // The dock surface is an ordinary window, not part of the desktop background, so it is placed in the
                 // window order rather than attached: desktop level by default, above other windows when asked for.
                 if (DesktopLayer.available()) {
@@ -203,7 +209,8 @@ public final class DesktopLayerWindow {
                     Log.info(LayerPlacement.describe(dockLevel, widgetLevel, iconHost));
                 }
                 // Explorer restarting takes the layer with it; notice and put the layer back rather than vanishing.
-                javafx.animation.Timeline watch = new javafx.animation.Timeline(
+                // Only while something was attached: an unattached window has nothing to watch for.
+                javafx.animation.Timeline watch = r.ok ? new javafx.animation.Timeline(
                         new javafx.animation.KeyFrame(javafx.util.Duration.seconds(5), ev -> {
                             if (!DesktopLayer.isAttached(handle)) {
                                 DesktopLayer.Result again = DesktopLayer.attach(handle);
@@ -213,10 +220,12 @@ public final class DesktopLayerWindow {
                                     Log.error("desktop layer: lost the background layer and could not re-attach: " + again.message);
                                 }
                             }
-                        }));
-                watch.setCycleCount(javafx.animation.Animation.INDEFINITE);
-                watch.play();
-                stage.addEventHandler(javafx.stage.WindowEvent.WINDOW_HIDDEN, ev -> watch.stop());
+                        })) : null;
+                if (watch != null) {
+                    watch.setCycleCount(javafx.animation.Animation.INDEFINITE);
+                    watch.play();
+                    stage.addEventHandler(javafx.stage.WindowEvent.WINDOW_HIDDEN, ev -> watch.stop());
+                }
             }
         };
         Platform.runLater(find);
