@@ -277,28 +277,30 @@ if errorlevel 2 goto :cancelled
 call :stop_running
 
 :install_4
-rem A silent minute is what makes a buyer think it has crashed, so the file count is printed before the copy and xcopy
-rem names each file as it copies it: there is always a line moving. The destination is checked before the copy runs,
-rem and the exact command line is printed, because a copy that dies on an empty value must show the value it died on
-rem rather than leave the next reader to guess.
+rem A silent minute is what makes a buyer think it has crashed, so xcopy names each file as it copies it and prints its
+rem own summary: there is always a line moving. The destination is checked before the copy runs and the exact command
+rem line is printed, because a copy that dies on an empty value must show the value it died on.
+rem
+rem There is no expected-file-count comparison here, on purpose. The previous one counted directories as well as files
+rem (609 against 565) and could never pass on any machine. What proves the payload is intact is the jar's checksum
+rem before the copy and again after it, which this step does and a count cannot improve on. The count printed at the
+rem end is information, not a test.
 if not defined STAGE_DIR goto :fail_no_dest
 if not defined SRC goto :fail_no_dest
-set "NFILES=0"
-for /f %%n in ('dir /s /b "%SRC%." 2^>nul ^| find /c /v ""') do set "NFILES=%%n"
-echo   [3/8] copying %NFILES% files to %STAGE_DIR%
+echo   [3/8] copying the package to %STAGE_DIR%
 echo   %C_DIM%      this takes a moment; a line appears for every file copied%C_OFF%
 if exist "%STAGE_DIR%" rd /s /q "%STAGE_DIR%"
 mkdir "%STAGE_DIR%" 2>nul
 if not exist "%STAGE_DIR%\" goto :fail_no_dest
-echo   %C_DIM%      source      : %SRC%%C_OFF%
-echo   %C_DIM%      destination : %STAGE_DIR%%C_OFF%
-echo   %C_DIM%      running     : xcopy "%SRC%*" "%STAGE_DIR%\" /E /I /H /Y%C_OFF%
-xcopy "%SRC%*" "%STAGE_DIR%\" /E /I /H /Y
+echo   %C_DIM%      source      : [%SRC%]%C_OFF%
+echo   %C_DIM%      destination : [%STAGE_DIR%]%C_OFF%
+echo   %C_DIM%      running     : xcopy "%SRC%*" "%STAGE_DIR%" /E /I /H /Y%C_OFF%
+xcopy "%SRC%*" "%STAGE_DIR%" /E /I /H /Y
 if errorlevel 1 goto :fail_copy
 for %%f in ("lib\ryxo.jar" "runtime\bin\javaw.exe" "Ryxo.cmd") do if not exist "%STAGE_DIR%%%~f" goto :fail_copy
-set "COPIED=0"
-for /f %%n in ('dir /s /b "%STAGE_DIR%." 2^>nul ^| find /c /v ""') do set "COPIED=%%n"
-echo   %C_DIM%      copied %COPIED% of %NFILES% files%C_OFF%
+set "COPIED="
+for /f %%n in ('dir /s /b /a-d "%STAGE_DIR%" 2^>nul ^| find /c /v ""') do set "COPIED=%%n"
+echo   %C_DIM%      files in the copy: [%COPIED%]%C_OFF%
 
 :install_5
 echo   [4/8] checking the copy against the same checksum (a few seconds on a 130 MB file)
@@ -359,8 +361,10 @@ exit /b 5
 
 :fail_copy
 if exist "%STAGE_DIR%" rd /s /q "%STAGE_DIR%"
-echo   %C_ERR%step 3/8 failed: the copy failed or did not match.%C_OFF%
-echo   %C_DIM%from [%SRC%] to [%STAGE_DIR%], %COPIED% of %NFILES% files arrived%C_OFF%
+echo   %C_ERR%step 3/8 failed: the copy failed, or a file the app needs is missing from it.%C_OFF%
+echo   %C_DIM%source      : [%SRC%]%C_OFF%
+echo   %C_DIM%destination : [%STAGE_DIR%]%C_OFF%
+echo   %C_DIM%files in the copy: [%COPIED%]%C_OFF%
 echo   %C_DIM%Nothing was installed; an existing installation is untouched.%C_OFF%
 endlocal
 exit /b 5

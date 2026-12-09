@@ -35,13 +35,13 @@ this Setup was cut with, 4 the checksum tool did not run, 5 the copy failed, 6 t
 
     [1/8] checking this folder is a complete package
     [2/8] checking lib\ryxo.jar against the checksum this Setup was cut with
-    [3/8] copying 609 files to C:\Users\<name>\AppData\Local\Ryxo-staging
+    [3/8] copying the package to C:\Users\<name>\AppData\Local\Ryxo-staging
           this takes a moment; a line appears for every file copied
-          source      : D:\<where the zip was extracted>\
-          destination : C:\Users\<name>\AppData\Local\Ryxo-staging
-          running     : xcopy "D:\<...>\*" "C:\Users\<name>\AppData\Local\Ryxo-staging\" /E /I /H /Y
-    <one line per file, from xcopy>
-          copied 609 of 609 files
+          source      : [D:\<where the zip was extracted>\]
+          destination : [C:\Users\<name>\AppData\Local\Ryxo-staging]
+          running     : xcopy "D:\<...>\*" "C:\Users\<name>\AppData\Local\Ryxo-staging" /E /I /H /Y
+    <one line per file, from xcopy, ending in "565 File(s) copied" for Lite>
+          files in the copy: [565]
     [4/8] checking the copy against the same checksum (a few seconds on a 130 MB file)
     [5/8] moving the copy into C:\Users\<name>\AppData\Local\Ryxo
     [6/8] Start menu entry: Ryxo
@@ -60,7 +60,12 @@ this Setup was cut with, 4 the checksum tool did not run, 5 the copy failed, 6 t
   `Get-FileHash`, and on an image whose `PSModulePath` pointed elsewhere the cmdlet was simply absent: the hash came
   back empty and a clean download was refused as damaged.
 - Copies the folder to `%LOCALAPPDATA%\Ryxo-staging`, re-checks the copied jar's checksum, then moves it into
-  `%LOCALAPPDATA%\Ryxo`. An existing installation is moved aside and put back if the new one cannot be moved into
+  `%LOCALAPPDATA%\Ryxo`. The copy is `xcopy` with `/E /I /H /Y`, and it prints its source, its destination and the
+  exact command line before it runs, with the two values in brackets so an empty one cannot read as a number or as
+  nothing. The step does not compare a file count against an expected one. It used to, and the expected number counted
+  folders as well as files (609 against the 565 the copy actually moved), so the comparison could not pass on any
+  machine; the checksum of `lib\ryxo.jar` before and after the copy is what proves the payload, and a count adds
+  nothing to it. The count printed at the end is information for the buyer, not a test. An existing installation is moved aside and put back if the new one cannot be moved into
   place, so there is no half-installed state.
 - Writes the Start menu entry, the Start-with-Windows entry and the Add or remove programs entry (below).
 - Offers to start the app.
@@ -140,9 +145,17 @@ now.
 
 | Edition | Asked for | This package | Short by |
 |---|---|---|---|
-| Lite | 250,000,000 bytes | 129,063,221 bytes | 120,936,779 bytes |
-| Max | 500,000,000 bytes | 147,600,163 bytes | 352,399,837 bytes |
-| Infinity | 800,000,000 bytes | 147,662,388 bytes | 652,337,612 bytes |
+| Lite | 250,000,000 bytes | 129,063,342 bytes | 120,936,658 bytes |
+| Max | 500,000,000 bytes | 147,600,271 bytes | 352,399,729 bytes |
+| Infinity | 800,000,000 bytes | 147,662,560 bytes | 652,337,440 bytes |
+
+Sizes are of the published `.9` zips, measured on copies downloaded back from the release. Each package holds:
+
+| Edition | Files | Folders |
+|---|---|---|
+| Lite | 565 | 45 |
+| Max | 571 | 46 |
+| Infinity | 571 | 46 |
 
 Nothing is padded to close the gap. What is missing is content that does not exist in this repository:
 
@@ -159,9 +172,12 @@ Nothing is padded to close the gap. What is missing is content that does not exi
 
 ## Not tested
 
-The install, the Add or remove entry and the removal have never run on Windows from this machine. There is no Windows
-machine in this environment, and the repository's own Windows workflow has never executed a step here: every run ends
-in a few seconds with no steps and a failure, so it is not a Windows test path either. What has been checked: the
-packaged `Setup.cmd` is stamped, has Windows line endings, and contains no URL or network command; the tree it installs
-is complete and its jar matches the stamped checksum. The install with the network disconnected is the runner's
-measurement.
+There is no Windows machine in this environment, so nothing here has run an install end to end. The repository's
+Windows workflow does execute now: its runs on the buyer's runner produce real step output (`[1/8]`, `[2/8]`, then
+`[3/8]` with xcopy's own summary), which is where the last three installer defects were found. Earlier text here said
+that workflow never executed a step; that is no longer true and the sentence is gone.
+
+What has been checked from this machine: the packaged `Setup.cmd` is stamped, has Windows line endings, contains no URL
+or network command, uses one `xcopy` and no `robocopy`, and sets every `%VARIABLE%` it reads; the tree it installs is
+complete and its jar matches the checksum stamped in its own Setup; and each downloaded `.9` copy matches the release's
+`SHA256SUMS.txt`. The install with the network disconnected, and the Add or remove entry, are the runner's measurement.
