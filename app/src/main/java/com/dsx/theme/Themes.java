@@ -223,6 +223,15 @@ public final class Themes {
         return t;
     }
 
+    /** Reads a theme from its JSON text, without saving it anywhere. Used by the encrypted theme store. */
+    public static Theme fromJson(String json) throws Exception {
+        java.util.Map<String, Object> m = Json.parseObjectStrict(json);
+        if (!(m.containsKey("id") || m.containsKey("name") || m.containsKey("bg") || m.containsKey("accent"))) {
+            throw new IllegalArgumentException("This JSON carries no theme fields, so it is not a theme.");
+        }
+        return Theme.fromMap(m);
+    }
+
     public static String exportJson(Theme t) { return Json.write(t.toMap()); }
 
     public static List<String> ids() { return all().stream().map(x -> x.id).collect(Collectors.toList()); }
