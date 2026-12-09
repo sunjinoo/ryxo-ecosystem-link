@@ -498,7 +498,10 @@ public final class DesktopExperience extends StackPane {
         // The gate needs 5.5:1, so an accent that only clears the 4.5:1 floor is not readable enough to be a caption.
         // Weighing it at the floor the gate actually applies is what keeps blocks 97-112's captions out of the
         // failure list instead of tuning each theme's accent by hand.
-        boolean accentClears = contrast(Color.web(spec.accent), Color.web(cardSurfaceForInk)) >= 5.5;
+        // Headroom over the gate's 5.5:1, because the caption is the accent at 95% alpha over a card whose fill is
+        // itself blended with the wallpaper: weighing the raw accent against the panel alone measured 4.97:1 on
+        // theme 108 while the test said it cleared 5.5.
+        boolean accentClears = contrast(Color.web(spec.accent), Color.web(cardSurfaceForInk)) >= 6.2;
         String captionInk = accentClears
                 ? (luminance(cardSurfaceForInk) > 0.50 ? rgba(shadeHex(spec.accent, 0.62), 0.95) : rgba(spec.accent, 0.95))
                 : (luminance(cardSurfaceForInk) > 0.50 ? shadeHex(spec.background, 0.35) : spec.text);
@@ -645,7 +648,7 @@ public final class DesktopExperience extends StackPane {
                 // 163,181,198 on white: 2.08:1 measured. An accent is decoration until it clears the floor as text,
                 // so it is weighed against the card's own ground and falls back to the card ink when it does not.
                 Color numGround = luminance(spec.background) > 0.50 ? Color.WHITE : Color.web(spec.panel);
-                String accentNumInk = contrast(Color.web(spec.accent), numGround) >= 5.5
+                String accentNumInk = contrast(Color.web(spec.accent), numGround) >= 6.2
                         ? rgba(spec.accent, 0.95) : cardInk;
                 LocalDate today = LocalDate.now();
                 for (int i = 0; i < 7; i++) {
