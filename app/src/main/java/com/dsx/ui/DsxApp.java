@@ -240,7 +240,7 @@ public final class DsxApp extends Application {
         Theme t = ctx.themeEngine.current();
         shell.refreshThemeChips(t);
 
-        stage.setTitle("Ryxo - " + com.dsx.core.AppPaths.editionLabel() + " Edition " + VERSION);
+        stage.setTitle("Ryxo - Infinity Edition " + VERSION);
         // the mark, at every size the window and the taskbar ask for
         for (int size : new int[]{16, 24, 32, 48, 64, 128, 256}) {
             java.io.InputStream in = DsxApp.class.getResourceAsStream("/branding/ryxo-" + size + ".png");
@@ -384,10 +384,7 @@ public final class DsxApp extends Application {
             Log.info("close to tray is off in settings");
             return;
         }
-        // The window's title names the edition this build is, and bringing it forward is the shared helper: it
-        // un-minimises as well as showing, which is what a tray click has to do.
-        boolean ok = tray.install("Ryxo - " + com.dsx.core.AppPaths.editionLabel() + " Edition",
-                () -> Platform.runLater(() -> bringForward(stage)),
+        boolean ok = tray.install("Ryxo - Infinity Edition", () -> Platform.runLater(() -> bringForward(stage)),
                 () -> Platform.runLater(() -> {
             shutdown();
             Platform.exit();

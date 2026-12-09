@@ -50,18 +50,6 @@ public final class AppPaths {
     }
 
     /**
-     * The edition as it is written on screen: Lite, Max, Infinity. The window title uses it so that a Lite install
-     * says Lite: the title used to say "Infinity Edition" in every edition, which is the one place the product's
-     * own identity was wrong.
-     */
-    public static String editionLabel() {
-        String e = edition();
-        if ("lite".equals(e)) return "Lite";
-        if ("max".equals(e)) return "Max";
-        return "Infinity";
-    }
-
-    /**
      * Settings are per edition. Lite, Max and Infinity are different products on the same machine, so they must not
      * share a last page, a theme, a window geometry or a widget layout: one edition's state is not another's to read.
      */
