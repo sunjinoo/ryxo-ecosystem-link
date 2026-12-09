@@ -179,6 +179,14 @@ Then:
 1. `/uninstall` checks that the copy is there and hands off to it. It writes one only when an install made before this
    left none, and that path is as loud as the install's: the folder, the command, its errors, and the file checked
    afterwards.
+
+   The copy is a copy of `Setup.cmd`, so it runs this same code and arrives back at the same handoff. Three things stop
+   it handing off again, and each alone is enough: the copy is started with `/from-copy`, which the switch parser reads
+   as a marker (not a switch for people) and which sends the run straight to the removal; a run whose own file is the
+   copy sends itself straight to the removal; and the handoffs are counted in the environment, so a second one prints
+   both paths and the count and exits 6 without starting another process. The `.14` uninstall had none of these in
+   working order: it compared `%~dp0` with the settings folder and that operand ended in a trailing backslash inside
+   quotes, so the comparison never matched, and the copy called itself 4,146 times in 300 seconds.
 2. It starts the copy with `start /wait` and exits on the same line, so nothing here is read again once the folder is
    gone, and the code this process returns is the copy's own. That code is corrected once against the end state: if the
    install folder is gone, the run returns 0 whatever the copy said on the way out. A non-zero code survives only when
@@ -232,11 +240,11 @@ four now run on every cut, before the zip is made.
 
 | Edition | Asked for | This package | Short by |
 |---|---|---|---|
-| Lite | 250,000,000 bytes | 129,067,205 bytes | 120,932,795 bytes |
-| Max | 500,000,000 bytes | 147,604,155 bytes | 352,395,845 bytes |
-| Infinity | 800,000,000 bytes | 147,666,423 bytes | 652,333,577 bytes |
+| Lite | 250,000,000 bytes | 129,068,289 bytes | 120,931,711 bytes |
+| Max | 500,000,000 bytes | 147,605,327 bytes | 352,394,673 bytes |
+| Infinity | 800,000,000 bytes | 147,667,422 bytes | 652,332,578 bytes |
 
-Sizes are of the published `.14` zips, measured on copies downloaded back from the release. Each package holds:
+Sizes are of the published `.15` zips, measured on copies downloaded back from the release. Each package holds:
 
 | Edition | Files | Folders |
 |---|---|---|
