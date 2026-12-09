@@ -134,3 +134,13 @@ bug later.
   `%APPDATA%\Ryxo`, which the uninstaller preserves, and that is the case the product is judged on. Decided on
   9 December: leave it, do not cut a package for it, and carry both of these into the next build after the current one
   is proven and published.
+
+## Test switches
+
+These exist so a path that cannot be produced from outside the app can still be tested. All are off by default and none
+is reachable from the interface.
+
+| Switch | Effect | Why it exists |
+|---|---|---|
+| `RYXO_TRAY_FAIL` | `TrayService.install` refuses, with the status `tray install refused by RYXO_TRAY_FAIL=<value> (test switch)`, before it looks for a notification area. The app then takes the path a desktop without a tray takes: it logs the warning, brings the window back if it had already hidden, and closing the window ends the app. | The tray-fails-after-hide path could not be reached by removing `TrayService.class` (that stopped the app before the window, which is now fixed separately) and could not be reached by removing the icon asset (the app falls back to a drawn mark and reports `tray: active, 16 px icon, drawn mark (branding asset missing)`). |
+

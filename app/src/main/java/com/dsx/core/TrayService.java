@@ -49,6 +49,15 @@ public final class TrayService {
     /** Installs the tray icon. Returns false when the platform has no tray host, with status() saying why. */
     public synchronized boolean install(String tooltip, Runnable onOpen, Runnable onQuit) {
         if (icon != null) return true;
+        // A test switch, off by default and reachable only from the environment, so the path where the notification area
+        // fails after the window has hidden can be produced on demand. Without it the only way to make the install fail
+        // was to delete this class, which stopped the app before the window and tested nothing.
+        String forceFail = System.getenv("RYXO_TRAY_FAIL");
+        if (forceFail != null && !forceFail.isEmpty() && !"0".equals(forceFail)) {
+            status = "tray install refused by RYXO_TRAY_FAIL=" + forceFail + " (test switch)";
+            Log.warn("tray: " + status);
+            return false;
+        }
         if (!available()) {
             status = "no system tray on this desktop";
             Log.warn("tray: " + status + " (" + PlatformInfo.describe() + ")");
