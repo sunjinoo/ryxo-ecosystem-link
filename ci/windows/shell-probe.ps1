@@ -1,0 +1,110 @@
+# Answers one question with what this session actually shows: is there an interactive desktop with the Windows shell
+# running, the kind a desktop layer needs? A theme behind the icons can only be proved where Progman, the icon view
+# and the taskbar exist. Nothing here is assumed; every answer is a window handle, a process or a captured screen.
+$ErrorActionPreference = 'Continue'
+$out = $PSScriptRoot
+$result = [ordered]@{}
+
+"whoami: $(& whoami 2>&1)"
+"session id of this process: $((Get-Process -Id $PID).SessionId)"
+$result.processSession = (Get-Process -Id $PID).SessionId
+"--- query session"
+(& cmd.exe /c 'query session' 2>&1) | ForEach-Object { "    $_" }
+"--- query user"
+(& cmd.exe /c 'query user' 2>&1) | ForEach-Object { "    $_" }
+"--- logon sessions (WTS)"
+$wts = @(Get-CimInstance Win32_LogonSession -ErrorAction SilentlyContinue | Where-Object { $_.LogonType -in 2, 10 } | Select-Object -First 5)
+"    interactive logon sessions: $($wts.Count)"
+
+$explorer = @(Get-Process explorer -ErrorAction SilentlyContinue)
+"explorer processes: $($explorer.Count) $(($explorer | ForEach-Object { "pid=$($_.Id) session=$($_.SessionId)" }) -join '; ')"
+$result.explorer = $explorer.Count
+
+Add-Type -TypeDefinition @'
+using System;
+using System.Text;
+using System.Collections.Generic;
+using System.Runtime.InteropServices;
+public class Win {
+  [DllImport("user32.dll", SetLastError=true, CharSet=CharSet.Auto)] public static extern IntPtr FindWindow(string cls, string name);
+  [DllImport("user32.dll", SetLastError=true, CharSet=CharSet.Auto)] public static extern IntPtr FindWindowEx(IntPtr parent, IntPtr after, string cls, string name);
+  [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr h);
+  [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out RECT r);
+  [DllImport("user32.dll", CharSet=CharSet.Auto)] public static extern int GetClassName(IntPtr h, StringBuilder s, int max);
+  [DllImport("user32.dll", CharSet=CharSet.Auto)] public static extern int GetWindowText(IntPtr h, StringBuilder s, int max);
+  [DllImport("user32.dll")] public static extern bool EnumWindows(EnumProc f, IntPtr l);
+  public delegate bool EnumProc(IntPtr h, IntPtr l);
+  [StructLayout(LayoutKind.Sequential)] public struct RECT { public int Left, Top, Right, Bottom; }
+  public static List<string> Top() {
+    var rows = new List<string>();
+    EnumWindows((h, l) => {
+      var c = new StringBuilder(256); GetClassName(h, c, 256);
+      var t = new StringBuilder(256); GetWindowText(h, t, 256);
+      if (c.Length > 0) rows.Add(h.ToInt64() + "|" + c + "|" + t + "|" + IsWindowVisible(h));
+      return true;
+    }, IntPtr.Zero);
+    return rows;
+  }
+}
+'@
+
+function Show-Class($cls) {
+  $h = [Win]::FindWindow($cls, $null)
+  $vis = if ($h -ne [IntPtr]::Zero) { [Win]::IsWindowVisible($h) } else { $false }
+  "FindWindow $cls -> $h visible=$vis"
+  return $h
+}
+$progman = Show-Class 'Progman'
+$workerw = Show-Class 'WorkerW'
+$tray = Show-Class 'Shell_TrayWnd'
+$defview = [Win]::FindWindowEx($progman, [IntPtr]::Zero, 'SHELLDLL_DefView', $null)
+"FindWindowEx Progman/SHELLDLL_DefView -> $defview visible=$([Win]::IsWindowVisible($defview))"
+$iconList = [Win]::FindWindowEx($defview, [IntPtr]::Zero, 'SysListView32', $null)
+"FindWindowEx SHELLDLL_DefView/SysListView32 (the icon list) -> $iconList"
+
+# the WorkerW windows that sit behind the icons: one of them carries SHELLDLL_DefView, the others are the host a
+# wallpaper has to be parented to
+$top = @([Win]::Top())
+$workerws = @($top | Where-Object { $_ -split '\|' | Select-Object -Index 1 -eq 'WorkerW' })
+"WorkerW windows in the top-level list: $($workerws.Count)"
+$workerws | ForEach-Object {
+  $p = $_ -split '\|'
+  $h = [IntPtr][int64]$p[0]
+  $child = [Win]::FindWindowEx($h, [IntPtr]::Zero, 'SHELLDLL_DefView', $null)
+  $rect = New-Object Win+RECT
+  [void][Win]::GetWindowRect($h, [ref]$rect)
+  "    WorkerW $($p[0]) visible=$($p[3]) rect=$($rect.Left),$($rect.Top),$($rect.Right),$($rect.Bottom) carries SHELLDLL_DefView=$child"
+}
+if ($tray -ne [IntPtr]::Zero) {
+  $rect = New-Object Win+RECT
+  [void][Win]::GetWindowRect($tray, [ref]$rect)
+  "Shell_TrayWnd rect=$($rect.Left),$($rect.Top),$($rect.Right),$($rect.Bottom)"
+}
+"--- top-level windows as this session sees them ($($top.Count))"
+$top | ForEach-Object { $p = $_ -split '\|'; "    class=$($p[1]) visible=$($p[3]) title=$($p[2])" }
+
+$result.progman = [int64]$progman
+$result.defview = [int64]$defview
+$result.workerwCount = $workerws.Count
+$result.tray = [int64]$tray
+
+"--- the screen as this session sees it"
+try {
+  Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+  $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+  "    primary screen: $($b.Width)x$($b.Height) at $($b.X),$($b.Y)"
+  $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+  $g = [System.Drawing.Graphics]::FromImage($bmp)
+  $g.CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
+  $shot = Join-Path $out 'desktop-shell.png'
+  $bmp.Save($shot, [System.Drawing.Imaging.ImageFormat]::Png)
+  $g.Dispose(); $bmp.Dispose()
+  "    saved $shot ($((Get-Item $shot).Length) bytes)"
+  $result.screenshot = $shot
+} catch { "    screen capture failed: $($_.Exception.Message)" }
+
+$shell = ($explorer.Count -gt 0) -and ($progman -ne [IntPtr]::Zero) -and ($tray -ne [IntPtr]::Zero)
+$result.desktopShell = $shell
+$result.verdict = if ($shell) { 'INTERACTIVE DESKTOP WITH THE SHELL RUNNING' } else { 'NO SHELL IN THIS SESSION' }
+"--- verdict: $($result.verdict)"
+$result | ConvertTo-Json -Depth 4 | Set-Content -Path (Join-Path $out 'desktop-shell.json') -Encoding utf8
