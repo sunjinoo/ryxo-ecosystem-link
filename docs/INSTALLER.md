@@ -191,8 +191,23 @@ Then:
    gone, and the code this process returns is the copy's own. That code is corrected once against the end state: if the
    install folder is gone, the run returns 0 whatever the copy said on the way out. A non-zero code survives only when
    something is still on disk, which is the one case worth reporting to Add or remove programs.
-3. The copy removes itself when it finishes, with `(goto) 2>nul & del`. A copy that survives that - a locked file, an
-   antivirus holding it - is swept up by the next install, which clears `ryxo-uninstall-*.cmd` in step 8.
+3. The copy removes itself when it finishes, with `(goto) 2>nul & del`, and it does that on every exit, including a
+   failed one: a run that could not remove the folder still must not leave the uninstaller behind. A copy that
+   survives that - a locked file, an antivirus holding it - is swept up by the next install, which clears
+   `ryxo-uninstall-*.cmd` in step 8.
+
+**Leaving the folder, and the two things that keep it from going.** Windows will not delete a directory that is a
+process's current directory, and the uninstall starts in the folder it is removing: the installed `Setup.cmd` lives in
+it. So the uninstall path does `cd /d "%TEMP%"` at its top, before the handoff, and again in the copy before anything is
+removed. The other holder is the launcher: `bin\launch-hidden.vbs` waits for the app with this folder as its own
+current directory, and when the app stops with an error it puts a box on the screen and waits for a person. The stop
+therefore waits until the process is actually gone - `tasklist` on the pid, a second apart, up to ten - and the box is
+closed by its own title before each removal attempt, so nothing of the launcher is left holding the folder.
+
+The removal itself is five attempts a second apart. A folder held by a process that is only just exiting goes on the
+next attempt. A folder held for good is not reported as "some files could not be removed": the run prints what is
+still in the folder, the `javaw`, `java`, `wscript` and `cmd` processes still running, and the directory it is working
+in, which is what names the holder.
 
 The copy went in `%TEMP%` before, then in `%APPDATA%\Ryxo` under a process-id name. Both were written at uninstall
 time, where the folder might not exist yet, and both judged the copy by a value that lied about it.
@@ -240,11 +255,11 @@ four now run on every cut, before the zip is made.
 
 | Edition | Asked for | This package | Short by |
 |---|---|---|---|
-| Lite | 250,000,000 bytes | 129,068,289 bytes | 120,931,711 bytes |
-| Max | 500,000,000 bytes | 147,605,327 bytes | 352,394,673 bytes |
-| Infinity | 800,000,000 bytes | 147,667,422 bytes | 652,332,578 bytes |
+| Lite | 250,000,000 bytes | 129,068,886 bytes | 120,931,114 bytes |
+| Max | 500,000,000 bytes | 147,605,850 bytes | 352,394,150 bytes |
+| Infinity | 800,000,000 bytes | 147,668,045 bytes | 652,331,955 bytes |
 
-Sizes are of the published `.15` zips, measured on copies downloaded back from the release. Each package holds:
+Sizes are of the published `.16` zips, measured on copies downloaded back from the release. Each package holds:
 
 | Edition | Files | Folders |
 |---|---|---|
