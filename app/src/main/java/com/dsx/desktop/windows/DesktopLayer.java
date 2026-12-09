@@ -107,9 +107,18 @@ public final class DesktopLayer {
         return h == null ? "none" : "0x" + Long.toHexString(handleOf(h));
     }
 
-    /** The WorkerW that carries the desktop icons, which is the one to stay out of. */
+    /**
+     * The window that carries the desktop icons, which is the one to stay out of. Two shells exist in the wild: the
+     * one that leaves an empty WorkerW behind a WorkerW carrying {@code SHELLDLL_DefView}, and the one that hosts
+     * {@code SHELLDLL_DefView} inside {@code Progman} itself and never spawns a second WorkerW at all. Both are
+     * recognised here, so the second one is not mistaken for a session with no desktop.
+     */
     private static HWND iconHost() {
         final HWND[] found = {null};
+        HWND pm = progman();
+        if (pm != null && User32.INSTANCE.FindWindowEx(pm, null, "SHELLDLL_DefView", null) != null) {
+            return pm;
+        }
         User32.INSTANCE.EnumWindows((hwnd, data) -> {
             if (!className(hwnd).equals("WorkerW")) return true;
             if (User32.INSTANCE.FindWindowEx(hwnd, null, "SHELLDLL_DefView", null) != null) {
@@ -160,7 +169,16 @@ public final class DesktopLayer {
             return true;
         }, null);
         if (full[0] != null) return handleOf(full[0]);
-        if (coversScreen(pm)) return handleOf(pm);
+        // The second shell shape: Progman holds the icons itself and there is no background WorkerW to find. Drawing
+        // into Progman puts the layer behind its child icon view, which is where a wallpaper belongs.
+        if (coversScreen(pm)) {
+            Log.info("desktop layer: no screen-sized WorkerW in this session; Progman " + hex(pm) + " ("
+                    + width(pm) + "x" + height(pm) + ") carries the desktop, drawing behind its icon view");
+            return handleOf(pm);
+        }
+        Log.warn("desktop layer: no surface covers the screen. Progman " + hex(pm) + " is " + width(pm) + "x"
+                + height(pm) + ", the screen is " + User32.INSTANCE.GetSystemMetrics(0) + "x"
+                + User32.INSTANCE.GetSystemMetrics(1) + ", and every WorkerW is smaller than the screen");
         return 0;
     }
 
@@ -234,6 +252,9 @@ public final class DesktopLayer {
             int err = Native.getLastError();
             return new Result(false, "SetParent into " + className(parent) + " did not take, error " + err, layer);
         }
+        // Inside Progman the icons are its own children: the layer goes to the bottom of that z-order so it sits behind
+        // them, and never above the icon view it was parented into.
+        User32.INSTANCE.SetWindowPos(child, HWND_BOTTOM, 0, 0, 0, 0, SWP_NOSIZE | SWP_NOMOVE | SWP_NOACTIVATE);
         String where = className(parent) + " " + hex(parent);
         Log.info("desktop layer: attached to " + where + "; desktop wallpaper is " + wallpaperPath());
         return new Result(true, "attached to the desktop background layer (" + where + ")", layer);
