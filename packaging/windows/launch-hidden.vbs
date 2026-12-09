@@ -104,6 +104,7 @@ If ascii.Test(work) Then
     ' the working directory - that is what stopped the last build at the line below with "the filename, directory name,
     ' or volume label syntax is incorrect".
     If InStr(junction, ":") = 0 Then junction = ""
+    If junction <> "" And Not fso.FolderExists(junction & "\runtime") Then junction = ""
     If junction <> "" Then
         work = junction & "\"
         madeJunction = True

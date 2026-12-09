@@ -14,6 +14,9 @@ set "RYXO_DIR=%HERE%"
 set "RUN=%HERE%"
 set "MADE="
 for /f "usebackq delims=" %%J in (`powershell -NoProfile -NonInteractive -ExecutionPolicy Bypass -Command "$t=$env:RYXO_DIR; if ($t -match '[^\x00-\x7F]') { $h=0; foreach($c in $t.ToCharArray()){$h=($h*31+[int]$c)%%1000003}; $j=Join-Path $env:PUBLIC ('RyxoRun-' + $h); if (Test-Path -LiteralPath $j) { Remove-Item -LiteralPath $j -Force -ErrorAction SilentlyContinue }; New-Item -ItemType Junction -Path $j -Target $t | Out-Null; Write-Output $j }"`) do set "RUN=%%J"
+rem Only a path that really reaches this copy is used: PowerShell's own words, or a half-written line, must never
+rem become the folder the app is started from.
+if not exist "%RUN%\runtime\bin\java.exe" set "RUN=%HERE%"
 if not "%RUN%"=="%HERE%" set "MADE=1"
 rem A portable copy keeps its data beside the launcher, and the app reads that from the working directory, so the real
 rem folder is handed over as well.

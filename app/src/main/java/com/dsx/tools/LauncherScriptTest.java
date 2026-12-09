@@ -91,9 +91,13 @@ public final class LauncherScriptTest {
                 vbs.contains("Set penv = shell.Environment(\"Process\")")
                         && vbs.contains("penv(\"RYXO_DIR\") = target")
                         && vbs.contains("$t=$env:RYXO_DIR"));
-        check("only a path is taken back from PowerShell",
+        check("only a path that reaches this copy is taken back from PowerShell",
                 vbs.contains("Replace(Replace(psRun.StdOut.ReadAll(), vbCr, \"\"), vbLf, \"\")")
-                        && vbs.contains("If InStr(junction, \":\") = 0 Then junction = \"\""));
+                        && vbs.contains("If InStr(junction, \":\") = 0 Then junction = \"\"")
+                        && vbs.contains("Not fso.FolderExists(junction & \"\\runtime\")"));
+        String batText = read("packaging/windows/ryxo.bat");
+        check("bin\\ryxo.bat refuses a value that does not reach this copy too",
+                batText.contains("if not exist \"%RUN%\\runtime\\bin\\java.exe\" set \"RUN=%HERE%\""));
         check("the junction is removed when the app has finished",
                 vbs.contains("If madeJunction Then") && vbs.contains("Remove-Item -LiteralPath"));
         // The app reads its data folder from the working directory, which is now the junction: a portable copy would

@@ -251,7 +251,9 @@ class Fso:
         self.written = []
 
     def FolderExists(self, path):
-        return self.data_folder
+        # the junction the stub PowerShell reports is a real folder holding this copy; everything else follows the
+        # scenario's own data folder
+        return self.data_folder or "RyxoRun-" in path
 
     def FileExists(self, path):
         return True
@@ -643,14 +645,14 @@ def run_bat(path, root):
             continue
         if low.startswith("@echo") or low in ("setlocal", "endlocal", "pause"):
             continue
-        if low.startswith("if ") and "java.exe" not in low:
+        if low.startswith("if ") and "com.dsx.ui.main" not in low:
             continue
         if low.startswith("set "):
             m = re.match(r'set\s+"?([A-Za-z_]\w*)=(.*?)"?$', line, re.I)
             env[m.group(1).upper()] = m.group(2).replace("%~dp0", dp0)
             continue
         command = line
-        if "java.exe" in low:
+        if "com.dsx.ui.main" in low:
             break
     # a variable may name another variable, so the expansion runs until nothing changes
     for _ in range(5):
