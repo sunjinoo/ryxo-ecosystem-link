@@ -106,26 +106,54 @@ try {
   $result.screenshot = $shot
 } catch { "    screen capture failed: $($_.Exception.Message)" }
 
-# --- the whole desktop window tree, two levels and more --------------------------------------------------------
+# --- the whole desktop window tree, and what 0x052C does to it ------------------------------------------------
 # SHELLDLL_DefView is normally a child of a WorkerW rather than a top-level window, and it can sit deeper still, so
-# a top-level search is not enough to say the icon view is missing. EnumChildWindows walks the whole subtree; each
-# descendant is printed with its own class, its parent's class and whether it is visible.
+# a top-level search is not enough to say the icon view is missing. EnumChildWindows walks the whole subtree.
 function Show-Subtree($root, $label) {
   $kids = @([Win]::Children($root))
-  "subtree of $label ($root): $($kids.Count) descendant window(s)"
+  Write-Host "subtree of $label ($root): $($kids.Count) descendant window(s)"
   foreach ($h in $kids) {
     $parent = [Win]::GetParent($h)
-    "    $h class=$([Win]::ClassOf($h)) parent=$parent parentClass=$(if ($parent -ne [IntPtr]::Zero) { [Win]::ClassOf($parent) } else { '-' }) visible=$([Win]::IsWindowVisible($h))"
+    $pcls = if ($parent -ne [IntPtr]::Zero) { [Win]::ClassOf($parent) } else { '-' }
+    Write-Host "    $h class=$([Win]::ClassOf($h)) parent=$parent parentClass=$pcls visible=$([Win]::IsWindowVisible($h))"
   }
-  return $kids
+  return ,$kids
 }
+function Get-Surfaces {
+  # every WorkerW with its rectangle, whether it carries the icon view, and whether it is screen-sized
+  $screen = [System.Windows.Forms.SystemInformation]::VirtualScreen
+  $list = New-Object System.Collections.ArrayList
+  foreach ($h in @([Win]::TopLevel() | Where-Object { [Win]::ClassOf($_) -eq 'WorkerW' })) {
+    $rect = New-Object Win+RECT
+    [void][Win]::GetWindowRect($h, [ref]$rect)
+    $dv = [Win]::FindWindowEx($h, [IntPtr]::Zero, 'SHELLDLL_DefView', $null)
+    $covers = ($rect.Left -le $screen.Left) -and ($rect.Top -le $screen.Top) -and ($rect.Right -ge $screen.Right) -and ($rect.Bottom -ge $screen.Bottom)
+    [void]$list.Add([pscustomobject]@{ Handle = [int64]$h; Rect = "$($rect.Left),$($rect.Top),$($rect.Right),$($rect.Bottom)"; DefView = [int64]$dv; Visible = [Win]::IsWindowVisible($h); ScreenSized = $covers })
+  }
+  return $list
+}
+function Show-Surfaces($label) {
+  $s = @(Get-Surfaces)
+  Write-Host "${label}: $($s.Count) WorkerW surface(s), $(@($s | Where-Object { $_.ScreenSized }).Count) of them screen-sized, $(@($s | Where-Object { $_.DefView -ne 0 }).Count) carrying SHELLDLL_DefView"
+  $s | ForEach-Object { Write-Host "    WorkerW $($_.Handle) rect=$($_.Rect) screenSized=$($_.ScreenSized) carriesDefView=$($_.DefView) visible=$($_.Visible)" }
+  return ,$s
+}
+Add-Type -AssemblyName System.Windows.Forms
+$before = @(Show-Surfaces 'before asking the shell for a background layer')
+$progman = [Win]::FindWindow('Progman', $null)
+if ($progman -ne [IntPtr]::Zero) {
+  $msgResult = [IntPtr]::Zero
+  $sent = [Win]::SendMessageTimeout($progman, 0x052C, [IntPtr]::Zero, [IntPtr]::Zero, 0, 2000, [ref]$msgResult)
+  "sent 0x052C to Progman $progman: return $sent, result $msgResult"
+} else { "no Progman, so 0x052C had nowhere to go" }
+Start-Sleep -Seconds 3
+$after = @(Show-Surfaces 'after asking the shell for a background layer')
+
 $allDescendants = New-Object System.Collections.ArrayList
 $roots = @()
 if ($progman -ne [IntPtr]::Zero) { $roots += [pscustomobject]@{ h = $progman; label = 'Progman' } }
-foreach ($w in $workerws) { $roots += [pscustomobject]@{ h = [IntPtr][int64](($_ -split '\|')[0]); label = "WorkerW" } }
-foreach ($r in $roots) {
-  foreach ($h in (Show-Subtree $r.h $r.label)) { [void]$allDescendants.Add($h) }
-}
+foreach ($w in $after) { $roots += [pscustomobject]@{ h = [IntPtr][int64]$w.Handle; label = 'WorkerW' } }
+foreach ($r in $roots) { foreach ($h in (Show-Subtree $r.h $r.label)) { [void]$allDescendants.Add($h) } }
 $defviews = @($allDescendants | Where-Object { [Win]::ClassOf($_) -eq 'SHELLDLL_DefView' })
 $iconLists = @($allDescendants | Where-Object { [Win]::ClassOf($_) -eq 'SysListView32' })
 "SHELLDLL_DefView anywhere in the desktop tree: $($defviews.Count)"
@@ -133,25 +161,17 @@ $defviews | ForEach-Object { "    $_ visible=$([Win]::IsWindowVisible($_)) paren
 "SysListView32 (the icon list) anywhere in the desktop tree: $($iconLists.Count)"
 $iconLists | ForEach-Object { "    $_ visible=$([Win]::IsWindowVisible($_))" }
 
-# Desktop icons can be switched off for the session without the view disappearing; read the setting and say it.
 $hideIcons = $null
 try {
   $adv = Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced' -ErrorAction Stop
   $hideIcons = $adv.HideIcons
   "HKCU HideIcons = $hideIcons (0 or absent means the icons are meant to be shown)"
 } catch { "HKCU HideIcons could not be read: $($_.Exception.Message)" }
-if ($defviews.Count -eq 0) {
-  "the icon view is not in the tree; trying to switch desktop icons on and re-reading"
-  try { Set-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced' -Name HideIcons -Value 0 -Type DWord -ErrorAction Stop } catch { "    could not write HideIcons: $($_.Exception.Message)" }
-  # 0x7402 is the shell's own "toggle desktop icons" command, sent to the icon view when it exists
-  Start-Sleep -Seconds 2
-  $again = @()
-  foreach ($r in $roots) { $again += @([Win]::Children($r.h) | Where-Object { [Win]::ClassOf($_) -eq 'SHELLDLL_DefView' }) }
-  "after switching them on: SHELLDLL_DefView found $($again.Count)"
-  $defviews = $again
-}
 $result.iconView = $defviews.Count
-$result.iconHostSearch = 'deep child enumeration of Progman and every WorkerW'
+$result.screenSizedSurfaces = @($after | Where-Object { $_.ScreenSized }).Count
+$result.workerwBefore = $before.Count
+$result.workerwAfter = $after.Count
+$result.iconHostSearch = 'subtree of Progman and every WorkerW, before and after 0x052C'
 
 $shell = ($explorer.Count -gt 0) -and ($progman -ne [IntPtr]::Zero) -and ($tray -ne [IntPtr]::Zero)
 $result.desktopShell = $shell
