@@ -64,17 +64,20 @@ public final class LauncherScriptTest {
         check("the runtime is started directly, shown and waited for",
                 vbs.contains("rc = shell.Run(command, 1, True)"));
         check("the command line quotes the runtime, the class path and the main class exactly once",
-                vbs.contains("command = \"\"\"\" & \"runtime\\bin\\\" & runtimeName & \"\"\" -Dfile.encoding=UTF-8"
+                vbs.contains("command = \"\"\"\" & runtimePath & \"\"\" -Dfile.encoding=UTF-8"
                         + " -cp \"\"lib\\*\"\" com.dsx.ui.Main\" & appArgs"));
-        // A folder named in a command line is converted to the console code page, so a folder with Arabic characters
-        // reached the runtime as question marks and nothing started. The folder is handed over as a property.
-        String builtCommand = "";
-        for (String line : vbs.split("\n")) {
-            if (line.trim().startsWith("command = ")) builtCommand = line.trim();
-        }
-        check("no folder name travels in the command line",
-                !builtCommand.isEmpty() && !builtCommand.contains("here")
-                        && vbs.contains("shell.CurrentDirectory = here"));
+        // A runtime named relative to the working directory works out where it lives from the folder it starts in, and
+        // from a folder whose name is outside the console code page that answer came back as question marks: the
+        // runtime started and then reported "could not find java.dll". It is named by its own full path instead, in
+        // the short form when the volume has one, while the working directory stays the real folder so lib\* is found.
+        check("the runtime is named by its own full path",
+                vbs.contains("runtimePath = here & \"runtime\\bin\\\" & runtimeName")
+                        && vbs.contains("command = \"\"\"\" & runtimePath & \"\"\""));
+        check("the path it is named by is the short form when the long one cannot survive a code page",
+                vbs.contains("shortPath = fso.GetFile(runtimePath).ShortPath")
+                        && vbs.contains("If shortPath <> \"\" Then runtimePath = shortPath"));
+        check("the working directory is still the real folder, so the class path is found there",
+                vbs.contains("shell.CurrentDirectory = here"));
         check("a folder name that did not survive the code page falls back to the script's own folder",
                 vbs.contains("fso.GetParentFolderName(fso.GetParentFolderName(WScript.ScriptFullName))"));
 

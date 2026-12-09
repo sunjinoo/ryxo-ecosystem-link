@@ -15,7 +15,7 @@
 
 Option Explicit
 
-Dim shell, fso, here, logDir, logFile, appLog, appArgs, i, arg, command, rc, text, runtimeName
+Dim shell, fso, here, logDir, logFile, appLog, appArgs, i, arg, command, rc, text, runtimeName, runtimePath, shortPath
 
 Set shell = CreateObject("WScript.Shell")
 Set fso = CreateObject("Scripting.FileSystemObject")
@@ -71,7 +71,19 @@ End If
 ' no log at all. The folder is set through the shell object, which is not a command line, and everything the runtime
 ' is given is relative to it.
 shell.CurrentDirectory = here
-command = """" & "runtime\bin\" & runtimeName & """ -Dfile.encoding=UTF-8 -cp ""lib\*"" com.dsx.ui.Main" & appArgs
+' The runtime is named by its full path, not a path relative to the working directory. A relative program name leaves
+' the runtime to work out where it is from the folder it starts in, and from a folder whose name is outside the
+' console code page that answer comes back as question marks: the runtime starts and then reports "could not find
+' java.dll", because the folder it looked in did not exist. The short form of the path is asked for first, so the
+' runtime is named by characters every code page can carry; a volume with short names switched off falls back to the
+' full path.
+runtimePath = here & "runtime\bin\" & runtimeName
+shortPath = ""
+On Error Resume Next
+shortPath = fso.GetFile(runtimePath).ShortPath
+On Error GoTo 0
+If shortPath <> "" Then runtimePath = shortPath
+command = """" & runtimePath & """ -Dfile.encoding=UTF-8 -cp ""lib\*"" com.dsx.ui.Main" & appArgs
 
 ' One line before the start, so a runtime that dies before it can open its own log still leaves the command behind.
 If fso.FileExists(logFile) Then

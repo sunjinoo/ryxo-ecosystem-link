@@ -180,9 +180,27 @@ class Shell:
         return s.replace("%APPDATA%", self.appdata)
 
 
+def short_path(path):
+    """The short form Windows would give a path: an ASCII stand-in when the long one carries characters outside it.
+
+    NTFS keeps an 8.3 name for a file whose name the console code page cannot carry, and GetFile(...).ShortPath is how
+    the launcher asks for it. A path that is already ASCII comes back unchanged, which is also what a volume with
+    short names switched off does.
+    """
+    if all(ord(c) < 128 for c in path):
+        return path
+    out = []
+    for i, part in enumerate(path.split("\\")):
+        if part and any(ord(c) > 127 for c in part):
+            part = "SHORT~%d" % i
+        out.append(part)
+    return "\\".join(out)
+
+
 class FakeFile:
-    def __init__(self, size=0):
+    def __init__(self, path, size=0):
         self.Size = size
+        self.ShortPath = short_path(path)
 
 
 class Fso:
@@ -198,11 +216,14 @@ class Fso:
         return True
 
     def GetFile(self, path):
-        return FakeFile(self.log_size)
+        return FakeFile(path, self.log_size)
 
     def GetParentFolderName(self, path):
-        """The folder above a path, the way FileSystemObject names it."""
-        return os.path.dirname(path.rstrip("\\"))
+        """The folder above a path, the way FileSystemObject names it: backslash is the separator, not a slash."""
+        trimmed = path.rstrip("\\")
+        if "\\" not in trimmed:
+            return ""
+        return trimmed.rsplit("\\", 1)[0]
 
     def CreateFolder(self, path):
         return None
@@ -412,11 +433,19 @@ BUILTINS = {
 def execute(nodes, env):
     for node in nodes:
         kind = node[0]
-        if kind == "assign":
+        if kind == "assign" and "." in node[1]:
+            # a property set on a shell object, such as shell.CurrentDirectory: recorded on the stub itself
+            obj_name, prop = node[1].split(".", 1)
+            setattr(env[obj_name], prop, Parser(lex(node[2]), env).parse())
+        elif kind == "assign":
             env[node[1]] = Parser(lex(node[2]), env).parse()
         elif kind == "set":
             target, expr = node[1], node[2]
             m = re.match(r"CreateObject\(\s*\"(.+?)\"\s*\)$", expr, re.I)
+            if m is None and "." in target:
+                obj_name, prop = target.split(".", 1)
+                setattr(env[obj_name], prop, Parser(lex(expr), env).parse())
+                continue
             obj = env["_objects"][m.group(1)]
             env[target] = obj
         elif kind == "if":
@@ -435,6 +464,12 @@ def execute(nodes, env):
             raise Quit()
         elif kind == "call":
             text = node[1]
+            prop = re.match(r"^(\w+)\.(\w+)\s*=\s*(.+)$", text)
+            if prop:
+                # a property set on an object, such as shell.CurrentDirectory: recorded on the stub itself, so a test
+                # can read back the folder the launcher actually handed the runtime
+                setattr(env[prop.group(1)], prop.group(2), Parser(lex(prop.group(3)), env).parse())
+                continue
             if text.lower().startswith("writeline"):
                 parts = split_top(text[len("writeline"):].lstrip())
                 env["_objects"]["log"].append(Parser(lex(parts[0]), env).parse() + " :: "
@@ -455,7 +490,7 @@ def run_launcher(path, args, rc=1, data_folder=False, appdata=r"C:\Users\tester\
         "wscript": {"Arguments": Args(args),
                     # the launcher's own path, which is where it finds its folder when the one it was told about
                     # did not survive the console code page
-                    "ScriptFullName": (args[0] if args else "") + "bin\\launch-hidden.vbs"},
+                    "ScriptFullName": (args[0].rstrip("\\") if args else "") + "\\bin\\launch-hidden.vbs"},
         "_objects": {
             "WScript.Shell": shell,
             "Scripting.FileSystemObject": fso,
@@ -572,18 +607,25 @@ def main():
           "cmd" not in command.lower(), command)
 
     tokens = win_argv(command)
-    expected = ["runtime\\bin\\javaw.exe", "-Dfile.encoding=UTF-8", "-cp", "lib\\*",
+    # The runtime is named by its full path, not by a path relative to the folder it starts in: a relative name leaves
+    # the runtime to work out where it lives from the working directory, and from a folder whose name is outside the
+    # console code page that answer came back as question marks and the runtime stopped with "could not find java.dll".
+    runtime = here + "runtime\\bin\\javaw.exe"
+    expected = [runtime, "-Dfile.encoding=UTF-8", "-cp", "lib\\*",
                 "com.dsx.ui.Main", "--profile", "second screen", "--safe"]
     check("the runtime receives the exact tokens the app needs", tokens == expected, str(tokens))
     # The buyer's plain start opened no window: the runtime was started with SW_HIDE, and a hidden start became the
     # app's own show state. javaw.exe has no console to hide, and the window is started shown.
     check("the runtime is started shown, not hidden", shell.windows == [1], str(shell.windows))
     check("the runtime it prefers has no console of its own",
-          tokens[:1] == ["runtime\\bin\\javaw.exe"], str(tokens[:1]))
+          "javaw.exe" in tokens[0], str(tokens[:1]))
+    check("the runtime is named by its full path, not one relative to the working directory",
+          tokens[0].startswith(here) and "\\runtime\\bin\\javaw.exe" in tokens[0], tokens[0])
     # A folder named in a command line is converted to the console code page, so a folder with Arabic characters
     # reached the runtime as question marks and the app did not start. No folder name travels in the command.
-    check("no folder name travels in the command line",
-          not re.search(r"[A-Za-z]:\\|Program Files", command), command)
+    check("no folder name travels in the class path or the main class",
+          tokens[1:] == ["-Dfile.encoding=UTF-8", "-cp", "lib\\*", "com.dsx.ui.Main",
+                         "--profile", "second screen", "--safe"], str(tokens[1:]))
     # The folder is handed over as a property of the shell object, which is not a command line. This interpreter does
     # not carry object properties, so that one statement is held by reading the launcher itself.
     check("the launcher's own folder is set on the shell instead",
@@ -633,8 +675,21 @@ def main():
     shell, fso, written, boxes = run_launcher(vbs, ["C:\\RYXO"], rc=0)
     tokens = win_argv(shell.runs[0] if shell.runs else "")
     check("a folder without a trailing backslash still starts the same runtime",
-          win_argv(shell.runs[0] if shell.runs else "")[:1] == ["runtime\\bin\\javaw.exe"],
+          win_argv(shell.runs[0] if shell.runs else "")[:1] == ["C:\\RYXO\\runtime\\bin\\javaw.exe"],
           str(shell.runs))
+
+    # A folder whose name is outside the console code page: the runtime is still named by a path every code page can
+    # carry, which is the short form of its own path, while the working directory stays the real folder so the class
+    # path and the app's own files are found. The runner's failure was a runtime that started and then reported
+    # "could not find java.dll": it had been left to work out its own location from the folder it started in.
+    arabic = "C:\\\u0645\u0634\u0627\u0631\u064a\u0639\\RYXO\\"
+    shell, fso, written, boxes = run_launcher(vbs, [arabic], rc=0)
+    tokens = win_argv(shell.runs[0] if shell.runs else "")
+    check("a folder outside the code page still starts the runtime by a path that survives it",
+          bool(tokens) and all(ord(c) < 128 for c in tokens[0]) and tokens[0].endswith("javaw.exe"), str(tokens[:1]))
+    check("and the working directory is still the real folder, so lib\\* is found",
+          shell.CurrentDirectory == arabic, str(shell.CurrentDirectory))
+    check("the class path stays relative to that folder", "lib\\*" in tokens, str(tokens))
 
     # The console launcher: it sits in bin, and the runtime and the libraries sit beside bin. With %~dp0 alone it
     # asked for bin\runtime\bin\java.exe and bin\lib\*, printed "The system cannot find the path specified." and
