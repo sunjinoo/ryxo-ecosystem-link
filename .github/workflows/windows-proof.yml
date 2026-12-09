@@ -1,0 +1,81 @@
+name: windows-proof
+
+# What the desktop layer actually paints, on a lite package built from the fix head, plus the two launcher starts.
+#
+# One job, three things per run:
+#   1. the layer started with its own capture switch, so the app snapshots its scene:
+#        runtime\bin\javaw.exe -Dfile.encoding=UTF-8 -Ddsx.captureLayer=<out>\layer.png -cp "lib\*" com.dsx.ui.Main --desktop-layer
+#      and the log is read for the "desktop layer: attached to <class> <handle>" line, the "desktop layer: placement ..."
+#      line that follows it, and "desktop layer: captured to ...". The describe() dump above the attached line is
+#      copied out with them, and every "the theme background:" line.
+#   2. a desktop-only screenshot with the app's main window minimised, at the same moment, to compare with layer.png
+#   3. a plain Ryxo.cmd start from a normal folder and from a folder with Arabic characters, on the same build
+#
+# The package is built here by this repository's own scripts, not downloaded: the point is the fix head, not the
+# published cut. Nothing is published anywhere.
+
+on:
+  push:
+    branches: ['windows-proof-*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  layer-capture-lite:
+    name: Layer capture and the two plain starts, lite
+    runs-on: windows-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Build the jar and the lite package from this commit
+        shell: bash
+        timeout-minutes: 45
+        run: |
+          echo "commit: $GITHUB_SHA"
+          packaging/build-ci.sh
+          export PATH="$PWD/ci/windows/bin:$PATH"
+          export JH="$(cygpath -u "$JAVA_HOME")"
+          export WIN_JDK="$(cygpath -u "$JAVA_HOME")"
+          export JFX="$PWD/build/ci/fx"
+          export LIBS="$PWD/build/ci/lib"
+          export ICO="$PWD/packaging/windows/ryxo.ico"
+          ./build.sh
+          packaging/build-windows-edition.sh lite
+          ls -l dist/
+      - name: Unpack the lite zip twice: a normal folder and a folder with Arabic characters
+        shell: pwsh
+        timeout-minutes: 10
+        run: |
+          $zip = Get-ChildItem dist -Filter '*lite*windows-x64.zip' | Select-Object -First 1
+          if (-not $zip) { throw 'no lite zip in dist' }
+          "zip: $($zip.Name) $($zip.Length) bytes sha256 $((Get-FileHash $zip.FullName -Algorithm SHA256).Hash.ToLower())"
+          $root = Join-Path $env:RUNNER_TEMP 'fix-lite'
+          New-Item -ItemType Directory -Force -Path $root | Out-Null
+          Expand-Archive -Path $zip.FullName -DestinationPath $root -Force
+          $arabic = -join ([char[]]@(0x0645, 0x062C, 0x0644, 0x062F, 0x0020, 0x062C, 0x062F, 0x064A, 0x062F))
+          $ar = Join-Path $env:RUNNER_TEMP "$arabic\fix-lite"
+          New-Item -ItemType Directory -Force -Path $ar | Out-Null
+          Expand-Archive -Path $zip.FullName -DestinationPath $ar -Force
+          "plain:   [$root] $(@(Get-ChildItem $root -Recurse -File).Count) files"
+          "arabic:  [$ar] $(@(Get-ChildItem $ar -Recurse -File).Count) files"
+          Get-ChildItem $root | Select-Object Name | Format-Table | Out-String
+      - name: The layer's own scene, the placement line, and the two plain starts
+        shell: pwsh
+        timeout-minutes: 30
+        run: |
+          $root = Join-Path $env:RUNNER_TEMP 'fix-lite'
+          $arabic = -join ([char[]]@(0x0645, 0x062C, 0x0644, 0x062F, 0x0020, 0x062C, 0x062F, 0x064A, 0x062F))
+          $ar = Join-Path $env:RUNNER_TEMP "$arabic\fix-lite"
+          ./ci/windows/layer-capture.ps1 -Root $root -ArabicRoot $ar -OutDir (Join-Path $env:RUNNER_TEMP 'shots')
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: layer-capture-lite
+          path: ${{ runner.temp }}/shots
+          if-no-files-found: warn
