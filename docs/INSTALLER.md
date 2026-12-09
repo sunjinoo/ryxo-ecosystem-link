@@ -41,12 +41,30 @@ this Setup was cut with, 4 the checksum tool did not run, 5 the copy failed, 6 t
           destination : [C:\Users\<name>\AppData\Local\Ryxo-staging]
           running     : xcopy "D:\<...>\*" "C:\Users\<name>\AppData\Local\Ryxo-staging" /E /I /H /Y
     <one line per file, from xcopy, ending in "565 File(s) copied" for Lite>
-          files in the copy: [565]
     [4/8] checking the copy against the same checksum (a few seconds on a 130 MB file)
     [5/8] moving the copy into C:\Users\<name>\AppData\Local\Ryxo
     [6/8] Start menu entry: Ryxo
     [7/8] registry entries: start with Windows, and Add or remove programs
     [8/8] done
+
+    Installed. Ryxo Lite 2.0.0 is in C:\Users\<name>\AppData\Local\Ryxo
+    the log of this run: C:\Users\<name>\AppData\Local\Temp\ryxo-setup.log
+
+Step 3 prints no file count and compares none. xcopy's own summary is the progress, and xcopy's exit code is the
+judgement: 0 is success, and a failure names the code it got. If the copy fails, the line reads
+
+    step 3/8 failed: the copy did not finish.
+    xcopy returned [5]: 0 is success, 1 no files found, 2 stopped, 4 it could not start, 5 a write failed.
+    source      : [D:\<where the zip was extracted>\]
+    destination : [C:\Users\<name>\AppData\Local\Ryxo-staging]
+
+## The log
+
+Every run writes `%TEMP%\ryxo-setup.log`, one line per step with the values it used, and prints the path at the end
+and on every failure. A console scrolls and a buyer cannot be asked to reproduce a run; this file can be read instead.
+It records the edition, the version, the package folder, the install folder, the staging folder, the switches, each
+step, the exit code of the copy, the result of both checksum checks, and the values a failure used. A machine whose
+`TEMP` cannot be written loses the log and nothing else: every write to it is allowed to fail.
 
 ## What Setup.cmd does
 
@@ -62,10 +80,13 @@ this Setup was cut with, 4 the checksum tool did not run, 5 the copy failed, 6 t
 - Copies the folder to `%LOCALAPPDATA%\Ryxo-staging`, re-checks the copied jar's checksum, then moves it into
   `%LOCALAPPDATA%\Ryxo`. The copy is `xcopy` with `/E /I /H /Y`, and it prints its source, its destination and the
   exact command line before it runs, with the two values in brackets so an empty one cannot read as a number or as
-  nothing. The step does not compare a file count against an expected one. It used to, and the expected number counted
-  folders as well as files (609 against the 565 the copy actually moved), so the comparison could not pass on any
-  machine; the checksum of `lib\ryxo.jar` before and after the copy is what proves the payload, and a count adds
-  nothing to it. The count printed at the end is information for the buyer, not a test. An existing installation is moved aside and put back if the new one cannot be moved into
+  nothing. The copy is judged by xcopy's exit code, and the payload is proved by the checksum of `lib\ryxo.jar`
+  before the copy and again on the copy that landed in the staging folder.
+- Counts nothing, and lists no directory. Three earlier versions of step 3 judged a good copy by a number and were
+  wrong every time: one expected 609 files where the copy moved 565, because the count came from a directory listing
+  that counts folders as well as files; the next printed an empty count after a copy that had worked. A number cannot
+  prove anything the checksum does not prove better, so the counting and the enumeration are gone, and the cut refuses
+  a Setup that contains either. An existing installation is moved aside and put back if the new one cannot be moved into
   place, so there is no half-installed state.
 - Writes the Start menu entry, the Start-with-Windows entry and the Add or remove programs entry (below).
 - Offers to start the app.
@@ -135,21 +156,29 @@ launchers, and then bundles every asset a page reads, in the layout the app read
 
 It then stamps `Setup.cmd` with the edition name, the version, this cut's own package name and the SHA-256 of the jar it
 just built, converts the launchers and the Setup to Windows line endings, and refuses to package if a placeholder is
-left unstamped, a required file is missing, the Setup mentions PowerShell or a cmdlet, or the Setup uses a `%VARIABLE%`
-it never sets. That last check exists because of a real defect: the `.7` Setup printed its destination correctly and
-then handed an empty one to the copy, because the line above read `%STAGE_DIR%` and the copy line read `%STAGE%`, which
-nothing sets. An empty variable is invisible until it reaches the machine that runs it, so it is checked at cut time
-now.
+left unstamped, a required file is missing, the Setup mentions PowerShell or a cmdlet, or one of three checks in
+`packaging/setup-lint.py` fails: a variable used but never set, a count taken from a directory listing, or a value read
+in the same block that sets it.
+
+The first of those exists because of a real defect: the `.7` Setup printed its destination correctly and then handed an
+empty one to the copy, because the line above read `%STAGE_DIR%` and the copy line read `%STAGE%`, which nothing sets.
+The second exists because three versions of step 3 judged a good copy by a number and were wrong. The third exists
+because `%VAR%` inside a parenthesised block or a FOR body is expanded when the block is parsed, before it runs, so a
+value the block sets is still empty at the read; those reads use `!VAR!` now.
+
+All three checks were written inside the PowerShell branch of this build until the `.10` cut, which means they only ran
+when PowerShell had already been found. That is how the `.7` Setup used `%STAGE%` and was packaged anyway. They are now
+run on every cut, before the zip is made.
 
 ## Sizes, against what was asked for
 
 | Edition | Asked for | This package | Short by |
 |---|---|---|---|
-| Lite | 250,000,000 bytes | 129,063,342 bytes | 120,936,658 bytes |
-| Max | 500,000,000 bytes | 147,600,271 bytes | 352,399,729 bytes |
-| Infinity | 800,000,000 bytes | 147,662,560 bytes | 652,337,440 bytes |
+| Lite | 250,000,000 bytes | 129,064,973 bytes | 120,935,027 bytes |
+| Max | 500,000,000 bytes | 147,601,981 bytes | 352,398,019 bytes |
+| Infinity | 800,000,000 bytes | 147,664,158 bytes | 652,335,842 bytes |
 
-Sizes are of the published `.9` zips, measured on copies downloaded back from the release. Each package holds:
+Sizes are of the published `.10` zips, measured on copies downloaded back from the release. Each package holds:
 
 | Edition | Files | Folders |
 |---|---|---|
@@ -178,6 +207,7 @@ Windows workflow does execute now: its runs on the buyer's runner produce real s
 that workflow never executed a step; that is no longer true and the sentence is gone.
 
 What has been checked from this machine: the packaged `Setup.cmd` is stamped, has Windows line endings, contains no URL
-or network command, uses one `xcopy` and no `robocopy`, and sets every `%VARIABLE%` it reads; the tree it installs is
-complete and its jar matches the checksum stamped in its own Setup; and each downloaded `.9` copy matches the release's
-`SHA256SUMS.txt`. The install with the network disconnected, and the Add or remove entry, are the runner's measurement.
+or network command, uses one `xcopy` and no `robocopy`, contains no counting construct, sets every variable it reads,
+and reads nothing inside a block that the block sets; the tree it installs is complete and its jar matches the checksum
+stamped in its own Setup; and each downloaded `.10` copy matches the release's `SHA256SUMS.txt`. The install with the
+network disconnected, the Add or remove entry, and the log file itself are the runner's measurement.
