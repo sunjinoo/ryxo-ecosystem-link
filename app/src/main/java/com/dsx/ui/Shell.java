@@ -115,7 +115,7 @@ public final class Shell extends BorderPane {
     /** Which capability a page needs. A page whose capability the build does not carry is never registered. */
     private static final java.util.Map<String, String> PAGE_CAPABILITY = java.util.Map.of(
             "gaming", "gaming",
-            "icons", "icon-studio",
+            "iconstudio", "icon-studio",
             "assistant", "voice-assistant",
             "modforge", "mod-forge",
             "studio", "widget-studio");
@@ -235,6 +235,7 @@ public final class Shell extends BorderPane {
         navItem("themes", "\u25D1", "nav.themes");
         navItem("skins", "\u25C8", "nav.skins");
         navItem("studio", "\u25A6", "nav.studio");
+        navItem("iconstudio", "\u25A3", "nav.iconstudio");
         navItem("desktop", "\u25A4", "nav.desktop");
         navItem("widgetstudio", "\u25C6", "nav.widgetstudio");
         navItem("monitors", "\u25A5", "nav.monitors");

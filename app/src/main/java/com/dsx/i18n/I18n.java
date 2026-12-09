@@ -53,6 +53,8 @@ public final class I18n {
         m.put("nav.skins", "Skins");
         m.put("page.skins.title", "Skin Library");
         m.put("nav.studio", "Visual Studio");
+        m.put("nav.iconstudio", "Icon Studio");
+        m.put("page.iconstudio.title", "Icon Studio");
         m.put("nav.desktop", "Desktop");
         m.put("nav.widgetstudio", "Widget Studio");
         m.put("nav.monitors", "Screens");
@@ -121,6 +123,8 @@ public final class I18n {
         m.put("nav.skins", "السكينات");
         m.put("page.skins.title", "مكتبة الأسطح");
         m.put("nav.studio", "الاستوديو المرئي");
+        m.put("nav.iconstudio", "استوديو الأيقونات");
+        m.put("page.iconstudio.title", "استوديو الأيقونات");
         m.put("nav.desktop", "سطح المكتب");
         m.put("nav.widgetstudio", "استوديو الودجات");
         m.put("nav.monitors", "الشاشات");
@@ -177,6 +181,8 @@ public final class I18n {
         m.put("nav.skins", "Skins");
         m.put("page.skins.title", "Bibliothèque de skins");
         m.put("nav.studio", "Studio visuel");
+        m.put("nav.iconstudio", "Studio d'icônes");
+        m.put("page.iconstudio.title", "Studio d'icônes");
         m.put("nav.desktop", "Bureau");
         m.put("nav.widgetstudio", "Studio de widgets");
         m.put("nav.monitors", "Écrans");
@@ -233,6 +239,8 @@ public final class I18n {
         m.put("nav.skins", "Skins");
         m.put("page.skins.title", "Skin-Bibliothek");
         m.put("nav.studio", "Visuelles Studio");
+        m.put("nav.iconstudio", "Icon-Studio");
+        m.put("page.iconstudio.title", "Icon-Studio");
         m.put("nav.desktop", "Schreibtisch");
         m.put("nav.widgetstudio", "Widget-Studio");
         m.put("nav.monitors", "Bildschirme");
@@ -289,6 +297,8 @@ public final class I18n {
         m.put("nav.skins", "Skins");
         m.put("page.skins.title", "Biblioteca de skins");
         m.put("nav.studio", "Estudio visual");
+        m.put("nav.iconstudio", "Estudio de iconos");
+        m.put("page.iconstudio.title", "Estudio de iconos");
         m.put("nav.desktop", "Escritorio");
         m.put("nav.widgetstudio", "Estudio de widgets");
         m.put("nav.monitors", "Pantallas");
@@ -348,6 +358,8 @@ public final class I18n {
         m.put("nav.skins", "Skins");
         m.put("page.skins.title", "Biblioteca de skins");
         m.put("nav.studio", "Estúdio visual");
+        m.put("nav.iconstudio", "Estúdio de ícones");
+        m.put("page.iconstudio.title", "Estúdio de ícones");
         m.put("nav.desktop", "Área de trabalho");
         m.put("nav.widgetstudio", "Estúdio de widgets");
         m.put("nav.monitors", "Telas");
@@ -402,6 +414,8 @@ public final class I18n {
         m.put("nav.skins", "皮肤");
         m.put("page.skins.title", "皮肤库");
         m.put("nav.studio", "视觉工作室");
+        m.put("nav.iconstudio", "图标工作室");
+        m.put("page.iconstudio.title", "图标工作室");
         m.put("nav.desktop", "桌面");
         m.put("nav.widgetstudio", "小部件工作室");
         m.put("nav.gaming", "游戏模式");
