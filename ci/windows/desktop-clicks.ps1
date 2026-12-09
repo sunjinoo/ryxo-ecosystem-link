@@ -129,17 +129,25 @@ function Find-Surface($title) {
 function Find-LayerWindow {
   # Once it attaches, the layer is a child of Progman, so it is not a top-level window and its title cannot be found
   # with FindWindow. It is found by what it is: a window of our java process whose parent is the desktop.
-  $javas = @(Get-Process -Name java, javaw -ErrorAction SilentlyContinue | ForEach-Object { $_.Id })
-  if ($javas.Count -eq 0) { return [IntPtr]::Zero }
+  # First by its title inside the Progman / WorkerW subtree (the way the layer job finds it), then by the java pid.
+  # Both are tried because the earlier pid-only search reported "absent" while the layer job, on the same run, found
+  # the layer: that was this finder, not the layer.
   $parents = New-Object System.Collections.ArrayList
   $pm = [DX]::FindWindowN('Progman', [IntPtr]::Zero)
   if ($pm -ne [IntPtr]::Zero) { [void]$parents.Add($pm) }
   foreach ($w in @([DX]::TopLevel() | Where-Object { [DX]::ClassOf($_) -eq 'WorkerW' })) { [void]$parents.Add($w) }
   foreach ($par in $parents) {
+    foreach ($c in @([DX]::Children($par))) { if ([DX]::TitleOf($c) -eq 'RYXO Desktop Layer') { return $c } }
+  }
+  $javas = @(Get-Process -Name java, javaw -ErrorAction SilentlyContinue | ForEach-Object { $_.Id })
+  if ($javas.Count -eq 0) { return [IntPtr]::Zero }
+  foreach ($par in $parents) {
     foreach ($c in @([DX]::Children($par))) {
       if ($javas -contains [DX]::PidOf($c)) { return $c }
     }
   }
+  $listing = @(foreach ($par in $parents) { foreach ($c in @([DX]::Children($par))) { "{0}/{1}/'{2}'/pid {3}" -f [DX]::Hex($par), [DX]::ClassOf($c), [DX]::TitleOf($c), [DX]::PidOf($c) } }) -join '; '
+  Write-Host "layer finder: nothing matched; java pids=$($javas -join ','); children of Progman/WorkerW: $listing"
   return [IntPtr]::Zero
 }
 function Clear-Desktop {
@@ -400,7 +408,8 @@ if ($winNow -ne [IntPtr]::Zero) {
   $layerAfter = Find-LayerWindow
   $javaAfter = @(Get-Process -Name java, javaw -ErrorAction SilentlyContinue).Count
   $trayLine = Log-Last 'tray unavailable'
-  Add-Check 'the layer stays attached after the app window is closed' $(if ($layerAfter -ne [IntPtr]::Zero) { 'PASS' } else { 'FAIL' }) ("closed the app window with WM_CLOSE; shutdown lines before=$beforeClose after=$afterClose; java processes left=$javaAfter; layer=$(if ($layerAfter -ne [IntPtr]::Zero) { [DX]::Hex($layerAfter) } else { 'gone' }). $(if ($afterClose -gt $beforeClose) { 'The close ended the app: ' + $(if ($trayLine) { $trayLine } else { 'no notification area, so close-to-tray cannot keep it running' }) } else { 'the app did not shut down' })")
+  $toTray = Log-Count 'window closed to tray'
+  Add-Check 'the layer stays attached after the app window is closed' $(if ($layerAfter -ne [IntPtr]::Zero) { 'PASS' } else { 'FAIL' }) ("closed the app window with WM_CLOSE; shutdown lines before=$beforeClose after=$afterClose; java processes left=$javaAfter; layer=$(if ($layerAfter -ne [IntPtr]::Zero) { [DX]::Hex($layerAfter) } else { 'gone' }). $(if ($afterClose -gt $beforeClose) { 'The close ended the app: ' + $(if ($trayLine) { $trayLine } else { 'no notification area, so close-to-tray cannot keep it running' }) } elseif ($toTray -gt 0) { 'The close hid the app to the tray ("window closed to tray" in the app log), which is close-to-tray and keeps the process alive' } else { 'neither a shutdown line nor a "window closed to tray" line appeared: what the close did is UNVERIFIED' })")
   Save-Screen "$Edition-clicks-6-window-closed.png"
 } else {
   Add-Check 'the layer stays attached with the app window off the desktop' 'UNVERIFIED' 'the app window was not found, so there was nothing to take off the desktop'
