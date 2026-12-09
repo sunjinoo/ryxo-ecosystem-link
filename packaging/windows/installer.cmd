@@ -1,8 +1,11 @@
 @echo off
 rem ============================================================================
-rem  Ryxo - INFINITY EDITION - Windows installer
+rem  Ryxo - Windows installer, three editions in one file
 rem  One file, no editing required. Double-click, or run: installer.cmd
+rem  It offers only the editions it carries a checksum for: Lite, Max, Infinity.
 rem  Every download is checked against the published SHA-256 before it is used.
+rem  /uninstall (or --uninstall) removes an existing install without the menu. That is what the
+rem  Add or remove programs entry runs.
 rem  Nothing is left half-installed: the package is unpacked into a staging
 rem  folder and only moved into place once it is complete and verified.
 rem ============================================================================
@@ -11,22 +14,36 @@ setlocal EnableExtensions EnableDelayedExpansion
 rem --- identity and release -------------------------------------------------
 set "APPNAME=Ryxo"
 rem The launcher is a .cmd: this build carries no compiled .exe of its own yet.
-set "EDITION=INFINITY EDITION"
+set "EDITION=Windows x64"
 set "VERSION=2.0.0"
 set "PUBLISHER=Mohamed.A.F"
-set "RELEASE_BASE=https://dsx-downloads.surge.sh"
-set "FULL_FILE=ryxo-%VERSION%-infinity.1-windows-x64-full.zip"
-set "LITE_FILE=ryxo-%VERSION%-infinity.1-windows-x64-lite.zip"
-rem Stamped by packaging/build-cmd-installer.sh from dist\SHA256SUMS.txt.
-rem PENDING means the package is not published yet; the menu says so.
-set "FULL_SHA=__FULL_SHA__"
+rem Where the three edition packages really are: the release they were uploaded to, not a page that describes them.
+set "RELEASE_BASE=https://github.com/sunjinoo/ryxo-downloads/releases/download/v2.0.0"
+set "PAGE_URL=https://github.com/sunjinoo/ryxo-downloads/releases/tag/v2.0.0"
+rem Stamped by packaging/build-cmd-installer.sh from the release's own SHA256SUMS.txt: the file name and the checksum
+rem of each edition, taken from that file, never typed in by hand. PENDING means that edition is not in this copy of the
+rem installer, and the menu does not offer it.
+set "LITE_FILE=__LITE_FILE__"
 set "LITE_SHA=__LITE_SHA__"
+set "MAX_FILE=__MAX_FILE__"
+set "MAX_SHA=__MAX_SHA__"
+set "INFINITY_FILE=__INFINITY_FILE__"
+set "INFINITY_SHA=__INFINITY_SHA__"
 
 set "INSTALL_DIR=%LOCALAPPDATA%\%APPNAME%"
 set "STAGE_DIR=%LOCALAPPDATA%\%APPNAME%-staging"
 set "TEMP_ZIP=%TEMP%\dsx-download.zip"
 set "LOG=%LOCALAPPDATA%\%APPNAME%-install.log"
 set "RUN_KEY=HKCU\Software\Microsoft\Windows\CurrentVersion\Run"
+set "UNINSTALL_KEY=HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall\%APPNAME%"
+
+rem Which editions this copy can actually install: a name and a checksum, or the edition is not offered at all.
+set "LITE_OK="
+set "MAX_OK="
+set "INFINITY_OK="
+if /i not "%LITE_SHA%"=="PENDING" if not "%LITE_SHA%"=="" set "LITE_OK=1"
+if /i not "%MAX_SHA%"=="PENDING" if not "%MAX_SHA%"=="" set "MAX_OK=1"
+if /i not "%INFINITY_SHA%"=="PENDING" if not "%INFINITY_SHA%"=="" set "INFINITY_OK=1"
 
 rem --- colour ---------------------------------------------------------------
 rem Windows 10 and later understands ANSI when virtual terminal processing is on.
@@ -38,6 +55,13 @@ set "C_ACC=%ESC%[96m"
 set "C_DIM=%ESC%[90m"
 set "C_BOLD=%ESC%[1m"
 set "C_OFF=%ESC%[0m"
+
+rem Add or remove programs runs this file from the install folder with /uninstall: no menu and no second confirmation
+rem beyond the one Windows already asked, and the same stop and the same wallpaper restore as the menu path.
+set "UNATTENDED="
+if /i "%~1"=="/uninstall" set "UNATTENDED=1"
+if /i "%~1"=="--uninstall" set "UNATTENDED=1"
+if defined UNATTENDED goto :uninstall
 
 call :banner
 goto :menu
@@ -61,37 +85,60 @@ rem ===========================================================================
 :menu
 echo   %C_BOLD%Choose an option%C_OFF%
 echo.
-echo     %C_ACC%1%C_OFF%  Install the full package   %C_DIM%(the application plus the media and web modules and the plugin compiler)%C_OFF%
-echo     %C_ACC%2%C_OFF%  Install the lite package   %C_DIM%(the application only: no media or web modules, no plugin compiler)%C_OFF%
-echo     %C_ACC%3%C_OFF%  Uninstall %APPNAME%
-echo     %C_ACC%4%C_OFF%  Check the current installation
+if defined LITE_OK echo     %C_ACC%1%C_OFF%  Install Lite       %C_DIM%(the desktop, its editors and its pages)%C_OFF%
+if defined MAX_OK echo     %C_ACC%2%C_OFF%  Install Max        %C_DIM%(Lite plus gaming mode and its pages)%C_OFF%
+if defined INFINITY_OK echo     %C_ACC%3%C_OFF%  Install Infinity   %C_DIM%(everything: every editor, Icon Studio, Mod Forge, window effects)%C_OFF%
+echo     %C_ACC%4%C_OFF%  Uninstall %APPNAME%
+echo     %C_ACC%5%C_OFF%  Check the current installation
 echo     %C_ACC%0%C_OFF%  Exit
 echo.
 set "CHOICE="
 set /p "CHOICE=  Selection: "
-if "%CHOICE%"=="1" goto :install_full
-if "%CHOICE%"=="2" goto :install_lite
-if "%CHOICE%"=="3" goto :uninstall
-if "%CHOICE%"=="4" goto :status
+if "%CHOICE%"=="1" if defined LITE_OK goto :install_lite
+if "%CHOICE%"=="2" if defined MAX_OK goto :install_max
+if "%CHOICE%"=="3" if defined INFINITY_OK goto :install_infinity
+if "%CHOICE%"=="1" goto :not_offered
+if "%CHOICE%"=="2" goto :not_offered
+if "%CHOICE%"=="3" goto :not_offered
+if "%CHOICE%"=="4" goto :uninstall
+if "%CHOICE%"=="5" goto :status
 if "%CHOICE%"=="0" goto :end
 echo.
-echo   %C_ERR%Not one of the options. Type 1, 2, 3, 4 or 0.%C_OFF%
+echo   %C_ERR%Not one of the options.%C_OFF%
 timeout /t 2 >nul
 call :banner
 goto :menu
 
 rem ===========================================================================
-:install_full
-set "PKG_FILE=%FULL_FILE%"
-set "PKG_SHA=%FULL_SHA%"
-set "PKG_NAME=full edition"
-goto :install
-
 :install_lite
 set "PKG_FILE=%LITE_FILE%"
 set "PKG_SHA=%LITE_SHA%"
-set "PKG_NAME=lite edition"
+set "PKG_NAME=Lite edition"
+set "PKG_TAG=Lite"
 goto :install
+
+:install_max
+set "PKG_FILE=%MAX_FILE%"
+set "PKG_SHA=%MAX_SHA%"
+set "PKG_NAME=Max edition"
+set "PKG_TAG=Max"
+goto :install
+
+:install_infinity
+set "PKG_FILE=%INFINITY_FILE%"
+set "PKG_SHA=%INFINITY_SHA%"
+set "PKG_NAME=Infinity edition"
+set "PKG_TAG=Infinity"
+goto :install
+
+:not_offered
+echo.
+echo   %C_WARN%That edition is not in this copy of the installer.%C_OFF%
+echo   %C_DIM%This file carries the checksums of the editions it can install, and that one is not among them.%C_OFF%
+echo   %C_DIM%Get the current installer from the download page.%C_OFF%
+timeout /t 3 >nul
+call :banner
+goto :menu
 
 :install
 echo.
@@ -114,6 +161,7 @@ call :unpack "%TEMP_ZIP%" "%STAGE_DIR%"
 if errorlevel 1 goto :unpack_failed
 call :promote "%STAGE_DIR%" "%INSTALL_DIR%"
 if errorlevel 1 goto :promote_failed
+> "%INSTALL_DIR%\installed-edition.txt" echo %PKG_TAG%
 call :register
 del /q "%TEMP_ZIP%" 2>nul
 echo.
@@ -185,7 +233,19 @@ powershell -NoProfile -ExecutionPolicy Bypass -Command ^
   "$s.IconLocation='%INSTALL_DIR%\ryxo.ico,0';" ^
   "$s.WorkingDirectory='%INSTALL_DIR%';" ^
   "$s.Save()" >nul 2>&1
+rem The uninstall entry points at a copy of this file inside the install folder: Add or remove programs needs a command
+rem that exists on disk, and that copy carries the same stop and the same wallpaper restore as this one.
+copy /y "%~f0" "%INSTALL_DIR%\installer.cmd" >nul 2>&1
+reg add "%UNINSTALL_KEY%" /v DisplayName /t REG_SZ /d "%APPNAME% %VERSION% (%PKG_TAG%)" /f >nul 2>&1
+reg add "%UNINSTALL_KEY%" /v DisplayVersion /t REG_SZ /d "%VERSION%" /f >nul 2>&1
+reg add "%UNINSTALL_KEY%" /v Publisher /t REG_SZ /d "%PUBLISHER%" /f >nul 2>&1
+reg add "%UNINSTALL_KEY%" /v InstallLocation /t REG_SZ /d "%INSTALL_DIR%" /f >nul 2>&1
+reg add "%UNINSTALL_KEY%" /v DisplayIcon /t REG_SZ /d "%INSTALL_DIR%\ryxo.ico,0" /f >nul 2>&1
+reg add "%UNINSTALL_KEY%" /v NoModify /t REG_DWORD /d 1 /f >nul 2>&1
+reg add "%UNINSTALL_KEY%" /v NoRepair /t REG_DWORD /d 1 /f >nul 2>&1
+reg add "%UNINSTALL_KEY%" /v UninstallString /t REG_SZ /d "\"%INSTALL_DIR%\installer.cmd\" /uninstall" /f >nul 2>&1
 echo   %C_DIM%Start with Windows: on (remove it in the app: Settings - Startup)%C_OFF%
+echo   %C_DIM%Added to Add or remove programs as %APPNAME% %VERSION% (%PKG_TAG%).%C_OFF%
 exit /b 0
 
 rem ===========================================================================
@@ -196,7 +256,7 @@ echo   %C_DIM%Get the current installer from the download page, which carries th
 echo.
 choice /c YN /m "  Open the download page for what does exist"
 if errorlevel 2 goto :menu
-start "" "%RELEASE_BASE%/"
+start "" "%PAGE_URL%"
 goto :menu
 
 :download_failed
@@ -242,9 +302,20 @@ goto :menu
 rem ===========================================================================
 :uninstall
 echo.
+rem Add or remove programs runs the copy of this file that lives in the install folder, and Windows will not let a
+rem batch file delete the folder it is being read from. So when that is where this file is running from, a copy goes
+rem to %TEMP% and does the removal, which frees the folder. The copy is left in %TEMP% on purpose: it is a few
+rem kilobytes and Windows clears %TEMP% itself.
+if /i "%~dp0"=="%INSTALL_DIR%\" (
+  copy /y "%~f0" "%TEMP%\ryxo-uninstall.cmd" >nul 2>&1
+  start "" "%TEMP%\ryxo-uninstall.cmd" /uninstall
+  exit /b 0
+)
 if not exist "%INSTALL_DIR%" (
   echo   %C_WARN%%APPNAME% is not installed for this user.%C_OFF%
   echo   %C_DIM%Nothing to remove.%C_OFF%
+  reg delete "%UNINSTALL_KEY%" /f >nul 2>&1
+  if defined UNATTENDED goto :end
   timeout /t 3 >nul
   call :banner
   goto :menu
@@ -252,8 +323,10 @@ if not exist "%INSTALL_DIR%" (
 echo   %C_BOLD%Uninstalling %APPNAME%%C_OFF%
 echo   %C_DIM%From %INSTALL_DIR%%C_OFF%
 echo.
-choice /c YN /m "  Remove it"
-if errorlevel 2 goto :cancelled
+if not defined UNATTENDED (
+  choice /c YN /m "  Remove it"
+  if errorlevel 2 goto :cancelled
+)
 rem Stop the copy that is running, by the process id it wrote itself. Never by image name: the package carries no
 rem Ryxo.exe, so a taskkill by name matched nothing and still read as if it had stopped something. With no pid file,
 rem or a pid that is not a running Java process, nothing is killed and the removal goes ahead.
@@ -279,11 +352,13 @@ if exist "%APPDATA%\%APPNAME%\wallpaper-backup.txt" (
   "%INSTALL_DIR%\runtime\bin\javaw.exe" -Dfile.encoding=UTF-8 -cp "%INSTALL_DIR%\lib\*" com.dsx.ui.Main --restore-wallpaper
 )
 reg delete "%RUN_KEY%" /v "%APPNAME%" /f >nul 2>&1
+reg delete "%UNINSTALL_KEY%" /f >nul 2>&1
 del /q "%USERPROFILE%\Desktop\%APPNAME%.lnk" 2>nul
 del /q "%APPDATA%\Microsoft\Windows\Start Menu\Programs\%APPNAME%.lnk" 2>nul
 rd /s /q "%INSTALL_DIR%" 2>nul
 if exist "%INSTALL_DIR%" (
   echo   %C_ERR%Some files could not be removed.%C_OFF% Close the app and run this again.
+  if defined UNATTENDED goto :end
   echo.
   pause
   goto :menu
@@ -291,6 +366,7 @@ if exist "%INSTALL_DIR%" (
 echo   %C_OK%Removed.%C_OFF% %C_DIM%Your settings in %APPDATA%\%APPNAME% were kept.%C_OFF%
 echo   %C_DIM%Delete that folder too if you want a completely clean machine.%C_OFF%
 echo.
+if defined UNATTENDED goto :end
 pause
 call :banner
 goto :menu
@@ -311,9 +387,16 @@ if exist "%INSTALL_DIR%" (
   echo   %C_WARN%Not installed for this user.%C_OFF%
 )
 echo.
-echo   %C_DIM%Published packages for this version:%C_OFF%
-if /i "%FULL_SHA%"=="PENDING" (echo   %C_DIM%full edition  not published%C_OFF%) else (echo   %C_DIM%full edition  %FULL_FILE%C_OFF%)
-if /i "%LITE_SHA%"=="PENDING" (echo   %C_DIM%lite edition  not published%C_OFF%) else (echo   %C_DIM%lite edition  %LITE_FILE%C_OFF%)
+rem Not inside an if-block: a set /p and the echo that prints it have to be separate statements, or the
+rem %INSTALLED% in the echo is expanded before the set has run and prints nothing.
+set "INSTALLED="
+if exist "%INSTALL_DIR%\installed-edition.txt" set /p INSTALLED=<"%INSTALL_DIR%\installed-edition.txt"
+if defined INSTALLED echo   %C_DIM%edition: %INSTALLED%%C_OFF%
+echo   %C_DIM%Editions this installer can install:%C_OFF%
+if defined LITE_OK (echo   %C_DIM%Lite      %LITE_FILE%%C_OFF%) else (echo   %C_DIM%Lite      not in this installer%C_OFF%)
+if defined MAX_OK (echo   %C_DIM%Max       %MAX_FILE%%C_OFF%) else (echo   %C_DIM%Max       not in this installer%C_OFF%)
+if defined INFINITY_OK (echo   %C_DIM%Infinity  %INFINITY_FILE%%C_OFF%) else (echo   %C_DIM%Infinity  not in this installer%C_OFF%)
+echo   %C_DIM%Downloaded from: %RELEASE_BASE%%C_OFF%
 echo.
 pause
 call :banner
