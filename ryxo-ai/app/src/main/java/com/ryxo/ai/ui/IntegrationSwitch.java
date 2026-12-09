@@ -33,6 +33,16 @@ public final class IntegrationSwitch {
             App.desktopBridge = IntegrationBridge.start(auditDir, aiEdition, bridge, control, voice);
             // The answer and the voice the desktop may ask for, made of what the window already has.
             App.desktopBridge.setAssistant(new com.ryxo.ai.bridge.BridgeAssistant(App.chat, App.voice));
+            // A pair that reaches full is the link: the window's own state follows it, so the two apps cannot disagree.
+            App.desktopBridge.setPairedListener((state, edition) -> {
+                if (App.settings == null) return;
+                boolean full = "full".equals(state) || "assisted".equals(state);
+                App.settings.set("linking.linked", full);
+                if (full) {
+                    App.settings.set("linking.peerEdition", edition == null ? "" : edition);
+                    App.settings.set("linking.linkedAt", java.time.OffsetDateTime.now().toString());
+                }
+            });
             return true;
         } catch (Exception e) {
             App.desktopBridge = null;

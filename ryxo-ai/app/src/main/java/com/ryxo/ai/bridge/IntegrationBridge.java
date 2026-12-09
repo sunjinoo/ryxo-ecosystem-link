@@ -46,6 +46,8 @@ public final class IntegrationBridge implements AutoCloseable {
     private Thread thread;
     /** What the desktop may ask of the assistant; null when this build has no answer or voice path. */
     private volatile Assistant assistant;
+    /** Told about every pairing decision, so the window's own link state follows the pair instead of contradicting it. */
+    private volatile java.util.function.BiConsumer<String, String> paired;
     /** The session that published a port the AI may connect back to, if any. */
     private volatile Session desktopSession;
 
@@ -127,6 +129,9 @@ public final class IntegrationBridge implements AutoCloseable {
 
     /** Sets the answer and voice path the desktop may use. Without it, both kinds answer with the error kind. */
     public void setAssistant(Assistant a) { this.assistant = a; }
+
+    /** Sets what is told about a pairing decision: the state it reached, and the edition that paired. */
+    public void setPairedListener(java.util.function.BiConsumer<String, String> listener) { this.paired = listener; }
 
     @Override public void close() {
         running = false;
@@ -508,6 +513,14 @@ public final class IntegrationBridge implements AutoCloseable {
         Session session = new Session(id, d, json(id, d.state, d.control, d.voice, d.reason, nonce), listenPort,
                 edition, recordKey);
         if (listenPort > 0 && d.control) desktopSession = session;
+        java.util.function.BiConsumer<String, String> told = paired;
+        if (told != null && verdict == IntegrationRecord.Verdict.VERIFIED) {
+            try {
+                told.accept(d.state, edition);
+            } catch (RuntimeException ignored) {
+                // A listener that fails must not change the pairing answer.
+            }
+        }
         return session;
     }
 

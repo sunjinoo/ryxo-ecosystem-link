@@ -38,7 +38,9 @@ public final class EcosystemLink {
     /** Test hook: when set, it stands in for the code this build carries. Empty means no code at all. */
     public static String codeOverride = null;
 
-    public static final String FILE_NAME = "ecosystem.link";
+    /** One file per app in the shared folder the contract names, so both apps write into the same place. */
+    public static final String SHARED_FOLDER = "ryxo-ecosystem";
+    public static final String FILE_SUFFIX = ".link";
     public static final String INFO = "ryxo-link-v1:";
     public static final int VERSION = 1;
 
@@ -83,24 +85,26 @@ public final class EcosystemLink {
         }
     }
 
-    /** This app's own file, in this app's settings folder. */
-    public static Path ownFile() {
-        return AppPaths.root().resolve("link").resolve(FILE_NAME);
-    }
-
-    /** Another app's file, in that app's own settings folder. Never written here, only read. */
-    public static Path peerFile(String app) {
+    /**
+     * The shared folder both apps write into: $XDG_DATA_HOME/ryxo-ecosystem, or ~/.local/share/ryxo-ecosystem when
+     * XDG_DATA_HOME is unset. The copy in an app's own data folder is not part of the link test and does not count.
+     */
+    public static Path sharedRoot() {
         String data = dataHomeOverride != null ? dataHomeOverride : System.getenv("XDG_DATA_HOME");
-        String config = configHomeOverride != null ? configHomeOverride : System.getenv("XDG_CONFIG_HOME");
         Path dataRoot = (data == null || data.isBlank())
                 ? Paths.get(System.getProperty("user.home"), ".local", "share")
                 : Paths.get(data);
-        Path configRoot = (config == null || config.isBlank())
-                ? Paths.get(System.getProperty("user.home"), ".config")
-                : Paths.get(config);
-        if ("desktop".equals(app)) return configRoot.resolve("ryxo").resolve("link").resolve(FILE_NAME);
-        if ("ai".equals(app)) return dataRoot.resolve("ryxo-ai").resolve("link").resolve(FILE_NAME);
-        return dataRoot.resolve("ryxo-" + app).resolve("link").resolve(FILE_NAME);
+        return dataRoot.resolve(SHARED_FOLDER);
+    }
+
+    /** This app's own entry: {@code <shared>/link/ai.link}, and nothing else. */
+    public static Path ownFile() {
+        return sharedRoot().resolve("link").resolve(SELF + FILE_SUFFIX);
+    }
+
+    /** Another app's entry in the same shared folder. Never written here, only read. */
+    public static Path peerFile(String app) {
+        return sharedRoot().resolve("link").resolve(app + FILE_SUFFIX);
     }
 
     /**

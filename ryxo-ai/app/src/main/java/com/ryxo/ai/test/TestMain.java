@@ -1457,6 +1457,32 @@ public final class TestMain {
                 "");
         check("a word that is not a published action is left to the assistant",
                 com.ryxo.ai.tools.Commands.parseDesktop("what is the weather") == null, "");
+        // A pair that reaches full is the link: the window's own state must follow it, not contradict it.
+        com.ryxo.ai.core.Settings linkSettings = com.ryxo.ai.core.Settings.load(
+                java.nio.file.Files.createTempDirectory("link-state").resolve("settings.json"));
+        com.ryxo.ai.bridge.IntegrationBridge linked = com.ryxo.ai.bridge.IntegrationBridge.forTests(
+                auditDir, "infinity", true, true, true, java.util.List.of(pin));
+        linked.setPairedListener((state, edition) -> {
+            boolean full = "full".equals(state) || "assisted".equals(state);
+            linkSettings.set("linking.linked", full);
+            if (full) linkSettings.set("linking.peerEdition", edition == null ? "" : edition);
+        });
+        check("the link state starts false, so a pair is what changes it",
+                !linkSettings.getBool("linking.linked", false), "");
+        linked.answer(request);
+        check("a pair that reaches full sets linked=true in this app's own settings",
+                linkSettings.getBool("linking.linked", false)
+                        && "infinity".equals(linkSettings.getString("linking.peerEdition", "")),
+                linkSettings.getString("linking.peerEdition", ""));
+        com.ryxo.ai.bridge.IntegrationBridge liteLink = com.ryxo.ai.bridge.IntegrationBridge.forTests(
+                auditDir, "infinity", true, true, true, java.util.List.of(pin));
+        com.ryxo.ai.core.Settings liteSettings = com.ryxo.ai.core.Settings.load(
+                java.nio.file.Files.createTempDirectory("link-state-2").resolve("settings.json"));
+        liteLink.setPairedListener((state, edition) -> liteSettings.set("linking.linked",
+                "full".equals(state) || "assisted".equals(state)));
+        liteLink.answer("{\"v\":1,\"kind\":\"pair\",\"product\":\"RYXO Desktop\",\"edition\":\"lite\"}");
+        check("a pairing that does not verify leaves linked=false",
+                !liteSettings.getBool("linking.linked", true), "");
         check("a Desktop that has not paired is named, and nothing is sent",
                 !bare.desktopPaired()
                         && "desktop-not-paired".equals(bare.sendToDesktop("media-play", "spotify", true, "typed")
@@ -1627,12 +1653,16 @@ public final class TestMain {
                             && line.contains("\"kdf\":\"HKDF-SHA256\"") && line.contains("\"salt\"")
                             && line.contains("\"nonce\"") && line.contains("\"ct\""), line);
 
-            // The desktop's entry, written with the same code into the desktop's own settings folder.
-            java.nio.file.Path deskDir = config.resolve("ryxo").resolve("link");
-            java.nio.file.Files.createDirectories(deskDir);
+            // The desktop's entry sits in the shared folder both apps write into, under its own name.
             java.nio.file.Path deskEntry = com.ryxo.ai.link.EcosystemLink.peerFile("desktop");
-            check("the desktop's folder is the one the contract names",
-                    deskEntry.equals(deskDir.resolve("ecosystem.link")), deskEntry.toString());
+            java.nio.file.Files.createDirectories(deskEntry.getParent());
+            check("the desktop's entry is <shared>/link/desktop.link",
+                    deskEntry.equals(com.ryxo.ai.link.EcosystemLink.sharedRoot().resolve("link")
+                            .resolve("desktop.link")), deskEntry.toString());
+            check("this app's own entry is <shared>/link/ai.link, and nothing else",
+                    com.ryxo.ai.link.EcosystemLink.ownFile()
+                            .equals(com.ryxo.ai.link.EcosystemLink.sharedRoot().resolve("link").resolve("ai.link")),
+                    com.ryxo.ai.link.EcosystemLink.ownFile().toString());
             String oldHome = System.getProperty("user.home");
             java.nio.file.Path savedOwn = com.ryxo.ai.link.EcosystemLink.ownFile();
             com.ryxo.ai.core.AppPaths.init(home);
