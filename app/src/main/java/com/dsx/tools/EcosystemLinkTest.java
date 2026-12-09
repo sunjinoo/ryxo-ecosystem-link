@@ -44,6 +44,25 @@ public final class EcosystemLinkTest {
         check("a missing file is not a peer, and not an error",
                 !EcosystemLink.read(home.resolve("nothing.link")).linked);
 
+        // The pair that matters: another app's entry, opened here. The key comes from the writer's name in the file,
+        // never from the reader's own, so Desktop can open AI's entry and AI can open Desktop's.
+        Path aiEntry = home.resolve("ai-link/ecosystem.link");
+        Path deskMax = home.resolve("desk-max/ecosystem.link");
+        EcosystemLink.writeTo(aiEntry, "ai", "infinity");
+        EcosystemLink.writeTo(deskMax, "desktop", "max");
+        EcosystemLink.Peer fromAi = EcosystemLink.read(aiEntry);
+        check("an entry written by the AI app opens here", fromAi.linked && fromAi.app.equals("ai"));
+        EcosystemLink.Peer fromMax = EcosystemLink.read(deskMax);
+        check("a Desktop Max entry opens under the same code", fromMax.linked && fromMax.edition.equals("max"));
+        check("the edition is not part of the gate", EcosystemLink.read(written).linked && fromMax.linked);
+
+        System.setProperty("dsx.ecosystemCode", Base64.getEncoder().encodeToString(codeB));
+        check("with a different code, AI's entry answers that the codes do not match",
+                !EcosystemLink.read(aiEntry).linked && EcosystemLink.read(aiEntry).problem.equals("the codes do not match"));
+        check("and so does the Max entry",
+                !EcosystemLink.read(deskMax).linked && EcosystemLink.read(deskMax).problem.equals("the codes do not match"));
+        System.setProperty("dsx.ecosystemCode", Base64.getEncoder().encodeToString(codeA));
+
         System.clearProperty("dsx.ecosystemCode");
         check("a build with no code writes no file", EcosystemLink.write("desktop", "max") == null);
         check("and a build with no code sees no peer", !EcosystemLink.read(written).linked

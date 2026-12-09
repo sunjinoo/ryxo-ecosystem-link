@@ -38,8 +38,11 @@ One line of UTF-8 JSON, and these values are not negotiable:
 {"v":1,"app":"<your app name>","edition":"<your edition>","alg":"AES-256-GCM","kdf":"HKDF-SHA256","salt":"<b64 16>","nonce":"<b64 12>","ct":"<b64>"}
 ```
 
-- Key: HKDF-SHA256, IKM = the 32 code bytes, salt = the file's `salt`, info = `ryxo-link-v1:` + the app name in the
-  envelope. 32-byte output.
+- Key: HKDF-SHA256, IKM = the 32 code bytes, salt = the file's `salt`, info = `ryxo-link-v1:` + **the app name in
+  the file you are reading**, never your own. 32-byte output. This is the one place a linking bug hides: derive
+  with your own name and no two different apps can ever link, while a test that pairs an app with itself still
+  passes. The app name and the edition are the writer's, read from the header, and the edition is not a gate:
+  any two apps carrying the code link, whatever their editions.
 - Cipher: AES-256-GCM, 128-bit tag, the file's `nonce`.
 - Associated data: `v|app|edition` with the values from the envelope, ASCII, pipes between.
 - Payload before encryption: `{"code":"<b64 32>","written_at":"<ISO-8601 offset date time>"}`.
@@ -65,7 +68,9 @@ directory is membership, not authority.
 
 ## 6. The test to copy
 
-Eleven checks, and they are the ones that matter: a build with the code writes its file; the file is one line; the
+Sixteen checks, and they are the ones that matter, including the cross-app pair that proves the thing itself - an
+entry written by one app opening in another, and the same entries answering "the codes do not match" under a different
+code: a build with the code writes its file; the file is one line; the
 code is not readable in it; the same code links; a different code gives "the codes do not match"; a tampered file is
 not a peer; a missing file is not a peer and not an error; a build with no code writes nothing and sees nothing.
 `com.dsx.tools.EcosystemLinkTest` in the Desktop repository is that test, and it runs in the suite.

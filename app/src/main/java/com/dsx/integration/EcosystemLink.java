@@ -86,6 +86,14 @@ public final class EcosystemLink {
 
     /** Writes this app's file. Returns the path written, or null when this build carries no code. */
     public static Path write(String app, String edition) {
+        return writeTo(ownFile(), app, edition);
+    }
+
+    /**
+     * Writes an entry for the named app at the given path. The app name written here is the name the reader will
+     * derive its key from, so an entry is always opened with the writer's identity, never the reader's own.
+     */
+    public static Path writeTo(Path file, String app, String edition) {
         byte[] code = code();
         if (code == null) return null;
         try {
@@ -106,7 +114,6 @@ public final class EcosystemLink {
                     + Base64.getEncoder().encodeToString(salt) + "\",\"nonce\":\""
                     + Base64.getEncoder().encodeToString(nonce) + "\",\"ct\":\""
                     + Base64.getEncoder().encodeToString(ct) + "\"}";
-            Path file = ownFile();
             Files.createDirectories(file.getParent());
             Files.writeString(file, line + "\n", StandardCharsets.UTF_8);
             return file;
