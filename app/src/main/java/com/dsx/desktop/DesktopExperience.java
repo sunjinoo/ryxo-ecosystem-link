@@ -502,9 +502,22 @@ public final class DesktopExperience extends StackPane {
         // itself blended with the wallpaper: weighing the raw accent against the panel alone measured 4.97:1 on
         // theme 108 while the test said it cleared 5.5.
         boolean accentClears = contrast(Color.web(spec.accent), Color.web(cardSurfaceForInk)) >= 6.2;
-        String captionInk = accentClears
-                ? (luminance(cardSurfaceForInk) > 0.50 ? rgba(shadeHex(spec.accent, 0.62), 0.95) : rgba(spec.accent, 0.95))
-                : (luminance(cardSurfaceForInk) > 0.50 ? shadeHex(spec.background, 0.35) : spec.text);
+        String captionInk;
+        if (accentClears) {
+            // Fit the accent itself, towards the side the surface is not, until it clears 9:1 against that surface.
+            // The caption is drawn at 95% alpha over a card whose fill is blended with the wallpaper behind it, so a
+            // guard that stopped at the floor still measured 5.25:1 on theme 130 while the test said 6.2.
+            boolean lightSurface = luminance(cardSurfaceForInk) > 0.50;
+            Color target = lightSurface ? Color.BLACK : Color.web(spec.text);
+            Color fitted = Color.web(spec.accent);
+            for (double t = 0.0; t <= 0.9001; t += 0.05) {
+                fitted = Color.web(spec.accent).interpolate(target, t);
+                if (contrast(fitted, Color.web(cardSurfaceForInk)) >= 9.0) break;
+            }
+            captionInk = rgba(hexOf(fitted), 0.95);
+        } else {
+            captionInk = luminance(cardSurfaceForInk) > 0.50 ? shadeHex(spec.background, 0.35) : spec.text;
+        }
         double fill = lightTheme ? (busyWallpaper() ? 0.97 : 0.94) : (busyWallpaper() ? 0.93 : 0.66);
         double brightest = wallpaperImage != null
                 ? lumaPercentile(wallpaperImage, 0.5, 0.5, 0.5, 0.5, 0.98) : -1;
@@ -1243,6 +1256,12 @@ public final class DesktopExperience extends StackPane {
     }
 
     /** Multiplies a #RRGGBB colour by a factor, for ink derived from the theme's own background. */
+    private static String hexOf(Color c) {
+        return String.format(Locale.ROOT, "#%02X%02X%02X",
+                (int) Math.round(c.getRed() * 255), (int) Math.round(c.getGreen() * 255),
+                (int) Math.round(c.getBlue() * 255));
+    }
+
     private static String shadeHex(String hex, double factor) {
         String h = hex.startsWith("#") ? hex.substring(1) : hex;
         int r = (int) Math.round(Math.min(255, Integer.parseInt(h.substring(0, 2), 16) * factor));
