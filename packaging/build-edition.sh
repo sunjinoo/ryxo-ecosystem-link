@@ -22,11 +22,9 @@ DIST="$ROOT/dist"
 mkdir -p "$DIST"
 
 echo "== cutting $EDITION for $PLATFORM"
-case "$EDITION" in
-  lite) EXCLUDES="StudioView*.class ThemeStudioView*.class WidgetStudioView*.class ModForgeView*.class IconStudioView*.class GamingView*.class MonitorsView*.class IntegrationView*.class AssistantView*.class AiLink*.class BuildRecord*.class EcosystemLink*.class ActionListener*.class DesktopView*.class AutomationView*.class ClipboardView*.class StartXView*.class LauncherView*.class ProfilesView*.class PluginsView*.class RecoveryView*.class ComponentsView*.class" ;;
-  max) EXCLUDES="StudioView*.class ThemeStudioView*.class WidgetStudioView*.class ModForgeView*.class IconStudioView*.class MonitorsView*.class IntegrationView*.class AssistantView*.class AiLink*.class BuildRecord*.class EcosystemLink*.class ActionListener*.class DesktopView*.class AutomationView*.class ClipboardView*.class StartXView*.class LauncherView*.class ProfilesView*.class PluginsView*.class RecoveryView*.class ComponentsView*.class" ;;
-  *) EXCLUDES="" ;;
-esac
+# What this edition is cut without comes from editions.json, through the one generator, never from a hand-written
+# list here: a page the matrix grants is carried, and a page it does not grant is not.
+EXCLUDES=$(python3 "$ROOT/tools/edition-excludes.py" --edition "$EDITION")
 # The linking code is baked into the editions that carry it, and into no other, so a fresh install links with nothing
 # provisioned. Refusing to cut an edition that should carry it without the code is the point.
 CODE_FILE="${DSX_ECOSYSTEM_CODE_FILE:-$HOME/.ryxo-release/ecosystem-code.txt}"

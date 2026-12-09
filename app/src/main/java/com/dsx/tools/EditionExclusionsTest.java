@@ -2,12 +2,15 @@ package com.dsx.tools;
 
 import com.dsx.integration.LinkStatus;
 
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import com.dsx.core.Json;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
@@ -28,19 +31,44 @@ public final class EditionExclusionsTest {
         if (!ok) failures++;
     }
 
-    /** The class names a script cuts out of one edition, as simple names. */
-    private static Set<String> excludedFrom(String script, String edition) throws Exception {
+    /** What the one generator says an edition is cut without, as simple class names. */
+    private static Set<String> generated(String edition) throws Exception {
+        Process p = new ProcessBuilder("python3", "tools/edition-excludes.py", "--edition", edition, "--json")
+                .redirectErrorStream(true).start();
+        String out = new String(p.getInputStream().readAllBytes(), StandardCharsets.UTF_8).trim();
+        int rc = p.waitFor();
+        if (rc != 0) throw new IllegalStateException("edition-excludes.py exited " + rc + ": " + out);
+        Set<String> set = new LinkedHashSet<>();
+        Matcher m = Pattern.compile("\"([^\"]+)\"").matcher(out);
+        while (m.find()) set.add(m.group(1).replace("*.class", ""));
+        return set;
+    }
+
+    /** The same answer read straight out of editions.json, so the generator cannot agree with itself and be wrong. */
+    @SuppressWarnings("unchecked")
+    private static Set<String> expected(String edition) throws Exception {
+        Map<String, Object> d = Json.parseObject(Files.readString(Path.of("app/resources/editions.json")));
+        Map<String, Object> master = null;
+        Map<String, Object> target = null;
+        for (Object o : Json.list(d, "editions")) {
+            Map<String, Object> m = (Map<String, Object>) o;
+            if (Json.bool(m, "master", false)) master = m;
+            if (edition.equals(Json.str(m, "id", ""))) target = m;
+        }
+        if (master == null || target == null) throw new IllegalStateException("editions.json has no " + edition);
+        Set<String> caps = new LinkedHashSet<>();
+        for (Object o : Json.list(master, "includes")) caps.add(String.valueOf(o));
+        for (Object o : Json.list(target, "removes")) caps.remove(String.valueOf(o));
         Set<String> out = new LinkedHashSet<>();
-        for (String line : Files.readAllLines(Path.of(script))) {
-            String trimmed = line.trim();
-            // Only the EXCLUDES line: the same script has other "lite)" and "max)" cases (resolutions, sizes).
-            if (!trimmed.startsWith(edition + ")") || !trimmed.contains("EXCLUDES=")) continue;
-            int open = trimmed.indexOf('"');
-            int close = trimmed.lastIndexOf('"');
-            if (open < 0 || close <= open) return out;
-            for (String pattern : trimmed.substring(open + 1, close).trim().split("\\s+")) {
-                if (pattern.isEmpty()) continue;
-                out.add(pattern.replace("*.class", ""));
+        for (Object o : Json.list(d, "pages")) {
+            Map<String, Object> page = (Map<String, Object>) o;
+            if (!caps.contains(Json.str(page, "capability", ""))) out.add(Json.str(page, "class", ""));
+        }
+        Object classes = d.get("capability_classes");
+        if (classes instanceof Map) {
+            for (Map.Entry<String, Object> e : ((Map<String, Object>) classes).entrySet()) {
+                if (caps.contains(e.getKey())) continue;
+                for (Object c : (List<Object>) e.getValue()) out.add(String.valueOf(c));
             }
         }
         return out;
@@ -52,24 +80,35 @@ public final class EditionExclusionsTest {
     }
 
     public static void main(String[] a) throws Exception {
-        Set<String> linuxLite = excludedFrom("packaging/build-edition.sh", "lite");
-        Set<String> winLite = excludedFrom("packaging/build-windows-edition.sh", "lite");
-        Set<String> linuxMax = excludedFrom("packaging/build-edition.sh", "max");
-        Set<String> winMax = excludedFrom("packaging/build-windows-edition.sh", "max");
+        Set<String> liteCuts = generated("lite");
+        Set<String> maxCuts = generated("max");
 
-        check("both scripts cut the same things out of Lite: " + linuxLite.size() + " classes",
-                !linuxLite.isEmpty() && linuxLite.equals(winLite));
-        check("both scripts cut the same things out of Max: " + linuxMax.size() + " classes",
-                !linuxMax.isEmpty() && linuxMax.equals(winMax));
+        check("both packaging scripts take their cut list from editions.json, not from a hand-written list",
+                Files.readString(Path.of("packaging/build-edition.sh")).contains("tools/edition-excludes.py")
+                        && Files.readString(Path.of("packaging/build-windows-edition.sh")).contains("tools/edition-excludes.py"));
+        for (String edition : List.of("lite", "max")) {
+            Set<String> cuts = generated(edition);
+            Set<String> wanted = expected(edition);
+            Set<String> shippedAnyway = new LinkedHashSet<>(wanted);
+            shippedAnyway.removeAll(cuts);
+            Set<String> lostFeature = new LinkedHashSet<>(cuts);
+            lostFeature.removeAll(wanted);
+            check("the " + edition + " cut list is exactly what editions.json does not grant it: " + wanted.size()
+                    + " classes", !wanted.isEmpty() && cuts.equals(wanted));
+            check(edition + ": no page ships that editions.json does not grant"
+                    + (shippedAnyway.isEmpty() ? "" : " (shipped anyway: " + shippedAnyway + ")"), shippedAnyway.isEmpty());
+            check(edition + ": no page editions.json grants is cut"
+                    + (lostFeature.isEmpty() ? "" : " (cut anyway: " + lostFeature + ")"), lostFeature.isEmpty());
+        }
         check("the theme studio is cut from Lite and Max, as the product says",
-                linuxLite.contains("ThemeStudioView") && linuxMax.contains("ThemeStudioView"));
-        check("the linking class is cut from Lite and Max",
-                linuxLite.contains("EcosystemLink") && linuxMax.contains("EcosystemLink"));
+                liteCuts.contains("ThemeStudioView") && maxCuts.contains("ThemeStudioView"));
+        check("the linking class is cut from Lite, and carried by Max, which editions.json grants it to",
+                liteCuts.contains("EcosystemLink") && !maxCuts.contains("EcosystemLink"));
 
         // No class that ships in every edition may reference a class some edition is cut without.
         List<String> offenders = new ArrayList<>();
-        Set<String> excluded = new LinkedHashSet<>(linuxLite);
-        excluded.addAll(linuxMax);
+        Set<String> excluded = new LinkedHashSet<>(liteCuts);
+        excluded.addAll(maxCuts);
         try (Stream<Path> files = Files.walk(Path.of("app/src/main/java/com/dsx"))) {
             for (Path p : (Iterable<Path>) files.filter(f -> f.toString().endsWith(".java"))::iterator) {
                 String name = p.getFileName().toString().replace(".java", "");

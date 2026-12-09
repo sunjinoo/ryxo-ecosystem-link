@@ -32,12 +32,9 @@ if [ ! -d "$WIN_JDK/jmods" ]; then
 fi
 
 echo "== cutting $EDITION for windows"
-case "$EDITION" in
-  lite) EXCLUDES="StudioView*.class ThemeStudioView*.class WidgetStudioView*.class ModForgeView*.class IconStudioView*.class GamingView*.class MonitorsView*.class IntegrationView*.class AssistantView*.class AiLink*.class BuildRecord*.class EcosystemLink*.class ActionListener*.class DesktopView*.class AutomationView*.class ClipboardView*.class StartXView*.class LauncherView*.class ProfilesView*.class PluginsView*.class RecoveryView*.class ComponentsView*.class" ;;
-  max) EXCLUDES="StudioView*.class ThemeStudioView*.class WidgetStudioView*.class ModForgeView*.class IconStudioView*.class MonitorsView*.class IntegrationView*.class AssistantView*.class AiLink*.class BuildRecord*.class EcosystemLink*.class ActionListener*.class DesktopView*.class AutomationView*.class ClipboardView*.class StartXView*.class LauncherView*.class ProfilesView*.class PluginsView*.class RecoveryView*.class ComponentsView*.class" ;;
-  infinity) EXCLUDES="" ;;
-  *) echo "unknown edition $EDITION" >&2; exit 2 ;;
-esac
+# What this edition is cut without comes from editions.json, through the one generator, never from a hand-written
+# list here: a page the matrix grants is carried, and a page it does not grant is not.
+EXCLUDES=$(python3 "$ROOT/tools/edition-excludes.py" --edition "$EDITION")
 EDITION="$EDITION" EXCLUDE="$EXCLUDES" ./build.sh
 
 baked=$(unzip -p build/ryxo.jar edition.txt 2>/dev/null || true)
