@@ -197,6 +197,22 @@ def short_path(path):
     return "\\".join(out)
 
 
+class FakeFolder:
+    def __init__(self, path):
+        self.ShortPath = short_path(path)
+
+
+class RegExp:
+    """The one regular expression the launcher uses: does this text carry a character outside ASCII."""
+
+    def __init__(self):
+        self.Pattern = ""
+        self.Global = False
+
+    def Test(self, text):
+        return re.search(self.Pattern, text) is not None
+
+
 class FakeFile:
     def __init__(self, path, size=0):
         self.Size = size
@@ -217,6 +233,9 @@ class Fso:
 
     def GetFile(self, path):
         return FakeFile(path, self.log_size)
+
+    def GetFolder(self, path):
+        return FakeFolder(path)
 
     def GetParentFolderName(self, path):
         """The folder above a path, the way FileSystemObject names it: backslash is the separator, not a slash."""
@@ -494,6 +513,7 @@ def run_launcher(path, args, rc=1, data_folder=False, appdata=r"C:\Users\tester\
         "_objects": {
             "WScript.Shell": shell,
             "Scripting.FileSystemObject": fso,
+            "VBScript.RegExp": RegExp(),
             "log": [],
             "box": [],
         },
@@ -611,7 +631,8 @@ def main():
     # the runtime to work out where it lives from the working directory, and from a folder whose name is outside the
     # console code page that answer came back as question marks and the runtime stopped with "could not find java.dll".
     runtime = here + "runtime\\bin\\javaw.exe"
-    expected = [runtime, "-Dfile.encoding=UTF-8", "-cp", "lib\\*",
+    classpath = here + "lib\\*"
+    expected = [runtime, "-Dfile.encoding=UTF-8", "-cp", classpath,
                 "com.dsx.ui.Main", "--profile", "second screen", "--safe"]
     check("the runtime receives the exact tokens the app needs", tokens == expected, str(tokens))
     # The buyer's plain start opened no window: the runtime was started with SW_HIDE, and a hidden start became the
@@ -623,13 +644,11 @@ def main():
           tokens[0].startswith(here) and "\\runtime\\bin\\javaw.exe" in tokens[0], tokens[0])
     # A folder named in a command line is converted to the console code page, so a folder with Arabic characters
     # reached the runtime as question marks and the app did not start. No folder name travels in the command.
-    check("no folder name travels in the class path or the main class",
-          tokens[1:] == ["-Dfile.encoding=UTF-8", "-cp", "lib\\*", "com.dsx.ui.Main",
-                         "--profile", "second screen", "--safe"], str(tokens[1:]))
-    # The folder is handed over as a property of the shell object, which is not a command line. This interpreter does
-    # not carry object properties, so that one statement is held by reading the launcher itself.
-    check("the launcher's own folder is set on the shell instead",
-          "shell.CurrentDirectory = here" in open(vbs, encoding="utf-8").read(), "")
+    check("the class path is named from the folder the launcher chose, not from the working directory",
+          tokens[2:4] == ["-cp", classpath], str(tokens[2:4]))
+    # The folder is handed over as a property of the shell object, which is not a command line.
+    check("the folder the launcher chose is set on the shell",
+          "shell.CurrentDirectory = work" in open(vbs, encoding="utf-8").read(), "")
     check("a folder name that did not survive the code page falls back to the script's own folder",
           "fso.GetParentFolderName(fso.GetParentFolderName(WScript.ScriptFullName))" in open(vbs, encoding="utf-8").read(),
           "")
@@ -640,8 +659,11 @@ def main():
     check("the argument with a space arrives as one token", "second screen" in recorded)
     check("no token carries a stray quote", not any('"' in t for t in recorded), str(recorded))
 
+    log_text = "".join(written)
     check("the command it ran is written to launcher.log",
-          len(written) == 1 and "launcher.log" in written[0] and command in written[0], str(written))
+          "launcher.log" in log_text and command in log_text, str(written))
+    check("and the folder it started in is written beside it",
+          "starting in: " + here in log_text, str(written))
     check("a clean exit shows no message box", boxes == [], str(boxes))
 
     # The failure path: the runtime stops with an error.
@@ -687,9 +709,14 @@ def main():
     tokens = win_argv(shell.runs[0] if shell.runs else "")
     check("a folder outside the code page still starts the runtime by a path that survives it",
           bool(tokens) and all(ord(c) < 128 for c in tokens[0]) and tokens[0].endswith("javaw.exe"), str(tokens[:1]))
-    check("and the working directory is still the real folder, so lib\\* is found",
-          shell.CurrentDirectory == arabic, str(shell.CurrentDirectory))
-    check("the class path stays relative to that folder", "lib\\*" in tokens, str(tokens))
+    # The runtime reads its own DLLs through the folder it starts in, so that folder is the same directory under its
+    # short name rather than the Arabic one: same files, a name every code page can carry.
+    check("the working directory it starts in is one every code page can carry",
+          bool(shell.CurrentDirectory) and all(ord(c) < 128 for c in shell.CurrentDirectory)
+          and shell.CurrentDirectory != arabic, str(shell.CurrentDirectory))
+    check("the class path is named from that same short form",
+          bool(tokens) and all(ord(c) < 128 for c in tokens[tokens.index("-cp") + 1])
+          and tokens[tokens.index("-cp") + 1].startswith(shell.CurrentDirectory), str(tokens))
 
     # The console launcher: it sits in bin, and the runtime and the libraries sit beside bin. With %~dp0 alone it
     # asked for bin\runtime\bin\java.exe and bin\lib\*, printed "The system cannot find the path specified." and

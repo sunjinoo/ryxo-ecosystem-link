@@ -65,19 +65,26 @@ public final class LauncherScriptTest {
                 vbs.contains("rc = shell.Run(command, 1, True)"));
         check("the command line quotes the runtime, the class path and the main class exactly once",
                 vbs.contains("command = \"\"\"\" & runtimePath & \"\"\" -Dfile.encoding=UTF-8"
-                        + " -cp \"\"lib\\*\"\" com.dsx.ui.Main\" & appArgs"));
+                        + " -cp \"\"\" & work & \"lib\\*\"\" com.dsx.ui.Main\" & appArgs"));
         // A runtime named relative to the working directory works out where it lives from the folder it starts in, and
         // from a folder whose name is outside the console code page that answer came back as question marks: the
         // runtime started and then reported "could not find java.dll". It is named by its own full path instead, in
         // the short form when the volume has one, while the working directory stays the real folder so lib\* is found.
         check("the runtime is named by its own full path",
-                vbs.contains("runtimePath = here & \"runtime\\bin\\\" & runtimeName")
+                vbs.contains("runtimePath = work & \"runtime\\bin\\\" & runtimeName")
                         && vbs.contains("command = \"\"\"\" & runtimePath & \"\"\""));
         check("the path it is named by is the short form when the long one cannot survive a code page",
                 vbs.contains("shortPath = fso.GetFile(runtimePath).ShortPath")
                         && vbs.contains("If shortPath <> \"\" Then runtimePath = shortPath"));
-        check("the working directory is still the real folder, so the class path is found there",
-                vbs.contains("shell.CurrentDirectory = here"));
+        // The runtime reads its own DLLs through the folder it starts in, and the runner measured it failing there
+        // before the app ran at all. That folder is the same directory under its short name, which every code page can
+        // carry, and the class path is named from it so nothing depends on the working directory.
+        check("the working directory is one every code page can carry",
+                vbs.contains("ascii.Pattern = \"[^\\x00-\\x7F]\"")
+                        && vbs.contains("If shortWork <> \"\" Then work = shortWork")
+                        && vbs.contains("shell.CurrentDirectory = work"));
+        check("the class path is named from that same folder",
+                vbs.contains("-cp \"\"\" & work & \"lib\\*\"\""));
         check("a folder name that did not survive the code page falls back to the script's own folder",
                 vbs.contains("fso.GetParentFolderName(fso.GetParentFolderName(WScript.ScriptFullName))"));
 
@@ -94,7 +101,9 @@ public final class LauncherScriptTest {
         check("the launcher records the command it ran before starting it",
                 vbs.contains("WriteLine logFile, \"starting: \" & command"));
         int failBlock = vbs.indexOf("If rc <> 0 Then");
-        int failEnd = vbs.indexOf("End If", failBlock);
+        // the outer End If, which is the last one before the quit: the failure branch carries its own If for the folder
+        // name, and taking the first End If would end the branch in the middle of it
+        int failEnd = vbs.lastIndexOf("End If", vbs.indexOf("WScript.Quit 0", failBlock));
         String successPath = vbs.substring(failEnd, vbs.indexOf("WScript.Quit 0", failEnd));
         check("the box sits inside the non-zero branch, and the normal path shows nothing",
                 vbs.substring(failBlock, failEnd).contains("MsgBox") && !successPath.contains("MsgBox"));

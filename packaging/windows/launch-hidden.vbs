@@ -15,7 +15,7 @@
 
 Option Explicit
 
-Dim shell, fso, here, logDir, logFile, appLog, appArgs, i, arg, command, rc, text, runtimeName, runtimePath, shortPath
+Dim shell, fso, here, logDir, logFile, appLog, appArgs, i, arg, command, rc, text, runtimeName, runtimePath, shortPath, ascii, work, shortWork
 
 Set shell = CreateObject("WScript.Shell")
 Set fso = CreateObject("Scripting.FileSystemObject")
@@ -66,29 +66,42 @@ End If
 
 ' Each token quoted exactly once: the runtime, the class path with its wildcard, the main class, then whatever the
 ' user passed. Nothing here is handed to a shell, so nothing here can be parsed a second time.
-' The command carries no folder name. A folder named in a command line is converted to the console code page, and a
-' name outside it reaches the runtime as question marks, so a start from a folder with Arabic characters failed with
-' no log at all. The folder is set through the shell object, which is not a command line, and everything the runtime
-' is given is relative to it.
-shell.CurrentDirectory = here
-' The runtime is named by its full path, not a path relative to the working directory. A relative program name leaves
-' the runtime to work out where it is from the folder it starts in, and from a folder whose name is outside the
-' console code page that answer comes back as question marks: the runtime starts and then reports "could not find
-' java.dll", because the folder it looked in did not exist. The short form of the path is asked for first, so the
-' runtime is named by characters every code page can carry; a volume with short names switched off falls back to the
-' full path.
-runtimePath = here & "runtime\bin\" & runtimeName
+'
+' The working directory is the folder this launcher sits in, named so that every code page can carry it. The runtime
+' finds its own DLLs through the folder it starts in, and a folder name outside the console code page makes that
+' lookup fail before the app runs at all: "Error: could not find java.dll", with the app's own log never written. The
+' runner measured the same failure with the runtime alone (java.exe -version) started inside such a folder, so it is
+' the runtime's own start-up and not this launcher. The folder's short name is asked for first, and the class path is
+' named from that same folder, so nothing is resolved from a name the runtime cannot read.
+Set ascii = CreateObject("VBScript.RegExp")
+ascii.Pattern = "[^\x00-\x7F]"
+ascii.Global = False
+work = here
+If ascii.Test(work) Then
+    shortWork = ""
+    On Error Resume Next
+    shortWork = fso.GetFolder(here).ShortPath
+    On Error GoTo 0
+    If shortWork <> "" Then work = shortWork
+End If
+shell.CurrentDirectory = work
+
+' The runtime is named by its full path for the same reason: a relative program name leaves the runtime to work out
+' where it is from the folder it starts in, which is the lookup that fails above. A volume with short names switched
+' off has no short form to offer, and then the full path is what is left.
+runtimePath = work & "runtime\bin\" & runtimeName
 shortPath = ""
 On Error Resume Next
 shortPath = fso.GetFile(runtimePath).ShortPath
 On Error GoTo 0
 If shortPath <> "" Then runtimePath = shortPath
-command = """" & runtimePath & """ -Dfile.encoding=UTF-8 -cp ""lib\*"" com.dsx.ui.Main" & appArgs
+command = """" & runtimePath & """ -Dfile.encoding=UTF-8 -cp """ & work & "lib\*"" com.dsx.ui.Main" & appArgs
 
 ' One line before the start, so a runtime that dies before it can open its own log still leaves the command behind.
 If fso.FileExists(logFile) Then
     If fso.GetFile(logFile).Size > 65536 Then fso.DeleteFile logFile, True
 End If
+WriteLine logFile, "starting in: " & work
 WriteLine logFile, "starting: " & command
 
 ' 1 shows the window the runtime opens, which is the app's own: javaw.exe has no console to hide.
@@ -99,6 +112,11 @@ If rc <> 0 Then
     text = text & vbCrLf & vbCrLf & "The app's own log is " & appLog
     text = text & vbCrLf & "The launcher recorded the command it ran in " & logFile
     text = text & vbCrLf & "bin\ryxo.bat runs the same app with its output on screen."
+    If ascii.Test(work) Then
+        text = text & vbCrLf & vbCrLf & "This copy sits in a folder whose name has characters the runtime cannot " & _
+               "work with from that folder, and Windows gave that folder no short name. Unpack RYXO into a folder " & _
+               "whose name uses Latin letters."
+    End If
     MsgBox text, 16, "RYXO"
 End If
 
