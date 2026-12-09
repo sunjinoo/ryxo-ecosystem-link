@@ -161,14 +161,38 @@ jobs:
           }
           "== JNA inside the lib folder"
           Get-ChildItem (Join-Path $dir 'lib') -Filter 'jna*.jar' | ForEach-Object { $_.Name }
-          "== run bin\ryxo.bat with output captured (45 s, then stopped)"
-          $out = Join-Path $PWD 'launch-out.txt'; $err = Join-Path $PWD 'launch-err.txt'
+          "== the shipped launcher exactly as the shortcut runs it: Ryxo.cmd -> wscript launch-hidden.vbs"
           $env:JAVA_TOOL_OPTIONS = '-Dprism.order=sw'
-          $proc = Start-Process -FilePath (Join-Path $dir 'runtime\bin\java.exe') -ArgumentList '-Dfile.encoding=UTF-8','-cp',"`"$dir\lib\*`"",'com.dsx.ui.Main' -RedirectStandardOutput $out -RedirectStandardError $err -PassThru
-          if ($proc.WaitForExit(45000)) { "process exited with code $($proc.ExitCode)" } else { "process still running after 45 s; stopping it"; Stop-Process -Id $proc.Id -Force }
-          "== stdout"; Get-Content $out -ErrorAction SilentlyContinue | Select-Object -First 80
-          "== stderr"; Get-Content $err -ErrorAction SilentlyContinue | Select-Object -First 120
-          "== launcher.log"
+          Remove-Item (Join-Path $env:APPDATA 'Ryxo\logs') -Recurse -Force -ErrorAction SilentlyContinue
+          Start-Process (Join-Path $dir 'Ryxo.cmd') -WorkingDirectory $dir
+          Start-Sleep -Seconds 25
+          "java processes after 25 s: " + ((Get-Process java -ErrorAction SilentlyContinue | Measure-Object).Count)
+          "wscript processes: " + ((Get-Process wscript -ErrorAction SilentlyContinue | Measure-Object).Count)
           $ll = Join-Path $env:APPDATA 'Ryxo\logs'
-          if (Test-Path $ll) { Get-ChildItem $ll | ForEach-Object { "--- $($_.Name)"; Get-Content $_.FullName | Select-Object -First 80 } } else { "no $ll" }
+          if (Test-Path $ll) { Get-ChildItem $ll | ForEach-Object { "--- $($_.Name) $($_.Length) bytes"; Get-Content $_.FullName | Select-Object -First 12 } } else { "no $ll" }
+          Get-Process java,wscript -ErrorAction SilentlyContinue | Stop-Process -Force
+          "== the launcher's own Run line, as shipped and with the quoting changed (each runs java -version into a log through wscript)"
+          $java = Join-Path $dir 'runtime\bin\java.exe'
+          $log = Join-Path $PWD 'q.log'
+          $head = @'
+Dim shell, command, logFile, rc
+Set shell = CreateObject("WScript.Shell")
+logFile = WScript.Arguments(1)
+command = """" & WScript.Arguments(0) & """ -version"
+'@
+          $runs = [ordered]@{
+            'as shipped' = 'rc = shell.Run("cmd /c """"" & command & " > """ & logFile & """ 2>&1""""", 0, True)'
+            'one leading quote pair, one trailing' = 'rc = shell.Run("cmd /c """ & command & " > """ & logFile & """ 2>&1""", 0, True)'
+            'cmd /s /c, same as previous' = 'rc = shell.Run("cmd /s /c """ & command & " > """ & logFile & """ 2>&1""", 0, True)'
+          }
+          $n = 0
+          foreach ($k in $runs.Keys) {
+            $n++
+            $v = Join-Path $PWD "q$n.vbs"
+            Set-Content $v ($head + "`r`n" + $runs[$k] + "`r`nWScript.Quit rc") -Encoding ASCII
+            Remove-Item $log -Force -ErrorAction SilentlyContinue
+            $pp = Start-Process "$env:SystemRoot\System32\wscript.exe" -ArgumentList '//nologo',$v,"`"$java`"","`"$log`"" -Wait -PassThru
+            "{0}: exit {1}, log exists {2}" -f $k, $pp.ExitCode, (Test-Path $log)
+            if (Test-Path $log) { Get-Content $log | Select-Object -First 3 }
+          }
           Get-Process java -ErrorAction SilentlyContinue | Stop-Process -Force
