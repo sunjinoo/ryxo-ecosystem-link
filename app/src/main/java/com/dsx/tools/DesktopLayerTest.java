@@ -1,0 +1,84 @@
+package com.dsx.tools;
+
+import com.dsx.core.Settings;
+import com.dsx.ui.DsxApp;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+
+/**
+ * A desktop change has to reach the desktop. The layer used to stay closed until someone found the switch, so a
+ * theme, a wallpaper fit or a skin mode changed a setting and nothing else. This holds the decision and the wiring.
+ */
+public final class DesktopLayerTest {
+    public static void main(String[] a) throws Exception {
+        int failures = 0;
+
+        Path dir = Files.createTempDirectory("ryxo-layer-");
+        Settings fresh = new Settings(dir.resolve("fresh.json"));
+        Settings off = new Settings(dir.resolve("off.json"));
+        off.set("ui.desktopLayer", false);
+        off.save();
+        Settings on = new Settings(dir.resolve("on.json"));
+        on.set("ui.desktopLayer", true);
+        on.save();
+
+        Object[][] cases = {
+            {"fresh settings on Windows", fresh, true, true},
+            {"fresh settings elsewhere", fresh, false, false},
+            {"turned off stays off", off, true, false},
+            {"turned on elsewhere", on, false, true},
+        };
+        for (Object[] c : cases) {
+            boolean got = DsxApp.desktopLayerEnabled((Settings) c[1], (Boolean) c[2]);
+            boolean want = (Boolean) c[3];
+            if (got != want) {
+                System.out.println("FAIL  " + c[0] + ": wanted " + want + ", got " + got);
+                failures++;
+            }
+        }
+        if (failures == 0) System.out.println("PASS  the layer is on by default where it can exist, and a choice wins");
+
+        String app = read("app/src/main/java/com/dsx/ui/DsxApp.java");
+        String themes = read("app/src/main/java/com/dsx/ui/views/ThemesView.java");
+        String desk = read("app/src/main/java/com/dsx/ui/views/DesktopView.java");
+        String skins = read("app/src/main/java/com/dsx/ui/views/SkinLibraryView.java");
+        String settingsView = read("app/src/main/java/com/dsx/ui/views/SettingsView.java");
+
+        failures += check("refreshDesktopLayer no longer gives up when the layer is closed",
+                !app.contains("if (app.layerStage == null || !app.layerStage.isShowing()) return;"));
+        failures += check("refreshDesktopLayer opens the layer and remembers it",
+                app.contains("app.ctx.settings.set(\"ui.desktopLayer\", true)") && app.contains("app.openLayer()"));
+        failures += check("the app asks for the layer by the shared rule, not a bare false",
+                app.contains("desktopLayerEnabled(ctx.settings"));
+        failures += check("the settings switch shows the same rule", settingsView.contains("desktopLayerEnabled("));
+        failures += check("applying a theme asks for the layer, the editor and the gallery card",
+                count(themes, "refreshDesktopLayer()") >= 6);
+        failures += check("the desktop page asks for the layer on every desktop control",
+                count(desk, "refreshDesktopLayer()") >= 7);
+        failures += check("wallpaper fit on the themes page asks for the layer",
+                themes.contains("desktop.wallpaper.fit\", fit.getValue());\n                // the fit is a desktop setting"));
+        failures += check("skin mode asks for the layer", count(skins, "refreshDesktopLayer()") >= 2);
+
+        System.out.println(failures == 0 ? "DesktopLayerTest: all checks passed" : "DesktopLayerTest: " + failures + " FAILED");
+        if (failures > 0) System.exit(1);
+    }
+
+    private static int check(String what, boolean ok) {
+        System.out.println((ok ? "PASS  " : "FAIL  ") + what);
+        return ok ? 0 : 1;
+    }
+
+    private static int count(String s, String needle) {
+        int n = 0;
+        for (int i = s.indexOf(needle); i >= 0; i = s.indexOf(needle, i + needle.length())) n++;
+        return n;
+    }
+
+    private static String read(String rel) throws Exception {
+        Path p = Paths.get(rel);
+        if (!Files.exists(p)) p = Paths.get("..").resolve(rel);
+        return Files.readString(p);
+    }
+}

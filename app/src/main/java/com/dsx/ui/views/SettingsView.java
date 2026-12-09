@@ -193,7 +193,9 @@ public final class SettingsView implements View {
         entry.setText(T.t(com.dsx.core.Autostart.describe()));
         autostart.setOnAction(e -> {
             com.dsx.core.Autostart.Result r = autostart.isSelected()
-                    ? com.dsx.core.Autostart.enable(ctx.settings.getBool("ui.desktopLayer", false) ? "--desktop-layer" : "")
+                    ? com.dsx.core.Autostart.enable(
+                            com.dsx.ui.DsxApp.desktopLayerEnabled(ctx.settings, com.dsx.core.PlatformInfo.WINDOWS)
+                                    ? "--desktop-layer" : "")
                     : com.dsx.core.Autostart.disable();
             autostart.setSelected(com.dsx.core.Autostart.enabled());
             autostartNote.setText(r.message);
@@ -204,7 +206,7 @@ public final class SettingsView implements View {
         autostartNote.setText(T.t("Mechanism on this system: ") + T.t(com.dsx.core.Autostart.method()) + ".");
 
         CheckBox layer = new CheckBox(T.t("Show the Ryxo desktop layer (the themed desktop behind your icons)"));
-        layer.setSelected(ctx.settings.getBool("ui.desktopLayer", false));
+        layer.setSelected(com.dsx.ui.DsxApp.desktopLayerEnabled(ctx.settings, com.dsx.core.PlatformInfo.WINDOWS));
         Label layerNote = new Label();
         layerNote.getStyleClass().add("metric-note");
         layerNote.setWrapText(true);

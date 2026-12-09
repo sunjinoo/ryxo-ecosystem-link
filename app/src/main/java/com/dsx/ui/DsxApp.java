@@ -434,7 +434,7 @@ public final class DsxApp extends Application {
         }
         // The layer is part of the product, not a command-line trick: when the switch is on it comes up whether the
         // app was opened by a person or started hidden at sign-in.
-        if (desktopLayer || ctx.settings.getBool("ui.desktopLayer", false)) openLayer();
+        if (desktopLayer || desktopLayerEnabled(ctx.settings, com.dsx.core.PlatformInfo.WINDOWS)) openLayer();
     }
 
 
@@ -589,11 +589,30 @@ public final class DsxApp extends Application {
         DsxApp app = current;
         if (app == null) return;
         Platform.runLater(() -> {
-            if (app.layerStage == null || !app.layerStage.isShowing()) return;
-            app.closeLayer();
+            if (app.ctx == null) return;
+            if (app.layerStage != null && app.layerStage.isShowing()) {
+                app.closeLayer();
+                app.openLayer();
+                Log.info("desktop layer: rebuilt after a desktop change");
+                return;
+            }
+            // A change that belongs to the desktop, made with no desktop to show it on, used to return here and do
+            // nothing: the setting moved and the real desktop did not. The layer is the surface being changed, so it
+            // comes up, and the choice is kept for the next start.
+            app.ctx.settings.set("ui.desktopLayer", true);
+            app.ctx.settings.save();
             app.openLayer();
-            Log.info("desktop layer: rebuilt after a desktop change");
+            Log.info("desktop layer: opened after a desktop change, and remembered");
         });
+    }
+
+    /**
+     * Whether the desktop layer should be up. On a system that can host it the layer is on unless the person turned
+     * it off: the themed desktop is the product, and a theme that changes nothing outside the app window is the
+     * defect this replaced.
+     */
+    public static boolean desktopLayerEnabled(Settings settings, boolean windows) {
+        return settings.getBool("ui.desktopLayer", windows);
     }
 
     /** Called from Settings when the Desktop layer switch changes, so the change happens now, not at the next start. */
