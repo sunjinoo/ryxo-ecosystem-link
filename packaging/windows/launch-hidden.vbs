@@ -15,7 +15,7 @@
 
 Option Explicit
 
-Dim shell, fso, here, logDir, logFile, appLog, appArgs, i, arg, command, rc, text
+Dim shell, fso, here, logDir, logFile, appLog, appArgs, i, arg, command, rc, text, runtimeName
 
 Set shell = CreateObject("WScript.Shell")
 Set fso = CreateObject("Scripting.FileSystemObject")
@@ -23,6 +23,13 @@ Set fso = CreateObject("Scripting.FileSystemObject")
 ' The first argument is the folder the launcher sits in; the rest belong to the app.
 here = WScript.Arguments(0)
 If Right(here, 1) <> "\" Then here = here & "\"
+
+' A folder name outside the console code page can reach this script as question marks, because it came through a
+' command line. The launcher still knows where it is: its own path. When the folder it was told about has no runtime
+' in it, the folder this script sits in is used instead, so a start from a folder with Arabic characters still works.
+If Not fso.FolderExists(here & "runtime") Then
+    here = fso.GetParentFolderName(fso.GetParentFolderName(WScript.ScriptFullName)) & "\"
+End If
 
 appArgs = ""
 For i = 1 To WScript.Arguments.Count - 1
@@ -43,16 +50,28 @@ If Not fso.FolderExists(logDir) Then CreateFolders logDir
 logFile = logDir & "\launcher.log"
 appLog = logDir & "\ryxo.log"
 
-If Not fso.FileExists(here & "runtime\bin\java.exe") Then
+' javaw.exe is the same runtime with no console of its own, so there is nothing to hide. java.exe was started hidden,
+' and a hidden start made the hidden show state the app's own, so a plain start opened no window at all while the
+' console launcher, which starts java.exe normally, did.
+runtimeName = "java.exe"
+If fso.FileExists(here & "runtime\bin\javaw.exe") Then
+    runtimeName = "javaw.exe"
+End If
+If Not fso.FileExists(here & "runtime\bin\" & runtimeName) Then
     MsgBox "RYXO could not start: the runtime it carries is not there." & vbCrLf & vbCrLf & _
-           "Expected: " & here & "runtime\bin\java.exe" & vbCrLf & _
+           "Expected: " & here & "runtime\bin\javaw.exe" & vbCrLf & _
            "Unpack the whole folder rather than the launcher on its own.", 16, "RYXO"
     WScript.Quit 1
 End If
 
 ' Each token quoted exactly once: the runtime, the class path with its wildcard, the main class, then whatever the
 ' user passed. Nothing here is handed to a shell, so nothing here can be parsed a second time.
-command = """" & here & "runtime\bin\java.exe"" -Dfile.encoding=UTF-8 -cp """ & here & "lib\*"" com.dsx.ui.Main" & appArgs
+' The command carries no folder name. A folder named in a command line is converted to the console code page, and a
+' name outside it reaches the runtime as question marks, so a start from a folder with Arabic characters failed with
+' no log at all. The folder is set through the shell object, which is not a command line, and everything the runtime
+' is given is relative to it.
+shell.CurrentDirectory = here
+command = """" & "runtime\bin\" & runtimeName & """ -Dfile.encoding=UTF-8 -cp ""lib\*"" com.dsx.ui.Main" & appArgs
 
 ' One line before the start, so a runtime that dies before it can open its own log still leaves the command behind.
 If fso.FileExists(logFile) Then
@@ -60,8 +79,8 @@ If fso.FileExists(logFile) Then
 End If
 WriteLine logFile, "starting: " & command
 
-' 0 hides the console the app's runtime opens for itself; the app still draws its own windows.
-rc = shell.Run(command, 0, True)
+' 1 shows the window the runtime opens, which is the app's own: javaw.exe has no console to hide.
+rc = shell.Run(command, 1, True)
 
 If rc <> 0 Then
     text = "RYXO stopped with an error (exit code " & rc & ")." & vbCrLf & vbCrLf & LastLines(appLog, 20)

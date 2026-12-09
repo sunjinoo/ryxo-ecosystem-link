@@ -168,9 +168,12 @@ class Shell:
         self.rc = rc
         self.appdata = appdata
         self.runs = []
+        self.windows = []
+        self.CurrentDirectory = None
 
     def Run(self, command, window, wait):
         self.runs.append(command)
+        self.windows.append(int(window))
         return self.rc
 
     def ExpandEnvironmentStrings(self, s):
@@ -196,6 +199,10 @@ class Fso:
 
     def GetFile(self, path):
         return FakeFile(self.log_size)
+
+    def GetParentFolderName(self, path):
+        """The folder above a path, the way FileSystemObject names it."""
+        return os.path.dirname(path.rstrip("\\"))
 
     def CreateFolder(self, path):
         return None
@@ -445,7 +452,10 @@ def run_launcher(path, args, rc=1, data_folder=False, appdata=r"C:\Users\tester\
     shell = Shell(rc, appdata)
     fso = Fso(data_folder, log_size)
     env = {
-        "wscript": {"Arguments": Args(args)},
+        "wscript": {"Arguments": Args(args),
+                    # the launcher's own path, which is where it finds its folder when the one it was told about
+                    # did not survive the console code page
+                    "ScriptFullName": (args[0] if args else "") + "bin\\launch-hidden.vbs"},
         "_objects": {
             "WScript.Shell": shell,
             "Scripting.FileSystemObject": fso,
@@ -562,9 +572,25 @@ def main():
           "cmd" not in command.lower(), command)
 
     tokens = win_argv(command)
-    expected = [here + "runtime\\bin\\java.exe", "-Dfile.encoding=UTF-8", "-cp", here + "lib\\*",
+    expected = ["runtime\\bin\\javaw.exe", "-Dfile.encoding=UTF-8", "-cp", "lib\\*",
                 "com.dsx.ui.Main", "--profile", "second screen", "--safe"]
     check("the runtime receives the exact tokens the app needs", tokens == expected, str(tokens))
+    # The buyer's plain start opened no window: the runtime was started with SW_HIDE, and a hidden start became the
+    # app's own show state. javaw.exe has no console to hide, and the window is started shown.
+    check("the runtime is started shown, not hidden", shell.windows == [1], str(shell.windows))
+    check("the runtime it prefers has no console of its own",
+          tokens[:1] == ["runtime\\bin\\javaw.exe"], str(tokens[:1]))
+    # A folder named in a command line is converted to the console code page, so a folder with Arabic characters
+    # reached the runtime as question marks and the app did not start. No folder name travels in the command.
+    check("no folder name travels in the command line",
+          not re.search(r"[A-Za-z]:\\|Program Files", command), command)
+    # The folder is handed over as a property of the shell object, which is not a command line. This interpreter does
+    # not carry object properties, so that one statement is held by reading the launcher itself.
+    check("the launcher's own folder is set on the shell instead",
+          "shell.CurrentDirectory = here" in open(vbs, encoding="utf-8").read(), "")
+    check("a folder name that did not survive the code page falls back to the script's own folder",
+          "fso.GetParentFolderName(fso.GetParentFolderName(WScript.ScriptFullName))" in open(vbs, encoding="utf-8").read(),
+          "")
 
     with tempfile.TemporaryDirectory() as tmp:
         recorded = run_stub(tokens[1:], tmp)
@@ -606,8 +632,9 @@ def main():
     # A launcher folder written without its trailing backslash still names the right files.
     shell, fso, written, boxes = run_launcher(vbs, ["C:\\RYXO"], rc=0)
     tokens = win_argv(shell.runs[0] if shell.runs else "")
-    check("a folder without a trailing backslash still finds the runtime",
-          tokens[:1] == ["C:\\RYXO\\runtime\\bin\\java.exe"], str(tokens))
+    check("a folder without a trailing backslash still starts the same runtime",
+          win_argv(shell.runs[0] if shell.runs else "")[:1] == ["runtime\\bin\\javaw.exe"],
+          str(shell.runs))
 
     # The console launcher: it sits in bin, and the runtime and the libraries sit beside bin. With %~dp0 alone it
     # asked for bin\runtime\bin\java.exe and bin\lib\*, printed "The system cannot find the path specified." and
