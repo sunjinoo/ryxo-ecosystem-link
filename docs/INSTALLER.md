@@ -151,6 +151,12 @@ nothing beyond the confirmation Windows has already shown, then:
 3. Deletes the Start-with-Windows entry, the Start menu shortcut, the desktop shortcut if one was ever made, the Add
    or remove entry and the install folder. Settings in `%APPDATA%\Ryxo` are kept.
 
+   The Start-with-Windows value is the one the app writes, not only the one Setup writes. The app creates
+   `HKCU\...\Run\Ryxo` itself the first time it starts, pointing at `javaw.exe --tray`, so a value can be there with
+   nothing installed behind it; left alone it would relaunch a deleted app at every sign-in. Every removal path clears
+   it, including the path where nothing else is left to remove, and the Startup-folder entry an earlier build used is
+   cleared with it.
+
 A batch file cannot delete the folder it is being read from: cmd wants the next line, the folder is gone, and the run
 dies with `The batch file cannot be found` after doing all of the work. So `/uninstall` always hands off to a working
 copy first, unconditionally and before anything is removed:
@@ -188,9 +194,9 @@ launchers, and then bundles every asset a page reads, in the layout the app read
 
 It then stamps `Setup.cmd` with the edition name, the version, this cut's own package name and the SHA-256 of the jar it
 just built, converts the launchers and the Setup to Windows line endings, and refuses to package if a placeholder is
-left unstamped, a required file is missing, the Setup mentions PowerShell or a cmdlet, or one of three checks in
-`packaging/setup-lint.py` fails: a variable used but never set, a count taken from a directory listing, or a value read
-in the same block that sets it.
+left unstamped, a required file is missing, the Setup mentions PowerShell or a cmdlet, or one of four checks in
+`packaging/setup-lint.py` fails: a variable used but never set, a count taken from a directory listing, a value read in
+the same block that sets it, or a `goto`/`call` naming a label that does not exist.
 
 The first of those exists because of a real defect: the `.7` Setup printed its destination correctly and then handed an
 empty one to the copy, because the line above read `%STAGE_DIR%` and the copy line read `%STAGE%`, which nothing sets.
@@ -198,19 +204,25 @@ The second exists because three versions of step 3 judged a good copy by a numbe
 because `%VAR%` inside a parenthesised block or a FOR body is expanded when the block is parsed, before it runs, so a
 value the block sets is still empty at the read; those reads use `!VAR!` now.
 
-All three checks were written inside the PowerShell branch of this build until the `.10` cut, which means they only ran
-when PowerShell had already been found. That is how the `.7` Setup used `%STAGE%` and was packaged anyway. They are now
-run on every cut, before the zip is made.
+The fourth check exists because the `.12` cut shipped a `goto :fail_no_copy` with no such label: a text replacement
+matched the `goto :fail_promote` in the install path instead of the label it was meant to sit next to. The install
+jumped into the uninstaller's copy-failure block and exited 6, and the uninstall died with `The system cannot find the
+batch label specified`. A label that does not exist costs nothing to find at cut time and costs a Windows round to find
+on a machine. The packaged `.12` Setup is refused by the check twice, once for each `goto`.
+
+The first three checks were written inside the PowerShell branch of this build until the `.10` cut, which means they
+only ran when PowerShell had already been found. That is how the `.7` Setup used `%STAGE%` and was packaged anyway. All
+four now run on every cut, before the zip is made.
 
 ## Sizes, against what was asked for
 
 | Edition | Asked for | This package | Short by |
 |---|---|---|---|
-| Lite | 250,000,000 bytes | 129,066,379 bytes | 120,933,621 bytes |
-| Max | 500,000,000 bytes | 147,603,247 bytes | 352,396,753 bytes |
-| Infinity | 800,000,000 bytes | 147,665,610 bytes | 652,334,390 bytes |
+| Lite | 250,000,000 bytes | 129,066,564 bytes | 120,933,436 bytes |
+| Max | 500,000,000 bytes | 147,603,418 bytes | 352,396,582 bytes |
+| Infinity | 800,000,000 bytes | 147,665,532 bytes | 652,334,468 bytes |
 
-Sizes are of the published `.12` zips, measured on copies downloaded back from the release. Each package holds:
+Sizes are of the published `.13` zips, measured on copies downloaded back from the release. Each package holds:
 
 | Edition | Files | Folders |
 |---|---|---|
@@ -242,6 +254,7 @@ What has been checked from this machine: the packaged `Setup.cmd` is stamped, ha
 or network command, uses one `xcopy` and no `robocopy`, contains no counting construct, sets every variable it reads,
 and reads nothing inside a block that the block sets; the packaged `bin\launch-hidden.vbs` tests the folder it sits in
 and never the current one; the tree it installs is complete and its jar matches the checksum stamped in its own Setup;
-and each downloaded `.12` copy matches the release's `SHA256SUMS.txt`, carries no `%TEMP%` handoff, and carries the
-working copy in `%APPDATA%`, the leftover path and the self-delete. The install with the
+and each downloaded `.13` copy matches the release's `SHA256SUMS.txt`, passes the four cut-time checks, carries no
+`%TEMP%` handoff, and carries the working copy in `%APPDATA%`, the leftover path, the self-delete and the Run-value
+removal on every path. The install with the
 network disconnected, the Add or remove entry, and the log file itself are the runner's measurement.
