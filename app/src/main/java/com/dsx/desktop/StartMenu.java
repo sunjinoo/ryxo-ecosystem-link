@@ -56,7 +56,8 @@ public final class StartMenu {
         this.state = new StartX(ctx.settings);
         this.navigate = navigate == null ? v -> { } : navigate;
         this.lockAction = lockAction == null ? () -> { } : lockAction;
-        popup.setAutoHide(true);
+        // a capture run keeps the menu open: with no window manager under Xvfb the popup loses focus at once
+        popup.setAutoHide(System.getProperty("dsx.startMenuCapture") == null);
         popup.setHideOnEscape(true);
         popup.setAutoFix(true);
     }
@@ -110,7 +111,7 @@ public final class StartMenu {
      * can never contain it; this is how a capture run proves what the menu actually draws.
      */
     public boolean captureTo(java.nio.file.Path out) {
-        if (!popup.isShowing() || root == null) return false;
+        if (root == null) return false;
         try {
             javafx.scene.image.WritableImage img = root.snapshot(null, null);
             int w = (int) img.getWidth();

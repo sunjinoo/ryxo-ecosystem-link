@@ -104,7 +104,6 @@ public final class DesktopSurface extends StackPane {
         if (System.getProperty("dsx.startMenuCapture") != null) {
             Log.info("start menu capture armed: " + System.getProperty("dsx.startMenuCapture"));
             captureOpen = new Timeline(new KeyFrame(Duration.seconds(3), e -> {
-                System.out.println("start menu capture: opening the menu");
                 if (startButton != null) startButton.fire();
             }));
             captureOpen.play();
@@ -112,7 +111,7 @@ public final class DesktopSurface extends StackPane {
             captureGrab = new Timeline(new KeyFrame(Duration.seconds(6), e -> {
                 if (startMenu != null) {
                     boolean ok = startMenu.captureTo(java.nio.file.Path.of(System.getProperty("dsx.startMenuCapture")));
-                    System.out.println("start menu capture: " + (ok ? "written" : "not written"));
+                    Log.info("start menu capture " + (ok ? "written to " : "failed for ") + System.getProperty("dsx.startMenuCapture"));
                 }
             }));
             captureGrab.play();
