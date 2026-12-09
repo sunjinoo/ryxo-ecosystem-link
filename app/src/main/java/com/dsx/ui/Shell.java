@@ -67,9 +67,12 @@ public final class Shell extends BorderPane {
         registerOptional("com.dsx.ui.views.DesktopView");
         registerOptional("com.dsx.ui.views.WidgetStudioView");
         registerOptional("com.dsx.ui.views.IntegrationView");
-        // The AI surfaces exist only while the two apps are linked; their absence is the default state.
-        if (com.dsx.integration.EcosystemLink.sync("desktop", com.dsx.components.Editions.activeId(),
-                com.dsx.ui.DsxApp.version()).linked) {
+        // The AI surfaces exist only while the two apps are linked; their absence is the default state. Lite and Max are
+        // cut without the linking class, so the question goes through LinkStatus, which asks for that class by name and
+        // answers "not linked" when it is not there. Calling it directly here is what stopped those two editions from
+        // starting at all, with NoClassDefFoundError, before any window opened.
+        if (com.dsx.integration.LinkStatus.linked("desktop", com.dsx.components.Editions.activeId(),
+                com.dsx.ui.DsxApp.version())) {
             registerOptional("com.dsx.ui.views.AssistantView");
         }
         registerOptional("com.dsx.ui.views.MonitorsView");
@@ -308,6 +311,9 @@ public final class Shell extends BorderPane {
     private void navItem(String id, String glyph, String key) {
         String cap = PAGE_CAPABILITY.get(id);
         if (cap != null && !com.dsx.components.Editions.has(cap)) return;
+        // The other half of the same rule: an edition can be cut without a page even when its capability is in the
+        // build. Offering that page would be a button that does nothing when it is pressed.
+        if (!views.containsKey(id)) return;
         ToggleButton b = new ToggleButton(I18n.tr(key));
         b.setUserData(key);
         b.setToggleGroup(group);
@@ -391,7 +397,14 @@ public final class Shell extends BorderPane {
 
     public void show(String id) {
         View v = views.get(id);
-        if (v == null) return;
+        if (v == null) {
+            // A page this build does not carry is not a silent nothing: it falls back to the dashboard, which every
+            // edition carries. A saved start view can name a page the installed edition was cut without.
+            v = views.get("dashboard");
+            if (v == null) return;
+            Log.info("page '" + id + "' is not in this build; showing the dashboard instead");
+        }
+        final String shown = v.id();
         View current = (View) content.getProperties().get("current");
         // A page the user moved to is activity; the page the app opens on at startup is not, so it is not recorded.
         if (current != null && !current.id().equals(v.id())) Log.user("Opened " + v.title());
@@ -411,14 +424,14 @@ public final class Shell extends BorderPane {
         // the view paints itself in the skin's colours once it exists; a view built after the sheet was
         // applied would otherwise keep the colour it was born with
         SkinText.paint(node, ctx.appSkins.current(), ctx.appSkins.darkMode());
-        ctx.settings.set("ui.startView", id);
+        ctx.settings.set("ui.startView", shown);
         for (Node n : rail.getChildren()) {
-            if (n instanceof ToggleButton && id.equals(n.getUserData())) ((ToggleButton) n).setSelected(true);
+            if (n instanceof ToggleButton && shown.equals(n.getUserData())) ((ToggleButton) n).setSelected(true);
         }
-        currentViewId = id;
+        currentViewId = shown;
         Label top = (Label) lookup("#topTitle");
-        if (top != null) top.setText(I18n.tr("page." + id + ".title"));
-        Log.debug("view shown: " + id);
+        if (top != null) top.setText(I18n.tr("page." + shown + ".title"));
+        Log.debug("view shown: " + shown);
     }
 
     /**

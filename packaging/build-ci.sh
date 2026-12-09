@@ -9,7 +9,9 @@ cd "$(dirname "$0")/.."
 
 JFX_VER=17.0.13
 OSHI_VER=6.6.5
-JNA_VER=5.14.0
+# oshi-core 6.6.5 calls Kernel32.IsProcessorFeaturePresent, which jna-platform 5.14.0 does not have.
+JNA_VER=5.15.0
+SLF4J_VER=2.0.13
 SQLITE_VER=3.46.1.3
 
 WORK="${WORK:-$PWD/build/ci}"
@@ -27,7 +29,7 @@ fetch "$MAVEN/net/java/dev/jna/jna/$JNA_VER/jna-$JNA_VER.jar"                   
 fetch "$MAVEN/net/java/dev/jna/jna-platform/$JNA_VER/jna-platform-$JNA_VER.jar"     "$WORK/lib/jna-platform-$JNA_VER.jar"
 fetch "$MAVEN/com/github/oshi/oshi-core/$OSHI_VER/oshi-core-$OSHI_VER.jar"           "$WORK/lib/oshi-core-$OSHI_VER.jar"
 fetch "$MAVEN/org/xerial/sqlite-jdbc/$SQLITE_VER/sqlite-jdbc-$SQLITE_VER.jar"        "$WORK/lib/sqlite-jdbc-$SQLITE_VER.jar"
-fetch "$MAVEN/org/slf4j/slf4j-api/2.0.13/slf4j-api-2.0.13.jar"                      "$WORK/lib/slf4j-api-2.0.13.jar"
+fetch "$MAVEN/org/slf4j/slf4j-api/$SLF4J_VER/slf4j-api-$SLF4J_VER.jar"               "$WORK/lib/slf4j-api-$SLF4J_VER.jar"
 
 for m in base graphics controls media web; do
   fetch "$MAVEN/org/openjfx/javafx-$m/$JFX_VER/javafx-$m-$JFX_VER.jar"              "$WORK/fx/javafx-$m-$JFX_VER.jar"

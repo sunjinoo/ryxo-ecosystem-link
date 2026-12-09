@@ -67,12 +67,12 @@ sec() { echo; echo "============================================================
 
 sec "JNA and JNA Platform - Apache License 2.0 / LGPL 2.1"
 echo "JNA is dual-licensed. The licence file shipped in the jar states:"; echo
-lic_from_jar "$JARS/jna-5.14.0.jar" 'META-INF/LICENSE$' || echo "(licence text unavailable in the package)"
+lic_from_jar "$JARS"/jna-[0-9]*.jar 'META-INF/LICENSE$' || echo "(licence text unavailable in the package)"
 echo; echo "--- GNU Lesser General Public License 2.1, the alternative ---"; echo
 cat /usr/share/common-licenses/LGPL-2.1
 
 sec "SLF4J API - MIT License"
-lic_from_jar "$JARS/slf4j-api-2.0.13.jar" 'META-INF/LICENSE.txt' || echo "(licence text unavailable in the package)"
+lic_from_jar "$JARS"/slf4j-api-*.jar 'META-INF/LICENSE.txt' || echo "(licence text unavailable in the package)"
 
 sec "OSHI - MIT License"
 echo "OSHI 6.6.5 is licensed under the MIT License. Verified from the licence block of its published POM"

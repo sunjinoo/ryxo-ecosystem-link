@@ -17,7 +17,7 @@ than the one it was written on: Linux 6.1.189+, no Windows machine, no media pla
 | GUI framework | JavaFX 17.0.13, classpath launch (no modules, no jlink in use) | `build.sh`, jars in `~/jfx` |
 | Build system | plain `javac` + `jar` through `build.sh`; no Maven, no Gradle | `build.sh` |
 | Packaging | shell scripts: AppImage, deb, lite/full zips, Windows SFX (7-Zip module) | `packaging/` |
-| Dependencies | OSHI 6.6.5, JNA 5.14.0 + jna-platform, sqlite-jdbc 3.46.1.3, slf4j-api 2.0.13 | `~/libs`, `THIRD-PARTY-NOTICES.txt` |
+| Dependencies | OSHI 6.6.5, JNA 5.15.0 + jna-platform, sqlite-jdbc 3.46.1.3, slf4j-api 2.0.13 | `~/libs`, `THIRD-PARTY-NOTICES.txt` |
 | Source size | 56 Java files, 9,681 lines; 12 view classes | `find`/`wc` |
 | Resources | `app.css`, `branding/` (mark at 7 sizes), `i18n/ar.tsv`, `skins/library.rsk` (packed) + `skins/vocabulary.json`, `THIRD-PARTY-NOTICES.txt` | `app/resources/` |
 | Automated tests | none: no test framework, no test sources | repository |

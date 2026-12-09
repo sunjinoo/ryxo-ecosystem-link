@@ -240,7 +240,9 @@ public final class DsxApp extends Application {
         Theme t = ctx.themeEngine.current();
         shell.refreshThemeChips(t);
 
-        stage.setTitle("Ryxo - Infinity Edition " + VERSION);
+        // The title names the edition this build really is. A Lite or Max build that called itself Infinity Edition
+        // was a lie the user could see in the window and in the notification area.
+        stage.setTitle("Ryxo - " + com.dsx.components.Editions.activeName() + " Edition " + VERSION);
         // the mark, at every size the window and the taskbar ask for
         for (int size : new int[]{16, 24, 32, 48, 64, 128, 256}) {
             java.io.InputStream in = DsxApp.class.getResourceAsStream("/branding/ryxo-" + size + ".png");
@@ -384,7 +386,8 @@ public final class DsxApp extends Application {
             Log.info("close to tray is off in settings");
             return;
         }
-        boolean ok = tray.install("Ryxo - Infinity Edition", () -> Platform.runLater(() -> bringForward(stage)),
+        boolean ok = tray.install("Ryxo - " + com.dsx.components.Editions.activeName() + " Edition",
+                () -> Platform.runLater(() -> bringForward(stage)),
                 () -> Platform.runLater(() -> {
             shutdown();
             Platform.exit();

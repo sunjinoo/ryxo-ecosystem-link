@@ -33,8 +33,8 @@ fi
 
 echo "== cutting $EDITION for windows"
 case "$EDITION" in
-  lite) EXCLUDES="StudioView*.class WidgetStudioView*.class ModForgeView*.class IconStudioView*.class GamingView*.class MonitorsView*.class IntegrationView*.class AssistantView*.class AiLink*.class BuildRecord*.class EcosystemLink*.class DesktopView*.class AutomationView*.class ClipboardView*.class StartXView*.class LauncherView*.class ProfilesView*.class PluginsView*.class RecoveryView*.class ComponentsView*.class" ;;
-  max) EXCLUDES="StudioView*.class WidgetStudioView*.class ModForgeView*.class IconStudioView*.class MonitorsView*.class IntegrationView*.class AssistantView*.class AiLink*.class BuildRecord*.class EcosystemLink*.class DesktopView*.class AutomationView*.class ClipboardView*.class StartXView*.class LauncherView*.class ProfilesView*.class PluginsView*.class RecoveryView*.class ComponentsView*.class" ;;
+  lite) EXCLUDES="StudioView*.class ThemeStudioView*.class WidgetStudioView*.class ModForgeView*.class IconStudioView*.class GamingView*.class MonitorsView*.class IntegrationView*.class AssistantView*.class AiLink*.class BuildRecord*.class EcosystemLink*.class ActionListener*.class DesktopView*.class AutomationView*.class ClipboardView*.class StartXView*.class LauncherView*.class ProfilesView*.class PluginsView*.class RecoveryView*.class ComponentsView*.class" ;;
+  max) EXCLUDES="StudioView*.class ThemeStudioView*.class WidgetStudioView*.class ModForgeView*.class IconStudioView*.class MonitorsView*.class IntegrationView*.class AssistantView*.class AiLink*.class BuildRecord*.class EcosystemLink*.class ActionListener*.class DesktopView*.class AutomationView*.class ClipboardView*.class StartXView*.class LauncherView*.class ProfilesView*.class PluginsView*.class RecoveryView*.class ComponentsView*.class" ;;
   infinity) EXCLUDES="" ;;
   *) echo "unknown edition $EDITION" >&2; exit 2 ;;
 esac

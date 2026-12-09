@@ -117,6 +117,24 @@ public final class DesktopExperience extends StackPane {
 
     private Surface surface = Surface.FULL;
 
+    /** The dock's item buttons and the pages they open, in order, for the band that owns its clicks. */
+    private final java.util.List<javafx.scene.Node> dockBoxes = new java.util.ArrayList<>();
+    private final java.util.List<String> dockViews = new java.util.ArrayList<>();
+
+    /** The dock band and its items, in screen coordinates, read from the live nodes when it is asked for. */
+    private DockBand dockBand() {
+        javafx.geometry.Bounds band = dock.localToScreen(dock.getBoundsInLocal());
+        if (band == null) return null;
+        java.util.List<DockBand.Item> items = new java.util.ArrayList<>();
+        for (int i = 0; i < dockBoxes.size() && i < dockViews.size(); i++) {
+            javafx.scene.Node box = dockBoxes.get(i);
+            javafx.geometry.Bounds b = box.localToScreen(box.getBoundsInLocal());
+            if (b == null) continue;
+            items.add(new DockBand.Item(dockViews.get(i), b.getMinX(), b.getMinY(), b.getWidth(), b.getHeight()));
+        }
+        return new DockBand(band.getMinX(), band.getMinY(), band.getWidth(), band.getHeight(), items);
+    }
+
     /** Every widget card this desktop built, so the layer window can be fitted around exactly what it draws. */
     private final java.util.List<javafx.scene.Node> widgetNodes = new java.util.ArrayList<>();
 
@@ -293,6 +311,16 @@ public final class DesktopExperience extends StackPane {
         final double[] drag = {0, 0, 0, 0};
         final boolean[] moved = {false};
         region.setOnMousePressed(e -> {
+            javafx.geometry.Point2D onScreen = region.localToScreen(e.getX(), e.getY());
+            if (onScreen != null && DockBand.owns(onScreen.getX(), onScreen.getY())) {
+                // The dock band belongs to the dock: the click is handed over and this card starts neither a drag nor
+                // its menu, whatever level the two surfaces are at.
+                if (e.getButton() == javafx.scene.input.MouseButton.PRIMARY) {
+                    DockBand.clickAt(onScreen.getX(), onScreen.getY());
+                }
+                e.consume();
+                return;
+            }
             drag[0] = e.getSceneX();
             drag[1] = e.getSceneY();
             drag[2] = region.getTranslateX();
@@ -1052,6 +1080,8 @@ public final class DesktopExperience extends StackPane {
     // ------------------------------------------------------------------ dock
 
     private void buildDock() {
+        dockBoxes.clear();
+        dockViews.clear();
         dock.getStyleClass().add("taskbar");
         dock.setAlignment(Pos.CENTER);
         dock.setPadding(new Insets(10, 16, 10, 16));
@@ -1087,6 +1117,8 @@ public final class DesktopExperience extends StackPane {
                 text.setStyle("-fx-text-fill: " + rgba(spec.text, 0.85) + "; -fx-font-size: 10px;");
                 box.getChildren().add(text);
             }
+            dockBoxes.add(box);
+            dockViews.add(it.view());
             box.setOnMouseClicked(e -> {
                 if (shell == null) return;
                 // A dock item is how a person opens the app from the desktop, so it switches the page and brings the
@@ -1095,6 +1127,15 @@ public final class DesktopExperience extends StackPane {
                 shell.bringForward();
             });
             dock.getChildren().add(box);
+        }
+        // On the desktop layer the dock owns its band: the widget surface registers itself as the band's owner so a
+        // card dragged over the dock cannot take a click that belongs to the dock, whatever level either surface is at.
+        if (surface == Surface.DOCK_ONLY) {
+            DockBand.install(this::dockBand, view -> {
+                if (shell == null) return;
+                shell.show(view);
+                shell.bringForward();
+            });
         }
         dock.setStyle("-fx-background-color: " + rgba(spec.panel, 0.82) + ";"
                 + "-fx-background-radius: " + dockRadius() + ";"

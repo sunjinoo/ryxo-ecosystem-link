@@ -80,6 +80,7 @@ public final class DesktopLayerWindow {
         Log.info("desktop layer: dock on its own surface, " + (dockAbove ? "above ordinary windows" : "at desktop level")
                 + "; widgets on their own surface, " + (widgetsAbove ? "above ordinary windows" : "at desktop level"));
         stage.addEventHandler(javafx.stage.WindowEvent.WINDOW_HIDDEN, ev -> {
+            com.dsx.desktop.DockBand.clear();
             dockSurface.stage.close();
             widgetSurface.stage.close();
         });
