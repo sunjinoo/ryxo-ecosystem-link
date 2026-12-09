@@ -5,6 +5,7 @@ import com.sun.jna.Native;
 import com.sun.jna.Pointer;
 import com.sun.jna.platform.win32.Advapi32Util;
 import com.sun.jna.platform.win32.User32;
+import com.sun.jna.platform.win32.WinDef.DWORD;
 import com.sun.jna.platform.win32.WinDef.DWORDByReference;
 import com.sun.jna.platform.win32.WinDef.HWND;
 import com.sun.jna.platform.win32.WinDef.LPARAM;
@@ -33,6 +34,8 @@ public final class DesktopLayer {
 
     private static final int WM_SPAWN_WORKER = 0x052C;
     private static final int SMTO_NORMAL = 0x0000;
+    private static final int GW_CHILD = 5;
+    private static final int GW_HWNDNEXT = 2;
     private static final int GWL_STYLE = -16;
     private static final int GWL_EXSTYLE = -20;
     private static final long WS_CHILD = 0x40000000L;
@@ -192,6 +195,35 @@ public final class DesktopLayer {
         return 0;
     }
 
+    /** Waits up to the given time for a surface to paint into, in short steps, and returns 0 if none appears. */
+    private static long awaitSurface(int millis) {
+        for (int waited = 0; waited < millis; waited += 100) {
+            long surface = paintSurface();
+            if (surface != 0) return surface;
+            try {
+                Thread.sleep(100);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                return 0;
+            }
+        }
+        return 0;
+    }
+
+    /** Every WorkerW this session has, one line each, written to the log with the moment it was taken. */
+    private static void logWorkers(String when) {
+        final StringBuilder b = new StringBuilder();
+        User32.INSTANCE.EnumWindows((hwnd, d) -> {
+            if (!className(hwnd).equals("WorkerW")) return true;
+            HWND defView = User32.INSTANCE.FindWindowEx(hwnd, null, "SHELLDLL_DefView", null);
+            b.append("\n  WorkerW ").append(hex(hwnd)).append(' ').append(width(hwnd)).append('x').append(height(hwnd))
+                    .append(User32.INSTANCE.IsWindowVisible(hwnd) ? " visible" : " hidden")
+                    .append(defView == null ? "" : " holds SHELLDLL_DefView " + hex(defView));
+            return true;
+        }, null);
+        Log.info("desktop layer: WorkerW windows " + when + (b.length() == 0 ? ": none" : ":" + b));
+    }
+
     /**
      * The window inside Progman that paints the wallpaper, or 0 when there is none to paint into. It says which of the
      * two it found every time it is asked: a layer that renders and does not show is a question about where it ended
@@ -218,22 +250,26 @@ public final class DesktopLayer {
         if (!available()) return 0;
         HWND pm = progman();
         if (pm == null) return 0;
+        // What Explorer has before it is asked anything. A surface that does not appear is a question about what the
+        // shell actually created, and this answers it from the windows rather than from a guess.
+        logWorkers("before asking the shell for a background layer");
         DWORDByReference unused = new DWORDByReference();
         User32.INSTANCE.SendMessageTimeout(pm, WM_SPAWN_WORKER, new WPARAM(0), new LPARAM(0), SMTO_NORMAL, 1000, unused);
-        // The shell creates the background layer on its own time, so it is asked once and then waited for: up to two
-        // seconds, in short steps, instead of reading whatever stub happened to be there first.
-        for (int i = 0; i < 20; i++) {
-            long surface = paintSurface();
-            if (surface != 0) {
-                Log.info("desktop layer: background layer ready after " + (i * 100) + " ms");
-                return surface;
-            }
-            try {
-                Thread.sleep(100);
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
-                return 0;
-            }
+        // The shell creates the background layer on its own time, so it is asked and then waited for in short steps
+        // instead of reading whatever stub happened to be there first.
+        long surface = awaitSurface(2000);
+        if (surface == 0) {
+            // The other form of the same message, which some shells answer when the plain one does nothing.
+            User32.INSTANCE.SendMessageTimeout(pm, WM_SPAWN_WORKER, new WPARAM(0x0D), new LPARAM(1), SMTO_NORMAL, 1000,
+                    unused);
+            surface = awaitSurface(2000);
+        }
+        logWorkers("after asking the shell for a background layer");
+        if (surface != 0) {
+            HWND found = new HWND(new Pointer(surface));
+            Log.info("desktop layer: background layer ready: " + className(found) + " 0x" + Long.toHexString(surface)
+                    + ", " + width(found) + "x" + height(found));
+            return surface;
         }
         Log.warn("desktop layer: asked the shell for a background layer and none appeared; every WorkerW is a stub");
         return 0;
@@ -295,7 +331,43 @@ public final class DesktopLayer {
                 + (User32.INSTANCE.IsWindowVisible(child) ? ", visible" : ", hidden")
                 + ", icon host 0x" + Long.toHexString(iconHostHandle())
                 + ", progman 0x" + Long.toHexString(handleOf(progman())));
+        logPlacement(child, parent);
         return new Result(true, "attached to the desktop background layer (" + where + ")", layer);
+    }
+
+    /**
+     * The layer's own state inside the window it was parented into: its place in that window's z-order against the
+     * icon list, its style, and both rectangles. A background that is attached and never seen is one of these three,
+     * and the log answers all three without another build.
+     */
+    private static void logPlacement(HWND child, HWND parent) {
+        StringBuilder order = new StringBuilder();
+        HWND icons = User32.INSTANCE.FindWindowEx(parent, null, "SysListView32", null);
+        int childAt = -1;
+        int iconsAt = -1;
+        int index = 0;
+        for (HWND w = User32.INSTANCE.GetWindow(parent, new DWORD(GW_CHILD)); w != null && index < 64;
+                w = User32.INSTANCE.GetWindow(w, new DWORD(GW_HWNDNEXT)), index++) {
+            long h = handleOf(w);
+            if (h == handleOf(child)) childAt = index;
+            if (icons != null && h == handleOf(icons)) iconsAt = index;
+            order.append(index == 0 ? "" : ", ").append(className(w)).append(" 0x").append(Long.toHexString(h));
+        }
+        Log.info("desktop layer: inside " + className(parent) + " " + hex(parent) + ", z-order from the top is ["
+                + order + "]; the layer is " + (childAt < 0 ? "not in that list" : "at position " + childAt)
+                + ", the icon list " + (icons == null ? "is not a child of that window"
+                        : iconsAt < 0 ? "was not found in that list" : "is at position " + iconsAt)
+                + (childAt >= 0 && iconsAt >= 0 && childAt > iconsAt ? ", so the layer is below the icons" : ""));
+        Log.info("desktop layer: layer window style 0x"
+                + Integer.toHexString(User32.INSTANCE.GetWindowLong(child, GWL_STYLE))
+                + (User32.INSTANCE.IsWindowVisible(child) ? ", shown" : ", NOT shown")
+                + ", layer rectangle " + rectOf(child) + ", parent rectangle " + rectOf(parent));
+    }
+
+    private static String rectOf(HWND w) {
+        RECT r = new RECT();
+        if (!User32.INSTANCE.GetWindowRect(w, r)) return "unreadable";
+        return (r.right - r.left) + "x" + (r.bottom - r.top) + " at " + r.left + "," + r.top;
     }
 
     /**

@@ -73,6 +73,12 @@ public final class DesktopLayerTest {
         // shell where Progman holds the icons, so the search for the window that paints the wallpaper never ran.
         failures += check("a Progman icon host does not answer before the wallpaper's own window is looked for",
                 layer.contains("handleOf(host) != handleOf(pm)") && layer.contains("defViewSurface(pm)"));
+        // A surface that never appears is a question about what the shell created, so the shell is asked in both
+        // documented forms and the WorkerW windows are written down before and after, not guessed at.
+        failures += check("the shell is asked for a background layer in both forms, and the windows are written down",
+                layer.contains("new WPARAM(0x0D)") && count(layer, "logWorkers(") >= 3);
+        failures += check("the layer's place in its parent's z-order is written down after the attach",
+                layer.contains("logPlacement(child, parent)") && layer.contains("SysListView32"));
         failures += check("a layer inside the icon view counts as attached",
                 layer.contains("cls.equals(\"SHELLDLL_DefView\")"));
         String experience = read("app/src/main/java/com/dsx/desktop/DesktopExperience.java");
