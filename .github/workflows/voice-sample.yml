@@ -19,6 +19,8 @@ jobs:
         shell: bash
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: voice-sample
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
