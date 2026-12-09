@@ -25,6 +25,11 @@ COMMIT=$(git rev-parse --short HEAD 2>/dev/null || echo unknown)
 DIST="$ROOT/dist"
 PKG_VERSION="2.0.0.1-$EDITION.1"
 NAME="ryxo-$PKG_VERSION-windows-x64"
+# The classpath separator follows the host: a Windows JVM wants semicolons, a POSIX one colons.
+case "$(uname -s)" in
+  MINGW*|MSYS*|CYGWIN*) SEP=';' ;;
+  *)                    SEP=':' ;;
+ esac
 
 if [ ! -d "$WIN_JDK/jmods" ]; then
   echo "Windows jmods not found at $WIN_JDK/jmods. Set WIN_JDK to an unpacked Windows x64 JDK 17." >&2
@@ -47,7 +52,8 @@ if [ "$baked" != "$EDITION" ]; then
 fi
 echo "   jar carries edition: $baked"
 
-"$JH/bin/java" -cp "build/ryxo.jar:$(ls "$LIBS"/*.jar | tr '\n' ':')" com.dsx.tools.EditionTest >/tmp/edition-win-$EDITION.log 2>&1 \
+LIBCP=$(ls "$LIBS"/*.jar | tr '\n' "$SEP")
+"$JH/bin/java" -cp "build/ryxo.jar$SEP$LIBCP" com.dsx.tools.EditionTest >/tmp/edition-win-$EDITION.log 2>&1 \
   || { echo "refusing to package: the edition test failed, see /tmp/edition-win-$EDITION.log" >&2; exit 1; }
 echo "   edition test passed"
 
@@ -64,7 +70,7 @@ cp "$LIBS"/*.jar "$work/lib/"
 cp "$JFX"/javafx-base-17.0.13-win.jar "$JFX"/javafx-graphics-17.0.13-win.jar \
    "$JFX"/javafx-controls-17.0.13-win.jar "$work/lib/"
 cp THIRD-PARTY-NOTICES.txt "$work/"
-cp "${ICO:-/downloads/ryxo-brand/ryxo-brand/favicon/favicon.ico}" "$work/ryxo.ico"
+cp "${ICO:-packaging/windows/ryxo.ico}" "$work/ryxo.ico"
 cp packaging/windows/README.txt "$work/README.txt"
 cp packaging/windows/ryxo.bat "$work/bin/ryxo.bat"
 cp packaging/windows/Ryxo.cmd "$work/Ryxo.cmd"
@@ -87,4 +93,32 @@ echo "$NAME.zip  $size bytes  sha256 $sha  commit $COMMIT  $(date -u +%Y-%m-%dT%
 grep -v "$NAME.zip" "$DIST/SHA256SUMS.txt" 2>/dev/null > "$DIST/SHA256SUMS.tmp" || true
 { cat "$DIST/SHA256SUMS.tmp" 2>/dev/null || true; echo "$sha  $NAME.zip"; } > "$DIST/SHA256SUMS.txt"
 rm -f "$DIST/SHA256SUMS.tmp"
-echo "Windows package built. It has not been run: there is no Windows machine here."
+
+# --- the single Setup file ---------------------------------------------------
+# One installer per edition. Inno Setup packs the tree above into one .exe that installs it for the user;
+# nothing is downloaded at install time. ISCC is the Inno Setup compiler, which only exists on Windows,
+# so anywhere else this stage says so and leaves the tree and the zip above as they are.
+ISCC="${ISCC:-$(command -v iscc 2>/dev/null || true)}"
+SETUP="$DIST/Ryxo-2.0.0.1-$EDITION-setup.exe"
+if [ -z "$ISCC" ]; then
+  echo "Inno Setup (iscc) is not on this machine: no Setup file was produced for $EDITION."
+  echo "Windows package built. It has not been run: there is no Windows machine here."
+  exit 0
+fi
+win() { if command -v cygpath >/dev/null 2>&1; then cygpath -w "$1"; else printf '%s' "$1"; fi; }
+echo "== packing the $EDITION Setup file"
+MSYS2_ARG_CONV_EXCL='*' "$ISCC" /Qp \
+    "/Dedition=$EDITION" "/Dverfile=2.0.0.1" "/Dsrc=$(win "$work")" \
+    "/Doutdir=$(win "$DIST")" "/Dico=$(win "$work/ryxo.ico")" \
+    packaging/windows/ryxo-setup.iss
+if [ ! -f "$SETUP" ]; then
+  echo "the Setup file was not produced at $SETUP" >&2
+  exit 1
+fi
+ssize=$(stat -c %s "$SETUP")
+ssha=$(sha256sum "$SETUP" | awk '{print $1}')
+echo "$(basename "$SETUP")  $ssize bytes  sha256 $ssha  commit $COMMIT  $(date -u +%Y-%m-%dT%H:%M:%SZ)" | tee "$DIST/Ryxo-2.0.0.1-$EDITION-setup.txt"
+grep -v "$(basename "$SETUP")" "$DIST/SHA256SUMS.txt" 2>/dev/null > "$DIST/SHA256SUMS.tmp" || true
+{ cat "$DIST/SHA256SUMS.tmp" 2>/dev/null || true; echo "$ssha  $(basename "$SETUP")"; } > "$DIST/SHA256SUMS.txt"
+rm -f "$DIST/SHA256SUMS.tmp"
+echo "Setup file built. It has not been run here."
