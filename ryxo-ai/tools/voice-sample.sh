@@ -16,6 +16,8 @@ if [ ! -x "$VENV/bin/python" ]; then
 fi
 export RYXO_AI_PYTHON="$VENV/bin/python"
 
+# The jars the app builds against, checked against their published hashes, then the app itself.
+bash tools/fetch-deps.sh >/dev/null
 ./build.sh >/dev/null
 SEP=$(bash tools/cpsep.sh)
 CP="build/classes${SEP}build/test-classes${SEP}$(cat build/classpath.txt)"

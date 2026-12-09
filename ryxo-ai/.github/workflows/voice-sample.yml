@@ -16,6 +16,8 @@ jobs:
         with:
           distribution: temurin
           java-version: "21"
+      - name: build dependencies
+        run: ./tools/fetch-deps.sh
       - name: make the sample
         run: ./tools/voice-sample.sh "$RUNNER_TEMP/voice-samples" "${{ inputs.sentence }}"
       - uses: actions/upload-artifact@v4
