@@ -211,6 +211,32 @@ if last_shift:
                     "line %d: reads %s after the switch loop has shifted the argument list; that argument is gone by "
                     "then. Save what is needed before the loop and read that" % (number, found.group(0)))
 
+# --- 7. nothing may follow the re-execution handoff ---------------------------
+# The handoff starts the removal and exits. cmd reads a batch file a line at a time and reads ahead, so a line after the
+# handoff has to be read from a file the removal may already have deleted: on the .20 run that produced two
+# "The system cannot find the path specified." lines and exit code 1 on the Add or remove entry point, while every other
+# entry point returned 0. The handoff is therefore the last line of the file, and this refuses a cut where it is not.
+handoff = None
+for number, line in enumerate(lines, 1):
+    if line.strip().startswith("rem"):
+        continue
+    if re.search(r"start\s+/b\s+/wait", line, re.I) and "%REEXEC_COPY%" in line:
+        handoff = number
+if handoff is None:
+    problems.append("no re-execution handoff found: the uninstall path has no `start /b /wait ... %REEXEC_COPY%` line")
+else:
+    if "exit /b" not in lines[handoff - 1]:
+        problems.append("line %d: the re-execution handoff does not exit on the same line, so cmd will read on" % handoff)
+    for number, line in enumerate(lines, 1):
+        if number <= handoff:
+            continue
+        if not line.strip() or line.strip().startswith("rem"):
+            continue
+        problems.append(
+            "line %d: comes after the re-execution handoff on line %d; cmd reads ahead and the removal may have deleted "
+            "this file by then, which is exit code 1 and two stderr lines on the Add or remove entry point. Nothing may "
+            "follow the handoff" % (number, handoff))
+
 if problems:
     for problem in problems:
         print("refusing to package: " + problem, file=sys.stderr)

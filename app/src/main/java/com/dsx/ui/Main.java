@@ -36,7 +36,7 @@ public final class Main {
             Files.createDirectories(dir);
             StringWriter sw = new StringWriter();
             sw.write(LocalDateTime.now() + "  " + where + "  version " + DsxApp.version()
-                    + "  os " + System.getProperty("os.name") + " " + System.getProperty("os.version")
+                    + "  os " + com.dsx.core.PlatformInfo.osDisplay()
                     + "  java " + System.getProperty("java.version") + System.lineSeparator());
             e.printStackTrace(new PrintWriter(sw));
             sw.write(System.lineSeparator());

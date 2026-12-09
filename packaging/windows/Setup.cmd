@@ -684,7 +684,12 @@ reg add "%UNINSTALL_KEY%" /v DisplayIcon /t REG_SZ /d "%INSTALL_DIR%\ryxo.ico,0"
 reg add "%UNINSTALL_KEY%" /v NoModify /t REG_DWORD /d 1 /f >nul 2>&1
 reg add "%UNINSTALL_KEY%" /v NoRepair /t REG_DWORD /d 1 /f >nul 2>&1
 rem /quiet, so Add or remove programs never leaves a console waiting for a key.
-reg add "%UNINSTALL_KEY%" /v UninstallString /t REG_SZ /d "\"%INSTALL_DIR%\Setup.cmd\" /uninstall /quiet" /f >nul 2>&1
+rem Add or remove programs runs the working copy, not the launcher inside this folder. The copy lives in %APPDATA%,
+rem which no removal deletes, and it is the entry point the .20 run proved clean: exit 0, empty stderr. The launcher in
+rem this folder still removes the app when a person runs it, but the registry never points at a file that the removal
+rem itself deletes. Step 8 writes the copy and fails the install if it cannot, so the entry cannot dangle from a fresh
+rem install; the uninstall path rewrites it if an older install left none.
+reg add "%UNINSTALL_KEY%" /v UninstallString /t REG_SZ /d "\"%APPDATA%\%APPNAME%\ryxo-uninstall.cmd\" /uninstall /quiet" /f >nul 2>&1
 echo   %C_DIM%      start with Windows: on (the app's Settings - Startup switch removes it)%C_OFF%
 echo   %C_DIM%      Add or remove programs: %APPNAME% %VERSION% (%EDITION%)%C_OFF%
 exit /b 0
@@ -770,10 +775,12 @@ call :log "      destination : [%REEXEC_COPY%]"
 copy /y "%SELF%" "%REEXEC_COPY%"
 if not exist "%REEXEC_COPY%" goto :fail_reexec
 set "REEXEC_GEN=1"
-if defined QUIET goto :uninstall_reexec_quiet
-start /b /wait "" "%REEXEC_COPY%" /uninstall /launched & set "LAUNCH_RC=!ERRORLEVEL!" & echo   %C_DIM%      the removal exited [!LAUNCH_RC!]%C_OFF% & exit /b !LAUNCH_RC!
-:uninstall_reexec_quiet
-start /b /wait "" "%REEXEC_COPY%" /uninstall /quiet /launched & set "LAUNCH_RC=!ERRORLEVEL!" & echo   %C_DIM%      the removal exited [!LAUNCH_RC!]%C_OFF% & exit /b !LAUNCH_RC!
+rem The handoff itself is the last line of this file, at :uninstall_handoff_end, and nothing follows it. cmd reads a
+rem batch file a line at a time and reads ahead, so any line after the handoff has to be read from a file that the
+rem removal may already have deleted: that is where the two "The system cannot find the path specified." lines and the
+rem exit code 1 came from on the .20 run, on the one entry point that starts here. Nothing is printed after the handoff
+rem either, for the same reason: the child prints its own result, and this process returns the child's code.
+goto :uninstall_handoff_end
 :uninstall_launched
 rem A batch file cannot go on reading itself from a folder that is being deleted: cmd wants the next line, the folder
 rem is gone, and the run dies with "The batch file cannot be found" after doing all of the work. So /uninstall always
@@ -994,3 +1001,13 @@ echo   %C_DIM%      the working copy removes itself in a moment%C_OFF%
 call :log "      the working copy removes itself from a detached command"
 start "" /b cmd /c "ping -n 3 127.0.0.1 >nul & del /q "%UNINST_COPY%" >nul 2>&1"
 endlocal & exit /b %BYE_RC%
+
+rem ===========================================================================
+rem The re-execution handoff, and the last line of this file. It is reached by a goto from :uninstall, after the copy
+rem has been written and checked. /launched marks the copy so it does the removal instead of handing off again, and the
+rem quiet switch is built here rather than in two separate blocks so that there is one handoff line and it is the last
+rem one. Nothing may be added below it: a line here would have to be read from a file the removal may have deleted.
+:uninstall_handoff_end
+set "QSW="
+if defined QUIET set "QSW=/quiet "
+start /b /wait "" "%REEXEC_COPY%" /uninstall !QSW!/launched & set "LAUNCH_RC=!ERRORLEVEL!" & exit /b !LAUNCH_RC!

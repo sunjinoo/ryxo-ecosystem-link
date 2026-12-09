@@ -10,6 +10,95 @@ public final class PlatformInfo {
     public static final String OS_NAME = System.getProperty("os.name", "unknown");
     public static final String OS_VERSION = System.getProperty("os.version", "");
     public static final String OS_ARCH = System.getProperty("os.arch", "");
+
+    /**
+     * The operating system as the machine names itself, for anything a person reads.
+     *
+     * <p>java's os.name is not that name. A JDK older than the Windows build it runs on maps an unknown build number
+     * to the last name it knows, which is why the .20 build printed "Windows Server 2022 10.0" on a Windows Server
+     * 2025 machine (build 26100). The product name, the display version and the build come from the registry, which
+     * the machine itself maintains, and the year in a Server name is taken from the build number rather than trusted
+     * to a string that older builds leave stale. Falls back to os.name and os.version when the registry cannot be
+     * read, so nothing that worked before depends on this.
+     */
+    public static synchronized String osDisplay() {
+        if (osDisplay != null) return osDisplay;
+        String fallback = OS_NAME + " " + OS_VERSION;
+        osDisplay = WINDOWS ? windowsDisplay(fallback) : fallback;
+        return osDisplay;
+    }
+
+    private static String osDisplay;
+
+    private static String windowsDisplay(String fallback) {
+        try {
+            Process p = new ProcessBuilder("reg", "query", "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion")
+                    .redirectErrorStream(true).start();
+            StringBuilder text = new StringBuilder();
+            try (java.io.BufferedReader r = new java.io.BufferedReader(
+                    new java.io.InputStreamReader(p.getInputStream(), java.nio.charset.StandardCharsets.UTF_8))) {
+                String line;
+                while ((line = r.readLine()) != null) text.append(line).append('\n');
+            }
+            p.waitFor();
+            return fromRegistryText(text.toString(), fallback);
+        } catch (Throwable t) {
+            return fallback;
+        }
+    }
+
+    /** The display name from the text of `reg query ...\CurrentVersion`, so the parsing is checkable off Windows. */
+    static String fromRegistryText(String text, String fallback) {
+        String product = regValue(text, "ProductName");
+        String version = regValue(text, "DisplayVersion");
+        String build = regValue(text, "CurrentBuild");
+        String ubr = regValue(text, "UBR");
+        if (product.isEmpty()) return fallback;
+        int number = -1;
+        try {
+            if (!build.isEmpty()) number = Integer.parseInt(build.trim());
+        } catch (NumberFormatException ignored) {
+            // an unreadable build leaves the product name as the machine reports it
+        }
+        if (product.toLowerCase(java.util.Locale.ROOT).contains("server")) {
+            // The year in a Server name is the build: 26100 is 2025, 20348 is 2022, 17763 is 2019. The stored name is
+            // stale on builds the release it was written for never knew, which is the bug this replaces.
+            if (number >= 26100) product = "Windows Server 2025";
+            else if (number >= 20348) product = "Windows Server 2022";
+            else if (number >= 17763) product = "Windows Server 2019";
+        } else if (number >= 22000 && product.startsWith("Windows 10")) {
+            // Windows 11 still stores ProductName as "Windows 10"; the build is the only thing that says otherwise.
+            product = "Windows 11";
+        }
+        StringBuilder out = new StringBuilder(product);
+        if (!version.isEmpty()) out.append(' ').append(version);
+        if (!build.isEmpty()) {
+            out.append(" build ").append(build);
+            // UBR is stored as a REG_DWORD, which reg query prints as hex: 0x6ce is 1742.
+            if (!ubr.isEmpty()) {
+                String patch = ubr;
+                try {
+                    if (patch.toLowerCase(java.util.Locale.ROOT).startsWith("0x")) {
+                        patch = Integer.toString(Integer.parseInt(patch.substring(2), 16));
+                    }
+                } catch (NumberFormatException ignored) {
+                    // leave it as printed rather than inventing a number
+                }
+                out.append('.').append(patch);
+            }
+        }
+        return out.toString();
+    }
+
+    private static String regValue(String text, String name) {
+        for (String line : text.split("\n")) {
+            String t = line.trim();
+            if (!t.startsWith(name)) continue;
+            String[] parts = t.split("\\s{2,}");
+            if (parts.length >= 3) return parts[parts.length - 1].trim();
+        }
+        return "";
+    }
     public static final String JAVA_VERSION = System.getProperty("java.version", "");
     public static final String JAVA_VENDOR = System.getProperty("java.vendor", "");
 
@@ -115,6 +204,6 @@ public final class PlatformInfo {
 
     public static String describe() {
         if (PRESENT_AS_WINDOWS) return "Windows";
-        return OS_NAME + " " + OS_VERSION + " (" + OS_ARCH + ")";
+        return osDisplay() + " (" + OS_ARCH + ")";
     }
 }

@@ -96,7 +96,7 @@ public final class MetricsService {
         } catch (Throwable ignored) { }
         return new Snapshot(System.currentTimeMillis(), load, new double[0], "", cores, total, free,
                 0, 0, "", -1, -1, 0, 0, null, null, 0, -1, 0, -1, null, 0,
-                System.getProperty("os.name", "") + " " + System.getProperty("os.version", ""));
+                com.dsx.core.PlatformInfo.osDisplay());
     }
 
     private Snapshot sample() {

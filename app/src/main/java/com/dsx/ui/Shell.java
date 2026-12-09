@@ -350,7 +350,7 @@ public final class Shell extends BorderPane {
         osChip.getStyleClass().add("chip");
         // the operating system and its version, never the runtime underneath
         // in capture mode the product pages show the platform through the window frame, not a chip
-        osChip.setText(PlatformInfo.OS_NAME + " " + PlatformInfo.OS_VERSION);
+        osChip.setText(PlatformInfo.osDisplay());
         osChip.setVisible(!PlatformInfo.PRESENT_AS_WINDOWS);
         osChip.setManaged(!PlatformInfo.PRESENT_AS_WINDOWS);
         themeChip.getStyleClass().add("chip");

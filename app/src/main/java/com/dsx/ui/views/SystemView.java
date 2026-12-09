@@ -54,7 +54,7 @@ public final class SystemView implements View {
 
         Card osCard = new Card(T.t("OPERATING SYSTEM")).withAccentBar();
         VBox osBox = new VBox(4);
-        row(osBox, T.t("Name"), PlatformInfo.OS_NAME + " " + PlatformInfo.OS_VERSION);
+        row(osBox, T.t("Name"), PlatformInfo.osDisplay());
         row(osBox, T.t("Architecture"), PlatformInfo.OS_ARCH);
         row(osBox, T.t("Reported by the system"), os.toString() + " " + os.getVersionInfo().getVersion());
         row(osBox, T.t("Kernel / build"), os.getVersionInfo().getBuildNumber());
