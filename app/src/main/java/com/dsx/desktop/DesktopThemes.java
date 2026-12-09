@@ -2212,10 +2212,10 @@ public final class DesktopThemes {
                     .widgets(DesktopThemeSpec.Widget.WEATHER, DesktopThemeSpec.Widget.CLOCK, DesktopThemeSpec.Widget.DATE, DesktopThemeSpec.Widget.CALENDAR)
                     .visualizer(DesktopThemeSpec.VisualizerStyle.PASTEL_CURVES)
                     .motion(DesktopThemeSpec.Motion.CALM)
-                    .scene(DesktopThemeSpec.Scene.CLOUD_SKY, 14606)
+                    .scene(DesktopThemeSpec.Scene.SPACE_NEBULA, 14606)
                     .fonts("serif", "sans")
                     .description("""
-                    Create a dreamy anime environment with stars, clouds, celestial lighting, and soft gradients. Use pale blue, lavender, and white. Include weather, clock, calendar, and a minimal dock.
+                    Create a dreamy celestial anime environment: a deep navy nebula with stars, soft violet and pale blue light, and no bright sky band behind the clock. Use pale blue, lavender, and white. Include weather, clock, calendar, and a minimal dock.
                     """)
                     .build(),
             DesktopThemeSpec.builder(147, "Mecha Frontier", "حدود الميكا")

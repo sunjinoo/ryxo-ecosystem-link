@@ -173,7 +173,10 @@ public final class DesktopExperience extends StackPane {
         vizSpec = elementThemes.specFor(ElementTheme.VISUALIZER, spec);
         applyWallpaper();
         applyPalette();
-        double baseLuma = wallpaperLuma >= 0 ? wallpaperLuma : luminance(spec.background);
+        // The light/dark decision belongs to the surface the text sits on, not to the wallpaper's average: theme 146
+        // is a dark navy theme whose wallpaper is bright on average, so the wallpaper made it a "light" theme and
+        // drew black clock digits on a dark panel at 2.47:1. The card ink below already decided this way.
+        double baseLuma = luminance(spec.background);
         lightTheme = baseLuma > 0.52;
         ink = lightTheme ? shadeHex(spec.background, 0.60) : spec.text;
         softInk = lightTheme ? shadeHex(spec.background, 0.80) : spec.text;
@@ -522,7 +525,9 @@ public final class DesktopExperience extends StackPane {
             }
             captionInk = rgba(hexOf(fitted), 0.95);
         } else {
-            captionInk = luminance(cardSurfaceForInk) > 0.50 ? shadeHex(spec.background, 0.35) : spec.text;
+            // The fallback was a fixed 35% shade, which on theme 259's mid-tone background drew a grey caption at
+            // 5.40:1 on white. It is fitted to the same 10:1 the accent path uses, so both branches carry headroom.
+            captionInk = luminance(cardSurfaceForInk) > 0.50 ? fitShade(spec.background, 10.0) : spec.text;
         }
         double fill = lightTheme ? (busyWallpaper() ? 0.97 : 0.94) : (busyWallpaper() ? 0.93 : 0.66);
         double brightest = wallpaperImage != null

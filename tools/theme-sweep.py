@@ -35,7 +35,9 @@ def run_theme(number, display, java, cp, size, minimum, strip_map, out_dir, dela
         time.sleep(1.0)
         env = dict(os.environ, DISPLAY=":%d" % display)
         with open(log, "w") as handle:
-            subprocess.run([java, "-Dprism.order=sw", "-Ddsx.debug.bounds=1", "-Ddsx.debug.wall=1",
+            subprocess.run([java, "-Dprism.order=sw",
+                            "-Ddsx.home=" + os.path.join(out_dir, "home-%d" % number),
+                            "-Ddsx.debug.bounds=1", "-Ddsx.debug.wall=1",
                             "-Ddsx.debug.rects=" + rects, "-cp", cp, "com.dsx.ui.Main",
                             "--snapshot=" + render, "--snapshot-delay=%s" % delay, "--exit-after-snapshot",
                             "--nav=desktop", "--desk-theme=%d" % number, "--size=" + size],

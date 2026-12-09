@@ -36,7 +36,10 @@ for n in "${THEMES[@]}"; do
   Xvfb :99 -screen 0 1440x1200x24 >"$OUT/xvfb.log" 2>&1 &
   sleep 1
   rm -f "$OUT/rects-$n.json"
-  DISPLAY=:99 "$JH/bin/java" -Dprism.order=sw -Ddsx.debug.bounds=1 -Ddsx.debug.wall=1 -Ddsx.debug.rects="$OUT/rects-$n.json" \
+  # A fresh state directory per theme: with the default one the measurement depended on state left behind by
+  # earlier runs, and theme 290 measured 2.74:1 in the gate while a fresh render of the same size measured
+  # 13.91:1. A gate whose verdict depends on leftovers is not a gate.
+  DISPLAY=:99 "$JH/bin/java" -Dprism.order=sw -Ddsx.home="$OUT/home-$n" -Ddsx.debug.bounds=1 -Ddsx.debug.wall=1 -Ddsx.debug.rects="$OUT/rects-$n.json" \
     -cp "$CP" com.dsx.ui.Main --snapshot="$OUT/render-$n.png" --snapshot-delay=7 --exit-after-snapshot \
     --nav=desktop --desk-theme="$n" --size="$SIZE" >"$OUT/run-$n.log" 2>&1
   pkill -x Xvfb 2>/dev/null
