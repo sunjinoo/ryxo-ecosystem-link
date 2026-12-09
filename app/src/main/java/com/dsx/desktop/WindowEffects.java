@@ -77,7 +77,7 @@ public final class WindowEffects {
 
     /** The file the app reads. Written with the defaults the first time, so there is always something to edit. */
     public static Path path() {
-        return com.dsx.core.AppPaths.root().resolve(FILE_NAME);
+        return com.dsx.core.AppPaths.windowEffectsFile();
     }
 
     public static WindowEffects load() {

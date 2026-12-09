@@ -320,12 +320,18 @@ public final class StudioView implements View {
                     + "-fx-border-width: 1;"
                     + "-fx-border-radius: 10;");
 
+            // the label is sized to the tile it sits in: a scaled-down tile gets a smaller font, not an ellipsis
+            double fontScale = Math.max(0.62, Math.min(1.0, scale / 0.47));
             Label name = new Label(el.label);
             name.getStyleClass().add("metric-small");
+            name.setStyle("-fx-font-size: " + (11.0 * fontScale) + "px;");
+            name.setTextOverrun(javafx.scene.control.OverrunStyle.CLIP);
+            name.setMaxWidth(Math.max(20, el.w * scale - 12));
             Label pos = new Label((int) el.x + ", " + (int) el.y);
             pos.getStyleClass().add("metric-note");
-            VBox inner = new VBox(2, name, pos);
-            inner.setPadding(new Insets(8, 10, 8, 10));
+            pos.setStyle("-fx-font-size: " + (10.0 * fontScale) + "px;");
+            VBox inner = new VBox(1, name, pos);
+            inner.setPadding(new Insets(4, 6, 4, 6));
             inner.setMouseTransparent(true);
 
             StackPane pane = new StackPane(box, inner);

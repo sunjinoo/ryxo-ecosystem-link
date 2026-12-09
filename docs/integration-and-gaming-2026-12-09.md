@@ -76,3 +76,23 @@ the dashboard with a notice saying which page is missing, rather than a blank wi
 The nine pairs (three desktop editions against three AI editions) are the AI side's matrix to run; the desktop can
 only open its own three editions, which it now does. Nothing here pairs with the AI app on this machine because the
 AI app is not running on it.
+
+## Per-edition state, and the banner that should never have been there
+
+Lite, Max and Infinity are three products on one machine, so they now keep three separate states:
+
+- `settings-<edition>.json` and `window-effects-<edition>.json` in the data folder, chosen by `AppPaths.edition()`
+  from the stamp the packaging script bakes into the jar. A jar with no stamp is the master build.
+- Everything remembered lives in that one settings file - last page, theme, skin, window geometry, pinned widgets,
+  widget layout - so separating the file separates all of it.
+
+Proved with a shared data folder: an Infinity settings file holding theme `neon-noir`, start page `studio` and one
+widget was left untouched, and Lite started on `stealth-black`, `dashboard`, with no widgets, in its own
+`settings-lite.json` and `window-effects-lite.json`.
+
+The "The saved page (studio) is not in this build" banner is gone: a page an edition does not carry now opens the
+dashboard silently and writes a log line. It was never something a person should have to dismiss.
+
+The three packages in `dist/` were cut before this change and will be rebuilt in the final packaging pass, which is
+also when the release key and the signed build record go in. They are honest as test artifacts, not as release
+artifacts.

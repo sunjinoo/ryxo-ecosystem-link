@@ -104,7 +104,8 @@ public final class Shell extends BorderPane {
         String start = startOverride != null ? startOverride : saved;
         if (!views.containsKey(start)) {
             if (startOverride == null) {
-                ctx.notice(T.fmt("The saved page ({0}) is not in this build, so the dashboard is open.", start));
+                // silent on purpose: a page an edition does not carry is not a fault the person has to dismiss
+                com.dsx.core.Log.info("the saved page " + start + " is not in this build, opening the dashboard");
             }
             start = "dashboard";
         }

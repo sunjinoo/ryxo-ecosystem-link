@@ -33,6 +33,29 @@ public final class AppPaths {
     public static Path themes() { return root().resolve("themes"); }
     public static Path backups() { return root().resolve("backups"); }
     public static Path plugins() { return root().resolve("plugins"); }
-    public static Path settingsFile() { return root().resolve("settings.json"); }
+    /**
+     * The edition this build carries, read from the stamp the packaging script bakes into the jar. A build with no
+     * stamp is the master build.
+     */
+    public static String edition() {
+        try (java.io.InputStream in = AppPaths.class.getResourceAsStream("/edition.txt")) {
+            if (in != null) {
+                String baked = new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8).trim();
+                if (!baked.isEmpty()) return baked;
+            }
+        } catch (Exception ignored) {
+            // no stamp, or a jar built by hand: the master edition is the safe answer
+        }
+        return "infinity";
+    }
+
+    /**
+     * Settings are per edition. Lite, Max and Infinity are different products on the same machine, so they must not
+     * share a last page, a theme, a window geometry or a widget layout: one edition's state is not another's to read.
+     */
+    public static Path settingsFile() { return root().resolve("settings-" + edition() + ".json"); }
+
+    /** Window effects are per edition for the same reason settings are: they are this product's own appearance. */
+    public static Path windowEffectsFile() { return root().resolve("window-effects-" + edition() + ".json"); }
     public static Path runtimeDir() { return root().resolve("runtime"); }
 }
