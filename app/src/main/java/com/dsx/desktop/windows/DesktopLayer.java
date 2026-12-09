@@ -273,6 +273,7 @@ public final class DesktopLayer {
     }
 
     private static final HWND HWND_BOTTOM = new HWND(new Pointer(1));
+    private static final HWND HWND_TOP = new HWND(new Pointer(0));
     private static final HWND HWND_TOPMOST = new HWND(new Pointer(-1));
     private static final int SWP_NOSIZE = 0x0001;
     private static final int SWP_NOMOVE = 0x0002;
@@ -283,12 +284,65 @@ public final class DesktopLayer {
      * order: every other window covers it, and it still receives a click where it draws. topmost is the per-dock and
      * per-widget option for anyone who wants it above other windows. Neither touches the shell or another program.
      */
-    public static void setDesktopLevel(long hwnd, boolean topmost) {
+    /** The window that hosts the desktop icons: the one an overlay has to sit above to receive a click. */
+    public static long iconHostHandle() {
+        if (!available()) return 0;
+        HWND host = iconHost();
+        return host == null ? 0 : handleOf(host);
+    }
+
+    /**
+     * Places one of our own surfaces - the dock or the widgets - where a click can reach it.
+     *
+     * <p>At desktop level the surface is inserted directly above the window that hosts the icons, which puts it above
+     * the wallpaper and the icon host but below every ordinary window: visible on the desktop, never covering the
+     * person's other programs. Asking for it above ordinary windows makes it topmost instead. The previous code sent
+     * both surfaces to the bottom of the window order, which put them behind the icon host, where Windows delivers
+     * no click at all - a real run measured 246 clicks that reached nothing.
+     */
+    public static void placeSurface(long hwnd, boolean aboveWindows) {
         if (!available() || hwnd == 0) return;
-        User32.INSTANCE.SetWindowPos(new HWND(new Pointer(hwnd)), topmost ? HWND_TOPMOST : HWND_BOTTOM,
-                0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
-        Log.info("desktop layer: surface 0x" + Long.toHexString(hwnd) + " placed "
-                + (topmost ? "above ordinary windows" : "at desktop level"));
+        HWND surface = new HWND(new Pointer(hwnd));
+        if (aboveWindows) {
+            User32.INSTANCE.SetWindowPos(surface, HWND_TOPMOST, 0, 0, 0, 0,
+                    SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
+            Log.info("desktop layer: surface 0x" + Long.toHexString(hwnd) + " placed above ordinary windows");
+            return;
+        }
+        HWND host = iconHost();
+        long aboveHost = 0;
+        if (host != null) {
+            HWND previous = User32.INSTANCE.GetWindow(host, new com.sun.jna.platform.win32.WinDef.DWORD(
+                    com.sun.jna.platform.win32.WinUser.GW_HWNDPREV));
+            if (previous != null) aboveHost = handleOf(previous);
+        }
+        HWND after = LayerPlacement.insertAtTop(aboveHost) ? HWND_TOP : new HWND(new Pointer(aboveHost));
+        User32.INSTANCE.SetWindowPos(surface, after, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
+        Log.info("desktop layer: surface 0x" + Long.toHexString(hwnd) + " placed directly above the icon host "
+                + (aboveHost == 0 ? "(nothing sat above it, so the top of the ordinary order)"
+                        : "under 0x" + Long.toHexString(aboveHost) + ")"));
+    }
+
+    /**
+     * Puts one of our surfaces directly below another, so two surfaces of ours can never fight over the same click.
+     * The dock is passed as {@code above}, which leaves it owning the dock band.
+     */
+    public static void orderBelow(long hwnd, long above) {
+        if (!available() || hwnd == 0 || above == 0) return;
+        User32.INSTANCE.SetWindowPos(new HWND(new Pointer(hwnd)), new HWND(new Pointer(above)), 0, 0, 0, 0,
+                SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
+        Log.info("desktop layer: surface 0x" + Long.toHexString(hwnd) + " ordered below 0x" + Long.toHexString(above));
+    }
+
+    /** Which of our two surfaces the window manager currently has on top, for a Windows run to quote. */
+    public static String describeOrder(long dockHwnd, long widgetHwnd) {
+        if (!available() || dockHwnd == 0 || widgetHwnd == 0) return "surfaces: order unknown";
+        HWND widget = new HWND(new Pointer(widgetHwnd));
+        HWND above = User32.INSTANCE.GetWindow(widget, new com.sun.jna.platform.win32.WinDef.DWORD(
+                com.sun.jna.platform.win32.WinUser.GW_HWNDPREV));
+        boolean dockAbove = above != null && handleOf(above) == dockHwnd;
+        return "surfaces: " + (dockAbove ? "dock is above the widgets" : "dock is NOT above the widgets")
+                + " (dock 0x" + Long.toHexString(dockHwnd) + ", widgets 0x" + Long.toHexString(widgetHwnd) + ")";
     }
 
     /**

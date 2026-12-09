@@ -90,25 +90,43 @@ public final class DesktopLayerWindow {
                 ctx.settings.getBool("desktop.overlay.aboveWindows", false));
         final boolean widgetsAbove = ctx.settings.getBool("desktop.widgets.aboveWindows",
                 ctx.settings.getBool("desktop.overlay.aboveWindows", false));
-        Stage dockSurface = overlaySurface(ctx, shell, bounds, DesktopExperience.Surface.DOCK_ONLY, DOCK_TITLE);
-        Stage widgetSurface = overlaySurface(ctx, shell, bounds, DesktopExperience.Surface.WIDGETS_ONLY, WIDGET_TITLE);
+        Surface dockSurface = overlaySurface(ctx, shell, bounds, DesktopExperience.Surface.DOCK_ONLY, DOCK_TITLE);
+        Surface widgetSurface = overlaySurface(ctx, shell, bounds, DesktopExperience.Surface.WIDGETS_ONLY, WIDGET_TITLE);
         // The background instance keeps only its half.
         experience.setSurface(DesktopExperience.Surface.BACKGROUND_ONLY);
         Log.info("desktop layer: dock on its own surface, " + (dockAbove ? "above ordinary windows" : "at desktop level")
                 + "; widgets on their own surface, " + (widgetsAbove ? "above ordinary windows" : "at desktop level"));
         stage.addEventHandler(javafx.stage.WindowEvent.WINDOW_HIDDEN, ev -> {
-            dockSurface.close();
-            widgetSurface.close();
+            dockSurface.stage.close();
+            widgetSurface.stage.close();
         });
-        Screen.getScreens().addListener((javafx.collections.ListChangeListener<javafx.stage.Screen>) c -> {
-            javafx.geometry.Rectangle2D b = Screen.getPrimary().getVisualBounds();
-            for (Stage ov : new Stage[]{dockSurface, widgetSurface}) {
-                ov.setX(b.getMinX());
-                ov.setY(b.getMinY());
-                ov.setWidth(b.getWidth());
-                ov.setHeight(b.getHeight());
-            }
-        });
+        // Each surface window is fitted to what it draws, so a click that lands on the desktop rather than on the dock
+        // or on a widget still reaches the desktop. The fit follows the theme, the widget positions and the displays.
+        final javafx.animation.Timeline fitting = new javafx.animation.Timeline(
+                new javafx.animation.KeyFrame(javafx.util.Duration.millis(400), ev -> {
+                    javafx.geometry.Rectangle2D b = Screen.getPrimary().getVisualBounds();
+                    dockSurface.fitToDock(b);
+                    widgetSurface.fitToWidgets(b);
+                }));
+        fitting.setCycleCount(javafx.animation.Animation.INDEFINITE);
+        fitting.play();
+        Platform.runLater(() -> Platform.runLater(() -> {
+            dockSurface.fitToDock(bounds);
+            widgetSurface.fitToWidgets(bounds);
+            Log.info("desktop layer: " + dockSurface.applied + " for the dock; " + widgetSurface.applied
+                    + " for the widgets");
+        }));
+        stage.addEventHandler(javafx.stage.WindowEvent.WINDOW_HIDDEN, ev -> fitting.stop());
+
+        String surfaceShots = System.getProperty("dsx.captureSurfaces", "");
+        if (!surfaceShots.isBlank()) {
+            javafx.animation.PauseTransition wait = new javafx.animation.PauseTransition(javafx.util.Duration.seconds(7));
+            wait.setOnFinished(e -> {
+                dockSurface.snapshotTo(surfaceShots + "-dock.png");
+                widgetSurface.snapshotTo(surfaceShots + "-widgets.png");
+            });
+            wait.play();
+        }
 
         String shot = System.getProperty("dsx.captureLayer", "");
         if (!shot.isBlank()) {
@@ -156,16 +174,22 @@ public final class DesktopLayerWindow {
                 // The dock surface is an ordinary window, not part of the desktop background, so it is placed in the
                 // window order rather than attached: desktop level by default, above other windows when asked for.
                 if (DesktopLayer.available()) {
-                    for (String[] pair : new String[][]{{DOCK_TITLE, String.valueOf(dockAbove)},
-                            {WIDGET_TITLE, String.valueOf(widgetsAbove)}}) {
-                        HWND h = User32.INSTANCE.FindWindow(null, pair[0]);
-                        if (h != null) {
-                            DesktopLayer.setDesktopLevel(com.sun.jna.Pointer.nativeValue(h.getPointer()),
-                                    Boolean.parseBoolean(pair[1]));
-                        } else {
-                            Log.warn("desktop layer: the " + pair[0] + " window was not found, so its level was left alone");
-                        }
+                    LayerPlacement.Level dockLevel = LayerPlacement.levelFor(dockAbove, false);
+                    LayerPlacement.Level widgetLevel = LayerPlacement.levelFor(widgetsAbove, false);
+                    long iconHost = DesktopLayer.iconHostHandle();
+                    long dock = handleOf(DOCK_TITLE);
+                    long widgets = handleOf(WIDGET_TITLE);
+                    // Widgets are placed first and the dock is then put on top of them, so where the two ever overlap
+                    // the dock band belongs to the dock, while a click on a widget still reaches that widget.
+                    if (widgets != 0) DesktopLayer.placeSurface(widgets, widgetLevel == LayerPlacement.Level.ABOVE_WINDOWS);
+                    else Log.warn("desktop layer: the widget surface window was not found, so its level was left alone");
+                    if (dock != 0) DesktopLayer.placeSurface(dock, dockLevel == LayerPlacement.Level.ABOVE_WINDOWS);
+                    else Log.warn("desktop layer: the dock surface window was not found, so its level was left alone");
+                    if (dock != 0 && widgets != 0) {
+                        DesktopLayer.orderBelow(widgets, dock);
+                        Log.info(DesktopLayer.describeOrder(dock, widgets));
                     }
+                    Log.info(LayerPlacement.describe(dockLevel, widgetLevel, iconHost));
                 }
                 // Explorer restarting takes the layer with it; notice and put the layer back rather than vanishing.
                 javafx.animation.Timeline watch = new javafx.animation.Timeline(
@@ -198,27 +222,117 @@ public final class DesktopLayerWindow {
     }
 
     /**
-     * One transparent surface for a part of the desktop that has to receive clicks: the dock, or the widgets. Each is a
-     * window of its own so each can sit above ordinary windows or stay at desktop level independently, and so a click
-     * on the dock is not swallowed by the widget area.
+     * One transparent surface for a part of the desktop that has to receive clicks: the dock, or the widgets.
+     *
+     * <p>The scene inside keeps the size of the whole desktop, and the window is fitted to the part the surface draws
+     * (see {@link SurfaceFit}). That combination is what makes the surface take only its own clicks: a full-screen
+     * window would swallow every click on the desktop, and two of them would swallow each other's.
      */
-    private static Stage overlaySurface(AppContext ctx, Shell shell, javafx.geometry.Rectangle2D bounds,
-                                        DesktopExperience.Surface surface, String title) {
+    private static Surface overlaySurface(AppContext ctx, Shell shell, javafx.geometry.Rectangle2D bounds,
+                                          DesktopExperience.Surface surface, String title) {
         Stage s = new Stage(StageStyle.TRANSPARENT);
         s.setTitle(title);
         DesktopExperience exp = new DesktopExperience(ctx, shell);
         exp.setTheme(themeFor(ctx));
         exp.setSurface(surface);
-        StackPane root = new StackPane(exp);
-        root.setPickOnBounds(false);
+        StackPane holder = new StackPane(exp);
+        holder.setMinSize(bounds.getWidth(), bounds.getHeight());
+        holder.setPrefSize(bounds.getWidth(), bounds.getHeight());
+        holder.setMaxSize(bounds.getWidth(), bounds.getHeight());
+        holder.setPickOnBounds(false);
         exp.setPickOnBounds(false);
+        StackPane root = new StackPane(holder);
+        StackPane.setAlignment(holder, javafx.geometry.Pos.TOP_LEFT);
+        root.setPickOnBounds(false);
+        // The root may not claim a minimum size, or the window could never be fitted smaller than the whole desktop.
+        root.setMinSize(0, 0);
         Scene scene = new Scene(root, bounds.getWidth(), bounds.getHeight());
         scene.setFill(javafx.scene.paint.Color.TRANSPARENT);
         s.setScene(scene);
         s.setX(bounds.getMinX());
         s.setY(bounds.getMinY());
         s.show();
-        return s;
+        return new Surface(s, exp, holder);
+    }
+
+    /** The window handle of one of our surfaces, or 0 when the window is not there. */
+    private static long handleOf(String title) {
+        HWND h = User32.INSTANCE.FindWindow(null, title);
+        return h == null ? 0 : com.sun.jna.Pointer.nativeValue(h.getPointer());
+    }
+
+    /** One of our surface windows, with the scene that shows the whole desktop through it. */
+    private static final class Surface {
+        final Stage stage;
+        final DesktopExperience exp;
+        final StackPane holder;
+        SurfaceFit applied = SurfaceFit.none();
+
+        Surface(Stage stage, DesktopExperience exp, StackPane holder) {
+            this.stage = stage;
+            this.exp = exp;
+            this.holder = holder;
+        }
+
+        /** Fits the window to the dock band: the dock takes a click, and every other click reaches the desktop. */
+        void fitToDock(javafx.geometry.Rectangle2D bounds) {
+            apply(SurfaceFit.fit(rectOf(exp.dockNode()), bounds.getWidth(), bounds.getHeight(), 6), bounds);
+        }
+
+        /** Fits the window to the widget cards. While one is dragged the window takes the screen, so it can travel. */
+        void fitToWidgets(javafx.geometry.Rectangle2D bounds) {
+            if (exp.widgetDragActive()) {
+                apply(SurfaceFit.full(bounds.getWidth(), bounds.getHeight()), bounds);
+                return;
+            }
+            java.util.List<double[]> rects = new java.util.ArrayList<>();
+            for (javafx.scene.Node n : exp.widgetNodes()) {
+                if (n.getScene() == null || !n.isVisible()) continue;
+                rects.add(rectOf(n));
+            }
+            apply(SurfaceFit.fit(SurfaceFit.union(rects), bounds.getWidth(), bounds.getHeight(), 16), bounds);
+        }
+
+        /** A node's rectangle in desktop coordinates, whatever part of the desktop the window is showing. */
+        private double[] rectOf(javafx.scene.Node n) {
+            javafx.geometry.Bounds b = n.localToScene(n.getLayoutBounds());
+            return new double[]{b.getMinX() - holder.getTranslateX(), b.getMinY() - holder.getTranslateY(),
+                    b.getWidth(), b.getHeight()};
+        }
+
+        /**
+         * Writes exactly what this window shows, region and all, so a capture can prove the dock or the cards are
+         * whole inside the fitted window instead of being cut off by it.
+         */
+        void snapshotTo(String path) {
+            try {
+                javafx.scene.SnapshotParameters p = new javafx.scene.SnapshotParameters();
+                p.setViewport(new javafx.geometry.Rectangle2D(applied.x, applied.y, applied.width, applied.height));
+                p.setFill(javafx.scene.paint.Color.TRANSPARENT);
+                javafx.scene.image.WritableImage img = holder.snapshot(p, null);
+                int w = (int) img.getWidth(), h = (int) img.getHeight();
+                java.awt.image.BufferedImage bi = new java.awt.image.BufferedImage(w, h,
+                        java.awt.image.BufferedImage.TYPE_INT_ARGB);
+                javafx.scene.image.PixelReader pr = img.getPixelReader();
+                for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) bi.setRGB(x, y, pr.getArgb(x, y));
+                javax.imageio.ImageIO.write(bi, "png", new java.io.File(path));
+                Log.info("desktop layer: " + stage.getTitle() + " window captured to " + path + " (" + applied + ")");
+            } catch (Exception ex) {
+                Log.error("desktop layer: surface capture failed", ex);
+            }
+        }
+
+        private void apply(SurfaceFit f, javafx.geometry.Rectangle2D bounds) {
+            if (f.sameAs(applied)) return;
+            applied = f;
+            holder.setTranslateX(-f.x);
+            holder.setTranslateY(-f.y);
+            if (Math.abs(stage.getWidth() - f.width) >= 1) stage.setWidth(f.width);
+            if (Math.abs(stage.getHeight() - f.height) >= 1) stage.setHeight(f.height);
+            double wx = bounds.getMinX() + f.x, wy = bounds.getMinY() + f.y;
+            if (Math.abs(stage.getX() - wx) >= 1) stage.setX(wx);
+            if (Math.abs(stage.getY() - wy) >= 1) stage.setY(wy);
+        }
     }
 
     /**

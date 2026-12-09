@@ -307,8 +307,11 @@ public final class SelfTest {
                 com.dsx.theme.Theme.selectorFor("lock-screen").contains(".lock-screen"));
         check("the clock part reaches the taskbar clock",
                 com.dsx.theme.Theme.selectorFor("clock").contains(".taskbar-clock"));
-        check("file lists are still refused rather than mapped to something else",
-                com.dsx.theme.Theme.selectorFor("files") == null);
+        // The files part used to be refused because there was no file list to style. There is one now, so the check
+        // moves with it: the part has to reach the class the Files page actually puts on its rows.
+        check("the files part reaches the file list it styles",
+                com.dsx.theme.Theme.selectorFor("files") != null
+                        && com.dsx.theme.Theme.selectorFor("files").contains(".file-row"));
 
         // a part entry produces rules for the desktop surface and never for the application navigation
         com.dsx.theme.Theme red = com.dsx.theme.Themes.byId("gaming-red");

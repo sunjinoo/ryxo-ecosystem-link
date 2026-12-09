@@ -117,6 +117,12 @@ public final class DesktopExperience extends StackPane {
 
     private Surface surface = Surface.FULL;
 
+    /** Every widget card this desktop built, so the layer window can be fitted around exactly what it draws. */
+    private final java.util.List<javafx.scene.Node> widgetNodes = new java.util.ArrayList<>();
+
+    /** True while a widget is being dragged: it may travel anywhere, so its window has to cover the screen. */
+    private boolean widgetDrag;
+
     /** Sets which half this instance draws. Call it after the theme is set, so the visibility it applies sticks. */
     public void setSurface(Surface s) {
         this.surface = s == null ? Surface.FULL : s;
@@ -133,6 +139,12 @@ public final class DesktopExperience extends StackPane {
     }
 
     public Surface surface() { return surface; }
+
+    /** The widget cards currently built, in the order they were added. */
+    public java.util.List<javafx.scene.Node> widgetNodes() { return widgetNodes; }
+
+    /** Whether a widget is being dragged right now. */
+    public boolean widgetDragActive() { return widgetDrag; }
 
     public DesktopExperience(AppContext ctx, Shell shell) {
         this.media = ctx.media;
@@ -187,6 +199,7 @@ public final class DesktopExperience extends StackPane {
             animatedWalls = null;
         }
         composition.getChildren().clear();
+        widgetNodes.clear();
         dock.getChildren().clear();
         liveUpdaters.clear();
         mediaLabels.clear();
@@ -285,6 +298,7 @@ public final class DesktopExperience extends StackPane {
             drag[2] = region.getTranslateX();
             drag[3] = region.getTranslateY();
             moved[0] = false;
+            if (e.getButton() == javafx.scene.input.MouseButton.PRIMARY) widgetDrag = true;
             if (Boolean.getBoolean("dsx.debug.mouse")) {
                 com.dsx.core.Log.info("widget press " + w + " button=" + e.getButton() + " surface=" + surface
                         + " scene=" + Math.round(e.getSceneX()) + "," + Math.round(e.getSceneY()));
@@ -302,6 +316,7 @@ public final class DesktopExperience extends StackPane {
             e.consume();
         });
         region.setOnMouseReleased(e -> {
+            widgetDrag = false;
             if (!moved[0]) return;
             ctx.settings.set(key + ".offset",
                     Math.round(region.getTranslateX()) + "," + Math.round(region.getTranslateY()));
@@ -587,6 +602,7 @@ public final class DesktopExperience extends StackPane {
     private Node tile(DesktopThemeSpec.Widget w) {
         Node made = tileRaw(w);
         wireWidget(made, w);
+        if (made.isVisible()) widgetNodes.add(made);
         if (w == DesktopThemeSpec.Widget.MEDIA) mediaTile = made;
         if (made instanceof javafx.scene.layout.Region r) {
             r.setMinWidth(0);
