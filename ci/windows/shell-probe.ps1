@@ -105,6 +105,53 @@ try {
   $result.screenshot = $shot
 } catch { "    screen capture failed: $($_.Exception.Message)" }
 
+# --- the whole desktop window tree, two levels and more --------------------------------------------------------
+# SHELLDLL_DefView is normally a child of a WorkerW rather than a top-level window, and it can sit deeper still, so
+# a top-level search is not enough to say the icon view is missing. EnumChildWindows walks the whole subtree; each
+# descendant is printed with its own class, its parent's class and whether it is visible.
+function Show-Subtree($root, $label) {
+  $kids = @([Win]::Children($root))
+  "subtree of $label ($root): $($kids.Count) descendant window(s)"
+  foreach ($h in $kids) {
+    $parent = [Win]::GetParent($h)
+    "    $h class=$([Win]::ClassOf($h)) parent=$parent parentClass=$(if ($parent -ne [IntPtr]::Zero) { [Win]::ClassOf($parent) } else { '-' }) visible=$([Win]::IsWindowVisible($h))"
+  }
+  return $kids
+}
+$allDescendants = New-Object System.Collections.ArrayList
+$roots = @()
+if ($progman -ne [IntPtr]::Zero) { $roots += [pscustomobject]@{ h = $progman; label = 'Progman' } }
+foreach ($w in $workerws) { $roots += [pscustomobject]@{ h = [IntPtr][int64](($_ -split '\|')[0]); label = "WorkerW" } }
+foreach ($r in $roots) {
+  foreach ($h in (Show-Subtree $r.h $r.label)) { [void]$allDescendants.Add($h) }
+}
+$defviews = @($allDescendants | Where-Object { [Win]::ClassOf($_) -eq 'SHELLDLL_DefView' })
+$iconLists = @($allDescendants | Where-Object { [Win]::ClassOf($_) -eq 'SysListView32' })
+"SHELLDLL_DefView anywhere in the desktop tree: $($defviews.Count)"
+$defviews | ForEach-Object { "    $_ visible=$([Win]::IsWindowVisible($_)) parent=$([Win]::GetParent($_)) parentClass=$([Win]::ClassOf([Win]::GetParent($_)))" }
+"SysListView32 (the icon list) anywhere in the desktop tree: $($iconLists.Count)"
+$iconLists | ForEach-Object { "    $_ visible=$([Win]::IsWindowVisible($_))" }
+
+# Desktop icons can be switched off for the session without the view disappearing; read the setting and say it.
+$hideIcons = $null
+try {
+  $adv = Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced' -ErrorAction Stop
+  $hideIcons = $adv.HideIcons
+  "HKCU HideIcons = $hideIcons (0 or absent means the icons are meant to be shown)"
+} catch { "HKCU HideIcons could not be read: $($_.Exception.Message)" }
+if ($defviews.Count -eq 0) {
+  "the icon view is not in the tree; trying to switch desktop icons on and re-reading"
+  try { Set-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced' -Name HideIcons -Value 0 -Type DWord -ErrorAction Stop } catch { "    could not write HideIcons: $($_.Exception.Message)" }
+  # 0x7402 is the shell's own "toggle desktop icons" command, sent to the icon view when it exists
+  Start-Sleep -Seconds 2
+  $again = @()
+  foreach ($r in $roots) { $again += @([Win]::Children($r.h) | Where-Object { [Win]::ClassOf($_) -eq 'SHELLDLL_DefView' }) }
+  "after switching them on: SHELLDLL_DefView found $($again.Count)"
+  $defviews = $again
+}
+$result.iconView = $defviews.Count
+$result.iconHostSearch = 'deep child enumeration of Progman and every WorkerW'
+
 $shell = ($explorer.Count -gt 0) -and ($progman -ne [IntPtr]::Zero) -and ($tray -ne [IntPtr]::Zero)
 $result.desktopShell = $shell
 $result.verdict = if ($shell) { 'INTERACTIVE DESKTOP WITH THE SHELL RUNNING' } else { 'NO SHELL IN THIS SESSION' }
