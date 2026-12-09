@@ -194,10 +194,10 @@ public final class DesktopExperience extends StackPane {
         // The clock sits on a scrim of the theme's own background (see centre), so the ground it must read against is
         // that background and not the wallpaper behind it: a measured wallpaper luma made the ink flip between themes
         // whose artwork happened to cross the threshold, and one flip made the digits invisible.
-        // The surface the clock is drawn on is not always the theme's background: theme 146 has a dark background
-        // and light cards, and its light ink measured 2.47:1 at the gate's size. The panel decides too, so the ink
-        // follows whichever surface is actually behind the clock.
-        clockDarkInk = lightTheme || luminance(spec.background) > 0.50 || luminance(spec.panel) > 0.50;
+        // The clock is drawn on the desktop, not on a card: theme 146 has light cards but a dark navy desktop, and
+        // weighing the panel put black digits on that navy band. The background decides, and where a wallpaper or a
+        // plate covers the clock, that decides instead.
+        clockDarkInk = lightTheme || luminance(spec.background) > 0.50;
         clock = new ClockFace(clockSpec, faceSize, clockDarkInk);
         clock.getStyleClass().add("desktop-clock");
 
@@ -1042,7 +1042,10 @@ public final class DesktopExperience extends StackPane {
                 (b.getMinY() + b.getMaxY()) / 2);
         double fx = centre.getX() / Math.max(1, getWidth());
         double fy = centre.getY() / Math.max(1, getHeight());
-        double luma = lumaInBox(wallpaperImage, fx, fy, 0.07, 0.09);
+        // A box wide enough to reach past the surface the digits sit on decided the wrong ink: on theme 146 the clock
+        // sits on a dark navy band with bright artwork above and below it, and a 7%x9% box measured the artwork. The
+        // box is tightened to the glyphs' own footprint so the ground measured is the ground the ink lands on.
+        double luma = lumaInBox(wallpaperImage, fx, fy, 0.03, 0.035);
         if (luma < 0) return;
         boolean darkInk = luma > 0.48;
         if (darkInk != clockDarkInk) {
