@@ -60,9 +60,16 @@ public final class IntegrationRecord {
         } catch (IllegalArgumentException e) {
             return Verdict.FINGERPRINT_NOT_PINNED;
         }
-        if (!pinnedKeys.contains(sha256Hex(der))) return Verdict.FINGERPRINT_NOT_PINNED;
+        // The record may carry the public key on its own (SubjectPublicKeyInfo) or inside a certificate, which is how
+        // a release key is usually published. Either way the fingerprint that must be pinned is the one of the bytes
+        // the Desktop sent, and the key used to check the signature is the key those bytes carry.
+        PublicKey carried = publicKeyOf(der);
+        boolean pinned = pinnedKeys.contains(sha256Hex(der))
+                || (carried != null && pinnedKeys.contains(sha256Hex(carried.getEncoded())));
+        if (!pinned) return Verdict.FINGERPRINT_NOT_PINNED;
         try {
-            PublicKey publicKey = KeyFactory.getInstance("RSA").generatePublic(new X509EncodedKeySpec(der));
+            PublicKey publicKey = carried != null ? carried
+                    : KeyFactory.getInstance("RSA").generatePublic(new X509EncodedKeySpec(der));
             Signature verifier = Signature.getInstance("SHA256withRSA");
             verifier.initVerify(publicKey);
             verifier.update(body.getBytes(StandardCharsets.UTF_8));
@@ -126,6 +133,19 @@ public final class IntegrationRecord {
         } catch (Exception e) {
             return "";
         }
+    }
+
+    /** The key the record carries: a bare public key, or the public key inside a certificate. Null if neither. */
+    private static PublicKey publicKeyOf(byte[] der) {
+        try {
+            return KeyFactory.getInstance("RSA").generatePublic(new X509EncodedKeySpec(der));
+        } catch (Exception ignored) { }
+        try {
+            java.security.cert.Certificate cert = java.security.cert.CertificateFactory
+                    .getInstance("X.509").generateCertificate(new java.io.ByteArrayInputStream(der));
+            return cert.getPublicKey();
+        } catch (Exception ignored) { }
+        return null;
     }
 
     /** The pins this build carries: integration-pins.txt beside the jar, empty when there is none. */
