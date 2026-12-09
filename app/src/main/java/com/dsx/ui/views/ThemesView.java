@@ -495,12 +495,44 @@ public final class ThemesView implements View {
     }
 
     /**
+     * The capture this build carries for a skin, cropped to the shape it is shown at, or null when it carries none.
+     * The captures are 1280x800 screenshots of the real application with that skin applied; the crop takes the top of
+     * the window, where the interface is, rather than squashing the whole frame into a wide strip.
+     */
+    private static javafx.scene.Node capture(String id, double w, double h) {
+        if (id == null || id.isEmpty()) return null;
+        java.nio.file.Path path = BundleAssets.file("skins/" + id + ".jpg");
+        if (path == null) return null;
+        try {
+            javafx.scene.image.ImageView view = new javafx.scene.image.ImageView(
+                    new javafx.scene.image.Image(path.toUri().toString(), 1280, 800, true, true, true));
+            double viewH = Math.min(800, 1280 * h / w);
+            view.setViewport(new javafx.geometry.Rectangle2D(0, 0, 1280, viewH));
+            view.setFitWidth(w);
+            view.setFitHeight(h);
+            view.setPreserveRatio(false);
+            view.setSmooth(true);
+            return view;
+        } catch (Throwable t) {
+            return null;
+        }
+    }
+
+    /**
      * One entry's own page, shown inside the application rather than in a dialog window: the skin applied at
      * size, every value it sets, and the description generated from those values. Back returns to the grid.
      */
     void openDetail(Theme th) {
-        com.dsx.ui.components.ThemePreview big = new com.dsx.ui.components.ThemePreview(th, 940, 340);
-        big.drawOnce();
+        Node capturedBig = capture(th.id, 940, 340);
+        Node big;
+        if (capturedBig != null) {
+            capturedBig.getStyleClass().add("theme-preview");
+            big = capturedBig;
+        } else {
+            com.dsx.ui.components.ThemePreview drawn = new com.dsx.ui.components.ThemePreview(th, 940, 340);
+            drawn.drawOnce();
+            big = drawn;
+        }
 
         Label name = new Label(th.name);
         name.getStyleClass().add("page-title");
@@ -635,9 +667,13 @@ public final class ThemesView implements View {
         desc.setTextAlignment(com.dsx.i18n.I18n.rtl()
                 ? javafx.scene.text.TextAlignment.RIGHT : javafx.scene.text.TextAlignment.LEFT);
 
-        // the card previews the theme as a miniature window drawn with that theme's own values, not as chips
-        Node preview = com.dsx.ui.components.ThemePreview.CHIPS ? chips(th) : new com.dsx.ui.components.ThemePreview(th, 244, 104);
-        if (!com.dsx.ui.components.ThemePreview.CHIPS) {
+        // the card previews the theme as a miniature window drawn with that theme's own values, not as chips - unless
+        // this build carries a capture of that skin, which is the real application with the skin applied and is what the
+        // buyer is looking at
+        Node captured = capture(th.id, 244, 104);
+        Node preview = captured != null ? captured
+                : com.dsx.ui.components.ThemePreview.CHIPS ? chips(th) : new com.dsx.ui.components.ThemePreview(th, 244, 104);
+        if (captured != null || !com.dsx.ui.components.ThemePreview.CHIPS) {
             preview.getStyleClass().add("theme-preview");
             preview.setCursor(javafx.scene.Cursor.HAND);
             preview.setOnMouseClicked(e -> openDetail(th));

@@ -1004,7 +1004,10 @@ rem The copy this removal was launched from is the other file that used to survi
 rem It is a full copy of this file, so a removal that left it behind left 51,903 bytes of the installer in the user's
 rem TEMP folder on every path the runner tried. It is deleted from outside too, and later than the working copy, because
 rem it is the process waiting for this one and it is still running while this line executes.
-if defined REEXEC_COPY start "" /b cmd /c "ping -n 6 127.0.0.1 >nul & del /q "%REEXEC_COPY%" >nul 2>&1"
+rem One timed attempt was not enough: the runner still found the file two seconds after a removal on Max and Infinity.
+rem This keeps trying for half a minute, once a second, and stops as soon as the file is gone. It prints nothing and it
+rem cannot fail the removal: if the file cannot be deleted the removal still returns the code it already set.
+if defined REEXEC_COPY start "" /b cmd /c "for /l %%i in (1,1,30) do @(if not exist "%REEXEC_COPY%" exit /b 0& ping -n 2 127.0.0.1 >nul & del /f /q "%REEXEC_COPY%" >nul 2>&1)"
 endlocal & exit /b %BYE_RC%
 
 rem ===========================================================================
