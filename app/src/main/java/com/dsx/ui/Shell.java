@@ -67,9 +67,11 @@ public final class Shell extends BorderPane {
         registerOptional("com.dsx.ui.views.DesktopView");
         registerOptional("com.dsx.ui.views.WidgetStudioView");
         registerOptional("com.dsx.ui.views.IntegrationView");
-        // The AI surfaces exist only while the two apps are linked; their absence is the default state.
-        if (com.dsx.integration.EcosystemLink.sync("desktop", com.dsx.components.Editions.activeId(),
-                com.dsx.ui.DsxApp.version()).linked) {
+        // The AI surfaces exist only while the two apps are linked; their absence is the default state. Lite and
+        // Max do not carry the linking code at all - it is cut from those packages - so it is asked for by name
+        // here. A direct reference made those two editions die at startup with NoClassDefFoundError, which is
+        // exactly what the first Windows run showed.
+        if (ecosystemLinked()) {
             registerOptional("com.dsx.ui.views.AssistantView");
         }
         registerOptional("com.dsx.ui.views.MonitorsView");
@@ -134,6 +136,23 @@ public final class Shell extends BorderPane {
             "studio", "widget-studio");
 
     /** Registers a page this build may not carry; a missing class is not an error, it is the edition. */
+    /** True only when the linking code is in this package and the two apps are actually paired. */
+    private static boolean ecosystemLinked() {
+        try {
+            Class<?> link = Class.forName("com.dsx.integration.EcosystemLink");
+            Object pair = link.getMethod("sync", String.class, String.class, String.class)
+                    .invoke(null, "desktop", com.dsx.components.Editions.activeId(),
+                            com.dsx.ui.DsxApp.version());
+            if (pair == null) return false;
+            return Boolean.TRUE.equals(pair.getClass().getField("linked").get(pair));
+        } catch (ClassNotFoundException | NoClassDefFoundError notInThisEdition) {
+            return false;
+        } catch (Throwable t) {
+            com.dsx.core.Log.warn("the linking code is in this package but could not be asked: " + t);
+            return false;
+        }
+    }
+
     private void registerOptional(String className) {
         View v = com.dsx.ui.views.OptionalViews.create(className, ctx, this);
         if (v != null) register(v);
