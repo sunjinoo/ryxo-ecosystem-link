@@ -19,8 +19,8 @@ hash_for() {
   fi
 }
 
-FULL=$(hash_for "ryxo-2.0.0.1-infinity.1-windows-x64-full.zip")
-LITE=$(hash_for "ryxo-2.0.0.1-infinity.1-windows-x64-lite.zip")
+FULL=$(hash_for "ryxo-1.0.0-infinity.1-windows-x64-full.zip")
+LITE=$(hash_for "ryxo-1.0.0-infinity.1-windows-x64-lite.zip")
 [ -n "${FULL:-}" ] || FULL=PENDING
 [ -n "${LITE:-}" ] || LITE=PENDING
 

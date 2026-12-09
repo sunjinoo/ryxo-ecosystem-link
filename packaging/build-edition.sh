@@ -111,6 +111,9 @@ LAUNCH
 chmod +x "$work/ryxo/bin/ryxo"
 
 name="ryxo-${VERSION}-${EDITION}-linux-x64"
+# The archive is removed first: zip adds to an existing file, so a second cut of the same edition used to merge
+# into the previous one and the reported size was the sum of both cuts, not the package.
+rm -f "$DIST/$name.zip"
 ( cd "$work" && zip -qr "$DIST/$name.zip" ryxo )
 sha=$(sha256sum "$DIST/$name.zip" | cut -d' ' -f1)
 size=$(stat -c%s "$DIST/$name.zip")

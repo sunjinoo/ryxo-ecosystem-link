@@ -22,7 +22,7 @@ WIN_JDK="${WIN_JDK:-}"
 JFX="${JFX:-$HOME/jfx}"
 LIBS="${LIBS:-$HOME/libs}"
 VERSION=$(cat app/version.txt 2>/dev/null | tr -d '\n')
-PKG_VERSION=2.0.0.1-infinity.1
+PKG_VERSION=1.0.0-infinity.1
 COMMIT=$(git rev-parse --short HEAD 2>/dev/null || echo unknown)
 DIST="$ROOT/dist"
 

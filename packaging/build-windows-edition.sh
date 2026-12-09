@@ -23,7 +23,7 @@ JFX="${JFX:-$HOME/jfx}"
 LIBS="${LIBS:-$HOME/libs}"
 COMMIT=$(git rev-parse --short HEAD 2>/dev/null || echo unknown)
 DIST="$ROOT/dist"
-PKG_VERSION="2.0.0.1-$EDITION.1"
+PKG_VERSION="1.0.0-$EDITION.1"
 NAME="ryxo-$PKG_VERSION-windows-x64"
 
 if [ ! -d "$WIN_JDK/jmods" ]; then
