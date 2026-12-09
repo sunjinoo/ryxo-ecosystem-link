@@ -182,8 +182,11 @@ public final class DesktopExperience extends StackPane {
         // that), because the light/dark decision came from the wallpaper and the card colour came from the palette.
         String cardSurface = lightTheme ? "#FFFFFF" : spec.panel;
         boolean cardIsLight = luminance(cardSurface) > 0.50;
-        cardInk = cardIsLight ? shadeHex(spec.background, 0.30) : spec.text;
-        cardSoftInk = cardIsLight ? shadeHex(spec.background, 0.55) : spec.text;
+        // Fit the card's inks to the card rather than to a fixed shade of the theme background: on a mid-tone
+        // background the fixed 30% shade measured 5.40:1 on theme 259, just under the gate's floor, and the 55%
+        // soft shade was thinner still.
+        cardInk = cardIsLight ? fitShade(spec.background, 10.0) : spec.text;
+        cardSoftInk = cardIsLight ? fitShade(spec.background, 7.0) : spec.text;
 
         int faceSize = switch (widgetSpec.layout) {
             case CENTER_ORBIT, RING_AROUND_CLOCK, DASHBOARD_SPLIT, TWO_PANEL, ASYMMETRIC -> 300;
@@ -515,7 +518,7 @@ public final class DesktopExperience extends StackPane {
             Color fitted = Color.web(spec.accent);
             for (double t = 0.0; t <= 0.9001; t += 0.05) {
                 fitted = Color.web(spec.accent).interpolate(target, t);
-                if (contrast(fitted, Color.web(cardSurfaceForInk)) >= 9.0) break;
+                if (contrast(fitted, Color.web(cardSurfaceForInk)) >= 10.0) break;
             }
             captionInk = rgba(hexOf(fitted), 0.95);
         } else {
@@ -1269,6 +1272,16 @@ public final class DesktopExperience extends StackPane {
     }
 
     /** Multiplies a #RRGGBB colour by a factor, for ink derived from the theme's own background. */
+    /** The darkest shade of a colour that clears a contrast ratio against a white card. */
+    private static String fitShade(String hex, double target) {
+        String shade = hex;
+        for (double f = 1.0; f >= 0.05; f -= 0.05) {
+            shade = shadeHex(hex, f);
+            if (contrast(Color.web(shade), Color.WHITE) >= target) break;
+        }
+        return shade;
+    }
+
     private static String hexOf(Color c) {
         return String.format(Locale.ROOT, "#%02X%02X%02X",
                 (int) Math.round(c.getRed() * 255), (int) Math.round(c.getGreen() * 255),

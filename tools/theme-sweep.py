@@ -25,7 +25,7 @@ def run_theme(number, display, java, cp, size, minimum, strip_map, out_dir, dela
         os.unlink(lock)
     except OSError:
         pass
-    xvfb = subprocess.Popen(["Xvfb", ":%d" % display, "-screen", "0", "1440x900x24"],
+    xvfb = subprocess.Popen(["Xvfb", ":%d" % display, "-screen", "0", "1440x1200x24"],
                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     render = os.path.join(out_dir, "render-%d.png" % number)
     rects = os.path.join(out_dir, "rects-%d.json" % number)

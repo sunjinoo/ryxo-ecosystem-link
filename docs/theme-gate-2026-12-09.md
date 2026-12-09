@@ -166,3 +166,30 @@ Three fixes did that, all decided by measurement:
   so the defect is in the layout at the gate's size, not in the ink choice alone: the panel and the background are both
   dark for that theme, which means something light is drawn behind the clock at that size. Open, measured, not fixed.
 - Themes 161-300 have not been rendered yet.
+
+## Blocks 161-300: the whole catalogue is now rendered
+
+Swept in blocks of sixteen at 1280x1000: 161-176, 177-192, 193-208, 209-224, 225-240, 241-256, 257-272, 273-288,
+and 289-300. Zero failures in 161-176, 177-192, 193-208, 209-224, 225-240, 241-256, 273-288. Failures found: 259
+(5.40:1) and 290 (2.74:1), plus 146 carried over from the previous block.
+
+All 300 themes have now been rendered and measured at least once. What remains open:
+
+- **146** - clock, 2.47:1. At 1280x1000 the digits are drawn black on a dark navy band with white above and below it.
+  The panel and the background are both the wrong signal for that surface, and two attempts to model it made other
+  themes worse. The publisher's instruction is to replace the theme rather than keep circling it, so 146 is replaced
+  in the next pass and the replacement is measured and recorded.
+- **259** - a caption at 5.40:1 against the 5.5 floor. Fitting the accent to 10:1 against the card surface and fitting
+  the card inks to the card both left it at 5.40, so this caption is not drawn from either ink; the element needs to be
+  identified from the render rather than guessed at.
+- **290** - 2.74:1 under the gate's own measurement, though a direct render at the same size measured 13.91:1. Two
+  theme-check runs agree on 2.74, so the gate's number is the one to trust and the difference between the two renders
+  is itself unexplained. Open, and worth resolving because a measurement that is not reproducible is not evidence.
+
+Also changed: theme-check.sh and theme-sweep.py now open a 1440x1200 virtual screen for a 1280x1000 window; the
+previous 1440x900 screen was shorter than the window being measured. It changed none of the three open verdicts, but
+the measurement should not have been taken through a screen smaller than the window.
+
+Two ink rules were added and are in use across the catalogue: the caption accent is fitted to 10:1 against the card
+surface, and the card's own ink and soft ink are fitted to 10:1 and 7:1 against the card instead of being a fixed shade
+of the theme background.

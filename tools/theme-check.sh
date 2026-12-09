@@ -33,7 +33,7 @@ OUT=$(mktemp -d)
 failed=0
 for n in "${THEMES[@]}"; do
   pkill -x Xvfb 2>/dev/null; sleep 0.3; rm -f /tmp/.X99-lock
-  Xvfb :99 -screen 0 1440x900x24 >"$OUT/xvfb.log" 2>&1 &
+  Xvfb :99 -screen 0 1440x1200x24 >"$OUT/xvfb.log" 2>&1 &
   sleep 1
   rm -f "$OUT/rects-$n.json"
   DISPLAY=:99 "$JH/bin/java" -Dprism.order=sw -Ddsx.debug.bounds=1 -Ddsx.debug.wall=1 -Ddsx.debug.rects="$OUT/rects-$n.json" \
