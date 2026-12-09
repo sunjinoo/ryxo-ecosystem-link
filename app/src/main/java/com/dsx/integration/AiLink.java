@@ -40,6 +40,8 @@ public final class AiLink {
         public String audit = "";
         /** The action answer's own word: allowed, needs-confirmation, no-control, no-voice, unknown-kind. */
         public String result = "";
+        /** The build the record came from, as the AI's audit line names it: commit/jar-prefix/version. */
+        public String build = "";
         public boolean control;
         public boolean voice;
 
@@ -82,6 +84,8 @@ public final class AiLink {
             case "record-mismatch": return "The signed build record does not match the desktop that sent it.";
             case "allowed": return "RYXO AI allowed the action.";
             case "unknown-kind": return "RYXO AI does not know that kind of request.";
+            case "unknown-action": return "RYXO AI does not publish that action, so it refused it.";
+            case "target-not-published": return "RYXO AI refused it: the action arrived with no target it recognises.";
             case "malformed": return "";
             default: return "";
         }
@@ -182,6 +186,7 @@ public final class AiLink {
         a.reason = Json.str(m, "reason", a.state.equals("off") ? "malformed" : "");
         a.audit = Json.str(m, "audit", "");
         a.result = Json.str(m, "result", "");
+        a.build = Json.str(m, "build", "");
         a.control = Json.bool(m, "control", false);
         a.voice = Json.bool(m, "voice", false);
         return a;

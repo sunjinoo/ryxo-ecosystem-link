@@ -16,7 +16,7 @@ echo "ai listening=$ok"
 if [ "$ok" = 1 ]; then
   cd /downloads/desktop-studio-x
   JH=$HOME/jdk/jdk-17.0.21.1+2
-  "$JH/bin/java" -cp "build/ryxo.jar:$(ls "$HOME"/libs/*.jar | tr '\n' ':')" com.dsx.tools.ActionRoundTripTest 47211 infinity
+  "$JH/bin/java" -cp "build/ryxo.jar:$(ls "$HOME"/libs/*.jar | tr '\n' ':')" com.dsx.tools.ActionRoundTripTest 47211 infinity "${RECORD:-}"
   echo "--- fake player log"; cat $FAKE_MPRIS_LOG 2>/dev/null | tail -5
   echo "--- ai audit"; tail -4 $AIHOME/audit/integration.log 2>/dev/null
 else

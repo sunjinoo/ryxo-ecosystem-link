@@ -21,13 +21,34 @@ import java.util.concurrent.TimeUnit;
  */
 public final class AiAction {
 
+    /** Where a command came from. The owner's rule: typed commands ask, voice commands run. Nothing else changes. */
+    public enum Source { TYPED, VOICE }
+
+    /** The only thing the input method changes: a typed command asks the person first, a spoken one does not. */
+    public static boolean requiresConfirmation(Source source) {
+        return source != Source.VOICE;
+    }
+
     public static final String OPEN_APP = "open-app";
+    public static final String OPEN_GAME = "open-game";
+    public static final String OPEN_URL = "open-url";
+    public static final String OPEN_FILE = "open-file";
     public static final String MEDIA_PLAY = "media-play";
     public static final String MEDIA_PAUSE = "media-pause";
     public static final String MEDIA_NEXT = "media-next";
 
     /** The ids this build publishes. The rest of the contract's set is refused with a stated reason. */
-    public static final List<String> IDS = List.of(OPEN_APP, MEDIA_PLAY, MEDIA_PAUSE, MEDIA_NEXT);
+    public static final List<String> IDS =
+            List.of(OPEN_APP, OPEN_GAME, MEDIA_PLAY, MEDIA_PAUSE, MEDIA_NEXT, OPEN_URL, OPEN_FILE);
+
+    /**
+     * The ids this build declares, which are the AI side's seven, so the two sets cannot drift apart. An id with no
+     * published target on this machine is offered as a stated "nothing to act on here", never silently dropped: a
+     * missing id and an id with nothing to point at look the same to the AI and mean different things to a person.
+     */
+    public static List<String> declared() {
+        return IDS;
+    }
 
     /** How long a launched program is given to start before the launch is called failed. */
     private static final int LAUNCH_TIMEOUT_MS = 8000;
@@ -57,7 +78,7 @@ public final class AiAction {
         public final boolean ok;
         public final String message;
 
-        Result(boolean ok, String message) {
+        public Result(boolean ok, String message) {
             this.ok = ok;
             this.message = message;
         }
@@ -89,6 +110,9 @@ public final class AiAction {
     public static String label(String id) {
         switch (id == null ? "" : id) {
             case OPEN_APP: return "Open an application";
+            case OPEN_GAME: return "Launch a game from your library";
+            case OPEN_URL: return "Open a link this desktop publishes";
+            case OPEN_FILE: return "Open a file you published to this desktop";
             case MEDIA_PLAY: return "Play the player on this machine";
             case MEDIA_PAUSE: return "Pause the player on this machine";
             case MEDIA_NEXT: return "Next track";
@@ -99,6 +123,10 @@ public final class AiAction {
     /** Every target this desktop publishes for an action. An empty list means the action is not offered. */
     public static List<Target> targets(String id) {
         if (OPEN_APP.equals(id)) return openAppTargets();
+        if (OPEN_GAME.equals(id)) return gameTargets();
+        // The desktop never takes a URL or a path from the AI. These two ids are declared because the AI's set has
+        // them, and they stay empty until the person publishes something to them.
+        if (OPEN_URL.equals(id) || OPEN_FILE.equals(id)) return List.of();
         if (MEDIA_PLAY.equals(id) || MEDIA_PAUSE.equals(id) || MEDIA_NEXT.equals(id)) {
             List<Target> one = new ArrayList<>();
             if (linux()) one.add(new Target("this-player", "The player running on this machine", List.of("mpris", id)));
@@ -120,6 +148,24 @@ public final class AiAction {
             }
         } catch (Throwable ignored) {
             // a machine with no desktop entries simply publishes no application target
+        }
+        return out;
+    }
+
+    /** The games in this machine's library, launched through the library's own launcher. */
+    public static List<Target> gameTargets() {
+        List<Target> out = new ArrayList<>();
+        try {
+            com.dsx.core.Settings settings = new com.dsx.core.Settings(
+                    com.dsx.core.AppPaths.root().resolve("settings.json"));
+            settings.load();
+            for (com.dsx.gaming.GameLibrary.Game g : new com.dsx.gaming.GameLibrary(settings).list()) {
+                if (g.id == null || g.name == null || g.name.isBlank()) continue;
+                out.add(new Target(g.id, g.name, List.of("game", g.id)));
+                if (out.size() >= 40) break;
+            }
+        } catch (Throwable ignored) {
+            // no library on this machine means no game target, which the page states
         }
         return out;
     }
@@ -162,6 +208,20 @@ public final class AiAction {
                 if (t == null) return new Result(false, "That application is not in the published list.");
                 return launch(t.command, "Opened " + t.label + ".");
             }
+            case OPEN_GAME: {
+                try {
+                    com.dsx.core.Settings settings = new com.dsx.core.Settings(
+                            com.dsx.core.AppPaths.root().resolve("settings.json"));
+                    settings.load();
+                    com.dsx.gaming.GameLibrary lib = new com.dsx.gaming.GameLibrary(settings);
+                    com.dsx.gaming.GameLibrary.Game g = lib.get(targetId);
+                    if (g == null) return new Result(false, "That game is not in this machine's library.");
+                    String said = lib.launch(g);
+                    return new Result(true, said == null || said.isBlank() ? "Launched " + g.name + "." : said);
+                } catch (Throwable e) {
+                    return new Result(false, "The launch did not start: " + (e.getMessage() == null ? e.toString() : e.getMessage()));
+                }
+            }
             case MEDIA_PLAY:
                 return media(new MediaSession().play(), "The player is playing.");
             case MEDIA_PAUSE:
@@ -196,6 +256,57 @@ public final class AiAction {
             return new Result(true, done);
         } catch (Exception e) {
             return new Result(false, "The launch did not start: " + (e.getMessage() == null ? e.toString() : e.getMessage()));
+        }
+    }
+
+    /**
+     * This build named the way the AI's audit names it: commit/jar-prefix/version, so a line here and a line there can
+     * be matched. The commit comes from the build record beside the jar when there is one, and is "unrecorded" when
+     * this build carries no record rather than being invented.
+     */
+    public static String buildTag() {
+        String version = System.getProperty("dsx.version", "unknown");
+        String commit = "unrecorded";
+        String jarPrefix = "nojar";
+        try {
+            java.net.URL loc = AiAction.class.getProtectionDomain().getCodeSource().getLocation();
+            if (loc != null) {
+                java.nio.file.Path p = java.nio.file.Paths.get(loc.toURI());
+                java.nio.file.Path jar = java.nio.file.Files.isDirectory(p) ? null : p;
+                if (jar != null) {
+                    jarPrefix = sha256Prefix(jar);
+                    java.nio.file.Path rec = jar.getParent() == null ? null
+                            : jar.getParent().getParent() == null ? null
+                            : jar.getParent().getParent().resolve("build-record.json");
+                    if (rec != null && java.nio.file.Files.isRegularFile(rec)) {
+                        java.util.Map<String, Object> m = com.dsx.core.Json.parseObject(
+                                java.nio.file.Files.readString(rec));
+                        String c = com.dsx.core.Json.str(m, "source_commit", "");
+                        if (!c.isBlank()) commit = c;
+                        String v = com.dsx.core.Json.str(m, "version", "");
+                        if (!v.isBlank()) version = v;
+                    }
+                }
+            }
+        } catch (Exception ignored) {
+            // a build with no record still names itself by version and jar prefix
+        }
+        return commit + "/" + jarPrefix + "/" + version;
+    }
+
+    private static String sha256Prefix(java.nio.file.Path file) {
+        try {
+            java.security.MessageDigest md = java.security.MessageDigest.getInstance("SHA-256");
+            try (java.io.InputStream in = java.nio.file.Files.newInputStream(file)) {
+                byte[] buf = new byte[1 << 16];
+                int n;
+                while ((n = in.read(buf)) > 0) md.update(buf, 0, n);
+            }
+            StringBuilder b = new StringBuilder();
+            for (byte x : md.digest()) b.append(String.format("%02x", x));
+            return b.substring(0, 12);
+        } catch (Exception e) {
+            return "nojar";
         }
     }
 

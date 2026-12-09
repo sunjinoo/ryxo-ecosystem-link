@@ -205,10 +205,10 @@ public final class IntegrationView implements View {
                     message = T.t("No session with RYXO AI, so nothing was sent.") + " " + s.answer.sentence();
                 } else {
                     AiLink.Answer first = s.control(id, targetFor(id), false);
-                    if ("needs-confirmation".equals(first.result)) {
+                    if ("needs-confirmation".equals(first.result) && AiAction.requiresConfirmation(AiAction.Source.TYPED)) {
                         boolean yes = confirmOnScreen(id);
                         if (!yes) {
-                            AiAction.audit(audit, "action id=" + id + " target=" + targetFor(id) + " result=declined-by-person");
+                            AiAction.audit(audit, "action id=" + id + " target=" + targetFor(id) + " result=declined-by-person build=" + AiAction.buildTag());
                             message = T.t("You did not confirm, so nothing ran.");
                         } else {
                             AiLink.Answer allowed = s.control(id, targetFor(id), true);
@@ -237,11 +237,11 @@ public final class IntegrationView implements View {
     /** Runs the action only when the AI allowed it, and says what actually happened. */
     private String finishAction(String id, AiLink.Answer answer, java.nio.file.Path audit) {
         if (!answer.ok) {
-            AiAction.audit(audit, "action id=" + id + " result=" + answer.result + " ran=no");
+            AiAction.audit(audit, "action id=" + id + " result=" + answer.result + " ran=no build=" + AiAction.buildTag());
             return T.t("RYXO AI did not allow it") + ": " + answer.sentence();
         }
         AiAction.Result r = AiAction.run(id, targetFor(id));
-        AiAction.audit(audit, "action id=" + id + " target=" + targetFor(id) + " result=allowed ran=" + (r.ok ? "yes" : "no")
+        AiAction.audit(audit, "action id=" + id + " target=" + targetFor(id) + " result=allowed ran=" + (r.ok ? "yes" : "no") + " build=" + AiAction.buildTag()
                 + " " + r.message.replace('\n', ' '));
         return r.message;
     }
