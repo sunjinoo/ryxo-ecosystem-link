@@ -70,6 +70,7 @@ public final class TestMain {
         testPersonalization();
         testConversationExport();
         testNotes();
+        testLinkingCode();
         testAiStatus();
         testEncryptedEngineIsFound();
         testI18n();
@@ -1336,6 +1337,44 @@ public final class TestMain {
 
         store.delete(back.id);
         check("a deleted note is gone", store.load(back.id) == null && store.list().isEmpty(), "");
+    }
+
+    /** The linking code is one swappable module: absent by default, and it hands the stored bytes through untouched. */
+    private static void testLinkingCode() throws Exception {
+        check("with no contract the app carries no linking code",
+                !com.ryxo.ai.link.LinkingCode.present() && !com.ryxo.ai.link.LinkingCode.code().isPresent(),
+                com.ryxo.ai.link.LinkingCode.where());
+        check("the reason for having none names the missing contract",
+                com.ryxo.ai.link.LinkingCode.where().contains("contract"), com.ryxo.ai.link.LinkingCode.where());
+
+        java.nio.file.Path dir = java.nio.file.Files.createTempDirectory("linkcode");
+        com.ryxo.ai.link.LinkingCode.install(
+                new com.ryxo.ai.link.LinkingCode.FromFile(dir.resolve("not-there.bin")));
+        check("a missing file is no code, not an error",
+                !com.ryxo.ai.link.LinkingCode.present(), com.ryxo.ai.link.LinkingCode.where());
+
+        java.nio.file.Path empty = dir.resolve("empty.bin");
+        java.nio.file.Files.write(empty, new byte[0]);
+        com.ryxo.ai.link.LinkingCode.install(new com.ryxo.ai.link.LinkingCode.FromFile(empty));
+        check("an empty file is no code", !com.ryxo.ai.link.LinkingCode.present(), "");
+
+        java.nio.file.Path file = dir.resolve("code.bin");
+        byte[] stored = {0, 1, 2, 3, (byte) 0xff, 0x7f};
+        java.nio.file.Files.write(file, stored);
+        com.ryxo.ai.link.LinkingCode.install(new com.ryxo.ai.link.LinkingCode.FromFile(file));
+        byte[] got = com.ryxo.ai.link.LinkingCode.code().orElse(new byte[0]);
+        check("the stored bytes are handed through untouched",
+                java.util.Arrays.equals(stored, got), java.util.Arrays.toString(got));
+        check("the source says where it looked",
+                com.ryxo.ai.link.LinkingCode.where().contains("code.bin"),
+                com.ryxo.ai.link.LinkingCode.where());
+
+        check("the module names what it still needs from the contract",
+                com.ryxo.ai.link.LinkingCode.NEEDS.length >= 5, String.valueOf(com.ryxo.ai.link.LinkingCode.NEEDS.length));
+
+        com.ryxo.ai.link.LinkingCode.install(null);
+        check("installing nothing puts the app back to carrying no code",
+                !com.ryxo.ai.link.LinkingCode.present(), "");
     }
 
     /** The export is the conversation as it was said: same turns, same order, nothing added. */
