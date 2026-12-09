@@ -1,0 +1,25 @@
+name: voice-sample
+# Makes the Egyptian voice say one sentence on a machine with the memory for it, and keeps the audio as an artifact.
+on:
+  workflow_dispatch:
+    inputs:
+      sentence:
+        description: The sentence to say
+        required: false
+        default: ""
+jobs:
+  sample:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: make the sample
+        run: ./tools/voice-sample.sh "$RUNNER_TEMP/voice-samples" "${{ inputs.sentence }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: egyptian-voice-samples
+          path: ${{ runner.temp }}/voice-samples
+          if-no-files-found: error
