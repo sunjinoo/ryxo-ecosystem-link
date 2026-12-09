@@ -137,7 +137,11 @@ while ((Get-Date) -lt $deadline) {
   Start-Sleep -Seconds 2
 }
 if ($window) {
-  Add-Check 'application window' 'PASS' "'$($window.Current.Name)' pid $($window.Current.ProcessId)"
+  if ($window.Current.ClassName -eq '#32770') {
+    Add-Check 'application window' 'FAIL' "the only window is a message box (class #32770) titled '$($window.Current.Name)', not the application"
+  } else {
+    Add-Check 'application window' 'PASS' "'$($window.Current.Name)' class $($window.Current.ClassName) pid $($window.Current.ProcessId)"
+  }
   Start-Sleep -Seconds 3
   Save-Screen "$Edition-launch.png" | Out-Null
   $label = $Edition.Substring(0,1).ToUpper() + $Edition.Substring(1)
