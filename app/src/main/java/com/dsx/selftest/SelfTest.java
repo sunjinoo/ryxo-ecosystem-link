@@ -531,6 +531,20 @@ public final class SelfTest {
     }
 
     private static void AutostartRoundTrip() throws Exception {
+        // Check the mechanism the platform really uses. On Windows that is the per-user Run value, not a file; the
+        // Startup-folder file is only a legacy entry that is cleaned up. Everywhere else it is the entry file.
+        if (Autostart.method().startsWith("Run key")) {
+            boolean was = Autostart.enabled();
+            Autostart.Result r = Autostart.enable();
+            check("autostart enable writes the Run value: " + r.message, r.ok);
+            check("autostart reads back as enabled", Autostart.enabled());
+            check("autostart describe names the Run key and the launch command",
+                    Autostart.describe().contains("Run key") && Autostart.describe().contains(Autostart.launchCommand()));
+            Autostart.Result d = Autostart.disable();
+            check("autostart disable removes the Run value", d.ok && !Autostart.enabled());
+            if (was) Autostart.enable();
+            return;
+        }
         Path entry = Autostart.entryPath();
         check("autostart entry path is defined on this platform", entry != null);
         if (entry == null) return;
