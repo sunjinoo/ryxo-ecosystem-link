@@ -1,7 +1,9 @@
 #!/bin/bash
 # Genuine per-skin captures: one 1280x800 JPEG per application skin, rendered by the real application with that skin
 # applied, from a fresh data folder so one skin cannot inherit another's state.
-# Usage: tools/skin-previews.sh [OUTDIR] [FIRST] [LAST]
+# Usage: tools/skin-previews.sh [OUTDIR] [FIRST] [LAST] [IDS-FILE]
+# With an ids file (one skin id per line, from tools/skin-capture-ids.py) it captures exactly those skins, in that order,
+# and skips one that already has a capture, so a set that was interrupted resumes instead of starting again.
 set -u
 OUT=${1:-/downloads/skin-previews}
 FIRST=${2:-1}
@@ -9,7 +11,11 @@ LAST=${3:-20}
 JH=${JH:-$HOME/jdk/jdk-17.0.21.1+2}
 CP="build/ryxo.jar:$(ls "$HOME"/jfx/javafx-*-17.0.13-linux.jar | tr '\n' ':')$(ls "$HOME"/libs/*.jar | tr '\n' ':')"
 mkdir -p "$OUT"
+if [ "${4:-}" != "" ]; then
+  IDS=$(grep -v '^$' "$4")
+else
 IDS="ryxo-nexus msi-overdrive obsidian-glass arctic-minimal cyberpunk-circuit aurora-flow graphite-pro royal-violet emerald-intelligence solar-flare midnight-terminal neo-blueprint soft-horizon quantum-interface titanium-edge retro-digital crimson-dominion oceanic-depth monochrome-studio holographic-infinity"
+fi
 DISPLAY_NUM=$((96 + RANDOM % 4))
 Xvfb ":$DISPLAY_NUM" -screen 0 1400x900x24 >/dev/null 2>&1 &
 XPID=$!
@@ -19,6 +25,7 @@ for id in $IDS; do
   i=$((i + 1))
   [ "$i" -lt "$FIRST" ] && continue
   [ "$i" -gt "$LAST" ] && break
+  if [ "${4:-}" != "" ] && [ -f "$OUT/$id.jpg" ]; then continue; fi
   png="/tmp/skin-$id.png"
   rm -rf "/tmp/dsxSkin$id"
   DISPLAY=":$DISPLAY_NUM" timeout 45 "$JH/bin/java" -Dprism.order=sw -Ddsx.home="/tmp/dsxSkin$id" -cp "$CP" \
