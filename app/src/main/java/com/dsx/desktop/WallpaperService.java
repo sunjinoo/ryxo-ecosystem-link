@@ -74,6 +74,18 @@ public final class WallpaperService {
         return apply(image, fit);
     }
 
+    /** True when a wallpaper path is one RYXO wrote itself, so there is nothing of the buyer's in it to keep. */
+    public static boolean ours(String path) {
+        if (path == null || path.isBlank()) return false;
+        try {
+            Path mine = com.dsx.core.AppPaths.root().resolve("wallpapers").toAbsolutePath().normalize();
+            Path p = Path.of(path.trim()).toAbsolutePath().normalize();
+            return p.startsWith(mine);
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
     private static void save() {
         try {
             String state = Platforms.current().wallpaperState();
@@ -81,8 +93,16 @@ public final class WallpaperService {
                 Log.warn("wallpaper: this platform would not say what the wallpaper is, so nothing was saved");
                 return;
             }
+            // A second apply must never record RYXO's own picture as "what was there": if the desktop is already showing
+            // one of ours, there is nothing of the buyer's to save, and the backup that is there is left alone.
+            String current = state.split("\n")[0].trim();
+            if (ours(current)) {
+                Log.info("wallpaper: the desktop is showing a background RYXO set itself, so there is nothing of the"
+                        + " buyer's to save; any backup already written is left as it is");
+                return;
+            }
             Files.writeString(backupFile(), state, java.nio.charset.StandardCharsets.UTF_8);
-            Log.info("wallpaper: saved the wallpaper that was there, so it can be handed back");
+            Log.info("wallpaper: saved the wallpaper that was there, so it can be handed back: " + current);
         } catch (Exception e) {
             Log.warn("wallpaper: could not save the previous wallpaper: " + Log.describe(e));
         }
@@ -96,12 +116,19 @@ public final class WallpaperService {
         }
         try {
             String state = Files.readString(backupFile(), java.nio.charset.StandardCharsets.UTF_8);
+            String recorded = state.split("\n")[0].trim();
             PlatformAdapter.Result r = Platforms.current().restoreWallpaperState(state);
-            if (r.ok) {
+            // The backup is only forgotten when the restore really happened and really pointed at something that is not
+            // ours. A backup holding our own picture is kept, because deleting it would claim the buyer's was handed
+            // back when his was never in it.
+            if (r.ok && !ours(recorded)) {
                 Files.deleteIfExists(backupFile());
                 Log.info("wallpaper: " + r.message);
+            } else if (r.ok) {
+                Log.warn("wallpaper: the restore pointed at a background RYXO wrote itself (" + recorded + "), so the"
+                        + " backup is kept rather than treated as the buyer's own picture handed back");
             }
-            lastOutcome = (r.ok ? "put back " : "could not put back ") + state.split("\n")[0] + ": " + r.message;
+            lastOutcome = (r.ok ? "put back " : "could not put back ") + recorded + ": " + r.message;
             return new Result(r.ok, r.message);
         } catch (Exception e) {
             Log.warn("wallpaper: could not put the previous wallpaper back: " + Log.describe(e));

@@ -85,16 +85,43 @@ public final class WindowsAdapter implements PlatformAdapter {
         }
     }
 
+    /**
+     * The wallpaper and the two values that place it. The path is read first and on its own: it is the thing that must
+     * survive, and the two style values are cosmetic. This image stores WallpaperStyle and TileWallpaper as REG_SZ, and
+     * reading them as numbers throws, which used to abort the whole read and lose the buyer's own picture on the very
+     * first apply.
+     */
     @Override public String wallpaperState() {
+        String path;
         try {
-            String path = Advapi32Util.registryGetStringValue(WinReg.HKEY_CURRENT_USER, DESKTOP_KEY, "WallPaper");
-            int style = Advapi32Util.registryGetIntValue(WinReg.HKEY_CURRENT_USER, DESKTOP_KEY, "WallpaperStyle");
-            int tile = Advapi32Util.registryGetIntValue(WinReg.HKEY_CURRENT_USER, DESKTOP_KEY, "TileWallpaper");
-            return (path == null ? "" : path) + "\n" + style + "\n" + tile;
+            path = Advapi32Util.registryGetStringValue(WinReg.HKEY_CURRENT_USER, DESKTOP_KEY, "WallPaper");
         } catch (Throwable t) {
-            Log.warn("wallpaper: could not read the wallpaper state: " + Log.describe(t));
+            Log.warn("wallpaper: could not read the current wallpaper path: " + Log.describe(t));
             return "";
         }
+        if (path == null || path.isBlank()) {
+            Log.warn("wallpaper: the registry holds no wallpaper path, so there is nothing of the buyer's to save");
+            return "";
+        }
+        int style = registryInt("WallpaperStyle", 10);
+        int tile = registryInt("TileWallpaper", 0);
+        return path + "\n" + style + "\n" + tile;
+    }
+
+    /** A registry number that may have been stored as a string: read either form, and fall back when it is absent. */
+    private static int registryInt(String name, int fallback) {
+        try {
+            return Advapi32Util.registryGetIntValue(WinReg.HKEY_CURRENT_USER, DESKTOP_KEY, name);
+        } catch (Throwable notANumber) {
+            // Not a REG_DWORD: read it as the text it is instead.
+        }
+        try {
+            String text = Advapi32Util.registryGetStringValue(WinReg.HKEY_CURRENT_USER, DESKTOP_KEY, name);
+            if (text != null && !text.isBlank()) return number(text.trim(), fallback);
+        } catch (Throwable t) {
+            Log.warn("wallpaper: could not read " + name + " at all, so " + fallback + " is assumed: " + Log.describe(t));
+        }
+        return fallback;
     }
 
     @Override public Result restoreWallpaperState(String state) {
@@ -103,8 +130,14 @@ public final class WindowsAdapter implements PlatformAdapter {
         String path = expand(parts[0].trim());
         int style = parts.length > 1 ? number(parts[1].trim(), 10) : 10;
         int tile = parts.length > 2 ? number(parts[2].trim(), 0) : 0;
-        Advapi32Util.registrySetIntValue(WinReg.HKEY_CURRENT_USER, DESKTOP_KEY, "WallpaperStyle", style);
-        Advapi32Util.registrySetIntValue(WinReg.HKEY_CURRENT_USER, DESKTOP_KEY, "TileWallpaper", tile);
+        // The fit values are written as numbers, and a failure there must not stop the path going back: the picture is
+        // the thing being restored, the fit mode is not.
+        try {
+            Advapi32Util.registrySetIntValue(WinReg.HKEY_CURRENT_USER, DESKTOP_KEY, "WallpaperStyle", style);
+            Advapi32Util.registrySetIntValue(WinReg.HKEY_CURRENT_USER, DESKTOP_KEY, "TileWallpaper", tile);
+        } catch (Throwable t) {
+            Log.warn("wallpaper: could not write the fit values back, so only the picture was restored: " + Log.describe(t));
+        }
         if (path.isEmpty() || path.equalsIgnoreCase("none")) {
             return new Result(true, "there was no wallpaper before RYXO, so none was put back");
         }

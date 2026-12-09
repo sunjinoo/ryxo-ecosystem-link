@@ -52,6 +52,21 @@ public final class WallpaperOwnershipTest {
                         && adapter.contains("Native.getLastError()"));
         failures += check("a plain close hands the buyer's own background back",
                 app.contains("the buyer's own background is back"));
+        // The registry on a stock Windows image stores the two fit values as REG_SZ, and reading them as numbers threw
+        // and took the wallpaper path with it: nothing was saved, and the buyer's own picture was lost on the first apply.
+        failures += check("the wallpaper path is read before anything that can throw",
+                adapter.indexOf("could not read the current wallpaper path")
+                        < adapter.indexOf("int style = registryInt("));
+        failures += check("the fit values are read as numbers or as text, and a missing one falls back",
+                adapter.contains("int style = registryInt(\"WallpaperStyle\", 10)")
+                        && adapter.contains("int tile = registryInt(\"TileWallpaper\", 0)")
+                        && adapter.contains("registryGetStringValue(WinReg.HKEY_CURRENT_USER, DESKTOP_KEY, name)"));
+        failures += check("a failure writing the fit values does not stop the picture going back",
+                adapter.contains("could not write the fit values back, so only the picture was restored"));
+        failures += check("RYXO never records its own picture as the one that was there",
+                service.contains("nothing of the buyer's") && service.contains("if (ours(current))"));
+        failures += check("a backup holding our own picture is kept, not treated as the buyer's handed back",
+                service.contains("if (r.ok && !ours(recorded))") && service.contains("backup is kept rather than"));
         String commands = read("docs/COMMAND-LINE.md");
         failures += check("applying a theme by id and putting the wallpaper back are documented commands",
                 app.contains("--apply-theme=") && commands.contains("--apply-theme=<key>")
@@ -87,6 +102,11 @@ public final class WallpaperOwnershipTest {
         // Behaviour: the background really comes out of the package, as a real file at a real path.
         Path home = Files.createTempDirectory("ryxo-wallpaper-");
         System.setProperty("dsx.home", home.toString());
+        Path mine = com.dsx.core.AppPaths.root().resolve("wallpapers").resolve("07.jpg");
+        failures += check("a background RYXO wrote itself is recognised as ours",
+                WallpaperService.ours(mine.toString())
+                        && !WallpaperService.ours("C:\\Windows\\web\\wallpaper\\Windows\\img0.jpg")
+                        && !WallpaperService.ours(""));
         Path image = WallpaperService.themeBackground("01");
         failures += check("a theme background can be handed to the system as a file",
                 image != null && Files.isRegularFile(image) && Files.size(image) > 10000,
