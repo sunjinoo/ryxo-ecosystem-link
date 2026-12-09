@@ -193,3 +193,23 @@ the measurement should not have been taken through a screen smaller than the win
 Two ink rules were added and are in use across the catalogue: the caption accent is fitted to 10:1 against the card
 surface, and the card's own ink and soft ink are fitted to 10:1 and 7:1 against the card instead of being a fixed shade
 of the theme background.
+
+## The root cause behind 146, and why 290 disagreed with itself
+
+Two measurement and decision defects were found by refusing to tune either theme into passing:
+
+1. **The light/dark decision came from the wallpaper's average, not from the theme's surface.** `lightTheme` was
+   `wallpaperLuma > 0.52`, so a dark navy theme with a bright-on-average wallpaper was treated as a light theme and drew
+   black clock digits on a dark panel. That is theme 146, and no ink rule could fix it because the wrong branch was
+   chosen upstream. `lightTheme` now follows the theme background, which is what the card ink already did. 146 measures
+   6.75:1 and passes, with the theme itself unchanged - it was not replaced, because the defect was never in its design.
+2. **The gate's verdict depended on state left behind by earlier runs.** theme-check.sh ran the app against its default
+   state directory, so theme 290 measured 2.74:1 in the gate and 13.91:1 in a fresh render at the same size. Each theme
+   now runs with its own fresh state directory in both theme-check.sh and theme-sweep.py. 290 measures 13.91:1 and
+   passes.
+
+Theme 259 was a plain ink defect after all: the caption's fallback ink was a fixed 35% shade rather than a fitted one.
+Fitted to 10:1 like the accent path, it measures 6.80:1.
+
+**Because the light/dark change touches every theme, the whole catalogue has to be re-swept before any of it is called
+certified.** Until that re-sweep is done, the earlier block results describe the previous build, not this one.
