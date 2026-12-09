@@ -54,7 +54,9 @@ for n in "${THEMES[@]}"; do
   [ -n "$strip" ] && extra+=(--reserved "$strip")
   report=$(python3 -W ignore tools/theme-legibility.py "$OUT/render-$n.png" "$OUT/rects-$n.json" --min "$MIN" "${extra[@]}")
   status=$?
-  echo "$report" | tail -3
+  # A failing theme says which element failed, at what ratio, and against which surface, in one line - three times
+  # tonight the failing element had to be hunted by hand because only the worst number was printed.
+  echo "$report" | grep -E "^(FAIL|worst)" | head -6
   [ "$status" -ne 0 ] && failed=1
 done
 echo
