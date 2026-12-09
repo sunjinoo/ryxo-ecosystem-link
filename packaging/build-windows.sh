@@ -56,7 +56,7 @@ build_profile() {
     cp "$JFX"/javafx-media-17.0.13-win.jar "$JFX"/javafx-web-17.0.13-win.jar "$work/lib/"
   fi
   cp THIRD-PARTY-NOTICES.txt "$work/"
-  cp "${ICO:-/downloads/ryxo-brand/ryxo-brand/favicon/favicon.ico}" "$work/ryxo.ico"
+  cp "${ICO:-$ROOT/packaging/windows/ryxo.ico}" "$work/ryxo.ico"
   cp packaging/windows/README.txt "$work/README.txt"
   cp packaging/windows/ryxo.bat "$work/bin/ryxo.bat"
   cp packaging/windows/Ryxo.cmd "$work/Ryxo.cmd"

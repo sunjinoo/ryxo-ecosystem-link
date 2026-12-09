@@ -74,7 +74,7 @@ cp "$LIBS"/*.jar "$work/lib/"
 cp "$JFX"/javafx-base-17.0.13-win.jar "$JFX"/javafx-graphics-17.0.13-win.jar \
    "$JFX"/javafx-controls-17.0.13-win.jar "$JFX"/javafx-media-17.0.13-win.jar "$work/lib/"
 cp THIRD-PARTY-NOTICES.txt "$work/"
-cp "${ICO:-/downloads/ryxo-brand/ryxo-brand/favicon/favicon.ico}" "$work/ryxo.ico"
+cp "${ICO:-$ROOT/packaging/windows/ryxo.ico}" "$work/ryxo.ico"
 cp packaging/windows/README.txt "$work/README.txt"
 cp packaging/windows/ryxo.bat "$work/bin/ryxo.bat"
 cp packaging/windows/Ryxo.cmd "$work/Ryxo.cmd"

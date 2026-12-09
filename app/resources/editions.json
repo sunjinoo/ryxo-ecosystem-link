@@ -17,7 +17,7 @@
     "Icon Studio and Mod Forge",
     "Widget studio, window effects and the AI integration manager"
    ],
-   "limit": "The theme and skin packs still ship inside the application package; splitting them into a separate download is not done yet. The last 25 of the 300 themes are the deep ones (animated backgrounds, Arabic backgrounds, backgrounds that reshape the window edges and backgrounds that change the application from the inside); the build today carries 275 and the 25 are being built. Multi-monitor is not implemented in any edition yet, so no edition lists it as a feature.",
+   "limit": "The theme and skin packs still ship inside the application package; splitting them into a separate download is not done yet. The 300 themes include 25 deep ones (animated backgrounds, Arabic backgrounds, backgrounds that reshape the window edges and backgrounds that change the application from the inside), all registered and rendering in the build. Multi-monitor is not implemented in any edition yet, so no edition lists it as a feature.",
    "includes": [
     "core-app",
     "core-runtime",
