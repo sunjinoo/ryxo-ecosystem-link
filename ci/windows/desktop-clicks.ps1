@@ -245,6 +245,11 @@ if ($hit) {
 
 # --- 4. a click on a dock item ------------------------------------------------------------------------------
 $viewBefore = Log-Count 'view shown: '
+$dockWinNow = [DX]::FindByTitle([IntPtr]::Zero, 'RYXO Desktop Dock')
+$winBefore = Find-MainWindow
+$rectBefore = if ($winBefore -ne [IntPtr]::Zero) { [DX]::RectOf($winBefore) } else { 'none' }
+$fgBefore = [DX]::Hex([DX]::GetForegroundWindow())
+"before the dock click: app window $(if ($winBefore -ne [IntPtr]::Zero) { [DX]::Hex($winBefore) + ' rect ' + $rectBefore } else { 'not found' }), foreground window $fgBefore"
 $dockHit = $null
 $dockTried = 0
 for ($y = 648; $y -le 714 -and -not $dockHit; $y += 12) {
@@ -256,10 +261,12 @@ for ($y = 648; $y -le 714 -and -not $dockHit; $y += 12) {
 }
 if ($dockHit) {
   $viewLine = Log-Last 'view shown: '
-  $winNow = Find-MainWindow
-  $visible = if ($winNow -ne [IntPtr]::Zero) { [DX]::IsWindowVisible($winNow) } else { $false }
   Add-Check 'a real click on a dock item reaches the dock' 'PASS' ("$viewLine (clicked $($dockHit[0]),$($dockHit[1]) after $dockTried points; window under the cursor: $([DX]::Under($dockHit[0], $dockHit[1])))")
-  Add-Check 'a click on a dock item opens its window' $(if ($visible -and $mainWin -ne [IntPtr]::Zero) { 'PASS' } else { 'FAIL' }) ("after the click the app's window $(if ($winNow -eq [IntPtr]::Zero) { 'does not exist' } else { ([DX]::TitleOf($winNow) + ' ' + [DX]::Hex($winNow) + ' visible=' + [DX]::IsWindowVisible($winNow) + ' rect=' + [DX]::RectOf($winNow)) }). The click switched the app to $(if ($viewLine) { $viewLine } else { 'no page' }); it did not bring the window up by itself.")
+  $winNow = Find-MainWindow
+  $rectAfter = if ($winNow -ne [IntPtr]::Zero) { [DX]::RectOf($winNow) } else { 'none' }
+  $fgAfter = [DX]::Hex([DX]::GetForegroundWindow())
+  $cameUp = ($winNow -ne [IntPtr]::Zero) -and (($rectAfter -ne $rectBefore) -or ($fgAfter -eq [DX]::Hex($winNow)))
+  Add-Check 'a click on a dock item opens its window' $(if ($cameUp) { 'PASS' } else { 'FAIL' }) ("the click switched the app to $viewLine. The app's window before: $(if ($winBefore -ne [IntPtr]::Zero) { [DX]::Hex($winBefore) + ' rect ' + $rectBefore } else { 'not found' }); after: $(if ($winNow -ne [IntPtr]::Zero) { [DX]::Hex($winNow) + ' rect ' + $rectAfter } else { 'not found' }); foreground window before $fgBefore, after $fgAfter. A window that did not move and did not come to the front was not opened by the click.")
   if ($winNow -ne [IntPtr]::Zero) {
     [void][DX]::ShowWindow($winNow, 9)   # SW_RESTORE, so the capture shows the page the dock opened
     Start-Sleep -Seconds 3
@@ -268,7 +275,7 @@ if ($dockHit) {
   }
   Save-Screen "$Edition-clicks-4-dock-page.png"
 } else {
-  Add-Check 'a real click on a dock item reaches the dock' 'FAIL' ("$dockTried real left clicks along the dock band and not one reached a dock item: no 'view shown:' line appeared. Window under the cursor at 512,690: $([DX]::Under(512, 690))")
+  Add-Check 'a real click on a dock item reaches the dock' 'FAIL' ("$dockTried real left clicks along the dock band and not one reached a dock item: no 'view shown:' line appeared. Window under the cursor at 512,690: $([DX]::Under(512, 690)); dock window $(if ($dockWinNow -ne [IntPtr]::Zero) { [DX]::Hex($dockWinNow) + ' rect ' + [DX]::RectOf($dockWinNow) } else { 'not found' })")
   Add-Check 'a click on a dock item opens its window' 'UNVERIFIED' 'no dock item answered a click, so there was no window to open'
 }
 
