@@ -34,27 +34,33 @@ public final class IntegrationSwitch {
             // The answer and the voice the desktop may ask for, made of what the window already has.
             App.desktopBridge.setAssistant(new com.ryxo.ai.bridge.BridgeAssistant(App.chat, App.voice));
             // A pair that reaches full is the link: the window's own state follows it, so the two apps cannot disagree.
-            App.desktopBridge.setPairedListener((state, edition) -> {
-                if (App.settings == null) return;
-                boolean full = "full".equals(state) || "assisted".equals(state);
-                App.settings.set("linking.linked", full);
-                if (full) {
-                    App.settings.set("linking.peerEdition", edition == null ? "" : edition);
-                    App.settings.set("linking.linkedAt", java.time.OffsetDateTime.now().toString());
-                    // The pair writes the entry itself, so the other side's sync never waits for a page to be opened.
-                    try {
-                        com.ryxo.ai.link.EcosystemLink.write(com.ryxo.ai.link.EcosystemLink.SELF,
-                                App.editions == null ? "infinity" : App.editions.activeId());
-                    } catch (RuntimeException ignored) {
-                        // A link that cannot be written must not change the pairing answer.
-                    }
-                }
-            });
+            App.desktopBridge.setPairedListener((state, edition) -> linkState(App.settings, state, edition,
+                    App.editions == null ? "infinity" : App.editions.activeId()));
             return true;
         } catch (Exception e) {
             App.desktopBridge = null;
             Log.warn("integration", "the desktop bridge did not start: " + e.getMessage());
             return false;
+        }
+    }
+
+    /**
+     * What a pairing does to this app: its own linked state, and the entry the other app syncs from. The entry is
+     * written here, at the moment the pair lands, so the other side's sync never waits for a page to be opened or for
+     * a restart. Kept out of the lambda so a test runs this exact code rather than a copy of it.
+     */
+    public static void linkState(com.ryxo.ai.core.Settings settings, String state, String edition, String activeEdition) {
+        if (settings == null) return;
+        boolean full = "full".equals(state) || "assisted".equals(state);
+        settings.set("linking.linked", full);
+        if (!full) return;
+        settings.set("linking.peerEdition", edition == null ? "" : edition);
+        settings.set("linking.linkedAt", java.time.OffsetDateTime.now().toString());
+        try {
+            com.ryxo.ai.link.EcosystemLink.write(com.ryxo.ai.link.EcosystemLink.SELF,
+                    activeEdition == null || activeEdition.isEmpty() ? "infinity" : activeEdition);
+        } catch (RuntimeException ignored) {
+            // A link that cannot be written must not change the pairing answer.
         }
     }
 }

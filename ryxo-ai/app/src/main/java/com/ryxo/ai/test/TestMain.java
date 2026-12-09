@@ -1469,15 +1469,8 @@ public final class TestMain {
         java.nio.file.Path entryBefore = com.ryxo.ai.link.EcosystemLink.ownFile();
         check("no link entry exists before anything pairs", !java.nio.file.Files.exists(entryBefore),
                 entryBefore.toString());
-        linked.setPairedListener((state, edition) -> {
-            boolean full = "full".equals(state) || "assisted".equals(state);
-            linkSettings.set("linking.linked", full);
-            if (full) {
-                linkSettings.set("linking.peerEdition", edition == null ? "" : edition);
-                // The same call the window's own listener makes: the pair writes the entry, not a page opening later.
-                com.ryxo.ai.link.EcosystemLink.write(com.ryxo.ai.link.EcosystemLink.SELF, "infinity");
-            }
-        });
+        linked.setPairedListener((state, edition) -> com.ryxo.ai.ui.IntegrationSwitch.linkState(
+                linkSettings, state, edition, "infinity"));
         check("the link state starts false, so a pair is what changes it",
                 !linkSettings.getBool("linking.linked", false), "");
         linked.answer(request);
@@ -1498,6 +1491,14 @@ public final class TestMain {
                         && entryLine.contains("\"v\":1") && entryLine.contains("\"app\":\"ai\"")
                         && entryLine.contains("\"alg\":\"AES-256-GCM\"")
                         && entryLine.contains("\"kdf\":\"HKDF-SHA256\""), "");
+        // A pairing that does not verify is not a link: no entry, and the state stays false.
+        java.nio.file.Path noHome = java.nio.file.Files.createTempDirectory("link-home-no");
+        com.ryxo.ai.link.EcosystemLink.dataHomeOverride = noHome.toString();
+        java.nio.file.Path noEntry = com.ryxo.ai.link.EcosystemLink.ownFile();
+        com.ryxo.ai.ui.IntegrationSwitch.linkState(linkSettings, "unverified", "infinity", "infinity");
+        check("a pairing that does not verify leaves linked false and writes no entry",
+                !linkSettings.getBool("linking.linked", true) && !java.nio.file.Files.exists(noEntry),
+                noEntry.toString());
         com.ryxo.ai.link.EcosystemLink.dataHomeOverride = savedDataHome;
         com.ryxo.ai.bridge.IntegrationBridge liteLink = com.ryxo.ai.bridge.IntegrationBridge.forTests(
                 auditDir, "infinity", true, true, true, java.util.List.of(pin));
