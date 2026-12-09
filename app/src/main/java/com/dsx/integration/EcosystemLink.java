@@ -84,6 +84,148 @@ public final class EcosystemLink {
         return null;
     }
 
+    /** The shared directory both apps write to: not inside either app's settings folder, because both use it. */
+    public static Path sharedDir() {
+        String override = System.getProperty("dsx.sharedDir", "");
+        if (!override.isBlank()) return Paths.get(override);
+        String base = System.getenv("XDG_DATA_HOME");
+        Path root = (base == null || base.isBlank())
+                ? Paths.get(System.getProperty("user.home"), ".local", "share")
+                : Paths.get(base);
+        return root.resolve("ryxo-ecosystem");
+    }
+
+    /** An app's entry in the shared directory. An app writes only its own. */
+    public static Path entry(String app) {
+        return sharedDir().resolve("link").resolve(app + ".link");
+    }
+
+    /** The pair record, written once both entries open under the same code. */
+    public static Path pairFile() {
+        return sharedDir().resolve("pair.json");
+    }
+
+    /** What belongs to the pair rather than to either app. */
+    public static Path sharedFiles() {
+        return sharedDir().resolve("shared");
+    }
+
+    /** A linked pair as this app sees it. */
+    public static final class Pair {
+        public final String id;
+        public final String[] apps;
+        public final boolean linked;
+        public final String problem;
+
+        Pair(String id, String[] apps, boolean linked, String problem) {
+            this.id = id;
+            this.apps = apps;
+            this.linked = linked;
+            this.problem = problem;
+        }
+    }
+
+    /**
+     * Writes this app's entry, then links: if a peer entry opens under the same code, the pair record is written (or
+     * kept), and if it does not - the peer is gone, or the code rotated - the pair record is pruned and the state is
+     * no link. Returns what the shared directory says after the call.
+     */
+    public static Pair sync(String app, String edition, String version) {
+        byte[] code = code();
+        if (code == null) return new Pair("", new String[0], false, "this build carries no code");
+        try {
+            Path mine = entry(app);
+            if (writeTo(mine, app, edition) == null) return new Pair("", new String[0], false, "entry not written");
+            Files.createDirectories(sharedFiles());
+            java.util.List<String[]> peers = new java.util.ArrayList<String[]>();
+            java.util.List<String[]> stale = new java.util.ArrayList<String[]>();
+            Path linkDir = mine.getParent();
+            if (linkDir != null && Files.isDirectory(linkDir)) {
+                try (java.util.stream.Stream<Path> s = Files.list(linkDir)) {
+                    for (Path f : (Iterable<Path>) s::iterator) {
+                        if (!f.getFileName().toString().endsWith(".link")) continue;
+                        if (f.equals(mine)) continue;
+                        Peer p = read(f);
+                        if (p.linked) peers.add(new String[]{p.app, p.edition});
+                        else stale.add(new String[]{f.getFileName().toString(), p.problem});
+                    }
+                }
+            }
+            // A pair record that no longer opens, or that names a peer which is gone, is pruned rather than trusted.
+            Pair existing = readPair();
+            if (existing != null && !existing.linked) Files.deleteIfExists(pairFile());
+            if (peers.isEmpty()) {
+                Files.deleteIfExists(pairFile());
+                return new Pair("", new String[0], false, stale.isEmpty() ? "no peer" : "no peer: " + stale.get(0)[1]);
+            }
+            if (existing != null && existing.linked) return existing;
+            String[] apps = new String[]{app + " " + edition, peers.get(0)[0] + " " + peers.get(0)[1]};
+            String id = newId();
+            String payload = "{\"id\":\"" + id + "\",\"apps\":["
+                    + "{\"app\":" + Json.quote(app) + ",\"edition\":" + Json.quote(edition) + ",\"version\":" + Json.quote(version) + "},"
+                    + "{\"app\":" + Json.quote(peers.get(0)[0]) + ",\"edition\":" + Json.quote(peers.get(0)[1]) + ",\"version\":\"\"},"
+                    + "\"linked_at\":\"" + java.time.OffsetDateTime.now() + "\"}";
+            writePayload(pairFile(), "pair", payload);
+            return new Pair(id, apps, true, "");
+        } catch (Exception e) {
+            return new Pair("", new String[0], false, "sync failed: " + e.getClass().getSimpleName());
+        }
+    }
+
+    /** The pair record as it stands, or null when there is none. */
+    public static Pair readPair() {
+        Path f = pairFile();
+        if (!Files.isRegularFile(f)) return null;
+        try {
+            Map<String, Object> m = Json.parseObject(Files.readString(f, StandardCharsets.UTF_8).trim());
+            byte[] code = code();
+            if (code == null) return new Pair("", new String[0], false, "this build carries no code");
+            byte[] salt = Base64.getDecoder().decode(Json.str(m, "salt", ""));
+            byte[] nonce = Base64.getDecoder().decode(Json.str(m, "nonce", ""));
+            byte[] ct = Base64.getDecoder().decode(Json.str(m, "ct", ""));
+            String app = Json.str(m, "app", "");
+            int v = (int) Json.dbl(m, "v", 0);
+            Cipher c = Cipher.getInstance("AES/GCM/NoPadding");
+            c.init(Cipher.DECRYPT_MODE, new SecretKeySpec(hkdf(code, salt, INFO + app), "AES"),
+                    new GCMParameterSpec(128, nonce));
+            c.updateAAD((v + "|" + app + "|" + Json.str(m, "edition", "")).getBytes(StandardCharsets.UTF_8));
+            Map<String, Object> body = Json.parseObject(new String(c.doFinal(ct), StandardCharsets.UTF_8));
+            String id = Json.str(body, "id", "");
+            return new Pair(id, new String[0], !id.isBlank(), id.isBlank() ? "no pair id" : "");
+        } catch (javax.crypto.AEADBadTagException e) {
+            return new Pair("", new String[0], false, "the pair record was written with another code");
+        } catch (Exception e) {
+            return new Pair("", new String[0], false, "pair record unreadable");
+        }
+    }
+
+    private static String newId() {
+        byte[] b = new byte[16];
+        new SecureRandom().nextBytes(b);
+        StringBuilder s = new StringBuilder();
+        for (byte x : b) s.append(String.format("%02x", x));
+        return s.toString();
+    }
+
+    private static void writePayload(Path file, String app, String payload) throws Exception {
+        byte[] code = code();
+        byte[] salt = new byte[16];
+        byte[] nonce = new byte[12];
+        new SecureRandom().nextBytes(salt);
+        new SecureRandom().nextBytes(nonce);
+        Cipher c = Cipher.getInstance("AES/GCM/NoPadding");
+        c.init(Cipher.ENCRYPT_MODE, new SecretKeySpec(hkdf(code, salt, INFO + app), "AES"),
+                new GCMParameterSpec(128, nonce));
+        String aad = VERSION + "|" + app + "|" + "pair";
+        c.updateAAD(aad.getBytes(StandardCharsets.UTF_8));
+        byte[] ct = c.doFinal(payload.getBytes(StandardCharsets.UTF_8));
+        Files.createDirectories(file.getParent());
+        Files.writeString(file, "{\"v\":" + VERSION + ",\"app\":" + Json.quote(app) + ",\"edition\":\"pair\",\"alg\":\"AES-256-GCM\",\"kdf\":\"HKDF-SHA256\",\"salt\":\""
+                + Base64.getEncoder().encodeToString(salt) + "\",\"nonce\":\""
+                + Base64.getEncoder().encodeToString(nonce) + "\",\"ct\":\""
+                + Base64.getEncoder().encodeToString(ct) + "\"}\n", StandardCharsets.UTF_8);
+    }
+
     /** Writes this app's file. Returns the path written, or null when this build carries no code. */
     public static Path write(String app, String edition) {
         return writeTo(ownFile(), app, edition);
