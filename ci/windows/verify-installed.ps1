@@ -154,6 +154,69 @@ if ($window) {
   if ($window) { Add-Check 'application window on a second start' 'PASS' "'$($window.Current.Name)'" }
 }
 
+# When no window appears, gather everything that says why: the runtime image, the jars, a direct start with the
+# console attached, the shipping launcher with its exit code, and what Windows itself logged.
+if (-not $window) {
+  Write-Host '--- packaging and runtime'
+  $rt = Join-Path $app 'runtime'
+  $javaExe = Join-Path $rt 'bin\java.exe'
+  "    runtime\bin\java.exe present: " + (Test-Path $javaExe)
+  "    bin\java.exe present: " + (Test-Path (Join-Path $app 'bin\java.exe'))
+  Get-ChildItem (Join-Path $app 'bin') -ErrorAction SilentlyContinue | ForEach-Object { "    bin\ $($_.Name) $($_.Length)" }
+  Get-ChildItem (Join-Path $app 'lib') -ErrorAction SilentlyContinue | ForEach-Object { "    lib\ $($_.Name) $($_.Length)" }
+  Add-Type -AssemblyName System.IO.Compression.FileSystem -ErrorAction SilentlyContinue
+  if (Test-Path $javaExe) {
+    Write-Host '--- the runtime the package ships'
+    (& $javaExe -version 2>&1) | ForEach-Object { "    $_" }
+    $mods = @(& $javaExe --list-modules 2>&1)
+    "    modules in the image: $($mods.Count)"
+    $fx = @($mods | Where-Object { $_ -match 'javafx' })
+    "    javafx modules in the image: $($fx.Count) (JavaFX is expected as jars on the classpath, not in the image)"
+    $fx | ForEach-Object { "    $_" }
+    Write-Host '--- the JavaFX jars that are on the classpath'
+    foreach ($jar in @(Get-ChildItem (Join-Path $app 'lib') -Filter 'javafx-*.jar' -ErrorAction SilentlyContinue)) {
+      try {
+        $z = [System.IO.Compression.ZipFile]::OpenRead($jar.FullName)
+        $classes = @($z.Entries | Where-Object { $_.FullName -match '^(javafx/|com/sun/javafx/)' }).Count
+        $dlls = @($z.Entries | Where-Object { $_.Name -match '\.dll$' }).Count
+        "    $($jar.Name): $classes class entries, $dlls dll entries"
+        $z.Dispose()
+      } catch { "    $($jar.Name): could not open ($($_.Exception.Message))" }
+    }
+  }
+  Write-Host '--- direct start: the bundled runtime, the app jar, console attached'
+  $outFile = Join-Path $OutDir "$Edition-direct-out.txt"
+  $errFile = Join-Path $OutDir "$Edition-direct-err.txt"
+  if (Test-Path $javaExe) {
+    $p = Start-Process -FilePath $javaExe -ArgumentList '-Dfile.encoding=UTF-8','-Dprism.order=sw','-cp',"$app\lib\*",'com.dsx.ui.Main' -PassThru -RedirectStandardOutput $outFile -RedirectStandardError $errFile
+    $exited = $p.WaitForExit(120000)
+    if ($exited) { "    the direct start exited with code $($p.ExitCode)" }
+    else { "    the direct start was still running after 120s (pid $($p.Id))" }
+    if (Test-Path $outFile) { "    stdout:"; Get-Content $outFile -Tail 40 | ForEach-Object { "      $_" } }
+    if (Test-Path $errFile) { "    stderr:"; Get-Content $errFile -Tail 60 | ForEach-Object { "      $_" } }
+    if (-not $exited) { Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue }
+  }
+  Write-Host '--- direct start: the shipping launcher, exit code recorded'
+  $cmd = Join-Path $app 'Ryxo.cmd'
+  if (Test-Path $cmd) {
+    $q = Start-Process -FilePath 'cmd.exe' -ArgumentList "/c `"$cmd`"" -PassThru -Wait
+    "    Ryxo.cmd exit code: $($q.ExitCode)"
+  } else { "    no $cmd" }
+  Start-Sleep -Seconds 5
+  Write-Host '--- java processes and what they were started with'
+  $procs = @(Get-CimInstance Win32_Process -Filter "Name='java.exe' OR Name='javaw.exe'" -ErrorAction SilentlyContinue)
+  if ($procs.Count -eq 0) { "    none running" } else { $procs | ForEach-Object { "    $($_.ProcessId) $($_.Name) $($_.CommandLine)" } }
+  Write-Host '--- what Windows logged in the last 15 minutes'
+  $events = @(Get-WinEvent -FilterHashtable @{LogName='Application'; StartTime=(Get-Date).AddMinutes(-15)} -ErrorAction SilentlyContinue |
+    Where-Object { $_.ProviderName -match 'Application Error|\.NET Runtime|Java|SideBySide|Application Hang' } | Select-Object -First 5)
+  if ($events.Count -eq 0) { "    nothing from those providers" } else {
+    $events | ForEach-Object {
+      "    [$($_.TimeCreated)] $($_.ProviderName) id=$($_.Id)"
+      ($_.Message -split "`n" | Select-Object -First 12) | ForEach-Object { "      $_" }
+    }
+  }
+}
+
 # the application's own log, kept with the captures so the evidence travels with the result
 $logDir = Join-Path $data 'logs'
 $newest = @(Get-ChildItem $logDir -Filter '*.log' -ErrorAction SilentlyContinue | Sort-Object LastWriteTime -Descending | Select-Object -First 1)
