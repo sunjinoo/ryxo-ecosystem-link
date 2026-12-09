@@ -1,0 +1,103 @@
+name: windows-proof
+
+# Two questions about the published RYXO download, answered on exactly the bytes a buyer receives.
+#
+#   motw-watch   the first start of a copy that carries mark-of-the-web (what a browser download leaves behind)
+#                used to hang this job until its time limit, twice, leaving no picture and no cause. Now the launch
+#                runs in its own process while the job screenshots every 10 s and lists every window on the desktop,
+#                so a prompt that is up is visible with the text inside it. Then the mark is removed from the same
+#                bytes and the start is repeated, so the two runs differ in one thing only.
+#
+#   arabic-diag  a first start from a folder with Arabic characters fails: no window, no app log, a message box.
+#                This one reads back the exact command line the launcher ran (launcher.log), the text inside the
+#                box, the runtime on its own, the console launcher's own output, the same tokens handed to the
+#                runtime as Unicode, and the same tree at an ASCII path as the control.
+#
+# Neither job establishes anything about Windows 10 or 11 on a desktop with a GPU: this runner is Windows Server
+# with no GPU, so the app draws under software rendering.
+
+on:
+  push:
+    branches: ['windows-proof-*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  motw-watch:
+    name: First start of a marked copy, watched every 10 s
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download the published lite zip, check its hash, extract to a path with a space
+        shell: pwsh
+        timeout-minutes: 6
+        run: |
+          $ProgressPreference = 'SilentlyContinue'
+          $url = 'https://github.com/sunjinoo/ryxo-downloads/releases/download/v2.0.0/ryxo-2.0.0-lite.1-windows-x64.zip'
+          $zip = Join-Path $env:RUNNER_TEMP 'ryxo-lite.zip'
+          Invoke-WebRequest -Uri $url -OutFile $zip -MaximumRetryCount 3
+          $hash = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLower()
+          "bytes:  $((Get-Item $zip).Length)"
+          "sha256: $hash"
+          if ($hash -ne '2066062280521e59bca443ef0938d89a17b29eca24ccb0f25271fef9b78d2a78') { throw "hash mismatch: $hash" }
+          $root = Join-Path $env:RUNNER_TEMP 'New folder (lite)'
+          New-Item -ItemType Directory -Force -Path $root | Out-Null
+          Expand-Archive -Path $zip -DestinationPath $root -Force
+          "extracted $root: $(@(Get-ChildItem $root -Recurse -File).Count) files"
+      - name: Watch the first start of the marked copy
+        shell: pwsh
+        timeout-minutes: 15
+        run: |
+          $root = Join-Path $env:RUNNER_TEMP 'New folder (lite)'
+          ./ci/windows/motw-watch.ps1 -Root $root -OutDir (Join-Path $env:RUNNER_TEMP 'shots') -IntervalSeconds 10 -TotalSeconds 150 -ControlSeconds 90
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: motw-watch
+          path: ${{ runner.temp }}/shots
+          if-no-files-found: warn
+
+  arabic-diag:
+    name: Arabic path start, with the launcher record and the command line
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download the published lite zip, check its hash, extract to an Arabic path and an ASCII path
+        shell: pwsh
+        timeout-minutes: 8
+        run: |
+          $ProgressPreference = 'SilentlyContinue'
+          $url = 'https://github.com/sunjinoo/ryxo-downloads/releases/download/v2.0.0/ryxo-2.0.0-lite.1-windows-x64.zip'
+          $zip = Join-Path $env:RUNNER_TEMP 'ryxo-lite.zip'
+          Invoke-WebRequest -Uri $url -OutFile $zip -MaximumRetryCount 3
+          $hash = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLower()
+          "sha256: $hash"
+          if ($hash -ne '2066062280521e59bca443ef0938d89a17b29eca24ccb0f25271fef9b78d2a78') { throw "hash mismatch: $hash" }
+          $arabic = -join ([char[]]@(0x0645, 0x062C, 0x0644, 0x062F, 0x0020, 0x062C, 0x062F, 0x064A, 0x062F))
+          $root = Join-Path $env:RUNNER_TEMP "$arabic\pub-lite"
+          New-Item -ItemType Directory -Force -Path $root | Out-Null
+          Expand-Archive -Path $zip -DestinationPath $root -Force
+          $control = Join-Path $env:RUNNER_TEMP 'ascii-control'
+          New-Item -ItemType Directory -Force -Path $control | Out-Null
+          Expand-Archive -Path $zip -DestinationPath $control -Force
+          "arabic root:  [$root]"
+          "control root: [$control]"
+          "arabic: $(@(Get-ChildItem $root -Recurse -File).Count) files; control: $(@(Get-ChildItem $control -Recurse -File).Count) files"
+      - name: Diagnose the Arabic path start
+        shell: pwsh
+        timeout-minutes: 22
+        run: |
+          $arabic = -join ([char[]]@(0x0645, 0x062C, 0x0644, 0x062F, 0x0020, 0x062C, 0x062F, 0x064A, 0x062F))
+          $root = Join-Path $env:RUNNER_TEMP "$arabic\pub-lite"
+          $control = Join-Path $env:RUNNER_TEMP 'ascii-control'
+          ./ci/windows/diag-arabic.ps1 -Root $root -ControlRoot $control -OutDir (Join-Path $env:RUNNER_TEMP 'shots')
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: arabic-diag
+          path: ${{ runner.temp }}/shots
+          if-no-files-found: warn
