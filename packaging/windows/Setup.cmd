@@ -102,6 +102,9 @@ rem /from-copy is not a switch for people: it marks the working copy the uninsta
 rem mistake itself for the original and hand off again. It is parsed here so that the copy does not read it as an
 rem unknown switch and stop with the usage text.
 if /i "%A%"=="/from-copy" goto :arg_from_copy
+rem /launched is not a switch for people either: it marks the copy in %TEMP% that the installed Setup.cmd re-executes
+rem from, so that copy does the removal instead of re-executing itself. Parsed here so it is not read as unknown.
+if /i "%A%"=="/launched" goto :arg_launched
 if /i "%A%"=="lite" goto :arg_lite
 if /i "%A%"=="max" goto :arg_max
 if /i "%A%"=="infinity" goto :arg_infinity
@@ -142,6 +145,10 @@ shift
 goto :parse
 :arg_from_copy
 set "FROM_COPY=1"
+shift
+goto :parse
+:arg_launched
+set "LAUNCHED=1"
 shift
 goto :parse
 
@@ -550,6 +557,25 @@ set "BYE_RC=6"
 goto :bye
 
 
+:fail_reexec
+echo   %C_ERR%the uninstaller could not be copied to %TEMP%, so the removal cannot start.%C_OFF%
+echo   %C_DIM%tried       : [%REEXEC_COPY%]%C_OFF%
+echo   %C_DIM%Nothing was removed.%C_OFF%
+call :log "FAILED: could not copy this file to [%REEXEC_COPY%]"
+call :say_log
+set "BYE_RC=6"
+goto :bye
+
+:fail_reexec_loop
+echo   %C_ERR%the uninstaller is re-executing itself, and was stopped before it started another copy.%C_OFF%
+echo   %C_DIM%this file    : [%~f0]%C_OFF%
+echo   %C_DIM%re-exec copy : [%TEMP%\ryxo-uninstall-launcher.cmd]%C_OFF%
+echo   %C_DIM%Nothing was removed.%C_OFF%
+call :log "FAILED: the uninstaller re-executed itself from [%~f0]"
+call :say_log
+set "BYE_RC=6"
+goto :bye
+
 :fail_no_copy
 if exist "%UNINST_COPY%" del /q "%UNINST_COPY%" 2>nul
 echo   %C_ERR%step 0/4 failed: the uninstaller could not put a working copy in %APPDATA%\%APPNAME%%C_OFF%
@@ -709,6 +735,29 @@ exit /b 0
 rem ===========================================================================
 :uninstall
 echo.
+rem This file is the launcher, and when Add or remove programs runs it, it sits inside the folder the removal deletes.
+rem cmd reads a batch file a line at a time, so once that folder is gone cmd can no longer open its own script: the
+rem runner measured a removal that had worked coming back as exit code 1 with two "The system cannot find the path
+rem specified." lines, and those two lines were cmd failing to reopen itself, not the removal failing. So the launcher
+rem does not do the removal. It copies itself to %TEMP%, which this uninstall never removes, and re-executes from
+rem there; that copy does the work and returns its code. Nothing else in this file is read by the launcher after the
+rem handoff, which is why the handoff and the exit are on one line.
+rem
+rem /launched marks the copy, so it does the work instead of re-executing itself and there is no loop. REEXEC_GEN is
+rem the second net: the copy inherits it, and a second re-execution fails loudly instead of starting another copy.
+if defined LAUNCHED goto :uninstall_launched
+if defined REEXEC_GEN if %REEXEC_GEN% GEQ 1 goto :fail_reexec_loop
+set "REEXEC_COPY=%TEMP%\ryxo-uninstall-launcher.cmd"
+echo   %C_DIM%      re-exec     : copy /y "%~f0" "%REEXEC_COPY%"%C_OFF%
+call :log "      re-exec: copy /y [%~f0] [%REEXEC_COPY%]"
+copy /y "%~f0" "%REEXEC_COPY%"
+if not exist "%REEXEC_COPY%" goto :fail_reexec
+set "REEXEC_GEN=1"
+if defined QUIET goto :uninstall_reexec_quiet
+start /b /wait "" "%REEXEC_COPY%" /uninstall /launched & set "LAUNCH_RC=!ERRORLEVEL!" & echo   %C_DIM%      the removal exited [!LAUNCH_RC!]%C_OFF% & exit /b !LAUNCH_RC!
+:uninstall_reexec_quiet
+start /b /wait "" "%REEXEC_COPY%" /uninstall /quiet /launched & set "LAUNCH_RC=!ERRORLEVEL!" & echo   %C_DIM%      the removal exited [!LAUNCH_RC!]%C_OFF% & exit /b !LAUNCH_RC!
+:uninstall_launched
 rem A batch file cannot go on reading itself from a folder that is being deleted: cmd wants the next line, the folder
 rem is gone, and the run dies with "The batch file cannot be found" after doing all of the work. So /uninstall always
 rem hands off to a working copy first, and the copy does the removal. Unconditionally, and before anything is removed,
