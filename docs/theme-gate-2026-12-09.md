@@ -296,10 +296,15 @@ measured at 1280x1000.**
 | 289-300 | 0 | theme 292 at 11.37:1 (label.desktop-widget-caption) |
 
 Themes 259 and 290 both pass inside their blocks at this size (257-272 and
-289-300 respectively), which closes the two that were still open: 259's caption
-now draws a fitted ink instead of a fixed one, and 290's earlier 2.74:1 reading
-was the old 1000x1200 window rather than the theme - at the size the gate
-actually uses it measures 13.91:1 and the direct render agrees with it.
+289-300 respectively), which closes the two that were still open. 259's caption
+fallback ink is now fitted to 10:1 against the surface it sits on instead of a
+fixed value. 290's earlier 2.74:1 was the shared-state-directory defect described
+under "The root cause behind 146, and why 290 disagreed with itself" above, not
+the theme: measured again after that fix, on its own, it reads 14.74:1 on
+label.desktop-widget-caption. The 13.91:1 in that earlier section and the
+14.74:1 here are two separate runs of the same theme at the same size, which is
+the point - the number moves a little between runs, and neither is near the
+floor.
 
 This supersedes every earlier theme number in this document. The gate's verdict
 for the release is: 300 themes, 0 failures, 1280x1000, fresh home per theme,
