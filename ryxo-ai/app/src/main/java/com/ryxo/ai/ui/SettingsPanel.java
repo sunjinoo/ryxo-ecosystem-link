@@ -123,7 +123,7 @@ public final class SettingsPanel {
         // The ecosystem entry is written again when this view is opened, and the peers that open under the same
         // code are listed. With no code nothing is written and nothing is listed, which is the default state.
         if (App.editions != null && App.editions.active().has("ecosystem-link")) {
-            com.ryxo.ai.link.EcosystemLink.write(com.ryxo.ai.link.EcosystemLink.SELF, App.editions.activeId());
+            com.ryxo.ai.link.EcosystemLink.syncPair(App.editions.activeId());
             children.add(section(I18n.t("settings.ecosystem")));
             // One sentence per app, in the state it is actually in: linked, no file, a different code, an older format.
             // "no file" and "a different code" are different things to a person, and neither means "wrong edition".

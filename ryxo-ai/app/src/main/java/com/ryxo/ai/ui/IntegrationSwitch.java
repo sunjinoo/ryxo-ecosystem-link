@@ -62,7 +62,7 @@ public final class IntegrationSwitch {
             settings.set("integration.allowDesktop", true);
         }
         try {
-            com.ryxo.ai.link.EcosystemLink.write(com.ryxo.ai.link.EcosystemLink.SELF,
+            com.ryxo.ai.link.EcosystemLink.syncPair(
                     activeEdition == null || activeEdition.isEmpty() ? "infinity" : activeEdition);
         } catch (RuntimeException ignored) {
             // A link that cannot be written must not change the pairing answer.

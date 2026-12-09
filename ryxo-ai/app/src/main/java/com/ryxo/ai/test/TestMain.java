@@ -1526,6 +1526,33 @@ public final class TestMain {
         com.ryxo.ai.link.EcosystemLink.dataHomeOverride = noHome.toString();
         java.nio.file.Path noEntry = com.ryxo.ai.link.EcosystemLink.ownFile();
         com.ryxo.ai.ui.IntegrationSwitch.linkState(linkSettings, "unverified", "infinity", "infinity");
+        // The pair record both apps share: written when a peer opens, kept while it does, dropped when none does.
+        java.nio.file.Path pairHome = java.nio.file.Files.createTempDirectory("pair-home");
+        com.ryxo.ai.link.EcosystemLink.dataHomeOverride = pairHome.toString();
+        com.ryxo.ai.link.EcosystemLink.Pair noPeer = com.ryxo.ai.link.EcosystemLink.syncPair("infinity");
+        check("with no peer open there is no pair record and nothing is linked",
+                !noPeer.valid && !java.nio.file.Files.exists(com.ryxo.ai.link.EcosystemLink.pairFile()), noPeer.problem);
+        com.ryxo.ai.link.EcosystemLink.writeForTest(
+                com.ryxo.ai.link.EcosystemLink.peerFile("desktop"), "desktop", "infinity");
+        com.ryxo.ai.link.EcosystemLink.Pair first = com.ryxo.ai.link.EcosystemLink.syncPair("infinity");
+        check("a peer that opens gives a pair record with a 32-character id, both apps and a time",
+                first.valid && first.id.length() == 32 && first.id.matches("[0-9a-f]{32}")
+                        && first.apps.contains("ai:infinity") && first.apps.contains("desktop:infinity")
+                        && !first.linkedAt.isEmpty(),
+                first.problem + " " + first.id + " " + first.apps + " " + first.linkedAt);
+        String pairLine = java.nio.file.Files.readString(com.ryxo.ai.link.EcosystemLink.pairFile());
+        check("the pair record is one line in the same envelope, app and edition both pair",
+                pairLine.endsWith("\n") && pairLine.indexOf('\n') == pairLine.length() - 1
+                        && pairLine.contains("\"app\":\"pair\"") && pairLine.contains("\"edition\":\"pair\"")
+                        && pairLine.contains("\"alg\":\"AES-256-GCM\""), "");
+        com.ryxo.ai.link.EcosystemLink.Pair second = com.ryxo.ai.link.EcosystemLink.syncPair("infinity");
+        check("a second sync keeps the record it already has, so the id stays the same",
+                second.valid && second.id.equals(first.id), first.id + " then " + second.id);
+        java.nio.file.Files.deleteIfExists(com.ryxo.ai.link.EcosystemLink.peerFile("desktop"));
+        com.ryxo.ai.link.EcosystemLink.Pair gone = com.ryxo.ai.link.EcosystemLink.syncPair("infinity");
+        check("when no peer opens any more the record is deleted and the answer is not linked",
+                !gone.valid && !java.nio.file.Files.exists(com.ryxo.ai.link.EcosystemLink.pairFile()), gone.problem);
+        com.ryxo.ai.link.EcosystemLink.dataHomeOverride = linkHome.toString();
         check("a pairing that does not verify leaves linked false and writes no entry",
                 !linkSettings.getBool("linking.linked", true) && !java.nio.file.Files.exists(noEntry),
                 noEntry.toString());
