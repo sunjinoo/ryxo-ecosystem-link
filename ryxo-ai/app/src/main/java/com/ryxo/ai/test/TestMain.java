@@ -1248,6 +1248,9 @@ public final class TestMain {
                 w.flush();
                 java.io.BufferedReader r = new java.io.BufferedReader(
                         new java.io.InputStreamReader(s.getInputStream(), java.nio.charset.StandardCharsets.UTF_8));
+                check("the listener is bound to loopback and nothing else",
+                        s.getLocalAddress().isLoopbackAddress() || s.getInetAddress().isLoopbackAddress(),
+                        String.valueOf(s.getLocalAddress()));
                 String answer = r.readLine();
                 check("the bridge answers over loopback with a full session",
                         answer != null && answer.contains("\"state\":\"full\""), String.valueOf(answer));

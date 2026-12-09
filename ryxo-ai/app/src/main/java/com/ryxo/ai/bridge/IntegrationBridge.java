@@ -75,7 +75,9 @@ public final class IntegrationBridge implements AutoCloseable {
     private static IntegrationBridge startWith(Path auditDir, String aiEdition, boolean bridge, boolean control,
                                                boolean voice, java.util.List<String> pinnedKeys) throws IOException {
         ServerSocket socket = new ServerSocket();
-        socket.bind(new InetSocketAddress(InetAddress.getLoopbackAddress(), PORT));
+        // Bind to the IPv4 loopback address by name, not to whatever getLoopbackAddress() resolves to on this
+        // machine, so the listening address is unambiguous in any tool that inspects it: 127.0.0.1, and nothing else.
+        socket.bind(new InetSocketAddress(InetAddress.getByName("127.0.0.1"), PORT));
         socket.setSoTimeout(500);
         Files.createDirectories(auditDir);
         IntegrationBridge b = new IntegrationBridge(socket, auditDir.resolve("integration.log"), aiEdition,
