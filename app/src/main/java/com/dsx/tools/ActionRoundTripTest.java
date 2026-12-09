@@ -42,12 +42,12 @@ public final class ActionRoundTripTest {
                     + " ai=" + s.answer.edition + " control=" + s.answer.control);
             check("the AI answered the pair and granted a session", s.usable());
 
-            AiLink.Answer unconfirmed = s.control(AiAction.MEDIA_NEXT, "this-player", false);
+            AiLink.Answer unconfirmed = s.control(AiAction.MEDIA_NEXT, "this-player", false, "typed");
             System.out.println("action confirm=false -> ok=" + unconfirmed.ok + " result=" + unconfirmed.result);
             check("an action without the person's confirmation does not run",
                     !unconfirmed.ok && "needs-confirmation".equals(unconfirmed.result));
 
-            AiLink.Answer confirmed = s.control(AiAction.MEDIA_NEXT, "this-player", true);
+            AiLink.Answer confirmed = s.control(AiAction.MEDIA_NEXT, "this-player", true, "typed");
             System.out.println("action confirm=true  -> ok=" + confirmed.ok + " result=" + confirmed.result);
             check("the same action with the confirmation is allowed", confirmed.ok && "allowed".equals(confirmed.result));
 
@@ -66,12 +66,12 @@ public final class ActionRoundTripTest {
             // The AI grants control as a session, not per action id, so it may answer "allowed" for anything. The gate
             // that matters is on this side: an id this desktop does not publish never reaches a program.
             // The three refusals the AI side can send are distinct outcomes here, never one generic failure.
-            AiLink.Answer bogus = s.control("no-such-action", "this-player", true);
+            AiLink.Answer bogus = s.control("no-such-action", "this-player", true, "typed");
             System.out.println("unknown id -> ok=" + bogus.ok + " result=" + bogus.result + " says=" + bogus.sentence());
             check("an id the AI does not publish is reported as its own refusal",
                     !bogus.ok && ("unknown-action".equals(bogus.result) || "unknown-kind".equals(bogus.result)));
 
-            AiLink.Answer noTarget = s.control(AiAction.MEDIA_NEXT, "", true);
+            AiLink.Answer noTarget = s.control(AiAction.MEDIA_NEXT, "", true, "typed");
             System.out.println("no target -> ok=" + noTarget.ok + " result=" + noTarget.result + " says=" + noTarget.sentence());
             check("an action with no target is either refused as its own code or still needs the desktop's own check",
                     !noTarget.ok ? "target-not-published".equals(noTarget.result) || "unknown-action".equals(noTarget.result)
@@ -83,7 +83,7 @@ public final class ActionRoundTripTest {
                     AiAction.requiresConfirmation(AiAction.Source.TYPED));
             check("a spoken command does not ask", !AiAction.requiresConfirmation(AiAction.Source.VOICE));
 
-            AiLink.Answer spoken = s.control(AiAction.MEDIA_NEXT, "this-player", true);
+            AiLink.Answer spoken = s.control(AiAction.MEDIA_NEXT, "this-player", true, "typed");
             AiAction.Result spokenRun = spoken.ok ? AiAction.run(AiAction.MEDIA_NEXT, "this-player")
                     : new AiAction.Result(false, "refused");
             java.nio.file.Path voiceAudit = java.nio.file.Files.createTempDirectory("voice-audit")
@@ -98,7 +98,7 @@ public final class ActionRoundTripTest {
             check("a spoken action with a target this desktop did not publish is refused",
                     !AiAction.run(AiAction.MEDIA_NEXT, "/bin/sh").ok);
 
-            AiLink.Answer unknown = s.control("open-file", "/etc/passwd", true);
+            AiLink.Answer unknown = s.control("open-file", "/etc/passwd", true, "typed");
             System.out.println("AI answered an unpublished id with: ok=" + unknown.ok + " result=" + unknown.result);
             check("the desktop refuses an action id it does not publish, whatever the AI answered",
                     !AiAction.run("open-file", "/etc/passwd").ok);

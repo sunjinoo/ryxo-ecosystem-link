@@ -8,8 +8,14 @@ python3 /downloads/desktop-studio-x/tools/fake-mpris.py > $AIHOME/mpris.log 2>&1
 sleep 1
 Xvfb :88 -screen 0 1400x900x24 >/dev/null 2>&1 & XP=$!
 sleep 2
-cd /downloads/ai-run3/ryxo-ai-infinity || exit 1
-RYXO_AI_HOME=$AIHOME DISPLAY=:88 ./ryxo-ai > $AIHOME/app.log 2>&1 & AP=$!
+if [ -n "${BRIDGE_DIR:-}" ]; then
+  # The AI's headless bridge package: the same server, no window.
+  cd "$BRIDGE_DIR" || exit 1
+  ./start-bridge.sh --data "$AIHOME" --seconds 120 > $AIHOME/app.log 2>&1 & AP=$!
+else
+  cd /downloads/ai-run3/ryxo-ai-infinity || exit 1
+  RYXO_AI_HOME=$AIHOME DISPLAY=:88 ./ryxo-ai > $AIHOME/app.log 2>&1 & AP=$!
+fi
 ok=0
 for i in $(seq 1 60); do ss -ltn 2>/dev/null | grep -q 47211 && { ok=1; break; }; sleep 0.5; done
 echo "ai listening=$ok"

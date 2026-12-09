@@ -192,14 +192,62 @@ public final class AiLink {
         return a;
     }
 
+    /**
+     * The fingerprint this desktop presents on every line: the SHA-256 of the publicKey bytes in its signed record,
+     * which is the same value BuildRecord computes and the same form the AI pins.
+     */
+    public static String fingerprintOf(String recordJson) {
+        if (recordJson == null || recordJson.isBlank()) return "";
+        try {
+            java.util.Map<String, Object> m = Json.parseObject(recordJson);
+            String key = Json.str(m, "publicKey", "");
+            if (key.isBlank()) return "";
+            // The record's publicKey is the certificate DER; the fingerprint is over the key bytes inside it, which is
+            // the SubjectPublicKeyInfo form the AI pins alongside the certificate form.
+            byte[] certDer = java.util.Base64.getDecoder().decode(key);
+            java.security.cert.X509Certificate cert = (java.security.cert.X509Certificate)
+                    java.security.cert.CertificateFactory.getInstance("X.509")
+                            .generateCertificate(new java.io.ByteArrayInputStream(certDer));
+            // The AI pins both forms. The default sent is the key-bytes form (SubjectPublicKeyInfo); the certificate
+            // form is available with -Ddsx.fingerprintForm=der for a build pinned only that way.
+            byte[] material = "der".equalsIgnoreCase(System.getProperty("dsx.fingerprintForm", "spki"))
+                    ? certDer : cert.getPublicKey().getEncoded();
+            java.security.MessageDigest md = java.security.MessageDigest.getInstance("SHA-256");
+            StringBuilder b = new StringBuilder();
+            for (byte x : md.digest(material)) b.append(String.format("%02x", x));
+            return b.toString();
+        } catch (Exception e) {
+            return "";
+        }
+    }
+
+    /** A short id for one message, so a reply can be matched to the request it answers. */
+    public static String nonce() {
+        return String.format("%08x%04x", System.nanoTime() & 0xffffffffL,
+                java.util.concurrent.ThreadLocalRandom.current().nextInt(0x10000));
+    }
+
     /** The action line: an id from the closed set this desktop publishes, a target it resolved, and the person's yes. */
-    public static String actionRequest(String actionId, String target, boolean confirm) {
-        StringBuilder b = new StringBuilder(120);
+    /** The three fields every line after pairing must carry, or the AI refuses that line by name. */
+    public static String commonFields(String edition, String fingerprint) {
+        StringBuilder b = new StringBuilder(80);
+        b.append(",\"edition\":").append(quote(edition == null ? "" : edition));
+        b.append(",\"fingerprint\":").append(quote(fingerprint == null ? "" : fingerprint));
+        return b.toString();
+    }
+
+    public static String actionRequest(String actionId, String target, boolean confirm, String source, String messageId,
+                                       String edition, String fingerprint) {
+        StringBuilder b = new StringBuilder(160);
         b.append("{\"v\":1");
         b.append(",\"kind\":\"control\"");
-        b.append(",\"id\":").append(quote(actionId == null ? "" : actionId));
+        // "id" is the message id the AI echoes; the action itself travels in "action", which is the field the AI reads.
+        b.append(",\"id\":").append(quote(messageId == null || messageId.isBlank() ? nonce() : messageId));
+        b.append(",\"action\":").append(quote(actionId == null ? "" : actionId));
         b.append(",\"target\":").append(quote(target == null ? "" : target));
+        b.append(",\"source\":").append(quote(source == null || source.isBlank() ? "typed" : source));
         b.append(",\"confirm\":").append(confirm);
+        b.append(commonFields(edition, fingerprint));
         b.append('}');
         return b.toString();
     }
@@ -213,8 +261,14 @@ public final class AiLink {
         private final java.io.Writer out;
         private final BufferedReader in;
         public final Answer answer;
+        /** The edition and key-bytes fingerprint this session presents on every line after the pair. */
+        private final String edition;
+        private final String fingerprint;
 
-        private Session(Socket socket, java.io.Writer out, BufferedReader in, Answer answer) {
+        private Session(Socket socket, java.io.Writer out, BufferedReader in, Answer answer,
+                        String edition, String fingerprint) {
+            this.edition = edition;
+            this.fingerprint = fingerprint;
             this.socket = socket;
             this.out = out;
             this.in = in;
@@ -242,7 +296,8 @@ public final class AiLink {
                 out.flush();
                 String first = in.readLine();
                 if (first == null) throw new IOException("the AI app closed the connection without answering");
-                return new Session(socket, out, in, parse(first));
+                String fp = fingerprintOf(recordJson);
+                return new Session(socket, out, in, parse(first), edition, fp);
             } catch (IOException e) {
                 try { socket.close(); } catch (IOException ignored) { }
                 throw e;
@@ -255,8 +310,8 @@ public final class AiLink {
         }
 
         /** One action line, one answer line, on this same session. */
-        public Answer control(String actionId, String target, boolean confirm) throws IOException {
-            String line = actionRequest(actionId, target, confirm);
+        public Answer control(String actionId, String target, boolean confirm, String source) throws IOException {
+            String line = actionRequest(actionId, target, confirm, source, nonce(), edition, fingerprint);
             if (line.getBytes(StandardCharsets.UTF_8).length > MAX_LINE) {
                 throw new IOException("the action is longer than the " + MAX_LINE + " byte line the contract allows");
             }
@@ -265,6 +320,50 @@ public final class AiLink {
             String reply = in.readLine();
             if (reply == null) throw new IOException("the AI app closed the connection without answering the action");
             return parse(reply);
+        }
+
+        /** One question, one answer. A reply whose id is not the one sent is refused rather than shown. */
+        public java.util.Map<String, Object> ask(String text) throws IOException {
+            String id = "ask-" + nonce();
+            String line = "{\"v\":1,\"kind\":\"ask\",\"id\":" + quote(id) + ",\"text\":" + quote(text == null ? "" : text)
+                    + commonFields(edition, fingerprint) + "}";
+            return matched(id, exchange(line));
+        }
+
+        /** One thing to read out, one reply carrying audio or the AI's own reason. */
+        public java.util.Map<String, Object> speak(String text) throws IOException {
+            String id = "speak-" + nonce();
+            String line = "{\"v\":1,\"kind\":\"speak\",\"id\":" + quote(id) + ",\"text\":" + quote(text == null ? "" : text)
+                    + commonFields(edition, fingerprint) + "}";
+            return matched(id, exchange(line));
+        }
+
+        /** A reply is only accepted when it echoes the id that was sent; anything else is refused with why=id_mismatch. */
+        private java.util.Map<String, Object> matched(String sentId, String reply) {
+            java.util.Map<String, Object> m;
+            try {
+                m = Json.parseObjectStrict(reply);
+            } catch (RuntimeException e) {
+                return java.util.Map.of("ok", false, "kind", "unreadable", "id", "", "reason", "the reply was not a JSON object");
+            }
+            String gotId = Json.str(m, "id", "");
+            if (!sentId.equals(gotId)) {
+                return java.util.Map.of("ok", false, "kind", "id_mismatch", "id", gotId,
+                        "reason", "the reply carried id " + gotId + " and the request was " + sentId);
+            }
+            return m;
+        }
+
+        /** One line out and one line back, for the message kinds that are not actions: ask and speak. */
+        public String exchange(String line) throws IOException {
+            if (line.getBytes(StandardCharsets.UTF_8).length > MAX_LINE) {
+                throw new IOException("the request is longer than the " + MAX_LINE + " byte line the contract allows");
+            }
+            out.write(line + "\n");
+            out.flush();
+            String reply = in.readLine();
+            if (reply == null) throw new IOException("the AI app closed the connection without answering");
+            return reply;
         }
 
         @Override

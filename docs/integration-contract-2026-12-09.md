@@ -346,3 +346,50 @@ for the record. A linked pair is still `assisted` unless the pair is Infinity wi
 against a pinned key, exactly as rule 6 says. The shared directory is what makes the link durable and legible; the pin
 is what makes it safe.
 
+## 15. The session after the pair: ask, speak, and the desktop's listener
+
+Everything here runs on the one socket the pair opened, one line each way, and only after a pair has been granted.
+
+**Every line after the pair carries the pairing's own fields.** A line may carry `v`, `edition` and `fingerprint`;
+when it does, they must be the values that paired, and a mismatch is refused by name (`version-mismatch`,
+`edition-mismatch`, `fingerprint-mismatch`) with the incoming value written to the AI's audit line. A line carrying
+none of the three is decided on its action alone, so a client that sends only an action still works. This desktop
+sends all three on every line.
+
+**The fingerprint, and the form it is computed over.** The desktop key has two hashes and they are different strings:
+
+| form | computed over | value |
+|---|---|---|
+| key bytes (SubjectPublicKeyInfo) | `openssl pkey -pubin -outform DER` of the key in the record's certificate | `e832d23316b03536d0b6bd69b6a95b57ad31edb2d1713435d6e814750bc83f3c` |
+| whole certificate (DER) | the record's `publicKey` bytes, base64-decoded | `f8491a6971740b0b42aae3a9ec76357ed8dc7b6e80b45db3f9876d88da2aaaf5` |
+
+The AI pins both and accepts either, writing `fingerprint-form=spki` or `fingerprint-form=der-cert` into its audit
+line. **This desktop sends the key-bytes form** (`e832d233...`); a build pinned only the certificate form can send the
+other with `-Ddsx.fingerprintForm=der`. Measured against the live bridge on 2026-12-09: the key-bytes form is accepted
+and logged as `fingerprint-form=spki`.
+
+**ask, desktop to AI.** `{"v":1,"kind":"ask","id":"<string id>","text":"<question>","edition":...,"fingerprint":...}`
+answered with `{"v":1,"ok":true,"kind":"answer","id":"<the same id>","text":"<answer>"}` or
+`{"v":1,"ok":false,"kind":"answer_error","id":"<the same id>","reason":"<why>"}`. One ask in flight per session. A reply
+whose `id` is not the one sent is refused and logged `why=id_mismatch`, and nothing is rendered as an answer unless the
+matching reply arrived. A timeout is a failure shown in words, never a blank and never a spinner that ends nowhere.
+
+**speak, desktop to AI.** `{"v":1,"kind":"speak","id":"<string id>","text":"<text>"}` answered with
+`{"v":1,"ok":true,"kind":"spoken","id":"<the same id>","mime":"audio/wav","audio_b64":"<base64>"}` or
+`{"v":1,"ok":false,"kind":"speak_error","id":"<the same id>","reason":"<why>"}`. A machine with no model or no system
+voice answers the error form with a readable reason; that is the correct answer and the page shows it as one.
+
+**The desktop's listener, AI to desktop.** The desktop binds `127.0.0.1` only, on an ephemeral port, and publishes it
+in the pair line as `listen_port`. Nothing binds before a pair exists, and the port closes when the session ends or the
+app exits. The AI connects once per command, sends its own pair line
+`{"kind":"pair","product":"RYXO AI","edition":...,"session":<its session id>,"fingerprint":<sha256 of the jar it runs>}`,
+then one control line with its own id, then reads the reply. There is one attempt and no retry. The desktop validates
+every inbound call exactly as it validates outbound: a live session, the id in the published set, a target it
+published, edition Infinity, the record verified, and the fingerprint matching a pinned form. A refusal is
+`{"kind":"control_result","id":"<id>","ok":false,"reason":"<why>"}` with `why=` in the audit line; success is
+`{"kind":"control_result","id":"<id>","ok":true,"detail":"<what actually ran>"}`. With no `listen_port` published the AI
+answers `desktop-not-listening` rather than guessing.
+
+**Which commands reach the desktop.** A command typed or spoken in the AI window runs on the AI's own machine by
+default and reaches this listener only when the person explicitly picks the desktop as the target. Silence from the
+listener therefore proves nothing about the listener.

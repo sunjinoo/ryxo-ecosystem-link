@@ -207,14 +207,14 @@ public final class IntegrationView implements View {
                             + AiAction.buildTag() + " why=" + refusal.replace('\n', ' '));
                     message = T.t(refusal);
                 } else {
-                    AiLink.Answer first = s.control(id, targetFor(id), false);
+                    AiLink.Answer first = s.control(id, targetFor(id), false, "typed");
                     if ("needs-confirmation".equals(first.result) && AiAction.requiresConfirmation(AiAction.Source.TYPED)) {
                         boolean yes = confirmOnScreen(id);
                         if (!yes) {
                             AiAction.audit(audit, "action id=" + id + " target=" + targetFor(id) + " result=declined-by-person build=" + AiAction.buildTag());
                             message = T.t("You did not confirm, so nothing ran.");
                         } else {
-                            AiLink.Answer allowed = s.control(id, targetFor(id), true);
+                            AiLink.Answer allowed = s.control(id, targetFor(id), true, "typed");
                             message = finishAction(id, allowed, audit);
                         }
                     } else {
