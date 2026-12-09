@@ -68,6 +68,19 @@ public final class ThemeVaultTest {
         check("one left after delete", ThemeVault.all().size() == 1);
         check("unknown id loads as null", ThemeVault.load("never-saved") == null);
 
+        // Part 6.5: a composed theme must keep its provenance through the encrypted store, not arrive flat.
+        Theme composed = new Theme();
+        composed.id = "composed-one";
+        composed.name = "Composed";
+        composed.scope = "composite";
+        composed.baseId = "stealth-black";
+        composed.target = "colours@aurora, type@ember";
+        ThemeVault.save(composed);
+        Theme loadedComposed = ThemeVault.load("composed-one");
+        check("composed scope survives", loadedComposed != null && "composite".equals(loadedComposed.scope));
+        check("composed base survives", loadedComposed != null && "stealth-black".equals(loadedComposed.baseId));
+        check("composed parts survive", loadedComposed != null && "colours@aurora, type@ember".equals(loadedComposed.target));
+
         Path exported = home.resolve("exported.json");
         ThemeVault.export(back, exported);
         String exportedText = Files.readString(exported);

@@ -43,6 +43,10 @@ public final class ThemeStudioView implements View {
     /** The theme being built. Every control writes into this and then applies it. */
     private Theme draft = new Theme();
 
+    /** What this theme started from: "scratch", or the id of the theme it was copied from. Part 6.5 provenance. */
+    private String originId = "scratch";
+    private String originName = "scratch";
+
     public ThemeStudioView(AppContext ctx, Shell shell) {
         this.ctx = ctx;
         this.shell = shell;
@@ -73,6 +77,8 @@ public final class ThemeStudioView implements View {
         Card c = new Card(T.t("START")).withAccentBar();
         Button blank = new Button(T.t("New theme from nothing"));
         blank.setOnAction(e -> {
+            originId = "scratch";
+            originName = T.t("nothing");
             Theme t = new Theme();
             t.id = "studio-" + (System.currentTimeMillis() % 1000000);
             t.name = T.t("Untitled theme");
@@ -81,6 +87,8 @@ public final class ThemeStudioView implements View {
         });
         Button fromCurrent = new Button(T.t("Start from the active theme"));
         fromCurrent.setOnAction(e -> {
+            originId = ctx.themeEngine.current().id;
+            originName = ctx.themeEngine.current().name;
             Theme t = ctx.themeEngine.current().copy();
             t.id = "studio-" + (System.currentTimeMillis() % 1000000);
             t.name = t.name + " " + T.t("edit");
@@ -94,6 +102,8 @@ public final class ThemeStudioView implements View {
         library.setOnAction(e -> {
             Theme picked = library.getValue();
             if (picked == null) return;
+            originId = picked.id;
+            originName = picked.name;
             Theme t = picked.copy();
             t.id = "studio-" + (System.currentTimeMillis() % 1000000);
             t.name = picked.name + " " + T.t("edit");
@@ -226,11 +236,39 @@ public final class ThemeStudioView implements View {
             });
             row.getChildren().add(b);
         }
-        c.setBody(new VBox(8, source, row, note));
+        Label composition = new Label();
+        composition.getStyleClass().add("mono-small");
+        composition.setWrapText(true);
+        composition.setText(T.t("Composition recorded on this theme: ") + describeComposition());
+        c.setBody(new VBox(8, source, row, note, composition));
         return c;
     }
 
+    /** What the theme records about where it came from and what was taken from where. */
+    private String describeComposition() {
+        String base = (draft.baseId == null || draft.baseId.isBlank()) ? T.t("nothing") : draft.baseId;
+        String taken = (draft.target == null || draft.target.isBlank() || "everything".equals(draft.target))
+                ? T.t("no parts taken") : draft.target;
+        return T.t("scope") + " " + draft.scope + ", " + T.t("base") + " " + base + ", " + T.t("parts") + " " + taken;
+    }
+
     private void takePart(String part, Theme from) {
+        // The composition is recorded on the theme, not just copied into it: the base it was built on and which theme
+        // each taken part came from. Without this the saved theme would be a flat set of values with no history.
+        draft.scope = "composite";
+        if (draft.baseId == null || draft.baseId.isBlank() || "stealth-black".equals(draft.baseId)) {
+            draft.baseId = originId;
+        }
+        String entry = part + "@" + from.id;
+        String existing = draft.target == null || draft.target.isBlank() || "everything".equals(draft.target)
+                ? "" : draft.target;
+        java.util.List<String> parts = new java.util.ArrayList<>();
+        for (String e : existing.split(",")) {
+            String trimmed = e.trim();
+            if (!trimmed.isEmpty() && !trimmed.startsWith(part + "@")) parts.add(trimmed);
+        }
+        parts.add(entry);
+        draft.target = String.join(", ", parts);
         switch (part) {
             case "colours" -> {
                 draft.bg = from.bg; draft.bgAlt = from.bgAlt; draft.surface = from.surface;
