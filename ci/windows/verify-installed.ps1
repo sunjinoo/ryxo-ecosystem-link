@@ -10,6 +10,8 @@ param(
 )
 
 $ErrorActionPreference = 'Continue'
+# this runner has no GPU: anything started from here draws with software rendering
+$env:JAVA_TOOL_OPTIONS = '-Dprism.order=sw'
 Add-Type -AssemblyName System.Windows.Forms
 Add-Type -AssemblyName System.Drawing
 Add-Type -AssemblyName UIAutomationClient
@@ -131,6 +133,36 @@ if ($window) {
   else { Add-Check 'window title names this edition and version 1.0.0' 'FAIL' "title is '$($window.Current.Name)', expected '$expect'" }
 } else {
   Add-Check 'application window' 'FAIL' 'no window whose title starts with Ryxo appeared in 150s'
+  Write-Host '--- why: starting the console launcher and keeping what it prints'
+  $bat = Join-Path $app 'bin\ryxo.bat'
+  $console = Join-Path $OutDir "$Edition-console.txt"
+  if (Test-Path $bat) {
+    Start-Process -FilePath 'cmd.exe' -ArgumentList "/c `"$bat`" > `"$console`" 2>&1" | Out-Null
+    $second = (Get-Date).AddSeconds(90)
+    while ((Get-Date) -lt $second) {
+      $window = Get-AppWindow
+      if ($window) { break }
+      Start-Sleep -Seconds 2
+    }
+    if (Test-Path $console) {
+      Write-Host "--- console output ($console)"
+      Get-Content $console -Tail 60 | ForEach-Object { Write-Host "    $_" }
+    }
+  } else {
+    Write-Host "    no console launcher at $bat"
+  }
+  if ($window) { Add-Check 'application window on a second start' 'PASS' "'$($window.Current.Name)'" }
+}
+
+# the application's own log, kept with the captures so the evidence travels with the result
+$logDir = Join-Path $data 'logs'
+$newest = @(Get-ChildItem $logDir -Filter '*.log' -ErrorAction SilentlyContinue | Sort-Object LastWriteTime -Descending | Select-Object -First 1)
+if ($newest.Count -gt 0) {
+  Write-Host "--- newest log: $($newest[0].FullName)"
+  Get-Content $newest[0].FullName -Tail 80 | ForEach-Object { Write-Host "    $_" }
+  Copy-Item $newest[0].FullName (Join-Path $OutDir "$Edition-ryxo.log") -Force
+} else {
+  Write-Host "--- no application log in $logDir"
 }
 
 # --- 5. configuration created ----------------------------------------------------------------------------------

@@ -142,10 +142,18 @@ while ((Get-Date) -lt $overall) {
         if ($t.Current.Name) { $heading = $t.Current.Name; break }
       }
     } catch { }
-    $label = ($heading -replace '[^A-Za-z0-9]+', '-').Trim('-')
-    if (-not $label) { $label = 'page' }
-    if ($label.Length -gt 40) { $label = $label.Substring(0, 40) }
     $names = @($buttons | ForEach-Object { $_.Current.Name })
+    $label = ($heading -replace '[^A-Za-z0-9]+', '-').Trim('-')
+    if (-not $label) {
+      # the wizard's heading is not exposed as text on this build, so the page is named by what it offers
+      if ($names -contains 'Install') { $label = 'ready-to-install' }
+      elseif ($names.Count -eq 1 -and $names[0] -match 'Finish') { $label = 'finish' }
+      elseif ($names.Count -eq 1 -and $names[0] -match 'Cancel') { $label = 'installing' }
+      elseif ($names -contains 'Browse...') { $label = 'destination' }
+      elseif ($names -contains 'Next' -and $names -notcontains 'Back') { $label = 'welcome' }
+      else { $label = 'page' }
+    }
+    if ($label.Length -gt 40) { $label = $label.Substring(0, 40) }
     Write-Host ("page: '{0}' heading '{1}' buttons: {2}" -f $window.Current.Name, $heading, ($names -join ' | '))
     [void]$script:pages.Add(("{0} [{1}]" -f $heading, ($names -join ' | ')))
     Save-Capture $label $window | Out-Null
