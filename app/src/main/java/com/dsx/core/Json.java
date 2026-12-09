@@ -145,7 +145,7 @@ public final class Json {
         b.append(quote(o.toString()));
     }
 
-    private static String quote(String v) {
+    public static String quote(String v) {
         StringBuilder b = new StringBuilder("\"");
         for (int k = 0; k < v.length(); k++) {
             char c = v.charAt(k);
