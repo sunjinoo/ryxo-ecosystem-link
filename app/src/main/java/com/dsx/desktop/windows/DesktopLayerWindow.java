@@ -39,7 +39,8 @@ public final class DesktopLayerWindow {
             if (java.nio.file.Files.exists(pidFile)) {
                 String previous = java.nio.file.Files.readString(pidFile).trim();
                 long pid = Long.parseLong(previous);
-                if (ProcessHandle.of(pid).map(ProcessHandle::isAlive).orElse(false)) {
+                boolean alive = ProcessHandle.of(pid).map(ProcessHandle::isAlive).orElse(false);
+                if (alive && pid != ProcessHandle.current().pid()) {
                     Log.warn("desktop layer already running as process " + pid + "; not starting a second one");
                     return null;
                 }
@@ -58,6 +59,23 @@ public final class DesktopLayerWindow {
         stage.setScene(scene);
         stage.setX(bounds.getMinX());
         stage.setY(bounds.getMinY());
+
+        // Displays change: a monitor plugged in or removed, a resolution or scale change, all move the visual bounds.
+        // The layer follows instead of keeping the size it opened with, which would leave part of the desktop bare.
+        javafx.collections.ListChangeListener<javafx.stage.Screen> screens = c -> {
+            javafx.geometry.Rectangle2D b = Screen.getPrimary().getVisualBounds();
+            if (b.getWidth() != stage.getWidth() || b.getHeight() != stage.getHeight()
+                    || b.getMinX() != stage.getX() || b.getMinY() != stage.getY()) {
+                stage.setX(b.getMinX());
+                stage.setY(b.getMinY());
+                stage.setWidth(b.getWidth());
+                stage.setHeight(b.getHeight());
+                Log.info("desktop layer: display changed, resized to " + (int) b.getWidth() + "x" + (int) b.getHeight()
+                        + " at " + (int) b.getMinX() + "," + (int) b.getMinY());
+            }
+        };
+        Screen.getScreens().addListener(screens);
+        stage.addEventHandler(javafx.stage.WindowEvent.WINDOW_HIDDEN, ev -> Screen.getScreens().removeListener(screens));
         stage.show();
         String shot = System.getProperty("dsx.captureLayer", "");
         if (!shot.isBlank()) {
@@ -110,7 +128,7 @@ public final class DesktopLayerWindow {
                         }));
                 watch.setCycleCount(javafx.animation.Animation.INDEFINITE);
                 watch.play();
-                stage.setOnHidden(ev -> watch.stop());
+                stage.addEventHandler(javafx.stage.WindowEvent.WINDOW_HIDDEN, ev -> watch.stop());
             }
         };
         Platform.runLater(find);
@@ -124,6 +142,17 @@ public final class DesktopLayerWindow {
             }
         });
         return stage;
+    }
+
+    /**
+     * Deletes the layer's single-instance file. Called on a clean quit, so a stale pid can never block the next start.
+     */
+    public static void releasePidFile() {
+        try {
+            java.nio.file.Files.deleteIfExists(com.dsx.core.AppPaths.root().resolve("desktop-layer.pid"));
+        } catch (Exception e) {
+            Log.warn("desktop layer: could not delete the single-instance file: " + Log.describe(e));
+        }
     }
 
     /** The theme the desktop is set to, matched the same way the Desktop page matches it. */

@@ -38,6 +38,8 @@ public final class DsxApp extends Application {
     private int sweepFrom = 1, sweepTo = 0;
     private double sweepDelay = 0.9;
     private final TrayService tray = new TrayService();
+    private Stage layerStage;
+    private static DsxApp current;
 
     public static void main(String[] args) {
         // --data has to be read before anything opens the data directory: AppPaths caches its root on first use, and
@@ -97,6 +99,18 @@ public final class DsxApp extends Application {
             if (a.equals("--exit-after-snapshot")) exitAfterSnapshot = true;
             if (a.equals("--tray")) startHidden = true;
             if (a.equals("--desktop-layer")) desktopLayer = true;
+        }
+        // One copy per user. A second launch - a double-click while the app is resident, or a login that fires more
+        // than one entry - asks the copy that is running to come forward and exits, instead of adding a second window,
+        // a second tray icon and a second desktop layer to the same machine.
+        current = this;
+        if (snapshotPath == null && !exitAfterSnapshot) {
+            if (!SingleInstance.acquire()) {
+                Log.info("another Ryxo is already running; asked it to come to the front and exiting");
+                SingleInstance.requestFocus();
+                Platform.exit();
+                return;
+            }
         }
         if (forcedPackage != null) {
             try {
@@ -242,11 +256,28 @@ public final class DsxApp extends Application {
         stage.show();
         wireTray(stage, scene);
 
+        // A second launch asks this one to come forward rather than opening its own window.
+        final long[] focusSeen = {SingleInstance.focusRequestedAt()};
+        javafx.animation.Timeline focusWatch = new javafx.animation.Timeline(
+                new javafx.animation.KeyFrame(javafx.util.Duration.seconds(1.5), e -> {
+                    long asked = SingleInstance.focusRequestedAt();
+                    if (asked > focusSeen[0]) {
+                        focusSeen[0] = asked;
+                        stage.show();
+                        stage.toFront();
+                        stage.requestFocus();
+                        Log.info("another launch asked for the window; brought it to the front");
+                    }
+                }));
+        focusWatch.setCycleCount(javafx.animation.Animation.INDEFINITE);
+        focusWatch.play();
+
         // start with the session is the default, not an opt-in: the app is meant to be resident, and it only
         // writes the entry once, so turning it off in settings stays off
         if (!ctx.settings.getBool("ui.autostartChosen", false) && !com.dsx.core.PlatformInfo.CAPTURE) {
             if (!com.dsx.core.Autostart.enabled()) {
-                com.dsx.core.Autostart.Result r = com.dsx.core.Autostart.enable();
+                com.dsx.core.Autostart.Result r = com.dsx.core.Autostart.enable(
+                        ctx.settings.getBool("ui.desktopLayer", false) ? "--desktop-layer" : "");
                 Log.info("autostart enabled by default: " + r.message + " -> " + r.path);
             }
             ctx.settings.set("ui.autostartChosen", true);
@@ -353,15 +384,9 @@ public final class DsxApp extends Application {
             stage.hide();
             Log.info("started hidden in the tray");
         }
-        if (desktopLayer) {
-            try {
-                javafx.stage.Stage layer = com.dsx.desktop.windows.DesktopLayerWindow.open(ctx, shell);
-                if (layer != null) Log.info("desktop layer: window opened");
-                else Log.info("desktop layer: not started, another instance owns it");
-            } catch (Throwable t) {
-                Log.error("desktop layer failed to start", t);
-            }
-        }
+        // The layer is part of the product, not a command-line trick: when the switch is on it comes up whether the
+        // app was opened by a person or started hidden at sign-in.
+        if (desktopLayer || ctx.settings.getBool("ui.desktopLayer", false)) openLayer();
     }
 
 
@@ -481,6 +506,42 @@ public final class DsxApp extends Application {
         ImageIO.write(bi, "png", out.toFile());
     }
 
+    /** Opens the desktop layer if it is not already up. The log says what actually happened. */
+    private void openLayer() {
+        try {
+            if (layerStage != null && layerStage.isShowing()) return;
+            layerStage = com.dsx.desktop.windows.DesktopLayerWindow.open(ctx, shell);
+            if (layerStage != null) Log.info("desktop layer: window opened");
+            else Log.info("desktop layer: not started, another instance owns it");
+        } catch (Throwable t) {
+            Log.error("desktop layer failed to start", t);
+        }
+    }
+
+    /** Closes the layer and clears its single-instance file, so the next start is never blocked by a stale pid. */
+    private void closeLayer() {
+        try {
+            if (layerStage != null) {
+                layerStage.close();
+                layerStage = null;
+            }
+            com.dsx.desktop.windows.DesktopLayerWindow.releasePidFile();
+            Log.info("desktop layer: closed");
+        } catch (Throwable t) {
+            Log.warn("desktop layer: close failed: " + Log.describe(t));
+        }
+    }
+
+    /** Called from Settings when the Desktop layer switch changes, so the change happens now, not at the next start. */
+    public static void applyDesktopLayer(boolean on) {
+        DsxApp app = current;
+        if (app == null) return;
+        Platform.runLater(() -> {
+            if (on) app.openLayer();
+            else app.closeLayer();
+        });
+    }
+
     private void shutdown() {
         // The clean exit is recorded first, before anything is torn down: it used to be written after the widgets were
         // closed, so a widget that threw on the way out left the flag false and the next start told the user their
@@ -496,7 +557,9 @@ public final class DsxApp extends Application {
             Log.info("shutting down");
             ctx.metrics.stop();
             ctx.widgets.closeAll();
+            closeLayer();
             if (tray != null) tray.remove();
+            SingleInstance.release();
         } catch (Exception e) {
             Log.error("shutdown problem", e);
         }

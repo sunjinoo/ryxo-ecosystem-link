@@ -193,7 +193,7 @@ public final class SettingsView implements View {
         entry.setText(T.t(com.dsx.core.Autostart.describe()));
         autostart.setOnAction(e -> {
             com.dsx.core.Autostart.Result r = autostart.isSelected()
-                    ? com.dsx.core.Autostart.enable()
+                    ? com.dsx.core.Autostart.enable(ctx.settings.getBool("ui.desktopLayer", false) ? "--desktop-layer" : "")
                     : com.dsx.core.Autostart.disable();
             autostart.setSelected(com.dsx.core.Autostart.enabled());
             autostartNote.setText(r.message);
@@ -202,6 +202,26 @@ public final class SettingsView implements View {
             else ctx.notifications.warn("Start with system not changed", r.message);
         });
         autostartNote.setText(T.t("Mechanism on this system: ") + T.t(com.dsx.core.Autostart.method()) + ".");
+
+        CheckBox layer = new CheckBox(T.t("Show the Ryxo desktop layer (the themed desktop behind your icons)"));
+        layer.setSelected(ctx.settings.getBool("ui.desktopLayer", false));
+        Label layerNote = new Label();
+        layerNote.getStyleClass().add("metric-note");
+        layerNote.setWrapText(true);
+        layerNote.setText(T.t("On Windows the layer sits behind the desktop icons. It starts with the app and, while this is on, with Windows at sign-in. Turning it off closes it now."));
+        layer.setOnAction(e -> {
+            ctx.settings.set("ui.desktopLayer", layer.isSelected());
+            ctx.settings.save();
+            com.dsx.ui.DsxApp.applyDesktopLayer(layer.isSelected());
+            // the login command carries the flag, so the desktop is themed before anyone opens the app
+            if (com.dsx.core.Autostart.enabled()) {
+                com.dsx.core.Autostart.enable(layer.isSelected() ? "--desktop-layer" : "");
+                entry.setText(T.t(com.dsx.core.Autostart.describe()));
+            }
+            ctx.notifications.success("Desktop layer updated", layer.isSelected()
+                    ? "The layer is on. It starts with the app and with Windows."
+                    : "The layer is off and has been closed.");
+        });
 
         // Only mechanisms this system actually has appear here. Where there is no notification area or no start-with-
         // the-system entry, the row is absent rather than shown with a disclaimer beside it.
@@ -212,6 +232,7 @@ public final class SettingsView implements View {
             if (trayHere) body.getChildren().add(new Separator());
             body.getChildren().addAll(autostart, autostartNote, entry);
         }
+        body.getChildren().addAll(layer, layerNote);
         c.setBody(body);
         return c;
     }

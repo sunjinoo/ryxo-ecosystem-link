@@ -32,15 +32,22 @@ public final class Autostart {
 
     public static Path entryPath() { return Platforms.current().autostartEntry(); }
 
-    public static boolean enabled() {
-        Path p = entryPath();
-        return p != null && Files.isRegularFile(p);
-    }
+    public static boolean enabled() { return Platforms.current().autostartEnabled(); }
 
     /** The command the OS should run at login. The launcher script can set dsx.launchCommand to make it exact. */
-    public static String launchCommand() {
+    public static String launchCommand() { return launchCommand(""); }
+
+    /**
+     * The login command with the flags this build should start with. Two flags are managed here rather than inherited
+     * from however the app happened to be started: {@code --tray} so nothing opens in the user's face at sign-in, and
+     * {@code --desktop-layer} when the desktop layer is switched on, so the desktop is already themed when the
+     * desktop appears.
+     */
+    public static String launchCommand(String extraFlags) {
         String explicit = System.getProperty("dsx.launchCommand");
-        if (explicit != null && !explicit.isBlank()) return explicit;
+        if (explicit != null && !explicit.isBlank()) {
+            return extraFlags == null || extraFlags.isBlank() ? explicit : explicit + " " + extraFlags.trim();
+        }
         try {
             ProcessHandle.Info info = ProcessHandle.current().info();
             String cmd = info.command().orElse("");
@@ -48,12 +55,17 @@ public final class Autostart {
             StringBuilder sb = new StringBuilder(quoteIfNeeded(cmd));
             for (String a : argv) {
                 if (a.startsWith("--snapshot") || a.startsWith("--view=") || a.startsWith("--exit-after")) continue;
+                // managed here, never copied from this launch
+                if (a.equals("--tray") || a.equals("--desktop-layer")) continue;
                 sb.append(' ').append(quoteIfNeeded(a));
             }
-            if (sb.length() > 0) return sb.toString();
+            sb.append(" --tray");
+            if (extraFlags != null && !extraFlags.isBlank()) sb.append(' ').append(extraFlags.trim());
+            return sb.toString();
         } catch (Throwable ignored) {
         }
-        return quoteIfNeeded(System.getProperty("java.home") + "/bin/java");
+        String fallback = quoteIfNeeded(System.getProperty("java.home") + "/bin/java") + " --tray";
+        return extraFlags == null || extraFlags.isBlank() ? fallback : fallback + " " + extraFlags.trim();
     }
 
     private static String quoteIfNeeded(String s) {
@@ -61,10 +73,16 @@ public final class Autostart {
         return s.contains(" ") && !s.startsWith("\"") ? "\"" + s + "\"" : s;
     }
 
-    public static Result enable() {
-        String cmd = launchCommand();
+    public static Result enable() { return enable(""); }
+
+    /**
+     * Writes the entry with the flags the app should start with at sign-in. Windows keeps one mechanism, the per-user
+     * Run key, so switching start-with-the-system off in the app really switches it off.
+     */
+    public static Result enable(String extraFlags) {
+        String cmd = launchCommand(extraFlags);
         PlatformAdapter.Result r = Platforms.current().enableAutostart(cmd);
-        if (r.ok) Log.info("autostart enabled: " + r.path + " -> " + cmd);
+        if (r.ok) Log.info("autostart enabled: " + r.message + " -> " + cmd);
         return new Result(r.ok, r.message, r.path);
     }
 
@@ -75,15 +93,5 @@ public final class Autostart {
     }
 
     /** Reads the entry back as text, so the settings page can show what will actually run. */
-    public static String describe() {
-        Path p = entryPath();
-        if (p == null) return "This platform has no autostart mechanism the app can write to.";
-        if (!Files.isRegularFile(p)) return "Not set. Nothing runs at sign-in.";
-        try {
-            String text = new String(Files.readAllBytes(p), StandardCharsets.UTF_8).trim();
-            return method() + " at " + p + System.lineSeparator() + text;
-        } catch (Exception e) {
-            return method() + " at " + p + " (unreadable: " + e.getMessage() + ")";
-        }
-    }
+    public static String describe() { return Platforms.current().autostartDescribe(); }
 }

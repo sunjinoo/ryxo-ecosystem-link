@@ -60,4 +60,27 @@ public interface PlatformAdapter {
 
     /** Removes the autostart entry. */
     Result disableAutostart();
+
+    /**
+     * Whether start-with-the-system is registered right now. The entry is a file on Linux and macOS and a registry
+     * value on Windows, so the check belongs to the adapter and is read back from the system, never assumed.
+     */
+    default boolean autostartEnabled() {
+        Path p = autostartEntry();
+        return p != null && java.nio.file.Files.isRegularFile(p);
+    }
+
+    /** The registered entry as text, so the interface can show what will actually run at sign-in. */
+    default String autostartDescribe() {
+        Path p = autostartEntry();
+        if (p == null) return "This platform has no autostart mechanism the app can write to.";
+        if (!java.nio.file.Files.isRegularFile(p)) return "Not set. Nothing runs at sign-in.";
+        try {
+            String text = new String(java.nio.file.Files.readAllBytes(p),
+                    java.nio.charset.StandardCharsets.UTF_8).trim();
+            return autostartMethod() + " at " + p + System.lineSeparator() + text;
+        } catch (Exception e) {
+            return autostartMethod() + " at " + p + " (unreadable: " + e.getMessage() + ")";
+        }
+    }
 }

@@ -79,7 +79,7 @@ public final class LinuxAdapter implements PlatformAdapter {
                     + "Type=Application\n"
                     + "Name=Ryxo\n"
                     + "Comment=Desktop customisation, metrics and theming\n"
-                    + "Exec=" + launchCommand + " --tray\n"
+                    + "Exec=" + launchCommand + "\n"
                     + "Terminal=false\n"
                     + "X-GNOME-Autostart-enabled=true\n"
                     + "Categories=Utility;\n";

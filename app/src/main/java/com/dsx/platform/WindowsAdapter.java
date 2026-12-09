@@ -64,41 +64,87 @@ public final class WindowsAdapter implements PlatformAdapter {
 
     @Override public String currentWallpaper() { return "read-back not available on this platform"; }
 
-    @Override public String autostartMethod() { return "Startup folder entry"; }
+    private static final String RUN_KEY = "Software\\Microsoft\\Windows\\CurrentVersion\\Run";
+    private static final String RUN_VALUE = "Ryxo";
 
+    @Override public String autostartMethod() { return "Run key (HKEY_CURRENT_USER\\" + RUN_KEY + ")"; }
+
+    /**
+     * The Startup-folder entry an earlier build wrote. It is no longer the mechanism: the per-user Run key is, so there
+     * is one switch instead of two entries that both fired at login. The path stays here so that file gets cleaned up.
+     */
     @Override public Path autostartEntry() {
         String appData = System.getenv("APPDATA");
         String base = appData == null ? System.getProperty("user.home") : appData;
         return Paths.get(base, "Microsoft", "Windows", "Start Menu", "Programs", "Startup", "Ryxo.cmd");
     }
 
-    @Override public Result enableAutostart(String launchCommand) {
-        Path p = autostartEntry();
+    @Override public boolean autostartEnabled() {
         try {
-            Files.createDirectories(p.getParent());
-            List<String> lines = new ArrayList<>(Arrays.asList(
-                    "@echo off",
-                    "rem Ryxo - written by the app's Start with system setting",
-                    "start \"\" " + launchCommand + " --tray"));
-            Files.write(p, lines, StandardCharsets.UTF_8);
-            if (!Files.isRegularFile(p) || Files.size(p) == 0) {
-                return new Result(false, "The entry file did not survive the write.", p);
+            return Advapi32Util.registryValueExists(WinReg.HKEY_CURRENT_USER, RUN_KEY, RUN_VALUE);
+        } catch (Throwable t) {
+            Log.warn("autostart: could not read the Run value: " + Log.describe(t));
+            return false;
+        }
+    }
+
+    @Override public String autostartDescribe() {
+        try {
+            if (!Advapi32Util.registryValueExists(WinReg.HKEY_CURRENT_USER, RUN_KEY, RUN_VALUE)) {
+                return "Not set. Nothing runs at sign-in.";
             }
-            return new Result(true, "Entry written: " + p + " (takes effect at the next sign-in)", p);
-        } catch (Exception e) {
-            Log.error("autostart enable failed", e);
-            return new Result(false, "Could not write the entry: " + e.getMessage(), p);
+            return autostartMethod() + System.lineSeparator()
+                    + Advapi32Util.registryGetStringValue(WinReg.HKEY_CURRENT_USER, RUN_KEY, RUN_VALUE);
+        } catch (Throwable t) {
+            return autostartMethod() + " (unreadable: " + t.getMessage() + ")";
+        }
+    }
+
+    @Override public Result enableAutostart(String launchCommand) {
+        try {
+            Advapi32Util.registrySetStringValue(WinReg.HKEY_CURRENT_USER, RUN_KEY, RUN_VALUE, launchCommand);
+            String back = Advapi32Util.registryGetStringValue(WinReg.HKEY_CURRENT_USER, RUN_KEY, RUN_VALUE);
+            if (!launchCommand.equals(back)) {
+                return new Result(false, "The Run value did not survive the write: " + back);
+            }
+            boolean cleaned = removeLegacyStartupEntry();
+            return new Result(true, "Run value written for this user: " + RUN_VALUE + " -> " + back
+                    + " (takes effect at the next sign-in)"
+                    + (cleaned ? "; the old Startup-folder entry was removed" : ""));
+        } catch (Throwable t) {
+            Log.error("autostart enable failed", t);
+            return new Result(false, "Could not write the Run value: " + t.getMessage());
         }
     }
 
     @Override public Result disableAutostart() {
+        try {
+            boolean removed = false;
+            if (Advapi32Util.registryValueExists(WinReg.HKEY_CURRENT_USER, RUN_KEY, RUN_VALUE)) {
+                Advapi32Util.registryDeleteValue(WinReg.HKEY_CURRENT_USER, RUN_KEY, RUN_VALUE);
+                removed = !Advapi32Util.registryValueExists(WinReg.HKEY_CURRENT_USER, RUN_KEY, RUN_VALUE);
+            }
+            boolean cleaned = removeLegacyStartupEntry();
+            if (!removed && !cleaned) return new Result(true, "There was no entry to remove.");
+            if (!removed) {
+                return new Result(false, "The Run value is still there; the old Startup-folder entry was removed");
+            }
+            return new Result(true, "Run value removed"
+                    + (cleaned ? "; the old Startup-folder entry was removed too" : ""));
+        } catch (Throwable t) {
+            Log.error("autostart disable failed", t);
+            return new Result(false, "Could not remove the Run value: " + t.getMessage());
+        }
+    }
+
+    /** Deletes the Startup-folder .cmd an earlier build wrote. Returns true when a file was removed. */
+    private boolean removeLegacyStartupEntry() {
         Path p = autostartEntry();
         try {
-            boolean removed = Files.deleteIfExists(p);
-            return new Result(true, removed ? "Entry removed: " + p : "There was no entry to remove at " + p, p);
+            return Files.deleteIfExists(p);
         } catch (Exception e) {
-            Log.error("autostart disable failed", e);
-            return new Result(false, "Could not remove the entry: " + e.getMessage(), p);
+            Log.warn("autostart: could not remove the old Startup entry " + p + ": " + e.getMessage());
+            return false;
         }
     }
 }

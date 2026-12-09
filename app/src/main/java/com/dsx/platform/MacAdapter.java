@@ -51,7 +51,7 @@ public final class MacAdapter implements PlatformAdapter {
                     + "<plist version=\"1.0\"><dict>\n"
                     + "  <key>Label</key><string>com.ryxo.app</string>\n"
                     + "  <key>ProgramArguments</key><array><string>/bin/sh</string><string>-c</string><string>"
-                    + escapeXml(launchCommand + " --tray") + "</string></array>\n"
+                    + escapeXml(launchCommand) + "</string></array>\n"
                     + "  <key>RunAtLoad</key><true/>\n"
                     + "  <key>ProcessType</key><string>Interactive</string>\n"
                     + "</dict></plist>\n";
