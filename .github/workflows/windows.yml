@@ -91,6 +91,27 @@ jobs:
           "process alive at capture: $(-not $p.HasExited)"
           if (-not $p.HasExited) { $p.Kill() }
 
+      - name: Build the MSI installer
+        run: |
+          $stage = "$PWD/build/stage"
+          jpackage --type msi --name RYXO --input $stage --main-jar ryxo.jar --main-class com.dsx.ui.Main --java-options '-Dprism.order=sw' --dest build/dist-msi --win-shortcut --win-menu
+          $msi = Get-ChildItem build/dist-msi -Filter '*.msi'
+          if (-not $msi) { throw "jpackage produced no MSI" }
+          $msi | Select-Object FullName, Length | Format-Table | Out-String
+          "msi bytes: $($msi.Length)"
+
+      - name: Open the MSI and confirm it runs
+        run: |
+          $msi = Get-ChildItem build/dist-msi -Filter '*.msi' | Select-Object -First 1
+          $log = "$PWD/build/msi-install.log"
+          $p = Start-Process msiexec.exe -ArgumentList '/i', "`"$($msi.FullName)`"", '/qn', '/norestart', '/l*v', "`"$log`"" -Wait -PassThru
+          "msiexec install exit code: $($p.ExitCode)"
+          if ($p.ExitCode -ne 0) { throw "msiexec install returned $($p.ExitCode); the verbose log is at $log" }
+          Get-ChildItem 'C:\Program Files\RYXO' -ErrorAction SilentlyContinue | Select-Object Name | Format-Table | Out-String
+          $u = Start-Process msiexec.exe -ArgumentList '/x', "`"$($msi.FullName)`"", '/qn', '/norestart' -Wait -PassThru
+          "msiexec uninstall exit code: $($u.ExitCode)"
+          if ($u.ExitCode -ne 0) { throw "msiexec uninstall returned $($u.ExitCode)" }
+
       - uses: actions/upload-artifact@v4
         if: always()
         with:
