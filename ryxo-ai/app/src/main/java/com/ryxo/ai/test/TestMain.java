@@ -1289,6 +1289,113 @@ public final class TestMain {
         long auditLines = java.nio.file.Files.readAllLines(auditDir.resolve("integration.log")).size();
         check("every decision and action wrote an audit line", auditLines >= 8, String.valueOf(auditLines));
 
+        // The two new kinds from the desktop: a question and an utterance to read. Both echo the id exactly, and both
+        // answer with their error kind and a readable reason instead of a silent drop when the capability is missing.
+        final byte[] wav = new byte[2048];
+        wav[0] = 'R'; wav[1] = 'I'; wav[2] = 'F'; wav[3] = 'F';
+        bridge.setAssistant(new com.ryxo.ai.bridge.Assistant() {
+            @Override public String answer(String question) throws Exception {
+                if (question.contains("fail")) throw new java.io.IOException("the model is not loaded");
+                return "the answer to: " + question;
+            }
+
+            @Override public byte[] wav(String text) throws Exception { return wav; }
+        });
+        String asked = session.handle("{\"kind\":\"ask\",\"id\":\"q-1\",\"session\":\"" + session.id
+                + "\",\"text\":\"what is the time\"}");
+        check("an ask comes back as an answer with the same id",
+                asked.contains("\"kind\":\"answer\"") && asked.contains("\"id\":\"q-1\"")
+                        && asked.contains("the answer to: what is the time"), asked);
+        check("an ask the assistant cannot answer comes back as answer_error with the reason",
+                session.handle("{\"kind\":\"ask\",\"id\":\"q-2\",\"text\":\"fail please\"}")
+                        .contains("\"kind\":\"answer_error\"")
+                        && session.handle("{\"kind\":\"ask\",\"id\":\"q-3\",\"text\":\"fail please\"}")
+                                .contains("the model is not loaded"), "");
+        check("an empty question is refused with a reason, not answered",
+                session.handle("{\"kind\":\"ask\",\"id\":\"q-4\",\"text\":\"  \"}")
+                        .contains("the question was empty"), "");
+        String spoken = session.handle("{\"kind\":\"speak\",\"id\":\"s-1\",\"text\":\"hello\"}");
+        byte[] back = new byte[0];
+        try {
+            int at = spoken.indexOf("\"audio_b64\":\"");
+            if (at >= 0) {
+                String b64 = spoken.substring(at + 13, spoken.indexOf('"', at + 13));
+                back = java.util.Base64.getDecoder().decode(b64);
+            }
+        } catch (RuntimeException ignored) {
+        }
+        check("a speak comes back as spoken with the same id, wav mime and the bytes in base64",
+                spoken.contains("\"kind\":\"spoken\"") && spoken.contains("\"id\":\"s-1\"")
+                        && spoken.contains("audio/wav") && back.length == wav.length
+                        && back[0] == 'R' && back[1] == 'I', spoken.substring(0, Math.min(120, spoken.length())));
+        check("a speak with no text is refused with a reason",
+                session.handle("{\"kind\":\"speak\",\"id\":\"s-2\",\"text\":\"\"}")
+                        .contains("there was no text to read"), "");
+        com.ryxo.ai.bridge.IntegrationBridge bare = com.ryxo.ai.bridge.IntegrationBridge.forTests(
+                auditDir, "infinity", true, true, true, java.util.List.of(pin));
+        com.ryxo.ai.bridge.IntegrationBridge.Session bareSession = bare.answer(request);
+        check("a build with no answer path says so in answer_error rather than dropping the question",
+                bareSession.handle("{\"kind\":\"ask\",\"id\":\"q-9\",\"text\":\"hello\"}")
+                        .contains("\"kind\":\"answer_error\"")
+                        && bareSession.handle("{\"kind\":\"ask\",\"id\":\"q-9\",\"text\":\"hello\"}")
+                                .contains("no answer path"), "");
+        check("a build with no voice says so in speak_error",
+                bareSession.handle("{\"kind\":\"speak\",\"id\":\"s-9\",\"text\":\"hello\"}")
+                        .contains("\"kind\":\"speak_error\""), "");
+        check("the audit line names the kind and the id of every ask and speak",
+                java.nio.file.Files.readString(auditDir.resolve("integration.log")).contains("kind=ask id=q-1")
+                        && java.nio.file.Files.readString(auditDir.resolve("integration.log"))
+                                .contains("kind=speak id=s-1 result=spoken"), "");
+
+        // The reverse direction: the desktop publishes a port, the AI connects, sends the pair line back, then one
+        // control line, and takes the desktop's answer. A refusal is surfaced, and it is never retried.
+        final java.util.concurrent.atomic.AtomicInteger connects = new java.util.concurrent.atomic.AtomicInteger();
+        final String[] pairBack = new String[1];
+        final java.net.ServerSocket listener = new java.net.ServerSocket(0, 4,
+                java.net.InetAddress.getLoopbackAddress());
+        Thread host = new Thread(() -> {
+            try (java.net.Socket s = listener.accept()) {
+                connects.incrementAndGet();
+                java.io.BufferedReader in = new java.io.BufferedReader(new java.io.InputStreamReader(
+                        s.getInputStream(), java.nio.charset.StandardCharsets.UTF_8));
+                java.io.Writer out = new java.io.OutputStreamWriter(s.getOutputStream(),
+                        java.nio.charset.StandardCharsets.UTF_8);
+                pairBack[0] = in.readLine();
+                out.write("{\"v\":1,\"ok\":true,\"kind\":\"pair_result\"}\n");
+                out.flush();
+                String ctl = in.readLine();
+                java.util.Map<String, Object> c = com.ryxo.ai.core.Json.parseObject(ctl);
+                String id = com.ryxo.ai.core.Json.str(c.get("id"), "");
+                out.write("{\"kind\":\"control_result\",\"id\":\"" + id + "\",\"ok\":false,"
+                        + "\"reason\":\"the person said no\"}\n");
+                out.flush();
+            } catch (Exception ignored) {
+            }
+        }, "fake-desktop");
+        host.setDaemon(true);
+        host.start();
+        com.ryxo.ai.bridge.IntegrationBridge.Session outbound = bridge.answer(
+                "{\"v\":1,\"kind\":\"pair\",\"product\":\"RYXO Desktop\",\"edition\":\"infinity\","
+                        + "\"record\":{\"body\":\"" + body.replace("\"", "\\\"") + "\",\"key\":\"" + key
+                        + "\",\"signature\":\"" + signature + "\"},"
+                        + "\"listen_port\":" + listener.getLocalPort() + "}");
+        check("the pair line carries the port the desktop listens on",
+                outbound.desktopPort() == listener.getLocalPort(), String.valueOf(outbound.desktopPort()));
+        com.ryxo.ai.bridge.IntegrationBridge.ControlResult refusal = outbound.control("media-play", "spotify",
+                true, "typed");
+        host.join(5000);
+        listener.close();
+        check("the AI connects to the desktop's port and sends the pair line back with its edition and session",
+                pairBack[0] != null && pairBack[0].contains("\"kind\":\"pair\"")
+                        && pairBack[0].contains("\"product\":\"RYXO AI\"")
+                        && pairBack[0].contains("\"session\":\"" + outbound.id + "\"")
+                        && pairBack[0].contains("\"fingerprint\":\""), String.valueOf(pairBack[0]));
+        check("a refused control line is a refusal with the desktop's reason, not a success",
+                !refusal.ok && "the person said no".equals(refusal.reason), refusal.reason);
+        check("a refusal is not retried", connects.get() == 1, String.valueOf(connects.get()));
+        check("a desktop that published no port is named, not guessed at",
+                !session.control("media-play", "spotify", true, "typed").ok, "");
+
         // The Desktop key ships inside the build, so a build is never without the key it expects; a file beside the jar
         // can only add to those pins, never take them away.
         java.nio.file.Path noPins = java.nio.file.Files.createTempDirectory("integration-nopins");
@@ -1828,13 +1935,18 @@ public final class TestMain {
 
     /** True when a connection to the bridge port is refused, which is what an off switch has to mean. */
     private static boolean refused() {
-        try (java.net.Socket s = new java.net.Socket()) {
-            s.connect(new java.net.InetSocketAddress(java.net.InetAddress.getLoopbackAddress(),
-                    com.ryxo.ai.bridge.IntegrationBridge.PORT), 2000);
-            return false;
-        } catch (java.io.IOException expected) {
-            return true;
+        // A closed listener refuses at once, but the kernel can take a moment to stop answering for a socket that was
+        // just closed, so the check waits up to two seconds instead of calling one early connection a failure.
+        for (int attempt = 0; attempt < 20; attempt++) {
+            try (java.net.Socket s = new java.net.Socket()) {
+                s.connect(new java.net.InetSocketAddress(java.net.InetAddress.getLoopbackAddress(),
+                        com.ryxo.ai.bridge.IntegrationBridge.PORT), 200);
+                try { Thread.sleep(100); } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
+            } catch (java.io.IOException expected) {
+                return true;
+            }
         }
+        return false;
     }
 
     /** The package's own stamp decides the edition; a data folder left by another edition cannot relabel the build. */

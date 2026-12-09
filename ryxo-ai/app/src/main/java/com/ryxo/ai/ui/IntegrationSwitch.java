@@ -31,6 +31,8 @@ public final class IntegrationSwitch {
         if (App.desktopBridge != null) return true;
         try {
             App.desktopBridge = IntegrationBridge.start(auditDir, aiEdition, bridge, control, voice);
+            // The answer and the voice the desktop may ask for, made of what the window already has.
+            App.desktopBridge.setAssistant(new com.ryxo.ai.bridge.BridgeAssistant(App.chat, App.voice));
             return true;
         } catch (Exception e) {
             App.desktopBridge = null;

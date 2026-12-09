@@ -53,6 +53,9 @@ public final class BridgeMain {
         Path audit = data.resolve("audit");
         java.nio.file.Files.createDirectories(audit);
         IntegrationBridge bridge = IntegrationBridge.start(audit, edition, true, true, true, pins);
+        // No window here, so no chat service and no voice: the ask and speak kinds answer with their error kind and a
+        // reason, which is what this entry is for - proving the protocol shape against the real bridge.
+        bridge.setAssistant(new BridgeAssistant(null, null));
         System.out.println("bridge listening on 127.0.0.1:" + bridge.port());
         System.out.println("edition=" + edition + " pins=" + pins.size() + " audit=" + audit.resolve("integration.log"));
         if (seconds > 0) {

@@ -176,6 +176,18 @@ public final class NamaaSpeechEngine implements SpeechEngine {
         }
     }
 
+    @Override
+    public byte[] wav(String text, VoiceProfile profile, String languageCode) throws Exception {
+        if (!available()) throw new IOException(reason());
+        Path script = workerScript();
+        Path wav = synthesize(script, text);
+        try {
+            return Files.readAllBytes(wav);
+        } finally {
+            try { Files.deleteIfExists(wav); } catch (IOException ignored) { }
+        }
+    }
+
     private Path synthesize(Path script, String text) throws Exception {
         Path wav = Files.createTempFile("ryxo-speech-", ".wav");
         Path py = python();

@@ -13,6 +13,16 @@ public interface SpeechEngine {
 
     void speak(String text, VoiceProfile profile, String languageCode) throws Exception;
 
+    /**
+     * The same utterance as a WAV file instead of sound from the speaker, for a caller that carries the audio
+     * somewhere else. Engines that can only play throw with the reason a person can read.
+     */
+    default byte[] wav(String text, VoiceProfile profile, String languageCode) throws Exception {
+        String why = reason();
+        throw new java.io.IOException(why == null || why.isEmpty()
+                ? "this voice can only play, it cannot hand back an audio file" : why);
+    }
+
     void stop();
 
     boolean speaking();

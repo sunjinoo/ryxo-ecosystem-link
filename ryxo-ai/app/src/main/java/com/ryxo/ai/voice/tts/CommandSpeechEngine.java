@@ -105,6 +105,45 @@ public final class CommandSpeechEngine implements SpeechEngine {
     }
 
     @Override
+    public byte[] wav(String text, VoiceProfile profile, String languageCode) throws Exception {
+        if (!available()) throw new IOException(reason());
+        // espeak and espeak-ng write the utterance to a file with -w; the Windows and macOS voices only play.
+        if (command.endsWith("powershell") || command.endsWith("say")) {
+            throw new IOException("the system voice on this machine can only play, it cannot write an audio file");
+        }
+        String clean = ArabicTextNormalizer.normalize(text);
+        Path out = Files.createTempFile("ryxo-speech-", ".wav");
+        List<String> cmd = new ArrayList<String>();
+        cmd.add(command);
+        cmd.add("-w");
+        cmd.add(out.toString());
+        cmd.add("-s");
+        cmd.add(Integer.toString(profile.wordsPerMinute));
+        cmd.add("-p");
+        cmd.add(Integer.toString(profile.pitch));
+        if (languageCode != null && !languageCode.isEmpty()) {
+            cmd.add("-v");
+            cmd.add(languageCode);
+        }
+        cmd.add(clean);
+        try {
+            Process p = new ProcessBuilder(cmd).redirectErrorStream(true).start();
+            String output = new String(p.getInputStream().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+            if (!p.waitFor(120, TimeUnit.SECONDS)) {
+                p.destroyForcibly();
+                throw new IOException("the system voice did not finish in two minutes");
+            }
+            if (p.exitValue() != 0 || !Files.exists(out) || Files.size(out) < 1024) {
+                throw new IOException(output.trim().isEmpty() ? "the system voice exited with code " + p.exitValue()
+                        : output.trim());
+            }
+            return Files.readAllBytes(out);
+        } finally {
+            try { Files.deleteIfExists(out); } catch (IOException ignored) { }
+        }
+    }
+
+    @Override
     public void stop() {
         speaking = false;
         Process p = current;

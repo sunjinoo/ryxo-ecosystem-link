@@ -93,6 +93,12 @@ public final class VoiceService implements com.ryxo.ai.core.Speech {
         }
     }
 
+    /** One utterance as a WAV file, for the caller that carries the audio instead of playing it here. */
+    public byte[] wav(String text) throws Exception {
+        return speech.wav(text, com.ryxo.ai.voice.VoiceProfile.byId(settings.getString("voice.profile",
+                com.ryxo.ai.voice.VoiceProfile.defaultId())), settings.getString("language.tts", "ar"));
+    }
+
     public boolean canListen() { return recognition.available() && Microphone.devices().size() > 0; }
 
     public String listenStatus() {
