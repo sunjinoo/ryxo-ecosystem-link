@@ -60,6 +60,10 @@ public final class SkinMigration {
         // moved rather than declared fine.
         String desktop = !current.isEmpty() ? current : older;
         String legacy = str(raw, KEY_LEGACY_THEME, "");
+        // The old single-theme key now holds an interface theme id, which is a different catalogue from the desktop
+        // themes. Adopting one as a desktop theme wrote a value that cannot exist there, and the next start then told
+        // the person their desktop theme was missing while the interface theme it named was applied.
+        if (!legacy.isEmpty() && !desktopThemeInBuild(legacy)) legacy = "";
 
         if (!skin.isEmpty() && !current.isEmpty()) {
             return new Result(false, current, skin, null);
@@ -106,6 +110,14 @@ public final class SkinMigration {
         m.put(KEY_LEGACY_DESKTOP_THEME, settings.getString(KEY_LEGACY_DESKTOP_THEME, ""));
         m.put(KEY_LEGACY_THEME, settings.getString(KEY_LEGACY_THEME, ""));
         return m;
+    }
+
+    /** Whether a key or number names a desktop theme this build carries. */
+    private static boolean desktopThemeInBuild(String key) {
+        for (com.dsx.desktop.DesktopThemeSpec t : com.dsx.desktop.DesktopThemes.ALL) {
+            if (t.key().equals(key) || String.valueOf(t.number).equals(key)) return true;
+        }
+        return false;
     }
 
     private static String str(Map<String, Object> m, String key, String def) {

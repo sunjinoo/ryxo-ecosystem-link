@@ -347,7 +347,11 @@ public final class Shell extends BorderPane {
         Label rights = new Label(com.dsx.core.Credits.shortLine());
         rights.getStyleClass().add("metric-note");
         rights.setPadding(new Insets(3, 0, 0, 0));
-        brand.getChildren().addAll(name, sub, rights);
+        brand.getChildren().addAll(name, rights);
+        // A capture run must not put an edition name into a picture that a build of another edition will show on
+        // screen. With dsx.captureNoEdition set, the rail draws the product and the copyright line only, in the same
+        // places; every other run adds the edition line exactly as before.
+        if (!Boolean.getBoolean("dsx.captureNoEdition")) brand.getChildren().add(1, sub);
         brand.setPadding(new Insets(2, 8, 16, 8));
 
         rail.getChildren().add(brand);

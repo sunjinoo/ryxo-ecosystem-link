@@ -27,7 +27,7 @@ public final class ThemeEngine {
     private String appCssUrl;
     private String lastCss;   // exactly what was last applied, so a late scene gets the same skin
 
-    public void setAppCss(String url) { this.appCssUrl = url; }
+    public void setAppCss(String url) { this.appCssUrl = url; SceneStyles.setAppCss(url); }
 
     public Theme current() { return current; }
 
@@ -112,6 +112,7 @@ public final class ThemeEngine {
 
     public void register(Scene s) {
         scenes.add(s);
+        SceneStyles.register(s);
         applyTo(s);
     }
 
@@ -151,8 +152,11 @@ public final class ThemeEngine {
         if ("component".equals(t.scope)) { applyComponent(t); return; }
         base = t;
         current = t;
+        SceneStyles.setGoverning(t);
         generation++;
-        lastCss = withoutInterfaceChrome(t.toCss(reduceEffects));
+        // A chosen theme owns the interface chrome, so its rules are kept whole. With no theme chosen the
+        // interface rules come out and the skin paints the chrome, exactly as before.
+        lastCss = SceneStyles.themeChosen() ? t.toCss(reduceEffects) : withoutInterfaceChrome(t.toCss(reduceEffects));
         Path css = writeCss(lastCss);
         for (Scene s : scenes) {
             if (css != null) attach(s, css);
@@ -202,6 +206,7 @@ public final class ThemeEngine {
         if (comp.parts.containsKey("taskbar-bottom")) applied++;   // a layout part, applied by the window itself
         base = baseTheme;
         current = comp;
+        SceneStyles.setGoverning(comp);
         generation++;
         lastCss = withoutInterfaceChrome(css.toString());
         Path path = writeCss(lastCss);
@@ -229,6 +234,7 @@ public final class ThemeEngine {
             return false;
         }
         current = comp;
+        SceneStyles.setGoverning(comp);
         generation++;
         lastCss = withoutInterfaceChrome(base.toCss(reduceEffects) + "\n" + comp.scopedCss(sel));
         Path file = writeCss(lastCss);
@@ -341,14 +347,8 @@ public final class ThemeEngine {
     }
 
     private void attach(Scene s, Path css) {
-        Runnable r = () -> {
-            List<String> sheets = new ArrayList<>();
-            if (appCssUrl != null) sheets.add(appCssUrl);
-            sheets.add(css.toUri().toString());
-            s.getStylesheets().setAll(sheets);
-        };
-        if (Platform.isFxApplicationThread()) r.run();
-        else Platform.runLater(r);
+        // the scene's list is composed in one place, so this engine can no longer drop the skin's sheet by replacing it
+        SceneStyles.setThemeCss(css.toUri().toString());
     }
 
     private Path writeCss(Theme t) { return writeCss(t.toCss(reduceEffects)); }

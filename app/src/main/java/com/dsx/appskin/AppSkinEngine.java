@@ -55,14 +55,36 @@ public final class AppSkinEngine {
         return s == null ? null : s.palette(activeDark);
     }
 
-    /** The current skin's colours, for drawings a stylesheet cannot reach (canvas rings, gauges, bars). */
-    public static String accentInk() { var p = paletteNow(); return p == null ? "#6c7bff" : p.accent; }
-    public static String textInk() { var p = paletteNow(); return p == null ? "#e8eefb" : p.text; }
-    public static String borderInk() { var p = paletteNow(); return p == null ? "#26344a" : p.border; }
-    public static String surfaceInk() { var p = paletteNow(); return p == null ? "#14203a" : p.surfaceAlt; }
+    /**
+     * Colours for drawings a stylesheet cannot reach (canvas rings, gauges, bars).
+     *
+     * <p>A chosen theme owns these as well as the sheet. These used to answer with the skin's palette even while a
+     * theme governed, so a gauge kept the skin's accent beside a label the theme had recoloured.
+     */
+    public static String accentInk() {
+        var t = com.dsx.theme.SceneStyles.governing();
+        if (t != null) return t.accent;
+        var p = paletteNow(); return p == null ? "#6c7bff" : p.accent;
+    }
+    public static String textInk() {
+        var t = com.dsx.theme.SceneStyles.governing();
+        if (t != null) return t.text;
+        var p = paletteNow(); return p == null ? "#e8eefb" : p.text;
+    }
+    public static String borderInk() {
+        var t = com.dsx.theme.SceneStyles.governing();
+        if (t != null) return t.border;
+        var p = paletteNow(); return p == null ? "#26344a" : p.border;
+    }
+    public static String surfaceInk() {
+        var t = com.dsx.theme.SceneStyles.governing();
+        if (t != null) return t.surfaceAlt;
+        var p = paletteNow(); return p == null ? "#14203a" : p.surfaceAlt;
+    }
 
     public void register(Scene s) {
         scenes.add(s);
+        com.dsx.theme.SceneStyles.register(s);
         String css = lastCss != null ? lastCss : current.toCss(darkMode);
         Path p = write(css);
         if (p != null) attach(s, p);
@@ -117,8 +139,7 @@ public final class AppSkinEngine {
     }
 
     private void attach(Scene s, Path css) {
-        String url = css.toUri().toString();
-        s.getStylesheets().removeIf(u -> u.contains("/appskin-"));
-        s.getStylesheets().add(url);
+        // one composer decides the order: last when no theme is chosen, absent when a theme owns the chrome
+        com.dsx.theme.SceneStyles.setSkinCss(css.toUri().toString());
     }
 }

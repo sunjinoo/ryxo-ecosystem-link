@@ -189,7 +189,11 @@ public final class DsxApp extends Application {
                 Log.warn("package refused at start: " + com.dsx.core.Log.describe(ex));
             }
         }
-        if (forcedTheme != null) settings.set("ui.theme", forcedTheme);
+        if (forcedTheme != null) {
+            settings.set("ui.theme", forcedTheme);
+            // a theme named on the command line is a chosen theme for this run, so a capture run renders it
+            settings.set("ui.themeChosen", true);
+        }
         if (forcedLang != null) I18n.set(forcedLang);
         else if (System.getProperty("dsx.lang") != null) I18n.set(System.getProperty("dsx.lang"));
         else I18n.set(settings.getString("ui.language", "en"));
@@ -209,6 +213,9 @@ public final class DsxApp extends Application {
         ctx = new AppContext(settings);
         AppContext.install(ctx);
 
+        // read before either engine touches a scene: with no theme chosen the scene carries exactly what it
+        // carried before this change, which is what keeps the default first run identical
+        com.dsx.theme.SceneStyles.setThemeChosen(settings.getBool("ui.themeChosen", false));
         ctx.themeEngine.setAppCss(cssUrl());
         ctx.themeEngine.setReduceEffects(settings.getBool("ui.reduceEffects", false));
         java.util.Map<String, Object> legacyTheme = settings.getMap("ui.theme");

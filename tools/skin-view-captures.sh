@@ -24,7 +24,7 @@ for id in $IDS; do
   for v in $VIEWS; do
     png="/tmp/skinview-$id-$v.png"
     rm -rf "/tmp/dsxSkinView$id"
-    DISPLAY=":$DISPLAY_NUM" timeout 45 "$JH/bin/java" -Dprism.order=sw -Ddsx.home="/tmp/dsxSkinView$id" -cp "$CP" \
+    DISPLAY=":$DISPLAY_NUM" timeout 45 "$JH/bin/java" -Dprism.order=sw -Ddsx.captureNoEdition=true -Ddsx.home="/tmp/dsxSkinView$id" -cp "$CP" \
       com.dsx.ui.Main --nav="$v" --skin="$id" --size=1280x800 --snapshot="$png" \
       --snapshot-delay=3 --exit-after-snapshot >/dev/null 2>&1
     if [ -f "$png" ]; then

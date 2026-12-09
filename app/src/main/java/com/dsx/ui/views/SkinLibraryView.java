@@ -156,6 +156,7 @@ public final class SkinLibraryView implements View {
         previewBtn.getStyleClass().add("ghost-button");
         previewBtn.setOnAction(e -> {
             if (ctx.appSkins.apply(s)) {
+                com.dsx.theme.SceneStyles.setThemeChosen(false);
                 ctx.notifications.info(T.t("Previewing a skin"), T.fmt("Previewing {0} - not saved", s.name));
                 refresh();
             }
@@ -200,6 +201,7 @@ public final class SkinLibraryView implements View {
 
     private void applyMode(AppSkin s, boolean dark) {
         if (!ctx.appSkins.apply(s, dark)) return;
+        skinChosen();
         ctx.settings.set(SkinMigration.KEY_SKIN, s.id);
         ctx.settings.set("ui.skinMode", dark ? "dark" : "light");
         com.dsx.ui.DsxApp.refreshDesktopLayer();
@@ -210,12 +212,24 @@ public final class SkinLibraryView implements View {
 
     private void applyAndSave(AppSkin s) {
         if (!ctx.appSkins.apply(s)) return;
+        skinChosen();
         ctx.settings.set(SkinMigration.KEY_SKIN, s.id);
         ctx.settings.set("ui.skinMode", s.darkByDefault ? "dark" : "light");
         com.dsx.ui.DsxApp.refreshDesktopLayer();
         ctx.settings.set("ui.skinMode." + s.id, s.darkByDefault ? "dark" : "light");
         ctx.settings.save();
         ctx.notifications.info(T.t("Application skin changed"), s.name);
+    }
+
+    /** A skin was chosen, so the skin owns the interface chrome again and the theme stops governing it. */
+    private void skinChosen() {
+        com.dsx.theme.SceneStyles.setThemeChosen(false);
+        ctx.settings.set("ui.themeChosen", false);
+        ctx.settings.save();
+        javafx.scene.Node root = node() == null ? null : node().getScene() == null ? null : node().getScene().getRoot();
+        if (root != null) {
+            com.dsx.ui.SkinText.paint(root, ctx.appSkins.current(), ctx.appSkins.darkMode());
+        }
     }
 
     private HBox row(String key, String value) {

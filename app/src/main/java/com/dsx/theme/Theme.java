@@ -266,6 +266,9 @@ public final class Theme {
         b.append("  -dsx-glass-strong: ").append(glassStrong).append(";\n");
         b.append("  -dsx-text: ").append(text).append(";\n");
         b.append("  -dsx-text-dim: ").append(textDim).append(";\n");
+        // .metric-value reads -dsx-metric and no theme ever published it, so the big figures had no colour of
+        // their own and came out pale on a light hero. The accent is what those figures are drawn in.
+        b.append("  -dsx-metric: ").append(accent).append(";\n");
         b.append("  -dsx-accent: ").append(accent).append(";\n");
         b.append("  -dsx-accent-2: ").append(accent2).append(";\n");
         b.append("  -dsx-accent-soft: ").append(accentSoft).append(";\n");

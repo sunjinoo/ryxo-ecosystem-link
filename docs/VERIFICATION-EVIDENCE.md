@@ -144,6 +144,7 @@ is reachable from the interface.
 |---|---|---|
 | `RYXO_TRAY_FAIL` | `TrayService.install` refuses, with the status `tray install refused by RYXO_TRAY_FAIL=<value> (test switch)`, before it looks for a notification area. The app then takes the path a desktop without a tray takes: it logs the warning, brings the window back if it had already hidden, and closing the window ends the app. | The tray-fails-after-hide path could not be reached by removing `TrayService.class` (that stopped the app before the window, which is now fixed separately) and could not be reached by removing the icon asset (the app falls back to a drawn mark and reports `tray: active, 16 px icon, drawn mark (branding asset missing)`). |
 
+| `dsx.captureNoEdition` | Set as a system property (`-Ddsx.captureNoEdition=true`), the rail draws "Ryxo" and the copyright line without the edition line between them. Nothing else changes: same rail width, same padding, same colours, and the edition line is added exactly as before in every run without the property. | The screenshots that ship as skin captures must not name an edition the person is not running. The capture run had no way to leave the edition word out, so every capture taken on a Max or master build carried that edition's name into the Lite and Max builds that show it. |
 
 ## Why 2,808 single-part skins have no whole-window capture
 
