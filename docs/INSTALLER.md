@@ -204,6 +204,15 @@ is really gone, so a single look straight after it loses the race: the `.16` run
 The copy now reads the end state over five seconds, sets the exit code from that reading, and prints the decision
 (`install folder gone: exit code 0`), and the handoff line prints the code it is about to return.
 
+**The launcher never removes the folder it is being read from.** The installed `Setup.cmd` is the command Add or
+remove programs runs, and it sits inside the folder the removal deletes. cmd reads a batch file a line at a time, so
+once that folder is gone cmd cannot reopen its own script: the `.17` run removed everything and still came back as exit
+code 1 with `The system cannot find the path specified.` twice, which was cmd failing on itself rather than the removal
+failing. So the uninstall branch first copies itself to `%TEMP%\ryxo-uninstall-launcher.cmd`, checks the copy is there,
+and re-executes from it with `/launched`; that copy does the work and returns its code. `%TEMP%` always exists and this
+uninstall never removes it, so there is nothing to race. `/launched` marks the copy so it does the work instead of
+re-executing itself, and a second re-execution is caught by a counter and fails loudly with both paths printed.
+
 **Leaving the folder, and the two things that keep it from going.** Windows will not delete a directory that is a
 process's current directory, and the uninstall starts in the folder it is removing: the installed `Setup.cmd` lives in
 it. So the uninstall path does `cd /d "%TEMP%"` at its top, before the handoff, and again in the copy before anything is
@@ -263,11 +272,11 @@ four now run on every cut, before the zip is made.
 
 | Edition | Asked for | This package | Short by |
 |---|---|---|---|
-| Lite | 250,000,000 bytes | 129,069,661 bytes | 120,930,339 bytes |
-| Max | 500,000,000 bytes | 147,606,557 bytes | 352,393,443 bytes |
-| Infinity | 800,000,000 bytes | 147,668,843 bytes | 652,331,157 bytes |
+| Lite | 250,000,000 bytes | 129,070,180 bytes | 120,929,820 bytes |
+| Max | 500,000,000 bytes | 147,607,171 bytes | 352,392,829 bytes |
+| Infinity | 800,000,000 bytes | 147,669,462 bytes | 652,330,538 bytes |
 
-Sizes are of the published `.17` zips, measured on copies downloaded back from the release. Each package holds:
+Sizes are of the published `.18` zips, measured on copies downloaded back from the release. Each package holds:
 
 | Edition | Files | Folders |
 |---|---|---|
