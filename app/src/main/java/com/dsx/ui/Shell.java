@@ -244,6 +244,22 @@ public final class Shell extends BorderPane {
         railScroll.setMaxWidth(228);
         rail.minHeightProperty().bind(javafx.beans.binding.Bindings.createDoubleBinding(
                 () -> Math.max(0, railScroll.getViewportBounds().getHeight()), railScroll.viewportBoundsProperty()));
+        // The wheel is handled here, on the pane, as a filter over its own children. The runner measured the pane
+        // reporting itself vertically scrollable at 0 percent while three wheel notches over the rail moved nothing, so
+        // the rail does not rely on the default wheel path: a notch moves a third of a viewport, and the event is
+        // consumed so nothing behind the rail sees it too.
+        railScroll.addEventFilter(javafx.scene.input.ScrollEvent.SCROLL, e -> {
+            double dy = e.getDeltaY();
+            if (dy == 0) return;
+            double content = rail.getLayoutBounds().getHeight();
+            double view = railScroll.getViewportBounds().getHeight();
+            double range = content - view;
+            if (range <= 0) return;
+            double amount = Math.min(range, Math.max(40, view * 0.33));
+            double v = railScroll.getVvalue() + (dy < 0 ? amount : -amount) / range;
+            railScroll.setVvalue(Math.max(0, Math.min(1, v)));
+            e.consume();
+        });
         return railScroll;
     }
 

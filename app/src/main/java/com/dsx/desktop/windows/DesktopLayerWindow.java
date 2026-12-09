@@ -156,14 +156,20 @@ public final class DesktopLayerWindow {
             Log.warn("desktop layer: this build is not on Windows, so the layer runs as an ordinary window");
             return stage;
         }
-        // The window has to exist before it can be found: look for it on the next pulses rather than immediately.
+        // The window has to exist before it can be found. It used to re-post itself with Platform.runLater, forty times
+        // with no gap, which put forty tasks in front of every real event on the FX thread - a close among them, which
+        // is why closing the window took seconds to take effect. Each try now waits 100 ms on a timer, so the thread is
+        // free between tries and an event posted at any moment is handled at once.
         final int[] tries = {0};
         Runnable find = new Runnable() {
             @Override
             public void run() {
                 HWND hwnd = User32.INSTANCE.FindWindow(null, TITLE);
-                if (hwnd == null && ++tries[0] < 40) {
-                    Platform.runLater(this);
+                if (hwnd == null && ++tries[0] < 50) {
+                    javafx.animation.PauseTransition later = new javafx.animation.PauseTransition(
+                            javafx.util.Duration.millis(100));
+                    later.setOnFinished(ev -> run());
+                    later.play();
                     return;
                 }
                 if (hwnd == null) {

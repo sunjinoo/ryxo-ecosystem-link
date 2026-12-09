@@ -27,6 +27,8 @@ public final class DsxApp extends Application {
     private Shell shell;
     private AppContext ctx;
     private String snapshotPath;
+    /** "not started", "installing", "active" or "failed": what the notification area is doing right now. */
+    private volatile String trayState = "not started";
     private String snapshotDialogPath;
     private double snapshotDelay = 6;
     private double snapshotScale = 1.0;
@@ -341,6 +343,10 @@ public final class DsxApp extends Application {
             stage.setMinWidth(1080);
             stage.setMinHeight(700);
         }
+        // Before the window is on screen: a close that arrives while the rest of the startup is still running must
+        // already have a handler, or the event waits for the queue to drain and the window sits there looking broken.
+        javafx.application.Platform.setImplicitExit(false);
+        stage.setOnCloseRequest(e -> handleCloseRequest(e, stage));
         stage.show();
         wireTray(stage, scene);
 
@@ -385,36 +391,6 @@ public final class DsxApp extends Application {
         }
 
         Log.info("window shown, theme=" + t.id);
-        // Hiding the last window must not end the JavaFX runtime. Without this, stage.hide() below shut the toolkit
-        // down and the process with it, so "closing keeps Ryxo running" was a promise the next line broke. Every path
-        // that really ends the app now calls Platform.exit() itself, which is why turning the default off is safe.
-        javafx.application.Platform.setImplicitExit(false);
-        stage.setOnCloseRequest(e -> {
-            boolean keepRunning = !exitAfterSnapshot
-                    && ctx.settings.getBool("ui.closeToTray", true)
-                    && trayActive();
-            if (keepRunning) {
-                e.consume();
-                stage.hide();
-                if (!stage.isShowing()) {
-                    Log.info("window hidden to the notification area; still running as pid "
-                            + ProcessHandle.current().pid() + " (" + tray.status() + ")");
-                    ctx.notifications.info("Still running", "Ryxo is in the notification area. Open it from the tray icon, or quit from its menu.");
-                } else {
-                    // A window that will not hide would leave a close that appears to do nothing: end the app instead.
-                    Log.warn("the window could not be hidden, so the close ends the app");
-                    shutdown();
-                    javafx.application.Platform.exit();
-                }
-            } else {
-                Log.info("closing the window ends the app: "
-                        + (!ctx.settings.getBool("ui.closeToTray", true) ? "close to tray is off in settings"
-                        : !trayActive() ? "no notification area: " + tray.status() : "capture session"));
-                shutdown();
-                // explicit, because the implicit exit that used to do this is switched off above
-                javafx.application.Platform.exit();
-            }
-        });
         maybeSnapshot(scene);
         maybeSweep(scene);
     }
@@ -475,6 +451,57 @@ public final class DsxApp extends Application {
         stage.requestFocus();
     }
 
+    /**
+     * What a close of the main window does, and it does it here and now: hide, measure how long the hide took, and
+     * write it. The event is consumed and the window is gone before anything else on this thread runs, because every
+     * second the window stays on screen after a close reads as a button that does not work.
+     *
+     * <p>The app only stays alive when there is somewhere to stay alive: the notification area, either already up or
+     * still being installed. If it was still being installed and it then fails, the window comes back rather than
+     * leaving the buyer with nothing on screen and nothing in the tray.
+     */
+    private void handleCloseRequest(javafx.stage.WindowEvent e, Stage stage) {
+        boolean wantKeep = !exitAfterSnapshot && ctx != null && ctx.settings.getBool("ui.closeToTray", true);
+        boolean trayComing = trayActive() || "installing".equals(trayState);
+        if (wantKeep && trayComing) {
+            e.consume();
+            long t0 = System.nanoTime();
+            stage.hide();
+            long ms = (System.nanoTime() - t0) / 1_000_000L;
+            if (!stage.isShowing()) {
+                Log.info("window hidden to the notification area in " + ms + " ms; still running as pid "
+                        + ProcessHandle.current().pid() + " (tray: " + tray.status() + ")");
+                ctx.notifications.info("Still running", "Ryxo is in the notification area. Open it from the tray icon, or quit from its menu.");
+                if (!trayActive()) {
+                    javafx.animation.PauseTransition check = new javafx.animation.PauseTransition(javafx.util.Duration.seconds(2));
+                    check.setOnFinished(ev -> {
+                        if (!trayActive() && !stage.isShowing()) {
+                            Log.warn("the notification area did not come up, so the window is back: " + tray.status());
+                            stage.show();
+                            stage.toFront();
+                            ctx.notifications.warn("No notification area",
+                                    "Ryxo could not put an icon in the notification area, so the window stays open. " + tray.status());
+                        }
+                    });
+                    check.play();
+                }
+            } else {
+                // A window that will not hide would leave a close that appears to do nothing: end the app instead.
+                Log.warn("the window could not be hidden (" + ms + " ms), so the close ends the app");
+                shutdown();
+                javafx.application.Platform.exit();
+            }
+        } else {
+            Log.info("closing the window ends the app: "
+                    + (ctx == null ? "no context yet"
+                    : !ctx.settings.getBool("ui.closeToTray", true) ? "close to tray is off in settings"
+                    : !trayActive() ? "no notification area: " + tray.status() : "capture session"));
+            shutdown();
+            // explicit, because the implicit exit that used to do this is switched off
+            javafx.application.Platform.exit();
+        }
+    }
+
     private void wireTray(Stage stage, Scene scene) {
         // A capture session runs headless, where there is no notification area to install into; the warning it would
         // raise describes the capture machine, not the product, so the capture does not attempt it.
@@ -511,6 +538,7 @@ public final class DsxApp extends Application {
             Log.info("close to tray is off in settings");
             return;
         }
+        trayState = "installing";
         boolean ok = tray.install("Ryxo - " + com.dsx.components.Editions.activeName() + " Edition",
                 () -> Platform.runLater(() -> bringForward(stage)),
                 () -> Platform.runLater(() -> {
@@ -518,6 +546,7 @@ public final class DsxApp extends Application {
             Platform.exit();
             System.exit(0);
         }));
+        trayState = ok ? "active" : "failed";
         if (!ok) {
             Log.warn("tray unavailable: " + tray.status());
             ctx.notifications.warn("No notification area", "This desktop does not expose a system tray, so the window closes normally. " + tray.status());
