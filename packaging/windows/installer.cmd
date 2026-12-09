@@ -254,7 +254,25 @@ echo   %C_DIM%From %INSTALL_DIR%%C_OFF%
 echo.
 choice /c YN /m "  Remove it"
 if errorlevel 2 goto :cancelled
-taskkill /f /im "%APPNAME%.exe" >nul 2>&1
+rem Stop the copy that is running, by the process id it wrote itself. Never by image name: the package carries no
+rem Ryxo.exe, so a taskkill by name matched nothing and still read as if it had stopped something. With no pid file,
+rem or a pid that is not a running Java process, nothing is killed and the removal goes ahead.
+set "RyxoPid="
+if exist "%APPDATA%\%APPNAME%\desktop-layer.pid" set /p RyxoPid=<"%APPDATA%\%APPNAME%\desktop-layer.pid"
+if defined RyxoPid (
+  echo %RyxoPid%| findstr /r /c:"^[0-9][0-9]*$" >nul
+  if errorlevel 1 set "RyxoPid="
+)
+if defined RyxoPid (
+  tasklist /fi "PID eq %RyxoPid%" /nh 2>nul | findstr /i "java.exe javaw.exe" >nul
+  if errorlevel 1 set "RyxoPid="
+)
+if defined RyxoPid (
+  taskkill /f /pid %RyxoPid% >nul 2>&1
+  echo   %C_DIM%Stopped the running copy: process %RyxoPid%.%C_OFF%
+) else (
+  echo   %C_DIM%No running copy to stop.%C_OFF%
+)
 rem RYXO may be showing its own desktop background. It is handed back before anything is deleted, so an uninstall
 rem never leaves the buyer's desktop wearing a wallpaper with nothing left to change it.
 if exist "%APPDATA%\%APPNAME%\wallpaper-backup.txt" (
