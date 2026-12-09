@@ -164,10 +164,6 @@ public final class ThemeStudioView implements View {
         g.add(labelled(T.t("Heading font"), heading), 1, 0);
         g.add(slider(T.t("Body size"), 9, 20, draft.fontSize, v -> draft.fontSize = v), 0, 1);
         g.add(slider(T.t("Title size"), 16, 64, draft.titleSize, v -> draft.titleSize = v), 1, 1);
-        CheckBox upper = new CheckBox(T.t("Titles in capitals"));
-        upper.setSelected(draft.uppercaseTitles);
-        upper.setOnAction(e -> { draft.uppercaseTitles = upper.isSelected(); apply(); });
-        g.add(upper, 0, 2, 2, 1);
         c.setBody(g);
         return c;
     }
@@ -179,7 +175,6 @@ public final class ThemeStudioView implements View {
         GridPane g = grid();
         g.add(slider(T.t("Corner radius"), 0, 30, draft.radius, v -> draft.radius = v), 0, 0);
         g.add(slider(T.t("Glow"), 0, 1, draft.glow, v -> draft.glow = v), 1, 0);
-        g.add(slider(T.t("Gradient angle"), 0, 360, draft.gradientAngle, v -> draft.gradientAngle = v), 0, 1);
         g.add(slider(T.t("Border width"), 0, 4, draft.borderWidth, v -> draft.borderWidth = v), 1, 1);
         g.add(slider(T.t("Card padding"), 4, 40, draft.pad, v -> draft.pad = v), 0, 2);
         g.add(slider(T.t("Chip radius"), 0, 999, draft.chipRadius, v -> draft.chipRadius = v), 1, 2);
@@ -195,13 +190,10 @@ public final class ThemeStudioView implements View {
         bg.setOnAction(e -> { draft.bgStyle = bg.getValue(); apply(); });
         g.add(labelled(T.t("Card treatment"), card), 0, 4);
         g.add(labelled(T.t("Background treatment"), bg), 1, 4);
-        CheckBox animated = new CheckBox(T.t("Animated"));
-        animated.setSelected(draft.animated);
-        animated.setOnAction(e -> { draft.animated = animated.isSelected(); apply(); });
         CheckBox dark = new CheckBox(T.t("Dark"));
         dark.setSelected(draft.dark);
         dark.setOnAction(e -> { draft.dark = dark.isSelected(); apply(); });
-        HBox flags = new HBox(14, animated, dark);
+        HBox flags = new HBox(14, dark);
         g.add(flags, 0, 5, 2, 1);
         c.setBody(g);
         return c;
