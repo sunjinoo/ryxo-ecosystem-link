@@ -68,6 +68,7 @@ public final class TestMain {
         testPackagedEdition();
         testIntegration();
         testPersonalization();
+        testConversationExport();
         testAiStatus();
         testEncryptedEngineIsFound();
         testI18n();
@@ -1254,6 +1255,37 @@ public final class TestMain {
                         && com.ryxo.ai.core.I18n.t("settings.connect.note").matches(".*[\u0600-\u06FF].*"),
                 com.ryxo.ai.core.I18n.t("settings.connect.note"));
         com.ryxo.ai.core.I18n.load(was);
+    }
+
+    /** The export is the conversation as it was said: same turns, same order, nothing added. */
+    private static void testConversationExport() {
+        com.ryxo.ai.chat.Conversation c = new com.ryxo.ai.chat.Conversation("e");
+        c.title = "Receipts / 58mm";
+        c.messages.add(com.ryxo.ai.chat.Message.user("which paper width"));
+        c.messages.add(com.ryxo.ai.chat.Message.assistant("58mm, and the printer takes 80 too", "qwen"));
+        String text = com.ryxo.ai.chat.ConversationExport.asText(c);
+        int you = text.indexOf("you (");
+        int lisa = text.indexOf("Lisa (");
+        check("the export names who said what, in order",
+                you >= 0 && lisa > you && text.indexOf("which paper width") > you
+                        && text.indexOf("58mm, and the printer takes 80 too") > lisa, text.substring(0, Math.min(80, text.length())));
+        check("the export carries the title and the date",
+                text.startsWith("Receipts / 58mm") && text.contains(c.created), "");
+        check("the export adds no summary when there is none", !text.contains("summary"), "");
+        check("the file name keeps the title and drops what a file name cannot carry",
+                com.ryxo.ai.chat.ConversationExport.fileName(c).equals("Receipts - 58mm.txt"),
+                com.ryxo.ai.chat.ConversationExport.fileName(c));
+        java.nio.file.Path f = null;
+        try {
+            f = java.nio.file.Files.createTempFile("export", ".txt");
+            java.nio.file.Files.writeString(f, text, java.nio.charset.StandardCharsets.UTF_8);
+            check("the export reaches a file intact",
+                    java.nio.file.Files.readString(f).equals(text), "");
+        } catch (Exception e) {
+            check("the export reaches a file intact", false, String.valueOf(e));
+        } finally {
+            try { if (f != null) java.nio.file.Files.deleteIfExists(f); } catch (Exception ignored) { }
+        }
     }
 
     /** The person's own instructions reach the model, and one switch takes them out again. */
