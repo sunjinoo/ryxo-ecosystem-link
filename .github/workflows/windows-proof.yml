@@ -379,6 +379,41 @@ jobs:
           path: clicks/**
           if-no-files-found: warn
 
+  desktop-clicks-default:
+    name: A real click at the layer's default level
+    needs: build
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: installer-lite
+          path: dl
+
+      - name: Install lite quietly, so the layer has an installed app to start
+        shell: pwsh
+        run: |
+          $setup = Get-ChildItem dl -Filter '*setup.exe' | Select-Object -First 1
+          if (-not $setup) { throw 'the Setup file did not arrive in the artifact' }
+          $p = Start-Process $setup.FullName -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/SP-' -PassThru -Wait
+          "installer exit code: $($p.ExitCode)"
+          $app = Join-Path $env:LOCALAPPDATA 'Ryxo'
+          "installed: $(Test-Path (Join-Path $app 'Ryxo.cmd'))"
+          if (-not (Test-Path (Join-Path $app 'Ryxo.cmd'))) { throw 'the silent install did not leave a launcher' }
+
+      - name: Click the dock and the widgets with no setting touched
+        shell: pwsh
+        run: ./ci/windows/desktop-clicks.ps1 -Edition lite -OutDir "$PWD/clicks-default" -DefaultLevel
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: desktop-clicks-default
+          path: clicks-default/**
+          if-no-files-found: warn
+
   desktop-effects:
     name: Every theme control reaches the desktop
     needs: build
