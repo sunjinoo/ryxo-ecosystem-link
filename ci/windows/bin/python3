@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+# The Windows runner ships Python as "python"; the packaging scripts call "python3".
+exec python "$@"
