@@ -1178,6 +1178,14 @@ public final class DesktopExperience extends StackPane {
                             new javafx.scene.media.Media(clip.toUri().toString()));
                     player.setMute(true);
                     player.setCycleCount(javafx.scene.media.MediaPlayer.INDEFINITE);
+                    // A codec the platform does not have fails asynchronously, with no exception anywhere: the player
+                    // just never produces a frame. This is the line that says so instead of leaving a black desktop.
+                    player.setOnError(() -> com.dsx.core.Log.error("video wallpaper player error: "
+                            + (player.getError() == null ? "unknown" : player.getError().getMessage())));
+                    final String clipName = clip.getFileName().toString();
+                    player.setOnReady(() -> com.dsx.core.Log.info("video wallpaper playing " + clipName + ", "
+                            + (int) player.getMedia().getWidth() + "x" + (int) player.getMedia().getHeight()
+                            + ", " + Math.round(player.getMedia().getDuration().toSeconds()) + " s"));
                     javafx.scene.media.MediaView view = new javafx.scene.media.MediaView(player);
                     view.setPreserveRatio(false);
                     view.fitWidthProperty().bind(wallpaperLayer.widthProperty());
