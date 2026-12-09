@@ -281,3 +281,26 @@ their blocks run.
 The floor across all 224 is 7.38:1 (theme 70, `desktop-clock`). The clock is the tightest
 element in 5 of the 14 blocks, which is where the next palette change is most likely to
 show up first.
+
+### Re-sweep complete: all 300 themes at the single size
+
+Final blocks, same conditions. **300 themes, 0 failures at the 5.5:1 gate, all
+measured at 1280x1000.**
+
+| block | failures | worst |
+| --- | --- | --- |
+| 225-240 | 0 | theme 236 at 13.67:1 (desktop-clock) |
+| 241-256 | 0 | theme 243 at 14.71:1 (label.desktop-widget-value) |
+| 257-272 | 0 | theme 261 at 9.32:1 (label.desktop-widget-caption) |
+| 273-288 | 0 | theme 273 at 10.38:1 (label.desktop-widget-caption) |
+| 289-300 | 0 | theme 292 at 11.37:1 (label.desktop-widget-caption) |
+
+Themes 259 and 290 both pass inside their blocks at this size (257-272 and
+289-300 respectively), which closes the two that were still open: 259's caption
+now draws a fitted ink instead of a fixed one, and 290's earlier 2.74:1 reading
+was the old 1000x1200 window rather than the theme - at the size the gate
+actually uses it measures 13.91:1 and the direct render agrees with it.
+
+This supersedes every earlier theme number in this document. The gate's verdict
+for the release is: 300 themes, 0 failures, 1280x1000, fresh home per theme,
+floor 7.38:1 (theme 70, desktop-clock), worst headroom 1.34x over the floor.
