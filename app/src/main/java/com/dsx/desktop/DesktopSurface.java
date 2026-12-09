@@ -260,19 +260,47 @@ public final class DesktopSurface extends StackPane {
     }
 
     /**
+     * Which desktop theme's background belongs on the layer: the one the desktop is set to.
+     *
+     * <p>This used to read the app's own theme engine, which holds the desktop theme only once the Desktop page has
+     * been opened. A start that went straight to the dashboard left the engine holding the app's skin, whose name has
+     * no background, so the layer painted nothing and the stock wallpaper showed through. The setting is the truth;
+     * the engine is the fallback for a desktop that has not chosen yet.
+     */
+    private String desktopThemeId() {
+        String chosen = ctx.settings.getString("desktop.experience.theme", "");
+        if (chosen != null && !chosen.isBlank()) return chosen;
+        // Nothing chosen yet: the desktop starts on the first theme it carries, which is the one the Desktop page
+        // shows as selected. An empty answer here is what left a fresh install with no background at all.
+        String first = com.dsx.desktop.DesktopThemes.ALL.isEmpty() ? "" : com.dsx.desktop.DesktopThemes.ALL.get(0).key();
+        if (!first.isBlank()) return first;
+        return ctx.themeEngine.current() == null ? "" : ctx.themeEngine.current().id;
+    }
+
+    /**
      * The background shipped with the active desktop theme: from a folder beside the app when one is there, and from
      * inside the package otherwise. It used to be read from the folder only, which no install creates, so the layer
      * painted nothing and the stock wallpaper stayed visible behind the icons.
      */
     private javafx.scene.image.Image themeBackgroundImage() {
         try {
-            String id = ctx.themeEngine.current() == null ? "" : ctx.themeEngine.current().id;
-            if (id == null || id.isBlank()) return null;
+            String id = desktopThemeId();
+            if (id == null || id.isBlank()) {
+                Log.warn("the theme background: the desktop theme names no background");
+                return null;
+            }
             Path p = com.dsx.core.AppPaths.root().resolve("backgrounds").resolve(id + ".jpg");
-            if (Files.isRegularFile(p)) return new Image(p.toUri().toString(), 0, 0, true, true, true);
+            if (Files.isRegularFile(p)) {
+                Log.info("the theme background: " + id + " from " + p);
+                return new Image(p.toUri().toString(), 0, 0, true, true, true);
+            }
             java.io.InputStream in = DesktopSurface.class.getResourceAsStream("/backgrounds/" + id + ".jpg");
-            if (in == null) return null;
+            if (in == null) {
+                Log.warn("the theme background: no background for " + id + " on disk or in the package");
+                return null;
+            }
             try (in) {
+                Log.info("the theme background: " + id + " from inside the package");
                 return new Image(in, 0, 0, true, true);
             }
         } catch (Exception e) {

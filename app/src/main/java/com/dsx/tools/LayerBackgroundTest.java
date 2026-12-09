@@ -25,6 +25,11 @@ public final class LayerBackgroundTest {
             if (DesktopSurface.class.getResource("/backgrounds/" + id + ".jpg") != null) found++;
         }
         failures += check("the packaged jar carries the theme backgrounds where the loader looks", found == 4);
+        // The background belongs to the desktop theme, and the setting is the truth: the app's own theme engine only
+        // holds the desktop theme once the Desktop page has been opened, so a start on the dashboard had no name to
+        // look up and the layer painted nothing.
+        failures += check("the background is chosen by the desktop theme setting, not by the app's skin",
+                src.contains("ctx.settings.getString(\"desktop.experience.theme\", \"\")"));
 
         System.out.println(failures == 0 ? "LayerBackgroundTest: all checks passed" : "LayerBackgroundTest: " + failures + " FAILED");
         if (failures > 0) System.exit(1);
