@@ -1,0 +1,90 @@
+package com.dsx.desktop.windows;
+
+import com.dsx.core.Log;
+import com.dsx.desktop.DesktopExperience;
+import com.dsx.desktop.DesktopThemeSpec;
+import com.dsx.desktop.DesktopThemes;
+import com.dsx.ui.AppContext;
+import com.dsx.ui.Shell;
+import com.sun.jna.platform.win32.User32;
+import com.sun.jna.platform.win32.WinDef.HWND;
+import javafx.application.Platform;
+import javafx.scene.Scene;
+import javafx.scene.layout.StackPane;
+import javafx.stage.Screen;
+import javafx.stage.Stage;
+import javafx.stage.StageStyle;
+
+/**
+ * The desktop layer as a running thing: a borderless window carrying the same theme, clock, widgets and dock the app
+ * already draws, reparented into the Windows desktop's own background layer so it appears behind the icons.
+ *
+ * <p>This reuses {@link DesktopExperience} rather than building a second renderer, which is what keeps the preview in
+ * the app and the real desktop from drifting apart: one theme system, two hosts.
+ *
+ * <p>Windows only. Untested until a Windows run shows it behind the icons with the app's window closed.
+ */
+public final class DesktopLayerWindow {
+
+    private static final String TITLE = "RYXO Desktop Layer";
+
+    private DesktopLayerWindow() {
+    }
+
+    /** Opens the layer on the primary display and attaches it to the desktop. Returns the stage for shutdown. */
+    public static Stage open(AppContext ctx, Shell shell) {
+        Stage stage = new Stage(StageStyle.UNDECORATED);
+        stage.setTitle(TITLE);
+        DesktopExperience experience = new DesktopExperience(ctx, shell);
+        experience.setTheme(themeFor(ctx));
+        StackPane root = new StackPane(experience);
+        javafx.geometry.Rectangle2D bounds = Screen.getPrimary().getVisualBounds();
+        Scene scene = new Scene(root, bounds.getWidth(), bounds.getHeight());
+        stage.setScene(scene);
+        stage.setX(bounds.getMinX());
+        stage.setY(bounds.getMinY());
+        stage.show();
+        if (!DesktopLayer.available()) {
+            Log.warn("desktop layer: this build is not on Windows, so the layer runs as an ordinary window");
+            return stage;
+        }
+        // The window has to exist before it can be found: look for it on the next pulses rather than immediately.
+        final int[] tries = {0};
+        Runnable find = new Runnable() {
+            @Override
+            public void run() {
+                HWND hwnd = User32.INSTANCE.FindWindow(null, TITLE);
+                if (hwnd == null && ++tries[0] < 40) {
+                    Platform.runLater(this);
+                    return;
+                }
+                if (hwnd == null) {
+                    Log.error("desktop layer: the window never appeared, so nothing was attached");
+                    return;
+                }
+                DesktopLayer.Result r = DesktopLayer.attach(com.sun.jna.Pointer.nativeValue(hwnd.getPointer()));
+                if (r.ok) Log.info("desktop layer: " + r.message + " (WorkerW 0x" + Long.toHexString(r.workerw) + ")");
+                else Log.error("desktop layer refused: " + r.message);
+            }
+        };
+        Platform.runLater(find);
+        stage.setOnCloseRequest(e -> {
+            try {
+                HWND hwnd = User32.INSTANCE.FindWindow(null, TITLE);
+                if (hwnd != null) DesktopLayer.detach(com.sun.jna.Pointer.nativeValue(hwnd.getPointer()));
+            } catch (Throwable t) {
+                Log.warn("desktop layer: detach on close failed: " + Log.describe(t));
+            }
+        });
+        return stage;
+    }
+
+    /** The theme the desktop is set to, matched the same way the Desktop page matches it. */
+    static DesktopThemeSpec themeFor(AppContext ctx) {
+        String wanted = ctx.settings.getString("desktop.experience.theme", "");
+        for (DesktopThemeSpec t : DesktopThemes.ALL) {
+            if (t.key().equals(wanted) || String.valueOf(t.number).equals(wanted)) return t;
+        }
+        return DesktopThemes.ALL.get(0);
+    }
+}

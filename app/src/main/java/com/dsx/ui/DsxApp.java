@@ -34,6 +34,7 @@ public final class DsxApp extends Application {
     private boolean exitAfterSnapshot;
     private boolean startHidden;
     private String sweepDir;
+    private boolean desktopLayer;
     private int sweepFrom = 1, sweepTo = 0;
     private double sweepDelay = 0.9;
     private final TrayService tray = new TrayService();
@@ -95,6 +96,7 @@ public final class DsxApp extends Application {
             if (a.startsWith("--sweep-delay=")) sweepDelay = Double.parseDouble(a.substring(14));
             if (a.equals("--exit-after-snapshot")) exitAfterSnapshot = true;
             if (a.equals("--tray")) startHidden = true;
+            if (a.equals("--desktop-layer")) desktopLayer = true;
         }
         if (forcedPackage != null) {
             try {
@@ -350,6 +352,14 @@ public final class DsxApp extends Application {
         if (startHidden && ok && snapshotPath == null) {
             stage.hide();
             Log.info("started hidden in the tray");
+        }
+        if (desktopLayer) {
+            try {
+                com.dsx.desktop.windows.DesktopLayerWindow.open(ctx, shell);
+                Log.info("desktop layer: window opened");
+            } catch (Throwable t) {
+                Log.error("desktop layer failed to start", t);
+            }
         }
     }
 
