@@ -18,7 +18,9 @@ param(
   [Parameter(Mandatory = $true)][string]$Root,
   [Parameter(Mandatory = $true)][string]$OutDir,
   [string]$Edition = 'lite',
-  [int]$MinChangedPermille = 5
+  [int]$MinChangedPermille = 5,
+  [ValidateSet('off','setting','flag')][string]$Layer = 'setting',
+  [string]$Tag = 'layer'
 )
 
 $ErrorActionPreference = 'Continue'
@@ -69,7 +71,8 @@ function Find-MainWindow {
 }
 
 function Start-App {
-  $p = Start-Process -FilePath (Join-Path $Root 'Ryxo.cmd') -WorkingDirectory $Root -PassThru
+  if ($Layer -eq 'flag') { $p = Start-Process -FilePath (Join-Path $Root 'Ryxo.cmd') -ArgumentList '--desktop-layer' -WorkingDirectory $Root -PassThru }
+  else { $p = Start-Process -FilePath (Join-Path $Root 'Ryxo.cmd') -WorkingDirectory $Root -PassThru }
   $dl = (Get-Date).AddSeconds(150)
   while ((Get-Date) -lt $dl) {
     if ((Find-MainWindow) -ne [IntPtr]::Zero) { return $true }
@@ -114,7 +117,7 @@ function Compare-Shots([string]$a, [string]$b) {
     $ib = [System.Drawing.Bitmap]::FromFile($b)
     if ($ia.Width -ne $ib.Width -or $ia.Height -ne $ib.Height) { return @{ permille = 1000.0; note = 'size changed' } }
     $total = 0; $changed = 0
-    for ($y = 0; $y -lt $ia.Height; $y += 3) {
+    for ($y = 0; $y -lt [Math]::Min($ia.Height, 675); $y += 3) {
       for ($x = 0; $x -lt $ia.Width; $x += 3) {
         $pa = $ia.GetPixel($x, $y); $pb = $ib.GetPixel($x, $y)
         $total++
@@ -164,24 +167,25 @@ foreach ($c in $controls) {
     $val = if ($state -eq 'a') { $c.a } else { $c.b }
     Stop-App
     Set-Setting $c.key $val
+    if ($Layer -eq 'setting') { Set-Setting 'ui.desktopLayer' 'true' } elseif ($Layer -eq 'off') { Set-Setting 'ui.desktopLayer' 'false' }
     $ok = Start-App
     if (-not $ok) { Add-Check "$($c.name) with value $val" 'FAIL' 'the app did not show its main window, so the desktop could not be photographed' }
     $hid = Quiet-Desktop
     Write-Host "   value $val : app started $ok; windows minimised $hid"
-    $shots["$state-1"] = Capture "$($c.name)-$val-1"
+    $shots["$state-1"] = Capture "$Tag-$($c.name)-$val-1"
     Start-Sleep -Seconds 6
-    $shots["$state-2"] = Capture "$($c.name)-$val-2"
+    $shots["$state-2"] = Capture "$Tag-$($c.name)-$val-2"
   }
   $noise = Compare-Shots $shots['a-1'] $shots['a-2']
   $change = Compare-Shots $shots['a-1'] $shots['b-1']
   $need = [Math]::Max(3 * $noise.permille, $MinChangedPermille)
   $state = if ($change.permille -ge $need) { 'PASS' } else { 'FAIL' }
-  Add-Check "$($c.name) reaches the real desktop" $state ("change {0}/1000 ({1}); noise floor from two captures of the same value {2}/1000; needed {3}/1000; pictures {4}-{5}-1.png and {6}-{7}-1.png" -f $change.permille, $change.note, $noise.permille, $need, $c.name, $c.a, $c.name, $c.b)
+  Add-Check "$($c.name) reaches the real desktop" $state ("change {0}/1000 ({1}); noise floor from two captures of the same value {2}/1000; needed {3}/1000; pictures {4}-{5}-{6}-1.png and {4}-{5}-{7}-1.png; rows at and below y=675 (taskbar, tooltips) are ignored; layer mode {8}" -f $change.permille, $change.note, $noise.permille, $need, $Tag, $c.name, $c.a, $c.b, $Layer)
   $summary += [ordered]@{ control = $c.name; key = $c.key; from = $c.a; to = $c.b; change_permille = $change.permille; noise_permille = $noise.permille; verdict = $state }
 }
 Stop-App
 $result = [ordered]@{ edition = $Edition; root = $Root; controls = $summary; checks = $checks }
-$result | ConvertTo-Json -Depth 8 | Set-Content (Join-Path $OutDir "desktop-ab-$Edition.json") -Encoding utf8
+$result | ConvertTo-Json -Depth 8 | Set-Content (Join-Path $OutDir "desktop-ab-$Tag-$Edition.json") -Encoding utf8
 $failed = @($checks | Where-Object { $_.state -eq 'FAIL' }).Count
-Write-Host "wrote desktop-ab-$Edition.json; $failed FAILED"
+Write-Host "wrote desktop-ab-$Tag-$Edition.json; $failed FAILED"
 exit $(if ($failed -gt 0) { 1 } else { 0 })

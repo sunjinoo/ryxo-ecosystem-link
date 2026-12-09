@@ -51,7 +51,10 @@ jobs:
         shell: pwsh
         run: |
           $root = Join-Path $env:RUNNER_TEMP 'pub-lite'
-          ./ci/windows/desktop-ab.ps1 -Root $root -OutDir (Join-Path $env:RUNNER_TEMP 'ab') -Edition 'lite'
+          $out = Join-Path $env:RUNNER_TEMP 'ab'
+          ./ci/windows/desktop-ab.ps1 -Root $root -OutDir $out -Edition 'lite' -Layer setting -Tag setting
+          ./ci/windows/desktop-ab.ps1 -Root $root -OutDir $out -Edition 'lite' -Layer flag -Tag flag
+          ./ci/windows/desktop-ab.ps1 -Root $root -OutDir $out -Edition 'lite' -Layer off -Tag off
 
       - uses: actions/upload-artifact@v4
         if: always()
