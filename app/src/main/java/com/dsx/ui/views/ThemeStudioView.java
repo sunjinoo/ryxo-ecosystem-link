@@ -70,7 +70,7 @@ public final class ThemeStudioView implements View {
         draft = t;
         content.getChildren().clear();
         content.getChildren().addAll(startCard(), coloursCard(), typeCard(), shapeCard(), partsCard(), applyCard(),
-                ownFileCard(), saveCard());
+                ownFileCard(), desktopCard(), saveCard());
         ctx.themeEngine.apply(draft);
         shell.refreshThemeChips(draft);
     }
@@ -448,6 +448,38 @@ public final class ThemeStudioView implements View {
         } catch (Throwable t) {
             Log.warn("desktop refresh after a background change failed: " + Log.describe(t));
         }
+    }
+
+    // ---------------------------------------------------------------- where the desktop parts sit
+
+    /**
+     * The two switches that decide where the dock and the widgets sit in the window order on the real desktop. Desktop
+     * level is the default: every ordinary window covers them, which is what a desktop part should do. Above ordinary
+     * windows keeps them in front, for anyone who wants that, and it is a choice per part, not one for both.
+     */
+    private Card desktopCard() {
+        Card c = new Card(T.t("WHERE THE DOCK AND THE WIDGETS SIT")).withAccentBar();
+        Label note = new Label(T.t("At desktop level they stay behind ordinary windows and in front of the wallpaper, "
+                + "which is what a desktop part should do. Turn one on to keep it above your other windows instead."));
+        note.getStyleClass().add("metric-note");
+        note.setWrapText(true);
+        CheckBox dock = new CheckBox(T.t("Keep the dock above other windows"));
+        dock.setSelected(ctx.settings.getBool("desktop.dock.aboveWindows", false));
+        dock.selectedProperty().addListener((o, was, now) -> setSurfaceLevel("desktop.dock.aboveWindows", now));
+        CheckBox widgets = new CheckBox(T.t("Keep the widgets above other windows"));
+        widgets.setSelected(ctx.settings.getBool("desktop.widgets.aboveWindows", false));
+        widgets.selectedProperty().addListener((o, was, now) -> setSurfaceLevel("desktop.widgets.aboveWindows", now));
+        c.setBody(new VBox(8, note, dock, widgets));
+        return c;
+    }
+
+    private void setSurfaceLevel(String key, boolean above) {
+        ctx.settings.set(key, above);
+        ctx.settings.save();
+        refreshDesktop();
+        ctx.notifications.info(T.t("Desktop updated"),
+                above ? T.t("That part now stays above your other windows.")
+                      : T.t("That part is back at desktop level, behind ordinary windows."));
     }
 
     // ---------------------------------------------------------------- save, apply, share

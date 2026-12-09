@@ -113,7 +113,7 @@ public final class DesktopExperience extends StackPane {
      * which must take one. A node cannot live in two windows, so each window carries its own instance and each
      * instance draws only its half. The theme model and the renderer are the same for both.
      */
-    public enum Surface { FULL, BACKGROUND_ONLY, OVERLAY_ONLY }
+    public enum Surface { FULL, BACKGROUND_ONLY, OVERLAY_ONLY, DOCK_ONLY, WIDGETS_ONLY }
 
     private Surface surface = Surface.FULL;
 
@@ -122,12 +122,14 @@ public final class DesktopExperience extends StackPane {
         this.surface = s == null ? Surface.FULL : s;
         boolean bg = this.surface == Surface.BACKGROUND_ONLY;
         boolean overlay = this.surface == Surface.OVERLAY_ONLY;
-        wallpaperLayer.setVisible(!overlay);
-        wallpaperLayer.setManaged(!overlay);
-        composition.setVisible(!bg);
-        composition.setManaged(!bg);
-        dock.setVisible(!bg);
-        dock.setManaged(!bg);
+        boolean dockOnly = this.surface == Surface.DOCK_ONLY;
+        boolean widgetsOnly = this.surface == Surface.WIDGETS_ONLY;
+        wallpaperLayer.setVisible(!overlay && !dockOnly && !widgetsOnly);
+        wallpaperLayer.setManaged(!overlay && !dockOnly && !widgetsOnly);
+        composition.setVisible(!bg && !dockOnly);
+        composition.setManaged(!bg && !dockOnly);
+        dock.setVisible(!bg && !widgetsOnly);
+        dock.setManaged(!bg && !widgetsOnly);
     }
 
     public Surface surface() { return surface; }
@@ -1163,7 +1165,8 @@ public final class DesktopExperience extends StackPane {
 
     private void applyWallpaper() {
         // A video wallpaper, when one is chosen, is the wallpaper: the layer holds the playing clip instead of a still.
-        String video = surface == Surface.OVERLAY_ONLY ? "" : ctx.settings.getString("desktop.videoWallpaper", "");
+        String video = (surface == Surface.OVERLAY_ONLY || surface == Surface.DOCK_ONLY
+                || surface == Surface.WIDGETS_ONLY) ? "" : ctx.settings.getString("desktop.videoWallpaper", "");
         if (!video.isBlank()) {
             java.nio.file.Path clip = com.dsx.core.BundleAssets.file(video);
             if (clip != null) {
@@ -1191,7 +1194,8 @@ public final class DesktopExperience extends StackPane {
         if (videoPlayer != null) { videoPlayer.stop(); videoPlayer = null; }
         // A wallpaper the user chose from their own device is the wallpaper: it replaces the theme's still on the real
         // desktop, not only inside the application. Anything unreadable falls through to the theme's own wallpaper.
-        String chosen = surface == Surface.OVERLAY_ONLY ? "" : ctx.settings.getString("desktop.wallpaper.lastPath", "");
+        String chosen = (surface == Surface.OVERLAY_ONLY || surface == Surface.DOCK_ONLY
+                || surface == Surface.WIDGETS_ONLY) ? "" : ctx.settings.getString("desktop.wallpaper.lastPath", "");
         if (chosen != null && !chosen.isBlank()) {
             try {
                 java.nio.file.Path picked = java.nio.file.Path.of(chosen);
