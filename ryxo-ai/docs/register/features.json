@@ -733,7 +733,7 @@
       "requirement": "Optional revocable connection to RYXO Desktop",
       "files": "bridge/IntegrationPolicy.java, bridge/IntegrationRecord.java, bridge/IntegrationBridge.java, ui/IntegrationSwitch.java, ui/SettingsPanel.java, ui/App.java, docs/integration-contract.md",
       "tests": "testIntegration: the nine edition pairs, the record verdicts, the switch on and off, a refused connection after off, the key defaulting to off, both languages, audit lines, one real loopback round trip",
-      "missing": "the Desktop's half: it sends no build record and holds no release key, so every pair runs assisted and Full is unreachable until a pinned key arrives",
+      "missing": "the Desktop's half: it now signs a build record, but this build carries no Desktop key to check it against, so it answers no-pinned-key and every pair runs assisted. The mechanism is built and tested (integration-pins.txt in the install dir, fingerprint first then SHA256withRSA, with fingerprint-not-pinned, signature-invalid, record-mismatch and record-missing each named); what is missing is the Desktop release key fingerprint itself. The only certificate on this machine is the AI's own release key (/downloads/ryxo-release.crt, DER SHA-256 0ab9a22ea2f1f3a14e2b1fd445869dd67c63a4da88211e73ff270ca74d153dd3), which must never be pinned as the Desktop's",
       "depends_on": "the Desktop agent's half of docs/integration-contract.md",
       "verification": "a Desktop pairs and the AI answers on 127.0.0.1:47211",
       "platform": "LINUX-VERIFIED"
