@@ -55,16 +55,14 @@
         "widget-studio",
         "mod-forge",
         "window-effects",
-        "multi-monitor",
-        "ecosystem-link"
+        "multi-monitor"
       ],
       "reasons": {
         "icon-studio": "Icon Studio is Infinity only",
         "widget-studio": "this belongs to Infinity",
         "mod-forge": "this belongs to Infinity",
         "window-effects": "this belongs to Infinity",
-        "multi-monitor": "this belongs to Infinity",
-        "ecosystem-link": "not yet in Max: which Max editions carry it is undecided, and this one entry turns it on"
+        "multi-monitor": "this belongs to Infinity"
       },
       "themes_included": 300,
       "versioned": false,

@@ -247,8 +247,12 @@ state. The pin in rule 6 remains the only thing that does that.
 **The code.** 32 random bytes, provisioned at build time, identical across every edition that carries it. It is not
 generated per install, not derived from the machine, and never typed by the person.
 
-**Who carries it.** Every Infinity edition of every RYXO app. Max editions only where the edition's capability list
-carries `ecosystem-link` (see the flag note below). Lite never carries it.
+**Who carries it.** Every Infinity edition of every RYXO app. Max, while the product carries it there. Lite never
+carries it. Which Max editions carry it is the one capability string described at the end of this section.
+
+**Where the code lives.** The canonical copy is the private repository
+`https://github.com/sunjinoo/ryxo-ecosystem-link`, file `ecosystem-code.txt`. Every build that carries the code takes
+its value from there; no build invents one, and the repository must never be made public.
 
 **The file.** One per app, in that app's own settings folder, under `link/`:
 
@@ -304,4 +308,41 @@ that do not have it. Infinity carries it unconditionally. Which Max editions car
 
 Adding or removing that one string is the whole switch: no code change, no contract change, no rebuild of anything
 but the edition that was flipped. Lite removes it and records the reason `the linking code is not in Lite`.
+
+### The shared link directory
+
+Holding the same code is how two apps recognise each other. What actually links them is a directory both of them write
+to and read from, and the pair record inside it.
+
+**Where.** `${XDG_DATA_HOME:-$HOME/.local/share}/ryxo-ecosystem/`, mode 0700, owned by the person's own user account.
+Not inside either app's settings folder, because both write here.
+
+**What is in it.**
+
+| Entry | Written by | What it is |
+|---|---|---|
+| `link/<app>.link` | that app only | The app's own entry: the envelope of the section above, carrying its code, its name and its edition. |
+| `pair.json` | whichever app completes the link | The pair record, encrypted with the same code: both app names, both editions, both versions, a random pair id, and `linked_at`. |
+| `shared/` | either app, once linked | Files the pair agrees on. Empty today; this is where the saved action bindings of section 13 will live when they are built. |
+
+**Who may write.** An app writes only its own `link/<app>.link`. It never writes another app's entry. `pair.json` and
+`shared/` are written only after both entries are present and both decrypt under the same code. Nothing in this
+directory is ever written by a process that does not hold the code.
+
+**What a linked pair has, and what it can do with it.** The pair id in `pair.json` is what makes two apps one linked
+pair rather than two apps that happen to hold the same code: both apps read it, both record it, and either can tell
+whether the peer it saw last time is still there. `shared/` is the place the pair keeps what belongs to the pair
+rather than to either app, starting with nothing. It is the mechanism the action bindings of section 13 will use, and
+the reason a link survives a restart of either app without either one having to be open first.
+
+**Stale entries.** Every entry carries `written_at`. An entry older than 30 days, or stamped with a version this build
+does not know, is ignored and left on disk. When an app is uninstalled it removes its own entry and the `pair.json`
+that names it; the app that remains sees the peer go and returns to "no link yet". When the code rotates, every entry
+is rewritten on the next start and any `pair.json` encrypted with the old code fails its AEAD check and is pruned: the
+pair ends, quietly, which is the intended effect of rotation.
+
+**What this never does.** Nothing in the shared directory raises a pair's state, grants machine control, or stands in
+for the record. A linked pair is still `assisted` unless the pair is Infinity with Infinity and the record verifies
+against a pinned key, exactly as rule 6 says. The shared directory is what makes the link durable and legible; the pin
+is what makes it safe.
 

@@ -4,6 +4,11 @@ Copy this, do not invent it. Contract section 14 is the specification; this page
 links with the others. The reference class is `app/src/main/java/com/dsx/integration/EcosystemLink.java` in the
 Desktop repository, and it is attached with this page.
 
+## 0. Where the code comes from
+
+The canonical copy is the private repository https://github.com/sunjinoo/ryxo-ecosystem-link, file
+`ecosystem-code.txt`. Take the value from there; do not invent one and never commit a different one.
+
 ## 1. Carry the code
 
 The code is 32 random bytes, base64, the same in every app that carries it. It is provisioned, never generated per
@@ -51,7 +56,14 @@ raises a pair's state and never grants control.
 - Missing file: no peer, no message. Absence is the default state.
 - Never print the code, never show it, never log it.
 
-## 5. The test to copy
+## 5. The shared link directory
+
+Both apps also use `${XDG_DATA_HOME:-$HOME/.local/share}/ryxo-ecosystem/`, mode 0700: `link/<app>.link` for each app's
+own entry (write only your own), `pair.json` for the pair record once both entries decrypt under the same code, and
+`shared/` for what belongs to the pair. Contract section 14 has the details. Same rule as everywhere else: this
+directory is membership, not authority.
+
+## 6. The test to copy
 
 Eleven checks, and they are the ones that matter: a build with the code writes its file; the file is one line; the
 code is not readable in it; the same code links; a different code gives "the codes do not match"; a tampered file is
