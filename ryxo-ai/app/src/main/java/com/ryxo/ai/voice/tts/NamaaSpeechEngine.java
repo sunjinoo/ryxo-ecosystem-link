@@ -79,7 +79,36 @@ public final class NamaaSpeechEngine implements SpeechEngine {
         return null;
     }
 
-    @Override public boolean available() { return manager.installed() && python() != null; }
+    /**
+     * What the Egyptian voice needs to start. The model files alone are 3.2 GB and the worker was measured holding 1.4 GB
+     * of real memory before the kernel killed it, so a machine with less than this cannot run it however well it is
+     * installed.
+     */
+    public static final long REQUIRED_MEMORY_BYTES = 3L * 1024 * 1024 * 1024;
+
+    /** Set by a test, so the rule can be checked without a machine of any particular size. */
+    public static java.util.function.LongSupplier freeMemory = NamaaSpeechEngine::readFreeMemory;
+
+    static long readFreeMemory() {
+        try {
+            for (String line : java.nio.file.Files.readAllLines(java.nio.file.Paths.get("/proc/meminfo"))) {
+                if (line.startsWith("MemAvailable:")) {
+                    String[] parts = line.trim().split("\\s+");
+                    return Long.parseLong(parts[1]) * 1024L;
+                }
+            }
+        } catch (Exception ignored) {
+            // Not Linux, or no /proc: the rule below treats an unknown machine as able, and the worker says the truth.
+        }
+        return Long.MAX_VALUE;
+    }
+
+    /** The rule in one place: a machine with less memory than the voice needs cannot speak with it. */
+    public static boolean enoughMemory(long freeBytes) { return freeBytes >= REQUIRED_MEMORY_BYTES; }
+
+    @Override public boolean available() {
+        return manager.installed() && python() != null && enoughMemory(freeMemory.getAsLong());
+    }
 
     @Override public String mechanism() {
         Path py = python();
@@ -92,6 +121,9 @@ public final class NamaaSpeechEngine implements SpeechEngine {
         if (!problems.isEmpty()) return String.join("; ", problems);
         if (python() == null) {
             return com.ryxo.ai.core.I18n.t("voice.reason.noPython");
+        }
+        if (!enoughMemory(freeMemory.getAsLong())) {
+            return com.ryxo.ai.core.I18n.t("voice.reason.lowMemory");
         }
         return "";
     }

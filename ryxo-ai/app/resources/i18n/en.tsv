@@ -593,3 +593,4 @@ voice.reason.noPython	The Egyptian voice is downloaded, but it cannot speak in t
 voice.who.systemVoice	This machine's own voice speaks here. It has no name to choose, and the Egyptian voice below is optional: install it only if you want it.
 voice.engine.egyptian	Egyptian voice
 voice.engine.system	This machine's voice
+voice.reason.lowMemory	The Egyptian voice needs more memory than this computer has, so it cannot speak here. This computer's own voice can speak instead.

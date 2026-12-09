@@ -977,6 +977,13 @@ public final class TestMain {
                 com.ryxo.ai.voice.tts.TtsEngines.choose(com.ryxo.ai.voice.tts.TtsEngines.AUTO, voiced, silent) == voiced, "");
         check("with no choice and no Egyptian voice the machine's voice is used",
                 com.ryxo.ai.voice.tts.TtsEngines.choose(com.ryxo.ai.voice.tts.TtsEngines.AUTO, silent, voiced) == voiced, "");
+        // A machine too small for the Egyptian voice says so instead of offering to speak and dying on the first sentence.
+        check("a machine with less memory than the voice needs cannot claim the voice",
+                !com.ryxo.ai.voice.tts.NamaaSpeechEngine.enoughMemory(1L * 1024 * 1024 * 1024)
+                        && !com.ryxo.ai.voice.tts.NamaaSpeechEngine.enoughMemory(0), "");
+        check("a machine with enough memory passes the same rule",
+                com.ryxo.ai.voice.tts.NamaaSpeechEngine.enoughMemory(
+                        com.ryxo.ai.voice.tts.NamaaSpeechEngine.REQUIRED_MEMORY_BYTES), "");
         java.nio.file.Path keepFile = java.nio.file.Files.createTempDirectory("voice-choice")
                 .resolve("settings.json");
         com.ryxo.ai.core.Settings first = com.ryxo.ai.core.Settings.load(keepFile);
