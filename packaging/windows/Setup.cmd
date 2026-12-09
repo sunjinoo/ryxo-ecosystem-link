@@ -18,8 +18,10 @@ rem  Every run prints one line per step, so silence always means something is
 rem  wrong rather than "it is thinking". Exit codes: 0 done, 1 bad usage or the
 rem  wrong edition, 2 this folder is not a complete package, 3 the jar is not the
 rem  file this Setup was cut with, 4 the checksum tool did not run, 5 the copy
-rem  failed, 6 the files could not be moved into place, 7 nothing installed to
-rem  remove, 8 some files could not be removed.
+rem  failed, 6 the files could not be moved into place, 8 some files could not be
+rem  removed. An uninstall that finds nothing to remove exits 0: the end state is
+rem  the one the buyer asked for, so it is not a failure. 7 used to mean that case
+rem  and is no longer used.
 rem
 rem  Every run also writes %TEMP%\ryxo-setup.log: one line per step, with the
 rem  values it used, and the path is printed at the end. A console scrolls and a
@@ -171,7 +173,8 @@ echo   %C_BOLD%Exit codes%C_OFF%
 echo   %C_DIM%0  done        1  bad usage or the wrong edition    2  this folder is not a complete package%C_OFF%
 echo   %C_DIM%3  the jar is not the file this Setup was cut with  4  the checksum tool did not run%C_OFF%
 echo   %C_DIM%5  the copy failed   6  the files could not be moved into place%C_OFF%
-echo   %C_DIM%7  nothing installed to remove   8  some files could not be removed%C_OFF%
+echo   %C_DIM%8  some files could not be removed%C_OFF%
+echo   %C_DIM%An uninstall that finds nothing to remove exits 0: nothing left is the end state that was asked for.%C_OFF%
 echo.
 if defined INTERACTIVE goto :end_ok
 endlocal
@@ -600,18 +603,22 @@ rem ===========================================================================
 :uninstall
 echo.
 rem Add or remove programs runs the copy of this file that lives in the install folder, and Windows will not let a
-rem batch file delete the folder it is being read from. So when that is where this file is running from, a copy goes
-rem to %TEMP% and does the removal, which frees the folder. The copy is left in %TEMP% on purpose: it is a few
-rem kilobytes and Windows clears %TEMP% itself.
+rem batch file go on reading itself from a folder that is being deleted. So when that is where this file is running
+rem from, a copy goes to %TEMP% and does the removal, and this copy's last act is to call it and pass its exit code on.
+rem
+rem The call and the exit are on one line on purpose, and it is not style. A line is read from disk before it runs, so
+rem with the whole handoff on one line nothing here needs to read this file again after the folder is gone. The old
+rem version started the copy in the background and then ran two more lines, which was a race: the copy deleted the
+rem folder first, this file could no longer be read, and the process exited 1 with "The system cannot find the path
+rem specified" on a machine where the removal had completely worked. In Add or remove programs that reads as a failed
+rem uninstall. A removal that reaches the end state is a success, and the exit code has to say so.
 if /i not "%~dp0"=="%INSTALL_DIR%\" goto :uninstall_check
 copy /y "%~f0" "%TEMP%\ryxo-uninstall.cmd" >nul 2>&1
-if defined QUIET (
-  start "" "%TEMP%\ryxo-uninstall.cmd" /uninstall /quiet
-) else (
-  start "" "%TEMP%\ryxo-uninstall.cmd" /uninstall
-)
-endlocal
-exit /b 0
+if not exist "%TEMP%\ryxo-uninstall.cmd" goto :uninstall_check
+if defined QUIET goto :uninstall_handoff_quiet
+call "%TEMP%\ryxo-uninstall.cmd" /uninstall & exit /b !ERRORLEVEL!
+:uninstall_handoff_quiet
+call "%TEMP%\ryxo-uninstall.cmd" /uninstall /quiet & exit /b !ERRORLEVEL!
 
 :uninstall_check
 call :log_start
@@ -628,9 +635,10 @@ echo   %C_WARN%      nothing is installed for this user%C_OFF%
 call :log "      nothing is installed for this user; the Add or remove programs entry was cleared"
 reg delete "%UNINSTALL_KEY%" /f >nul 2>&1
 if defined INTERACTIVE goto :uninstall_none_menu
+call :log "      the end state is what was asked for: nothing of this app is left"
 call :say_log
 endlocal
-exit /b 7
+exit /b 0
 :uninstall_none_menu
 timeout /t 3 >nul
 call :banner
