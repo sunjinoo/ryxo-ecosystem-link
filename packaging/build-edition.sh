@@ -78,5 +78,9 @@ name="ryxo-${VERSION}-${EDITION}-linux-x64"
 ( cd "$work" && zip -qr "$DIST/$name.zip" ryxo )
 sha=$(sha256sum "$DIST/$name.zip" | cut -d' ' -f1)
 size=$(stat -c%s "$DIST/$name.zip")
-printf '%s  %s\n' "$sha" "$name.zip" >> "$DIST/SHA256SUMS.txt"
+# The checksum line for this package is replaced, not appended: a second cut of the same edition must not leave the
+# previous cut's hash behind for someone to compare a file against.
+{ grep -v "  $name.zip\$" "$DIST/SHA256SUMS.txt" 2>/dev/null || true
+  printf '%s  %s\n' "$sha" "$name.zip"; } > "$DIST/SHA256SUMS.tmp"
+mv "$DIST/SHA256SUMS.tmp" "$DIST/SHA256SUMS.txt"
 echo "$name.zip  $size bytes  sha256 $sha  commit $COMMIT  $(date -u +%Y-%m-%dT%H:%M:%SZ)" | tee "$DIST/$name.txt"
