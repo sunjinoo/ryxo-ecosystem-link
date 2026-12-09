@@ -35,6 +35,17 @@ echo "== cutting $EDITION for windows"
 # What this edition is cut without comes from editions.json, through the one generator, never from a hand-written
 # list here: a page the matrix grants is carried, and a page it does not grant is not.
 EXCLUDES=$(python3 "$ROOT/tools/edition-excludes.py" --edition "$EDITION")
+# The linking code is baked into the editions that carry it and into no other, exactly as build-edition.sh does, so a
+# fresh Windows install links with nothing provisioned. An edition that should carry it is refused without it.
+CODE_FILE="${DSX_ECOSYSTEM_CODE_FILE:-$HOME/.ryxo-release/ecosystem-code.txt}"
+case "$EDITION" in
+  lite) unset ECOSYSTEM_CODE_FILE || true ;;
+  *) if [ ! -f "$CODE_FILE" ]; then
+       echo "refusing to cut $EDITION: no linking code at $CODE_FILE" >&2
+       exit 1
+     fi
+     export ECOSYSTEM_CODE_FILE="$CODE_FILE" ;;
+esac
 EDITION="$EDITION" EXCLUDE="$EXCLUDES" ./build.sh
 
 baked=$(unzip -p build/ryxo.jar edition.txt 2>/dev/null || true)
