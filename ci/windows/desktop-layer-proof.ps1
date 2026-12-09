@@ -67,8 +67,9 @@ function Find-IconHost {
   if ($progman -ne 0) { $parents += $progman }
   foreach ($h in [DL]::TopLevel()) { if ([DL]::ClassOf($h) -eq 'WorkerW') { $parents += $h } }
   foreach ($p in $parents) {
-    $dv = [DL]::FindWindowExN($p, [IntPtr]::Zero, 'SHELLDLL_DefView', [IntPtr]::Zero)
-    if ($dv -ne 0) {
+    # every descendant, not just a direct child: the icon view is normally a child of a WorkerW and can sit deeper
+    $kids = @([DL]::Children($p))
+    foreach ($dv in @($kids | Where-Object { [DL]::ClassOf($_) -eq 'SHELLDLL_DefView' })) {
       $list = [DL]::FindWindowExN($dv, [IntPtr]::Zero, 'SysListView32', [IntPtr]::Zero)
       [void]$found.Add([pscustomobject]@{ Parent = $p; ParentClass = [DL]::ClassOf($p); DefView = $dv; Visible = [DL]::IsWindowVisible($dv); Icons = $list })
     }
