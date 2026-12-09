@@ -23,6 +23,7 @@ JFX="${JFX:-$HOME/jfx}"
 LIBS="${LIBS:-$HOME/libs}"
 COMMIT=$(git rev-parse --short HEAD 2>/dev/null || echo unknown)
 DIST="$ROOT/dist"
+mkdir -p "$DIST"
 PKG_VERSION="2.0.0.1-$EDITION.1"
 NAME="ryxo-$PKG_VERSION-windows-x64"
 # The classpath separator follows the host: a Windows JVM wants semicolons, a POSIX one colons.
@@ -106,11 +107,14 @@ if [ -z "$ISCC" ]; then
   exit 0
 fi
 win() { if command -v cygpath >/dev/null 2>&1; then cygpath -w "$1"; else printf '%s' "$1"; fi; }
+# The defines below start with a slash; without this the shell would rewrite them as paths.
+export MSYS2_ARG_CONV_EXCL='*'
 echo "== packing the $EDITION Setup file"
-MSYS2_ARG_CONV_EXCL='*' "$ISCC" /Qp \
+"$ISCC" /Qp \
     "/Dedition=$EDITION" "/Dverfile=2.0.0.1" "/Dsrc=$(win "$work")" \
     "/Doutdir=$(win "$DIST")" "/Dico=$(win "$work/ryxo.ico")" \
     packaging/windows/ryxo-setup.iss
+unset MSYS2_ARG_CONV_EXCL
 if [ ! -f "$SETUP" ]; then
   echo "the Setup file was not produced at $SETUP" >&2
   exit 1
