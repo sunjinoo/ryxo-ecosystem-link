@@ -213,3 +213,47 @@ Fitted to 10:1 like the accent path, it measures 6.80:1.
 
 **Because the light/dark change touches every theme, the whole catalogue has to be re-swept before any of it is called
 certified.** Until that re-sweep is done, the earlier block results describe the previous build, not this one.
+
+## Re-sweep at the single size, 1280x1000 (blocks 1-96)
+
+Every theme rendered at 1280x1000 from a fresh `-Ddsx.home`, three workers, no
+other sweep running. Result so far: **96 themes, 0 failures at the 5.5:1 gate.**
+
+| block | failures | worst |
+| --- | --- | --- |
+| 1-16 | 0 | theme 8 at 15.49:1 (label.desktop-widget-caption) |
+| 17-32 | 0 | theme 27 at 15.58:1 |
+| 33-48 | 0 | theme 39 at 15.63:1 |
+| 49-64 | 0 | theme 64 at 10.35:1 (label.desktop-widget-caption) |
+| 65-80 | 0 | theme 70 at 7.38:1 (desktop-clock) |
+| 81-96 | 0 | theme 93 at 11.96:1 (label.desktop-widget-caption) |
+
+Theme 70 is the thinnest margin seen at this size (7.38:1 against a 5.5:1 gate,
+i.e. 1.34x headroom). It passes and was not touched; recorded so a later change
+to its palette or to the clock ink shows up as a real regression rather than
+being rediscovered.
+
+### Transient failures and the gate defect they exposed
+
+The 81-96 block first reported themes 81, 82 and 83 as `no render` at 0.00:1.
+They were not theme defects. The block before it was killed by the caller's time
+limit mid-run, which left orphaned Xvfb processes holding displays :90-:92.
+`theme-sweep.py` unlinked the lock file and started a second Xvfb on a display
+that was still occupied, so those three themes never rendered. Re-run alone with
+one worker they scored 14.43, 10.54 and 17.16. Re-run with three workers after
+clearing the orphaned locks they passed again.
+
+Fixed in `tools/theme-sweep.py`:
+
+- `clear_display()` reads the lock's pid, and if that process is an Xvfb it is
+  terminated and waited out before the lock is removed. Previously the lock was
+  deleted while the orphan kept the display, which turned a stale server into a
+  silent "no render".
+- Each theme gets one retry when it does not pass, and the printed reason says
+  `(after 1 retry)` or `; retried once, failed again: ...`. A display collision
+  or an interrupted run can no longer be reported as a theme failure, and a real
+  failure is still reported as a failure, twice measured.
+
+This is the same rule as the earlier block findings: a measurement that cannot be
+reproduced is not evidence, and a gate whose verdict depends on leftover state
+from a previous run is worse than no gate.

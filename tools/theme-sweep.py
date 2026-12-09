@@ -5,7 +5,7 @@ tools/theme-check.sh is the gate for a theme being worked on: it prints the whol
 catalogue sweep, where the question is only which themes fail and which is worst, so it runs several renders at once
 on separate X displays and keeps one summary line each.
 """
-import argparse, json, os, re, shutil, subprocess, sys, tempfile, threading, queue
+import argparse, json, os, re, shutil, subprocess, sys, tempfile, threading, time, queue
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 HOME = os.path.expanduser("~")
@@ -19,19 +19,38 @@ def classpath():
     return ":".join([os.path.join(ROOT, "build", "ryxo.jar")] + sorted(fx) + sorted(jars))
 
 
-def run_theme(number, display, java, cp, size, minimum, strip_map, out_dir, delay):
+def clear_display(display):
+    """Make sure the display is free: kill an orphaned Xvfb from an interrupted run, then drop its lock."""
     lock = "/tmp/.X%d-lock" % display
+    pid = None
+    try:
+        with open(lock, encoding="utf-8", errors="replace") as handle:
+            pid = int(handle.read().strip())
+    except (OSError, ValueError):
+        pid = None
+    if pid:
+        try:
+            with open("/proc/%d/cmdline" % pid, "rb") as handle:
+                cmd = handle.read().split(b"\0")
+            if cmd and b"Xvfb" in cmd[0]:
+                os.kill(pid, 15)
+                time.sleep(1.0)
+        except OSError:
+            pass
     try:
         os.unlink(lock)
     except OSError:
         pass
+
+
+def run_theme_once(number, display, java, cp, size, minimum, strip_map, out_dir, delay):
+    clear_display(display)
     xvfb = subprocess.Popen(["Xvfb", ":%d" % display, "-screen", "0", "1440x1200x24"],
                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     render = os.path.join(out_dir, "render-%d.png" % number)
     rects = os.path.join(out_dir, "rects-%d.json" % number)
     log = os.path.join(out_dir, "run-%d.log" % number)
     try:
-        import time
         time.sleep(1.0)
         env = dict(os.environ, DISPLAY=":%d" % display)
         with open(log, "w") as handle:
@@ -73,6 +92,18 @@ def run_theme(number, display, java, cp, size, minimum, strip_map, out_dir, dela
             if not cls:
                 cls = match.group(3)
     return (number, proc.returncode == 0, cls, worst)
+
+
+def run_theme(number, display, java, cp, size, minimum, strip_map, out_dir, delay):
+    """One retry: a display collision or an interrupted run must not be reported as a theme failure."""
+    first = run_theme_once(number, display, java, cp, size, minimum, strip_map, out_dir, delay)
+    if first[1]:
+        return first
+    clear_display(display)
+    second = run_theme_once(number, display, java, cp, size, minimum, strip_map, out_dir, delay)
+    if second[1]:
+        return (number, True, second[2] + " (after 1 retry)", second[3])
+    return (number, False, "%s; retried once, failed again: %s" % (first[2], second[2]), second[3])
 
 
 def main():
