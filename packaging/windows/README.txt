@@ -6,9 +6,11 @@ START IT
   Double-click "Ryxo.cmd" in this folder.
   Nothing needs installing and nothing is written outside your user profile.
   The first start may take a few seconds: the app reads real counters from this PC.
-  If it cannot start, a message box says why and the last lines are kept in
-  %APPDATA%\Ryxo\logs\launcher.log (or data\logs\launcher.log when the portable
-  "data" folder below is in use).
+  If it cannot start, a message box says why, with the end of the app's own log:
+  %APPDATA%\Ryxo\logs\ryxo.log (or data\logs\ryxo.log when the portable "data"
+  folder below is in use). The launcher writes the exact command it ran to
+  launcher.log in the same folder, so a start that fails before the app can log
+  anything still leaves a record.
 
 WHAT IS IN THIS FOLDER
   Ryxo.cmd   the launcher you double-click

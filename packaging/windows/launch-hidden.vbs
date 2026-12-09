@@ -1,14 +1,21 @@
-' RYXO launcher, the half that reports a failure: start the app, keep what it writes, and say so when it stops with an
-' error.
+' RYXO launcher, the half that reports a failure: start the app and say so when it stops with an error.
 '
 ' Double-clicking Ryxo.cmd gives no console, so a start that failed used to do nothing at all: no window, no message,
-' nothing to read. This runs the app with its output kept in a log, waits for it to finish, and shows a box with the
-' last lines when it stops with an error. bin\ryxo.bat is the same app with the output on screen, for watching a
-' problem while it happens.
+' nothing to read. This starts the runtime that travels with the app, waits for it to finish, and shows a box with the
+' end of the app's own log when it stops with an error. bin\ryxo.bat is the same app with the output on screen, for
+' watching a problem while it happens.
+'
+' The runtime is started directly, never through cmd.exe. A cmd line is parsed twice, once by Windows and again by cmd,
+' and that second parse is where a quoted path becomes a start that fails before anything is written down. Handing the
+' runtime its arguments here means exactly one parser sees them, and every token is quoted exactly once.
+'
+' What the app prints is not captured: the app writes its own log (data\logs\ryxo.log beside the launcher, or
+' %APPDATA%\Ryxo\logs\ryxo.log), and that is the log the box shows. launcher.log keeps the command line this script
+' ran, so a runtime that stops before it can log anything still leaves a trace.
 
 Option Explicit
 
-Dim shell, fso, here, logDir, logFile, appArgs, i, arg, command, rc, text
+Dim shell, fso, here, logDir, logFile, appLog, appArgs, i, arg, command, rc, text
 
 Set shell = CreateObject("WScript.Shell")
 Set fso = CreateObject("Scripting.FileSystemObject")
@@ -34,6 +41,7 @@ Else
 End If
 If Not fso.FolderExists(logDir) Then CreateFolders logDir
 logFile = logDir & "\launcher.log"
+appLog = logDir & "\ryxo.log"
 
 If Not fso.FileExists(here & "runtime\bin\java.exe") Then
     MsgBox "RYXO could not start: the runtime it carries is not there." & vbCrLf & vbCrLf & _
@@ -42,14 +50,23 @@ If Not fso.FileExists(here & "runtime\bin\java.exe") Then
     WScript.Quit 1
 End If
 
+' Each token quoted exactly once: the runtime, the class path with its wildcard, the main class, then whatever the
+' user passed. Nothing here is handed to a shell, so nothing here can be parsed a second time.
 command = """" & here & "runtime\bin\java.exe"" -Dfile.encoding=UTF-8 -cp """ & here & "lib\*"" com.dsx.ui.Main" & appArgs
-' 0 hides the console the app's runtime opens for itself; the app still draws its own windows. Both streams go to the
-' log, so a failure leaves something to read.
-rc = shell.Run("cmd /c """"" & command & " > """ & logFile & """ 2>&1""""", 0, True)
+
+' One line before the start, so a runtime that dies before it can open its own log still leaves the command behind.
+If fso.FileExists(logFile) Then
+    If fso.GetFile(logFile).Size > 65536 Then fso.DeleteFile logFile, True
+End If
+WriteLine logFile, "starting: " & command
+
+' 0 hides the console the app's runtime opens for itself; the app still draws its own windows.
+rc = shell.Run(command, 0, True)
 
 If rc <> 0 Then
-    text = "RYXO stopped with an error (exit code " & rc & ")." & vbCrLf & vbCrLf & LastLines(logFile, 24)
-    text = text & vbCrLf & vbCrLf & "The whole log is " & logFile
+    text = "RYXO stopped with an error (exit code " & rc & ")." & vbCrLf & vbCrLf & LastLines(appLog, 20)
+    text = text & vbCrLf & vbCrLf & "The app's own log is " & appLog
+    text = text & vbCrLf & "The launcher recorded the command it ran in " & logFile
     text = text & vbCrLf & "bin\ryxo.bat runs the same app with its output on screen."
     MsgBox text, 16, "RYXO"
 End If
@@ -70,25 +87,34 @@ Sub CreateFolders(path)
     On Error GoTo 0
 End Sub
 
+' Adds one line to a file, creating the file if it is not there yet. A launcher that cannot write here still starts
+' the app: the line is a convenience, not a condition.
+Sub WriteLine(path, line)
+    Dim f
+    On Error Resume Next
+    Set f = fso.OpenTextFile(path, 8, True)
+    If Err.Number = 0 Then
+        f.WriteLine line
+        f.Close
+    End If
+    On Error GoTo 0
+End Sub
+
 ' The last few lines of a file, so the box carries the reason and not only the exit code.
 Function LastLines(path, count)
     Dim all, lines, first, i, out
     If Not fso.FileExists(path) Then
-        LastLines = "The launcher wrote no log, which usually means the runtime or the libraries are missing."
+        LastLines = "The app wrote no log, which usually means the runtime stopped before it could start."
         Exit Function
     End If
     all = fso.OpenTextFile(path, 1).ReadAll
-    If Len(Trim(all)) = 0 Then
-        LastLines = "The launcher wrote nothing before it stopped."
-        Exit Function
-    End If
-    lines = Split(Replace(all, vbCr, ""), vbLf)
+    lines = Split(Replace(all, vbCrLf, vbLf), vbLf)
     first = UBound(lines) - count + 1
     If first < 0 Then first = 0
     out = ""
     For i = first To UBound(lines)
-        If i > first Then out = out & vbCrLf
-        out = out & lines(i)
+        If Trim(lines(i)) <> "" Then out = out & lines(i) & vbCrLf
     Next
+    If out = "" Then out = "The app's log is empty: it stopped before it wrote anything."
     LastLines = out
 End Function

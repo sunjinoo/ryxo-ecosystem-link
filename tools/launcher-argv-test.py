@@ -1,0 +1,594 @@
+#!/usr/bin/env python3
+"""Runs the shipped Windows launcher with a stub runtime and checks the exact tokens the runtime receives.
+
+The launcher's failure was a quoting failure: the command line it handed to cmd.exe carried a doubled quote pair, so
+cmd exited 1 before the app ever started and nothing was written to the log. A text match on the script cannot see
+that. This runs the launcher's own lines instead.
+
+There is no cscript on the build machine, so the script's own statements are executed by the small VBS subset
+interpreter below: assignments, string concatenation with "" escapes, For/Next, If/Then, InStr, Left, Right and the
+handful of WScript objects the launcher uses. Everything the launcher does to build the command line is its own text,
+read from the file, not a copy of it. The command line that comes out is then split the way Windows splits one
+(CommandLineToArgvW rules) and handed to a stub in place of java.exe, which records the arguments it was given.
+
+What this proves: the tokens the runtime would receive are the runtime path, -Dfile.encoding=UTF-8, -cp, the library
+wildcard and the main class, with no shell in between and no argument glued to its neighbour. What it does not prove:
+that Windows' own CreateProcess agrees, which the Windows runner measures by starting the shortcut.
+"""
+import os
+import re
+import subprocess
+import sys
+import tempfile
+
+FAILS = []
+
+
+def check(what, ok, detail=""):
+    print(("PASS  " if ok else "FAIL  ") + what + ("" if ok or not detail else "  [" + detail + "]"))
+    if not ok:
+        FAILS.append(what)
+
+
+# ---------------------------------------------------------------- the launcher's own statements
+
+def read_lines(path):
+    """The script as logical lines: continuations joined, blank lines and comments dropped."""
+    raw = open(path, encoding="utf-8-sig").read().replace("\r\n", "\n").split("\n")
+    out, buf = [], ""
+    for line in raw:
+        stripped = line.rstrip()
+        if buf:
+            stripped = buf + stripped.strip()
+            buf = ""
+        if stripped.endswith(" _"):
+            buf = stripped[:-2] + " "
+            continue
+        s = stripped.strip()
+        if not s or s.startswith("'"):
+            continue
+        out.append(s)
+    if buf:
+        out.append(buf.strip())
+    return out
+
+
+def split_top(text, sep=","):
+    """Splits on a separator that is not inside a string or inside parentheses."""
+    parts, depth, cur, in_str = [], 0, [], False
+    i = 0
+    while i < len(text):
+        c = text[i]
+        if in_str:
+            cur.append(c)
+            if c == '"':
+                if i + 1 < len(text) and text[i + 1] == '"':
+                    cur.append('"')
+                    i += 2
+                    continue
+                in_str = False
+            i += 1
+            continue
+        if c == '"':
+            in_str = True
+            cur.append(c)
+        elif c == "(":
+            depth += 1
+            cur.append(c)
+        elif c == ")":
+            depth -= 1
+            cur.append(c)
+        elif c == sep and depth == 0:
+            parts.append("".join(cur))
+            cur = []
+        else:
+            cur.append(c)
+        i += 1
+    parts.append("".join(cur))
+    return [p.strip() for p in parts if p.strip()]
+
+
+def parse_block(lines, i, terminators):
+    nodes = []
+    while i < len(lines):
+        ln = lines[i]
+        low = ln.lower()
+        if low in terminators:
+            return nodes, i
+        if low.startswith("sub ") or low.startswith("function "):
+            end = "end sub" if low.startswith("sub ") else "end function"
+            i += 1
+            while i < len(lines) and lines[i].strip().lower() != end:
+                i += 1
+            i += 1
+            continue
+        if low.startswith("if "):
+            m = re.search(r"\s+then\s*", ln, re.I)
+            cond = ln[3:m.start()].strip()
+            rest = ln[m.end():].strip()
+            if rest:
+                nodes.append(("ifline", cond, rest))
+                i += 1
+            else:
+                body, i = parse_block(lines, i + 1, {"else", "end if"})
+                other = []
+                if lines[i].strip().lower() == "else":
+                    other, i = parse_block(lines, i + 1, {"end if"})
+                i += 1
+                nodes.append(("if", cond, body, other))
+            continue
+        if low.startswith("for "):
+            m = re.match(r"for\s+(\w+)\s*=\s*(.+?)\s+to\s+(.+)$", ln, re.I)
+            body, i = parse_block(lines, i + 1, {"next"})
+            i += 1
+            nodes.append(("for", m.group(1), m.group(2), m.group(3), body))
+            continue
+        if low.startswith(("dim ", "option explicit", "rem ")):
+            i += 1
+            continue
+        if low.startswith("set "):
+            m = re.match(r"set\s+(\w+)\s*=\s*(.+)$", ln, re.I)
+            nodes.append(("set", m.group(1), m.group(2)))
+            i += 1
+            continue
+        if low.startswith("wscript.quit"):
+            nodes.append(("quit", ln[len("wscript.quit"):].strip() or "0"))
+            i += 1
+            continue
+        m = re.match(r"([A-Za-z_]\w*)\s*=\s*(.+)$", ln)
+        if m:
+            nodes.append(("assign", m.group(1), m.group(2)))
+            i += 1
+            continue
+        nodes.append(("call", ln))
+        i += 1
+    return nodes, i
+
+
+# ---------------------------------------------------------------- the expression evaluator
+
+class Quit(Exception):
+    pass
+
+
+class Args:
+    def __init__(self, values):
+        self.values = values
+
+    def __call__(self, i):
+        return self.values[int(i)]
+
+    @property
+    def Count(self):
+        return len(self.values)
+
+
+class Shell:
+    def __init__(self, rc, appdata):
+        self.rc = rc
+        self.appdata = appdata
+        self.runs = []
+
+    def Run(self, command, window, wait):
+        self.runs.append(command)
+        return self.rc
+
+    def ExpandEnvironmentStrings(self, s):
+        return s.replace("%APPDATA%", self.appdata)
+
+
+class FakeFile:
+    def __init__(self, size=0):
+        self.Size = size
+
+
+class Fso:
+    def __init__(self, data_folder, log_size):
+        self.data_folder = data_folder
+        self.log_size = log_size
+        self.written = []
+
+    def FolderExists(self, path):
+        return self.data_folder
+
+    def FileExists(self, path):
+        return True
+
+    def GetFile(self, path):
+        return FakeFile(self.log_size)
+
+    def CreateFolder(self, path):
+        return None
+
+    def DeleteFile(self, path, force=False):
+        return None
+
+
+class Token:
+    def __init__(self, kind, value):
+        self.kind = kind
+        self.value = value
+
+
+def lex(text):
+    toks, i = [], 0
+    while i < len(text):
+        c = text[i]
+        if c in " \t":
+            i += 1
+        elif c == '"':
+            i += 1
+            buf = []
+            while i < len(text):
+                if text[i] == '"':
+                    if i + 1 < len(text) and text[i + 1] == '"':
+                        buf.append('"')
+                        i += 2
+                        continue
+                    i += 1
+                    break
+                buf.append(text[i])
+                i += 1
+            toks.append(Token("str", "".join(buf)))
+        elif c.isdigit():
+            j = i
+            while j < len(text) and text[j].isdigit():
+                j += 1
+            toks.append(Token("num", int(text[i:j])))
+            i = j
+        elif c.isalpha() or c == "_":
+            j = i
+            while j < len(text) and (text[j].isalnum() or text[j] == "_"):
+                j += 1
+            toks.append(Token("id", text[i:j]))
+            i = j
+        elif text.startswith("<>", i) or text.startswith("<=", i) or text.startswith(">=", i):
+            toks.append(Token("op", text[i:i + 2]))
+            i += 2
+        elif c in "&=<>(),.+-":
+            toks.append(Token("op", c))
+            i += 1
+        else:
+            raise ValueError("unexpected character %r in %r" % (c, text))
+    return toks
+
+
+class Parser:
+    def __init__(self, toks, env):
+        self.toks = toks
+        self.i = 0
+        self.env = env
+
+    def peek(self):
+        return self.toks[self.i] if self.i < len(self.toks) else Token("end", "")
+
+    def take(self):
+        t = self.peek()
+        self.i += 1
+        return t
+
+    def accept(self, kind, value=None):
+        t = self.peek()
+        if t.kind == kind and (value is None or t.value.lower() == value):
+            self.i += 1
+            return t
+        return None
+
+    def parse(self):
+        return self.or_expr()
+
+    def or_expr(self):
+        left = self.and_expr()
+        while self.peek().kind == "id" and self.peek().value.lower() == "or":
+            self.take()
+            right = self.and_expr()
+            left = bool(left) or bool(right)
+        return left
+
+    def and_expr(self):
+        left = self.not_expr()
+        while self.peek().kind == "id" and self.peek().value.lower() == "and":
+            self.take()
+            right = self.not_expr()
+            left = bool(left) and bool(right)
+        return left
+
+    def not_expr(self):
+        t = self.peek()
+        if t.kind == "id" and t.value.lower() == "not":
+            self.take()
+            return not self.not_expr()
+        return self.cmp_expr()
+
+    def cmp_expr(self):
+        left = self.concat_expr()
+        t = self.peek()
+        if t.kind == "op" and t.value in ("=", "<>", "<", ">", "<=", ">="):
+            self.take()
+            right = self.concat_expr()
+            a, b = left, right
+            if t.value == "=":
+                return a == b
+            if t.value == "<>":
+                return a != b
+            if t.value == "<":
+                return a < b
+            if t.value == ">":
+                return a > b
+            if t.value == "<=":
+                return a <= b
+            return a >= b
+        return left
+
+    def concat_expr(self):
+        left = self.arith_expr()
+        while True:
+            t = self.peek()
+            if t.kind == "op" and t.value == "&":
+                self.take()
+                left = vbs_str(left) + vbs_str(self.arith_expr())
+            else:
+                return left
+
+    def arith_expr(self):
+        left = self.atom()
+        while True:
+            t = self.peek()
+            if t.kind == "op" and t.value in ("+", "-"):
+                self.take()
+                right = self.atom()
+                left = int(left) + int(right) if t.value == "+" else int(left) - int(right)
+            else:
+                return left
+
+    def atom(self):
+        t = self.take()
+        if t.kind == "str":
+            return t.value
+        if t.kind == "num":
+            return t.value
+        if t.kind == "op" and t.value == "(":
+            v = self.parse()
+            self.accept("op", ")")
+            return v
+        if t.kind == "id":
+            value = self.env.get(t.value)
+            if value is None and t.value.lower() == "vbcrlf":
+                return "\r\n"
+            if value is None:
+                value = self.env.get(t.value.lower())
+            if value is None:
+                value = BUILTINS.get(t.value.lower())
+            while True:
+                nxt = self.peek()
+                if nxt.kind == "op" and nxt.value == ".":
+                    self.take()
+                    name = self.take().value
+                    if isinstance(value, dict):
+                        value = value[name]
+                    else:
+                        value = getattr(value, name)
+                elif nxt.kind == "op" and nxt.value == "(":
+                    self.take()
+                    args = []
+                    if not (self.peek().kind == "op" and self.peek().value == ")"):
+                        args.append(self.parse())
+                        while self.accept("op", ","):
+                            args.append(self.parse())
+                    self.accept("op", ")")
+                    value = value(*args) if callable(value) else value
+                else:
+                    return value
+        return None
+
+
+def vbs_str(v):
+    if isinstance(v, bool):
+        return "True" if v else "False"
+    if v is None:
+        return ""
+    return str(v)
+
+
+BUILTINS = {
+    "instr": lambda hay, needle: (hay.find(needle) + 1) if needle in hay else 0,
+    "left": lambda s, n: s[:int(n)],
+    "right": lambda s, n: s[len(s) - int(n):] if int(n) else "",
+    "len": lambda s: len(s),
+    "trim": lambda s: s.strip(),
+    "now": lambda: "stamp",
+    "lastlines": lambda path, n: "<stub: last %d lines of %s>" % (int(n), path),
+    "createfolders": lambda path: None,
+}
+
+
+def execute(nodes, env):
+    for node in nodes:
+        kind = node[0]
+        if kind == "assign":
+            env[node[1]] = Parser(lex(node[2]), env).parse()
+        elif kind == "set":
+            target, expr = node[1], node[2]
+            m = re.match(r"CreateObject\(\s*\"(.+?)\"\s*\)$", expr, re.I)
+            obj = env["_objects"][m.group(1)]
+            env[target] = obj
+        elif kind == "if":
+            branch = node[2] if Parser(lex(node[1]), env).parse() else node[3]
+            execute(branch, env)
+        elif kind == "ifline":
+            if Parser(lex(node[1]), env).parse():
+                execute(parse_block([node[2]], 0, set())[0], env)
+        elif kind == "for":
+            start = int(Parser(lex(node[2]), env).parse())
+            end = int(Parser(lex(node[3]), env).parse())
+            for v in range(start, end + 1):
+                env[node[1]] = v
+                execute(node[4], env)
+        elif kind == "quit":
+            raise Quit()
+        elif kind == "call":
+            text = node[1]
+            if text.lower().startswith("writeline"):
+                parts = split_top(text[len("writeline"):].lstrip())
+                env["_objects"]["log"].append(Parser(lex(parts[0]), env).parse() + " :: "
+                                              + Parser(lex(parts[1]), env).parse())
+            elif text.lower().startswith("msgbox"):
+                parts = split_top(text[len("msgbox"):].lstrip())
+                env["_objects"]["box"].append(Parser(lex(parts[0]), env).parse())
+            elif text.lower().startswith("wscript.quit"):
+                raise Quit()
+            # anything else is a sub this test stubs out
+
+
+def run_launcher(path, args, rc=1, data_folder=False, appdata=r"C:\Users\tester\AppData\Roaming", log_size=0):
+    """Runs the shipped launcher's own statements and returns what it did."""
+    shell = Shell(rc, appdata)
+    fso = Fso(data_folder, log_size)
+    env = {
+        "wscript": {"Arguments": Args(args)},
+        "_objects": {
+            "WScript.Shell": shell,
+            "Scripting.FileSystemObject": fso,
+            "log": [],
+            "box": [],
+        },
+    }
+    nodes, _ = parse_block(read_lines(path), 0, set())
+    try:
+        execute(nodes, env)
+    except Quit:
+        pass
+    return shell, fso, env["_objects"]["log"], env["_objects"]["box"]
+
+
+# ---------------------------------------------------------------- how Windows splits a command line
+
+def win_argv(cmdline):
+    """CommandLineToArgvW: the way Windows turns a command line into the argv a program receives."""
+    args, i, n = [], 0, len(cmdline)
+    while True:
+        while i < n and cmdline[i] in " \t":
+            i += 1
+        if i >= n:
+            return args
+        buf, in_quotes = [], False
+        while i < n:
+            c = cmdline[i]
+            if c == "\\":
+                j = i
+                while j < n and cmdline[j] == "\\":
+                    j += 1
+                count = j - i
+                if j < n and cmdline[j] == '"':
+                    buf.append("\\" * (count // 2))
+                    if count % 2:
+                        buf.append('"')
+                        i = j + 1
+                    else:
+                        i = j
+                else:
+                    buf.append("\\" * count)
+                    i = j
+            elif c == '"':
+                if in_quotes and i + 1 < n and cmdline[i + 1] == '"':
+                    buf.append('"')
+                    i += 2
+                else:
+                    in_quotes = not in_quotes
+                    i += 1
+            elif c in " \t" and not in_quotes:
+                break
+            else:
+                buf.append(c)
+                i += 1
+        args.append("".join(buf))
+
+
+STUB = """#!/bin/sh
+# Stands in for the runtime: writes the arguments it was given, one per line, then exits 0.
+: > "$1"
+shift
+for a in "$@"; do printf '%s\\n' "$a" >> "$RECORD"; done
+"""
+
+
+def run_stub(tokens, workdir):
+    """Hands the tokens to a stub that records them, and returns what it recorded."""
+    record = os.path.join(workdir, "recorded.txt")
+    stub = os.path.join(workdir, "java-stub.sh")
+    with open(stub, "w") as f:
+        f.write("#!/bin/sh\n: > \"$RECORD\"\nfor a in \"$@\"; do printf '%s\\n' \"$a\" >> \"$RECORD\"; done\n")
+    os.chmod(stub, 0o755)
+    open(record, "w").close()
+    subprocess.run([stub] + tokens, check=True, env=dict(os.environ, RECORD=record))
+    with open(record) as f:
+        return [line for line in f.read().split("\n") if line != ""]
+
+
+def main():
+    here = "C:\\Program Files\\RYXO\\"
+    vbs = "packaging/windows/launch-hidden.vbs"
+
+    # A normal start with an argument that contains a space, and one that does not.
+    shell, fso, written, boxes = run_launcher(
+        vbs, [here, "--profile", "second screen", "--safe"], rc=0)
+    check("the launcher started the runtime exactly once", len(shell.runs) == 1, str(shell.runs))
+    command = shell.runs[0] if shell.runs else ""
+    check("no shell sits between the launcher and the runtime",
+          "cmd" not in command.lower(), command)
+
+    tokens = win_argv(command)
+    expected = [here + "runtime\\bin\\java.exe", "-Dfile.encoding=UTF-8", "-cp", here + "lib\\*",
+                "com.dsx.ui.Main", "--profile", "second screen", "--safe"]
+    check("the runtime receives the exact tokens the app needs", tokens == expected, str(tokens))
+
+    with tempfile.TemporaryDirectory() as tmp:
+        recorded = run_stub(tokens[1:], tmp)
+    check("a stub runtime records those same tokens, in that order", recorded == expected[1:], str(recorded))
+    check("the argument with a space arrives as one token", "second screen" in recorded)
+    check("no token carries a stray quote", not any('"' in t for t in recorded), str(recorded))
+
+    check("the command it ran is written to launcher.log",
+          len(written) == 1 and "launcher.log" in written[0] and command in written[0], str(written))
+    check("a clean exit shows no message box", boxes == [], str(boxes))
+
+    # The failure path: the runtime stops with an error.
+    shell, fso, written, boxes = run_launcher(vbs, [here], rc=1)
+    check("a non-zero exit shows one box", len(boxes) == 1, str(boxes))
+    box = boxes[0] if boxes else ""
+    check("the box carries the exit code", "exit code 1" in box, box)
+    check("the box shows the app's own log, which is where the reason is",
+          "ryxo.log" in box and "<stub: last 20 lines" in box, box)
+    check("the box says where the launcher's own record is", "launcher.log" in box, box)
+
+    # The portable layout: a data folder beside the launcher keeps the logs inside it.
+    shell, fso, written, boxes = run_launcher(vbs, [here], rc=1, data_folder=True)
+    check("a data folder beside the launcher keeps the logs there",
+          "data\\logs\\ryxo.log" in (boxes[0] if boxes else ""), str(boxes))
+    check("and the launcher writes its record there too",
+          bool(written) and "data\\logs\\launcher.log" in written[0], str(written))
+
+    # Without a data folder the logs go where the app puts them.
+    shell, fso, written, boxes = run_launcher(vbs, [here], rc=1, data_folder=False)
+    check("without a data folder the logs go to the app's own folder",
+          "AppData\\Roaming\\Ryxo\\logs\\ryxo.log" in (boxes[0] if boxes else ""), str(boxes))
+
+    # No arguments at all: the app's own tokens are the whole command line.
+    shell, fso, written, boxes = run_launcher(vbs, [here], rc=0)
+    tokens = win_argv(shell.runs[0] if shell.runs else "")
+    check("with no arguments the command ends at the main class",
+          tokens == expected[:5], str(tokens))
+
+    # A launcher folder written without its trailing backslash still names the right files.
+    shell, fso, written, boxes = run_launcher(vbs, ["C:\\RYXO"], rc=0)
+    tokens = win_argv(shell.runs[0] if shell.runs else "")
+    check("a folder without a trailing backslash still finds the runtime",
+          tokens[:1] == ["C:\\RYXO\\runtime\\bin\\java.exe"], str(tokens))
+
+    print("launcher-argv-test: all checks passed" if not FAILS
+          else "launcher-argv-test: %d FAILED" % len(FAILS))
+    return 1 if FAILS else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -37,20 +37,46 @@ public final class LauncherScriptTest {
                 !cmd.contains("java.exe") && !cmd.contains("javaw.exe"));
         check("the launcher passes the folder and the app's own arguments through",
                 cmd.contains("\"%HERE%\" %*"));
+        // The two halves are shipped from the same tree and must agree on that order, or the first argument the
+        // reporting half reads as its folder is really the user's own argument.
+        check("the launcher and the reporting half agree on the argument order",
+                cmd.contains("bin\\launch-hidden.vbs\" \"%HERE%\" %*")
+                        && vbs.contains("here = WScript.Arguments(0)")
+                        && vbs.contains("For i = 1 To WScript.Arguments.Count - 1"));
 
         // What the reporting half runs: the runtime in this folder, the main class, the bundled libraries.
         check("it runs the runtime that travels with the app",
                 vbs.contains("runtime\\bin\\java.exe"));
         check("it starts the app's own entry point from the bundled libraries",
                 vbs.contains("com.dsx.ui.Main") && vbs.contains("lib\\*"));
-        check("it keeps both output streams", vbs.contains("> \"\"\" & logFile & \"\"\" 2>&1"));
+        // The failure this launcher shipped with: the command line went through cmd.exe, which parsed it a second
+        // time, read the doubled quote as the end of the command, and exited 1 before the app or the log existed.
+        // Nothing may be handed to a shell again, and the runtime must be started directly.
+        StringBuilder code = new StringBuilder();
+        for (String line : vbs.split("\n")) {
+            if (!line.trim().startsWith("'")) code.append(line).append('\n');
+        }
+        String runs = code.toString().toLowerCase();
+        check("nothing is handed to a shell",
+                !runs.contains("cmd.exe") && !runs.contains("cmd /c"));
+        check("the runtime is started directly and waited for",
+                vbs.contains("rc = shell.Run(command, 0, True)"));
+        check("the command line quotes the runtime, the class path and the main class exactly once",
+                vbs.contains("command = \"\"\"\" & here & \"runtime\\bin\\java.exe\"\" -Dfile.encoding=UTF-8"
+                        + " -cp \"\"\" & here & \"lib\\*\"\" com.dsx.ui.Main\" & appArgs"));
 
         // Reporting: on a non-zero exit, and only then.
         check("it waits for the exit code", vbs.contains("True)") && vbs.contains("rc = shell.Run"));
         check("it shows a box when the exit code is not zero",
                 vbs.contains("If rc <> 0 Then") && vbs.contains("MsgBox"));
         check("the box carries the exit code and the last lines of the log",
-                vbs.contains("exit code") && vbs.contains("LastLines(logFile"));
+                vbs.contains("exit code") && vbs.contains("LastLines(appLog, 20)"));
+        // What the app prints is not captured any more, because capturing it is what needed a shell. The app writes
+        // its own log, and that is the log the box shows.
+        check("the box reads the log the app writes itself",
+                vbs.contains("appLog = logDir & \"\\ryxo.log\"") && vbs.contains("The app's own log is "));
+        check("the launcher records the command it ran before starting it",
+                vbs.contains("WriteLine logFile, \"starting: \" & command"));
         int failBlock = vbs.indexOf("If rc <> 0 Then");
         int failEnd = vbs.indexOf("End If", failBlock);
         String successPath = vbs.substring(failEnd, vbs.indexOf("WScript.Quit 0", failEnd));
@@ -83,7 +109,7 @@ public final class LauncherScriptTest {
                     s.contains("\"$work/bin/launch-hidden.vbs\""));
         }
         check("the README says where a failed start leaves its log",
-                readme.contains("launcher.log"));
+                readme.contains("launcher.log") && readme.contains("ryxo.log"));
 
         System.out.println(failures == 0 ? "LauncherScriptTest: all checks passed"
                 : "LauncherScriptTest: " + failures + " FAILED");

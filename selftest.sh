@@ -52,6 +52,9 @@ LIBS="${LIBS:-$HOME/libs}"
 "$JH/bin/java" -cp "build/ryxo.jar:$(ls "$LIBS"/*.jar | tr "\n" ":")" com.dsx.tools.SkinDistinctTest "$@"
 "$JH/bin/java" -cp "build/ryxo.jar:$(ls "$LIBS"/*.jar | tr "\n" ":")" com.dsx.tools.WeatherLocalisationTest "$@"
 
+# The Windows launcher, run with a stub runtime: the exact tokens the app is started with.
+python3 tools/launcher-argv-test.py
+
 # The component manifest the site and the installers share: regenerate it and re-measure every hash.
 python3 tools/build-manifest.py >/dev/null
 python3 tools/manifest-check.py dist/manifest.json .
