@@ -24,7 +24,7 @@ public final class IntegrationLinkTest {
                         .state.equals("assisted"));
         check("the refusal sentence is the contract's own wording",
                 answerFor("{\"v\":1,\"ok\":true,\"state\":\"assisted\",\"reason\":\"pair-capped\"}").sentence()
-                        .equals("Connected for this session only. Full integration needs RYXO Desktop Infinity with RYXO AI Infinity."));
+                        .equals("Connected for this session only. Full integration needs a desktop that carries the integration, with RYXO AI Max or Infinity."));
         check("a version refusal is off, not assisted",
                 answerFor("{\"v\":1,\"ok\":false,\"state\":\"off\",\"reason\":\"version\"}").state.equals("off"));
         check("a state this build does not know is treated as off, never as full",

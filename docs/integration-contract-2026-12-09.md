@@ -5,8 +5,38 @@ disagree, this document is what both are held to.
 
 ## 1. The one rule
 
-Full integration is **Desktop Infinity with AI Infinity, and nothing else**. Every other combination is either
-assisted or off. The weaker side of a pair caps the pair.
+Integration is decided by an explicit **edition compatibility matrix**, not by an Infinity-only rule. The earlier rule
+("Desktop Infinity with AI Infinity, and nothing else") was superseded on 2026-12-09 at 05:56 by the publisher's
+instruction that **RYXO AI Max supports the integration system too**: it connects through the Integration Manager and the
+local IPC path, keeps its own edition limits, and must not unlock Infinity-exclusive features. Machine control is part of
+the integration system rather than an Infinity feature, so Max carries it; a persistent pairing with unattended operation
+stays Infinity-only. The weaker side of a pair caps the pair.
+
+### 1a. The compatibility matrix
+
+Every pairing is decided explicitly. This table is the contract; the Desktop implements it in
+`com.dsx.integration.EditionMatrix` and the AI side reads the same nine rows, so neither can drift.
+
+| Desktop edition | RYXO AI edition | Integrates | Machine control | Otherwise |
+|---|---|---|---|---|
+| lite | lite | no | no | `desktop-has-no-integration` |
+| lite | max | no | no | `desktop-has-no-integration` |
+| lite | infinity | no | no | `desktop-has-no-integration` |
+| max | lite | no | no | `desktop-has-no-integration` |
+| max | max | no | no | `desktop-has-no-integration` |
+| max | infinity | no | no | `desktop-has-no-integration` |
+| infinity | lite | no | no | `ai-has-no-bridge` |
+| infinity | max | **yes** | **yes** | - |
+| infinity | infinity | **yes** | **yes** | - |
+
+Two readings of this table matter:
+
+* **Desktop Lite and Desktop Max carry no integration at all.** Neither package contains the Integration Manager, the
+  assistant page, the client, the listener or the link classes, so those six rows are structural: there is no code to
+  make a connection, and the row records why rather than a runtime refusal.
+* **AI Max integrates but does not become AI Infinity.** It pairs, it can drive the machine one confirmed action at a
+  time, and it stays `assisted`: a persistent pairing with unattended operation remains Infinity-only. Anything else the
+  AI product reserves for its own top edition stays reserved there.
 
 ## 2. Three states
 
@@ -14,7 +44,7 @@ assisted or off. The weaker side of a pair caps the pair.
 |---|---|---|
 | `off` | Nothing. No pairing, no requests, no data. | The Desktop has no Integration Manager (Desktop Lite), or either side cannot state what it is. |
 | `assisted` | A session that lasts as long as the connection. Every machine action is confirmed by the person, one at a time. Nothing from the Desktop is persisted. | Both sides carry the bridge capability and the pair is not Infinity + Infinity. |
-| `full` | A persistent pairing, and unattended operation inside the AI's permission model. | Desktop Infinity + AI Infinity only. |
+| `full` | A persistent pairing, and unattended operation inside the AI's permission model. | Desktop Infinity + AI Infinity only. AI Max reaches `assisted`, never `full`. |
 
 Lisa **operating the machine** additionally requires `lisa-desktop-control` on the AI side. Lisa **speaking** requires
 `lisa-voice`. A pair that lacks either still pairs; it refuses that kind of request by name.
@@ -119,7 +149,7 @@ The AI app answers with the first rule that applies:
    no request sent and no audit line written.
 5. The AI package carries no `desktop-bridge` -> `off`, reason `ai-has-no-bridge`. (No shipped edition is in this
    state today; the rule exists so a future one cannot slip through.)
-6. Both editions are `infinity`, the Desktop sent a `record`, **and** that record verifies against a key this AI
+6. Both editions are `infinity` (the matrix row `infinity | infinity`), the Desktop sent a `record`, **and** that record verifies against a key this AI
    build pins -> `full`, reason `both-infinity`. A record that carries its own certificate proves nothing by itself:
    any program can embed a certificate and sign with the matching key, so on its own it would let anything claim
    Full. What makes a Desktop trusted is the fingerprint of that key being pinned inside the AI build. The pin is the

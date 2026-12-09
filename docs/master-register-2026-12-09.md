@@ -9,14 +9,11 @@ the mission brief allows and nothing else. Counts below are computed from the re
 
 | status | records | share |
 |---|---|---|
-| VERIFIED COMPLETE | 18 | 42% |
-| IMPLEMENTED NOT FULLY VERIFIED | 14 | 33% |
+| VERIFIED COMPLETE | 18 | 41% |
+| IMPLEMENTED NOT FULLY VERIFIED | 15 | 34% |
 | PARTIALLY IMPLEMENTED | 7 | 16% |
-| NOT IMPLEMENTED | 0 | 0% |
 | BLOCKED | 3 | 7% |
 | INTENTIONALLY REMOVED | 1 | 2% |
-| SUPERSEDED | 0 | 0% |
-| **total** | **43** | |
 
 Nothing here is a percentage of "done": a record is only VERIFIED COMPLETE when the behaviour was exercised
 and the evidence is named. Windows is WINDOWS-UNVERIFIED in every record that touches it.
@@ -94,6 +91,7 @@ and the evidence is named. Windows is WINDOWS-UNVERIFIED in every record that to
 | D-INT-002 | Old bridge file stays removed | Lite, Max, Infinity | **INTENTIONALLY REMOVED** | P0 | no bridge file in the tree (checked by build) | none, by decision; platform: n/a |
 | D-INT-003 | Assistant page: the link state, ask and speak over the paired socket | Max, Infinity | **IMPLEMENTED NOT FULLY VERIFIED** | P1 | the page registers only while the ecosystem link reports linked, and it was captured in that state on 2026-12-09 with the live link in place: page title Assistant, card "The link: Linked", Ask field, Ask RYXO AI, Read it aloud, sidebar entry "AI Assistant" (/downloads/assistant-live.png); with no link the page is absent by design | the failure path is proved end to end and the success path is not: asked "what can you do", the answer area showed the AI's own reason verbatim, "RYXO AI answered with a reason: no model is loaded in this build on this machine, so there is nothing to answer with", and Read it aloud showed "RYXO AI answered with a reason: this edition has no voice"; no answer with a model loaded and no audio have been seen here; platform: Linux; Windows WINDOWS-UNVERIFIED |
 | D-INT-004 | Desktop listener: a paired AI asks this desktop to run one of its published actions | Max, Infinity | **IMPLEMENTED NOT FULLY VERIFIED** | P0 | ActionListenerTest 6 checks pass; the listener is started by the Integration page itself, binds loopback on an ephemeral port, publishes listen_port in the pair line and closes when the session ends; every inbound call is checked for a live session, a published id, a published target, edition Infinity and the fingerprint form; a harness round-trips a control line through it and gets a control_result back | no action has yet arrived from the real AI window: its composer's target picker does not open on a pointer click in this environment on two builds (4500eea and 2d9d6b6), so the AI-to-desktop link is unexercised end to end and must not be reported as working |
+| D-INT-005 | Edition compatibility matrix: which Desktop and AI editions may link, and what the link carries | Lite, Max, Infinity | **IMPLEMENTED NOT FULLY VERIFIED** | P0 | EditionMatrix decides all nine pairings explicitly, 17 checks pass in EditionMatrixTest; the outbound gate (AiAction.validate) and the inbound listener (ActionListener.checkPair) both read the matrix instead of an Infinity-only rule; contract section 1a carries the same nine rows; AI Max integrates with machine control, AI Lite has no bridge, Desktop Lite and Desktop Max carry no integration class at all | the AI side must adopt the same table, and one real RYXO AI Max pairing must be run; platform: Linux |
 
 ## 5 packaging
 
@@ -172,6 +170,7 @@ and the evidence is named. Windows is WINDOWS-UNVERIFIED in every record that to
 | D-INT-002 | none |
 | D-INT-003 | AssistantView, AiLink ask/speak |
 | D-INT-004 | ActionListener, contract section 15 |
+| D-INT-005 | EditionMatrix, contract section 1a |
 | D-PKG-001 | build.sh, packaging |
 | D-PKG-002 | edition definitions, package build |
 | D-PKG-003 | dist/SHA256SUMS.txt, dist/manifest.json |

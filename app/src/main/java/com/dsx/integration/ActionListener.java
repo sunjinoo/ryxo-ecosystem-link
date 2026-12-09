@@ -115,8 +115,15 @@ public final class ActionListener implements AutoCloseable {
         }
         if (!"pair".equals(Json.str(m, "kind", ""))) return "the first line was not a pair";
         if (!"RYXO AI".equals(Json.str(m, "product", ""))) return "that did not say it was RYXO AI";
-        if (!"infinity".equalsIgnoreCase(Json.str(m, "edition", ""))) {
-            return "only RYXO AI Infinity may drive this desktop";
+        // The compatibility matrix decides this, not an Infinity-only rule: RYXO AI Max carries the bridge too.
+        String aiEdition = Json.str(m, "edition", "");
+        EditionMatrix.Pair pair = EditionMatrix.decide(edition, aiEdition);
+        if (!pair.integrate) {
+            String why = AiLink.reasonSentence(pair.reason);
+            return why.isBlank() ? "that pairing is not in the compatibility matrix" : why;
+        }
+        if (!pair.machineControl) {
+            return "this desktop does not give machine control to RYXO AI " + aiEdition;
         }
         String token = Json.str(m, "session", "");
         if (sessionToken == null || sessionToken.isBlank() || !sessionToken.equals(token)) {

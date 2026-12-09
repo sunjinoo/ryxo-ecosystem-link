@@ -71,12 +71,12 @@ public final class AiLink {
             case "unknown-edition": return "That desktop did not say which edition it is, or named one this build does not know.";
             case "desktop-has-no-integration": return "This desktop edition does not include the Integration Manager, so it cannot connect to RYXO AI.";
             case "ai-has-no-bridge": return "This AI edition does not include the desktop bridge.";
-            case "pair-capped": return "Connected for this session only. Full integration needs RYXO Desktop Infinity with RYXO AI Infinity.";
+            case "pair-capped": return "Connected for this session only. Full integration needs a desktop that carries the integration, with RYXO AI Max or Infinity.";
             case "needs-confirmation": return "That action needs your confirmation before it runs.";
             case "no-control": return "This AI edition cannot operate the machine.";
             case "no-voice": return "This AI edition has no voice, so Lisa cannot speak this answer.";
             case "session-ended": return "The desktop session ended.";
-            case "both-infinity": return "RYXO Desktop Infinity and RYXO AI Infinity are connected.";
+            case "both-infinity": return "RYXO Desktop Infinity and RYXO AI are connected.";
             case "record-missing": return "Full integration needs a signed build record from the desktop, and this build sent none.";
             case "no-pinned-key": return "This AI build has no desktop key pinned, so it cannot check a signed desktop and the pair stays a session.";
             case "fingerprint-not-pinned": return "This AI build does not pin the key that signed that desktop's record.";

@@ -195,8 +195,8 @@ public final class AiAction {
      */
     public static String validate(String edition, String version, BuildRecord record, String id, String target,
                                   boolean sessionUsable) {
-        if (!"infinity".equalsIgnoreCase(edition == null ? "" : edition)) {
-            return "Machine control is Infinity only, and this build runs as " + edition + ".";
+        if (!EditionMatrix.desktopCarriesIntegration(edition)) {
+            return "Machine control needs a desktop that carries the integration, and this build runs as " + edition + ".";
         }
         if (!sessionUsable) {
             return "There is no session with RYXO AI, so nothing was sent.";
