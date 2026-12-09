@@ -79,7 +79,7 @@ public final class IntegrationView implements View {
         link.setBody(new VBox(10, state, detail, actions));
 
         Card what = new Card(T.t("WHAT THIS BUILD CAN REACH")).withAccentBar();
-        Label body = new Label(T.t("Full integration needs RYXO Desktop Infinity with RYXO AI Infinity, and a signed build record whose key the AI side has pinned in its own build. Without both, the most this pair can be given is a session, and every machine action in a session needs your confirmation one at a time. If the AI app is not running, or its switch for this desktop is off, the answer says so in its own words."));
+        Label body = new Label(T.t("Full integration needs RYXO Desktop Infinity with RYXO AI Infinity, and a signed build record whose key the AI side has pinned in its own build. Without both, the most this pair can be given is a session. This build connects and reads the AI app's answer; it does not yet send machine actions, so there is nothing here for a session to carry out. If the AI app is not running, or its switch for this desktop is off, the answer says so in its own words."));
         body.getStyleClass().add("metric-note");
         body.setWrapText(true);
         what.setBody(body);

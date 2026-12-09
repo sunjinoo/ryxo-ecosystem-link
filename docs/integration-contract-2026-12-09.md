@@ -37,11 +37,13 @@ settings; the switch is off by default and turning it off closes the listener im
 ## 4. Transport
 
 - Loopback TCP only: `127.0.0.1:47211`. The listener binds to the loopback interface; it never binds to `0.0.0.0`.
-- One request per connection. The AI app answers, and the connection closes unless the request asks for a session
-  (`state` other than `off`). A session connection stays open until either side closes it.
+- One request per connection. The AI app answers and the connection closes unless the request asks for a session
+  (`state` other than `off`). A session is a state, not a held socket: the Desktop writes its one request, reads the
+  one answer line and closes its side at once. Nothing on either side depends on the socket staying open.
 - Framing: one JSON object per line, UTF-8, no BOM, maximum 8 KiB per line. A line that is not a JSON object, or is
   larger, is answered with `{"ok":false,"state":"off","reason":"malformed"}` and closed.
-- Timeout: the AI app closes a connection that sends nothing for 10 seconds.
+- Timeout: the AI app closes a connection that sends nothing for 10 seconds. The Desktop gives a connection 4
+  seconds to open and 10 seconds to answer, then reports that the AI app did not answer; it never retries.
 
 ## 5. Pairing request (Desktop to AI)
 
@@ -55,7 +57,7 @@ settings; the switch is off by default and turning it off closes the listener im
 | `kind` | yes | `pair` for this handshake. |
 | `product` | yes | Must be `RYXO Desktop`. Anything else is refused as `wrong-product`. |
 | `edition` | yes | `lite`, `max` or `infinity`. Anything else is refused as `unknown-edition`. |
-| `record` | no | The Desktop's build record, the same shape the Desktop ships. Its presence marks the Desktop as *verified* for the purposes of the ceiling; its absence does not fail the pair, it caps it (section 7). |
+| `record` | no | The Desktop's build record, the same shape the Desktop ships. Its presence marks the Desktop as *verified* for the purposes of the ceiling; its absence does not fail the pair, it caps it (section 7). The Desktop sends this field only when the record verifies locally against the key inside it **and** names the edition that is actually running: a record that does not verify, or that belongs to another edition, is left out entirely rather than sent, so the AI side sees `record-missing` and never a foreign or unsigned record. |
 | `scope` | no | `read` (default) or `control`. `control` is a request, not a grant. |
 | `nonce` | no | Echoed back so the Desktop can match the answer. |
 
@@ -152,15 +154,17 @@ the AI app never rewrites or deletes a line.
 ## 11. What the Desktop side must do
 
 1. Ask, never assume: no request is sent until the person starts it from the Integration Manager.
-2. Send its real edition and, when it has one, its build record.
-3. In `assisted`, send `"confirm":true` per action, and treat a refusal as final for that action.
+2. Send its real edition and, when it has one that verifies and matches the running edition, its build record.
+3. In `assisted`, send `"confirm":true` per action, and treat a refusal as final for that action. **Not implemented in
+   this build**: the Integration Manager pairs and reads the AI's answer; it does not yet send machine actions at all,
+   so nothing today depends on this rule. The page says so rather than promising confirmed actions.
 4. Close the session when the person closes the Integration Manager, and say so in its own log.
 5. Never retry a refused pair with a different edition string; a refusal is an answer.
 
 ## 12. Test matrix the AI side runs
 
 Nine pairs, each asserted end to end: Desktop Lite with AI Lite, Max, Infinity; Desktop Max with AI Lite, Max,
-Infinity; Desktop Infinity with AI Lite, Max, Infinity. Plus: Infinity with Infinity and no record -> `assisted`;
+Infinity; Desktop Infinity with AI Lite, Max, Infinity. Plus: Infinity with Infinity and no record -> `assisted`, reason `record-missing`;
 version 2 -> `off`; wrong product -> `off`; control request in `assisted` without `confirm` -> `needs-confirmation`;
 control request from AI Lite -> `no-control`; every decision writes exactly one audit line with the id the answer
 carried.
