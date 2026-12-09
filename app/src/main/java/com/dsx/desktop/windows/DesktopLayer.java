@@ -257,6 +257,16 @@ public final class DesktopLayer {
         User32.INSTANCE.SetWindowPos(child, HWND_BOTTOM, 0, 0, 0, 0, SWP_NOSIZE | SWP_NOMOVE | SWP_NOACTIVATE);
         String where = className(parent) + " " + hex(parent);
         Log.info("desktop layer: attached to " + where + "; desktop wallpaper is " + wallpaperPath());
+        // Where it actually ended up, in one line: a background that does not show is a question about the parent,
+        // the rectangle and the visibility, and this answers all three without another build.
+        RECT r = new RECT();
+        boolean rect = User32.INSTANCE.GetWindowRect(child, r);
+        Log.info("desktop layer: placement " + where
+                + (rect ? ", layer " + (r.right - r.left) + "x" + (r.bottom - r.top) + " at " + r.left + "," + r.top
+                        : ", layer rectangle unreadable")
+                + (User32.INSTANCE.IsWindowVisible(child) ? ", visible" : ", hidden")
+                + ", icon host 0x" + Long.toHexString(iconHostHandle())
+                + ", progman 0x" + Long.toHexString(handleOf(progman())));
         return new Result(true, "attached to the desktop background layer (" + where + ")", layer);
     }
 
