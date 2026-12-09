@@ -23,7 +23,7 @@ mkdir -p "$DIST"
 
 echo "== cutting $EDITION for $PLATFORM"
 case "$EDITION" in
-  lite) EXCLUDES="StudioView*.class WidgetStudioView*.class ModForgeView*.class IconStudioView*.class GamingView*.class IntegrationView*.class AiLink*.class BuildRecord*.class" ;;
+  lite) EXCLUDES="StudioView*.class WidgetStudioView*.class ModForgeView*.class IconStudioView*.class GamingView*.class IntegrationView*.class AiLink*.class BuildRecord*.class EcosystemLink*.class" ;;
   max) EXCLUDES="StudioView*.class WidgetStudioView*.class ModForgeView*.class IconStudioView*.class" ;;
   *) EXCLUDES="" ;;
 esac

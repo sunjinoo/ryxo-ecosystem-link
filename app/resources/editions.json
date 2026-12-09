@@ -31,7 +31,8 @@
         "desktop-bridge",
         "mod-forge",
         "window-effects",
-        "multi-monitor"
+        "multi-monitor",
+        "ecosystem-link"
       ],
       "removes": [],
       "reasons": {},
@@ -54,14 +55,16 @@
         "widget-studio",
         "mod-forge",
         "window-effects",
-        "multi-monitor"
+        "multi-monitor",
+        "ecosystem-link"
       ],
       "reasons": {
         "icon-studio": "Icon Studio is Infinity only",
         "widget-studio": "this belongs to Infinity",
         "mod-forge": "this belongs to Infinity",
         "window-effects": "this belongs to Infinity",
-        "multi-monitor": "this belongs to Infinity"
+        "multi-monitor": "this belongs to Infinity",
+        "ecosystem-link": "not yet in Max: which Max editions carry it is undecided, and this one entry turns it on"
       },
       "themes_included": 300,
       "versioned": false,
@@ -85,7 +88,8 @@
         "widget-studio",
         "mod-forge",
         "window-effects",
-        "multi-monitor"
+        "multi-monitor",
+        "ecosystem-link"
       ],
       "reasons": {
         "gaming": "gaming starts at Max",
@@ -94,7 +98,8 @@
         "widget-studio": "this belongs to Infinity",
         "mod-forge": "this belongs to Infinity",
         "window-effects": "this belongs to Infinity",
-        "multi-monitor": "this belongs to Infinity"
+        "multi-monitor": "this belongs to Infinity",
+        "ecosystem-link": "the linking code is not in Lite"
       },
       "themes_included": 300,
       "versioned": false,
