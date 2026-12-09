@@ -194,7 +194,10 @@ public final class DesktopExperience extends StackPane {
         // The clock sits on a scrim of the theme's own background (see centre), so the ground it must read against is
         // that background and not the wallpaper behind it: a measured wallpaper luma made the ink flip between themes
         // whose artwork happened to cross the threshold, and one flip made the digits invisible.
-        clockDarkInk = lightTheme || luminance(spec.background) > 0.50;
+        // The surface the clock is drawn on is not always the theme's background: theme 146 has a dark background
+        // and light cards, and its light ink measured 2.47:1 at the gate's size. The panel decides too, so the ink
+        // follows whichever surface is actually behind the clock.
+        clockDarkInk = lightTheme || luminance(spec.background) > 0.50 || luminance(spec.panel) > 0.50;
         clock = new ClockFace(clockSpec, faceSize, clockDarkInk);
         clock.getStyleClass().add("desktop-clock");
 
@@ -660,7 +663,10 @@ public final class DesktopExperience extends StackPane {
                 // The first day's number used to be the accent unconditionally, which on theme 86 drew a pale blue
                 // 163,181,198 on white: 2.08:1 measured. An accent is decoration until it clears the floor as text,
                 // so it is weighed against the card's own ground and falls back to the card ink when it does not.
-                Color numGround = luminance(spec.background) > 0.50 ? Color.WHITE : Color.web(spec.panel);
+                // The ground is the card the number is actually drawn on, not a guess from the theme background:
+                // theme 146 has a dark background with light cards, so weighing the accent against the panel said
+                // it cleared 6.2:1 while it rendered pale blue on white at 1.43:1.
+                Color numGround = lightTheme ? Color.WHITE : Color.web(spec.panel);
                 String accentNumInk = contrast(Color.web(spec.accent), numGround) >= 6.2
                         ? rgba(spec.accent, 0.95) : cardInk;
                 LocalDate today = LocalDate.now();
@@ -1021,7 +1027,11 @@ public final class DesktopExperience extends StackPane {
      * guess was wrong. The box-based guess cannot know where a layout actually lands the clock; this does.
      */
     private void refineClockInk() {
-        if (clock == null || lightTheme || wallpaperImage == null || true) return; // the scrim owns the ink now
+        // The plate's scrim owns the ink where there is a plate. In the layouts that draw the clock straight on the
+        // wallpaper there is none, and the ink was then chosen from the theme's background rather than from the
+        // artwork behind the clock: theme 158 is a dark theme whose wallpaper is bright, and its light ink measured
+        // 1.76:1. With no plate, the wallpaper decides.
+        if (clock == null || wallpaperImage == null || clockPlate != null) return;
         javafx.scene.Scene scene = getScene();
         if (scene == null || scene.getWidth() <= 0 || scene.getHeight() <= 0) return;
         javafx.geometry.Bounds b = clock.localToScene(clock.getBoundsInLocal());

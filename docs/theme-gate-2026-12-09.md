@@ -140,3 +140,29 @@ called certified.** Themes 97-300 have not been rendered at all.
 
 The gate remains open. Nothing here is a claim about artwork quality, only that the clock, the date and every widget
 label clear 5.5:1 on rendered pixels.
+
+## Blocks 97-160
+
+Swept in blocks of sixteen at the gate's own size (1280x1000), three workers, delay 4: 97-112, 113-128, 129-144,
+145-160. Failures found: 102, 103, 108, 111, 124, 126, 130, 146, 158. Repaired and re-measured: 102 (13.37), 103
+(12.94), 108 (13.89), 111 (11.84), 124 (7.63), 126 (7.20), 130 (7.10), 158 (8.80).
+
+Three fixes did that, all decided by measurement:
+
+1. **The accent-as-caption guard was weighing the wrong floor and the wrong ground.** It compared the raw accent
+   against the panel at 4.5:1 while the gate needs 5.5:1, and the caption is drawn at 95% alpha over a card whose fill
+   is itself blended with the wallpaper. The accent is now blended towards the side the surface is not until it clears
+   9:1 against the surface the text sits on, so the rendered text carries the headroom.
+2. **The clock's ink ignored the wallpaper where no plate covers it.** `refineClockInk` was disabled outright; it now
+   runs wherever there is no plate, so the artwork behind the clock decides the ink instead of the theme's background.
+   Theme 158 is a dark theme with a bright wallpaper and its light ink measured 1.76:1; it now reads 8.80:1.
+3. **The calendar's first day number weighed the accent against a guessed ground.** It used the theme background to
+   guess whether the card is light. Theme 146 has a dark background with light cards, so the accent was cleared against
+   the panel and then drawn pale on white. It now weighs against the card the number is actually on.
+
+## Still open
+
+- **Theme 146**: the clock itself, light ink on a light ground, 2.47:1 at 1280x1000. It passes at 1000x1200 (18.52:1),
+  so the defect is in the layout at the gate's size, not in the ink choice alone: the panel and the background are both
+  dark for that theme, which means something light is drawn behind the clock at that size. Open, measured, not fixed.
+- Themes 161-300 have not been rendered yet.
