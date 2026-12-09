@@ -175,11 +175,11 @@ jobs:
           $java = Join-Path $dir 'runtime\bin\java.exe'
           $log = Join-Path $PWD 'q.log'
           $head = @'
-Dim shell, command, logFile, rc
-Set shell = CreateObject("WScript.Shell")
-logFile = WScript.Arguments(1)
-command = """" & WScript.Arguments(0) & """ -version"
-'@
+          Dim shell, command, logFile, rc
+          Set shell = CreateObject("WScript.Shell")
+          logFile = WScript.Arguments(1)
+          command = """" & WScript.Arguments(0) & """ -version"
+          '@
           $runs = [ordered]@{
             'as shipped' = 'rc = shell.Run("cmd /c """"" & command & " > """ & logFile & """ 2>&1""""", 0, True)'
             'one leading quote pair, one trailing' = 'rc = shell.Run("cmd /c """ & command & " > """ & logFile & """ 2>&1""", 0, True)'
