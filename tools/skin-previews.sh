@@ -1,0 +1,40 @@
+#!/bin/bash
+# Genuine per-skin captures: one 1280x800 JPEG per application skin, rendered by the real application with that skin
+# applied, from a fresh data folder so one skin cannot inherit another's state.
+# Usage: tools/skin-previews.sh [OUTDIR] [FIRST] [LAST]
+set -u
+OUT=${1:-/downloads/skin-previews}
+FIRST=${2:-1}
+LAST=${3:-20}
+JH=${JH:-$HOME/jdk/jdk-17.0.21.1+2}
+CP="build/ryxo.jar:$(ls "$HOME"/jfx/javafx-*-17.0.13-linux.jar | tr '\n' ':')$(ls "$HOME"/libs/*.jar | tr '\n' ':')"
+mkdir -p "$OUT"
+IDS="ryxo-nexus msi-overdrive obsidian-glass arctic-minimal cyberpunk-circuit aurora-flow graphite-pro royal-violet emerald-intelligence solar-flare midnight-terminal neo-blueprint soft-horizon quantum-interface titanium-edge retro-digital crimson-dominion oceanic-depth monochrome-studio holographic-infinity"
+DISPLAY_NUM=$((96 + RANDOM % 4))
+Xvfb ":$DISPLAY_NUM" -screen 0 1400x900x24 >/dev/null 2>&1 &
+XPID=$!
+sleep 2
+i=0
+for id in $IDS; do
+  i=$((i + 1))
+  [ "$i" -lt "$FIRST" ] && continue
+  [ "$i" -gt "$LAST" ] && break
+  png="/tmp/skin-$id.png"
+  rm -rf "/tmp/dsxSkin$id"
+  DISPLAY=":$DISPLAY_NUM" timeout 45 "$JH/bin/java" -Dprism.order=sw -Ddsx.home="/tmp/dsxSkin$id" -cp "$CP" \
+    com.dsx.ui.Main --nav=desktop --skin="$id" --size=1280x800 --snapshot="$png" \
+    --snapshot-delay=4 --exit-after-snapshot >/dev/null 2>&1
+  if [ -f "$png" ]; then
+    python3 - "$png" "$OUT/$id.jpg" <<'PY'
+import sys
+from PIL import Image
+im = Image.open(sys.argv[1]).convert("RGB")
+im.save(sys.argv[2], "JPEG", quality=84, optimize=True, progressive=True)
+PY
+    echo "$id $(stat -c%s "$OUT/$id.jpg")"
+  else
+    echo "$id FAILED"
+  fi
+  rm -f "$png"
+done
+kill $XPID 2>/dev/null

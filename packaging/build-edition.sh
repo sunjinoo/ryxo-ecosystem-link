@@ -55,6 +55,17 @@ cp build/ryxo.jar "$work/ryxo/lib/"
 cp "$LIBS"/*.jar "$work/ryxo/lib/"
 cp "$JFX"/javafx-base-17.0.13-linux.jar "$JFX"/javafx-graphics-17.0.13-linux.jar "$JFX"/javafx-controls-17.0.13-linux.jar "$work/ryxo/lib/"
 cp THIRD-PARTY-NOTICES.txt "$work/ryxo/"
+
+# The build record is signed against the jar that actually ships, in the package, before the zip is made. Without the
+# key the package still builds, and it says so rather than shipping a record that would not verify.
+KEY="${RYXO_RELEASE_KEY:-$HOME/.ryxo-release/desktop-release.key}"
+CERT="${RYXO_RELEASE_CERT:-$HOME/.ryxo-release/desktop-release.der}"
+if [ -f "$KEY" ] && [ -f "$CERT" ]; then
+  OUT="$work/ryxo/build-record.json" bash tools/make-build-record.sh "$work/ryxo/lib/ryxo.jar" "$EDITION" "$VERSION" "$COMMIT" "$KEY" "$CERT" >/dev/null
+  echo "   build record signed for $EDITION against the shipped jar"
+else
+  echo "   no release key at $KEY: this package ships with no build record" >&2
+fi
 cat > "$work/ryxo/bin/ryxo" <<'LAUNCH'
 #!/usr/bin/env bash
 # RYXO launcher. Uses the runtime shipped next to it, never the machine's Java.
