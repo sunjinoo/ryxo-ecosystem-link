@@ -64,7 +64,39 @@ public final class MetricsService {
             }
         } catch (Exception e) {
             Log.error("metrics sample failed", e);
+            // One failing read used to leave every tile saying "Not available", the date included. Keep the last
+            // good sample, and on the first failure fall back to what the JVM itself can see of the machine.
+            if (latest == null) {
+                Snapshot f = fallback();
+                latest = f;
+                for (Consumer<Snapshot> c : listeners) {
+                    try { c.accept(f); } catch (Exception ignored) { }
+                }
+            }
         }
+    }
+
+    /**
+     * The machine as the JVM sees it: CPU load, cores, total and free memory. No native call, so it answers on a
+     * system where the OSHI sample failed. Everything it cannot know stays at zero or -1, which the tiles show as
+     * unavailable rather than as a wrong number.
+     */
+    private Snapshot fallback() {
+        double load = -1;
+        long total = 0, free = 0;
+        int cores = Runtime.getRuntime().availableProcessors();
+        try {
+            java.lang.management.OperatingSystemMXBean b = java.lang.management.ManagementFactory.getOperatingSystemMXBean();
+            if (b instanceof com.sun.management.OperatingSystemMXBean sun) {
+                double l = sun.getCpuLoad();
+                if (l >= 0) load = l * 100.0;
+                total = sun.getTotalMemorySize();
+                free = sun.getFreeMemorySize();
+            }
+        } catch (Throwable ignored) { }
+        return new Snapshot(System.currentTimeMillis(), load, new double[0], "", cores, total, free,
+                0, 0, "", -1, -1, 0, 0, null, null, 0, -1, 0, -1, null, 0,
+                System.getProperty("os.name", "") + " " + System.getProperty("os.version", ""));
     }
 
     private Snapshot sample() {

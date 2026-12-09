@@ -1023,6 +1023,9 @@ public final class DesktopExperience extends StackPane {
 
     private String metricText(DesktopThemeSpec.Widget w) {
         Snapshot s = latest;
+        // the date and the clock are the system's, not a sample: they must never wait for one
+        if (w == DesktopThemeSpec.Widget.DATE) return LocalDate.now().format(dateFormat());
+        if (w == DesktopThemeSpec.Widget.CLOCK) return LocalTime.now().format(SHORT);
         if (s == null) return T.t("Not available");
         return switch (w) {
             case DATE -> LocalDate.now().format(dateFormat());

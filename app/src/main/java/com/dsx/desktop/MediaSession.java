@@ -218,8 +218,9 @@ public final class MediaSession {
             + "'position='+[int]$t.Position.TotalMilliseconds;'length='+[int]$t.EndTime.TotalMilliseconds";
 
     private Now windowsSnapshot() {
-        if (!has("powershell")) return Now.none("PowerShell is not available, so the system media session cannot be read.");
-        String out = run(List.of("powershell", "-NoProfile", "-NonInteractive", "-Command", PS_SESSION), 8000);
+        String ps = com.dsx.core.PowerShell.exe();
+        if (ps == null) return Now.none("PowerShell is not installed on this system, so the system media session cannot be read.");
+        String out = run(List.of(ps, "-NoProfile", "-NonInteractive", "-Command", PS_SESSION), 8000);
         if (out == null) return Now.none("The system media session did not answer.");
         if (out.trim().equals("none")) {
             return Now.none("Nothing is playing. Start a track and it appears here.");
@@ -246,7 +247,9 @@ public final class MediaSession {
                 + "$s=[Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager]::RequestAsync().GetAwaiter().GetResult();"
                 + "$c=$s.GetCurrentSession();if($c -eq $null){exit 1};"
                 + "$r=$c." + call + "().GetAwaiter().GetResult();if($r){'ok'}else{'refused'}";
-        String out = run(List.of("powershell", "-NoProfile", "-NonInteractive", "-Command", script), 8000);
+        String ps = com.dsx.core.PowerShell.exe();
+        if (ps == null) return false;
+        String out = run(List.of(ps, "-NoProfile", "-NonInteractive", "-Command", script), 8000);
         return out != null && out.trim().equals("ok");
     }
 

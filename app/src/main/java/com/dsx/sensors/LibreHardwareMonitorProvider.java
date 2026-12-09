@@ -65,7 +65,9 @@ public final class LibreHardwareMonitorProvider implements SensorProvider {
 
     private static List<String> run(String command, long timeoutMs) {
         try {
-            ProcessBuilder pb = new ProcessBuilder("powershell", "-NoProfile", "-NonInteractive", "-Command", command);
+            String ps = com.dsx.core.PowerShell.exe();
+            if (ps == null) return null;
+            ProcessBuilder pb = new ProcessBuilder(ps, "-NoProfile", "-NonInteractive", "-Command", command);
             pb.redirectErrorStream(false);
             Process p = pb.start();
             List<String> out = new ArrayList<>();
