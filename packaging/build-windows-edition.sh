@@ -23,18 +23,14 @@ JFX="${JFX:-$HOME/jfx}"
 LIBS="${LIBS:-$HOME/libs}"
 COMMIT=$(git rev-parse --short HEAD 2>/dev/null || echo unknown)
 DIST="$ROOT/dist"
-<<<<<<< /tmp/ours.sh
-PKG_VERSION="2.0.0-$EDITION.1"
-=======
 mkdir -p "$DIST"
-SETUP_VER="1.0.0"
+SETUP_VER="2.0.0"
 # The classpath separator follows the host: a Windows JVM wants semicolons, a POSIX one colons.
 case "$(uname -s)" in
   MINGW*|MSYS*|CYGWIN*) SEP=';' ;;
   *)                    SEP=':' ;;
  esac
-PKG_VERSION="1.0.0-$EDITION.1"
->>>>>>> /tmp/mine.sh
+PKG_VERSION="2.0.0-$EDITION.1"
 NAME="ryxo-$PKG_VERSION-windows-x64"
 
 if [ ! -d "$WIN_JDK/jmods" ]; then
@@ -146,7 +142,6 @@ rm -f "$out"
 size=$(stat -c %s "$out")
 sha=$(sha256sum "$out" | awk '{print $1}')
 echo "$NAME.zip  $size bytes  sha256 $sha  commit $COMMIT  $(date -u +%Y-%m-%dT%H:%M:%SZ)" | tee "$DIST/$NAME.txt"
-<<<<<<< /tmp/ours.sh
 # The checksum file carries this version and no other. It used to keep every name it had ever written, so it
 # listed files from earlier cuts that nobody could download, and the download page would have carried those
 # names and those checksums as if they were real.
@@ -160,11 +155,6 @@ while read -r sum name; do
   [ -n "$name" ] || continue
   [ -f "$DIST/$name" ] || { echo "refusing to write checksums: $name is not in $DIST" >&2; exit 1; }
 done < "$DIST/SHA256SUMS.txt"
-echo "Windows package built. It has not been run: there is no Windows machine here."
-=======
-grep -v "$NAME.zip" "$DIST/SHA256SUMS.txt" 2>/dev/null > "$DIST/SHA256SUMS.tmp" || true
-{ cat "$DIST/SHA256SUMS.tmp" 2>/dev/null || true; echo "$sha  $NAME.zip"; } > "$DIST/SHA256SUMS.txt"
-rm -f "$DIST/SHA256SUMS.tmp"
 
 # --- the single Setup file ---------------------------------------------------
 # One installer per edition. Inno Setup packs the tree above into one .exe that installs it for the user;
@@ -197,4 +187,3 @@ grep -v "$(basename "$SETUP")" "$DIST/SHA256SUMS.txt" 2>/dev/null > "$DIST/SHA25
 { cat "$DIST/SHA256SUMS.tmp" 2>/dev/null || true; echo "$ssha  $(basename "$SETUP")"; } > "$DIST/SHA256SUMS.txt"
 rm -f "$DIST/SHA256SUMS.tmp"
 echo "Setup file built: it has not been run here."
->>>>>>> /tmp/mine.sh

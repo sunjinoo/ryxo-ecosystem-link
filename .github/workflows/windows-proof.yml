@@ -23,8 +23,6 @@ permissions:
   contents: read
 
 jobs:
-  shell-probe:
-jobs:
   fresh:
     name: Fresh build from the fix, plain start, real desktop
     runs-on: windows-latest
