@@ -96,7 +96,7 @@ function Hide-OtherWindows {
     if ($t -like 'Ryxo - *' -or $t -like 'RYXO Desktop *') { continue }
     if ($t -eq '') { continue }
     [void][DE]::ShowWindow($h, 6)
-    "minimised a window that is not the desktop: '$t' [$cls]"
+    Write-Host "minimised a window that is not the desktop: '$t' [$cls]"
   }
 }
 
@@ -125,16 +125,23 @@ function Capture-Desktop([string]$name, [switch]$WithoutLayerFlag) {
   Start-Sleep -Seconds 8
   $win = Find-MainWindow
   if ($win -ne [IntPtr]::Zero) { [void][DE]::ShowWindow($win, 6); Start-Sleep -Seconds 3 }
-  Hide-OtherWindows
-  Start-Sleep -Seconds 3
   Add-Type -AssemblyName System.Windows.Forms
+  # evidence first: what is on the screen before anything is minimised (a message box would show here)
+  $b0 = [System.Windows.Forms.SystemInformation]::VirtualScreen
+  $bmp0 = New-Object System.Drawing.Bitmap $b0.Width, $b0.Height
+  $g0 = [System.Drawing.Graphics]::FromImage($bmp0)
+  try { $g0.CopyFromScreen($b0.Left, $b0.Top, 0, 0, $bmp0.Size) } catch { Write-Host "pre-capture failed: $_" }
+  $bmp0.Save((Join-Path $OutDir "$name-before-hide.png"), [System.Drawing.Imaging.ImageFormat]::Png)
+  $g0.Dispose(); $bmp0.Dispose()
+  Hide-OtherWindows | Out-Null
+  Start-Sleep -Seconds 3
   $b = [System.Windows.Forms.SystemInformation]::VirtualScreen
   $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
   $g = [System.Drawing.Graphics]::FromImage($bmp)
   try { $g.CopyFromScreen($b.Left, $b.Top, 0, 0, $bmp.Size) } catch { Write-Host "capture failed: $_" }
   $bmp.Save($shot, [System.Drawing.Imaging.ImageFormat]::Png)
   $g.Dispose(); $bmp.Dispose()
-  return $shot
+  return [string]$shot
 }
 
 # Sampled comparison: every fourth pixel in both directions is plenty to tell a changed surface from an identical one.
