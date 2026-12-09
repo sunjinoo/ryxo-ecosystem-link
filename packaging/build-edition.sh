@@ -67,6 +67,14 @@ cp "$LIBS"/*.jar "$work/ryxo/lib/"
 cp "$JFX"/javafx-base-17.0.13-linux.jar "$JFX"/javafx-graphics-17.0.13-linux.jar "$JFX"/javafx-controls-17.0.13-linux.jar "$work/ryxo/lib/"
 cp THIRD-PARTY-NOTICES.txt "$work/ryxo/"
 
+# The wallpaper set ships inside the package, in assets/ beside the application folder, and the themes page reads it
+# from there rather than from the site. Only assets a surface shows go in: the wallpapers have a picker, so they ship.
+if [ "${RYXO_SKIP_ASSETS:-0}" != "1" ] && [ -d assets/wallpapers ]; then
+  mkdir -p "$work/ryxo/assets"
+  cp -r assets/wallpapers "$work/ryxo/assets/"
+  echo "   assets: $(find "$work/ryxo/assets" -type f | wc -l) files, $(du -sb "$work/ryxo/assets" | cut -f1) bytes"
+fi
+
 # The build record is signed against the jar that actually ships, in the package, before the zip is made. Without the
 # key the package still builds, and it says so rather than shipping a record that would not verify.
 KEY="${RYXO_RELEASE_KEY:-$HOME/.ryxo-release/desktop-release.key}"

@@ -34,8 +34,13 @@ public final class BundleAssets {
         try {
             Path jar = Paths.get(BundleAssets.class.getProtectionDomain().getCodeSource().getLocation().toURI());
             Path dir = Files.isDirectory(jar) ? jar : jar.getParent();
-            Path assets = dir.resolve("assets");
-            return Files.isDirectory(assets) ? assets : null;
+            // Beside the jar first, then the application folder above it: a package puts the jar in lib/ and the
+            // asset set in assets/ next to that folder.
+            for (Path candidate : new Path[]{dir.resolve("assets"), dir.resolve("..").resolve("assets")}) {
+                Path assets = candidate.normalize();
+                if (Files.isDirectory(assets)) return assets;
+            }
+            return null;
         } catch (Exception e) {
             return null;
         }
