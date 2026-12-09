@@ -70,9 +70,26 @@ cp THIRD-PARTY-NOTICES.txt "$work/ryxo/"
 # The wallpaper set ships inside the package, in assets/ beside the application folder, and the themes page reads it
 # from there rather than from the site. Only assets a surface shows go in: the wallpapers have a picker, so they ship.
 if [ "${RYXO_SKIP_ASSETS:-0}" != "1" ] && [ -d assets/wallpapers ]; then
-  mkdir -p "$work/ryxo/assets"
-  cp -r assets/wallpapers "$work/ryxo/assets/"
-  echo "   assets: $(find "$work/ryxo/assets" -type f | wc -l) files, $(du -sb "$work/ryxo/assets" | cut -f1) bytes"
+  # The size ladder the publisher set: 1080p in Lite, 1440p in Max, all three resolutions in Infinity. Every edition
+  # carries real wallpapers and the ladder is the difference, not a label.
+  case "$EDITION" in
+    lite) RESOLUTIONS="1920x1080" ;;
+    max) RESOLUTIONS="2560x1440" ;;
+    *) RESOLUTIONS="1920x1080 2560x1440 3840x2160" ;;
+  esac
+  mkdir -p "$work/ryxo/assets/wallpapers"
+  for d in assets/wallpapers/*/; do
+    theme=$(basename "$d")
+    mkdir -p "$work/ryxo/assets/wallpapers/$theme"
+    for r in $RESOLUTIONS; do
+      [ -f "$d$theme-$r.png" ] && cp "$d$theme-$r.png" "$work/ryxo/assets/wallpapers/$theme/"
+    done
+  done
+  # The theme renders ship only when this build has a page that shows them: the theme gallery reads renders/.
+  if [ -n "${RYXO_RENDERS:-}" ] && [ -d "$RYXO_RENDERS" ]; then
+    cp -r "$RYXO_RENDERS" "$work/ryxo/assets/renders"
+  fi
+  echo "   assets: $(find "$work/ryxo/assets" -type f | wc -l) files, $(du -sb "$work/ryxo/assets" | cut -f1) bytes, resolutions: $RESOLUTIONS"
 fi
 
 # The build record is signed against the jar that actually ships, in the package, before the zip is made. Without the

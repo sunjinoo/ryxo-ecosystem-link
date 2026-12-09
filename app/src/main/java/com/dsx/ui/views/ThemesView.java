@@ -149,7 +149,7 @@ public final class ThemesView implements View {
         right.setPrefWidth(400);
         right.setMinWidth(400);
         body.getChildren().addAll(left, right);
-        content.getChildren().addAll(titles, perf, wallpaperCard(), body);
+        content.getChildren().addAll(titles, perf, wallpaperCard(), themeGalleryCard(), body);
         root.setContent(content);
     }
 
@@ -173,7 +173,7 @@ public final class ThemesView implements View {
             return card;
         }
 
-        Label sub = new Label(T.t("Each theme's wallpaper ships inside this package at 4K. Browsing and applying here reads the file in the package folder, not the site and not the jar."));
+        Label sub = new Label(T.t("Each theme's wallpaper ships inside this package. Browsing and applying here reads the file in the package folder, not the site and not the jar, and the line under the preview names the exact file and its size."));
         sub.getStyleClass().add("metric-note");
         sub.setWrapText(true);
 
@@ -259,6 +259,92 @@ public final class ThemesView implements View {
         });
 
         box.getChildren().addAll(sub, strip, preview, source, new HBox(10, new Label(T.t("Fit")), fit, apply), support);
+        card.setBody(box);
+        return card;
+    }
+
+
+    /**
+     * The three hundred desktop themes with their own renders. The renders ship in the package and are read from there,
+     * so the picker shows every theme as it actually looks without a network connection.
+     */
+    private Card themeGalleryCard() {
+        Card card = new Card(T.t("DESKTOP THEME GALLERY")).withAccentBar();
+        VBox box = new VBox(10);
+        java.util.List<com.dsx.desktop.DesktopThemeSpec> themes = com.dsx.desktop.DesktopThemes.ALL;
+
+        java.util.List<com.dsx.desktop.DesktopThemeSpec> withRender = new java.util.ArrayList<>();
+        for (com.dsx.desktop.DesktopThemeSpec t : themes) {
+            if (BundleAssets.file("renders/theme-" + t.number + ".jpg") != null) withRender.add(t);
+        }
+        if (withRender.isEmpty()) {
+            Label none = new Label(T.t("This build carries no theme renders, so this gallery shows nothing rather than a placeholder."));
+            none.getStyleClass().add("metric-note");
+            none.setWrapText(true);
+            box.getChildren().add(none);
+            card.setBody(box);
+            return card;
+        }
+
+        Label sub = new Label(T.t("Every theme below is shown by its own render from inside this package, so the choice can be made without a connection."));
+        sub.getStyleClass().add("metric-note");
+        sub.setWrapText(true);
+
+        ImageView preview = new ImageView();
+        preview.setFitWidth(700);
+        preview.setFitHeight(394);
+        preview.setPreserveRatio(true);
+        preview.setSmooth(true);
+        preview.setVisible(false);
+
+        Label where = new Label(T.t("Choose a theme to see its render."));
+        where.getStyleClass().add("metric-note");
+        where.setWrapText(true);
+
+        Button use = new Button(T.t("Use this theme"));
+        use.setDisable(true);
+
+        java.util.concurrent.atomic.AtomicReference<com.dsx.desktop.DesktopThemeSpec> chosen =
+                new java.util.concurrent.atomic.AtomicReference<>();
+        FlowPane strip = new FlowPane(10, 10);
+        for (com.dsx.desktop.DesktopThemeSpec t : withRender) {
+            Path render = BundleAssets.file("renders/theme-" + t.number + ".jpg");
+            ImageView thumb = new ImageView(new Image(render.toUri().toString(), 200, 112, true, true, true));
+            thumb.setFitWidth(200);
+            thumb.setFitHeight(112);
+            thumb.setPreserveRatio(false);
+            thumb.setSmooth(true);
+            Button pick = new Button(t.number + ". " + (com.dsx.i18n.I18n.rtl() && t.nameAr != null ? t.nameAr : t.nameEn), thumb);
+            pick.setContentDisplay(ContentDisplay.TOP);
+            pick.getStyleClass().add("ghost-button");
+            pick.setOnAction(e -> {
+                Image full = new Image(render.toUri().toString());
+                preview.setImage(full);
+                preview.setVisible(true);
+                chosen.set(t);
+                where.setText(T.t("Reading from the package:") + " " + render + "  ("
+                        + (int) full.getWidth() + " x " + (int) full.getHeight() + ", " + megabytes(render) + ")");
+                use.setDisable(false);
+            });
+            strip.getChildren().add(pick);
+        }
+        card.headerRight(new Label(withRender.size() + " " + T.t("of") + " " + themes.size() + " " + T.t("rendered")));
+
+        use.setOnAction(e -> {
+            com.dsx.desktop.DesktopThemeSpec t = chosen.get();
+            if (t == null) return;
+            ctx.settings.set("desktop.experience.theme", t.key());
+            ctx.settings.save();
+            ctx.notifications.success(T.t("Desktop theme set"), t.nameEn + " - " + T.t("it is what the desktop shows next."));
+        });
+
+        String pickIdx = System.getProperty("dsx.pickThemeRender", "");
+        if (!pickIdx.isBlank()) {
+            int idx = Integer.parseInt(pickIdx.trim());
+            if (idx >= 0 && idx < strip.getChildren().size()) ((Button) strip.getChildren().get(idx)).fire();
+        }
+
+        box.getChildren().addAll(sub, strip, preview, where, new HBox(10, use));
         card.setBody(box);
         return card;
     }

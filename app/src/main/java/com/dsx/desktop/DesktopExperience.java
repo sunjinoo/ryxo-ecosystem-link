@@ -1401,7 +1401,10 @@ public final class DesktopExperience extends StackPane {
         if (ctx.themeEngine != null && ctx.themeEngine.reduceEffects()) return false;
         String choice = ctx.settings.getString("desktop.animatedWallpaper", "");
         if (!choice.isBlank()) return Boolean.parseBoolean(choice);
-        return !"lite".equals(com.dsx.components.Editions.activeId());
+        // Animation is the feature, so every edition keeps it: Lite used to switch it off by default, which quietly
+        // stripped the ten animated themes from the edition that ships the themes. Performance mode stays the only
+        // switch that stops it.
+        return true;
     }
 
     /**
