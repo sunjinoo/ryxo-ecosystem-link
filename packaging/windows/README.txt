@@ -2,7 +2,15 @@ Ryxo - INFINITY EDITION
 Version 2.0.0 (build infinity.1) - Windows x64
 Copyright (c) 2026 Mohamed.A.F. All Rights Reserved.
 
-START IT
+INSTALL IT
+  1. Extract this whole zip to a folder of your choice.
+  2. Run "Setup.cmd" in the folder it makes.
+  3. It installs for your user only (into %LOCALAPPDATA%\Ryxo), adds a Start menu entry called
+     Ryxo, and adds Ryxo to Add or remove programs, which removes it again.
+  Nothing is downloaded at any point: every file it needs is in this folder, and the install
+  works with no internet connection at all.
+
+RUN IT WITHOUT INSTALLING
   Double-click "Ryxo.cmd" in this folder.
   Nothing needs installing and nothing is written outside your user profile.
   The first start may take a few seconds: the app reads real counters from this PC.
@@ -13,9 +21,11 @@ START IT
   anything still leaves a record.
 
 WHAT IS IN THIS FOLDER
+  Setup.cmd  installs this copy for your user, and removes it again
   Ryxo.cmd   the launcher you double-click
   runtime\               the runtime this app carries with it, so no separate install is needed
   lib\                   the application and the components it uses
+  assets\                the theme renders, the wallpapers and, in Max and Infinity, the animated ones
   bin\ryxo.bat  the same launcher with a console window, for when you want to read the log
   THIRD-PARTY-NOTICES.txt   every bundled component, its version and its full licence text
 

@@ -6,8 +6,9 @@
 # anything is packaged. The Windows runtime is linked here from the Windows JDK's jmods with jlink,
 # which assembles an image without running any target code, so the runtime holds the real Windows
 # binaries. The archive carries the app, that runtime, the Windows JavaFX modules, the launchers and
-# the notices; everything else (themes packs, models, optional components) is resolved by the
-# installer rather than bundled.
+# the notices and every asset a page reads: the whole product in one file. Nothing is fetched at
+# install time, because the publisher ruled out a download during installation: one file per
+# edition, installable with no network at all. Setup.cmd inside the archive installs it.
 #
 # What this build cannot do here: nothing in the archive has been started on Windows. There is no
 # Windows machine in this environment.
@@ -84,7 +85,45 @@ cp packaging/windows/ryxo.bat "$work/bin/ryxo.bat"
 cp packaging/windows/Ryxo.cmd "$work/Ryxo.cmd"
 cp packaging/windows/launch-hidden.vbs "$work/bin/launch-hidden.vbs"
 
-for f in "$work/bin/ryxo.bat" "$work/bin/launch-hidden.vbs" "$work/Ryxo.cmd" "$work/README.txt"; do
+# --- the whole product, inside the one file ---------------------------------
+# Every asset a page reads through BundleAssets ships in the package, in the layout the app reads it from:
+# assets/renders/theme-N.jpg, assets/wallpapers/<group>/<file>, assets/video-wallpapers/<clip>.mp4 beside its poster.
+# A page that reads an asset the package does not carry shows "this build carries no ..." - a real surface with
+# nothing in it - so an asset that exists in the repo and has a surface ships.
+mkdir -p "$work/assets/renders"
+cp assets/renders/*.jpg "$work/assets/renders/"
+if [ -d assets/wallpapers-4k ]; then
+  mkdir -p "$work/assets/wallpapers/4K wallpapers"
+  cp assets/wallpapers-4k/*.jpg "$work/assets/wallpapers/4K wallpapers/"
+fi
+case "$EDITION" in
+  lite) ;;
+  *) if [ -d assets/video-wallpapers ]; then
+       mkdir -p "$work/assets/video-wallpapers"
+       cp assets/video-wallpapers/*.mp4 assets/video-wallpapers/*.jpg "$work/assets/video-wallpapers/"
+     fi ;;
+esac
+if [ -d assets/cursors ]; then mkdir -p "$work/assets/cursors"; cp -r assets/cursors/. "$work/assets/cursors/"; fi
+if [ -d assets/sounds ]; then mkdir -p "$work/assets/sounds"; cp -r assets/sounds/. "$work/assets/sounds/"; fi
+echo "   assets: $(find "$work/assets" -type f | wc -l) files, $(du -sb "$work/assets" | cut -f1) bytes"
+
+# --- the Setup the buyer runs -----------------------------------------------
+# Stamped here, from the jar that is actually in the package: the edition name, the version, this cut's own name and
+# the jar's checksum, so a folder that lost or damaged a file is refused instead of installed. Setup.cmd makes no
+# network call of any kind, and a literal placeholder left in it is a failed cut.
+case "$EDITION" in lite) EDNAME=Lite ;; max) EDNAME=Max ;; *) EDNAME=Infinity ;; esac
+APP_VERSION=$(tr -d '\n' < app/version.txt); APP_VERSION=${APP_VERSION%%-*}
+JAR_SHA=$(sha256sum build/ryxo.jar | awk '{print $1}')
+sed -e "s|__EDITION__|$EDNAME|g" -e "s|__VERSION__|$APP_VERSION|g" \
+    -e "s|__BUILD__|$PKG_VERSION|g" -e "s|__JAR_SHA__|$JAR_SHA|g" \
+    packaging/windows/Setup.cmd > "$work/Setup.cmd"
+if grep -n '__[A-Z][A-Z_]*__' "$work/Setup.cmd"; then
+  echo "refusing to package: an unstamped placeholder is left in Setup.cmd" >&2
+  exit 1
+fi
+echo "   Setup.cmd stamped for $EDNAME $APP_VERSION ($PKG_VERSION), jar sha256 $JAR_SHA"
+
+for f in "$work/bin/ryxo.bat" "$work/bin/launch-hidden.vbs" "$work/Ryxo.cmd" "$work/README.txt" "$work/Setup.cmd"; do
   python3 - "$f" <<'PY'
 import sys
 p = sys.argv[1]
@@ -94,10 +133,11 @@ PY
 done
 
 # The tree must carry everything the app needs to reach a window; a missing piece is a failed cut, not a package.
-for need in bin/ryxo.bat bin/launch-hidden.vbs Ryxo.cmd runtime/bin/java.exe runtime/bin/javaw.exe runtime/bin/server/jvm.dll \
+for need in bin/ryxo.bat bin/launch-hidden.vbs Ryxo.cmd Setup.cmd runtime/bin/java.exe runtime/bin/javaw.exe runtime/bin/server/jvm.dll \
     runtime/lib/modules lib/ryxo.jar lib/javafx-base-17.0.13-win.jar lib/javafx-graphics-17.0.13-win.jar \
     lib/javafx-controls-17.0.13-win.jar lib/javafx-media-17.0.13-win.jar lib/oshi-core-6.6.5.jar \
-    lib/sqlite-jdbc-3.46.1.3.jar lib/slf4j-api-2.0.13.jar lib/jna-5.15.0.jar lib/jna-platform-5.15.0.jar; do
+    lib/sqlite-jdbc-3.46.1.3.jar lib/slf4j-api-2.0.13.jar lib/jna-5.15.0.jar lib/jna-platform-5.15.0.jar \
+    assets/renders/theme-1.jpg assets/renders/theme-300.jpg; do
   [ -f "$work/$need" ] || { echo "refusing to package: $need is missing from the tree" >&2; exit 1; }
 done
 echo "   tree complete: runtime image, JavaFX incl. media, JNA and platform 5.15.0, oshi, sqlite, slf4j"

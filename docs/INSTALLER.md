@@ -1,89 +1,111 @@
 # The Windows installer
 
-One file, `installer.cmd`. No administrator rights, no editing, nothing to unzip by hand. It is written for the buyer
-who has never installed this program: double-click it, pick an edition, and the desktop is ready.
+One download per edition. Each download is the whole product, and the installer is inside it. Nothing is fetched at
+install time: no download, no update check, no network connection of any kind, before, during or after the install.
 
-## What it offers
+## What the buyer does
 
-| Menu | Edition | What the buyer gets |
-|---|---|---|
-| 1 | Lite | The desktop, its editors and its pages |
-| 2 | Max | Lite plus gaming mode and its pages |
-| 3 | Infinity | Everything: every page and editor, every theme and skin, Icon Studio, the widget studio, Mod Forge, window effects |
-| 4 | Uninstall | Removes the installation (see below) |
-| 5 | Check | What is installed here, which edition, and which editions this copy can install |
+1. Download one file: the edition's zip.
+2. Extract it (Windows can do this itself: right-click, Extract All).
+3. Run `Setup.cmd` in the folder it made.
 
-An edition is listed only when this copy of the installer carries both its file name and its checksum. An edition that
-is missing from the stamped file is not listed at all, so the menu can never offer a download that would fail or a
-package that cannot be verified.
+That is the whole install. The folder also runs without installing: `Ryxo.cmd` starts the app in place, from the
+extracted folder, with nothing written outside the user profile.
+
+## What Setup.cmd does
+
+- Checks that the folder is a complete package: `Ryxo.cmd`, `lib\ryxo.jar`, `runtime\bin\java.exe`,
+  `runtime\bin\javaw.exe`, `runtime\lib\modules` and `bin\launch-hidden.vbs` must all be there.
+- Checks that `lib\ryxo.jar` is the file this package was cut with, by comparing its SHA-256 with the value stamped
+  into `Setup.cmd` when the zip was built. A folder that lost or damaged a file in transit is refused, not installed.
+- Copies the folder to `%LOCALAPPDATA%\Ryxo-staging`, re-checks the copied jar's checksum, then moves it into
+  `%LOCALAPPDATA%\Ryxo`. An existing installation is moved aside and put back if the new one cannot be moved into
+  place, so there is no half-installed state.
+- Writes the Start menu entry, the Start-with-Windows entry and the Add or remove programs entry (below).
+- Offers to start the app.
+
+It makes no network call of any kind. A search of the shipped `Setup.cmd` for a URL, `Invoke-WebRequest`,
+`Start-BitsTransfer`, `bitsadmin`, `certutil`, `curl` or `wget` finds nothing, and the packaged copy is the only thing
+that runs.
 
 ## Where it installs
 
-`%LOCALAPPDATA%\Ryxo`, that is `C:\Users\<name>\AppData\Local\Ryxo`. Per user, no elevation. Settings and the
-wallpaper backup live beside it in `%APPDATA%\Ryxo` and survive an uninstall.
-
-The package is downloaded to `%TEMP%`, checked against the published SHA-256, unpacked into
-`%LOCALAPPDATA%\Ryxo-staging`, and only moved into place once it is complete and verified. A download that does not
-match its checksum is deleted and nothing is installed. An existing installation is moved aside and put back if the new
-one cannot be moved into place.
+`%LOCALAPPDATA%\Ryxo`, that is `C:\Users\<name>\AppData\Local\Ryxo`. Per user, no administrator rights. Settings, logs
+and the wallpaper backup live beside it in `%APPDATA%\Ryxo` and survive an uninstall.
 
 ## The Start menu entry
 
 The entry is named **Ryxo**: `%APPDATA%\Microsoft\Windows\Start Menu\Programs\Ryxo.lnk`, pointing at
-`%LOCALAPPDATA%\Ryxo\Ryxo.cmd` with the product icon and the install folder as its working directory. A desktop
-shortcut is not created, so the buyer's desktop is left as it is. The app also writes itself into
+`%LOCALAPPDATA%\Ryxo\Ryxo.cmd` with the product icon and the install folder as its working directory. No desktop
+shortcut is made, so the buyer's desktop is left as it was. The app also writes itself into
 `HKCU\Software\Microsoft\Windows\CurrentVersion\Run` as `Ryxo`, so the desktop is customised when the PC opens; the
 app's own Settings - Startup switch removes that entry.
 
 ## Add or remove programs
 
-Installing writes one entry under
-`HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall\Ryxo`:
+The install writes one entry under `HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall\Ryxo`:
 
-- Display name: `Ryxo 2.0.0 (Lite)`, `Ryxo 2.0.0 (Max)` or `Ryxo 2.0.0 (Infinity)`, whichever was installed
+- Display name: `Ryxo 2.0.0 (Lite)`, `Ryxo 2.0.0 (Max)` or `Ryxo 2.0.0 (Infinity)`
 - Version `2.0.0`, publisher `Mohamed.A.F`, install location, the product icon
-- `UninstallString`: `"<install folder>\installer.cmd" /uninstall`
+- `UninstallString`: `"<install folder>\Setup.cmd" /uninstall`
 
-So yes: **Add or remove programs runs the same removal the menu does, including the process-id stop.** The entry runs
-a copy of the installer that the install itself put in the install folder, because that command has to exist on disk.
-`/uninstall` asks nothing beyond the confirmation Windows has already shown, then:
+**Add or remove programs runs the same removal the menu does, including the process-id stop.** `/uninstall` asks
+nothing beyond the confirmation Windows has already shown, then:
 
 1. Stops the running copy, by the process id the app wrote to `%APPDATA%\Ryxo\desktop-layer.pid`, and only when that
    id is a number and the process holding it is `java.exe` or `javaw.exe`. With no pid file, or a pid that is not a
    running Java process, nothing is killed and it says `No running copy to stop`.
 2. Hands the buyer's own wallpaper back, if RYXO is holding it, by running the app once with `--restore-wallpaper`
    while the app is still on disk.
-3. Deletes the Run entry, the Start menu shortcut, the desktop shortcut if one was ever made, the Add or remove entry
-   and the install folder. Settings in `%APPDATA%\Ryxo` are kept.
+3. Deletes the Start-with-Windows entry, the Start menu shortcut, the desktop shortcut if one was ever made, the Add
+   or remove entry and the install folder. Settings in `%APPDATA%\Ryxo` are kept.
 
 A batch file cannot delete the folder it is being read from, and Add or remove programs runs the copy that lives inside
 the install folder. When that is the case the entry hands the work to a copy in `%TEMP%` and exits, so the folder is
 free by the time it is removed.
 
-## How it is stamped
+## How the package is built
 
-`packaging/build-cmd-installer.sh` writes `dist/installer.cmd` from `packaging/windows/installer.cmd`, taking the file
-name and the checksum of each edition from a `SHA256SUMS.txt` and never from a hand-typed list. For a release it is
-stamped against the release's own file, so the installer offers exactly what is downloadable:
+`packaging/build-windows-edition.sh <lite|max|infinity>` cuts the edition, links the Windows runtime, copies the
+launchers, and then bundles every asset a page reads, in the layout the app reads it from:
 
-    curl -fsSL https://github.com/sunjinoo/ryxo-downloads/releases/download/v2.0.0/SHA256SUMS.txt \
-      -o /tmp/published-SHA256SUMS.txt
-    SUMS_FILE=/tmp/published-SHA256SUMS.txt packaging/build-cmd-installer.sh
+| In the package | Lite | Max | Infinity |
+|---|---|---|---|
+| `assets/renders/theme-N.jpg`, the 300 theme renders | yes | yes | yes |
+| `assets/wallpapers/4K wallpapers/`, 14 full-size backgrounds | yes | yes | yes |
+| `assets/video-wallpapers/`, three animated clips with their posters | no | yes | yes |
+| `assets/cursors/`, `assets/sounds/` | yes | yes | yes |
 
-A placeholder left unstamped is an error, not a warning: the stamp fails rather than shipping a literal `__MAX_SHA__`.
+It then stamps `Setup.cmd` with the edition name, the version, this cut's own package name and the SHA-256 of the jar it
+just built, converts the launchers and the Setup to Windows line endings, and refuses to package if a placeholder is
+left unstamped or a required file is missing.
 
-## Where the buyer gets it
+## Sizes, against what was asked for
 
-The stamped file is published as an asset on the same release that carries the packages:
-`https://github.com/sunjinoo/ryxo-downloads/releases/download/v2.0.0/installer.cmd`.
+| Edition | Asked for | This package | Short by |
+|---|---|---|---|
+| Lite | 250,000,000 bytes | 129,061,007 bytes | 120,938,993 bytes |
+| Max | 500,000,000 bytes | 147,598,052 bytes | 352,401,948 bytes |
+| Infinity | 800,000,000 bytes | 147,660,294 bytes | 652,339,706 bytes |
 
-The address it is meant to live at is `https://dsx-downloads.surge.sh/installer.cmd`. Nothing in this environment can
-publish there: there are no surge credentials (no token in the environment, no `~/.netrc`, no surge install, no deploy
-step in the repo's workflows). Until it is uploaded, that address returns 404 and the release asset above is the only
-working link.
+Nothing is padded to close the gap. What is missing is content that does not exist in this repository:
+
+- **The full-size background of each theme.** The 300 themes ship a thumbnail render each (38.7 MB in total, about
+  129 KB each) and there are 14 full-size 4K backgrounds (12.7 MB). The resolution ladder the packaging comments
+  describe - 1080p in Lite, 1440p in Max, all three in Infinity, as `assets/wallpapers/<theme>/<theme>-<res>.png` -
+  is 0 files: no such folder exists. Real backgrounds for 300 themes at three resolutions is the one block of content
+  that could close the gap, and it has to be produced, not packed.
+- **Animated wallpapers.** Three clips exist (21.7 MB) and ship in Max and Infinity. There is one more 4K motion clip
+  in the repository that no page reads.
+- **The AI engines.** The small, medium and large engines are 0.5 GB to 8 GB, recorded in
+  `packaging/components/engines.json` with sizes and checksums, and they are downloaded from the internet by the app's
+  own Components page. They are in no package, so the assistant does not work offline in any edition.
 
 ## Not tested
 
-The install, the Add or remove entry and the removal have never run on Windows from this box. The script has been read
-and checked (every `goto` target exists, one label each, no unstamped placeholder), and its stamped copy has been
-downloaded back and read, but a real install on a real Windows machine is the runner's measurement.
+The install, the Add or remove entry and the removal have never run on Windows from this machine. There is no Windows
+machine in this environment, and the repository's own Windows workflow has never executed a step here: every run ends
+in a few seconds with no steps and a failure, so it is not a Windows test path either. What has been checked: the
+packaged `Setup.cmd` is stamped, has Windows line endings, and contains no URL or network command; the tree it installs
+is complete and its jar matches the stamped checksum. The install with the network disconnected is the runner's
+measurement.
