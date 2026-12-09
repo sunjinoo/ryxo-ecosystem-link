@@ -232,9 +232,9 @@ if (Test-Path $settingsFile) {
     $json = Get-Content $settingsFile -Raw | ConvertFrom-Json
     $json | Add-Member -NotePropertyName 'ui.desktopLayer' -NotePropertyValue $false -Force
     $json | ConvertTo-Json -Depth 20 | Set-Content $settingsFile -Encoding utf8
-    "turned ui.desktopLayer off in $settingsFile"
-  } catch { "could not edit $settingsFile: $($_.Exception.Message)" }
-} else { "no settings file at $settingsFile" }
+    "turned ui.desktopLayer off in ${settingsFile}"
+  } catch { "could not edit ${settingsFile}: $($_.Exception.Message)" }
+} else { "no settings file at ${settingsFile}" }
 $attachBefore = (Get-Content $log -ErrorAction SilentlyContinue | Select-String 'desktop layer: attached to').Count
 Start-Process -FilePath 'cmd.exe' -ArgumentList "/c `"$app\Ryxo.cmd`"" -WorkingDirectory $app | Out-Null
 Start-Sleep -Seconds 45
