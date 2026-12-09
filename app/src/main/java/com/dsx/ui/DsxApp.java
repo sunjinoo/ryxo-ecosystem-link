@@ -21,7 +21,7 @@ import java.nio.file.Paths;
 
 /** Application entry point: crash guard, logging, settings, theme, metrics, then the shell. */
 public final class DsxApp extends Application {
-    private static final String VERSION = "1.0.0";
+    private static final String VERSION = "2.0.0";
     private static final String BUILD = "1";
 
     private Shell shell;

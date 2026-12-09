@@ -12,7 +12,7 @@ rem --- identity and release -------------------------------------------------
 set "APPNAME=Ryxo"
 rem The launcher is a .cmd: this build carries no compiled .exe of its own yet.
 set "EDITION=INFINITY EDITION"
-set "VERSION=1.0.0"
+set "VERSION=2.0.0"
 set "PUBLISHER=Mohamed.A.F"
 set "RELEASE_BASE=https://dsx-downloads.surge.sh"
 set "FULL_FILE=ryxo-%VERSION%-infinity.1-windows-x64-full.zip"

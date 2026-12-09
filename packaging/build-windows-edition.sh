@@ -23,7 +23,7 @@ JFX="${JFX:-$HOME/jfx}"
 LIBS="${LIBS:-$HOME/libs}"
 COMMIT=$(git rev-parse --short HEAD 2>/dev/null || echo unknown)
 DIST="$ROOT/dist"
-PKG_VERSION="1.0.0-$EDITION.1"
+PKG_VERSION="2.0.0-$EDITION.1"
 NAME="ryxo-$PKG_VERSION-windows-x64"
 
 if [ ! -d "$WIN_JDK/jmods" ]; then
@@ -76,6 +76,7 @@ cp "$JFX"/javafx-base-17.0.13-win.jar "$JFX"/javafx-graphics-17.0.13-win.jar \
 cp THIRD-PARTY-NOTICES.txt "$work/"
 cp "${ICO:-$ROOT/assets/brand/dsx.ico}" "$work/ryxo.ico"
 cp packaging/windows/README.txt "$work/README.txt"
+python3 tools/readme-edition.py "$work/README.txt" $EDITION "$PKG_VERSION"
 cp packaging/windows/ryxo.bat "$work/bin/ryxo.bat"
 cp packaging/windows/Ryxo.cmd "$work/Ryxo.cmd"
 cp packaging/windows/launch-hidden.vbs "$work/bin/launch-hidden.vbs"

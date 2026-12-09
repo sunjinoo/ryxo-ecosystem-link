@@ -22,7 +22,7 @@ WIN_JDK="${WIN_JDK:-}"
 JFX="${JFX:-$HOME/jfx}"
 LIBS="${LIBS:-$HOME/libs}"
 VERSION=$(cat app/version.txt 2>/dev/null | tr -d '\n')
-PKG_VERSION=1.0.0-infinity.1
+PKG_VERSION=2.0.0-infinity.1
 COMMIT=$(git rev-parse --short HEAD 2>/dev/null || echo unknown)
 DIST="$ROOT/dist"
 
@@ -58,6 +58,7 @@ build_profile() {
   cp THIRD-PARTY-NOTICES.txt "$work/"
   cp "${ICO:-$ROOT/assets/brand/dsx.ico}" "$work/ryxo.ico"
   cp packaging/windows/README.txt "$work/README.txt"
+python3 tools/readme-edition.py "$work/README.txt" infinity "$PKG_VERSION"
   cp packaging/windows/ryxo.bat "$work/bin/ryxo.bat"
   cp packaging/windows/Ryxo.cmd "$work/Ryxo.cmd"
 cp packaging/windows/launch-hidden.vbs "$work/bin/launch-hidden.vbs"
