@@ -222,11 +222,21 @@ public final class IntegrationBridge implements AutoCloseable {
                         + " result=edition-mismatch got=" + show(callEdition) + " paired=" + show(desktopEdition));
                 return protocol(false, "edition-mismatch");
             }
-            if (!callFingerprint.isEmpty() && !desktopFingerprint.isEmpty()
-                    && !callFingerprint.equalsIgnoreCase(desktopFingerprint)) {
+            if (!callFingerprint.isEmpty()) {
+                // The Desktop key has two hashes and both are pinned, so either one on the wire is the same key. What
+                // matched is written down; anything that matches neither is still a refusal by name.
+                String form = callFingerprint.equalsIgnoreCase(desktopFingerprint) ? "record-key"
+                        : IntegrationRecord.keyForm(callFingerprint);
+                if (form == null && pinnedKeys.contains(callFingerprint.toLowerCase(java.util.Locale.ROOT))) {
+                    form = "pinned";
+                }
+                if (form == null) {
+                    audit("integration session id=" + id + " kind=" + (kind.isEmpty() ? "unknown" : kind)
+                            + " result=fingerprint-mismatch got=" + show(callFingerprint));
+                    return protocol(false, "fingerprint-mismatch");
+                }
                 audit("integration session id=" + id + " kind=" + (kind.isEmpty() ? "unknown" : kind)
-                        + " result=fingerprint-mismatch got=" + show(callFingerprint));
-                return protocol(false, "fingerprint-mismatch");
+                        + " fingerprint-form=" + form);
             }
             if ("control".equals(kind)) {
                 boolean confirmed = Json.bool(o.get("confirm"), false);

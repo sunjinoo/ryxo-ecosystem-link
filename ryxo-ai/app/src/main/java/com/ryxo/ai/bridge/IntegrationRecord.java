@@ -113,6 +113,20 @@ public final class IntegrationRecord {
         }
     }
 
+    /** The Desktop release key as the SHA-256 of the DER certificate, the whole certificate. */
+    public static final String DESKTOP_KEY_DER_CERT = "f8491a6971740b0b42aae3a9ec76357ed8dc7b6e80b45db3f9876d88da2aaaf5";
+    /** The same key as the SHA-256 of the SubjectPublicKeyInfo, the key bytes alone. */
+    public static final String DESKTOP_KEY_SPKI = "e832d23316b03536d0b6bd69b6a95b57ad31edb2d1713435d6e814750bc83f3c";
+
+    /** Which of the two pinned forms a fingerprint is, or null when it is neither. */
+    public static String keyForm(String fingerprint) {
+        if (fingerprint == null || fingerprint.isEmpty()) return null;
+        String f = fingerprint.toLowerCase(java.util.Locale.ROOT);
+        if (DESKTOP_KEY_DER_CERT.equals(f)) return "der-cert";
+        if (DESKTOP_KEY_SPKI.equals(f)) return "spki";
+        return null;
+    }
+
     /** The pins file: one lowercase hex fingerprint per line, '#' starts a comment, blank lines ignored. */
     public static List<String> parsePins(String text) {
         List<String> out = new java.util.ArrayList<String>();

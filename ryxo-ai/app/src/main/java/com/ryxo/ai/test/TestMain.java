@@ -1412,6 +1412,25 @@ public final class TestMain {
                 session.handle("{\"kind\":\"control\",\"v\":1,\"edition\":\"infinity\",\"fingerprint\":\""
                         + pin + "\",\"action\":\"media-play\",\"target\":\"spotify\",\"confirm\":true}")
                         .contains("allowed"), "");
+        check("the wire fingerprint in the DER-certificate form is accepted and the audit says which form matched",
+                session.handle("{\"kind\":\"control\",\"fingerprint\":\""
+                        + com.ryxo.ai.bridge.IntegrationRecord.DESKTOP_KEY_DER_CERT
+                        + "\",\"action\":\"media-play\",\"target\":\"spotify\",\"confirm\":true}")
+                        .contains("allowed")
+                        && java.nio.file.Files.readString(auditDir.resolve("integration.log"))
+                                .contains("fingerprint-form=der-cert"), "");
+        check("the wire fingerprint in the SubjectPublicKeyInfo form is accepted, which is the form the Desktop sends",
+                session.handle("{\"kind\":\"control\",\"fingerprint\":\""
+                        + com.ryxo.ai.bridge.IntegrationRecord.DESKTOP_KEY_SPKI
+                        + "\",\"action\":\"media-play\",\"target\":\"spotify\",\"confirm\":true}")
+                        .contains("allowed")
+                        && java.nio.file.Files.readString(auditDir.resolve("integration.log"))
+                                .contains("fingerprint-form=spki"), "");
+        check("the two pinned forms are different values of the same key",
+                !com.ryxo.ai.bridge.IntegrationRecord.DESKTOP_KEY_DER_CERT
+                        .equals(com.ryxo.ai.bridge.IntegrationRecord.DESKTOP_KEY_SPKI)
+                        && com.ryxo.ai.bridge.IntegrationRecord.keyForm(
+                                com.ryxo.ai.bridge.IntegrationRecord.DESKTOP_KEY_SPKI).equals("spki"), "");
         check("the refusal of a mismatched call is written with what came in",
                 java.nio.file.Files.readString(auditDir.resolve("integration.log"))
                         .contains("result=edition-mismatch got=max"), "");
