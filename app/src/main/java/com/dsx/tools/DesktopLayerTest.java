@@ -69,6 +69,10 @@ public final class DesktopLayerTest {
         String layer = read("app/src/main/java/com/dsx/desktop/windows/DesktopLayer.java");
         failures += check("the layer asks the icon view for its own surface before falling back to Progman",
                 layer.contains("FindWindowEx(pm, null, \"SHELLDLL_DefView\", null)"));
+        // The branch that returns the icon host when it covers the screen used to run first and answer "Progman" on a
+        // shell where Progman holds the icons, so the search for the window that paints the wallpaper never ran.
+        failures += check("a Progman icon host does not answer before the wallpaper's own window is looked for",
+                layer.contains("handleOf(host) != handleOf(pm)") && layer.contains("defViewSurface(pm)"));
         failures += check("a layer inside the icon view counts as attached",
                 layer.contains("cls.equals(\"SHELLDLL_DefView\")"));
         String experience = read("app/src/main/java/com/dsx/desktop/DesktopExperience.java");

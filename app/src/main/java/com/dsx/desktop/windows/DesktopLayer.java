@@ -149,7 +149,11 @@ public final class DesktopLayer {
         HWND pm = progman();
         if (pm == null) return 0;
         HWND host = iconHost();
-        if (host != null) {
+        // When the icon host is Progman itself this shell has no background WorkerW at all, and Progman paints the
+        // wallpaper over every child it has: a layer parented to it renders and is never seen. This branch used to
+        // return Progman here, before any of the code below could look for the window that actually paints it, which
+        // is why the runner's log showed an attachment to Progman and no line about the icon view.
+        if (host != null && handleOf(host) != handleOf(pm)) {
             // z-order: the paint surface Explorer leaves behind the icon host is the next WorkerW after it
             HWND sibling = User32.INSTANCE.FindWindowEx(null, host, "WorkerW", null);
             if (sibling != null && handleOf(sibling) != handleOf(host) && coversScreen(sibling)) {
@@ -176,13 +180,8 @@ public final class DesktopLayer {
             // Progman renders and is never seen: the runner measured exactly that, a scene with a background and a
             // desktop showing the stock wallpaper. SHELLDLL_DefView is the window that paints it, and a child of
             // DefView draws above that painting and below the icon list, which is where a wallpaper belongs.
-            HWND defView = User32.INSTANCE.FindWindowEx(pm, null, "SHELLDLL_DefView", null);
-            if (defView != null && coversScreen(defView)) {
-                Log.info("desktop layer: no screen-sized WorkerW in this session; painting into SHELLDLL_DefView "
-                        + hex(defView) + " inside Progman " + hex(pm) + " (" + width(defView) + "x"
-                        + height(defView) + "), above its wallpaper and below the icon list");
-                return handleOf(defView);
-            }
+            long defView = defViewSurface(pm);
+            if (defView != 0) return defView;
             Log.info("desktop layer: no screen-sized WorkerW in this session; Progman " + hex(pm) + " ("
                     + width(pm) + "x" + height(pm) + ") carries the desktop, drawing behind its icon view");
             return handleOf(pm);
@@ -191,6 +190,24 @@ public final class DesktopLayer {
                 + height(pm) + ", the screen is " + User32.INSTANCE.GetSystemMetrics(0) + "x"
                 + User32.INSTANCE.GetSystemMetrics(1) + ", and every WorkerW is smaller than the screen");
         return 0;
+    }
+
+    /**
+     * The window inside Progman that paints the wallpaper, or 0 when there is none to paint into. It says which of the
+     * two it found every time it is asked: a layer that renders and does not show is a question about where it ended
+     * up, and a log that only speaks on success cannot answer it.
+     */
+    private static long defViewSurface(HWND pm) {
+        HWND defView = User32.INSTANCE.FindWindowEx(pm, null, "SHELLDLL_DefView", null);
+        if (defView == null) {
+            Log.info("desktop layer: icon host is Progman " + hex(pm) + "; SHELLDLL_DefView not found under it");
+            return 0;
+        }
+        boolean full = coversScreen(defView);
+        Log.info("desktop layer: icon host is Progman " + hex(pm) + "; SHELLDLL_DefView " + hex(defView) + " is "
+                + width(defView) + "x" + height(defView) + (full ? ", the window that paints the wallpaper"
+                        : ", smaller than the screen, so it does not paint the wallpaper"));
+        return full ? handleOf(defView) : 0;
     }
 
     /**
@@ -263,8 +280,8 @@ public final class DesktopLayer {
             int err = Native.getLastError();
             return new Result(false, "SetParent into " + className(parent) + " did not take, error " + err, layer);
         }
-        // Inside Progman the icons are its own children: the layer goes to the bottom of that z-order so it sits behind
-        // them, and never above the icon view it was parented into.
+        // Inside the icon view the icons are that window's own children: the layer goes to the bottom of that z-order so
+        // it sits behind them, and never above the icon view it was parented into.
         User32.INSTANCE.SetWindowPos(child, HWND_BOTTOM, 0, 0, 0, 0, SWP_NOSIZE | SWP_NOMOVE | SWP_NOACTIVATE);
         String where = className(parent) + " " + hex(parent);
         Log.info("desktop layer: attached to " + where + "; desktop wallpaper is " + wallpaperPath());
