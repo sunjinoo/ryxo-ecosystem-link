@@ -96,3 +96,15 @@ dashboard silently and writes a log line. It was never something a person should
 The three packages in `dist/` were cut before this change and will be rebuilt in the final packaging pass, which is
 also when the release key and the signed build record go in. They are honest as test artifacts, not as release
 artifacts.
+
+## Two wiring errors found by reading the log
+
+1. `DsxApp` resolved the application theme from `savedTheme`, which is a **desktop** theme id (`01`, `77`) from the
+   desktop catalogue, not from `ui.theme`. So on every start the resolver missed, logged
+   `theme id not in this build: 01`, fell back to `stealth-black`, and then wrote that fallback back over the
+   person's `ui.themeBase`. Their interface theme could never survive a restart. The two catalogues are separate
+   lists; the application theme now comes from `ui.theme`, and a saved base is only repaired when it does not
+   resolve, never overwritten when it does. A start with `ui.theme` set to `cyberpunk-neon` now logs no warning at
+   all (before: one warning every start).
+2. The one-time "The interface now uses its own skin (ryxo-nexus)" banner is gone. It explained a migration the
+   person cannot act on; it is a log line now, like the missing-page notice.

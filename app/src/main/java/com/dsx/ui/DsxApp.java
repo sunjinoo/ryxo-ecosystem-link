@@ -157,10 +157,11 @@ public final class DsxApp extends Application {
         // the migration note is written after the skin is in place, and it names the skin actually in use:
         // a notice that claims one skin while another is on screen is a false statement in the window
         if (migrated.needed && migrated.note != null) {
+            // a one-time migration the person cannot act on: recorded, not thrown in their face as a banner
             String actualSkin = ctx.appSkins.current().id;
             String note = (migrated.skin == null || migrated.skin.equals(actualSkin))
                     ? migrated.note : migrated.note.replace(migrated.skin, actualSkin);
-            ctx.notice(note);
+            Log.info("interface skin migration: " + note);
         }
 
         String savedTheme = com.dsx.theme.SkinMigration.desktopThemeFor(
@@ -177,14 +178,19 @@ public final class DsxApp extends Application {
         }
         Theme savedBase = com.dsx.theme.Themes.byId(savedBaseId);
         if (!"component".equals(savedBase.scope)) ctx.themeEngine.apply(savedBase);
-        Theme restored = com.dsx.theme.Themes.byId(savedTheme);
+        // the interface theme comes from ui.theme, which is the application-theme catalogue. savedTheme is a
+        // desktop theme id from the other catalogue; resolving it here fell back on every start and then wrote the
+        // fallback back over the person's saved base, so their interface theme never survived a restart.
+        String appThemeId = settings.getString("ui.theme", "stealth-black");
+        Theme restored = com.dsx.theme.Themes.byId(com.dsx.theme.Themes.exists(appThemeId) ? appThemeId : "stealth-black");
         if ("component".equals(restored.scope)) {
             if (!ctx.themeEngine.applyComponent(restored)) {
                 Log.warn("saved component skin " + restored.id + " has no surface here; base skin kept");
             }
         } else {
             ctx.themeEngine.apply(restored);
-            settings.set("ui.themeBase", restored.id);
+            // repair a saved base that does not resolve; never overwrite one that does
+            if (!com.dsx.theme.Themes.exists(savedBaseId)) settings.set("ui.themeBase", restored.id);
         }
 
         if (com.dsx.i18n.I18n.fallbackNote() != null) ctx.notice(com.dsx.i18n.I18n.fallbackNote());
