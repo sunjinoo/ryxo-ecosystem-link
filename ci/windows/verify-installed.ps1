@@ -141,6 +141,15 @@ if ($window) {
     Add-Check 'application window' 'FAIL' "the only window is a message box (class #32770) titled '$($window.Current.Name)', not the application"
   } else {
     Add-Check 'application window' 'PASS' "'$($window.Current.Name)' class $($window.Current.ClassName) pid $($window.Current.ProcessId)"
+    $r = $window.Current.BoundingRectangle
+    $off = $window.Current.IsOffscreen
+    $rectText = "rect {0},{1} to {2},{3} ({4}x{5}), IsOffscreen={6}" -f [int]$r.Left, [int]$r.Top, [int]$r.Right, [int]$r.Bottom, [int]$r.Width, [int]$r.Height, $off
+    $parked = ($r.Left -lt -10000 -or $r.Top -lt -10000 -or $r.IsEmpty -or $off)
+    Add-Check 'gate 1: a normal start shows a visible main window' $(if ($parked) { 'FAIL' } else { 'PASS' }) $(if ($parked) { "the window is parked or off screen: $rectText" } else { $rectText })
+    $screen = [System.Windows.Forms.Screen]::PrimaryScreen.WorkingArea
+    $fits = (-not $parked) -and $r.Width -le $screen.Width -and $r.Height -le $screen.Height
+    $titleReach = (-not $parked) -and $r.Top -ge 0 -and $r.Top -lt ($screen.Bottom - 40) -and $r.Right -gt 120 -and $r.Left -lt ($screen.Right - 120)
+    Add-Check 'gate 2: the window fits the screen and its title bar is reachable' $(if ($fits -and $titleReach) { 'PASS' } else { 'FAIL' }) ("working area {0}x{1} at {2},{3}; {4}; fits={5}; title bar reachable={6}" -f $screen.Width, $screen.Height, $screen.Left, $screen.Top, $rectText, $fits, $titleReach)
   }
   Start-Sleep -Seconds 3
   Save-Screen "$Edition-launch.png" | Out-Null
@@ -277,6 +286,14 @@ $ryxoWindows = @([System.Windows.Automation.AutomationElement]::RootElement.Find
 if ($ryxoWindows.Count -le 1) { Add-Check 'single instance' 'PASS' "java processes before $before, after $after; Ryxo windows $($ryxoWindows.Count)" }
 else { Add-Check 'single instance' 'FAIL' "Ryxo windows $($ryxoWindows.Count) after a second launch" }
 
+# gate 3: the second launch must not leave a NullPointerException in the application log
+$appLog = @(Get-ChildItem (Join-Path $data 'logs') -Filter 'ryxo*.log' -ErrorAction SilentlyContinue | Sort-Object LastWriteTime -Descending)
+if ($appLog.Count -gt 0) {
+  $npe = @(Select-String -Path $appLog[0].FullName -Pattern 'NullPointerException' -SimpleMatch -ErrorAction SilentlyContinue)
+  $front = @(Select-String -Path $appLog[0].FullName -Pattern 'brought it to the front' -SimpleMatch -ErrorAction SilentlyContinue)
+  Add-Check 'gate 3: a second launch comes to the front with no NullPointerException' $(if ($npe.Count -eq 0 -and $front.Count -gt 0) { 'PASS' } elseif ($npe.Count -gt 0) { 'FAIL' } else { 'UNVERIFIED' }) ("NullPointerException lines: {0}; 'brought it to the front' lines: {1}{2}" -f $npe.Count, $front.Count, $(if ($npe.Count -gt 0) { '; first: ' + $npe[0].Line.Trim() } else { '' }))
+} else { Add-Check 'gate 3: a second launch comes to the front with no NullPointerException' 'UNVERIFIED' 'no application log to read' }
+
 # --- 7. start with Windows -------------------------------------------------------------------------------------
 $startup = @(Get-ChildItem (Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs\Startup') -Filter '*Ryxo*' -ErrorAction SilentlyContinue)
 $runProps = @()
@@ -322,6 +339,23 @@ if ($window) {
     Add-Check 'closing the main window' 'UNVERIFIED' "could not close the window through UI Automation: $_"
   }
 }
+
+# gate 4: bin\ryxo.bat, started on its own with nothing else running, starts the app
+Get-Process -Name javaw, java -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+Start-Sleep -Seconds 4
+$batPath = Join-Path $app 'bin\ryxo.bat'
+if (Test-Path $batPath) {
+  $batOut = Join-Path $OutDir "$Edition-ryxo-bat-out.txt"
+  Remove-Item $batOut -Force -ErrorAction SilentlyContinue
+  Start-Process -FilePath 'cmd.exe' -ArgumentList "/c `"`"$batPath`" > `"$batOut`" 2>&1 < NUL`"" | Out-Null
+  $dl = (Get-Date).AddSeconds(60); $bw = $null
+  while ((Get-Date) -lt $dl) { $bw = Get-AppWindow; if ($bw) { break }; Start-Sleep -Seconds 2 }
+  $procs = @(Get-CimInstance Win32_Process -Filter "Name='java.exe'" -ErrorAction SilentlyContinue | Where-Object { $_.CommandLine -match 'com.dsx.ui.Main' })
+  $txt = if (Test-Path $batOut) { (Get-Content $batOut -Raw) } else { '' }
+  $pathErr = $txt -match 'cannot find the path'
+  Add-Check 'gate 4: bin\ryxo.bat starts the app' $(if ($procs.Count -gt 0 -and -not $pathErr) { 'PASS' } else { 'FAIL' }) ("java processes running com.dsx.ui.Main: {0}; 'cannot find the path' in its output: {1}; app window found: {2}; output: {3}" -f $procs.Count, $pathErr, [bool]$bw, ($txt.Trim() -replace '\s+',' '))
+  Get-Process -Name javaw, java -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+} else { Add-Check 'gate 4: bin\ryxo.bat starts the app' 'FAIL' "no $batPath in the install" }
 
 $json = Join-Path $OutDir "verification-$Edition.json"
 ($result | ConvertTo-Json -Depth 5) | Set-Content -Path $json -Encoding utf8
