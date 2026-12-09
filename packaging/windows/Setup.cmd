@@ -52,7 +52,12 @@ set "JAR_SHA=__JAR_SHA__"
 rem --- where things go ------------------------------------------------------
 rem %~dp0 ends with a backslash: the package folder this file is in.
 set "SRC=%~dp0"
+rem The path to this file and the command line it was given, saved before anything shifts the argument list. `shift`
+rem moves %0 along with %1..%9, so after the switch loop %~f0 is the last switch and %* is what is left of the list.
+rem The .19 uninstall printed `copy /y "C:\quiet" ...` and removed nothing for exactly that reason: it read %~f0 after
+rem the loop. Nothing below this line reads %0, %~f0 or %* again; they read SELF and ARGS.
 set "SELF=%~f0"
+set "ARGS=%*"
 set "INSTALL_DIR=%LOCALAPPDATA%\%APPNAME%"
 set "STAGE_DIR=%LOCALAPPDATA%\%APPNAME%-staging"
 set "RUN_KEY=HKCU\Software\Microsoft\Windows\CurrentVersion\Run"
@@ -297,7 +302,7 @@ call :log "  package     : [%SRC%]"
 call :log "  install dir : [%INSTALL_DIR%]"
 call :log "  staging dir : [%STAGE_DIR%]"
 call :log "  temp        : [%TEMP%]"
-call :log "  switches    : [%*]"
+call :log "  switches    : [%ARGS%]"
 echo.
 echo   %C_BOLD%%APPNAME% %EDITION% %VERSION% - install%C_OFF%
 echo.
@@ -516,9 +521,9 @@ mkdir "!UNINST_HOME!" 2>nul
 :make_uninstaller_folder_ok
 if not exist "!UNINST_HOME!\." goto :make_uninstaller_no_folder
 echo   %C_DIM%      folder      : there%C_OFF%
-echo   %C_DIM%      running     : copy /y "%~f0" "%UNINST_COPY%"%C_OFF%
+echo   %C_DIM%      running     : copy /y "%SELF%" "%UNINST_COPY%"%C_OFF%
 call :log "      writing the working copy: [%UNINST_COPY%]"
-copy /y "%~f0" "%UNINST_COPY%"
+copy /y "%SELF%" "%UNINST_COPY%"
 if exist "%UNINST_COPY%" goto :make_uninstaller_written
 echo   %C_ERR%      the copy is not there, and the reason is the line above%C_OFF%
 call :log "      the working copy is not there: [%UNINST_COPY%]"
@@ -547,11 +552,11 @@ rem The guard that makes a self-referencing handoff loud instead of endless. If 
 rem are both wrong, and the run says so in one place with the two paths and the count, and removes nothing.
 :fail_handoff_loop
 echo   %C_ERR%the uninstaller is handing off to itself, and was stopped before it started another copy.%C_OFF%
-echo   %C_DIM%this file    : [%~f0]%C_OFF%
+echo   %C_DIM%this file    : [%SELF%]%C_OFF%
 echo   %C_DIM%working copy : [%UNINST_COPY%]%C_OFF%
 echo   %C_DIM%handoffs     : [%UNINST_GEN%]%C_OFF%
 echo   %C_DIM%Nothing was removed. This is a fault in the uninstaller, not in your installation.%C_OFF%
-call :log "FAILED: the uninstaller handed off to itself, [%~f0] to [%UNINST_COPY%], %UNINST_GEN% handoffs; nothing was removed"
+call :log "FAILED: the uninstaller handed off to itself, [%SELF%] to [%UNINST_COPY%], %UNINST_GEN% handoffs; nothing was removed"
 call :say_log
 set "BYE_RC=6"
 goto :bye
@@ -568,10 +573,10 @@ goto :bye
 
 :fail_reexec_loop
 echo   %C_ERR%the uninstaller is re-executing itself, and was stopped before it started another copy.%C_OFF%
-echo   %C_DIM%this file    : [%~f0]%C_OFF%
+echo   %C_DIM%this file    : [%SELF%]%C_OFF%
 echo   %C_DIM%re-exec copy : [%TEMP%\ryxo-uninstall-launcher.cmd]%C_OFF%
 echo   %C_DIM%Nothing was removed.%C_OFF%
-call :log "FAILED: the uninstaller re-executed itself from [%~f0]"
+call :log "FAILED: the uninstaller re-executed itself from [%SELF%]"
 call :say_log
 set "BYE_RC=6"
 goto :bye
@@ -754,9 +759,9 @@ rem "1 was unexpected at this time." and nothing after it run.
 if not defined REEXEC_GEN set "REEXEC_GEN=0"
 if %REEXEC_GEN% GEQ 1 goto :fail_reexec_loop
 set "REEXEC_COPY=%TEMP%\ryxo-uninstall-launcher.cmd"
-echo   %C_DIM%      re-exec     : copy /y "%~f0" "%REEXEC_COPY%"%C_OFF%
-call :log "      re-exec: copy /y [%~f0] [%REEXEC_COPY%]"
-copy /y "%~f0" "%REEXEC_COPY%"
+echo   %C_DIM%      re-exec     : copy /y "%SELF%" "%REEXEC_COPY%"%C_OFF%
+call :log "      re-exec: copy /y [%SELF%] [%REEXEC_COPY%]"
+copy /y "%SELF%" "%REEXEC_COPY%"
 if not exist "%REEXEC_COPY%" goto :fail_reexec
 set "REEXEC_GEN=1"
 if defined QUIET goto :uninstall_reexec_quiet
@@ -803,7 +808,7 @@ rem The path comparison has no trailing backslash on either side. A path that en
 rem a trailing \" , which is read as an escaped quote, and the comparison then quietly never matches: that is what the
 rem check that used to sit here compared, %~dp0 with the settings folder, and it never once matched.
 if defined FROM_COPY goto :uninstall_from_copy
-if /i "%~f0"=="%UNINST_COPY%" goto :uninstall_from_copy
+if /i "%SELF%"=="%UNINST_COPY%" goto :uninstall_from_copy
 if defined UNINST_GEN if %UNINST_GEN% GEQ 2 goto :fail_handoff_loop
 if exist "%UNINST_COPY%" goto :uninstall_handoff
 echo   %C_WARN%      this install left no uninstaller beside the settings; writing one now%C_OFF%
@@ -837,7 +842,7 @@ call :log_start
 call :log "Ryxo Setup - uninstall - %EDITION% %VERSION% (%BUILD%)"
 call :log "started %DATE% %TIME%"
 call :log "  install dir : [%INSTALL_DIR%]"
-call :log "  switches    : [%*]"
+call :log "  switches    : [%ARGS%]"
 echo   %C_BOLD%%APPNAME% - uninstall%C_OFF%
 echo.
 echo   [1/4] checking what is installed

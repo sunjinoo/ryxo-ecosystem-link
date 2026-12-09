@@ -159,6 +159,58 @@ for number, line in enumerate(lines, 1):
         if stripped.endswith("("):
             guarded.append(name)
 
+# --- 6. an argument read after the switch loop has shifted it ----------------
+# `shift` moves %0 along with %1..%9, so a %~f0 or %* read after the loop that parses the switches is not the batch
+# file and not its command line: it is the last switch, and whatever is left of the list. The .19 uninstall printed
+# `copy /y "C:\quiet" ...` and removed nothing on every entry point for exactly that reason. The path and the command
+# line have to be saved before the loop and read from those saved copies. Reads inside a label that is reached with
+# `call :name` are that label's own arguments and are left alone.
+SHIFT = re.compile(r"^\s*shift\s*$", re.I)
+last_shift = max([number for number, line in enumerate(lines, 1) if SHIFT.match(line)] or [0])
+if last_shift:
+    called = {m.group(1).lower() for m in re.finditer(r"\bcall\s+:([A-Za-z0-9_]+)", text, re.I)}
+    label_at = [(number, m.group(1).lower())
+                for number, line in enumerate(lines, 1)
+                for m in [re.match(r"^\s*:([A-Za-z0-9_]+)", line)] if m]
+
+    def enclosing(number):
+        name = None
+        for at, label in label_at:
+            if at >= number:
+                break
+            name = label
+        return name
+
+    ZERO = re.compile(r"%~?[a-zA-Z]*0\b|%0\b")
+    STAR = re.compile(r"%\*")
+    NUM = re.compile(r"%~?[a-zA-Z]*[1-9]\b")
+    for number, line in enumerate(lines, 1):
+        if number <= last_shift:
+            continue
+        stripped = line.strip()
+        if stripped.startswith("rem") or not stripped:
+            continue
+        owner = enclosing(number)
+        own_arguments = owner in called
+        # A variable reference is removed before the search, so `%SRC%*` is a literal star after a variable and
+        # `%C_DIM%0` is a coloured digit, not the batch file's own name.
+        residual = re.sub(r"%[A-Za-z_][A-Za-z0-9_]*%", "", stripped)
+        found = ZERO.search(residual)
+        if found:
+            problems.append(
+                "line %d: reads %s after the switch loop has shifted the argument list; by then it is the last switch, "
+                "not this file. Save %%~f0 before the loop and read that" % (number, found.group(0)))
+        elif not own_arguments and STAR.search(residual):
+            problems.append(
+                "line %d: reads %%* after the switch loop has shifted the argument list; by then it is what is left "
+                "of the list. Save it before the loop and read that" % number)
+        elif not own_arguments:
+            found = NUM.search(residual)
+            if found:
+                problems.append(
+                    "line %d: reads %s after the switch loop has shifted the argument list; that argument is gone by "
+                    "then. Save what is needed before the loop and read that" % (number, found.group(0)))
+
 if problems:
     for problem in problems:
         print("refusing to package: " + problem, file=sys.stderr)
