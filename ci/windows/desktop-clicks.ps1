@@ -28,7 +28,7 @@ using System.Text;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 public class DX {
-  [DllImport("user32.dll", SetLastError=true, EntryPoint="FindWindowW", CharSet=CharSet.Unicode)] public static extern IntPtr FindWindowN(IntPtr c, IntPtr n);
+  [DllImport("user32.dll", SetLastError=true, EntryPoint="FindWindowW", CharSet=CharSet.Unicode)] public static extern IntPtr FindWindowN(string c, IntPtr n);
   [DllImport("user32.dll", SetLastError=true, EntryPoint="FindWindowW", CharSet=CharSet.Unicode)] public static extern IntPtr FindByTitle(IntPtr c, string n);
   [DllImport("user32.dll", SetLastError=true, EntryPoint="GetWindowTextW", CharSet=CharSet.Unicode)] public static extern int GetWindowText(IntPtr h, StringBuilder s, int m);
   [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr h);

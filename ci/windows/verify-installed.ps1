@@ -40,6 +40,44 @@ function Save-Screen([string]$name) {
   return $path
 }
 
+Add-Type -ErrorAction SilentlyContinue -TypeDefinition @"
+using System; using System.Text; using System.Collections.Generic; using System.Runtime.InteropServices;
+public static class RW {
+  public delegate bool EnumProc(IntPtr h, IntPtr l);
+  [DllImport("user32.dll")] static extern bool EnumWindows(EnumProc p, IntPtr l);
+  [DllImport("user32.dll", CharSet=CharSet.Unicode)] static extern int GetWindowText(IntPtr h, StringBuilder s, int n);
+  [DllImport("user32.dll", CharSet=CharSet.Unicode)] static extern int GetClassName(IntPtr h, StringBuilder s, int n);
+  [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr h);
+  [DllImport("user32.dll")] static extern bool IsIconic(IntPtr h);
+  [DllImport("user32.dll")] static extern bool GetWindowRect(IntPtr h, out RECT r);
+  [StructLayout(LayoutKind.Sequential)] public struct RECT { public int L, T, R, B; }
+  public static string[] Windows() {
+    var res = new List<string>();
+    EnumWindows((h, l) => {
+      var t = new StringBuilder(256); GetWindowText(h, t, 256);
+      var c = new StringBuilder(256); GetClassName(h, c, 256);
+      if (t.ToString().ToLower().StartsWith("ryxo")) {
+        RECT r; GetWindowRect(h, out r);
+        res.Add(string.Format("{0}|{1}|{2}|{3}|{4}|{5},{6},{7},{8}", h.ToInt64().ToString("x"), t, c, IsWindowVisible(h), IsIconic(h), r.L, r.T, r.R, r.B));
+      }
+      return true; }, IntPtr.Zero);
+    return res.ToArray();
+  }
+}
+"@
+function Test-RyxoWin32([string]$stage) {
+  $screen = [System.Windows.Forms.Screen]::PrimaryScreen.WorkingArea
+  $rows = @([RW]::Windows() | Where-Object { $_ -notmatch '\|#32770\|' })
+  if ($rows.Count -eq 0) { Add-Check "gate 1 ($stage): a normal start shows a visible main window" 'FAIL' 'no top-level window titled Ryxo* exists at all (Win32 EnumWindows)'; return }
+  $f = $rows[0].Split('|'); $rc = $f[5].Split(',') | ForEach-Object { [int]$_ }
+  $w = $rc[2]-$rc[0]; $h = $rc[3]-$rc[1]
+  $rectText = "'$($f[1])' class $($f[2]) visible=$($f[3]) minimised=$($f[4]) rect $($rc -join ',') ($w x $h); all matching windows: $($rows -join ' ; ')"
+  $parked = ($f[3] -ne 'True') -or ($f[4] -eq 'True') -or ($rc[0] -lt -10000) -or ($w -le 0)
+  Add-Check "gate 1 ($stage): a normal start shows a visible main window" $(if ($parked) { 'FAIL' } else { 'PASS' }) $rectText
+  $fits = (-not $parked) -and $w -le $screen.Width -and $h -le $screen.Height
+  $reach = (-not $parked) -and $rc[1] -ge 0 -and $rc[1] -lt ($screen.Bottom - 40) -and $rc[2] -gt 120 -and $rc[0] -lt ($screen.Right - 120)
+  Add-Check "gate 2 ($stage): the window fits the screen and its title bar is reachable" $(if ($fits -and $reach) { 'PASS' } else { 'FAIL' }) ("working area {0}x{1}; window {2}x{3}; fits={4}; title bar reachable={5}" -f $screen.Width, $screen.Height, $w, $h, $fits, $reach)
+}
 function Get-AppWindow {
   # UIA on this image sometimes answers "the object invoked has disconnected from its clients" for a moment. That
   # is a fault in the automation client, not evidence that the window is absent, so it is retried and the process
@@ -136,20 +174,13 @@ while ((Get-Date) -lt $deadline) {
   if ($window) { break }
   Start-Sleep -Seconds 2
 }
+Save-Screen "$Edition-launch-at-150s.png" | Out-Null
+Test-RyxoWin32 'shortcut start'
 if ($window) {
   if ($window.Current.ClassName -eq '#32770') {
     Add-Check 'application window' 'FAIL' "the only window is a message box (class #32770) titled '$($window.Current.Name)', not the application"
   } else {
     Add-Check 'application window' 'PASS' "'$($window.Current.Name)' class $($window.Current.ClassName) pid $($window.Current.ProcessId)"
-    $r = $window.Current.BoundingRectangle
-    $off = $window.Current.IsOffscreen
-    $rectText = "rect {0},{1} to {2},{3} ({4}x{5}), IsOffscreen={6}" -f [int]$r.Left, [int]$r.Top, [int]$r.Right, [int]$r.Bottom, [int]$r.Width, [int]$r.Height, $off
-    $parked = ($r.Left -lt -10000 -or $r.Top -lt -10000 -or $r.IsEmpty -or $off)
-    Add-Check 'gate 1: a normal start shows a visible main window' $(if ($parked) { 'FAIL' } else { 'PASS' }) $(if ($parked) { "the window is parked or off screen: $rectText" } else { $rectText })
-    $screen = [System.Windows.Forms.Screen]::PrimaryScreen.WorkingArea
-    $fits = (-not $parked) -and $r.Width -le $screen.Width -and $r.Height -le $screen.Height
-    $titleReach = (-not $parked) -and $r.Top -ge 0 -and $r.Top -lt ($screen.Bottom - 40) -and $r.Right -gt 120 -and $r.Left -lt ($screen.Right - 120)
-    Add-Check 'gate 2: the window fits the screen and its title bar is reachable' $(if ($fits -and $titleReach) { 'PASS' } else { 'FAIL' }) ("working area {0}x{1} at {2},{3}; {4}; fits={5}; title bar reachable={6}" -f $screen.Width, $screen.Height, $screen.Left, $screen.Top, $rectText, $fits, $titleReach)
   }
   Start-Sleep -Seconds 3
   Save-Screen "$Edition-launch.png" | Out-Null
@@ -347,13 +378,35 @@ $batPath = Join-Path $app 'bin\ryxo.bat'
 if (Test-Path $batPath) {
   $batOut = Join-Path $OutDir "$Edition-ryxo-bat-out.txt"
   Remove-Item $batOut -Force -ErrorAction SilentlyContinue
-  Start-Process -FilePath 'cmd.exe' -ArgumentList "/c `"`"$batPath`" > `"$batOut`" 2>&1 < NUL`"" | Out-Null
+  $batStart = Get-Date
+  $bp = Start-Process -FilePath 'cmd.exe' -ArgumentList "/c `"`"$batPath`" > `"$batOut`" 2>&1 < NUL`"" -PassThru
   $dl = (Get-Date).AddSeconds(60); $bw = $null
   while ((Get-Date) -lt $dl) { $bw = Get-AppWindow; if ($bw) { break }; Start-Sleep -Seconds 2 }
-  $procs = @(Get-CimInstance Win32_Process -Filter "Name='java.exe'" -ErrorAction SilentlyContinue | Where-Object { $_.CommandLine -match 'com.dsx.ui.Main' })
+  $procs = @(Get-Process -Name java, javaw -ErrorAction SilentlyContinue)
+  # second, independent witness: the window's process must descend from the cmd.exe that ran bin\ryxo.bat, and the
+  # app log must hold a fresh start written after that moment
+  $chain = @(); $descends = $false
+  if ($bw -and $bp) {
+    $cur = [int]$bw.Current.ProcessId
+    for ($k = 0; $k -lt 8 -and $cur -gt 0; $k++) {
+      $chain += $cur
+      if ($cur -eq $bp.Id) { $descends = $true; break }
+      $pr = Get-CimInstance Win32_Process -Filter "ProcessId=$cur" -ErrorAction SilentlyContinue
+      if (-not $pr) { break }
+      $cur = [int]$pr.ParentProcessId
+    }
+  }
+  $freshStart = 0
+  $lg = @(Get-ChildItem (Join-Path $data 'logs') -Filter 'ryxo*.log' -ErrorAction SilentlyContinue | Sort-Object LastWriteTime -Descending)
+  if ($lg.Count -gt 0) {
+    $freshStart = @(Get-Content $lg[0].FullName | Where-Object { $_ -match '^(\d{4}-\d\d-\d\d \d\d:\d\d:\d\d) INFO Ryxo 1\.0\.0 .* starting on' -and ([datetime]::ParseExact($Matches[1], 'yyyy-MM-dd HH:mm:ss', $null) -ge $batStart.ToUniversalTime().AddSeconds(-2)) }).Count
+  }
+  Add-Check 'gate 4 (witness 2): the window belongs to the process tree bin\ryxo.bat started, and the app log has a start from that launch' $(if ($descends -and $freshStart -gt 0) { 'PASS' } else { 'FAIL' }) ("window pid chain {0}; cmd.exe pid {1}; descends={2}; fresh 'starting on' log lines since the launch: {3}" -f ($chain -join ' <- '), $(if ($bp) { $bp.Id } else { 'none' }), $descends, $freshStart)
   $txt = if (Test-Path $batOut) { (Get-Content $batOut -Raw) } else { '' }
   $pathErr = $txt -match 'cannot find the path'
-  Add-Check 'gate 4: bin\ryxo.bat starts the app' $(if ($procs.Count -gt 0 -and -not $pathErr) { 'PASS' } else { 'FAIL' }) ("java processes running com.dsx.ui.Main: {0}; 'cannot find the path' in its output: {1}; app window found: {2}; output: {3}" -f $procs.Count, $pathErr, [bool]$bw, ($txt.Trim() -replace '\s+',' '))
+  Add-Check 'gate 4: bin\ryxo.bat starts the app' $(if ($procs.Count -gt 0 -and -not $pathErr) { 'PASS' } else { 'FAIL' }) ("java processes running: {0}; 'cannot find the path' in its output: {1}; app window found: {2}; output: {3}" -f $procs.Count, $pathErr, [bool]$bw, ($txt.Trim() -replace '\s+',' '))
+  Save-Screen "$Edition-ryxo-bat-start.png" | Out-Null
+  Test-RyxoWin32 'bin\ryxo.bat start'
   Get-Process -Name javaw, java -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
 } else { Add-Check 'gate 4: bin\ryxo.bat starts the app' 'FAIL' "no $batPath in the install" }
 
