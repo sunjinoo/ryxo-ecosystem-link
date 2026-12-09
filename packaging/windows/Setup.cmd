@@ -277,30 +277,39 @@ if errorlevel 2 goto :cancelled
 call :stop_running
 
 :install_4
-rem A silent minute is what makes a buyer think it has crashed. So the file count is printed before the copy and
-rem robocopy lists each file as it copies it: there is always a line moving.
+rem A silent minute is what makes a buyer think it has crashed, so the file count is printed before the copy and xcopy
+rem names each file as it copies it: there is always a line moving. The destination is checked before the copy runs,
+rem and the exact command line is printed, because a copy that dies on an empty value must show the value it died on
+rem rather than leave the next reader to guess.
+if not defined STAGE_DIR goto :fail_no_dest
+if not defined SRC goto :fail_no_dest
 set "NFILES=0"
 for /f %%n in ('dir /s /b "%SRC%." 2^>nul ^| find /c /v ""') do set "NFILES=%%n"
 echo   [3/8] copying %NFILES% files to %STAGE_DIR%
 echo   %C_DIM%      this takes a moment; a line appears for every file copied%C_OFF%
 if exist "%STAGE_DIR%" rd /s /q "%STAGE_DIR%"
 mkdir "%STAGE_DIR%" 2>nul
-robocopy "%SRC%." "%STAGE%" /e /njh /ndl /nc /ns /np /r:1 /w:1
-if errorlevel 8 goto :fail_copy
-for %%f in ("lib\ryxo.jar" "runtime\bin\javaw.exe" "Ryxo.cmd") do if not exist "%STAGE%%%~f" goto :fail_copy
+if not exist "%STAGE_DIR%\" goto :fail_no_dest
+echo   %C_DIM%      source      : %SRC%%C_OFF%
+echo   %C_DIM%      destination : %STAGE_DIR%%C_OFF%
+echo   %C_DIM%      running     : xcopy "%SRC%*" "%STAGE_DIR%\" /E /I /H /Y%C_OFF%
+xcopy "%SRC%*" "%STAGE_DIR%\" /E /I /H /Y
+if errorlevel 1 goto :fail_copy
+for %%f in ("lib\ryxo.jar" "runtime\bin\javaw.exe" "Ryxo.cmd") do if not exist "%STAGE_DIR%%%~f" goto :fail_copy
 set "COPIED=0"
-for /f %%n in ('dir /s /b "%STAGE%." 2^>nul ^| find /c /v ""') do set "COPIED=%%n"
+for /f %%n in ('dir /s /b "%STAGE_DIR%." 2^>nul ^| find /c /v ""') do set "COPIED=%%n"
 echo   %C_DIM%      copied %COPIED% of %NFILES% files%C_OFF%
 
 :install_5
 echo   [4/8] checking the copy against the same checksum (a few seconds on a 130 MB file)
-call :hash_matches "%STAGE%\lib\ryxo.jar" "%JAR_SHA%"
+call :hash_matches "%STAGE_DIR%\lib\ryxo.jar" "%JAR_SHA%"
 if errorlevel 3 goto :fail_no_tool
 if errorlevel 1 goto :fail_copy
 
 :install_6
+if not defined INSTALL_DIR goto :fail_no_dest
 echo   [5/8] moving the copy into %INSTALL_DIR%
-call :promote "%STAGE%" "%INSTALL_DIR%"
+call :promote "%STAGE_DIR%" "%INSTALL_DIR%"
 if errorlevel 1 goto :fail_promote
 > "%INSTALL_DIR%\installed-edition.txt" echo %EDITION% %VERSION% %BUILD%
 
@@ -340,9 +349,18 @@ echo   %C_DIM%The folder was changed or damaged after download. Extract the zip 
 endlocal
 exit /b 3
 
+:fail_no_dest
+echo   %C_ERR%step 3/8 failed: a folder name this Setup needs was empty, so nothing was copied.%C_OFF%
+echo   %C_DIM%source      : [%SRC%]%C_OFF%
+echo   %C_DIM%destination : [%STAGE_DIR%]%C_OFF%
+echo   %C_DIM%That is this machine's user profile being unusual rather than a damaged download.%C_OFF%
+endlocal
+exit /b 5
+
 :fail_copy
 if exist "%STAGE_DIR%" rd /s /q "%STAGE_DIR%"
-echo   %C_ERR%step 3/8 failed: the package could not be copied, or the copy did not match.%C_OFF%
+echo   %C_ERR%step 3/8 failed: the copy failed or did not match.%C_OFF%
+echo   %C_DIM%from [%SRC%] to [%STAGE_DIR%], %COPIED% of %NFILES% files arrived%C_OFF%
 echo   %C_DIM%Nothing was installed; an existing installation is untouched.%C_OFF%
 endlocal
 exit /b 5

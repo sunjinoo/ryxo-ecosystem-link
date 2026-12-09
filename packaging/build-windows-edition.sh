@@ -129,6 +129,27 @@ grep -v '^rem' "$work/Setup.cmd" > /tmp/ryxo-setup-norems.txt || true
 if grep -qiE 'powershell|get-filehash|get-childitem|new-object|invoke-' /tmp/ryxo-setup-norems.txt; then
   echo "refusing to package: Setup.cmd calls PowerShell or a cmdlet, which a caller's environment can break" >&2
   rm -f /tmp/ryxo-setup-norems.txt
+# A variable used but never set expands to nothing, and a copy that is handed an empty destination fails on the
+# machine it runs on rather than here. That is exactly how the .7 Setup died at step 3, so it is a failed cut now.
+python3 - "$work/Setup.cmd" <<'LINT'
+import re, sys
+path = sys.argv[1]
+text = open(path, encoding="utf-8").read()
+assigned = set(re.findall(r'set\s+"?([A-Za-z_][A-Za-z0-9_]*)', text))
+builtin = {"SystemRoot", "TEMP", "LOCALAPPDATA", "APPDATA", "USERPROFILE", "DATE", "TIME", "PATH", "ESC",
+           "CD", "ERRORLEVEL", "PROCESSOR_ARCHITECTURE"}
+bad = {}
+for number, line in enumerate(text.splitlines(), 1):
+    if line.strip().startswith("rem"):
+        continue
+    for match in re.finditer(r"%([A-Za-z_][A-Za-z0-9_]*)%", line):
+        name = match.group(1)
+        if name not in assigned and name not in builtin:
+            bad.setdefault(name, []).append(number)
+if bad:
+    print("refusing to package: variables used but never set: %s" % bad, file=sys.stderr)
+    sys.exit(1)
+LINT
   exit 1
 fi
 rm -f /tmp/ryxo-setup-norems.txt

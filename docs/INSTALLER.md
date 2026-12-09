@@ -35,10 +35,13 @@ this Setup was cut with, 4 the checksum tool did not run, 5 the copy failed, 6 t
 
     [1/8] checking this folder is a complete package
     [2/8] checking lib\ryxo.jar against the checksum this Setup was cut with
-    [3/8] copying 565 files to C:\Users\<name>\AppData\Local\Ryxo-staging
+    [3/8] copying 609 files to C:\Users\<name>\AppData\Local\Ryxo-staging
           this takes a moment; a line appears for every file copied
-    <one line per file, from robocopy, then its own summary table>
-          copied 565 of 565 files
+          source      : D:\<where the zip was extracted>\
+          destination : C:\Users\<name>\AppData\Local\Ryxo-staging
+          running     : xcopy "D:\<...>\*" "C:\Users\<name>\AppData\Local\Ryxo-staging\" /E /I /H /Y
+    <one line per file, from xcopy>
+          copied 609 of 609 files
     [4/8] checking the copy against the same checksum (a few seconds on a 130 MB file)
     [5/8] moving the copy into C:\Users\<name>\AppData\Local\Ryxo
     [6/8] Start menu entry: Ryxo
@@ -127,15 +130,19 @@ launchers, and then bundles every asset a page reads, in the layout the app read
 
 It then stamps `Setup.cmd` with the edition name, the version, this cut's own package name and the SHA-256 of the jar it
 just built, converts the launchers and the Setup to Windows line endings, and refuses to package if a placeholder is
-left unstamped or a required file is missing.
+left unstamped, a required file is missing, the Setup mentions PowerShell or a cmdlet, or the Setup uses a `%VARIABLE%`
+it never sets. That last check exists because of a real defect: the `.7` Setup printed its destination correctly and
+then handed an empty one to the copy, because the line above read `%STAGE_DIR%` and the copy line read `%STAGE%`, which
+nothing sets. An empty variable is invisible until it reaches the machine that runs it, so it is checked at cut time
+now.
 
 ## Sizes, against what was asked for
 
 | Edition | Asked for | This package | Short by |
 |---|---|---|---|
-| Lite | 250,000,000 bytes | 129,063,168 bytes | 120,936,832 bytes |
-| Max | 500,000,000 bytes | 147,600,115 bytes | 352,399,885 bytes |
-| Infinity | 800,000,000 bytes | 147,662,288 bytes | 652,337,712 bytes |
+| Lite | 250,000,000 bytes | 129,063,221 bytes | 120,936,779 bytes |
+| Max | 500,000,000 bytes | 147,600,163 bytes | 352,399,837 bytes |
+| Infinity | 800,000,000 bytes | 147,662,388 bytes | 652,337,612 bytes |
 
 Nothing is padded to close the gap. What is missing is content that does not exist in this repository:
 
