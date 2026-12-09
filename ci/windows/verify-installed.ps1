@@ -157,6 +157,13 @@ if ($window) {
 # When no window appears, gather everything that says why: the runtime image, the jars, a direct start with the
 # console attached, the shipping launcher with its exit code, and what Windows itself logged.
 if (-not $window) {
+  Write-Host '--- the session this ran in'
+  "    whoami: $(& whoami 2>&1)"
+  (& cmd.exe /c 'query session' 2>&1) | ForEach-Object { "    $_" }
+  "    TEMP=$env:TEMP  exists=$(Test-Path $env:TEMP)"
+  $probe = Join-Path $env:TEMP ("ryxo-probe-" + [guid]::NewGuid().ToString('N') + ".txt")
+  try { Set-Content -Path $probe -Value 'probe' -Encoding ASCII; "    wrote and removed $probe" ; Remove-Item $probe -Force } catch { "    could not write into TEMP: $($_.Exception.Message)" }
+
   Write-Host '--- packaging and runtime'
   $rt = Join-Path $app 'runtime'
   $javaExe = Join-Path $rt 'bin\java.exe'
@@ -166,55 +173,56 @@ if (-not $window) {
   Get-ChildItem (Join-Path $app 'lib') -ErrorAction SilentlyContinue | ForEach-Object { "    lib\ $($_.Name) $($_.Length)" }
   Add-Type -AssemblyName System.IO.Compression.FileSystem -ErrorAction SilentlyContinue
   if (Test-Path $javaExe) {
-    Write-Host '--- the runtime the package ships'
-    (& $javaExe -version 2>&1) | ForEach-Object { "    $_" }
+    (& $javaExe -version 2>&1) | ForEach-Object { "    runtime version: $_" }
     $mods = @(& $javaExe --list-modules 2>&1)
-    "    modules in the image: $($mods.Count)"
     $fx = @($mods | Where-Object { $_ -match 'javafx' })
-    "    javafx modules in the image: $($fx.Count) (JavaFX is expected as jars on the classpath, not in the image)"
-    $fx | ForEach-Object { "    $_" }
-    Write-Host '--- the JavaFX jars that are on the classpath'
-    foreach ($jar in @(Get-ChildItem (Join-Path $app 'lib') -Filter 'javafx-*.jar' -ErrorAction SilentlyContinue)) {
-      try {
-        $z = [System.IO.Compression.ZipFile]::OpenRead($jar.FullName)
-        $classes = @($z.Entries | Where-Object { $_.FullName -match '^(javafx/|com/sun/javafx/)' }).Count
-        $dlls = @($z.Entries | Where-Object { $_.Name -match '\.dll$' }).Count
-        "    $($jar.Name): $classes class entries, $dlls dll entries"
-        $z.Dispose()
-      } catch { "    $($jar.Name): could not open ($($_.Exception.Message))" }
-    }
+    "    modules in the image: $($mods.Count); javafx modules in the image: $($fx.Count) (JavaFX is expected as jars on the classpath)"
   }
-  Write-Host '--- direct start: the bundled runtime, the app jar, console attached'
-  $outFile = Join-Path $OutDir "$Edition-direct-out.txt"
-  $errFile = Join-Path $OutDir "$Edition-direct-err.txt"
+  foreach ($jar in @(Get-ChildItem (Join-Path $app 'lib') -Filter 'javafx-*.jar' -ErrorAction SilentlyContinue)) {
+    try {
+      $z = [System.IO.Compression.ZipFile]::OpenRead($jar.FullName)
+      $classes = @($z.Entries | Where-Object { $_.FullName -match '^(javafx/|com/sun/javafx/)' }).Count
+      $dlls = @($z.Entries | Where-Object { $_.Name -match '\.dll$' }).Count
+      "    $($jar.Name): $classes class entries, $dlls dll entries"
+      $z.Dispose()
+    } catch { "    $($jar.Name): could not open ($($_.Exception.Message))" }
+  }
+
+  # Three starts, each with its output kept. A is the plain one, B forces the software pipeline, C is the console
+  # launcher that ships in the package, which is the same thing a person gets when they double-click.
+  function Start-Captured($label, $exe, $argList, $outName, $waitSeconds) {
+    Write-Host "--- direct start $label"
+    $o = Join-Path $OutDir "$Edition-$outName-out.txt"
+    $e = Join-Path $OutDir "$Edition-$outName-err.txt"
+    $p = Start-Process -FilePath $exe -ArgumentList $argList -PassThru -RedirectStandardOutput $o -RedirectStandardError $e
+    $exited = $p.WaitForExit($waitSeconds * 1000)
+    if ($exited) { "    exited with code $($p.ExitCode) after at most ${waitSeconds}s" }
+    else { "    still running after ${waitSeconds}s (pid $($p.Id)) - that is a live process, not a crash" }
+    if (Test-Path $e) { $t = @(Get-Content $e -Tail 80); if ($t.Count) { "    stderr:"; $t | ForEach-Object { "      $_" } } }
+    if (Test-Path $o) { $t = @(Get-Content $o -Tail 40); if ($t.Count) { "    stdout:"; $t | ForEach-Object { "      $_" } } }
+    if (-not $exited) { Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue; "    stopped it again" }
+    return $exited
+  }
   if (Test-Path $javaExe) {
-    $p = Start-Process -FilePath $javaExe -ArgumentList '-Dfile.encoding=UTF-8','-Dprism.order=sw','-cp',"$app\lib\*",'com.dsx.ui.Main' -PassThru -RedirectStandardOutput $outFile -RedirectStandardError $errFile
-    $exited = $p.WaitForExit(120000)
-    if ($exited) { "    the direct start exited with code $($p.ExitCode)" }
-    else { "    the direct start was still running after 120s (pid $($p.Id))" }
-    if (Test-Path $outFile) { "    stdout:"; Get-Content $outFile -Tail 40 | ForEach-Object { "      $_" } }
-    if (Test-Path $errFile) { "    stderr:"; Get-Content $errFile -Tail 60 | ForEach-Object { "      $_" } }
-    if (-not $exited) { Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue }
+    Start-Captured 'A: bundled runtime, verbose JavaFX and Prism, default pipeline' $javaExe `
+      @('-Dfile.encoding=UTF-8','-Dprism.verbose=true','-Djavafx.verbose=true','-cp',"$app\lib\*",'com.dsx.ui.Main') 'startA' 90 | Out-Null
+    Start-Captured 'B: the same with -Dprism.order=sw' $javaExe `
+      @('-Dfile.encoding=UTF-8','-Dprism.order=sw','-Dprism.verbose=true','-Djavafx.verbose=true','-cp',"$app\lib\*",'com.dsx.ui.Main') 'startB' 90 | Out-Null
   }
-  Write-Host '--- direct start: the shipping launcher, exit code recorded'
-  $cmd = Join-Path $app 'Ryxo.cmd'
-  if (Test-Path $cmd) {
-    $q = Start-Process -FilePath 'cmd.exe' -ArgumentList "/c `"$cmd`"" -PassThru -Wait
-    "    Ryxo.cmd exit code: $($q.ExitCode)"
-  } else { "    no $cmd" }
-  Start-Sleep -Seconds 5
+  Write-Host '--- direct start C: the console launcher that ships in the package'
+  $bat = Join-Path $app 'bin\ryxo.bat'
+  if (Test-Path $bat) {
+    $c = Join-Path $OutDir "$Edition-startC-out.txt"
+    $cp = Start-Process -FilePath 'cmd.exe' -ArgumentList "/c `"`"$bat`" > `"$c`" 2>&1 < NUL`"" -PassThru -Wait
+    "    bin\ryxo.bat exit code: $($cp.ExitCode)"
+    if (Test-Path $c) { $t = @(Get-Content $c -Tail 60); if ($t.Count) { "    output:"; $t | ForEach-Object { "      $_" } } }
+  } else { "    no $bat" }
+  Start-Sleep -Seconds 3
   Write-Host '--- java processes and what they were started with'
   $procs = @(Get-CimInstance Win32_Process -Filter "Name='java.exe' OR Name='javaw.exe'" -ErrorAction SilentlyContinue)
   if ($procs.Count -eq 0) { "    none running" } else { $procs | ForEach-Object { "    $($_.ProcessId) $($_.Name) $($_.CommandLine)" } }
-  Write-Host '--- what Windows logged in the last 15 minutes'
-  $events = @(Get-WinEvent -FilterHashtable @{LogName='Application'; StartTime=(Get-Date).AddMinutes(-15)} -ErrorAction SilentlyContinue |
-    Where-Object { $_.ProviderName -match 'Application Error|\.NET Runtime|Java|SideBySide|Application Hang' } | Select-Object -First 5)
-  if ($events.Count -eq 0) { "    nothing from those providers" } else {
-    $events | ForEach-Object {
-      "    [$($_.TimeCreated)] $($_.ProviderName) id=$($_.Id)"
-      ($_.Message -split "`n" | Select-Object -First 12) | ForEach-Object { "      $_" }
-    }
-  }
+  Write-Host '--- what Windows logged in the last 20 minutes'
+  (& cmd.exe /c 'wevtutil qe Application /c:10 /rd:true /f:text' 2>&1) | Select-Object -First 80 | ForEach-Object { "    $_" }
 }
 
 # the application's own log, kept with the captures so the evidence travels with the result
