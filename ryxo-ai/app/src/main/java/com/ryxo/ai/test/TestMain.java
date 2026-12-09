@@ -1557,6 +1557,21 @@ public final class TestMain {
                 !linkSettings.getBool("linking.linked", true) && !java.nio.file.Files.exists(noEntry),
                 noEntry.toString());
         com.ryxo.ai.link.EcosystemLink.dataHomeOverride = savedDataHome;
+        // The link is the consent to run Desktop commands, and a person's refusal outranks a later link.
+        com.ryxo.ai.core.Settings allow = com.ryxo.ai.core.Settings.load(
+                java.nio.file.Files.createTempDirectory("allow-state").resolve("settings.json"));
+        check("before any link the allowance is off", !allow.getBool("integration.allowDesktop", false), "");
+        com.ryxo.ai.ui.IntegrationSwitch.linkState(allow, "full", "infinity", "infinity");
+        check("a link turns the allowance on by itself", allow.getBool("integration.allowDesktop", false), "");
+        allow.set("integration.allowOffByPerson", true);
+        allow.set("integration.allowDesktop", false);
+        com.ryxo.ai.ui.IntegrationSwitch.linkState(allow, "full", "infinity", "infinity");
+        check("a person who turned it off is not overruled by a later link",
+                !allow.getBool("integration.allowDesktop", true), "");
+        allow.set("integration.allowOffByPerson", false);
+        com.ryxo.ai.ui.IntegrationSwitch.linkState(allow, "unverified", "infinity", "infinity");
+        check("a pairing that does not verify does not touch the allowance",
+                !allow.getBool("integration.allowDesktop", true), "");
         com.ryxo.ai.bridge.IntegrationBridge liteLink = com.ryxo.ai.bridge.IntegrationBridge.forTests(
                 auditDir, "infinity", true, true, true, java.util.List.of(pin));
         com.ryxo.ai.core.Settings liteSettings = com.ryxo.ai.core.Settings.load(
