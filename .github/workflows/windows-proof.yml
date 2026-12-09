@@ -48,7 +48,7 @@ jobs:
           ./build.sh
           packaging/build-windows-edition.sh lite
           ls -l dist/
-      - name: Unpack the lite zip twice: a normal folder and a folder with Arabic characters
+      - name: Unpack the lite zip into a normal folder and into a folder with Arabic characters
         shell: pwsh
         timeout-minutes: 10
         run: |
