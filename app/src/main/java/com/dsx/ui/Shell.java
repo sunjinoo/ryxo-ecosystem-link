@@ -284,19 +284,18 @@ public final class Shell extends BorderPane {
         });
         // Tab reaches the rail: the pane is in the traversal order and takes focus, and the arrival is logged so a run
         // can show it rather than assume it. Tab itself is not consumed, so the rest of the window keeps its order.
-        railScroll.focusedProperty().addListener((o, was, now) -> {
-            if (Boolean.TRUE.equals(now)) {
-                Log.info("RAILFOCUS gained: the rail has the keyboard; Page Up, Page Down, Home and End move it");
-                revealActive();
-            } else {
-                Log.info("RAILFOCUS lost");
-            }
-        });
+        // Whether the rail holds the keyboard is asked of the focus owner and whether it sits inside the pane, not of
+        // the pane's own focused flag: the pane held the keyboard only at startup, and every real stop inside the rail is
+        // one of its buttons, so the old line said "lost" as soon as a button took focus and "gained" never. DsxApp
+        // watches the scene's focus owner and calls railFocusChanged; this class owns the geometry, so it answers.
+        railScroll.setFocusTraversable(true);
         // A resize changes what is visible; the selected item stays visible after it, not only when it is chosen.
-        railScroll.viewportBoundsProperty().addListener((o, was, now) -> {
-            revealActive();
-            dumpRail("viewport " + Math.round(now.getWidth()) + "x" + Math.round(now.getHeight()));
-        });
+        // The geometry line follows the viewport; the reveal does not. A wheel step changes the viewport bounds, and the
+        // reveal then scrolled the rail back to the selected item after every notch: Max at 1366x768 read 0.403 to 0.627
+        // three times in a row while the user was trying to reach Settings. The reveal answers a selection change, the
+        // rail gaining focus and startup, and nothing else.
+        railScroll.viewportBoundsProperty().addListener((o, was, now) ->
+                dumpRail("viewport " + Math.round(now.getWidth()) + "x" + Math.round(now.getHeight())));
         railScroll.addEventFilter(javafx.scene.input.ScrollEvent.SCROLL, e -> {
             double dy = e.getDeltaY();
             // TEMPORARY DIAGNOSTIC (rev 26): every wheel event that reaches this pane, and what the pane did with it.
@@ -405,6 +404,64 @@ public final class Shell extends BorderPane {
         sectionLabels.add(l);
         l.getStyleClass().add("nav-section");
         rail.getChildren().add(l);
+    }
+
+    /** Whether the node holding the keyboard sits inside the rail. */
+    public boolean railHoldsFocus(javafx.scene.Node focusOwner) {
+        return focusOwner != null && isInside(railScroll, focusOwner);
+    }
+
+    /** Called when the rail gains the keyboard: the selected item is brought into view, and the arrival is a log line. */
+    public void railFocusGained() {
+        Log.info("RAILFOCUS gained: the rail has the keyboard; Page Up, Page Down, Home and End move it");
+        revealActive();
+    }
+
+    /**
+     * Explicit traversal between the rail and the page beside it. Tab was pressed nine times on Windows across three
+     * editions and four sizes and never once brought the keyboard back to the rail: the pane held it at startup, lost it
+     * to the page, and the default traversal never returned. So the ring is stated rather than left to the default:
+     * Tab inside the rail moves to the first stop on the page, Shift+Tab on the page's first stop comes back to the
+     * selected rail item, and everything else keeps the order JavaFX gives it. Called from the scene filter in DsxApp.
+     */
+    public boolean railTab(boolean shift, javafx.scene.Node focusOwner) {
+        if (taskbarBottom) return false;
+        boolean inRail = focusOwner != null && isInside(railScroll, focusOwner);
+        if (!shift) {
+            if (!inRail) return false;
+            ToggleButton target = null;
+            for (ToggleButton b : navButtons) if (Boolean.TRUE.equals(b.isSelected())) target = b;
+            if (target == null && !navButtons.isEmpty()) target = navButtons.get(0);
+            javafx.scene.Node first = firstStop(content);
+            if (first == null) return false;
+            first.requestFocus();
+            Log.info("RAILTAB Tab: left the rail for " + first.getClass().getSimpleName()
+                    + (target == null ? "" : " from " + target.getId()));
+            return true;
+        }
+        if (inRail || focusOwner == null) return false;
+        javafx.scene.Node first = firstStop(content);
+        if (first != null && first != focusOwner) return false;
+        ToggleButton target = null;
+        for (ToggleButton b : navButtons) if (Boolean.TRUE.equals(b.isSelected())) target = b;
+        if (target == null && !navButtons.isEmpty()) target = navButtons.get(0);
+        if (target == null) return false;
+        target.requestFocus();
+        Log.info("RAILTAB Shift+Tab: entered the rail at " + target.getId());
+        return true;
+    }
+
+    /** The first focusable, visible stop inside a subtree, in scene-graph order. */
+    private static javafx.scene.Node firstStop(javafx.scene.Node root) {
+        if (root == null) return null;
+        if (root.isFocusTraversable() && root.isVisible() && !root.isDisabled() && root.getScene() != null) return root;
+        if (root instanceof javafx.scene.Parent p) {
+            for (javafx.scene.Node c : p.getChildrenUnmodifiable()) {
+                javafx.scene.Node found = firstStop(c);
+                if (found != null) return found;
+            }
+        }
+        return null;
     }
 
     /**

@@ -322,6 +322,23 @@ public final class DsxApp extends Application {
                 // nothing to do: not over the rail, or nothing to scroll
             }
         });
+        // The rail counts as focused when any stop inside it holds the keyboard, and that is a line in the log.
+        final boolean[] railHadFocus = {false};
+        scene.focusOwnerProperty().addListener((o, was, now) -> {
+            boolean inRail = shell.railHoldsFocus(now);
+            if (inRail == railHadFocus[0]) return;
+            railHadFocus[0] = inRail;
+            if (inRail) shell.railFocusGained();
+            else Log.info("RAILFOCUS lost: the keyboard is on "
+                    + (now == null ? "nothing" : now.getClass().getSimpleName()
+                    + (now.getId() == null ? "" : "#" + now.getId())));
+        });
+        // Tab between the rail and the page, wired rather than left to the default order: nine presses across three
+        // editions never brought the keyboard back to the rail.
+        scene.addEventFilter(javafx.scene.input.KeyEvent.KEY_PRESSED, e -> {
+            if (e.getCode() != javafx.scene.input.KeyCode.TAB || e.isControlDown() || e.isAltDown() || e.isMetaDown()) return;
+            if (shell.railTab(e.isShiftDown(), scene.getFocusOwner())) e.consume();
+        });
         scene.addEventHandler(javafx.scene.input.ScrollEvent.SCROLL, e -> Log.info("SCROLL leaving scene: consumed="
                 + e.isConsumed() + " deltaY=" + e.getDeltaY()));
         ctx.themeEngine.register(scene);
