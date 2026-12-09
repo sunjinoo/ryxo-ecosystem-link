@@ -209,7 +209,10 @@ remove programs runs, and it sits inside the folder the removal deletes. cmd rea
 once that folder is gone cmd cannot reopen its own script: the `.17` run removed everything and still came back as exit
 code 1 with `The system cannot find the path specified.` twice, which was cmd failing on itself rather than the removal
 failing. So the uninstall branch first copies itself to `%TEMP%\ryxo-uninstall-launcher.cmd`, checks the copy is there,
-and re-executes from it with `/launched`; that copy does the work and returns its code. `%TEMP%` always exists and this
+and re-executes from it with `/launched`; that copy does the work and returns its code. The source of that copy is
+`%SELF%`, the path saved before the switch loop, never `%~f0`: `shift` moves `%0`, so a `%~f0` read after the loop
+is the last switch. The run prints the resolved source and the resolved destination on their own lines, and both
+go to the run log, so a run quotes each path as it was resolved. `%TEMP%` always exists and this
 uninstall never removes it, so there is nothing to race. `/launched` marks the copy so it does the work instead of
 re-executing itself, and a second re-execution is caught by a counter and fails loudly with both paths printed. That
 counter is given a value before it is tested: the `.18` cut tested it with `if defined REEXEC_GEN if %REEXEC_GEN% GEQ 1`
@@ -251,10 +254,10 @@ launchers, and then bundles every asset a page reads, in the layout the app read
 
 It then stamps `Setup.cmd` with the edition name, the version, this cut's own package name and the SHA-256 of the jar it
 just built, converts the launchers and the Setup to Windows line endings, and refuses to package if a placeholder is
-left unstamped, a required file is missing, the Setup mentions PowerShell or a cmdlet, or one of five checks in
+left unstamped, a required file is missing, the Setup mentions PowerShell or a cmdlet, or one of six checks in
 `packaging/setup-lint.py` fails: a variable used but never set, a count taken from a directory listing, a value read in
-the same block that sets it, a `goto`/`call` naming a label that does not exist, or a value read on the line that tests
-whether it exists.
+the same block that sets it, a `goto`/`call` naming a label that does not exist, a value read on the line that tests whether it exists, or a
+`%0`, `%~f0`, `%*` or `%1`..`%9` read after the switch loop has shifted the argument list.
 
 The first of those exists because of a real defect: the `.7` Setup printed its destination correctly and then handed an
 empty one to the copy, because the line above read `%STAGE_DIR%` and the copy line read `%STAGE%`, which nothing sets.
@@ -278,19 +281,28 @@ the line above the test. The check refuses the shape unless an earlier line give
 same shape at line 807 is left alone - `UNINST_GEN` is defaulted nine lines above it, so it is safe there. The packaged
 `.18` Setup is refused by the check at line 749, and all three `.19` Setups pass it.
 
+The sixth check exists because the `.19` uninstall could not start on any of the four entry points: each exited 6 in
+about a second with empty stderr and the file's own line naming the cause, `copy /y "C:\quiet" ...` and
+`The system cannot find the file specified.` The source was wrong because `shift` moves `%0` along with `%1`..`%9`, and
+`%~f0` was read after the loop that parses the switches: it printed `C:\from-copy` on a run with three switches and
+`C:\quiet` on a run with two. The path was already saved before the loop as `SELF`, and every later read now uses it;
+the command line is saved the same way as `ARGS`. The check refuses a `%0`, `%~f0`, `%*` or `%1`..`%9` read after the
+last `shift` - reads inside a label reached with `call :name` are that label's own arguments and are left alone - and
+it refuses the shipped `.19` Setup at all twelve sites, including the one that broke it.
+
 The first three checks were written inside the PowerShell branch of this build until the `.10` cut, which means they
 only ran when PowerShell had already been found. That is how the `.7` Setup used `%STAGE%` and was packaged anyway. All
-five now run on every cut, before the zip is made.
+six now run on every cut, before the zip is made.
 
 ## Sizes, against what was asked for
 
 | Edition | Asked for | This package | Short by |
 |---|---|---|---|
-| Lite | 250,000,000 bytes | 129,070,321 bytes | 120,929,679 bytes |
-| Max | 500,000,000 bytes | 147,607,437 bytes | 352,392,563 bytes |
-| Infinity | 800,000,000 bytes | 147,669,723 bytes | 652,330,277 bytes |
+| Lite | 250,000,000 bytes | 129,070,740 bytes | 120,929,260 bytes |
+| Max | 500,000,000 bytes | 147,607,599 bytes | 352,392,401 bytes |
+| Infinity | 800,000,000 bytes | 147,669,819 bytes | 652,330,181 bytes |
 
-Sizes are of the published `.19` zips, measured on copies downloaded back from the release. Each package holds:
+Sizes are of the published `.20` zips, measured on copies downloaded back from the release. Each package holds:
 
 | Edition | Files | Folders |
 |---|---|---|
