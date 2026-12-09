@@ -89,7 +89,10 @@ public final class ComposerPicker extends HBox {
         menu.getItems().addAll(fast, thinking, new SeparatorMenuItem(), search);
         icon.setOnAction(e -> {
             // The menu shows what is true now, so the composer and Settings can never say different things.
+            // The menu shows what is true now: the switch's real state, and the mode this message is set to.
             search.setSelected(gate != null && gate.on());
+            fast.setSelected(!"thinking".equals(mode));
+            thinking.setSelected("thinking".equals(mode));
             menu.show(icon, javafx.geometry.Side.TOP, 0, 0);
         });
         MenuItem unused = null; // keeps the import list honest for older JavaFX builds
