@@ -17,7 +17,9 @@ set "VERSION=__VERSION__"
 set "BUILD=__BUILD__"
 set "PUBLISHER=Mohamed.A.F"
 rem The SHA-256 of lib\ryxo.jar as it was when this package was cut, so a folder that lost or damaged a file in
-rem transit is refused instead of installed. Read from the package, never from a network.
+rem transit is refused instead of installed. Read from the package, never from a network. The check is made with
+rem certutil.exe, a plain program every supported Windows carries in System32: it does not use PowerShell, a cmdlet or
+rem a module, so a caller's environment - PSModulePath, execution policy, a stripped PATH - cannot change the answer.
 set "JAR_SHA=__JAR_SHA__"
 
 rem --- where things go ------------------------------------------------------
@@ -27,6 +29,9 @@ set "SELF=%~f0"
 set "INSTALL_DIR=%LOCALAPPDATA%\%APPNAME%"
 set "STAGE_DIR=%LOCALAPPDATA%\%APPNAME%-staging"
 set "LOG=%LOCALAPPDATA%\%APPNAME%-setup.log"
+rem The checksum check writes one small file, and a caller can hand us a blank or missing TEMP.
+if not exist "%TEMP%\" set "TEMP=%LOCALAPPDATA%\Temp"
+if not exist "%TEMP%\" mkdir "%TEMP%" 2>nul
 set "RUN_KEY=HKCU\Software\Microsoft\Windows\CurrentVersion\Run"
 set "UNINSTALL_KEY=HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall\%APPNAME%"
 set "START_MENU=%APPDATA%\Microsoft\Windows\Start Menu\Programs\%APPNAME%.lnk"
@@ -105,13 +110,48 @@ exit /b 1
 
 :check_package_hash
 if /i "%JAR_SHA%"=="PENDING" exit /b 0
+call :hash_matches "%SRC%lib\ryxo.jar" "%JAR_SHA%"
+if errorlevel 3 goto :no_hash_tool
+if errorlevel 1 goto :hash_mismatch
+exit /b 0
+
+rem ---------------------------------------------------------------------------
+rem :hash_matches <file> <expected sha256>
+rem 0 the file is that file. 1 the file is a different file. 3 the check could not be made at all.
+rem The three are kept apart because they send a buyer to three different places: a damaged download, a missing
+rem Windows tool, and nothing wrong at all.
+:hash_matches
+if not exist "%SystemRoot%\System32\certutil.exe" exit /b 3
+certutil -hashfile "%~1" SHA256 >"%TEMP%\ryxo-hash.txt" 2>&1
+if errorlevel 1 exit /b 3
+rem The hash is on the line under the file name. Some images print it as one run of hex digits and some print it in
+rem groups of two, so the second test takes the spaces out before comparing.
+findstr /i /c:"%~2" "%TEMP%\ryxo-hash.txt" >nul
+if not errorlevel 1 goto :hash_ok
 set "GOT="
-for /f "usebackq tokens=*" %%h in (`powershell -NoProfile -ExecutionPolicy Bypass -Command "(Get-FileHash -Algorithm SHA256 -LiteralPath '%SRC%lib\ryxo.jar').Hash.ToLower()"`) do set "GOT=%%h"
-if /i "%GOT%"=="%JAR_SHA%" exit /b 0
+for /f "usebackq skip=1 tokens=* delims=" %%h in ("%TEMP%\ryxo-hash.txt") do if not defined GOT set "GOT=%%h"
+set "GOT=%GOT: =%"
+if /i "%GOT%"=="%~2" goto :hash_ok
+exit /b 1
+:hash_ok
+del /q "%TEMP%\ryxo-hash.txt" 2>nul
+exit /b 0
+
+:no_hash_tool
+echo.
+echo   %C_ERR%This Setup cannot check the files it carries, so it has not installed anything.%C_OFF%
+echo   %C_DIM%The check is made by certutil.exe, which every supported Windows has in System32, and it did not run here.%C_OFF%
+echo   %C_DIM%That is a missing or blocked Windows tool, not a damaged download: there is nothing wrong with the file you have.%C_OFF%
+echo   %C_DIM%Check that %SystemRoot%\System32\certutil.exe exists, then run this Setup again.%C_OFF%
+echo.
+if defined UNATTENDED goto :end
+pause
+exit /b 1
+
+:hash_mismatch
 echo.
 echo   %C_ERR%lib\ryxo.jar in this folder is not the file this Setup was cut with.%C_OFF%
 echo   %C_DIM%expected %JAR_SHA%%C_OFF%
-echo   %C_DIM%got      %GOT%%C_OFF%
 echo   %C_DIM%The folder was changed or damaged after download. Extract the zip again and run this Setup from there.%C_OFF%
 echo.
 if defined UNATTENDED goto :end
@@ -137,9 +177,9 @@ echo   %C_DIM%Copying the package...%C_OFF%
 robocopy "%SRC%." "%STAGE%" /e /njh /njs /ndl /nfl /nns /np /r:1 /w:1 >nul
 if errorlevel 8 goto :copy_failed
 for %%f in ("lib\ryxo.jar" "runtime\bin\javaw.exe" "Ryxo.cmd") do if not exist "%STAGE%%%~f" goto :copy_failed
-set "GOT="
-for /f "usebackq tokens=*" %%h in (`powershell -NoProfile -ExecutionPolicy Bypass -Command "(Get-FileHash -Algorithm SHA256 -LiteralPath '%STAGE%\lib\ryxo.jar').Hash.ToLower()"`) do set "GOT=%%h"
-if /i not "%GOT%"=="%JAR_SHA%" goto :copy_failed
+call :hash_matches "%STAGE%\lib\ryxo.jar" "%JAR_SHA%"
+if errorlevel 3 goto :no_hash_tool
+if errorlevel 1 goto :copy_failed
 call :promote "%STAGE%" "%INSTALL_DIR%"
 if errorlevel 1 goto :promote_failed
 > "%INSTALL_DIR%\installed-edition.txt" echo %EDITION% %VERSION% %BUILD%
@@ -194,13 +234,17 @@ exit /b 0
 rem Start with Windows, per user, so the desktop is customised when the PC opens.
 reg add "%RUN_KEY%" /v "%APPNAME%" /t REG_SZ /d "\"%INSTALL_DIR%\Ryxo.cmd\" --tray" /f >nul 2>&1
 rem Start menu shortcut, with the product icon on it. No desktop shortcut: the buyer's desktop is left alone.
-powershell -NoProfile -ExecutionPolicy Bypass -Command ^
-  "$ErrorActionPreference='SilentlyContinue';" ^
-  "$s=(New-Object -ComObject WScript.Shell).CreateShortcut('%START_MENU%');" ^
-  "$s.TargetPath='%INSTALL_DIR%\Ryxo.cmd';" ^
-  "$s.IconLocation='%INSTALL_DIR%\ryxo.ico,0';" ^
-  "$s.WorkingDirectory='%INSTALL_DIR%';" ^
-  "$s.Save()" >nul 2>&1
+rem Made by Windows' own script host, the same one the app's launcher uses, rather than by PowerShell: a shortcut must
+rem not depend on the caller's shell environment any more than the checksum does.
+set "LNK_VBS=%TEMP%\ryxo-shortcut.vbs"
+> "%LNK_VBS%" echo Set s = CreateObject("WScript.Shell").CreateShortcut("%START_MENU%")
+>> "%LNK_VBS%" echo s.TargetPath = "%INSTALL_DIR%\Ryxo.cmd"
+>> "%LNK_VBS%" echo s.IconLocation = "%INSTALL_DIR%\ryxo.ico,0"
+>> "%LNK_VBS%" echo s.WorkingDirectory = "%INSTALL_DIR%"
+>> "%LNK_VBS%" echo s.Save
+"%SystemRoot%\System32\wscript.exe" //nologo //e:vbscript "%LNK_VBS%" >nul 2>&1
+del /q "%LNK_VBS%" 2>nul
+if not exist "%START_MENU%" echo   %C_WARN%The Start menu shortcut could not be made. The app still starts from %INSTALL_DIR%\Ryxo.cmd%C_OFF%
 rem The Add or remove entry points at the copy of this Setup that the install put in the install folder: Add or remove
 rem programs needs a command that exists on disk, and that copy carries the same stop and the same wallpaper restore.
 reg add "%UNINSTALL_KEY%" /v DisplayName /t REG_SZ /d "%APPNAME% %VERSION% (%EDITION%)" /f >nul 2>&1
@@ -221,7 +265,9 @@ echo.
 echo   %C_BOLD%This folder%C_OFF%
 echo   %C_DIM%package   %APPNAME% %EDITION% %VERSION%  (%BUILD%)%C_OFF%
 echo   %C_DIM%location  %SRC%%C_OFF%
-for %%f in ("lib\ryxo.jar") do if exist "%SRC%%%~f" echo   %C_DIM%application  %%~zf bytes, checksum matches the one this Setup was cut with%C_OFF%
+for %%f in ("lib\ryxo.jar") do if exist "%SRC%%%~f" echo   %C_DIM%application  lib\ryxo.jar, %%~zf bytes%C_OFF%
+call :hash_matches "%SRC%lib\ryxo.jar" "%JAR_SHA%"
+if errorlevel 3 (echo   %C_WARN%checksum     could not be checked: certutil.exe did not run%C_OFF%) else (if errorlevel 1 (echo   %C_ERR%checksum     does not match the value this Setup was cut with%C_OFF%) else (echo   %C_DIM%checksum     matches the value this Setup was cut with%C_OFF%))
 if exist "%SRC%assets" for /f %%n in ('dir /s /b "%SRC%assets" ^| find /c /v ""') do echo   %C_DIM%assets       %%n files%C_OFF%
 echo.
 echo   %C_BOLD%This machine%C_OFF%

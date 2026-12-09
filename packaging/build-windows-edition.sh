@@ -122,6 +122,16 @@ if grep -n '__[A-Z][A-Z_]*__' "$work/Setup.cmd"; then
   exit 1
 fi
 echo "   Setup.cmd stamped for $EDNAME $APP_VERSION ($PKG_VERSION), jar sha256 $JAR_SHA"
+# A caller's environment must not change what the Setup does. The checksum is made by certutil.exe and the shortcut by
+# wscript.exe, both plain programs in System32; a cmdlet or a module would make the answer depend on PSModulePath, which
+# is how a clean run failed once. A shipped Setup that reaches for PowerShell is a failed cut.
+grep -v '^rem' "$work/Setup.cmd" > /tmp/ryxo-setup-norems.txt || true
+if grep -qiE 'powershell|get-filehash|get-childitem|new-object|invoke-' /tmp/ryxo-setup-norems.txt; then
+  echo "refusing to package: Setup.cmd calls PowerShell or a cmdlet, which a caller's environment can break" >&2
+  rm -f /tmp/ryxo-setup-norems.txt
+  exit 1
+fi
+rm -f /tmp/ryxo-setup-norems.txt
 
 for f in "$work/bin/ryxo.bat" "$work/bin/launch-hidden.vbs" "$work/Ryxo.cmd" "$work/README.txt" "$work/Setup.cmd"; do
   python3 - "$f" <<'PY'

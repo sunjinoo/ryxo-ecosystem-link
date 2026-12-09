@@ -18,6 +18,11 @@ extracted folder, with nothing written outside the user profile.
   `runtime\bin\javaw.exe`, `runtime\lib\modules` and `bin\launch-hidden.vbs` must all be there.
 - Checks that `lib\ryxo.jar` is the file this package was cut with, by comparing its SHA-256 with the value stamped
   into `Setup.cmd` when the zip was built. A folder that lost or damaged a file in transit is refused, not installed.
+  The comparison is made with `certutil -hashfile`, a plain program in `System32`, and the Start menu shortcut is made
+  by `wscript.exe`, Windows' own script host. Neither is a PowerShell cmdlet or a module, so a caller's environment
+  (`PSModulePath`, execution policy, a stripped `PATH`) cannot change the answer. An earlier version used
+  `Get-FileHash`, and on an image whose `PSModulePath` pointed elsewhere the cmdlet was simply absent: the hash came
+  back empty and a clean download was refused as damaged.
 - Copies the folder to `%LOCALAPPDATA%\Ryxo-staging`, re-checks the copied jar's checksum, then moves it into
   `%LOCALAPPDATA%\Ryxo`. An existing installation is moved aside and put back if the new one cannot be moved into
   place, so there is no half-installed state.
@@ -25,8 +30,19 @@ extracted folder, with nothing written outside the user profile.
 - Offers to start the app.
 
 It makes no network call of any kind. A search of the shipped `Setup.cmd` for a URL, `Invoke-WebRequest`,
-`Start-BitsTransfer`, `bitsadmin`, `certutil`, `curl` or `wget` finds nothing, and the packaged copy is the only thing
-that runs.
+`Start-BitsTransfer`, `bitsadmin`, `curl` or `wget` finds nothing, and the packaged copy is the only thing that runs.
+(`certutil` appears, but only as `certutil -hashfile`, which reads a local file and touches no network.) The build
+refuses to cut a package whose `Setup.cmd` mentions PowerShell or a cmdlet anywhere outside a comment, so this cannot
+creep back in.
+
+### Two failures, told apart
+
+The checksum step can fail in two ways that need different words, and it used to say the same thing for both:
+
+- **The file is not the one this Setup was cut with.** The hash was computed and it is different: the folder was
+  changed or damaged after download. The buyer extracts the zip again.
+- **The check could not be made at all.** `certutil.exe` is missing from `System32` or did not run. Nothing is wrong
+  with the downloaded file, and the message says so and names the path to look at.
 
 ## Where it installs
 
@@ -84,9 +100,9 @@ left unstamped or a required file is missing.
 
 | Edition | Asked for | This package | Short by |
 |---|---|---|---|
-| Lite | 250,000,000 bytes | 129,061,007 bytes | 120,938,993 bytes |
-| Max | 500,000,000 bytes | 147,598,052 bytes | 352,401,948 bytes |
-| Infinity | 800,000,000 bytes | 147,660,294 bytes | 652,339,706 bytes |
+| Lite | 250,000,000 bytes | 129,061,738 bytes | 120,938,262 bytes |
+| Max | 500,000,000 bytes | 147,598,657 bytes | 352,401,343 bytes |
+| Infinity | 800,000,000 bytes | 147,660,848 bytes | 652,339,152 bytes |
 
 Nothing is padded to close the gap. What is missing is content that does not exist in this repository:
 
