@@ -24,6 +24,10 @@ public final class Paragraph {
     /** The colour of ordinary paragraph text, set by {@link Theme} from the skin in use. */
     private static String text = "#e6e6f0";
 
+    /** The size the theme draws paragraph text at, and the room left at the edge so a line never has to wrap. */
+    private static final double SIZE = 13;
+    private static final double MARGIN = 8;
+
     private Paragraph() { }
 
     /** Called by {@link Theme} when the skin changes. */
@@ -46,6 +50,10 @@ public final class Paragraph {
     public static Region of(String text, String styleClass, double width) {
         String t = text == null ? "" : text.replace("\\n", "\n");
         boolean rtl = I18n.isRtl();
+        // Arabic is broken into lines here rather than left to JavaFX: this build's toolkit repeats the tail of a
+        // wrapped Arabic line and draws it past the column edge. A line that already fits is never wrapped, so the
+        // defect cannot appear. Latin text keeps the toolkit's own wrapping, which is correct.
+        if (rtl && width > 0 && !t.contains("\n")) return wrapped(t, styleClass, width);
         if (t.contains("\n")) {
             // An authored break is a deliberate one (a list, a signature): each line keeps its own break.
             VBox box = new VBox(3);
@@ -53,6 +61,30 @@ public final class Paragraph {
             return box;
         }
         return flow(t, styleClass, width, rtl);
+    }
+
+    /** One line at a time, measured with the same font the theme draws with. */
+    private static Region wrapped(String text, String styleClass, double width) {
+        javafx.scene.text.Font font = javafx.scene.text.Font.font(Theme.uiFont(), SIZE);
+        double limit = width - MARGIN;
+        java.util.List<String> lines = new java.util.ArrayList<String>();
+        StringBuilder line = new StringBuilder();
+        for (String word : text.trim().split(" ")) {
+            String trial = line.length() == 0 ? word : line + " " + word;
+            javafx.scene.text.Text probe = new javafx.scene.text.Text(trial);
+            probe.setFont(font);
+            if (line.length() > 0 && probe.getLayoutBounds().getWidth() > limit) {
+                lines.add(line.toString());
+                line = new StringBuilder(word);
+            } else {
+                line = new StringBuilder(trial);
+            }
+        }
+        if (line.length() > 0) lines.add(line.toString());
+        if (lines.size() <= 1) return flow(text.trim(), styleClass, width, true);
+        VBox box = new VBox(3);
+        for (String l : lines) box.getChildren().add(flow(l, styleClass, width, true));
+        return box;
     }
 
     private static TextFlow flow(String text, String styleClass, double width, boolean rtl) {

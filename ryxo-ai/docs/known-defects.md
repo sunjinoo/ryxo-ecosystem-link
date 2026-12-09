@@ -43,3 +43,12 @@ enough to wrap draws its last line twice and the panel's preferred width grows p
 for a panel asked for 320, JavaFX 17.0.13 on JDK 21.0.13.1). Strings written as several short authored lines render
 correctly, so the internet switch's Arabic note is written that way. The existing connection note still duplicates its
 tail in this panel; that is the defect, not a regression from the switch.
+
+## D-001: FIXED (2026-12-09)
+
+The repeat is gone. Arabic paragraphs are no longer handed to the toolkit to wrap: `Paragraph` measures each word
+with the theme's own font at 13 px and breaks the line itself, leaving 8 px at the edge, then draws each line as its
+own single-line flow, which the toolkit never has to wrap. Measured after the fix: the Arabic settings panel lays out
+at the 420 px it was asked for (it used to widen to 586) and no paragraph repeats its tail - the connection note, the
+linking note and the footer licence sentence all render once. Latin text still uses the toolkit's own wrapping, which
+was never wrong. The history below is kept because the width and version are worth knowing if it returns.
