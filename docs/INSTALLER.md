@@ -211,7 +211,10 @@ code 1 with `The system cannot find the path specified.` twice, which was cmd fa
 failing. So the uninstall branch first copies itself to `%TEMP%\ryxo-uninstall-launcher.cmd`, checks the copy is there,
 and re-executes from it with `/launched`; that copy does the work and returns its code. `%TEMP%` always exists and this
 uninstall never removes it, so there is nothing to race. `/launched` marks the copy so it does the work instead of
-re-executing itself, and a second re-execution is caught by a counter and fails loudly with both paths printed.
+re-executing itself, and a second re-execution is caught by a counter and fails loudly with both paths printed. That
+counter is given a value before it is tested: the `.18` cut tested it with `if defined REEXEC_GEN if %REEXEC_GEN% GEQ 1`
+before anything had set it, which stopped the batch file with `1 was unexpected at this time.` and made the removal
+impossible on every entry point.
 
 **Leaving the folder, and the two things that keep it from going.** Windows will not delete a directory that is a
 process's current directory, and the uninstall starts in the folder it is removing: the installed `Setup.cmd` lives in
@@ -248,9 +251,10 @@ launchers, and then bundles every asset a page reads, in the layout the app read
 
 It then stamps `Setup.cmd` with the edition name, the version, this cut's own package name and the SHA-256 of the jar it
 just built, converts the launchers and the Setup to Windows line endings, and refuses to package if a placeholder is
-left unstamped, a required file is missing, the Setup mentions PowerShell or a cmdlet, or one of four checks in
+left unstamped, a required file is missing, the Setup mentions PowerShell or a cmdlet, or one of five checks in
 `packaging/setup-lint.py` fails: a variable used but never set, a count taken from a directory listing, a value read in
-the same block that sets it, or a `goto`/`call` naming a label that does not exist.
+the same block that sets it, a `goto`/`call` naming a label that does not exist, or a value read on the line that tests
+whether it exists.
 
 The first of those exists because of a real defect: the `.7` Setup printed its destination correctly and then handed an
 empty one to the copy, because the line above read `%STAGE_DIR%` and the copy line read `%STAGE%`, which nothing sets.
@@ -264,19 +268,29 @@ jumped into the uninstaller's copy-failure block and exited 6, and the uninstall
 batch label specified`. A label that does not exist costs nothing to find at cut time and costs a Windows round to find
 on a machine. The packaged `.12` Setup is refused by the check twice, once for each `goto`.
 
+The fifth check exists because the `.18` package could not uninstall at all. Its uninstall read
+`if defined REEXEC_GEN if %REEXEC_GEN% GEQ 1 goto ...` on line 749, and `REEXEC_GEN` is only set further down, after the
+copy is made. cmd replaces `%VAR%` in a line before it runs any of that line, so the guard never got the chance to skip
+anything: the test became `if defined REEXEC_GEN if  GEQ 1`, and cmd stopped the batch file right there. Every entry
+point into the uninstall died at once with exit 255, empty stdout and one stderr line, `1 was unexpected at this time.`,
+which is what the Windows run measured. The fix is the smallest one: `if not defined REEXEC_GEN set "REEXEC_GEN=0"` on
+the line above the test. The check refuses the shape unless an earlier line gives the variable a value, which is why the
+same shape at line 807 is left alone - `UNINST_GEN` is defaulted nine lines above it, so it is safe there. The packaged
+`.18` Setup is refused by the check at line 749, and all three `.19` Setups pass it.
+
 The first three checks were written inside the PowerShell branch of this build until the `.10` cut, which means they
 only ran when PowerShell had already been found. That is how the `.7` Setup used `%STAGE%` and was packaged anyway. All
-four now run on every cut, before the zip is made.
+five now run on every cut, before the zip is made.
 
 ## Sizes, against what was asked for
 
 | Edition | Asked for | This package | Short by |
 |---|---|---|---|
-| Lite | 250,000,000 bytes | 129,070,180 bytes | 120,929,820 bytes |
-| Max | 500,000,000 bytes | 147,607,171 bytes | 352,392,829 bytes |
-| Infinity | 800,000,000 bytes | 147,669,462 bytes | 652,330,538 bytes |
+| Lite | 250,000,000 bytes | 129,070,321 bytes | 120,929,679 bytes |
+| Max | 500,000,000 bytes | 147,607,437 bytes | 352,392,563 bytes |
+| Infinity | 800,000,000 bytes | 147,669,723 bytes | 652,330,277 bytes |
 
-Sizes are of the published `.18` zips, measured on copies downloaded back from the release. Each package holds:
+Sizes are of the published `.19` zips, measured on copies downloaded back from the release. Each package holds:
 
 | Edition | Files | Folders |
 |---|---|---|
