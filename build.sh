@@ -11,6 +11,12 @@ rm -rf build/classes && mkdir -p build/classes
 find app/src/main/java -name '*.java' > build/sources.txt
 "$JH/bin/javac" --release 17 -encoding UTF-8 -cp "$CP" -d build/classes @build/sources.txt
 cp -r app/resources/* build/classes/
+# The linking code ships inside the package for the editions that carry it, so a fresh install links with nothing
+# provisioned and no system property set. The property and the file in the data folder stay as overrides.
+if [ -n "${ECOSYSTEM_CODE_FILE:-}" ]; then
+  cp "$ECOSYSTEM_CODE_FILE" build/classes/ecosystem-code.txt
+  echo "baked the linking code from $ECOSYSTEM_CODE_FILE"
+fi
 if [ -n "${EXCLUDE:-}" ]; then
   # An edition leaves pages out of the package itself: the class files are removed before the jar is made.
   for pat in $EXCLUDE; do

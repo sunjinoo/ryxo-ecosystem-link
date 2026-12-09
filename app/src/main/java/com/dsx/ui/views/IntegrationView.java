@@ -42,6 +42,9 @@ public final class IntegrationView implements View {
     private final Label detail = new Label();
     private final VBox log = new VBox(4);
     private final Button connect = new Button(T.t("Connect to RYXO AI"));
+    /** True once the AI granted a session in this visit; the machine actions stay disabled until then. */
+    private volatile boolean sessionUp = false;
+    private final java.util.List<Button> actionButtons = new java.util.ArrayList<>();
     private final Label peers = new Label();
     private boolean built;
 
@@ -129,10 +132,12 @@ public final class IntegrationView implements View {
                 AiLink.Answer a = AiLink.pair(edition, record == null ? null : record.toSend(), "control", nonce());
                 head = "off".equals(a.state) ? T.t("Not connected")
                         : ("full".equals(a.state) ? T.t("Full integration") : T.t("Connected for this session"));
+                sessionUp = !"off".equals(a.state);
                 text = describe(a);
                 if (record != null && !record.verified) text = text + "  " + T.t("Build record not sent") + ": " + record.problem;
             } catch (Exception e) {
                 head = T.t("Not connected");
+                sessionUp = false;
                 text = T.t("The AI app did not answer") + ": " + (e.getMessage() == null ? e.toString() : e.getMessage());
             }
             final String finalHead = head;
@@ -149,6 +154,7 @@ public final class IntegrationView implements View {
                 }
                 log.getChildren().add(0, row);
                 connect.setDisable(false);
+                for (Button b : actionButtons) b.setDisable(!sessionUp);
             });
         }, "ryxo-integration-ask").start();
     }
@@ -163,6 +169,12 @@ public final class IntegrationView implements View {
         note.setWrapText(true);
         note.getStyleClass().add("metric-note");
         rows.getChildren().add(note);
+        if (!ids.isEmpty() && !sessionUp) {
+            Label first = new Label(T.t("Connect first: these stay disabled until RYXO AI grants a session, because an action with no session has nothing to allow it."));
+            first.setWrapText(true);
+            first.getStyleClass().add("metric-note");
+            rows.getChildren().add(first);
+        }
         if (ids.isEmpty()) {
             Label none = new Label(T.t("No machine action is published on this system: there is no desktop entry to launch and no player interface this build can drive."));
             none.setWrapText(true);
@@ -171,7 +183,9 @@ public final class IntegrationView implements View {
         for (String id : ids) {
             Button b = new Button(T.t(AiAction.label(id)));
             b.getStyleClass().add("ghost-button");
+            b.setDisable(!sessionUp);
             b.setOnAction(e -> runAction(id, b));
+            actionButtons.add(b);
             rows.getChildren().add(b);
         }
         c.setBody(rows);
@@ -292,7 +306,9 @@ public final class IntegrationView implements View {
             peers.setText(T.t("Linked") + ": " + String.join(" + ", p.apps)
                     + "  (" + T.t("pair") + " " + p.id.substring(0, 8) + ")");
         } else if (EcosystemLink.code() == null) {
-            peers.setText(T.t("This edition does not carry the linking code, so it cannot link with the other apps."));
+            // The page itself is only in builds that carry the linking code class, so this says what is true of the
+            // installation rather than of the edition: the code has not been provisioned here yet.
+            peers.setText(T.t("No linking code is set up on this installation yet, so it cannot link with the other apps."));
         } else {
             peers.setText(T.t("No linked app yet.") + ("no peer".equals(p.problem) || p.problem.isEmpty() ? "" : "  " + p.problem));
         }
