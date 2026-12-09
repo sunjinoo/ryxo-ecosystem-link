@@ -5,6 +5,16 @@ script it and a measurement can read the registry with nothing of ours running. 
 ones. The rest of the flags in the launcher (`--snapshot=`, `--view=`, `--sweep-*`, `--exit-after-snapshot`) are capture
 and test hooks, not a supported surface.
 
+## How a command reaches the app
+
+The package is started through `Ryxo.cmd` (the Start menu shortcut points at it), which hands every argument on to the
+app, so `Ryxo.cmd --apply-theme=07` is the whole invocation. `Ryxo.cmd` starts the app and returns, so a script that
+reads the registry afterwards should let a second or two pass, or wait for the process it started.
+
+Without the launcher, from the install folder:
+
+    runtime\bin\java.exe -Dfile.encoding=UTF-8 -cp "lib\*" com.dsx.ui.Main --apply-theme=07
+
 ## `--apply-theme=<key>`
 
 Puts a desktop theme's own background on the real desktop and leaves it there.
