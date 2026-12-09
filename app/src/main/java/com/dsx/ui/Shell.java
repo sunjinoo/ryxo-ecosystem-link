@@ -60,7 +60,7 @@ public final class Shell extends BorderPane {
         registerOptional("com.dsx.ui.views.StudioView");
         registerOptional("com.dsx.ui.views.IconStudioView");
         register(new DesktopView(ctx, this));
-        register(new WidgetStudioView(ctx, this));
+        registerOptional("com.dsx.ui.views.WidgetStudioView");
         registerOptional("com.dsx.ui.views.IntegrationView");
         register(new MonitorsView(ctx, this));
         registerOptional("com.dsx.ui.views.GamingView");
@@ -120,6 +120,7 @@ public final class Shell extends BorderPane {
             "assistant", "voice-assistant",
             "modforge", "mod-forge",
             "integration", "desktop-bridge",
+            "widgetstudio", "widget-studio",
             "studio", "widget-studio");
 
     /** Registers a page this build may not carry; a missing class is not an error, it is the edition. */

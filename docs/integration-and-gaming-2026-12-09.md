@@ -49,3 +49,30 @@ pin.
 The AI app is not running on this machine, so the two halves have not been run against each other here. The desktop
 half is proved against a stand-in that answers with the contract's own payloads; the AI half is the AI side's 226
 tests.
+
+## Editions, built and opened
+
+Each edition is the master build with classes removed and a capability list to match. Built with
+`packaging/build-edition.sh`'s own exclusion lists, then opened once from a fresh data folder.
+
+| Edition | Classes removed | Rail, as opened | Capture |
+| --- | --- | --- | --- |
+| Lite | StudioView, WidgetStudioView, IconStudioView, ModForgeView, GamingView, IntegrationView | Dashboard, Theme Engine, Skins, Desktop, Screens, Automation, Clipboard, Start X, Launcher, Profiles, Plugins, Recovery, Components, System Info, Settings, About | `/downloads/edition3-lite.png` |
+| Max | StudioView, WidgetStudioView, IconStudioView, ModForgeView | Lite's rail plus Gaming Center and Integration Manager | `/downloads/edition4-max.png` |
+| Infinity | none | Max's rail plus Visual Studio, Icon Studio, Widget Studio, Mod Forge | `/downloads/edition4-infinity.png` |
+
+Two defects were behind this and both are fixed:
+
+1. `Shell` built the widget studio with `new WidgetStudioView(...)`, a hard reference, so removing its class for Lite
+   and Max crashed the application at start ("Exception in Application start method"). It is now registered the
+   optional way, like the other edition pages.
+2. The widget studio had no capability, so Lite listed a page its own edition description says it does not carry.
+   It is now gated by `widget-studio`, the same capability Visual Studio uses, and its class is excluded from Lite
+   and Max.
+
+Also noticed and fixed while opening Lite: a saved start page that the edition does not carry already falls back to
+the dashboard with a notice saying which page is missing, rather than a blank window.
+
+The nine pairs (three desktop editions against three AI editions) are the AI side's matrix to run; the desktop can
+only open its own three editions, which it now does. Nothing here pairs with the AI app on this machine because the
+AI app is not running on it.
