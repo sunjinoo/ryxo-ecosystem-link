@@ -1238,6 +1238,19 @@ public final class TestMain {
                         + "\"confirm\":true}").contains("allowed")
                         && session.handle("{\"kind\":\"control\",\"action\":\"open-app\",\"target\":\"terminal\"}")
                                 .contains("needs-confirmation"), "");
+        // A spoken command skips the question, never the list.
+        check("a spoken action is allowed with no confirmation step",
+                session.handle("{\"kind\":\"control\",\"source\":\"spoken\",\"action\":\"media-play\","
+                        + "\"target\":\"spotify\"}").contains("allowed"), "");
+        check("a spoken id this build does not publish is still refused",
+                session.handle("{\"kind\":\"control\",\"source\":\"spoken\",\"action\":\"format-disk\","
+                        + "\"target\":\"/dev/sda\"}").contains("unknown-action"), "");
+        check("a spoken action with no published target is still refused",
+                session.handle("{\"kind\":\"control\",\"source\":\"spoken\",\"action\":\"open-app\"}")
+                        .contains("target-not-published"), "");
+        check("a typed action still needs its own yes",
+                session.handle("{\"kind\":\"control\",\"source\":\"typed\",\"action\":\"media-pause\","
+                        + "\"target\":\"spotify\"}").contains("needs-confirmation"), "");
         check("a spent permission is not reusable for the same action",
                 session.handle("{\"kind\":\"control\",\"action\":\"open-url\",\"target\":\"https://a.example\","
                         + "\"confirm\":true}").contains("allowed")

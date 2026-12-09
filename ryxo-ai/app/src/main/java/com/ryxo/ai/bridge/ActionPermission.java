@@ -33,6 +33,10 @@ public final class ActionPermission {
     public static final String NEEDS_CONFIRMATION = "needs-confirmation";
     public static final String ALLOWED = "allowed";
 
+    /** How the action arrived. Typed commands ask the person first; a spoken command does not stop to ask. */
+    public static final String TYPED = "typed";
+    public static final String SPOKEN = "spoken";
+
     private final Set<String> granted = new LinkedHashSet<String>();
 
     public static boolean published(String action) {
@@ -46,17 +50,33 @@ public final class ActionPermission {
     }
 
     /**
-     * The decision for one control line. {@code confirmedByPerson} is the person's yes arriving with this action, which
-     * is the only way an action is ever allowed.
+     * The decision for one control line.
+     *
+     * <p>{@code source} is how the command arrived, and it decides one thing only: whether the person is asked first. A
+     * typed command needs their yes for this action, this target and these arguments; a spoken command is allowed
+     * without that step. The source never widens what may run: an id this build does not publish and a target that is
+     * not there are refused whichever way the command came in. Voice is a shortcut past the question, never past the
+     * list.
      */
-    public String decide(String action, String target, String args, boolean confirmedByPerson) {
+    public String decide(String action, String target, String args, boolean confirmedByPerson, String source) {
         String id = action == null ? "" : action.trim().toLowerCase(Locale.ROOT);
         if (!published(id)) return UNKNOWN_ACTION;
         if (isBlank(target)) return TARGET_NOT_PUBLISHED;
+        if (SPOKEN.equals(source)) return ALLOWED;
         if (confirmedByPerson) grant(id, target, args);
         String key = key(id, target, args);
         if (!granted.remove(key)) return NEEDS_CONFIRMATION;
         return ALLOWED;
+    }
+
+    /** A typed command: the person's yes arriving with it is the only way it is allowed. */
+    public String decide(String action, String target, String args, boolean confirmedByPerson) {
+        return decide(action, target, args, confirmedByPerson, TYPED);
+    }
+
+    /** The source a control line names, as one of the two, with anything unrecognised treated as typed. */
+    public static String source(String raw) {
+        return raw != null && SPOKEN.equals(raw.trim().toLowerCase(Locale.ROOT)) ? SPOKEN : TYPED;
     }
 
     /** How many permissions are waiting, for a test to show that one action spends one permission. */

@@ -187,15 +187,16 @@ public final class IntegrationBridge implements AutoCloseable {
                 String action = Json.str(o.get("action"), "");
                 String target = Json.str(o.get("target"), "");
                 String args = Json.str(o.get("args"), "");
+                String source = ActionPermission.source(Json.str(o.get("source"), ""));
                 if (!control) {
                     audit("integration session id=" + id + " action=" + show(action) + " target=" + show(target)
-                            + " confirmed=" + yesNo(confirmed) + " result=no-control");
+                            + " source=" + source + " confirmed=" + yesNo(confirmed) + " result=no-control");
                     return protocol(false, "no-control");
                 }
                 // Every action is decided on its own, whatever the session was granted when it paired.
-                String verdict = permissions.decide(action, target, args, confirmed);
+                String verdict = permissions.decide(action, target, args, confirmed, source);
                 audit("integration session id=" + id + " action=" + show(action) + " target=" + show(target)
-                        + " confirmed=" + yesNo(confirmed) + " result=" + verdict);
+                        + " source=" + source + " confirmed=" + yesNo(confirmed) + " result=" + verdict);
                 return protocol(ActionPermission.ALLOWED.equals(verdict), verdict);
             }
             if ("voice".equals(kind) && !voice) {
