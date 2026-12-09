@@ -8,18 +8,27 @@ import java.awt.event.ActionListener;
 import java.awt.geom.Path2D;
 import java.awt.image.BufferedImage;
 import java.io.File;
+import java.io.InputStream;
 
 /**
  * Real system tray presence through AWT's SystemTray, which is the only tray API the JDK exposes and which is
  * backed by the native notification area on Windows and the StatusNotifier/AppIndicator host on Linux.
  *
- * The tray icon is drawn here, not loaded from a file, so it stays crisp at the 16-32 px the shell asks for.
+ * The icon is the product's own: /branding/ryxo-32.png out of the jar, the same asset the window and the shortcuts
+ * use, scaled by the shell. The drawn prism is only a fallback for a copy of the build whose branding folder is
+ * missing, so the tray never shows an invented mark when the real one is there.
+ *
+ * One icon, registered once: install() returns the existing icon rather than adding a second, and the success line
+ * names the pid and the asset, so a log can never again be read as "registered twice".
+ *
  * When the desktop has no tray host, available() is false and the caller must say so instead of pretending.
  */
 public final class TrayService {
     private SystemTray tray;
     private TrayIcon icon;
     private String status = "not installed";
+    private String tooltipText = "";
+    private String iconSource = "";
 
     public boolean available() {
         try {
@@ -30,6 +39,12 @@ public final class TrayService {
     }
 
     public String status() { return status; }
+
+    /** The tooltip the icon was actually given, so it can be checked instead of assumed. */
+    public String tooltip() { return tooltipText; }
+
+    /** Where the icon image came from: the branding asset, or the drawn fallback. */
+    public String iconSource() { return iconSource; }
 
     /** Installs the tray icon. Returns false when the platform has no tray host, with status() saying why. */
     public synchronized boolean install(String tooltip, Runnable onOpen, Runnable onQuit) {
@@ -43,13 +58,19 @@ public final class TrayService {
             tray = SystemTray.getSystemTray();
             Dimension d = tray.getTrayIconSize();
             int size = Math.max(16, Math.min(64, Math.max(d.width, d.height)));
-            icon = new TrayIcon(iconImage(size), tooltip, buildMenu(onOpen, onQuit));
+            Image image = brandImage(size);
+            tooltipText = tooltip;
+            icon = new TrayIcon(image, tooltip, buildMenu(onOpen, onQuit));
             icon.setImageAutoSize(true);
+            icon.setToolTip(tooltip);
             ActionListener open = e -> onOpen.run();
             icon.addActionListener(open);
             tray.add(icon);
-            status = "active, " + size + " px icon";
-            Log.info("tray icon installed (" + status + ")");
+            status = "active, " + size + " px icon, " + iconSource;
+            // One line, and it names the process and the asset: two of these in a log now means two processes, and the
+            // line no longer claims that a visible icon exists, only that this process registered one.
+            Log.info("tray icon registered: pid " + ProcessHandle.current().pid() + ", " + size + " px from "
+                    + iconSource + ", tooltip \"" + tooltip + "\"");
             return true;
         } catch (Throwable t) {
             icon = null;
@@ -79,6 +100,30 @@ public final class TrayService {
         icon = null;
         tray = null;
         status = "removed";
+        tooltipText = "";
+    }
+
+    /**
+     * The product's own icon at (or above) the size the shell asks for, so the notification area shows the same mark
+     * as the window, the shortcut and the installer. Falls back to the drawn prism only when the asset is absent.
+     */
+    private Image brandImage(int size) {
+        int pick = size <= 16 ? 16 : size <= 24 ? 24 : size <= 32 ? 32 : size <= 48 ? 48 : 64;
+        String path = "/branding/ryxo-" + pick + ".png";
+        try (InputStream in = TrayService.class.getResourceAsStream(path)) {
+            if (in != null) {
+                BufferedImage b = ImageIO.read(in);
+                if (b != null) {
+                    iconSource = "branding/ryxo-" + pick + ".png";
+                    return b;
+                }
+            }
+        } catch (Throwable t) {
+            Log.warn("tray: the branding icon could not be read (" + t.getClass().getSimpleName() + "), using the drawn mark");
+        }
+        iconSource = "drawn mark (branding asset missing)";
+        Log.warn("tray: " + path + " is not in this copy of the build, using the drawn mark");
+        return iconImage(size);
     }
 
     /** The prism mark from the icon set, drawn at the requested size with a transparent background. */

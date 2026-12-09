@@ -385,14 +385,34 @@ public final class DsxApp extends Application {
         }
 
         Log.info("window shown, theme=" + t.id);
+        // Hiding the last window must not end the JavaFX runtime. Without this, stage.hide() below shut the toolkit
+        // down and the process with it, so "closing keeps Ryxo running" was a promise the next line broke. Every path
+        // that really ends the app now calls Platform.exit() itself, which is why turning the default off is safe.
+        javafx.application.Platform.setImplicitExit(false);
         stage.setOnCloseRequest(e -> {
-            if (!exitAfterSnapshot && trayActive() && ctx.settings.getBool("ui.closeToTray", true)) {
+            boolean keepRunning = !exitAfterSnapshot
+                    && ctx.settings.getBool("ui.closeToTray", true)
+                    && trayActive();
+            if (keepRunning) {
                 e.consume();
                 stage.hide();
-                Log.info("window closed to tray");
-                ctx.notifications.info("Still running", "Ryxo is in the notification area. Open it from the tray icon, or quit from its menu.");
+                if (!stage.isShowing()) {
+                    Log.info("window hidden to the notification area; still running as pid "
+                            + ProcessHandle.current().pid() + " (" + tray.status() + ")");
+                    ctx.notifications.info("Still running", "Ryxo is in the notification area. Open it from the tray icon, or quit from its menu.");
+                } else {
+                    // A window that will not hide would leave a close that appears to do nothing: end the app instead.
+                    Log.warn("the window could not be hidden, so the close ends the app");
+                    shutdown();
+                    javafx.application.Platform.exit();
+                }
             } else {
+                Log.info("closing the window ends the app: "
+                        + (!ctx.settings.getBool("ui.closeToTray", true) ? "close to tray is off in settings"
+                        : !trayActive() ? "no notification area: " + tray.status() : "capture session"));
                 shutdown();
+                // explicit, because the implicit exit that used to do this is switched off above
+                javafx.application.Platform.exit();
             }
         });
         maybeSnapshot(scene);

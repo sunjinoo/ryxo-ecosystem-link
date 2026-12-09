@@ -159,7 +159,9 @@ public final class SettingsView implements View {
 
         com.dsx.core.TrayService probe = new com.dsx.core.TrayService();
         boolean trayHere = probe.available();
-        CheckBox closeToTray = new CheckBox(T.t("Closing the window keeps Ryxo running in the notification area"));
+        CheckBox closeToTray = new CheckBox(trayHere
+                ? T.t("Closing the window keeps Ryxo running in the notification area")
+                : T.t("Closing the window ends Ryxo: this desktop has no notification area"));
         // a tick means "this is on"; where the mechanism does not exist it must not be ticked
         closeToTray.setSelected(trayHere && ctx.settings.getBool("ui.closeToTray", true));
         Label trayStatus = new Label();
