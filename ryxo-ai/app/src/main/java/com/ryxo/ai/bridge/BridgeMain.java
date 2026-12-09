@@ -53,9 +53,20 @@ public final class BridgeMain {
         Path audit = data.resolve("audit");
         java.nio.file.Files.createDirectories(audit);
         IntegrationBridge bridge = IntegrationBridge.start(audit, edition, true, true, true, pins);
-        // No window here, so no chat service and no voice: the ask and speak kinds answer with their error kind and a
-        // reason, which is what this entry is for - proving the protocol shape against the real bridge.
-        bridge.setAssistant(new BridgeAssistant(null, null));
+        // No window here, so no chat service: a question answers with answer_error and its reason. The voice is asked
+        // for by name, the way the window asks for it, so an edition without it still starts and says why.
+        com.ryxo.ai.core.Speech speech = null;
+        try {
+            Object made = com.ryxo.ai.core.Ports.create("com.ryxo.ai.voice.VoiceService",
+                    com.ryxo.ai.core.Settings.load(data.resolve("settings.json")),
+                    data.resolve("runtimes"), data.resolve("models"));
+            if (made instanceof com.ryxo.ai.core.Speech sp) speech = sp;
+        } catch (Throwable noVoice) {
+            System.out.println("voice: " + noVoice.getMessage());
+        }
+        bridge.setAssistant(new BridgeAssistant(null, speech));
+        System.out.println("voice=" + (speech != null && speech.canSpeak() ? "ready"
+                : speech == null ? "none" : "none (" + speech.speechReason() + ")"));
         System.out.println("bridge listening on 127.0.0.1:" + bridge.port());
         System.out.println("edition=" + edition + " pins=" + pins.size() + " audit=" + audit.resolve("integration.log"));
         if (seconds > 0) {
