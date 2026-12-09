@@ -29,7 +29,8 @@ nothing can sit waiting on a terminal that will never answer. It does not mean s
 
 Exit codes: 0 done, 1 bad usage or the wrong edition, 2 the folder is not a complete package, 3 the jar is not the file
 this Setup was cut with, 4 the checksum tool did not run, 5 the copy failed, 6 the files could not be moved into place,
-8 some files could not be removed. A failure prints the step it failed at, by number.
+8 some files could not be removed. Code 6 also covers an uninstaller that could not make its working copy. A failure
+prints the step it failed at, by number.
 
 An uninstall that finds nothing to remove exits 0. Nothing left is the end state that was asked for, so it is not a
 failure, and Add or remove programs must not report one. Exit code 7 used to mean that case; it is no longer used.
@@ -150,16 +151,28 @@ nothing beyond the confirmation Windows has already shown, then:
 3. Deletes the Start-with-Windows entry, the Start menu shortcut, the desktop shortcut if one was ever made, the Add
    or remove entry and the install folder. Settings in `%APPDATA%\Ryxo` are kept.
 
-A batch file cannot delete the folder it is being read from, and Add or remove programs runs the copy that lives inside
-the install folder. When that is the case the entry hands the work to a copy in `%TEMP%` and exits, so the folder is
-free by the time it is removed.
+A batch file cannot delete the folder it is being read from: cmd wants the next line, the folder is gone, and the run
+dies with `The batch file cannot be found` after doing all of the work. So `/uninstall` always hands off to a working
+copy first, unconditionally and before anything is removed:
 
-The handoff is a `call` and an `exit /b` on one line, and that is deliberate. A batch file is read from disk a line at
-a time, so a version that started the copy in the background and then had two more lines to read failed on the machine
-where the removal worked: the copy deleted the folder first, the original could not read its next line, and the process
-exited 1 with `The system cannot find the path specified` while everything had in fact been removed. On one line there
-is nothing left to read after the folder is gone, and the exit code is the copy's own, passed on rather than invented.
-A removal that reaches the end state exits 0.
+1. It copies itself to `%APPDATA%\Ryxo\ryxo-uninstall-<n>.cmd`, the folder the removal never touches because it holds
+   the buyer's settings. The copy is printed, and if it cannot be made the run stops with a named failure and code 6
+   rather than carrying on in place.
+2. It starts that copy with `start /wait` and exits on the same line, so nothing here is read again once the folder is
+   gone, and the code this process returns is the copy's own. That code is corrected once against the end state: if the
+   install folder is gone, the run returns 0 whatever the copy said on the way out. A non-zero code survives only when
+   something is still on disk, which is the one case worth reporting to Add or remove programs.
+3. The copy removes itself when it finishes, with `(goto) 2>nul & del`. A copy that survives that - a locked file, an
+   antivirus holding it - is swept up by the next run, which clears `ryxo-uninstall-*.cmd` before it makes its own.
+
+The copy went in `%TEMP%` before. `%TEMP%` can be missing, redirected, or cleaned while a run is in progress, and two
+rounds were spent on handoffs that never had a file to call. `%APPDATA%\Ryxo` is the one folder this removal is built
+to leave alone.
+
+**A leftover folder is something to remove, not "nothing is installed".** Step 1 checks the install folder as well as
+the registry. When the folder is there without `Ryxo.cmd` in it - an earlier removal that failed, an entry deleted by
+hand, an install interrupted before it registered - the run says so, skips the process stop and the wallpaper handback
+(they need the app's own files), removes the entries and the folder, and exits 0.
 
 ## How the package is built
 
@@ -193,11 +206,11 @@ run on every cut, before the zip is made.
 
 | Edition | Asked for | This package | Short by |
 |---|---|---|---|
-| Lite | 250,000,000 bytes | 129,065,289 bytes | 120,934,711 bytes |
-| Max | 500,000,000 bytes | 147,602,310 bytes | 352,397,690 bytes |
-| Infinity | 800,000,000 bytes | 147,664,573 bytes | 652,335,427 bytes |
+| Lite | 250,000,000 bytes | 129,066,379 bytes | 120,933,621 bytes |
+| Max | 500,000,000 bytes | 147,603,247 bytes | 352,396,753 bytes |
+| Infinity | 800,000,000 bytes | 147,665,610 bytes | 652,334,390 bytes |
 
-Sizes are of the published `.11` zips, measured on copies downloaded back from the release. Each package holds:
+Sizes are of the published `.12` zips, measured on copies downloaded back from the release. Each package holds:
 
 | Edition | Files | Folders |
 |---|---|---|
@@ -229,5 +242,6 @@ What has been checked from this machine: the packaged `Setup.cmd` is stamped, ha
 or network command, uses one `xcopy` and no `robocopy`, contains no counting construct, sets every variable it reads,
 and reads nothing inside a block that the block sets; the packaged `bin\launch-hidden.vbs` tests the folder it sits in
 and never the current one; the tree it installs is complete and its jar matches the checksum stamped in its own Setup;
-and each downloaded `.11` copy matches the release's `SHA256SUMS.txt`. The install with the
+and each downloaded `.12` copy matches the release's `SHA256SUMS.txt`, carries no `%TEMP%` handoff, and carries the
+working copy in `%APPDATA%`, the leftover path and the self-delete. The install with the
 network disconnected, the Add or remove entry, and the log file itself are the runner's measurement.
