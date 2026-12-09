@@ -4,7 +4,10 @@
 # captured screen. A click that does nothing is reported as a click that did nothing.
 param(
   [Parameter(Mandatory = $true)][string]$Edition,
-  [Parameter(Mandatory = $true)][string]$OutDir
+  [Parameter(Mandatory = $true)][string]$OutDir,
+  # Measure the state a user has out of the box: the layer at its default level and not one setting touched. Without
+  # this switch the script raises the two surfaces with the app's own setting so the click proofs can run at all.
+  [switch]$DefaultLevel
 )
 $ErrorActionPreference = 'Continue'
 $env:JAVA_TOOL_OPTIONS = '-Dprism.order=sw -Ddsx.debug.mouse=true'
@@ -197,7 +200,10 @@ foreach ($pt in $probePoints) { "window under $($pt[0]),$($pt[1]): $([DX]::Under
 $reachable = @($probePoints | Where-Object { [DX]::Under($_[0], $_[1]) -like '*RYXO Desktop Widgets*' -or [DX]::Under($_[0], $_[1]) -like '*RYXO Desktop Dock*' }).Count
 $mode = 'at the desktop level the app starts in, with no setting touched' 
 Add-Check 'a real click can reach the dock and widget surfaces where they are' $(if ($reachable -gt 0) { 'PASS' } else { 'FAIL' }) "of $($probePoints.Count) probe points, $reachable had a RYXO surface under the cursor. The window under the cursor is the one a real click goes to."
-if ($reachable -eq 0) {
+if ($reachable -eq 0 -and $DefaultLevel) {
+  Add-Check 'a real click can reach the dock and widget surfaces at the default level' 'FAIL' "of $($probePoints.Count) probe points, none had a RYXO surface under the cursor, and this run does not change a single setting, so nothing below can reach a widget or the dock. That is the measurement the run was asked for."
+}
+if ($reachable -eq 0 -and -not $DefaultLevel) {
   # The product's own setting raises each surface above ordinary windows; without it the desktop's icon view is on
   # top of them and no click can land. Record that, then measure the clicks in the state where they can land.
   "raising the two surfaces with the product's own settings (desktop.dock.aboveWindows, desktop.widgets.aboveWindows)"
@@ -308,7 +314,7 @@ $fgBefore = [DX]::Hex([DX]::GetForegroundWindow())
 Add-Check 'the widget surface leaves the dock band to the dock' $(if ($underDock -like '*RYXO Desktop Widgets*') { 'FAIL' } else { 'PASS' }) "with both surfaces where the app put them, the window under the cursor in the dock band is: $underDock. A click in that band goes to that window."
 $dockHit = Invoke-DockSweep
 $dockWhere = "$mode, with both surfaces where the app put them"
-if (-not $dockHit -and $widgetsWinNow -ne [IntPtr]::Zero) {
+if (-not $dockHit -and $widgetsWinNow -ne [IntPtr]::Zero -and -not $DefaultLevel) {
   # The dock itself, with the surface that covers it out of the way for this measurement only. This is a diagnosis of
   # the dock, not the state a user has: the overlap is reported by the check above.
   [void][DX]::ShowWindow($widgetsWinNow, 0)   # SW_HIDE
