@@ -45,7 +45,9 @@ public final class DsxApp extends Application {
     /** Render every step-th theme in the range, so a smaller set still covers the whole library instead of its head. */
     private int sweepStep = 1;
     private double sweepDelay = 0.9;
-    private final TrayService tray = new TrayService();
+    // The notification-area service is reached by name, not held as a field type: a copy without the class used to
+    // stop before the window. Null until the tray is wired, which happens after the window is on screen.
+    private com.dsx.core.TrayLink tray;
     private Stage layerStage;
     private static DsxApp current;
 
@@ -471,6 +473,8 @@ public final class DsxApp extends Application {
 
     private boolean trayActive() { return tray != null && tray.status().startsWith("active"); }
 
+    private String trayStatus() { return tray == null ? "the tray was never wired" : tray.status(); }
+
     /** Tray presence plus close-to-tray. If the desktop has no tray host the window keeps its normal close. */
     /**
      * Brings the app window back into use: restored if it is minimised, shown if it was closed to the tray, then in
@@ -505,17 +509,17 @@ public final class DsxApp extends Application {
             long ms = (System.nanoTime() - t0) / 1_000_000L;
             if (!stage.isShowing()) {
                 Log.info("window hidden to the notification area in " + ms + " ms; still running as pid "
-                        + ProcessHandle.current().pid() + " (tray: " + tray.status() + ")");
+                        + ProcessHandle.current().pid() + " (tray: " + trayStatus() + ")");
                 ctx.notifications.info("Still running", "Ryxo is in the notification area. Open it from the tray icon, or quit from its menu.");
                 if (!trayActive()) {
                     javafx.animation.PauseTransition check = new javafx.animation.PauseTransition(javafx.util.Duration.seconds(2));
                     check.setOnFinished(ev -> {
                         if (!trayActive() && !stage.isShowing()) {
-                            Log.warn("the notification area did not come up, so the window is back: " + tray.status());
+                            Log.warn("the notification area did not come up, so the window is back: " + trayStatus());
                             stage.show();
                             stage.toFront();
                             ctx.notifications.warn("No notification area",
-                                    "Ryxo could not put an icon in the notification area, so the window stays open. " + tray.status());
+                                    "Ryxo could not put an icon in the notification area, so the window stays open. " + trayStatus());
                         }
                     });
                     check.play();
@@ -530,7 +534,7 @@ public final class DsxApp extends Application {
             Log.info("closing the window ends the app: "
                     + (ctx == null ? "no context yet"
                     : !ctx.settings.getBool("ui.closeToTray", true) ? "close to tray is off in settings"
-                    : !trayActive() ? "no notification area: " + tray.status() : "capture session"));
+                    : !trayActive() ? "no notification area: " + trayStatus() : "capture session"));
             shutdown();
             // explicit, because the implicit exit that used to do this is switched off
             javafx.application.Platform.exit();
@@ -574,6 +578,7 @@ public final class DsxApp extends Application {
             return;
         }
         trayState = "installing";
+        tray = com.dsx.core.TrayLink.create();
         boolean ok = tray.install("Ryxo - " + com.dsx.components.Editions.activeName() + " Edition",
                 () -> Platform.runLater(() -> bringForward(stage)),
                 () -> Platform.runLater(() -> {
@@ -583,8 +588,8 @@ public final class DsxApp extends Application {
         }));
         trayState = ok ? "active" : "failed";
         if (!ok) {
-            Log.warn("tray unavailable: " + tray.status());
-            ctx.notifications.warn("No notification area", "This desktop does not expose a system tray, so the window closes normally. " + tray.status());
+            Log.warn("tray unavailable: " + trayStatus());
+            ctx.notifications.warn("No notification area", "This desktop does not expose a system tray, so the window closes normally. " + trayStatus());
         }
         // A first run always shows the window, whatever flags it was started with: a tray icon and a dock with no
         // window reads as a broken app to someone who has just double-clicked the shortcut.

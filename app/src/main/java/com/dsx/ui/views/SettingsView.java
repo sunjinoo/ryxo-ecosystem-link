@@ -157,8 +157,8 @@ public final class SettingsView implements View {
     private Card startupCard() {
         Card c = new Card(T.t("STARTUP AND TRAY")).withAccentBar();
 
-        com.dsx.core.TrayService probe = new com.dsx.core.TrayService();
-        boolean trayHere = probe.available();
+        // By name, so a copy of this build without the notification-area class still opens this page and says so.
+        boolean trayHere = com.dsx.core.TrayLink.availableHere();
         CheckBox closeToTray = new CheckBox(trayHere
                 ? T.t("Closing the window keeps Ryxo running in the notification area")
                 : T.t("Closing the window ends Ryxo: this desktop has no notification area"));
