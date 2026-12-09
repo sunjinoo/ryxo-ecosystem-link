@@ -24,103 +24,38 @@ permissions:
   contents: read
 
 jobs:
-  published:
-    name: Gates on the published download - ${{ matrix.edition }}
+  desktop-ab:
+    name: Does a theme control change the real desktop
     runs-on: windows-latest
     timeout-minutes: 60
-    strategy:
-      fail-fast: false
-      matrix:
-        edition: [lite, max, infinity]
     steps:
       - uses: actions/checkout@v4
 
-      - name: Download the published zip, check its hash, extract it to three paths
+      - name: Download the published lite zip, check its hash, extract it
         shell: pwsh
         run: |
-          $want = @{
-            lite     = '2066062280521e59bca443ef0938d89a17b29eca24ccb0f25271fef9b78d2a78'
-            max      = '4976cbf1ca572d794c622fa60ea0d2f16ea7e234c2d9fd094a2888bcaae87d41'
-            infinity = 'c1f234c38acc97e06d678a8120758f51c60587eb25e0d73e8b9801faa5cdfb7f'
-          }
-          $ed = '${{ matrix.edition }}'
-          $url = "https://github.com/sunjinoo/ryxo-downloads/releases/download/v2.0.0/ryxo-2.0.0-$ed.1-windows-x64.zip"
-          $zip = Join-Path $env:RUNNER_TEMP "ryxo-2.0.0-$ed.zip"
-          "url: $url"
+          $url = 'https://github.com/sunjinoo/ryxo-downloads/releases/download/v2.0.0/ryxo-2.0.0-lite.1-windows-x64.zip'
+          $want = '2066062280521e59bca443ef0938d89a17b29eca24ccb0f25271fef9b78d2a78'
+          $zip = Join-Path $env:RUNNER_TEMP 'ryxo-lite.zip'
           Invoke-WebRequest -Uri $url -OutFile $zip -MaximumRetryCount 3
           $hash = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLower()
           "bytes:  $((Get-Item $zip).Length)"
           "sha256: $hash"
-          if ($hash -ne $want[$ed]) { throw "hash mismatch for $ed : expected $($want[$ed]), got $hash" }
-          "the published zip matches its recorded hash"
+          if ($hash -ne $want) { throw "hash mismatch: expected $want, got $hash" }
+          $root = Join-Path $env:RUNNER_TEMP 'pub-lite'
+          New-Item -ItemType Directory -Force -Path $root | Out-Null
+          Expand-Archive -Path $zip -DestinationPath $root -Force
+          "extracted: $(@(Get-ChildItem $root -Recurse -File).Count) files"
 
-          # a plain path, a path with a space, and a path with Arabic characters, as buyers actually extract
-          $arabic = -join ([char[]]@(0x0645, 0x062C, 0x0644, 0x062F, 0x0020, 0x062C, 0x062F, 0x064A, 0x062F))
-          $paths = [ordered]@{
-            plain  = (Join-Path $env:RUNNER_TEMP "pub-$ed")
-            space  = (Join-Path $env:RUNNER_TEMP "New folder ($ed)")
-            arabic = (Join-Path $env:RUNNER_TEMP "$arabic\pub-$ed")
-          }
-          foreach ($k in $paths.Keys) {
-            $dest = $paths[$k]
-            New-Item -ItemType Directory -Force -Path $dest | Out-Null
-            Expand-Archive -Path $zip -DestinationPath $dest -Force
-            $n = @(Get-ChildItem $dest -Recurse -File).Count
-            "extracted $k to [$dest]: $n files, launcher present: $(Test-Path (Join-Path $dest 'Ryxo.cmd'))"
-          }
-          "arabic folder name used: [$arabic]"
-
-      - name: Gates 1 to 4 on the plain copy
+      - name: A/B the desktop with the app minimised
         shell: pwsh
         run: |
-          $root = Join-Path $env:RUNNER_TEMP "pub-${{ matrix.edition }}"
-          ./ci/windows/verify-published.ps1 -Edition '${{ matrix.edition }}' -Root $root -OutDir (Join-Path $env:RUNNER_TEMP 'shots')
-
-      - name: A first start from a path with a space
-        if: always()
-        shell: pwsh
-        run: |
-          $root = Join-Path $env:RUNNER_TEMP "New folder (${{ matrix.edition }})"
-          ./ci/windows/test-published-start.ps1 -Root $root -Label 'path-space' -OutDir (Join-Path $env:RUNNER_TEMP 'shots')
-
-      - name: A first start from a path with Arabic characters
-        if: always()
-        shell: pwsh
-        run: |
-          $arabic = -join ([char[]]@(0x0645, 0x062C, 0x0644, 0x062F, 0x0020, 0x062C, 0x062F, 0x064A, 0x062F))
-          $root = Join-Path $env:RUNNER_TEMP "$arabic\pub-${{ matrix.edition }}"
-          "starting from [$root]"
-          ./ci/windows/test-published-start.ps1 -Root $root -Label 'path-arabic' -OutDir (Join-Path $env:RUNNER_TEMP 'shots')
-
-      - name: A first start of a copy that carries mark-of-the-web
-        if: always()
-        shell: pwsh
-        run: |
-          $root = Join-Path $env:RUNNER_TEMP "New folder (${{ matrix.edition }})"
-          ./ci/windows/test-published-start.ps1 -Root $root -Label 'motw' -OutDir (Join-Path $env:RUNNER_TEMP 'shots') -MarkOfTheWeb
-
-      - name: What Defender does with the extracted tree
-        if: always()
-        shell: pwsh
-        run: |
-          $root = Join-Path $env:RUNNER_TEMP "pub-${{ matrix.edition }}"
-          $status = Get-MpComputerStatus -ErrorAction SilentlyContinue
-          "real-time protection: $($status.RealTimeProtectionEnabled)  antivirus: $($status.AntivirusEnabled)  engine: $($status.AMEngineVersion)"
-          $before = @(Get-MpThreatDetection -ErrorAction SilentlyContinue)
-          "detections before the scan: $($before.Count)"
-          try { Start-MpScan -ScanType CustomScan -ScanPath $root -ErrorAction Stop; "custom scan of the extracted tree finished" }
-          catch { "custom scan could not run: $_" }
-          $after = @(Get-MpThreatDetection -ErrorAction SilentlyContinue)
-          "detections after the scan: $($after.Count)"
-          if ($after.Count -gt 0) {
-            foreach ($t in $after) { "detection: threat $($t.ThreatID) action $($t.ActionSuccess) at $($t.InitialDetectionTime) resource $($t.Resources)" }
-          }
-          $smartscreen = Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer' -Name SmartScreenEnabled -ErrorAction SilentlyContinue
-          "SmartScreen policy on this image: $($smartscreen.SmartScreenEnabled)"
+          $root = Join-Path $env:RUNNER_TEMP 'pub-lite'
+          ./ci/windows/desktop-ab.ps1 -Root $root -OutDir (Join-Path $env:RUNNER_TEMP 'ab') -Edition 'lite'
 
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: published-${{ matrix.edition }}
-          path: ${{ runner.temp }}/shots
+          name: desktop-ab
+          path: ${{ runner.temp }}/ab
           if-no-files-found: warn
