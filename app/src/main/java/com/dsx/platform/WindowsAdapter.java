@@ -102,6 +102,12 @@ public final class WindowsAdapter implements PlatformAdapter {
 
     @Override public Result enableAutostart(String launchCommand) {
         try {
+            // The key is normally there, but a profile that has never had an entry can lack it, and the write
+            // then fails with "the system cannot find the file specified" instead of creating it.
+            if (!Advapi32Util.registryKeyExists(WinReg.HKEY_CURRENT_USER, RUN_KEY)) {
+                Advapi32Util.registryCreateKey(WinReg.HKEY_CURRENT_USER, RUN_KEY);
+                Log.info("created the Run key for this user: " + RUN_KEY);
+            }
             Advapi32Util.registrySetStringValue(WinReg.HKEY_CURRENT_USER, RUN_KEY, RUN_VALUE, launchCommand);
             String back = Advapi32Util.registryGetStringValue(WinReg.HKEY_CURRENT_USER, RUN_KEY, RUN_VALUE);
             if (!launchCommand.equals(back)) {

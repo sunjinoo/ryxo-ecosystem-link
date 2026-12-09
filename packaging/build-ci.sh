@@ -9,7 +9,9 @@ cd "$(dirname "$0")/.."
 
 JFX_VER=17.0.13
 OSHI_VER=6.6.5
-JNA_VER=5.14.0
+# oshi-core 6.6.5 declares JNA 5.15.0 in its own parent pom; 5.14.0 lacks
+# Kernel32.IsProcessorFeaturePresent, which oshi calls on Windows
+JNA_VER=5.15.0
 SQLITE_VER=3.46.1.3
 
 WORK="${WORK:-$PWD/build/ci}"
