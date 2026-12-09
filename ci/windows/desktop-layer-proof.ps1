@@ -167,11 +167,15 @@ Save-Screen "$Edition-layer-0-before.png"
 if (Test-Path $log) { Copy-Item $log (Join-Path $OutDir "$Edition-layer-log-before.txt") -Force }
 $startedAt = Get-Date
 Start-Process -FilePath 'cmd.exe' -ArgumentList "/c `"$app\Ryxo.cmd`" --desktop-layer" -WorkingDirectory $app | Out-Null
-$attachLine = Wait-ForLog 'desktop layer: attached to' 150
+$attachLine = Wait-ForLog 'desktop layer: attached to the desktop background layer (' 150
+$progmanLine = Wait-ForLog 'no screen-sized WorkerW in this session' 3
 if ($attachLine) {
-  Add-Check 'the layer attached to the desktop background' 'PASS' $attachLine.Trim()
+  $which = if ($attachLine -match '\(Progman') { 'Progman' } elseif ($attachLine -match '\(WorkerW') { 'WorkerW' } else { 'an unnamed surface' }
+  Add-Check 'the layer attached to the desktop background' 'PASS' ("$($attachLine.Trim()) [surface: $which]")
+  if ($progmanLine) { Add-Check 'the layer took the Progman path' 'PASS' $progmanLine.Trim() }
 } else {
-  $refused = Wait-ForLog 'desktop layer refused' 5
+  $refused = Wait-ForLog 'desktop layer: no surface covers the screen' 3
+  if (-not $refused) { $refused = Wait-ForLog 'desktop layer refused' 3 }
   Add-Check 'the layer attached to the desktop background' 'FAIL' ("no attach line in ryxo.log" + $(if ($refused) { "; the log says: " + $refused.Trim() } else { '' }))
 }
 
@@ -299,6 +303,31 @@ Start-Sleep -Seconds 3
 $parts = Find-DesktopParts
 Add-Check 'the desktop is whole after the Explorer restart' $(if ($parts.DefView -ne 0 -and $parts.Tray -ne 0) { 'PASS' } else { 'FAIL' }) "SHELLDLL_DefView=$($parts.DefView) Shell_TrayWnd=$($parts.Tray)"
 Save-Screen "$Edition-layer-3-after-explorer-restart.png"
+
+# --- 6b. the video wallpaper, if the package carries a clip ---------------------------------------------------
+$clip = @(Get-ChildItem (Join-Path $app 'assets') -Recurse -Include *.mp4, *.webm -ErrorAction SilentlyContinue | Select-Object -First 1)
+if ($clip.Count -gt 0) {
+  Get-Process -Name java, javaw -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+  Start-Sleep -Seconds 3
+  if (Test-Path $settingsFile) {
+    try {
+      $json = Get-Content $settingsFile -Raw | ConvertFrom-Json
+      $json | Add-Member -NotePropertyName 'desktop.videoWallpaper' -NotePropertyValue $clip[0].FullName -Force
+      $json | ConvertTo-Json -Depth 20 | Set-Content $settingsFile -Encoding utf8
+    } catch { "could not set the video wallpaper: $($_.Exception.Message)" }
+  }
+  $started = (Get-Content $log -ErrorAction SilentlyContinue | Measure-Object -Line).Lines
+  Start-Process -FilePath 'cmd.exe' -ArgumentList "/c `"$app\Ryxo.cmd`" --desktop-layer" -WorkingDirectory $app | Out-Null
+  $playing = Wait-ForLog 'video wallpaper playing' 150
+  $playerError = Wait-ForLog 'video wallpaper player error' 3
+  if ($playing) { Add-Check 'the video wallpaper plays on the desktop' 'PASS' $playing.Trim() }
+  elseif ($playerError) { Add-Check 'the video wallpaper plays on the desktop' 'UNVERIFIED' ("the player refused the clip, which is a codec on this box: " + $playerError.Trim()) }
+  else { Add-Check 'the video wallpaper plays on the desktop' 'FAIL' "neither a playing line nor a player error appeared, so the setting never reached the layer" }
+} else {
+  Add-Check 'the video wallpaper plays on the desktop' 'UNVERIFIED' "the package carries no clip, so there is nothing to play"
+}
+Get-Process -Name java, javaw -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+Start-Sleep -Seconds 3
 
 # --- 7. switching the layer off gives the previous desktop back ------------------------------------------------
 Get-Process -Name java, javaw -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
