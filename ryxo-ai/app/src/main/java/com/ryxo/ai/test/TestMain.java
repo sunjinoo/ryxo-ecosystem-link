@@ -968,6 +968,24 @@ public final class TestMain {
                         && "".equals(com.ryxo.ai.voice.VoiceService.personaOf(null)), "");
         check("an engine that can speak names its own voice",
                 "male".equals(com.ryxo.ai.voice.VoiceService.personaOf(voiced)), "");
+        // The Egyptian voice is an option, not a requirement: the person's own answer decides, and it is remembered.
+        check("choosing this machine's voice keeps it even when the Egyptian voice is installed",
+                com.ryxo.ai.voice.tts.TtsEngines.choose(com.ryxo.ai.voice.tts.TtsEngines.SYSTEM, voiced, silent) == silent, "");
+        check("choosing the Egyptian voice gets it when it can speak",
+                com.ryxo.ai.voice.tts.TtsEngines.choose(com.ryxo.ai.voice.tts.TtsEngines.EGYPTIAN, voiced, silent) == voiced, "");
+        check("with no choice at all the Egyptian voice wins when it can speak",
+                com.ryxo.ai.voice.tts.TtsEngines.choose(com.ryxo.ai.voice.tts.TtsEngines.AUTO, voiced, silent) == voiced, "");
+        check("with no choice and no Egyptian voice the machine's voice is used",
+                com.ryxo.ai.voice.tts.TtsEngines.choose(com.ryxo.ai.voice.tts.TtsEngines.AUTO, silent, voiced) == voiced, "");
+        java.nio.file.Path keepFile = java.nio.file.Files.createTempDirectory("voice-choice")
+                .resolve("settings.json");
+        com.ryxo.ai.core.Settings first = com.ryxo.ai.core.Settings.load(keepFile);
+        first.set("voice.engine", com.ryxo.ai.voice.tts.TtsEngines.SYSTEM);
+        first.save();
+        com.ryxo.ai.core.Settings afterUpdate = com.ryxo.ai.core.Settings.load(keepFile);
+        check("the chosen voice is still the chosen voice after a reload, the way an update reads it",
+                com.ryxo.ai.voice.tts.TtsEngines.SYSTEM.equals(afterUpdate.getString("voice.engine", "")),
+                afterUpdate.getString("voice.engine", "unset"));
         String wasLang = com.ryxo.ai.core.I18n.lang();
         com.ryxo.ai.core.I18n.load("ar");
         String arReason = com.ryxo.ai.core.I18n.t("voice.reason.noSystemVoice");

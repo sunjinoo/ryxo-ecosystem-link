@@ -106,10 +106,28 @@ public final class VoicePage implements Page {
             });
             who.getChildren().add(b);
         }
-        Label whoNote = new Label(I18n.t(canSpeak ? "voice.who.note" : "voice.who.noteNone"));
+        Label whoNote = new Label(I18n.t(!canSpeak ? "voice.who.noteNone"
+                : engineVoice.isEmpty() ? "voice.who.systemVoice" : "voice.who.note"));
         whoNote.getStyleClass().add("dim");
         whoNote.setWrapText(true);
         who.getChildren().add(whoNote);
+        // Which voice speaks is the person's choice, and the Egyptian one is an option: the machine's own voice stays a
+        // real choice, is never nagged about, and the answer is remembered.
+        String engineChoice = App.settings.getString("voice.engine", com.ryxo.ai.voice.tts.TtsEngines.AUTO);
+        HBox engineRow = new HBox(6);
+        for (String[] pick : new String[][]{
+                {com.ryxo.ai.voice.tts.TtsEngines.EGYPTIAN, "voice.engine.egyptian"},
+                {com.ryxo.ai.voice.tts.TtsEngines.SYSTEM, "voice.engine.system"}}) {
+            Button b = new Button(I18n.t(pick[1])
+                    + (pick[0].equals(engineChoice) ? "   " + I18n.t("voice.who.chosen") : ""));
+            b.setOnAction(e -> {
+                App.settings.set("voice.engine", pick[0]);
+                svc().reloadSpeech();
+                refresh();
+            });
+            engineRow.getChildren().add(b);
+        }
+        who.getChildren().add(engineRow);
 
         // Where the sound goes, and a button that proves it: a short tone written here and played through the
         // chosen device, so a switch is heard rather than assumed.

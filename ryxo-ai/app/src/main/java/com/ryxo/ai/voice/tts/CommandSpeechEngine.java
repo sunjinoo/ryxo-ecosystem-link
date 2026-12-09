@@ -54,6 +54,9 @@ public final class CommandSpeechEngine implements SpeechEngine {
 
     @Override public String mechanism() { return mechanism; }
 
+    /** The machine's voice is whatever the machine has; naming it Lisa or Alex would be a claim we cannot make. */
+    @Override public String builtinPersona() { return ""; }
+
     @Override public String reason() {
         return available() ? "" : com.ryxo.ai.core.I18n.t("voice.reason.noSystemVoice");
     }

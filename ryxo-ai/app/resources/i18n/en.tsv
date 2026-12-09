@@ -590,3 +590,6 @@ voice.who.none	No voice on this machine can speak yet. {reason} So nothing below
 voice.who.noteNone	The voice that comes with the app is the NAMAA Egyptian model, downloaded in the card below. Until it is installed and heard, this page will not name a speaker.
 voice.speechWhy	Why it cannot speak: {reason}
 voice.reason.noPython	The Egyptian voice is downloaded, but it cannot speak in this build yet: the last piece it needs has not been fetched.
+voice.who.systemVoice	This machine's own voice speaks here. It has no name to choose, and the Egyptian voice below is optional: install it only if you want it.
+voice.engine.egyptian	Egyptian voice
+voice.engine.system	This machine's voice

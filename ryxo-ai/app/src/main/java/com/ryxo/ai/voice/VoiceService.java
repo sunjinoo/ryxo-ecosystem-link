@@ -23,7 +23,8 @@ public final class VoiceService implements com.ryxo.ai.core.Speech {
     private final Settings settings;
     private final Microphone microphone = new Microphone();
     private final RecognitionEngine recognition;
-    private final SpeechEngine speech;
+    private volatile SpeechEngine speech;
+    private final Path modelsDir;
     private final NamaaModelManager speechModels;
     private final SpeechQueue queue;
     private volatile State state = State.IDLE;
@@ -34,7 +35,8 @@ public final class VoiceService implements com.ryxo.ai.core.Speech {
         this.settings = settings;
         this.recognition = RecognitionEngine.detect(runtimesDir, modelsDir);
         this.speechModels = new NamaaModelManager(com.ryxo.ai.voice.tts.TtsModelManifest.namaa(), modelsDir);
-        this.speech = TtsEngines.detect(modelsDir);
+        this.modelsDir = modelsDir;
+        this.speech = TtsEngines.detect(modelsDir, settings.getString("voice.engine", TtsEngines.AUTO));
         this.queue = new SpeechQueue(this::speakBlocking, this::stopSpeaking);
         try {
             this.queue.setSentenceGap(Integer.parseInt(settings.getString("voice.sentenceGap", "180").trim()));
@@ -47,6 +49,11 @@ public final class VoiceService implements com.ryxo.ai.core.Speech {
     public RecognitionEngine recognition() { return recognition; }
 
     public SpeechEngine speech() { return speech; }
+
+    /** Applies a newly chosen voice without a restart: the same rule, run again on the stored answer. */
+    public void reloadSpeech() {
+        this.speech = TtsEngines.detect(modelsDir, settings.getString("voice.engine", TtsEngines.AUTO));
+    }
 
     /** Which voice the installed engine really has, so the interface names the assistant honestly. */
     public String speechPersona() { return personaOf(speech); }
