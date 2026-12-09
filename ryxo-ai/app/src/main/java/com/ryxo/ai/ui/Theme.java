@@ -17,6 +17,11 @@ public final class Theme {
 
     private static String uiFont;
 
+    /** The page colour of the skin in use, so a page that paints itself matches the window behind it. */
+    private static String pageBg = Skins.MIDNIGHT.bg;
+
+    public static String pageBackground() { return pageBg; }
+
     /**
      * The first of the fonts the RYXO look asks for that this machine actually has.
      *
@@ -66,6 +71,10 @@ public final class Theme {
         String acc = accentHex(accent == null || accent.isEmpty() ? k.accent : accent);
         return ".root{-fx-font-family:'" + uiFont() + "';-fx-font-size:13px;"
                 + "-fx-background-color:" + bg + ";}"
+                + ".docs-page{-fx-background-color:" + bg + ";}"
+                + ".docs-page>.viewport{-fx-background-color:transparent;}"
+                + ".docs-page .label{-fx-text-fill:" + text + ";}"
+                + ".docs-page .dim{-fx-text-fill:" + second + ";}"
                 + ".sidebar{-fx-background-color:" + panel + ";-fx-padding:10;}"
                 + ".panel{-fx-background-color:" + panel + ";-fx-padding:14;}"
                 + ".card{-fx-background-color:" + card + ";-fx-background-radius:10;-fx-padding:10;}"
@@ -129,6 +138,7 @@ public final class Theme {
 
     public static void apply(Scene scene, Skins.Skin skin, String accent) {
         Paragraph.setDim(skin.dim);
+        pageBg = skin.bg;
         scene.getRoot().getStyleClass().add("root");
         try {
             java.nio.file.Path p = java.nio.file.Files.createTempFile("ryxo-theme", ".css");

@@ -49,7 +49,9 @@ public final class DocumentsPage implements Page {
         ScrollPane scroll = new ScrollPane(list);
         scroller = scroll;
         scroll.setFitToWidth(true);
-        scroll.setStyle("-fx-background:transparent;-fx-background-color:transparent;");
+        // The page paints its own background from the skin, so the heading and the description always sit on the
+        // page colour and never on whatever the window happens to put behind a transparent page.
+        scroll.getStyleClass().add("docs-page");
         refresh();
         return scroll;
     }
@@ -100,18 +102,26 @@ public final class DocumentsPage implements Page {
     }
 
     /** The open note: title, each section's heading and text, the tags, and what can be done with it. */
+    /** A quiet border, so a box that can be typed in looks like one. */
+    private static final String FIELD_STYLE =
+            "-fx-background-color:transparent;-fx-border-color:#3d3d52;-fx-border-radius:6;"
+                    + "-fx-background-radius:6;-fx-padding:6;";
+
     private Region noteEditor(com.ryxo.ai.docs.Note n) {
         VBox v = new VBox(8);
         javafx.scene.control.TextField title = new javafx.scene.control.TextField(n.title);
         title.setPromptText(I18n.t("notes.titlePrompt"));
         title.setMaxWidth(Double.MAX_VALUE);
+        title.setStyle(FIELD_STYLE);
         VBox sections = new VBox(8);
         for (com.ryxo.ai.docs.Note.Section sec : n.sections) {
             VBox one = new VBox(4);
             javafx.scene.control.TextField heading = new javafx.scene.control.TextField(sec.heading);
             heading.setPromptText(I18n.t("notes.headingPrompt"));
+            heading.setStyle(FIELD_STYLE);
             javafx.scene.control.TextArea body = new javafx.scene.control.TextArea(sec.body);
             body.setPromptText(I18n.t("notes.bodyPrompt"));
+            body.setStyle(FIELD_STYLE);
             body.setWrapText(true);
             body.setPrefRowCount(4);
             heading.textProperty().addListener((o, a, b) -> sec.heading = b);
@@ -121,6 +131,7 @@ public final class DocumentsPage implements Page {
         }
         javafx.scene.control.TextField tags = new javafx.scene.control.TextField(String.join(", ", n.tags));
         tags.setPromptText(I18n.t("notes.tagsPrompt"));
+        tags.setStyle(FIELD_STYLE);
         Button addSection = new Button(I18n.t("notes.addSection"));
         addSection.setOnAction(e -> {
             n.title = title.getText();
@@ -171,8 +182,9 @@ public final class DocumentsPage implements Page {
         final double keep = scroller == null ? -1 : scroller.getVvalue();
         list.getChildren().clear();
         Label title = new Label(I18n.t("docs.title"));
-        title.getStyleClass().add("brand");
-        Region sub = Paragraph.of(I18n.t("docs.sub"), "dim");
+        title.getStyleClass().add("label");
+        title.setStyle("-fx-font-size:20px;-fx-font-weight:bold;");
+        Region sub = Paragraph.of(I18n.t("docs.sub"), "label");
         Button add = new Button(I18n.t("docs.add"));
         add.setOnAction(e -> choose());
         Button remove = new Button(I18n.t("docs.removeSelected"));
@@ -187,7 +199,11 @@ public final class DocumentsPage implements Page {
         HBox tools = new HBox(8, add, remove, query, new Button(I18n.t("docs.search")) {{ setOnAction(e -> search()); }});
         tools.setAlignment(Pos.CENTER_LEFT);
         tools.setMaxWidth(javafx.scene.layout.Region.USE_PREF_SIZE);
-        list.getChildren().addAll(title, sub, notesSection(), tools, status, results);
+        list.getChildren().addAll(title, sub, notesSection());
+        // A note is its own view: while one is open the document tools, the list and the ask row stay out of the way,
+        // and Close brings the page back.
+        if (openNote != null) return;
+        list.getChildren().addAll(tools, status, results);
 
         question.setPromptText(I18n.t("docs.askPrompt"));
         question.setPrefWidth(320);
