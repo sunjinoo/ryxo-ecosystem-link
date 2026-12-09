@@ -118,7 +118,7 @@ public final class DesktopLayerWindow {
                 // What this session actually has, written before the attempt so a refusal can be read afterwards.
                 Log.info(DesktopLayer.describe().trim());
                 DesktopLayer.Result r = DesktopLayer.attach(handle);
-                if (r.ok) Log.info("desktop layer: " + r.message + " (WorkerW 0x" + Long.toHexString(r.workerw) + ")");
+                if (r.ok) Log.info("desktop layer: " + r.message + ", WorkerW 0x" + Long.toHexString(r.workerw));
                 else Log.error("desktop layer refused: " + r.message);
                 // Explorer restarting takes the layer with it; notice and put the layer back rather than vanishing.
                 javafx.animation.Timeline watch = new javafx.animation.Timeline(

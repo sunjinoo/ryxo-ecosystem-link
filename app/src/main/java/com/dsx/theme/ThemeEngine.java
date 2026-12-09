@@ -238,6 +238,81 @@ public final class ThemeEngine {
         return true;
     }
 
+    /**
+     * Applies only the named parts of {@code from} on top of {@code baseTheme}. Colour, type and shape are value
+     * groups copied field by field; the element parts (taskbar, window frames, icons, clock, open apps, lock screen,
+     * desktop area) are restyled by their own selector. Everything that is not named keeps the base value, which is
+     * exactly what "apply these parts only" promises. Returns how many parts landed, so the caller can say so.
+     */
+    public int applyParts(Theme baseTheme, Theme from, java.util.List<String> parts) {
+        notes.clear();
+        Theme out = baseTheme.copy();
+        java.util.List<String> landed = new java.util.ArrayList<>();
+        java.util.List<String> refused = new java.util.ArrayList<>();
+        for (String part : parts) {
+            if (part == null || part.isBlank()) continue;
+            switch (part) {
+                case "colours" -> copyColours(out, from);
+                case "type" -> copyType(out, from);
+                case "shape" -> copyShape(out, from);
+                default -> {
+                    if (Theme.selectorFor(part) == null) {
+                        notes.add("This build has no surface called \"" + part + "\", so that part was not applied.");
+                        refused.add(part);
+                        continue;
+                    }
+                }
+            }
+            landed.add(part);
+        }
+        StringBuilder css = new StringBuilder(out.toCss(reduceEffects));
+        for (String part : landed) {
+            String sel = Theme.selectorFor(part);
+            if (sel == null) continue;
+            String scoped = from.scopedCss(sel);
+            if (scoped != null) css.append("\n").append(scoped);
+        }
+        out.scope = "composite";
+        out.baseId = baseTheme.id;
+        out.target = String.join(", ", landed);
+        out.parts.clear();
+        for (String part : landed) {
+            String sel = Theme.selectorFor(part);
+            if (sel != null) out.parts.put(part, from.id);
+        }
+        base = out;
+        current = out;
+        generation++;
+        lastCss = withoutInterfaceChrome(css.toString());
+        Path path = writeCss(lastCss);
+        for (Scene s : scenes) if (path != null) attach(s, path);
+        Log.info("parts applied: " + landed.size() + " over " + baseTheme.id + " (" + String.join(", ", landed) + ")"
+                + (refused.isEmpty() ? "" : ", refused: " + String.join(", ", refused)));
+        for (Consumer<Theme> c : listeners) {
+            try { c.accept(out); } catch (Exception e) { Log.error("theme listener failed", e); }
+        }
+        return landed.size();
+    }
+
+    private static void copyColours(Theme to, Theme from) {
+        to.bg = from.bg; to.bgAlt = from.bgAlt; to.surface = from.surface; to.surfaceAlt = from.surfaceAlt;
+        to.border = from.border; to.text = from.text; to.textDim = from.textDim; to.accent = from.accent;
+        to.accent2 = from.accent2; to.success = from.success; to.warn = from.warn; to.danger = from.danger;
+        to.dark = from.dark;
+    }
+
+    private static void copyType(Theme to, Theme from) {
+        to.fontFamily = from.fontFamily; to.headingFont = from.headingFont; to.fontSize = from.fontSize;
+        to.titleSize = from.titleSize; to.uppercaseTitles = from.uppercaseTitles;
+    }
+
+    private static void copyShape(Theme to, Theme from) {
+        to.radius = from.radius; to.glow = from.glow; to.gradientAngle = from.gradientAngle;
+        to.borderWidth = from.borderWidth; to.pad = from.pad; to.chipRadius = from.chipRadius;
+        to.shadowBlur = from.shadowBlur; to.accentBarHeight = from.accentBarHeight;
+        to.cardStyle = from.cardStyle; to.bgStyle = from.bgStyle; to.animated = from.animated;
+    }
+
     private void applyTo(Scene s) {
         Path css = writeCss(lastCss != null ? lastCss : withoutInterfaceChrome(current.toCss(reduceEffects)));
         if (css != null) attach(s, css);

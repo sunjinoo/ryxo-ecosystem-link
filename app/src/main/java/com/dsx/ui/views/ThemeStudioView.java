@@ -47,6 +47,9 @@ public final class ThemeStudioView implements View {
     private String originId = "scratch";
     private String originName = "scratch";
 
+    /** The parts ticked in the apply card. Held here so rebuilding the page keeps the ticks. */
+    private final java.util.LinkedHashSet<String> checkedParts = new java.util.LinkedHashSet<>();
+
     public ThemeStudioView(AppContext ctx, Shell shell) {
         this.ctx = ctx;
         this.shell = shell;
@@ -66,7 +69,7 @@ public final class ThemeStudioView implements View {
     private void startFrom(Theme t) {
         draft = t;
         content.getChildren().clear();
-        content.getChildren().addAll(startCard(), coloursCard(), typeCard(), shapeCard(), partsCard(), saveCard());
+        content.getChildren().addAll(startCard(), coloursCard(), typeCard(), shapeCard(), partsCard(), applyCard(), saveCard());
         ctx.themeEngine.apply(draft);
         shell.refreshThemeChips(draft);
     }
@@ -288,6 +291,70 @@ public final class ThemeStudioView implements View {
                 draft.cardStyle = from.cardStyle; draft.bgStyle = from.bgStyle; draft.animated = from.animated;
             }
         }
+    }
+
+    // ---------------------------------------------------------------- apply whole or parts only
+
+    /**
+     * Every part this build genuinely has a surface for, each checked against a style class the application really
+     * sets. Nothing is listed here that would apply to nothing.
+     */
+    private static final String[][] APPLYABLE_PARTS = {
+            {"colours", "Colours"},
+            {"type", "Type"},
+            {"shape", "Shape"},
+            {"taskbar", "Taskbar"},
+            {"window-frame", "Panels and window surfaces"},
+            {"icon-shapes", "Icon shapes"},
+            {"desktop-area", "Desktop area"},
+            {"clock", "Clock and status bar"},
+            {"open-apps", "Open apps"},
+            {"lock-screen", "Lock screen"}
+    };
+
+    private Card applyCard() {
+        Card c = new Card(T.t("APPLY: THE WHOLE THEME, OR ONLY SOME PARTS")).withAccentBar();
+        Label note = new Label(T.t("The whole theme changes every part at once. Applying only the ticked parts changes "
+                + "those and leaves everything else exactly as it is on screen now, so a theme can give one part and "
+                + "another theme the rest."));
+        note.getStyleClass().add("metric-note");
+        note.setWrapText(true);
+        FlowPane boxes = new FlowPane(12, 6);
+        for (String[] p : APPLYABLE_PARTS) {
+            CheckBox cb = new CheckBox(T.t(p[1]));
+            cb.setSelected(checkedParts.contains(p[0]));
+            cb.selectedProperty().addListener((o, was, now) -> {
+                if (now) checkedParts.add(p[0]); else checkedParts.remove(p[0]);
+            });
+            boxes.getChildren().add(cb);
+        }
+        Button whole = new Button(T.t("Apply the whole theme"));
+        whole.setOnAction(e -> {
+            apply();
+            ctx.notifications.info(T.t("Applied"), draft.name + " " + T.t("is live across the application."));
+        });
+        Button some = new Button(T.t("Apply only the ticked parts"));
+        some.setOnAction(e -> {
+            if (checkedParts.isEmpty()) {
+                ctx.notifications.warn(T.t("Nothing ticked"),
+                        T.t("Tick the parts you want applied, or use the whole-theme button beside this one."));
+                return;
+            }
+            int n = ctx.themeEngine.applyParts(ctx.themeEngine.base(), draft,
+                    new java.util.ArrayList<>(checkedParts));
+            if (n == 0) {
+                ctx.notifications.warn(T.t("No part applied"), String.join(" ", ctx.themeEngine.lastNotes()));
+                return;
+            }
+            ctx.notifications.success(T.t("Parts applied"), n + " " + T.t("of") + " " + checkedParts.size()
+                    + " " + T.t("ticked parts are live; every other part kept the theme that was already on screen."));
+        });
+        Label hint = new Label(T.t("Applying parts is not saved as a theme on its own. Save the theme to keep the "
+                + "combination; the record then names the base it stands on and which theme gave each part."));
+        hint.getStyleClass().add("mono-small");
+        hint.setWrapText(true);
+        c.setBody(new VBox(8, note, boxes, new HBox(8, whole, some), hint));
+        return c;
     }
 
     // ---------------------------------------------------------------- save, apply, share
