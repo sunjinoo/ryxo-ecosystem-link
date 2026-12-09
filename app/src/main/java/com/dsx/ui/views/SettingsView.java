@@ -227,6 +227,31 @@ public final class SettingsView implements View {
                     : "The layer is off and has been closed.");
         });
 
+        CheckBox taskbar = new CheckBox(T.t("Hide the Windows taskbar while Ryxo is running"));
+        taskbar.setSelected(ctx.settings.getBool("ui.hideTaskbar", false));
+        Label taskbarNote = new Label();
+        taskbarNote.getStyleClass().add("metric-note");
+        taskbarNote.setWrapText(true);
+        taskbarNote.setText(T.t("Windows only, off by default. Ryxo hides the real taskbar and a separate watchdog process "
+                + "puts it back when Ryxo closes, stops answering, or you sign in again. If the watchdog cannot start, "
+                + "the taskbar is not hidden at all. The Windows Start menu, the shell and the notification area are "
+                + "not changed."));
+        taskbar.setOnAction(e -> {
+            ctx.settings.set("ui.hideTaskbar", taskbar.isSelected());
+            ctx.settings.save();
+            com.dsx.desktop.taskbar.TaskbarGuard.Result r = taskbar.isSelected()
+                    ? com.dsx.desktop.taskbar.TaskbarGuard.enable()
+                    : com.dsx.desktop.taskbar.TaskbarGuard.disable();
+            if (r.ok) ctx.notifications.success("Taskbar", r.message);
+            else {
+                // Nothing was hidden, so the switch must not claim it was.
+                taskbar.setSelected(com.dsx.desktop.taskbar.TaskbarGuard.isHidden());
+                ctx.settings.set("ui.hideTaskbar", taskbar.isSelected());
+                ctx.settings.save();
+                ctx.notifications.error("Taskbar", r.message);
+            }
+        });
+
         // Only mechanisms this system actually has appear here. Where there is no notification area or no start-with-
         // the-system entry, the row is absent rather than shown with a disclaimer beside it.
         VBox body = new VBox(8);
@@ -237,6 +262,7 @@ public final class SettingsView implements View {
             body.getChildren().addAll(autostart, autostartNote, entry);
         }
         body.getChildren().addAll(layer, layerNote);
+        if (com.dsx.core.PlatformInfo.WINDOWS) body.getChildren().addAll(taskbar, taskbarNote);
         c.setBody(body);
         return c;
     }

@@ -67,6 +67,11 @@ public final class StartXView implements View {
         Label t = new Label(T.t("Start X"));
         t.getStyleClass().add("section-title");
         Label sub = new Label(T.t("Everything installed on this machine, with the ones you keep close held in place."));
+        // Said on the page itself, because "Start X" reads like a Start menu replacement and it is not one.
+        Label notShell = new Label(T.t("Start X is a dashboard page inside Ryxo. It is not a replacement for the Windows "
+                + "Start menu, and it does not change the Windows shell."));
+        notShell.getStyleClass().add("metric-note");
+        notShell.setWrapText(true);
         sub.getStyleClass().add("section-sub");
         sub.setWrapText(true);
 
@@ -91,7 +96,7 @@ public final class StartXView implements View {
         tools.getChildren().addAll(layout, refresh);
 
         VBox head = new VBox(4, t, sub);
-        content.getChildren().addAll(head, search, tools, section(T.t("Results"), results),
+        content.getChildren().addAll(head, notShell, search, tools, section(T.t("Results"), results),
                 section(T.t("Pinned"), pinsBox), section(T.t("Groups"), groupsBox),
                 section(T.t("Recently started"), recentsBox), status);
     }

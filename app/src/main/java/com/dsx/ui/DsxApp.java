@@ -472,6 +472,13 @@ public final class DsxApp extends Application {
         if (layerWanted) openLayer();
         else if (com.dsx.desktop.WallpaperService.owed()) com.dsx.desktop.WallpaperService.restorePrevious();
 
+        // The taskbar setting is applied here, where the rest of what this build does to the desktop is applied, and
+        // only when it was switched on. It defaults to off and nothing is touched unless the buyer turned it on.
+        if (ctx.settings.getBool("ui.hideTaskbar", false) && snapshotPath == null) {
+            com.dsx.desktop.taskbar.TaskbarGuard.Result t = com.dsx.desktop.taskbar.TaskbarGuard.enable();
+            Log.info("taskbar: " + t.message);
+        }
+
         boolean wanted = ctx.settings.getBool("ui.closeToTray", true);
         if (!wanted) {
             Log.info("close to tray is off in settings");
@@ -757,6 +764,10 @@ public final class DsxApp extends Application {
             ctx.metrics.stop();
             ctx.widgets.closeAll();
             closeLayer();
+            // A plain close gives the taskbar back. The watchdog covers the close that never runs.
+            if (com.dsx.desktop.taskbar.TaskbarGuard.isHidden()) {
+                Log.info("taskbar: " + com.dsx.desktop.taskbar.TaskbarGuard.disable().message);
+            }
             // A plain close hands the buyer his own picture back: RYXO holds the wallpaper only while it is running, so
             // a close that left it behind would look like a wallpaper he cannot get rid of. A run that was killed never
             // reaches here, which is what the backup file is for.

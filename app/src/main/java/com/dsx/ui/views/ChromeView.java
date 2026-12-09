@@ -61,7 +61,7 @@ public final class ChromeView implements View {
         VBox titles = new VBox(2);
         Label t = new Label(T.t("Window chrome"));
         t.getStyleClass().add("section-title");
-        Label sub = new Label(T.t("The frame, the title bar and the corner geometry RYXO draws around its own windows. Every theme wears one; pick another and it applies to the theme that is running."));
+        Label sub = new Label(T.t("The frame, the title bar and the corner geometry RYXO draws around its own windows. Every theme wears one; pick another and it applies to the theme that is running. Other applications keep their own frames: this applies to Ryxo's windows only."));
         sub.getStyleClass().add("section-sub");
         sub.setWrapText(true);
         titles.getChildren().addAll(t, sub);

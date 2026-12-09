@@ -43,3 +43,5 @@ docs/catalog/skin-catalogue/captures/
 tools/__pycache__/
 __pycache__/
 *.pyc
+# The model files are downloaded at build time, not committed: GitHub refuses files over 100 MB.
+assets/ai-engines/*.gguf

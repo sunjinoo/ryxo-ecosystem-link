@@ -44,6 +44,7 @@ public final class Settings {
         set("app.firstRunDone", false);
         set("app.cleanExit", false);
         set("metrics.intervalMs", 1000);
+        set("ui.hideTaskbar", false);
         set("desktop.wallpaper.enabled", false);
         set("desktop.wallpaper.rotation.enabled", false);
         set("desktop.wallpaper.rotation.minutes", 30);
