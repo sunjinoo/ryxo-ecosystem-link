@@ -127,32 +127,20 @@ echo "   Setup.cmd stamped for $EDNAME $APP_VERSION ($PKG_VERSION), jar sha256 $
 # is how a clean run failed once. A shipped Setup that reaches for PowerShell is a failed cut.
 grep -v '^rem' "$work/Setup.cmd" > /tmp/ryxo-setup-norems.txt || true
 if grep -qiE 'powershell|get-filehash|get-childitem|new-object|invoke-' /tmp/ryxo-setup-norems.txt; then
-  echo "refusing to package: Setup.cmd calls PowerShell or a cmdlet, which a caller's environment can break" >&2
   rm -f /tmp/ryxo-setup-norems.txt
-# A variable used but never set expands to nothing, and a copy that is handed an empty destination fails on the
-# machine it runs on rather than here. That is exactly how the .7 Setup died at step 3, so it is a failed cut now.
-python3 - "$work/Setup.cmd" <<'LINT'
-import re, sys
-path = sys.argv[1]
-text = open(path, encoding="utf-8").read()
-assigned = set(re.findall(r'set\s+"?([A-Za-z_][A-Za-z0-9_]*)', text))
-builtin = {"SystemRoot", "TEMP", "LOCALAPPDATA", "APPDATA", "USERPROFILE", "DATE", "TIME", "PATH", "ESC",
-           "CD", "ERRORLEVEL", "PROCESSOR_ARCHITECTURE"}
-bad = {}
-for number, line in enumerate(text.splitlines(), 1):
-    if line.strip().startswith("rem"):
-        continue
-    for match in re.finditer(r"%([A-Za-z_][A-Za-z0-9_]*)%", line):
-        name = match.group(1)
-        if name not in assigned and name not in builtin:
-            bad.setdefault(name, []).append(number)
-if bad:
-    print("refusing to package: variables used but never set: %s" % bad, file=sys.stderr)
-    sys.exit(1)
-LINT
+  echo "refusing to package: Setup.cmd calls PowerShell or a cmdlet, which a caller's environment can break" >&2
   exit 1
 fi
 rm -f /tmp/ryxo-setup-norems.txt
+# Three guards, each the durable form of a defect that actually shipped. A variable used but never set expands to
+# nothing: the .7 Setup printed its destination correctly and handed an empty one to the copy, because one line read
+# %STAGE_DIR% and the copy read %STAGE%. A count taken from a directory listing: three versions of step 3 judged a
+# good copy by a number and were wrong. A value read in the same block that set it: %VAR% there is expanded when the
+# block is parsed, before it runs. All three lived inside the PowerShell branch above until the .10 cut, so they only
+# ran when PowerShell had already been found - which is how the .7 Setup used %STAGE% and was packaged anyway.
+if ! python3 packaging/setup-lint.py "$work/Setup.cmd"; then
+  exit 1
+fi
 
 for f in "$work/bin/ryxo.bat" "$work/bin/launch-hidden.vbs" "$work/Ryxo.cmd" "$work/README.txt" "$work/Setup.cmd"; do
   python3 - "$f" <<'PY'

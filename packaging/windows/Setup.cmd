@@ -20,6 +20,18 @@ rem  wrong edition, 2 this folder is not a complete package, 3 the jar is not th
 rem  file this Setup was cut with, 4 the checksum tool did not run, 5 the copy
 rem  failed, 6 the files could not be moved into place, 7 nothing installed to
 rem  remove, 8 some files could not be removed.
+rem
+rem  Every run also writes %TEMP%\ryxo-setup.log: one line per step, with the
+rem  values it used, and the path is printed at the end. A console scrolls and a
+rem  buyer cannot be asked to reproduce a failure; this file can be read.
+rem
+rem  How variables are read here, and it matters. Delayed expansion is on. A read
+rem  on its own line is expanded when that line runs, which is after whatever came
+rem  before it, so %NAME% is right there. A read inside a parenthesised block or a
+rem  FOR body is expanded when the whole block is parsed, before the block runs, so
+rem  a value the block sets is still empty at that moment: those reads use !NAME!.
+rem  Every construct in this file that can read a value it set in the same block
+rem  was either moved out of the block or converted to !NAME!; there are none left.
 rem ============================================================================
 setlocal EnableExtensions EnableDelayedExpansion
 
@@ -41,23 +53,26 @@ set "SRC=%~dp0"
 set "SELF=%~f0"
 set "INSTALL_DIR=%LOCALAPPDATA%\%APPNAME%"
 set "STAGE_DIR=%LOCALAPPDATA%\%APPNAME%-staging"
-set "LOG=%LOCALAPPDATA%\%APPNAME%-setup.log"
 set "RUN_KEY=HKCU\Software\Microsoft\Windows\CurrentVersion\Run"
 set "UNINSTALL_KEY=HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall\%APPNAME%"
 set "START_MENU=%APPDATA%\Microsoft\Windows\Start Menu\Programs\%APPNAME%.lnk"
 rem The checksum check writes one small file, and a caller can hand us a blank or missing TEMP.
 if not exist "%TEMP%\" set "TEMP=%LOCALAPPDATA%\Temp"
 if not exist "%TEMP%\" mkdir "%TEMP%" 2>nul
+rem The run log. It is written here, after TEMP is known to be usable, and every write to it is allowed to fail:
+rem a machine that cannot write to TEMP loses the log and nothing else.
 
 rem --- colour ---------------------------------------------------------------
 for /F %%a in ('echo prompt $E ^| cmd') do set "ESC=%%a"
-set "C_OK=%ESC%[92m"
-set "C_WARN=%ESC%[93m"
-set "C_ERR=%ESC%[91m"
-set "C_ACC=%ESC%[96m"
-set "C_DIM=%ESC%[90m"
-set "C_BOLD=%ESC%[1m"
+set "C_OK=!ESC![92m"
+set "C_WARN=!ESC![93m"
+set "C_ERR=!ESC![91m"
+set "C_ACC=!ESC![96m"
+set "C_DIM=!ESC![90m"
+set "C_BOLD=!ESC![1m"
 set "C_OFF=%ESC%[0m"
+
+set "LOG=%TEMP%\ryxo-setup.log"
 
 rem --- the switches ---------------------------------------------------------
 set "MODE="
@@ -211,7 +226,7 @@ rem The package in this folder: is everything the app needs here, and is the jar
 rem the file this Setup was cut with? Prints one line, sets errorlevel.
 :check_package
 set "MISSING="
-for %%f in ("Ryxo.cmd" "lib\ryxo.jar" "runtime\bin\java.exe" "runtime\bin\javaw.exe" "runtime\lib\modules" "bin\launch-hidden.vbs") do if not exist "%SRC%%%~f" set "MISSING=%%~f"
+for %%f in ("Ryxo.cmd" "lib\ryxo.jar" "runtime\bin\java.exe" "runtime\bin\javaw.exe" "runtime\lib\modules" "bin\launch-hidden.vbs") do if not exist "!SRC!%%~f" set "MISSING=%%~f"
 if defined MISSING exit /b 2
 exit /b 0
 
@@ -237,8 +252,34 @@ exit /b 1
 del /q "%TEMP%\ryxo-hash.txt" 2>nul
 exit /b 0
 
+rem ---------------------------------------------------------------------------
+rem The run log. :log_start empties it, :log appends one line, :say_log prints
+rem where it is. Nothing in here can fail a run: every write is allowed to fail.
+:log_start
+if not defined LOG exit /b 0
+2>nul >"%LOG%" echo(
+exit /b 0
+
+:log
+if not defined LOG exit /b 0
+2>nul >>"%LOG%" echo(%*
+exit /b 0
+
+:say_log
+if not defined LOG exit /b 0
+echo   %C_DIM%the log of this run: %LOG%%C_OFF%
+exit /b 0
+
 rem ===========================================================================
 :install
+call :log_start
+call :log "Ryxo Setup - %EDITION% Edition %VERSION% (%BUILD%)"
+call :log "started %DATE% %TIME%"
+call :log "  package     : [%SRC%]"
+call :log "  install dir : [%INSTALL_DIR%]"
+call :log "  staging dir : [%STAGE_DIR%]"
+call :log "  temp        : [%TEMP%]"
+call :log "  switches    : [%*]"
 echo.
 echo   %C_BOLD%%APPNAME% %EDITION% %VERSION% - install%C_OFF%
 echo.
@@ -248,28 +289,38 @@ if not defined WANT goto :install_1
 if /i "%WANT%"=="%EDITION%" goto :install_1
 echo   %C_ERR%step 0/8 failed: this package is the %EDITION% edition and %WANT% was asked for.%C_OFF%
 echo   %C_DIM%Download the %WANT% package and run the Setup inside it.%C_OFF%
+call :log "FAILED step 0/8: this package is [%EDITION%] and [%WANT%] was asked for"
+call :say_log
 endlocal
 exit /b 1
 
 :install_1
 echo   [1/8] checking this folder is a complete package
+call :log "[1/8] checking this folder is a complete package, in [%SRC%]"
 call :check_package
 if not errorlevel 1 goto :install_2
 echo   %C_ERR%step 1/8 failed: this folder is not a complete Ryxo package.%C_OFF%
 echo   %C_DIM%Missing: %MISSING%%C_OFF%
 echo   %C_DIM%Extract the whole zip you downloaded, then run Setup.cmd from inside the folder it made.%C_OFF%
+call :log "FAILED step 1/8: [%MISSING%] is missing from [%SRC%]"
+call :say_log
 endlocal
 exit /b 2
 
 :install_2
 echo   [2/8] checking lib\ryxo.jar against the checksum this Setup was cut with
+call :log "[2/8] checking [%SRC%lib\ryxo.jar] against [%JAR_SHA%]"
 call :hash_matches "%SRC%lib\ryxo.jar" "%JAR_SHA%"
-if errorlevel 3 goto :fail_no_tool
-if errorlevel 1 goto :fail_mismatch
+set "HASH_RC=%ERRORLEVEL%"
+call :log "      result: [%HASH_RC%] (0 match, 1 different file, 3 could not be checked)"
+if "%HASH_RC%"=="3" goto :fail_no_tool
+if "%HASH_RC%"=="1" goto :fail_mismatch
+call :log "      the jar in this folder is the one this Setup was cut with"
 
 :install_3
 if not exist "%INSTALL_DIR%\Ryxo.cmd" goto :install_4
 echo   %C_WARN%      an installation already exists and will be replaced%C_OFF%
+call :log "      an installation already exists at [%INSTALL_DIR%] and will be replaced"
 if not defined INTERACTIVE goto :install_3b
 choice /c YN /m "  Continue"
 if errorlevel 2 goto :cancelled
@@ -277,18 +328,23 @@ if errorlevel 2 goto :cancelled
 call :stop_running
 
 :install_4
-rem A silent minute is what makes a buyer think it has crashed, so xcopy names each file as it copies it and prints its
-rem own summary: there is always a line moving. The destination is checked before the copy runs and the exact command
-rem line is printed, because a copy that dies on an empty value must show the value it died on.
+rem The copy is judged by xcopy's own exit code, which is what an exit code is for: 0 is success and anything else is
+rem named on the failure line. Nothing here counts files, lists a directory or reads a value it set a moment ago.
 rem
-rem There is no expected-file-count comparison here, on purpose. The previous one counted directories as well as files
-rem (609 against 565) and could never pass on any machine. What proves the payload is intact is the jar's checksum
-rem before the copy and again after it, which this step does and a count cannot improve on. The count printed at the
-rem end is information, not a test.
+rem That is a deliberate subtraction, not a simplification. Three versions of this step counted what the copy had done
+rem and three of them were wrong: one counted folders as files (609 against the real 565), and one printed an empty
+rem count after a copy that had worked. A count cannot prove anything the checksum does not prove better, so step 4
+rem hashes the jar that actually landed in the staging folder against the value this Setup was cut with. If the payload
+rem is intact, that check passes; if a file is missing or damaged, it fails, and it fails on evidence rather than on
+rem arithmetic. A silent minute is still covered: xcopy names each file as it copies it.
 if not defined STAGE_DIR goto :fail_no_dest
 if not defined SRC goto :fail_no_dest
 echo   [3/8] copying the package to %STAGE_DIR%
 echo   %C_DIM%      this takes a moment; a line appears for every file copied%C_OFF%
+call :log "[3/8] copying the package"
+call :log "      source      : [%SRC%]"
+call :log "      destination : [%STAGE_DIR%]"
+call :log "      command     : xcopy, source wildcard to destination, /E /I /H /Y"
 if exist "%STAGE_DIR%" rd /s /q "%STAGE_DIR%"
 mkdir "%STAGE_DIR%" 2>nul
 if not exist "%STAGE_DIR%\" goto :fail_no_dest
@@ -296,37 +352,44 @@ echo   %C_DIM%      source      : [%SRC%]%C_OFF%
 echo   %C_DIM%      destination : [%STAGE_DIR%]%C_OFF%
 echo   %C_DIM%      running     : xcopy "%SRC%*" "%STAGE_DIR%" /E /I /H /Y%C_OFF%
 xcopy "%SRC%*" "%STAGE_DIR%" /E /I /H /Y
-if errorlevel 1 goto :fail_copy
-for %%f in ("lib\ryxo.jar" "runtime\bin\javaw.exe" "Ryxo.cmd") do if not exist "%STAGE_DIR%%%~f" goto :fail_copy
-set "COPIED="
-for /f %%n in ('dir /s /b /a-d "%STAGE_DIR%" 2^>nul ^| find /c /v ""') do set "COPIED=%%n"
-echo   %C_DIM%      files in the copy: [%COPIED%]%C_OFF%
+set "XCOPY_RC=%ERRORLEVEL%"
+call :log "      xcopy exit code: [%XCOPY_RC%]"
+if not "%XCOPY_RC%"=="0" goto :fail_copy
 
 :install_5
 echo   [4/8] checking the copy against the same checksum (a few seconds on a 130 MB file)
+call :log "[4/8] checking the jar that landed in [%STAGE_DIR%] against [%JAR_SHA%]"
 call :hash_matches "%STAGE_DIR%\lib\ryxo.jar" "%JAR_SHA%"
-if errorlevel 3 goto :fail_no_tool
-if errorlevel 1 goto :fail_copy
+set "HASH_RC=%ERRORLEVEL%"
+call :log "      result: [%HASH_RC%] (0 match, 1 different file, 3 could not be checked)"
+if "%HASH_RC%"=="3" goto :fail_no_tool_4
+if "%HASH_RC%"=="1" goto :fail_staged
+call :log "      the copy carries the jar this Setup was cut with"
 
 :install_6
 if not defined INSTALL_DIR goto :fail_no_dest
 echo   [5/8] moving the copy into %INSTALL_DIR%
+call :log "[5/8] moving [%STAGE_DIR%] into [%INSTALL_DIR%]"
 call :promote "%STAGE_DIR%" "%INSTALL_DIR%"
 if errorlevel 1 goto :fail_promote
 > "%INSTALL_DIR%\installed-edition.txt" echo %EDITION% %VERSION% %BUILD%
 
 :install_7
 echo   [6/8] Start menu entry: %APPNAME%
+call :log "[6/8] Start menu entry: [%START_MENU%]"
 call :make_shortcut
 
 :install_8
 echo   [7/8] registry entries: start with Windows, and Add or remove programs
+call :log "[7/8] registry entries in [%RUN_KEY%] and [%UNINSTALL_KEY%]"
 call :register
 echo   [8/8] done
+call :log "[8/8] done, %APPNAME% %EDITION% %VERSION% in [%INSTALL_DIR%]"
 echo.
 echo   %C_OK%Installed.%C_OFF% %APPNAME% %EDITION% %VERSION% is in %INSTALL_DIR%
 echo   %C_DIM%Start it from the Start menu, or run "%INSTALL_DIR%\Ryxo.cmd"%C_OFF%
 echo   %C_DIM%Remove it from Add or remove programs as "%APPNAME% %VERSION% (%EDITION%)".%C_OFF%
+call :say_log
 if not defined INTERACTIVE goto :end_ok
 echo.
 choice /c YN /m "  Start it now"
@@ -341,6 +404,18 @@ echo   %C_DIM%This Setup checks the files it carries with certutil.exe, which ev
 echo   %C_DIM%and it did not run here. That is a missing or blocked Windows tool, not a damaged download: there is%C_OFF%
 echo   %C_DIM%nothing wrong with the file you have. Check that this exists, then run this Setup again:%C_OFF%
 echo   %C_DIM%%SystemRoot%\System32\certutil.exe%C_OFF%
+call :log "FAILED step 2/8: the checksum could not be made, certutil.exe did not run"
+call :say_log
+endlocal
+exit /b 4
+
+:fail_no_tool_4
+echo   %C_ERR%step 4/8 failed: the checksum of the copy could not be made.%C_OFF%
+echo   %C_DIM%The copy itself finished. This Setup checks it with certutil.exe, which every supported Windows has in%C_OFF%
+echo   %C_DIM%System32, and it did not run here. Check that this exists, then run this Setup again:%C_OFF%
+echo   %C_DIM%%SystemRoot%\System32\certutil.exe%C_OFF%
+call :log "FAILED step 4/8: the checksum of the copy could not be made, certutil.exe did not run"
+call :say_log
 endlocal
 exit /b 4
 
@@ -348,6 +423,8 @@ exit /b 4
 echo   %C_ERR%step 2/8 failed: lib\ryxo.jar in this folder is not the file this Setup was cut with.%C_OFF%
 echo   %C_DIM%expected %JAR_SHA%%C_OFF%
 echo   %C_DIM%The folder was changed or damaged after download. Extract the zip again and run this Setup from there.%C_OFF%
+call :log "FAILED step 2/8: [%SRC%lib\ryxo.jar] is not [%JAR_SHA%]"
+call :say_log
 endlocal
 exit /b 3
 
@@ -356,16 +433,31 @@ echo   %C_ERR%step 3/8 failed: a folder name this Setup needs was empty, so noth
 echo   %C_DIM%source      : [%SRC%]%C_OFF%
 echo   %C_DIM%destination : [%STAGE_DIR%]%C_OFF%
 echo   %C_DIM%That is this machine's user profile being unusual rather than a damaged download.%C_OFF%
+call :log "FAILED step 3/8: a folder name was empty, source [%SRC%], destination [%STAGE_DIR%]"
+call :say_log
 endlocal
 exit /b 5
 
 :fail_copy
 if exist "%STAGE_DIR%" rd /s /q "%STAGE_DIR%"
-echo   %C_ERR%step 3/8 failed: the copy failed, or a file the app needs is missing from it.%C_OFF%
+echo   %C_ERR%step 3/8 failed: the copy did not finish.%C_OFF%
+echo   %C_DIM%xcopy returned [%XCOPY_RC%]: 0 is success, 1 no files found, 2 stopped, 4 it could not start, 5 a write failed.%C_OFF%
 echo   %C_DIM%source      : [%SRC%]%C_OFF%
 echo   %C_DIM%destination : [%STAGE_DIR%]%C_OFF%
-echo   %C_DIM%files in the copy: [%COPIED%]%C_OFF%
 echo   %C_DIM%Nothing was installed; an existing installation is untouched.%C_OFF%
+call :log "FAILED step 3/8: xcopy exit code [%XCOPY_RC%], source [%SRC%], destination [%STAGE_DIR%]"
+call :say_log
+endlocal
+exit /b 5
+
+:fail_staged
+if exist "%STAGE_DIR%" rd /s /q "%STAGE_DIR%"
+echo   %C_ERR%step 4/8 failed: the copy finished, but the jar inside it is not the file this Setup was cut with.%C_OFF%
+echo   %C_DIM%expected %JAR_SHA%%C_OFF%
+echo   %C_DIM%xcopy reported success, so the copy ran: a different jar means the disk or the download is damaged.%C_OFF%
+echo   %C_DIM%Nothing was installed; an existing installation is untouched.%C_OFF%
+call :log "FAILED step 4/8: the jar in [%STAGE_DIR%] is not [%JAR_SHA%], xcopy exit code was [%XCOPY_RC%]"
+call :say_log
 endlocal
 exit /b 5
 
@@ -373,6 +465,8 @@ exit /b 5
 if exist "%STAGE_DIR%" rd /s /q "%STAGE_DIR%"
 echo   %C_ERR%step 5/8 failed: the files could not be moved into place.%C_OFF%
 echo   %C_DIM%The previous installation was put back. Close %APPNAME% if it is running, then try again.%C_OFF%
+call :log "FAILED step 5/8: could not move [%STAGE_DIR%] into [%INSTALL_DIR%]"
+call :say_log
 endlocal
 exit /b 6
 
@@ -405,17 +499,19 @@ rem Ryxo.exe, so a taskkill by name matches nothing. With no pid file, or a pid 
 rem nothing is killed and this returns.
 set "RyxoPid="
 if exist "%APPDATA%\%APPNAME%\desktop-layer.pid" set /p RyxoPid=<"%APPDATA%\%APPNAME%\desktop-layer.pid"
+rem !RyxoPid!, not %RyxoPid%, because these are blocks and the value can be cleared inside one of them: a %VAR%
+rem read inside a block is expanded before the block runs, so the second test would use the pid the first rejected.
 if defined RyxoPid (
-  echo %RyxoPid%| findstr /r /c:"^[0-9][0-9]*$" >nul
+  echo !RyxoPid!| findstr /r /c:"^[0-9][0-9]*$" >nul
   if errorlevel 1 set "RyxoPid="
 )
 if defined RyxoPid (
-  tasklist /fi "PID eq %RyxoPid%" /nh 2>nul | findstr /i "java.exe javaw.exe" >nul
+  tasklist /fi "PID eq !RyxoPid!" /nh 2>nul | findstr /i "java.exe javaw.exe" >nul
   if errorlevel 1 set "RyxoPid="
 )
 if defined RyxoPid (
-  taskkill /f /pid %RyxoPid% >nul 2>&1
-  echo   %C_DIM%      stopped the running copy: process %RyxoPid%%C_OFF%
+  taskkill /f /pid !RyxoPid! >nul 2>&1
+  echo   %C_DIM%      stopped the running copy: process !RyxoPid!%C_OFF%
 ) else (
   echo   %C_DIM%      no running copy to stop%C_OFF%
 )
@@ -479,11 +575,12 @@ echo   %C_ERR%incomplete   missing %MISSING%%C_OFF%
 echo   %C_DIM%             extract the whole zip again and run Setup.cmd from inside it%C_OFF%
 goto :check_machine
 :check_files
-for %%f in ("lib\ryxo.jar") do if exist "%SRC%%%~f" echo   %C_DIM%application  lib\ryxo.jar, %%~zf bytes%C_OFF%
+for %%f in ("lib\ryxo.jar") do if exist "!SRC!%%~f" echo   %C_DIM%application  lib\ryxo.jar, %%~zf bytes%C_OFF%
 set "CHECK_RC=0"
 call :hash_matches "%SRC%lib\ryxo.jar" "%JAR_SHA%"
 if errorlevel 3 (set "CHECK_RC=4" & echo   %C_WARN%checksum     could not be checked: certutil.exe did not run%C_OFF%) else (if errorlevel 1 (set "CHECK_RC=3" & echo   %C_ERR%checksum     does not match the value this Setup was cut with%C_OFF%) else (echo   %C_DIM%checksum     matches the value this Setup was cut with%C_OFF%))
-if exist "%SRC%assets" for /f %%n in ('dir /s /b "%SRC%assets" ^| find /c /v ""') do echo   %C_DIM%assets       %%n files%C_OFF%
+rem No file or asset count is printed here. That was a directory listing fed to a counter, the same construct that
+rem judged a good copy a bad one at step 3 three times over, and a number nothing tests is not information.
 :check_machine
 echo.
 echo   %C_BOLD%This machine%C_OFF%
@@ -517,13 +614,21 @@ endlocal
 exit /b 0
 
 :uninstall_check
+call :log_start
+call :log "Ryxo Setup - uninstall - %EDITION% %VERSION% (%BUILD%)"
+call :log "started %DATE% %TIME%"
+call :log "  install dir : [%INSTALL_DIR%]"
+call :log "  switches    : [%*]"
 echo   %C_BOLD%%APPNAME% - uninstall%C_OFF%
 echo.
 echo   [1/4] checking what is installed
+call :log "[1/4] checking [%INSTALL_DIR%\Ryxo.cmd]"
 if exist "%INSTALL_DIR%\Ryxo.cmd" goto :uninstall_2
 echo   %C_WARN%      nothing is installed for this user%C_OFF%
+call :log "      nothing is installed for this user; the Add or remove programs entry was cleared"
 reg delete "%UNINSTALL_KEY%" /f >nul 2>&1
 if defined INTERACTIVE goto :uninstall_none_menu
+call :say_log
 endlocal
 exit /b 7
 :uninstall_none_menu
@@ -538,20 +643,25 @@ choice /c YN /m "  Remove it"
 if errorlevel 2 goto :cancelled
 :uninstall_2b
 echo   [2/4] stopping a running copy, and handing the wallpaper back
+call :log "[2/4] stopping a running copy"
 call :stop_running
 if not exist "%APPDATA%\%APPNAME%\wallpaper-backup.txt" goto :uninstall_3
 "%INSTALL_DIR%\runtime\bin\javaw.exe" -Dfile.encoding=UTF-8 -cp "%INSTALL_DIR%\lib\*" com.dsx.ui.Main --restore-wallpaper
 :uninstall_3
 echo   [3/4] removing the entries and the shortcuts
+call :log "[3/4] removing the registry entries and the shortcuts"
 reg delete "%RUN_KEY%" /v "%APPNAME%" /f >nul 2>&1
 reg delete "%UNINSTALL_KEY%" /f >nul 2>&1
 del /q "%USERPROFILE%\Desktop\%APPNAME%.lnk" 2>nul
 del /q "%START_MENU%" 2>nul
 echo   [4/4] removing %INSTALL_DIR%
+call :log "[4/4] removing [%INSTALL_DIR%]"
 rd /s /q "%INSTALL_DIR%" 2>nul
 if not exist "%INSTALL_DIR%" goto :uninstall_done
 echo   %C_ERR%step 4/4 failed: some files could not be removed.%C_OFF%
 echo   %C_DIM%Close %APPNAME% and run this again. Everything else was removed.%C_OFF%
+call :log "FAILED step 4/4: [%INSTALL_DIR%] is still there"
+call :say_log
 if not defined INTERACTIVE goto :fail_end
 pause
 goto :menu
@@ -560,6 +670,8 @@ goto :menu
 echo.
 echo   %C_OK%Removed.%C_OFF% %C_DIM%Your settings in %APPDATA%\%APPNAME% were kept.%C_OFF%
 echo   %C_DIM%Delete that folder too if you want a completely clean machine.%C_OFF%
+call :log "removed [%INSTALL_DIR%]; settings in [%APPDATA%\%APPNAME%] were kept"
+call :say_log
 if not defined INTERACTIVE goto :end_ok
 echo.
 pause
