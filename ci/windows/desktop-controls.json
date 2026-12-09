@@ -1,0 +1,117 @@
+{
+  "what": "controls whose effect must appear on a desktop surface; valueA is the state captured first, valueB the state it is compared with",
+  "controls": [
+    {
+      "name": "Desktop layer on/off",
+      "key": "ui.desktopLayer",
+      "valueA": "true",
+      "valueB": "false",
+      "surface": "background,dock,widgets"
+    },
+    {
+      "name": "Desktop theme",
+      "key": "desktop.experience.theme",
+      "valueA": "1",
+      "valueB": "2",
+      "surface": "background,dock,widgets,taskbar"
+    },
+    {
+      "name": "Wallpaper fit",
+      "key": "desktop.wallpaper.fit",
+      "valueA": "fill",
+      "valueB": "fit",
+      "surface": "background"
+    },
+    {
+      "name": "Animated wallpaper",
+      "key": "desktop.animatedWallpaper",
+      "valueA": "true",
+      "valueB": "false",
+      "surface": "background"
+    },
+    {
+      "name": "Wallpaper rotation on",
+      "key": "desktop.wallpaper.rotation.enabled",
+      "valueA": "true",
+      "valueB": "false",
+      "surface": "background"
+    },
+    {
+      "name": "Dock and widgets above windows",
+      "key": "desktop.overlay.aboveWindows",
+      "valueA": "false",
+      "valueB": "true",
+      "surface": "dock,widgets"
+    },
+    {
+      "name": "Icon layout",
+      "key": "desktop.iconLayout",
+      "valueA": "grid",
+      "valueB": "free",
+      "surface": "background"
+    },
+    {
+      "name": "Start menu layout",
+      "key": "startx.layout",
+      "valueA": "list",
+      "valueB": "grid",
+      "surface": "taskbar,dock"
+    },
+    {
+      "name": "Language",
+      "key": "ui.language",
+      "valueA": "en",
+      "valueB": "ar",
+      "surface": "background,dock,widgets,taskbar"
+    },
+    {
+      "name": "Reduce effects",
+      "key": "ui.reduceEffects",
+      "valueA": "false",
+      "valueB": "true",
+      "surface": "background,dock,widgets,taskbar"
+    },
+    {
+      "name": "Skin mode",
+      "key": "ui.skinMode",
+      "valueA": "full",
+      "valueB": "component",
+      "surface": "background,dock,widgets,taskbar"
+    },
+    {
+      "name": "Gaming hide widgets",
+      "key": "gaming.profile.hideWidgets",
+      "valueA": "false",
+      "valueB": "true",
+      "surface": "widgets"
+    },
+    {
+      "name": "Weather place",
+      "key": "weather.place",
+      "valueA": "Tanta",
+      "valueB": "Cairo",
+      "surface": "widgets"
+    },
+    {
+      "name": "Weather latitude",
+      "key": "weather.lat",
+      "valueA": "30.78",
+      "valueB": "10.0",
+      "surface": "widgets"
+    },
+    {
+      "name": "Weather longitude",
+      "key": "weather.lon",
+      "valueA": "31.0",
+      "valueB": "-74.0",
+      "surface": "widgets"
+    },
+    {
+      "name": "Desktop notes",
+      "key": "desktop.notes",
+      "valueA": "note one",
+      "valueB": "a completely different note",
+      "surface": "widgets"
+    }
+  ]
+}
