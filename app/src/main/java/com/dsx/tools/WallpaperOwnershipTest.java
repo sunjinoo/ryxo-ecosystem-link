@@ -43,6 +43,20 @@ public final class WallpaperOwnershipTest {
                         && app.contains("WallpaperService.takeOwnership(image"));
         failures += check("a start with the switch on sets the background, not only a theme change",
                 app.contains("applyThemeWallpaper(ctx, desktopThemeKey(ctx))"));
+        // One key for the desktop theme: the migration, the pages, the command line and the layer must all name the same
+        // one, or a theme applied one way is invisible to the code that reads it the other way.
+        failures += check("the desktop theme has one key, and it is the one the layer paints from",
+                com.dsx.theme.SkinMigration.KEY_DESKTOP_THEME.equals("desktop.experience.theme")
+                        && read("app/src/main/java/com/dsx/ui/views/ThemesView.java")
+                                .contains("set(\"desktop.experience.theme\"")
+                        && app.contains("SkinMigration.desktopThemeFor"));
+        failures += check("a theme applied from the command line is left where a UI apply leaves it",
+                app.contains("settings.set(\"desktop.experience.theme\", spec.key())"));
+        // The layer and its background belong to the desktop switch, not to the notification area.
+        int layerOpen = app.indexOf("boolean layerWanted = desktopLayer || desktopLayerEnabled(");
+        int trayGate = app.indexOf("close to tray is off in settings");
+        failures += check("the layer and its background do not wait on the close-to-tray setting",
+                layerOpen > 0 && trayGate > 0 && layerOpen < trayGate);
         failures += check("every path that leaves the background unset says why",
                 app.contains("the desktop background switch is off")
                         && app.contains("reports no wallpaper API here")

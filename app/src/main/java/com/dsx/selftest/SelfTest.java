@@ -453,6 +453,27 @@ public final class SelfTest {
         check("settings keeps int", again.getInt("ui.window.width", 0) == 1280);
         check("settings missing path returns default", again.getString("ui.nothing.here", "fallback").equals("fallback"));
 
+        // One shape only: a fresh file must not carry keys with dots in their name beside a nested object.
+        java.util.Map<String, Object> written = com.dsx.core.Json.parseObject(
+                new String(Files.readAllBytes(file), java.nio.charset.StandardCharsets.UTF_8));
+        boolean anyFlat = false;
+        for (String k : written.keySet()) if (k.indexOf('.') > 0) anyFlat = true;
+        check("a settings file holds one shape, with no keys written as dotted names", !anyFlat);
+
+        // A file from an older build can hold the path as one literal key. It must still be read, and the next save
+        // must move it into the tree rather than keep both.
+        Path legacy = dir.resolve("legacy.json");
+        Files.write(legacy, "{\"ui.theme\":\"neon-drift\",\"ui.safeMode\":true}".getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        Settings old = new Settings(legacy);
+        old.load();
+        check("a key written as a dotted name by an older build is still read",
+                "neon-drift".equals(old.getString("ui.theme", "")) && old.getBool("ui.safeMode", false));
+        old.save();
+        java.util.Map<String, Object> moved = com.dsx.core.Json.parseObject(
+                new String(Files.readAllBytes(legacy), java.nio.charset.StandardCharsets.UTF_8));
+        check("and the next save writes it as the tree, not as a dotted name",
+                !moved.containsKey("ui.theme") && moved.get("ui") instanceof java.util.Map);
+
         again.set("ui.theme", "graphite");
         again.save();
         Settings third = new Settings(file);
@@ -843,10 +864,19 @@ public final class SelfTest {
 
         java.util.Map<String, Object> both = new java.util.LinkedHashMap<>();
         both.put("ui.skin", "midnight");
-        both.put("ui.desktopTheme", "aurora");
+        both.put("desktop.experience.theme", "aurora");
         com.dsx.theme.SkinMigration.Result r2 = com.dsx.theme.SkinMigration.plan(both, "classic");
         check("a file that already has both keys is left alone",
                 !r2.needed && "midnight".equals(r2.skin) && "aurora".equals(r2.desktopTheme));
+
+        // The last build wrote the desktop theme to ui.desktopTheme. That value still wins over the interface theme,
+        // and it is moved onto the one key the layer reads, so nothing the person chose is lost by the change.
+        java.util.Map<String, Object> oldDesktopKey = new java.util.LinkedHashMap<>();
+        oldDesktopKey.put("ui.skin", "midnight");
+        oldDesktopKey.put("ui.desktopTheme", "05");
+        com.dsx.theme.SkinMigration.Result rLegacy = com.dsx.theme.SkinMigration.plan(oldDesktopKey, "classic");
+        check("a desktop theme recorded under the old key is kept and moved onto the one the layer reads",
+                rLegacy.needed && "05".equals(rLegacy.desktopTheme));
 
         java.util.Map<String, Object> skinOnly = new java.util.LinkedHashMap<>();
         skinOnly.put("ui.skin", "midnight");
@@ -860,13 +890,13 @@ public final class SelfTest {
         Settings st = new Settings(file);
         st.load();
         com.dsx.theme.SkinMigration.applyTo(st, "classic");
-        check("applying the migration writes the new keys and leaves the old one in place",
-                "neon-drift".equals(st.getString("ui.desktopTheme", ""))
+        check("applying the migration writes the key the desktop layer reads, and leaves the old one in place",
+                "neon-drift".equals(st.getString("desktop.experience.theme", ""))
                         && "classic".equals(st.getString("ui.skin", ""))
                         && "neon-drift".equals(st.getString("ui.theme", "")));
         Settings reread = new Settings(file);
         reread.load();
-        check("the migrated keys survive a reload", "neon-drift".equals(reread.getString("ui.desktopTheme", ""))
+        check("the migrated keys survive a reload", "neon-drift".equals(reread.getString("desktop.experience.theme", ""))
                 && "classic".equals(reread.getString("ui.skin", "")));
     }
 
@@ -940,16 +970,20 @@ public final class SelfTest {
         // the two systems keep their own keys: one changes, the other does not
         java.util.Map<String, Object> raw = new java.util.LinkedHashMap<>();
         raw.put("ui.skin", "arctic-minimal");
-        raw.put("ui.desktopTheme", "neon-drift");
+        raw.put("desktop.experience.theme", "neon-drift");
         check("the interface skin and the desktop theme are read from separate keys",
                 "arctic-minimal".equals(com.dsx.theme.SkinMigration.skinFor(raw, "ryxo-nexus"))
                         && "neon-drift".equals(com.dsx.theme.SkinMigration.desktopThemeFor(raw, "stealth-black")));
         raw.put("ui.skin", "midnight-terminal");
         check("changing the skin leaves the desktop theme untouched",
                 "neon-drift".equals(com.dsx.theme.SkinMigration.desktopThemeFor(raw, "stealth-black")));
-        raw.put("ui.desktopTheme", "aurora");
+        raw.put("desktop.experience.theme", "aurora");
         check("changing the desktop theme leaves the skin untouched",
                 "midnight-terminal".equals(com.dsx.theme.SkinMigration.skinFor(raw, "ryxo-nexus")));
+        java.util.Map<String, Object> legacyOnly = new java.util.LinkedHashMap<>();
+        legacyOnly.put("ui.desktopTheme", "05");
+        check("the old desktop theme key is still read when the new one is absent",
+                "05".equals(com.dsx.theme.SkinMigration.desktopThemeFor(legacyOnly, "stealth-black")));
     }
 
     private static void ThemeCannotStyleTheInterface() {

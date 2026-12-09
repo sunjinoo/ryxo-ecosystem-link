@@ -462,6 +462,16 @@ public final class DsxApp extends Application {
             Log.info("capture session: no tray is installed");
             return;
         }
+        // The desktop layer and the desktop background are not the notification area's business: they belong to the
+        // desktop switch. This used to sit after the close-to-tray check, so a buyer who turned close-to-tray off lost
+        // the layer and the wallpaper as well, with nothing in the log to say why.
+        boolean layerWanted = desktopLayer || desktopLayerEnabled(ctx.settings, com.dsx.core.PlatformInfo.WINDOWS);
+        Log.info("desktop layer: switch is " + (layerWanted ? "on" : "off")
+                + " (ui.desktopLayer=" + ctx.settings.getBool("ui.desktopLayer", com.dsx.core.PlatformInfo.WINDOWS)
+                + ", command line " + (desktopLayer ? "on" : "not given") + ")");
+        if (layerWanted) openLayer();
+        else if (com.dsx.desktop.WallpaperService.owed()) com.dsx.desktop.WallpaperService.restorePrevious();
+
         boolean wanted = ctx.settings.getBool("ui.closeToTray", true);
         if (!wanted) {
             Log.info("close to tray is off in settings");
@@ -487,12 +497,8 @@ public final class DsxApp extends Application {
         } else if (startHidden) {
             Log.info("the window is shown: " + (firstRun ? "this is the first run" : "the notification area is unavailable"));
         }
-        // The layer is part of the product, not a command-line trick: when the switch is on it comes up whether the
-        // app was opened by a person or started hidden at sign-in.
-        if (desktopLayer || desktopLayerEnabled(ctx.settings, com.dsx.core.PlatformInfo.WINDOWS)) openLayer();
-        // A run that ended without handing the wallpaper back - a crash, a kill, the machine switched off - is settled
-        // here rather than left for the buyer to notice: with the desktop background off, RYXO owes him his own picture.
-        else if (com.dsx.desktop.WallpaperService.owed()) com.dsx.desktop.WallpaperService.restorePrevious();
+        // The layer was opened above, before anything about the notification area could return early, and a run that
+        // ended holding the wallpaper was settled there too.
     }
 
 

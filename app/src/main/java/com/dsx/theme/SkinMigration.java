@@ -19,7 +19,15 @@ import java.util.Map;
 public final class SkinMigration {
 
     public static final String KEY_SKIN = "ui.skin";
-    public static final String KEY_DESKTOP_THEME = "ui.desktopTheme";
+    /**
+     * The desktop theme, in the key everything else already uses: the Desktop and Themes pages write it, the desktop
+     * layer paints from it, and {@code --apply-theme} sets it. It used to be {@code ui.desktopTheme} here, a second key
+     * for the same thing, so a theme applied from the command line was recorded where the layer never looked and the
+     * next start announced the theme it had written itself as if the person had chosen something else.
+     */
+    public static final String KEY_DESKTOP_THEME = "desktop.experience.theme";
+    /** The desktop theme key the last build wrote. Read as a fallback, never written. */
+    public static final String KEY_LEGACY_DESKTOP_THEME = "ui.desktopTheme";
     public static final String KEY_LEGACY_THEME = "ui.theme";
 
     /** What the migration decided, and what the window should say about it. */
@@ -45,11 +53,16 @@ public final class SkinMigration {
      */
     public static Result plan(Map<String, Object> raw, String defaultSkin) {
         String skin = str(raw, KEY_SKIN, "");
-        String desktop = str(raw, KEY_DESKTOP_THEME, "");
+        String current = str(raw, KEY_DESKTOP_THEME, "");
+        String older = str(raw, KEY_LEGACY_DESKTOP_THEME, "");
+        // A file that has the skin and the desktop theme under the key the layer reads needs nothing. A file that has
+        // the skin and only the old key does: the value is the same one, but it sits where nothing reads it, so it is
+        // moved rather than declared fine.
+        String desktop = !current.isEmpty() ? current : older;
         String legacy = str(raw, KEY_LEGACY_THEME, "");
 
-        if (!skin.isEmpty() && !desktop.isEmpty()) {
-            return new Result(false, desktop, skin, null);
+        if (!skin.isEmpty() && !current.isEmpty()) {
+            return new Result(false, current, skin, null);
         }
         String desktopOut = !desktop.isEmpty() ? desktop : (legacy.isEmpty() ? "" : legacy);
         String skinOut = !skin.isEmpty() ? skin : defaultSkin;
@@ -90,6 +103,7 @@ public final class SkinMigration {
         Map<String, Object> m = new LinkedHashMap<>();
         m.put(KEY_SKIN, settings.getString(KEY_SKIN, ""));
         m.put(KEY_DESKTOP_THEME, settings.getString(KEY_DESKTOP_THEME, ""));
+        m.put(KEY_LEGACY_DESKTOP_THEME, settings.getString(KEY_LEGACY_DESKTOP_THEME, ""));
         m.put(KEY_LEGACY_THEME, settings.getString(KEY_LEGACY_THEME, ""));
         return m;
     }
@@ -105,6 +119,8 @@ public final class SkinMigration {
     public static String desktopThemeFor(Map<String, Object> raw, String fallback) {
         String v = str(raw, KEY_DESKTOP_THEME, "");
         if (!v.isEmpty()) return v;
+        String older = str(raw, KEY_LEGACY_DESKTOP_THEME, "");
+        if (!older.isEmpty()) return older;
         String legacy = str(raw, KEY_LEGACY_THEME, "");
         return legacy.isEmpty() ? fallback : legacy;
     }
@@ -120,6 +136,7 @@ public final class SkinMigration {
         Map<String, Object> out = new LinkedHashMap<>();
         out.put("skin", skinFor(raw, defaultSkin));
         out.put("desktopTheme", desktopThemeFor(raw, ""));
+        out.put("legacyDesktopTheme", str(raw, KEY_LEGACY_DESKTOP_THEME, ""));
         out.put("legacyTheme", str(raw, KEY_LEGACY_THEME, ""));
         return out;
     }
