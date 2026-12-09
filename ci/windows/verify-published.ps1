@@ -61,8 +61,10 @@ public static class RW {
   [DllImport("user32.dll")] static extern bool GetWindowRect(IntPtr h, out RECT r);
   [DllImport("user32.dll")] static extern int GetWindowThreadProcessId(IntPtr h, out uint p);
   [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
+  [DllImport("user32.dll")] static extern bool SetForegroundWindow(IntPtr h);
   [StructLayout(LayoutKind.Sequential)] public struct RECT { public int L, T, R, B; }
   public static int PidOf(string hex) { IntPtr h = new IntPtr(Convert.ToInt64(hex, 16)); uint p; GetWindowThreadProcessId(h, out p); return (int)p; }
+  public static bool Bring(string hex) { return SetForegroundWindow(new IntPtr(Convert.ToInt64(hex, 16))); }
   public static int ForegroundPid() { uint p; GetWindowThreadProcessId(GetForegroundWindow(), out p); return (int)p; }
   public static string ForegroundTitle() { var t = new StringBuilder(256); GetWindowText(GetForegroundWindow(), t, 256); return t.ToString(); }
   public static string[] Windows() {
@@ -95,6 +97,23 @@ function Wait-RyxoWindow([int]$seconds) {
     Start-Sleep -Seconds 2
   }
   return $null
+}
+
+function Wait-Visible([int]$seconds) {
+  # EnumWindows lists a window from the moment it is created, which is a moment before the app shows it. Measuring
+  # there measures a window that is not on screen yet, so the gate waits for the shown state and records how long it took.
+  $dl = (Get-Date).AddSeconds($seconds)
+  $last = $null
+  while ((Get-Date) -lt $dl) {
+    $r = Get-RyxoRow
+    if ($r) {
+      $last = $r
+      $f = $r.Split('|'); $rc = $f[5].Split(',') | ForEach-Object { [int]$_ }
+      if ($f[3] -eq 'True' -and $f[4] -ne 'True' -and ($rc[2] - $rc[0]) -gt 0 -and $rc[0] -gt -10000) { return $r }
+    }
+    Start-Sleep -Seconds 1
+  }
+  return $last
 }
 
 function Test-Window([string]$stage) {
@@ -142,9 +161,20 @@ Remove-Item (Join-Path $logDir 'ryxo.log') -Force -ErrorAction SilentlyContinue
 $t0 = Get-Date
 $first = Start-Process -FilePath (Join-Path $Root 'Ryxo.cmd') -WorkingDirectory $Root -PassThru
 $row = Wait-RyxoWindow 150
+$sighted = ((Get-Date) - $t0).TotalSeconds
+$row = Wait-Visible 25
+$settled = ((Get-Date) - $t0).TotalSeconds
 Save-Screen "$Edition-launch-at-first-window.png" | Out-Null
-Add-Check 'gate 1 (timing): how long the first window took' 'INFO' ("Ryxo.cmd started at {0}; a Ryxo window was seen after {1:N1} s" -f $t0.ToString('HH:mm:ss'), ((Get-Date) - $t0).TotalSeconds)
+Add-Check 'gate 1 (timing): how long the first window took' 'INFO' ("Ryxo.cmd started at {0}; a Ryxo window existed after {1:N1} s; a shown window was measured after {2:N1} s" -f $t0.ToString('HH:mm:ss'), $sighted, $settled)
 $null = Test-Window 'Ryxo.cmd double-click'
+# diagnostic, not a gate: raise the window without showing it, so the capture shows what the app draws
+$bring = Get-RyxoRow
+if ($bring) {
+  $raised = [RW]::Bring($bring.Split('|')[0])
+  Start-Sleep -Seconds 2
+  Save-Screen "$Edition-brought-to-front.png" | Out-Null
+  Add-Check 'diagnostic: the window was raised for a look' 'INFO' "SetForegroundWindow returned $raised; $Edition-brought-to-front.png shows what the app draws and is not part of any gate"
+}
 $lines = Get-StartLines
 $shown = @($lines | Where-Object { $_ -match 'window shown' }).Count
 $started = @($lines | Where-Object { $_ -match 'INFO Ryxo \d+\.\d+\.\d+ .*starting on' }).Count
@@ -154,7 +184,8 @@ Add-Check 'the app log agrees that this start happened' $(if ($started -gt 0 -an
 $firstPid = 0
 if ($row) { $firstPid = [int][RW]::PidOf($row.Split('|')[0]) }
 $second = Start-Process -FilePath (Join-Path $Root 'Ryxo.cmd') -WorkingDirectory $Root -PassThru
-Start-Sleep -Seconds 45
+Start-Sleep -Seconds 20
+$null = Wait-Visible 20
 $row2 = Test-Window 'second start'
 $fg = [RW]::ForegroundPid(); $fgTitle = [RW]::ForegroundTitle()
 $appPid = 0
@@ -176,6 +207,8 @@ if (Test-Path $batPath) {
   $batStart = Get-Date
   $bp = Start-Process -FilePath 'cmd.exe' -ArgumentList "/c `"`"$batPath`" > `"$batOut`" 2>&1 < NUL`"" -PassThru
   $bw = Wait-RyxoWindow 90
+  $bw = Wait-Visible 25
+  Start-Sleep -Seconds 2
   Save-Screen "$Edition-ryxo-bat-start.png" | Out-Null
   $procs = @(Get-Process -Name java, javaw -ErrorAction SilentlyContinue)
   # witness 2, a different method from the count above: the window must descend from the cmd.exe that ran the bat,
@@ -208,6 +241,8 @@ if (Test-Path $batPath) {
   Get-Process -Name javaw, java -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
 } else { Add-Check 'gate 4: bin\ryxo.bat starts the app' 'FAIL' "no $batPath in the download" }
 
+$tail = Get-StartLines
+if ($tail.Count -gt 0) { $tail | Select-Object -Last 25 | Set-Content -Path (Join-Path $OutDir "$Edition-app-log-tail.txt") -Encoding UTF8 }
 $result.failed = $failed
 $json = Join-Path $OutDir "verification-$Edition.json"
 $result | ConvertTo-Json -Depth 6 | Set-Content -Path $json -Encoding UTF8
