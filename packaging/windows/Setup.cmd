@@ -759,8 +759,14 @@ rem "1 was unexpected at this time." and nothing after it run.
 if not defined REEXEC_GEN set "REEXEC_GEN=0"
 if %REEXEC_GEN% GEQ 1 goto :fail_reexec_loop
 set "REEXEC_COPY=%TEMP%\ryxo-uninstall-launcher.cmd"
-echo   %C_DIM%      re-exec     : copy /y "%SELF%" "%REEXEC_COPY%"%C_OFF%
-call :log "      re-exec: copy /y [%SELF%] [%REEXEC_COPY%]"
+rem The source and the destination are printed on their own lines, so a run quotes both instead of one line that
+rem leaves which path was which to be worked out. The .19 run printed them joined and the source was the last switch.
+echo   %C_DIM%      re-exec     : copy /y%C_OFF%
+echo   %C_DIM%      source      : [%SELF%]%C_OFF%
+echo   %C_DIM%      destination : [%REEXEC_COPY%]%C_OFF%
+call :log "      re-exec: copy /y"
+call :log "      source      : [%SELF%]"
+call :log "      destination : [%REEXEC_COPY%]"
 copy /y "%SELF%" "%REEXEC_COPY%"
 if not exist "%REEXEC_COPY%" goto :fail_reexec
 set "REEXEC_GEN=1"
