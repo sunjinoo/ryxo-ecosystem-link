@@ -9,14 +9,14 @@ the mission brief allows and nothing else. Counts below are computed from the re
 
 | status | records | share |
 |---|---|---|
-| VERIFIED COMPLETE | 18 | 44% |
-| IMPLEMENTED NOT FULLY VERIFIED | 12 | 29% |
-| PARTIALLY IMPLEMENTED | 7 | 17% |
+| VERIFIED COMPLETE | 18 | 42% |
+| IMPLEMENTED NOT FULLY VERIFIED | 14 | 33% |
+| PARTIALLY IMPLEMENTED | 7 | 16% |
 | NOT IMPLEMENTED | 0 | 0% |
 | BLOCKED | 3 | 7% |
 | INTENTIONALLY REMOVED | 1 | 2% |
 | SUPERSEDED | 0 | 0% |
-| **total** | **41** | |
+| **total** | **43** | |
 
 Nothing here is a percentage of "done": a record is only VERIFIED COMPLETE when the behaviour was exercised
 and the evidence is named. Windows is WINDOWS-UNVERIFIED in every record that touches it.
@@ -92,6 +92,8 @@ and the evidence is named. Windows is WINDOWS-UNVERIFIED in every record that to
 |---|---|---|---|---|---|---|
 | D-INT-001 | Integration Manager: nine edition combinations | Lite, Max, Infinity | **PARTIALLY IMPLEMENTED** | P0 | all nine combinations run as real processes with real packages; Infinity+Infinity with a signed record answers no-pinned-key; Lite carries no client at all | the action path (desktop to AI, AI to desktop, AI pages returning while linked) is designed and approved but not built; the AI side has not pinned this build key |
 | D-INT-002 | Old bridge file stays removed | Lite, Max, Infinity | **INTENTIONALLY REMOVED** | P0 | no bridge file in the tree (checked by build) | none, by decision; platform: n/a |
+| D-INT-003 | Assistant page: the link state, ask and speak over the paired socket | Max, Infinity | **IMPLEMENTED NOT FULLY VERIFIED** | P1 | the page registers only while the ecosystem link reports linked, and it was captured in that state on 2026-12-09 with the live link in place: page title Assistant, card "The link: Linked", Ask field, Ask RYXO AI, Read it aloud, sidebar entry "AI Assistant" (/downloads/assistant-live.png); with no link the page is absent by design | a real answer and a real spoken reply have not been shown: on this machine the AI answers answer_error (no model loaded) and speak_error (no system voice), which is its correct answer, so the success path is unproven; platform: Linux; Windows WINDOWS-UNVERIFIED |
+| D-INT-004 | Desktop listener: a paired AI asks this desktop to run one of its published actions | Max, Infinity | **IMPLEMENTED NOT FULLY VERIFIED** | P0 | ActionListenerTest 6 checks pass; the listener is started by the Integration page itself, binds loopback on an ephemeral port, publishes listen_port in the pair line and closes when the session ends; every inbound call is checked for a live session, a published id, a published target, edition Infinity and the fingerprint form; a harness round-trips a control line through it and gets a control_result back | no action has yet arrived from the real AI window: its composer's target picker does not open on a pointer click in this environment on two builds (4500eea and 2d9d6b6), so the AI-to-desktop link is unexercised end to end and must not be reported as working |
 
 ## 5 packaging
 
@@ -168,6 +170,8 @@ and the evidence is named. Windows is WINDOWS-UNVERIFIED in every record that to
 | D-GAM-004 | gaming overlay |
 | D-INT-001 | docs/INTEGRATION-MANAGER-DESIGN.md, integration module |
 | D-INT-002 | none |
+| D-INT-003 | AssistantView, AiLink ask/speak |
+| D-INT-004 | ActionListener, contract section 15 |
 | D-PKG-001 | build.sh, packaging |
 | D-PKG-002 | edition definitions, package build |
 | D-PKG-003 | dist/SHA256SUMS.txt, dist/manifest.json |
