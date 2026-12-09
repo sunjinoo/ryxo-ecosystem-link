@@ -79,6 +79,8 @@ public final class I18n {
         m.put("nav.settings", "Settings");
         m.put("nav.about", "About");
         m.put("nav.chrome", "Window chrome");
+        m.put("nav.files", "Files");
+        m.put("page.files.title", "Files");
         m.put("page.chrome.title", "Window chrome");
         m.put("action.changeTheme", "Change theme");
         m.put("action.apply", "Apply");
@@ -149,6 +151,8 @@ public final class I18n {
         m.put("nav.settings", "الإعدادات");
         m.put("nav.about", "حول البرنامج");
         m.put("nav.chrome", "إطار النوافذ");
+        m.put("nav.files", "ملفات");
+        m.put("page.files.title", "ملفات");
         m.put("page.chrome.title", "إطار النوافذ");
         m.put("action.changeTheme", "تغيير الثيم");
         m.put("action.apply", "تطبيق");
@@ -207,6 +211,8 @@ public final class I18n {
         m.put("nav.settings", "Réglages");
         m.put("nav.about", "À propos");
         m.put("nav.chrome", "Habillage des fenêtres");
+        m.put("nav.files", "Fichiers");
+        m.put("page.files.title", "Fichiers");
         m.put("page.chrome.title", "Habillage des fenêtres");
         m.put("action.changeTheme", "Changer de thème");
         m.put("action.apply", "Appliquer");
@@ -271,6 +277,8 @@ public final class I18n {
         m.put("nav.settings", "Einstellungen");
         m.put("nav.about", "Über");
         m.put("nav.chrome", "Fensterrahmen");
+        m.put("nav.files", "Dateien");
+        m.put("page.files.title", "Dateien");
         m.put("page.chrome.title", "Fensterrahmen");
         m.put("action.changeTheme", "Design wechseln");
         m.put("action.apply", "Anwenden");
@@ -335,6 +343,8 @@ public final class I18n {
         m.put("nav.settings", "Ajustes");
         m.put("nav.about", "Acerca de");
         m.put("nav.chrome", "Marco de ventanas");
+        m.put("nav.files", "Archivos");
+        m.put("page.files.title", "Archivos");
         m.put("page.chrome.title", "Marco de ventanas");
         m.put("action.changeTheme", "Cambiar tema");
         m.put("action.apply", "Aplicar");
@@ -408,6 +418,8 @@ public final class I18n {
         m.put("nav.settings", "Configurações");
         m.put("nav.about", "Sobre");
         m.put("nav.chrome", "Moldura das janelas");
+        m.put("nav.files", "Arquivos");
+        m.put("page.files.title", "Arquivos");
         m.put("page.chrome.title", "Moldura das janelas");
         m.put("action.changeTheme", "Trocar tema");
         m.put("action.apply", "Aplicar");
@@ -466,6 +478,8 @@ public final class I18n {
         m.put("nav.settings", "设置");
         m.put("nav.about", "关于");
         m.put("nav.chrome", "窗口边框");
+        m.put("nav.files", "文件");
+        m.put("page.files.title", "文件");
         m.put("page.chrome.title", "窗口边框");
         m.put("action.apply", "应用");
         m.put("action.edit", "编辑");

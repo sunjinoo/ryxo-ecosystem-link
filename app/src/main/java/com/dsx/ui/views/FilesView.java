@@ -1,0 +1,242 @@
+package com.dsx.ui.views;
+
+import com.dsx.i18n.T;
+import com.dsx.explorer.Explorer;
+import com.dsx.ui.AppContext;
+import com.dsx.ui.Shell;
+import com.dsx.ui.View;
+import com.dsx.ui.components.Card;
+import javafx.geometry.Insets;
+import javafx.geometry.Pos;
+import javafx.scene.Node;
+import javafx.scene.control.Alert;
+import javafx.scene.control.Button;
+import javafx.scene.control.ButtonType;
+import javafx.scene.control.ComboBox;
+import javafx.scene.control.Label;
+import javafx.scene.control.ScrollPane;
+import javafx.scene.control.TextField;
+import javafx.scene.control.TextInputDialog;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
+import javafx.scene.layout.VBox;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.Instant;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
+import java.util.List;
+import java.util.Optional;
+
+/**
+ * Files: the folders and files on this machine, listed in the running theme's own list.
+ *
+ * <p>The rows carry their own style classes, so the theme's "file lists" part has a real surface instead of a promise.
+ * Everything here comes from the disk: a folder that cannot be read says why, an empty folder says it is empty, and
+ * nothing is listed that is not there.
+ */
+public final class FilesView implements View {
+
+    private static final DateTimeFormatter WHEN = DateTimeFormatter.ofPattern("d MMM yyyy HH:mm");
+
+    private final AppContext ctx;
+    private final Shell shell;
+    private final Explorer explorer = new Explorer();
+    private final ScrollPane root = new ScrollPane();
+    private final VBox content = new VBox(14);
+    private final VBox rows = new VBox(2);
+    private final TextField filter = new TextField();
+    private final Label pathLabel = new Label();
+    private final Label status = new Label();
+    private final ComboBox<String> sortBox = new ComboBox<>();
+    private Path current;
+    private boolean built;
+
+    public FilesView(AppContext ctx, Shell shell) {
+        this.ctx = ctx;
+        this.shell = shell;
+        root.setFitToWidth(true);
+        content.setPadding(new Insets(18, 20, 26, 20));
+        root.setContent(content);
+    }
+
+    @Override public String id() { return "files"; }
+    @Override public String title() { return "Files"; }
+    @Override public Node node() { return root; }
+
+    @Override
+    public void onShow() {
+        if (!built) build();
+        if (current == null) {
+            String start = System.getProperty("dsx.filesStart", "");
+            go(start.isBlank() ? Path.of(System.getProperty("user.home", ".")) : Path.of(start));
+        }
+        else refresh();
+    }
+
+    private void build() {
+        built = true;
+        VBox titles = new VBox(2);
+        Label t = new Label(T.t("Files"));
+        t.getStyleClass().add("section-title");
+        Label sub = new Label(T.t("The folders and files on this machine, in the running theme's own list. Nothing is shown that is not on disk."));
+        sub.getStyleClass().add("section-sub");
+        sub.setWrapText(true);
+        titles.getChildren().addAll(t, sub);
+
+        Button back = new Button("\u2039");
+        back.getStyleClass().add("ghost-button");
+        back.setOnAction(e -> { Path p = explorer.back(); if (p != null) { current = p; refresh(); } });
+        Button forward = new Button("\u203A");
+        forward.getStyleClass().add("ghost-button");
+        forward.setOnAction(e -> { Path p = explorer.forward(); if (p != null) { current = p; refresh(); } });
+        Button up = new Button(T.t("Up"));
+        up.getStyleClass().add("ghost-button");
+        up.setOnAction(e -> {
+            Path parent = current == null ? null : current.getParent();
+            if (parent != null) go(parent);
+        });
+        Button refresh = new Button(T.t("Refresh"));
+        refresh.getStyleClass().add("ghost-button");
+        refresh.setOnAction(e -> refresh());
+        Button newFolder = new Button(T.t("New folder"));
+        newFolder.getStyleClass().add("ghost-button");
+        newFolder.setOnAction(e -> createFolder());
+
+        pathLabel.getStyleClass().add("metric-small");
+        pathLabel.setWrapText(true);
+        HBox.setHgrow(pathLabel, Priority.ALWAYS);
+
+        filter.setPromptText(T.t("Search"));
+        filter.getStyleClass().add("search-field");
+        filter.textProperty().addListener((o, a, b) -> refresh());
+
+        sortBox.getItems().setAll(T.t("Name"), T.t("Size"), T.t("Modified"), T.t("Kind"));
+        sortBox.setValue(T.t("Name"));
+        sortBox.valueProperty().addListener((o, a, b) -> {
+            explorer.sortBy(sortFor(b));
+            refresh();
+        });
+        Button direction = new Button(explorer.ascending() ? "A\u2192Z" : "Z\u2192A");
+        direction.getStyleClass().add("ghost-button");
+        direction.setOnAction(e -> {
+            explorer.sortBy(explorer.sort());
+            direction.setText(explorer.ascending() ? "A\u2192Z" : "Z\u2192A");
+            refresh();
+        });
+
+        HBox tools = new HBox(8, back, forward, up, refresh, newFolder, sortBox, direction);
+        tools.setAlignment(Pos.CENTER_LEFT);
+        HBox searchRow = new HBox(8, pathLabel, filter);
+        searchRow.setAlignment(Pos.CENTER_LEFT);
+
+        status.getStyleClass().add("metric-note");
+        status.setWrapText(true);
+
+        rows.getStyleClass().add("file-list");
+        Card card = new Card(T.t("Files")).withAccentBar();
+        card.setBody(rows);
+
+        content.getChildren().addAll(titles, tools, searchRow, status, card);
+    }
+
+    private static Explorer.Sort sortFor(String label) {
+        if (label == null) return Explorer.Sort.NAME;
+        if (label.equals(T.t("Size"))) return Explorer.Sort.SIZE;
+        if (label.equals(T.t("Modified"))) return Explorer.Sort.MODIFIED;
+        if (label.equals(T.t("Kind"))) return Explorer.Sort.KIND;
+        return Explorer.Sort.NAME;
+    }
+
+    private void go(Path dir) {
+        explorer.visit(dir);
+        current = dir;
+        refresh();
+    }
+
+    private void refresh() {
+        if (!built || current == null) return;
+        pathLabel.setText(Explorer.breadcrumb(current));
+        rows.getChildren().clear();
+        Explorer.Listing listing = explorer.list(current, filter.getText());
+        if (listing.error != null && !listing.error.isBlank()) {
+            status.setText(listing.error);
+        } else {
+            status.setText(T.fmt("{0} items", String.valueOf(listing.entries.size())));
+        }
+        if (listing.entries.isEmpty() && (listing.error == null || listing.error.isBlank())) {
+            Label empty = new Label(T.t("This folder is empty."));
+            empty.getStyleClass().add("metric-note");
+            rows.getChildren().add(empty);
+            return;
+        }
+        for (Explorer.Entry e : listing.entries) rows.getChildren().add(row(e));
+    }
+
+    private Node row(Explorer.Entry e) {
+        HBox box = new HBox(10);
+        box.setAlignment(Pos.CENTER_LEFT);
+        box.setPadding(new Insets(6, 8, 6, 8));
+        box.getStyleClass().add("file-row");
+        if (e.directory) box.getStyleClass().add("file-row-folder");
+
+        Label glyph = new Label(e.directory ? "\u25B8" : "\u25AB");
+        glyph.getStyleClass().add("file-glyph");
+
+        VBox text = new VBox(1);
+        Label name = new Label(e.name);
+        name.getStyleClass().add("file-name");
+        Label kind = new Label(e.directory ? T.t("Folder") : e.kind().toUpperCase(java.util.Locale.ROOT));
+        kind.getStyleClass().add("file-kind");
+        text.getChildren().addAll(name, kind);
+        HBox.setHgrow(text, Priority.ALWAYS);
+
+        Label size = new Label(e.humanSize());
+        size.getStyleClass().add("file-size");
+        Label when = new Label(WHEN.format(Instant.ofEpochMilli(e.modified).atZone(ZoneId.systemDefault())));
+        when.getStyleClass().add("file-modified");
+
+        box.getChildren().addAll(glyph, text, size, when);
+        box.setOnMouseClicked(ev -> {
+            if (ev.getClickCount() >= 2) {
+                if (e.directory) go(e.path);
+                else open(e.path);
+            }
+        });
+        return box;
+    }
+
+    private void open(Path file) {
+        try {
+            if (java.awt.Desktop.isDesktopSupported()
+                    && java.awt.Desktop.getDesktop().isSupported(java.awt.Desktop.Action.OPEN)) {
+                java.awt.Desktop.getDesktop().open(file.toFile());
+                return;
+            }
+            ctx.notifications.warn(T.t("Files"), T.t("This desktop does not offer a way to open a file from here."));
+        } catch (Exception ex) {
+            ctx.notifications.warn(T.t("Files"), com.dsx.core.Log.describe(ex));
+        }
+    }
+
+    private void createFolder() {
+        if (current == null) return;
+        TextInputDialog dialog = new TextInputDialog();
+        dialog.setTitle(T.t("New folder"));
+        dialog.setHeaderText(T.t("Type a name"));
+        dialog.setContentText(T.t("Name"));
+        Optional<String> name = dialog.showAndWait();
+        if (name.isEmpty() || name.get().isBlank()) return;
+        String problem = explorer.newFolder(current, name.get().trim());
+        if (problem != null) ctx.notifications.warn(T.t("New folder"), problem);
+        refresh();
+    }
+
+    /** True when the folder exists, which the page uses before it claims to be showing one. */
+    public boolean showing(Path dir) { return dir != null && Files.isDirectory(dir); }
+
+    /** The rows currently on screen, for a test that does not want to reach into the scene graph. */
+    public List<Explorer.Entry> listed() { return explorer.list(current, filter.getText()).entries; }
+}

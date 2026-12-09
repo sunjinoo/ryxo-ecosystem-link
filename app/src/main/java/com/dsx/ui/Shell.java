@@ -61,6 +61,7 @@ public final class Shell extends BorderPane {
         registerOptional("com.dsx.ui.views.ThemeStudioView");
         register(new SkinLibraryView(ctx, this));
         register(new com.dsx.ui.views.ChromeView(ctx, this));
+        register(new FilesView(ctx, this));
         registerOptional("com.dsx.ui.views.StudioView");
         registerOptional("com.dsx.ui.views.IconStudioView");
         registerOptional("com.dsx.ui.views.DesktopView");
@@ -259,6 +260,7 @@ public final class Shell extends BorderPane {
         navItem("iconstudio", "\u25A3", "nav.iconstudio");
         navItem("desktop", "\u25A4", "nav.desktop");
         navItem("chrome", "\u25A2", "nav.chrome");
+        navItem("files", "\u25A4", "nav.files");
         navItem("widgetstudio", "\u25C6", "nav.widgetstudio");
         navItem("monitors", "\u25A5", "nav.monitors");
         section("nav.system");

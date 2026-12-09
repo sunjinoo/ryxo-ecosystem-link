@@ -793,3 +793,18 @@ Back to this theme's own frame	恢复主题自带边框
 Recent	最近使用
 All applications	所有应用
 {0} applications, {1} shown	共 {0} 个应用，显示 {1} 个
+Files	文件
+The folders and files on this machine, in the running theme's own list. Nothing is shown that is not on disk.	这台机器上的文件夹和文件，按当前主题的列表样式显示。不在磁盘上的内容不会显示。
+Forward	前进
+Up	上级
+New folder	新建文件夹
+Kind	类型
+Size	大小
+Modified	修改时间
+Sort	排序
+Type a name	输入名称
+{0} items	{0} 个项目
+Search	搜索
+This folder is empty.	此文件夹为空。
+This desktop does not offer a way to open a file from here.	此桌面无法从这里打开文件。
+Folder	文件夹

@@ -86,7 +86,7 @@ public final class StartMenu {
         root = ChromeFrame.wrap(content, T.t("Start"), family, theme, false);
         root.setStyle("-fx-font-family: \"" + (theme == null ? "System" : theme.fontFamily) + "\";");
         ((Region) root).setPrefWidth(430);
-        ((Region) root).setMaxHeight(Math.min(560, Screen.getPrimary().getVisualBounds().getHeight() * 0.72));
+        ((Region) root).setMaxHeight(Math.min(600, Screen.getPrimary().getVisualBounds().getHeight() * 0.78));
         popup.getContent().setAll(root);
         // the popup is its own window, so it carries the same stylesheets as the window that opened it
         javafx.geometry.Bounds at = anchor.localToScreen(anchor.getBoundsInLocal());
@@ -149,7 +149,7 @@ public final class StartMenu {
 
         ScrollPane scroll = new ScrollPane(rowsBox);
         scroll.setFitToWidth(true);
-        scroll.setPrefViewportHeight(340);
+        scroll.setPrefViewportHeight(400);
         scroll.setMinHeight(140);
         scroll.setStyle("-fx-background-color: transparent;");
         VBox.setVgrow(scroll, Priority.ALWAYS);

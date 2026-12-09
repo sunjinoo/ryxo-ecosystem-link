@@ -21,6 +21,13 @@ public final class LauncherIndex {
 
     /** Where each system keeps its application entries. */
     public static List<Path> defaultDirs() {
+        // a capture run, or a test, can point the reader at one folder; nothing else changes about how it reads
+        String override = System.getProperty("dsx.launcherDirs", "");
+        if (!override.isBlank()) {
+            List<Path> out = new ArrayList<>();
+            for (String part : override.split(java.io.File.pathSeparator)) if (!part.isBlank()) out.add(Paths.get(part));
+            return out;
+        }
         String os = System.getProperty("os.name", "").toLowerCase();
         String home = System.getProperty("user.home", "");
         List<Path> dirs = new ArrayList<>();

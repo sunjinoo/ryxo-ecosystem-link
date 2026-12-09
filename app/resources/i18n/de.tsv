@@ -793,3 +793,18 @@ Back to this theme's own frame	Zurück zum eigenen Rahmen des Themes
 Recent	Zuletzt
 All applications	Alle Anwendungen
 {0} applications, {1} shown	{0} Anwendungen, {1} angezeigt
+Files	Dateien
+The folders and files on this machine, in the running theme's own list. Nothing is shown that is not on disk.	Die Ordner und Dateien dieser Maschine, in der Liste des laufenden Themes. Nichts wird angezeigt, was nicht auf dem Datenträger liegt.
+Forward	Vorwärts
+Up	Übergeordnet
+New folder	Neuer Ordner
+Kind	Art
+Size	Größe
+Modified	Geändert
+Sort	Sortierung
+Type a name	Namen eingeben
+{0} items	{0} Objekte
+Search	Suchen
+This folder is empty.	Dieser Ordner ist leer.
+This desktop does not offer a way to open a file from here.	Dieser Desktop bietet keine Möglichkeit, eine Datei von hier zu öffnen.
+Folder	Ordner

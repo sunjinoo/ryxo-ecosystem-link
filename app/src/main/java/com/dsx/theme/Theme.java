@@ -110,7 +110,9 @@ public final class Theme {
             case "open-apps": return ".taskbar-button";
             case "window-frame": return ".card";
             case "desktop-area": return ".desktop-surface, .desktop-wallpaper";
-            default: return null;   // files: this application lists files inside its pages, not on the desktop
+            // the Files page lists the disk in rows, so the file-list part has a surface to change
+            case "files": return ".file-row, .file-list, .file-name, .file-kind";
+            default: return null;
         }
     }
 

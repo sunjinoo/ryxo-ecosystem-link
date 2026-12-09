@@ -817,3 +817,18 @@ Back to this theme's own frame	Volver al marco propio del tema
 Recent	Recientes
 All applications	Todas las aplicaciones
 {0} applications, {1} shown	{0} aplicaciones, {1} mostradas
+Files	Archivos
+The folders and files on this machine, in the running theme's own list. Nothing is shown that is not on disk.	Las carpetas y archivos de esta máquina, en la lista del tema activo. No se muestra nada que no esté en el disco.
+Forward	Adelante
+Up	Subir
+New folder	Nueva carpeta
+Kind	Tipo
+Size	Tamaño
+Modified	Modificado
+Sort	Orden
+Type a name	Escribe un nombre
+{0} items	{0} elementos
+Search	Buscar
+This folder is empty.	Esta carpeta está vacía.
+This desktop does not offer a way to open a file from here.	Este escritorio no ofrece una forma de abrir un archivo desde aquí.
+Folder	Carpeta

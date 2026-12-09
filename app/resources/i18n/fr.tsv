@@ -793,3 +793,18 @@ Back to this theme's own frame	Revenir au cadre du thème
 Recent	Récents
 All applications	Toutes les applications
 {0} applications, {1} shown	{0} applications, {1} affichées
+Files	Fichiers
+The folders and files on this machine, in the running theme's own list. Nothing is shown that is not on disk.	Les dossiers et fichiers de cette machine, dans la liste du thème actif. Rien n'est affiché qui ne soit sur le disque.
+Forward	Suivant
+Up	Dossier parent
+New folder	Nouveau dossier
+Kind	Type
+Size	Taille
+Modified	Modifié
+Sort	Tri
+Type a name	Saisissez un nom
+{0} items	{0} éléments
+Search	Rechercher
+This folder is empty.	Ce dossier est vide.
+This desktop does not offer a way to open a file from here.	Ce bureau n'offre aucun moyen d'ouvrir un fichier d'ici.
+Folder	Dossier
