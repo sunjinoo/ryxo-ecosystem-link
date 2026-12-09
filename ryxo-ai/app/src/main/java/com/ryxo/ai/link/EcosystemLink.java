@@ -35,6 +35,9 @@ import javax.crypto.spec.SecretKeySpec;
  */
 public final class EcosystemLink {
 
+    /** Test hook: when set, it stands in for the code this build carries. Empty means no code at all. */
+    public static String codeOverride = null;
+
     public static final String FILE_NAME = "ecosystem.link";
     public static final String INFO = "ryxo-link-v1:";
     public static final int VERSION = 1;
@@ -105,6 +108,16 @@ public final class EcosystemLink {
      * resource. Null when it has none, which is the default for Lite and for any Max build without the capability.
      */
     public static byte[] code() {
+        // For the self-tests only: "" means a build that carries no code, which the shipped build never is.
+        String forced = codeOverride;
+        if (forced != null) {
+            if (forced.isBlank()) return null;
+            try {
+                return Base64.getDecoder().decode(forced.trim());
+            } catch (Exception ignored) {
+                return null;
+            }
+        }
         String prop = System.getProperty("ryxo.ecosystemCode", "");
         if (!prop.isBlank()) {
             try {

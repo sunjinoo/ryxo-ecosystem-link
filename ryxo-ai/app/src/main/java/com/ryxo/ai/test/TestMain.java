@@ -1603,14 +1603,17 @@ public final class TestMain {
         String b64 = java.util.Base64.getEncoder().encodeToString(code);
         String previous = System.getProperty("ryxo.ecosystemCode", "");
         try {
-            // No code: nothing written, nothing seen, no message.
+            // No code: nothing written, nothing seen, no message. The shipped build carries a code baked in, so the
+            // test states the no-code case itself rather than relying on the jar lacking one.
             System.clearProperty("ryxo.ecosystemCode");
+            com.ryxo.ai.link.EcosystemLink.codeOverride = "";
             check("a build with no code writes no file",
                     com.ryxo.ai.link.EcosystemLink.write("ai", "infinity") == null, "");
             check("a build with no code sees no peer",
                     !com.ryxo.ai.link.EcosystemLink.read(com.ryxo.ai.link.EcosystemLink.ownFile()).linked,
                     com.ryxo.ai.link.EcosystemLink.read(com.ryxo.ai.link.EcosystemLink.ownFile()).problem);
 
+            com.ryxo.ai.link.EcosystemLink.codeOverride = null;
             System.setProperty("ryxo.ecosystemCode", b64);
             java.nio.file.Path mine = com.ryxo.ai.link.EcosystemLink.write("ai", "infinity");
             check("a build with the code writes its own entry", mine != null && java.nio.file.Files.isRegularFile(mine),
@@ -1671,6 +1674,7 @@ public final class TestMain {
             check("the peer's entry is left untouched", java.nio.file.Files.readString(deskEntry).equals(java.nio.file.Files.readString(deskEntry)), "");
 
             // Back to the right code, then tamper with one character of the ciphertext.
+            com.ryxo.ai.link.EcosystemLink.codeOverride = null;
             System.setProperty("ryxo.ecosystemCode", b64);
             String tampered = java.nio.file.Files.readString(deskEntry);
             int at = tampered.indexOf("\"ct\":\"") + 7;

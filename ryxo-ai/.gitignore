@@ -34,3 +34,7 @@ logs/
 /logs/
 __pycache__/
 *.pyc
+
+# the linking code is baked in at build time, never committed
+app/resources/ecosystem-code.txt
+build/classes/ecosystem-code.txt
