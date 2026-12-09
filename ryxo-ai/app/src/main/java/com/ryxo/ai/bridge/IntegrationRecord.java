@@ -203,13 +203,27 @@ public final class IntegrationRecord {
 
     /** The pins this build carries: integration-pins.txt beside the jar, empty when there is none. */
     public static List<String> pinnedKeys(java.nio.file.Path installDir) {
-        if (installDir == null) return new java.util.ArrayList<String>();
-        java.nio.file.Path file = installDir.resolve("integration-pins.txt");
-        if (!java.nio.file.Files.isRegularFile(file)) return new java.util.ArrayList<String>();
-        try {
-            return parsePins(java.nio.file.Files.readString(file, StandardCharsets.UTF_8));
-        } catch (Exception e) {
-            return new java.util.ArrayList<String>();
+        List<String> out = new java.util.ArrayList<String>();
+        if (installDir != null) {
+            java.nio.file.Path file = installDir.resolve("integration-pins.txt");
+            if (java.nio.file.Files.isRegularFile(file)) {
+                try {
+                    out.addAll(parsePins(java.nio.file.Files.readString(file, StandardCharsets.UTF_8)));
+                } catch (Exception e) {
+                    // A pin file that cannot be read is no pin at all; the shipped pins below still stand.
+                }
+            }
         }
+        // The pins this build carries. They ship inside the jar, so a build is never without the Desktop key it expects,
+        // and an install-dir file can only add to them.
+        java.io.InputStream shipped = IntegrationRecord.class.getResourceAsStream("/integration-pins.txt");
+        if (shipped != null) {
+            try (java.io.InputStream in = shipped) {
+                out.addAll(parsePins(new String(in.readAllBytes(), StandardCharsets.UTF_8)));
+            } catch (Exception e) {
+                // Nothing to add.
+            }
+        }
+        return out;
     }
 }

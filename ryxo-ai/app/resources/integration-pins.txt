@@ -1,0 +1,9 @@
+# RYXO Desktop release key, pinned by this build.
+#
+# There is exactly one Desktop release key, no per-edition key and nothing rotated. Both forms are pinned so that a
+# record is accepted whichever half of the key the Desktop hashes, and a record from any other key is refused.
+#
+# A: SHA-256 of the DER certificate, the whole certificate, which is what the record carries in "publicKey".
+f8491a6971740b0b42aae3a9ec76357ed8dc7b6e80b45db3f9876d88da2aaaf5
+# B: SHA-256 of the SubjectPublicKeyInfo, the key alone.
+e832d23316b03536d0b6bd69b6a95b57ad31edb2d1713435d6e814750bc83f3c

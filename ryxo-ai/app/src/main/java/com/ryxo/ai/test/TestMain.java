@@ -1124,6 +1124,17 @@ public final class TestMain {
         record.put("key", key);
         record.put("signature", signature);
 
+        java.util.List<String> shippedPins = com.ryxo.ai.bridge.IntegrationRecord.pinnedKeys(null);
+        check("the build pins the Desktop release key in both forms",
+                shippedPins.contains("f8491a6971740b0b42aae3a9ec76357ed8dc7b6e80b45db3f9876d88da2aaaf5")
+                        && shippedPins.contains("e832d23316b03536d0b6bd69b6a95b57ad31edb2d1713435d6e814750bc83f3c"),
+                String.valueOf(shippedPins.size()));
+        check("the build never pins its own release key as the Desktop's",
+                !shippedPins.contains("0ab9a22ea2f1f3a14e2b1fd445869dd67c63a4da88211e73ff270ca74d153dd3"), "");
+        check("a record signed by any other key is refused by the shipped pins",
+                com.ryxo.ai.bridge.IntegrationRecord.verify(record, "RYXO Desktop", "infinity", shippedPins)
+                        == com.ryxo.ai.bridge.IntegrationRecord.Verdict.FINGERPRINT_NOT_PINNED, "");
+
         check("a record signed by a pinned key verifies",
                 com.ryxo.ai.bridge.IntegrationRecord.verify(record, "RYXO Desktop", "infinity",
                         java.util.List.of(pin)) == com.ryxo.ai.bridge.IntegrationRecord.Verdict.VERIFIED, "");
@@ -1228,14 +1239,17 @@ public final class TestMain {
         long auditLines = java.nio.file.Files.readAllLines(auditDir.resolve("integration.log")).size();
         check("every decision and action wrote an audit line", auditLines >= 8, String.valueOf(auditLines));
 
-        // The pins are read from integration-pins.txt beside the jar; a build without that file reaches Assisted, not Full.
+        // The Desktop key ships inside the build, so a build is never without the key it expects; a file beside the jar
+        // can only add to those pins, never take them away.
         java.nio.file.Path noPins = java.nio.file.Files.createTempDirectory("integration-nopins");
-        check("a build with no integration-pins.txt carries no pinned key",
-                com.ryxo.ai.bridge.IntegrationRecord.pinnedKeys(noPins).isEmpty(), "");
+        check("a build with no integration-pins.txt beside it still carries the pins it ships",
+                com.ryxo.ai.bridge.IntegrationRecord.pinnedKeys(noPins)
+                        .contains("f8491a6971740b0b42aae3a9ec76357ed8dc7b6e80b45db3f9876d88da2aaaf5"), "");
         java.nio.file.Files.writeString(noPins.resolve("integration-pins.txt"),
                 "# RYXO Desktop release key\n" + pin + "\n");
-        check("the pins file beside the jar is what a build pins",
-                com.ryxo.ai.bridge.IntegrationRecord.pinnedKeys(noPins).equals(java.util.List.of(pin)),
+        check("a pins file beside the jar adds to the pins the build ships",
+                com.ryxo.ai.bridge.IntegrationRecord.pinnedKeys(noPins).contains(pin)
+                        && com.ryxo.ai.bridge.IntegrationRecord.pinnedKeys(noPins).size() >= 3,
                 String.valueOf(com.ryxo.ai.bridge.IntegrationRecord.pinnedKeys(noPins)));
 
         // One real round trip over the loopback socket, because the contract is a wire protocol.
