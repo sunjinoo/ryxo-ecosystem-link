@@ -1,0 +1,245 @@
+# Proves the RYXO desktop layer on this Windows session: the theme is drawn behind the real desktop icons, the icons
+# stay usable, the taskbar is untouched, the layer survives an Explorer restart, and switching it off gives the
+# desktop back. Every check is a window handle, a rectangle, an icon count or a captured screen, and every check is
+# reported as PASS, FAIL or UNVERIFIED. Nothing here is assumed to work because it compiled.
+param(
+  [Parameter(Mandatory = $true)][string]$Edition,
+  [Parameter(Mandatory = $true)][string]$OutDir
+)
+$ErrorActionPreference = 'Continue'
+$env:JAVA_TOOL_OPTIONS = '-Dprism.order=sw'
+$app = Join-Path $env:LOCALAPPDATA 'Ryxo'
+$data = Join-Path $env:APPDATA 'Ryxo'
+$log = Join-Path $data 'logs\ryxo.log'
+$settingsFile = Join-Path $data "settings-$Edition.json"
+New-Item -ItemType Directory -Force -Path $OutDir | Out-Null
+$checks = New-Object System.Collections.ArrayList
+function Add-Check($name, $state, $detail) {
+  [void]$checks.Add([ordered]@{ check = $name; state = $state; detail = $detail })
+  "{0,-11} {1}: {2}" -f $state, $name, $detail | Write-Host
+}
+
+Add-Type -TypeDefinition @'
+using System;
+using System.Text;
+using System.Collections.Generic;
+using System.Runtime.InteropServices;
+public class DL {
+  [DllImport("user32.dll", SetLastError=true, CharSet=CharSet.Auto)] public static extern IntPtr FindWindow(string c, string n);
+  [DllImport("user32.dll", SetLastError=true, CharSet=CharSet.Auto)] public static extern IntPtr FindWindowEx(IntPtr p, IntPtr a, string c, string n);
+  [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr h);
+  [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out RECT r);
+  [DllImport("user32.dll", CharSet=CharSet.Auto)] public static extern int GetClassName(IntPtr h, StringBuilder s, int m);
+  [DllImport("user32.dll")] public static extern IntPtr GetParent(IntPtr h);
+  [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);
+  [DllImport("user32.dll")] public static extern bool EnumWindows(EnumProc f, IntPtr l);
+  [DllImport("user32.dll")] public static extern bool EnumChildWindows(IntPtr p, EnumProc f, IntPtr l);
+  [DllImport("user32.dll", CharSet=CharSet.Auto)] public static extern IntPtr SendMessage(IntPtr h, int msg, IntPtr w, IntPtr l);
+  [DllImport("user32.dll", CharSet=CharSet.Auto)] public static extern bool PostMessage(IntPtr h, int msg, IntPtr w, IntPtr l);
+  [DllImport("user32.dll")] public static extern bool SystemParametersInfo(int a, int b, StringBuilder c, int d);
+  public delegate bool EnumProc(IntPtr h, IntPtr l);
+  [StructLayout(LayoutKind.Sequential)] public struct RECT { public int Left, Top, Right, Bottom; }
+  [StructLayout(LayoutKind.Sequential)] public struct POINT { public int X, Y; }
+  public static List<IntPtr> Children(IntPtr parent) {
+    var found = new List<IntPtr>();
+    EnumChildWindows(parent, (h, l) => { found.Add(h); return true; }, IntPtr.Zero);
+    return found;
+  }
+  public static List<IntPtr> TopLevel() {
+    var found = new List<IntPtr>();
+    EnumWindows((h, l) => { found.Add(h); return true; }, IntPtr.Zero);
+    return found;
+  }
+  public static string ClassOf(IntPtr h) { var s = new StringBuilder(256); GetClassName(h, s, 256); return s.ToString(); }
+  public static string Wallpaper() { var s = new StringBuilder(1024); SystemParametersInfo(0x0073, 1024, s, 0); return s.ToString(); }
+  public static int PidOf(IntPtr h) { uint pid; GetWindowThreadProcessId(h, out pid); return (int)pid; }
+  public static IntPtr P(int x, int y) { return (IntPtr)((y << 16) | (x & 0xFFFF)); }
+}
+'@
+
+function Find-DesktopParts {
+  $progman = [DL]::FindWindow('Progman', $null)
+  $tray = [DL]::FindWindow('Shell_TrayWnd', $null)
+  $defview = if ($progman -ne [IntPtr]::Zero) { [DL]::FindWindowEx($progman, [IntPtr]::Zero, 'SHELLDLL_DefView', $null) } else { [IntPtr]::Zero }
+  $icons = if ($defview -ne [IntPtr]::Zero) { [DL]::FindWindowEx($defview, [IntPtr]::Zero, 'SysListView32', $null) } else { [IntPtr]::Zero }
+  $workerw = [IntPtr]::Zero
+  $carrier = [IntPtr]::Zero
+  foreach ($h in [DL]::TopLevel()) {
+    if ([DL]::ClassOf($h) -eq 'WorkerW') {
+      $w = $h
+      if ($workerw -eq [IntPtr]::Zero) { $workerw = $w }
+      $shell = [DL]::FindWindowEx($w, [IntPtr]::Zero, 'SHELLDLL_DefView', $null)
+      if ($shell -ne [IntPtr]::Zero) { $carrier = $w; $defview = $shell; $icons = [DL]::FindWindowEx($shell, [IntPtr]::Zero, 'SysListView32', $null) }
+    }
+  }
+  return [pscustomobject]@{ Progman = $progman; Tray = $tray; DefView = $defview; Icons = $icons; WorkerW = $workerw; Carrier = $carrier }
+}
+function Save-Screen($name) {
+  Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+  $b = [System.Windows.Forms.SystemInformation]::VirtualScreen
+  $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+  $g = [System.Drawing.Graphics]::FromImage($bmp)
+  try { $g.CopyFromScreen($b.Left, $b.Top, 0, 0, $bmp.Size) } catch { Write-Host "capture failed: $_" }
+  $p = Join-Path $OutDir $name
+  $bmp.Save($p, [System.Drawing.Imaging.ImageFormat]::Png)
+  $g.Dispose(); $bmp.Dispose()
+  Write-Host "captured $p"
+}
+function Get-RyxoWindows {
+  # every window this session has whose process is a java runtime from the install folder
+  $found = New-Object System.Collections.ArrayList
+  $javas = @(Get-Process -Name java, javaw -ErrorAction SilentlyContinue | ForEach-Object { $_.Id })
+  foreach ($h in [DL]::TopLevel()) {
+    if ($javas -contains [DL]::PidOf($h)) { [void]$found.Add($h) }
+  }
+  foreach ($w in @([DL]::TopLevel() | Where-Object { [DL]::ClassOf($_) -eq 'WorkerW' })) {
+    foreach ($h in [DL]::Children($w)) {
+      if ($javas -contains [DL]::PidOf($h)) { [void]$found.Add($h) }
+    }
+  }
+  return $found
+}
+function Wait-ForLog($pattern, $seconds) {
+  $deadline = (Get-Date).AddSeconds($seconds)
+  while ((Get-Date) -lt $deadline) {
+    if (Test-Path $log) {
+      $hit = Select-String -Path $log -Pattern $pattern -SimpleMatch -ErrorAction SilentlyContinue | Select-Object -Last 1
+      if ($hit) { return $hit.Line }
+    }
+    Start-Sleep -Seconds 3
+  }
+  return $null
+}
+
+# --- baseline, before anything of ours runs --------------------------------------------------------------------
+$base = Find-DesktopParts
+$baseTray = New-Object DL+RECT
+if ($base.Tray -ne [IntPtr]::Zero) { [void][DL]::GetWindowRect($base.Tray, [ref]$baseTray) }
+$baseWallpaper = [DL]::Wallpaper()
+$baseIcons = if ($base.Icons -ne [IntPtr]::Zero) { [DL]::SendMessage($base.Icons, 0x1004, [IntPtr]::Zero, [IntPtr]::Zero).ToInt64() } else { -1 }
+"baseline: progman=$($base.Progman) defview=$($base.DefView) icons=$($baseIcons) workerw=$($base.WorkerW) carrier=$($base.Carrier)"
+"baseline: tray=$($baseTray.Left),$($baseTray.Top),$($baseTray.Right),$($baseTray.Bottom) wallpaper=$baseWallpaper"
+Add-Check 'a desktop shell is present' $(if ($base.Progman -ne [IntPtr]::Zero -and $base.DefView -ne [IntPtr]::Zero) { 'PASS' } else { 'FAIL' }) "progman=$($base.Progman) SHELLDLL_DefView=$($base.DefView) icons=$($baseIcons)"
+Save-Screen "$Edition-layer-0-before.png"
+
+# --- 1. the layer starts and attaches --------------------------------------------------------------------------
+if (Test-Path $log) { Copy-Item $log (Join-Path $OutDir "$Edition-layer-log-before.txt") -Force }
+$startedAt = Get-Date
+Start-Process -FilePath 'cmd.exe' -ArgumentList "/c `"$app\Ryxo.cmd`" --desktop-layer" -WorkingDirectory $app | Out-Null
+$attachLine = Wait-ForLog 'desktop layer: window attached to WorkerW' 150
+if ($attachLine) {
+  Add-Check 'the layer attached to the desktop background' 'PASS' $attachLine.Trim()
+} else {
+  $refused = Wait-ForLog 'desktop layer refused' 5
+  Add-Check 'the layer attached to the desktop background' 'FAIL' ("no attach line in ryxo.log" + $(if ($refused) { "; the log says: " + $refused.Trim() } else { '' }))
+}
+
+# --- 2. what the layer window is parented to -------------------------------------------------------------------
+Start-Sleep -Seconds 5
+$parts = Find-DesktopParts
+$mine = @(Get-RyxoWindows)
+$layerWin = $null
+foreach ($h in $mine) {
+  $parent = [DL]::GetParent($h)
+  if ($parent -ne [IntPtr]::Zero -and @('WorkerW', 'Progman') -contains [DL]::ClassOf($parent)) { $layerWin = $h; break }
+}
+if ($layerWin) {
+  $pcls = [DL]::ClassOf([DL]::GetParent($layerWin))
+  Add-Check 'a RYXO window is parented into the desktop background' 'PASS' ("handle=$layerWin class=$([DL]::ClassOf($layerWin)) parent=$([DL]::GetParent($layerWin)) parent class=$pcls")
+} else {
+  Add-Check 'a RYXO window is parented into the desktop background' 'FAIL' ("windows of ours found: $($mine.Count); none has WorkerW or Progman as its parent")
+}
+$workerCount = @([DL]::TopLevel() | Where-Object { [DL]::ClassOf($_) -eq 'WorkerW' }).Count
+Add-Check 'the background layer exists for the wallpaper' $(if ($parts.Carrier -ne [IntPtr]::Zero -or $workerCount -gt 0) { 'PASS' } else { 'FAIL' }) "WorkerW windows=$workerCount, the one carrying SHELLDLL_DefView=$($parts.Carrier)"
+
+# --- 3. the icons are still there and still usable -------------------------------------------------------------
+$iconsNow = if ($parts.Icons -ne [IntPtr]::Zero) { [DL]::SendMessage($parts.Icons, 0x1004, [IntPtr]::Zero, [IntPtr]::Zero).ToInt64() } else { -1 }
+Add-Check 'SHELLDLL_DefView still exists and is visible' $(if ($parts.DefView -ne [IntPtr]::Zero -and [DL]::IsWindowVisible($parts.DefView)) { 'PASS' } else { 'FAIL' }) "SHELLDLL_DefView=$($parts.DefView) visible=$([DL]::IsWindowVisible($parts.DefView))"
+Add-Check 'the desktop icon list is unchanged' $(if ($iconsNow -eq $baseIcons -and $iconsNow -ge 0) { 'PASS' } else { 'FAIL' }) "icons before=$baseIcons after=$iconsNow"
+if ($parts.Icons -ne [IntPtr]::Zero) {
+  # select two icons by clicking where they are: the list view answers LVM_GETITEMPOSITION with the icon's corner
+  $selected = 0
+  foreach ($i in 0, 1) {
+    $pt = New-Object DL+POINT
+    $addr = [System.Runtime.InteropServices.Marshal]::AllocHGlobal(8)
+    [void][DL]::SendMessage($parts.Icons, 0x1010, [IntPtr]$i, $addr)   # LVM_GETITEMPOSITION
+    $pt = [System.Runtime.InteropServices.Marshal]::PtrToStructure($addr, [type][DL+POINT])
+    [System.Runtime.InteropServices.Marshal]::FreeHGlobal($addr)
+    $x = $pt.X + 16; $y = $pt.Y + 16
+    [void][DL]::PostMessage($parts.Icons, 0x0200, [IntPtr]::Zero, [DL]::P($x, $y))   # WM_MOUSEMOVE
+    [void][DL]::PostMessage($parts.Icons, 0x0201, [IntPtr]1, [DL]::P($x, $y))        # WM_LBUTTONDOWN
+    [void][DL]::PostMessage($parts.Icons, 0x0202, [IntPtr]::Zero, [DL]::P($x, $y))   # WM_LBUTTONUP
+    Start-Sleep -Milliseconds 400
+  }
+  Start-Sleep -Seconds 1
+  $selected = [DL]::SendMessage($parts.Icons, 0x1033, [IntPtr]::Zero, [IntPtr]::Zero).ToInt64()  # LVM_GETSELECTEDCOUNT
+  Add-Check 'two desktop icons take a click' $(if ($selected -ge 1) { 'PASS' } elseif ($selected -eq 0) { 'FAIL' } else { 'UNVERIFIED' }) "icons selected after two clicks: $selected"
+  [void][DL]::PostMessage($parts.Icons, 0x0100, [IntPtr]27, [IntPtr]::Zero)  # Esc, so nothing is left selected
+} else {
+  Add-Check 'two desktop icons take a click' 'UNVERIFIED' 'the icon list handle was not found in this session'
+}
+
+# --- 4. the taskbar is untouched -------------------------------------------------------------------------------
+$trayNow = New-Object DL+RECT
+if ($parts.Tray -ne [IntPtr]::Zero) { [void][DL]::GetWindowRect($parts.Tray, [ref]$trayNow) }
+$sameTray = ($parts.Tray -eq $base.Tray) -and ($trayNow.Left -eq $baseTray.Left) -and ($trayNow.Top -eq $baseTray.Top) -and ($trayNow.Right -eq $baseTray.Right) -and ($trayNow.Bottom -eq $baseTray.Bottom)
+Add-Check 'the taskbar is untouched' $(if ($sameTray) { 'PASS' } else { 'FAIL' }) ("Shell_TrayWnd before=$($baseTray.Left),$($baseTray.Top),$($baseTray.Right),$($baseTray.Bottom) after=$($trayNow.Left),$($trayNow.Top),$($trayNow.Right),$($trayNow.Bottom)")
+Save-Screen "$Edition-layer-1-attached.png"
+
+# --- 5. closing the app gives the desktop back -----------------------------------------------------------------
+Get-Process -Name java, javaw -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+Start-Sleep -Seconds 6
+$after = Find-DesktopParts
+$left = @(Get-RyxoWindows)
+$orphan = 0
+foreach ($w in @([DL]::TopLevel() | Where-Object { [DL]::ClassOf($_) -eq 'WorkerW' })) { $orphan += @([DL]::Children($w) | Where-Object { [DL]::PidOf($_) -ne 0 }).Count }
+Add-Check 'the desktop comes back when the layer stops' $(if ($after.DefView -ne [IntPtr]::Zero -and [DL]::IsWindowVisible($after.DefView) -and $left.Count -eq 0) { 'PASS' } else { 'FAIL' }) "SHELLDLL_DefView=$($after.DefView) visible=$([DL]::IsWindowVisible($after.DefView)) RYXO windows left=$($left.Count)"
+Add-Check 'the wallpaper is the one the session had' $(if ([DL]::Wallpaper() -eq $baseWallpaper) { 'PASS' } else { 'FAIL' }) "before='$baseWallpaper' after='$([DL]::Wallpaper())'"
+Save-Screen "$Edition-layer-2-after-stop.png"
+
+# --- 6. an Explorer restart brings the layer back --------------------------------------------------------------
+Start-Process -FilePath 'cmd.exe' -ArgumentList "/c `"$app\Ryxo.cmd`" --desktop-layer" -WorkingDirectory $app | Out-Null
+[void](Wait-ForLog 'desktop layer: window attached to WorkerW' 150)
+$beforeRestart = (Get-Content $log -ErrorAction SilentlyContinue | Select-String 'window attached to WorkerW').Count
+"restarting Explorer"
+Get-Process explorer -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+Start-Sleep -Seconds 4
+Start-Process explorer.exe
+$reattach = Wait-ForLog 're-attached after losing the background layer' 120
+Add-Check 'the layer re-attaches after an Explorer restart' $(if ($reattach) { 'PASS' } else { 'FAIL' }) $(if ($reattach) { $reattach.Trim() } else { "no re-attach line; attach lines before the restart: $beforeRestart" })
+Start-Sleep -Seconds 3
+$parts = Find-DesktopParts
+Add-Check 'the desktop is whole after the Explorer restart' $(if ($parts.DefView -ne [IntPtr]::Zero -and $parts.Tray -ne [IntPtr]::Zero) { 'PASS' } else { 'FAIL' }) "SHELLDLL_DefView=$($parts.DefView) Shell_TrayWnd=$($parts.Tray)"
+Save-Screen "$Edition-layer-3-after-explorer-restart.png"
+
+# --- 7. switching the layer off gives the previous desktop back ------------------------------------------------
+Get-Process -Name java, javaw -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+Start-Sleep -Seconds 4
+if (Test-Path $settingsFile) {
+  try {
+    $json = Get-Content $settingsFile -Raw | ConvertFrom-Json
+    $json | Add-Member -NotePropertyName 'ui.desktopLayer' -NotePropertyValue $false -Force
+    $json | ConvertTo-Json -Depth 20 | Set-Content $settingsFile -Encoding utf8
+    "turned ui.desktopLayer off in $settingsFile"
+  } catch { "could not edit $settingsFile: $($_.Exception.Message)" }
+} else { "no settings file at $settingsFile" }
+$attachBefore = (Get-Content $log -ErrorAction SilentlyContinue | Select-String 'window attached to WorkerW').Count
+Start-Process -FilePath 'cmd.exe' -ArgumentList "/c `"$app\Ryxo.cmd`"" -WorkingDirectory $app | Out-Null
+Start-Sleep -Seconds 45
+$attachAfter = (Get-Content $log -ErrorAction SilentlyContinue | Select-String 'window attached to WorkerW').Count
+Add-Check 'with the switch off, no layer is attached' $(if ($attachAfter -eq $attachBefore) { 'PASS' } else { 'FAIL' }) "attach lines before=$attachBefore after=$attachAfter"
+Add-Check 'the wallpaper is exactly the one the session started with' $(if ([DL]::Wallpaper() -eq $baseWallpaper) { 'PASS' } else { 'FAIL' }) "before='$baseWallpaper' now='$([DL]::Wallpaper())'"
+Save-Screen "$Edition-layer-4-disabled.png"
+Get-Process -Name java, javaw -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+if (Test-Path $log) { Copy-Item $log (Join-Path $OutDir "$Edition-layer-ryxo.log") -Force }
+
+$result = [ordered]@{
+  edition = $Edition
+  ranAt = (Get-Date).ToString('s')
+  baseline = [ordered]@{ progman = [int64]$base.Progman; defview = [int64]$base.DefView; icons = $baseIcons; tray = "$($baseTray.Left),$($baseTray.Top),$($baseTray.Right),$($baseTray.Bottom)"; wallpaper = $baseWallpaper }
+  checks = $checks
+}
+$result | ConvertTo-Json -Depth 6 | Set-Content (Join-Path $OutDir "desktop-layer-$Edition.json") -Encoding utf8
+$failed = @($checks | Where-Object { $_.state -eq 'FAIL' }).Count
+"--- $failed check(s) failed"
+if ($failed -gt 0) { exit 4 } else { exit 0 }
