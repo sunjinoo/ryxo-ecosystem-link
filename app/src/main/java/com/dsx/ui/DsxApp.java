@@ -305,7 +305,8 @@ public final class DsxApp extends Application {
             Log.info("SCROLL into scene: target="
                 + (e.getTarget() == null ? "null" : e.getTarget().getClass().getSimpleName())
                 + " deltaY=" + e.getDeltaY() + " x=" + Math.round(e.getSceneX()) + " y=" + Math.round(e.getSceneY())
-                + " appFocused=" + stage.isFocused() + " appShowing=" + stage.isShowing());
+                + " appFocused=" + stage.isFocused() + " appShowing=" + stage.isShowing()
+                + " path=" + path(e.getTarget()));
             // A wheel aimed at anything else while the pointer sits over the rail still scrolls the rail.
             if (e.getTarget() != null && !shell.railWheelFallback(e.getDeltaY(), e.getSceneX(), e.getSceneY())) {
                 // nothing to do: not over the rail, or nothing to scroll
@@ -598,6 +599,21 @@ public final class DsxApp extends Application {
         // ended holding the wallpaper was settled there too.
     }
 
+
+    /**
+     * TEMPORARY DIAGNOSTIC (rev 26). The chain from the node that received the wheel up to the root, so the line names
+     * every container the event passed through instead of only its first target.
+     */
+    private static String path(javafx.event.EventTarget target) {
+        if (!(target instanceof javafx.scene.Node)) return String.valueOf(target);
+        StringBuilder sb = new StringBuilder();
+        for (javafx.scene.Node n = (javafx.scene.Node) target; n != null; n = n.getParent()) {
+            if (sb.length() > 0) sb.append('<');
+            sb.append(n.getClass().getSimpleName());
+            if (n.getId() != null && !n.getId().isEmpty()) sb.append('#').append(n.getId());
+        }
+        return sb.toString();
+    }
 
     /**
      * TEMPORARY DIAGNOSTIC (rev 26): every top-level window of this process with its rectangle and the extended styles

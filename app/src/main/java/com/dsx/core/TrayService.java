@@ -66,11 +66,16 @@ public final class TrayService {
             ActionListener open = e -> onOpen.run();
             icon.addActionListener(open);
             tray.add(icon);
+            // The tooltip is applied again once the icon has a peer. The hover probe on Windows found the icon in the
+            // notification area and no tooltip window over it, so the value the peer really holds is now read back and
+            // written to the log rather than assumed from the constructor call.
+            icon.setToolTip(tooltip);
+            tooltipText = String.valueOf(icon.getToolTip());
             status = "active, " + size + " px icon, " + iconSource;
             // One line, and it names the process and the asset: two of these in a log now means two processes, and the
             // line no longer claims that a visible icon exists, only that this process registered one.
             Log.info("tray icon registered: pid " + ProcessHandle.current().pid() + ", " + size + " px from "
-                    + iconSource + ", tooltip \"" + tooltip + "\"");
+                    + iconSource + ", tooltip \"" + tooltipText + "\", read back from the icon");
             return true;
         } catch (Throwable t) {
             icon = null;
@@ -82,9 +87,9 @@ public final class TrayService {
 
     private PopupMenu buildMenu(Runnable onOpen, Runnable onQuit) {
         PopupMenu m = new PopupMenu();
-        MenuItem open = new MenuItem(T.t("Open Ryxo"));
+        MenuItem open = new MenuItem(T.t("Open RYXO"));
         open.addActionListener(e -> onOpen.run());
-        MenuItem quit = new MenuItem(T.t("Quit"));
+        MenuItem quit = new MenuItem(T.t("Exit RYXO"));
         quit.addActionListener(e -> onQuit.run());
         m.add(open);
         m.addSeparator();

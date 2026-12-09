@@ -468,10 +468,26 @@ public final class Shell extends BorderPane {
                     + " railWidth=" + Math.round(rail.getWidth())
                     + " paneWidth=" + Math.round(railScroll.getWidth())
                     + " railVisible=" + rail.isVisible()
-                    + " paneScrollY=" + Math.round(railScroll.getViewportBounds().getMinY()));
+                    + " paneScrollY=" + Math.round(railScroll.getViewportBounds().getMinY())
+                    + " navInViewport=" + navInViewport());
         } catch (Throwable t) {
             Log.warn("RAILGEOM " + when + " failed: " + t);
         }
+    }
+
+    /**
+     * How many navigation buttons are inside the pane's visible rectangle. An accessibility tree that reports no
+     * sidebar buttons at all is a different defect from a rail whose buttons are all scrolled out of sight, and this
+     * number tells the two apart.
+     */
+    private int navInViewport() {
+        javafx.geometry.Bounds view = railScroll.localToScene(railScroll.getBoundsInLocal());
+        int n = 0;
+        for (ToggleButton b : navButtons) {
+            javafx.geometry.Bounds bb = b.localToScene(b.getLayoutBounds());
+            if (bb.getMaxY() > view.getMinY() && bb.getMinY() < view.getMaxY()) n++;
+        }
+        return n;
     }
 
     private static String fmt(double d) {
