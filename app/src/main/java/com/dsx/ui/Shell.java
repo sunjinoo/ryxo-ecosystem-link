@@ -62,6 +62,11 @@ public final class Shell extends BorderPane {
         register(new DesktopView(ctx, this));
         registerOptional("com.dsx.ui.views.WidgetStudioView");
         registerOptional("com.dsx.ui.views.IntegrationView");
+        // The AI surfaces exist only while the two apps are linked; their absence is the default state.
+        if (com.dsx.integration.EcosystemLink.sync("desktop", com.dsx.components.Editions.activeId(),
+                com.dsx.ui.DsxApp.version()).linked) {
+            registerOptional("com.dsx.ui.views.AssistantView");
+        }
         register(new MonitorsView(ctx, this));
         registerOptional("com.dsx.ui.views.GamingView");
         register(new AutomationView(ctx, this));
