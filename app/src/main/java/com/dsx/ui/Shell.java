@@ -123,7 +123,6 @@ public final class Shell extends BorderPane {
     private static final java.util.Map<String, String> PAGE_CAPABILITY = java.util.Map.of(
             "gaming", "gaming",
             "iconstudio", "icon-studio",
-            "assistant", "voice-assistant",
             "modforge", "mod-forge",
             "integration", "desktop-bridge",
             "widgetstudio", "widget-studio",
