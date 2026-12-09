@@ -18,8 +18,8 @@ rem  Every run prints one line per step, so silence always means something is
 rem  wrong rather than "it is thinking". Exit codes: 0 done, 1 bad usage or the
 rem  wrong edition, 2 this folder is not a complete package, 3 the jar is not the
 rem  file this Setup was cut with, 4 the checksum tool did not run, 5 the copy
-rem  failed, 6 the files could not be moved into place, 8 some files could not be
-rem  removed. An uninstall that finds nothing to remove exits 0: the end state is
+rem  failed, 6 the files could not be moved into place or the uninstaller could
+rem  not make its working copy, 8 some files could not be removed. An uninstall that finds nothing to remove exits 0: the end state is
 rem  the one the buyer asked for, so it is not a failure. 7 used to mean that case
 rem  and is no longer used.
 rem
@@ -172,7 +172,7 @@ echo.
 echo   %C_BOLD%Exit codes%C_OFF%
 echo   %C_DIM%0  done        1  bad usage or the wrong edition    2  this folder is not a complete package%C_OFF%
 echo   %C_DIM%3  the jar is not the file this Setup was cut with  4  the checksum tool did not run%C_OFF%
-echo   %C_DIM%5  the copy failed   6  the files could not be moved into place%C_OFF%
+echo   %C_DIM%5  the copy failed   6  the files could not be moved into place, or no working copy could be made%C_OFF%
 echo   %C_DIM%8  some files could not be removed%C_OFF%
 echo   %C_DIM%An uninstall that finds nothing to remove exits 0: nothing left is the end state that was asked for.%C_OFF%
 echo.
@@ -374,7 +374,17 @@ if not defined INSTALL_DIR goto :fail_no_dest
 echo   [5/8] moving the copy into %INSTALL_DIR%
 call :log "[5/8] moving [%STAGE_DIR%] into [%INSTALL_DIR%]"
 call :promote "%STAGE_DIR%" "%INSTALL_DIR%"
-if errorlevel 1 goto :fail_promote
+if errorlevel 1 goto :fail_no_copy
+echo   %C_ERR%step 0/4 failed: the uninstaller could not put a working copy in %APPDATA%\%APPNAME%%C_OFF%
+echo   %C_DIM%tried       : [%UNINST_COPY%]%C_OFF%
+echo   %C_DIM%Nothing was removed. A batch file cannot delete the folder it is being read from, so the removal has to%C_OFF%
+echo   %C_DIM%run from a copy, and without one there is nothing safe to do.%C_OFF%
+call :log "FAILED step 0/4: could not copy this file to [%UNINST_COPY%]"
+call :say_log
+endlocal
+exit /b 6
+
+:fail_promote
 > "%INSTALL_DIR%\installed-edition.txt" echo %EDITION% %VERSION% %BUILD%
 
 :install_7
@@ -602,23 +612,37 @@ exit /b 0
 rem ===========================================================================
 :uninstall
 echo.
-rem Add or remove programs runs the copy of this file that lives in the install folder, and Windows will not let a
-rem batch file go on reading itself from a folder that is being deleted. So when that is where this file is running
-rem from, a copy goes to %TEMP% and does the removal, and this copy's last act is to call it and pass its exit code on.
+rem A batch file cannot go on reading itself from a folder that is being deleted: cmd wants the next line, the folder
+rem is gone, and the run dies with "The batch file cannot be found" after doing all of the work. So /uninstall always
+rem hands off to a working copy first, and the copy does the removal. Unconditionally, and before anything is removed,
+rem because the previous version only handed off when it could tell it was running from the install folder, and when
+rem that test was wrong the removal ran in place and deleted the file it was reading.
 rem
-rem The call and the exit are on one line on purpose, and it is not style. A line is read from disk before it runs, so
-rem with the whole handoff on one line nothing here needs to read this file again after the folder is gone. The old
-rem version started the copy in the background and then ran two more lines, which was a race: the copy deleted the
-rem folder first, this file could no longer be read, and the process exited 1 with "The system cannot find the path
-rem specified" on a machine where the removal had completely worked. In Add or remove programs that reads as a failed
-rem uninstall. A removal that reaches the end state is a success, and the exit code has to say so.
-if /i not "%~dp0"=="%INSTALL_DIR%\" goto :uninstall_check
-copy /y "%~f0" "%TEMP%\ryxo-uninstall.cmd" >nul 2>&1
-if not exist "%TEMP%\ryxo-uninstall.cmd" goto :uninstall_check
+rem The copy goes in %APPDATA%\%APPNAME%, the folder the removal never touches because it holds the buyer's settings.
+rem It went in %TEMP% before, which can be missing, redirected or cleaned while a run is in progress, and a handoff to a
+rem file that was never written is the failure this arrangement exists to prevent.
+rem
+rem start /wait, not call, and the exit on the same line. A call comes back into this file and cmd then wants its next
+rem line from a folder that no longer exists. A line is read before it runs, so with the whole handoff on one line
+rem nothing here is read again, and the exit code this process returns is the copy's own.
+if /i "%~dp0"=="%APPDATA%\%APPNAME%\" goto :uninstall_from_copy
+set "UNINST_COPY=%APPDATA%\%APPNAME%\ryxo-uninstall-%RANDOM%.cmd"
+if not exist "%APPDATA%\%APPNAME%\" mkdir "%APPDATA%\%APPNAME%" 2>nul
+rem Copies an earlier run could not remove itself: a few kilobytes, and this is where they are swept up.
+del /q "%APPDATA%\%APPNAME%\ryxo-uninstall-*.cmd" 2>nul
+copy /y "%~f0" "%UNINST_COPY%" >nul 2>&1
+if not exist "%UNINST_COPY%" goto :fail_no_copy
+echo   %C_DIM%      working copy: [%UNINST_COPY%]%C_OFF%
+rem The exit code is the copy's, and it is corrected once against the end state: if the install folder is gone, the
+rem removal did what it was asked to do and this returns 0 whatever the copy said on its way out. A non-zero code only
+rem survives when something is still there, which is the one case worth reporting to Add or remove programs.
 if defined QUIET goto :uninstall_handoff_quiet
-call "%TEMP%\ryxo-uninstall.cmd" /uninstall & exit /b !ERRORLEVEL!
+start /b /wait "" "%UNINST_COPY%" /uninstall & set "UNINST_RC=!ERRORLEVEL!" & if not exist "%INSTALL_DIR%\" set "UNINST_RC=0" & exit /b !UNINST_RC!
 :uninstall_handoff_quiet
-call "%TEMP%\ryxo-uninstall.cmd" /uninstall /quiet & exit /b !ERRORLEVEL!
+start /b /wait "" "%UNINST_COPY%" /uninstall /quiet & set "UNINST_RC=!ERRORLEVEL!" & if not exist "%INSTALL_DIR%\" set "UNINST_RC=0" & exit /b !UNINST_RC!
+
+:uninstall_from_copy
+set "SELF_COPY=1"
 
 :uninstall_check
 call :log_start
@@ -631,6 +655,10 @@ echo.
 echo   [1/4] checking what is installed
 call :log "[1/4] checking [%INSTALL_DIR%\Ryxo.cmd]"
 if exist "%INSTALL_DIR%\Ryxo.cmd" goto :uninstall_2
+rem The folder is checked as well as the registry. The registry entry can be gone while the folder is still there - an
+rem earlier removal that failed, a manual delete of the entry, an install interrupted before it registered - and
+rem reporting "nothing is installed" while the app's files sit on the disk is wrong, whatever the registry says.
+if exist "%INSTALL_DIR%\" goto :uninstall_leftover
 echo   %C_WARN%      nothing is installed for this user%C_OFF%
 call :log "      nothing is installed for this user; the Add or remove programs entry was cleared"
 reg delete "%UNINSTALL_KEY%" /f >nul 2>&1
@@ -643,6 +671,13 @@ exit /b 0
 timeout /t 3 >nul
 call :banner
 goto :menu
+
+:uninstall_leftover
+echo   %C_WARN%      no %APPNAME%.cmd in %INSTALL_DIR%, but the folder is still there and will be removed%C_OFF%
+call :log "      no Ryxo.cmd in [%INSTALL_DIR%], but the folder exists: removing it as a leftover"
+rem The running copy and the wallpaper handback both need the app's own files, so a leftover skips them and goes
+rem straight to the entries and the folder.
+goto :uninstall_3
 
 :uninstall_2
 echo   %C_DIM%      %INSTALL_DIR%%C_OFF%
@@ -693,5 +728,14 @@ exit /b 8
 rem ===========================================================================
 :end_ok
 echo.
+if defined SELF_COPY goto :end_selfdelete
 endlocal
+exit /b 0
+
+rem The working copy removes itself, so a removal leaves nothing behind. (goto) with no label ends this batch context,
+rem which closes the file, and the del after it can then delete it; the exit code the caller sees is del's, which is 0
+rem when the file went. A copy that survives this - a locked file, an antivirus holding it - is swept by the next run.
+:end_selfdelete
+endlocal
+(goto) 2>nul & del /q "%~f0" >nul 2>&1
 exit /b 0
