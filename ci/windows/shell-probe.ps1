@@ -124,7 +124,7 @@ function Show-Subtree($root, $label) {
     $pcls = if ($parent -ne [IntPtr]::Zero) { [Win]::ClassOf($parent) } else { '-' }
     Write-Host "    $h class=$([Win]::ClassOf($h)) parent=$parent parentClass=$pcls visible=$([Win]::IsWindowVisible($h))"
   }
-  return ,$kids
+  return $kids
 }
 function Get-Surfaces {
   # every WorkerW with its rectangle, whether it carries the icon view, and whether it is screen-sized
@@ -143,7 +143,7 @@ function Show-Surfaces($label) {
   $s = @(Get-Surfaces)
   Write-Host "${label}: $($s.Count) WorkerW surface(s), $(@($s | Where-Object { $_.ScreenSized }).Count) of them screen-sized, $(@($s | Where-Object { $_.DefView -ne 0 }).Count) carrying SHELLDLL_DefView"
   $s | ForEach-Object { Write-Host "    WorkerW $($_.Handle) rect=$($_.Rect) screenSized=$($_.ScreenSized) carriesDefView=$($_.DefView) visible=$($_.Visible)" }
-  return ,$s
+  return $s
 }
 Add-Type -AssemblyName System.Windows.Forms
 $before = @(Show-Surfaces 'before asking the shell for a background layer')
@@ -161,6 +161,16 @@ $roots = @()
 if ($progman -ne [IntPtr]::Zero) { $roots += [pscustomobject]@{ h = $progman; label = 'Progman' } }
 foreach ($w in $after) { $roots += [pscustomobject]@{ h = [IntPtr][int64]$w.Handle; label = 'WorkerW' } }
 foreach ($r in $roots) { foreach ($h in (Show-Subtree $r.h $r.label)) { [void]$allDescendants.Add($h) } }
+if ($progman -ne [IntPtr]::Zero) {
+  $prect = New-Object Win+RECT
+  [void][Win]::GetWindowRect($progman, [ref]$prect)
+  "Progman $progman rect=$($prect.Left),$($prect.Top),$($prect.Right),$($prect.Bottom)"
+  foreach ($h in @([Win]::Children($progman))) {
+    $r = New-Object Win+RECT
+    [void][Win]::GetWindowRect($h, [ref]$r)
+    "    child $h class=$([Win]::ClassOf($h)) rect=$($r.Left),$($r.Top),$($r.Right),$($r.Bottom) visible=$([Win]::IsWindowVisible($h))"
+  }
+}
 $defviews = @($allDescendants | Where-Object { [Win]::ClassOf($_) -eq 'SHELLDLL_DefView' })
 $iconLists = @($allDescendants | Where-Object { [Win]::ClassOf($_) -eq 'SysListView32' })
 "SHELLDLL_DefView anywhere in the desktop tree: $($defviews.Count)"
