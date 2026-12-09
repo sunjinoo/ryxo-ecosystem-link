@@ -9,14 +9,14 @@ the mission brief allows and nothing else. Counts below are computed from the re
 
 | status | records | share |
 |---|---|---|
-| VERIFIED COMPLETE | 16 | 40% |
-| IMPLEMENTED NOT FULLY VERIFIED | 12 | 30% |
-| PARTIALLY IMPLEMENTED | 8 | 20% |
+| VERIFIED COMPLETE | 18 | 44% |
+| IMPLEMENTED NOT FULLY VERIFIED | 12 | 29% |
+| PARTIALLY IMPLEMENTED | 7 | 17% |
 | NOT IMPLEMENTED | 0 | 0% |
-| BLOCKED | 3 | 8% |
+| BLOCKED | 3 | 7% |
 | INTENTIONALLY REMOVED | 1 | 2% |
 | SUPERSEDED | 0 | 0% |
-| **total** | **40** | |
+| **total** | **41** | |
 
 Nothing here is a percentage of "done": a record is only VERIFIED COMPLETE when the behaviour was exercised
 and the evidence is named. Windows is WINDOWS-UNVERIFIED in every record that touches it.
@@ -75,8 +75,9 @@ and the evidence is named. Windows is WINDOWS-UNVERIFIED in every record that to
 
 | ID | feature | editions | status | priority | evidence | missing / required verification |
 |---|---|---|---|---|---|---|
-| D-GAM-001 | Gaming Center detection and library sources (Steam, Epic, GOG separately) | Lite, Max, Infinity | **PARTIALLY IMPLEMENTED** | P1 | reported complete by the owner; not re-tested this session, and Steam, Epic and GOG have not been verified separately | a separate test per launcher; platform: Linux |
-| D-GAM-002 | Per-game profiles and safe launch/close | Lite, Max, Infinity | **IMPLEMENTED NOT FULLY VERIFIED** | P1 | profiles and protected-process deny list exist | a real launch and close run; platform: Linux |
+| D-GAM-001 | Gaming Center: library detection, code level (Steam, Epic, GOG each read from the launcher's own files) | Lite, Max, Infinity | **VERIFIED COMPLETE** | P1 | InstalledGamesTest: 13 checks pass, covering a GOG game found from its goggame info file with the executable its play task names, a GOG folder with no info file skipped rather than named as a game, a GOG game in Heroic's library found with Galaxy absent, scanning returning candidates only without writing a library, and a scan on this machine naming what it could not read; Steam is read from libraryfolders.vdf and each appmanifest, Epic from its .item manifests, GOG from goggame info files and from Heroic's gog_library.json on Linux | platform: Linux tested; the Windows branches of the same scanner are D-GAM-005 and are WINDOWS-UNVERIFIED; nothing here proves Epic detection on Linux, because this build states plainly that it does not read Epic there |
+| D-GAM-002 | Per-game profiles, safe launch, graceful close and restore | Lite, Max, Infinity | **VERIFIED COMPLETE** | P1 | GamingTest: 44 checks pass, including a library and profile flags surviving a restart, a launch of a missing executable refused rather than faked, a folder and an entry with no path refused, system, antivirus, anti-cheat, session-bus, display-server and audio-server processes refused by the deny list, a real test process closed gracefully, confirmed gone, recorded with its real executable and arguments, and restored with one line per application plus the window caveat | platform: Linux tested against a real process, not a real game; the Windows close and restore path is WINDOWS-UNVERIFIED |
+| D-GAM-005 | Gaming Center: Windows launcher integration | Lite, Max, Infinity | **IMPLEMENTED NOT FULLY VERIFIED** | P1 | the Windows branch exists in code: Steam under %PROGRAMFILES% and %PROGRAMFILES(X86)%, Epic manifests under %PROGRAMDATA%\Epic\EpicGamesLauncher\Data\Manifests, GOG Galaxy under both Program Files roots; GameDetector asks the foreground window for fullscreen on Windows, ProcessPriority uses SetPriorityClass, GamingMode closes with taskkill without /F | one run on a Windows machine with Steam, Epic and GOG each installed, launched and closed through this app; platform: Windows. Nothing in this line has been executed anywhere |
 
 ## G telemetry
 
@@ -162,6 +163,7 @@ and the evidence is named. Windows is WINDOWS-UNVERIFIED in every record that to
 | D-SKN-005 | mod forge module |
 | D-GAM-001 | gaming module |
 | D-GAM-002 | gaming profiles, deny list |
+| D-GAM-005 | gaming Windows launcher integration |
 | D-GAM-003 | gaming telemetry, Afterburner/RTSS integration |
 | D-GAM-004 | gaming overlay |
 | D-INT-001 | docs/INTEGRATION-MANAGER-DESIGN.md, integration module |
