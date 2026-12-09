@@ -509,6 +509,10 @@ settings.internet.on	On: a page you name is fetched over your connection.
 settings.internet.off	Off: nothing leaves this machine.
 settings.internet.prompt	Address of the page, https://...
 settings.internet.go	Fetch the page
+settings.search.prompt	What to look for
+settings.search.site	Site to search, or empty for the whole web
+settings.search.go	Search
+settings.search.count	{n} results. Pick one to open it here.
 settings.ecosystem	Ecosystem
 settings.ecosystem.none	No link yet: no other RYXO app has written its entry under the same code.
 settings.ecosystem.linked	Linked with {apps}.

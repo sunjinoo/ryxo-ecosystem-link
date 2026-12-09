@@ -246,8 +246,8 @@ public final class SettingsPanel {
     }
 
     /**
-     * The internet switch. Off until a person turns it on, off again after an update, and a lookup happens only when
-     * they press the button for a specific address: the app proposes, the person acts.
+     * The internet switch and the search. Off until a person turns it on, off again after an update, and nothing is
+     * sent until they press for it: the app proposes, the person acts.
      */
     private Region internetBox() {
         VBox v = new VBox(6);
@@ -258,13 +258,18 @@ public final class SettingsPanel {
         state.getChildren().add(Paragraph.of(allow.isSelected() ? I18n.t("settings.internet.on")
                 : I18n.t("settings.internet.off"), "dim", CONTENT_WIDTH));
         Region note = Paragraph.of(I18n.t("settings.internet.note"), "dim", CONTENT_WIDTH);
-        javafx.scene.control.TextField address = new javafx.scene.control.TextField();
-        address.setPromptText(I18n.t("settings.internet.prompt"));
-        Button go = new Button(I18n.t("settings.internet.go"));
+        javafx.scene.control.TextField query = new javafx.scene.control.TextField();
+        query.setPromptText(I18n.t("settings.search.prompt"));
+        javafx.scene.control.TextField site = new javafx.scene.control.TextField();
+        site.setPromptText(I18n.t("settings.search.site"));
+        Button go = new Button(I18n.t("settings.search.go"));
         Label answer = new Label();
         answer.getStyleClass().add("dim");
         answer.setWrapText(true);
         answer.setMaxWidth(CONTENT_WIDTH);
+        // One flat button per result rather than a table: in this narrow column a table drew no rows at all, and a
+        // button carries its own wrapping and its own click.
+        VBox results = new VBox(4);
         allow.setOnAction(e -> {
             if (App.internet == null) return;
             App.internet.set(allow.isSelected());
@@ -272,19 +277,38 @@ public final class SettingsPanel {
             state.getChildren().setAll(Paragraph.of(allow.isSelected() ? I18n.t("settings.internet.on")
                     : I18n.t("settings.internet.off"), "dim", CONTENT_WIDTH));
             answer.setText("");
+            results.getChildren().clear();
         });
         go.setOnAction(e -> {
-            // The press is the confirmation. Nothing is sent before it, and the address is the one on screen.
-            com.ryxo.ai.net.InternetLookup.Result r =
-                    new com.ryxo.ai.net.InternetLookup(App.internet).fetch(address.getText(), true);
-            if (!r.ok) {
-                answer.setText(r.reason);
+            // The press is the confirmation. Nothing is sent before it.
+            com.ryxo.ai.net.Search.Answer found = new com.ryxo.ai.net.Search(App.internet)
+                    .search(query.getText(), site.getText(), true);
+            results.getChildren().clear();
+            if (!found.ok) {
+                answer.setText(found.reason);
                 return;
             }
-            String body = r.title.isEmpty() ? r.text : r.title + ": " + r.text;
-            answer.setText(body.length() > 600 ? body.substring(0, 600) + " ..." : body);
+            for (com.ryxo.ai.net.Search.Result r : found.results) {
+                Button b = new Button(r.title);
+                b.setMaxWidth(CONTENT_WIDTH);
+                b.setWrapText(true);
+                b.setStyle("-fx-font-size:11px;-fx-alignment:top-right;");
+                b.setOnAction(ev -> {
+                    // Picking a result is the second act: this is the page that is fetched.
+                    com.ryxo.ai.net.InternetLookup.Result page =
+                            new com.ryxo.ai.net.InternetLookup(App.internet).fetch(r.url, true);
+                    if (!page.ok) {
+                        answer.setText(page.reason);
+                        return;
+                    }
+                    String body = page.title.isEmpty() ? page.text : page.title + ": " + page.text;
+                    answer.setText(body.length() > 600 ? body.substring(0, 600) + " ..." : body);
+                });
+                results.getChildren().add(b);
+            }
+            answer.setText(I18n.t("settings.search.count", "n", String.valueOf(found.results.size())));
         });
-        v.getChildren().addAll(allow, state, note, address, go, answer);
+        v.getChildren().addAll(allow, state, note, query, site, go, results, answer);
         return v;
     }
 

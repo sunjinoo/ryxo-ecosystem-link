@@ -25,14 +25,14 @@ Release priority: P1 (ships), P2 (ships if finished), P3 (later).
 | Status | Count |
 |---|---|
 | VERIFIED COMPLETE | 51 |
-| IMPLEMENTED NOT FULLY VERIFIED | 4 |
+| IMPLEMENTED NOT FULLY VERIFIED | 5 |
 | PARTIALLY IMPLEMENTED | 4 |
 | NOT IMPLEMENTED | 6 |
 | BLOCKED | 0 |
 | INTENTIONALLY REMOVED | 1 |
 | SUPERSEDED | 2 |
 
-Built feature records: 59 (51 VERIFIED COMPLETE, 4 IMPLEMENTED NOT FULLY VERIFIED, 4 PARTIALLY IMPLEMENTED).
+Built feature records: 60 (51 VERIFIED COMPLETE, 5 IMPLEMENTED NOT FULLY VERIFIED, 4 PARTIALLY IMPLEMENTED).
 Records that are not built features (6 NOT IMPLEMENTED, 0 BLOCKED, 1 INTENTIONALLY REMOVED, 2 SUPERSEDED) are recorded with what happened to them so their absence is explained rather than surprising.
 
 ## Built features
@@ -98,6 +98,7 @@ Records that are not built features (6 NOT IMPLEMENTED, 0 BLOCKED, 1 INTENTIONAL
 | N-004 | Structured notes | PARTIALLY IMPLEMENTED | P3 | Titles, sections, tags, search, edit, save, export, linking | docs/Note.java, docs/NotesStore.java, ui/DocumentsPage.java | testNotes: sections and tags survive a save, search finds a note by title, by a word in a section and by tag, two words need both, an edit moves the note to the top, delete removes it, the markdown export carries the title, headings, text and tags; captured runs on Linux of the notes card and the open note in Arabic and English | linking a note to a document | F-003 | CRUD and export test | LINUX-VERIFIED |
 | N-007 | Personalisation | PARTIALLY IMPLEMENTED | P2 | Response style, language, saved instructions, local context, model and voice preferences, inspectable and disableable | chat/Personalization.java, chat/ContextBuilder.java, ui/SettingsPanel.java | testPersonalization: the instructions and the chosen length reach the model, turning it off sends none of it, the choice survives a restart, both languages | language, model and voice choices live in their own places and are not gathered here; the instructions are text, not per-conversation | F-004 | controls that change behaviour and can be turned off | LINUX-VERIFIED |
 | F-053 | Internet switch (Max and Infinity) | IMPLEMENTED NOT FULLY VERIFIED | P1 | Max and Infinity can reach the internet behind a switch in Settings, off by default, able to look things up and open the browser; Lite cannot reach the network at all | net/InternetGate.java, net/InternetLookup.java, ui/SettingsPanel.java, ui/App.java, app/resources/editions.json, app/resources/i18n/en.tsv, app/resources/i18n/ar.tsv | testInternet: internet access is in Infinity and Max and not in Lite, a fresh install is off, nothing is fetched with the switch off, nothing is sent before a person presses, a page comes back as readable text with its title and without scripts or styles, every decision writes an audit line, an update turns the switch back off, an edition without it cannot turn it on and refuses a lookup; captured runs of the panel in English (off and on) and Arabic (off) | opening a result in the person's browser is not built; there is no search index and no key of any kind, so a lookup is a page the person names, not a query answered by a search service; no real site has been fetched from the app, the tests and captures use a local page | none for the switch; the browser-opening half waits on the action path the final cut carries | a real page fetched from the panel on a machine with a connection, then the same page opened in the browser | LINUX-VERIFIED |
+| F-054 | Search: a query to a list of results | IMPLEMENTED NOT FULLY VERIFIED | P1 | Say or type what to search for, optionally naming a site, and get a list of results to pick from, with no key, no account and no paid tier | net/Search.java, ui/SettingsPanel.java, app/resources/i18n/en.tsv, app/resources/i18n/ar.tsv | testSearch: a named site becomes that site's own search address, a brand site uses its own parameter, a site page gives its own results without repeats or other sites, a general results feed becomes titles with real addresses and lines, a search is refused while the switch is off, is not sent until the person presses, and asks for words when the query is empty; testRealSearch (--network) runs a real general query and a real Amazon query through the app's own code | the general route is Bing's plain results feed, whose own notice restricts that feed to personal non-commercial reading in an aggregator - a licensing constraint that needs the owner's decision before this ships; a site whose search page is drawn by scripts (NVIDIA) answers with navigation, so it falls back to the feed restricted to that domain; the results are not yet reachable from the composer, only from Settings | F-053 | a real query from the panel returning results the person can read, and a pick that fetches the page; then the same in Arabic | LINUX-VERIFIED |
 
 ## Declared and not built
 

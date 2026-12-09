@@ -893,6 +893,19 @@
    "depends_on": "none for the switch; the browser-opening half waits on the action path the final cut carries",
    "verification": "a real page fetched from the panel on a machine with a connection, then the same page opened in the browser",
    "platform": "LINUX-VERIFIED"
+  },
+  {
+   "id": "F-054",
+   "feature": "Search: a query to a list of results",
+   "status": "IMPLEMENTED NOT FULLY VERIFIED",
+   "priority": "P1",
+   "requirement": "Say or type what to search for, optionally naming a site, and get a list of results to pick from, with no key, no account and no paid tier",
+   "files": "net/Search.java, ui/SettingsPanel.java, app/resources/i18n/en.tsv, app/resources/i18n/ar.tsv",
+   "tests": "testSearch: a named site becomes that site's own search address, a brand site uses its own parameter, a site page gives its own results without repeats or other sites, a general results feed becomes titles with real addresses and lines, a search is refused while the switch is off, is not sent until the person presses, and asks for words when the query is empty; testRealSearch (--network) runs a real general query and a real Amazon query through the app's own code",
+   "missing": "the general route is Bing's plain results feed, whose own notice restricts that feed to personal non-commercial reading in an aggregator - a licensing constraint that needs the owner's decision before this ships; a site whose search page is drawn by scripts (NVIDIA) answers with navigation, so it falls back to the feed restricted to that domain; the results are not yet reachable from the composer, only from Settings",
+   "depends_on": "F-053",
+   "verification": "a real query from the panel returning results the person can read, and a pick that fetches the page; then the same in Arabic",
+   "platform": "LINUX-VERIFIED"
   }
  ]
 }

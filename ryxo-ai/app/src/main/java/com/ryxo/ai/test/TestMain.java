@@ -72,12 +72,14 @@ public final class TestMain {
         testNotes();
         testEcosystemLink();
         testInternet();
+        testSearch();
         testAiStatus();
         testEncryptedEngineIsFound();
         testI18n();
         testCatalog();
         testResumeAndChecksum();
         testRetryAfterDroppedConnection();
+        if (network) testRealSearch();
         if (network) testRealModelInstall();
         else System.out.println("SKIP real model install (pass --network to run it)");
 
@@ -1439,6 +1441,81 @@ public final class TestMain {
             if (!previous.isEmpty()) System.setProperty("ryxo.ecosystemCode", previous);
             com.ryxo.ai.link.EcosystemLink.dataHomeOverride = null;
             com.ryxo.ai.link.EcosystemLink.configHomeOverride = null;
+        }
+    }
+
+    /** Search: the two routes, the refusals, and the parsing read off pages shaped like the real ones. */
+    private static void testSearch() throws Exception {
+        check("a named site becomes that site's own search address",
+                com.ryxo.ai.net.Search.siteSearchUrl("amazon.com", "usb-c cable").equals(
+                        "https://www.amazon.com/s?k=usb-c+cable"),
+                com.ryxo.ai.net.Search.siteSearchUrl("amazon.com", "usb-c cable"));
+        check("a brand site uses its own search parameter",
+                com.ryxo.ai.net.Search.siteSearchUrl("nvidia.com", "rtx 4060").contains("/en-us/search/?q=rtx+4060"),
+                com.ryxo.ai.net.Search.siteSearchUrl("nvidia.com", "rtx 4060"));
+        check("a general query names the page that answers it",
+                com.ryxo.ai.net.Search.generalSearchUrl("usb-c cable").startsWith("https://www.bing.com/search?q="), "");
+
+        String sitePage = "<html><body>"
+                + "<a href=\"/dp/B0AAA\">USB-C Cable 2m braided, 100W</a>"
+                + "<a href=\"/dp/B0AAA\">USB-C Cable 2m braided, 100W</a>"
+                + "<a href=\"https://www.amazon.com/dp/B0BBB\">USB-C Cable 1m white</a>"
+                + "<a href=\"https://other.example.com/dp/B0CCC\">A cable somewhere else entirely</a>"
+                + "<a href=\"/dp/B0DDD\">Short</a>"
+                + "</body></html>";
+        java.util.List<com.ryxo.ai.net.Search.Result> siteResults =
+                com.ryxo.ai.net.Search.fromSitePage(sitePage, "amazon.com");
+        check("a site page gives its own results, without repeats and without other sites",
+                siteResults.size() == 2 && siteResults.get(0).url.contains("B0AAA")
+                        && siteResults.get(1).url.contains("B0BBB"), String.valueOf(siteResults.size()));
+
+        String generalPage = "<html><body><ol>"
+                + "<li><h2><a href=\"https://example.com/a\">Example A</a></h2><p>Some text about A.</p></li>"
+                + "<li><h2><a href=\"https://example.com/b\">Example B</a></h2><p>Some text about B.</p></li>"
+                + "</ol></body></html>";
+        java.util.List<com.ryxo.ai.net.Search.Result> general =
+                com.ryxo.ai.net.Search.fromGeneralPage(generalPage);
+        check("a general results page becomes a list of titles, links and lines",
+                general.size() == 2 && general.get(0).title.equals("Example A")
+                        && general.get(0).url.equals("https://example.com/a")
+                        && general.get(0).snippet.contains("about A"), String.valueOf(general.size()));
+
+        java.nio.file.Path dir = java.nio.file.Files.createTempDirectory("search");
+        com.ryxo.ai.core.Settings st = com.ryxo.ai.core.Settings.load(dir.resolve("settings.json"));
+        com.ryxo.ai.net.InternetGate gate = new com.ryxo.ai.net.InternetGate(st, "1.0.0", true,
+                dir.resolve("audit").resolve("internet.log"));
+        com.ryxo.ai.net.Search search = new com.ryxo.ai.net.Search(gate);
+        check("a search is refused while the switch is off",
+                !search.search("usb-c cable", "amazon.com", true).ok
+                        && search.search("usb-c cable", "amazon.com", true).reason.contains("off"), "");
+        gate.set(true);
+        check("a search is not sent until the person presses for it",
+                !search.search("usb-c cable", "amazon.com", false).ok
+                        && search.search("usb-c cable", "amazon.com", false).reason.contains("confirm"), "");
+        check("an empty query asks for one instead of searching",
+                !search.search("   ", null, true).ok, "");
+    }
+
+    /** Runs two real queries through the app's own code. Only with --network, because it leaves the machine. */
+    private static void testRealSearch() {
+        try {
+            java.nio.file.Path dir = java.nio.file.Files.createTempDirectory("search-live");
+            com.ryxo.ai.core.Settings st = com.ryxo.ai.core.Settings.load(dir.resolve("settings.json"));
+            com.ryxo.ai.net.InternetGate gate = new com.ryxo.ai.net.InternetGate(st, "1.0.0", true,
+                    dir.resolve("audit").resolve("internet.log"));
+            gate.set(true);
+            com.ryxo.ai.net.Search search = new com.ryxo.ai.net.Search(gate);
+            com.ryxo.ai.net.Search.Answer web = search.search("usb-c cable price", null, true);
+            check("a real general query returns results the person could pick",
+                    web.ok && web.results.size() >= 3 && web.results.get(0).url.startsWith("http"),
+                    web.ok ? web.results.size() + " results, first: " + web.results.get(0).title : web.reason);
+            com.ryxo.ai.net.Search.Answer site = search.search("usb-c cable", "amazon.com", true);
+            check("a real search on a named site returns that site's results",
+                    site.ok && site.results.size() >= 3
+                            && com.ryxo.ai.net.Search.hostOf(site.results.get(0).url).contains("amazon"),
+                    site.ok ? site.results.size() + " results, first: " + site.results.get(0).title : site.reason);
+        } catch (Exception e) {
+            check("a real search runs", false, String.valueOf(e));
         }
     }
 
