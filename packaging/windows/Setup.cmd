@@ -98,6 +98,10 @@ if /i "%A%"=="/?" goto :arg_help
 if /i "%A%"=="/quiet" goto :arg_quiet
 if /i "%A%"=="-q" goto :arg_quiet
 if /i "%A%"=="/q" goto :arg_quiet
+rem /from-copy is not a switch for people: it marks the working copy the uninstall hands off to, so that the copy cannot
+rem mistake itself for the original and hand off again. It is parsed here so that the copy does not read it as an
+rem unknown switch and stop with the usage text.
+if /i "%A%"=="/from-copy" goto :arg_from_copy
 if /i "%A%"=="lite" goto :arg_lite
 if /i "%A%"=="max" goto :arg_max
 if /i "%A%"=="infinity" goto :arg_infinity
@@ -134,6 +138,10 @@ shift
 goto :parse
 :arg_help
 set "MODE=help"
+shift
+goto :parse
+:arg_from_copy
+set "FROM_COPY=1"
 shift
 goto :parse
 
@@ -525,6 +533,20 @@ call :say_log
 endlocal
 exit /b 6
 
+rem The guard that makes a self-referencing handoff loud instead of endless. If this ever prints, the two checks above it
+rem are both wrong, and the run says so in one place with the two paths and the count, and removes nothing.
+:fail_handoff_loop
+echo   %C_ERR%the uninstaller is handing off to itself, and was stopped before it started another copy.%C_OFF%
+echo   %C_DIM%this file    : [%~f0]%C_OFF%
+echo   %C_DIM%working copy : [%UNINST_COPY%]%C_OFF%
+echo   %C_DIM%handoffs     : [%UNINST_GEN%]%C_OFF%
+echo   %C_DIM%Nothing was removed. This is a fault in the uninstaller, not in your installation.%C_OFF%
+call :log "FAILED: the uninstaller handed off to itself, [%~f0] to [%UNINST_COPY%], %UNINST_GEN% handoffs; nothing was removed"
+call :say_log
+endlocal
+exit /b 6
+
+
 :fail_no_copy
 if exist "%UNINST_COPY%" del /q "%UNINST_COPY%" 2>nul
 echo   %C_ERR%step 0/4 failed: the uninstaller could not put a working copy in %APPDATA%\%APPNAME%%C_OFF%
@@ -680,20 +702,41 @@ rem start /wait, not call, and the exit on the same line. A call comes back into
 rem line from a folder that no longer exists. A line is read before it runs, so with the whole handoff on one line
 rem nothing here is read again, and the exit code this process returns is the copy's own.
 set "UNINST_COPY=%APPDATA%\%APPNAME%\ryxo-uninstall.cmd"
-if /i "%~dp0"=="%APPDATA%\%APPNAME%\" goto :uninstall_from_copy
+rem The number of times this file has handed off to its own copy. It starts at 0 here so that the count below is a
+rem number rather than an empty string, and it is carried into the copy through the environment.
+if not defined UNINST_GEN set "UNINST_GEN=0"
+rem The working copy is a copy of this same file, so it runs this same code and arrives back here. It must not hand off
+rem to a copy of itself: that starts one process per generation, removes nothing and never ends. The .14 uninstall did
+rem exactly that 4,146 times in 300 seconds, and the machine went from 148 processes to 7,947. Three separate checks stop
+rem it, because one of them being wrong is how it happened, and each of them alone would be enough:
+rem   1. the handoff carries /from-copy, the switch parser sets FROM_COPY, and a run that has it goes straight to the
+rem      removal. The marker is parsed rather than scanned for, because a scan of %* is a line of its own that breaks
+rem      when the file is run with no arguments at all, which is exactly how the menu runs it;
+rem   2. a run whose own file is the copy goes straight to the removal;
+rem   3. the handoffs are counted in the environment, and a second one fails loudly with both paths printed.
+rem The path comparison has no trailing backslash on either side. A path that ends in a backslash inside quotes ends in
+rem a trailing \" , which is read as an escaped quote, and the comparison then quietly never matches: that is what the
+rem check that used to sit here compared, %~dp0 with the settings folder, and it never once matched.
+if defined FROM_COPY goto :uninstall_from_copy
+if /i "%~f0"=="%UNINST_COPY%" goto :uninstall_from_copy
+if defined UNINST_GEN if %UNINST_GEN% GEQ 2 goto :fail_handoff_loop
 if exist "%UNINST_COPY%" goto :uninstall_handoff
 echo   %C_WARN%      this install left no uninstaller beside the settings; writing one now%C_OFF%
 call :make_uninstaller "%UNINST_COPY%"
 if not exist "%UNINST_COPY%" goto :fail_no_copy
 :uninstall_handoff
 echo   %C_DIM%      working copy: [%UNINST_COPY%]%C_OFF%
+rem The count and the marker are set before the copy starts, and the copy inherits both. A second handoff is caught by
+rem the check above, so a mistake here becomes one line and an exit code rather than another generation of processes.
+set /a UNINST_GEN=UNINST_GEN+1
 rem The exit code is the copy's, and it is corrected once against the end state: if the install folder is gone, the
 rem removal did what it was asked to do and this returns 0 whatever the copy said on its way out. A non-zero code only
-rem survives when something is still there, which is the one case worth reporting to Add or remove programs.
+rem survives when something is still there, which is the one case worth reporting to Add or remove programs. The folder
+rem is asked for as "path\.", not as a path ending in a backslash.
 if defined QUIET goto :uninstall_handoff_quiet
-start /b /wait "" "%UNINST_COPY%" /uninstall & set "UNINST_RC=!ERRORLEVEL!" & if not exist "%INSTALL_DIR%\" set "UNINST_RC=0" & exit /b !UNINST_RC!
+start /b /wait "" "%UNINST_COPY%" /uninstall /from-copy & set "UNINST_RC=!ERRORLEVEL!" & if not exist "%INSTALL_DIR%\." set "UNINST_RC=0" & exit /b !UNINST_RC!
 :uninstall_handoff_quiet
-start /b /wait "" "%UNINST_COPY%" /uninstall /quiet & set "UNINST_RC=!ERRORLEVEL!" & if not exist "%INSTALL_DIR%\" set "UNINST_RC=0" & exit /b !UNINST_RC!
+start /b /wait "" "%UNINST_COPY%" /uninstall /quiet /from-copy & set "UNINST_RC=!ERRORLEVEL!" & if not exist "%INSTALL_DIR%\." set "UNINST_RC=0" & exit /b !UNINST_RC!
 
 :uninstall_from_copy
 set "SELF_COPY=1"
@@ -712,7 +755,7 @@ if exist "%INSTALL_DIR%\Ryxo.cmd" goto :uninstall_2
 rem The folder is checked as well as the registry. The registry entry can be gone while the folder is still there - an
 rem earlier removal that failed, a manual delete of the entry, an install interrupted before it registered - and
 rem reporting "nothing is installed" while the app's files sit on the disk is wrong, whatever the registry says.
-if exist "%INSTALL_DIR%\" goto :uninstall_leftover
+if exist "%INSTALL_DIR%\." goto :uninstall_leftover
 echo   %C_WARN%      nothing is installed for this user%C_OFF%
 call :log "      nothing is installed for this user; the entries it may have left are cleared"
 rem The app writes the same Run value Setup writes - HKCU\...\Run\Ryxo - the first time it starts, so it can be there
