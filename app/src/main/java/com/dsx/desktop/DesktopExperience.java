@@ -1189,6 +1189,34 @@ public final class DesktopExperience extends StackPane {
             }
         }
         if (videoPlayer != null) { videoPlayer.stop(); videoPlayer = null; }
+        // A wallpaper the user chose from their own device is the wallpaper: it replaces the theme's still on the real
+        // desktop, not only inside the application. Anything unreadable falls through to the theme's own wallpaper.
+        String chosen = surface == Surface.OVERLAY_ONLY ? "" : ctx.settings.getString("desktop.wallpaper.lastPath", "");
+        if (chosen != null && !chosen.isBlank()) {
+            try {
+                java.nio.file.Path picked = java.nio.file.Path.of(chosen);
+                if (java.nio.file.Files.isRegularFile(picked)) {
+                    Image image = new Image(picked.toUri().toString(), 0, 0, true, true, false);
+                    if (!image.isError() && image.getWidth() > 0) {
+                        wallpaperLayer.getChildren().clear();
+                        wallpaperImage = image;
+                        wallpaperLuma = middleLuma(image);
+                        ImageView view = new ImageView(image);
+                        view.setPreserveRatio(false);
+                        view.setSmooth(true);
+                        view.fitWidthProperty().bind(widthProperty());
+                        view.fitHeightProperty().bind(heightProperty());
+                        view.setMouseTransparent(true);
+                        wallpaperView = view;
+                        wallpaperLayer.getChildren().add(view);
+                        return;
+                    }
+                }
+            } catch (Throwable t) {
+                com.dsx.core.Log.warn("chosen wallpaper could not be used, drawing the theme's own: "
+                        + com.dsx.core.Log.describe(t));
+            }
+        }
         wallpaperLayer.getChildren().clear();
         if (spec != null && spec.deep == DesktopThemeSpec.Deep.ANIMATED) {
             applyAnimatedWallpaper();

@@ -48,6 +48,16 @@ public final class BundleAssets {
 
     /** The bundled file for a relative path, or null when this installation does not carry it. */
     public static Path file(String relative) {
+        if (relative != null && !relative.isBlank()) {
+            try {
+                Path direct = Paths.get(relative);
+                // A file the user picked from their own device is not under the assets folder, and it is still a real
+                // file: honouring it here is what lets a chosen video or image reach the desktop surface.
+                if (direct.isAbsolute() && Files.isRegularFile(direct)) return direct;
+            } catch (Exception ignored) {
+                // not a path this platform accepts; fall through to the bundled lookup
+            }
+        }
         Path root = root();
         if (root == null || relative == null || relative.isBlank()) return null;
         Path p = root.resolve(relative).normalize();

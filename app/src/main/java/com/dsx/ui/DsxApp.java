@@ -36,6 +36,8 @@ public final class DsxApp extends Application {
     private String sweepDir;
     private boolean desktopLayer;
     private int sweepFrom = 1, sweepTo = 0;
+    /** Render every step-th theme in the range, so a smaller set still covers the whole library instead of its head. */
+    private int sweepStep = 1;
     private double sweepDelay = 0.9;
     private final TrayService tray = new TrayService();
     private Stage layerStage;
@@ -96,6 +98,7 @@ public final class DsxApp extends Application {
             if (a.startsWith("--sweep-from=")) sweepFrom = Integer.parseInt(a.substring(13));
             if (a.startsWith("--sweep-to=")) sweepTo = Integer.parseInt(a.substring(11));
             if (a.startsWith("--sweep-delay=")) sweepDelay = Double.parseDouble(a.substring(14));
+            if (a.startsWith("--sweep-step=")) sweepStep = Integer.parseInt(a.substring(13));
             if (a.equals("--exit-after-snapshot")) exitAfterSnapshot = true;
             if (a.equals("--tray")) startHidden = true;
             if (a.equals("--desktop-layer")) desktopLayer = true;
@@ -532,6 +535,22 @@ public final class DsxApp extends Application {
         }
     }
 
+    /**
+     * Rebuilds the desktop layer after something that only the layer draws has changed, such as a background the user
+     * picked from their own device. Without this the change would be saved and not seen until the next start, which is
+     * the dead-control case: the setting would move and the desktop would not.
+     */
+    public static void refreshDesktopLayer() {
+        DsxApp app = current;
+        if (app == null) return;
+        Platform.runLater(() -> {
+            if (app.layerStage == null || !app.layerStage.isShowing()) return;
+            app.closeLayer();
+            app.openLayer();
+            Log.info("desktop layer: rebuilt after a desktop change");
+        });
+    }
+
     /** Called from Settings when the Desktop layer switch changes, so the change happens now, not at the next start. */
     public static void applyDesktopLayer(boolean on) {
         DsxApp app = current;
@@ -634,7 +653,9 @@ public final class DsxApp extends Application {
         }
         java.util.List<com.dsx.desktop.DesktopThemeSpec> run = new java.util.ArrayList<>();
         for (com.dsx.desktop.DesktopThemeSpec t : com.dsx.desktop.DesktopThemes.ALL) {
-            if (t.number >= sweepFrom && t.number <= sweepTo) run.add(t);
+            if (t.number >= sweepFrom && t.number <= sweepTo && (t.number - sweepFrom) % Math.max(1, sweepStep) == 0) {
+                run.add(t);
+            }
         }
         Log.info("sweep of " + run.size() + " themes into " + sweepDir);
         final int[] at = {0};

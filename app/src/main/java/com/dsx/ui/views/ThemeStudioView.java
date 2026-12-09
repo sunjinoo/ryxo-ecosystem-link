@@ -69,7 +69,8 @@ public final class ThemeStudioView implements View {
     private void startFrom(Theme t) {
         draft = t;
         content.getChildren().clear();
-        content.getChildren().addAll(startCard(), coloursCard(), typeCard(), shapeCard(), partsCard(), applyCard(), saveCard());
+        content.getChildren().addAll(startCard(), coloursCard(), typeCard(), shapeCard(), partsCard(), applyCard(),
+                ownFileCard(), saveCard());
         ctx.themeEngine.apply(draft);
         shell.refreshThemeChips(draft);
     }
@@ -356,6 +357,84 @@ public final class ThemeStudioView implements View {
         hint.setWrapText(true);
         c.setBody(new VBox(8, note, boxes, new HBox(8, whole, some), hint));
         return c;
+    }
+
+    // ---------------------------------------------------------------- a file from this device
+
+    /**
+     * Two buttons and a way back. A picture becomes the background, a video becomes the background video, and both are
+     * copied into RYXO's own folder so they keep working when the original is moved or deleted. The file is checked by
+     * actually opening it, so a renamed file with the wrong contents is refused here instead of turning the desktop
+     * black at the next start.
+     */
+    private Card ownFileCard() {
+        Card c = new Card(T.t("USE A PICTURE OR A VIDEO FROM THIS DEVICE")).withAccentBar();
+        Label note = new Label(T.t("Pick a picture for the background, or a video to play behind your icons. "
+                + "The file is copied into RYXO's own folder, so it keeps working if you move or delete the original."));
+        note.getStyleClass().add("metric-note");
+        note.setWrapText(true);
+        Button picture = new Button(T.t("Choose a picture"));
+        picture.setOnAction(e -> pickFile(false));
+        Button video = new Button(T.t("Choose a video"));
+        video.setOnAction(e -> pickFile(true));
+        Button back = new Button(T.t("Use the theme's own background"));
+        back.setOnAction(e -> {
+            ctx.settings.set("desktop.wallpaper.lastPath", "");
+            ctx.settings.set("desktop.videoWallpaper", "");
+            ctx.settings.save();
+            refreshDesktop();
+            ctx.notifications.info(T.t("Background reset"), T.t("The theme's own background is back on the desktop."));
+        });
+        Label formats = new Label(T.t("Pictures: PNG, JPG, WEBP. Video: MP4, WEBM, MOV."));
+        formats.getStyleClass().add("mono-small");
+        formats.setWrapText(true);
+        c.setBody(new VBox(8, note, new HBox(8, picture, video, back), formats));
+        return c;
+    }
+
+    private void pickFile(boolean video) {
+        FileChooser fc = new FileChooser();
+        fc.setTitle(T.t(video ? "Choose a background video" : "Choose a background picture"));
+        if (video) {
+            fc.getExtensionFilters().add(new FileChooser.ExtensionFilter(T.t("Video"), "*.mp4", "*.webm", "*.mov"));
+        } else {
+            fc.getExtensionFilters().add(new FileChooser.ExtensionFilter(T.t("Pictures"),
+                    "*.png", "*.jpg", "*.jpeg", "*.webp"));
+        }
+        File picked = fc.showOpenDialog(root.getScene() == null ? null : root.getScene().getWindow());
+        if (picked == null) return;
+        try {
+            Path dir = com.dsx.core.AppPaths.root().resolve("user-media");
+            java.nio.file.Files.createDirectories(dir);
+            Path target = dir.resolve(picked.getName());
+            java.nio.file.Files.copy(picked.toPath(), target, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            if (video) {
+                // Opening the media is the check: a file that cannot be opened is refused here, with the reason.
+                new javafx.scene.media.Media(target.toUri().toString());
+                ctx.settings.set("desktop.videoWallpaper", target.toString());
+                ctx.settings.set("desktop.wallpaper.lastPath", "");
+            } else {
+                javafx.scene.image.Image img = new javafx.scene.image.Image(target.toUri().toString());
+                if (img.isError() || img.getWidth() <= 0) throw new IllegalArgumentException("not a readable picture");
+                ctx.settings.set("desktop.wallpaper.lastPath", target.toString());
+                ctx.settings.set("desktop.videoWallpaper", "");
+            }
+            ctx.settings.save();
+            refreshDesktop();
+            ctx.notifications.success(T.t("Background set"), T.t("It is on the desktop now."));
+        } catch (Exception ex) {
+            Log.warn("chosen file refused: " + Log.describe(ex));
+            ctx.notifications.warn(T.t("That file could not be used"),
+                    T.t("Choose a PNG, JPG or WEBP picture, or an MP4, WEBM or MOV video."));
+        }
+    }
+
+    private void refreshDesktop() {
+        try {
+            com.dsx.ui.DsxApp.refreshDesktopLayer();
+        } catch (Throwable t) {
+            Log.warn("desktop refresh after a background change failed: " + Log.describe(t));
+        }
     }
 
     // ---------------------------------------------------------------- save, apply, share
