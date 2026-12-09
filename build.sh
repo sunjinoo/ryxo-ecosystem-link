@@ -28,6 +28,20 @@ if [ -n "${ECOSYSTEM_CODE_FILE:-}" ]; then
   cp "$ECOSYSTEM_CODE_FILE" build/classes/ecosystem-code.txt
   echo "baked the linking code from $ECOSYSTEM_CODE_FILE"
 fi
+# Test and tool harnesses are compiled, because the self tests need them here, and then left out of the jar: a class
+# whose only entry point is a hand-run main() has no business inside a shipped package. The list is computed from the
+# source, so it cannot drift: a class with main() that nothing outside com/dsx/tools names is a harness, and the four
+# classes there that are real product code or are called by the app are kept by that same rule.
+if [ -z "${KEEP_TOOLS:-}" ]; then
+  python3 tools/jar-exclusions.py > build/harnesses.txt
+  removed=0
+  while read -r name; do
+    for f in build/classes/com/dsx/tools/"$name".class build/classes/com/dsx/tools/"$name"'$'*.class; do
+      if [ -f "$f" ]; then rm -f "$f"; removed=$((removed+1)); fi
+    done
+  done < build/harnesses.txt
+  echo "left out of the jar: $removed class files from $(wc -l < build/harnesses.txt) test harnesses"
+fi
 if [ -n "${EXCLUDE:-}" ]; then
   # An edition leaves pages out of the package itself: the class files are removed before the jar is made.
   for pat in $EXCLUDE; do
