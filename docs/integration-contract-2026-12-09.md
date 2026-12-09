@@ -415,3 +415,95 @@ make that bound sound, and all three are requirements, not descriptions.
    read the token there. Loopback binding and the token raise the cost of a casual local drive; they do not defend
    against a same-user attacker who can inspect another process's memory. Nothing here claims otherwise, and the
    register says the same.
+
+## 16. The ecosystem link: the shared directory, the entries, and what "linked" means
+
+This is membership, not authority. A link never raises a pair's state, never grants control and never stands in for the
+signed record: a full pair still needs Infinity with Infinity and a record that verifies against a pinned key. What the
+link answers is narrower and it is the only thing it answers: is that other app one of ours, and does its code match
+mine. Both halves must write the same thing in the same place, or neither ever sees a link.
+
+**The directory.** `$XDG_DATA_HOME/ryxo-ecosystem`, or `~/.local/share/ryxo-ecosystem` when `XDG_DATA_HOME` is unset.
+A build may override it with `-Ddsx.sharedDir=<path>`. It is deliberately outside both apps' own data folders, because
+both write to it.
+
+**The files.**
+
+- `<shared>/link/desktop.link` - written by RYXO Desktop, and only by RYXO Desktop.
+- `<shared>/link/ai.link` - written by RYXO AI, and only by RYXO AI.
+- `<shared>/pair.json` - written by whichever app runs `sync` first after both entries open. It belongs to the pair,
+  not to either app.
+- `<shared>/shared/` - the directory for anything the pair shares later. `sync` creates it and writes nothing in it.
+
+An app never writes, rewrites or deletes the other app's entry. It reads it, or it ignores it.
+
+**The entry, field by field.** One line of JSON, newline-terminated, exactly these eight fields:
+
+```
+{"v":1,"app":"desktop","edition":"infinity","alg":"AES-256-GCM","kdf":"HKDF-SHA256",
+ "salt":"<base64, 16 random bytes>","nonce":"<base64, 12 random bytes>","ct":"<base64 ciphertext+tag>"}
+```
+
+- `v` - format version, `1`. A reader refuses any other value.
+- `app` - the writer's own app id, `desktop` or `ai`. The reader derives its key from *this* name, never from its own,
+  so an entry is always opened with the writer's identity.
+- `edition` - the writer's edition id, `lite`, `max` or `infinity`. It is a label and it is also bound into the
+  ciphertext, so it cannot be changed without breaking the tag.
+- `alg` - `AES-256-GCM`. `kdf` - `HKDF-SHA256`. Both are read as labels; a reader does not negotiate, it uses these.
+- `salt` - 16 bytes, fresh for every write.
+- `nonce` - 12 bytes, fresh for every write, never reused with the same key.
+- `ct` - the sealed payload.
+
+A real entry, as this desktop wrote it (ciphertext as it stands on disk, nothing redacted but the plaintext, which is
+only ever the code itself):
+
+```
+{"v":1,"app":"desktop","edition":"infinity","alg":"AES-256-GCM","kdf":"HKDF-SHA256","salt":"5NXBUoBjU0Dn5uzinadXGg==","nonce":"L/E7k+9pUGcY8jKV","ct":"Q7E1W/OGkgMc+yUzqz1FsAjxxMDy4JIsUXlXLfEMvY2EXzhX8WKLRET+tOKjn18h0pp962/HRyTTi2b/7E8AsfpKhB5z1njR2EQPLUsOCvWGlpxunhHskoFw82KjuPV+4ASysDbqGBDr5eWIUFJicGzgd+hi/YCo0zU="}
+```
+
+**How it is sealed.** The key is HKDF-SHA256 over the linking code: IKM is the 32-byte code, the salt is the entry's
+`salt`, the info string is `ryxo-link-v1:` followed by the writer's app id, and the first 32 bytes of the output are
+the AES-256 key. The additional authenticated data is the ASCII string `1|<app>|<edition>` built from the same three
+values. The plaintext is `{"code":"<base64 of the code>","written_at":"<ISO-8601 offset date-time>"}`. Nothing is
+signed with a key pair and nothing is hashed on its own: AES-GCM's tag is the whole check, and it fails closed.
+
+**What a reader requires before it reports linked.** For each `*.link` file in `<shared>/link` that is not its own:
+
+1. the file parses as JSON, `v` is `1`, and `app` is not blank;
+2. `salt`, `nonce` and `ct` decode as base64;
+3. AES-GCM decryption under the key derived from *this build's* code, the peer's `app` and the peer's `edition` as AAD
+   succeeds, tag included;
+4. the plaintext contains a `code` field.
+
+Anything that fails at any step is not a peer. A tag failure is reported as `the codes do not match`, an unknown `v` as
+`unknown version <n>`, an unreadable file as `unreadable: <exception>`. Those strings go to the app's own log and to
+the Integration Manager page; they are never shown as a link.
+
+**What it reads rather than verifies.** The reader takes `app` and `edition` from the entry's own header and trusts them
+only because the AAD binds both to the tag. It does **not** compare `app` to the file name, so `desktop.link` claiming
+`app":"ai"` is opened as `ai`; both halves should write their own name and the file name should match, and a build that
+finds a mismatch may log it, but no current build refuses on it. It does not read `written_at` for any decision. It
+does not check a version of the other app, and it does not require the peer's edition to be Infinity: a Lite entry
+links, and the pair's state is decided separately, by rule 6, from the signed record.
+
+**The pair record.** Once at least one peer entry opens, the app writes `<shared>/pair.json` in the same envelope with
+`app":"pair"`, `edition":"pair"`, AAD `1|pair|pair`, and the plaintext
+`{"id":"<32 hex chars from 16 random bytes>","apps":[{"app":"desktop","edition":"infinity","version":"1.0.0"},{"app":"ai","edition":"infinity","version":""}],"linked_at":"<ISO-8601 offset date-time>"}`.
+The id is the pair's identity and is the only field a later read treats as meaningful: a record whose tag fails, or
+whose id is blank, is not a pair, and `sync` deletes it rather than trusting it.
+
+**When it reports no link.** `sync` writes its own entry first, then reads the directory. If no peer entry opens, it
+deletes `pair.json` and reports `linked=false` with `no peer` or `no peer: <why the only candidate failed>`. If a peer
+opens and a pair record already exists and opens, the record is kept as it is, so the id stays stable across restarts.
+
+**An entry written by an app whose code you do not hold.** It never links. The tag cannot be produced without the same
+code, so decryption fails and the file is counted as a stale entry with `the codes do not match`. This is the intended
+effect of rotation: when the code changes, every old entry stops opening on the next `sync`, the pair record is pruned,
+and the link ends quietly. Nothing is disclosed to the app that cannot open the entry, and no error is written into
+another app's folder.
+
+**What both halves must do to make a link exist.** Each app carries the same 32-byte code, from
+`-Ddsx.ecosystemCode=<base64>`, from `<its data root>/ecosystem-code.txt`, or from the `/ecosystem-code.txt` resource
+baked into its package; each app calls `sync` with its own app id and edition at startup and whenever the Integration
+Manager page is opened; each writes only `<shared>/link/<its own app>.link`. A build with no code writes no entry at
+all and reports `this build carries no code`.
