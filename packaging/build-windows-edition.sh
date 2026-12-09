@@ -105,7 +105,17 @@ rm -f "$out"
 size=$(stat -c %s "$out")
 sha=$(sha256sum "$out" | awk '{print $1}')
 echo "$NAME.zip  $size bytes  sha256 $sha  commit $COMMIT  $(date -u +%Y-%m-%dT%H:%M:%SZ)" | tee "$DIST/$NAME.txt"
-grep -v "$NAME.zip" "$DIST/SHA256SUMS.txt" 2>/dev/null > "$DIST/SHA256SUMS.tmp" || true
-{ cat "$DIST/SHA256SUMS.tmp" 2>/dev/null || true; echo "$sha  $NAME.zip"; } > "$DIST/SHA256SUMS.txt"
-rm -f "$DIST/SHA256SUMS.tmp"
+# The checksum file carries this version and no other. It used to keep every name it had ever written, so it
+# listed files from earlier cuts that nobody could download, and the download page would have carried those
+# names and those checksums as if they were real.
+VERSION_BASE="${PKG_VERSION%%-*}"
+grep -E "^[0-9a-f]{64}  ryxo-$VERSION_BASE-[^ ]+$" "$DIST/SHA256SUMS.txt" 2>/dev/null > "$DIST/SHA256SUMS.tmp" || true
+grep -v "  $NAME.zip$" "$DIST/SHA256SUMS.tmp" > "$DIST/SHA256SUMS.keep" || true
+{ cat "$DIST/SHA256SUMS.keep"; echo "$sha  $NAME.zip"; } > "$DIST/SHA256SUMS.txt"
+rm -f "$DIST/SHA256SUMS.tmp" "$DIST/SHA256SUMS.keep"
+# Every line must name a file that is really in dist: a checksum for a name nobody can download is worse than none.
+while read -r sum name; do
+  [ -n "$name" ] || continue
+  [ -f "$DIST/$name" ] || { echo "refusing to write checksums: $name is not in $DIST" >&2; exit 1; }
+done < "$DIST/SHA256SUMS.txt"
 echo "Windows package built. It has not been run: there is no Windows machine here."
