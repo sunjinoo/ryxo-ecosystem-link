@@ -15,7 +15,7 @@
 
 Option Explicit
 
-Dim shell, fso, here, logDir, logFile, appLog, appArgs, i, arg, command, rc, text, runtimeName, runtimePath, ascii, work, base, target, ps, script, junction, psRun, madeJunction, portable, deleteRc, penv
+Dim shell, fso, here, logDir, logFile, appLog, appArgs, i, arg, command, rc, text, runtimeName, runtimePath, ascii, work, base, target, ps, script, junction, psRun, madeJunction, portable, deleteRc, penv, debugFile, dbg
 
 Set shell = CreateObject("WScript.Shell")
 Set fso = CreateObject("Scripting.FileSystemObject")
@@ -90,10 +90,16 @@ If ascii.Test(work) Then
     Set penv = shell.Environment("Process")
     penv("RYXO_DIR") = target
     ' The junction's name comes from the folder's own path, so two copies on one machine never share a junction.
+    ' An existing junction that already points at this folder is used as it is: tearing it down and rebuilding it is what
+    ' made a second start a coin flip, because Remove-Item in a non-interactive session wants to prompt and New-Item then
+    ' finds the folder in the way. A junction that points somewhere else is removed with rmdir, which never prompts.
     script = "$t=$env:RYXO_DIR; if (-not $t) { exit 3 }; " & _
              "$h=0; foreach($c in $t.ToCharArray()){$h=($h*31+[int]$c)%1000003}; " & _
              "$j=Join-Path '" & base & "' ('RyxoRun-' + $h); " & _
-             "if (Test-Path -LiteralPath $j) { Remove-Item -LiteralPath $j -Force -ErrorAction SilentlyContinue }; " & _
+             "if (Test-Path -LiteralPath $j) { " & _
+             "$cur=(Get-Item -LiteralPath $j -Force).Target; " & _
+             "if ($cur -and ($cur.TrimEnd('\') -ieq $t.TrimEnd('\'))) { Write-Output $j; exit 0 }; " & _
+             "cmd /c rmdir ""$j"" | Out-Null }; " & _
              "New-Item -ItemType Junction -Path $j -Target $t | Out-Null; Write-Output $j"
     junction = ""
     On Error Resume Next
@@ -110,6 +116,17 @@ If ascii.Test(work) Then
         madeJunction = True
     End If
 End If
+' Two lines written where the app folder cannot reach, because the app folder is the thing that cannot be named when
+' this goes wrong: they say what the launcher actually held when it set its own working directory. The directory is
+' %PUBLIC%, which is ASCII by construction on a normal Windows install, and a failure to write here never stops a start.
+On Error Resume Next
+debugFile = shell.ExpandEnvironmentStrings("%PUBLIC%") & "\ryxo-launch-debug.txt"
+Set dbg = fso.OpenTextFile(debugFile, 2, True)
+dbg.WriteLine "here=" & here
+dbg.WriteLine "junction=" & junction
+dbg.WriteLine "work=" & work
+dbg.Close
+On Error GoTo 0
 shell.CurrentDirectory = work
 
 ' A portable copy keeps its data beside the launcher, and the app decides that from the working directory, which is
@@ -137,8 +154,8 @@ rc = shell.Run(command, 1, True)
 ' removed as a link, never walked into, so the app's own files are untouched even if the removal goes wrong.
 If madeJunction Then
     On Error Resume Next
-    deleteRc = shell.Run("""" & ps & """ -NoProfile -NonInteractive -Command ""Remove-Item -LiteralPath '" & _
-              Left(work, Len(work) - 1) & "' -Force -ErrorAction SilentlyContinue""", 0, True)
+    ' rmdir removes the link and never asks anything, which is what a non-interactive session needs.
+    deleteRc = shell.Run("cmd /c rmdir """ & Left(work, Len(work) - 1) & """", 0, True)
     On Error GoTo 0
 End If
 

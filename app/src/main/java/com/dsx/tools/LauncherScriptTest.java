@@ -59,8 +59,16 @@ public final class LauncherScriptTest {
             if (!line.trim().startsWith("'")) code.append(line).append('\n');
         }
         String runs = code.toString().toLowerCase();
-        check("nothing is handed to a shell",
-                !runs.contains("cmd.exe") && !runs.contains("cmd /c"));
+        // The runtime command must not pass through a shell. A shell is used for one thing only: rmdir on the junction,
+        // which is the call that never prompts a buyer with a dialog they cannot answer.
+        String built = "";
+        for (String line : code.toString().split("\n")) {
+            if (line.trim().startsWith("command = ")) built = line.toLowerCase();
+        }
+        check("nothing is handed to a shell to start the app",
+                !built.isEmpty() && !built.contains("cmd") && !runs.contains("cmd.exe"));
+        check("the only shell call is the junction's removal",
+                runs.contains("cmd /c rmdir") && !runs.contains("cmd /c start"));
         check("the runtime is started directly, shown and waited for",
                 vbs.contains("rc = shell.Run(command, 1, True)"));
         check("the command line quotes the runtime, the class path and the main class exactly once",
@@ -99,7 +107,13 @@ public final class LauncherScriptTest {
         check("bin\\ryxo.bat refuses a value that does not reach this copy too",
                 batText.contains("if not exist \"%RUN%\\runtime\\bin\\java.exe\" set \"RUN=%HERE%\""));
         check("the junction is removed when the app has finished",
-                vbs.contains("If madeJunction Then") && vbs.contains("Remove-Item -LiteralPath"));
+                vbs.contains("If madeJunction Then") && vbs.contains("cmd /c rmdir"));
+        // A second start found the junction already there and a non-interactive Remove-Item refused to prompt, so the
+        // rebuild failed on a folder that was not empty. A junction that already points at this folder is used as it is.
+        check("an existing junction that points at this folder is used, not torn down and rebuilt",
+                vbs.contains("(Get-Item -LiteralPath $j -Force).Target") && vbs.contains("Write-Output $j; exit 0"));
+        check("the launcher writes what it held before it sets its working directory",
+                vbs.contains("ryxo-launch-debug.txt") && vbs.contains("dbg.WriteLine \"work=\" & work"));
         // The app reads its data folder from the working directory, which is now the junction: a portable copy would
         // quietly start reading %APPDATA%\Ryxo without being told where its own data folder is.
         check("a portable copy is told where its own data folder is",

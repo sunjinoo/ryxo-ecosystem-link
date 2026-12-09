@@ -222,6 +222,18 @@ class PsRun:
         return ""
 
 
+class FakeTextFile:
+    def __init__(self, path, store):
+        self.path = path
+        self.store = store
+
+    def WriteLine(self, line):
+        self.store.append(self.path + " :: " + line)
+
+    def Close(self):
+        pass
+
+
 class FakeFolder:
     def __init__(self, path):
         self.ShortPath = short_path(path)
@@ -263,6 +275,10 @@ class Fso:
 
     def GetFolder(self, path):
         return FakeFolder(path)
+
+    def OpenTextFile(self, path, mode=1, create=False):
+        """A file the launcher writes a line to: the log, and the two lines it leaves for a start that goes wrong."""
+        return FakeTextFile(path, self.written)
 
     def GetParentFolderName(self, path):
         """The folder above a path, the way FileSystemObject names it: backslash is the separator, not a slash."""
@@ -784,7 +800,7 @@ def main():
           shell.env.get("RYXO_DIR") == arabic.rstrip("\\") and arabic not in (shell.runs[0] if shell.runs else ""),
           str(shell.env) + " " + (shell.runs[0] if shell.runs else ""))
     check("the junction is removed once the app has finished, as a link and never walked into",
-          any("Remove-Item -LiteralPath" in r for r in shell.runs), str(shell.runs))
+          any("rmdir" in r and "RyxoRun-" in r for r in shell.runs), str(shell.runs))
 
     # The console launcher: it sits in bin, and the runtime and the libraries sit beside bin. With %~dp0 alone it
     # asked for bin\runtime\bin\java.exe and bin\lib\*, printed "The system cannot find the path specified." and

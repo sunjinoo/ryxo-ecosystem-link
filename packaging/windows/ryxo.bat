@@ -13,7 +13,7 @@ set "HERE=%~dp0.."
 set "RYXO_DIR=%HERE%"
 set "RUN=%HERE%"
 set "MADE="
-for /f "usebackq delims=" %%J in (`powershell -NoProfile -NonInteractive -ExecutionPolicy Bypass -Command "$t=$env:RYXO_DIR; if ($t -match '[^\x00-\x7F]') { $h=0; foreach($c in $t.ToCharArray()){$h=($h*31+[int]$c)%%1000003}; $j=Join-Path $env:PUBLIC ('RyxoRun-' + $h); if (Test-Path -LiteralPath $j) { Remove-Item -LiteralPath $j -Force -ErrorAction SilentlyContinue }; New-Item -ItemType Junction -Path $j -Target $t | Out-Null; Write-Output $j }"`) do set "RUN=%%J"
+for /f "usebackq delims=" %%J in (`powershell -NoProfile -NonInteractive -ExecutionPolicy Bypass -Command "$t=$env:RYXO_DIR; if ($t -match '[^\x00-\x7F]') { $h=0; foreach($c in $t.ToCharArray()){$h=($h*31+[int]$c)%%1000003}; $j=Join-Path $env:PUBLIC ('RyxoRun-' + $h); if (Test-Path -LiteralPath $j) { $cur=(Get-Item -LiteralPath $j -Force).Target; if ($cur -and ($cur.TrimEnd('\') -ieq $t.TrimEnd('\'))) { Write-Output $j; exit 0 }; cmd /c rmdir $j | Out-Null }; New-Item -ItemType Junction -Path $j -Target $t | Out-Null; Write-Output $j }"`) do set "RUN=%%J"
 rem Only a path that really reaches this copy is used: PowerShell's own words, or a half-written line, must never
 rem become the folder the app is started from.
 if not exist "%RUN%\runtime\bin\java.exe" set "RUN=%HERE%"
@@ -25,6 +25,6 @@ if exist "%HERE%\data" set "DSXHOME=-Ddsx.home=%HERE%"
 "%RUN%\runtime\bin\java.exe" -Dfile.encoding=UTF-8 %DSXHOME% -cp "%RUN%\lib\*" com.dsx.ui.Main %*
 set "RC=%ERRORLEVEL%"
 set "RYXO_RUN=%RUN%"
-if defined MADE powershell -NoProfile -NonInteractive -Command "Remove-Item -LiteralPath $env:RYXO_RUN -Force -ErrorAction SilentlyContinue"
+if defined MADE cmd /c rmdir "%RYXO_RUN%" >nul 2>&1
 if %RC% neq 0 pause
 endlocal
