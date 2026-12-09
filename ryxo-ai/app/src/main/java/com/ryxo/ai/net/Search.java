@@ -85,13 +85,15 @@ public final class Search {
     }
 
     /**
-     * The address used for a general query. Bing's plain results feed: it is the one general endpoint tested here that
-     * returns real titles and real target addresses to a plain client without a key. Its own notice restricts that feed
-     * to personal, non-commercial reading, which is a constraint on shipping it rather than a fact about whether it
-     * works; the panel names Bing as the engine either way.
+     * Where a general web query goes: the person's own browser, not this app.
+     *
+     * <p>The app used to answer general queries itself from a search feed. That feed's own notice limits its results to
+     * personal, non-commercial reading in an aggregator, which is not a constraint this app may accept on someone
+     * else's behalf, so it was removed rather than left behind a switch. A general query now opens in the browser the
+     * person already uses, which is what they asked for in the first place.
      */
-    public static String generalSearchUrl(String query) {
-        return "https://www.bing.com/search?q=" + urlEncode(query) + "&format=rss";
+    public static String browserUrl(String query) {
+        return "https://www.google.com/search?q=" + urlEncode(query);
     }
 
     public Answer search(String query, String site, boolean confirmedByPerson) {
@@ -101,16 +103,11 @@ public final class Search {
         if (!confirmedByPerson) return refuse("", "nothing is sent until you confirm the search");
         if (q.isEmpty()) return refuse("", "type what to search for");
         boolean scoped = site != null && !site.trim().isEmpty();
-        String target = scoped ? siteSearchUrl(site.trim(), q) : generalSearchUrl(q);
+        if (!scoped) return lookups(q);
+        String target = siteSearchUrl(site.trim(), q);
         try {
             String html = get(target);
-            List<Result> found = scoped ? fromSitePage(html, site.trim()) : fromRss(html);
-            if (scoped && found.size() < 2) {
-                // A site whose search page is drawn by scripts answers with navigation and nothing else. Then the
-                // general feed is asked for the same words restricted to that site's own addresses.
-                List<Result> restricted = onlySite(fromRss(get(generalSearchUrl(q + " " + site.trim()))), site.trim());
-                if (restricted.size() > found.size()) found = restricted;
-            }
+            List<Result> found = fromSitePage(html, site.trim());
             if (found.isEmpty()) {
                 gate.audit("search refused: no results could be read from " + hostOf(target));
                 return new Answer(false, scoped ? site.trim() : "", new ArrayList<Result>(),
@@ -122,6 +119,104 @@ public final class Search {
         } catch (Exception e) {
             gate.audit("search failed at " + hostOf(target) + ": " + e.getClass().getSimpleName());
             return refuse(scoped ? site.trim() : "", "the search failed: " + e.getClass().getSimpleName());
+        }
+    }
+
+    /**
+     * What the app can answer itself without an engine: Wikipedia for facts and OpenStreetMap for places. Both are
+     * official, free and need no key, no account and no subscription.
+     */
+    Answer lookups(String query) {
+        List<Result> out = new ArrayList<Result>();
+        String reason = "";
+        try {
+            out.addAll(wikipedia(query));
+        } catch (Exception e) {
+            reason = "Wikipedia did not answer";
+        }
+        try {
+            out.addAll(nominatim(query));
+        } catch (Exception e) {
+            reason = reason.isEmpty() ? "OpenStreetMap did not answer" : reason;
+        }
+        if (out.isEmpty()) {
+            gate.audit("lookup refused: nothing came back from Wikipedia or OpenStreetMap");
+            return new Answer(false, "", out, reason.isEmpty() ? "nothing was found for that" : reason);
+        }
+        gate.audit("lookup returned " + out.size() + " results from Wikipedia and OpenStreetMap");
+        return new Answer(true, "", out, "");
+    }
+
+    /** Wikipedia's own search, with the line of text it returns for each hit. */
+    List<Result> wikipedia(String query) throws Exception {
+        String json = get("https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch="
+                + urlEncode(query) + "&srlimit=6&format=json");
+        return fromWikipedia(json);
+    }
+
+    /** Places and addresses, from OpenStreetMap's own service, one request at a time as its policy asks. */
+    List<Result> nominatim(String query) throws Exception {
+        String json = get("https://nominatim.openstreetmap.org/search?q=" + urlEncode(query) + "&format=json&limit=4");
+        return fromNominatim(json);
+    }
+
+    /** Reads Wikipedia's search answer: a title, a plain line, and the article's own address. */
+    public static List<Result> fromWikipedia(String json) {
+        List<Result> out = new ArrayList<Result>();
+        // A snippet carries HTML with quoted attributes, so a value runs until an unescaped quote, not the first one.
+        java.util.regex.Matcher m = java.util.regex.Pattern
+                // The fields are not adjacent in Wikipedia's answer, so the snippet is the next one after the title.
+                .compile("\"title\"\\s*:\\s*\"((?:[^\"\\\\]|\\\\.)*)\"(?:(?!\"title\").)*?\"snippet\"\\s*:\\s*\"((?:[^\"\\\\]|\\\\.)*)\"", java.util.regex.Pattern.DOTALL)
+                .matcher(json);
+        while (m.find() && out.size() < 6) {
+            String title = unescape(m.group(1));
+            String snippet = InternetLookup.toText(unescape(m.group(2)));
+            out.add(new Result(title, "https://en.wikipedia.org/wiki/" + urlEncode(title.replace(' ', '_')), snippet));
+        }
+        return out;
+    }
+
+    /** Undoes the JSON escapes a value carries, so a title with a quote in it is still that title. */
+    private static String unescape(String v) {
+        return v.replace("\\u003C", "<").replace("\\u003E", ">").replace("\\\"", "\"")
+                .replace("\\\\", "\\").replace("\\/", "/");
+    }
+
+    /** Reads OpenStreetMap's answer: a display name and the point it belongs to. */
+    public static List<Result> fromNominatim(String json) {
+        List<Result> out = new ArrayList<Result>();
+        // One object per place, and its fields are not in a fixed order, so each object is read on its own.
+        for (String chunk : json.split("\\{")) {
+            java.util.regex.Matcher name = java.util.regex.Pattern
+                    .compile("\"display_name\"\\s*:\\s*\"((?:[^\"\\\\]|\\\\.)*)\"").matcher(chunk);
+            if (!name.find()) continue;
+            java.util.regex.Matcher lat = java.util.regex.Pattern.compile("\"lat\"\\s*:\\s*\"([^\"]+)\"").matcher(chunk);
+            java.util.regex.Matcher lon = java.util.regex.Pattern.compile("\"lon\"\\s*:\\s*\"([^\"]+)\"").matcher(chunk);
+            if (!lat.find() || !lon.find()) continue;
+            out.add(new Result(unescape(name.group(1)),
+                    "https://www.openstreetmap.org/?mlat=" + lat.group(1) + "&mlon=" + lon.group(1)
+                            + "#map=16/" + lat.group(1) + "/" + lon.group(1), "OpenStreetMap"));
+            if (out.size() >= 4) break;
+        }
+        return out;
+    }
+
+    /** Opens a page in the person's own browser. Used for a general query, which this app does not answer itself. */
+    public boolean openInBrowser(String url) {
+        if (gate == null || !gate.available()) return false;
+        if (!gate.on()) return false;
+        try {
+            if (java.awt.Desktop.isDesktopSupported()
+                    && java.awt.Desktop.getDesktop().isSupported(java.awt.Desktop.Action.BROWSE)) {
+                java.awt.Desktop.getDesktop().browse(java.net.URI.create(url));
+            } else {
+                new ProcessBuilder("xdg-open", url).start();
+            }
+            gate.audit("opened in the browser: " + hostOf(url));
+            return true;
+        } catch (Exception e) {
+            gate.audit("the browser could not be opened: " + e.getClass().getSimpleName());
+            return false;
         }
     }
 
@@ -153,17 +248,6 @@ public final class Search {
      * Reads a site's own results page: anchors that stay on the site, their text as the title, and the text around them
      * as the line under it. Deliberately shape-agnostic, because every site writes its page differently.
      */
-    /** Keeps the results that belong to one site, so a script-drawn search page can be answered from the feed. */
-    public static List<Result> onlySite(List<Result> results, String site) {
-        List<Result> out = new ArrayList<Result>();
-        String host = site.toLowerCase(Locale.ROOT);
-        for (Result r : results) {
-            String h = hostOf(r.url);
-            if (h.endsWith(host) || host.endsWith(h)) out.add(r);
-        }
-        return out;
-    }
-
     public static List<Result> fromSitePage(String html, String site) {
         List<Result> out = new ArrayList<Result>();
         Set<String> seen = new LinkedHashSet<String>();
@@ -191,29 +275,6 @@ public final class Search {
             out.add(new Result(text, absolute, ""));
         }
         return out;
-    }
-
-    /** Reads a results feed: one item per result, with its real address rather than a redirect. */
-    public static List<Result> fromRss(String xml) {
-        List<Result> out = new ArrayList<Result>();
-        Set<String> seen = new LinkedHashSet<String>();
-        java.util.regex.Matcher m = java.util.regex.Pattern
-                .compile("(?is)<item>(.*?)</item>").matcher(xml);
-        while (m.find() && out.size() < 10) {
-            String item = m.group(1);
-            String title = InternetLookup.toText(tag(item, "title"));
-            String link = tag(item, "link").trim();
-            String description = InternetLookup.toText(tag(item, "description"));
-            if (title.isEmpty() || !link.startsWith("http") || !seen.add(link)) continue;
-            out.add(new Result(title, link, description.length() > 220 ? description.substring(0, 220) + " ..." : description));
-        }
-        return out;
-    }
-
-    private static String tag(String item, String name) {
-        java.util.regex.Matcher m = java.util.regex.Pattern
-                .compile("(?is)<" + name + "[^>]*>(.*?)</" + name + ">").matcher(item);
-        return m.find() ? m.group(1) : "";
     }
 
     /** Reads a plain results page: each block that holds a heading link and a line of text becomes one result. */

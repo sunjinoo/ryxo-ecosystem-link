@@ -308,7 +308,23 @@ public final class SettingsPanel {
             }
             answer.setText(I18n.t("settings.search.count", "n", String.valueOf(found.results.size())));
         });
-        v.getChildren().addAll(allow, state, note, query, site, go, results, answer);
+        Button openWeb = new Button(I18n.t("settings.search.web"));
+        openWeb.setMaxWidth(CONTENT_WIDTH);
+        openWeb.setWrapText(true);
+        openWeb.setOnAction(e -> {
+            // A general query is the person's own browser doing the search: this app does not answer it and does not
+            // read anyone's results feed.
+            String q = query.getText() == null ? "" : query.getText().trim();
+            if (q.isEmpty()) {
+                answer.setText(I18n.t("settings.search.prompt"));
+                return;
+            }
+            boolean opened = new com.ryxo.ai.net.Search(App.internet).openInBrowser(
+                    com.ryxo.ai.net.Search.browserUrl(q));
+            answer.setText(opened ? I18n.t("settings.search.webOpened") : I18n.t("settings.search.webFailed"));
+        });
+        Region webNote = Paragraph.of(I18n.t("settings.search.webNote"), "dim", CONTENT_WIDTH);
+        v.getChildren().addAll(allow, state, note, query, site, go, results, answer, openWeb, webNote);
         return v;
     }
 

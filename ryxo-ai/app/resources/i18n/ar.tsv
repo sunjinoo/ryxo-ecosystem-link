@@ -513,6 +513,10 @@ settings.search.prompt	ما تبحث عنه
 settings.search.site	موقع تبحث داخله، أو اتركه فارغًا
 settings.search.go	ابحث
 settings.search.count	{n} نتيجة. اختر واحدة لعرضها هنا.
+settings.search.web	افتح البحث على الويب في المتصفح
+settings.search.webNote	البحث العام يقوم به متصفحك أنت، لا التطبيق: يفتح صفحة بحث بما كتبته. إذا ذكرت موقعًا بالأعلى يبقى البحث داخل التطبيق. وإذا لم تذكر موقعًا يجيب التطبيق من ويكيبيديا وخرائط OpenStreetMap، بلا مفتاح ولا حساب.
+settings.search.webOpened	فُتح في المتصفح.
+settings.search.webFailed	لم يُفتح المتصفح.
 settings.ecosystem	المنظومة
 settings.ecosystem.none	لا رابط بعد: لا يوجد تطبيق RYXO آخر كتب ملفه بنفس الشيفرة.
 settings.ecosystem.linked	مرتبط بـ {apps}.

@@ -896,16 +896,30 @@
   },
   {
    "id": "F-054",
-   "feature": "Search: a query to a list of results",
+   "feature": "Search: a named site inside the app, a general query in the browser",
    "status": "IMPLEMENTED NOT FULLY VERIFIED",
    "priority": "P1",
-   "requirement": "Say or type what to search for, optionally naming a site, and get a list of results to pick from, with no key, no account and no paid tier",
+   "requirement": "Say or type what to search for, optionally naming a site: a named site is searched inside the app, a general query opens in the person's own browser, and the keyless official lookups answer facts and places without a key, an account or a paid tier",
    "files": "net/Search.java, ui/SettingsPanel.java, app/resources/i18n/en.tsv, app/resources/i18n/ar.tsv",
-   "tests": "testSearch: a named site becomes that site's own search address, a brand site uses its own parameter, a site page gives its own results without repeats or other sites, a general results feed becomes titles with real addresses and lines, a search is refused while the switch is off, is not sent until the person presses, and asks for words when the query is empty; testRealSearch (--network) runs a real general query and a real Amazon query through the app's own code",
-   "missing": "the general route is Bing's plain results feed, whose own notice restricts that feed to personal non-commercial reading in an aggregator - a licensing constraint that needs the owner's decision before this ships; a site whose search page is drawn by scripts (NVIDIA) answers with navigation, so it falls back to the feed restricted to that domain; the results are not yet reachable from the composer, only from Settings",
+   "tests": "testSearch: a named site becomes that site's own search address, a brand site uses its own parameter, a site page gives its own results without repeats or other sites, a Wikipedia answer becomes titles with plain lines and article addresses, an OpenStreetMap answer becomes a place and its point, a general query builds a browser address and no feed address, a search is refused while the switch is off, is not sent until the person presses, and asks for words when the query is empty; testRealSearch (--network) runs a real keyless lookup and a real Amazon search through the app's own code",
+   "missing": "the general query is opened by the browser, which has not been captured from the app yet; a site whose own search page is drawn by scripts (NVIDIA) returns navigation rather than results and is left to the browser route; the composer does not offer search yet",
    "depends_on": "F-053",
-   "verification": "a real query from the panel returning results the person can read, and a pick that fetches the page; then the same in Arabic",
+   "verification": "a named-site search from the panel returning results, a pick that fetches the page, and a general query opening the browser; then the same in Arabic",
    "platform": "LINUX-VERIFIED"
+  },
+  {
+   "id": "R-002",
+   "feature": "General web search feed (Bing RSS)",
+   "status": "INTENTIONALLY REMOVED",
+   "priority": "P1",
+   "requirement": "A general web query answered inside the app with no key and no account",
+   "files": "net/Search.java (the feed reader was removed from it)",
+   "tests": "none: the route is gone",
+   "missing": "nothing: this is deliberate",
+   "depends_on": "none",
+   "verification": "a search of the code finds no results-feed reader and no format=rss address",
+   "platform": "LINUX-VERIFIED",
+   "note": "Removed on the owner's decision at 04:23. The feed's own notice limits its results to rendering them in an RSS aggregator for personal, non-commercial use, which this app may not accept on someone else's behalf. Do not add it back, and do not re-add it behind a flag: a general query opens in the person's own browser instead."
   }
  ]
 }

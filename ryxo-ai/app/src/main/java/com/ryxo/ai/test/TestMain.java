@@ -1453,8 +1453,9 @@ public final class TestMain {
         check("a brand site uses its own search parameter",
                 com.ryxo.ai.net.Search.siteSearchUrl("nvidia.com", "rtx 4060").contains("/en-us/search/?q=rtx+4060"),
                 com.ryxo.ai.net.Search.siteSearchUrl("nvidia.com", "rtx 4060"));
-        check("a general query names the page that answers it",
-                com.ryxo.ai.net.Search.generalSearchUrl("usb-c cable").startsWith("https://www.bing.com/search?q="), "");
+        check("a general query goes to the person's own browser, not to a feed this app reads",
+                com.ryxo.ai.net.Search.browserUrl("usb-c cable").startsWith("https://www.google.com/search?q=")
+                        && !com.ryxo.ai.net.Search.browserUrl("x").contains("format=rss"), "");
 
         String sitePage = "<html><body>"
                 + "<a href=\"/dp/B0AAA\">USB-C Cable 2m braided, 100W</a>"
@@ -1469,16 +1470,22 @@ public final class TestMain {
                 siteResults.size() == 2 && siteResults.get(0).url.contains("B0AAA")
                         && siteResults.get(1).url.contains("B0BBB"), String.valueOf(siteResults.size()));
 
-        String generalPage = "<html><body><ol>"
-                + "<li><h2><a href=\"https://example.com/a\">Example A</a></h2><p>Some text about A.</p></li>"
-                + "<li><h2><a href=\"https://example.com/b\">Example B</a></h2><p>Some text about B.</p></li>"
-                + "</ol></body></html>";
-        java.util.List<com.ryxo.ai.net.Search.Result> general =
-                com.ryxo.ai.net.Search.fromGeneralPage(generalPage);
-        check("a general results page becomes a list of titles, links and lines",
-                general.size() == 2 && general.get(0).title.equals("Example A")
-                        && general.get(0).url.equals("https://example.com/a")
-                        && general.get(0).snippet.contains("about A"), String.valueOf(general.size()));
+        String wiki = "{\"query\":{\"search\":["
+                + "{\"title\":\"Receipt printer\",\"snippet\":\"A <span class=\\\"searchmatch\\\">receipt</span> printer is a printer\"},"
+                + "{\"title\":\"Thermal printing\",\"snippet\":\"Thermal printing uses heat\"}]}}";
+        java.util.List<com.ryxo.ai.net.Search.Result> facts = com.ryxo.ai.net.Search.fromWikipedia(wiki);
+        check("a Wikipedia answer becomes titles, plain lines and article addresses",
+                facts.size() == 2 && facts.get(0).title.equals("Receipt printer")
+                        && facts.get(0).url.startsWith("https://en.wikipedia.org/wiki/")
+                        && facts.get(0).snippet.contains("printer") && !facts.get(0).snippet.contains("<span"),
+                String.valueOf(facts.size()));
+
+        String osm = "[{\"place_id\":1,\"lat\":\"30.7885\",\"lon\":\"31.0019\",\"class\":\"boundary\","
+                + "\"display_name\":\"Tanta, Gharbia, Egypt\"}]";
+        java.util.List<com.ryxo.ai.net.Search.Result> places = com.ryxo.ai.net.Search.fromNominatim(osm);
+        check("an OpenStreetMap answer becomes a place and the point it belongs to",
+                places.size() == 1 && places.get(0).title.startsWith("Tanta")
+                        && places.get(0).url.contains("mlat=30.7885"), places.isEmpty() ? "none" : places.get(0).url);
 
         java.nio.file.Path dir = java.nio.file.Files.createTempDirectory("search");
         com.ryxo.ai.core.Settings st = com.ryxo.ai.core.Settings.load(dir.resolve("settings.json"));
@@ -1505,10 +1512,10 @@ public final class TestMain {
                     dir.resolve("audit").resolve("internet.log"));
             gate.set(true);
             com.ryxo.ai.net.Search search = new com.ryxo.ai.net.Search(gate);
-            com.ryxo.ai.net.Search.Answer web = search.search("usb-c cable price", null, true);
-            check("a real general query returns results the person could pick",
-                    web.ok && web.results.size() >= 3 && web.results.get(0).url.startsWith("http"),
-                    web.ok ? web.results.size() + " results, first: " + web.results.get(0).title : web.reason);
+            com.ryxo.ai.net.Search.Answer facts = search.search("receipt printer", null, true);
+            check("a real keyless lookup returns something the person could read",
+                    facts.ok && facts.results.size() >= 2,
+                    facts.ok ? facts.results.size() + " results, first: " + facts.results.get(0).title : facts.reason);
             com.ryxo.ai.net.Search.Answer site = search.search("usb-c cable", "amazon.com", true);
             check("a real search on a named site returns that site's results",
                     site.ok && site.results.size() >= 3
