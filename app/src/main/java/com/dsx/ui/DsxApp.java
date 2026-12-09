@@ -635,25 +635,59 @@ public final class DsxApp extends Application {
      * that decide whether it is hit-testable, plus the app window's own handle, so a surface sitting over the rail can be
      * named instead of guessed at.
      */
-    private static void logSurfaceStack(Stage stage) {
+    /**
+     * TEMPORARY DIAGNOSTIC (rev 33). Every top-level window this process owns, in z-order from the top, with the class,
+     * the title, the rectangle, the style, the extended style and the two bits that decide whether a window takes the
+     * mouse: WS_EX_TRANSPARENT (0x20, click-through) and WS_EX_LAYERED (0x80000). The rail's own rectangle on the screen
+     * is printed with them, so a window sitting over the rail is a comparison rather than a guess. The earlier version
+     * looked each window up by title, so a window whose title differed, or that did not exist yet, came back "not found"
+     * and answered nothing.
+     */
+    private void logSurfaceStack(Stage stage) {
         try {
             com.sun.jna.platform.win32.User32 u = com.sun.jna.platform.win32.User32.INSTANCE;
-            com.sun.jna.platform.win32.WinDef.HWND app = u.FindWindow(null, stage.getTitle());
-            Log.info("SURFACES app=\"" + stage.getTitle() + "\" handle=" + (app == null ? "not found" : hex(app))
-                    + " x=" + Math.round(stage.getX()) + " y=" + Math.round(stage.getY())
-                    + " w=" + Math.round(stage.getWidth()) + " h=" + Math.round(stage.getHeight()));
-            for (String title : new String[]{"RYXO Desktop Dock", "RYXO Desktop Widgets", "RYXO Desktop Layer"}) {
-                com.sun.jna.platform.win32.WinDef.HWND h = u.FindWindow(null, title);
-                if (h == null) { Log.info("SURFACES \"" + title + "\" not found"); continue; }
+            long pid = ProcessHandle.current().pid();
+            StringBuilder railRect = new StringBuilder("unknown");
+            try {
+                javafx.scene.Node rail = stage.getScene().lookup("#nav-rail");
+                if (rail == null) rail = stage.getScene().lookup(".nav-rail");
+                if (rail != null) {
+                    javafx.geometry.Bounds b = rail.localToScreen(rail.getBoundsInLocal());
+                    if (b != null) {
+                        railRect = new StringBuilder(Math.round(b.getMinX()) + "," + Math.round(b.getMinY()) + " "
+                                + Math.round(b.getWidth()) + "x" + Math.round(b.getHeight()));
+                    }
+                }
+            } catch (Throwable ignored) {
+            }
+            Log.info("SURFACES pid=" + pid + " rail=" + railRect + " scene=" + Math.round(stage.getScene().getWidth())
+                    + "x" + Math.round(stage.getScene().getHeight()));
+            final int[] z = {0};
+            final int[] found = {0};
+            u.EnumWindows((hwnd, data) -> {
+                com.sun.jna.ptr.IntByReference p = new com.sun.jna.ptr.IntByReference();
+                u.GetWindowThreadProcessId(hwnd, p);
+                if (p.getValue() != pid) return true;
+                found[0]++;
                 com.sun.jna.platform.win32.WinDef.RECT r = new com.sun.jna.platform.win32.WinDef.RECT();
-                u.GetWindowRect(h, r);
-                int ex = u.GetWindowLong(h, com.sun.jna.platform.win32.WinUser.GWL_EXSTYLE);
-                Log.info("SURFACES \"" + title + "\" handle=" + hex(h) + " rect=" + r.left + "," + r.top + " "
-                        + (r.right - r.left) + "x" + (r.bottom - r.top)
+                u.GetWindowRect(hwnd, r);
+                int style = u.GetWindowLong(hwnd, com.sun.jna.platform.win32.WinUser.GWL_STYLE);
+                int ex = u.GetWindowLong(hwnd, com.sun.jna.platform.win32.WinUser.GWL_EXSTYLE);
+                char[] cls = new char[256];
+                u.GetClassName(hwnd, cls, cls.length);
+                char[] title = new char[256];
+                u.GetWindowText(hwnd, title, title.length);
+                Log.info("SURFACES z=" + (z[0]++) + " handle=" + hex(hwnd)
+                        + " class=" + new String(cls).trim()
+                        + " title=\"" + new String(title).trim() + "\""
+                        + " rect=" + r.left + "," + r.top + " " + (r.right - r.left) + "x" + (r.bottom - r.top)
+                        + " style=0x" + Integer.toHexString(style)
                         + " exStyle=0x" + Integer.toHexString(ex)
                         + " clickThrough=" + ((ex & 0x20) != 0) + " layered=" + ((ex & 0x80000) != 0)
-                        + " visible=" + u.IsWindowVisible(h));
-            }
+                        + " visible=" + u.IsWindowVisible(hwnd));
+                return true;
+            }, null);
+            Log.info("SURFACES windows=" + found[0] + " (top-level windows owned by this process)");
         } catch (Throwable t) {
             Log.warn("SURFACES dump failed: " + t);
         }
