@@ -1,0 +1,313 @@
+name: windows-proof
+
+# RYXO Desktop, proved on GitHub's own hosted Windows runner.
+#
+# What this run establishes, in this order:
+#   1. the application jar builds on Windows with build.sh, a Windows JDK and the JavaFX jars from Maven Central
+#   2. one Setup file per edition (lite, max, infinity) builds on Windows from packaging/build-windows-edition.sh
+#   3. each Setup file installs from that single file with the installer's network access blocked, reaches its
+#      last page, and the installed application starts
+#   4. the screen is captured on every install page and at launch
+#   5. the byte size and the SHA-256 of each Setup file are recorded
+#
+# What it does not establish, and must never be read as: Windows 10 or 11 on a desktop with a GPU (the runner is
+# Windows Server with no GPU, so the app runs under software rendering), or anything about the desktop layer,
+# which exists in the tree but is not started by the application yet.
+
+on:
+  push:
+    branches: ['windows-proof-2026-12-09']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build the jar and the three Setup files on Windows
+    runs-on: windows-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Record the environment
+        shell: pwsh
+        run: |
+          "runner: $env:RUNNER_OS / $env:RUNNER_NAME / image $env:ImageOS"
+          (Get-CimInstance Win32_OperatingSystem | Select-Object Caption, Version, BuildNumber | Format-List | Out-String)
+          "commit: $env:GITHUB_SHA"
+          "session id of this job: $((Get-Process -Id $PID).SessionId)"
+          "GPU adapters:"; (Get-CimInstance Win32_VideoController | Select-Object Name, DriverVersion | Format-Table | Out-String)
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Record the Windows JDK
+        shell: bash
+        run: |
+          java -version 2>&1
+          echo "JAVA_HOME=$JAVA_HOME"
+          ls "$(cygpath -u "$JAVA_HOME")/bin/javac.exe" "$(cygpath -u "$JAVA_HOME")/bin/jlink.exe"
+          ls -d "$(cygpath -u "$JAVA_HOME")/jmods" && echo "jmods present (needed by jlink)"
+
+      - name: Install Inno Setup, the Windows installer compiler
+        shell: pwsh
+        run: |
+          choco install innosetup --no-progress -y
+          $iscc = Get-ChildItem 'C:\Program Files (x86)\Inno Setup*\ISCC.exe' -ErrorAction SilentlyContinue | Select-Object -First 1
+          if (-not $iscc) { throw 'Inno Setup did not install, so no Setup file can be compiled' }
+          "ISCC: $($iscc.FullName)"
+          "version: $($iscc.VersionInfo.FileVersion)"
+          $iscc.DirectoryName | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
+
+      - name: Fetch the pinned dependencies from Maven Central and compile (packaging/build-ci.sh)
+        shell: bash
+        run: packaging/build-ci.sh
+
+      - name: Build the app jar on Windows with build.sh
+        shell: bash
+        run: |
+          export JH="$(cygpath -u "$JAVA_HOME")"
+          export JFX="$PWD/build/ci/fx"
+          export LIBS="$PWD/build/ci/lib"
+          echo "command: JH=\$JAVA_HOME JFX=build/ci/fx LIBS=build/ci/lib ./build.sh"
+          ./build.sh
+          stat -c '%n %s bytes' build/ryxo.jar
+          sha256sum build/ryxo.jar
+
+      - name: Build the three Setup files, one per edition
+        shell: bash
+        run: |
+          export PATH="$PWD/ci/windows/bin:$PATH"
+          export JH="$(cygpath -u "$JAVA_HOME")"
+          export WIN_JDK="$(cygpath -u "$JAVA_HOME")"
+          export JFX="$PWD/build/ci/fx"
+          export LIBS="$PWD/build/ci/lib"
+          export ICO="$PWD/packaging/windows/ryxo.ico"
+          echo "iscc: $(command -v iscc)"
+          for ed in lite max infinity; do
+            echo "::group::packaging/build-windows-edition.sh $ed"
+            packaging/build-windows-edition.sh "$ed"
+            echo "::endgroup::"
+          done
+          ls -l dist/ | sed -n '1,40p'
+          echo "--- dist/SHA256SUMS.txt ---"
+          cat dist/SHA256SUMS.txt
+
+      - name: Record the size and SHA-256 of each Setup file
+        shell: bash
+        run: |
+          for ed in lite max infinity; do
+            f="dist/Ryxo-1.0.0-$ed-setup.exe"
+            if [ ! -f "$f" ]; then echo "missing $f" >&2; exit 1; fi
+            printf '{"edition":"%s","file":"%s","bytes":%s,"sha256":"%s"}\n' \
+              "$ed" "$(basename "$f")" "$(stat -c %s "$f")" "$(sha256sum "$f" | awk '{print $1}')" \
+              > "dist/installer-$ed.json"
+          done
+          cat dist/installer-*.json
+
+      - name: Upload the lite Setup file
+        uses: actions/upload-artifact@v4
+        with:
+          name: installer-lite
+          path: |
+            dist/Ryxo-1.0.0-lite-setup.exe
+            dist/installer-lite.json
+          retention-days: 7
+
+      - name: Upload the max Setup file
+        uses: actions/upload-artifact@v4
+        with:
+          name: installer-max
+          path: |
+            dist/Ryxo-1.0.0-max-setup.exe
+            dist/installer-max.json
+          retention-days: 7
+
+      - name: Upload the infinity Setup file
+        uses: actions/upload-artifact@v4
+        with:
+          name: installer-infinity
+          path: |
+            dist/Ryxo-1.0.0-infinity-setup.exe
+            dist/installer-infinity.json
+          retention-days: 7
+
+  install:
+    name: Install and launch - ${{ matrix.edition }}
+    needs: build
+    runs-on: windows-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        edition: [lite, max, infinity]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: installer-${{ matrix.edition }}
+          path: dl
+
+      - name: Identify the Setup file and check it against the recorded hash
+        shell: pwsh
+        run: |
+          $setup = Get-ChildItem dl -Filter '*setup.exe' | Select-Object -First 1
+          if (-not $setup) { throw 'the Setup file did not arrive in the artifact' }
+          $recorded = Get-Content (Get-ChildItem dl -Filter 'installer-*.json').FullName -Raw | ConvertFrom-Json
+          $hash = (Get-FileHash $setup.FullName -Algorithm SHA256).Hash.ToLower()
+          "setup:  $($setup.Name)"
+          "bytes:  $($setup.Length)"
+          "sha256: $hash"
+          if ($hash -ne $recorded.sha256) { throw "hash mismatch: recorded $($recorded.sha256), got $hash" }
+          if ($setup.Length -ne $recorded.bytes) { throw "size mismatch: recorded $($recorded.bytes), got $($setup.Length)" }
+          $signature = Get-AuthenticodeSignature $setup.FullName
+          "signature: $($signature.Status)  (an unsigned installer is expected here: the owner signs releases himself)"
+
+      - name: Install from the single Setup file with the network off, capturing every page
+        shell: pwsh
+        run: |
+          function Test-Online([string]$target, [int]$port) {
+            try {
+              $client = New-Object System.Net.Sockets.TcpClient
+              $task = $client.ConnectAsync($target, $port)
+              if ($task.Wait(4000) -and $client.Connected) { $client.Close(); return $true }
+              $client.Close()
+              return $false
+            } catch { return $false }
+          }
+
+          $setup = (Get-ChildItem dl -Filter '*setup.exe' | Select-Object -First 1).FullName
+          # this runner has no GPU: the app is started with software rendering so a headless session can still
+          # draw a window. It changes nothing about the install.
+          $env:JAVA_TOOL_OPTIONS = '-Dprism.order=sw'
+
+          "network reachable before the install: $(Test-Online 'api.github.com' 443)"
+          $up = @(Get-NetAdapter | Where-Object { $_.Status -eq 'Up' })
+          "adapters up before the install: $(($up | ForEach-Object { $_.Name }) -join ', ')"
+
+          $tag = "ryxo-proof-${{ matrix.edition }}"
+          $disabled = @()
+          foreach ($adapter in $up) {
+            try {
+              Disable-NetAdapter -Name $adapter.Name -Confirm:$false -ErrorAction Stop
+              $disabled += $adapter.Name
+              "took down adapter: $($adapter.Name)"
+            } catch {
+              "could not take down $($adapter.Name): $_"
+            }
+          }
+
+          if ($disabled.Count -gt 0) {
+            "network reachable while the install runs: $(Test-Online '1.1.1.1' 443)   (False means this machine is offline)"
+            Get-NetAdapter | Select-Object Name, Status | Format-Table | Out-String | Write-Host
+          } else {
+            "no adapter could be taken down; falling back to a firewall block on the setup program and the copy of itself it runs"
+            foreach ($program in @($setup, "$setup.tmp")) {
+              New-NetFirewallRule -DisplayName "$tag-out" -Direction Outbound -Program $program -Action Block -Profile Any -ErrorAction SilentlyContinue | Out-Null
+              New-NetFirewallRule -DisplayName "$tag-in" -Direction Inbound -Program $program -Action Block -Profile Any -ErrorAction SilentlyContinue | Out-Null
+            }
+            Get-NetFirewallRule -DisplayName "$tag-*" | Select-Object DisplayName, Direction, Action | Format-Table | Out-String | Write-Host
+          }
+
+          $code = 99
+          try {
+            & ./ci/windows/install-with-shots.ps1 -Setup $setup -OutDir "$PWD/shots" -Prefix '${{ matrix.edition }}'
+            $code = $LASTEXITCODE
+          } finally {
+            if ($disabled.Count -gt 0) {
+              foreach ($name in $disabled) {
+                try { Enable-NetAdapter -Name $name -Confirm:$false -ErrorAction Stop; "brought adapter back up: $name" }
+                catch { "could not bring $name back up: $_" }
+              }
+              $deadline = (Get-Date).AddSeconds(180)
+              $back = $false
+              while ((Get-Date) -lt $deadline) {
+                if (Test-Online 'api.github.com' 443) { $back = $true; break }
+                Start-Sleep -Seconds 3
+              }
+              "network reachable after the install: $back"
+            } else {
+              Remove-NetFirewallRule -DisplayName "$tag-out", "$tag-in" -ErrorAction SilentlyContinue
+              "firewall block removed"
+            }
+          }
+
+          "driver exit code: $code"
+          if ($code -ne 0) { throw "the installer did not reach its last page (exit $code)" }
+
+      - name: Capture the installed application
+        shell: pwsh
+        run: |
+          $deadline = (Get-Date).AddSeconds(90)
+          $app = $null
+          while ((Get-Date) -lt $deadline) {
+            $app = Get-Process -Name javaw, java -ErrorAction SilentlyContinue |
+                   Where-Object { $_.MainWindowTitle -ne '' } | Select-Object -First 1
+            if ($app) { break }
+            Start-Sleep -Seconds 3
+          }
+          if (-not $app) {
+            Get-Process -Name javaw, java -ErrorAction SilentlyContinue | Select-Object Id, ProcessName, MainWindowTitle | Format-Table | Out-String
+            throw 'the installed application produced no window'
+          }
+          "application window: '$($app.MainWindowTitle)' (pid $($app.Id), process $($app.ProcessName))"
+          Start-Sleep -Seconds 8
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          $b = [System.Windows.Forms.SystemInformation]::VirtualScreen
+          $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+          $g = [System.Drawing.Graphics]::FromImage($bmp)
+          try { $g.CopyFromScreen($b.Left, $b.Top, 0, 0, $bmp.Size) } catch { "screen capture failed: $_" }
+          $shot = Join-Path "$PWD/shots" '${{ matrix.edition }}-launched.png'
+          $bmp.Save($shot, [System.Drawing.Imaging.ImageFormat]::Png)
+          "captured $shot"
+          Get-Process -Name javaw, java -ErrorAction SilentlyContinue |
+            Where-Object { $_.MainWindowTitle -ne '' } | Select-Object Id, MainWindowTitle | Format-Table | Out-String
+
+      - name: Record what the installer wrote
+        shell: pwsh
+        run: |
+          $app = Join-Path $env:LOCALAPPDATA 'Ryxo'
+          if (-not (Test-Path $app)) { throw "nothing was installed under $app" }
+          "install path: $app"
+          "files: $((Get-ChildItem $app -Recurse -File | Measure-Object).Count), bytes: $((Get-ChildItem $app -Recurse -File | Measure-Object -Sum Length).Sum)"
+          Get-ChildItem $app | Select-Object Name, Length | Format-Table | Out-String
+          $entry = Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*' -ErrorAction SilentlyContinue |
+                   Where-Object { $_.DisplayName -like '*Ryxo*' } | Select-Object -First 1
+          if (-not $entry) { throw 'the installer wrote no uninstall entry' }
+          "uninstall entry: $($entry.DisplayName) $($entry.DisplayVersion) at $($entry.InstallLocation)"
+          "uninstall string: $($entry.UninstallString)"
+          Get-ChildItem (Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs') -Recurse -Filter '*Ryxo*' -ErrorAction SilentlyContinue |
+            Select-Object FullName | Format-Table | Out-String
+
+      - name: Uninstall and check what was left
+        if: always()
+        shell: pwsh
+        run: |
+          Get-Process -Name javaw, java -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+          Start-Sleep -Seconds 2
+          $app = Join-Path $env:LOCALAPPDATA 'Ryxo'
+          $uninst = Join-Path $app 'unins000.exe'
+          if (Test-Path $uninst) {
+            $u = Start-Process -FilePath $uninst -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART' -PassThru -Wait
+            "uninstall exit code: $($u.ExitCode)"
+          } else {
+            "no uninstaller at $uninst"
+          }
+          Start-Sleep -Seconds 5
+          "install path still present: $(Test-Path $app)"
+          $still = Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*' -ErrorAction SilentlyContinue |
+                   Where-Object { $_.DisplayName -like '*Ryxo*' }
+          "uninstall entry still present: $([bool]$still)"
+
+      - name: Upload the captures
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: shots-${{ matrix.edition }}
+          path: shots/
+          if-no-files-found: warn
+          retention-days: 7
