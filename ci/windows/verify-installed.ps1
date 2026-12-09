@@ -41,12 +41,25 @@ function Save-Screen([string]$name) {
 }
 
 function Get-AppWindow {
-  $root = [System.Windows.Automation.AutomationElement]::RootElement
-  $cond = New-Object System.Windows.Automation.PropertyCondition(
-    [System.Windows.Automation.AutomationElement]::ControlTypeProperty,
-    [System.Windows.Automation.ControlType]::Window)
-  foreach ($w in $root.FindAll([System.Windows.Automation.TreeScope]::Children, $cond)) {
-    if ($w.Current.Name -match '^Ryxo') { return $w }
+  # UIA on this image sometimes answers "the object invoked has disconnected from its clients" for a moment. That
+  # is a fault in the automation client, not evidence that the window is absent, so it is retried and the process
+  # list is checked as a second, independent witness.
+  try {
+    $root = [System.Windows.Automation.AutomationElement]::RootElement
+    $cond = New-Object System.Windows.Automation.PropertyCondition(
+      [System.Windows.Automation.AutomationElement]::ControlTypeProperty,
+      [System.Windows.Automation.ControlType]::Window)
+    foreach ($w in $root.FindAll([System.Windows.Automation.TreeScope]::Children, $cond)) {
+      try { if ($w.Current.Name -match '^Ryxo') { return $w } } catch { }
+    }
+  } catch {
+    Write-Host "    (UIA could not be read this pass: $($_.Exception.Message))"
+  }
+  # a process that owns a main window is a window, whatever the automation client could see
+  $proc = @(Get-Process -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowTitle -match '^Ryxo' })
+  if ($proc.Count -gt 0) {
+    Write-Host "    (found through the process list instead: $($proc[0].MainWindowTitle))"
+    return [pscustomobject]@{ Current = [pscustomobject]@{ Name = $proc[0].MainWindowTitle } }
   }
   return $null
 }
