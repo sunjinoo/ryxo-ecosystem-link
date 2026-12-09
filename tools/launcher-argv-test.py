@@ -168,6 +168,7 @@ class Shell:
         self.rc = rc
         self.appdata = appdata
         self.runs = []
+        self.env = {}
         self.windows = []
         self.CurrentDirectory = None
 
@@ -181,6 +182,10 @@ class Shell:
                             ("%SystemDrive%", "C:"), ("%SystemRoot%", r"C:\Windows")):
             s = s.replace(name, value)
         return s
+
+    def Environment(self, name):
+        """The process environment the launcher writes the folder into, so it never travels in a command line."""
+        return self.env
 
     def Exec(self, command):
         """PowerShell as the launcher uses it: it prints the path of the junction it made, and nothing else."""
@@ -465,6 +470,10 @@ BUILTINS = {
     "right": lambda s, n: s[len(s) - int(n):] if int(n) else "",
     "len": lambda s: len(s),
     "trim": lambda s: s.strip(),
+    "replace": lambda s, a, b: s.replace(a, b),
+    "vbcr": "\r",
+    "vblf": "\n",
+    "vbcrlf": "\r\n",
     "now": lambda: "stamp",
     "lastlines": lambda path, n: "<stub: last %d lines of %s>" % (int(n), path),
     "createfolders": lambda path: None,
@@ -509,6 +518,11 @@ def execute(nodes, env):
             raise Quit()
         elif kind == "call":
             text = node[1]
+            item = re.match(r"^(\w+)\((.+?)\)\s*=\s*(.+)$", text)
+            if item:
+                # an item set on a collection, such as penv("RYXO_DIR") = target
+                env[item.group(1)][Parser(lex(item.group(2)), env).parse()] = Parser(lex(item.group(3)), env).parse()
+                continue
             prop = re.match(r"^(\w+)\.(\w+)\s*=\s*(.+)$", text)
             if prop:
                 # a property set on an object, such as shell.CurrentDirectory: recorded on the stub itself, so a test
@@ -762,6 +776,11 @@ def main():
     # front of the same bytes, with nothing copied and nothing moved.
     check("the folder is reached through the junction PowerShell made",
           bool(tokens) and tokens[0].startswith("C:\\Users\\Public\\RyxoRun-"), str(tokens[:1]))
+    # The folder is handed to PowerShell in the environment: a command line goes through the ANSI code page on its way
+    # to the child, so a name outside it is destroyed before PowerShell can read it.
+    check("the folder travels in the process environment, not in a command line",
+          shell.env.get("RYXO_DIR") == arabic.rstrip("\\") and arabic not in (shell.runs[0] if shell.runs else ""),
+          str(shell.env) + " " + (shell.runs[0] if shell.runs else ""))
     check("the junction is removed once the app has finished, as a link and never walked into",
           any("Remove-Item -LiteralPath" in r for r in shell.runs), str(shell.runs))
 

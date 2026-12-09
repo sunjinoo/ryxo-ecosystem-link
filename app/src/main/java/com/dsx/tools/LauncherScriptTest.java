@@ -84,6 +84,16 @@ public final class LauncherScriptTest {
         check("the junction is made through PowerShell with no profile, from the environment's own path",
                 vbs.contains("-NoProfile -NonInteractive -ExecutionPolicy Bypass")
                         && vbs.contains("shell.Exec("));
+        // A command line reaches the child through the ANSI code page, so a folder name outside it is destroyed before
+        // PowerShell can read it. The folder is carried in the process environment instead, and only a path is taken
+        // back from stdout: PowerShell's own text becoming the working directory is what stopped one build outright.
+        check("the folder reaches PowerShell through the environment, not the command line",
+                vbs.contains("Set penv = shell.Environment(\"Process\")")
+                        && vbs.contains("penv(\"RYXO_DIR\") = target")
+                        && vbs.contains("$t=$env:RYXO_DIR"));
+        check("only a path is taken back from PowerShell",
+                vbs.contains("Replace(Replace(psRun.StdOut.ReadAll(), vbCr, \"\"), vbLf, \"\")")
+                        && vbs.contains("If InStr(junction, \":\") = 0 Then junction = \"\""));
         check("the junction is removed when the app has finished",
                 vbs.contains("If madeJunction Then") && vbs.contains("Remove-Item -LiteralPath"));
         // The app reads its data folder from the working directory, which is now the junction: a portable copy would

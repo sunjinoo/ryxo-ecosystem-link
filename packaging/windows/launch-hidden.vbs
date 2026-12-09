@@ -15,7 +15,7 @@
 
 Option Explicit
 
-Dim shell, fso, here, logDir, logFile, appLog, appArgs, i, arg, command, rc, text, runtimeName, runtimePath, ascii, work, base, target, ps, script, junction, psRun, madeJunction, portable, deleteRc
+Dim shell, fso, here, logDir, logFile, appLog, appArgs, i, arg, command, rc, text, runtimeName, runtimePath, ascii, work, base, target, ps, script, junction, psRun, madeJunction, portable, deleteRc, penv
 
 Set shell = CreateObject("WScript.Shell")
 Set fso = CreateObject("Scripting.FileSystemObject")
@@ -83,16 +83,27 @@ If ascii.Test(work) Then
     If ascii.Test(base) Then base = shell.ExpandEnvironmentStrings("%SystemDrive%") & "\Users\Public"
     target = Left(here, Len(here) - 1)
     ps = shell.ExpandEnvironmentStrings("%SystemRoot%") & "\System32\WindowsPowerShell\v1.0\powershell.exe"
+    ' The folder is carried in the process environment, never in a command line. A command line goes through the ANSI
+    ' code page on its way to the child, so a name outside that code page is already destroyed before PowerShell can
+    ' read it; an environment variable is passed as characters and arrives intact. The same rule is why bin\ryxo.bat
+    ' hands the folder over in %RYXO_DIR%.
+    Set penv = shell.Environment("Process")
+    penv("RYXO_DIR") = target
     ' The junction's name comes from the folder's own path, so two copies on one machine never share a junction.
-    script = "$t='" & target & "'; $h=0; foreach($c in $t.ToCharArray()){$h=($h*31+[int]$c)%1000003}; " & _
+    script = "$t=$env:RYXO_DIR; if (-not $t) { exit 3 }; " & _
+             "$h=0; foreach($c in $t.ToCharArray()){$h=($h*31+[int]$c)%1000003}; " & _
              "$j=Join-Path '" & base & "' ('RyxoRun-' + $h); " & _
              "if (Test-Path -LiteralPath $j) { Remove-Item -LiteralPath $j -Force -ErrorAction SilentlyContinue }; " & _
              "New-Item -ItemType Junction -Path $j -Target $t | Out-Null; Write-Output $j"
     junction = ""
     On Error Resume Next
     Set psRun = shell.Exec("""" & ps & """ -NoProfile -NonInteractive -ExecutionPolicy Bypass -Command """ & script & """")
-    junction = Trim(psRun.StdOut.ReadAll())
+    junction = Trim(Replace(Replace(psRun.StdOut.ReadAll(), vbCr, ""), vbLf, ""))
     On Error GoTo 0
+    ' Only a path is taken: PowerShell's own errors go to stderr, but a message that slipped into stdout must not become
+    ' the working directory - that is what stopped the last build at the line below with "the filename, directory name,
+    ' or volume label syntax is incorrect".
+    If InStr(junction, ":") = 0 Then junction = ""
     If junction <> "" Then
         work = junction & "\"
         madeJunction = True
