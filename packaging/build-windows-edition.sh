@@ -46,7 +46,7 @@ case "$EDITION" in
      fi
      export ECOSYSTEM_CODE_FILE="$CODE_FILE" ;;
 esac
-EDITION="$EDITION" EXCLUDE="$EXCLUDES" ./build.sh
+FX_PLATFORM=win EDITION="$EDITION" EXCLUDE="$EXCLUDES" ./build.sh
 
 baked=$(unzip -p build/ryxo.jar edition.txt 2>/dev/null || true)
 if [ "$baked" != "$EDITION" ]; then
@@ -69,8 +69,10 @@ mkdir -p "$work/lib" "$work/bin"
 
 cp build/ryxo.jar "$work/lib/"
 cp "$LIBS"/*.jar "$work/lib/"
+# media is required too: shipped code (the sound packs and the desktop layer) imports javafx.scene.media, so a tree
+# without it would stop with NoClassDefFoundError the first time either loads.
 cp "$JFX"/javafx-base-17.0.13-win.jar "$JFX"/javafx-graphics-17.0.13-win.jar \
-   "$JFX"/javafx-controls-17.0.13-win.jar "$work/lib/"
+   "$JFX"/javafx-controls-17.0.13-win.jar "$JFX"/javafx-media-17.0.13-win.jar "$work/lib/"
 cp THIRD-PARTY-NOTICES.txt "$work/"
 cp "${ICO:-/downloads/ryxo-brand/ryxo-brand/favicon/favicon.ico}" "$work/ryxo.ico"
 cp packaging/windows/README.txt "$work/README.txt"
@@ -86,6 +88,15 @@ b = open(p, 'rb').read().replace(b'\r\n', b'\n').replace(b'\n', b'\r\n')
 open(p, 'wb').write(b)
 PY
 done
+
+# The tree must carry everything the app needs to reach a window; a missing piece is a failed cut, not a package.
+for need in bin/ryxo.bat bin/launch-hidden.vbs Ryxo.cmd runtime/bin/java.exe runtime/bin/javaw.exe runtime/bin/server/jvm.dll \
+    runtime/lib/modules lib/ryxo.jar lib/javafx-base-17.0.13-win.jar lib/javafx-graphics-17.0.13-win.jar \
+    lib/javafx-controls-17.0.13-win.jar lib/javafx-media-17.0.13-win.jar lib/oshi-core-6.6.5.jar \
+    lib/sqlite-jdbc-3.46.1.3.jar lib/slf4j-api-2.0.13.jar lib/jna-5.15.0.jar lib/jna-platform-5.15.0.jar; do
+  [ -f "$work/$need" ] || { echo "refusing to package: $need is missing from the tree" >&2; exit 1; }
+done
+echo "   tree complete: runtime image, JavaFX incl. media, JNA and platform 5.15.0, oshi, sqlite, slf4j"
 
 out="$DIST/$NAME.zip"
 rm -f "$out"

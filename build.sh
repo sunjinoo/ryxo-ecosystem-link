@@ -5,7 +5,18 @@ cd "$(dirname "$0")"
 JH="${JH:-$HOME/jdk/jdk-17.0.21.1+2}"
 JFX="${JFX:-$HOME/jfx}"
 LIBS="${LIBS:-$HOME/libs}"
-FXCP=$(ls "$JFX"/javafx-*-17.0.13-linux.jar | tr '\n' ':')
+# The JavaFX jars carry the platform's natives, so the classifier follows the platform being built. FX_PLATFORM
+# overrides it; otherwise a Windows shell (MSYS, MINGW, Cygwin) means win and anything else means linux.
+if [ -z "${FX_PLATFORM:-}" ]; then
+  case "$(uname -s)" in MINGW*|MSYS*|CYGWIN*) FX_PLATFORM=win ;; *) FX_PLATFORM=linux ;; esac
+fi
+for m in base graphics controls media; do
+  if [ ! -f "$JFX/javafx-$m-17.0.13-$FX_PLATFORM.jar" ]; then
+    echo "missing JavaFX module for $FX_PLATFORM: $JFX/javafx-$m-17.0.13-$FX_PLATFORM.jar" >&2
+    exit 3
+  fi
+done
+FXCP=$(ls "$JFX"/javafx-*-17.0.13-"$FX_PLATFORM".jar | tr '\n' ':')
 CP="$FXCP$(ls "$LIBS"/*.jar | tr '\n' ':')"
 rm -rf build/classes && mkdir -p build/classes
 find app/src/main/java -name '*.java' > build/sources.txt
