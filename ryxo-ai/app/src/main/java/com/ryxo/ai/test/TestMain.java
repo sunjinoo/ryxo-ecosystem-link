@@ -67,6 +67,7 @@ public final class TestMain {
         testProductIdentity();
         testPackagedEdition();
         testIntegration();
+        testPersonalization();
         testAiStatus();
         testEncryptedEngineIsFound();
         testI18n();
@@ -1246,6 +1247,56 @@ public final class TestMain {
                         && com.ryxo.ai.core.I18n.t("settings.connect.note").matches(".*[\u0600-\u06FF].*"),
                 com.ryxo.ai.core.I18n.t("settings.connect.note"));
         com.ryxo.ai.core.I18n.load(was);
+    }
+
+    /** The person's own instructions reach the model, and one switch takes them out again. */
+    private static void testPersonalization() throws Exception {
+        java.nio.file.Path dir = java.nio.file.Files.createTempDirectory("personalization");
+        com.ryxo.ai.core.Settings st = com.ryxo.ai.core.Settings.load(dir.resolve("settings.json"));
+        String was = com.ryxo.ai.core.I18n.lang();
+        boolean wasEnabled = com.ryxo.ai.chat.Personalization.enabled;
+        String wasText = com.ryxo.ai.chat.Personalization.instructions;
+        String wasStyle = com.ryxo.ai.chat.Personalization.style;
+
+        com.ryxo.ai.chat.Personalization.save(st, true, "call me Mohamed, and never use emojis",
+                com.ryxo.ai.chat.Personalization.SHORT);
+        String block = com.ryxo.ai.chat.Personalization.block();
+        check("the person's own instructions reach the model", block.contains("call me Mohamed"), block);
+        check("the length they chose reaches the model", block.contains("Answer briefly"), block);
+
+        com.ryxo.ai.chat.Conversation c = new com.ryxo.ai.chat.Conversation("p");
+        String system = com.ryxo.ai.chat.ContextBuilder.build(c, "hello", 2048, null,
+                new java.util.ArrayList<String>(), null).messages.get(0).content;
+        check("the instructions are in the instructions sent with a message", system.contains("call me Mohamed"), "");
+
+        com.ryxo.ai.chat.Personalization.save(st, false, "call me Mohamed, and never use emojis",
+                com.ryxo.ai.chat.Personalization.SHORT);
+        check("turning it off sends nothing", com.ryxo.ai.chat.Personalization.block().isEmpty(),
+                com.ryxo.ai.chat.Personalization.block());
+        String offSystem = com.ryxo.ai.chat.ContextBuilder.build(c, "hello", 2048, null,
+                new java.util.ArrayList<String>(), null).messages.get(0).content;
+        check("with it off the model is told none of it", !offSystem.contains("call me Mohamed"), "");
+
+        com.ryxo.ai.chat.Personalization.save(st, true, "answer as ليزا", com.ryxo.ai.chat.Personalization.DETAILED);
+        com.ryxo.ai.chat.Personalization.load(com.ryxo.ai.core.Settings.load(dir.resolve("settings.json")));
+        check("the instructions survive a restart",
+                com.ryxo.ai.chat.Personalization.enabled
+                        && com.ryxo.ai.chat.Personalization.instructions.equals("answer as ليزا")
+                        && com.ryxo.ai.chat.Personalization.styleId().equals(com.ryxo.ai.chat.Personalization.DETAILED),
+                com.ryxo.ai.chat.Personalization.instructions + "/" + com.ryxo.ai.chat.Personalization.styleId());
+
+        com.ryxo.ai.core.I18n.load("en");
+        check("personalisation speaks English", !com.ryxo.ai.core.I18n.t("settings.personal.use").startsWith("settings."),
+                com.ryxo.ai.core.I18n.t("settings.personal.use"));
+        com.ryxo.ai.core.I18n.load("ar");
+        check("personalisation speaks Arabic",
+                com.ryxo.ai.core.I18n.t("settings.personal.hint").matches(".*[\u0600-\u06FF].*"),
+                com.ryxo.ai.core.I18n.t("settings.personal.hint"));
+        com.ryxo.ai.core.I18n.load(was);
+
+        com.ryxo.ai.chat.Personalization.enabled = wasEnabled;
+        com.ryxo.ai.chat.Personalization.instructions = wasText;
+        com.ryxo.ai.chat.Personalization.style = wasStyle;
     }
 
     /** True when a connection to the bridge port is refused, which is what an off switch has to mean. */

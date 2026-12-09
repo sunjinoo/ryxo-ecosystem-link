@@ -502,3 +502,12 @@ settings.connect.note	يسمح لـ RYXO Desktop على هذا الجهاز با
 settings.connect.on	مفعّل: يمكن لـ RYXO Desktop على هذا الجهاز الاتصال.
 settings.connect.failed	لم نتمكن من فتح الاتصال. ربما يستخدمه برنامج آخر.
 settings.connect.noFull	التطبيق المتصل يسألك قبل كل خطوة، والربط الكامل غير متاح في هذا الإصدار بعد.
+settings.personal	التخصيص
+settings.personal.use	استخدم تعليماتي
+settings.personal.hint	أي شيء تريد أن يعرفه المساعد أو يستمر في فعله، بكلماتك. يبقى على هذا الجهاز.
+settings.personal.length	طول الإجابة
+settings.personal.short	قصيرة
+settings.personal.balanced	متوازنة
+settings.personal.detailed	مفصّلة
+settings.personal.save	حفظ
+settings.personal.saved	تم الحفظ. الإجابات الجديدة تتبع هذا.

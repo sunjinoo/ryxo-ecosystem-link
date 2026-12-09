@@ -59,6 +59,8 @@ public final class ContextBuilder {
         List<ChatMessage> out = new ArrayList<ChatMessage>();
         StringBuilder system = new StringBuilder(personaOverride == null || personaOverride.isEmpty() ? PERSONA : personaOverride);
         if (topicPolicy != null && !topicPolicy.isEmpty()) system.append("\n\n").append(topicPolicy);
+        // The person's own instructions and length, when they turned them on. One switch removes both.
+        system.append(Personalization.block());
         List<String> usedMemory = new ArrayList<String>();
         List<String> usedSources = new ArrayList<String>();
 

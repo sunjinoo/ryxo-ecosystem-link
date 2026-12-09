@@ -819,12 +819,12 @@
     {
       "id": "N-007",
       "feature": "Personalisation",
-      "status": "NOT IMPLEMENTED",
+      "status": "PARTIALLY IMPLEMENTED",
       "priority": "P2",
       "requirement": "Response style, language, saved instructions, local context, model and voice preferences, inspectable and disableable",
-      "files": "(none)",
-      "tests": "none",
-      "missing": "nothing beyond settings",
+      "files": "chat/Personalization.java, chat/ContextBuilder.java, ui/SettingsPanel.java",
+      "tests": "testPersonalization: the instructions and the chosen length reach the model, turning it off sends none of it, the choice survives a restart, both languages",
+      "missing": "language, model and voice choices live in their own places and are not gathered here; the instructions are text, not per-conversation",
       "depends_on": "F-004",
       "verification": "controls that change behaviour and can be turned off",
       "platform": "LINUX-VERIFIED"

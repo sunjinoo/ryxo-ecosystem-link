@@ -115,6 +115,7 @@ public final class SettingsPanel {
         box.getChildren().addAll(title,
                 section(I18n.t("settings.appearance")), skins, dark, accents,
                 section(I18n.t("settings.language")), language,
+                section(I18n.t("settings.personal")), personalBox(),
                 section(I18n.t("settings.desktop")), connectBox(), linkBox(),
                 section(I18n.t("settings.about")), aboutBox());
     }
@@ -132,6 +133,50 @@ public final class SettingsPanel {
         Label l = new Label(text);
         l.getStyleClass().add("dim");
         return l;
+    }
+
+    /**
+     * The person's own instructions and the length they want answers at. What is saved here is exactly what reaches the
+     * model, and one switch removes it.
+     */
+    private Region personalBox() {
+        VBox v = new VBox(6);
+        CheckBox use = new CheckBox(I18n.t("settings.personal.use"));
+        use.setSelected(com.ryxo.ai.chat.Personalization.enabled);
+
+        javafx.scene.control.TextArea text = new javafx.scene.control.TextArea(
+                com.ryxo.ai.chat.Personalization.instructions);
+        text.setPromptText(I18n.t("settings.personal.hint"));
+        text.setWrapText(true);
+        text.setPrefRowCount(3);
+        text.setMaxWidth(Double.MAX_VALUE);
+
+        javafx.scene.control.ComboBox<String> length = new javafx.scene.control.ComboBox<String>();
+        for (String id : new String[]{com.ryxo.ai.chat.Personalization.SHORT,
+                com.ryxo.ai.chat.Personalization.BALANCED, com.ryxo.ai.chat.Personalization.DETAILED}) {
+            length.getItems().add(I18n.t("settings.personal." + id));
+        }
+        length.setValue(I18n.t("settings.personal." + com.ryxo.ai.chat.Personalization.styleId()));
+        length.setMaxWidth(Double.MAX_VALUE);
+
+        Label saved = new Label();
+        saved.getStyleClass().add("dim");
+        Button save = new Button(I18n.t("settings.personal.save"));
+        save.getStyleClass().add("button");
+        save.setOnAction(e -> {
+            String chosen = com.ryxo.ai.chat.Personalization.BALANCED;
+            for (String id : new String[]{com.ryxo.ai.chat.Personalization.SHORT,
+                    com.ryxo.ai.chat.Personalization.BALANCED, com.ryxo.ai.chat.Personalization.DETAILED}) {
+                if (I18n.t("settings.personal." + id).equals(length.getValue())) chosen = id;
+            }
+            com.ryxo.ai.chat.Personalization.save(App.settings, use.isSelected(), text.getText(), chosen);
+            saved.setText(I18n.t("settings.personal.saved"));
+        });
+
+        Label lengthLabel = new Label(I18n.t("settings.personal.length"));
+        lengthLabel.getStyleClass().add("dim");
+        v.getChildren().addAll(use, text, Paragraph.of(I18n.t("settings.personal.hint"), "dim"), lengthLabel, length, save, saved);
+        return v;
     }
 
     /**

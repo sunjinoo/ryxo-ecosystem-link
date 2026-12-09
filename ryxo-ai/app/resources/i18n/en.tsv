@@ -502,3 +502,12 @@ settings.connect.note	Lets a RYXO Desktop on this machine connect to RYXO AI. It
 settings.connect.on	On: a RYXO Desktop on this machine can connect.
 settings.connect.failed	The connection could not be opened. Another program may be using it.
 settings.connect.noFull	A connected desktop asks you before every action, and full integration is not available in this build yet.
+settings.personal	Personalisation
+settings.personal.use	Use my instructions
+settings.personal.hint	Anything you want the assistant to know or to keep doing, in your own words. It stays on this machine.
+settings.personal.length	Answer length
+settings.personal.short	Short
+settings.personal.balanced	Balanced
+settings.personal.detailed	Detailed
+settings.personal.save	Save
+settings.personal.saved	Saved. New answers follow this.
