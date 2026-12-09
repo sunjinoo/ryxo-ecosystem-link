@@ -1,0 +1,153 @@
+# RYXO AI / RYXO Desktop integration contract
+
+Version 1. Written for the Desktop side to code against. The AI side implements the same document; where the two
+disagree, this document is what both are held to.
+
+## 1. The one rule
+
+Full integration is **Desktop Infinity with AI Infinity, and nothing else**. Every other combination is either
+assisted or off. The weaker side of a pair caps the pair.
+
+## 2. Three states
+
+| State | What it allows | When |
+|---|---|---|
+| `off` | Nothing. No pairing, no requests, no data. | The Desktop has no Integration Manager (Desktop Lite), or either side cannot state what it is. |
+| `assisted` | A session that lasts as long as the connection. Every machine action is confirmed by the person, one at a time. Nothing from the Desktop is persisted. | Both sides carry the bridge capability and the pair is not Infinity + Infinity. |
+| `full` | A persistent pairing, and unattended operation inside the AI's permission model. | Desktop Infinity + AI Infinity only. |
+
+Lisa **operating the machine** additionally requires `lisa-desktop-control` on the AI side. Lisa **speaking** requires
+`lisa-voice`. A pair that lacks either still pairs; it refuses that kind of request by name.
+
+Capabilities come from the AI package's own edition (the stamp beside its jar), not from anything the Desktop claims:
+
+| AI edition | desktop-bridge | lisa-desktop-control | lisa-voice |
+|---|---|---|---|
+| Lite | yes | no | no |
+| Max | yes | yes | no |
+| Infinity | yes | yes | yes |
+
+## 3. Who asks
+
+The Desktop asks. The AI app never advertises, never broadcasts, never writes a file another build can read to find
+it (register R-001: the old link file was deleted because any Desktop build could read it, unmanaged and
+unrevocable). The AI app listens only when the person has switched on "Allow RYXO Desktop to connect" in its
+settings; the switch is off by default and turning it off closes the listener immediately.
+
+## 4. Transport
+
+- Loopback TCP only: `127.0.0.1:47211`. The listener binds to the loopback interface; it never binds to `0.0.0.0`.
+- One request per connection. The AI app answers, and the connection closes unless the request asks for a session
+  (`state` other than `off`). A session connection stays open until either side closes it.
+- Framing: one JSON object per line, UTF-8, no BOM, maximum 8 KiB per line. A line that is not a JSON object, or is
+  larger, is answered with `{"ok":false,"state":"off","reason":"malformed"}` and closed.
+- Timeout: the AI app closes a connection that sends nothing for 10 seconds.
+
+## 5. Pairing request (Desktop to AI)
+
+```json
+{"v":1,"kind":"pair","product":"RYXO Desktop","edition":"infinity","record":{"product":"RYXO Desktop","edition":"infinity","signature":"..."},"scope":"control","nonce":"6f1c9a2e"}
+```
+
+| Field | Required | Meaning |
+|---|---|---|
+| `v` | yes | Protocol version. `1` is the only version accepted today; anything else is refused as `version`. |
+| `kind` | yes | `pair` for this handshake. |
+| `product` | yes | Must be `RYXO Desktop`. Anything else is refused as `wrong-product`. |
+| `edition` | yes | `lite`, `max` or `infinity`. Anything else is refused as `unknown-edition`. |
+| `record` | no | The Desktop's build record, the same shape the Desktop ships. Its presence marks the Desktop as *verified* for the purposes of the ceiling; its absence does not fail the pair, it caps it (section 7). |
+| `scope` | no | `read` (default) or `control`. `control` is a request, not a grant. |
+| `nonce` | no | Echoed back so the Desktop can match the answer. |
+
+## 6. Answer (AI to Desktop)
+
+```json
+{"v":1,"ok":true,"product":"RYXO AI","edition":"infinity","state":"full","control":true,"voice":true,"reason":"both-infinity","audit":"9c31ab07","nonce":"6f1c9a2e"}
+```
+
+| Field | Meaning |
+|---|---|
+| `ok` | `true` when a session was opened or a refusal was answered in protocol; `false` only for malformed or wrong-product requests. |
+| `edition` | The AI's own edition, from its package stamp. The Desktop may show it. |
+| `state` | `full`, `assisted` or `off`. |
+| `control` | Whether machine control requests will be honoured in this session. |
+| `voice` | Whether Lisa will speak inside this session. |
+| `reason` | The refusal or grant reason, from the list in section 8. |
+| `audit` | The id of the audit line written for this decision. |
+
+## 7. The decision, in order
+
+The AI app answers with the first rule that applies:
+
+1. `v` is not `1` -> `off`, reason `version`.
+2. `product` is not `RYXO Desktop` -> `off`, reason `wrong-product`.
+3. `edition` is not one of the three -> `off`, reason `unknown-edition`.
+4. Desktop edition is `lite` -> `off`, reason `desktop-has-no-integration`.
+5. The AI package carries no `desktop-bridge` -> `off`, reason `ai-has-no-bridge`. (No shipped edition is in this
+   state today; the rule exists so a future one cannot slip through.)
+6. Both editions are `infinity` **and** the Desktop sent a `record` -> `full`, reason `both-infinity`.
+7. Otherwise -> `assisted`, reason `pair-capped`. This covers Infinity with Max, Max with Max, Infinity with Lite on
+   the AI side, and Infinity with Infinity when the Desktop sent no record (an unverified Desktop never gets full).
+
+Within the answered state:
+
+- `control` is `true` only when the AI edition carries `lisa-desktop-control` **and** the state is not `off`. In
+  `assisted`, a control request must carry `"confirm":true` from the Desktop for each action, and the AI app shows
+  the action to the person and waits; a request without it is refused with `needs-confirmation`.
+- `voice` is `true` only when the AI edition carries `lisa-voice` and the state is not `off`. In `assisted`, voice may
+  read answers aloud but never carries a control action.
+
+## 8. Refusal reasons, verbatim
+
+| `reason` | Shown to the person (English; the Arabic comes from the app's own strings) |
+|---|---|
+| `version` | "This version of the desktop link is not one this build understands." |
+| `wrong-product` | "That request did not come from RYXO Desktop." |
+| `unknown-edition` | "That desktop did not say which edition it is, or named one this build does not know." |
+| `desktop-has-no-integration` | "This desktop edition does not include the Integration Manager, so it cannot connect to RYXO AI." |
+| `ai-has-no-bridge` | "This AI edition does not include the desktop bridge." |
+| `pair-capped` | "Connected for this session only. Full integration needs RYXO Desktop Infinity with RYXO AI Infinity." |
+| `both-infinity` | (grant, not shown as a refusal) |
+| `needs-confirmation` | "That action needs your confirmation before it runs." |
+| `no-control` | "This AI edition cannot operate the machine." |
+| `no-voice` | "This AI edition has no voice, so Lisa cannot speak this answer." |
+| `session-ended` | "The desktop session ended." |
+| `malformed` | (protocol error, not shown) |
+
+## 9. Audit line
+
+One line per decision and one per control action, appended to `audit/integration.log` in the AI's data folder. Plain
+text, one record per line, fields space-separated, values never contain spaces:
+
+```
+2026-12-09T02:15:41+02:00 integration decision id=9c31ab07 desktop=infinity ai=infinity state=full control=yes voice=yes reason=both-infinity
+2026-12-09T02:16:02+02:00 integration action id=9c31ab07 kind=control confirmed=yes result=allowed
+2026-12-09T02:16:30+02:00 integration session id=9c31ab07 ended=closed
+```
+
+`id` is 8 hex characters, unique per session, and is the same id the answer carried. The audit log is append-only;
+the AI app never rewrites or deletes a line.
+
+## 10. Revocation, and what is never stored
+
+- Either side closes the connection; the session is over. There is no token on disk to revoke, because there is no
+  token on disk.
+- The AI app stores nothing from the Desktop: no instruction, no file path, no permission. In `full`, what persists
+  is the person's own switch ("Allow RYXO Desktop to connect") and the audit lines, nothing else.
+- The AI app refuses, in every state, a request to write a file that another build could read to discover it.
+
+## 11. What the Desktop side must do
+
+1. Ask, never assume: no request is sent until the person starts it from the Integration Manager.
+2. Send its real edition and, when it has one, its build record.
+3. In `assisted`, send `"confirm":true` per action, and treat a refusal as final for that action.
+4. Close the session when the person closes the Integration Manager, and say so in its own log.
+5. Never retry a refused pair with a different edition string; a refusal is an answer.
+
+## 12. Test matrix the AI side runs
+
+Nine pairs, each asserted end to end: Desktop Lite with AI Lite, Max, Infinity; Desktop Max with AI Lite, Max,
+Infinity; Desktop Infinity with AI Lite, Max, Infinity. Plus: Infinity with Infinity and no record -> `assisted`;
+version 2 -> `off`; wrong product -> `off`; control request in `assisted` without `confirm` -> `needs-confirmation`;
+control request from AI Lite -> `no-control`; every decision writes exactly one audit line with the id the answer
+carried.
