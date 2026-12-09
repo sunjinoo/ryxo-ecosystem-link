@@ -180,13 +180,19 @@ public final class IntegrationBridge implements AutoCloseable {
         private final ActionPermission permissions = new ActionPermission();
         /** The port the desktop listens on for the reverse direction, or -1 when it did not publish one. */
         private final int desktopPort;
+        /** What paired, so every later line can be checked against it rather than trusted because the session is open. */
+        private final String desktopEdition;
+        private final String desktopFingerprint;
 
         Session(String id, IntegrationPolicy.Decision d, String answer) {
-            this(id, d, answer, -1);
+            this(id, d, answer, -1, "", "");
         }
 
-        Session(String id, IntegrationPolicy.Decision d, String answer, int desktopPort) {
+        Session(String id, IntegrationPolicy.Decision d, String answer, int desktopPort, String desktopEdition,
+                String desktopFingerprint) {
             this.desktopPort = desktopPort;
+            this.desktopEdition = desktopEdition == null ? "" : desktopEdition;
+            this.desktopFingerprint = desktopFingerprint == null ? "" : desktopFingerprint;
             this.id = id;
             this.state = d.state;
             this.control = d.control;
@@ -200,6 +206,28 @@ public final class IntegrationBridge implements AutoCloseable {
             try { o = Json.parseObject(line); } catch (Exception e) { return protocol(false, "malformed"); }
             if (o == null) return protocol(false, "malformed");
             String kind = Json.str(o.get("kind"), "");
+            // Every line, not just the pairing line: a version, edition or fingerprint that comes with it has to be the
+            // one that paired. A line that carries none of them is still decided on its action alone.
+            String callVersion = o.get("v") instanceof Number n ? String.valueOf(n.intValue())
+                    : Json.str(o.get("v"), "");
+            String callEdition = Json.str(o.get("edition"), "");
+            String callFingerprint = Json.str(o.get("fingerprint"), "");
+            if (!callVersion.isEmpty() && !"1".equals(callVersion)) {
+                audit("integration session id=" + id + " kind=" + (kind.isEmpty() ? "unknown" : kind)
+                        + " result=version-mismatch got=" + show(callVersion));
+                return protocol(false, "version-mismatch");
+            }
+            if (!callEdition.isEmpty() && !desktopEdition.isEmpty() && !callEdition.equals(desktopEdition)) {
+                audit("integration session id=" + id + " kind=" + (kind.isEmpty() ? "unknown" : kind)
+                        + " result=edition-mismatch got=" + show(callEdition) + " paired=" + show(desktopEdition));
+                return protocol(false, "edition-mismatch");
+            }
+            if (!callFingerprint.isEmpty() && !desktopFingerprint.isEmpty()
+                    && !callFingerprint.equalsIgnoreCase(desktopFingerprint)) {
+                audit("integration session id=" + id + " kind=" + (kind.isEmpty() ? "unknown" : kind)
+                        + " result=fingerprint-mismatch got=" + show(callFingerprint));
+                return protocol(false, "fingerprint-mismatch");
+            }
             if ("control".equals(kind)) {
                 boolean confirmed = Json.bool(o.get("confirm"), false);
                 String action = Json.str(o.get("action"), "");
@@ -438,7 +466,19 @@ public final class IntegrationBridge implements AutoCloseable {
                 + (verdict == IntegrationRecord.Verdict.VERIFIED
                         ? " build=" + IntegrationRecord.buildRef(o.get("record")) : ""));
         int listenPort = Json.i(o.get("listen_port"), -1);
-        return new Session(id, d, json(id, d.state, d.control, d.voice, d.reason, nonce), listenPort);
+        String recordKey = "";
+        Map<String, Object> rec = Json.obj(o.get("record"));
+        if (rec != null) {
+            String raw = Json.str(rec.get("key"), Json.str(rec.get("publicKey"), ""));
+            if (!raw.isEmpty()) {
+                try {
+                    recordKey = IntegrationRecord.sha256Hex(java.util.Base64.getDecoder().decode(raw));
+                } catch (RuntimeException ignored) {
+                }
+            }
+        }
+        return new Session(id, d, json(id, d.state, d.control, d.voice, d.reason, nonce), listenPort, edition,
+                recordKey);
     }
 
     private String json(String id, String state, boolean control, boolean voice, String reason, String nonce) {

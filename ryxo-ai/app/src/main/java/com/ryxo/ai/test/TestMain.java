@@ -1396,6 +1396,26 @@ public final class TestMain {
         check("a desktop that published no port is named, not guessed at",
                 !session.control("media-play", "spotify", true, "typed").ok, "");
 
+        // Per call, not once at pairing: a line that names a version, an edition or a fingerprint has to name the one
+        // that paired. A line that names none of them is still decided on its action alone, so the older shape works.
+        check("a line that names another edition is refused by name",
+                session.handle("{\"kind\":\"control\",\"edition\":\"max\",\"action\":\"media-play\","
+                        + "\"target\":\"spotify\",\"confirm\":true}").contains("edition-mismatch"), "");
+        check("a line that names another protocol version is refused by name",
+                session.handle("{\"kind\":\"control\",\"v\":2,\"action\":\"media-play\",\"target\":\"spotify\","
+                        + "\"confirm\":true}").contains("version-mismatch"), "");
+        check("a line that names another fingerprint is refused by name",
+                session.handle("{\"kind\":\"control\",\"fingerprint\":\"" + "ab".repeat(32)
+                        + "\",\"action\":\"media-play\",\"target\":\"spotify\",\"confirm\":true}")
+                        .contains("fingerprint-mismatch"), "");
+        check("a line that names the edition and fingerprint that paired is decided on its action",
+                session.handle("{\"kind\":\"control\",\"v\":1,\"edition\":\"infinity\",\"fingerprint\":\""
+                        + pin + "\",\"action\":\"media-play\",\"target\":\"spotify\",\"confirm\":true}")
+                        .contains("allowed"), "");
+        check("the refusal of a mismatched call is written with what came in",
+                java.nio.file.Files.readString(auditDir.resolve("integration.log"))
+                        .contains("result=edition-mismatch got=max"), "");
+
         // The Desktop key ships inside the build, so a build is never without the key it expects; a file beside the jar
         // can only add to those pins, never take them away.
         java.nio.file.Path noPins = java.nio.file.Files.createTempDirectory("integration-nopins");
