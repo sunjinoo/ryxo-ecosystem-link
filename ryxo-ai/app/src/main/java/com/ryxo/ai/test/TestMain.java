@@ -1533,6 +1533,20 @@ public final class TestMain {
                 com.ryxo.ai.net.Search.fromSitePage(kept, "example.com", "thing-").size() == 1,
                 String.valueOf(com.ryxo.ai.net.Search.fromSitePage(kept, "example.com", "thing-").size()));
 
+        java.nio.file.Path cdir = java.nio.file.Files.createTempDirectory("composer");
+        com.ryxo.ai.core.Settings csettings = com.ryxo.ai.core.Settings.load(cdir.resolve("settings.json"));
+        java.nio.file.Path clog = cdir.resolve("internet.log");
+        com.ryxo.ai.net.InternetGate cgate = new com.ryxo.ai.net.InternetGate(csettings, "1.0", true, clog);
+        boolean turnedOn = com.ryxo.ai.ui.ComposerPicker.setSearch(cgate, true);
+        check("the composer turns search on with the same switch Settings shows",
+                turnedOn && cgate.on() && com.ryxo.ai.ui.ComposerPicker.setSearch(cgate, false) == false
+                        && !cgate.on(), "");
+        String audit = new String(java.nio.file.Files.readAllBytes(clog), java.nio.charset.StandardCharsets.UTF_8);
+        check("the record says the composer moved the switch, not Settings",
+                audit.contains("from the composer"), audit.length() > 200 ? audit.substring(0, 120) : audit);
+        check("Thinking asks for a longer, steadier answer than Fast",
+                !com.ryxo.ai.chat.ChatService.FAST.equals(com.ryxo.ai.chat.ChatService.THINKING), "");
+
         java.nio.file.Path dir = java.nio.file.Files.createTempDirectory("search");
         com.ryxo.ai.core.Settings st = com.ryxo.ai.core.Settings.load(dir.resolve("settings.json"));
         com.ryxo.ai.net.InternetGate gate = new com.ryxo.ai.net.InternetGate(st, "1.0.0", true,

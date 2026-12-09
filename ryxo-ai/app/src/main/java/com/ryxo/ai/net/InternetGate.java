@@ -75,8 +75,8 @@ public final class InternetGate {
         return true;
     }
 
-    /** One line per decision, in the same folder as the rest of the audit. */
-    void audit(String what) {
+    /** One line in the record of what the app did: every change to the switch and every search that left it. */
+    public void audit(String what) {
         if (auditFile == null) return;
         try {
             Files.createDirectories(auditFile.getParent());

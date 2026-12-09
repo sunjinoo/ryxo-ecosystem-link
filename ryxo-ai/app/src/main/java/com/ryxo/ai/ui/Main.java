@@ -83,6 +83,7 @@ public final class Main extends Application {
     private Scene scene;
     private Stage stage;
     private TextArea input;
+    private ComposerPicker picker;
     private Region sidebarNode;
     private SettingsPanel settingsPanel;
     private Region settingsNode;
@@ -502,7 +503,9 @@ public final class Main extends Application {
         speechRow.setPadding(new Insets(10, 10, 0, 10));
         speechRow.setAlignment(Pos.CENTER_LEFT);
 
-        HBox row = new HBox(8, input, mic, image, attach, send);
+        // One small icon by the input: Fast or Thinking for this message, and search on or off for it.
+        picker = new ComposerPicker(App.internet, line -> status.setText(line));
+        HBox row = new HBox(8, picker, input, mic, image, attach, send);
         row.setPadding(new Insets(10));
         row.setAlignment(Pos.CENTER_LEFT);
         HBox.setHgrow(input, Priority.ALWAYS);
@@ -991,7 +994,8 @@ public final class Main extends Application {
         status.setText(com.ryxo.ai.chat.Persona.t("thinking"));
         final boolean speakOn = App.settings.getBool("voice.speakReplies", false) && canSpeak();
         final int[] spoken = {0};
-        App.chat.send(c, text, new com.ryxo.ai.chat.ChatService.Stream() {
+        App.chat.send(c, text, picker == null ? com.ryxo.ai.chat.ChatService.FAST : picker.mode(),
+                new com.ryxo.ai.chat.ChatService.Stream() {
             @Override public void onToken(String piece) {
                 Platform.runLater(() -> {
                     pending.setText(pending.getText() + piece);

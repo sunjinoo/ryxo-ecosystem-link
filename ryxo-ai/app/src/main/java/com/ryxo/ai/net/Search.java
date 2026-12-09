@@ -145,7 +145,9 @@ public final class Search {
         List<Result> merged = new ArrayList<Result>();
         List<String> used = new ArrayList<String>();
         for (SiteDirectory.Site site : SiteDirectory.forQuery(group, query)) {
-            if (merged.size() >= 24) break;
+            // Enough rows to read: the shops further down the list are not asked once the list is full, which keeps a
+            // run from waiting on every shop in turn.
+            if (merged.size() >= 12) break;
             try {
                 List<Result> found;
                 if ("wikipedia".equals(site.id)) found = labelled(wikipedia(query), site.name);
@@ -365,10 +367,10 @@ public final class Search {
 
     private String get(String url, String userAgent) throws Exception {
         // Plain HTTP/1.1: some shops answer an HTTP/2 request with a page that carries no results at all.
-        HttpClient client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(15))
+        HttpClient client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5))
                 .version(HttpClient.Version.HTTP_1_1)
                 .followRedirects(HttpClient.Redirect.NORMAL).build();
-        HttpRequest request = HttpRequest.newBuilder(URI.create(url)).timeout(Duration.ofSeconds(25))
+        HttpRequest request = HttpRequest.newBuilder(URI.create(url)).timeout(Duration.ofSeconds(8))
                 .header("User-Agent", userAgent)
                 .header("Accept", "text/html,application/xhtml+xml")
                 .header("Accept-Language", "en-US,en;q=0.9")

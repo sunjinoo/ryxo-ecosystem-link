@@ -54,6 +54,22 @@ public final class ChatService {
         return store.create(active == null ? "" : active.id);
     }
 
+    /** The two modes he named. Fast answers directly; Thinking gives the answer more room and less drift. */
+    public static final String FAST = "fast";
+    public static final String THINKING = "thinking";
+
+    /** The mode of the message being sent. Set per message by the composer, never a setting. */
+    private String mode = FAST;
+
+    public String mode() { return mode; }
+
+    public void setMode(String m) { mode = THINKING.equals(m) ? THINKING : FAST; }
+
+    public void send(Conversation c, String text, String mode, Stream cb) {
+        setMode(mode);
+        send(c, text, cb);
+    }
+
     public void send(Conversation c, String text, Stream cb) {
         if (text == null || text.trim().isEmpty()) return;
         Message user = Message.user(text.trim());
@@ -89,11 +105,17 @@ public final class ChatService {
         int budget = Math.max(512, settings.getInt("models.contextTokens", 4096) - settings.getInt("models.maxTokens", 512));
         ContextBuilder.Context ctx = ContextBuilder.build(c, lastUserText(c), budget, memory,
                 knowledgeSnippets == null ? new ArrayList<String>() : knowledgeSnippets.get(), null);
+        // Thinking asks for a longer, steadier answer than Fast does. Nothing else about the request changes.
+        final boolean thinking = THINKING.equals(mode);
+        final int maxTokens = thinking
+                ? Math.max(1024, settings.getInt("models.maxTokens", 512) * 2)
+                : settings.getInt("models.maxTokens", 512);
+        final double temperature = thinking ? 0.3 : settings.getDouble("models.temperature", 0.7);
         StringBuilder out = new StringBuilder();
         busy = true;
         Thread worker = new Thread(() -> {
             try {
-                engines.generate(ctx.messages, new TokenListener() {
+                engines.generate(ctx.messages, temperature, maxTokens, new TokenListener() {
                     @Override public void onToken(String piece) {
                         out.append(piece);
                         cb.onToken(piece);

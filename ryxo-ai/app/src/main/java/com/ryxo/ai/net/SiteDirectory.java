@@ -50,9 +50,21 @@ public final class SiteDirectory {
         public final Set<String> tags;
         /** True when the words go into the path one by one rather than as one encoded query. */
         public final boolean wordsInPath;
+        /**
+         * True for a shop that was refused from the machine the app was built on but that is expected to answer from
+         * a home connection. It is an attempt, not a confirmed entry: if it answers it joins the list, and if it
+         * refuses it contributes nothing.
+         */
+        public final boolean attempt;
 
         Site(String id, String name, String host, String group, String region, String template, String alt,
                 String keep, boolean wordsInPath, String... tags) {
+            this(id, name, host, group, region, template, alt, keep, wordsInPath, false, tags);
+        }
+
+        Site(String id, String name, String host, String group, String region, String template, String alt,
+                String keep, boolean wordsInPath, boolean attempt, String... tags) {
+            this.attempt = attempt;
             this.id = id;
             this.name = name;
             this.host = host;
@@ -98,6 +110,26 @@ public final class SiteDirectory {
                     "https://www.elarabygroup.com/catalogsearch/result/?q={q}", "product-item", false, ELECTRONICS),
             new Site("spinneys", "Spinneys Egypt", "spinneys-egypt.com", SHOPS, "EG",
                     "https://www.spinneys-egypt.com/en/search?q={q}", "", "product", false, FOOD),
+            // Egyptian shops that refused the machine this was built on, which says little about a home connection:
+            // each is an attempt, and one that answers joins the list like any other.
+            new Site("noon-eg", "Noon Egypt", "noon.com", SHOPS, "EG",
+                    "https://www.noon.com/egypt-en/search/?q={q}", "", "/p/", false, true, GENERAL),
+            new Site("jumia-eg", "Jumia Egypt", "jumia.com.eg", SHOPS, "EG",
+                    "https://www.jumia.com.eg/catalog/?q={q}", "", "/catalog/product", false, true, GENERAL),
+            new Site("btech", "B.Tech", "btech.com", SHOPS, "EG",
+                    "https://btech.com/catalogsearch/result/?q={q}", "", "product-item", false, true, ELECTRONICS),
+            new Site("2b", "2B", "2b.com.eg", SHOPS, "EG",
+                    "https://2b.com.eg/catalogsearch/result/?q={q}", "", "product-item", false, true, ELECTRONICS),
+            new Site("raneen", "Raneen", "raneen.com", SHOPS, "EG",
+                    "https://www.raneen.com/catalogsearch/result/?q={q}", "", "product-item", false, true, GENERAL),
+            new Site("carrefour-eg", "Carrefour Egypt", "carrefour.com.eg", SHOPS, "EG",
+                    "https://www.carrefour.com.eg/search?q={q}", "", "/product", false, true, FOOD),
+            new Site("gourmet", "Gourmet Egypt", "gourmet.com.eg", SHOPS, "EG",
+                    "https://www.gourmet.com.eg/search?q={q}", "", "/product", false, true, FOOD),
+            new Site("seoudi", "Seoudi", "seoudi.com", SHOPS, "EG",
+                    "https://seoudi.com/catalogsearch/result/?q={q}", "", "product-item", false, true, FOOD),
+            new Site("egprices", "eGPrices", "egprices.com", SHOPS, "EG",
+                    "https://www.egprices.com/en/search/?q={q}", "", "/product/", false, true, ELECTRONICS),
             // Arabic news.
             new Site("bbc-arabic", "BBC Arabic", "bbc.com", NEWS, "AR", "https://www.bbc.com/arabic/search?q={q}", "",
                     "/arabic/", false, GENERAL),

@@ -551,3 +551,8 @@ notes.export	تصدير
 notes.exportTitle	حفظ الملاحظة
 notes.close	إغلاق
 notes.delete	حذف
+composer.fast	سريع
+composer.thinking	تفكير
+composer.search	ابحث في الويب لهذه الرسالة
+composer.searchOn	البحث مفتوح
+composer.searchNote	البحث يسأل المواقع المسؤولة عن هذا النوع من السؤال. لا شيء يُرسل قبل أن تضغط إرسال، والمفتاح في الإعدادات أصبح مفتوحًا أيضًا.

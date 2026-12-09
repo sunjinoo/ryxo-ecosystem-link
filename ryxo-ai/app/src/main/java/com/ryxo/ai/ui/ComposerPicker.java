@@ -1,0 +1,123 @@
+package com.ryxo.ai.ui;
+
+import com.ryxo.ai.core.I18n;
+import com.ryxo.ai.net.InternetGate;
+import javafx.geometry.Pos;
+import javafx.scene.control.Button;
+import javafx.scene.control.CheckMenuItem;
+import javafx.scene.control.ContextMenu;
+import javafx.scene.control.Label;
+import javafx.scene.control.MenuItem;
+import javafx.scene.control.RadioMenuItem;
+import javafx.scene.control.SeparatorMenuItem;
+import javafx.scene.control.ToggleGroup;
+import javafx.scene.layout.HBox;
+
+import java.util.function.Consumer;
+
+/**
+ * The one control at the composer: Fast or Thinking for this message, and whether this message may search.
+ *
+ * <p>Neither choice is a setting. Fast and Thinking belong to the message being written and are read again for the
+ * next one; the choice is written beside the icon before anything is sent, so nobody has to remember what is armed.
+ * Search is the same switch as the one in Settings, not a second one: turning it on here turns that one on and says
+ * in plain words what will leave the machine, once, and turning it off here turns that one off. The two can never
+ * disagree, and the audit line says which control moved it.
+ */
+public final class ComposerPicker extends HBox {
+
+    /** Said once per run, not on every message: what search will actually do. */
+    private static boolean searchExplained = false;
+
+    private final InternetGate gate;
+    private final Consumer<String> say;
+    private final Label caption = new Label();
+    private final Button icon = new Button();
+    private String mode = "fast";
+
+    public ComposerPicker(InternetGate gate, Consumer<String> say) {
+        super(6);
+        this.gate = gate;
+        this.say = say;
+        setAlignment(Pos.CENTER_LEFT);
+        // The icon takes the theme's own colour from the primary style class, so it changes with the skin.
+        icon.getStyleClass().add("primary");
+        icon.setFocusTraversable(false);
+        icon.setMinWidth(28);
+        icon.setMaxWidth(28);
+        icon.setMinHeight(28);
+        icon.setMaxHeight(28);
+        // A drawn spark, not a font character: the themes' fonts do not all carry the same glyphs.
+        javafx.scene.shape.SVGPath spark = new javafx.scene.shape.SVGPath();
+        spark.setContent("M12 2 L14.4 9.6 L22 12 L14.4 14.4 L12 22 L9.6 14.4 L2 12 L9.6 9.6 Z");
+        spark.setFill(javafx.scene.paint.Color.WHITE);
+        spark.setScaleX(0.5);
+        spark.setScaleY(0.5);
+        icon.setGraphic(spark);
+        caption.getStyleClass().add("dim");
+        caption.setMinWidth(javafx.scene.layout.Region.USE_PREF_SIZE);
+        ContextMenu menu = new ContextMenu();
+        ToggleGroup modes = new ToggleGroup();
+        RadioMenuItem fast = new RadioMenuItem(I18n.t("composer.fast"));
+        RadioMenuItem thinking = new RadioMenuItem(I18n.t("composer.thinking"));
+        fast.setToggleGroup(modes);
+        thinking.setToggleGroup(modes);
+        fast.setSelected(true);
+        fast.setOnAction(e -> { mode = "fast"; paint(); });
+        thinking.setOnAction(e -> { mode = "thinking"; paint(); });
+        CheckMenuItem search = new CheckMenuItem(I18n.t("composer.search"));
+        search.setOnAction(e -> {
+            boolean on = setSearch(gate, search.isSelected());
+            search.setSelected(on);
+            if (on && !searchExplained) {
+                searchExplained = true;
+                say.accept(I18n.t("composer.searchNote"));
+            }
+            paint();
+        });
+        menu.getItems().addAll(fast, thinking, new SeparatorMenuItem(), search);
+        icon.setOnAction(e -> {
+            // The menu shows what is true now, so the composer and Settings can never say different things.
+            search.setSelected(gate != null && gate.on());
+            menu.show(icon, javafx.geometry.Side.TOP, 0, 0);
+        });
+        MenuItem unused = null; // keeps the import list honest for older JavaFX builds
+        getChildren().addAll(icon, caption);
+        paint();
+    }
+
+    /** Chooses a mode as the menu does, for a capture or a test to show the state before a message is sent. */
+    public void choose(String m) { mode = "thinking".equals(m) ? "thinking" : "fast"; paint(); }
+
+    /** Turns search on or off as the menu does, through the one switch both controls share. */
+    public void chooseSearch(boolean on) {
+        boolean now = setSearch(gate, on);
+        if (now && !searchExplained) {
+            searchExplained = true;
+            say.accept(I18n.t("composer.searchNote"));
+        }
+        paint();
+    }
+
+    /** The mode for the message being written. */
+    public String mode() { return mode; }
+
+    /** Whether this message may reach the network: the same answer as the Settings switch. */
+    public boolean searchOn() { return gate != null && gate.on(); }
+
+    /**
+     * The single place search is turned on or off, whichever control asked. Returns what the switch now is, so the
+     * control that asked can show the truth rather than what it hoped.
+     */
+    public static boolean setSearch(InternetGate gate, boolean on) {
+        if (gate == null) return false;
+        gate.set(on);
+        gate.audit("search switched " + (on ? "on" : "off") + " from the composer");
+        return gate.on();
+    }
+
+    private void paint() {
+        caption.setText(I18n.t("thinking".equals(mode) ? "composer.thinking" : "composer.fast")
+                + (searchOn() ? " · " + I18n.t("composer.searchOn") : ""));
+    }
+}
