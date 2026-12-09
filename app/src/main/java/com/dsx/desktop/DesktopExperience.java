@@ -249,6 +249,117 @@ public final class DesktopExperience extends StackPane {
         startWorker();
     }
 
+    // ------------------------------------------------------------------ widget mouse
+
+    /** Where this widget's own state lives: per theme, so the same widget can sit elsewhere in another theme. */
+    private String widgetKey(DesktopThemeSpec.Widget w) {
+        return "desktop.widget." + (spec == null ? 0 : spec.number) + "." + w.name();
+    }
+
+    /**
+     * A widget on the real desktop answers the mouse. Right-click opens the widget's own menu - hide it, let clicks
+     * pass through it, keep it above ordinary windows, put it back where it started - and dragging moves it where the
+     * user drops it. Both are saved per theme, so a widget comes back where it was left instead of jumping home.
+     */
+    private void wireWidget(Node node, DesktopThemeSpec.Widget w) {
+        if (!(node instanceof javafx.scene.layout.Region region)) return;
+        final String key = widgetKey(w);
+        String saved = ctx.settings.getString(key + ".offset", "");
+        if (!saved.isBlank()) {
+            String[] xy = saved.split(",");
+            if (xy.length == 2) {
+                try {
+                    region.setTranslateX(Double.parseDouble(xy[0].trim()));
+                    region.setTranslateY(Double.parseDouble(xy[1].trim()));
+                } catch (RuntimeException ignored) {
+                    // an unreadable offset leaves the widget in its layout position rather than off the screen
+                }
+            }
+        }
+        region.setPickOnBounds(true);
+        final double[] drag = {0, 0, 0, 0};
+        final boolean[] moved = {false};
+        region.setOnMousePressed(e -> {
+            drag[0] = e.getSceneX();
+            drag[1] = e.getSceneY();
+            drag[2] = region.getTranslateX();
+            drag[3] = region.getTranslateY();
+            moved[0] = false;
+            if (Boolean.getBoolean("dsx.debug.mouse")) {
+                com.dsx.core.Log.info("widget press " + w + " button=" + e.getButton() + " surface=" + surface
+                        + " scene=" + Math.round(e.getSceneX()) + "," + Math.round(e.getSceneY()));
+            }
+            if (e.getButton() == javafx.scene.input.MouseButton.SECONDARY) widgetMenu(region, w, key);
+        });
+        region.setOnMouseDragged(e -> {
+            if (e.getButton() != javafx.scene.input.MouseButton.PRIMARY) return;
+            double dx = e.getSceneX() - drag[0];
+            double dy = e.getSceneY() - drag[1];
+            if (Math.abs(dx) + Math.abs(dy) > 3) moved[0] = true;
+            if (!moved[0]) return;
+            region.setTranslateX(drag[2] + dx);
+            region.setTranslateY(drag[3] + dy);
+            e.consume();
+        });
+        region.setOnMouseReleased(e -> {
+            if (!moved[0]) return;
+            ctx.settings.set(key + ".offset",
+                    Math.round(region.getTranslateX()) + "," + Math.round(region.getTranslateY()));
+            ctx.settings.save();
+        });
+    }
+
+    /** The menu a widget shows when it is right-clicked on the desktop. */
+    private void widgetMenu(Node node, DesktopThemeSpec.Widget w, String key) {
+        javafx.scene.control.ContextMenu menu = new javafx.scene.control.ContextMenu();
+        menu.getStyleClass().add("widget-menu");
+        javafx.scene.control.MenuItem hide = new javafx.scene.control.MenuItem("Hide this widget");
+        hide.setOnAction(a -> {
+            ctx.settings.set(key + ".hidden", "true");
+            ctx.settings.save();
+            if (node.getParent() instanceof javafx.scene.layout.Pane parent) parent.getChildren().remove(node);
+            com.dsx.core.Log.info("desktop widget " + w + " hidden on theme " + (spec == null ? 0 : spec.number)
+                    + "; it stays in the Widget Studio");
+        });
+        javafx.scene.control.MenuItem through = new javafx.scene.control.MenuItem("Let clicks pass through");
+        boolean canPass = ClickThrough.supported();
+        through.setDisable(!canPass);
+        if (!canPass) through.setText("Let clicks pass through (this machine cannot)");
+        through.setOnAction(a -> {
+            boolean on = !"true".equals(ctx.settings.getString("desktop.widgets.clickThrough", "false"));
+            boolean done = ClickThrough.apply("RYXO Desktop Widgets", on);
+            if (done) {
+                ctx.settings.set("desktop.widgets.clickThrough", on ? "true" : "false");
+                ctx.settings.save();
+            }
+            com.dsx.core.Log.info("desktop widgets click-through " + (on ? "on" : "off") + ": "
+                    + (done ? "applied to the widget surface" : "not applied, " + ClickThrough.why()));
+        });
+        javafx.scene.control.MenuItem above = new javafx.scene.control.MenuItem("Keep widgets above ordinary windows");
+        above.setOnAction(a -> {
+            boolean on = !"true".equals(ctx.settings.getString("desktop.widgets.aboveWindows", "false"));
+            ctx.settings.set("desktop.widgets.aboveWindows", on ? "true" : "false");
+            ctx.settings.save();
+            com.dsx.ui.DsxApp.refreshDesktopLayer();
+            com.dsx.core.Log.info("desktop widgets above ordinary windows: " + (on ? "on" : "off")
+                    + ", applied to the widget surface");
+        });
+        javafx.scene.control.MenuItem home = new javafx.scene.control.MenuItem("Put this widget back where it started");
+        home.setOnAction(a -> {
+            if (node instanceof javafx.scene.layout.Region r) {
+                r.setTranslateX(0);
+                r.setTranslateY(0);
+            }
+            ctx.settings.set(key + ".offset", "");
+            ctx.settings.save();
+        });
+        menu.getItems().addAll(hide, through, above, home);
+        if (Boolean.getBoolean("dsx.debug.mouse")) {
+            com.dsx.core.Log.info("widget menu opened for " + w + " with " + menu.getItems().size() + " items");
+        }
+        menu.show(node, javafx.geometry.Side.BOTTOM, 0, 0);
+    }
+
     // ------------------------------------------------------------------ layout
 
     private Node buildLayout() {
@@ -475,6 +586,7 @@ public final class DesktopExperience extends StackPane {
      */
     private Node tile(DesktopThemeSpec.Widget w) {
         Node made = tileRaw(w);
+        wireWidget(made, w);
         if (w == DesktopThemeSpec.Widget.MEDIA) mediaTile = made;
         if (made instanceof javafx.scene.layout.Region r) {
             r.setMinWidth(0);
@@ -485,6 +597,13 @@ public final class DesktopExperience extends StackPane {
     }
 
     private Node tileRaw(DesktopThemeSpec.Widget w) {
+        if ("true".equals(ctx.settings.getString(widgetKey(w) + ".hidden", "false"))) {
+            // A widget the user hid on the desktop stays hidden on the next launch, and the others take the space.
+            javafx.scene.layout.Pane none = new javafx.scene.layout.Pane();
+            none.setVisible(false);
+            none.setManaged(false);
+            return none;
+        }
         if (!hasReading(w)) {
             // A widget for a reading this machine does not have is not drawn at all: no empty frame, no caption
             // explaining the absence. The theme's other widgets take the space.
