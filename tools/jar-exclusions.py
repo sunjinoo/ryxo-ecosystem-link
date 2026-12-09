@@ -24,21 +24,42 @@ def harnesses():
     for path in glob.glob(os.path.join(SRC, "**", "*.java"), recursive=True):
         with open(path, encoding="utf-8") as f:
             everything[path] = f.read()
-    out = []
+    in_package = {}
     for path in sorted(glob.glob(os.path.join(TOOLS, "*.java"))):
-        name = os.path.basename(path)[:-5]
+        in_package[os.path.basename(path)[:-5]] = path
+
+    # Kept: anything named by code outside com/dsx/tools, and anything a kept class names - transitively, because
+    # EditionTest lives in this package and calls ExportCatalogue at run time. A harness that another kept class needs
+    # is not a harness, it is a dependency.
+    keep = set()
+    changed = True
+    while changed:
+        changed = False
+        for name, path in in_package.items():
+            if name in keep:
+                continue
+            if not re.search(r"public static void main\s*\(", everything[path]):
+                continue
+            needed = False
+            for other, text in everything.items():
+                other_name = os.path.basename(other)[:-5]
+                if other.startswith(TOOLS + os.sep) and other_name not in keep:
+                    continue
+                if re.search(r"\b" + re.escape(name) + r"\b", text):
+                    needed = True
+                    break
+            if needed:
+                keep.add(name)
+                changed = True
+    # Everything in the package without a main() is product code or a helper and stays as well.
+    out = []
+    for name, path in in_package.items():
+        if name in keep:
+            continue
         if not re.search(r"public static void main\s*\(", everything[path]):
             continue
-        named_outside = False
-        for other, text in everything.items():
-            if other.startswith(TOOLS + os.sep):
-                continue
-            if re.search(r"\b" + re.escape(name) + r"\b", text):
-                named_outside = True
-                break
-        if not named_outside:
-            out.append(name)
-    return out
+        out.append(name)
+    return sorted(out)
 
 
 def main():

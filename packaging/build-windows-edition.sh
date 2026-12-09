@@ -173,7 +173,15 @@ echo "$NAME.zip  $size bytes  sha256 $sha  commit $COMMIT  $(date -u +%Y-%m-%dT%
 VERSION_BASE="${PKG_VERSION%%-*}"
 grep -E "^[0-9a-f]{64}  ryxo-$VERSION_BASE-[^ ]+$" "$DIST/SHA256SUMS.txt" 2>/dev/null > "$DIST/SHA256SUMS.tmp" || true
 grep -v "  $NAME.zip$" "$DIST/SHA256SUMS.tmp" > "$DIST/SHA256SUMS.keep" || true
-{ cat "$DIST/SHA256SUMS.keep"; echo "$sha  $NAME.zip"; } > "$DIST/SHA256SUMS.txt"
+# Drop any line whose file is not in dist: a cleaned dist must not leave a checksum behind for a name nobody can
+# download, and a stale line used to stop the cut here after the package had already been built.
+while read -r sum name; do
+  [ -n "$name" ] || continue
+  [ -f "$DIST/$name" ] || continue
+  echo "$sum  $name"
+done < "$DIST/SHA256SUMS.keep" > "$DIST/SHA256SUMS.live"
+{ cat "$DIST/SHA256SUMS.live"; echo "$sha  $NAME.zip"; } > "$DIST/SHA256SUMS.txt"
+rm -f "$DIST/SHA256SUMS.live"
 rm -f "$DIST/SHA256SUMS.tmp" "$DIST/SHA256SUMS.keep"
 # Every line must name a file that is really in dist: a checksum for a name nobody can download is worse than none.
 while read -r sum name; do
