@@ -21,11 +21,19 @@ public final class Paragraph {
     /** The colour of dimmed text, set by {@link Theme} from the skin in use. */
     private static String dim = "#9a9aa8";
 
+    /** The colour of ordinary paragraph text, set by {@link Theme} from the skin in use. */
+    private static String text = "#e6e6f0";
+
     private Paragraph() { }
 
     /** Called by {@link Theme} when the skin changes. */
     static void setDim(String colour) {
         if (colour != null && !colour.isEmpty()) dim = colour;
+    }
+
+    /** Called by {@link Theme} when the skin changes. */
+    static void setText(String colour) {
+        if (colour != null && !colour.isEmpty()) text = colour;
     }
 
     public static Region of(String text, String styleClass) {
@@ -49,7 +57,9 @@ public final class Paragraph {
 
     private static TextFlow flow(String text, String styleClass, double width, boolean rtl) {
         Text node = new Text(text);
-        if ("dim".equals(styleClass)) node.setStyle("-fx-fill:" + dim + ";");
+        // A paragraph's colour comes from the skin, never from the toolkit default: an unstyled Text node is black,
+        // which is invisible on a dark page.
+        node.setStyle("-fx-fill:" + ("dim".equals(styleClass) ? dim : text) + ";");
         TextFlow f = new TextFlow(node);
         f.setTextAlignment(rtl ? TextAlignment.RIGHT : TextAlignment.LEFT);
         f.setLineSpacing(2);

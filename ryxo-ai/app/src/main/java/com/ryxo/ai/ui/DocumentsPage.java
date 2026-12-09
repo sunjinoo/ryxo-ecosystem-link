@@ -184,7 +184,7 @@ public final class DocumentsPage implements Page {
         Label title = new Label(I18n.t("docs.title"));
         title.getStyleClass().add("label");
         title.setStyle("-fx-font-size:20px;-fx-font-weight:bold;");
-        Region sub = Paragraph.of(I18n.t("docs.sub"), "label");
+        Region sub = Paragraph.of(I18n.t("docs.sub"), "dim");
         Button add = new Button(I18n.t("docs.add"));
         add.setOnAction(e -> choose());
         Button remove = new Button(I18n.t("docs.removeSelected"));
