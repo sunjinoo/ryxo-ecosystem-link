@@ -397,6 +397,9 @@ call :register
 echo   [8/8] writing the uninstaller beside the settings, so this install can be removed later
 call :log "[8/8] writing the uninstaller beside the settings"
 del /q "%APPDATA%\%APPNAME%\ryxo-uninstall-*.cmd" 2>nul
+rem The fixed name is swept as well: the glob above needs a dash after "uninstall" and so never matched it, which is how
+rem a copy that survived an uninstall stayed in the settings folder until the next install wrote over it.
+del /q "%APPDATA%\%APPNAME%\ryxo-uninstall.cmd" 2>nul
 call :make_uninstaller "%APPDATA%\%APPNAME%\ryxo-uninstall.cmd"
 if not exist "%APPDATA%\%APPNAME%\ryxo-uninstall.cmd" goto :fail_uninstaller
 call :log "      done, %APPNAME% %EDITION% %VERSION% in [%INSTALL_DIR%]"
@@ -721,8 +724,13 @@ rem start /wait, not call, and the exit on the same line. A call comes back into
 rem line from a folder that no longer exists. A line is read before it runs, so with the whole handoff on one line
 rem nothing here is read again, and the exit code this process returns is the copy's own.
 rem Leave the folder before anything else: cmd starts in the folder this file was run from, and the folder being removed
-rem cannot be removed while any process has it as its current directory.
+rem cannot be removed while any process has it as its current directory. Both lines around the cd are here so that a
+rem "The system cannot find the path specified." in a run is attributed to a command instead of guessed at.
+echo   %C_DIM%      leaving     : [%CD%]%C_OFF%
+call :log "      leaving [%CD%] for [%TEMP%]"
 cd /d "%TEMP%"
+echo   %C_DIM%      working in  : [%CD%]%C_OFF%
+call :log "      working in [%CD%]"
 set "UNINST_COPY=%APPDATA%\%APPNAME%\ryxo-uninstall.cmd"
 rem The number of times this file has handed off to its own copy. It starts at 0 here so that the count below is a
 rem number rather than an empty string, and it is carried into the copy through the environment.
@@ -756,14 +764,18 @@ rem removal did what it was asked to do and this returns 0 whatever the copy sai
 rem survives when something is still there, which is the one case worth reporting to Add or remove programs. The folder
 rem is asked for as "path\.", not as a path ending in a backslash.
 if defined QUIET goto :uninstall_handoff_quiet
-start /b /wait "" "%UNINST_COPY%" /uninstall /from-copy & set "UNINST_RC=!ERRORLEVEL!" & if not exist "%INSTALL_DIR%\." set "UNINST_RC=0" & exit /b !UNINST_RC!
+start /b /wait "" "%UNINST_COPY%" /uninstall /from-copy & set "UNINST_RC=!ERRORLEVEL!" & if not exist "%INSTALL_DIR%\." set "UNINST_RC=0" & echo   %C_DIM%      the removal exited [!UNINST_RC!]%C_OFF% & exit /b !UNINST_RC!
 :uninstall_handoff_quiet
-start /b /wait "" "%UNINST_COPY%" /uninstall /quiet /from-copy & set "UNINST_RC=!ERRORLEVEL!" & if not exist "%INSTALL_DIR%\." set "UNINST_RC=0" & exit /b !UNINST_RC!
+start /b /wait "" "%UNINST_COPY%" /uninstall /quiet /from-copy & set "UNINST_RC=!ERRORLEVEL!" & if not exist "%INSTALL_DIR%\." set "UNINST_RC=0" & echo   %C_DIM%      the removal exited [!UNINST_RC!]%C_OFF% & exit /b !UNINST_RC!
 
 :uninstall_from_copy
 set "SELF_COPY=1"
 rem The copy is started from wherever the original was, so it leaves the folder as well before anything is removed.
+echo   %C_DIM%      leaving     : [%CD%]%C_OFF%
+call :log "      the copy leaves [%CD%] for [%TEMP%]"
 cd /d "%TEMP%"
+echo   %C_DIM%      working in  : [%CD%]%C_OFF%
+call :log "      the copy works in [%CD%]"
 
 :uninstall_check
 call :log_start
@@ -815,7 +827,11 @@ echo   [2/4] stopping a running copy, and handing the wallpaper back
 call :log "[2/4] stopping a running copy"
 call :stop_running
 if not exist "%APPDATA%\%APPNAME%\wallpaper-backup.txt" goto :uninstall_3
+echo   %C_DIM%      wallpaper   : handing it back%C_OFF%
+call :log "      handing the wallpaper back"
 "%INSTALL_DIR%\runtime\bin\javaw.exe" -Dfile.encoding=UTF-8 -cp "%INSTALL_DIR%\lib\*" com.dsx.ui.Main --restore-wallpaper
+echo   %C_DIM%      wallpaper   : the app returned, exit [%ERRORLEVEL%]%C_OFF%
+call :log "      the wallpaper handback returned [%ERRORLEVEL%]"
 :uninstall_3
 echo   [3/4] removing the entries and the shortcuts
 call :log "[3/4] removing the registry entries and the shortcuts"
@@ -866,7 +882,27 @@ echo   %C_OK%Removed.%C_OFF% %C_DIM%Your settings in %APPDATA%\%APPNAME% were ke
 echo   %C_DIM%Delete that folder too if you want a completely clean machine.%C_OFF%
 call :log "removed [%INSTALL_DIR%]; settings in [%APPDATA%\%APPNAME%] were kept"
 call :say_log
-if not defined INTERACTIVE goto :end_ok
+rem rd can return before the directory is really gone, and a single look right after it loses that race. The end state
+rem is read from the disk over the next five seconds, and the exit code is set from that reading, not from the moment
+rem rd returned. The line it prints is the decision, so a run shows the correction happening.
+set "GONE_WAIT=0"
+:uninstall_done_poll
+if not exist "%INSTALL_DIR%\." goto :uninstall_done_gone
+set /a GONE_WAIT+=1
+if %GONE_WAIT% GEQ 5 goto :uninstall_done_left
+ping -n 2 127.0.0.1 >nul
+goto :uninstall_done_poll
+:uninstall_done_gone
+echo   %C_DIM%      install folder gone: exit code 0%C_OFF%
+call :log "      the install folder is gone: exit code 0"
+set "BYE_RC=0"
+goto :uninstall_done_exit
+:uninstall_done_left
+echo   %C_WARN%      the install folder is still there: exit code 8%C_OFF%
+call :log "      the install folder is still there five seconds later: exit code 8"
+set "BYE_RC=8"
+:uninstall_done_exit
+if not defined INTERACTIVE goto :bye
 echo.
 pause
 call :banner
@@ -879,11 +915,16 @@ set "BYE_RC=0"
 goto :bye
 
 rem Every end of this file goes through here, so the working copy deletes itself on the way out whatever happened: a
-rem failed uninstall must not leave litter behind either. The copy is this file, and a batch file cannot delete itself
-rem while cmd is reading it, so (goto) closes the batch context first and the del then runs. The exit code is the one
-rem set above, read before the context closes.
+rem failed uninstall must not leave litter behind either. It is not deleted by this process. A batch file cannot delete
+rem the file cmd is reading, and the (goto) 2>nul trick that was meant to release it has now failed twice on Windows,
+rem leaving the copy behind and turning a clean removal into exit code 1. Instead a detached cmd waits two seconds,
+rem until this process is gone, and deletes the copy from outside it: no handle to release and no race. The exit code is
+rem the one set above.
 :bye
 if defined SELF_COPY goto :bye_delete
 endlocal & exit /b %BYE_RC%
 :bye_delete
-(goto) 2>nul & del /q "%~f0" >nul 2>&1 & exit /b %BYE_RC%
+echo   %C_DIM%      the working copy removes itself in a moment%C_OFF%
+call :log "      the working copy removes itself from a detached command"
+start "" /b cmd /c "ping -n 3 127.0.0.1 >nul & del /q "%UNINST_COPY%" >nul 2>&1"
+endlocal & exit /b %BYE_RC%
