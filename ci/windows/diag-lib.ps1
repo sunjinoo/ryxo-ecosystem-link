@@ -53,6 +53,8 @@ public static class DW {
       return true; }, parent);
     return res.ToArray();
   }
+  [DllImport("user32.dll")] static extern bool PostMessage(IntPtr h, uint m, IntPtr w, IntPtr l);
+  public static void Close(IntPtr h) { PostMessage(h, 0x0010, IntPtr.Zero, IntPtr.Zero); }
   public static IntPtr[] DialogHandles() {
     var res = new List<IntPtr>();
     EnumWindows((h, l) => {
@@ -92,6 +94,20 @@ function Get-WindowReport {
   $procs = @(Get-Process -ErrorAction SilentlyContinue | Where-Object { $_.ProcessName -match '^(java|javaw|wscript|cscript|cmd|powershell|pwsh|Ryxo)$' } | ForEach-Object { "$($_.ProcessName)#$($_.Id)" })
   $out.Add('processes of interest: ' + ($procs -join ', '))
   return $out.ToArray()
+}
+
+# Dismisses any dialog that is still up (the same as pressing its close box: it declines, it never approves), so the
+# next stage is not taken on a desktop with a modal prompt sitting in front of it.
+function Close-Dialogs([string]$why) {
+  $closed = 0
+  foreach ($h in [DW]::DialogHandles()) {
+    $text = ([DW]::Children($h) | Where-Object { $_ -match 'Static :: ' }) -join ' | '
+    Say "dismissing a dialog before $why [$text]"
+    [DW]::Close($h)
+    $closed++
+  }
+  Start-Sleep -Seconds 2
+  return $closed
 }
 
 # The app's window, whatever its state. A #32770 box is never the app window.

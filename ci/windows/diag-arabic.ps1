@@ -128,6 +128,7 @@ Beat 'C: the message box text is in the lines above (Static :: ... and Button ::
 
 Get-Process -Name javaw, java, wscript -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
 Start-Sleep -Seconds 2
+$R.dialogs_dismissed = Close-Dialogs 'the runtime checks'
 
 # ---------- D. the runtime on its own ----------
 Beat 'D: java.exe -version from the Arabic folder'
@@ -166,7 +167,8 @@ echo %ERRORLEVEL% > "$exitFile"
   Get-Process -Name javaw, java -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
   Start-Sleep -Seconds 1
   if (Test-Path $outFile) {
-    $R.bat_output = @(Get-Content $outFile -ErrorAction SilentlyContinue)
+    $oem = [System.Text.Encoding]::GetEncoding([System.Globalization.CultureInfo]::CurrentCulture.TextInfo.OEMCodePage)
+    $R.bat_output = @(($oem.GetString([System.IO.File]::ReadAllBytes($outFile))) -split "`r?`n")
     Copy-Item $outFile (Join-Path $OutDir 'bat-output.txt') -Force
     Beat "  bat output ($($R.bat_output.Count) lines):"
     $R.bat_output | Select-Object -First 40 | ForEach-Object { Beat ('    ' + $_) }
@@ -181,7 +183,9 @@ if ($R.java_present) {
   Clear-Logs
   $cp = $null
   $args2 = @('-Dfile.encoding=UTF-8', '-cp', (Join-Path $Root 'lib\*'), 'com.dsx.ui.Main')
-  $jp = Start-Process -FilePath $java -ArgumentList $args2 -WorkingDirectory $Root -PassThru -WindowStyle Hidden
+  $jOut = Join-Path $OutDir 'direct-stdout.txt'
+  $jErr = Join-Path $OutDir 'direct-stderr.txt'
+  $jp = Start-Process -FilePath $java -ArgumentList $args2 -WorkingDirectory $Root -PassThru -WindowStyle Hidden -RedirectStandardOutput $jOut -RedirectStandardError $jErr
   $t0 = Get-Date
   $saw = $null
   for ($i = 1; $i -le [int][math]::Floor($DirectSeconds / 10); $i++) {
@@ -194,6 +198,15 @@ if ($R.java_present) {
   $R.direct_window = $saw
   $R.direct_exit = if ($jp.HasExited) { $jp.ExitCode } else { 'still running' }
   Beat "  direct: window [$saw]; exit $($R.direct_exit)"
+  foreach ($f in @($jOut, $jErr)) {
+    if (Test-Path $f) {
+      $txt = @(Get-Content $f -ErrorAction SilentlyContinue)
+      Beat "  $(Split-Path $f -Leaf) ($($txt.Count) lines):"
+      $txt | Select-Object -First 20 | ForEach-Object { Beat ('    ' + $_) }
+    }
+  }
+  $R.direct_stdout = if (Test-Path $jOut) { @(Get-Content $jOut -ErrorAction SilentlyContinue) } else { @() }
+  $R.direct_stderr = if (Test-Path $jErr) { @(Get-Content $jErr -ErrorAction SilentlyContinue) } else { @() }
   $R.direct_launcher_logs = Save-Logs 'direct' $Root
   if (-not $jp.HasExited) { Stop-Process -Id $jp.Id -Force -ErrorAction SilentlyContinue }
   Get-Process -Name javaw, java -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue

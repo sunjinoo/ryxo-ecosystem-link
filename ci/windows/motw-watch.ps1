@@ -95,6 +95,8 @@ $app | Select-Object -Last 20 | ForEach-Object { Beat ('  ' + $_) }
 Stop-Process -Id $launcher.Id -Force -ErrorAction SilentlyContinue
 Get-Process -Name javaw, java, wscript -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
 Start-Sleep -Seconds 3
+$dismissed = Close-Dialogs 'the control start'
+Beat "dialogs dismissed before the control: $dismissed"
 
 Beat 'removing the mark from the whole tree (Unblock-File)'
 Get-ChildItem $Root -Recurse -File -ErrorAction SilentlyContinue | Unblock-File -ErrorAction SilentlyContinue
