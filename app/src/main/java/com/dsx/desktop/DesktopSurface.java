@@ -235,7 +235,7 @@ public final class DesktopSurface extends StackPane {
                 Log.warn("the wallpaper chosen for this screen could not be read: " + e.getMessage());
             }
         }
-        Path themed = themeBackground();
+        javafx.scene.image.Image themed = themeBackgroundImage();
         if (themed != null) {
             showImage(themed);
             return;
@@ -259,28 +259,46 @@ public final class DesktopSurface extends StackPane {
         }
     }
 
-    /** The background shipped with the active desktop theme, or null when that theme has none here. */
-    private Path themeBackground() {
+    /**
+     * The background shipped with the active desktop theme: from a folder beside the app when one is there, and from
+     * inside the package otherwise. It used to be read from the folder only, which no install creates, so the layer
+     * painted nothing and the stock wallpaper stayed visible behind the icons.
+     */
+    private javafx.scene.image.Image themeBackgroundImage() {
         try {
             String id = ctx.themeEngine.current() == null ? "" : ctx.themeEngine.current().id;
             if (id == null || id.isBlank()) return null;
             Path p = com.dsx.core.AppPaths.root().resolve("backgrounds").resolve(id + ".jpg");
-            return Files.isRegularFile(p) ? p : null;
+            if (Files.isRegularFile(p)) return new Image(p.toUri().toString(), 0, 0, true, true, true);
+            java.io.InputStream in = DesktopSurface.class.getResourceAsStream("/backgrounds/" + id + ".jpg");
+            if (in == null) return null;
+            try (in) {
+                return new Image(in, 0, 0, true, true);
+            }
         } catch (Exception e) {
+            Log.warn("the theme background could not be loaded: " + e.getMessage());
             return null;
         }
     }
 
     private void showImage(Path p) {
         try {
-            ImageView view = new ImageView(new Image(p.toUri().toString(), 0, 0, true, true, true));
+            showImage(new Image(p.toUri().toString(), 0, 0, true, true, true));
+        } catch (Exception e) {
+            Log.warn("the theme background could not be loaded: " + e.getMessage());
+        }
+    }
+
+    private void showImage(Image img) {
+        try {
+            ImageView view = new ImageView(img);
             view.setPreserveRatio(false);
             view.setSmooth(true);
             view.fitWidthProperty().bind(wallpaperLayer.widthProperty());
             view.fitHeightProperty().bind(wallpaperLayer.heightProperty());
             wallpaperLayer.getChildren().add(view);
         } catch (Exception e) {
-            Log.warn("the theme background could not be loaded: " + e.getMessage());
+            Log.warn("the theme background could not be shown: " + e.getMessage());
         }
     }
 
