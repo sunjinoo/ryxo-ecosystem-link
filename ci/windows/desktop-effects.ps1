@@ -17,9 +17,26 @@ param(
 $ErrorActionPreference = 'Continue'
 $app = Join-Path $env:LOCALAPPDATA 'Ryxo'
 $data = Join-Path $env:APPDATA 'Ryxo'
+$log = Join-Path $data 'logs\ryxo.log'
 $settingsFile = Join-Path $data "settings-$Edition.json"
 New-Item -ItemType Directory -Force -Path $OutDir | Out-Null
 Add-Type -AssemblyName System.Drawing
+Add-Type -TypeDefinition @'
+using System;
+using System.Text;
+using System.Collections.Generic;
+using System.Runtime.InteropServices;
+public class DE {
+  [DllImport("user32.dll", SetLastError=true, EntryPoint="FindWindowW", CharSet=CharSet.Unicode)] public static extern IntPtr FindWindowN(IntPtr c, IntPtr n);
+  [DllImport("user32.dll", SetLastError=true, EntryPoint="GetWindowTextW", CharSet=CharSet.Unicode)] public static extern int GetWindowText(IntPtr h, StringBuilder s, int m);
+  [DllImport("user32.dll")] public static extern IntPtr GetParent(IntPtr h);
+  [DllImport("user32.dll")] public static extern bool EnumWindows(EnumProc f, IntPtr l);
+  [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h, int cmd);
+  public delegate bool EnumProc(IntPtr h, IntPtr l);
+  public static List<IntPtr> TopLevel() { var f = new List<IntPtr>(); EnumWindows((h,l)=>{f.Add(h);return true;}, IntPtr.Zero); return f; }
+  public static string TitleOf(IntPtr h) { var s = new StringBuilder(512); GetWindowText(h, s, 512); return s.ToString(); }
+}
+'@
 $checks = New-Object System.Collections.ArrayList
 function Add-Check($name, $state, $detail) {
   [void]$checks.Add([ordered]@{ check = $name; state = $state; detail = $detail })
@@ -31,26 +48,70 @@ function Stop-App {
   Start-Sleep -Seconds 3
 }
 
-function Set-Setting([string]$key, [string]$value) {
+function Set-Setting([string]$path, $value) {
+  # A dotted key is a nested object in the settings file (desktop -> experience -> theme), not one flat name: written
+  # flat, the app never reads it, every capture comes out identical and a live control is reported as a dead one.
   if (-not (Test-Path $settingsFile)) { '{}' | Set-Content $settingsFile -Encoding utf8 }
   $json = Get-Content $settingsFile -Raw | ConvertFrom-Json
-  $json | Add-Member -NotePropertyName $key -NotePropertyValue $value -Force
-  $json | ConvertTo-Json -Depth 20 | Set-Content $settingsFile -Encoding utf8
+  $parts = $path.Split('.')
+  $cur = $json
+  for ($i = 0; $i -lt $parts.Length - 1; $i++) {
+    $name = $parts[$i]
+    $existing = $cur.PSObject.Properties[$name]
+    if ($null -eq $existing -or $existing.Value -isnot [System.Management.Automation.PSCustomObject]) {
+      $cur | Add-Member -NotePropertyName $name -NotePropertyValue ([pscustomobject]@{}) -Force
+    }
+    $cur = $cur.$name
+  }
+  # The app reads booleans as booleans and numbers as numbers, so the value keeps its type instead of becoming text.
+  $typed = $value
+  if ("$value" -eq 'true') { $typed = $true }
+  elseif ("$value" -eq 'false') { $typed = $false }
+  elseif ("$value" -match '^-?[0-9]+$') { $typed = [int64]$value }
+  elseif ("$value" -match '^-?[0-9]*\.[0-9]+$') { $typed = [double]$value }
+  $cur | Add-Member -NotePropertyName $parts[-1] -NotePropertyValue $typed -Force
+  $json | ConvertTo-Json -Depth 30 | Set-Content $settingsFile -Encoding utf8
 }
 
-# The layer writes its own scene to the path in this property, eight seconds after it starts.
-function Capture-Layer([string]$name) {
+function Find-MainWindow {
+  # The app's window is titled "Ryxo - <edition> Edition <version>" and is a top-level window; the layer of the same
+  # process is parented into Progman, so this is what tells them apart.
+  foreach ($h in @([DE]::TopLevel())) {
+    if ([DE]::TitleOf($h) -like 'Ryxo - *' -and [DE]::GetParent($h) -eq [IntPtr]::Zero) { return $h }
+  }
+  return [IntPtr]::Zero
+}
+
+function Capture-Desktop([string]$name) {
+  # The picture has to be the desktop itself. The app's own window covers the screen, so it is minimised first, and
+  # the capture is the real screen rather than the app's snapshot of one of its own scenes.
   Stop-App
   $shot = Join-Path $OutDir "$name.png"
   if (Test-Path $shot) { Remove-Item $shot -Force }
-  $env:JAVA_TOOL_OPTIONS = "-Dprism.order=sw -Ddsx.captureLayer=$shot"
+  $env:JAVA_TOOL_OPTIONS = '-Dprism.order=sw'
+  $before = 0
+  if (Test-Path $log) { $before = @(Select-String -Path $log -Pattern 'desktop layer: attached to the desktop background layer (' -SimpleMatch -ErrorAction SilentlyContinue).Count }
   Start-Process -FilePath 'cmd.exe' -ArgumentList "/c `"$app\Ryxo.cmd`" --desktop-layer" -WorkingDirectory $app | Out-Null
-  $deadline = (Get-Date).AddSeconds(120)
+  $deadline = (Get-Date).AddSeconds(150)
+  $attached = $false
   while ((Get-Date) -lt $deadline) {
-    if (Test-Path $shot) { Start-Sleep -Seconds 2; return $shot }
+    $now = 0
+    if (Test-Path $log) { $now = @(Select-String -Path $log -Pattern 'desktop layer: attached to the desktop background layer (' -SimpleMatch -ErrorAction SilentlyContinue).Count }
+    if ($now -gt $before) { $attached = $true; break }
     Start-Sleep -Seconds 3
   }
-  return $null
+  if (-not $attached) { return $null }
+  Start-Sleep -Seconds 8
+  $win = Find-MainWindow
+  if ($win -ne [IntPtr]::Zero) { [void][DE]::ShowWindow($win, 6); Start-Sleep -Seconds 4 }
+  Add-Type -AssemblyName System.Windows.Forms
+  $b = [System.Windows.Forms.SystemInformation]::VirtualScreen
+  $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+  $g = [System.Drawing.Graphics]::FromImage($bmp)
+  try { $g.CopyFromScreen($b.Left, $b.Top, 0, 0, $bmp.Size) } catch { Write-Host "capture failed: $_" }
+  $bmp.Save($shot, [System.Drawing.Imaging.ImageFormat]::Png)
+  $g.Dispose(); $bmp.Dispose()
+  return $shot
 }
 
 # Sampled comparison: every fourth pixel in both directions is plenty to tell a changed surface from an identical one.
@@ -99,24 +160,24 @@ $controls = if ($ControlsFile -and (Test-Path $ControlsFile)) {
   )
 }
 
-$reference = Capture-Layer 'effects-00-reference'
+$reference = Capture-Desktop 'effects-00-reference'
 if (-not $reference) {
-  Add-Check 'the layer photographs itself' 'FAIL' 'no capture appeared; without a picture of the desktop surface nothing below can be judged'
+  Add-Check 'the desktop surface can be photographed' 'FAIL' 'no capture appeared; without a picture of the desktop surface nothing below can be judged'
 } else {
-  Add-Check 'the layer photographs itself' 'PASS' $reference
+  Add-Check 'the desktop surface can be photographed' 'PASS' $reference
   foreach ($c in $controls) {
     # valueA is the state captured first, valueB the one it is compared with. A control that only carries a single
     # value is compared with the reference instead, which is the state the app started in.
     $a = if ($c.valueA) { $c.valueA } else { $c.value }
     $b = if ($c.valueB) { $c.valueB } else { $c.value }
     Set-Setting $c.key $a
-    $shotA = Capture-Layer ("effects-" + ($c.name -replace '[^A-Za-z0-9]+', '-') + "-A")
+    $shotA = Capture-Desktop ("effects-" + ($c.name -replace '[^A-Za-z0-9]+', '-') + "-A")
     if (-not $shotA) {
       Add-Check ("desktop shows the change: " + $c.name) 'UNVERIFIED' "no capture for $($c.key)=$a"
       continue
     }
     Set-Setting $c.key $b
-    $shot = Capture-Layer ("effects-" + ($c.name -replace '[^A-Za-z0-9]+', '-') + "-B")
+    $shot = Capture-Desktop ("effects-" + ($c.name -replace '[^A-Za-z0-9]+', '-') + "-B")
     if (-not $shot) {
       Add-Check ("desktop shows the change: " + $c.name) 'UNVERIFIED' "no capture for $($c.key)=$b"
       continue

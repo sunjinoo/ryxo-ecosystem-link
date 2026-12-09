@@ -59,6 +59,9 @@ public class DL {
   public static int PidOf(IntPtr h) { uint pid; GetWindowThreadProcessId(h, out pid); return (int)pid; }
   public static IntPtr P(int x, int y) { return (IntPtr)((y << 16) | (x & 0xFFFF)); }
   public static string RectOf(IntPtr h) { RECT r; if (!GetWindowRect(h, out r)) return "?"; return r.Left + "," + r.Top + "," + r.Right + "," + r.Bottom; }
+  [DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y);
+  [DllImport("user32.dll")] public static extern void mouse_event(uint f, uint dx, uint dy, uint d, IntPtr e);
+  [DllImport("user32.dll")] public static extern bool ClientToScreen(IntPtr h, ref POINT p);
 }
 '@
 
@@ -234,14 +237,26 @@ Add-Check 'the background layer exists for the wallpaper' $(if ($parts.Carrier -
 # --- 2b. the three desktop-level surfaces are real windows ---------------------------------------------------
 # What a real mouse does with them is measured in desktop-clicks.ps1; here they only have to exist and carry a
 # rectangle, because the layer's own claim is that the dock and the widgets sit on the desktop as separate windows.
+function Find-Surface($title) {
+  # The layer is parented into Progman once it attaches, and FindWindow only returns top-level windows, so the
+  # subtree of Progman and of every WorkerW has to be searched too.
+  for ($i = 0; $i -lt 20; $i++) {
+    $h = [DL]::FindByTitle([IntPtr]::Zero, $title)
+    if ($h -ne [IntPtr]::Zero) { return $h }
+    $parents = New-Object System.Collections.ArrayList
+    $pm = [DL]::FindWindowN('Progman', [IntPtr]::Zero)
+    if ($pm -ne 0) { [void]$parents.Add($pm) }
+    foreach ($w in @([DL]::TopLevel() | Where-Object { [DL]::ClassOf($_) -eq 'WorkerW' })) { [void]$parents.Add($w) }
+    foreach ($par in $parents) {
+      foreach ($c in @([DL]::Children($par))) { if ([DL]::TitleOf($c) -eq $title) { return $c } }
+    }
+    Start-Sleep -Seconds 1
+  }
+  return [IntPtr]::Zero
+}
 $surfaces = [ordered]@{}
 foreach ($t in @('RYXO Desktop Layer', 'RYXO Desktop Dock', 'RYXO Desktop Widgets')) {
-  $h = [IntPtr]::Zero
-  for ($i = 0; $i -lt 15 -and $h -eq [IntPtr]::Zero; $i++) {
-    $h = [DL]::FindByTitle([IntPtr]::Zero, $t)
-    if ($h -eq [IntPtr]::Zero) { Start-Sleep -Seconds 1 }
-  }
-  $surfaces[$t] = $h
+  $surfaces[$t] = Find-Surface $t
 }
 $named = @($surfaces.Keys | Where-Object { $surfaces[$_] -ne [IntPtr]::Zero })
 Add-Check 'the layer, the dock and the widgets are three windows' $(
@@ -274,10 +289,18 @@ if ($parts.Icons -ne 0) {
     [void][DL]::SendMessage($parts.Icons, 0x1010, [IntPtr]$i, $addr)   # LVM_GETITEMPOSITION
     $pt = [System.Runtime.InteropServices.Marshal]::PtrToStructure($addr, [type][DL+POINT])
     [System.Runtime.InteropServices.Marshal]::FreeHGlobal($addr)
-    $x = $pt.X + 16; $y = $pt.Y + 16
-    [void][DL]::PostMessage($parts.Icons, 0x0200, [IntPtr]::Zero, [DL]::P($x, $y))   # WM_MOUSEMOVE
-    [void][DL]::PostMessage($parts.Icons, 0x0201, [IntPtr]1, [DL]::P($x, $y))        # WM_LBUTTONDOWN
-    [void][DL]::PostMessage($parts.Icons, 0x0202, [IntPtr]::Zero, [DL]::P($x, $y))   # WM_LBUTTONUP
+    # A real click at the icon's own place on the screen, through the cursor and the mouse buttons, not a message
+    # posted to the list view: a posted message never goes through hit-testing or focus, so it proves less.
+    $screenPt = New-Object DL+POINT
+    $screenPt.X = $pt.X + 16
+    $screenPt.Y = $pt.Y + 16
+    [void][DL]::ClientToScreen($parts.Icons, [ref]$screenPt)
+    [void][DL]::SetCursorPos($screenPt.X, $screenPt.Y)
+    Start-Sleep -Milliseconds 150
+    [DL]::mouse_event(0x0002, 0, 0, 0, [IntPtr]::Zero)
+    Start-Sleep -Milliseconds 90
+    [DL]::mouse_event(0x0004, 0, 0, 0, [IntPtr]::Zero)
+    "clicked icon $i at screen $($screenPt.X),$($screenPt.Y)"
     Start-Sleep -Milliseconds 400
   }
   Start-Sleep -Seconds 1
@@ -289,10 +312,13 @@ if ($parts.Icons -ne 0) {
 }
 
 # --- 4. the taskbar is untouched -------------------------------------------------------------------------------
+# The shell can recreate its taskbar window, so it is looked up by class again rather than trusting the old handle.
+$trayHandle = [DL]::FindWindowN('Shell_TrayWnd', [IntPtr]::Zero)
 $trayNow = New-Object DL+RECT
-if ($parts.Tray -ne 0) { [void][DL]::GetWindowRect($parts.Tray, [ref]$trayNow) }
-$sameTray = ($parts.Tray -eq $base.Tray) -and ($trayNow.Left -eq $baseTray.Left) -and ($trayNow.Top -eq $baseTray.Top) -and ($trayNow.Right -eq $baseTray.Right) -and ($trayNow.Bottom -eq $baseTray.Bottom)
-Add-Check 'the taskbar is untouched' $(if ($base.Tray -eq 0 -or $parts.Tray -eq 0) { 'UNVERIFIED' } elseif ($sameTray) { 'PASS' } else { 'FAIL' }) ("Shell_TrayWnd before=$($baseTray.Left),$($baseTray.Top),$($baseTray.Right),$($baseTray.Bottom) after=$($trayNow.Left),$($trayNow.Top),$($trayNow.Right),$($trayNow.Bottom)")
+if ($trayHandle -ne 0) { [void][DL]::GetWindowRect($trayHandle, [ref]$trayNow) }
+$sameTray = ($trayNow.Left -eq $baseTray.Left) -and ($trayNow.Top -eq $baseTray.Top) -and ($trayNow.Right -eq $baseTray.Right) -and ($trayNow.Bottom -eq $baseTray.Bottom)
+$trayNote = if ($trayHandle -ne $base.Tray) { ' (the shell recreated the taskbar window during the run, so the rectangles are compared by position)' } else { '' }
+Add-Check 'the taskbar is untouched' $(if ($base.Tray -eq 0 -or $trayHandle -eq 0) { 'UNVERIFIED' } elseif ($sameTray) { 'PASS' } else { 'FAIL' }) ("Shell_TrayWnd before=0x$($base.Tray.ToString('x')) rect $($baseTray.Left),$($baseTray.Top),$($baseTray.Right),$($baseTray.Bottom); after=0x$($trayHandle.ToString('x')) rect $($trayNow.Left),$($trayNow.Top),$($trayNow.Right),$($trayNow.Bottom)$trayNote")
 Save-Screen "$Edition-layer-1-attached.png"
 
 # --- 5. closing the app gives the desktop back -----------------------------------------------------------------
