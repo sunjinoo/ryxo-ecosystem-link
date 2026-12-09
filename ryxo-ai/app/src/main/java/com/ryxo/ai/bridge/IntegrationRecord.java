@@ -46,6 +46,12 @@ public final class IntegrationRecord {
      */
     public static Verdict verify(Object node, String claimedProduct, String claimedEdition, List<String> pinnedKeys) {
         if (!(node instanceof Map<?, ?> m)) return Verdict.MISSING;
+        // The canonical contract (docs/integration-contract-2026-12-09.md) carries the five fields flat in the record,
+        // with the signature over them; an earlier draft wrapped them in a "body" string. Both shapes are read, so a
+        // Desktop built to either one can pair.
+        if (!m.containsKey("body") && m.containsKey("version")) {
+            return verifyFlat(m, claimedProduct, claimedEdition, pinnedKeys);
+        }
         String body = Json.str(m.get("body"), "");
         // The field is documented as "key"; the desktop side sends "publicKey". Both name the same thing, and a pair
         // must not answer record-missing because the two sides used different words for it.
@@ -135,6 +141,51 @@ public final class IntegrationRecord {
         } catch (Exception e) {
             return "";
         }
+    }
+
+    /** The five fields the canonical contract names, in its order, as one line of JSON: what the signature covers. */
+    private static String canonical(Map<?, ?> m) {
+        return "{\"product\":\"" + Json.str(m.get("product"), "")
+                + "\",\"edition\":\"" + Json.str(m.get("edition"), "")
+                + "\",\"version\":\"" + Json.str(m.get("version"), "")
+                + "\",\"source_commit\":\"" + Json.str(m.get("source_commit"), "")
+                + "\",\"jar_sha256\":\"" + Json.str(m.get("jar_sha256"), "") + "\"}";
+    }
+
+    private static Verdict verifyFlat(Map<?, ?> m, String claimedProduct, String claimedEdition,
+                                      List<String> pinnedKeys) {
+        String product = Json.str(m.get("product"), "");
+        String edition = Json.str(m.get("edition"), "");
+        String version = Json.str(m.get("version"), "");
+        String commit = Json.str(m.get("source_commit"), "");
+        String jar = Json.str(m.get("jar_sha256"), "");
+        String key = Json.str(m.get("publicKey"), Json.str(m.get("key"), ""));
+        String signature = Json.str(m.get("signature"), "");
+        if (key.isEmpty() || signature.isEmpty()) return Verdict.UNSIGNED;
+        if (pinnedKeys == null || pinnedKeys.isEmpty()) return Verdict.NO_PINNED_KEY;
+        byte[] der;
+        try {
+            der = Base64.getDecoder().decode(key);
+        } catch (IllegalArgumentException e) {
+            return Verdict.FINGERPRINT_NOT_PINNED;
+        }
+        PublicKey carried = publicKeyOf(der);
+        boolean pinned = pinnedKeys.contains(sha256Hex(der))
+                || (carried != null && pinnedKeys.contains(sha256Hex(carried.getEncoded())));
+        if (!pinned) return Verdict.FINGERPRINT_NOT_PINNED;
+        try {
+            PublicKey publicKey = carried != null ? carried
+                    : KeyFactory.getInstance("RSA").generatePublic(new X509EncodedKeySpec(der));
+            Signature verifier = Signature.getInstance("SHA256withRSA");
+            verifier.initVerify(publicKey);
+            verifier.update(canonical(m).getBytes(StandardCharsets.UTF_8));
+            if (!verifier.verify(Base64.getDecoder().decode(signature))) return Verdict.SIGNATURE_INVALID;
+        } catch (Exception e) {
+            return Verdict.SIGNATURE_INVALID;
+        }
+        if (version.isEmpty() || commit.isEmpty() || !jar.matches("(?i)[0-9a-f]{64}")) return Verdict.INCOMPLETE;
+        if (!product.equals(claimedProduct) || !edition.equalsIgnoreCase(claimedEdition)) return Verdict.RECORD_MISMATCH;
+        return Verdict.VERIFIED;
     }
 
     /** The key the record carries: a bare public key, or the public key inside a certificate. Null if neither. */

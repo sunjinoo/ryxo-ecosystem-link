@@ -77,13 +77,16 @@ settings; the switch is off by default and turning it off closes the listener im
 
 ## 6a. How the build record is verified, and what that is worth
 
-The record is three fields:
+This document now follows the canonical file, `docs/integration-contract-2026-12-09.md` in the desktop repository at
+commit cd4e065. The record is the five fields below, carried flat inside the `record` object, with `publicKey` and
+`signature` beside them; the AI side also still reads the earlier wrapped shape (`body` holding the five fields as one
+JSON string) so a Desktop built to either one can pair.
 
 | Field | Meaning |
 |---|---|
 | `body` | The Desktop's statement, as the exact UTF-8 bytes it signed: one line of JSON, no whitespace, naming `product`, `edition`, `version`, `source_commit` and `jar_sha256`. |
-| `key` | Base64 of the DER `SubjectPublicKeyInfo` of the key that signed those bytes: the public half only, never a private key. A self-signed certificate is a fine way to hold that key, but the record carries the key itself so nothing has to parse X.509 to check it. |
-| `signature` | Base64 of `SHA256withRSA` over the exact bytes of `body`. |
+| `publicKey` | Base64 of the DER certificate that holds the signing key (a bare DER `SubjectPublicKeyInfo` is also accepted). Public half only, never a private key. |
+| `signature` | Base64 of `SHA256withRSA` over the five fields, as one line of JSON in the order above with no spaces: `{"product":"…","edition":"…","version":"…","source_commit":"…","jar_sha256":"…"}`. |
 
 `body` is exactly the five fields RYXO Desktop can state about itself without any key:
 

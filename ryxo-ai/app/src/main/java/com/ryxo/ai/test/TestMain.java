@@ -69,6 +69,7 @@ public final class TestMain {
         testIntegration();
         testPersonalization();
         testConversationExport();
+        testNotes();
         testAiStatus();
         testEncryptedEngineIsFound();
         testI18n();
@@ -1135,6 +1136,34 @@ public final class TestMain {
                         java.util.List.of(pin)) == com.ryxo.ai.bridge.IntegrationRecord.Verdict.SIGNATURE_INVALID, "");
         java.util.Map<String, Object> unsigned = new java.util.LinkedHashMap<String, Object>();
         unsigned.put("body", body);
+        // The canonical contract's shape: five fields flat in the record, signature over them in that order.
+        String flatCanonical = "{\"product\":\"RYXO Desktop\",\"edition\":\"infinity\",\"version\":\"1.0.0\","
+                + "\"source_commit\":\"03034ca\",\"jar_sha256\":\"" + "ab".repeat(32) + "\"}";
+        java.security.Signature flatSigner = java.security.Signature.getInstance("SHA256withRSA");
+        flatSigner.initSign(kp.getPrivate());
+        flatSigner.update(flatCanonical.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        String flatSignature = java.util.Base64.getEncoder().encodeToString(flatSigner.sign());
+        java.util.Map<String, Object> flat = new java.util.LinkedHashMap<String, Object>();
+        flat.put("product", "RYXO Desktop");
+        flat.put("edition", "infinity");
+        flat.put("version", "1.0.0");
+        flat.put("source_commit", "03034ca");
+        flat.put("jar_sha256", "ab".repeat(32));
+        flat.put("publicKey", key);
+        flat.put("signature", flatSignature);
+        check("the canonical flat record, signed over its five fields, verifies",
+                com.ryxo.ai.bridge.IntegrationRecord.verify(flat, "RYXO Desktop", "infinity",
+                        java.util.List.of(pin)) == com.ryxo.ai.bridge.IntegrationRecord.Verdict.VERIFIED, "");
+        java.util.Map<String, Object> flatTampered = new java.util.LinkedHashMap<String, Object>(flat);
+        flatTampered.put("source_commit", "9999999");
+        check("a flat record whose field changed after signing is refused",
+                com.ryxo.ai.bridge.IntegrationRecord.verify(flatTampered, "RYXO Desktop", "infinity",
+                        java.util.List.of(pin)) == com.ryxo.ai.bridge.IntegrationRecord.Verdict.SIGNATURE_INVALID, "");
+        java.util.Map<String, Object> flatUnpinned = new java.util.LinkedHashMap<String, Object>(flat);
+        check("a flat record from a key this build does not pin is refused",
+                com.ryxo.ai.bridge.IntegrationRecord.verify(flatUnpinned, "RYXO Desktop", "infinity",
+                        java.util.List.of("00".repeat(32))) == com.ryxo.ai.bridge.IntegrationRecord.Verdict.FINGERPRINT_NOT_PINNED, "");
+
         java.util.Map<String, Object> asPublicKey = new java.util.LinkedHashMap<String, Object>();
         asPublicKey.put("body", body);
         asPublicKey.put("publicKey", key);
@@ -1255,6 +1284,55 @@ public final class TestMain {
                         && com.ryxo.ai.core.I18n.t("settings.connect.note").matches(".*[\u0600-\u06FF].*"),
                 com.ryxo.ai.core.I18n.t("settings.connect.note"));
         com.ryxo.ai.core.I18n.load(was);
+    }
+
+    /** Notes: sections and tags survive a save, search finds them by any of it, the export is readable. */
+    private static void testNotes() throws Exception {
+        java.nio.file.Path dir = java.nio.file.Files.createTempDirectory("notes");
+        com.ryxo.ai.docs.NotesStore store = new com.ryxo.ai.docs.NotesStore(dir);
+
+        com.ryxo.ai.docs.Note n = store.create("Receipt printer");
+        n.sections.get(0).heading = "Setup";
+        n.sections.get(0).body = "58mm paper, USB, and the driver from the CD";
+        n.sections.add(new com.ryxo.ai.docs.Note.Section("Problems", "the roll jams when it is cold"));
+        n.tags.add("printer");
+        n.tags.add("shop");
+        store.save(n);
+
+        com.ryxo.ai.docs.Note back = store.load(n.id);
+        check("a note keeps its sections and its tags",
+                back != null && back.sections.size() == 2
+                        && back.sections.get(1).heading.equals("Problems")
+                        && back.sections.get(1).body.contains("jams")
+                        && back.tags.contains("shop"),
+                back == null ? "null" : back.sections.size() + "/" + back.tags);
+
+        check("search finds a note by its title",
+                store.search("printer").size() == 1, String.valueOf(store.search("printer").size()));
+        check("search finds a note by a word in a section",
+                store.search("jams").size() == 1, "");
+        check("search finds a note by its tag",
+                store.search("shop").size() == 1, "");
+        check("search with two words needs both",
+                store.search("printer jams").size() == 1 && store.search("printer bakery").isEmpty(), "");
+        check("search with nothing returns every note", store.search("").size() == 1, "");
+
+        String md = back.asMarkdown();
+        check("the export carries the title, the headings, the text and the tags",
+                md.startsWith("# Receipt printer") && md.contains("## Setup") && md.contains("58mm paper")
+                        && md.contains("## Problems") && md.contains("tags: printer, shop"), md);
+
+        String before = back.updated;
+        Thread.sleep(5);
+        back.sections.get(0).body = "58mm paper, USB, and the driver from the maker's site";
+        store.save(back);
+        com.ryxo.ai.docs.Note edited = store.load(back.id);
+        check("an edit is saved and moves the note to the top",
+                edited.sections.get(0).body.contains("maker's site") && !edited.updated.equals(before)
+                        && store.list().get(0).id.equals(back.id), edited.updated);
+
+        store.delete(back.id);
+        check("a deleted note is gone", store.load(back.id) == null && store.list().isEmpty(), "");
     }
 
     /** The export is the conversation as it was said: same turns, same order, nothing added. */
