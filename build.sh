@@ -5,7 +5,9 @@ cd "$(dirname "$0")"
 JH="${JH:-$HOME/jdk/jdk-17.0.21.1+2}"
 JFX="${JFX:-$HOME/jfx}"
 LIBS="${LIBS:-$HOME/libs}"
-FXCP=$(ls "$JFX"/javafx-*-17.0.13-linux.jar | tr '\n' ':')
+# The classifier in the jar names follows the host this runs on: -linux on the development machine,
+# -win on Windows. Both are the same published artifacts, so the pattern matches either.
+FXCP=$(ls "$JFX"/javafx-*-17.0.13*.jar | tr '\n' ':')
 CP="$FXCP$(ls "$LIBS"/*.jar | tr '\n' ':')"
 rm -rf build/classes && mkdir -p build/classes
 find app/src/main/java -name '*.java' > build/sources.txt
