@@ -46,7 +46,7 @@ settings; the switch is off by default and turning it off closes the listener im
 ## 5. Pairing request (Desktop to AI)
 
 ```json
-{"v":1,"kind":"pair","product":"RYXO Desktop","edition":"infinity","record":{"product":"RYXO Desktop","edition":"infinity","signature":"..."},"scope":"control","nonce":"6f1c9a2e"}
+{"v":1,"kind":"pair","product":"RYXO Desktop","edition":"infinity","record":{"product":"RYXO Desktop","edition":"infinity","version":"1.0.0","source_commit":"03034ca","jar_sha256":"<hex>","publicKey":"<base64 DER certificate>","signature":"<base64 SHA256withRSA>"},"scope":"control","nonce":"6f1c9a2e"}
 ```
 
 | Field | Required | Meaning |
@@ -86,8 +86,16 @@ The AI app answers with the first rule that applies:
 5. The AI package carries no `desktop-bridge` -> `off`, reason `ai-has-no-bridge`. (No shipped edition is in this
    state today; the rule exists so a future one cannot slip through.)
 6. Both editions are `infinity` **and** the Desktop sent a `record` -> `full`, reason `both-infinity`.
-7. Otherwise -> `assisted`, reason `pair-capped`. This covers Infinity with Max, Max with Max, Infinity with Lite on
-   the AI side, and Infinity with Infinity when the Desktop sent no record (an unverified Desktop never gets full).
+7. Both editions are `infinity` and the Desktop sent a record that does not hold up -> `assisted`, with the specific
+   reason: `record-missing` when nothing was sent, `no-pinned-key` when this AI build pins no key at all,
+   `fingerprint-not-pinned` when the record's key is not one this build pins, `signature-invalid` when the signature
+   does not check out, `record-mismatch` when the record's own fields do not match the request.
+8. Otherwise -> `assisted`, reason `pair-capped`. This covers Infinity with Max, Max with Max, and Infinity with Lite on
+   the AI side. `pair-capped` is reserved for pairs that are not both Infinity: "connected but capped" and "capped
+   because this build has no key" are different sentences to a person.
+
+The five record reasons are the AI side's codes as relayed on 2026-12-09; `pair-capped` is never used for an
+Infinity-Infinity pair.
 
 Within the answered state:
 
@@ -107,6 +115,11 @@ Within the answered state:
 | `desktop-has-no-integration` | "This desktop edition does not include the Integration Manager, so it cannot connect to RYXO AI." |
 | `ai-has-no-bridge` | "This AI edition does not include the desktop bridge." |
 | `pair-capped` | "Connected for this session only. Full integration needs RYXO Desktop Infinity with RYXO AI Infinity." |
+| `record-missing` | "Full integration needs a signed build record from the desktop, and this build sent none." |
+| `no-pinned-key` | "This AI build has no desktop key pinned, so it cannot check a signed desktop and the pair stays a session." |
+| `fingerprint-not-pinned` | "This AI build does not pin the key that signed that desktop's record." |
+| `signature-invalid` | "The signed build record from the desktop did not check out." |
+| `record-mismatch` | "The signed build record does not match the desktop that sent it." |
 | `both-infinity` | (grant, not shown as a refusal) |
 | `needs-confirmation` | "That action needs your confirmation before it runs." |
 | `no-control` | "This AI edition cannot operate the machine." |

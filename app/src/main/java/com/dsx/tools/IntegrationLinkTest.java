@@ -33,6 +33,15 @@ public final class IntegrationLinkTest {
                 answerFor("{\"v\":1,\"ok\":true,\"edition\":\"infinity\",\"state\":\"full\",\"control\":true,\"voice\":true,\"reason\":\"both-infinity\",\"audit\":\"9c31ab07\"}")
                         .state.equals("full"));
 
+        for (String code : new String[]{"record-missing", "no-pinned-key", "fingerprint-not-pinned", "signature-invalid", "record-mismatch"}) {
+            check("the record reason " + code + " has its own sentence, not the capped one",
+                    !AiLink.reasonSentence(code).isBlank()
+                            && !AiLink.reasonSentence(code).equals(AiLink.reasonSentence("pair-capped")));
+        }
+        check("an Infinity pair with no key answers with its own reason, never pair-capped",
+                answerFor("{\"v\":1,\"ok\":true,\"state\":\"assisted\",\"reason\":\"no-pinned-key\"}").sentence()
+                        .equals(AiLink.reasonSentence("no-pinned-key")));
+
         AiLink.Answer malformed = AiLink.parse("not json at all");
         check("a line that is not a JSON object is refused as malformed", malformed.state.equals("off") && malformed.reason.equals("malformed"));
 

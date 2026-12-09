@@ -73,6 +73,11 @@ public final class AiLink {
             case "no-voice": return "This AI edition has no voice, so Lisa cannot speak this answer.";
             case "session-ended": return "The desktop session ended.";
             case "both-infinity": return "RYXO Desktop Infinity and RYXO AI Infinity are connected.";
+            case "record-missing": return "Full integration needs a signed build record from the desktop, and this build sent none.";
+            case "no-pinned-key": return "This AI build has no desktop key pinned, so it cannot check a signed desktop and the pair stays a session.";
+            case "fingerprint-not-pinned": return "This AI build does not pin the key that signed that desktop's record.";
+            case "signature-invalid": return "The signed build record from the desktop did not check out.";
+            case "record-mismatch": return "The signed build record does not match the desktop that sent it.";
             case "malformed": return "";
             default: return "";
         }
