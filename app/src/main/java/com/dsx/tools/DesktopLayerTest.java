@@ -46,10 +46,13 @@ public final class DesktopLayerTest {
         String skins = read("app/src/main/java/com/dsx/ui/views/SkinLibraryView.java");
         String settingsView = read("app/src/main/java/com/dsx/ui/views/SettingsView.java");
 
-        failures += check("refreshDesktopLayer no longer gives up when the layer is closed",
-                !app.contains("if (app.layerStage == null || !app.layerStage.isShowing()) return;"));
-        failures += check("refreshDesktopLayer opens the layer and remembers it",
-                app.contains("app.ctx.settings.set(\"ui.desktopLayer\", true)") && app.contains("app.openLayer()"));
+        failures += check("a change with the layer closed rebuilds nothing",
+                app.contains("if (app.layerStage == null || !app.layerStage.isShowing()) return;"));
+        failures += check("a change never turns the layer on or stores a choice",
+                !app.contains("settings.set(\"ui.desktopLayer\""));
+        failures += check("only the settings switch writes the choice",
+                count(settingsView, "set(\"ui.desktopLayer\"") == 1
+                        && count(themes + desk + skins + app, "set(\"ui.desktopLayer\"") == 0);
         failures += check("the app asks for the layer by the shared rule, not a bare false",
                 app.contains("desktopLayerEnabled(ctx.settings"));
         failures += check("the settings switch shows the same rule", settingsView.contains("desktopLayerEnabled("));

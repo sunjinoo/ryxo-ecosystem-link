@@ -623,7 +623,8 @@ public final class ThemesView implements View {
     private Node themeCard(Theme th) {
         Card c = new Card(th.name.toUpperCase());
         c.setPrefWidth(268);
-        c.setPrefHeight(com.dsx.ui.components.ThemePreview.CHIPS ? 206 : 292);
+        // the card is as tall as what it holds: a fixed height cut the Apply and Edit buttons off the bottom
+        c.setMinHeight(javafx.scene.layout.Region.USE_PREF_SIZE);
         // the description is a wrapped Text node, not a label: in a mirrored (Arabic) card a wrapped label
         // measures its lines against the wrong edge and spills out of the card
         javafx.scene.text.Text desc = new javafx.scene.text.Text(SkinText.fit(SkinText.describe(th), 34, 3));

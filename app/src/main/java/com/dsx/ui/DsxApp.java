@@ -589,27 +589,19 @@ public final class DsxApp extends Application {
         DsxApp app = current;
         if (app == null) return;
         Platform.runLater(() -> {
-            if (app.ctx == null) return;
-            if (app.layerStage != null && app.layerStage.isShowing()) {
-                app.closeLayer();
-                app.openLayer();
-                Log.info("desktop layer: rebuilt after a desktop change");
-                return;
-            }
-            // A change that belongs to the desktop, made with no desktop to show it on, used to return here and do
-            // nothing: the setting moved and the real desktop did not. The layer is the surface being changed, so it
-            // comes up, and the choice is kept for the next start.
-            app.ctx.settings.set("ui.desktopLayer", true);
-            app.ctx.settings.save();
+            // An explicit off stays off: a desktop change while the layer is closed rebuilds nothing and stores
+            // nothing. The layer is up on a first start because the default is on, not because a change forced it.
+            if (app.layerStage == null || !app.layerStage.isShowing()) return;
+            app.closeLayer();
             app.openLayer();
-            Log.info("desktop layer: opened after a desktop change, and remembered");
+            Log.info("desktop layer: rebuilt after a desktop change");
         });
     }
 
     /**
      * Whether the desktop layer should be up. On a system that can host it the layer is on unless the person turned
      * it off: the themed desktop is the product, and a theme that changes nothing outside the app window is the
-     * defect this replaced.
+     * defect this replaced. Only the switch on the Settings page writes the choice.
      */
     public static boolean desktopLayerEnabled(Settings settings, boolean windows) {
         return settings.getBool("ui.desktopLayer", windows);
