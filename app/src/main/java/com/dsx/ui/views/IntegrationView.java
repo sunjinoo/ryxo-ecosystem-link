@@ -45,6 +45,8 @@ public final class IntegrationView implements View {
     /** True once the AI granted a session in this visit; the machine actions stay disabled until then. */
     private volatile boolean sessionUp = false;
     private final java.util.List<Button> actionButtons = new java.util.ArrayList<>();
+    /** The port the AI may reach this desktop on, live only while a session is. */
+    private com.dsx.integration.ActionListener listener;
     private final Label peers = new Label();
     private boolean built;
 
@@ -129,7 +131,16 @@ public final class IntegrationView implements View {
             String head;
             String text;
             try {
-                AiLink.Answer a = AiLink.pair(edition, record == null ? null : record.toSend(), "control", nonce());
+                String token = AiLink.sessionToken();
+                if (listener != null) listener.close();
+                listener = com.dsx.integration.ActionListener.start(edition, record == null ? null : record.toSend(),
+                        token, com.dsx.core.AppPaths.logs().resolve("integration-inbound.log"));
+                int listenPort = listener == null ? -1 : listener.port();
+                AiLink.Answer a;
+                try (AiLink.Session s = AiLink.Session.open(AiLink.PORT, edition,
+                        record == null ? null : record.toSend(), token, listenPort)) {
+                    a = s.answer;
+                }
                 head = "off".equals(a.state) ? T.t("Not connected")
                         : ("full".equals(a.state) ? T.t("Full integration") : T.t("Connected for this session"));
                 sessionUp = !"off".equals(a.state);

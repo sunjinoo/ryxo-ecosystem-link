@@ -38,6 +38,7 @@ public final class ActionListener implements AutoCloseable {
     private final String recordJson;
     private final String sessionToken;
     private final java.nio.file.Path audit;
+    private final java.util.concurrent.atomic.AtomicInteger connections = new java.util.concurrent.atomic.AtomicInteger();
 
     private ActionListener(ServerSocket server, String edition, String recordJson, String sessionToken,
                            java.nio.file.Path audit) {
@@ -65,6 +66,11 @@ public final class ActionListener implements AutoCloseable {
         }
     }
 
+    /** How many connections this listener has accepted, for the register and for a live end-to-end report. */
+    public int connections() {
+        return connections.get();
+    }
+
     public int port() {
         return server == null ? -1 : server.getLocalPort();
     }
@@ -72,6 +78,7 @@ public final class ActionListener implements AutoCloseable {
     private void acceptLoop() {
         while (running) {
             try (Socket client = server.accept()) {
+                connections.incrementAndGet();
                 client.setSoTimeout(READ_TIMEOUT_MS);
                 serve(client);
             } catch (java.net.SocketTimeoutException e) {

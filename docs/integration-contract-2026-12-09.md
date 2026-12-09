@@ -393,3 +393,25 @@ answers `desktop-not-listening` rather than guessing.
 **Which commands reach the desktop.** A command typed or spoken in the AI window runs on the AI's own machine by
 default and reaches this listener only when the person explicitly picks the desktop as the target. Silence from the
 listener therefore proves nothing about the listener.
+
+### The session token, and the threat model it carries
+
+The listener does not re-verify the signed record on every inbound call. The record is verified once, when the pair is
+made; the session is what carries that result, and every line after the pair is checked against it. Three conditions
+make that bound sound, and all three are requirements, not descriptions.
+
+1. **The token is 256 bits from the platform's cryptographic random source.** `AiLink.sessionToken()` draws 32 bytes
+   from `java.security.SecureRandom` and writes them as 64 hex characters. One token per session, never reused across
+   sessions, and refused once the session has ended: the listener holds the token of the live session only, and the
+   session ends when the socket closes, the app exits, or the person disconnects.
+2. **The listener binds loopback only, on an ephemeral port, and closes when the session ends or the app exits.**
+   `ActionListener.start` binds `InetAddress.getLoopbackAddress()` with port 0; nothing binds before a pair exists.
+3. **The threat model, in one paragraph.** To drive this desktop, a process on the same machine would have to reach a
+   port that only exists while a session does, send the pairing's exact token on the first line of the connection, name
+   an action this desktop publishes and a target it published, and carry the edition and fingerprint the pair carried.
+   The token is what stops a process that can open sockets but never saw the pair: it is generated in memory, never
+   written to a file, never logged, and never sent to the AI after the pair line, so a program that starts after the
+   pair cannot guess it. The honest limit: a process running as the same user that can read this process's memory can
+   read the token there. Loopback binding and the token raise the cost of a casual local drive; they do not defend
+   against a same-user attacker who can inspect another process's memory. Nothing here claims otherwise, and the
+   register says the same.

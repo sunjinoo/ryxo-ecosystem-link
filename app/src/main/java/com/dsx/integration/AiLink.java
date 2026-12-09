@@ -228,6 +228,18 @@ public final class AiLink {
     }
 
     /** A short id for one message, so a reply can be matched to the request it answers. */
+    /**
+     * A session token: 256 bits from the platform's cryptographic random source, one per session, never reused.
+     * Contract section 15, condition 1. The listener refuses any call whose token does not match the live session.
+     */
+    public static String sessionToken() {
+        byte[] b = new byte[32];
+        new java.security.SecureRandom().nextBytes(b);
+        StringBuilder sb = new StringBuilder(64);
+        for (byte x : b) sb.append(String.format("%02x", x));
+        return sb.toString();
+    }
+
     public static String nonce() {
         return String.format("%08x%04x", System.nanoTime() & 0xffffffffL,
                 java.util.concurrent.ThreadLocalRandom.current().nextInt(0x10000));
@@ -287,7 +299,13 @@ public final class AiLink {
 
         /** Pairs on the given port and keeps the connection open. A test passes a port of its own. */
         public static Session open(int port, String edition, String recordJson, String nonce) throws IOException {
-            String line = pairRequest(edition, recordJson, "control", nonce);
+            return open(port, edition, recordJson, nonce, -1);
+        }
+
+        /** Pairs and keeps the connection open, publishing the port this desktop is listening on for the AI's commands. */
+        public static Session open(int port, String edition, String recordJson, String nonce, int listenPort)
+                throws IOException {
+            String line = pairRequest(edition, recordJson, "control", nonce, listenPort);
             if (line.getBytes(StandardCharsets.UTF_8).length > MAX_LINE) {
                 throw new IOException("the request is longer than the " + MAX_LINE + " byte line the contract allows");
             }
