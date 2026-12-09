@@ -76,6 +76,23 @@ public final class LayerPlacementTest {
                 .contains("above ordinary windows") && LayerPlacement.describe(
                 LayerPlacement.Level.DESKTOP, LayerPlacement.Level.DESKTOP, 0x1a2b).contains("below ordinary windows"));
 
+        // One killed layer must not stop the next one: a process table entry with no command line is stale.
+        check("no process id means nothing is running", !com.dsx.desktop.windows.LayerProcess.running(0)
+                && !com.dsx.desktop.windows.LayerProcess.running(-1)
+                && !com.dsx.desktop.windows.LayerProcess.running(999999));
+        check("this test process is not a desktop layer",
+                !com.dsx.desktop.windows.LayerProcess.running(ProcessHandle.current().pid()));
+        Process other = null;
+        try {
+            other = new ProcessBuilder("sleep", "5").start();
+            check("an unrelated live process is not a desktop layer",
+                    !com.dsx.desktop.windows.LayerProcess.running(other.pid()));
+        } catch (Exception e) {
+            check("an unrelated live process is not a desktop layer (could not start one: " + e.getMessage() + ")", false);
+        } finally {
+            if (other != null) other.destroyForcibly();
+        }
+
         System.out.println(failures == 0 ? "LayerPlacementTest: all checks passed"
                 : "LayerPlacementTest: " + failures + " FAILED");
         if (failures > 0) System.exit(1);

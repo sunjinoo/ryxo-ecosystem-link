@@ -43,8 +43,7 @@ public final class DesktopLayerWindow {
             if (java.nio.file.Files.exists(pidFile)) {
                 String previous = java.nio.file.Files.readString(pidFile).trim();
                 long pid = Long.parseLong(previous);
-                boolean alive = ProcessHandle.of(pid).map(ProcessHandle::isAlive).orElse(false);
-                if (alive && pid != ProcessHandle.current().pid()) {
+                if (pid != ProcessHandle.current().pid() && LayerProcess.running(pid)) {
                     Log.warn("desktop layer already running as process " + pid + "; not starting a second one");
                     return null;
                 }
@@ -64,22 +63,6 @@ public final class DesktopLayerWindow {
         stage.setX(bounds.getMinX());
         stage.setY(bounds.getMinY());
 
-        // Displays change: a monitor plugged in or removed, a resolution or scale change, all move the visual bounds.
-        // The layer follows instead of keeping the size it opened with, which would leave part of the desktop bare.
-        javafx.collections.ListChangeListener<javafx.stage.Screen> screens = c -> {
-            javafx.geometry.Rectangle2D b = Screen.getPrimary().getVisualBounds();
-            if (b.getWidth() != stage.getWidth() || b.getHeight() != stage.getHeight()
-                    || b.getMinX() != stage.getX() || b.getMinY() != stage.getY()) {
-                stage.setX(b.getMinX());
-                stage.setY(b.getMinY());
-                stage.setWidth(b.getWidth());
-                stage.setHeight(b.getHeight());
-                Log.info("desktop layer: display changed, resized to " + (int) b.getWidth() + "x" + (int) b.getHeight()
-                        + " at " + (int) b.getMinX() + "," + (int) b.getMinY());
-            }
-        };
-        Screen.getScreens().addListener(screens);
-        stage.addEventHandler(javafx.stage.WindowEvent.WINDOW_HIDDEN, ev -> Screen.getScreens().removeListener(screens));
         stage.show();
 
         // The dock and the widgets cannot be clicked inside a click-through background, and on Windows that background
@@ -100,23 +83,44 @@ public final class DesktopLayerWindow {
             dockSurface.stage.close();
             widgetSurface.stage.close();
         });
-        // Each surface window is fitted to what it draws, so a click that lands on the desktop rather than on the dock
-        // or on a widget still reaches the desktop. The fit follows the theme, the widget positions and the displays.
+        // One tick follows the displays and keeps both surfaces fitted. A display added or removed, a resolution change
+        // and a scale change all land here: the layer moves and resizes to the primary display, the scenes inside the
+        // surfaces take the new size, and each surface is re-fitted to what it draws. A scale change is caught even when
+        // the rectangle stays the same, which is exactly what a 100% to 200% change looks like.
+        final DesktopGeometry.Frame[] lastFrame = {null};
+        final Runnable follow = () -> {
+            DesktopGeometry.Frame now = DesktopGeometry.frame(displays());
+            if (now != null && DesktopGeometry.changed(lastFrame[0], now)) {
+                Log.info(DesktopGeometry.changeLine(lastFrame[0], now));
+                stage.setX(now.x);
+                stage.setY(now.y);
+                stage.setWidth(now.width);
+                stage.setHeight(now.height);
+                dockSurface.resizeScene(now);
+                widgetSurface.resizeScene(now);
+                lastFrame[0] = now;
+            }
+            DesktopGeometry.Frame f = lastFrame[0];
+            if (f == null) return;
+            dockSurface.fitToDock(f);
+            widgetSurface.fitToWidgets(f);
+        };
         final javafx.animation.Timeline fitting = new javafx.animation.Timeline(
-                new javafx.animation.KeyFrame(javafx.util.Duration.millis(400), ev -> {
-                    javafx.geometry.Rectangle2D b = Screen.getPrimary().getVisualBounds();
-                    dockSurface.fitToDock(b);
-                    widgetSurface.fitToWidgets(b);
-                }));
+                new javafx.animation.KeyFrame(javafx.util.Duration.millis(400), ev -> follow.run()));
         fitting.setCycleCount(javafx.animation.Animation.INDEFINITE);
         fitting.play();
+        // The screen list only fires when a display appears or goes away; the tick catches scale and resolution changes.
+        final javafx.collections.ListChangeListener<javafx.stage.Screen> screens = c -> follow.run();
+        Screen.getScreens().addListener(screens);
         Platform.runLater(() -> Platform.runLater(() -> {
-            dockSurface.fitToDock(bounds);
-            widgetSurface.fitToWidgets(bounds);
+            follow.run();
             Log.info("desktop layer: " + dockSurface.applied + " for the dock; " + widgetSurface.applied
                     + " for the widgets");
         }));
-        stage.addEventHandler(javafx.stage.WindowEvent.WINDOW_HIDDEN, ev -> fitting.stop());
+        stage.addEventHandler(javafx.stage.WindowEvent.WINDOW_HIDDEN, ev -> {
+            fitting.stop();
+            Screen.getScreens().removeListener(screens);
+        });
 
         String surfaceShots = System.getProperty("dsx.captureSurfaces", "");
         if (!surfaceShots.isBlank()) {
@@ -255,6 +259,18 @@ public final class DesktopLayerWindow {
         return new Surface(s, exp, holder);
     }
 
+    /** The displays as the toolkit reports them: usable rectangle, scale, and which one Windows calls primary. */
+    private static java.util.List<DesktopGeometry.Display> displays() {
+        java.util.List<DesktopGeometry.Display> out = new java.util.ArrayList<>();
+        javafx.stage.Screen primary = Screen.getPrimary();
+        for (javafx.stage.Screen s : Screen.getScreens()) {
+            javafx.geometry.Rectangle2D b = s.getVisualBounds();
+            out.add(new DesktopGeometry.Display(b.getMinX(), b.getMinY(), b.getWidth(), b.getHeight(),
+                    s.getOutputScaleX(), s.equals(primary)));
+        }
+        return out;
+    }
+
     /** The window handle of one of our surfaces, or 0 when the window is not there. */
     private static long handleOf(String title) {
         HWND h = User32.INSTANCE.FindWindow(null, title);
@@ -274,15 +290,24 @@ public final class DesktopLayerWindow {
             this.holder = holder;
         }
 
+        /** Takes the new desktop size: the scene inside keeps that size whatever the window shows of it. */
+        void resizeScene(DesktopGeometry.Frame frame) {
+            holder.setMinSize(frame.width, frame.height);
+            holder.setPrefSize(frame.width, frame.height);
+            holder.setMaxSize(frame.width, frame.height);
+            applied = SurfaceFit.none();
+        }
+
         /** Fits the window to the dock band: the dock takes a click, and every other click reaches the desktop. */
-        void fitToDock(javafx.geometry.Rectangle2D bounds) {
-            apply(SurfaceFit.fit(rectOf(exp.dockNode()), bounds.getWidth(), bounds.getHeight(), 6), bounds);
+        void fitToDock(DesktopGeometry.Frame frame) {
+            apply(SurfaceFit.fit(rectOf(exp.dockNode()), frame.width, frame.height,
+                    DesktopGeometry.scaled(6, frame.scale)), frame);
         }
 
         /** Fits the window to the widget cards. While one is dragged the window takes the screen, so it can travel. */
-        void fitToWidgets(javafx.geometry.Rectangle2D bounds) {
+        void fitToWidgets(DesktopGeometry.Frame frame) {
             if (exp.widgetDragActive()) {
-                apply(SurfaceFit.full(bounds.getWidth(), bounds.getHeight()), bounds);
+                apply(SurfaceFit.full(frame.width, frame.height), frame);
                 return;
             }
             java.util.List<double[]> rects = new java.util.ArrayList<>();
@@ -290,7 +315,8 @@ public final class DesktopLayerWindow {
                 if (n.getScene() == null || !n.isVisible()) continue;
                 rects.add(rectOf(n));
             }
-            apply(SurfaceFit.fit(SurfaceFit.union(rects), bounds.getWidth(), bounds.getHeight(), 16), bounds);
+            apply(SurfaceFit.fit(SurfaceFit.union(rects), frame.width, frame.height,
+                    DesktopGeometry.scaled(16, frame.scale)), frame);
         }
 
         /** A node's rectangle in desktop coordinates, whatever part of the desktop the window is showing. */
@@ -306,11 +332,14 @@ public final class DesktopLayerWindow {
          */
         void snapshotTo(String path) {
             try {
-                javafx.scene.SnapshotParameters p = new javafx.scene.SnapshotParameters();
-                p.setViewport(new javafx.geometry.Rectangle2D(applied.x, applied.y, applied.width, applied.height));
-                p.setFill(javafx.scene.paint.Color.TRANSPARENT);
-                javafx.scene.image.WritableImage img = holder.snapshot(p, null);
-                int w = (int) img.getWidth(), h = (int) img.getHeight();
+                // The scene keeps the size of the whole desktop and the window shows its top-left corner, which the
+                // holder's translate has already moved the dock or the cards into. So the window's own size is the
+                // crop of the snapshot, and what comes out is what a person sees through that window.
+                javafx.scene.image.WritableImage whole = stage.getScene().snapshot(null);
+                // The window shows the scene from its own top-left corner, so the window's size is the crop.
+                int w = (int) Math.min(applied.width, whole.getWidth());
+                int h = (int) Math.min(applied.height, whole.getHeight());
+                javafx.scene.image.WritableImage img = whole;
                 java.awt.image.BufferedImage bi = new java.awt.image.BufferedImage(w, h,
                         java.awt.image.BufferedImage.TYPE_INT_ARGB);
                 javafx.scene.image.PixelReader pr = img.getPixelReader();
@@ -322,14 +351,14 @@ public final class DesktopLayerWindow {
             }
         }
 
-        private void apply(SurfaceFit f, javafx.geometry.Rectangle2D bounds) {
+        private void apply(SurfaceFit f, DesktopGeometry.Frame frame) {
             if (f.sameAs(applied)) return;
             applied = f;
             holder.setTranslateX(-f.x);
             holder.setTranslateY(-f.y);
             if (Math.abs(stage.getWidth() - f.width) >= 1) stage.setWidth(f.width);
             if (Math.abs(stage.getHeight() - f.height) >= 1) stage.setHeight(f.height);
-            double wx = bounds.getMinX() + f.x, wy = bounds.getMinY() + f.y;
+            double wx = frame.x + f.x, wy = frame.y + f.y;
             if (Math.abs(stage.getX() - wx) >= 1) stage.setX(wx);
             if (Math.abs(stage.getY() - wy) >= 1) stage.setY(wy);
         }
