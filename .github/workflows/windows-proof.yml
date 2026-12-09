@@ -215,7 +215,7 @@ jobs:
 
           $code = 99
           try {
-            & ./ci/windows/install-with-shots.ps1 -Setup $setup -OutDir "$PWD/shots" -Prefix '${{ matrix.edition }}'
+            & ./ci/windows/install-with-shots.ps1 -Setup $setup -OutDir "$PWD/shots" -Prefix '${{ matrix.edition }}' -InstallDir (Join-Path $env:LOCALAPPDATA 'Ryxo')
             $code = $LASTEXITCODE
           } finally {
             if ($disabled.Count -gt 0) {
@@ -239,49 +239,12 @@ jobs:
           "driver exit code: $code"
           if ($code -ne 0) { throw "the installer did not reach its last page (exit $code)" }
 
-      - name: Capture the installed application
+      - name: Verify the installed edition, its identity, its configuration and its startup
         shell: pwsh
         run: |
-          $deadline = (Get-Date).AddSeconds(90)
-          $app = $null
-          while ((Get-Date) -lt $deadline) {
-            $app = Get-Process -Name javaw, java -ErrorAction SilentlyContinue |
-                   Where-Object { $_.MainWindowTitle -ne '' } | Select-Object -First 1
-            if ($app) { break }
-            Start-Sleep -Seconds 3
-          }
-          if (-not $app) {
-            Get-Process -Name javaw, java -ErrorAction SilentlyContinue | Select-Object Id, ProcessName, MainWindowTitle | Format-Table | Out-String
-            throw 'the installed application produced no window'
-          }
-          "application window: '$($app.MainWindowTitle)' (pid $($app.Id), process $($app.ProcessName))"
-          Start-Sleep -Seconds 8
-          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
-          $b = [System.Windows.Forms.SystemInformation]::VirtualScreen
-          $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
-          $g = [System.Drawing.Graphics]::FromImage($bmp)
-          try { $g.CopyFromScreen($b.Left, $b.Top, 0, 0, $bmp.Size) } catch { "screen capture failed: $_" }
-          $shot = Join-Path "$PWD/shots" '${{ matrix.edition }}-launched.png'
-          $bmp.Save($shot, [System.Drawing.Imaging.ImageFormat]::Png)
-          "captured $shot"
-          Get-Process -Name javaw, java -ErrorAction SilentlyContinue |
-            Where-Object { $_.MainWindowTitle -ne '' } | Select-Object Id, MainWindowTitle | Format-Table | Out-String
-
-      - name: Record what the installer wrote
-        shell: pwsh
-        run: |
-          $app = Join-Path $env:LOCALAPPDATA 'Ryxo'
-          if (-not (Test-Path $app)) { throw "nothing was installed under $app" }
-          "install path: $app"
-          "files: $((Get-ChildItem $app -Recurse -File | Measure-Object).Count), bytes: $((Get-ChildItem $app -Recurse -File | Measure-Object -Sum Length).Sum)"
-          Get-ChildItem $app | Select-Object Name, Length | Format-Table | Out-String
-          $entry = Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*' -ErrorAction SilentlyContinue |
-                   Where-Object { $_.DisplayName -like '*Ryxo*' } | Select-Object -First 1
-          if (-not $entry) { throw 'the installer wrote no uninstall entry' }
-          "uninstall entry: $($entry.DisplayName) $($entry.DisplayVersion) at $($entry.InstallLocation)"
-          "uninstall string: $($entry.UninstallString)"
-          Get-ChildItem (Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs') -Recurse -Filter '*Ryxo*' -ErrorAction SilentlyContinue |
-            Select-Object FullName | Format-Table | Out-String
+          & ./ci/windows/verify-installed.ps1 -Edition '${{ matrix.edition }}' -OutDir "$PWD/shots"
+          "verify exit code: $LASTEXITCODE"
+          if ($LASTEXITCODE -ne 0) { throw "the installed ${{ matrix.edition }} edition did not pass every check (exit $LASTEXITCODE)" }
 
       - name: Uninstall and check what was left
         if: always()
