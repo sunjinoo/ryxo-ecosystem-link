@@ -9,7 +9,12 @@ import com.dsx.ui.AppContext;
 import com.dsx.ui.Shell;
 import com.dsx.ui.View;
 import com.dsx.ui.components.Card;
+import com.dsx.widgets.Widget;
+import com.dsx.widgets.WidgetHost;
+import com.dsx.widgets.WidgetKind;
 import javafx.geometry.Insets;
+import javafx.geometry.Rectangle2D;
+import javafx.geometry.VPos;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.canvas.Canvas;
@@ -19,6 +24,7 @@ import javafx.scene.input.KeyCode;
 import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
 import javafx.stage.FileChooser;
+import javafx.stage.Screen;
 
 import java.io.File;
 import java.nio.charset.StandardCharsets;
@@ -27,10 +33,11 @@ import java.nio.file.Path;
 import java.util.*;
 
 /**
- * Layout studio for overlay widgets: place, move, snap, reorder, undo, redo and export a layout.
+ * Layout studio for the widgets that sit on the desktop: place, move, snap, reorder, undo, redo and export a layout.
  *
- * It edits the arrangement of widget panels on a canvas and saves it as JSON. It does not rearrange the
- * application's own pages - that is stated on the page rather than implied.
+ * <p>The canvas is the desktop drawn to scale, and every panel on it is a real widget record: moving one here moves
+ * the widget that is on screen, and the position survives a restart because it is saved where the desktop reads it.
+ * It does not rearrange the application's own pages - that is stated on the page rather than implied.
  */
 public final class StudioView implements View {
 
@@ -66,6 +73,7 @@ public final class StudioView implements View {
     private boolean built;
     private boolean loading;
     private int spawn;
+    private double screenW = 1280, screenH = 800, scale = 0.469;
 
     public StudioView(AppContext ctx, Shell shell) {
         this.ctx = ctx;
@@ -73,6 +81,13 @@ public final class StudioView implements View {
         root.setFitToWidth(true);
         content.setPadding(new Insets(18, 20, 26, 20));
         root.setContent(content);
+        // a widget added, removed or moved anywhere in the app re-reads the canvas, so it cannot show a stale desktop
+        ctx.widgets.addListener(() -> javafx.application.Platform.runLater(() -> {
+            if (built) {
+                syncFromWidgets();
+                render();
+            }
+        }));
     }
 
     @Override public String id() { return "studio"; }
@@ -82,6 +97,7 @@ public final class StudioView implements View {
     @Override
     public void onShow() {
         if (!built) build();
+        measure();
         load();
         render();
     }
@@ -92,8 +108,9 @@ public final class StudioView implements View {
         VBox titles = new VBox(2);
         Label t = new Label(T.t("Visual studio"));
         t.getStyleClass().add("section-title");
-        Label sub = new Label(T.t("Arrange overlay panels on a canvas, snap them to a grid, reorder layers, undo, and export the layout as JSON. "
-                + "This edits widget layouts for the desktop; it does not rearrange the application's own pages."));
+        Label sub = new Label(T.t("Arrange the widgets that sit on the desktop, snap them to a grid, reorder layers, undo, and save the layout as JSON. "
+                + "Every panel on this canvas is a widget that is really on the desktop: moving it here moves it there, and it stays there after a restart. "
+                + "This does not rearrange the application's own pages."));
         sub.getStyleClass().add("section-sub");
         sub.setWrapText(true);
         titles.getChildren().addAll(t, sub);
@@ -101,19 +118,25 @@ public final class StudioView implements View {
         // ---- palette
         Card palette = new Card(T.t("ADD PANEL")).withAccentBar();
         VBox adders = new VBox(6);
-        for (String[] k : new String[][]{
-                {"clock", "Digital clock"}, {"cpu", "CPU gauge"}, {"memory", "Memory gauge"},
-                {"network", "Network meter"}, {"label", "Text label"}, {"panel", "Empty panel"}, {"image", "Image frame"}}) {
-            Button b = new Button("+ " + k[1]);
+        for (WidgetKind k : WidgetKind.values()) {
+            if (!k.functional) continue;
+            Button b = new Button("+ " + k.label);
             b.getStyleClass().add("ghost-button");
             b.setMaxWidth(Double.MAX_VALUE);
-            b.setOnAction(e -> addElement(k[0], k[1]));
+            b.setOnAction(e -> addWidget(k));
             adders.getChildren().add(b);
         }
-        Label note = new Label(T.t("A panel shows live content as soon as a widget of that kind is bound to it on the Desktop page."));
+        Label note = new Label(T.t("Adding a panel puts that widget on the desktop, not on a drawing of one."));
         note.getStyleClass().add("metric-note");
         note.setWrapText(true);
         adders.getChildren().add(note);
+        for (WidgetKind k : WidgetKind.values()) {
+            if (k.functional) continue;
+            Label no = new Label(k.label + " - " + k.description);
+            no.getStyleClass().add("metric-note");
+            no.setWrapText(true);
+            adders.getChildren().add(no);
+        }
         palette.setBody(adders);
         palette.setPrefWidth(196);
         palette.setMinWidth(180);
@@ -131,10 +154,13 @@ public final class StudioView implements View {
         Button clear = new Button(T.t("Clear"));
         clear.getStyleClass().add("danger-button");
         clear.setOnAction(e -> { pushUndo(); elements.clear(); selectedId = null; render(); });
+        Button apply = new Button(T.t("Apply to the desktop"));
+        apply.getStyleClass().add("primary-button");
+        apply.setOnAction(e -> { say(applyAll()); render(); });
         Button export = new Button(T.t("Export JSON"));
-        export.getStyleClass().add("primary-button");
+        export.getStyleClass().add("ghost-button");
         export.setOnAction(e -> exportLayout());
-        HBox tools = new HBox(8, snap, undoBtn, redoBtn, clear, export);
+        HBox tools = new HBox(8, snap, undoBtn, redoBtn, clear, apply, export);
         tools.setAlignment(Pos.CENTER_LEFT);
         canvasCard.headerRight(tools);
 
@@ -168,8 +194,11 @@ public final class StudioView implements View {
         layerCard.setPrefWidth(244);
         layerCard.setMinWidth(224);
 
-        HBox columns = new HBox(14, palette, canvasCard, layerCard);
-        HBox.setHgrow(canvasCard, Priority.ALWAYS);
+        // three cards side by side on a wide window, and wrapped rather than clipped on a narrow one
+        FlowPane columns = new FlowPane(14, 14, palette, canvasCard, layerCard);
+        columns.setAlignment(Pos.TOP_LEFT);
+        columns.setRowValignment(VPos.TOP);
+        canvasCard.setMaxWidth(CANVAS_W + 56);
 
         content.getChildren().addAll(titles, columns, filesCard(), savedCard(), historyCard());
 
@@ -193,19 +222,64 @@ public final class StudioView implements View {
         return Math.max(0, Math.round(v / GRID) * GRID);
     }
 
-    private void addElement(String kind, String label) {
+    /** How big a screen pixel is on the canvas, so the canvas can show the whole desktop. */
+    private void measure() {
+        try {
+            Screen s = Screen.getPrimary();
+            if (s != null) {
+                Rectangle2D b = s.getVisualBounds();
+                if (b.getWidth() > 0 && b.getHeight() > 0) {
+                    screenW = b.getWidth();
+                    screenH = b.getHeight();
+                }
+            }
+        } catch (Exception ignored) {
+            // a headless run has no screens: the fallback keeps the canvas mapping honest rather than inventing one
+        }
+        double fit = Math.min(CANVAS_W / screenW, CANVAS_H / screenH);
+        scale = fit > 0 ? Math.min(1.0, fit) : 1.0;
+    }
+
+    /** The canvas is a picture of the widget records, rebuilt from them, so it can never drift from the desktop. */
+    private void syncFromWidgets() {
+        elements.clear();
+        for (Widget w : ctx.widgets.widgets()) {
+            El el = new El();
+            el.id = w.id;
+            el.kind = w.kind.name();
+            el.label = w.kind.label;
+            el.x = w.x;
+            el.y = w.y;
+            el.w = w.w;
+            el.h = w.h;
+            elements.add(el);
+        }
+        if (selectedId != null && indexOf(selectedId) < 0) selectedId = null;
+    }
+
+    /** Writes the canvas back to the widget records the desktop draws, then re-seats the windows that are open. */
+    private String applyAll() {
+        Map<String, double[]> rects = new LinkedHashMap<>();
+        for (El el : elements) rects.put(el.id, new double[]{el.x, el.y, el.w, el.h});
+        int moved = WidgetHost.applyRects(ctx.widgets.widgets(), rects, WidgetHost.screenBounds());
+        ctx.widgets.reseat();
+        return moved == 0
+                ? T.t("The desktop already matches this layout.")
+                : T.fmt("Moved {0} widget(s) on the desktop.", String.valueOf(moved));
+    }
+
+    private void addWidget(WidgetKind kind) {
         pushUndo();
-        El el = new El();
-        el.kind = kind;
-        el.label = label;
-        el.w = "label".equals(kind) ? 180 : 200;
-        el.h = "label".equals(kind) ? 48 : 120;
-        el.x = snapValue(24 + (spawn % 5) * 24);
-        el.y = snapValue(24 + (spawn % 5) * 24);
-        spawn++;
-        elements.add(el);
-        selectedId = el.id;
+        Widget w = ctx.widgets.add(kind);
+        syncFromWidgets();
+        selectedId = w.id;
         render();
+        say(T.fmt("Added {0} to the desktop.", kind.label));
+    }
+
+    private void say(String message) {
+        status.setText(message);
+        ctx.notifications.success(T.t("Desktop updated"), message);
     }
 
     private void removeSelected() {
@@ -235,10 +309,10 @@ public final class StudioView implements View {
         canvas.getChildren().clear();
         for (El el : elements) {
             Region box = new Region();
-            box.setPrefSize(el.w, el.h);
-            box.setMinSize(40, 24);
-            box.setLayoutX(el.x);
-            box.setLayoutY(el.y);
+            box.setPrefSize(el.w * scale, el.h * scale);
+            box.setMinSize(Math.max(24, 40 * scale), Math.max(14, 24 * scale));
+            box.setLayoutX(el.x * scale);
+            box.setLayoutY(el.y * scale);
             boolean sel = el.id.equals(selectedId);
             box.setStyle("-fx-background-color: " + (sel ? "rgba(47,129,247,0.22)" : "rgba(255,255,255,0.05)") + ";"
                     + "-fx-background-radius: 10;"
@@ -256,9 +330,9 @@ public final class StudioView implements View {
 
             StackPane pane = new StackPane(box, inner);
             StackPane.setAlignment(inner, Pos.TOP_LEFT);
-            pane.setLayoutX(el.x);
-            pane.setLayoutY(el.y);
-            pane.setPrefSize(el.w, el.h);
+            pane.setLayoutX(el.x * scale);
+            pane.setLayoutY(el.y * scale);
+            pane.setPrefSize(el.w * scale, el.h * scale);
             pane.setPickOnBounds(true);
 
             final double[] drag = new double[2];
@@ -273,16 +347,16 @@ public final class StudioView implements View {
                 render();
             });
             pane.setOnMouseDragged(ev -> {
-                el.x = snapValue(origin[0] + (ev.getSceneX() - drag[0]));
-                el.y = snapValue(origin[1] + (ev.getSceneY() - drag[1]));
-                el.x = Math.min(el.x, CANVAS_W - el.w);
-                el.y = Math.min(el.y, CANVAS_H - el.h);
-                pane.setLayoutX(el.x);
-                pane.setLayoutY(el.y);
+                el.x = snapValue(origin[0] + (ev.getSceneX() - drag[0]) / scale);
+                el.y = snapValue(origin[1] + (ev.getSceneY() - drag[1]) / scale);
+                el.x = Math.max(0, Math.min(el.x, screenW - el.w));
+                el.y = Math.max(0, Math.min(el.y, screenH - el.h));
+                pane.setLayoutX(el.x * scale);
+                pane.setLayoutY(el.y * scale);
                 pos.setText((int) el.x + ", " + (int) el.y);
                 updateStatus();
             });
-            pane.setOnMouseReleased(ev -> { render(); persist(); });
+            pane.setOnMouseReleased(ev -> { render(); persist(); say(applyAll()); });
             canvas.getChildren().add(pane);
         }
         canvas.setOnMousePressed(ev -> {
@@ -292,7 +366,7 @@ public final class StudioView implements View {
         // layer list, top-most first
         layers.getChildren().clear();
         if (elements.isEmpty()) {
-            Label l = new Label(T.t("No panels yet. Add one from the left."));
+            Label l = new Label(T.t("No widgets yet. Add one from the left."));
             l.getStyleClass().add("metric-note");
             l.setWrapText(true);
             layers.getChildren().add(l);
@@ -312,7 +386,7 @@ public final class StudioView implements View {
     }
 
     private void updateStatus() {
-        status.setText(elements.size() + " panel" + (elements.size() == 1 ? "" : "s") + " on the canvas"
+        status.setText(elements.size() + " widget" + (elements.size() == 1 ? "" : "s") + " on the desktop"
                 + (snap.isSelected() ? " - grid " + GRID + " px" : " - free placement")
                 + (selectedId == null ? " - nothing selected" : " - selected: " + labelOf(selectedId)));
     }
@@ -370,6 +444,7 @@ public final class StudioView implements View {
         redo.push(snapshot());
         restore(undo.pop());
         persist();
+        applyAll();
     }
 
     private void doRedo() {
@@ -377,6 +452,7 @@ public final class StudioView implements View {
         undo.push(snapshot());
         restore(redo.pop());
         persist();
+        applyAll();
     }
 
     // ---- persistence
@@ -393,19 +469,8 @@ public final class StudioView implements View {
     private void load() {
         Object v = ctx.settings.get("studio.layout", "");
         String json = v == null ? "" : String.valueOf(v);
-        if (json.isBlank()) {
-            if (elements.isEmpty()) {
-                El a = new El();
-                a.kind = "clock"; a.label = "Digital clock"; a.x = 32; a.y = 32; a.w = 200; a.h = 96;
-                El b = new El();
-                b.kind = "cpu"; b.label = "CPU gauge"; b.x = 264; b.y = 32; b.w = 200; b.h = 120;
-                El c = new El();
-                c.kind = "label"; c.label = "Text label"; c.x = 32; c.y = 160; c.w = 220; c.h = 48;
-                elements.addAll(List.of(a, b, c));
-            }
-            return;
-        }
-        restore(json);
+        syncFromWidgets();
+        if (elements.isEmpty() && !json.isBlank()) restore(json);
     }
 
     private void exportLayout() {
@@ -538,6 +603,7 @@ public final class StudioView implements View {
             pushUndo();
             restore(json);
             persist();
+            applyAll();
             ctx.notifications.success(T.t("Layout loaded"), f.getFileName().toString());
         } catch (Exception e) {
             ctx.notifications.error(T.t("Could not load"), Log.describe(e));
@@ -587,6 +653,7 @@ public final class StudioView implements View {
             pushUndo();
             restore(json);
             persist();
+            applyAll();
             ctx.notifications.success(T.t("Layout imported"), n + " " + T.t("panels from") + " " + f.getName());
         } catch (Exception e) {
             ctx.notifications.error(T.t("Import refused"), Log.describe(e));
@@ -604,24 +671,22 @@ public final class StudioView implements View {
     }
 
     private void duplicateSelected() {
-        El src = null;
-        for (El e : elements) if (e.id.equals(selectedId)) src = e;
+        Widget src = null;
+        for (Widget w : ctx.widgets.widgets()) if (w.id.equals(selectedId)) src = w;
         if (src == null) {
-            ctx.notifications.warn(T.t("Nothing selected"), T.t("Pick a panel on the canvas or in the layer list first."));
+            ctx.notifications.warn(T.t("Nothing selected"), T.t("Pick a widget on the canvas or in the layer list first."));
             return;
         }
         pushUndo();
-        El copy = new El();
-        copy.kind = src.kind;
-        copy.label = src.label + " copy";
+        Widget copy = ctx.widgets.add(src.kind);
         copy.x = snapValue(src.x + 16);
         copy.y = snapValue(src.y + 16);
         copy.w = src.w;
         copy.h = src.h;
-        elements.add(copy);
+        syncFromWidgets();
         selectedId = copy.id;
         render();
-        persist();
+        say(T.fmt("Duplicated {0} on the desktop.", src.kind.label));
     }
 
     private Card historyCard() {

@@ -21,7 +21,7 @@ import java.nio.file.Paths;
 
 /** Application entry point: crash guard, logging, settings, theme, metrics, then the shell. */
 public final class DsxApp extends Application {
-    private static final String VERSION = "2.0.0";
+    private static final String VERSION = "1.0.0";
     private static final String BUILD = "1";
 
     private Shell shell;
@@ -224,6 +224,8 @@ public final class DsxApp extends Application {
             }
         }
         stage.setScene(scene);
+        // read the widgets before the first view is shown, so a view that lists them is not blank at startup
+        ctx.widgets.load();
         // window effects come from a JSON file the owner can edit and export
         com.dsx.desktop.WindowEffects windowEffects = com.dsx.desktop.WindowEffects.load();
         windowEffects.apply(stage, rootNode);
@@ -245,7 +247,6 @@ public final class DsxApp extends Application {
         startPlaybackWatch();
 
         ctx.metrics.start(settings.getInt("metrics.intervalMs", 1000));
-        ctx.widgets.load();
         ctx.widgets.openAll();
         javafx.animation.Timeline automationTick = new javafx.animation.Timeline(
                 new javafx.animation.KeyFrame(javafx.util.Duration.seconds(15), e -> ctx.automation.tick()));

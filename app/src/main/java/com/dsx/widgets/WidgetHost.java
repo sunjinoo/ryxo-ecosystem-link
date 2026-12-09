@@ -33,6 +33,7 @@ public final class WidgetHost {
     private final Map<String, Label> valueLabels = new HashMap<>();
     private final Map<String, TextArea> notes = new HashMap<>();
     private final List<Widget> widgets = new ArrayList<>();
+    private final List<Runnable> listeners = new ArrayList<>();
     private final Map<String, Label> mediaTitles = new HashMap<>();
     private final Map<String, Label> mediaProgress = new HashMap<>();
     private final Map<String, ProgressBar> mediaBars = new HashMap<>();
@@ -49,6 +50,21 @@ public final class WidgetHost {
                 new javafx.animation.KeyFrame(javafx.util.Duration.seconds(1), e -> renderClock()));
         clock.setCycleCount(javafx.animation.Timeline.INDEFINITE);
         clock.play();
+    }
+
+    /** Called after the widget list changes, so a page that lists the widgets follows it instead of going stale. */
+    public void addListener(Runnable listener) {
+        if (listener != null) listeners.add(listener);
+    }
+
+    private void fireChanged() {
+        for (Runnable r : new ArrayList<>(listeners)) {
+            try {
+                r.run();
+            } catch (RuntimeException e) {
+                Log.warn("a widget change listener failed: " + Log.describe(e));
+            }
+        }
     }
 
     public List<Widget> widgets() { return widgets; }
@@ -103,6 +119,7 @@ public final class WidgetHost {
         for (Widget w : widgets) list.add(w.toMap());
         ctx.settings.set("desktop.widgets", list);
         ctx.settings.save();
+        fireChanged();
     }
 
     public Widget add(WidgetKind kind) {
@@ -120,6 +137,7 @@ public final class WidgetHost {
         widgets.add(w);
         save();
         open(w);
+        fireChanged();
         return w;
     }
 
@@ -129,6 +147,7 @@ public final class WidgetHost {
         forget(w.id);
         widgets.remove(w);
         save();
+        fireChanged();
     }
 
     /** Drops the live labels and buttons of a widget whose window is gone. */
@@ -201,6 +220,26 @@ public final class WidgetHost {
         }
         save();
         openAll();
+        fireChanged();
+    }
+
+    /**
+     * Puts every open widget window where its record now says it goes. Called after the layout studio moves a
+     * widget, so the change is on screen at once rather than after a restart.
+     */
+    public void reseat() {
+        for (Widget w : widgets) {
+            Stage s = stages.get(w.id);
+            if (s == null) continue;
+            double[] fixed = clampToScreens(w.x, w.y, w.w, w.h, screenBounds());
+            w.x = fixed[0];
+            w.y = fixed[1];
+            s.setX(w.x);
+            s.setY(w.y);
+            s.setWidth(w.w);
+            s.setHeight(w.h);
+        }
+        save();
     }
 
     public void toggle(Widget w) {
@@ -210,6 +249,25 @@ public final class WidgetHost {
             Stage s = stages.remove(w.id);
             if (s != null) s.close();
         }
+    }
+
+    /**
+     * Writes a set of rectangles onto the widgets they belong to, clamped to the screens, and reports how many
+     * changed. The layout studio and its test both go through here, so what the test proves is what the page does.
+     */
+    public static int applyRects(List<Widget> live, java.util.Map<String, double[]> rects, List<Rectangle2D> screens) {
+        int moved = 0;
+        for (Widget w : live) {
+            double[] r = rects.get(w.id);
+            if (r == null) continue;
+            double[] fixed = clampToScreens(r[0], r[1], r[2], r[3], screens);
+            if (w.x != fixed[0] || w.y != fixed[1] || w.w != r[2] || w.h != r[3]) moved++;
+            w.x = fixed[0];
+            w.y = fixed[1];
+            w.w = r[2];
+            w.h = r[3];
+        }
+        return moved;
     }
 
     /** How much of a widget has to stay on a screen for the mouse to reach it. */
@@ -276,6 +334,7 @@ public final class WidgetHost {
             Screen.getScreens().addListener((javafx.collections.ListChangeListener<Screen>) change -> reflowToScreens());
         }
         for (Widget w : widgets) if (w.visible) open(w);
+        fireChanged();
     }
 
     private void open(Widget w) {

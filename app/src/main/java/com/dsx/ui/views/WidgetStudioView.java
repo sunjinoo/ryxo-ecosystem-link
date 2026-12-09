@@ -55,6 +55,10 @@ public final class WidgetStudioView implements View {
         root.setFitToWidth(true);
         content.setPadding(new Insets(18, 20, 26, 20));
         root.setContent(content);
+        // a widget added, resized or removed anywhere re-reads this page, so it never lists a stale desktop
+        ctx.widgets.addListener(() -> javafx.application.Platform.runLater(() -> {
+            if (built) refresh();
+        }));
     }
 
     private static Rectangle2D bounds() {
