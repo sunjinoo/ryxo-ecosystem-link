@@ -202,6 +202,14 @@ public final class ThemesView implements View {
         support.setWrapText(true);
 
         java.util.concurrent.atomic.AtomicReference<Path> chosen = new java.util.concurrent.atomic.AtomicReference<>();
+        // Video wallpapers play in the page, so the clip is displayed here and not only named in a list.
+        StackPane videoHolder = new StackPane();
+        videoHolder.setPrefSize(700, 394);
+        videoHolder.setMaxSize(700, 394);
+        videoHolder.setVisible(false);
+        videoHolder.setManaged(false);
+        java.util.concurrent.atomic.AtomicReference<Path> chosenVideo = new java.util.concurrent.atomic.AtomicReference<>();
+        javafx.scene.media.MediaPlayer[] playing = new javafx.scene.media.MediaPlayer[1];
         FlowPane strip = new FlowPane(10, 10);
         int shown = 0;
         for (Path dir : dirs) {
@@ -218,6 +226,11 @@ public final class ThemesView implements View {
             pick.setContentDisplay(ContentDisplay.TOP);
             pick.getStyleClass().add("ghost-button");
             pick.setOnAction(e -> {
+                if (playing[0] != null) { playing[0].stop(); playing[0] = null; }
+                videoHolder.getChildren().clear();
+                videoHolder.setVisible(false);
+                videoHolder.setManaged(false);
+                chosenVideo.set(null);
                 Image full = new Image(bundled.toUri().toString());
                 preview.setImage(full);
                 preview.setVisible(true);
@@ -229,7 +242,52 @@ public final class ThemesView implements View {
             strip.getChildren().add(pick);
             shown++;
         }
-        card.headerRight(new Label(shown + " " + T.t("bundled")));
+        FlowPane videoStrip = new FlowPane(10, 10);
+        int videos = 0;
+        for (Path clip : BundleAssets.files("video-wallpapers")) {
+            String fileName = clip.getFileName().toString();
+            if (!fileName.toLowerCase(java.util.Locale.ROOT).endsWith(".mp4")) continue;
+            Path poster = BundleAssets.file("video-wallpapers/" + fileName.replace("-4k.mp4", "-poster.jpg"));
+            ImageView thumb = poster == null ? new ImageView()
+                    : new ImageView(new Image(poster.toUri().toString(), 200, 112, true, true, true));
+            thumb.setFitWidth(200);
+            thumb.setFitHeight(112);
+            thumb.setPreserveRatio(false);
+            Button pickVideo = new Button(pretty(fileName.replace("-4k.mp4", "")) + " · 4K", thumb);
+            pickVideo.setContentDisplay(ContentDisplay.TOP);
+            pickVideo.getStyleClass().add("ghost-button");
+            pickVideo.setOnAction(e -> {
+                if (playing[0] != null) playing[0].stop();
+                javafx.scene.media.MediaPlayer player = new javafx.scene.media.MediaPlayer(
+                        new javafx.scene.media.Media(clip.toUri().toString()));
+                player.setMute(true);
+                player.setCycleCount(javafx.scene.media.MediaPlayer.INDEFINITE);
+                javafx.scene.media.MediaView view = new javafx.scene.media.MediaView(player);
+                view.setFitWidth(700);
+                view.setFitHeight(394);
+                view.setPreserveRatio(false);
+                videoHolder.getChildren().setAll(view);
+                videoHolder.setVisible(true);
+                videoHolder.setManaged(true);
+                preview.setVisible(false);
+                playing[0] = player;
+                chosenVideo.set(clip);
+                chosen.set(null);
+                source.setText(T.t("Playing from the package:") + " " + clip + "  (" + megabytes(clip) + ")");
+                apply.setDisable(false);
+                player.play();
+            });
+            videoStrip.getChildren().add(pickVideo);
+            videos++;
+        }
+
+        if (!System.getProperty("dsx.pickVideoWallpaper", "").isBlank() && !videoStrip.getChildren().isEmpty()) {
+            ((Button) videoStrip.getChildren().get(0)).fire();
+        }
+        if (!System.getProperty("dsx.autoApplyVideo", "").isBlank()) {
+            javafx.application.Platform.runLater(apply::fire);
+        }
+        card.headerRight(new Label(shown + " " + T.t("bundled") + (videos > 0 ? " · " + videos + " " + T.t("video") : "")));
         // Capture hook: selecting a wallpaper without a pointer, so the read path can be photographed.
         String pick = System.getProperty("dsx.pickWallpaper", "");
         if (!pick.isBlank()) {
@@ -238,6 +296,16 @@ public final class ThemesView implements View {
         }
 
         apply.setOnAction(e -> {
+            Path clip = chosenVideo.get();
+            if (clip != null) {
+                ctx.settings.set("desktop.videoWallpaper", "video-wallpapers/" + clip.getFileName());
+                ctx.settings.save();
+                ctx.notifications.success(T.t("Video wallpaper set"),
+                        clip.getFileName() + " - " + T.t("it plays on the desktop from now on."));
+                return;
+            }
+            ctx.settings.set("desktop.videoWallpaper", "");
+            ctx.settings.save();
             Path image = chosen.get();
             if (image == null) return;
             Alert confirm = new Alert(Alert.AlertType.CONFIRMATION,
@@ -258,7 +326,13 @@ public final class ThemesView implements View {
             });
         });
 
-        box.getChildren().addAll(sub, strip, preview, source, new HBox(10, new Label(T.t("Fit")), fit, apply), support);
+        Label videoTitle = new Label(videos > 0
+                ? T.t("Animated wallpapers: 4K clips that play on the desktop")
+                : T.t("This build carries no animated wallpaper."));
+        videoTitle.getStyleClass().add("metric-note");
+        videoTitle.setWrapText(true);
+        box.getChildren().addAll(sub, strip, preview, videoHolder, videos > 0 ? videoStrip : new Label(""), videoTitle, source,
+                new HBox(10, new Label(T.t("Fit")), fit, apply), support);
         card.setBody(box);
         return card;
     }

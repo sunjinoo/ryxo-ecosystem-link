@@ -105,6 +105,7 @@ public final class DesktopExperience extends StackPane {
     private DesktopThemeSpec clockSpec, dockSpec, widgetSpec, vizSpec;
     private volatile double[] bands;
     private DeepWalls animatedWalls;
+    private javafx.scene.media.MediaPlayer videoPlayer;
 
     public DesktopExperience(AppContext ctx, Shell shell) {
         this.media = ctx.media;
@@ -1136,6 +1137,33 @@ public final class DesktopExperience extends StackPane {
     }
 
     private void applyWallpaper() {
+        // A video wallpaper, when one is chosen, is the wallpaper: the layer holds the playing clip instead of a still.
+        String video = ctx.settings.getString("desktop.videoWallpaper", "");
+        if (!video.isBlank()) {
+            java.nio.file.Path clip = com.dsx.core.BundleAssets.file(video);
+            if (clip != null) {
+                try {
+                    wallpaperLayer.getChildren().clear();
+                    wallpaperImage = null;
+                    wallpaperView = null;
+                    javafx.scene.media.MediaPlayer player = new javafx.scene.media.MediaPlayer(
+                            new javafx.scene.media.Media(clip.toUri().toString()));
+                    player.setMute(true);
+                    player.setCycleCount(javafx.scene.media.MediaPlayer.INDEFINITE);
+                    javafx.scene.media.MediaView view = new javafx.scene.media.MediaView(player);
+                    view.setPreserveRatio(false);
+                    view.fitWidthProperty().bind(wallpaperLayer.widthProperty());
+                    view.fitHeightProperty().bind(wallpaperLayer.heightProperty());
+                    wallpaperLayer.getChildren().add(view);
+                    player.play();
+                    videoPlayer = player;
+                    return;
+                } catch (Throwable t) {
+                    com.dsx.core.Log.warn("video wallpaper failed, drawing the theme's still instead: " + com.dsx.core.Log.describe(t));
+                }
+            }
+        }
+        if (videoPlayer != null) { videoPlayer.stop(); videoPlayer = null; }
         wallpaperLayer.getChildren().clear();
         if (spec != null && spec.deep == DesktopThemeSpec.Deep.ANIMATED) {
             applyAnimatedWallpaper();
