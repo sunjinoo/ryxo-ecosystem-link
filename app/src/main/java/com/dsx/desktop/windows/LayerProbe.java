@@ -15,7 +15,11 @@ public final class LayerProbe {
     }
 
     public static void main(String[] args) {
+        // Ask the shell for a background layer first, the same way the app does, so the probe reports the state that
+        // matters: whether a real full-size surface can be had, not what stubs existed before anyone asked.
+        long surface = DesktopLayer.findBackgroundLayer();
         String report = DesktopLayer.describe();
+        report = report.replace("  RESULT:", "  paint surface after asking the shell: 0x" + Long.toHexString(surface) + "\n  RESULT:");
         System.out.print(report);
         System.out.flush();
         if (!DesktopLayer.available()) System.exit(3);

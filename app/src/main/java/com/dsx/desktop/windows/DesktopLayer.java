@@ -77,6 +77,28 @@ public final class DesktopLayer {
         return new String(name).trim();
     }
 
+    /** The window's rectangle, or a zero rectangle when the handle is not a window. */
+    private static RECT rect(HWND h) {
+        RECT r = new RECT();
+        if (h != null) User32.INSTANCE.GetWindowRect(h, r);
+        return r;
+    }
+
+    private static int width(HWND h) { RECT r = rect(h); return r.right - r.left; }
+
+    private static int height(HWND h) { RECT r = rect(h); return r.bottom - r.top; }
+
+    /**
+     * True when a window actually covers a screen. On a shell that has not been asked for a background layer, every
+     * WorkerW is a small invisible stub, and attaching to one looks like a successful attach that draws nothing.
+     */
+    private static boolean coversScreen(HWND h) {
+        if (h == null) return false;
+        int w = User32.INSTANCE.GetSystemMetrics(0);
+        int ht = User32.INSTANCE.GetSystemMetrics(1);
+        return width(h) >= w - 8 && height(h) >= ht - 8;
+    }
+
     private static long handleOf(HWND h) {
         return h == null ? 0 : Pointer.nativeValue(h.getPointer());
     }
@@ -121,11 +143,25 @@ public final class DesktopLayer {
         if (host != null) {
             // z-order: the paint surface Explorer leaves behind the icon host is the next WorkerW after it
             HWND sibling = User32.INSTANCE.FindWindowEx(null, host, "WorkerW", null);
-            if (sibling != null && handleOf(sibling) != handleOf(host)) return handleOf(sibling);
-            return handleOf(pm);
+            if (sibling != null && handleOf(sibling) != handleOf(host) && coversScreen(sibling)) {
+                return handleOf(sibling);
+            }
+            if (coversScreen(host)) return handleOf(host);
         }
-        HWND any = firstWorkerW();
-        return any != null ? handleOf(any) : handleOf(pm);
+        // A shell that was never asked for a background layer leaves only small invisible stubs, and painting into one
+        // draws nothing while looking like success. Only a window that covers a screen is accepted.
+        final HWND[] full = {null};
+        User32.INSTANCE.EnumWindows((hwnd, data) -> {
+            if (!className(hwnd).equals("WorkerW")) return true;
+            if (coversScreen(hwnd)) {
+                full[0] = hwnd;
+                return false;
+            }
+            return true;
+        }, null);
+        if (full[0] != null) return handleOf(full[0]);
+        if (coversScreen(pm)) return handleOf(pm);
+        return 0;
     }
 
     /**
@@ -138,7 +174,23 @@ public final class DesktopLayer {
         if (pm == null) return 0;
         DWORDByReference unused = new DWORDByReference();
         User32.INSTANCE.SendMessageTimeout(pm, WM_SPAWN_WORKER, new WPARAM(0), new LPARAM(0), SMTO_NORMAL, 1000, unused);
-        return paintSurface();
+        // The shell creates the background layer on its own time, so it is asked once and then waited for: up to two
+        // seconds, in short steps, instead of reading whatever stub happened to be there first.
+        for (int i = 0; i < 20; i++) {
+            long surface = paintSurface();
+            if (surface != 0) {
+                Log.info("desktop layer: background layer ready after " + (i * 100) + " ms");
+                return surface;
+            }
+            try {
+                Thread.sleep(100);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                return 0;
+            }
+        }
+        Log.warn("desktop layer: asked the shell for a background layer and none appeared; every WorkerW is a stub");
+        return 0;
     }
 
     /** The desktop wallpaper path Windows currently has, read only. Used as evidence that the desktop came back. */
@@ -254,6 +306,7 @@ public final class DesktopLayer {
             n[0]++;
             HWND shell = User32.INSTANCE.FindWindowEx(hwnd, null, "SHELLDLL_DefView", null);
             list.append("    WorkerW ").append(hex(hwnd))
+                    .append("  ").append(width(hwnd)).append('x').append(height(hwnd))
                     .append(shell != null ? "  holds the icons (SHELLDLL_DefView)" : "  empty (paint surface)")
                     .append(User32.INSTANCE.IsWindowVisible(hwnd) ? "  visible" : "  hidden").append('\n');
             return true;

@@ -40,12 +40,27 @@ def clip(src, dst, move):
         z, x, y = "1.12", "iw/2-(iw/zoom/2)", "max(0,(ih-ih/zoom)-on*0.2)"
     else:
         z, x, y = "1.12", "iw/2-(iw/zoom/2)", "min(ih-ih/zoom,on*0.2)"
-    vf = ("scale=3840:-1,zoompan=z='%s':x='%s':y='%s':d=%d:s=%dx%d:fps=%d,format=yuv420p"
+    # The source is pre-scaled to 3840 wide first: zoompan on an 8K frame needs far more memory than this box has when
+    # the renderer is running beside it, and an out-of-memory kill is not a rendering strategy.
+    src = prescale(src)
+    vf = ("zoompan=z='%s':x='%s':y='%s':d=%d:s=%dx%d:fps=%d,format=yuv420p"
           % (z, x, y, frames, w, h, FPS))
     cmd = [FFMPEG, "-y", "-loglevel", "error", "-loop", "1", "-i", src,
            "-vf", vf, "-t", str(SECONDS), "-c:v", "libx264", "-preset", "veryfast",
            "-b:v", BITRATE, "-pix_fmt", "yuv420p", "-movflags", "+faststart", dst]
     subprocess.run(cmd, check=True)
+
+
+def prescale(src):
+    from PIL import Image
+    tmp = os.path.join("/tmp", "vidsrc-" + os.path.basename(src).rsplit(".", 1)[0] + ".png")
+    if os.path.exists(tmp) and os.path.getmtime(tmp) >= os.path.getmtime(src):
+        return tmp
+    im = Image.open(src).convert("RGB")
+    if im.width != 3840:
+        im = im.resize((3840, int(round(im.height * 3840 / im.width))), Image.LANCZOS)
+    im.save(tmp)
+    return tmp
 
 
 def main():
