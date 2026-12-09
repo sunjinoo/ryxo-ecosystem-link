@@ -191,10 +191,18 @@ Then:
    gone, and the code this process returns is the copy's own. That code is corrected once against the end state: if the
    install folder is gone, the run returns 0 whatever the copy said on the way out. A non-zero code survives only when
    something is still on disk, which is the one case worth reporting to Add or remove programs.
-3. The copy removes itself when it finishes, with `(goto) 2>nul & del`, and it does that on every exit, including a
-   failed one: a run that could not remove the folder still must not leave the uninstaller behind. A copy that
-   survives that - a locked file, an antivirus holding it - is swept up by the next install, which clears
-   `ryxo-uninstall-*.cmd` in step 8.
+3. The copy removes itself when it finishes, and it does that on every exit, including a failed one: a run that could
+   not remove the folder still must not leave the uninstaller behind. It is not this process that deletes the file.
+   A batch file cannot delete the file cmd is reading, and the `(goto) 2>nul & del` trick that was meant to release it
+   failed twice on Windows, leaving the copy behind and turning a clean removal into exit code 1. Instead a detached
+   `cmd` waits two seconds, until this process is gone, and deletes the copy from outside it: no handle to release and
+   no race. A copy that survives that for any reason - a locked file, an antivirus holding it - is swept by the next
+   install in step 8, which clears both `ryxo-uninstall-*.cmd` and the fixed name.
+
+**The exit code is read from the disk, not from the moment `rd` returned.** `rd /s /q` can return before the directory
+is really gone, so a single look straight after it loses the race: the `.16` run removed everything and still exited 1.
+The copy now reads the end state over five seconds, sets the exit code from that reading, and prints the decision
+(`install folder gone: exit code 0`), and the handoff line prints the code it is about to return.
 
 **Leaving the folder, and the two things that keep it from going.** Windows will not delete a directory that is a
 process's current directory, and the uninstall starts in the folder it is removing: the installed `Setup.cmd` lives in
@@ -255,11 +263,11 @@ four now run on every cut, before the zip is made.
 
 | Edition | Asked for | This package | Short by |
 |---|---|---|---|
-| Lite | 250,000,000 bytes | 129,068,886 bytes | 120,931,114 bytes |
-| Max | 500,000,000 bytes | 147,605,850 bytes | 352,394,150 bytes |
-| Infinity | 800,000,000 bytes | 147,668,045 bytes | 652,331,955 bytes |
+| Lite | 250,000,000 bytes | 129,069,661 bytes | 120,930,339 bytes |
+| Max | 500,000,000 bytes | 147,606,557 bytes | 352,393,443 bytes |
+| Infinity | 800,000,000 bytes | 147,668,843 bytes | 652,331,157 bytes |
 
-Sizes are of the published `.16` zips, measured on copies downloaded back from the release. Each package holds:
+Sizes are of the published `.17` zips, measured on copies downloaded back from the release. Each package holds:
 
 | Edition | Files | Folders |
 |---|---|---|
