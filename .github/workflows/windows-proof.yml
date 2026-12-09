@@ -1,18 +1,19 @@
 name: windows-proof
 
-# RYXO Desktop, proved on GitHub's own hosted Windows runner.
+# Gates on the published RYXO download, on exactly the bytes a buyer receives.
 #
-# What this run establishes, in this order:
-#   1. the application jar builds on Windows with build.sh, a Windows JDK and the JavaFX jars from Maven Central
-#   2. one Setup file per edition (lite, max, infinity) builds on Windows from packaging/build-windows-edition.sh
-#   3. each Setup file installs from that single file with the installer's network access blocked, reaches its
-#      last page, and the installed application starts
-#   4. the screen is captured on every install page and at launch
-#   5. the byte size and the SHA-256 of each Setup file are recorded
+# The published package is a portable folder (runtime, lib, bin, Ryxo.cmd), not an installer, so the normal start
+# is a double-click on Ryxo.cmd. This run:
+#   1. downloads each edition's published zip and checks its SHA-256 against the recorded hash
+#   2. extracts it three times: a plain path, a path with a space, and a path with Arabic characters
+#   3. runs gates 1-4 on the plain copy (visible main window, fits the screen, second start comes to the front with
+#      no NullPointerException, bin\ryxo.bat starts the app shown two ways)
+#   4. starts the space copy and the Arabic copy and requires a visible main window from each
+#   5. starts a copy that carries mark-of-the-web, as a browser download would, and reports any security dialog
+#   6. reports what Windows Defender did, and scans the extracted tree
 #
-# What it does not establish, and must never be read as: Windows 10 or 11 on a desktop with a GPU (the runner is
-# Windows Server with no GPU, so the app runs under software rendering), or anything about the desktop layer,
-# which exists in the tree but is not started by the application yet.
+# What this does not establish: Windows 10 or 11 on a desktop with a GPU (this runner is Windows Server with no GPU,
+# so the app runs under software rendering), or anything about the desktop layer.
 
 on:
   push:
@@ -23,146 +24,10 @@ permissions:
   contents: read
 
 jobs:
-  shell-probe:
-    name: Does this session have a desktop shell
+  published:
+    name: Gates on the published download - ${{ matrix.edition }}
     runs-on: windows-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v4
-      - name: Look at the session and the desktop windows
-        shell: pwsh
-        run: ./ci/windows/shell-probe.ps1
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: desktop-shell
-          path: |
-            desktop-shell.png
-            desktop-shell.json
-          if-no-files-found: warn
-
-  build:
-    name: Build the jar and the three Setup files on Windows
-    runs-on: windows-latest
-    timeout-minutes: 90
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Record the environment
-        shell: pwsh
-        run: |
-          "runner: $env:RUNNER_OS / $env:RUNNER_NAME / image $env:ImageOS"
-          (Get-CimInstance Win32_OperatingSystem | Select-Object Caption, Version, BuildNumber | Format-List | Out-String)
-          "commit: $env:GITHUB_SHA"
-          "session id of this job: $((Get-Process -Id $PID).SessionId)"
-          "GPU adapters:"; (Get-CimInstance Win32_VideoController | Select-Object Name, DriverVersion | Format-Table | Out-String)
-
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '17'
-
-      - name: Record the Windows JDK
-        shell: bash
-        run: |
-          java -version 2>&1
-          echo "JAVA_HOME=$JAVA_HOME"
-          ls "$(cygpath -u "$JAVA_HOME")/bin/javac.exe" "$(cygpath -u "$JAVA_HOME")/bin/jlink.exe"
-          ls -d "$(cygpath -u "$JAVA_HOME")/jmods" && echo "jmods present (needed by jlink)"
-
-      - name: Install Inno Setup, the Windows installer compiler
-        shell: pwsh
-        run: |
-          choco install innosetup --no-progress -y
-          $iscc = Get-ChildItem 'C:\Program Files (x86)\Inno Setup*\ISCC.exe' -ErrorAction SilentlyContinue | Select-Object -First 1
-          if (-not $iscc) { throw 'Inno Setup did not install, so no Setup file can be compiled' }
-          "ISCC: $($iscc.FullName)"
-          "version: $($iscc.VersionInfo.FileVersion)"
-          $iscc.DirectoryName | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
-
-      - name: Fetch the pinned dependencies from Maven Central and compile (packaging/build-ci.sh)
-        shell: bash
-        run: packaging/build-ci.sh
-
-      - name: Build the app jar on Windows with build.sh
-        shell: bash
-        run: |
-          export JH="$(cygpath -u "$JAVA_HOME")"
-          export JFX="$PWD/build/ci/fx"
-          export LIBS="$PWD/build/ci/lib"
-          echo "command: JH=\$JAVA_HOME JFX=build/ci/fx LIBS=build/ci/lib ./build.sh"
-          ./build.sh
-          stat -c '%n %s bytes' build/ryxo.jar
-          sha256sum build/ryxo.jar
-
-      - name: Build the three Setup files, one per edition
-        shell: bash
-        run: |
-          export PATH="$PWD/ci/windows/bin:$PATH"
-          export JH="$(cygpath -u "$JAVA_HOME")"
-          export WIN_JDK="$(cygpath -u "$JAVA_HOME")"
-          export JFX="$PWD/build/ci/fx"
-          export LIBS="$PWD/build/ci/lib"
-          export ICO="$PWD/packaging/windows/ryxo.ico"
-          # PLACEHOLDER linking code: the real one is a secret held by the owner and is not on this runner. Max and
-          # Infinity refuse to be cut without a code file, so a random value stands in. It is baked into the jar like the
-          # real one but pairs with nothing; every result from these two editions is "with a placeholder linking code".
-          python3 -c "import secrets;print(secrets.token_hex(16))" > "$RUNNER_TEMP/placeholder-code.txt" || echo 0123456789abcdef0123456789abcdef > "$RUNNER_TEMP/placeholder-code.txt"
-          export DSX_ECOSYSTEM_CODE_FILE="$(cygpath -u "$RUNNER_TEMP")/placeholder-code.txt"
-          echo "iscc: $(command -v iscc)"
-          for ed in lite max infinity; do
-            echo "::group::packaging/build-windows-edition.sh $ed"
-            packaging/build-windows-edition.sh "$ed"
-            echo "::endgroup::"
-          done
-          ls -l dist/ | sed -n '1,40p'
-          echo "--- dist/SHA256SUMS.txt ---"
-          cat dist/SHA256SUMS.txt
-
-      - name: Record the size and SHA-256 of each Setup file
-        shell: bash
-        run: |
-          for ed in lite max infinity; do
-            f="dist/Ryxo-1.0.0-$ed-setup.exe"
-            if [ ! -f "$f" ]; then echo "missing $f" >&2; exit 1; fi
-            printf '{"edition":"%s","file":"%s","bytes":%s,"sha256":"%s"}\n' \
-              "$ed" "$(basename "$f")" "$(stat -c %s "$f")" "$(sha256sum "$f" | awk '{print $1}')" \
-              > "dist/installer-$ed.json"
-          done
-          cat dist/installer-*.json
-
-      - name: Upload the lite Setup file
-        uses: actions/upload-artifact@v4
-        with:
-          name: installer-lite
-          path: |
-            dist/Ryxo-1.0.0-lite-setup.exe
-            dist/installer-lite.json
-          retention-days: 7
-
-      - name: Upload the max Setup file
-        uses: actions/upload-artifact@v4
-        with:
-          name: installer-max
-          path: |
-            dist/Ryxo-1.0.0-max-setup.exe
-            dist/installer-max.json
-          retention-days: 7
-
-      - name: Upload the infinity Setup file
-        uses: actions/upload-artifact@v4
-        with:
-          name: installer-infinity
-          path: |
-            dist/Ryxo-1.0.0-infinity-setup.exe
-            dist/installer-infinity.json
-          retention-days: 7
-
-  install:
-    name: Install and launch - ${{ matrix.edition }}
-    needs: build
-    runs-on: windows-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
@@ -170,147 +35,89 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: actions/download-artifact@v4
-        with:
-          name: installer-${{ matrix.edition }}
-          path: dl
-
-      - name: Identify the Setup file and check it against the recorded hash
+      - name: Download the published zip, check its hash, extract it to three paths
         shell: pwsh
         run: |
-          $setup = Get-ChildItem dl -Filter '*setup.exe' | Select-Object -First 1
-          if (-not $setup) { throw 'the Setup file did not arrive in the artifact' }
-          $recorded = Get-Content (Get-ChildItem dl -Filter 'installer-*.json').FullName -Raw | ConvertFrom-Json
-          $hash = (Get-FileHash $setup.FullName -Algorithm SHA256).Hash.ToLower()
-          "setup:  $($setup.Name)"
-          "bytes:  $($setup.Length)"
+          $want = @{
+            lite     = '2066062280521e59bca443ef0938d89a17b29eca24ccb0f25271fef9b78d2a78'
+            max      = '4976cbf1ca572d794c622fa60ea0d2f16ea7e234c2d9fd094a2888bcaae87d41'
+            infinity = 'c1f234c38acc97e06d678a8120758f51c60587eb25e0d73e8b9801faa5cdfb7f'
+          }
+          $ed = '${{ matrix.edition }}'
+          $url = "https://github.com/sunjinoo/ryxo-downloads/releases/download/v2.0.0/ryxo-2.0.0-$ed.1-windows-x64.zip"
+          $zip = Join-Path $env:RUNNER_TEMP "ryxo-2.0.0-$ed.zip"
+          "url: $url"
+          Invoke-WebRequest -Uri $url -OutFile $zip -MaximumRetryCount 3
+          $hash = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLower()
+          "bytes:  $((Get-Item $zip).Length)"
           "sha256: $hash"
-          if ($hash -ne $recorded.sha256) { throw "hash mismatch: recorded $($recorded.sha256), got $hash" }
-          if ($setup.Length -ne $recorded.bytes) { throw "size mismatch: recorded $($recorded.bytes), got $($setup.Length)" }
-          $signature = Get-AuthenticodeSignature $setup.FullName
-          "signature: $($signature.Status)  (an unsigned installer is expected here: the owner signs releases himself)"
+          if ($hash -ne $want[$ed]) { throw "hash mismatch for $ed : expected $($want[$ed]), got $hash" }
+          "the published zip matches its recorded hash"
 
-      - name: Install from the single Setup file with the network off, capturing every page
+          # a plain path, a path with a space, and a path with Arabic characters, as buyers actually extract
+          $arabic = -join ([char[]]@(0x0645, 0x062C, 0x0644, 0x062F, 0x0020, 0x062C, 0x062F, 0x064A, 0x062F))
+          $paths = [ordered]@{
+            plain  = (Join-Path $env:RUNNER_TEMP "pub-$ed")
+            space  = (Join-Path $env:RUNNER_TEMP "New folder ($ed)")
+            arabic = (Join-Path $env:RUNNER_TEMP "$arabic\pub-$ed")
+          }
+          foreach ($k in $paths.Keys) {
+            $dest = $paths[$k]
+            New-Item -ItemType Directory -Force -Path $dest | Out-Null
+            Expand-Archive -Path $zip -DestinationPath $dest -Force
+            $n = @(Get-ChildItem $dest -Recurse -File).Count
+            "extracted $k to [$dest]: $n files, launcher present: $(Test-Path (Join-Path $dest 'Ryxo.cmd'))"
+          }
+          "arabic folder name used: [$arabic]"
+
+      - name: Gates 1 to 4 on the plain copy
         shell: pwsh
         run: |
-          function Test-Online([string]$target, [int]$port) {
-            try {
-              $client = New-Object System.Net.Sockets.TcpClient
-              $task = $client.ConnectAsync($target, $port)
-              if ($task.Wait(4000) -and $client.Connected) { $client.Close(); return $true }
-              $client.Close()
-              return $false
-            } catch { return $false }
-          }
+          $root = Join-Path $env:RUNNER_TEMP "pub-${{ matrix.edition }}"
+          ./ci/windows/verify-published.ps1 -Edition '${{ matrix.edition }}' -Root $root -OutDir (Join-Path $env:RUNNER_TEMP 'shots')
 
-          $setup = (Get-ChildItem dl -Filter '*setup.exe' | Select-Object -First 1).FullName
-          # this runner has no GPU: the app is started with software rendering so a headless session can still
-          # draw a window. It changes nothing about the install.
-          $env:JAVA_TOOL_OPTIONS = '-Dprism.order=sw'
-
-          "network reachable before the install: $(Test-Online 'api.github.com' 443)"
-          $up = @(Get-NetAdapter | Where-Object { $_.Status -eq 'Up' })
-          "adapters up before the install: $(($up | ForEach-Object { $_.Name }) -join ', ')"
-
-          $tag = "ryxo-proof-${{ matrix.edition }}"
-          $disabled = @()
-          foreach ($adapter in $up) {
-            try {
-              Disable-NetAdapter -Name $adapter.Name -Confirm:$false -ErrorAction Stop
-              $disabled += $adapter.Name
-              "took down adapter: $($adapter.Name)"
-            } catch {
-              "could not take down $($adapter.Name): $_"
-            }
-          }
-
-          if ($disabled.Count -gt 0) {
-            "network reachable while the install runs: $(Test-Online '1.1.1.1' 443)   (False means this machine is offline)"
-            Get-NetAdapter | Select-Object Name, Status | Format-Table | Out-String | Write-Host
-          } else {
-            "no adapter could be taken down; falling back to a firewall block on the setup program and the copy of itself it runs"
-            foreach ($program in @($setup, "$setup.tmp")) {
-              New-NetFirewallRule -DisplayName "$tag-out" -Direction Outbound -Program $program -Action Block -Profile Any -ErrorAction SilentlyContinue | Out-Null
-              New-NetFirewallRule -DisplayName "$tag-in" -Direction Inbound -Program $program -Action Block -Profile Any -ErrorAction SilentlyContinue | Out-Null
-            }
-            Get-NetFirewallRule -DisplayName "$tag-*" | Select-Object DisplayName, Direction, Action | Format-Table | Out-String | Write-Host
-          }
-
-          $code = 99
-          try {
-            & ./ci/windows/install-with-shots.ps1 -Setup $setup -OutDir "$PWD/shots" -Prefix '${{ matrix.edition }}' -InstallDir (Join-Path $env:LOCALAPPDATA 'Ryxo')
-            $code = $LASTEXITCODE
-          } finally {
-            if ($disabled.Count -gt 0) {
-              foreach ($name in $disabled) {
-                try { Enable-NetAdapter -Name $name -Confirm:$false -ErrorAction Stop; "brought adapter back up: $name" }
-                catch { "could not bring $name back up: $_" }
-              }
-              $deadline = (Get-Date).AddSeconds(180)
-              $back = $false
-              while ((Get-Date) -lt $deadline) {
-                if (Test-Online 'api.github.com' 443) { $back = $true; break }
-                Start-Sleep -Seconds 3
-              }
-              "network reachable after the install: $back"
-            } else {
-              Remove-NetFirewallRule -DisplayName "$tag-out", "$tag-in" -ErrorAction SilentlyContinue
-              "firewall block removed"
-            }
-          }
-
-          "driver exit code: $code"
-          if ($code -ne 0) { throw "the installer did not reach its last page (exit $code)" }
-
-      - name: Verify the installed edition, its identity, its configuration and its startup
+      - name: A first start from a path with a space
         shell: pwsh
         run: |
-          & ./ci/windows/verify-installed.ps1 -Edition '${{ matrix.edition }}' -OutDir "$PWD/shots"
-          "verify exit code: $LASTEXITCODE"
-          if ($LASTEXITCODE -ne 0) { throw "the installed ${{ matrix.edition }} edition did not pass every check (exit $LASTEXITCODE)" }
+          $root = Join-Path $env:RUNNER_TEMP "New folder (${{ matrix.edition }})"
+          ./ci/windows/test-published-start.ps1 -Root $root -Label 'path-space' -OutDir (Join-Path $env:RUNNER_TEMP 'shots')
 
-      - name: Dump what the application left in its data folder
+      - name: A first start from a path with Arabic characters
+        shell: pwsh
+        run: |
+          $arabic = -join ([char[]]@(0x0645, 0x062C, 0x0644, 0x062F, 0x0020, 0x062C, 0x062F, 0x064A, 0x062F))
+          $root = Join-Path $env:RUNNER_TEMP "$arabic\pub-${{ matrix.edition }}"
+          "starting from [$root]"
+          ./ci/windows/test-published-start.ps1 -Root $root -Label 'path-arabic' -OutDir (Join-Path $env:RUNNER_TEMP 'shots')
+
+      - name: A first start of a copy that carries mark-of-the-web
+        shell: pwsh
+        run: |
+          $root = Join-Path $env:RUNNER_TEMP "New folder (${{ matrix.edition }})"
+          ./ci/windows/test-published-start.ps1 -Root $root -Label 'motw' -OutDir (Join-Path $env:RUNNER_TEMP 'shots') -MarkOfTheWeb
+
+      - name: What Defender does with the extracted tree
         if: always()
         shell: pwsh
         run: |
-          $data = Join-Path $env:APPDATA 'Ryxo'
-          if (Test-Path $data) {
-            Get-ChildItem $data -Recurse -File | Select-Object FullName, Length, LastWriteTime |
-              Format-Table -AutoSize | Out-String | Write-Host
-            $log = Join-Path $data 'logs\ryxo.log'
-            if (Test-Path $log) {
-              "--- last 150 lines of $log"
-              Get-Content $log -Tail 150 | Write-Host
-            } else { "no $log" }
-            Copy-Item (Join-Path $data 'logs') (Join-Path "$PWD/shots" 'appdata-logs') -Recurse -Force -ErrorAction SilentlyContinue
-          } else { "$data does not exist" }
-
-      - name: Uninstall and check what was left
-        if: always()
-        shell: pwsh
-        run: |
-          Get-Process -Name javaw, java -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
-          Start-Sleep -Seconds 2
-          $app = Join-Path $env:LOCALAPPDATA 'Ryxo'
-          $uninst = Join-Path $app 'unins000.exe'
-          if (Test-Path $uninst) {
-            $u = Start-Process -FilePath $uninst -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART' -PassThru -Wait
-            "uninstall exit code: $($u.ExitCode)"
-          } else {
-            "no uninstaller at $uninst"
+          $root = Join-Path $env:RUNNER_TEMP "pub-${{ matrix.edition }}"
+          $status = Get-MpComputerStatus -ErrorAction SilentlyContinue
+          "real-time protection: $($status.RealTimeProtectionEnabled)  antivirus: $($status.AntivirusEnabled)  engine: $($status.AMEngineVersion)"
+          $before = @(Get-MpThreatDetection -ErrorAction SilentlyContinue)
+          "detections before the scan: $($before.Count)"
+          try { Start-MpScan -ScanType CustomScan -ScanPath $root -ErrorAction Stop; "custom scan of the extracted tree finished" }
+          catch { "custom scan could not run: $_" }
+          $after = @(Get-MpThreatDetection -ErrorAction SilentlyContinue)
+          "detections after the scan: $($after.Count)"
+          if ($after.Count -gt 0) {
+            foreach ($t in $after) { "detection: threat $($t.ThreatID) action $($t.ActionSuccess) at $($t.InitialDetectionTime) resource $($t.Resources)" }
           }
-          Start-Sleep -Seconds 5
-          "install path still present: $(Test-Path $app)"
-          $still = Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*' -ErrorAction SilentlyContinue |
-                   Where-Object { $_.DisplayName -like '*Ryxo*' }
-          "uninstall entry still present: $([bool]$still)"
+          $smartscreen = Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer' -Name SmartScreenEnabled -ErrorAction SilentlyContinue
+          "SmartScreen policy on this image: $($smartscreen.SmartScreenEnabled)"
 
-      - name: Upload the captures
+      - uses: actions/upload-artifact@v4
         if: always()
-        uses: actions/upload-artifact@v4
         with:
-          name: shots-${{ matrix.edition }}
-          path: shots/
+          name: published-${{ matrix.edition }}
+          path: ${{ runner.temp }}/shots
           if-no-files-found: warn
-          retention-days: 7
-
