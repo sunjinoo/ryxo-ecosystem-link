@@ -153,14 +153,15 @@ $R.bat_present = Test-Path $bat
 if ($R.bat_present) {
   $outFile = Join-Path $OutDir 'bat-output.txt'
   $exitFile = Join-Path $OutDir 'bat-exit.txt'
+  # The wrapper file carries no Arabic text of its own: the folder arrives as an argument on the command line, which
+  # Windows passes as Unicode, so nothing here depends on a batch file's code page.
   $wrap = Join-Path $OutDir 'run-bat.cmd'
   @"
 @echo off
-cd /d "$Root"
-call "$bat" > "$outFile" 2>&1 < NUL
-echo %ERRORLEVEL% > "$exitFile"
+call "%~1" > "%~2" 2>&1 < NUL
+echo %ERRORLEVEL% > "%~3"
 "@ | Set-Content -Path $wrap -Encoding ASCII
-  $bp = Start-Process cmd -ArgumentList '/c', "`"$wrap`"" -PassThru -WindowStyle Hidden
+  $bp = Start-Process cmd -ArgumentList '/c', "`"$wrap`" `"$bat`" `"$outFile`" `"$exitFile`"" -PassThru -WindowStyle Hidden
   $done = $bp.WaitForExit($BatSeconds * 1000)
   Beat "  the bat run finished on its own: $done"
   if (-not $done) { Beat '  it did not return, so the app may be running: stopping it'; Stop-Process -Id $bp.Id -Force -ErrorAction SilentlyContinue }
@@ -182,7 +183,9 @@ Beat 'F: the runtime started from PowerShell with the same tokens (PowerShell pa
 if ($R.java_present) {
   Clear-Logs
   $cp = $null
-  $args2 = @('-Dfile.encoding=UTF-8', '-cp', (Join-Path $Root 'lib\*'), 'com.dsx.ui.Main')
+  # Start-Process joins the arguments with spaces and adds no quotes of its own, so the class path carries its own:
+  # the Arabic folder has a space in it, and an unquoted -cp value would arrive as two tokens.
+  $args2 = @('-Dfile.encoding=UTF-8', '-cp', ('"' + (Join-Path $Root 'lib\*') + '"'), 'com.dsx.ui.Main')
   $jOut = Join-Path $OutDir 'direct-stdout.txt'
   $jErr = Join-Path $OutDir 'direct-stderr.txt'
   $jp = Start-Process -FilePath $java -ArgumentList $args2 -WorkingDirectory $Root -PassThru -WindowStyle Hidden -RedirectStandardOutput $jOut -RedirectStandardError $jErr
