@@ -64,12 +64,18 @@ public final class IntegrationBridge implements AutoCloseable {
     }
 
     /**
-     * For the self-tests: the real loopback socket, with the pinned keys given instead of read from the install folder,
-     * so the wire itself can be exercised with a session that reaches Full.
+     * Starts with the pins given rather than read from the install folder: for a headless pairing run
+     * ({@link BridgeMain}) and for the self-tests, so the wire itself can be exercised with a session that reaches Full.
      */
+    public static IntegrationBridge start(Path auditDir, String aiEdition, boolean bridge, boolean control,
+                                          boolean voice, java.util.List<String> pinnedKeys) throws IOException {
+        return startWith(auditDir, aiEdition, bridge, control, voice, pinnedKeys);
+    }
+
+    /** The older name for the same call, kept so the self-tests read as what they are. */
     public static IntegrationBridge startForTests(Path auditDir, String aiEdition, boolean bridge, boolean control,
                                                   boolean voice, java.util.List<String> pinnedKeys) throws IOException {
-        return startWith(auditDir, aiEdition, bridge, control, voice, pinnedKeys);
+        return start(auditDir, aiEdition, bridge, control, voice, pinnedKeys);
     }
 
     private static IntegrationBridge startWith(Path auditDir, String aiEdition, boolean bridge, boolean control,
