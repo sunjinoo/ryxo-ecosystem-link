@@ -38,3 +38,28 @@ Two honest ways to close it, and they are not equivalent:
 Taking route 1. It is a real change to `DesktopExperience`/`WidgetHost`, not a label, and
 it needs the same restart-persistence check the brief asks for ("widget positions restored
 after restart").
+
+## Closed, 03:40
+
+The layout studio now edits the real widgets instead of a private drawing.
+
+- The canvas is built from `ctx.widgets.widgets()` on show and rebuilt whenever the widget list changes
+  (`WidgetHost.addListener`), so it cannot show a desktop that is not there. The canvas is the primary screen drawn
+  to scale, so a panel's position is the widget's position.
+- Dragging a panel writes the widget record and re-seats the open window (`WidgetHost.reseat`), so the change is on
+  screen at once. `Apply to the desktop` does the same for the whole canvas; add, remove and duplicate act on real
+  widgets.
+- The mapping lives in one place, `WidgetHost.applyRects`, and the page and `LayoutStudioTest` call the same method.
+  Six checks: a moved panel moves the widget; a widget not in the layout is left alone; applying twice changes
+  nothing the second time; a panel dragged past the edge lands on the screen; a layout naming a gone widget changes
+  nothing; resizing a panel resizes the widget. It runs in `selftest.sh` after `WidgetStudioTest`.
+- Two startup defects were behind the blank canvas, and both are fixed: widgets were loaded *after* the first view
+  was shown, and `openAll()` never announced the widgets it opened. Both now happen before or announce to the pages.
+
+The icon studio was in the build but had no way in: `Shell` had no rail entry for it, and `PAGE_CAPABILITY` listed
+`icons` while the page's id is `iconstudio`, so its Infinity-only capability was never applied. Both fixed; the page
+is now reachable, titled, and its `.ico` export and "Apply this icon" path are the ones `IconApplyTest` exercises.
+
+The widget studio lists the widgets that are really on the desktop with their sizes and switches, and the desktop
+architect's 21 checks pass. Visual evidence: `/downloads/studio-live.png` (canvas showing three real widgets at their
+real positions), `/downloads/widgetstudio-live.png`, `/downloads/iconstudio-title.png`.
