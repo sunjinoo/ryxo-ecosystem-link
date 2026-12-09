@@ -3,6 +3,7 @@ package com.dsx.ui.views;
 import com.dsx.i18n.T;
 import com.dsx.integration.AiLink;
 import com.dsx.integration.BuildRecord;
+import com.dsx.integration.EcosystemLink;
 import com.dsx.ui.AppContext;
 import com.dsx.ui.Shell;
 import com.dsx.ui.View;
@@ -37,6 +38,7 @@ public final class IntegrationView implements View {
     private final Label detail = new Label();
     private final VBox log = new VBox(4);
     private final Button connect = new Button(T.t("Connect to RYXO AI"));
+    private final Label peers = new Label();
     private boolean built;
 
     public IntegrationView(AppContext ctx, Shell shell) {
@@ -87,7 +89,16 @@ public final class IntegrationView implements View {
         Card history = new Card(T.t("ANSWERS")).withAccentBar();
         history.setBody(log);
 
-        content.getChildren().addAll(new VBox(2, t, sub), link, what, history);
+        javafx.scene.control.Button pick = new javafx.scene.control.Button(T.t("Choose the other app's folder"));
+        pick.setOnAction(e -> choosePeer());
+        Label linkTitle = new Label(T.t("Ecosystem link"));
+        linkTitle.getStyleClass().add("h3");
+        Label linkBody = new Label(T.t("The RYXO apps that carry the same linking code recognise each other here. This desktop writes its own entry and reads the other apps' entries; nothing is written into another app's folder."));
+        linkBody.setWrapText(true);
+        VBox linkCard = new VBox(8, linkTitle, linkBody, peers, pick);
+        linkCard.getStyleClass().add("card");
+        refreshLink();
+        content.getChildren().addAll(new VBox(2, t, sub), link, linkCard, what, history);
     }
 
     private void refresh() {
@@ -161,6 +172,34 @@ public final class IntegrationView implements View {
                 java.nio.file.Paths.get("build-record.json"),
                 jarDir == null ? null : jarDir.resolve("build-record.json"),
                 jarDir == null || jarDir.getParent() == null ? null : jarDir.getParent().resolve("build-record.json"));
+    }
+
+    /** What the shared link directory says right now, in the person's words rather than the code's. */
+    private void refreshLink() {
+        String edition = com.dsx.components.Editions.activeId();
+        EcosystemLink.Pair p = EcosystemLink.sync("desktop", edition, com.dsx.ui.DsxApp.version());
+        if (p.linked) {
+            peers.setText(T.t("Linked") + ": " + String.join(" + ", p.apps)
+                    + "  (" + T.t("pair") + " " + p.id.substring(0, 8) + ")");
+        } else if (EcosystemLink.code() == null) {
+            peers.setText(T.t("This edition does not carry the linking code, so it cannot link with the other apps."));
+        } else {
+            peers.setText(T.t("No linked app yet.") + ("no peer".equals(p.problem) || p.problem.isEmpty() ? "" : "  " + p.problem));
+        }
+    }
+
+    /** The manual pick for a portable install, where the other app is not in the standard place. */
+    private void choosePeer() {
+        javafx.stage.DirectoryChooser chooser = new javafx.stage.DirectoryChooser();
+        chooser.setTitle(T.t("Choose the other app's folder"));
+        java.io.File dir = chooser.showDialog(content.getScene() == null ? null : content.getScene().getWindow());
+        if (dir == null) return;
+        java.nio.file.Path candidate = dir.toPath().resolve("link").resolve(EcosystemLink.FILE_NAME);
+        if (!java.nio.file.Files.isRegularFile(candidate)) candidate = dir.toPath().resolve(EcosystemLink.FILE_NAME);
+        EcosystemLink.Peer peer = EcosystemLink.read(candidate);
+        peers.setText(peer.linked
+                ? T.t("That folder carries") + " " + peer.app + " " + peer.edition
+                : T.t("That folder is not a linked app") + (peer.problem.isEmpty() ? "" : ": " + peer.problem));
     }
 
     private String nonce() {
