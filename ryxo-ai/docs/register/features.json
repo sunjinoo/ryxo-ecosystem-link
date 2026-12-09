@@ -780,12 +780,12 @@
     {
       "id": "N-004",
       "feature": "Structured notes",
-      "status": "NOT IMPLEMENTED",
+      "status": "PARTIALLY IMPLEMENTED",
       "priority": "P3",
       "requirement": "Titles, sections, tags, search, edit, save, export, linking",
-      "files": "(none)",
-      "tests": "none",
-      "missing": "no code at all",
+      "files": "docs/Note.java, docs/NotesStore.java, ui/DocumentsPage.java",
+      "tests": "testNotes: sections and tags survive a save, search finds a note by title, by a word in a section and by tag, two words need both, an edit moves the note to the top, delete removes it, the markdown export carries the title, headings, text and tags; captured runs on Linux of the notes card and the open note in Arabic and English",
+      "missing": "linking a note to a document",
       "depends_on": "F-003",
       "verification": "CRUD and export test",
       "platform": "LINUX-VERIFIED"

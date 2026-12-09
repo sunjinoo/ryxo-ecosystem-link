@@ -26,14 +26,14 @@ Release priority: P1 (ships), P2 (ships if finished), P3 (later).
 |---|---|
 | VERIFIED COMPLETE | 51 |
 | IMPLEMENTED NOT FULLY VERIFIED | 2 |
-| PARTIALLY IMPLEMENTED | 3 |
-| NOT IMPLEMENTED | 7 |
+| PARTIALLY IMPLEMENTED | 4 |
+| NOT IMPLEMENTED | 6 |
 | BLOCKED | 0 |
 | INTENTIONALLY REMOVED | 1 |
 | SUPERSEDED | 2 |
 
-Built feature records: 56 (51 VERIFIED COMPLETE, 2 IMPLEMENTED NOT FULLY VERIFIED, 3 PARTIALLY IMPLEMENTED).
-Records that are not built features (7 NOT IMPLEMENTED, 0 BLOCKED, 1 INTENTIONALLY REMOVED, 2 SUPERSEDED) are recorded with what happened to them so their absence is explained rather than surprising.
+Built feature records: 57 (51 VERIFIED COMPLETE, 2 IMPLEMENTED NOT FULLY VERIFIED, 4 PARTIALLY IMPLEMENTED).
+Records that are not built features (6 NOT IMPLEMENTED, 0 BLOCKED, 1 INTENTIONALLY REMOVED, 2 SUPERSEDED) are recorded with what happened to them so their absence is explained rather than surprising.
 
 ## Built features
 
@@ -94,6 +94,7 @@ Records that are not built features (7 NOT IMPLEMENTED, 0 BLOCKED, 1 INTENTIONAL
 | S-003 | Desktop bridge (AI side of the integration contract) | PARTIALLY IMPLEMENTED | P3 | Optional revocable connection to RYXO Desktop | bridge/IntegrationPolicy.java, bridge/IntegrationRecord.java, bridge/IntegrationBridge.java, ui/IntegrationSwitch.java, ui/SettingsPanel.java, ui/App.java, docs/integration-contract.md | testIntegration: the nine edition pairs, the record verdicts, the switch on and off, a refused connection after off, the key defaulting to off, both languages, audit lines, one real loopback round trip | the Desktop's half: it sends no build record and holds no release key, so every pair runs assisted and Full is unreachable until a pinned key arrives | the Desktop agent's half of docs/integration-contract.md | a Desktop pairs and the AI answers on 127.0.0.1:47211 | LINUX-VERIFIED |
 | N-001 | Conversation organisation | VERIFIED COMPLETE | P2 | Rename, pin, archive, folders, delete with confirmation, local persistence | ui/Main.java, chat/Conversation.java, chat/ConversationStore.java, chat/ConversationExport.java | self-test: rename, pin, folder, archive and delete survive a restart; the text export carries the turns in order, the title and the date, and reaches a file intact; captured run on Linux of rename, pin, file in a folder, archive, delete with confirmation and the state after a restart | nothing | F-003 | UI test plus persistence across restart | LINUX-VERIFIED |
 | N-003 | Advanced documents | VERIFIED COMPLETE | P2 | Section navigation, comparison, section-aware questions, source references, large files | docs/DocumentOutline.java, docs/DocumentComparison.java, docs/DocumentService.java, ui/DocumentsPage.java | self-test: outline of markdown, numbered and capitalised headings; PDF page-break sections; section text and citation; comparison added/removed/changed/same; 200,000 lines (6.5 MB) outlined in 124 ms; page keeps scroll position across a rebuild and reveals the opened section |  | F-005 | captured run on Linux: sections card with line ranges, opened section with its source line and text (/downloads/docs-section-viewer-ar-2x.png), section-scoped question, comparison of two documents | LINUX-VERIFIED |
+| N-004 | Structured notes | PARTIALLY IMPLEMENTED | P3 | Titles, sections, tags, search, edit, save, export, linking | docs/Note.java, docs/NotesStore.java, ui/DocumentsPage.java | testNotes: sections and tags survive a save, search finds a note by title, by a word in a section and by tag, two words need both, an edit moves the note to the top, delete removes it, the markdown export carries the title, headings, text and tags; captured runs on Linux of the notes card and the open note in Arabic and English | linking a note to a document | F-003 | CRUD and export test | LINUX-VERIFIED |
 | N-007 | Personalisation | PARTIALLY IMPLEMENTED | P2 | Response style, language, saved instructions, local context, model and voice preferences, inspectable and disableable | chat/Personalization.java, chat/ContextBuilder.java, ui/SettingsPanel.java | testPersonalization: the instructions and the chosen length reach the model, turning it off sends none of it, the choice survives a restart, both languages | language, model and voice choices live in their own places and are not gathered here; the instructions are text, not per-conversation | F-004 | controls that change behaviour and can be turned off | LINUX-VERIFIED |
 
 ## Declared and not built
@@ -101,7 +102,6 @@ Records that are not built features (7 NOT IMPLEMENTED, 0 BLOCKED, 1 INTENTIONAL
 | ID | Feature | Status | Priority | Original requirement | Source files | Tests | What is missing | Depends on | How it will be verified | Platform |
 |---|---|---|---|---|---|---|---|---|---|---|
 | N-002 | Dashboard customisation | NOT IMPLEMENTED | P3 | Reorder, hide and restore dashboard widgets, existing visual system preserved | (none) | none | the application has no dashboard, so there is nothing to reorder, hide or restore. A dashboard is not invented for a register line, and no sidebar entry is added for one: the owner approved this sidebar. If a dashboard lands later as a real page, its customisation comes with it. | a dashboard | UI test | LINUX-VERIFIED |
-| N-004 | Structured notes | NOT IMPLEMENTED | P3 | Titles, sections, tags, search, edit, save, export, linking | (none) | none | no code at all | F-003 | CRUD and export test | LINUX-VERIFIED |
 | N-005 | Image understanding | NOT IMPLEMENTED | P2 | Image questions through supported local models | chat/, models/ModelSpec.java | none | no image is ever sent to a model; the vision flag is read nowhere | a vision-capable model | real inference on an image | LINUX-VERIFIED |
 | N-006 | Audio tools | NOT IMPLEMENTED | P3 | Real local audio file processing, no invented generation | voice/ | none | no file transcription path | F-010 | transcribe a file and show the text | LINUX-VERIFIED |
 | N-008 | Advanced customisation | NOT IMPLEMENTED | P3 | Backgrounds, animation intensity, density, full interface control, no fake controls | ui/Theme.java | none | dark/light, four accents, font size only | F-012 | each control has a visible effect | LINUX-VERIFIED |
