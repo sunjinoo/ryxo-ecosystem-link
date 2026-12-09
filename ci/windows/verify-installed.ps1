@@ -50,7 +50,9 @@ public static class RW {
   [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr h);
   [DllImport("user32.dll")] static extern bool IsIconic(IntPtr h);
   [DllImport("user32.dll")] static extern bool GetWindowRect(IntPtr h, out RECT r);
+  [DllImport("user32.dll")] static extern int GetWindowThreadProcessId(IntPtr h, out uint p);
   [StructLayout(LayoutKind.Sequential)] public struct RECT { public int L, T, R, B; }
+  public static int PidOf(string hex) { IntPtr h = new IntPtr(Convert.ToInt64(hex, 16)); uint p; GetWindowThreadProcessId(h, out p); return (int)p; }
   public static string[] Windows() {
     var res = new List<string>();
     EnumWindows((h, l) => {
@@ -385,9 +387,13 @@ if (Test-Path $batPath) {
   $procs = @(Get-Process -Name java, javaw -ErrorAction SilentlyContinue)
   # second, independent witness: the window's process must descend from the cmd.exe that ran bin\ryxo.bat, and the
   # app log must hold a fresh start written after that moment
-  $chain = @(); $descends = $false
-  if ($bw -and $bp) {
-    $cur = [int]$bw.Current.ProcessId
+  $chain = @(); $descends = $false; $wpid = 0
+  $wrows = @([RW]::Windows() | Where-Object { $_ -notmatch '\|#32770\|' })
+  if ($wrows.Count -gt 0) { $wpid = [int][RW]::PidOf($wrows[0].Split('|')[0]) }
+  if ($wpid -le 0 -and $bw) { try { $wpid = [int]$bw.Current.ProcessId } catch { $wpid = 0 } }
+  if ($wpid -le 0) { $wp = @(Get-Process -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowTitle -match '^Ryxo' }); if ($wp.Count -gt 0) { $wpid = [int]$wp[0].Id } }
+  if ($wpid -gt 0 -and $bp) {
+    $cur = $wpid
     for ($k = 0; $k -lt 8 -and $cur -gt 0; $k++) {
       $chain += $cur
       if ($cur -eq $bp.Id) { $descends = $true; break }
@@ -401,7 +407,7 @@ if (Test-Path $batPath) {
   if ($lg.Count -gt 0) {
     $freshStart = @(Get-Content $lg[0].FullName | Where-Object { $_ -match '^(\d{4}-\d\d-\d\d \d\d:\d\d:\d\d) INFO Ryxo 1\.0\.0 .* starting on' -and ([datetime]::ParseExact($Matches[1], 'yyyy-MM-dd HH:mm:ss', $null) -ge $batStart.ToUniversalTime().AddSeconds(-2)) }).Count
   }
-  Add-Check 'gate 4 (witness 2): the window belongs to the process tree bin\ryxo.bat started, and the app log has a start from that launch' $(if ($descends -and $freshStart -gt 0) { 'PASS' } else { 'FAIL' }) ("window pid chain {0}; cmd.exe pid {1}; descends={2}; fresh 'starting on' log lines since the launch: {3}" -f ($chain -join ' <- '), $(if ($bp) { $bp.Id } else { 'none' }), $descends, $freshStart)
+  Add-Check 'gate 4 (witness 2): the window belongs to the process tree bin\ryxo.bat started, and the app log has a start from that launch' $(if ($descends -and $freshStart -gt 0) { 'PASS' } else { 'FAIL' }) ("window pid {0} (Win32 EnumWindows); chain {1}; cmd.exe pid {2}; descends={3}; fresh 'starting on' log lines since the launch: {4}" -f $wpid, ($chain -join ' <- '), $(if ($bp) { $bp.Id } else { 'none' }), $descends, $freshStart)
   $txt = if (Test-Path $batOut) { (Get-Content $batOut -Raw) } else { '' }
   $pathErr = $txt -match 'cannot find the path'
   Add-Check 'gate 4: bin\ryxo.bat starts the app' $(if ($procs.Count -gt 0 -and -not $pathErr) { 'PASS' } else { 'FAIL' }) ("java processes running: {0}; 'cannot find the path' in its output: {1}; app window found: {2}; output: {3}" -f $procs.Count, $pathErr, [bool]$bw, ($txt.Trim() -replace '\s+',' '))
