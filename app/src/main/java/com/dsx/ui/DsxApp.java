@@ -317,7 +317,8 @@ public final class DsxApp extends Application {
                 logSurfaceStack(stage);
             }
             // A wheel aimed at anything else while the pointer sits over the rail still scrolls the rail.
-            if (e.getTarget() != null && !shell.railWheelFallback(e.getDeltaY(), e.getSceneX(), e.getSceneY())) {
+            if (e.getTarget() != null
+                    && !shell.railWheelFallback(e.getDeltaY(), e.getSceneX(), e.getSceneY(), e.getTarget())) {
                 // nothing to do: not over the rail, or nothing to scroll
             }
         });

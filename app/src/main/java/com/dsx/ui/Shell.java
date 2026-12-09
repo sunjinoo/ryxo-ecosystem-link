@@ -282,8 +282,21 @@ public final class Shell extends BorderPane {
                     + " -> " + fmt(railScroll.getVvalue()));
             e.consume();
         });
+        // Tab reaches the rail: the pane is in the traversal order and takes focus, and the arrival is logged so a run
+        // can show it rather than assume it. Tab itself is not consumed, so the rest of the window keeps its order.
+        railScroll.focusedProperty().addListener((o, was, now) -> {
+            if (Boolean.TRUE.equals(now)) {
+                Log.info("RAILFOCUS gained: the rail has the keyboard; Page Up, Page Down, Home and End move it");
+                revealActive();
+            } else {
+                Log.info("RAILFOCUS lost");
+            }
+        });
         // A resize changes what is visible; the selected item stays visible after it, not only when it is chosen.
-        railScroll.viewportBoundsProperty().addListener((o, was, now) -> revealActive());
+        railScroll.viewportBoundsProperty().addListener((o, was, now) -> {
+            revealActive();
+            dumpRail("viewport " + Math.round(now.getWidth()) + "x" + Math.round(now.getHeight()));
+        });
         railScroll.addEventFilter(javafx.scene.input.ScrollEvent.SCROLL, e -> {
             double dy = e.getDeltaY();
             // TEMPORARY DIAGNOSTIC (rev 26): every wheel event that reaches this pane, and what the pane did with it.
@@ -296,8 +309,7 @@ public final class Shell extends BorderPane {
                     + " content=" + Math.round(content) + " viewport=" + Math.round(view)
                     + " range=" + Math.round(range) + " vvalue " + fmt(before) + " vmax=" + fmt(railScroll.getVmax()));
             if (dy != 0 && range > 0) {
-                double amount = Math.min(range, Math.max(40, view * 0.33));
-                double v = before + (dy < 0 ? amount : -amount) / range;
+                double v = before + (dy < 0 ? 1 : -1) * wheelStep(dy, view, range) / range;
                 railScroll.setVvalue(Math.max(0, Math.min(1, v)));
             }
             Log.info("RAILWHEEL after: vvalue " + fmt(before) + " -> " + fmt(railScroll.getVvalue()));
@@ -437,20 +449,42 @@ public final class Shell extends BorderPane {
     }
 
     /**
+     * How far one wheel notch moves the rail, in pixels. Proportional to the notch, so a gentle turn moves a little and a
+     * hard one moves more, and bounded by the viewport so one notch can never be a whole page. It is deliberately not
+     * clamped to the scroll range: when the range is smaller than a page, clamping made a single notch take the rail
+     * from the top to the bottom, which is what the runner measured at 1280x800 (vvalue 0.000 to 1.000 in one click).
+     */
+    private static double wheelStep(double deltaY, double view, double range) {
+        double notches = Math.abs(deltaY) / 40.0;
+        double step = notches * Math.max(40, Math.min(90, view * 0.10));
+        return Math.max(8, Math.min(step, range));
+    }
+
+    /**
      * The second way into the rail: a wheel event that reached this window while the pointer sat over the rail but was
      * aimed at something else. The pane's own filter only sees events targeted inside it, and a window layer over the
      * rail would take them instead. Same step as the filter, so the two paths cannot disagree.
      */
     public boolean railWheelFallback(double deltaY, double sceneX, double sceneY) {
+        return railWheelFallback(deltaY, sceneX, sceneY, null);
+    }
+
+    /**
+     * The same, told what received the event. When the target is inside the pane, the pane's own filter owns the event
+     * and this returns false: on Windows the scene filter runs before the pane's, so the old version moved the pane by a
+     * whole range first and the pane's filter then had nothing left to do, which read in the log as the fallback being
+     * the only path that worked.
+     */
+    public boolean railWheelFallback(double deltaY, double sceneX, double sceneY, javafx.event.EventTarget target) {
         if (taskbarBottom || deltaY == 0) return false;
+        if (target instanceof javafx.scene.Node n && isInside(railScroll, n)) return false;
         javafx.geometry.Bounds b = railScroll.localToScene(railScroll.getBoundsInLocal());
         if (!b.contains(sceneX, sceneY)) return false;
         double view = railScroll.getViewportBounds().getHeight();
         double range = rail.getLayoutBounds().getHeight() - view;
         if (range <= 0) return false;
         double before = railScroll.getVvalue();
-        double amount = Math.min(range, Math.max(40, view * 0.33));
-        double v = before + (deltaY < 0 ? amount : -amount) / range;
+        double v = before + (deltaY < 0 ? 1 : -1) * wheelStep(deltaY, view, range) / range;
         railScroll.setVvalue(Math.max(0, Math.min(1, v)));
         Log.info("RAILWHEEL fallback: deltaY=" + deltaY + " at x=" + Math.round(sceneX) + " y=" + Math.round(sceneY)
                 + " range=" + Math.round(range) + " vvalue " + fmt(before) + " -> " + fmt(railScroll.getVvalue()));
