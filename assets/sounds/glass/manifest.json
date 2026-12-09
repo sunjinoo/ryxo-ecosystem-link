@@ -1,0 +1,26 @@
+{
+  "pack": "glass",
+  "rate": 44100,
+  "events": {
+    "open": {
+      "file": "open.wav",
+      "seconds": 0.16
+    },
+    "close": {
+      "file": "close.wav",
+      "seconds": 0.14
+    },
+    "minimise": {
+      "file": "minimise.wav",
+      "seconds": 0.12
+    },
+    "error": {
+      "file": "error.wav",
+      "seconds": 0.22
+    },
+    "notification": {
+      "file": "notification.wav",
+      "seconds": 0.18
+    }
+  }
+}

@@ -17,7 +17,7 @@ OUT = os.path.join(ROOT, "assets", "video-wallpapers-4k")
 FFMPEG = "/opt/instinct/media/bin/ffmpeg"
 SECONDS = 10
 FPS = 30
-BITRATE = "20M"
+BITRATE = "12M"
 
 # zoom direction per clip index, so consecutive clips do not move the same way
 MOVES = ["in", "out", "left", "right", "up", "down"]
@@ -40,7 +40,7 @@ def clip(src, dst, move):
         z, x, y = "1.12", "iw/2-(iw/zoom/2)", "max(0,(ih-ih/zoom)-on*0.2)"
     else:
         z, x, y = "1.12", "iw/2-(iw/zoom/2)", "min(ih-ih/zoom,on*0.2)"
-    vf = ("scale=7680:-1,zoompan=z='%s':x='%s':y='%s':d=%d:s=%dx%d:fps=%d,format=yuv420p"
+    vf = ("scale=3840:-1,zoompan=z='%s':x='%s':y='%s':d=%d:s=%dx%d:fps=%d,format=yuv420p"
           % (z, x, y, frames, w, h, FPS))
     cmd = [FFMPEG, "-y", "-loglevel", "error", "-loop", "1", "-i", src,
            "-vf", vf, "-t", str(SECONDS), "-c:v", "libx264", "-preset", "veryfast",

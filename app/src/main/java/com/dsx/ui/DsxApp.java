@@ -68,6 +68,8 @@ public final class DsxApp extends Application {
     public void start(Stage stage) {
         Settings settings = new Settings(AppPaths.settingsFile());
         settings.load();
+        // Sound is off unless the user turned it on, and the choice carries across starts like every other setting.
+        com.dsx.theme.SoundPacks.setEnabled(settings.getBool("ui.sounds", false));
 
         String forcedView = null;
         String forcedTheme = null;

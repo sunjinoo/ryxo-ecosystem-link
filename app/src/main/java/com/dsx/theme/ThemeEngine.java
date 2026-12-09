@@ -305,6 +305,7 @@ public final class ThemeEngine {
      * for none. The application's own windows only: no system cursor scheme is read, written or replaced.
      */
     private void applyCursorPacks() {
+        SoundPacks.setPack(current == null ? "" : current.soundPack);
         String pack = current == null ? "" : current.cursorPack;
         for (Scene s : scenes) {
             try {

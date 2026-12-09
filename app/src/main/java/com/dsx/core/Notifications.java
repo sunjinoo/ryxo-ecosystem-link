@@ -26,6 +26,9 @@ public final class Notifications {
     private final List<Consumer<Note>> listeners = new CopyOnWriteArrayList<>();
 
     public void add(Kind kind, String title, String text) {
+        // The theme's sound pack, when the user turned sound on. Nothing plays otherwise, and nothing touches the
+        // Windows sound scheme: this is the application's own audio for its own events.
+        com.dsx.theme.SoundPacks.play(kind == Kind.ERROR || kind == Kind.WARN ? "error" : "notification");
         Note n = new Note(kind, title, text);
         synchronized (notes) {
             notes.addFirst(n);

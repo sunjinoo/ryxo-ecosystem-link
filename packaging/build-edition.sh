@@ -107,6 +107,10 @@ if [ "${RYXO_SKIP_ASSETS:-0}" != "1" ] && [ -d assets/wallpapers ]; then
     mkdir -p "$work/ryxo/assets/cursors"
     cp -r assets/cursors/. "$work/ryxo/assets/cursors/"
   fi
+  if [ -d assets/sounds ]; then
+    mkdir -p "$work/ryxo/assets/sounds"
+    cp -r assets/sounds/. "$work/ryxo/assets/sounds/"
+  fi
   echo "   assets: $(find "$work/ryxo/assets" -type f | wc -l) files, $(du -sb "$work/ryxo/assets" | cut -f1) bytes, resolutions: $RESOLUTIONS"
 fi
 

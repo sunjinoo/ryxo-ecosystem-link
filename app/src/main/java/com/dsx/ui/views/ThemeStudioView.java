@@ -311,7 +311,8 @@ public final class ThemeStudioView implements View {
             {"clock", "Clock and status bar"},
             {"open-apps", "Open apps"},
             {"lock-screen", "Lock screen"},
-            {"cursors", "Cursors"}
+            {"cursors", "Cursors"},
+            {"sounds", "Sounds"}
     };
 
     private Card applyCard() {
@@ -355,7 +356,19 @@ public final class ThemeStudioView implements View {
                 + "combination; the record then names the base it stands on and which theme gave each part."));
         hint.getStyleClass().add("mono-small");
         hint.setWrapText(true);
-        c.setBody(new VBox(8, note, boxes, new HBox(8, whole, some), hint));
+        CheckBox sound = new CheckBox(T.t("Play this theme's sounds"));
+        sound.setSelected(ctx.settings.getBool("ui.sounds", false));
+        sound.selectedProperty().addListener((o, was, now) -> {
+            ctx.settings.set("ui.sounds", now);
+            ctx.settings.save();
+            com.dsx.theme.SoundPacks.setEnabled(now);
+            if (now) com.dsx.theme.SoundPacks.play("notification");
+        });
+        Label soundNote = new Label(T.t("Off unless you turn it on. The sounds are the theme's own, played by the app "
+                + "for its own events; the Windows sound scheme is never changed."));
+        soundNote.getStyleClass().add("mono-small");
+        soundNote.setWrapText(true);
+        c.setBody(new VBox(8, note, boxes, new HBox(8, whole, some), hint, sound, soundNote));
         return c;
     }
 
