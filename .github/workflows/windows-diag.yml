@@ -1,0 +1,174 @@
+name: windows-diag
+# Diagnostic only: installs each edition and runs bin\ryxo.bat with its output captured. Measures nothing about the layer.
+on:
+  push:
+    branches: ['windows-diag-*']
+permissions:
+  contents: read
+jobs:
+  build:
+    name: Build the jar and the three Setup files on Windows
+    runs-on: windows-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Record the environment
+        shell: pwsh
+        run: |
+          "runner: $env:RUNNER_OS / $env:RUNNER_NAME / image $env:ImageOS"
+          (Get-CimInstance Win32_OperatingSystem | Select-Object Caption, Version, BuildNumber | Format-List | Out-String)
+          "commit: $env:GITHUB_SHA"
+          "session id of this job: $((Get-Process -Id $PID).SessionId)"
+          "GPU adapters:"; (Get-CimInstance Win32_VideoController | Select-Object Name, DriverVersion | Format-Table | Out-String)
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Record the Windows JDK
+        shell: bash
+        run: |
+          java -version 2>&1
+          echo "JAVA_HOME=$JAVA_HOME"
+          ls "$(cygpath -u "$JAVA_HOME")/bin/javac.exe" "$(cygpath -u "$JAVA_HOME")/bin/jlink.exe"
+          ls -d "$(cygpath -u "$JAVA_HOME")/jmods" && echo "jmods present (needed by jlink)"
+
+      - name: Install Inno Setup, the Windows installer compiler
+        shell: pwsh
+        run: |
+          choco install innosetup --no-progress -y
+          $iscc = Get-ChildItem 'C:\Program Files (x86)\Inno Setup*\ISCC.exe' -ErrorAction SilentlyContinue | Select-Object -First 1
+          if (-not $iscc) { throw 'Inno Setup did not install, so no Setup file can be compiled' }
+          "ISCC: $($iscc.FullName)"
+          "version: $($iscc.VersionInfo.FileVersion)"
+          $iscc.DirectoryName | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
+
+      - name: Fetch the pinned dependencies from Maven Central and compile (packaging/build-ci.sh)
+        shell: bash
+        run: packaging/build-ci.sh
+
+      - name: Build the app jar on Windows with build.sh
+        shell: bash
+        run: |
+          export JH="$(cygpath -u "$JAVA_HOME")"
+          export JFX="$PWD/build/ci/fx"
+          export LIBS="$PWD/build/ci/lib"
+          echo "command: JH=\$JAVA_HOME JFX=build/ci/fx LIBS=build/ci/lib ./build.sh"
+          ./build.sh
+          stat -c '%n %s bytes' build/ryxo.jar
+          sha256sum build/ryxo.jar
+
+      - name: Build the three Setup files, one per edition
+        shell: bash
+        run: |
+          export PATH="$PWD/ci/windows/bin:$PATH"
+          export JH="$(cygpath -u "$JAVA_HOME")"
+          export WIN_JDK="$(cygpath -u "$JAVA_HOME")"
+          export JFX="$PWD/build/ci/fx"
+          export LIBS="$PWD/build/ci/lib"
+          export ICO="$PWD/packaging/windows/ryxo.ico"
+          echo "iscc: $(command -v iscc)"
+          for ed in lite max infinity; do
+            echo "::group::packaging/build-windows-edition.sh $ed"
+            packaging/build-windows-edition.sh "$ed"
+            echo "::endgroup::"
+          done
+          ls -l dist/ | sed -n '1,40p'
+          echo "--- dist/SHA256SUMS.txt ---"
+          cat dist/SHA256SUMS.txt
+
+      - name: Record the size and SHA-256 of each Setup file
+        shell: bash
+        run: |
+          for ed in lite max infinity; do
+            f="dist/Ryxo-1.0.0-$ed-setup.exe"
+            if [ ! -f "$f" ]; then echo "missing $f" >&2; exit 1; fi
+            printf '{"edition":"%s","file":"%s","bytes":%s,"sha256":"%s"}\n' \
+              "$ed" "$(basename "$f")" "$(stat -c %s "$f")" "$(sha256sum "$f" | awk '{print $1}')" \
+              > "dist/installer-$ed.json"
+          done
+          cat dist/installer-*.json
+
+      - name: Upload the lite Setup file
+        uses: actions/upload-artifact@v4
+        with:
+          name: installer-lite
+          path: |
+            dist/Ryxo-1.0.0-lite-setup.exe
+            dist/installer-lite.json
+          retention-days: 7
+
+      - name: Upload the max Setup file
+        uses: actions/upload-artifact@v4
+        with:
+          name: installer-max
+          path: |
+            dist/Ryxo-1.0.0-max-setup.exe
+            dist/installer-max.json
+          retention-days: 7
+
+      - name: Upload the infinity Setup file
+        uses: actions/upload-artifact@v4
+        with:
+          name: installer-infinity
+          path: |
+            dist/Ryxo-1.0.0-infinity-setup.exe
+            dist/installer-infinity.json
+          retention-days: 7
+
+  diagnose:
+    name: Diagnose - ${{ matrix.edition }}
+    needs: build
+    runs-on: windows-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        edition: [lite, max, infinity]
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: installer-${{ matrix.edition }}
+          path: dl
+      - name: Silent install, inventory, run the console launcher
+        shell: pwsh
+        run: |
+          $setup = (Get-ChildItem dl -Filter '*setup.exe' | Select-Object -First 1).FullName
+          $dir = Join-Path $env:LOCALAPPDATA 'Ryxo'
+          $p = Start-Process $setup -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/SP-',"/DIR=$dir" -Wait -PassThru
+          "installer exit code: $($p.ExitCode)"
+          "== top level of $dir"
+          Get-ChildItem $dir | ForEach-Object { "{0}  {1}" -f $_.Name, $(if ($_.PSIsContainer) {'<dir>'} else {$_.Length}) }
+          "== runtime"
+          foreach ($f in 'runtime\bin\java.exe','runtime\bin\javaw.exe','runtime\lib\modules','runtime\release','runtime\lib\jvm.cfg','runtime\bin\server\jvm.dll','runtime\bin\jvm.dll') {
+            $q = Join-Path $dir $f
+            if (Test-Path $q) { "present  {0}  {1} bytes" -f $f, (Get-Item $q).Length } else { "MISSING  $f" }
+          }
+          "runtime\bin files: " + ((Get-ChildItem (Join-Path $dir 'runtime\bin') -ErrorAction SilentlyContinue | Measure-Object).Count)
+          "runtime\lib files: " + ((Get-ChildItem (Join-Path $dir 'runtime\lib') -Recurse -File -ErrorAction SilentlyContinue | Measure-Object).Count)
+          "== java -version"
+          & (Join-Path $dir 'runtime\bin\java.exe') -version 2>&1 | ForEach-Object { "$_" }
+          "== runtime modules"
+          & (Join-Path $dir 'runtime\bin\java.exe') --list-modules 2>&1 | ForEach-Object { "$_" }
+          "== lib"
+          Get-ChildItem (Join-Path $dir 'lib') -Filter *.jar | ForEach-Object { "{0}  {1}" -f $_.Name, $_.Length }
+          "== required libraries"
+          foreach ($n in 'javafx-base','javafx-graphics','javafx-controls','jna-','jna-platform','oshi-core','sqlite-jdbc','slf4j-api','ryxo.jar') {
+            $m = Get-ChildItem (Join-Path $dir 'lib') -Filter *.jar | Where-Object { $_.Name -like "$n*" }
+            if ($m) { "present  $n -> " + (($m | ForEach-Object Name) -join ', ') } else { "MISSING  $n" }
+          }
+          "== JNA inside the lib folder"
+          Get-ChildItem (Join-Path $dir 'lib') -Filter 'jna*.jar' | ForEach-Object { $_.Name }
+          "== run bin\ryxo.bat with output captured (45 s, then stopped)"
+          $out = Join-Path $PWD 'launch-out.txt'; $err = Join-Path $PWD 'launch-err.txt'
+          $env:JAVA_TOOL_OPTIONS = '-Dprism.order=sw'
+          $proc = Start-Process -FilePath (Join-Path $dir 'runtime\bin\java.exe') -ArgumentList '-Dfile.encoding=UTF-8','-cp',"`"$dir\lib\*`"",'com.dsx.ui.Main' -RedirectStandardOutput $out -RedirectStandardError $err -PassThru
+          if ($proc.WaitForExit(45000)) { "process exited with code $($proc.ExitCode)" } else { "process still running after 45 s; stopping it"; Stop-Process -Id $proc.Id -Force }
+          "== stdout"; Get-Content $out -ErrorAction SilentlyContinue | Select-Object -First 80
+          "== stderr"; Get-Content $err -ErrorAction SilentlyContinue | Select-Object -First 120
+          "== launcher.log"
+          $ll = Join-Path $env:APPDATA 'Ryxo\logs'
+          if (Test-Path $ll) { Get-ChildItem $ll | ForEach-Object { "--- $($_.Name)"; Get-Content $_.FullName | Select-Object -First 80 } } else { "no $ll" }
+          Get-Process java -ErrorAction SilentlyContinue | Stop-Process -Force
