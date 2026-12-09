@@ -32,6 +32,7 @@ public class DL {
   [DllImport("user32.dll", SetLastError=true, CharSet=CharSet.Auto)] public static extern IntPtr FindWindowEx(IntPtr p, IntPtr a, string c, string n);
   [DllImport("user32.dll")] public static extern bool PostMessage(IntPtr h, int msg, IntPtr w, IntPtr l);
   [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr h);
+  [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h, int cmd);
   [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out RECT r);
   [DllImport("user32.dll", CharSet=CharSet.Auto)] public static extern int GetClassName(IntPtr h, StringBuilder s, int m);
   [DllImport("user32.dll", SetLastError=true, EntryPoint="GetWindowTextW", CharSet=CharSet.Unicode)] public static extern int GetWindowText(IntPtr h, StringBuilder s, int m);
@@ -237,6 +238,18 @@ Add-Check 'the background layer exists for the wallpaper' $(if ($parts.Carrier -
 # --- 2b. the three desktop-level surfaces are real windows ---------------------------------------------------
 # What a real mouse does with them is measured in desktop-clicks.ps1; here they only have to exist and carry a
 # rectangle, because the layer's own claim is that the dock and the widgets sit on the desktop as separate windows.
+function Find-LayerWindow {
+  $javas = @(Get-Process -Name java, javaw -ErrorAction SilentlyContinue | ForEach-Object { $_.Id })
+  if ($javas.Count -eq 0) { return [IntPtr]::Zero }
+  $parents = New-Object System.Collections.ArrayList
+  $pm = [DL]::FindWindowN('Progman', [IntPtr]::Zero)
+  if ($pm -ne 0) { [void]$parents.Add($pm) }
+  foreach ($w in @([DL]::TopLevel() | Where-Object { [DL]::ClassOf($_) -eq 'WorkerW' })) { [void]$parents.Add($w) }
+  foreach ($par in $parents) {
+    foreach ($c in @([DL]::Children($par))) { if ($javas -contains [DL]::PidOf($c)) { return $c } }
+  }
+  return [IntPtr]::Zero
+}
 function Find-Surface($title) {
   # The layer is parented into Progman once it attaches, and FindWindow only returns top-level windows, so the
   # subtree of Progman and of every WorkerW has to be searched too.
@@ -255,9 +268,8 @@ function Find-Surface($title) {
   return [IntPtr]::Zero
 }
 $surfaces = [ordered]@{}
-foreach ($t in @('RYXO Desktop Layer', 'RYXO Desktop Dock', 'RYXO Desktop Widgets')) {
-  $surfaces[$t] = Find-Surface $t
-}
+$surfaces['RYXO Desktop Layer'] = Find-LayerWindow
+foreach ($t in @('RYXO Desktop Dock', 'RYXO Desktop Widgets')) { $surfaces[$t] = Find-Surface $t }
 $named = @($surfaces.Keys | Where-Object { $surfaces[$_] -ne [IntPtr]::Zero })
 Add-Check 'the layer, the dock and the widgets are three windows' $(
   if ($named.Count -eq 3) { 'PASS' } else { 'FAIL' }
@@ -281,9 +293,20 @@ Add-Check 'the desktop icon list is unchanged' $(
   else { 'FAIL' }
 ) "icons before=$baseIcons after=$iconsNow (a count of -1 means the icon list handle was not found, so nothing was measured)"
 if ($parts.Icons -ne 0) {
+  # The app's own window covers the desktop in this job, so it is minimised before anything is clicked: a click that
+  # lands on the app's window says nothing about the desktop icons.
+  $appWin = [IntPtr]::Zero
+  foreach ($h in @([DL]::TopLevel())) {
+    $t = New-Object System.Text.StringBuilder 256
+    [void][DL]::GetWindowText($h, $t, 256)
+    if ($t.ToString() -like 'Ryxo - *' -and [DL]::GetParent($h) -eq 0) { $appWin = $h; break }
+  }
+  if ($appWin -ne 0) { [void][DL]::ShowWindow($appWin, 6); "minimised the app window 0x$($appWin.ToInt64().ToString('x')) before clicking the icons"; Start-Sleep -Seconds 3 }
   # select two icons by clicking where they are: the list view answers LVM_GETITEMPOSITION with the icon's corner
   $selected = 0
-  foreach ($i in 0, 1) {
+  $picked = 0
+  foreach ($i in 0, 1, 2, 3, 4, 5) {
+    if ($picked -ge 2) { break }
     $pt = New-Object DL+POINT
     $addr = [System.Runtime.InteropServices.Marshal]::AllocHGlobal(8)
     [void][DL]::SendMessage($parts.Icons, 0x1010, [IntPtr]$i, $addr)   # LVM_GETITEMPOSITION
@@ -291,6 +314,8 @@ if ($parts.Icons -ne 0) {
     [System.Runtime.InteropServices.Marshal]::FreeHGlobal($addr)
     # A real click at the icon's own place on the screen, through the cursor and the mouse buttons, not a message
     # posted to the list view: a posted message never goes through hit-testing or focus, so it proves less.
+    if ($pt.X -lt 0 -or $pt.Y -lt 0 -or $pt.X -gt 1000 -or $pt.Y -gt 700) { "icon $i reported position $($pt.X),$($pt.Y), which is not on the desktop, so it was skipped"; continue }
+    $picked++
     $screenPt = New-Object DL+POINT
     $screenPt.X = $pt.X + 16
     $screenPt.Y = $pt.Y + 16
@@ -305,7 +330,7 @@ if ($parts.Icons -ne 0) {
   }
   Start-Sleep -Seconds 1
   $selected = [DL]::SendMessage($parts.Icons, 0x1033, [IntPtr]::Zero, [IntPtr]::Zero).ToInt64()  # LVM_GETSELECTEDCOUNT
-  Add-Check 'two desktop icons take a click' $(if ($selected -ge 1) { 'PASS' } elseif ($selected -eq 0) { 'FAIL' } else { 'UNVERIFIED' }) "icons selected after two clicks: $selected"
+  Add-Check 'two desktop icons take a click' $(if ($picked -eq 0) { 'UNVERIFIED' } elseif ($selected -ge 1) { 'PASS' } else { 'FAIL' }) "icons selected after $picked real clicks: $selected$(if ($picked -eq 0) { ' (no icon position on the desktop was readable)' } else { '' })"
   [void][DL]::PostMessage($parts.Icons, 0x0100, [IntPtr]27, [IntPtr]::Zero)  # Esc, so nothing is left selected
 } else {
   Add-Check 'two desktop icons take a click' 'UNVERIFIED' 'the icon list handle was not found in this session'

@@ -126,6 +126,37 @@ function Find-Surface($title) {
   }
   return [IntPtr]::Zero
 }
+function Find-LayerWindow {
+  # Once it attaches, the layer is a child of Progman, so it is not a top-level window and its title cannot be found
+  # with FindWindow. It is found by what it is: a window of our java process whose parent is the desktop.
+  $javas = @(Get-Process -Name java, javaw -ErrorAction SilentlyContinue | ForEach-Object { $_.Id })
+  if ($javas.Count -eq 0) { return [IntPtr]::Zero }
+  $parents = New-Object System.Collections.ArrayList
+  $pm = [DX]::FindWindowN('Progman', [IntPtr]::Zero)
+  if ($pm -ne [IntPtr]::Zero) { [void]$parents.Add($pm) }
+  foreach ($w in @([DX]::TopLevel() | Where-Object { [DX]::ClassOf($_) -eq 'WorkerW' })) { [void]$parents.Add($w) }
+  foreach ($par in $parents) {
+    foreach ($c in @([DX]::Children($par))) {
+      if ($javas -contains [DX]::PidOf($c)) { return $c }
+    }
+  }
+  return [IntPtr]::Zero
+}
+function Clear-Desktop {
+  # A click goes to the topmost window under the cursor, so any ordinary window on the desktop takes the click instead
+  # of the layer. The runner keeps its own console and agent windows there; they are not the product, so they are
+  # minimised for the measurement and named in the log.
+  foreach ($h in @([DX]::TopLevel())) {
+    if (-not [DX]::IsWindowVisible($h)) { continue }
+    $cls = [DX]::ClassOf($h)
+    $t = [DX]::TitleOf($h)
+    if ($cls -eq 'Shell_TrayWnd' -or $cls -eq 'Progman' -or $cls -eq 'WorkerW') { continue }
+    if ($t -like 'Ryxo - *' -or $t -like 'RYXO Desktop *') { continue }
+    if ($t -eq '') { continue }
+    [void][DX]::ShowWindow($h, 6)
+    "minimised a window that is not the desktop: '$t' [$cls]"
+  }
+}
 function Invoke-DockSweep {
   # A real left click at every point of the dock band, stopping at the first one the app answers with a page change.
   $before = Log-Count 'view shown: '
@@ -181,7 +212,7 @@ if ($up -and (Log-Count 'desktop layer: attached to the desktop background layer
 }
 Start-Sleep -Seconds 8
 
-$layerWin = Find-Surface 'RYXO Desktop Layer'
+$layerWin = Find-LayerWindow
 $dockWin = Find-Surface 'RYXO Desktop Dock'
 $widgetWin = Find-Surface 'RYXO Desktop Widgets'
 $foundSurfaces = @(@($layerWin, $dockWin, $widgetWin) | Where-Object { $_ -ne [IntPtr]::Zero }).Count
@@ -195,6 +226,8 @@ if ($mainWin -ne [IntPtr]::Zero) {
   [void][DX]::ShowWindow($mainWin, 6)   # minimise: a real click has to land on the desktop, not on the app's window
   Start-Sleep -Seconds 3
 }
+Clear-Desktop
+Start-Sleep -Seconds 2
 $probePoints = @(@(512, 300), @(300, 400), @(700, 500), @(512, 690))
 foreach ($pt in $probePoints) { "window under $($pt[0]),$($pt[1]): $([DX]::Under($pt[0], $pt[1]))" }
 $reachable = @($probePoints | Where-Object { [DX]::Under($_[0], $_[1]) -like '*RYXO Desktop Widgets*' -or [DX]::Under($_[0], $_[1]) -like '*RYXO Desktop Dock*' }).Count
@@ -213,11 +246,13 @@ if ($reachable -eq 0 -and -not $DefaultLevel) {
   Start-Sleep -Seconds 6
   $up2 = Start-Layer
   Start-Sleep -Seconds 8
-  $layerWin = Find-Surface 'RYXO Desktop Layer'
+  $layerWin = Find-LayerWindow
   $dockWin = Find-Surface 'RYXO Desktop Dock'
   $widgetWin = Find-Surface 'RYXO Desktop Widgets'
   $mainWin = Find-MainWindow
   if ($mainWin -ne [IntPtr]::Zero) { [void][DX]::ShowWindow($mainWin, 6); Start-Sleep -Seconds 3 }
+  Clear-Desktop
+  Start-Sleep -Seconds 2
   $reachable2 = @($probePoints | Where-Object { [DX]::Under($_[0], $_[1]) -like '*RYXO Desktop Widgets*' -or [DX]::Under($_[0], $_[1]) -like '*RYXO Desktop Dock*' }).Count
   $mode = "with the dock and widgets above ordinary windows (the app's own setting)"
   Add-Check 'with the surfaces above ordinary windows, a real click can reach them' $(if ($reachable2 -gt 0) { 'PASS' } else { 'FAIL' }) "of $($probePoints.Count) probe points, $reachable2 had a RYXO surface under the cursor after the switch. The window under the cursor is the one a real click goes to."
@@ -350,7 +385,7 @@ if ($winNow -ne [IntPtr]::Zero) {
   # (a) the window hidden, which is what close-to-tray does on a machine that has a notification area
   [void][DX]::ShowWindow($winNow, 0)   # SW_HIDE
   Start-Sleep -Seconds 5
-  $stillLayer = [DX]::FindByTitle([IntPtr]::Zero, 'RYXO Desktop Layer')
+  $stillLayer = Find-LayerWindow
   $stillDock = [DX]::FindByTitle([IntPtr]::Zero, 'RYXO Desktop Dock')
   $parent = if ($stillLayer -ne [IntPtr]::Zero) { [DX]::GetParent($stillLayer) } else { [IntPtr]::Zero }
   $parentClass = if ($parent -ne [IntPtr]::Zero) { [DX]::ClassOf($parent) } else { '' }
@@ -362,7 +397,7 @@ if ($winNow -ne [IntPtr]::Zero) {
   [void][DX]::PostMessage($winNow, 0x0010, [IntPtr]::Zero, [IntPtr]::Zero)   # WM_CLOSE
   Start-Sleep -Seconds 10
   $afterClose = Log-Count 'shutting down'
-  $layerAfter = [DX]::FindByTitle([IntPtr]::Zero, 'RYXO Desktop Layer')
+  $layerAfter = Find-LayerWindow
   $javaAfter = @(Get-Process -Name java, javaw -ErrorAction SilentlyContinue).Count
   $trayLine = Log-Last 'tray unavailable'
   Add-Check 'the layer stays attached after the app window is closed' $(if ($layerAfter -ne [IntPtr]::Zero) { 'PASS' } else { 'FAIL' }) ("closed the app window with WM_CLOSE; shutdown lines before=$beforeClose after=$afterClose; java processes left=$javaAfter; layer=$(if ($layerAfter -ne [IntPtr]::Zero) { [DX]::Hex($layerAfter) } else { 'gone' }). $(if ($afterClose -gt $beforeClose) { 'The close ended the app: ' + $(if ($trayLine) { $trayLine } else { 'no notification area, so close-to-tray cannot keep it running' }) } else { 'the app did not shut down' })")

@@ -32,9 +32,12 @@ public class DE {
   [DllImport("user32.dll")] public static extern IntPtr GetParent(IntPtr h);
   [DllImport("user32.dll")] public static extern bool EnumWindows(EnumProc f, IntPtr l);
   [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h, int cmd);
+  [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr h);
+  [DllImport("user32.dll", CharSet=CharSet.Unicode)] public static extern int GetClassName(IntPtr h, StringBuilder s, int m);
   public delegate bool EnumProc(IntPtr h, IntPtr l);
   public static List<IntPtr> TopLevel() { var f = new List<IntPtr>(); EnumWindows((h,l)=>{f.Add(h);return true;}, IntPtr.Zero); return f; }
   public static string TitleOf(IntPtr h) { var s = new StringBuilder(512); GetWindowText(h, s, 512); return s.ToString(); }
+  public static string ClassOf(IntPtr h) { var s = new StringBuilder(256); GetClassName(h, s, 256); return s.ToString(); }
 }
 '@
 $checks = New-Object System.Collections.ArrayList
@@ -82,7 +85,22 @@ function Find-MainWindow {
   return [IntPtr]::Zero
 }
 
-function Capture-Desktop([string]$name) {
+function Hide-OtherWindows {
+  # A window that is not the desktop covers it in the photograph: the runner keeps its console and its agent window
+  # there, and a comparison between two pictures of a console window proves nothing about a theme control.
+  foreach ($h in @([DE]::TopLevel())) {
+    if (-not [DE]::IsWindowVisible($h)) { continue }
+    $cls = [DE]::ClassOf($h)
+    $t = [DE]::TitleOf($h)
+    if ($cls -eq 'Shell_TrayWnd' -or $cls -eq 'Progman' -or $cls -eq 'WorkerW') { continue }
+    if ($t -like 'Ryxo - *' -or $t -like 'RYXO Desktop *') { continue }
+    if ($t -eq '') { continue }
+    [void][DE]::ShowWindow($h, 6)
+    "minimised a window that is not the desktop: '$t' [$cls]"
+  }
+}
+
+function Capture-Desktop([string]$name, [switch]$WithoutLayerFlag) {
   # The picture has to be the desktop itself. The app's own window covers the screen, so it is minimised first, and
   # the capture is the real screen rather than the app's snapshot of one of its own scenes.
   Stop-App
@@ -91,7 +109,9 @@ function Capture-Desktop([string]$name) {
   $env:JAVA_TOOL_OPTIONS = '-Dprism.order=sw'
   $before = 0
   if (Test-Path $log) { $before = @(Select-String -Path $log -Pattern 'desktop layer: attached to the desktop background layer (' -SimpleMatch -ErrorAction SilentlyContinue).Count }
-  Start-Process -FilePath 'cmd.exe' -ArgumentList "/c `"$app\Ryxo.cmd`" --desktop-layer" -WorkingDirectory $app | Out-Null
+  # The switch itself cannot be measured while the launcher is told to start the layer anyway.
+  $launchArgs = if ($WithoutLayerFlag) { "/c `"$app\Ryxo.cmd`"" } else { "/c `"$app\Ryxo.cmd`" --desktop-layer" }
+  Start-Process -FilePath 'cmd.exe' -ArgumentList $launchArgs -WorkingDirectory $app | Out-Null
   $deadline = (Get-Date).AddSeconds(150)
   $attached = $false
   while ((Get-Date) -lt $deadline) {
@@ -100,10 +120,13 @@ function Capture-Desktop([string]$name) {
     if ($now -gt $before) { $attached = $true; break }
     Start-Sleep -Seconds 3
   }
-  if (-not $attached) { return $null }
+  if (-not $attached -and -not $WithoutLayerFlag) { return $null }
+  if ($WithoutLayerFlag) { Start-Sleep -Seconds 20 }
   Start-Sleep -Seconds 8
   $win = Find-MainWindow
-  if ($win -ne [IntPtr]::Zero) { [void][DE]::ShowWindow($win, 6); Start-Sleep -Seconds 4 }
+  if ($win -ne [IntPtr]::Zero) { [void][DE]::ShowWindow($win, 6); Start-Sleep -Seconds 3 }
+  Hide-OtherWindows
+  Start-Sleep -Seconds 3
   Add-Type -AssemblyName System.Windows.Forms
   $b = [System.Windows.Forms.SystemInformation]::VirtualScreen
   $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
@@ -171,13 +194,14 @@ if (-not $reference) {
     $a = if ($c.valueA) { $c.valueA } else { $c.value }
     $b = if ($c.valueB) { $c.valueB } else { $c.value }
     Set-Setting $c.key $a
-    $shotA = Capture-Desktop ("effects-" + ($c.name -replace '[^A-Za-z0-9]+', '-') + "-A")
+    $noFlag = ($c.key -eq 'ui.desktopLayer')
+    $shotA = Capture-Desktop ("effects-" + ($c.name -replace '[^A-Za-z0-9]+', '-') + "-A") -WithoutLayerFlag:$noFlag
     if (-not $shotA) {
       Add-Check ("desktop shows the change: " + $c.name) 'UNVERIFIED' "no capture for $($c.key)=$a"
       continue
     }
     Set-Setting $c.key $b
-    $shot = Capture-Desktop ("effects-" + ($c.name -replace '[^A-Za-z0-9]+', '-') + "-B")
+    $shot = Capture-Desktop ("effects-" + ($c.name -replace '[^A-Za-z0-9]+', '-') + "-B") -WithoutLayerFlag:$noFlag
     if (-not $shot) {
       Add-Check ("desktop shows the change: " + $c.name) 'UNVERIFIED' "no capture for $($c.key)=$b"
       continue
