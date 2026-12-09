@@ -121,13 +121,28 @@ function Start-Layer {
   }
   return $false
 }
-function Set-Setting($key, $value) {
+function Set-Setting($path, $value) {
+  # The app stores a dotted key as a nested object (desktop -> dock -> aboveWindows), not as one flat name, so a flat
+  # key would be written and never read. This walks the path and creates the objects it needs.
   try {
     $json = Get-Content $settingsFile -Raw | ConvertFrom-Json
-    $json | Add-Member -NotePropertyName $key -NotePropertyValue $value -Force
-    $json | ConvertTo-Json -Depth 20 | Set-Content $settingsFile -Encoding utf8
+    $parts = $path.Split('.')
+    $cur = $json
+    for ($i = 0; $i -lt $parts.Length - 1; $i++) {
+      $name = $parts[$i]
+      $existing = $cur.PSObject.Properties[$name]
+      if ($null -eq $existing -or $existing.Value -isnot [System.Management.Automation.PSCustomObject]) {
+        $cur | Add-Member -NotePropertyName $name -NotePropertyValue ([pscustomobject]@{}) -Force
+      }
+      $cur = $cur.$name
+    }
+    $cur | Add-Member -NotePropertyName $parts[-1] -NotePropertyValue $value -Force
+    $json | ConvertTo-Json -Depth 30 | Set-Content $settingsFile -Encoding utf8
     return $true
-  } catch { Write-Host "could not set ${key}: $($_.Exception.Message)"; return $false }
+  } catch {
+    Write-Host "could not set ${path}: $($_.Exception.Message)"
+    return $false
+  }
 }
 
 # --- 0. the layer is up, and the three surfaces are real windows -----------------------------------------------
@@ -226,8 +241,19 @@ if ($hit) {
   if (Test-Path $settingsFile) {
     try {
       $json = Get-Content $settingsFile -Raw | ConvertFrom-Json
-      foreach ($p in @($json.PSObject.Properties | Where-Object { $_.Name -like 'desktop.widget.*.offset' })) {
-        if ("$($p.Value)" -ne '' -and "$($p.Value)" -ne '0,0') { $offsetKey = $p.Name; $offsetValue = "$($p.Value)" }
+      # the app saves desktop.widget.<theme>.<widget>.offset, which is a nested object, not a dotted name
+      if ($null -ne $json.desktop -and $null -ne $json.desktop.widget) {
+        foreach ($themeProp in @($json.desktop.widget.PSObject.Properties)) {
+          if ($null -eq $themeProp.Value) { continue }
+          foreach ($wProp in @($themeProp.Value.PSObject.Properties)) {
+            if ($null -eq $wProp.Value) { continue }
+            $off = $wProp.Value.offset
+            if ("$off" -ne '' -and "$off" -ne '0,0') {
+              $offsetKey = "desktop.widget.$($themeProp.Name).$($wProp.Name).offset"
+              $offsetValue = "$off"
+            }
+          }
+        }
       }
     } catch { "could not read ${settingsFile}: $($_.Exception.Message)" }
   }

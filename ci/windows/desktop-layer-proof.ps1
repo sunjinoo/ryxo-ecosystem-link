@@ -106,6 +106,29 @@ function Find-DesktopParts {
   }
   return [pscustomobject]@{ Progman = (ToNum $progman); Tray = (ToNum $tray); DefView = (ToNum $defview); Icons = (ToNum $icons); WorkerW = (ToNum $workerw); Carrier = (ToNum $carrier) }
 }
+function Set-Setting($path, $value) {
+  # A dotted key is a nested object in the settings file (desktop -> videoWallpaper), not one flat name: writing a
+  # flat name stores something the app never reads.
+  try {
+    $json = Get-Content $settingsFile -Raw | ConvertFrom-Json
+    $parts = $path.Split('.')
+    $cur = $json
+    for ($i = 0; $i -lt $parts.Length - 1; $i++) {
+      $name = $parts[$i]
+      $existing = $cur.PSObject.Properties[$name]
+      if ($null -eq $existing -or $existing.Value -isnot [System.Management.Automation.PSCustomObject]) {
+        $cur | Add-Member -NotePropertyName $name -NotePropertyValue ([pscustomobject]@{}) -Force
+      }
+      $cur = $cur.$name
+    }
+    $cur | Add-Member -NotePropertyName $parts[-1] -NotePropertyValue $value -Force
+    $json | ConvertTo-Json -Depth 30 | Set-Content $settingsFile -Encoding utf8
+    return $true
+  } catch {
+    Write-Host "could not set ${path}: $($_.Exception.Message)"
+    return $false
+  }
+}
 function Save-Screen($name) {
   Add-Type -AssemblyName System.Windows.Forms, System.Drawing
   $b = [System.Windows.Forms.SystemInformation]::VirtualScreen
@@ -320,9 +343,7 @@ if ($clip.Count -gt 0) {
   Start-Sleep -Seconds 3
   if (Test-Path $settingsFile) {
     try {
-      $json = Get-Content $settingsFile -Raw | ConvertFrom-Json
-      $json | Add-Member -NotePropertyName 'desktop.videoWallpaper' -NotePropertyValue $clip[0].FullName -Force
-      $json | ConvertTo-Json -Depth 20 | Set-Content $settingsFile -Encoding utf8
+      [void](Set-Setting 'desktop.videoWallpaper' $clip[0].FullName)
     } catch { "could not set the video wallpaper: $($_.Exception.Message)" }
   }
   $started = (Get-Content $log -ErrorAction SilentlyContinue | Measure-Object -Line).Lines
@@ -343,10 +364,7 @@ Get-Process -Name java, javaw -ErrorAction SilentlyContinue | Stop-Process -Forc
 Start-Sleep -Seconds 4
 if (Test-Path $settingsFile) {
   try {
-    $json = Get-Content $settingsFile -Raw | ConvertFrom-Json
-    $json | Add-Member -NotePropertyName 'ui.desktopLayer' -NotePropertyValue $false -Force
-    $json | ConvertTo-Json -Depth 20 | Set-Content $settingsFile -Encoding utf8
-    "turned ui.desktopLayer off in ${settingsFile}"
+    if (Set-Setting 'ui.desktopLayer' $false) { "turned ui.desktopLayer off in ${settingsFile}" }
   } catch { "could not edit ${settingsFile}: $($_.Exception.Message)" }
 } else { "no settings file at ${settingsFile}" }
 $attachBefore = (Get-Content $log -ErrorAction SilentlyContinue | Select-String 'desktop layer: attached to').Count
