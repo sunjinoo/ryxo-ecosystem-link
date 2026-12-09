@@ -782,3 +782,14 @@ was 	era
 Downloading the engine. This is the only step that needs the internet.	Baixando o mecanismo. Esta é a única etapa que precisa da internet.
 Install the engine	Instale o motor
 The engine could not be installed: 	O motor não pôde ser instalado:
+Window chrome	Moldura das janelas
+The frame, the title bar and the corner geometry RYXO draws around its own windows. Every theme wears one; pick another and it applies to the theme that is running.	A moldura, a barra de título e a geometria dos cantos que o RYXO desenha em volta das próprias janelas. Cada tema usa uma; escolha outra e ela se aplica ao tema em uso.
+IN USE	EM USO
+FAMILIES	FAMÍLIAS
+In use	Em uso
+Use for this theme	Usar neste tema
+This theme uses {0}.	Este tema usa {0}.
+Back to this theme's own frame	Voltar à moldura do próprio tema
+Recent	Recentes
+All applications	Todos os aplicativos
+{0} applications, {1} shown	{0} aplicativos, {1} exibidos

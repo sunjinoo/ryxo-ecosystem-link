@@ -782,3 +782,14 @@ wake word \	mot de réveil \
 Downloading the engine. This is the only step that needs the internet.	Téléchargement du moteur. C’est la seule étape qui nécessite Internet.
 Install the engine	Installer le moteur
 The engine could not be installed: 	Le moteur n'a pas pu être installé :
+Window chrome	Habillage des fenêtres
+The frame, the title bar and the corner geometry RYXO draws around its own windows. Every theme wears one; pick another and it applies to the theme that is running.	Le cadre, la barre de titre et la géométrie des angles que RYXO dessine autour de ses propres fenêtres. Chaque thème en porte un ; choisissez-en un autre et il s'applique au thème actif.
+IN USE	EN USAGE
+FAMILIES	FAMILLES
+In use	Utilisé
+Use for this theme	Utiliser pour ce thème
+This theme uses {0}.	Ce thème utilise {0}.
+Back to this theme's own frame	Revenir au cadre du thème
+Recent	Récents
+All applications	Toutes les applications
+{0} applications, {1} shown	{0} applications, {1} affichées

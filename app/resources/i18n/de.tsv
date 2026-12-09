@@ -782,3 +782,14 @@ was 	War
 Downloading the engine. This is the only step that needs the internet.	Herunterladen der Engine. Dies ist der einzige Schritt, der das Internet benötigt.
 Install the engine	Bauen Sie den Motor ein
 The engine could not be installed: 	Der Motor konnte nicht eingebaut werden:
+Window chrome	Fensterrahmen
+The frame, the title bar and the corner geometry RYXO draws around its own windows. Every theme wears one; pick another and it applies to the theme that is running.	Der Rahmen, die Titelleiste und die Eckenform, die RYXO um seine eigenen Fenster zeichnet. Jedes Theme trägt einen; wählen Sie einen anderen, gilt er für das laufende Theme.
+IN USE	IN GEBRAUCH
+FAMILIES	FAMILIEN
+In use	In Gebrauch
+Use for this theme	Für dieses Theme verwenden
+This theme uses {0}.	Dieses Theme verwendet {0}.
+Back to this theme's own frame	Zurück zum eigenen Rahmen des Themes
+Recent	Zuletzt
+All applications	Alle Anwendungen
+{0} applications, {1} shown	{0} Anwendungen, {1} angezeigt

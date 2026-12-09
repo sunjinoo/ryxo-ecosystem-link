@@ -782,3 +782,14 @@ was 	曾是
 Downloading the engine. This is the only step that needs the internet.	下载引擎。这是唯一需要互联网的步骤。
 Install the engine	安装发动机
 The engine could not be installed: 	无法安装引擎：
+Window chrome	窗口边框
+The frame, the title bar and the corner geometry RYXO draws around its own windows. Every theme wears one; pick another and it applies to the theme that is running.	RYXO 为自己窗口绘制的边框、标题栏和边角形状。每个主题各用一种；选择另一种即应用到当前主题。
+IN USE	使用中
+FAMILIES	样式
+In use	使用中
+Use for this theme	用于此主题
+This theme uses {0}.	此主题使用 {0}。
+Back to this theme's own frame	恢复主题自带边框
+Recent	最近使用
+All applications	所有应用
+{0} applications, {1} shown	共 {0} 个应用，显示 {1} 个

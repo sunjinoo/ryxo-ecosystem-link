@@ -61,6 +61,12 @@ public final class DesktopSurface extends StackPane {
     private final Label networkTile = new Label();
     private final Label storageTile = new Label();
     private final Label uptimeTile = new Label();
+    /** The Start menu this surface's taskbar opens; built on first use so a page that is never opened costs nothing. */
+    private StartMenu startMenu;
+    private Button startButton;
+    /** Held so the capture animations are not collected before they run. */
+    private Timeline captureOpen;
+    private Timeline captureGrab;
 
     public DesktopSurface(AppContext ctx, Shell shell) {
         this.ctx = ctx;
@@ -93,6 +99,24 @@ public final class DesktopSurface extends StackPane {
                 tile(uptimeTile, "UPTIME", 200, 96));
 
         buildTaskbar();
+        // a capture run opens the Start menu on its own, because a popup is its own window and a click cannot be
+        // scripted into a snapshot of the main window
+        if (System.getProperty("dsx.startMenuCapture") != null) {
+            Log.info("start menu capture armed: " + System.getProperty("dsx.startMenuCapture"));
+            captureOpen = new Timeline(new KeyFrame(Duration.seconds(3), e -> {
+                System.out.println("start menu capture: opening the menu");
+                if (startButton != null) startButton.fire();
+            }));
+            captureOpen.play();
+            // the menu is its own window, so the proof is a snapshot of the menu itself, taken after it is open
+            captureGrab = new Timeline(new KeyFrame(Duration.seconds(6), e -> {
+                if (startMenu != null) {
+                    boolean ok = startMenu.captureTo(java.nio.file.Path.of(System.getProperty("dsx.startMenuCapture")));
+                    System.out.println("start menu capture: " + (ok ? "written" : "not written"));
+                }
+            }));
+            captureGrab.play();
+        }
 
         BorderPane inner = new BorderPane();
         inner.getStyleClass().add("desktop-layer");
@@ -155,9 +179,15 @@ public final class DesktopSurface extends StackPane {
         taskbar.setPadding(new Insets(8, 14, 8, 14));
 
         Button start = new Button(T.t("Start"));
+        startButton = start;
         start.getStyleClass().addAll("taskbar-button", "taskbar-start");
         start.setOnAction(e -> {
-            if (shell != null) shell.show("launcher");
+            if (startMenu == null) {
+                startMenu = new StartMenu(ctx,
+                        view -> { if (shell != null) shell.show(view); },
+                        this::lock);
+            }
+            startMenu.toggle(start);
         });
 
         Region spacer = new Region();

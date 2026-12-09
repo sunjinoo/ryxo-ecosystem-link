@@ -806,3 +806,14 @@ wake word \	palabra de despertar \
 Downloading the engine. This is the only step that needs the internet.	Descargando el motor. Este es el único paso que necesita Internet.
 Install the engine	Instalar el motor
 The engine could not be installed: 	No se pudo instalar el motor:
+Window chrome	Marco de ventanas
+The frame, the title bar and the corner geometry RYXO draws around its own windows. Every theme wears one; pick another and it applies to the theme that is running.	El marco, la barra de título y la geometría de las esquinas que RYXO dibuja alrededor de sus propias ventanas. Cada tema lleva uno; elige otro y se aplica al tema activo.
+IN USE	EN USO
+FAMILIES	FAMILIAS
+In use	En uso
+Use for this theme	Usar para este tema
+This theme uses {0}.	Este tema usa {0}.
+Back to this theme's own frame	Volver al marco propio del tema
+Recent	Recientes
+All applications	Todas las aplicaciones
+{0} applications, {1} shown	{0} aplicaciones, {1} mostradas

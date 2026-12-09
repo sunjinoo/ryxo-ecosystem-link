@@ -38,6 +38,8 @@ LIBS="${LIBS:-$HOME/libs}"
 "$JH/bin/java" -cp "build/ryxo.jar:$(ls "$LIBS"/*.jar | tr "
 " ":")" com.dsx.tools.ActionListenerTest "$@"
 "$JH/bin/java" -cp "build/ryxo.jar:$(ls "$LIBS"/*.jar | tr "\n" ":")" com.dsx.tools.ThemeContrastTest "$@"
+"$JH/bin/java" -cp "build/ryxo.jar:$(ls "$LIBS"/*.jar | tr "\n" ":")" com.dsx.tools.ChromeFamilyTest "$@"
+"$JH/bin/java" -cp "build/ryxo.jar:$(ls "$LIBS"/*.jar | tr "\n" ":")" com.dsx.tools.StartMenuModelTest "$@"
 "$JH/bin/java" -cp "build/ryxo.jar:$(ls "$LIBS"/*.jar | tr "\n" ":")" com.dsx.tools.SkinDistinctTest "$@"
 "$JH/bin/java" -cp "build/ryxo.jar:$(ls "$LIBS"/*.jar | tr "\n" ":")" com.dsx.tools.WeatherLocalisationTest "$@"
 

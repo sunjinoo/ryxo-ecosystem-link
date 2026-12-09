@@ -1012,3 +1012,14 @@ wake word \	كلمة التنبيه \
 Downloading the engine. This is the only step that needs the internet.	تحميل المحرك. هذه هي الخطوة الوحيدة التي تحتاج إلى الإنترنت.
 Install the engine	قم بتثبيت المحرك
 The engine could not be installed: 	لا يمكن تثبيت المحرك:
+Window chrome	إطار النوافذ
+The frame, the title bar and the corner geometry RYXO draws around its own windows. Every theme wears one; pick another and it applies to the theme that is running.	الإطار وشريط العنوان وهندسة الزوايا التي يرسمها RYXO حول نوافذه. لكل سمة إطارها، واختيار إطار آخر يطبّقه على السمة الجارية.
+IN USE	المستخدم الآن
+FAMILIES	الأنماط
+In use	مستخدم
+Use for this theme	استخدمه لهذه السمة
+This theme uses {0}.	هذه السمة تستخدم {0}.
+Back to this theme's own frame	العودة إلى إطار السمة نفسه
+Recent	الأخيرة
+All applications	كل التطبيقات
+{0} applications, {1} shown	{0} تطبيقًا، المعروض {1}
