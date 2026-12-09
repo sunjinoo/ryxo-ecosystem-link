@@ -98,9 +98,11 @@ function Save-Screen($name) {
   Write-Host "captured $p"
 }
 function Find-MainWindow {
+  # The app's window is a Glass window titled "Ryxo - Lite Edition 1.0.0", and the layer is a Glass window parented
+  # into Progman: the title and being a top-level window are what tells them apart, not the window class.
   foreach ($h in @([DX]::TopLevel())) {
     $t = [DX]::TitleOf($h)
-    if ($t -like 'Ryxo - *' -and [DX]::ClassOf($h) -notlike '*Glass*') { return $h }
+    if ($t -like 'Ryxo - *' -and [DX]::GetParent($h) -eq [IntPtr]::Zero) { return $h }
   }
   return [IntPtr]::Zero
 }
@@ -108,9 +110,29 @@ function Find-Surface($title) {
   for ($i = 0; $i -lt 25; $i++) {
     $h = [DX]::FindByTitle([IntPtr]::Zero, $title)
     if ($h -ne [IntPtr]::Zero) { return $h }
+    # A layer attached to the desktop is a child of Progman or of a WorkerW, and FindWindow only sees top-level
+    # windows, so the subtree has to be searched as well.
+    $parents = New-Object System.Collections.ArrayList
+    $pm = [DX]::FindWindowN('Progman', [IntPtr]::Zero)
+    if ($pm -ne [IntPtr]::Zero) { [void]$parents.Add($pm) }
+    foreach ($w in @([DX]::TopLevel() | Where-Object { [DX]::ClassOf($_) -eq 'WorkerW' })) { [void]$parents.Add($w) }
+    foreach ($par in $parents) {
+      foreach ($c in @([DX]::Children($par))) { if ([DX]::TitleOf($c) -eq $title) { return $c } }
+    }
     Start-Sleep -Seconds 1
   }
   return [IntPtr]::Zero
+}
+function Invoke-DockSweep {
+  # A real left click at every point of the dock band, stopping at the first one the app answers with a page change.
+  $before = Log-Count 'view shown: '
+  for ($y = 648; $y -le 714; $y += 12) {
+    for ($x = 150; $x -le 880; $x += 18) {
+      Click-At $x $y 'left'
+      if ((Log-Count 'view shown: ') -gt $before) { return @($x, $y) }
+    }
+  }
+  return $null
 }
 function Start-Layer {
   Start-Process -FilePath 'cmd.exe' -ArgumentList "/c `"$app\Ryxo.cmd`" --desktop-layer" -WorkingDirectory $app | Out-Null
@@ -173,6 +195,7 @@ if ($mainWin -ne [IntPtr]::Zero) {
 $probePoints = @(@(512, 300), @(300, 400), @(700, 500), @(512, 690))
 foreach ($pt in $probePoints) { "window under $($pt[0]),$($pt[1]): $([DX]::Under($pt[0], $pt[1]))" }
 $reachable = @($probePoints | Where-Object { [DX]::Under($_[0], $_[1]) -like '*RYXO Desktop Widgets*' -or [DX]::Under($_[0], $_[1]) -like '*RYXO Desktop Dock*' }).Count
+$mode = 'at the desktop level the app starts in, with no setting touched' 
 Add-Check 'a real click can reach the dock and widget surfaces where they are' $(if ($reachable -gt 0) { 'PASS' } else { 'FAIL' }) "of $($probePoints.Count) probe points, $reachable had a RYXO surface under the cursor. The window under the cursor is the one a real click goes to."
 if ($reachable -eq 0) {
   # The product's own setting raises each surface above ordinary windows; without it the desktop's icon view is on
@@ -190,6 +213,7 @@ if ($reachable -eq 0) {
   $mainWin = Find-MainWindow
   if ($mainWin -ne [IntPtr]::Zero) { [void][DX]::ShowWindow($mainWin, 6); Start-Sleep -Seconds 3 }
   $reachable2 = @($probePoints | Where-Object { [DX]::Under($_[0], $_[1]) -like '*RYXO Desktop Widgets*' -or [DX]::Under($_[0], $_[1]) -like '*RYXO Desktop Dock*' }).Count
+  $mode = "with the dock and widgets above ordinary windows (the app's own setting)"
   Add-Check 'with the surfaces above ordinary windows, a real click can reach them' $(if ($reachable2 -gt 0) { 'PASS' } else { 'FAIL' }) "of $($probePoints.Count) probe points, $reachable2 had a RYXO surface under the cursor after the switch. The window under the cursor is the one a real click goes to."
   Save-Screen "$Edition-clicks-0-raised.png"
 }
@@ -270,29 +294,37 @@ if ($hit) {
 }
 
 # --- 4. a click on a dock item ------------------------------------------------------------------------------
+# Two facts, kept apart: whether the dock answers a click at all, and whether the widget surface is standing in the
+# way of that click. The second is measured first, because it decides how the first has to be measured.
 $viewBefore = Log-Count 'view shown: '
-$dockWinNow = [DX]::FindByTitle([IntPtr]::Zero, 'RYXO Desktop Dock')
+$dockWinNow = Find-Surface 'RYXO Desktop Dock'
+$widgetsWinNow = Find-Surface 'RYXO Desktop Widgets'
+$underDock = [DX]::Under(512, 690)
 $winBefore = Find-MainWindow
 $rectBefore = if ($winBefore -ne [IntPtr]::Zero) { [DX]::RectOf($winBefore) } else { 'none' }
 $fgBefore = [DX]::Hex([DX]::GetForegroundWindow())
-"before the dock click: app window $(if ($winBefore -ne [IntPtr]::Zero) { [DX]::Hex($winBefore) + ' rect ' + $rectBefore } else { 'not found' }), foreground window $fgBefore"
-$dockHit = $null
-$dockTried = 0
-for ($y = 648; $y -le 714 -and -not $dockHit; $y += 12) {
-  for ($x = 150; $x -le 880 -and -not $dockHit; $x += 18) {
-    Click-At $x $y 'left'
-    $dockTried++
-    if ((Log-Count 'view shown: ') -gt $viewBefore) { $dockHit = @($x, $y) }
-  }
+"before the dock click: app window $(if ($winBefore -ne [IntPtr]::Zero) { [DX]::Hex($winBefore) + ' rect ' + $rectBefore } else { 'not found' }), foreground $fgBefore"
+"window under the cursor in the dock band (512,690): $underDock"
+Add-Check 'the widget surface leaves the dock band to the dock' $(if ($underDock -like '*RYXO Desktop Widgets*') { 'FAIL' } else { 'PASS' }) "with both surfaces where the app put them, the window under the cursor in the dock band is: $underDock. A click in that band goes to that window."
+$dockHit = Invoke-DockSweep
+$dockWhere = "$mode, with both surfaces where the app put them"
+if (-not $dockHit -and $widgetsWinNow -ne [IntPtr]::Zero) {
+  # The dock itself, with the surface that covers it out of the way for this measurement only. This is a diagnosis of
+  # the dock, not the state a user has: the overlap is reported by the check above.
+  [void][DX]::ShowWindow($widgetsWinNow, 0)   # SW_HIDE
+  Start-Sleep -Seconds 3
+  "window under the cursor in the dock band with the widget surface hidden: $([DX]::Under(512, 690))"
+  $dockHit = Invoke-DockSweep
+$dockWhere = "$mode, with the widget surface hidden so the click can reach the dock underneath"
 }
 if ($dockHit) {
   $viewLine = Log-Last 'view shown: '
-  Add-Check 'a real click on a dock item reaches the dock' 'PASS' ("$viewLine (clicked $($dockHit[0]),$($dockHit[1]) after $dockTried points; window under the cursor: $([DX]::Under($dockHit[0], $dockHit[1])))")
+  Add-Check 'a real click on a dock item reaches the dock' 'PASS' ("$viewLine, $dockWhere (clicked $($dockHit[0]),$($dockHit[1]); window under the cursor: $([DX]::Under($dockHit[0], $dockHit[1])))")
   $winNow = Find-MainWindow
   $rectAfter = if ($winNow -ne [IntPtr]::Zero) { [DX]::RectOf($winNow) } else { 'none' }
   $fgAfter = [DX]::Hex([DX]::GetForegroundWindow())
   $cameUp = ($winNow -ne [IntPtr]::Zero) -and (($rectAfter -ne $rectBefore) -or ($fgAfter -eq [DX]::Hex($winNow)))
-  Add-Check 'a click on a dock item opens its window' $(if ($cameUp) { 'PASS' } else { 'FAIL' }) ("the click switched the app to $viewLine. The app's window before: $(if ($winBefore -ne [IntPtr]::Zero) { [DX]::Hex($winBefore) + ' rect ' + $rectBefore } else { 'not found' }); after: $(if ($winNow -ne [IntPtr]::Zero) { [DX]::Hex($winNow) + ' rect ' + $rectAfter } else { 'not found' }); foreground window before $fgBefore, after $fgAfter. A window that did not move and did not come to the front was not opened by the click.")
+  Add-Check 'a click on a dock item opens its window' $(if ($cameUp) { 'PASS' } else { 'FAIL' }) ("the click switched the app to $viewLine. Window before: $(if ($winBefore -ne [IntPtr]::Zero) { [DX]::Hex($winBefore) + ' rect ' + $rectBefore } else { 'not found' }); after: $(if ($winNow -ne [IntPtr]::Zero) { [DX]::Hex($winNow) + ' rect ' + $rectAfter } else { 'not found' }); foreground before $fgBefore, after $fgAfter. A window that did not move and did not come to the front was not opened by the click.")
   if ($winNow -ne [IntPtr]::Zero) {
     [void][DX]::ShowWindow($winNow, 9)   # SW_RESTORE, so the capture shows the page the dock opened
     Start-Sleep -Seconds 3
@@ -301,9 +333,10 @@ if ($dockHit) {
   }
   Save-Screen "$Edition-clicks-4-dock-page.png"
 } else {
-  Add-Check 'a real click on a dock item reaches the dock' 'FAIL' ("$dockTried real left clicks along the dock band and not one reached a dock item: no 'view shown:' line appeared. Window under the cursor at 512,690: $([DX]::Under(512, 690)); dock window $(if ($dockWinNow -ne [IntPtr]::Zero) { [DX]::Hex($dockWinNow) + ' rect ' + [DX]::RectOf($dockWinNow) } else { 'not found' })")
+  Add-Check 'a real click on a dock item reaches the dock' 'FAIL' ("no click in the dock band made the app change page, neither with both surfaces in place nor with the widget surface hidden. Window under the cursor in the band: $([DX]::Under(512, 690)); dock window $(if ($dockWinNow -ne [IntPtr]::Zero) { [DX]::Hex($dockWinNow) + ' rect ' + [DX]::RectOf($dockWinNow) } else { 'not found' })")
   Add-Check 'a click on a dock item opens its window' 'UNVERIFIED' 'no dock item answered a click, so there was no window to open'
 }
+if ($widgetsWinNow -ne [IntPtr]::Zero) { [void][DX]::ShowWindow($widgetsWinNow, 5); Start-Sleep -Seconds 2 }   # SW_SHOW
 
 # --- 5. the layer stays on the desktop when the app's window leaves it ----------------------------------------
 $winNow = Find-MainWindow
