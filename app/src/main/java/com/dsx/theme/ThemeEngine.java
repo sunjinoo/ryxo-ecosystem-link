@@ -157,6 +157,7 @@ public final class ThemeEngine {
         for (Scene s : scenes) {
             if (css != null) attach(s, css);
         }
+        applyCursorPacks();
         Log.info("theme applied: " + t.id + " (" + t.name + "), reduceEffects=" + reduceEffects);
         for (Consumer<Theme> c : listeners) {
             try { c.accept(t); } catch (Exception e) { Log.error("theme listener failed", e); }
@@ -207,6 +208,7 @@ public final class ThemeEngine {
         for (Scene s : scenes) {
             if (path != null) attach(s, path);
         }
+        applyCursorPacks();
         Log.info("composite applied: " + comp.id + " over " + baseTheme.id + ", " + applied + " parts");
         for (Consumer<Theme> c : listeners) {
             try { c.accept(comp); } catch (Exception e) { Log.error("theme listener failed", e); }
@@ -231,6 +233,7 @@ public final class ThemeEngine {
         lastCss = withoutInterfaceChrome(base.toCss(reduceEffects) + "\n" + comp.scopedCss(sel));
         Path file = writeCss(lastCss);
         for (Scene s : scenes) if (file != null) attach(s, file);
+        applyCursorPacks();
         Log.info("component skin applied: " + comp.id + " -> " + sel + " over base " + base.id);
         for (Consumer<Theme> c : listeners) {
             try { c.accept(comp); } catch (Exception e) { Log.error("theme listener failed", e); }
@@ -255,6 +258,8 @@ public final class ThemeEngine {
                 case "colours" -> copyColours(out, from);
                 case "type" -> copyType(out, from);
                 case "shape" -> copyShape(out, from);
+                case "cursors" -> out.cursorPack = from.cursorPack;
+                case "sounds" -> out.soundPack = from.soundPack;
                 default -> {
                     if (Theme.selectorFor(part) == null) {
                         notes.add("This build has no surface called \"" + part + "\", so that part was not applied.");
@@ -286,12 +291,28 @@ public final class ThemeEngine {
         lastCss = withoutInterfaceChrome(css.toString());
         Path path = writeCss(lastCss);
         for (Scene s : scenes) if (path != null) attach(s, path);
+        applyCursorPacks();
         Log.info("parts applied: " + landed.size() + " over " + baseTheme.id + " (" + String.join(", ", landed) + ")"
                 + (refused.isEmpty() ? "" : ", refused: " + String.join(", ", refused)));
         for (Consumer<Theme> c : listeners) {
             try { c.accept(out); } catch (Exception e) { Log.error("theme listener failed", e); }
         }
         return landed.size();
+    }
+
+    /**
+     * Gives every registered scene the cursor pack the running theme asks for, or the standard cursors when it asks
+     * for none. The application's own windows only: no system cursor scheme is read, written or replaced.
+     */
+    private void applyCursorPacks() {
+        String pack = current == null ? "" : current.cursorPack;
+        for (Scene s : scenes) {
+            try {
+                CursorPacks.apply(s, pack);
+            } catch (Exception e) {
+                Log.warn("cursor pack \"" + pack + "\" could not be applied: " + Log.describe(e));
+            }
+        }
     }
 
     private static void copyColours(Theme to, Theme from) {

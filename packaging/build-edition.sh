@@ -101,6 +101,12 @@ if [ "${RYXO_SKIP_ASSETS:-0}" != "1" ] && [ -d assets/wallpapers ]; then
          cp assets/video-wallpapers/*.mp4 "$work/ryxo/assets/video-wallpapers/" 2>/dev/null || true
        fi ;;
   esac
+  # Cursor packs are theme parts, so they ship where the app reads them: a pack that is not in the package would be
+  # a part the Studio offers and cannot apply.
+  if [ -d assets/cursors ]; then
+    mkdir -p "$work/ryxo/assets/cursors"
+    cp -r assets/cursors/. "$work/ryxo/assets/cursors/"
+  fi
   echo "   assets: $(find "$work/ryxo/assets" -type f | wc -l) files, $(du -sb "$work/ryxo/assets" | cut -f1) bytes, resolutions: $RESOLUTIONS"
 fi
 

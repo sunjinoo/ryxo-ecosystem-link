@@ -1,0 +1,64 @@
+{
+  "pack": "gold",
+  "size": 32,
+  "fill": "#e8be60",
+  "outline": "#281c0a",
+  "roles": {
+    "normal": {
+      "file": "normal.png",
+      "hotspot": [
+        2,
+        2
+      ]
+    },
+    "link": {
+      "file": "link.png",
+      "hotspot": [
+        13,
+        4
+      ]
+    },
+    "busy": {
+      "file": "busy.png",
+      "hotspot": [
+        16,
+        16
+      ]
+    },
+    "text": {
+      "file": "text.png",
+      "hotspot": [
+        16,
+        16
+      ]
+    },
+    "precision": {
+      "file": "precision.png",
+      "hotspot": [
+        16,
+        16
+      ]
+    },
+    "move": {
+      "file": "move.png",
+      "hotspot": [
+        16,
+        16
+      ]
+    },
+    "resize-h": {
+      "file": "resize-h.png",
+      "hotspot": [
+        16,
+        16
+      ]
+    },
+    "resize-v": {
+      "file": "resize-v.png",
+      "hotspot": [
+        16,
+        16
+      ]
+    }
+  }
+}

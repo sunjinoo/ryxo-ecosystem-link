@@ -309,7 +309,8 @@ public final class ThemeStudioView implements View {
             {"desktop-area", "Desktop area"},
             {"clock", "Clock and status bar"},
             {"open-apps", "Open apps"},
-            {"lock-screen", "Lock screen"}
+            {"lock-screen", "Lock screen"},
+            {"cursors", "Cursors"}
     };
 
     private Card applyCard() {

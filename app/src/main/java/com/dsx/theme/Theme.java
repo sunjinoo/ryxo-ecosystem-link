@@ -56,6 +56,12 @@ public final class Theme {
     /** For a composite: the full theme it stands on. Its own colour and shape fields hold a copy of that theme. */
     public String baseId = "stealth-black";
 
+    /** The cursor pack this theme asks for, by folder name under assets/cursors, or empty for the standard cursors. */
+    public String cursorPack = "";
+
+    /** The sound pack this theme asks for, by folder name under assets/sounds, or empty for silence. */
+    public String soundPack = "";
+
     /** Where this entry sits in the library's two axes, so its preview composition can differ from its neighbours. */
     public int paletteIndex = -1;
     public int shapeIndex = -1;

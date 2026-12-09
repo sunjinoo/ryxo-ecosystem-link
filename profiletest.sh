@@ -15,6 +15,9 @@ sleep 2
 set +e
 DISPLAY=:98 "$JH/bin/java" -Dprism.order=sw -Dfile.encoding=UTF-8 -cp "$CP" com.dsx.selftest.ProfileApplyTest "$@"
 RC=$?
+DISPLAY=:98 "$JH/bin/java" -Dprism.order=sw -Dfile.encoding=UTF-8 -Ddsx.bundleAssets="$PWD/assets" -cp "$CP" com.dsx.tools.CursorPackTest
+RC2=$?
+RC=$((RC + RC2))
 set -e
 kill $XPID 2>/dev/null || true
 exit $RC
