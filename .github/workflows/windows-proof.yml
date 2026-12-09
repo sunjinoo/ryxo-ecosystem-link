@@ -23,6 +23,24 @@ permissions:
   contents: read
 
 jobs:
+  shell-probe:
+    name: Does this session have a desktop shell
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Look at the session and the desktop windows
+        shell: pwsh
+        run: ./ci/windows/shell-probe.ps1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: desktop-shell
+          path: |
+            desktop-shell.png
+            desktop-shell.json
+          if-no-files-found: warn
+
   build:
     name: Build the jar and the three Setup files on Windows
     runs-on: windows-latest
