@@ -115,6 +115,8 @@ public final class DesktopLayerWindow {
                     return;
                 }
                 long handle = com.sun.jna.Pointer.nativeValue(hwnd.getPointer());
+                // What this session actually has, written before the attempt so a refusal can be read afterwards.
+                Log.info(DesktopLayer.describe().trim());
                 DesktopLayer.Result r = DesktopLayer.attach(handle);
                 if (r.ok) Log.info("desktop layer: " + r.message + " (WorkerW 0x" + Long.toHexString(r.workerw) + ")");
                 else Log.error("desktop layer refused: " + r.message);
@@ -123,7 +125,11 @@ public final class DesktopLayerWindow {
                         new javafx.animation.KeyFrame(javafx.util.Duration.seconds(5), ev -> {
                             if (!DesktopLayer.isAttached(handle)) {
                                 DesktopLayer.Result again = DesktopLayer.attach(handle);
-                                Log.info("desktop layer: re-attached after losing the background layer: " + again.message);
+                                if (again.ok) {
+                                    Log.info("desktop layer: re-attached after losing the background layer: " + again.message);
+                                } else {
+                                    Log.error("desktop layer: lost the background layer and could not re-attach: " + again.message);
+                                }
                             }
                         }));
                 watch.setCycleCount(javafx.animation.Animation.INDEFINITE);

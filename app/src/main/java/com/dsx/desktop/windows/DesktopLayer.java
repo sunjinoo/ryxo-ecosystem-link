@@ -3,29 +3,46 @@ package com.dsx.desktop.windows;
 import com.dsx.core.Log;
 import com.sun.jna.Native;
 import com.sun.jna.Pointer;
+import com.sun.jna.platform.win32.Advapi32Util;
 import com.sun.jna.platform.win32.User32;
+import com.sun.jna.platform.win32.WinDef.DWORDByReference;
 import com.sun.jna.platform.win32.WinDef.HWND;
-import com.sun.jna.platform.win32.WinUser;
+import com.sun.jna.platform.win32.WinDef.LPARAM;
+import com.sun.jna.platform.win32.WinDef.RECT;
+import com.sun.jna.platform.win32.WinDef.WPARAM;
+import com.sun.jna.platform.win32.WinReg;
 
 /**
  * Puts a RYXO window on the Windows desktop itself, behind the icons, instead of over it.
  *
- * <p>The desktop in Windows is a window: Explorer's {@code Progman} owns it, and when a program asks it to spawn the
- * background layer, Explorer creates a {@code WorkerW} window that sits behind the icons and holds the wallpaper. A
- * window reparented into that {@code WorkerW} becomes part of the desktop: icons stay clickable and in front, the
- * taskbar and Start menu are untouched, and the layer is not an always-on-top window pretending to be the desktop.
+ * <p>The desktop in Windows is a window: Explorer's {@code Progman} owns it. Asking Progman for the background layer
+ * (message 0x052C) makes Explorer leave an empty {@code WorkerW} directly behind the {@code WorkerW} that carries the
+ * desktop icons. A window reparented into that empty {@code WorkerW} becomes part of the desktop: icons stay clickable
+ * and in front, the taskbar and Start menu are untouched, and the layer is not an always-on-top window pretending to
+ * be the desktop.
  *
- * <p>Every call here is Windows-only and is guarded by {@link #available()}. It has been written against the documented
- * behaviour of these calls and compiled here, but it has never run on a Windows machine: until a capture from Windows
- * shows the layer behind the icons with the RYXO window closed, this class is untested and must be reported that way.
+ * <p>The distinction that matters, and that this class keeps straight: the {@code WorkerW} holding
+ * {@code SHELLDLL_DefView} is the icon host and must not be painted into, because the icon list view already owns that
+ * window. The paint surface is its empty sibling. When no sibling exists the surface falls back to {@code Progman}
+ * itself, and the log says which one was used so a Windows run never has to guess.
+ *
+ * <p>Nothing here changes a system setting. The wallpaper is only read, so disabling the layer needs no restore: the
+ * desktop was never modified. Every call is guarded by {@link #available()}.
  */
 public final class DesktopLayer {
 
     private static final int WM_SPAWN_WORKER = 0x052C;
     private static final int SMTO_NORMAL = 0x0000;
     private static final int GWL_STYLE = -16;
-    private static final int WS_CHILD = 0x40000000L > 0 ? 0x40000000 : 0x40000000;
-    private static final int WS_POPUP = 0x80000000;
+    private static final int GWL_EXSTYLE = -20;
+    private static final long WS_CHILD = 0x40000000L;
+    private static final long WS_POPUP = 0x80000000L;
+    private static final long WS_EX_NOACTIVATE = 0x08000000L;
+    private static final long WS_EX_TRANSPARENT = 0x00000020L;
+
+    /** The styles the layer window had before it was reparented, so detaching puts them back exactly. */
+    private static int originalStyle = Integer.MIN_VALUE;
+    private static int originalExStyle = Integer.MIN_VALUE;
 
     private DesktopLayer() {
     }
@@ -49,26 +66,32 @@ public final class DesktopLayer {
         }
     }
 
-    /**
-     * Asks Explorer for the desktop's background layer and returns its handle, or 0 when Explorer does not provide one.
-     * The request is what makes Explorer create the layer on a session where it does not exist yet.
-     */
-    public static long findBackgroundLayer() {
-        if (!available()) return 0;
-        HWND progman = User32.INSTANCE.FindWindow("Progman", null);
-        if (progman == null) return 0;
-        com.sun.jna.platform.win32.WinDef.DWORDByReference unused = new com.sun.jna.platform.win32.WinDef.DWORDByReference();
-        User32.INSTANCE.SendMessageTimeout(progman, WM_SPAWN_WORKER, new com.sun.jna.platform.win32.WinDef.WPARAM(0),
-                new com.sun.jna.platform.win32.WinDef.LPARAM(0), SMTO_NORMAL, 1000, unused);
-        final long[] found = {0};
+    private static HWND progman() {
+        return User32.INSTANCE.FindWindow("Progman", null);
+    }
+
+    private static String className(HWND h) {
+        if (h == null) return "";
+        char[] name = new char[256];
+        User32.INSTANCE.GetClassName(h, name, 256);
+        return new String(name).trim();
+    }
+
+    private static long handleOf(HWND h) {
+        return h == null ? 0 : Pointer.nativeValue(h.getPointer());
+    }
+
+    private static String hex(HWND h) {
+        return h == null ? "none" : "0x" + Long.toHexString(handleOf(h));
+    }
+
+    /** The WorkerW that carries the desktop icons, which is the one to stay out of. */
+    private static HWND iconHost() {
+        final HWND[] found = {null};
         User32.INSTANCE.EnumWindows((hwnd, data) -> {
-            char[] name = new char[64];
-            User32.INSTANCE.GetClassName(hwnd, name, 64);
-            if (!new String(name).trim().equals("WorkerW")) return true;
-            // the layer that matters is the one carrying the shell view; the other WorkerW is an empty sibling
-            HWND shell = User32.INSTANCE.FindWindowEx(hwnd, null, "SHELLDLL_DefView", null);
-            if (shell != null) {
-                found[0] = Pointer.nativeValue(hwnd.getPointer());
+            if (!className(hwnd).equals("WorkerW")) return true;
+            if (User32.INSTANCE.FindWindowEx(hwnd, null, "SHELLDLL_DefView", null) != null) {
+                found[0] = hwnd;
                 return false;
             }
             return true;
@@ -76,24 +99,92 @@ public final class DesktopLayer {
         return found[0];
     }
 
-    /** Reparents a window into the desktop's background layer so it draws behind the icons. */
+    private static HWND firstWorkerW() {
+        final HWND[] found = {null};
+        User32.INSTANCE.EnumWindows((hwnd, data) -> {
+            if (!className(hwnd).equals("WorkerW")) return true;
+            found[0] = hwnd;
+            return false;
+        }, null);
+        return found[0];
+    }
+
+    /**
+     * The window a RYXO surface may paint into, without asking Explorer to create anything. Returns 0 when this
+     * session has no desktop shell to paint into at all.
+     */
+    public static long paintSurface() {
+        if (!available()) return 0;
+        HWND pm = progman();
+        if (pm == null) return 0;
+        HWND host = iconHost();
+        if (host != null) {
+            // z-order: the paint surface Explorer leaves behind the icon host is the next WorkerW after it
+            HWND sibling = User32.INSTANCE.FindWindowEx(null, host, "WorkerW", null);
+            if (sibling != null && handleOf(sibling) != handleOf(host)) return handleOf(sibling);
+            return handleOf(pm);
+        }
+        HWND any = firstWorkerW();
+        return any != null ? handleOf(any) : handleOf(pm);
+    }
+
+    /**
+     * Asks Explorer for the desktop's background layer and returns the window to paint into, or 0 when this session
+     * has no desktop shell. The request is what makes Explorer create the layer where it does not exist yet.
+     */
+    public static long findBackgroundLayer() {
+        if (!available()) return 0;
+        HWND pm = progman();
+        if (pm == null) return 0;
+        DWORDByReference unused = new DWORDByReference();
+        User32.INSTANCE.SendMessageTimeout(pm, WM_SPAWN_WORKER, new WPARAM(0), new LPARAM(0), SMTO_NORMAL, 1000, unused);
+        return paintSurface();
+    }
+
+    /** The desktop wallpaper path Windows currently has, read only. Used as evidence that the desktop came back. */
+    public static String wallpaperPath() {
+        if (!available()) return "(not Windows)";
+        try {
+            String w = Advapi32Util.registryGetStringValue(WinReg.HKEY_CURRENT_USER, "Control Panel\\Desktop", "Wallpaper");
+            return w == null || w.isBlank() ? "(none set)" : w;
+        } catch (Throwable t) {
+            return "(unreadable: " + t.getClass().getSimpleName() + ")";
+        }
+    }
+
+    /**
+     * Reparents a window into the desktop's background layer so it draws behind the icons. The window is made a child
+     * with no activation and click-through, so the icons keep every click and RYXO never takes focus.
+     */
     public static Result attach(long hwnd) {
-        if (!available()) return new Result(false, "the desktop layer is a Windows mechanism; this build is not on Windows", 0);
+        if (!available()) {
+            return new Result(false, "the desktop layer is a Windows mechanism; this build is not on Windows", 0);
+        }
         if (hwnd == 0) return new Result(false, "no window handle was given", 0);
+        if (progman() == null) {
+            return new Result(false, "no Progman window in this session, so there is no interactive desktop to attach "
+                    + "to (a service session, or a session with no signed-in user, has none)", 0);
+        }
         long layer = findBackgroundLayer();
-        if (layer == 0) return new Result(false, "Explorer did not provide a background layer (Progman or WorkerW)", 0);
+        if (layer == 0) return new Result(false, "Explorer answered but provided no background layer", 0);
         HWND child = new HWND(new Pointer(hwnd));
         HWND parent = new HWND(new Pointer(layer));
-        // A child window is drawn inside its parent; a popup window would float above the desktop instead.
-        int style = User32.INSTANCE.GetWindowLong(child, GWL_STYLE);
-        User32.INSTANCE.SetWindowLong(child, GWL_STYLE, (style & ~WS_POPUP) | WS_CHILD);
-        HWND previous = User32.INSTANCE.SetParent(child, parent);
-        if (previous == null) {
-            int err = Native.getLastError();
-            return new Result(false, "SetParent into the background layer failed, error " + err, layer);
+        if (originalStyle == Integer.MIN_VALUE) {
+            originalStyle = User32.INSTANCE.GetWindowLong(child, GWL_STYLE);
+            originalExStyle = User32.INSTANCE.GetWindowLong(child, GWL_EXSTYLE);
         }
-        Log.info("desktop layer: window attached to WorkerW 0x" + Long.toHexString(layer));
-        return new Result(true, "attached to the desktop background layer", layer);
+        // A child window is drawn inside its parent; a popup window would float above the desktop instead.
+        User32.INSTANCE.SetWindowLong(child, GWL_STYLE, (int) (((long) originalStyle & ~WS_POPUP) | WS_CHILD));
+        User32.INSTANCE.SetWindowLong(child, GWL_EXSTYLE,
+                (int) (((long) originalExStyle) | WS_EX_NOACTIVATE | WS_EX_TRANSPARENT));
+        User32.INSTANCE.SetParent(child, parent);
+        if (!isAttached(hwnd)) {
+            int err = Native.getLastError();
+            return new Result(false, "SetParent into " + className(parent) + " did not take, error " + err, layer);
+        }
+        String where = className(parent) + " " + hex(parent);
+        Log.info("desktop layer: attached to " + where + "; desktop wallpaper is " + wallpaperPath());
+        return new Result(true, "attached to the desktop background layer (" + where + ")", layer);
     }
 
     /**
@@ -104,22 +195,67 @@ public final class DesktopLayer {
         if (!available() || hwnd == 0) return false;
         HWND parent = User32.INSTANCE.GetParent(new HWND(new Pointer(hwnd)));
         if (parent == null) return false;
-        char[] name = new char[64];
-        User32.INSTANCE.GetClassName(parent, name, 64);
-        String cls = new String(name).trim();
+        String cls = className(parent);
         return cls.equals("WorkerW") || cls.equals("Progman");
     }
 
-    /** Takes the window back out of the desktop layer, so closing or disabling RYXO leaves the desktop as it was. */
+    /**
+     * Takes the window back out of the desktop layer and restores the styles it had, so closing or disabling RYXO
+     * leaves the desktop exactly as it was. Nothing was written to the system, so there is nothing else to undo.
+     */
     public static Result detach(long hwnd) {
         if (!available() || hwnd == 0) return new Result(false, "nothing to detach", 0);
         HWND child = new HWND(new Pointer(hwnd));
-        HWND previous = User32.INSTANCE.SetParent(child, User32.INSTANCE.GetDesktopWindow());
-        if (previous == null) {
-            return new Result(false, "SetParent back to the desktop failed, error " + Native.getLastError(), 0);
+        User32.INSTANCE.SetParent(child, null);
+        if (originalStyle != Integer.MIN_VALUE) {
+            User32.INSTANCE.SetWindowLong(child, GWL_STYLE, originalStyle);
+            User32.INSTANCE.SetWindowLong(child, GWL_EXSTYLE, originalExStyle);
         }
-        int style = User32.INSTANCE.GetWindowLong(child, GWL_STYLE);
-        User32.INSTANCE.SetWindowLong(child, GWL_STYLE, (style & ~WS_CHILD) | WS_POPUP);
+        Log.info("desktop layer: detached; desktop wallpaper is " + wallpaperPath());
         return new Result(true, "detached from the desktop background layer", 0);
+    }
+
+    /**
+     * A written report of what this session actually has: Progman, every WorkerW and which one holds the icons, the
+     * surface that would be painted into, the taskbar's rectangle and the current wallpaper. Sent to the log and
+     * printed by the probe so a Windows run produces evidence instead of a claim.
+     */
+    public static String describe() {
+        StringBuilder b = new StringBuilder("windows desktop layer probe\n");
+        if (!available()) {
+            b.append("  platform: not Windows, so there is no desktop layer here\n");
+            return b.toString();
+        }
+        HWND pm = progman();
+        b.append("  Progman: ").append(pm == null ? "ABSENT (no interactive desktop shell in this session)" : hex(pm)).append('\n');
+        final int[] n = {0};
+        final StringBuilder list = new StringBuilder();
+        User32.INSTANCE.EnumWindows((hwnd, d) -> {
+            if (!className(hwnd).equals("WorkerW")) return true;
+            n[0]++;
+            HWND shell = User32.INSTANCE.FindWindowEx(hwnd, null, "SHELLDLL_DefView", null);
+            list.append("    WorkerW ").append(hex(hwnd))
+                    .append(shell != null ? "  holds the icons (SHELLDLL_DefView)" : "  empty (paint surface)")
+                    .append(User32.INSTANCE.IsWindowVisible(hwnd) ? "  visible" : "  hidden").append('\n');
+            return true;
+        }, null);
+        b.append("  WorkerW windows: ").append(n[0]).append('\n').append(list);
+        b.append("  icon host: ").append(hex(iconHost())).append('\n');
+        long surface = paintSurface();
+        b.append("  paint surface: ").append(surface == 0 ? "NONE" : "0x" + Long.toHexString(surface)).append('\n');
+        HWND tray = User32.INSTANCE.FindWindow("Shell_TrayWnd", null);
+        if (tray == null) {
+            b.append("  taskbar: ABSENT\n");
+        } else {
+            RECT r = new RECT();
+            User32.INSTANCE.GetWindowRect(tray, r);
+            b.append("  taskbar: ").append(hex(tray)).append(" rect ").append(r.left).append(',').append(r.top)
+                    .append(' ').append(r.right - r.left).append('x').append(r.bottom - r.top)
+                    .append(User32.INSTANCE.IsWindowVisible(tray) ? "  visible" : "  hidden").append('\n');
+        }
+        b.append("  wallpaper: ").append(wallpaperPath()).append('\n');
+        b.append(surface == 0 ? "  RESULT: no desktop shell in this session, nothing can attach\n"
+                : "  RESULT: paint surface available\n");
+        return b.toString();
     }
 }
