@@ -1135,6 +1135,20 @@ public final class TestMain {
                 com.ryxo.ai.bridge.IntegrationRecord.verify(record, "RYXO Desktop", "infinity", shippedPins)
                         == com.ryxo.ai.bridge.IntegrationRecord.Verdict.FINGERPRINT_NOT_PINNED, "");
 
+        try (java.io.InputStream in = TestMain.class.getResourceAsStream("/fixtures/desktop-record-infinity-4463714.json")) {
+            String shipped = in == null ? "" : new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+            java.util.Map<String, Object> real = com.ryxo.ai.core.Json.parseObject(shipped);
+            check("a shipped Desktop record verifies against the pins this build carries",
+                    com.ryxo.ai.bridge.IntegrationRecord.verify(real, "RYXO Desktop", "infinity",
+                            com.ryxo.ai.bridge.IntegrationRecord.pinnedKeys(null))
+                            == com.ryxo.ai.bridge.IntegrationRecord.Verdict.VERIFIED,
+                    shipped.isEmpty() ? "the record was not found" : "record read");
+            check("the shipped record names the build it was signed for",
+                    "4463714".equals(com.ryxo.ai.core.Json.str(real.get("source_commit"), "")), "");
+        } catch (Exception e) {
+            check("a shipped Desktop record verifies against the pins this build carries", false, e.toString());
+        }
+
         check("a record signed by a pinned key verifies",
                 com.ryxo.ai.bridge.IntegrationRecord.verify(record, "RYXO Desktop", "infinity",
                         java.util.List.of(pin)) == com.ryxo.ai.bridge.IntegrationRecord.Verdict.VERIFIED, "");
