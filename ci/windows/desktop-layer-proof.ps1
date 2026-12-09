@@ -111,6 +111,18 @@ function Wait-ForLog($pattern, $seconds) {
   return $null
 }
 
+# --- 0. the layer's own report, from the installed runtime ------------------------------------------------------
+$rtJava = Join-Path $app 'runtime\bin\java.exe'
+if (Test-Path $rtJava) {
+  $probeOut = Join-Path $OutDir "$Edition-layer-probe.txt"
+  $p = Start-Process -FilePath $rtJava -ArgumentList '-Dfile.encoding=UTF-8', '-cp', "$app\lib\*", 'com.dsx.desktop.windows.LayerProbe' -PassThru -Wait -RedirectStandardOutput $probeOut -RedirectStandardError (Join-Path $OutDir "$Edition-layer-probe-err.txt")
+  "layer probe exit code: $($p.ExitCode) (0 = a paint surface exists, 2 = no desktop shell, 3 = not Windows)"
+  if (Test-Path $probeOut) { Get-Content $probeOut | ForEach-Object { "    $_" } }
+  Add-Check 'the layer finds a paint surface in this session' $(if ($p.ExitCode -eq 0) { 'PASS' } elseif ($p.ExitCode -eq 2) { 'FAIL' } else { 'UNVERIFIED' }) "LayerProbe exit code $($p.ExitCode)"
+} else {
+  Add-Check 'the layer finds a paint surface in this session' 'UNVERIFIED' "no runtime at $rtJava"
+}
+
 # --- baseline, before anything of ours runs --------------------------------------------------------------------
 $base = Find-DesktopParts
 $baseTray = New-Object DL+RECT
@@ -126,7 +138,7 @@ Save-Screen "$Edition-layer-0-before.png"
 if (Test-Path $log) { Copy-Item $log (Join-Path $OutDir "$Edition-layer-log-before.txt") -Force }
 $startedAt = Get-Date
 Start-Process -FilePath 'cmd.exe' -ArgumentList "/c `"$app\Ryxo.cmd`" --desktop-layer" -WorkingDirectory $app | Out-Null
-$attachLine = Wait-ForLog 'desktop layer: window attached to WorkerW' 150
+$attachLine = Wait-ForLog 'desktop layer: attached to' 150
 if ($attachLine) {
   Add-Check 'the layer attached to the desktop background' 'PASS' $attachLine.Trim()
 } else {
@@ -199,8 +211,8 @@ Save-Screen "$Edition-layer-2-after-stop.png"
 
 # --- 6. an Explorer restart brings the layer back --------------------------------------------------------------
 Start-Process -FilePath 'cmd.exe' -ArgumentList "/c `"$app\Ryxo.cmd`" --desktop-layer" -WorkingDirectory $app | Out-Null
-[void](Wait-ForLog 'desktop layer: window attached to WorkerW' 150)
-$beforeRestart = (Get-Content $log -ErrorAction SilentlyContinue | Select-String 'window attached to WorkerW').Count
+[void](Wait-ForLog 'desktop layer: attached to' 150)
+$beforeRestart = (Get-Content $log -ErrorAction SilentlyContinue | Select-String 'desktop layer: attached to').Count
 "restarting Explorer"
 Get-Process explorer -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
 Start-Sleep -Seconds 4
@@ -223,10 +235,10 @@ if (Test-Path $settingsFile) {
     "turned ui.desktopLayer off in $settingsFile"
   } catch { "could not edit $settingsFile: $($_.Exception.Message)" }
 } else { "no settings file at $settingsFile" }
-$attachBefore = (Get-Content $log -ErrorAction SilentlyContinue | Select-String 'window attached to WorkerW').Count
+$attachBefore = (Get-Content $log -ErrorAction SilentlyContinue | Select-String 'desktop layer: attached to').Count
 Start-Process -FilePath 'cmd.exe' -ArgumentList "/c `"$app\Ryxo.cmd`"" -WorkingDirectory $app | Out-Null
 Start-Sleep -Seconds 45
-$attachAfter = (Get-Content $log -ErrorAction SilentlyContinue | Select-String 'window attached to WorkerW').Count
+$attachAfter = (Get-Content $log -ErrorAction SilentlyContinue | Select-String 'desktop layer: attached to').Count
 Add-Check 'with the switch off, no layer is attached' $(if ($attachAfter -eq $attachBefore) { 'PASS' } else { 'FAIL' }) "attach lines before=$attachBefore after=$attachAfter"
 Add-Check 'the wallpaper is exactly the one the session started with' $(if ([DL]::Wallpaper() -eq $baseWallpaper) { 'PASS' } else { 'FAIL' }) "before='$baseWallpaper' now='$([DL]::Wallpaper())'"
 Save-Screen "$Edition-layer-4-disabled.png"
