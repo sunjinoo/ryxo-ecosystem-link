@@ -128,6 +128,7 @@ public final class Theme {
     }
 
     public static void apply(Scene scene, Skins.Skin skin, String accent) {
+        Paragraph.setDim(skin.dim);
         scene.getRoot().getStyleClass().add("root");
         try {
             java.nio.file.Path p = java.nio.file.Files.createTempFile("ryxo-theme", ".css");

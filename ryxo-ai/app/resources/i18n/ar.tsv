@@ -163,8 +163,8 @@ settings.language	اللغة
 settings.linked	مرتبط بـ {path}
 settings.notFound	RYXO Desktop: غير موجود على هذا الجهاز
 settings.changeFolder	تغيير المجلد
-settings.note	اختياري. RYXO AI يعمل بمفرده؛\nالربط يسمح للتطبيقين برؤية ملفات بعضهما فقط،\nويمكنك فصله في أي وقت.
-settings.licence	يعمل دون اتصال بالكامل.\nالمحرّكات والأصوات تنزيلات منفصلة،\nولكل منها رخصتها المعروضة قبل التنصيب.
+settings.note	اختياري. RYXO AI يعمل بمفرده؛ الربط يسمح للتطبيقين برؤية ملفات بعضهما فقط، ويمكنك فصله في أي وقت.
+settings.licence	يعمل دون اتصال بالكامل. المحرّكات والأصوات تنزيلات منفصلة، ولكل منها رخصتها المعروضة قبل التنصيب.
 Settings	الإعدادات
 Dark mode	الوضع الداكن
 Disconnect	فصل
@@ -498,7 +498,7 @@ docs.compareRun	قارن
 docs.compareEmpty	مفيش حاجة تتقارن: واحد من المستندين مفيهوش نص يتقري.
 docs.compareSummary	اللي اتغير: {summary}
 settings.connect.allow	السماح لـ RYXO Desktop بالاتصال
-settings.connect.note	يسمح لـ RYXO Desktop على هذا الجهاز\nبالاتصال بـ RYXO AI.\nيكون مغلقًا حتى تشغّله،\nوإغلاقه يقطع الاتصال في الحال.
-settings.connect.on	مفعّل: يمكن لـ RYXO Desktop\nعلى هذا الجهاز الاتصال.
-settings.connect.failed	لم نتمكن من فتح الاتصال.\nربما يستخدمه برنامج آخر.
-settings.connect.noFull	التطبيق المتصل يسألك قبل كل خطوة،\nوالربط الكامل غير متاح في هذا الإصدار بعد.
+settings.connect.note	يسمح لـ RYXO Desktop على هذا الجهاز بالاتصال بـ RYXO AI. يكون مغلقًا حتى تشغّله، وإغلاقه يقطع الاتصال في الحال.
+settings.connect.on	مفعّل: يمكن لـ RYXO Desktop على هذا الجهاز الاتصال.
+settings.connect.failed	لم نتمكن من فتح الاتصال. ربما يستخدمه برنامج آخر.
+settings.connect.noFull	التطبيق المتصل يسألك قبل كل خطوة، والربط الكامل غير متاح في هذا الإصدار بعد.

@@ -1,42 +1,65 @@
 package com.ryxo.ai.ui;
 
+import com.ryxo.ai.core.I18n;
 import javafx.scene.control.Label;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
+import javafx.scene.text.Text;
 import javafx.scene.text.TextAlignment;
+import javafx.scene.text.TextFlow;
 
 /**
- * A paragraph whose lines cannot land on top of each other.
+ * A paragraph of interface text.
  *
- * A wrapped label lays its own lines out, and for Arabic inside a window that runs right to left that layout puts the
- * lines in the wrong places: they overlap, or the last one is cut off at the card edge. So a translated paragraph
- * carries its own line breaks, written where the sentence breaks, and every line becomes a label of its own with
- * wrapping off. English text, which has no authored breaks, still uses one wrapped label.
+ * <p>The wrapping and the alignment belong to the container and the active language, never to the translated string: a
+ * translated sentence is a plain sentence, and where its lines fall is decided here. A paragraph is a {@link TextFlow},
+ * because that is the node that breaks lines at the width it is given in both directions; a wrapped {@link Label}
+ * measures an Arabic sentence as one unbroken line and either widens the card or ends in an ellipsis.
  */
 public final class Paragraph {
 
+    /** The colour of dimmed text, set by {@link Theme} from the skin in use. */
+    private static String dim = "#9a9aa8";
+
     private Paragraph() { }
 
-    /** Splits an authored paragraph ("\n" between lines) into one single-line label per line. */
+    /** Called by {@link Theme} when the skin changes. */
+    static void setDim(String colour) {
+        if (colour != null && !colour.isEmpty()) dim = colour;
+    }
+
     public static Region of(String text, String styleClass) {
+        return of(text, styleClass, -1);
+    }
+
+    /**
+     * @param width the width the paragraph may use, or a negative number to take the container's width
+     */
+    public static Region of(String text, String styleClass, double width) {
         String t = text == null ? "" : text.replace("\\n", "\n");
-        if (!t.contains("\n")) {
-            Label one = new Label(t);
-            one.setWrapText(true);
-            one.getStyleClass().add(styleClass);
-            one.setTextAlignment(TextAlignment.RIGHT);
-            one.setMaxWidth(Double.MAX_VALUE);
-            return one;
+        boolean rtl = I18n.isRtl();
+        if (t.contains("\n")) {
+            // An authored break is a deliberate one (a list, a signature): each line keeps its own break.
+            VBox box = new VBox(3);
+            for (String line : t.split("\n")) box.getChildren().add(flow(line, styleClass, width, rtl));
+            return box;
         }
-        VBox box = new VBox(3);
-        for (String line : t.split("\n")) {
-            Label l = new Label(line);
-            l.setWrapText(false);
-            l.getStyleClass().add(styleClass);
-            l.setTextAlignment(TextAlignment.RIGHT);
-            l.setMaxWidth(Double.MAX_VALUE);
-            box.getChildren().add(l);
+        return flow(t, styleClass, width, rtl);
+    }
+
+    private static TextFlow flow(String text, String styleClass, double width, boolean rtl) {
+        Text node = new Text(text);
+        if ("dim".equals(styleClass)) node.setStyle("-fx-fill:" + dim + ";");
+        TextFlow f = new TextFlow(node);
+        f.setTextAlignment(rtl ? TextAlignment.RIGHT : TextAlignment.LEFT);
+        f.setLineSpacing(2);
+        if (width > 0) {
+            f.setMinWidth(width);
+            f.setPrefWidth(width);
+            f.setMaxWidth(width);
+        } else {
+            f.setMaxWidth(Double.MAX_VALUE);
         }
-        return box;
+        return f;
     }
 }

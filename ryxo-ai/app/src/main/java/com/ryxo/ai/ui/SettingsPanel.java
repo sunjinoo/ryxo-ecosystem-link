@@ -22,6 +22,8 @@ public final class SettingsPanel {
     private final Runnable onThemeChange;
     private final Runnable onLanguageChange;
     private final VBox box = new VBox(12);
+    /** The panel is 320 wide with 14 of padding a side, so a paragraph may use this much of it. */
+    private static final double CONTENT_WIDTH = 320 - 14 - 14;
 
     public SettingsPanel(Scene scene, Runnable onThemeChange, Runnable onLanguageChange) {
         this.scene = scene;
@@ -143,7 +145,8 @@ public final class SettingsPanel {
         allow.setSelected(allowed);
         // The state line exists only when the connection is on: an empty label would leave a gap under the switch.
         Region state = allowed
-                ? Paragraph.of(App.desktopBridge != null ? I18n.t("settings.connect.on") : I18n.t("settings.connect.failed"), "dim")
+                ? Paragraph.of(App.desktopBridge != null ? I18n.t("settings.connect.on")
+                        : I18n.t("settings.connect.failed"), "dim", CONTENT_WIDTH)
                 : new Region();
         allow.setOnAction(e -> {
             boolean listening = App.applyDesktopBridge(allow.isSelected());
@@ -154,7 +157,7 @@ public final class SettingsPanel {
             }
             refresh();
         });
-        Region note = Paragraph.of(I18n.t("settings.connect.note"), "dim");
+        Region note = Paragraph.of(I18n.t("settings.connect.note"), "dim", CONTENT_WIDTH);
         v.getChildren().addAll(allow);
         if (allowed) v.getChildren().add(state);
         v.getChildren().add(note);
@@ -162,7 +165,7 @@ public final class SettingsPanel {
         // the person's words, not the protocol's.
         if (com.ryxo.ai.bridge.IntegrationRecord.pinnedKeys(
                 com.ryxo.ai.core.PackagedEdition.installDir()).isEmpty()) {
-            v.getChildren().add(Paragraph.of(I18n.t("settings.connect.noFull"), "dim"));
+            v.getChildren().add(Paragraph.of(I18n.t("settings.connect.noFull"), "dim", CONTENT_WIDTH));
         }
         return v;
     }
@@ -191,7 +194,7 @@ public final class SettingsPanel {
             App.settings.set("link.desktopPath", "");
             refresh();
         });
-        Region note = Paragraph.of(I18n.t("settings.note"), "dim");
+        Region note = Paragraph.of(I18n.t("settings.note"), "dim", CONTENT_WIDTH);
         v.getChildren().addAll(state, choose, forget, note);
         return v;
     }
@@ -202,7 +205,7 @@ public final class SettingsPanel {
         Label edition = new Label(com.ryxo.ai.core.I18n.t("shell.edition", "name", App.editions.active().name));
         Label maker = new Label(I18n.t("Mohamed.A.F"));
         for (Label l : new Label[]{version, edition, maker}) l.getStyleClass().add("dim");
-        Region licence = Paragraph.of(I18n.t("settings.licence"), "dim");
+        Region licence = Paragraph.of(I18n.t("settings.licence"), "dim", CONTENT_WIDTH);
         v.getChildren().addAll(version, edition, maker, licence);
         return v;
     }
