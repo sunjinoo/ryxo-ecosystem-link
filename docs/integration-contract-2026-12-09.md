@@ -237,3 +237,71 @@ need a portal or the compositor's own shortcut, and a wake word needs microphone
 without either. A portable Desktop writes its link file beside itself, so a portable install has no link with an AI
 install in the standard place. These are said on the page and in the release notes, not discovered by the person
 later.
+
+## 14. The ecosystem linking code
+
+Every RYXO app carries a linking code so that the apps recognise each other as one ecosystem. The code is
+**membership, not authority**: having it never grants Full, never grants machine control, and never raises a pair's
+state. The pin in rule 6 remains the only thing that does that.
+
+**The code.** 32 random bytes, provisioned at build time, identical across every edition that carries it. It is not
+generated per install, not derived from the machine, and never typed by the person.
+
+**Who carries it.** Every Infinity edition of every RYXO app. Max editions only where the edition's capability list
+carries `ecosystem-link` (see the flag note below). Lite never carries it.
+
+**The file.** One per app, in that app's own settings folder, under `link/`:
+
+| App | Path |
+|---|---|
+| Desktop | `${XDG_CONFIG_HOME:-$HOME/.config}/ryxo/link/ecosystem.link` |
+| AI | `${XDG_DATA_HOME:-$HOME/.local/share}/ryxo-ai/link/ecosystem.link` |
+| Player | `${XDG_DATA_HOME:-$HOME/.local/share}/ryxo-player/link/ecosystem.link` |
+
+These are literal strings in each build. Each app writes its own file and reads only the others'; neither writes into
+another app's folder. A portable Desktop writes beside itself (`<dir>/data/link/ecosystem.link`) and therefore does
+not link with an app installed in the standard place - a stated limit, not a bug.
+
+**The format.** One line of UTF-8 JSON:
+
+```
+{"v":1,"app":"desktop","edition":"infinity","alg":"AES-256-GCM","kdf":"HKDF-SHA256","salt":"<b64 16 bytes>","nonce":"<b64 12 bytes>","ct":"<b64>"}
+```
+
+`ct` is AES-256-GCM over the payload `{"code":"<b64 32 bytes>","written_at":"<ISO-8601>"}`, with the plaintext
+envelope fields `v`, `app` and `edition` as the associated data, so a file cannot be moved to another app or edition
+and still open.
+
+**The key.** HKDF-SHA256 over the code, with the file's `salt`, and the info string `ryxo-link-v1:` followed by the
+app name. The reader must already hold the code to open a file. That is the whole point: an app without the code
+cannot read the file, cannot learn the code from it, and cannot forge one.
+
+**Discovery and the handshake.** No socket, no broadcast, no registry: each app writes its own file at start and when
+the Link view is opened, and reads the peers' files at the same moments. A peer is *linked* when its file decrypts
+under the reader's code, `v` is a version this build knows, and `app` is one of the known apps. The pair handshake of
+sections 4 to 7 is unchanged and happens separately, over loopback.
+
+**What a linked pair can do.** Only what the pair state allows. Linked membership decides whether the integration
+surfaces are offered at all: an app with no linked peer shows none. It does not decide Full, which stays
+Infinity-plus-Infinity with a record verifying against a pinned key.
+
+**When the codes differ.** The AEAD tag fails, the file is treated as no peer, one line goes to the log, the file is
+left untouched on disk, and nothing is shown to the person as an error.
+
+**When the code is missing.** An app that does not carry the code writes no file and reads no peer. It sees nothing,
+and it says nothing about it: absence is the default state, not a fault.
+
+**Rotation.** Replacing the code invalidates every existing link by design. Each app rewrites its file on its next
+start, and a peer carrying the old code is treated as no peer.
+
+**The edition flag.** The capability id is `ecosystem-link`, and it lives in the per-edition capability list in
+`app/resources/editions.json` - the `carries` array of each edition, with `removes` and `reasons` for the editions
+that do not have it. Infinity carries it unconditionally. Which Max editions carry it is one entry in that list:
+
+```json
+{ "id": "max", "carries": [ "...", "ecosystem-link" ], "removes": [], "reasons": {} }
+```
+
+Adding or removing that one string is the whole switch: no code change, no contract change, no rebuild of anything
+but the edition that was flipped. Lite removes it and records the reason `the linking code is not in Lite`.
+
