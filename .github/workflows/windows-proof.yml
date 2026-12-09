@@ -27,7 +27,7 @@ jobs:
   published:
     name: Gates on the published download - ${{ matrix.edition }}
     runs-on: windows-latest
-    timeout-minutes: 60
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
@@ -92,13 +92,6 @@ jobs:
           "starting from [$root]"
           ./ci/windows/test-published-start.ps1 -Root $root -Label 'path-arabic' -OutDir (Join-Path $env:RUNNER_TEMP 'shots')
 
-      - name: A first start of a copy that carries mark-of-the-web
-        if: always()
-        shell: pwsh
-        run: |
-          $root = Join-Path $env:RUNNER_TEMP "New folder (${{ matrix.edition }})"
-          ./ci/windows/test-published-start.ps1 -Root $root -Label 'motw' -OutDir (Join-Path $env:RUNNER_TEMP 'shots') -MarkOfTheWeb
-
       - name: What Defender does with the extracted tree
         if: always()
         shell: pwsh
@@ -122,5 +115,38 @@ jobs:
         if: always()
         with:
           name: published-${{ matrix.edition }}
+          path: ${{ runner.temp }}/shots
+          if-no-files-found: warn
+
+  motw:
+    name: First start of a copy with mark-of-the-web - lite
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download, hash-check, extract
+        shell: pwsh
+        timeout-minutes: 5
+        run: |
+          $url = 'https://github.com/sunjinoo/ryxo-downloads/releases/download/v2.0.0/ryxo-2.0.0-lite.1-windows-x64.zip'
+          $zip = Join-Path $env:RUNNER_TEMP 'ryxo-lite.zip'
+          Invoke-WebRequest -Uri $url -OutFile $zip -MaximumRetryCount 3
+          $hash = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLower()
+          "sha256: $hash"
+          if ($hash -ne '2066062280521e59bca443ef0938d89a17b29eca24ccb0f25271fef9b78d2a78') { throw 'hash mismatch' }
+          $root = Join-Path $env:RUNNER_TEMP 'New folder (lite)'
+          New-Item -ItemType Directory -Force -Path $root | Out-Null
+          Expand-Archive -Path $zip -DestinationPath $root -Force
+      - name: A first start of a copy that carries mark-of-the-web
+        shell: pwsh
+        timeout-minutes: 8
+        run: |
+          $root = Join-Path $env:RUNNER_TEMP 'New folder (lite)'
+          "starting MOTW copy"
+          ./ci/windows/test-published-start.ps1 -Root $root -Label 'motw' -OutDir (Join-Path $env:RUNNER_TEMP 'shots') -MarkOfTheWeb
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: motw-lite
           path: ${{ runner.temp }}/shots
           if-no-files-found: warn
