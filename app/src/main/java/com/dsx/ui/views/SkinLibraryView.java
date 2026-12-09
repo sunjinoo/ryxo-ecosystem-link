@@ -187,7 +187,14 @@ public final class SkinLibraryView implements View {
         }
         actions.setAlignment(Pos.CENTER_LEFT);
 
-        box.getChildren().addAll(titleRow, tagline, description, meta, status, preview, actions);
+        // the real application with this skin applied, taken from the dashboard view: the rail, the top bar, the widget
+        // cards and the content area together, which is what shows a skin rather than a page. A card with no capture
+        // adds no node, so nothing is drawn in its place.
+        Node shot = com.dsx.ui.components.SkinCapture.builtIn(s.id, "dashboard", 340, 132);
+
+        box.getChildren().addAll(titleRow, tagline);
+        if (shot != null) box.getChildren().add(shot);
+        box.getChildren().addAll(description, meta, status, preview, actions);
         return box;
     }
 

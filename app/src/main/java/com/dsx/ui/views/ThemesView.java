@@ -554,7 +554,13 @@ public final class ThemesView implements View {
         close.setOnAction(e -> back());
 
         Card card = new Card(th.name.toUpperCase()).withAccentBar();
-        VBox pane = new VBox(14, head, big, body, facts, new HBox(8, apply, edit, close));
+        VBox pane = new VBox(14, head, big);
+        // the real window with this skin applied, under the drawn preview and above the description. The drawn preview
+        // stays the face of the page; this is there when the skin is opened up. A skin this package has no capture for
+        // adds no node, so the page looks exactly as it did before for those.
+        Node real = com.dsx.ui.components.SkinCapture.library(th.id, 940, 587.5);
+        if (real != null) pane.getChildren().add(real);
+        pane.getChildren().addAll(body, facts, new HBox(8, apply, edit, close));
         card.setBody(pane);
 
         previousContent = root.getContent();

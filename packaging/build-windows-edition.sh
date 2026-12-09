@@ -105,6 +105,9 @@ case "$EDITION" in
 esac
 if [ -d assets/cursors ]; then mkdir -p "$work/assets/cursors"; cp -r assets/cursors/. "$work/assets/cursors/"; fi
 if [ -d assets/sounds ]; then mkdir -p "$work/assets/sounds"; cp -r assets/sounds/. "$work/assets/sounds/"; fi
+# the Theme engine library captures: one whole-window screenshot per skin that has one, read at runtime through
+# BundleAssets from the package's own assets folder, the same way renders, wallpapers and sounds are
+if [ -d assets/skins ]; then mkdir -p "$work/assets/skins"; cp assets/skins/*.jpg "$work/assets/skins/"; fi
 echo "   assets: $(find "$work/assets" -type f | wc -l) files, $(du -sb "$work/assets" | cut -f1) bytes"
 
 # --- the Setup the buyer runs -----------------------------------------------
