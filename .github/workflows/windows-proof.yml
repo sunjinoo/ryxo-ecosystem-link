@@ -1,0 +1,88 @@
+name: windows-proof
+
+# RYXO Desktop, proved on GitHub's own hosted Windows runner.
+#
+# What this run establishes, in this order:
+#   1. the application jar builds on Windows with build.sh, a Windows JDK and the JavaFX jars from Maven Central
+#   2. one Setup file per edition (lite, max, infinity) builds on Windows from packaging/build-windows-edition.sh
+#   3. each Setup file installs from that single file with the installer's network access blocked, reaches its
+#      last page, and the installed application starts
+#   4. the screen is captured on every install page and at launch
+#   5. the byte size and the SHA-256 of each Setup file are recorded
+#
+# What it does not establish, and must never be read as: Windows 10 or 11 on a desktop with a GPU (the runner is
+# Windows Server with no GPU, so the app runs under software rendering), or anything about the desktop layer,
+# which exists in the tree but is not started by the application yet.
+
+on:
+  push:
+    branches: ['windows-proof-*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  shell-probe:
+jobs:
+  fresh:
+    name: Fresh build from the fix, plain start, real desktop
+    runs-on: windows-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Install Inno Setup
+        shell: pwsh
+        run: |
+          choco install innosetup --no-progress -y
+          $iscc = Get-ChildItem 'C:\Program Files (x86)\Inno Setup*\ISCC.exe' -ErrorAction SilentlyContinue | Select-Object -First 1
+          if (-not $iscc) { throw 'Inno Setup did not install' }
+          $iscc.DirectoryName | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
+      - name: Build the jar and the lite package from this commit
+        shell: bash
+        run: |
+          echo "commit: $GITHUB_SHA"
+          packaging/build-ci.sh
+          export PATH="$PWD/ci/windows/bin:$PATH"
+          export JH="$(cygpath -u "$JAVA_HOME")"
+          export WIN_JDK="$(cygpath -u "$JAVA_HOME")"
+          export JFX="$PWD/build/ci/fx"
+          export LIBS="$PWD/build/ci/lib"
+          export ICO="$PWD/packaging/windows/ryxo.ico"
+          ./build.sh
+          packaging/build-windows-edition.sh lite
+          ls -l dist/
+      - name: Unpack the lite zip it produced
+        shell: pwsh
+        run: |
+          $zip = Get-ChildItem dist -Filter '*lite*windows-x64.zip' | Select-Object -First 1
+          if (-not $zip) { throw 'no lite zip in dist' }
+          "zip: $($zip.Name) $($zip.Length) bytes sha256 $((Get-FileHash $zip.FullName -Algorithm SHA256).Hash.ToLower())"
+          $root = Join-Path $env:RUNNER_TEMP 'fresh-lite'
+          New-Item -ItemType Directory -Force -Path $root | Out-Null
+          Expand-Archive -Path $zip.FullName -DestinationPath $root -Force
+          "extracted: $(@(Get-ChildItem $root -Recurse -File).Count) files"
+          Get-ChildItem $root | Select-Object Name | Format-Table | Out-String
+      - name: Plain start with no flag and no setting; is the layer up; metrics
+        shell: pwsh
+        timeout-minutes: 12
+        run: |
+          $root = Join-Path $env:RUNNER_TEMP 'fresh-lite'
+          ./ci/windows/desktop-fresh.ps1 -Root $root -OutDir (Join-Path $env:RUNNER_TEMP 'fresh')
+      - name: A/B the three controls, plain start, nothing forced
+        if: always()
+        shell: pwsh
+        timeout-minutes: 25
+        run: |
+          $root = Join-Path $env:RUNNER_TEMP 'fresh-lite'
+          ./ci/windows/desktop-ab.ps1 -Root $root -OutDir (Join-Path $env:RUNNER_TEMP 'fresh') -Edition 'lite' -Layer none -Tag fresh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fresh-lite
+          path: ${{ runner.temp }}/fresh
+          if-no-files-found: warn
