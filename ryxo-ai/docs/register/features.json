@@ -731,9 +731,9 @@
       "status": "PARTIALLY IMPLEMENTED",
       "priority": "P3",
       "requirement": "Optional revocable connection to RYXO Desktop",
-      "files": "bridge/IntegrationPolicy.java, bridge/IntegrationRecord.java, bridge/IntegrationBridge.java, ui/App.java, docs/integration-contract.md",
-      "tests": "testIntegration: the nine edition pairs, the record verdicts, assisted confirmation, Lite refusals, audit lines, one real loopback round trip",
-      "missing": "the Desktop's half: it sends no build record and holds no release key, so every pair runs assisted and Full is unreachable; the switch has no settings screen, so enabling it is a settings edit",
+      "files": "bridge/IntegrationPolicy.java, bridge/IntegrationRecord.java, bridge/IntegrationBridge.java, ui/IntegrationSwitch.java, ui/SettingsPanel.java, ui/App.java, docs/integration-contract.md",
+      "tests": "testIntegration: the nine edition pairs, the record verdicts, the switch on and off, a refused connection after off, the key defaulting to off, both languages, audit lines, one real loopback round trip",
+      "missing": "the Desktop's half: it sends no build record and holds no release key, so every pair runs assisted and Full is unreachable until a pinned key arrives",
       "depends_on": "the Desktop agent's half of docs/integration-contract.md",
       "verification": "a Desktop pairs and the AI answers on 127.0.0.1:47211",
       "platform": "LINUX-VERIFIED"
