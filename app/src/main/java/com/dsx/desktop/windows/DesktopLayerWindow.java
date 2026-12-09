@@ -179,7 +179,8 @@ public final class DesktopLayerWindow {
                     // The themed background is the real desktop wallpaper now, so this window has nothing to draw: it
                     // is hidden rather than left as an undecorated full-screen window over the buyer's desktop. The dock
                     // and the widgets are separate windows and are unaffected.
-                    Log.info("desktop layer: no background window; " + r.message);
+                    Log.info("desktop layer: no background window; " + r.message
+                            + ". The desktop background itself: " + com.dsx.desktop.WallpaperService.lastOutcome());
                     stage.hide();
                 }
                 // The dock surface is an ordinary window, not part of the desktop background, so it is placed in the

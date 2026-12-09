@@ -300,7 +300,10 @@ public final class DesktopLayer {
         // a child of Progman that child covers the rest. The theme's background is set through the documented wallpaper
         // API instead, so this refuses by design. attachIntoShell stays below for an animated background, which that
         // API cannot do, and it is the only caller of the surface search.
-        Log.info("desktop layer: not reparenting into Explorer; the theme background is set as the desktop wallpaper");
+        // The result of the wallpaper call goes on the same line as the announcement that refers to it, so the two are
+        // never read apart.
+        Log.info("desktop layer: not reparenting into Explorer; the theme background is set as the desktop wallpaper."
+                + " That call: " + com.dsx.desktop.WallpaperService.lastOutcome());
         return new Result(false, "the theme background is set as the desktop wallpaper, not a window inside Explorer", 0);
     }
 

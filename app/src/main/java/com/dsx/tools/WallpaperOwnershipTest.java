@@ -39,8 +39,23 @@ public final class WallpaperOwnershipTest {
 
         String app = read("app/src/main/java/com/dsx/ui/DsxApp.java");
         failures += check("a theme background only reaches the desktop while the switch is on",
-                app.contains("if (!desktopLayerEnabled(ctx.settings, com.dsx.core.PlatformInfo.WINDOWS)) return;")
+                app.contains("if (!desktopLayerEnabled(ctx.settings, com.dsx.core.PlatformInfo.WINDOWS)) {")
                         && app.contains("WallpaperService.takeOwnership(image"));
+        failures += check("a start with the switch on sets the background, not only a theme change",
+                app.contains("applyThemeWallpaper(ctx, desktopThemeKey(ctx))"));
+        failures += check("every path that leaves the background unset says why",
+                app.contains("the desktop background switch is off")
+                        && app.contains("reports no wallpaper API here")
+                        && app.contains("the package has no background for theme"));
+        failures += check("the call's own answer and the system's error code are logged, not just the intent",
+                adapter.contains("returned=") && adapter.contains("GetLastError=")
+                        && adapter.contains("Native.getLastError()"));
+        failures += check("a plain close hands the buyer's own background back",
+                app.contains("the buyer's own background is back"));
+        String commands = read("docs/COMMAND-LINE.md");
+        failures += check("applying a theme by id and putting the wallpaper back are documented commands",
+                app.contains("--apply-theme=") && commands.contains("--apply-theme=<key>")
+                        && commands.contains("--restore-wallpaper"));
         failures += check("a run that ended holding the wallpaper hands it back at the next start",
                 app.contains("else if (com.dsx.desktop.WallpaperService.owed()) com.dsx.desktop.WallpaperService.restorePrevious();"));
         String themes = read("app/src/main/java/com/dsx/ui/views/ThemesView.java");
@@ -65,6 +80,9 @@ public final class WallpaperOwnershipTest {
         String window = read("app/src/main/java/com/dsx/desktop/windows/DesktopLayerWindow.java");
         failures += check("an unattached background window is hidden instead of left over the desktop",
                 window.contains("stage.hide();"));
+        failures += check("the line that announces the wallpaper carries what the call did",
+                layer.contains("That call: ") && window.contains("The desktop background itself: ")
+                        && service.contains("public static String lastOutcome()"));
 
         // Behaviour: the background really comes out of the package, as a real file at a real path.
         Path home = Files.createTempDirectory("ryxo-wallpaper-");

@@ -55,11 +55,18 @@ public final class WindowsAdapter implements PlatformAdapter {
         }
         Advapi32Util.registrySetIntValue(WinReg.HKEY_CURRENT_USER, "Control Panel\\Desktop", "WallpaperStyle", style);
         Advapi32Util.registrySetIntValue(WinReg.HKEY_CURRENT_USER, "Control Panel\\Desktop", "TileWallpaper", tile);
+        String path = image.toAbsolutePath().toString();
         boolean ok = User32.INSTANCE.SystemParametersInfoW(SPI_SETDESKWALLPAPER, 0,
-                new WString(image.toAbsolutePath().toString()), SPIF_UPDATEINIFILE | SPIF_SENDCHANGE);
+                new WString(path), SPIF_UPDATEINIFILE | SPIF_SENDCHANGE);
+        // What the call was handed and what it answered, in one line: a log that says only what we meant to do cannot be
+        // told apart from a call the system refused, which is exactly how the last build announced the wallpaper and
+        // changed nothing.
+        int lastError = Native.getLastError();
+        Log.info("wallpaper: SystemParametersInfoW(SPI_SETDESKWALLPAPER) path=" + path + " bytes=" + bytesOf(path)
+                + " WallpaperStyle=" + style + " TileWallpaper=" + tile + " returned=" + ok + " GetLastError=" + lastError);
         return ok
-                ? new Result(true, "Wallpaper set through SystemParametersInfo (fit=" + fit + ")")
-                : new Result(false, "Windows rejected the wallpaper change (SystemParametersInfo returned false)");
+                ? new Result(true, "SystemParametersInfo returned true, GetLastError " + lastError)
+                : new Result(false, "SystemParametersInfo returned false, GetLastError " + lastError);
     }
 
     private static final String DESKTOP_KEY = "Control Panel\\Desktop";
@@ -103,8 +110,22 @@ public final class WindowsAdapter implements PlatformAdapter {
         }
         boolean ok = User32.INSTANCE.SystemParametersInfoW(SPI_SETDESKWALLPAPER, 0, new WString(path),
                 SPIF_UPDATEINIFILE | SPIF_SENDCHANGE);
-        return ok ? new Result(true, "the wallpaper RYXO found is back")
-                : new Result(false, "Windows rejected the restore of the previous wallpaper");
+        int lastError = Native.getLastError();
+        Log.info("wallpaper: restore SystemParametersInfoW(SPI_SETDESKWALLPAPER) path=" + path + " bytes=" + bytesOf(path)
+                + " WallpaperStyle=" + style + " TileWallpaper=" + tile + " returned=" + ok + " GetLastError=" + lastError);
+        return ok ? new Result(true, "the wallpaper RYXO found is back (returned true, GetLastError " + lastError + ")")
+                : new Result(false, "Windows rejected the restore of the previous wallpaper (returned false, GetLastError "
+                        + lastError + ")");
+    }
+
+    /** Whether the file the system is being pointed at is really there, and how big: a missing image sets nothing. */
+    private static String bytesOf(String path) {
+        try {
+            Path p = Paths.get(path);
+            return Files.isRegularFile(p) ? String.valueOf(Files.size(p)) : "missing";
+        } catch (Exception e) {
+            return "unreadable";
+        }
     }
 
     private static int number(String text, int fallback) {

@@ -51,18 +51,65 @@ public final class DsxApp extends Application {
         // --data has to be read before anything opens the data directory: AppPaths caches its root on first use, and
         // init() asks for the log folder, so parsing the arguments inside start() was too late and --data was
         // silently ignored, which is also why a capture session kept reading the profile of every earlier session.
+        // The data folder is settled in a pass of its own first: a wallpaper command may be written before --data on
+        // the command line, and it reads the same folder the rest of the app would.
         for (String a : args) {
             if (a.startsWith("--data=")) System.setProperty("dsx.home", a.substring(7));
+        }
+        for (String a : args) {
             if (a.equals("--restore-wallpaper")) {
                 // The uninstaller runs this before it removes anything: a copy that is being deleted must not leave the
                 // buyer's desktop showing RYXO's background with nothing left to switch it off.
                 Log.init(AppPaths.logs());
                 com.dsx.desktop.WallpaperService.Result r = com.dsx.desktop.WallpaperService.restorePrevious();
-                Log.info("wallpaper: " + r.message);
+                Log.info("wallpaper: " + r.message + "; the wallpaper is now " + com.dsx.desktop.WallpaperService.current());
                 System.exit(r.ok || !com.dsx.desktop.WallpaperService.owed() ? 0 : 1);
             }
+            if (a.startsWith("--apply-theme=")) System.exit(applyThemeCommand(a.substring(14)));
         }
         launch(args);
+    }
+
+    /**
+     * {@code --apply-theme=<key>} puts a desktop theme's own background on the real desktop and leaves it there, so the
+     * desktop can be measured with nothing of RYXO running and a buyer can script it; {@code --restore-wallpaper} is its
+     * opposite. Both are documented in docs/COMMAND-LINE.md. The key is the theme's two-digit number, and a single digit
+     * is accepted as it is written in the theme's name.
+     *
+     * Exit codes: 0 the background is set, 1 the package has no such background or the system refused it, 2 the desktop
+     * background switch is off, 3 no desktop theme carries that key.
+     */
+    static int applyThemeCommand(String key) {
+        Log.init(AppPaths.logs());
+        String wanted = key == null ? "" : key.trim();
+        if (wanted.matches("\\d")) wanted = "0" + wanted;
+        com.dsx.desktop.DesktopThemeSpec spec = null;
+        for (com.dsx.desktop.DesktopThemeSpec s : com.dsx.desktop.DesktopThemes.ALL) {
+            if (s.key().equals(wanted)) { spec = s; break; }
+        }
+        if (spec == null) {
+            Log.error("--apply-theme: no desktop theme carries the key " + wanted);
+            return 3;
+        }
+        Settings settings = new Settings(AppPaths.settingsFile());
+        settings.load();
+        if (!desktopLayerEnabled(settings, com.dsx.core.PlatformInfo.WINDOWS)) {
+            Log.error("--apply-theme " + spec.key() + ": the desktop background switch is off, so nothing was set."
+                    + " Turn it on in Settings first, or the switch would be overruled by a command line.");
+            return 2;
+        }
+        settings.set("desktop.experience.theme", spec.key());
+        settings.save();
+        Path image = com.dsx.desktop.WallpaperService.themeBackground(spec.key());
+        if (image == null) {
+            Log.error("--apply-theme " + spec.key() + ": the package has no background for that theme");
+            return 1;
+        }
+        com.dsx.desktop.WallpaperService.Result r = com.dsx.desktop.WallpaperService.takeOwnership(image,
+                settings.getString("desktop.wallpaper.fit", "fill"));
+        Log.info("--apply-theme " + spec.key() + " (" + spec.nameEn + "): " + (r.ok ? "set" : "refused") + " - " + r.message
+                + "; the wallpaper is now " + com.dsx.desktop.WallpaperService.current());
+        return r.ok ? 0 : 1;
     }
 
     public static String version() { return VERSION; }
@@ -568,6 +615,10 @@ public final class DsxApp extends Application {
     /** Opens the desktop layer if it is not already up. The log says what actually happened. */
     private void openLayer() {
         try {
+            // The background belongs to the same switch as the layer, and it is set here so that a start with the switch
+            // on shows the theme's background: it used to be set only where someone re-picked the theme, so a start that
+            // never opened those pages announced the wallpaper and changed nothing.
+            applyThemeWallpaper(ctx, desktopThemeKey(ctx));
             if (layerStage != null && layerStage.isShowing()) return;
             layerStage = com.dsx.desktop.windows.DesktopLayerWindow.open(ctx, shell);
             if (layerStage != null) Log.info("desktop layer: window opened");
@@ -624,14 +675,44 @@ public final class DsxApp extends Application {
      * take a buyer's own picture away from him.
      */
     public static void applyThemeWallpaper(AppContext ctx, String themeKey) {
-        if (ctx == null) return;
-        if (!desktopLayerEnabled(ctx.settings, com.dsx.core.PlatformInfo.WINDOWS)) return;
+        // Every path out of here says why it left, because a line that announces the wallpaper and then does nothing
+        // cannot be told apart from one that worked.
+        if (ctx == null) {
+            Log.info("wallpaper: skipped, there is no context to read the switch from");
+            return;
+        }
+        if (!desktopLayerEnabled(ctx.settings, com.dsx.core.PlatformInfo.WINDOWS)) {
+            Log.info("wallpaper: skipped, the desktop background switch is off");
+            return;
+        }
+        if (themeKey == null || themeKey.isBlank()) {
+            Log.info("wallpaper: skipped, no desktop theme is chosen");
+            return;
+        }
+        if (!com.dsx.desktop.WallpaperService.supported()) {
+            Log.info("wallpaper: skipped, " + com.dsx.core.PlatformInfo.describe() + " reports no wallpaper API here");
+            return;
+        }
         java.nio.file.Path image = com.dsx.desktop.WallpaperService.themeBackground(themeKey);
-        if (image == null) return;
+        if (image == null) {
+            Log.warn("wallpaper: skipped, the package has no background for theme " + themeKey);
+            return;
+        }
         com.dsx.desktop.WallpaperService.Result r = com.dsx.desktop.WallpaperService.takeOwnership(image,
                 ctx.settings.getString("desktop.wallpaper.fit", "fill"));
-        if (r.ok) Log.info("wallpaper: the background of theme " + themeKey + " is the desktop wallpaper now");
-        else Log.warn("wallpaper: " + r.message);
+        if (r.ok) Log.info("wallpaper: the background of theme " + themeKey + " is the desktop wallpaper now (" + r.message + ")");
+        else Log.warn("wallpaper: the background of theme " + themeKey + " was not set: " + r.message);
+    }
+
+    /**
+     * Which desktop theme's background belongs on the desktop: the saved one, and the first the build carries when
+     * nothing has been chosen yet. This is the same order the layer paints in, so the window and the wallpaper never
+     * show two different themes.
+     */
+    static String desktopThemeKey(AppContext ctx) {
+        String chosen = ctx.settings.getString("desktop.experience.theme", "");
+        if (chosen != null && !chosen.isBlank()) return chosen;
+        return com.dsx.desktop.DesktopThemes.ALL.isEmpty() ? "" : com.dsx.desktop.DesktopThemes.ALL.get(0).key();
     }
 
     /** Called from Settings when the Desktop layer switch changes, so the change happens now, not at the next start. */
@@ -670,6 +751,13 @@ public final class DsxApp extends Application {
             ctx.metrics.stop();
             ctx.widgets.closeAll();
             closeLayer();
+            // A plain close hands the buyer his own picture back: RYXO holds the wallpaper only while it is running, so
+            // a close that left it behind would look like a wallpaper he cannot get rid of. A run that was killed never
+            // reaches here, which is what the backup file is for.
+            if (com.dsx.desktop.WallpaperService.owed()) {
+                com.dsx.desktop.WallpaperService.Result w = com.dsx.desktop.WallpaperService.restorePrevious();
+                Log.info("wallpaper: " + (w.ok ? "the buyer's own background is back" : "not put back: " + w.message));
+            }
             if (tray != null) tray.remove();
             SingleInstance.release();
         } catch (Exception e) {

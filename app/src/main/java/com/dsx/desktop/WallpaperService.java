@@ -23,6 +23,14 @@ public final class WallpaperService {
         public Result(boolean ok, String message) { this.ok = ok; this.message = message; }
     }
 
+    /**
+     * What the last attempt actually did. The layer announces that the theme background is the desktop wallpaper, and a
+     * line that announces an intention next to no result is unreadable: this is what that announcement refers to.
+     */
+    private static volatile String lastOutcome = "no wallpaper change attempted yet";
+
+    public static String lastOutcome() { return lastOutcome; }
+
     private WallpaperService() { }
 
     public static boolean supported() {
@@ -32,13 +40,16 @@ public final class WallpaperService {
 
     public static Result apply(Path image, String fit) {
         if (image == null || !Files.isRegularFile(image)) {
+            lastOutcome = "nothing to set: " + image + " is not a file";
             return new Result(false, "That file does not exist: " + image);
         }
         try {
             PlatformAdapter.Result r = Platforms.current().setWallpaper(image, fit);
+            lastOutcome = (r.ok ? "set " : "refused ") + image + " (fit=" + fit + "): " + r.message;
             return new Result(r.ok, r.message);
         } catch (Throwable t) {
             Log.error("wallpaper apply failed", t);
+            lastOutcome = "failed: " + Log.describe(t);
             return new Result(false, "Wallpaper change failed: " + Log.describe(t));
         }
     }
@@ -79,7 +90,10 @@ public final class WallpaperService {
 
     /** Puts back the wallpaper RYXO found, and forgets it. Nothing happens when RYXO is not holding one. */
     public static Result restorePrevious() {
-        if (!owed()) return new Result(false, "RYXO is not holding a wallpaper");
+        if (!owed()) {
+            lastOutcome = "nothing to put back: RYXO is not holding a wallpaper";
+            return new Result(false, "RYXO is not holding a wallpaper");
+        }
         try {
             String state = Files.readString(backupFile(), java.nio.charset.StandardCharsets.UTF_8);
             PlatformAdapter.Result r = Platforms.current().restoreWallpaperState(state);
@@ -87,6 +101,7 @@ public final class WallpaperService {
                 Files.deleteIfExists(backupFile());
                 Log.info("wallpaper: " + r.message);
             }
+            lastOutcome = (r.ok ? "put back " : "could not put back ") + state.split("\n")[0] + ": " + r.message;
             return new Result(r.ok, r.message);
         } catch (Exception e) {
             Log.warn("wallpaper: could not put the previous wallpaper back: " + Log.describe(e));
