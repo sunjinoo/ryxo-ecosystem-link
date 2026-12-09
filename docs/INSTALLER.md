@@ -29,7 +29,10 @@ nothing can sit waiting on a terminal that will never answer. It does not mean s
 
 Exit codes: 0 done, 1 bad usage or the wrong edition, 2 the folder is not a complete package, 3 the jar is not the file
 this Setup was cut with, 4 the checksum tool did not run, 5 the copy failed, 6 the files could not be moved into place,
-7 nothing installed to remove, 8 some files could not be removed. A failure prints the step it failed at, by number.
+8 some files could not be removed. A failure prints the step it failed at, by number.
+
+An uninstall that finds nothing to remove exits 0. Nothing left is the end state that was asked for, so it is not a
+failure, and Add or remove programs must not report one. Exit code 7 used to mean that case; it is no longer used.
 
 ## What a run prints
 
@@ -65,6 +68,15 @@ and on every failure. A console scrolls and a buyer cannot be asked to reproduce
 It records the edition, the version, the package folder, the install folder, the staging folder, the switches, each
 step, the exit code of the copy, the result of both checksum checks, and the values a failure used. A machine whose
 `TEMP` cannot be written loses the log and nothing else: every write to it is allowed to fail.
+
+## Starting the app
+
+`Ryxo.cmd` hands its own folder to `bin\launch-hidden.vbs`, which starts the runtime by full path from that folder. It
+does not use the folder the launcher happened to be started in. It did, by mistake: the test for the runtime read a
+variable that is only set further down, so the path it tested was relative to the caller's current folder. From the
+extracted package that folder is the package, which is why a double-click worked and hid it; an installed copy started
+from anywhere else reported `the runtime it carries is not there` while printing the correct path underneath. The test
+now names the folder the launcher sits in.
 
 ## What Setup.cmd does
 
@@ -125,7 +137,7 @@ The install writes one entry under `HKCU\Software\Microsoft\Windows\CurrentVersi
 
 - Display name: `Ryxo 2.0.0 (Lite)`, `Ryxo 2.0.0 (Max)` or `Ryxo 2.0.0 (Infinity)`
 - Version `2.0.0`, publisher `Mohamed.A.F`, install location, the product icon
-- `UninstallString`: `"<install folder>\Setup.cmd" /uninstall`
+- `UninstallString`: `"<install folder>\Setup.cmd" /uninstall /quiet`
 
 **Add or remove programs runs the same removal the menu does, including the process-id stop.** `/uninstall` asks
 nothing beyond the confirmation Windows has already shown, then:
@@ -141,6 +153,13 @@ nothing beyond the confirmation Windows has already shown, then:
 A batch file cannot delete the folder it is being read from, and Add or remove programs runs the copy that lives inside
 the install folder. When that is the case the entry hands the work to a copy in `%TEMP%` and exits, so the folder is
 free by the time it is removed.
+
+The handoff is a `call` and an `exit /b` on one line, and that is deliberate. A batch file is read from disk a line at
+a time, so a version that started the copy in the background and then had two more lines to read failed on the machine
+where the removal worked: the copy deleted the folder first, the original could not read its next line, and the process
+exited 1 with `The system cannot find the path specified` while everything had in fact been removed. On one line there
+is nothing left to read after the folder is gone, and the exit code is the copy's own, passed on rather than invented.
+A removal that reaches the end state exits 0.
 
 ## How the package is built
 
@@ -174,11 +193,11 @@ run on every cut, before the zip is made.
 
 | Edition | Asked for | This package | Short by |
 |---|---|---|---|
-| Lite | 250,000,000 bytes | 129,064,973 bytes | 120,935,027 bytes |
-| Max | 500,000,000 bytes | 147,601,981 bytes | 352,398,019 bytes |
-| Infinity | 800,000,000 bytes | 147,664,158 bytes | 652,335,842 bytes |
+| Lite | 250,000,000 bytes | 129,065,289 bytes | 120,934,711 bytes |
+| Max | 500,000,000 bytes | 147,602,310 bytes | 352,397,690 bytes |
+| Infinity | 800,000,000 bytes | 147,664,573 bytes | 652,335,427 bytes |
 
-Sizes are of the published `.10` zips, measured on copies downloaded back from the release. Each package holds:
+Sizes are of the published `.11` zips, measured on copies downloaded back from the release. Each package holds:
 
 | Edition | Files | Folders |
 |---|---|---|
@@ -208,6 +227,7 @@ that workflow never executed a step; that is no longer true and the sentence is 
 
 What has been checked from this machine: the packaged `Setup.cmd` is stamped, has Windows line endings, contains no URL
 or network command, uses one `xcopy` and no `robocopy`, contains no counting construct, sets every variable it reads,
-and reads nothing inside a block that the block sets; the tree it installs is complete and its jar matches the checksum
-stamped in its own Setup; and each downloaded `.10` copy matches the release's `SHA256SUMS.txt`. The install with the
+and reads nothing inside a block that the block sets; the packaged `bin\launch-hidden.vbs` tests the folder it sits in
+and never the current one; the tree it installs is complete and its jar matches the checksum stamped in its own Setup;
+and each downloaded `.11` copy matches the release's `SHA256SUMS.txt`. The install with the
 network disconnected, the Add or remove entry, and the log file itself are the runner's measurement.
