@@ -386,8 +386,12 @@ call :make_shortcut
 echo   [7/8] registry entries: start with Windows, and Add or remove programs
 call :log "[7/8] registry entries in [%RUN_KEY%] and [%UNINSTALL_KEY%]"
 call :register
-echo   [8/8] done
-call :log "[8/8] done, %APPNAME% %EDITION% %VERSION% in [%INSTALL_DIR%]"
+echo   [8/8] writing the uninstaller beside the settings, so this install can be removed later
+call :log "[8/8] writing the uninstaller beside the settings"
+del /q "%APPDATA%\%APPNAME%\ryxo-uninstall-*.cmd" 2>nul
+call :make_uninstaller "%APPDATA%\%APPNAME%\ryxo-uninstall.cmd"
+if not exist "%APPDATA%\%APPNAME%\ryxo-uninstall.cmd" goto :fail_uninstaller
+call :log "      done, %APPNAME% %EDITION% %VERSION% in [%INSTALL_DIR%]"
 echo.
 echo   %C_OK%Installed.%C_OFF% %APPNAME% %EDITION% %VERSION% is in %INSTALL_DIR%
 echo   %C_DIM%Start it from the Start menu, or run "%INSTALL_DIR%\Ryxo.cmd"%C_OFF%
@@ -469,6 +473,54 @@ if exist "%STAGE_DIR%" rd /s /q "%STAGE_DIR%"
 echo   %C_ERR%step 5/8 failed: the files could not be moved into place.%C_OFF%
 echo   %C_DIM%The previous installation was put back. Close %APPNAME% if it is running, then try again.%C_OFF%
 call :log "FAILED step 5/8: could not move [%STAGE_DIR%] into [%INSTALL_DIR%]"
+call :say_log
+endlocal
+exit /b 6
+
+:make_uninstaller
+rem %1 is the file to write. It writes this same Setup, so the copy is the same edition, the same jar checksum and the
+rem same code.
+rem
+rem Nothing in here is judged by ERRORLEVEL. A copy into a folder that does not exist prints "0 file(s) copied." and
+rem "The system cannot find the path specified." and still returns 0, and a redirect that fails does the same. So the
+rem folder is created, the file is written, and then both are checked by looking at the disk. If the file is not there,
+rem this failed, whatever any command said on its way out.
+set "UNINST_COPY=%~1"
+rem %~dp1 ends with a backslash, and a path that ends in a backslash inside quotes is not one this can rely on: the
+rem trailing \" is read as an escaped quote. The backslash is dropped here, and every check then asks for the folder as
+rem "path\." so that no check depends on a trailing backslash either.
+set "UNINST_HOME=%~dp1"
+set "UNINST_HOME=!UNINST_HOME:~0,-1!"
+echo   %C_DIM%      folder      : [%UNINST_HOME%]%C_OFF%
+if exist "!UNINST_HOME!\." goto :make_uninstaller_folder_ok
+echo   %C_DIM%      creating    : mkdir "!UNINST_HOME!"%C_OFF%
+mkdir "!UNINST_HOME!" 2>nul
+:make_uninstaller_folder_ok
+if not exist "!UNINST_HOME!\." goto :make_uninstaller_no_folder
+echo   %C_DIM%      folder      : there%C_OFF%
+echo   %C_DIM%      running     : copy /y "%~f0" "%UNINST_COPY%"%C_OFF%
+call :log "      writing the working copy: [%UNINST_COPY%]"
+copy /y "%~f0" "%UNINST_COPY%"
+if exist "%UNINST_COPY%" goto :make_uninstaller_written
+echo   %C_ERR%      the copy is not there, and the reason is the line above%C_OFF%
+call :log "      the working copy is not there: [%UNINST_COPY%]"
+exit /b 1
+:make_uninstaller_written
+echo   %C_DIM%      file        : there%C_OFF%
+call :log "      the working copy is there: [%UNINST_COPY%]"
+exit /b 0
+:make_uninstaller_no_folder
+echo   %C_ERR%      the folder [%UNINST_HOME%] is not there and could not be created%C_OFF%
+call :log "      the folder is not there and could not be created: [%UNINST_HOME%]"
+exit /b 1
+
+:fail_uninstaller
+echo   %C_ERR%step 8/8 failed: the uninstaller could not be written beside the settings.%C_OFF%
+echo   %C_DIM%tried       : [%APPDATA%\%APPNAME%\ryxo-uninstall.cmd]%C_OFF%
+echo   %C_DIM%%APPNAME% is installed, but this install could not leave a way to remove it, so it is reported as failed%C_OFF%
+echo   %C_DIM%rather than quietly left unable to be uninstalled. The reason is the line above this block.%C_OFF%
+echo   %C_DIM%Nothing was installed by this step; the files are in [%INSTALL_DIR%].%C_OFF%
+call :log "FAILED step 8/8: the uninstaller could not be written to [%APPDATA%\%APPNAME%\ryxo-uninstall.cmd]"
 call :say_log
 endlocal
 exit /b 6
@@ -619,20 +671,21 @@ rem hands off to a working copy first, and the copy does the removal. Unconditio
 rem because the previous version only handed off when it could tell it was running from the install folder, and when
 rem that test was wrong the removal ran in place and deleted the file it was reading.
 rem
-rem The copy goes in %APPDATA%\%APPNAME%, the folder the removal never touches because it holds the buyer's settings.
-rem It went in %TEMP% before, which can be missing, redirected or cleaned while a run is in progress, and a handoff to a
-rem file that was never written is the failure this arrangement exists to prevent.
+rem The copy is written at install time, in step 8, where the environment is known to work and the install can refuse to
+rem finish if it cannot be written. An install that cannot be removed is worse than an install that will not start, so
+rem that is a failed install rather than a silent one. Here the copy is only checked, and made only if an older install
+rem left none.
 rem
 rem start /wait, not call, and the exit on the same line. A call comes back into this file and cmd then wants its next
 rem line from a folder that no longer exists. A line is read before it runs, so with the whole handoff on one line
 rem nothing here is read again, and the exit code this process returns is the copy's own.
+set "UNINST_COPY=%APPDATA%\%APPNAME%\ryxo-uninstall.cmd"
 if /i "%~dp0"=="%APPDATA%\%APPNAME%\" goto :uninstall_from_copy
-set "UNINST_COPY=%APPDATA%\%APPNAME%\ryxo-uninstall-%RANDOM%.cmd"
-if not exist "%APPDATA%\%APPNAME%\" mkdir "%APPDATA%\%APPNAME%" 2>nul
-rem Copies an earlier run could not remove itself: a few kilobytes, and this is where they are swept up.
-del /q "%APPDATA%\%APPNAME%\ryxo-uninstall-*.cmd" 2>nul
-copy /y "%~f0" "%UNINST_COPY%" >nul 2>&1
+if exist "%UNINST_COPY%" goto :uninstall_handoff
+echo   %C_WARN%      this install left no uninstaller beside the settings; writing one now%C_OFF%
+call :make_uninstaller "%UNINST_COPY%"
 if not exist "%UNINST_COPY%" goto :fail_no_copy
+:uninstall_handoff
 echo   %C_DIM%      working copy: [%UNINST_COPY%]%C_OFF%
 rem The exit code is the copy's, and it is corrected once against the end state: if the install folder is gone, the
 rem removal did what it was asked to do and this returns 0 whatever the copy said on its way out. A non-zero code only
