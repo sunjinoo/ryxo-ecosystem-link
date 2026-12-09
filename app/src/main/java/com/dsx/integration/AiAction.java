@@ -187,6 +187,41 @@ public final class AiAction {
         return "";
     }
 
+    /**
+     * Every check that must pass before an action line is even sent: the command id, its target, this build's edition,
+     * the version both sides run, and the signed record's own fingerprint when one is being presented. Returns "" when
+     * the call may go out, and the reason it may not otherwise. The AI re-decides everything; this is this side's own
+     * gate, so a mistake here never reaches the wire.
+     */
+    public static String validate(String edition, String version, BuildRecord record, String id, String target,
+                                  boolean sessionUsable) {
+        if (!"infinity".equalsIgnoreCase(edition == null ? "" : edition)) {
+            return "Machine control is Infinity only, and this build runs as " + edition + ".";
+        }
+        if (!sessionUsable) {
+            return "There is no session with RYXO AI, so nothing was sent.";
+        }
+        if (!IDS.contains(id)) {
+            return "This desktop does not publish the action " + id + ".";
+        }
+        if (!knownTarget(id, target)) {
+            return "That target was not one this desktop published for " + id + ".";
+        }
+        if (record != null) {
+            if (!record.verified) return "The signed build record did not check out: " + record.problem;
+            if (!edition.equalsIgnoreCase(record.edition)) {
+                return "The signed record names " + record.edition + " and this build runs as " + edition + ".";
+            }
+            if (!version.equals(record.version)) {
+                return "The signed record is for version " + record.version + " and this build is " + version + ".";
+            }
+            if (record.fingerprintSha256 == null || record.fingerprintSha256.isBlank()) {
+                return "The signed record carries no key fingerprint, so it cannot be matched.";
+            }
+        }
+        return "";
+    }
+
     /** True when the target names something this desktop published for this action. */
     public static boolean knownTarget(String id, String targetId) {
         for (Target t : targets(id)) if (t.id.equals(targetId)) return true;

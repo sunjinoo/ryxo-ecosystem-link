@@ -201,8 +201,11 @@ public final class IntegrationView implements View {
         new Thread(() -> {
             String message;
             try (AiLink.Session s = AiLink.Session.open(edition, record == null ? null : record.toSend(), nonce())) {
-                if (!s.usable()) {
-                    message = T.t("No session with RYXO AI, so nothing was sent.") + " " + s.answer.sentence();
+                String refusal = AiAction.validate(edition, com.dsx.ui.DsxApp.version(), record, id, targetFor(id), s.usable());
+                if (!refusal.isEmpty()) {
+                    AiAction.audit(audit, "action id=" + id + " target=" + targetFor(id) + " result=refused-here ran=no build="
+                            + AiAction.buildTag() + " why=" + refusal.replace('\n', ' '));
+                    message = T.t(refusal);
                 } else {
                     AiLink.Answer first = s.control(id, targetFor(id), false);
                     if ("needs-confirmation".equals(first.result) && AiAction.requiresConfirmation(AiAction.Source.TYPED)) {
