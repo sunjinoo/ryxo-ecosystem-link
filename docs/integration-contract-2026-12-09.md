@@ -111,6 +111,12 @@ The AI app answers with the first rule that applies:
 2. `product` is not `RYXO Desktop` -> `off`, reason `wrong-product`.
 3. `edition` is not one of the three -> `off`, reason `unknown-edition`.
 4. Desktop edition is `lite` -> `off`, reason `desktop-has-no-integration`.
+
+   **Note, 2026-12-09.** No shipped Desktop Lite build reaches this rule: Lite carries no Integration Manager and no
+   client class at all, so it cannot open a connection in the first place. The true sentence is that Lite cannot
+   connect, not that it connects and is answered `off`. The rule stays for the record and for any future build that
+   carries a client; the nine-pair run of 2026-12-09 showed the three Lite pairs ending at the client's absence, with
+   no request sent and no audit line written.
 5. The AI package carries no `desktop-bridge` -> `off`, reason `ai-has-no-bridge`. (No shipped edition is in this
    state today; the rule exists so a future one cannot slip through.)
 6. Both editions are `infinity`, the Desktop sent a `record`, **and** that record verifies against a key this AI
@@ -198,3 +204,36 @@ Infinity; Desktop Infinity with AI Lite, Max, Infinity. Plus: Infinity with Infi
 version 2 -> `off`; wrong product -> `off`; control request in `assisted` without `confirm` -> `needs-confirmation`;
 control request from AI Lite -> `no-control`; every decision writes exactly one audit line with the id the answer
 carried.
+
+## 13. Machine actions - approved design, not implemented in this build
+
+Nothing in this section runs today. The Integration Manager pairs, reads the answer and shows it; it sends no
+machine action. This section exists so that both sides build the same thing when the work is done, and so that the
+limits are stated before the feature exists rather than after.
+
+**The split.** The AI decides what to do; the Desktop acts; the person confirms in between. The Desktop never accepts
+an instruction from any other source.
+
+**Closed set of action ids.** `open-app`, `open-game`, `media-play`, `media-pause`, `media-next`, `open-url`,
+`open-file`. The AI sends an id and a target that the Desktop itself published - never an argument vector, never a
+path, never shell text, never a program name. An id this build does not publish is refused and logged.
+
+**Confirmation shows the resolved command.** The dialog the person sees carries the exact program and arguments that
+will run, resolved by the Desktop. It never carries the AI's description of the action. This is not a style choice:
+the person is consenting to a command, so the command is what must be on the screen.
+
+**What keeps it from being a run-anything hole.** Default deny. An allowlist of apps the person picked. A confirmation
+per action that cannot be switched off in this build. A timeout and a kill on every child. No shell, no pipes, no
+`sudo`. One audit line per action, in the same file and the same shape as the decision lines.
+
+**Where the targets come from.** Freedesktop entries in `/usr/share/applications` and `~/.local/share/applications`,
+the `flatpak list` and `snap list` output, Steam's `libraryfolders.vdf` for `steam -applaunch`, and the GOG and Heroic
+libraries the Desktop already reads. Launch through `gio launch` or `gtk-launch` on an entry rather than parsing
+`Exec` ourselves, so nothing passes through a shell. Media players are MPRIS on the session bus
+(`org.mpris.MediaPlayer2.*`), which is how play, pause and next are asked for.
+
+**Stated limits.** A player that exposes no MPRIS cannot be controlled. On Wayland, a global hotkey and a wake word
+need a portal or the compositor's own shortcut, and a wake word needs microphone permission; on X11 the same works
+without either. A portable Desktop writes its link file beside itself, so a portable install has no link with an AI
+install in the standard place. These are said on the page and in the release notes, not discovered by the person
+later.
