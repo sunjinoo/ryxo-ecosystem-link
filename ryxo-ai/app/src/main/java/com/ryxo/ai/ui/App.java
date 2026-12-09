@@ -49,6 +49,8 @@ public final class App {
     public static com.ryxo.ai.ext.ExtensionManager extensions;
     public static com.ryxo.ai.assistant.PermissionStore permissions;
     public static com.ryxo.ai.assistant.AuditLog audit;
+    /** The desktop bridge, when the person has allowed it to listen. Null otherwise. */
+    public static com.ryxo.ai.bridge.IntegrationBridge desktopBridge;
 
     private App() { }
 
@@ -67,6 +69,17 @@ public final class App {
         if (identity.source == com.ryxo.ai.core.ProductIdentity.Source.RECORD
                 && !identity.editionId.equals(editions.activeId())) {
             editions = EditionRegistry.load(identity.editionId);
+        }
+        // The desktop bridge listens only when the person has allowed it, and only on loopback (see the integration
+        // contract). Off by default, and nothing here advertises the app to anything.
+        if (settings.getBool("integration.allowDesktop", false)) {
+            try {
+                desktopBridge = com.ryxo.ai.bridge.IntegrationBridge.start(AppPaths.root().resolve("audit"),
+                        editions.activeId(), editions.active().has("desktop-bridge"),
+                        editions.active().has("lisa-desktop-control"), editions.active().has("lisa-voice"));
+            } catch (Exception e) {
+                com.ryxo.ai.core.Log.warn("integration", "the desktop bridge did not start: " + e.getMessage());
+            }
         }
         models = ModelCatalog.load();
         modelManager = new ModelManager(models, AppPaths.models());

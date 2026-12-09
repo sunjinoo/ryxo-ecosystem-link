@@ -66,6 +66,7 @@ public final class TestMain {
         testCommands();
         testProductIdentity();
         testPackagedEdition();
+        testIntegration();
         testAiStatus();
         testEncryptedEngineIsFound();
         testI18n();
@@ -1073,6 +1074,151 @@ public final class TestMain {
                 com.ryxo.ai.tools.Commands.parse("the money is on the table", pages));
         same("nothing at all", null, com.ryxo.ai.tools.Commands.parse("", pages));
         same("a sentence for the assistant", null, com.ryxo.ai.tools.Commands.parse("اشرحلي الفرق بين الاتنين", pages));
+    }
+
+    /** The desktop integration: the nine pairs, the record rules that decide Full, and one real socket round trip. */
+    private static void testIntegration() throws Exception {
+        String[][] pairs = {
+                {"lite", "lite"}, {"lite", "max"}, {"lite", "infinity"},
+                {"max", "lite"}, {"max", "max"}, {"max", "infinity"},
+                {"infinity", "lite"}, {"infinity", "max"}, {"infinity", "infinity"}};
+        for (String[] pair : pairs) {
+            String desktop = pair[0], ai = pair[1];
+            com.ryxo.ai.editions.EditionRegistry reg = com.ryxo.ai.editions.EditionRegistry.load(ai);
+            boolean hasBridge = reg.active().has("desktop-bridge");
+            boolean hasControl = reg.active().has("lisa-desktop-control");
+            boolean hasVoice = reg.active().has("lisa-voice");
+            com.ryxo.ai.bridge.IntegrationPolicy.Decision d = com.ryxo.ai.bridge.IntegrationPolicy.decide(
+                    "1", "RYXO Desktop", desktop, com.ryxo.ai.bridge.IntegrationRecord.Verdict.VERIFIED,
+                    ai, hasBridge, hasControl, hasVoice);
+            String expect = desktop.equals("lite") ? "off"
+                    : (desktop.equals("infinity") && ai.equals("infinity") ? "full" : "assisted");
+            check("desktop " + desktop + " with AI " + ai + " pairs as " + expect,
+                    expect.equals(d.state), d.state + "/" + d.reason);
+            if (!expect.equals("off")) {
+                check("desktop " + desktop + " with AI " + ai + " offers control " + hasControl + " and voice " + hasVoice,
+                        d.control == hasControl && d.voice == hasVoice, d.control + "/" + d.voice);
+            }
+        }
+
+        java.security.KeyPairGenerator gen = java.security.KeyPairGenerator.getInstance("RSA");
+        gen.initialize(2048);
+        java.security.KeyPair kp = gen.generateKeyPair();
+        String body = "{\"product\":\"RYXO Desktop\",\"edition\":\"infinity\",\"version\":\"1.0.0\","
+                + "\"source_commit\":\"a0a1fb9\",\"jar_sha256\":\"" + "3f".repeat(32) + "\"}";
+        java.security.Signature signer = java.security.Signature.getInstance("SHA256withRSA");
+        signer.initSign(kp.getPrivate());
+        signer.update(body.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        String signature = java.util.Base64.getEncoder().encodeToString(signer.sign());
+        String key = java.util.Base64.getEncoder().encodeToString(kp.getPublic().getEncoded());
+        String pin = com.ryxo.ai.bridge.IntegrationRecord.sha256Hex(kp.getPublic().getEncoded());
+        java.util.Map<String, Object> record = new java.util.LinkedHashMap<String, Object>();
+        record.put("body", body);
+        record.put("key", key);
+        record.put("signature", signature);
+
+        check("a record signed by a pinned key verifies",
+                com.ryxo.ai.bridge.IntegrationRecord.verify(record, "RYXO Desktop", "infinity",
+                        java.util.List.of(pin)) == com.ryxo.ai.bridge.IntegrationRecord.Verdict.VERIFIED, "");
+        check("a build with no pinned key never verifies a record",
+                com.ryxo.ai.bridge.IntegrationRecord.verify(record, "RYXO Desktop", "infinity",
+                        java.util.List.<String>of()) == com.ryxo.ai.bridge.IntegrationRecord.Verdict.NO_PINNED_KEY, "");
+        check("a key that is not pinned is refused",
+                com.ryxo.ai.bridge.IntegrationRecord.verify(record, "RYXO Desktop", "infinity",
+                        java.util.List.of("00".repeat(32))) == com.ryxo.ai.bridge.IntegrationRecord.Verdict.FINGERPRINT_NOT_PINNED, "");
+        java.util.Map<String, Object> tampered = new java.util.LinkedHashMap<String, Object>(record);
+        tampered.put("body", body.replace("infinity", "max"));
+        check("a body that changed after signing is refused",
+                com.ryxo.ai.bridge.IntegrationRecord.verify(tampered, "RYXO Desktop", "max",
+                        java.util.List.of(pin)) == com.ryxo.ai.bridge.IntegrationRecord.Verdict.SIGNATURE_INVALID, "");
+        java.util.Map<String, Object> unsigned = new java.util.LinkedHashMap<String, Object>();
+        unsigned.put("body", body);
+        check("a record with fields but no signature is named unsigned, not missing",
+                com.ryxo.ai.bridge.IntegrationRecord.verify(unsigned, "RYXO Desktop", "infinity",
+                        java.util.List.of(pin)) == com.ryxo.ai.bridge.IntegrationRecord.Verdict.UNSIGNED, "");
+        check("a request with no record at all is named missing",
+                com.ryxo.ai.bridge.IntegrationRecord.verify(null, "RYXO Desktop", "infinity",
+                        java.util.List.of(pin)) == com.ryxo.ai.bridge.IntegrationRecord.Verdict.MISSING, "");
+        check("a record that names another edition than the request is refused",
+                com.ryxo.ai.bridge.IntegrationRecord.verify(record, "RYXO Desktop", "max",
+                        java.util.List.of(pin)) == com.ryxo.ai.bridge.IntegrationRecord.Verdict.RECORD_MISMATCH, "");
+
+        java.nio.file.Path auditDir = java.nio.file.Files.createTempDirectory("integration-audit");
+        com.ryxo.ai.bridge.IntegrationBridge bridge = com.ryxo.ai.bridge.IntegrationBridge.forTests(
+                auditDir, "infinity", true, true, true, java.util.List.of(pin));
+        String request = "{\"v\":1,\"kind\":\"pair\",\"product\":\"RYXO Desktop\",\"edition\":\"infinity\","
+                + "\"record\":{\"body\":\"" + body.replace("\"", "\\\"") + "\",\"key\":\"" + key
+                + "\",\"signature\":\"" + signature + "\"},\"scope\":\"control\",\"nonce\":\"abc123\"}";
+        com.ryxo.ai.bridge.IntegrationBridge.Session session = bridge.answer(request);
+        check("a verified Infinity desktop with an Infinity AI opens a full session",
+                session.answer.contains("\"state\":\"full\"") && session.answer.contains("\"nonce\":\"abc123\""),
+                session.answer);
+        check("a control action in a full session is allowed",
+                session.handle("{\"kind\":\"control\",\"confirm\":false}").contains("allowed"), "");
+
+        com.ryxo.ai.bridge.IntegrationBridge capped = com.ryxo.ai.bridge.IntegrationBridge.forTests(
+                auditDir, "infinity", true, true, true, java.util.List.<String>of());
+        com.ryxo.ai.bridge.IntegrationBridge.Session cappedSession = capped.answer(request);
+        check("the same pair with no pinned key is capped at assisted and says why",
+                cappedSession.answer.contains("\"state\":\"assisted\"")
+                        && cappedSession.answer.contains("no-pinned-key"), cappedSession.answer);
+        check("a control action without confirmation in an assisted session needs confirmation",
+                cappedSession.handle("{\"kind\":\"control\"}").contains("needs-confirmation"), "");
+        check("a control action with confirmation in an assisted session is allowed",
+                cappedSession.handle("{\"kind\":\"control\",\"confirm\":true}").contains("allowed"), "");
+
+        com.ryxo.ai.bridge.IntegrationBridge lite = com.ryxo.ai.bridge.IntegrationBridge.forTests(
+                auditDir, "lite", true, false, false, java.util.List.of(pin));
+        com.ryxo.ai.bridge.IntegrationBridge.Session liteSession = lite.answer(request);
+        check("an AI Lite session refuses control by name",
+                liteSession.handle("{\"kind\":\"control\",\"confirm\":true}").contains("no-control"), "");
+        check("an AI Lite session refuses voice by name",
+                liteSession.handle("{\"kind\":\"voice\"}").contains("no-voice"), "");
+        check("a desktop that cannot state its edition is refused",
+                bridge.answer("{\"v\":1,\"kind\":\"pair\",\"product\":\"RYXO Desktop\",\"edition\":\"pro\"}")
+                        .answer.contains("\"state\":\"off\""), "");
+        check("another product is refused",
+                bridge.answer("{\"v\":1,\"product\":\"Something Else\",\"edition\":\"infinity\"}")
+                        .answer.contains("wrong-product"), "");
+        check("a verified record writes the build it names into the audit line",
+                java.nio.file.Files.readString(auditDir.resolve("integration.log"))
+                        .contains("build=a0a1fb9/" + "3f".repeat(6) + "/1.0.0"), "");
+        long auditLines = java.nio.file.Files.readAllLines(auditDir.resolve("integration.log")).size();
+        check("every decision and action wrote an audit line", auditLines >= 8, String.valueOf(auditLines));
+
+        // The pins are read from integration-pins.txt beside the jar; a build without that file reaches Assisted, not Full.
+        java.nio.file.Path noPins = java.nio.file.Files.createTempDirectory("integration-nopins");
+        check("a build with no integration-pins.txt carries no pinned key",
+                com.ryxo.ai.bridge.IntegrationRecord.pinnedKeys(noPins).isEmpty(), "");
+        java.nio.file.Files.writeString(noPins.resolve("integration-pins.txt"),
+                "# RYXO Desktop release key\n" + pin + "\n");
+        check("the pins file beside the jar is what a build pins",
+                com.ryxo.ai.bridge.IntegrationRecord.pinnedKeys(noPins).equals(java.util.List.of(pin)),
+                String.valueOf(com.ryxo.ai.bridge.IntegrationRecord.pinnedKeys(noPins)));
+
+        // One real round trip over the loopback socket, because the contract is a wire protocol.
+        com.ryxo.ai.bridge.IntegrationBridge live = null;
+        try {
+            live = com.ryxo.ai.bridge.IntegrationBridge.startForTests(
+                    auditDir, "infinity", true, true, true, java.util.List.of(pin));
+            try (java.net.Socket s = new java.net.Socket(java.net.InetAddress.getLoopbackAddress(),
+                    com.ryxo.ai.bridge.IntegrationBridge.PORT)) {
+                s.setSoTimeout(5000);
+                java.io.Writer w = new java.io.OutputStreamWriter(s.getOutputStream(), java.nio.charset.StandardCharsets.UTF_8);
+                w.write(request);
+                w.write("\n");
+                w.flush();
+                java.io.BufferedReader r = new java.io.BufferedReader(
+                        new java.io.InputStreamReader(s.getInputStream(), java.nio.charset.StandardCharsets.UTF_8));
+                String answer = r.readLine();
+                check("the bridge answers over loopback with a full session",
+                        answer != null && answer.contains("\"state\":\"full\""), String.valueOf(answer));
+            }
+        } catch (java.net.BindException busy) {
+            check("the bridge port was busy, so the socket round trip could not run", false, busy.getMessage());
+        } finally {
+            if (live != null) live.close();
+        }
     }
 
     /** The package's own stamp decides the edition; a data folder left by another edition cannot relabel the build. */

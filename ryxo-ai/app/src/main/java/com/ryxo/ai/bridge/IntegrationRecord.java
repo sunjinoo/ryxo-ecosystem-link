@@ -1,0 +1,142 @@
+package com.ryxo.ai.bridge;
+
+import com.ryxo.ai.core.Json;
+
+import java.nio.charset.StandardCharsets;
+import java.security.KeyFactory;
+import java.security.PublicKey;
+import java.security.Signature;
+import java.security.spec.X509EncodedKeySpec;
+import java.util.Base64;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * The Desktop's signed build record, checked against the keys this AI build was built to expect
+ * (docs/integration-contract.md, section 6a).
+ *
+ * <p>What a pass proves: the record was signed by the holder of a key this build carries a fingerprint for. What it
+ * does not prove: that the Desktop binary on this machine is that build. It stops a program announcing itself as
+ * Desktop Infinity; it is not a boundary against the machine's own user, and it is not meant to be one.
+ */
+public final class IntegrationRecord {
+
+    public enum Verdict {
+        MISSING("record-missing"),
+        UNSIGNED("unsigned-record"),
+        NO_PINNED_KEY("no-pinned-key"),
+        FINGERPRINT_NOT_PINNED("fingerprint-not-pinned"),
+        SIGNATURE_INVALID("signature-invalid"),
+        INCOMPLETE("record-incomplete"),
+        RECORD_MISMATCH("record-mismatch"),
+        VERIFIED("both-infinity");
+
+        public final String reason;
+
+        Verdict(String reason) { this.reason = reason; }
+    }
+
+    private IntegrationRecord() { }
+
+    /**
+     * @param node            the record object the Desktop sent, or null
+     * @param claimedProduct  the product the request claimed
+     * @param claimedEdition  the edition the request claimed
+     * @param pinnedKeys      lowercase hex SHA-256 fingerprints of DER public keys this build expects
+     */
+    public static Verdict verify(Object node, String claimedProduct, String claimedEdition, List<String> pinnedKeys) {
+        if (!(node instanceof Map<?, ?> m)) return Verdict.MISSING;
+        String body = Json.str(m.get("body"), "");
+        String key = Json.str(m.get("key"), "");
+        String signature = Json.str(m.get("signature"), "");
+        if (body.isEmpty()) return Verdict.MISSING;
+        // A record with fields but no signature is the honest state of a Desktop that has no key yet: name it, do not
+        // call it missing.
+        if (key.isEmpty() || signature.isEmpty()) return Verdict.UNSIGNED;
+        if (pinnedKeys == null || pinnedKeys.isEmpty()) return Verdict.NO_PINNED_KEY;
+        byte[] der;
+        try {
+            der = Base64.getDecoder().decode(key);
+        } catch (IllegalArgumentException e) {
+            return Verdict.FINGERPRINT_NOT_PINNED;
+        }
+        if (!pinnedKeys.contains(sha256Hex(der))) return Verdict.FINGERPRINT_NOT_PINNED;
+        try {
+            PublicKey publicKey = KeyFactory.getInstance("RSA").generatePublic(new X509EncodedKeySpec(der));
+            Signature verifier = Signature.getInstance("SHA256withRSA");
+            verifier.initVerify(publicKey);
+            verifier.update(body.getBytes(StandardCharsets.UTF_8));
+            if (!verifier.verify(Base64.getDecoder().decode(signature))) return Verdict.SIGNATURE_INVALID;
+        } catch (Exception e) {
+            return Verdict.SIGNATURE_INVALID;
+        }
+        Map<String, Object> parsed;
+        try {
+            parsed = Json.parseObject(body);
+        } catch (Exception e) {
+            return Verdict.INCOMPLETE;
+        }
+        if (parsed == null) return Verdict.INCOMPLETE;
+        String product = Json.str(parsed.get("product"), "");
+        String edition = Json.str(parsed.get("edition"), "");
+        String version = Json.str(parsed.get("version"), "");
+        String commit = Json.str(parsed.get("source_commit"), "");
+        String jar = Json.str(parsed.get("jar_sha256"), "");
+        if (version.isEmpty() || commit.isEmpty() || !jar.matches("(?i)[0-9a-f]{64}")) return Verdict.INCOMPLETE;
+        if (!product.equals(claimedProduct) || !edition.equalsIgnoreCase(claimedEdition)) return Verdict.RECORD_MISMATCH;
+        return Verdict.VERIFIED;
+    }
+
+    public static String sha256Hex(byte[] bytes) {
+        try {
+            byte[] digest = java.security.MessageDigest.getInstance("SHA-256").digest(bytes);
+            StringBuilder sb = new StringBuilder(digest.length * 2);
+            for (byte b : digest) sb.append(String.format("%02x", b));
+            return sb.toString();
+        } catch (Exception e) {
+            throw new IllegalStateException("SHA-256 is not available", e);
+        }
+    }
+
+    /** The pins file: one lowercase hex fingerprint per line, '#' starts a comment, blank lines ignored. */
+    public static List<String> parsePins(String text) {
+        List<String> out = new java.util.ArrayList<String>();
+        for (String line : text.split("\\R")) {
+            String t = line.trim();
+            if (t.isEmpty() || t.startsWith("#")) continue;
+            out.add(t.replace(":", "").toLowerCase(java.util.Locale.ROOT));
+        }
+        return out;
+    }
+
+    /**
+     * The build the record names, for the audit line: {@code commit/jar12/version}. Empty unless the record carries
+     * readable fields, so a line never claims a build it could not read.
+     */
+    public static String buildRef(Object node) {
+        if (!(node instanceof Map<?, ?> m)) return "";
+        try {
+            Map<String, Object> parsed = Json.parseObject(Json.str(m.get("body"), ""));
+            if (parsed == null) return "";
+            String commit = Json.str(parsed.get("source_commit"), "");
+            String jar = Json.str(parsed.get("jar_sha256"), "");
+            String version = Json.str(parsed.get("version"), "");
+            if (commit.isEmpty() || jar.length() < 12) return "";
+            return commit + "/" + jar.substring(0, 12) + "/" + version;
+        } catch (Exception e) {
+            return "";
+        }
+    }
+
+    /** The pins this build carries: integration-pins.txt beside the jar, empty when there is none. */
+    public static List<String> pinnedKeys(java.nio.file.Path installDir) {
+        if (installDir == null) return new java.util.ArrayList<String>();
+        java.nio.file.Path file = installDir.resolve("integration-pins.txt");
+        if (!java.nio.file.Files.isRegularFile(file)) return new java.util.ArrayList<String>();
+        try {
+            return parsePins(java.nio.file.Files.readString(file, StandardCharsets.UTF_8));
+        } catch (Exception e) {
+            return new java.util.ArrayList<String>();
+        }
+    }
+}

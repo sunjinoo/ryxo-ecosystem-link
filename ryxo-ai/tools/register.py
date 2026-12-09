@@ -67,10 +67,21 @@ def table(rows):
     return "\n".join(out)
 
 
+BUILT = ("VERIFIED COMPLETE", "IMPLEMENTED NOT FULLY VERIFIED", "PARTIALLY IMPLEMENTED")
+NOT_BUILT = ("NOT IMPLEMENTED", "BLOCKED")
+GONE = ("INTENTIONALLY REMOVED", "SUPERSEDED")
+
+
 def render(statuses, features):
     counts = Counter(f["status"] for f in features)
-    built = [f for f in features if f["id"].startswith("F-")]
+    # Sections are chosen by status, not by id prefix: a record with an id outside F-* that has a built status was
+    # counted in the totals and then printed in no table at all.
+    built = [f for f in features if f["status"] in BUILT]
     built_counts = Counter(f["status"] for f in built)
+    shown = len(built) + sum(1 for f in features if f["status"] in NOT_BUILT) + \
+        sum(1 for f in features if f["status"] in GONE)
+    if shown != len(features):
+        raise SystemExit("register would print %d of %d records; a record would be invisible" % (shown, len(features)))
     parts = [HEAD, "\n## Counts\n", "| Status | Count |", "|---|---|"]
     for s in statuses:
         parts.append("| %s | %d |" % (s, counts.get(s, 0)))
@@ -83,9 +94,9 @@ def render(statuses, features):
     parts.append("## Built features\n")
     parts.append(table(built))
     parts.append("\n## Declared and not built\n")
-    parts.append(table([f for f in features if f["status"] in ("NOT IMPLEMENTED", "BLOCKED")]))
+    parts.append(table([f for f in features if f["status"] in NOT_BUILT]))
     parts.append("\n## Removed and superseded\n")
-    parts.append(table([f for f in features if f["status"] in ("INTENTIONALLY REMOVED", "SUPERSEDED")]))
+    parts.append(table([f for f in features if f["status"] in GONE]))
     parts.append("""
 ## Verification rules used here
 

@@ -727,15 +727,15 @@
     },
     {
       "id": "S-003",
-      "feature": "Desktop bridge capability",
-      "status": "SUPERSEDED",
+      "feature": "Desktop bridge (AI side of the integration contract)",
+      "status": "PARTIALLY IMPLEMENTED",
       "priority": "P3",
       "requirement": "Optional revocable connection to RYXO Desktop",
-      "files": "app/resources/editions.json",
-      "tests": "none",
-      "missing": "lives in the Integration Manager (Phase 2, Desktop agent); the capability sentence must say so and mark it as arriving",
-      "depends_on": "Phase 2",
-      "verification": "not built here by design",
+      "files": "bridge/IntegrationPolicy.java, bridge/IntegrationRecord.java, bridge/IntegrationBridge.java, ui/App.java, docs/integration-contract.md",
+      "tests": "testIntegration: the nine edition pairs, the record verdicts, assisted confirmation, Lite refusals, audit lines, one real loopback round trip",
+      "missing": "the Desktop's half: it sends no build record and holds no release key, so every pair runs assisted and Full is unreachable; the switch has no settings screen, so enabling it is a settings edit",
+      "depends_on": "the Desktop agent's half of docs/integration-contract.md",
+      "verification": "a Desktop pairs and the AI answers on 127.0.0.1:47211",
       "platform": "LINUX-VERIFIED"
     },
     {

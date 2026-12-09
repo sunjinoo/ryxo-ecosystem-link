@@ -26,14 +26,14 @@ Release priority: P1 (ships), P2 (ships if finished), P3 (later).
 |---|---|
 | VERIFIED COMPLETE | 51 |
 | IMPLEMENTED NOT FULLY VERIFIED | 2 |
-| PARTIALLY IMPLEMENTED | 1 |
+| PARTIALLY IMPLEMENTED | 2 |
 | NOT IMPLEMENTED | 8 |
 | BLOCKED | 0 |
 | INTENTIONALLY REMOVED | 1 |
-| SUPERSEDED | 3 |
+| SUPERSEDED | 2 |
 
-Built feature records: 52 (49 VERIFIED COMPLETE, 2 IMPLEMENTED NOT FULLY VERIFIED, 1 PARTIALLY IMPLEMENTED).
-Records that are not built features (8 NOT IMPLEMENTED, 0 BLOCKED, 1 INTENTIONALLY REMOVED, 3 SUPERSEDED) are recorded with what happened to them so their absence is explained rather than surprising.
+Built feature records: 55 (51 VERIFIED COMPLETE, 2 IMPLEMENTED NOT FULLY VERIFIED, 2 PARTIALLY IMPLEMENTED).
+Records that are not built features (8 NOT IMPLEMENTED, 0 BLOCKED, 1 INTENTIONALLY REMOVED, 2 SUPERSEDED) are recorded with what happened to them so their absence is explained rather than surprising.
 
 ## Built features
 
@@ -91,6 +91,9 @@ Records that are not built features (8 NOT IMPLEMENTED, 0 BLOCKED, 1 INTENTIONAL
 | F-050 | Matching regression tests | VERIFIED COMPLETE | P1 | The two defects carried from Desktop cannot return | voice/WakeWord.java, tools/Commands.java | two named regression tests | nothing | none | tests | LINUX-VERIFIED |
 | F-051 | Coding workspace | VERIFIED COMPLETE | P2 | Editor, language, six actions, answer pane, copy, export, never runs code | ui/CodingPage.java | captured run with a real answer | highlighting, comparison and project analysis are separate items (N-010) | F-003 | captured answer in the pane | LINUX-VERIFIED |
 | F-052 | Coding page corrections | VERIFIED COMPLETE | P2 | It starts the model itself, its status is visible, its stop button says stop | ui/CodingPage.java | captures | nothing | F-051 | captures | LINUX-VERIFIED |
+| S-003 | Desktop bridge (AI side of the integration contract) | PARTIALLY IMPLEMENTED | P3 | Optional revocable connection to RYXO Desktop | bridge/IntegrationPolicy.java, bridge/IntegrationRecord.java, bridge/IntegrationBridge.java, ui/App.java, docs/integration-contract.md | testIntegration: the nine edition pairs, the record verdicts, assisted confirmation, Lite refusals, audit lines, one real loopback round trip | the Desktop's half: it sends no build record and holds no release key, so every pair runs assisted and Full is unreachable; the switch has no settings screen, so enabling it is a settings edit | the Desktop agent's half of docs/integration-contract.md | a Desktop pairs and the AI answers on 127.0.0.1:47211 | LINUX-VERIFIED |
+| N-001 | Conversation organisation | VERIFIED COMPLETE | P2 | Rename, pin, archive, folders, delete with confirmation, local persistence | ui/Main.java, chat/Conversation.java, chat/ConversationStore.java | self-test: rename, pin, folder, archive and delete survive a restart; captured run on Linux of rename, pin, file in a folder, archive, delete with confirmation and the state after a restart | export is not offered yet | F-003 | UI test plus persistence across restart | LINUX-VERIFIED |
+| N-003 | Advanced documents | VERIFIED COMPLETE | P2 | Section navigation, comparison, section-aware questions, source references, large files | docs/DocumentOutline.java, docs/DocumentComparison.java, docs/DocumentService.java, ui/DocumentsPage.java | self-test: outline of markdown, numbered and capitalised headings; PDF page-break sections; section text and citation; comparison added/removed/changed/same; 200,000 lines (6.5 MB) outlined in 124 ms; page keeps scroll position across a rebuild and reveals the opened section |  | F-005 | captured run on Linux: sections card with line ranges, opened section with its source line and text (/downloads/docs-section-viewer-ar-2x.png), section-scoped question, comparison of two documents | LINUX-VERIFIED |
 
 ## Declared and not built
 
@@ -112,7 +115,6 @@ Records that are not built features (8 NOT IMPLEMENTED, 0 BLOCKED, 1 INTENTIONAL
 | R-001 | Desktop link file (ryxo-ai.json) | INTENTIONALLY REMOVED | P1 | A revocable link for Desktop to borrow this engine | (removed) bridge/AiLinkFile.java | the test that proved it was removed with it | deleted on purpose: a file any Desktop build could read, not managed, not revocable | none | absence of the class in the tree | LINUX-VERIFIED |
 | S-001 | No edition chosen yet | SUPERSEDED | P1 | Tell the user no edition was chosen | ui/Main.java, i18n | identity tests | replaced by ProductIdentity | F-048 | tests | LINUX-VERIFIED |
 | S-002 | Personas stored name | SUPERSEDED | P1 | Persona carried the assistant's name | chat/Personas.java | persona tests | the voice decides the name; a second copy is a second truth | F-040 | tests | LINUX-VERIFIED |
-| S-003 | Desktop bridge capability | SUPERSEDED | P3 | Optional revocable connection to RYXO Desktop | app/resources/editions.json | none | lives in the Integration Manager (Phase 2, Desktop agent); the capability sentence must say so and mark it as arriving | Phase 2 | not built here by design | LINUX-VERIFIED |
 
 ## Verification rules used here
 

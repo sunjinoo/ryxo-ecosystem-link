@@ -46,7 +46,7 @@ settings; the switch is off by default and turning it off closes the listener im
 ## 5. Pairing request (Desktop to AI)
 
 ```json
-{"v":1,"kind":"pair","product":"RYXO Desktop","edition":"infinity","record":{"product":"RYXO Desktop","edition":"infinity","signature":"..."},"scope":"control","nonce":"6f1c9a2e"}
+{"v":1,"kind":"pair","product":"RYXO Desktop","edition":"infinity","record":{"body":"{\"product\":\"RYXO Desktop\",\"edition\":\"infinity\",\"version\":\"1.0.0\",\"source_commit\":\"a0a1fb9\",\"jar_sha256\":\"3f0c...64-hex\"}","key":"base64-der-subjectpublickeyinfo","signature":"base64-rsa-sha256"},"scope":"control","nonce":"6f1c9a2e"}
 ```
 
 | Field | Required | Meaning |
@@ -55,7 +55,7 @@ settings; the switch is off by default and turning it off closes the listener im
 | `kind` | yes | `pair` for this handshake. |
 | `product` | yes | Must be `RYXO Desktop`. Anything else is refused as `wrong-product`. |
 | `edition` | yes | `lite`, `max` or `infinity`. Anything else is refused as `unknown-edition`. |
-| `record` | no | The Desktop's build record, the same shape the Desktop ships. Its presence marks the Desktop as *verified* for the purposes of the ceiling; its absence does not fail the pair, it caps it (section 7). |
+| `record` | no | The Desktop's signed build record (section 6a). Its presence does not by itself make the Desktop verified: the signature must check out against a key this AI build already carries. A record that does not verify caps the pair at `assisted`. |
 | `scope` | no | `read` (default) or `control`. `control` is a request, not a grant. |
 | `nonce` | no | Echoed back so the Desktop can match the answer. |
 
@@ -75,6 +75,79 @@ settings; the switch is off by default and turning it off closes the listener im
 | `reason` | The refusal or grant reason, from the list in section 8. |
 | `audit` | The id of the audit line written for this decision. |
 
+## 6a. How the build record is verified, and what that is worth
+
+The record is three fields:
+
+| Field | Meaning |
+|---|---|
+| `body` | The Desktop's statement, as the exact UTF-8 bytes it signed: one line of JSON, no whitespace, naming `product`, `edition`, `version`, `source_commit` and `jar_sha256`. |
+| `key` | Base64 of the DER `SubjectPublicKeyInfo` of the key that signed those bytes: the public half only, never a private key. A self-signed certificate is a fine way to hold that key, but the record carries the key itself so nothing has to parse X.509 to check it. |
+| `signature` | Base64 of `SHA256withRSA` over the exact bytes of `body`. |
+
+`body` is exactly the five fields RYXO Desktop can state about itself without any key:
+
+```json
+{"product":"RYXO Desktop","edition":"infinity","version":"1.0.0","source_commit":"a0a1fb9","jar_sha256":"3f0c...64-hex"}
+```
+
+| Body field | Shape | Checked how |
+|---|---|---|
+| `product` | `RYXO Desktop` | Must equal the `product` the request claimed. |
+| `edition` | `lite`, `max` or `infinity` | Must equal the `edition` the request claimed, ignoring case. |
+| `version` | the Desktop's own version string | Must be present and non-empty. Not compared to anything. |
+| `source_commit` | the commit it was built from | Must be present and non-empty. Not compared to anything. |
+| `jar_sha256` | 64 hex characters, the SHA-256 of its own jar | Must be present and that shape. Not compared to anything: the AI holds no copy of the Desktop's jar and does not pretend to. |
+
+The Desktop's existing unsigned manifest already carries product, edition, version and source commit; adding the jar
+hash and signing those bytes is the whole change on its side. `version`, `source_commit` and `jar_sha256` are written to
+the audit line so a pairing can be traced to a build later.
+
+Verification, in this order, all of it local and free:
+
+1. The SHA-256 of the record's DER public key must be in the pins this AI build carries: `integration-pins.txt`, next
+   to the application jar, one lowercase hex fingerprint per line, `#` starts a comment. The file is written when the
+   package is built, from the Desktop release key the release process names. It is never written by the Desktop at run
+   time.
+2. The signature must verify over the exact bytes of `body` with that public key.
+3. `body` must parse as a JSON object and carry all five fields in the shapes above.
+4. The `product` and `edition` in `body` must equal the `product` and `edition` the request claimed.
+
+Only then is the record **verified**. Any failure is **unverified**: the reason names which step failed, and the pair
+runs `assisted`, never `full`.
+
+| What the Desktop sent | Verdict | `reason` in the answer |
+|---|---|---|
+| no `record` field at all | `MISSING` | `record-missing` |
+| a `body` with no `key` or no `signature` | `UNSIGNED` | `unsigned-record` |
+| a signed record, but this build carries no pins | `NO_PINNED_KEY` | `no-pinned-key` |
+| a key whose fingerprint is not pinned | `FINGERPRINT_NOT_PINNED` | `fingerprint-not-pinned` |
+| a signature that does not verify over the body | `SIGNATURE_INVALID` | `signature-invalid` |
+| a body that does not parse, or lacks one of the five fields | `INCOMPLETE` | `record-incomplete` |
+| a body whose product or edition disagrees with the claim | `RECORD_MISMATCH` | `record-mismatch` |
+| a signed record from a pinned key, fields agreeing | `VERIFIED` | grants `full` when both sides are Infinity |
+
+**What this proves, and what it does not.** It proves the record was signed by the holder of a key this AI build was
+built to expect. It does not prove the Desktop binary on this machine is that build: the record is a claim by a process
+that has the key, and a person who can run code as themselves can run anything. What it does stop is the cheap case:
+some other program on the machine announcing itself as Desktop Infinity to get a Full pairing.
+
+**This is a well-formedness marker, not a security boundary.** The record says a build was assembled in the release
+process and names which one; it is not a line an attacker cannot cross, because the same person who runs the Desktop
+can run a program that says anything. The security story rests where it actually rests: the switch is off by default,
+assisted mode confirms every action, and Full is a deliberate choice by the person on their own machine. The record
+keeps Full from being handed out by accident or by a program that never went through the release process. It is not
+what protects the person, and nothing in this contract should be read as claiming it is.
+
+**No pins means no Full.** If `integration-pins.txt` is missing or empty - which is the state of this build today,
+because the two products have not yet agreed a release key - then no record can be verified, and every pair caps at
+`assisted`, Infinity with Infinity included. Every answer carries that in its `reason` (`no-pinned-key`) and every
+decision writes it to the audit line, so neither side can mistake an assisted session for a full one. The switch is a
+settings key (`integration.allowDesktop`) that defaults to off; this build has no settings screen for it yet, so turning
+it on today is a settings edit, not a button, and nothing in the app claims otherwise. We do not accept a record that
+carries its own certificate as proof of anything: that would make the record worthless and leave the person's switch
+as the only real protection.
+
 ## 7. The decision, in order
 
 The AI app answers with the first rule that applies:
@@ -85,9 +158,11 @@ The AI app answers with the first rule that applies:
 4. Desktop edition is `lite` -> `off`, reason `desktop-has-no-integration`.
 5. The AI package carries no `desktop-bridge` -> `off`, reason `ai-has-no-bridge`. (No shipped edition is in this
    state today; the rule exists so a future one cannot slip through.)
-6. Both editions are `infinity` **and** the Desktop sent a `record` -> `full`, reason `both-infinity`.
+6. Both editions are `infinity` **and** the record is verified (section 6a) -> `full`, reason `both-infinity`.
 7. Otherwise -> `assisted`, reason `pair-capped`. This covers Infinity with Max, Max with Max, Infinity with Lite on
-   the AI side, and Infinity with Infinity when the Desktop sent no record (an unverified Desktop never gets full).
+   the AI side, and Infinity with Infinity when the record is missing or unverified - an unverified Desktop never gets
+   full. When the pair would otherwise have been full, the reason names why it was capped instead: `record-missing`,
+   `no-pinned-key`, `fingerprint-not-pinned`, `signature-invalid`, or `record-mismatch`.
 
 Within the answered state:
 
@@ -108,6 +183,13 @@ Within the answered state:
 | `ai-has-no-bridge` | "This AI edition does not include the desktop bridge." |
 | `pair-capped` | "Connected for this session only. Full integration needs RYXO Desktop Infinity with RYXO AI Infinity." |
 | `both-infinity` | (grant, not shown as a refusal) |
+| `record-missing` | "That desktop sent no build record, so it cannot be fully integrated." |
+| `unsigned-record` | "That desktop's build record is not signed, so it cannot be fully integrated." |
+| `record-incomplete` | "That desktop's build record is missing something this build needs." |
+| `no-pinned-key` | "This build carries no pinned desktop key, so full integration is not available." |
+| `fingerprint-not-pinned` | "That desktop's certificate is not one this build was built to expect." |
+| `signature-invalid` | "That desktop's build record did not check out." |
+| `record-mismatch` | "That desktop's build record names a different product or edition than it asked for." |
 | `needs-confirmation` | "That action needs your confirmation before it runs." |
 | `no-control` | "This AI edition cannot operate the machine." |
 | `no-voice` | "This AI edition has no voice, so Lisa cannot speak this answer." |
@@ -145,6 +227,12 @@ the AI app never rewrites or deletes a line.
 5. Never retry a refused pair with a different edition string; a refusal is an answer.
 
 ## 12. Test matrix the AI side runs
+
+Record verification, asserted directly: a verified record with both Infinity reaches `full`; the same record with no
+pins file reaches `assisted` with `no-pinned-key`; a record signed by an unpinned certificate reaches `assisted` with
+`fingerprint-not-pinned`; a tampered body reaches `assisted` with `signature-invalid`; a record with no signature reaches
+`assisted` with `unsigned-record`; a body missing `source_commit` reaches `assisted` with `record-incomplete`; a record
+naming `max` while the request claims `infinity` reaches `assisted` with `record-mismatch`.
 
 Nine pairs, each asserted end to end: Desktop Lite with AI Lite, Max, Infinity; Desktop Max with AI Lite, Max,
 Infinity; Desktop Infinity with AI Lite, Max, Infinity. Plus: Infinity with Infinity and no record -> `assisted`;
