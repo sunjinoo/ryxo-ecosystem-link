@@ -1220,8 +1220,29 @@ public final class TestMain {
         check("a verified Infinity desktop with an Infinity AI opens a full session",
                 session.answer.contains("\"state\":\"full\"") && session.answer.contains("\"nonce\":\"abc123\""),
                 session.answer);
-        check("a control action in a full session is allowed",
-                session.handle("{\"kind\":\"control\",\"confirm\":false}").contains("allowed"), "");
+        // A session is transport, not authority: every action is decided on its own, even in Full.
+        check("an action id this build does not publish is refused by the AI",
+                session.handle("{\"kind\":\"control\",\"action\":\"format-disk\",\"target\":\"/dev/sda\","
+                        + "\"confirm\":true}").contains("unknown-action"), "");
+        check("an action with no target is refused by the AI, whatever the session was granted",
+                session.handle("{\"kind\":\"control\",\"action\":\"open-app\",\"confirm\":true}")
+                        .contains("target-not-published"), "");
+        check("an action the person confirmed is allowed",
+                session.handle("{\"kind\":\"control\",\"action\":\"media-play\",\"target\":\"spotify\","
+                        + "\"confirm\":true}").contains("allowed"), "");
+        check("a second action in the same session is a second decision",
+                session.handle("{\"kind\":\"control\",\"action\":\"media-next\",\"target\":\"spotify\"}")
+                        .contains("needs-confirmation"), "");
+        check("a yes for one target does not authorise another",
+                session.handle("{\"kind\":\"control\",\"action\":\"open-app\",\"target\":\"firefox\","
+                        + "\"confirm\":true}").contains("allowed")
+                        && session.handle("{\"kind\":\"control\",\"action\":\"open-app\",\"target\":\"terminal\"}")
+                                .contains("needs-confirmation"), "");
+        check("a spent permission is not reusable for the same action",
+                session.handle("{\"kind\":\"control\",\"action\":\"open-url\",\"target\":\"https://a.example\","
+                        + "\"confirm\":true}").contains("allowed")
+                        && session.handle("{\"kind\":\"control\",\"action\":\"open-url\","
+                                + "\"target\":\"https://a.example\"}").contains("needs-confirmation"), "");
 
         com.ryxo.ai.bridge.IntegrationBridge capped = com.ryxo.ai.bridge.IntegrationBridge.forTests(
                 auditDir, "infinity", true, true, true, java.util.List.<String>of());
@@ -1230,9 +1251,11 @@ public final class TestMain {
                 cappedSession.answer.contains("\"state\":\"assisted\"")
                         && cappedSession.answer.contains("no-pinned-key"), cappedSession.answer);
         check("a control action without confirmation in an assisted session needs confirmation",
-                cappedSession.handle("{\"kind\":\"control\"}").contains("needs-confirmation"), "");
+                cappedSession.handle("{\"kind\":\"control\",\"action\":\"media-play\",\"target\":\"spotify\"}")
+                        .contains("needs-confirmation"), "");
         check("a control action with confirmation in an assisted session is allowed",
-                cappedSession.handle("{\"kind\":\"control\",\"confirm\":true}").contains("allowed"), "");
+                cappedSession.handle("{\"kind\":\"control\",\"action\":\"media-play\",\"target\":\"spotify\","
+                        + "\"confirm\":true}").contains("allowed"), "");
 
         com.ryxo.ai.bridge.IntegrationBridge lite = com.ryxo.ai.bridge.IntegrationBridge.forTests(
                 auditDir, "lite", true, false, false, java.util.List.of(pin));

@@ -131,7 +131,10 @@ public final class IntegrationRecord {
     public static String buildRef(Object node) {
         if (!(node instanceof Map<?, ?> m)) return "";
         try {
-            Map<String, Object> parsed = Json.parseObject(Json.str(m.get("body"), ""));
+            // The canonical record carries its five fields flat; an earlier draft wrapped them in a body string. Read
+            // whichever shape arrived, so the audit line names the build in both.
+            Map<String, Object> parsed = m.containsKey("source_commit") ? cast(m)
+                    : Json.parseObject(Json.str(m.get("body"), ""));
             if (parsed == null) return "";
             String commit = Json.str(parsed.get("source_commit"), "");
             String jar = Json.str(parsed.get("jar_sha256"), "");
@@ -142,6 +145,9 @@ public final class IntegrationRecord {
             return "";
         }
     }
+
+    @SuppressWarnings("unchecked")
+    private static Map<String, Object> cast(Map<?, ?> m) { return (Map<String, Object>) m; }
 
     /** The five fields the canonical contract names, in its order, as one line of JSON: what the signature covers. */
     private static String canonical(Map<?, ?> m) {

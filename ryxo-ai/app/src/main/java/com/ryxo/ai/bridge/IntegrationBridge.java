@@ -151,6 +151,13 @@ public final class IntegrationBridge implements AutoCloseable {
         return sb.length() == 0 ? null : sb.toString();
     }
 
+    /** A field of a control line, made safe for one audit line: no newlines, no unbounded length. */
+    private static String show(String v) {
+        if (v == null || v.isEmpty()) return "-";
+        String one = v.replace('\n', ' ').replace('\r', ' ');
+        return one.length() > 120 ? one.substring(0, 120) + "..." : one;
+    }
+
     /** A pairing answer, and what the rest of that session is allowed to do. */
     public final class Session {
         public final String id;
@@ -158,6 +165,8 @@ public final class IntegrationBridge implements AutoCloseable {
         final boolean control;
         final boolean voice;
         public final String answer;
+        /** One permission per action: the session carries the transport, never the authority. */
+        private final ActionPermission permissions = new ActionPermission();
 
         Session(String id, IntegrationPolicy.Decision d, String answer) {
             this.id = id;
@@ -175,16 +184,19 @@ public final class IntegrationBridge implements AutoCloseable {
             String kind = Json.str(o.get("kind"), "");
             if ("control".equals(kind)) {
                 boolean confirmed = Json.bool(o.get("confirm"), false);
+                String action = Json.str(o.get("action"), "");
+                String target = Json.str(o.get("target"), "");
+                String args = Json.str(o.get("args"), "");
                 if (!control) {
-                    audit("integration action id=" + id + " kind=control confirmed=" + yesNo(confirmed) + " result=no-control");
+                    audit("integration session id=" + id + " action=" + show(action) + " target=" + show(target)
+                            + " confirmed=" + yesNo(confirmed) + " result=no-control");
                     return protocol(false, "no-control");
                 }
-                if (IntegrationPolicy.ASSISTED.equals(state) && !confirmed) {
-                    audit("integration action id=" + id + " kind=control confirmed=no result=needs-confirmation");
-                    return protocol(false, "needs-confirmation");
-                }
-                audit("integration action id=" + id + " kind=control confirmed=" + yesNo(confirmed) + " result=allowed");
-                return protocol(true, "allowed");
+                // Every action is decided on its own, whatever the session was granted when it paired.
+                String verdict = permissions.decide(action, target, args, confirmed);
+                audit("integration session id=" + id + " action=" + show(action) + " target=" + show(target)
+                        + " confirmed=" + yesNo(confirmed) + " result=" + verdict);
+                return protocol(ActionPermission.ALLOWED.equals(verdict), verdict);
             }
             if ("voice".equals(kind) && !voice) {
                 audit("integration action id=" + id + " kind=voice result=no-voice");
