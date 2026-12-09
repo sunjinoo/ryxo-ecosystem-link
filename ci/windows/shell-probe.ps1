@@ -144,7 +144,7 @@ $progman = [Win]::FindWindow('Progman', $null)
 if ($progman -ne [IntPtr]::Zero) {
   $msgResult = [IntPtr]::Zero
   $sent = [Win]::SendMessageTimeout($progman, 0x052C, [IntPtr]::Zero, [IntPtr]::Zero, 0, 2000, [ref]$msgResult)
-  "sent 0x052C to Progman $progman: return $sent, result $msgResult"
+  "sent 0x052C to Progman ${progman}: return $sent, result $msgResult"
 } else { "no Progman, so 0x052C had nowhere to go" }
 Start-Sleep -Seconds 3
 $after = @(Show-Surfaces 'after asking the shell for a background layer')
