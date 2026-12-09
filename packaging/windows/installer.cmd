@@ -255,6 +255,11 @@ echo.
 choice /c YN /m "  Remove it"
 if errorlevel 2 goto :cancelled
 taskkill /f /im "%APPNAME%.exe" >nul 2>&1
+rem RYXO may be showing its own desktop background. It is handed back before anything is deleted, so an uninstall
+rem never leaves the buyer's desktop wearing a wallpaper with nothing left to change it.
+if exist "%APPDATA%\%APPNAME%\wallpaper-backup.txt" (
+  "%INSTALL_DIR%\runtime\bin\javaw.exe" -Dfile.encoding=UTF-8 -cp "%INSTALL_DIR%\lib\*" com.dsx.ui.Main --restore-wallpaper
+)
 reg delete "%RUN_KEY%" /v "%APPNAME%" /f >nul 2>&1
 del /q "%USERPROFILE%\Desktop\%APPNAME%.lnk" 2>nul
 del /q "%APPDATA%\Microsoft\Windows\Start Menu\Programs\%APPNAME%.lnk" 2>nul

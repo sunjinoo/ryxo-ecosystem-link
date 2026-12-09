@@ -53,6 +53,14 @@ public final class DsxApp extends Application {
         // silently ignored, which is also why a capture session kept reading the profile of every earlier session.
         for (String a : args) {
             if (a.startsWith("--data=")) System.setProperty("dsx.home", a.substring(7));
+            if (a.equals("--restore-wallpaper")) {
+                // The uninstaller runs this before it removes anything: a copy that is being deleted must not leave the
+                // buyer's desktop showing RYXO's background with nothing left to switch it off.
+                Log.init(AppPaths.logs());
+                com.dsx.desktop.WallpaperService.Result r = com.dsx.desktop.WallpaperService.restorePrevious();
+                Log.info("wallpaper: " + r.message);
+                System.exit(r.ok || !com.dsx.desktop.WallpaperService.owed() ? 0 : 1);
+            }
         }
         launch(args);
     }
