@@ -19,9 +19,9 @@ rem  wrong rather than "it is thinking". Exit codes: 0 done, 1 bad usage or the
 rem  wrong edition, 2 this folder is not a complete package, 3 the jar is not the
 rem  file this Setup was cut with, 4 the checksum tool did not run, 5 the copy
 rem  failed, 6 the files could not be moved into place or the uninstaller could
-rem  not make its working copy, 8 some files could not be removed. An uninstall that finds nothing to remove exits 0: the end state is
-rem  the one the buyer asked for, so it is not a failure. 7 used to mean that case
-rem  and is no longer used.
+rem  not make its working copy, 8 some files could not be removed. An uninstall
+rem  that finds nothing to remove exits 0: the end state is the one the buyer
+rem  asked for, so it is not a failure. 7 used to mean that case and is unused.
 rem
 rem  Every run also writes %TEMP%\ryxo-setup.log: one line per step, with the
 rem  values it used, and the path is printed at the end. A console scrolls and a
@@ -374,17 +374,7 @@ if not defined INSTALL_DIR goto :fail_no_dest
 echo   [5/8] moving the copy into %INSTALL_DIR%
 call :log "[5/8] moving [%STAGE_DIR%] into [%INSTALL_DIR%]"
 call :promote "%STAGE_DIR%" "%INSTALL_DIR%"
-if errorlevel 1 goto :fail_no_copy
-echo   %C_ERR%step 0/4 failed: the uninstaller could not put a working copy in %APPDATA%\%APPNAME%%C_OFF%
-echo   %C_DIM%tried       : [%UNINST_COPY%]%C_OFF%
-echo   %C_DIM%Nothing was removed. A batch file cannot delete the folder it is being read from, so the removal has to%C_OFF%
-echo   %C_DIM%run from a copy, and without one there is nothing safe to do.%C_OFF%
-call :log "FAILED step 0/4: could not copy this file to [%UNINST_COPY%]"
-call :say_log
-endlocal
-exit /b 6
-
-:fail_promote
+if errorlevel 1 goto :fail_promote
 > "%INSTALL_DIR%\installed-edition.txt" echo %EDITION% %VERSION% %BUILD%
 
 :install_7
@@ -479,6 +469,17 @@ if exist "%STAGE_DIR%" rd /s /q "%STAGE_DIR%"
 echo   %C_ERR%step 5/8 failed: the files could not be moved into place.%C_OFF%
 echo   %C_DIM%The previous installation was put back. Close %APPNAME% if it is running, then try again.%C_OFF%
 call :log "FAILED step 5/8: could not move [%STAGE_DIR%] into [%INSTALL_DIR%]"
+call :say_log
+endlocal
+exit /b 6
+
+:fail_no_copy
+if exist "%UNINST_COPY%" del /q "%UNINST_COPY%" 2>nul
+echo   %C_ERR%step 0/4 failed: the uninstaller could not put a working copy in %APPDATA%\%APPNAME%%C_OFF%
+echo   %C_DIM%tried       : [%UNINST_COPY%]%C_OFF%
+echo   %C_DIM%Nothing was removed. A batch file cannot delete the folder it is being read from, so the removal has to%C_OFF%
+echo   %C_DIM%run from a copy, and without one there is nothing safe to do.%C_OFF%
+call :log "FAILED step 0/4: could not copy this file to [%UNINST_COPY%]"
 call :say_log
 endlocal
 exit /b 6
@@ -660,7 +661,12 @@ rem earlier removal that failed, a manual delete of the entry, an install interr
 rem reporting "nothing is installed" while the app's files sit on the disk is wrong, whatever the registry says.
 if exist "%INSTALL_DIR%\" goto :uninstall_leftover
 echo   %C_WARN%      nothing is installed for this user%C_OFF%
-call :log "      nothing is installed for this user; the Add or remove programs entry was cleared"
+call :log "      nothing is installed for this user; the entries it may have left are cleared"
+rem The app writes the same Run value Setup writes - HKCU\...\Run\Ryxo - the first time it starts, so it can be there
+rem with no installation behind it. Left alone it would relaunch a deleted app at every sign-in, so every removal path
+rem clears it, including this one where there is nothing else to remove.
+reg delete "%RUN_KEY%" /v "%APPNAME%" /f >nul 2>&1
+del /q "%APPDATA%\Microsoft\Windows\Start Menu\Programs\Startup\%APPNAME%.cmd" 2>nul
 reg delete "%UNINSTALL_KEY%" /f >nul 2>&1
 if defined INTERACTIVE goto :uninstall_none_menu
 call :log "      the end state is what was asked for: nothing of this app is left"
@@ -695,6 +701,9 @@ echo   [3/4] removing the entries and the shortcuts
 call :log "[3/4] removing the registry entries and the shortcuts"
 reg delete "%RUN_KEY%" /v "%APPNAME%" /f >nul 2>&1
 reg delete "%UNINSTALL_KEY%" /f >nul 2>&1
+rem An earlier build started the app from the Startup folder; the app cleans that file up itself when autostart is
+rem turned on, and a machine that never turned it on can still carry it.
+del /q "%APPDATA%\Microsoft\Windows\Start Menu\Programs\Startup\%APPNAME%.cmd" 2>nul
 del /q "%USERPROFILE%\Desktop\%APPNAME%.lnk" 2>nul
 del /q "%START_MENU%" 2>nul
 echo   [4/4] removing %INSTALL_DIR%

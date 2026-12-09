@@ -9,6 +9,9 @@ Three checks, each one the durable form of a defect that actually shipped:
    step 3 judged a good copy by a number and were wrong: 609 counted folders as
    files, then a count printed empty after a copy that worked. The copy is judged
    by xcopy's exit code and by the jar's checksum instead.
+4. A goto or call to a label that does not exist. The .12 Setup was cut with a `goto :fail_no_copy` and no such label,
+   and both the install and the uninstall died on the machine that ran it.
+
 3. A value read in the same block that set it. %VAR% inside a parenthesised block
    or a FOR body is expanded when the block is parsed, before it runs, so a value
    the block sets is empty at the read. Those reads must use !VAR!.
@@ -96,6 +99,18 @@ for number, line in enumerate(lines, 1):
     if OPEN_INLINE.match(stripped):
         # a one-line if/for with both branches: no scope is kept for it
         pass
+
+# --- 4. every goto and call target exists ------------------------------------
+# A `goto :name` with no `:name` does not fail at cut time: it fails on the buyer's machine, with "The system cannot
+# find the batch label specified", after whatever ran before it. That is how the .12 install and uninstall both died.
+labels = {m.group(1).lower() for m in re.finditer(r"^\s*:([A-Za-z0-9_]+)", text, re.M)}
+for number, line in enumerate(lines, 1):
+    if line.strip().startswith("rem"):
+        continue
+    for match in re.finditer(r"\b(?:goto|call)\s+:([A-Za-z0-9_]+)", line, re.I):
+        if match.group(1).lower() not in labels:
+            problems.append("line %d: %s :%s, and there is no such label"
+                            % (number, "goto" if "goto" in line.lower() else "call", match.group(1)))
 
 if problems:
     for problem in problems:
