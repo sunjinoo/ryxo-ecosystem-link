@@ -68,8 +68,9 @@ cp "${ICO:-/downloads/ryxo-brand/ryxo-brand/favicon/favicon.ico}" "$work/ryxo.ic
 cp packaging/windows/README.txt "$work/README.txt"
 cp packaging/windows/ryxo.bat "$work/bin/ryxo.bat"
 cp packaging/windows/Ryxo.cmd "$work/Ryxo.cmd"
+cp packaging/windows/launch-hidden.vbs "$work/bin/launch-hidden.vbs"
 
-for f in "$work/bin/ryxo.bat" "$work/Ryxo.cmd" "$work/README.txt"; do
+for f in "$work/bin/ryxo.bat" "$work/bin/launch-hidden.vbs" "$work/Ryxo.cmd" "$work/README.txt"; do
   python3 - "$f" <<'PY'
 import sys
 p = sys.argv[1]
