@@ -27,30 +27,37 @@ using System.Collections.Generic;
 using System.Runtime.InteropServices;
 public class Win {
   [DllImport("user32.dll", SetLastError=true, CharSet=CharSet.Auto)] public static extern IntPtr FindWindow(string cls, string name);
+  [DllImport("user32.dll", SetLastError=true, EntryPoint="FindWindowW", CharSet=CharSet.Unicode)] public static extern IntPtr FindWindowN(string cls, IntPtr name);
   [DllImport("user32.dll", SetLastError=true, CharSet=CharSet.Auto)] public static extern IntPtr FindWindowEx(IntPtr parent, IntPtr after, string cls, string name);
+  [DllImport("user32.dll", SetLastError=true, EntryPoint="FindWindowExW", CharSet=CharSet.Unicode)] public static extern IntPtr FindWindowExN(IntPtr parent, IntPtr after, string cls, IntPtr name);
   [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr h);
   [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out RECT r);
+  [DllImport("user32.dll")] public static extern IntPtr GetParent(IntPtr h);
   [DllImport("user32.dll", CharSet=CharSet.Auto)] public static extern int GetClassName(IntPtr h, StringBuilder s, int max);
-  public static string ClassOf(IntPtr h) { var s = new StringBuilder(256); GetClassName(h, s, 256); return s.ToString(); }
   [DllImport("user32.dll", CharSet=CharSet.Auto)] public static extern int GetWindowText(IntPtr h, StringBuilder s, int max);
   [DllImport("user32.dll")] public static extern bool EnumWindows(EnumProc f, IntPtr l);
+  [DllImport("user32.dll")] public static extern bool EnumChildWindows(IntPtr parent, EnumProc f, IntPtr l);
+  [DllImport("user32.dll", SetLastError=true)] public static extern IntPtr SendMessageTimeout(IntPtr h, uint msg, IntPtr w, IntPtr l, uint flags, uint timeout, out IntPtr result);
+  [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);
   public delegate bool EnumProc(IntPtr h, IntPtr l);
   [StructLayout(LayoutKind.Sequential)] public struct RECT { public int Left, Top, Right, Bottom; }
-  public static List<string> Top() {
-    var rows = new List<string>();
-    EnumWindows((h, l) => {
-      var c = new StringBuilder(256); GetClassName(h, c, 256);
-      var t = new StringBuilder(256); GetWindowText(h, t, 256);
-      if (c.Length > 0) rows.Add(h.ToInt64() + "|" + c + "|" + t + "|" + IsWindowVisible(h));
-      return true;
-    }, IntPtr.Zero);
-    return rows;
+  public static string ClassOf(IntPtr h) { var s = new StringBuilder(256); GetClassName(h, s, 256); return s.ToString(); }
+  public static string TitleOf(IntPtr h) { var s = new StringBuilder(256); GetWindowText(h, s, 256); return s.ToString(); }
+  public static List<IntPtr> TopLevel() {
+    var found = new List<IntPtr>();
+    EnumWindows((h, l) => { found.Add(h); return true; }, IntPtr.Zero);
+    return found;
+  }
+  public static List<IntPtr> Children(IntPtr parent) {
+    var found = new List<IntPtr>();
+    EnumChildWindows(parent, (h, l) => { found.Add(h); return true; }, IntPtr.Zero);
+    return found;
   }
 }
 '@
 
 function Show-Class($cls) {
-  $h = [Win]::FindWindow($cls, $null)
+  $h = [Win]::FindWindowN($cls, [IntPtr]::Zero)
   $vis = if ($h -ne [IntPtr]::Zero) { [Win]::IsWindowVisible($h) } else { $false }
   # Write-Host, not a bare string: a string on the pipeline would join the return value and the handle would come
   # back as an array, which is what broke the handle numbers in the first run of this probe.
@@ -60,9 +67,9 @@ function Show-Class($cls) {
 $progman = Show-Class 'Progman'
 $workerw = Show-Class 'WorkerW'
 $tray = Show-Class 'Shell_TrayWnd'
-$defview = if ($progman -ne [IntPtr]::Zero) { [Win]::FindWindowEx($progman, [IntPtr]::Zero, 'SHELLDLL_DefView', $null) } else { [IntPtr]::Zero }
+$defview = if ($progman -ne [IntPtr]::Zero) { [Win]::FindWindowExN($progman, [IntPtr]::Zero, 'SHELLDLL_DefView', [IntPtr]::Zero) } else { [IntPtr]::Zero }
 "FindWindowEx Progman/SHELLDLL_DefView -> $defview visible=$([Win]::IsWindowVisible($defview))"
-$iconList = if ($defview -ne [IntPtr]::Zero) { [Win]::FindWindowEx($defview, [IntPtr]::Zero, 'SysListView32', $null) } else { [IntPtr]::Zero }
+$iconList = if ($defview -ne [IntPtr]::Zero) { [Win]::FindWindowExN($defview, [IntPtr]::Zero, 'SysListView32', [IntPtr]::Zero) } else { [IntPtr]::Zero }
 "FindWindowEx SHELLDLL_DefView/SysListView32 (the icon list) -> $iconList"
 
 # the WorkerW windows that sit behind the icons: one of them carries SHELLDLL_DefView, the others are the host a
@@ -73,7 +80,7 @@ $workerws = @($top | Where-Object { ($_ -split '\|')[1] -eq 'WorkerW' })
 $workerws | ForEach-Object {
   $p = $_ -split '\|'
   $h = [IntPtr][int64]$p[0]
-  $child = [Win]::FindWindowEx($h, [IntPtr]::Zero, 'SHELLDLL_DefView', $null)
+  $child = [Win]::FindWindowExN($h, [IntPtr]::Zero, 'SHELLDLL_DefView', [IntPtr]::Zero)
   $rect = New-Object Win+RECT
   [void][Win]::GetWindowRect($h, [ref]$rect)
   "    WorkerW $($p[0]) visible=$($p[3]) rect=$($rect.Left),$($rect.Top),$($rect.Right),$($rect.Bottom) carries SHELLDLL_DefView=$child"
@@ -126,7 +133,7 @@ function Get-Surfaces {
   foreach ($h in @([Win]::TopLevel() | Where-Object { [Win]::ClassOf($_) -eq 'WorkerW' })) {
     $rect = New-Object Win+RECT
     [void][Win]::GetWindowRect($h, [ref]$rect)
-    $dv = [Win]::FindWindowEx($h, [IntPtr]::Zero, 'SHELLDLL_DefView', $null)
+    $dv = [Win]::FindWindowExN($h, [IntPtr]::Zero, 'SHELLDLL_DefView', [IntPtr]::Zero)
     $covers = ($rect.Left -le $screen.Left) -and ($rect.Top -le $screen.Top) -and ($rect.Right -ge $screen.Right) -and ($rect.Bottom -ge $screen.Bottom)
     [void]$list.Add([pscustomobject]@{ Handle = [int64]$h; Rect = "$($rect.Left),$($rect.Top),$($rect.Right),$($rect.Bottom)"; DefView = [int64]$dv; Visible = [Win]::IsWindowVisible($h); ScreenSized = $covers })
   }
@@ -140,7 +147,7 @@ function Show-Surfaces($label) {
 }
 Add-Type -AssemblyName System.Windows.Forms
 $before = @(Show-Surfaces 'before asking the shell for a background layer')
-$progman = [Win]::FindWindow('Progman', $null)
+$progman = [Win]::FindWindowN('Progman', [IntPtr]::Zero)
 if ($progman -ne [IntPtr]::Zero) {
   $msgResult = [IntPtr]::Zero
   $sent = [Win]::SendMessageTimeout($progman, 0x052C, [IntPtr]::Zero, [IntPtr]::Zero, 0, 2000, [ref]$msgResult)
