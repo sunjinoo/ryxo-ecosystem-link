@@ -257,3 +257,27 @@ Fixed in `tools/theme-sweep.py`:
 This is the same rule as the earlier block findings: a measurement that cannot be
 reproduced is not evidence, and a gate whose verdict depends on leftover state
 from a previous run is worse than no gate.
+
+### Re-sweep, continued (97-224)
+
+Same conditions. **224 themes, 0 failures at the 5.5:1 gate.**
+
+| block | failures | worst |
+| --- | --- | --- |
+| 97-112 | 0 | theme 110 at 10.48:1 (label.desktop-widget-caption) |
+| 113-128 | 0 | theme 116 at 10.91:1 (desktop-clock) |
+| 129-144 | 0 | theme 141 at 13.27:1 (label.desktop-widget-value) |
+| 145-160 | 0 | theme 154 at 8.69:1 (desktop-clock) |
+| 161-176 | 0 | theme 166 at 9.05:1 (desktop-clock) |
+| 177-192 | 0 | theme 189 at 10.16:1 (label.desktop-widget-caption) |
+| 193-208 | 0 | theme 195 at 10.91:1 (label.desktop-widget-value) |
+| 209-224 | 0 | theme 218 at 11.63:1 (label.desktop-widget-caption) |
+
+Theme 146, whose scene changed from `CLOUD_SKY` to `SPACE_NEBULA` and whose light/dark
+branch now follows the theme's own surface, passes inside its block at 145-160 without
+special handling. Themes 259 and 290 are in the remaining range and will be recorded when
+their blocks run.
+
+The floor across all 224 is 7.38:1 (theme 70, `desktop-clock`). The clock is the tightest
+element in 5 of the 14 blocks, which is where the next palette change is most likely to
+show up first.
