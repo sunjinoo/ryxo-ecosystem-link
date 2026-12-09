@@ -59,9 +59,25 @@ public final class WallpaperService {
         return com.dsx.core.AppPaths.root().resolve("wallpaper-backup.txt");
     }
 
-    /** True while RYXO is holding a wallpaper it has not handed back yet, including after a crash. */
+    /**
+     * True while RYXO is holding a wallpaper it has not handed back yet, including after a crash.
+     *
+     * A backup that records one of our own backgrounds is not the buyer's picture: it is the mark of a run that recorded
+     * ours by mistake. It counts as absent, so nothing tries to hand it back, and {@link #takeOwnership} drops it.
+     */
     public static boolean owed() {
-        return Files.isRegularFile(backupFile());
+        if (!Files.isRegularFile(backupFile())) return false;
+        return !backupRecordsOurs();
+    }
+
+    /** True when the backup on disk records a wallpaper path inside our own wallpapers folder. */
+    static boolean backupRecordsOurs() {
+        try {
+            String state = Files.readString(backupFile(), java.nio.charset.StandardCharsets.UTF_8);
+            return ours(state.split("\n")[0].trim());
+        } catch (Exception e) {
+            return false;
+        }
     }
 
     /**
@@ -70,6 +86,17 @@ public final class WallpaperService {
      * next start rather than losing the buyer's own picture.
      */
     public static Result takeOwnership(Path image, String fit) {
+        // A backup holding one of our own backgrounds is deleted here rather than left to block every later save: it is
+        // not the buyer's wallpaper, so nothing is lost by it, and the machine heals itself instead of needing a hand.
+        if (Files.isRegularFile(backupFile()) && backupRecordsOurs()) {
+            try {
+                Files.deleteIfExists(backupFile());
+                Log.warn("wallpaper: the saved wallpaper was one RYXO wrote itself, so it was dropped; the desktop as it"
+                        + " is now is what gets saved instead");
+            } catch (Exception e) {
+                Log.warn("wallpaper: could not drop a backup that holds our own background: " + Log.describe(e));
+            }
+        }
         if (!owed()) save();
         return apply(image, fit);
     }

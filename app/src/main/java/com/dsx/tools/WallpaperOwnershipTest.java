@@ -67,6 +67,10 @@ public final class WallpaperOwnershipTest {
                 service.contains("nothing of the buyer's") && service.contains("if (ours(current))"));
         failures += check("a backup holding our own picture is kept, not treated as the buyer's handed back",
                 service.contains("if (r.ok && !ours(recorded))") && service.contains("backup is kept rather than"));
+        failures += check("a backup holding our own picture is dropped on the next apply, so the machine heals itself",
+                service.contains("if (Files.isRegularFile(backupFile()) && backupRecordsOurs())")
+                        && service.contains("Files.deleteIfExists(backupFile());")
+                        && service.contains("return !backupRecordsOurs();"));
         String commands = read("docs/COMMAND-LINE.md");
         failures += check("applying a theme by id and putting the wallpaper back are documented commands",
                 app.contains("--apply-theme=") && commands.contains("--apply-theme=<key>")
@@ -103,6 +107,15 @@ public final class WallpaperOwnershipTest {
         Path home = Files.createTempDirectory("ryxo-wallpaper-");
         System.setProperty("dsx.home", home.toString());
         Path mine = com.dsx.core.AppPaths.root().resolve("wallpapers").resolve("07.jpg");
+        // Behaviour: a backup that records our own background counts as absent and is dropped on the next apply.
+        Path backup = com.dsx.core.AppPaths.root().resolve("wallpaper-backup.txt");
+        Files.createDirectories(com.dsx.core.AppPaths.root().resolve("wallpapers"));
+        Files.writeString(backup, com.dsx.core.AppPaths.root().resolve("wallpapers").resolve("07.jpg") + "\n10\n0\n");
+        failures += check("a backup that records our own background is treated as absent",
+                !WallpaperService.owed());
+        Files.writeString(backup, "C:\\Windows\\web\\wallpaper\\Windows\\img0.jpg\n10\n0\n");
+        failures += check("a backup that records the buyer's own picture is still owed",
+                WallpaperService.owed());
         failures += check("a background RYXO wrote itself is recognised as ours",
                 WallpaperService.ours(mine.toString())
                         && !WallpaperService.ours("C:\\Windows\\web\\wallpaper\\Windows\\img0.jpg")
