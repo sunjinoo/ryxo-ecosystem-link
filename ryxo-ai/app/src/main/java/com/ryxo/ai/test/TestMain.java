@@ -1462,10 +1462,21 @@ public final class TestMain {
                 java.nio.file.Files.createTempDirectory("link-state").resolve("settings.json"));
         com.ryxo.ai.bridge.IntegrationBridge linked = com.ryxo.ai.bridge.IntegrationBridge.forTests(
                 auditDir, "infinity", true, true, true, java.util.List.of(pin));
+        // The entry the pair writes lives in a throwaway home, so the test never touches the person's real one.
+        java.nio.file.Path linkHome = java.nio.file.Files.createTempDirectory("link-home");
+        String savedDataHome = com.ryxo.ai.link.EcosystemLink.dataHomeOverride;
+        com.ryxo.ai.link.EcosystemLink.dataHomeOverride = linkHome.toString();
+        java.nio.file.Path entryBefore = com.ryxo.ai.link.EcosystemLink.ownFile();
+        check("no link entry exists before anything pairs", !java.nio.file.Files.exists(entryBefore),
+                entryBefore.toString());
         linked.setPairedListener((state, edition) -> {
             boolean full = "full".equals(state) || "assisted".equals(state);
             linkSettings.set("linking.linked", full);
-            if (full) linkSettings.set("linking.peerEdition", edition == null ? "" : edition);
+            if (full) {
+                linkSettings.set("linking.peerEdition", edition == null ? "" : edition);
+                // The same call the window's own listener makes: the pair writes the entry, not a page opening later.
+                com.ryxo.ai.link.EcosystemLink.write(com.ryxo.ai.link.EcosystemLink.SELF, "infinity");
+            }
         });
         check("the link state starts false, so a pair is what changes it",
                 !linkSettings.getBool("linking.linked", false), "");
@@ -1474,6 +1485,20 @@ public final class TestMain {
                 linkSettings.getBool("linking.linked", false)
                         && "infinity".equals(linkSettings.getString("linking.peerEdition", "")),
                 linkSettings.getString("linking.peerEdition", ""));
+        // Pairing is what writes the entry: no startup, no page open, nothing else between the pair and the file.
+        com.ryxo.ai.link.EcosystemLink.Peer entryAfter = com.ryxo.ai.link.EcosystemLink.read(entryBefore);
+        check("the pair itself writes ai.link, with no page opened and no restart",
+                java.nio.file.Files.isRegularFile(entryBefore)
+                        && com.ryxo.ai.link.EcosystemLink.LINKED.equals(entryAfter.state)
+                        && "ai".equals(entryAfter.app) && "infinity".equals(entryAfter.edition),
+                entryAfter.state + "/" + entryAfter.app + "/" + entryAfter.edition);
+        String entryLine = java.nio.file.Files.readString(entryBefore);
+        check("the entry the pair writes carries the eight fields and one line",
+                entryLine.endsWith("\n") && entryLine.indexOf('\n') == entryLine.length() - 1
+                        && entryLine.contains("\"v\":1") && entryLine.contains("\"app\":\"ai\"")
+                        && entryLine.contains("\"alg\":\"AES-256-GCM\"")
+                        && entryLine.contains("\"kdf\":\"HKDF-SHA256\""), "");
+        com.ryxo.ai.link.EcosystemLink.dataHomeOverride = savedDataHome;
         com.ryxo.ai.bridge.IntegrationBridge liteLink = com.ryxo.ai.bridge.IntegrationBridge.forTests(
                 auditDir, "infinity", true, true, true, java.util.List.of(pin));
         com.ryxo.ai.core.Settings liteSettings = com.ryxo.ai.core.Settings.load(

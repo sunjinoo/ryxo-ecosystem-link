@@ -41,6 +41,13 @@ public final class IntegrationSwitch {
                 if (full) {
                     App.settings.set("linking.peerEdition", edition == null ? "" : edition);
                     App.settings.set("linking.linkedAt", java.time.OffsetDateTime.now().toString());
+                    // The pair writes the entry itself, so the other side's sync never waits for a page to be opened.
+                    try {
+                        com.ryxo.ai.link.EcosystemLink.write(com.ryxo.ai.link.EcosystemLink.SELF,
+                                App.editions == null ? "infinity" : App.editions.activeId());
+                    } catch (RuntimeException ignored) {
+                        // A link that cannot be written must not change the pairing answer.
+                    }
                 }
             });
             return true;

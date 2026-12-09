@@ -109,10 +109,14 @@ public final class ComposerPicker extends HBox {
         desktop.setOnAction(e -> chooseTarget("desktop"));
         menu.getItems().addAll(fast, thinking, new SeparatorMenuItem(), search, new SeparatorMenuItem(),
                 local, desktop);
-        // A person clicks the words, not the little icon: the whole control opens the menu, so the target can be
-        // changed where it is written.
-        setOnMouseClicked(e -> openMenu());
-        icon.setOnAction(e -> openMenu());
+        // A person clicks the words, not the little icon, so the words are a control of their own rather than a label
+        // with a mouse handler: a menu opened from a mouse-click handler is closed again by the release of that same
+        // click, which is why a click on the words did nothing at all.
+        Button words = new Button();
+        words.setGraphic(captionBox);
+        words.setStyle("-fx-background-color:transparent;-fx-padding:0;-fx-cursor:hand;");
+        words.setFocusTraversable(false);
+        words.setOnAction(e -> openMenu());
         icon.setOnAction(e -> {
             // The menu shows what is true now, so the composer and Settings can never say different things.
             // The menu shows what is true now: the switch's real state, and the mode this message is set to.
@@ -127,7 +131,7 @@ public final class ComposerPicker extends HBox {
         targetLabel.getStyleClass().add("dim");
         dot2.getStyleClass().add("dim");
         captionBox.getChildren().addAll(caption, dot, searching, dot2, targetLabel);
-        getChildren().addAll(icon, captionBox);
+        getChildren().addAll(icon, words);
         paint();
     }
 
