@@ -33,6 +33,12 @@ public final class LayerPlacement {
         return windowAboveIconHost == 0;
     }
 
+    /**
+     * Whether the widget surface is put directly below the dock. Only when the two are at the same level: moving a
+     * topmost window under a non-topmost one would quietly undo the person's "above ordinary windows" choice.
+     */
+    public static boolean orderWidgetsUnderDock(Level dock, Level widgets) { return dock == widgets; }
+
     /** One line a Windows run can quote, so the placement is evidence rather than a claim. */
     public static String describe(Level dock, Level widgets, long iconHost) {
         return "surfaces: dock " + word(dock) + ", widgets " + word(widgets)

@@ -223,6 +223,13 @@ public final class Shell extends BorderPane {
 
     public Stage stage() { return stage; }
 
+    /**
+     * Brings the app window back into use: restored if it is minimised, shown if it was closed to the tray, then in
+     * front and focused. A click on a dock item on the desktop layer is a person opening the app, not only switching
+     * which page is current.
+     */
+    public void bringForward() { com.dsx.ui.DsxApp.bringForward(stage); }
+
     private VBox buildRail() {
         rail.getStyleClass().add("nav-rail");
         rail.setPrefWidth(228);

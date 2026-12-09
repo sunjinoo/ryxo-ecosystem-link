@@ -1087,7 +1087,13 @@ public final class DesktopExperience extends StackPane {
                 text.setStyle("-fx-text-fill: " + rgba(spec.text, 0.85) + "; -fx-font-size: 10px;");
                 box.getChildren().add(text);
             }
-            box.setOnMouseClicked(e -> { if (shell != null) shell.show(it.view()); });
+            box.setOnMouseClicked(e -> {
+                if (shell == null) return;
+                // A dock item is how a person opens the app from the desktop, so it switches the page and brings the
+                // window back. Switching the page alone, behind a minimised window, looked like nothing happened.
+                shell.show(it.view());
+                shell.bringForward();
+            });
             dock.getChildren().add(box);
         }
         dock.setStyle("-fx-background-color: " + rgba(spec.panel, 0.82) + ";"

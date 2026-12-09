@@ -268,9 +268,7 @@ public final class DsxApp extends Application {
                     long asked = SingleInstance.focusRequestedAt();
                     if (asked > focusSeen[0]) {
                         focusSeen[0] = asked;
-                        stage.show();
-                        stage.toFront();
-                        stage.requestFocus();
+                        bringForward(stage);
                         Log.info("another launch asked for the window; brought it to the front");
                     }
                 }));
@@ -360,6 +358,20 @@ public final class DsxApp extends Application {
     private boolean trayActive() { return tray != null && tray.status().startsWith("active"); }
 
     /** Tray presence plus close-to-tray. If the desktop has no tray host the window keeps its normal close. */
+    /**
+     * Brings the app window back into use: restored if it is minimised, shown if it was closed to the tray, then in
+     * front and focused. Every path that opens the app from outside it comes through here - the tray icon, a second
+     * launch, and a click on a dock item on the desktop layer - so they cannot drift apart. Showing an iconified window
+     * does not restore it on Windows, which is why the restore happens first.
+     */
+    static void bringForward(Stage stage) {
+        if (stage == null) return;
+        if (stage.isIconified()) stage.setIconified(false);
+        if (!stage.isShowing()) stage.show();
+        stage.toFront();
+        stage.requestFocus();
+    }
+
     private void wireTray(Stage stage, Scene scene) {
         // A capture session runs headless, where there is no notification area to install into; the warning it would
         // raise describes the capture machine, not the product, so the capture does not attempt it.
@@ -372,11 +384,8 @@ public final class DsxApp extends Application {
             Log.info("close to tray is off in settings");
             return;
         }
-        boolean ok = tray.install("Ryxo - Infinity Edition", () -> Platform.runLater(() -> {
-            stage.show();
-            stage.toFront();
-            stage.requestFocus();
-        }), () -> Platform.runLater(() -> {
+        boolean ok = tray.install("Ryxo - Infinity Edition", () -> Platform.runLater(() -> bringForward(stage)),
+                () -> Platform.runLater(() -> {
             shutdown();
             Platform.exit();
             System.exit(0);

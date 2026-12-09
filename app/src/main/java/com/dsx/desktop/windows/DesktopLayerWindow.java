@@ -190,8 +190,14 @@ public final class DesktopLayerWindow {
                     if (dock != 0) DesktopLayer.placeSurface(dock, dockLevel == LayerPlacement.Level.ABOVE_WINDOWS);
                     else Log.warn("desktop layer: the dock surface window was not found, so its level was left alone");
                     if (dock != 0 && widgets != 0) {
-                        DesktopLayer.orderBelow(widgets, dock);
-                        Log.info(DesktopLayer.describeOrder(dock, widgets));
+                        if (LayerPlacement.orderWidgetsUnderDock(dockLevel, widgetLevel)) {
+                            DesktopLayer.orderBelow(widgets, dock);
+                            Log.info(DesktopLayer.describeOrder(dock, widgets));
+                        } else {
+                            Log.info("desktop layer: the widget surface is above ordinary windows and the dock is not,"
+                                    + " so the widget surface stays above the dock; a widget dragged over the dock band"
+                                    + " takes the click there");
+                        }
                     }
                     Log.info(LayerPlacement.describe(dockLevel, widgetLevel, iconHost));
                 }
