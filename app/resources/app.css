@@ -31,6 +31,16 @@
 }
 
 /* ---------- navigation ---------- */
+/* The rail lives in a scroll pane on a short window. The pane must be invisible: no frame, no viewport fill, no
+   corner, and a thin bar that sits on the rail's own background. */
+.nav-scroll { -fx-background-color: transparent; -fx-background: transparent; -fx-padding: 0; -fx-background-insets: 0; }
+.nav-scroll > .viewport { -fx-background-color: transparent; }
+.nav-scroll > .corner { -fx-background-color: transparent; }
+.nav-scroll .scroll-bar:vertical { -fx-background-color: transparent; -fx-pref-width: 8; -fx-padding: 0; }
+.nav-scroll .scroll-bar:vertical .thumb { -fx-background-color: -dsx-glass-strong; -fx-background-radius: 4; }
+.nav-scroll .scroll-bar:vertical .track,
+.nav-scroll .scroll-bar:vertical .increment-button,
+.nav-scroll .scroll-bar:vertical .decrement-button { -fx-background-color: transparent; -fx-padding: 0; }
 .nav-rail {
     -fx-background-color: linear-gradient(to bottom, -dsx-surface, -dsx-bg 60%, -dsx-bg);
     -fx-border-color: transparent -dsx-border transparent transparent;

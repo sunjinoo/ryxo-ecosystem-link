@@ -474,9 +474,16 @@ public final class DsxApp extends Application {
 
         // The taskbar setting is applied here, where the rest of what this build does to the desktop is applied, and
         // only when it was switched on. It defaults to off and nothing is touched unless the buyer turned it on.
+        // Reached by name through the facade, inside a catch of everything: a copy of this build with the taskbar
+        // classes missing or damaged reports it and carries on. A feature that is not there must not be able to stop
+        // the window from opening, which is what a direct call did.
         if (ctx.settings.getBool("ui.hideTaskbar", false) && snapshotPath == null) {
-            com.dsx.desktop.taskbar.TaskbarGuard.Result t = com.dsx.desktop.taskbar.TaskbarGuard.enable();
-            Log.info("taskbar: " + t.message);
+            try {
+                String problem = com.dsx.desktop.taskbar.TaskbarFeature.enable();
+                if (!problem.isEmpty()) Log.warn("taskbar not hidden: " + problem);
+            } catch (Throwable t) {
+                Log.warn("taskbar: the feature could not be used at startup (" + t.getClass().getSimpleName() + ")");
+            }
         }
 
         boolean wanted = ctx.settings.getBool("ui.closeToTray", true);
@@ -765,8 +772,13 @@ public final class DsxApp extends Application {
             ctx.widgets.closeAll();
             closeLayer();
             // A plain close gives the taskbar back. The watchdog covers the close that never runs.
-            if (com.dsx.desktop.taskbar.TaskbarGuard.isHidden()) {
-                Log.info("taskbar: " + com.dsx.desktop.taskbar.TaskbarGuard.disable().message);
+            try {
+                if (com.dsx.desktop.taskbar.TaskbarFeature.isHidden()) {
+                    String problem = com.dsx.desktop.taskbar.TaskbarFeature.disable();
+                    Log.info("taskbar: " + (problem.isEmpty() ? "the taskbar is showing" : "not put back: " + problem));
+                }
+            } catch (Throwable t) {
+                Log.warn("taskbar: could not be restored at exit (" + t.getClass().getSimpleName() + ")");
             }
             // A plain close hands the buyer his own picture back: RYXO holds the wallpaper only while it is running, so
             // a close that left it behind would look like a wallpaper he cannot get rid of. A run that was killed never
@@ -922,7 +934,8 @@ public final class DsxApp extends Application {
             javafx.scene.Node n = q.poll();
             String cls = String.join(".", n.getStyleClass());
             javafx.geometry.Bounds b = n.localToScene(n.getLayoutBounds());
-            boolean interest = cls.contains("wallpaper") || cls.contains("desktop") || cls.contains("deep");
+            boolean interest = cls.contains("wallpaper") || cls.contains("desktop") || cls.contains("deep")
+                    || cls.contains("nav");
             boolean outside = b.getMaxY() > win.getMaxY() + 0.5 || b.getMaxX() > win.getMaxX() + 0.5
                     || b.getMinY() < win.getMinY() - 0.5 || b.getMinX() < win.getMinX() - 0.5;
             String rects = System.getProperty("dsx.debug.rects");

@@ -39,6 +39,11 @@ public final class TaskbarGuard {
     public static final int STALE_MS = 15000;
     /** The Run value the sign-in restore is written to. */
     public static final String RUN_VALUE = "RyxoTaskbarRestore";
+    /**
+     * The watchdog, by name. It is never named as a type here: a copy of the build with that one file missing would
+     * otherwise throw NoClassDefFoundError out of enable() instead of returning the reason it cannot hide anything.
+     */
+    public static final String WATCHDOG_CLASS = "com.dsx.desktop.taskbar.TaskbarWatchdog";
 
     private static final int SW_HIDE = 0;
     private static final int SW_SHOW = 5;
@@ -91,6 +96,10 @@ public final class TaskbarGuard {
         if (!PlatformInfo.WINDOWS) return Result.no("The Windows taskbar only exists on Windows.");
         if (isHidden()) return Result.ok("The taskbar is already hidden.");
         if (trayWindows().isEmpty()) return Result.no("Windows did not report a taskbar window, so nothing was hidden.");
+        if (!watchdogPresent()) {
+            lastProblem = "The watchdog program is missing from this copy of the build, so the taskbar was not hidden.";
+            return Result.no(lastProblem);
+        }
 
         long pid = ProcessHandle.current().pid();
         Map<String, Object> state = new LinkedHashMap<>();
@@ -181,6 +190,17 @@ public final class TaskbarGuard {
         }
     }
 
+    /** Whether the watchdog class is in this copy of the build. Asked by name, so asking cannot fail the class. */
+    private static boolean watchdogPresent() {
+        try {
+            Class.forName(WATCHDOG_CLASS, false, TaskbarGuard.class.getClassLoader());
+            return true;
+        } catch (Throwable t) {
+            Log.warn("taskbar: the watchdog class is not present (" + t.getClass().getSimpleName() + ")");
+            return false;
+        }
+    }
+
     /** The packaged runtime's own windowless launcher, so the watchdog is the same JRE the app is running on. */
     private static String javawPath() {
         String sep = java.io.File.separator;
@@ -193,7 +213,7 @@ public final class TaskbarGuard {
         String cp = System.getProperty("java.class.path", "");
         StringBuilder sb = new StringBuilder();
         sb.append('"').append(javaw).append("\" -cp \"").append(cp).append("\" ")
-          .append(TaskbarWatchdog.class.getName());
+          .append(WATCHDOG_CLASS);
         if (restoreOnly) sb.append(" --restore-if-hidden");
         else sb.append(" --watch ").append(ProcessHandle.current().pid());
         return sb.toString();
@@ -205,7 +225,7 @@ public final class TaskbarGuard {
             ProcessBuilder pb = new ProcessBuilder(
                     javawPath(),
                     "-cp", System.getProperty("java.class.path", ""),
-                    TaskbarWatchdog.class.getName(), "--watch", String.valueOf(pid));
+                    WATCHDOG_CLASS, "--watch", String.valueOf(pid));
             pb.redirectErrorStream(true);
             pb.redirectOutput(ProcessBuilder.Redirect.DISCARD);
             Process p = pb.start();

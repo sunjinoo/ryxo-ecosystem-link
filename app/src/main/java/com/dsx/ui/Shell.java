@@ -24,6 +24,13 @@ public final class Shell extends BorderPane {
     private final Map<String, View> views = new LinkedHashMap<>();
     private final StackPane content = new StackPane();
     private final VBox rail = new VBox(2);
+    /**
+     * The rail scrolls. It is a fixed-width column of buttons about 844 px tall, so on any window shorter than that the
+     * tail - Settings and About among it - used to sit below the bottom edge with no way to reach it, and the wheel did
+     * nothing because there was nothing to scroll. Nothing is clipped or dropped: the same buttons are all there, and a
+     * window with room still shows the whole column without a scrollbar.
+     */
+    private final ScrollPane railScroll = new ScrollPane();
     /** The same navigation, laid out along the bottom edge when a skin asks for the taskbar there. */
     /** Wraps to a second row when a narrow window cannot hold every label; a bar that cuts its own labels is worse than a tall one. */
     private final javafx.scene.layout.FlowPane bottomBar = new javafx.scene.layout.FlowPane(6, 6);
@@ -90,7 +97,7 @@ public final class Shell extends BorderPane {
         register(new SettingsView(ctx, this));
         register(new AboutView(ctx));
 
-        setLeft(buildRail());
+        setLeft(wrapRail(buildRail()));
         setTop(buildTopBar());
         centerBox = new VBox();
         centerBox.getChildren().add(content);
@@ -216,8 +223,28 @@ public final class Shell extends BorderPane {
             }
             railPositions.clear();
             bottomBar.getChildren().clear();
-            setLeft(rail);
+            setLeft(railScroll);
         }
+    }
+
+    /**
+     * Puts the rail in a scroll pane that looks like no scroll pane: no frame, no background of its own, no horizontal
+     * bar, and the rail's gradient still reaching the bottom edge. The content is held at least as tall as the viewport
+     * so a tall window still has the build line at the foot of the rail rather than floating under About.
+     */
+    private ScrollPane wrapRail(VBox rail) {
+        railScroll.setContent(rail);
+        railScroll.setFitToWidth(true);
+        railScroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
+        railScroll.setVbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
+        railScroll.setPannable(true);
+        railScroll.getStyleClass().add("nav-scroll");
+        railScroll.setPrefWidth(228);
+        railScroll.setMinWidth(228);
+        railScroll.setMaxWidth(228);
+        rail.minHeightProperty().bind(javafx.beans.binding.Bindings.createDoubleBinding(
+                () -> Math.max(0, railScroll.getViewportBounds().getHeight()), railScroll.viewportBoundsProperty()));
+        return railScroll;
     }
 
     public boolean taskbarAtBottom() { return taskbarBottom; }
@@ -235,8 +262,9 @@ public final class Shell extends BorderPane {
 
     private VBox buildRail() {
         rail.getStyleClass().add("nav-rail");
+        // the scroll pane owns the width now; the rail fills it, and gives up width to the scrollbar when one appears
         rail.setPrefWidth(228);
-        rail.setMinWidth(228);
+        rail.setMinWidth(0);
 
         VBox brand = new VBox(1);
         Label name = new Label("Ryxo");

@@ -236,19 +236,38 @@ public final class SettingsView implements View {
                 + "puts it back when Ryxo closes, stops answering, or you sign in again. If the watchdog cannot start, "
                 + "the taskbar is not hidden at all. The Windows Start menu, the shell and the notification area are "
                 + "not changed."));
+        final boolean taskbarHere = taskbarAvailable();
+        taskbar.setDisable(!taskbarHere);
+        if (!taskbarHere) taskbarNote.setText(T.t("The taskbar feature is not in this copy of the build, so the "
+                + "taskbar is not touched. Every other setting on this page works normally."));
         taskbar.setOnAction(e -> {
             ctx.settings.set("ui.hideTaskbar", taskbar.isSelected());
             ctx.settings.save();
-            com.dsx.desktop.taskbar.TaskbarGuard.Result r = taskbar.isSelected()
-                    ? com.dsx.desktop.taskbar.TaskbarGuard.enable()
-                    : com.dsx.desktop.taskbar.TaskbarGuard.disable();
-            if (r.ok) ctx.notifications.success("Taskbar", r.message);
-            else {
+            // The facade answers with a reason rather than throwing, so a damaged copy cannot take the page down.
+            String problem;
+            try {
+                problem = taskbar.isSelected()
+                        ? com.dsx.desktop.taskbar.TaskbarFeature.enable()
+                        : com.dsx.desktop.taskbar.TaskbarFeature.disable();
+            } catch (Throwable t) {
+                problem = "The taskbar feature is not usable in this copy of the build.";
+            }
+            if (problem.isEmpty()) {
+                ctx.notifications.success("Taskbar", taskbar.isSelected()
+                        ? "The taskbar is hidden. A separate watchdog process puts it back if Ryxo stops or stops answering."
+                        : "The Windows taskbar is showing.");
+            } else {
                 // Nothing was hidden, so the switch must not claim it was.
-                taskbar.setSelected(com.dsx.desktop.taskbar.TaskbarGuard.isHidden());
-                ctx.settings.set("ui.hideTaskbar", taskbar.isSelected());
+                boolean hidden;
+                try {
+                    hidden = com.dsx.desktop.taskbar.TaskbarFeature.isHidden();
+                } catch (Throwable t) {
+                    hidden = false;
+                }
+                taskbar.setSelected(hidden);
+                ctx.settings.set("ui.hideTaskbar", hidden);
                 ctx.settings.save();
-                ctx.notifications.error("Taskbar", r.message);
+                ctx.notifications.error("Taskbar", problem);
             }
         });
 
@@ -265,6 +284,15 @@ public final class SettingsView implements View {
         if (com.dsx.core.PlatformInfo.WINDOWS) body.getChildren().addAll(taskbar, taskbarNote);
         c.setBody(body);
         return c;
+    }
+
+    /** Whether this copy carries the taskbar classes. Never throws, whatever is missing. */
+    private static boolean taskbarAvailable() {
+        try {
+            return com.dsx.desktop.taskbar.TaskbarFeature.available();
+        } catch (Throwable t) {
+            return false;
+        }
     }
 
     private Card performanceCard() {
