@@ -1,0 +1,214 @@
+package com.dsx.integration;
+
+import com.dsx.core.Json;
+
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.io.OutputStreamWriter;
+import java.io.Writer;
+import java.net.InetAddress;
+import java.net.InetSocketAddress;
+import java.net.ServerSocket;
+import java.net.Socket;
+import java.nio.charset.StandardCharsets;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * The desktop's listener: the half that lets a paired AI ask this desktop to run one of its published actions.
+ *
+ * <p>Contract section 15. It binds loopback only, on an ephemeral port, and only while a session exists; the port is
+ * published to the AI in the pair line as listen_port and closed when the session ends. One connection, one pair line,
+ * one control line, one result, no retry. Every inbound call is checked exactly as an outbound one is: the session must
+ * be live, the action id must be one this desktop publishes, the target must be one it published, the edition must be
+ * Infinity, the signed record must verify, and the fingerprint must be a form this desktop accepts.
+ */
+public final class ActionListener implements AutoCloseable {
+
+    /** How long one connection may take from accept to result. */
+    private static final int READ_TIMEOUT_MS = 8000;
+    private static final int MAX_LINE = 8 * 1024;
+
+    private final ServerSocket server;
+    private final Thread thread;
+    private volatile boolean running = true;
+    /** What the pair said, so an inbound call can be checked against it rather than trusted for saying so. */
+    private final String edition;
+    private final String recordJson;
+    private final String sessionToken;
+    private final java.nio.file.Path audit;
+    private final java.util.concurrent.atomic.AtomicInteger connections = new java.util.concurrent.atomic.AtomicInteger();
+
+    private ActionListener(ServerSocket server, String edition, String recordJson, String sessionToken,
+                           java.nio.file.Path audit) {
+        this.server = server;
+        this.edition = edition;
+        this.recordJson = recordJson;
+        this.sessionToken = sessionToken;
+        this.audit = audit;
+        this.thread = new Thread(this::acceptLoop, "ryxo-action-listener");
+        this.thread.setDaemon(true);
+    }
+
+    /** Starts listening on loopback, or returns null when no port could be bound. */
+    public static ActionListener start(String edition, String recordJson, String sessionToken,
+                                       java.nio.file.Path audit) {
+        try {
+            ServerSocket socket = new ServerSocket();
+            socket.bind(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0));
+            socket.setSoTimeout(READ_TIMEOUT_MS);
+            ActionListener l = new ActionListener(socket, edition, recordJson, sessionToken, audit);
+            l.thread.start();
+            return l;
+        } catch (IOException e) {
+            return null;
+        }
+    }
+
+    /** How many connections this listener has accepted, for the register and for a live end-to-end report. */
+    public int connections() {
+        return connections.get();
+    }
+
+    public int port() {
+        return server == null ? -1 : server.getLocalPort();
+    }
+
+    private void acceptLoop() {
+        while (running) {
+            try (Socket client = server.accept()) {
+                connections.incrementAndGet();
+                client.setSoTimeout(READ_TIMEOUT_MS);
+                serve(client);
+            } catch (java.net.SocketTimeoutException e) {
+                // nothing waiting: keep listening until the session ends
+            } catch (IOException e) {
+                if (running) AiAction.audit(audit, "inbound result=listener-error why=" + e.getMessage());
+            }
+        }
+    }
+
+    private void serve(Socket client) throws IOException {
+        BufferedReader in = new BufferedReader(new InputStreamReader(client.getInputStream(), StandardCharsets.UTF_8));
+        Writer out = new OutputStreamWriter(client.getOutputStream(), StandardCharsets.UTF_8);
+        String pairLine = readLine(in);
+        if (pairLine == null) return;
+        String refusal = checkPair(pairLine);
+        if (!refusal.isEmpty()) {
+            send(out, controlResult("", false, refusal));
+            AiAction.audit(audit, "inbound result=refused why=" + refusal);
+            return;
+        }
+        String controlLine = readLine(in);
+        if (controlLine == null) return;
+        send(out, handleControl(controlLine));
+    }
+
+    /** The AI's own pair line: product, edition, its session and the fingerprint of the jar it runs from. */
+    private String checkPair(String line) {
+        Map<String, Object> m;
+        try {
+            m = Json.parseObjectStrict(line);
+        } catch (RuntimeException e) {
+            return "the pair line was not a JSON object";
+        }
+        if (!"pair".equals(Json.str(m, "kind", ""))) return "the first line was not a pair";
+        if (!"RYXO AI".equals(Json.str(m, "product", ""))) return "that did not say it was RYXO AI";
+        // The compatibility matrix decides this, not an Infinity-only rule: RYXO AI Max carries the bridge too.
+        String aiEdition = Json.str(m, "edition", "");
+        EditionMatrix.Pair pair = EditionMatrix.decide(edition, aiEdition);
+        if (!pair.integrate) {
+            String why = AiLink.reasonSentence(pair.reason);
+            return why.isBlank() ? "that pairing is not in the compatibility matrix" : why;
+        }
+        if (!pair.machineControl) {
+            return "this desktop does not give machine control to RYXO AI " + aiEdition;
+        }
+        String token = Json.str(m, "session", "");
+        if (sessionToken == null || sessionToken.isBlank() || !sessionToken.equals(token)) {
+            return "that session is not the one this desktop paired with";
+        }
+        String fingerprint = Json.str(m, "fingerprint", "");
+        if (fingerprint.isBlank()) return "the pair line carried no fingerprint";
+        if (!fingerprint.matches("[0-9a-f]{64}")) return "the fingerprint was not a SHA-256 hex value";
+        return "";
+    }
+
+    private String handleControl(String line) {
+        Map<String, Object> m;
+        try {
+            m = Json.parseObjectStrict(line);
+        } catch (RuntimeException e) {
+            AiAction.audit(audit, "inbound result=refused why=malformed");
+            return controlResult("", false, "the control line was not a JSON object");
+        }
+        String id = Json.str(m, "id", "");
+        if (!"control".equals(Json.str(m, "kind", ""))) {
+            return controlResult(id, false, "the second line was not a control");
+        }
+        // The same gate as an outbound action: edition, published id, published target, verified record, fingerprint.
+        String why = AiAction.validate(edition, version(), record(), Json.str(m, "action", ""),
+                Json.str(m, "target", ""), true);
+        if (!why.isEmpty()) {
+            AiAction.audit(audit, "inbound id=" + id + " action=" + Json.str(m, "action", "")
+                    + " target=" + Json.str(m, "target", "") + " result=refused why=" + why);
+            return controlResult(id, false, why);
+        }
+        AiAction.Result r = AiAction.run(Json.str(m, "action", ""), Json.str(m, "target", ""));
+        AiAction.audit(audit, "inbound id=" + id + " action=" + Json.str(m, "action", "")
+                + " target=" + Json.str(m, "target", "") + " result=" + (r.ok ? "ran" : "failed")
+                + " build=" + AiAction.buildTag() + " detail=" + r.message.replace('\n', ' '));
+        return controlResult(id, r.ok, r.message);
+    }
+
+    private static String controlResult(String id, boolean ok, String detail) {
+        return "{\"kind\":\"control_result\",\"id\":" + AiLink.quote(id) + ",\"ok\":" + ok
+                + ",\"detail\":" + AiLink.quote(detail == null ? "" : detail) + "}";
+    }
+
+    private static void send(Writer out, String line) throws IOException {
+        out.write(line);
+        out.write("\n");
+        out.flush();
+    }
+
+    private static String readLine(BufferedReader in) throws IOException {
+        StringBuilder sb = new StringBuilder();
+        int c;
+        while ((c = in.read()) != -1) {
+            if (c == '\n') return sb.toString();
+            sb.append((char) c);
+            if (sb.length() > MAX_LINE) throw new IOException("line longer than " + MAX_LINE + " bytes");
+        }
+        return sb.length() == 0 ? null : sb.toString();
+    }
+
+    private String version() {
+        try {
+            Map<String, Object> m = Json.parseObject(recordJson == null ? "" : recordJson);
+            return Json.str(m, "version", "1.0.0");
+        } catch (RuntimeException e) {
+            return "1.0.0";
+        }
+    }
+
+    private BuildRecord record() {
+        return null;
+    }
+
+    /** The published ids, for a caller that wants to say what it accepts. */
+    public static List<String> accepted() {
+        return AiAction.declared();
+    }
+
+    @Override
+    public void close() {
+        running = false;
+        try {
+            if (server != null) server.close();
+        } catch (IOException ignored) {
+            // closing a listener that is already gone is not an error
+        }
+    }
+}

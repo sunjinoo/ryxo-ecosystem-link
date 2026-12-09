@@ -1,0 +1,155 @@
+package com.dsx.metrics;
+
+import com.dsx.core.Log;
+import com.dsx.core.PlatformInfo;
+import oshi.SystemInfo;
+import oshi.hardware.*;
+import oshi.software.os.OSFileStore;
+import oshi.software.os.OSProcess;
+import oshi.software.os.OperatingSystem;
+
+import java.util.*;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.TimeUnit;
+import java.util.function.Consumer;
+
+/**
+ * Samples real hardware counters through OSHI. Nothing here is synthesised: if the platform does not
+ * expose a value the snapshot carries null and the UI says so.
+ */
+public final class MetricsService {
+    private final SystemInfo si = new SystemInfo();
+    private final HardwareAbstractionLayer hal = si.getHardware();
+    private final OperatingSystem os = si.getOperatingSystem();
+    private final List<Consumer<Snapshot>> listeners = new CopyOnWriteArrayList<>();
+    private ScheduledExecutorService exec;
+    private volatile Snapshot latest;
+    private long[] prevTicks = new long[0];
+    private long[][] prevPerCoreTicks = new long[0][];
+    private long prevRx, prevTx, prevNetTime;
+
+    public void addListener(Consumer<Snapshot> c) {
+        listeners.add(c);
+        Snapshot s = latest;
+        if (s != null) c.accept(s);
+    }
+
+    public Snapshot latest() { return latest; }
+
+    public void start(int intervalMs) {
+        stop();
+        exec = Executors.newSingleThreadScheduledExecutor(r -> {
+            Thread t = new Thread(r, "dsx-metrics");
+            t.setDaemon(true);
+            return t;
+        });
+        prevTicks = hal.getProcessor().getSystemCpuLoadTicks();
+        prevNetTime = System.currentTimeMillis();
+        exec.scheduleWithFixedDelay(this::sampleSafely, 300, Math.max(500, intervalMs), TimeUnit.MILLISECONDS);
+        Log.info("metrics sampler started, interval=" + intervalMs + "ms, platform=" + PlatformInfo.describe());
+    }
+
+    public void stop() {
+        if (exec != null) { exec.shutdownNow(); exec = null; }
+    }
+
+    private void sampleSafely() {
+        try {
+            Snapshot s = sample();
+            latest = s;
+            for (Consumer<Snapshot> c : listeners) {
+                try { c.accept(s); } catch (Exception e) { Log.error("metrics listener failed", e); }
+            }
+        } catch (Exception e) {
+            Log.error("metrics sample failed", e);
+        }
+    }
+
+    private Snapshot sample() {
+        CentralProcessor cpu = hal.getProcessor();
+        long[] ticks = cpu.getSystemCpuLoadTicks();
+        long[] oldTicks = prevTicks;
+        double load = 0;
+        double[] perCore = new double[cpu.getLogicalProcessorCount()];
+        long[][] coreTicks = cpu.getProcessorCpuLoadTicks();
+        if (oldTicks.length == ticks.length && oldTicks.length > 0) {
+            load = cpu.getSystemCpuLoadBetweenTicks(oldTicks) * 100.0;
+            if (prevPerCoreTicks.length == coreTicks.length && prevPerCoreTicks.length > 0) {
+                double[] pc = cpu.getProcessorCpuLoadBetweenTicks(prevPerCoreTicks);
+                if (pc != null) perCore = pc;
+            }
+        }
+        prevTicks = ticks;
+        prevPerCoreTicks = coreTicks;
+
+        GlobalMemory mem = hal.getMemory();
+        long ramTotal = mem.getTotal();
+        long ramAvail = mem.getAvailable();
+
+        long diskTotal = 0, diskUsable = 0;
+        String diskLabel = "";
+        List<OSFileStore> stores = os.getFileSystem().getFileStores();
+        OSFileStore best = null;
+        for (OSFileStore fs : stores) {
+            if (fs.getTotalSpace() > diskTotal) { best = fs; diskTotal = fs.getTotalSpace(); }
+        }
+        if (best != null) {
+            diskUsable = best.getUsableSpace();
+            diskLabel = best.getMount() + " (" + best.getName() + ")";
+        }
+
+        long rx = 0, tx = 0;
+        for (NetworkIF nif : hal.getNetworkIFs()) {
+            nif.updateAttributes();
+            rx += nif.getBytesRecv();
+            tx += nif.getBytesSent();
+        }
+        long now = System.currentTimeMillis();
+        double dt = Math.max(1, now - prevNetTime) / 1000.0;
+        double rxRate = prevNetTime == 0 ? 0 : (rx - prevRx) / dt;
+        double txRate = prevNetTime == 0 ? 0 : (tx - prevTx) / dt;
+        if (rxRate < 0) rxRate = 0;
+        if (txRate < 0) txRate = 0;
+        prevRx = rx; prevTx = tx; prevNetTime = now;
+
+        Double temp = null;
+        try {
+            double t = hal.getSensors().getCpuTemperature();
+            if (t > 1.0 && t < 150.0) temp = t;
+        } catch (Exception ignored) { }
+
+        String gpuName = null;
+        long gpuVram = 0;
+        List<GraphicsCard> cards = hal.getGraphicsCards();
+        if (!cards.isEmpty()) {
+            gpuName = cards.get(0).getName();
+            gpuVram = cards.get(0).getVRam();
+            if (gpuName != null && gpuName.equalsIgnoreCase("unknown")) gpuName = null;
+        }
+
+        List<Snapshot.Proc> procs = new ArrayList<>();
+        try {
+            List<OSProcess> all = os.getProcesses();
+            all.sort((a, b) -> Double.compare(b.getProcessCpuLoadCumulative(), a.getProcessCpuLoadCumulative()));
+            for (int i = 0; i < Math.min(8, all.size()); i++) {
+                OSProcess p = all.get(i);
+                procs.add(new Snapshot.Proc(p.getName(), p.getProcessID(), p.getProcessCpuLoadCumulative() * 100.0, p.getResidentSetSize()));
+            }
+        } catch (Exception e) {
+            Log.debug("process list unavailable: " + Log.describe(e));
+        }
+
+        int displays = 1;
+        try {
+            java.util.List<oshi.hardware.Display> d = hal.getDisplays();
+            if (d != null && !d.isEmpty()) displays = d.size();
+        } catch (Exception ignored) { }
+
+        return new Snapshot(now, load, perCore, cpu.getProcessorIdentifier().getName(), cpu.getLogicalProcessorCount(),
+                ramTotal, ramAvail, diskTotal, diskUsable, diskLabel, rxRate, txRate, rx, tx, temp, gpuName, gpuVram,
+                com.dsx.system.GpuLoad.read(),
+                os.getSystemUptime(), os.getProcessCount(), procs, displays, os.toString() + " " + os.getVersionInfo().getVersion());
+    }
+}

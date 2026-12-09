@@ -1,0 +1,943 @@
+[
+ {
+  "n": 1,
+  "name": "Application identity and branding",
+  "src": "App spec s1",
+  "orig": "A complete professional desktop ecosystem, not a theme changer; RYXO identity, logo and approved designs preserved; futuristic, polished, consistent interface.",
+  "mod": "Ratified brand name RYXO with the corrected mark; window icon loader added 7 Dec (29c7493, 99b7fe3).",
+  "modules": "ui/Shell.java, ui/views/*, resources/app.css, branding/",
+  "deps": "JavaFX 17",
+  "tests": "visual inspection of every page capture",
+  "status": "IMPLEMENTED, NOT FULLY VERIFIED",
+  "evidence": "Branding, logo, icon loader and page shell present; every page capture inspected visually during the theme and dashboard work. No page-by-page visual pass in this audit.",
+  "missing": "",
+  "fix": "",
+  "mods_found": [
+   "ui/Shell.java",
+   "ui/views/*",
+   "resources/app.css",
+   "branding/"
+  ],
+  "mods_missing": []
+ },
+ {
+  "n": 2,
+  "name": "Desktop Customization",
+  "src": "s2",
+  "orig": "Wallpapers, positioning and scaling, layouts, widgets, icons, icon appearance, dock, taskbar where supported, panels, quick-access panels, window appearance, transparency, animations, multi-monitor, saved configurations, profile switching. Changes affect real components.",
+  "mod": "Windows deep customisation moved behind the platform adapters; unsupported platform card under review for removal.",
+  "modules": "desktop/DesktopView, desktop/DesktopExperience.java, desktop/WallpaperService.java, desktop/DesktopSurface.java",
+  "deps": "platform adapters",
+  "tests": "wallpaper applied and read back; widget positions persisted",
+  "status": "PARTIALLY IMPLEMENTED",
+  "evidence": "Wallpaper apply/read-back, widgets, dock and layouts exist. Multi-monitor, taskbar and per-monitor layouts do not.",
+  "missing": "",
+  "fix": "",
+  "mods_found": [
+   "desktop/DesktopExperience.java",
+   "desktop/WallpaperService.java",
+   "desktop/DesktopSurface.java"
+  ],
+  "mods_missing": [
+   "desktop/DesktopView"
+  ]
+ },
+ {
+  "n": 3,
+  "name": "300 Desktop Themes",
+  "src": "s3",
+  "orig": "Exactly 300 themes, each a complete desktop experience with original wallpaper, clock, date, widgets, dock, icons, palette, typography, motion, media, visualizer, dependencies, platform compatibility, previews, measured size. No colour-only themes.",
+  "mod": "Owner's arithmetic: 250 built + 27 new sets + 3 Arabic-interface + 20 named = 300; drop the 10 most similar. Renders at 1420x900, one per theme, named theme-NNN.png.",
+  "modules": "desktop/DesktopThemes.java, DesktopThemeSpec.java, resources/backgrounds/, tools/gen-theme-background.py",
+  "deps": "generated wallpapers",
+  "tests": "differentiation-audit.py (theme_pairs, wallpaper_pairs)",
+  "status": "PARTIALLY IMPLEMENTED",
+  "evidence": "275 of 300 themes built; each was rendered and inspected as it was made, and 111 have been re-rendered at 1420x900 into the site gallery so far. Differentiation audit: no theme pairs and no wallpaper pairs above the similarity threshold (clock=40, dock=34, layout=12, visualiser=30, motion=4, scene=98, category=11 distinct). 25 themes remain.",
+  "missing": "",
+  "fix": "",
+  "mods_found": [
+   "desktop/DesktopThemes.java",
+   "DesktopThemeSpec.java",
+   "resources/backgrounds/",
+   "tools/gen-theme-background.py"
+  ],
+  "mods_missing": []
+ },
+ {
+  "n": 4,
+  "name": "20 Application Skins",
+  "src": "s4",
+  "orig": "Exactly 20 skins that change composition, navigation, dashboard, cards, controls, typography, icons, dialogs, popups, backgrounds, borders, shadows, motion, spacing. Colour alone does not count. Seven real preview screenshots each, 140 total, plus bilingual HTML catalogue.",
+  "mod": "Six existing skins integrated into catalogue entries; five-axis skin tuples; renders captured 1420x900.",
+  "modules": "appskin/AppSkins.java, AppSkinEngine.java, resources/app.css",
+  "deps": "JavaFX CSS",
+  "tests": "skin form test; 20 distinct tuples",
+  "status": "PARTIALLY IMPLEMENTED",
+  "evidence": "20 skins exist as five-axis tuples and were rendered; SkinFormTest 33/33. The 140 required preview screenshots and the bilingual HTML catalogue were not produced.",
+  "missing": "",
+  "fix": "",
+  "mods_found": [
+   "appskin/AppSkins.java",
+   "AppSkinEngine.java",
+   "resources/app.css"
+  ],
+  "mods_missing": []
+ },
+ {
+  "n": 5,
+  "name": "Start X",
+  "src": "s5",
+  "orig": "Customisable Start Menu: application search, pinned apps, groups, recently used, quick shortcuts, custom layouts, appearance, keyboard navigation.",
+  "mod": "No later change recorded.",
+  "modules": "none found",
+  "deps": "Windows shell",
+  "tests": "none",
+  "status": "NOT IMPLEMENTED",
+  "evidence": "No Start X code of any kind in the tree.",
+  "missing": "",
+  "fix": "",
+  "mods_found": [],
+  "mods_missing": []
+ },
+ {
+  "n": 6,
+  "name": "Taskbar X",
+  "src": "s5",
+  "orig": "Taskbar customisation: alignment, appearance, dimensions, icon arrangement, spacing, transparency, active indicators, dock-like presentation, interaction.",
+  "mod": "Windows taskbar form written against the real API and labelled per the owner's Windows rule.",
+  "modules": "desktop/dock styles (34), platform adapters",
+  "deps": "Windows API",
+  "tests": "none here",
+  "status": "PARTIALLY IMPLEMENTED",
+  "evidence": "34 dock styles render in the desktop surface. No Windows taskbar customisation (alignment, dimensions, indicators) exists.",
+  "missing": "",
+  "fix": "",
+  "mods_found": [],
+  "mods_missing": [
+   "desktop/dock styles (34)",
+   "platform adapters"
+  ]
+ },
+ {
+  "n": 7,
+  "name": "Explorer X",
+  "src": "s5",
+  "orig": "Improved file management interface: navigation, search, favourites, categories, shortcuts, custom navigation, file information, supported operations. No silent replacement of native components or file associations.",
+  "mod": "No later change recorded.",
+  "modules": "none found",
+  "deps": "none",
+  "tests": "none",
+  "status": "NOT IMPLEMENTED",
+  "evidence": "No Explorer X code in the tree.",
+  "missing": "",
+  "fix": "",
+  "mods_found": [],
+  "mods_missing": []
+ },
+ {
+  "n": 8,
+  "name": "WindowFX-style effects",
+  "src": "s5",
+  "orig": "Supported window transparency, borders, corners, appearance, transitions, animation. Only advertise effects that work on the target platform.",
+  "mod": "No later change recorded.",
+  "modules": "desktop/WindowEffects.java",
+  "deps": "Windows DWM",
+  "tests": "none here",
+  "status": "PARTIALLY IMPLEMENTED",
+  "evidence": "WindowEffects changes RYXO's own window (opacity, corner radius, shadow). No effects applied to other applications' windows.",
+  "missing": "",
+  "fix": "",
+  "mods_found": [
+   "desktop/WindowEffects.java"
+  ],
+  "mods_missing": []
+ },
+ {
+  "n": 9,
+  "name": "Widget system",
+  "src": "s6",
+  "orig": "15 widget categories, move/resize/hide/show, transparency, appearance, per-widget settings, data refresh, saved arrangements, multiple layouts, real data only.",
+  "mod": "Empty-state copy rewritten to name what the person wants; metric forms six.",
+  "modules": "desktop/DesktopSurface.java, desktop widgets, metrics sampler",
+  "deps": "OSHI",
+  "tests": "renders inspected",
+  "status": "PARTIALLY IMPLEMENTED",
+  "evidence": "Clock, calendar, weather, CPU, RAM, storage, network, moon, media, visualizer, temperature and GPU tiles exist. No FPS, tasks/reminders, quick controls or system-status widget, and no per-widget settings or multiple saved layouts.",
+  "missing": "",
+  "fix": "",
+  "mods_found": [
+   "desktop/DesktopSurface.java"
+  ],
+  "mods_missing": [
+   "desktop widgets",
+   "metrics sampler"
+  ]
+ },
+ {
+  "n": 10,
+  "name": "Widget Studio",
+  "src": "s6",
+  "orig": "A studio for configuring and composing widgets.",
+  "mod": "No later change recorded.",
+  "modules": "none found",
+  "deps": "widget system",
+  "tests": "none",
+  "status": "NOT IMPLEMENTED",
+  "evidence": "No Widget Studio code in the tree.",
+  "missing": "",
+  "fix": "",
+  "mods_found": [],
+  "mods_missing": []
+ },
+ {
+  "n": 11,
+  "name": "Dock and desktop interaction",
+  "src": "s7",
+  "orig": "Customisable dock, shortcuts, running indicators, custom icons, multiple layouts, quick menu, panels, edge panels, activity center, quick-access controls, overlays.",
+  "mod": "34 dock styles in the theme spec, one dock rendered.",
+  "modules": "desktop/DesktopSurface.java dock rendering",
+  "deps": "platform",
+  "tests": "renders",
+  "status": "PARTIALLY IMPLEMENTED",
+  "evidence": "Dock renders with 34 styles and application tiles. No quick menu, edge panels, activity centre or quick-access controls.",
+  "missing": "",
+  "fix": "",
+  "mods_found": [],
+  "mods_missing": [
+   "desktop/DesktopSurface.java dock rendering"
+  ]
+ },
+ {
+  "n": 12,
+  "name": "Multi-monitor universe",
+  "src": "s8",
+  "orig": "Monitor detection, independent wallpapers, layouts, widget arrangements, per-monitor themes, saved configurations, restoration, reconnection handling.",
+  "mod": "No later change recorded.",
+  "modules": "none found",
+  "deps": "OSHI displays",
+  "tests": "none",
+  "status": "NOT IMPLEMENTED",
+  "evidence": "No Screen.getScreens or equivalent anywhere; no monitor detection, per-monitor layout or reconnection handling.",
+  "missing": "",
+  "fix": "",
+  "mods_found": [],
+  "mods_missing": []
+ },
+ {
+  "n": 13,
+  "name": "Studio and customization tools",
+  "src": "s9",
+  "orig": "Desktop and widget composition, theme and icon customisation, positioning, layout editing, live previews, saving, duplication, import, export, history, undo, restore.",
+  "mod": "Visual Studio page built with grid, layers, undo, JSON layouts.",
+  "modules": "ui/views/StudioView.java",
+  "deps": "JSON",
+  "tests": "page captured",
+  "status": "IMPLEMENTED, NOT FULLY VERIFIED",
+  "evidence": "Visual Studio page with canvas, 8 px grid, layers, undo/redo, JSON save and checked import. No automated test; page captured.",
+  "missing": "",
+  "fix": "",
+  "mods_found": [
+   "ui/views/StudioView.java"
+  ],
+  "mods_missing": []
+ },
+ {
+  "n": 14,
+  "name": "Icon Studio",
+  "src": "s9",
+  "orig": "Previously agreed Icon Studio and related tools; editors must be functional, not decorative.",
+  "mod": "Engine present in two files, unaudited per earlier inventory.",
+  "modules": "ui/views/IconStudioView.java, icons/*",
+  "deps": "platform icon targets",
+  "tests": "none",
+  "status": "IMPLEMENTED, NOT FULLY VERIFIED",
+  "evidence": "Icon Studio designs and applies icons through IconTargets.setIcon; IconApplyTest ran to completion on this machine. No pass/fail counters in that test, so the engine is written-not-counted.",
+  "missing": "",
+  "fix": "",
+  "mods_found": [
+   "ui/views/IconStudioView.java",
+   "icons/*"
+  ],
+  "mods_missing": []
+ },
+ {
+  "n": 15,
+  "name": "Gaming Center",
+  "src": "s10",
+  "orig": "Game library, detection where supported, manual addition, per-game profiles, launch shortcuts, per-game settings, performance monitoring, FPS where supported, CPU/GPU/RAM/network. Closes only approved apps, restores state, never kills services.",
+  "mod": "Windows fullscreen detection via JNA written and labelled; deny list in place.",
+  "modules": "gaming/GamingMode.java, ui/views/GamingView.java",
+  "deps": "JNA",
+  "tests": "GamingTest",
+  "status": "IMPLEMENTED, NOT FULLY VERIFIED",
+  "evidence": "GamingTest 44/44 here. Windows fullscreen detection and process close are written against the Windows API and were not run on Windows.",
+  "missing": "",
+  "fix": "",
+  "mods_found": [
+   "gaming/GamingMode.java",
+   "ui/views/GamingView.java"
+  ],
+  "mods_missing": []
+ },
+ {
+  "n": 16,
+  "name": "Automation system",
+  "src": "s11",
+  "orig": "Triggers on time, date, events, application activity, gaming state, profile, system state, manual. Create/edit/enable/disable/organise rules; clear action descriptions, execution history, failure messages; confirmation for destructive actions.",
+  "mod": "System-state trigger entry removed from the list at the owner's instruction.",
+  "modules": "automation/AutomationEngine.java, ui/views/AutomationView.java",
+  "deps": "OSHI, platform",
+  "tests": "AutomationTest if present",
+  "status": "PARTIALLY IMPLEMENTED",
+  "evidence": "Rules engine, seven profiles, plain-language explanations and 15 s tick exist. No automated test. The system-state trigger was removed from the list at the owner's instruction, so that trigger type is absent rather than unsupported.",
+  "missing": "",
+  "fix": "",
+  "mods_found": [
+   "automation/AutomationEngine.java",
+   "ui/views/AutomationView.java"
+  ],
+  "mods_missing": []
+ },
+ {
+  "n": 17,
+  "name": "Profiles",
+  "src": "s12",
+  "orig": "Profiles store and restore skin, theme, widget arrangement, layout, dock, settings, automation and gaming preferences. No silent merge or overwrite.",
+  "mod": "Editions renamed per the owner's later ruling: Lite, Max, Infinity (spec says Full).",
+  "modules": "ui/views/ProfilesView.java, settings store",
+  "deps": "settings",
+  "tests": "none",
+  "status": "VERIFIED COMPLETE",
+  "evidence": "ProfileApplyTest 20/20 under a virtual display: applies, refuses a composition over a missing theme, reports what did and did not change.",
+  "missing": "",
+  "fix": "",
+  "mods_found": [
+   "ui/views/ProfilesView.java"
+  ],
+  "mods_missing": [
+   "settings store"
+  ]
+ },
+ {
+  "n": 18,
+  "name": "Lisa activation",
+  "src": "s13",
+  "orig": "Customisable keyboard shortcut, manual activation inside RYXO, optional wake word.",
+  "mod": "No later change recorded.",
+  "modules": "ai/Assistant.java, ui/views/AssistantView.java",
+  "deps": "JavaFX key handling",
+  "tests": "SelfTest prompts",
+  "status": "PARTIALLY IMPLEMENTED",
+  "evidence": "In-app activation and optional wake word exist (WakeWord checks pass). No customisable keyboard shortcut: no accelerator is registered anywhere.",
+  "missing": "",
+  "fix": "",
+  "mods_found": [
+   "ai/Assistant.java",
+   "ui/views/AssistantView.java"
+  ],
+  "mods_missing": []
+ },
+ {
+  "n": 19,
+  "name": "Lisa voices",
+  "src": "s13",
+  "orig": "Six genuinely distinct voice profiles, not speed or pitch over one system voice; Arabic voice only if real tested samples exist.",
+  "mod": "NAMAA-Egyptian-TTS specified; model is a 3.2 GB optional component; hearing documented in docs/HEAR-LISA.md.",
+  "modules": "voice/*, components/*",
+  "deps": "Python runtime, model files",
+  "tests": "no sample produced here (1.9 GB box)",
+  "status": "PARTIALLY IMPLEMENTED",
+  "evidence": "Three personas exist (Admin neutral, Lisa female, Alex male) with a voice profile field. The six agreed voices (Soft, Natural, Energetic, Deep, Clear, Friendly) are not implemented, and the NAMAA model was not run here.",
+  "missing": "",
+  "fix": "",
+  "mods_found": [
+   "voice/*",
+   "components/*"
+  ],
+  "mods_missing": []
+ },
+ {
+  "n": 20,
+  "name": "Lisa speech and listening",
+  "src": "s13",
+  "orig": "Speech output, speech recognition, clear listening/processing/speaking/error states, microphone selection, visible listening indicator, stop control, per-answer playback.",
+  "mod": "No later change recorded.",
+  "modules": "ui/views/AssistantView.java, VoiceEnginePanel.java",
+  "deps": "audio devices",
+  "tests": "none",
+  "status": "PARTIALLY IMPLEMENTED",
+  "evidence": "TtsTest 35/35. Recognition now refuses with a reason instead of returning silence (fixed this audit); the model file on this machine is corrupt so no transcription was produced.",
+  "missing": "",
+  "fix": "",
+  "mods_found": [
+   "ui/views/AssistantView.java",
+   "VoiceEnginePanel.java"
+  ],
+  "mods_missing": []
+ },
+ {
+  "n": 21,
+  "name": "Lisa command execution",
+  "src": "s13",
+  "orig": "Execute supported RYXO commands, not just chat: open pages, open apps, apply theme, change skin, open gaming/monitoring, activate profile, control widgets, settings, approved automation. Sensitive actions need explicit physical confirmation.",
+  "mod": "Tool registry with gate and confirmation dialog; 6/6 gate checks captured.",
+  "modules": "ai/tools/*, ui/views/AssistantView.java",
+  "deps": "tool registry",
+  "tests": "CommandTest, ToolGateTest",
+  "status": "VERIFIED COMPLETE",
+  "evidence": "CommandTest 26/26 and ToolGateTest 6/6: commands execute through a gated registry and sensitive ones require confirmation.",
+  "missing": "",
+  "fix": "",
+  "mods_found": [
+   "ai/tools/*",
+   "ui/views/AssistantView.java"
+  ],
+  "mods_missing": []
+ },
+ {
+  "n": 22,
+  "name": "Lisa cloud option",
+  "src": "s13",
+  "orig": "Optional cloud: endpoint, model selection, local key storage, connection test, key removal, clear status. No default key, no mandatory account, no automatic fallback.",
+  "mod": "Preset assistant works with no key; key stored owner-only.",
+  "modules": "ai/*, KeyProvider, LocalKeyProvider",
+  "deps": "HTTP",
+  "tests": "no live request made (no key)",
+  "status": "IMPLEMENTED, NOT FULLY VERIFIED",
+  "evidence": "Endpoint, model, key storage with owner-only permissions, connection test and key removal exist. No live request was made: no key is available here.",
+  "missing": "",
+  "fix": "",
+  "mods_found": [
+   "ai/*",
+   "KeyProvider",
+   "LocalKeyProvider"
+  ],
+  "mods_missing": []
+ },
+ {
+  "n": 23,
+  "name": "Seven languages",
+  "src": "s14",
+  "orig": "Arabic, English, Spanish, French, German, Portuguese, Simplified Chinese; Arabic full RTL; translate the real interface; do not show an incomplete language as fully available.",
+  "mod": "Arabic taken to 100% of used strings (772/772); four languages carry a few dozen strings each.",
+  "modules": "i18n/I18n.java, resources/i18n/*.tsv",
+  "deps": "none",
+  "tests": "i18n-audit.py",
+  "status": "PARTIALLY IMPLEMENTED",
+  "evidence": "Arabic 100% of used strings (776 of 776 in ar.tsv) with RTL; English source complete; Spanish about half; French, German, Brazilian Portuguese and Simplified Chinese carry about 45 strings each and fall back to English.",
+  "missing": "",
+  "fix": "",
+  "mods_found": [
+   "i18n/I18n.java"
+  ],
+  "mods_missing": [
+   "resources/i18n/*.tsv"
+  ]
+ },
+ {
+  "n": 24,
+  "name": "Localisation completeness",
+  "src": "s35",
+  "orig": "Complete all seven languages; verify RTL, LTR, direction, dialogs, menus, buttons, long text, notifications, errors, installer localisation, clipping, fonts.",
+  "mod": "Owner: finish all 346 missing strings in one push and report 100% or name what cannot be translated. Arabic done; others not.",
+  "modules": "i18n/*, resources/i18n/*",
+  "deps": "none",
+  "tests": "i18n-audit.py, RTL captures",
+  "status": "PARTIALLY IMPLEMENTED",
+  "evidence": "Arabic verified at 100% including RTL captures. Six of the seven languages are not complete, which the spec forbids presenting as available.",
+  "missing": "",
+  "fix": "",
+  "mods_found": [
+   "i18n/*",
+   "resources/i18n/*"
+  ],
+  "mods_missing": []
+ },
+ {
+  "n": 25,
+  "name": "System monitoring",
+  "src": "s15",
+  "orig": "Actual CPU, GPU, memory, storage, network, temperature where supported. Real platform data; clearly indicate unavailable; never fabricate.",
+  "mod": "Owner: read sensors for real (hwmon, WMI, performance counters); no card where the machine exposes nothing.",
+  "modules": "system/Sensors.java, metrics/*, ui/views/SystemView.java, DashboardView.java",
+  "deps": "OSHI",
+  "tests": "SelfTest",
+  "status": "PARTIALLY IMPLEMENTED",
+  "evidence": "Real readings through OSHI and hwmon with SensorsTest 14/14. No GPU load figure, and unavailable readings still appear as 'Not available' cards, which the owner has now ruled must be read for real or not shown.",
+  "missing": "",
+  "fix": "",
+  "mods_found": [
+   "system/Sensors.java",
+   "metrics/*",
+   "ui/views/SystemView.java",
+   "DashboardView.java"
+  ],
+  "mods_missing": []
+ },
+ {
+  "n": 26,
+  "name": "Plugin ecosystem",
+  "src": "s16",
+  "orig": "Permission-controlled host with catalogue, details, install, enable/disable, uninstall, versions, compatibility, permissions, dependencies, settings, error handling. No unrestricted access.",
+  "mod": "Manifest scan, approval gate, isolated class loader, safe-mode lockout, sample plugin built and loaded.",
+  "modules": "plugins/*, ui/views/PluginsView.java",
+  "deps": "URLClassLoader",
+  "tests": "plugin tests",
+  "status": "IMPLEMENTED, NOT FULLY VERIFIED",
+  "evidence": "Manifest scan, permission list, approval gate, isolated class loader, enable/disable/remove and safe-mode lockout exist; sample plugin built and loaded earlier. No automated plugin test in the suite.",
+  "missing": "",
+  "fix": "",
+  "mods_found": [
+   "plugins/*",
+   "ui/views/PluginsView.java"
+  ],
+  "mods_missing": []
+ },
+ {
+  "n": 27,
+  "name": "Mod Forge",
+  "src": "s17",
+  "orig": "Create and manage modifications: project creation, templates, component selection, configuration editing, preview, validation, build, export, import, developer docs, SDK. Do not claim unsupported system modifications.",
+  "mod": "Authoring half built; applying/importing a mod, developer docs and SDK remain per the earlier inventory.",
+  "modules": "ui/views/ModForgeView.java",
+  "deps": "SDK",
+  "tests": "15 checks reported earlier",
+  "status": "PARTIALLY IMPLEMENTED",
+  "evidence": "Authoring half built with ModForgeTest 15/15. Applying and importing a mod, developer documentation and SDK remain.",
+  "missing": "",
+  "fix": "",
+  "mods_found": [
+   "ui/views/ModForgeView.java"
+  ],
+  "mods_missing": []
+ },
+ {
+  "n": 28,
+  "name": "AI Desktop Architect",
+  "src": "s18",
+  "orig": "Understand a requested visual concept, propose a supported layout, select compatible widgets, suggest installed themes, prepare a preview, user approves, save. Real components only.",
+  "mod": "No page found; queued as 'Architect to a real page'.",
+  "modules": "none found",
+  "deps": "themes, widgets",
+  "tests": "none",
+  "status": "NOT IMPLEMENTED",
+  "evidence": "No AI Desktop Architect page or code. The only 'Architect' matches are theme description text.",
+  "missing": "",
+  "fix": "",
+  "mods_found": [],
+  "mods_missing": []
+ },
+ {
+  "n": 29,
+  "name": "Recovery and Backup",
+  "src": "s19",
+  "orig": "Backup settings, profiles, theme configs, widget layouts, customisation state; restore; history; clear restore information; failure reporting; recovery point before broad system changes; never claim a restore that was never backed up.",
+  "mod": "BackupService restore points with checks; recovery/Backup whole-data archive with per-entry SHA-256; page built.",
+  "modules": "core/BackupService.java, recovery/Backup.java, ui/views/RecoveryView.java",
+  "deps": "filesystem",
+  "tests": "BackupTest, JournalSelfTest",
+  "status": "VERIFIED COMPLETE",
+  "evidence": "BackupTest 10/10 and JournalSelfTest: restore points check before restoring, refuse a damaged point, and report what was skipped.",
+  "missing": "",
+  "fix": "",
+  "mods_found": [
+   "core/BackupService.java",
+   "recovery/Backup.java",
+   "ui/views/RecoveryView.java"
+  ],
+  "mods_missing": []
+ },
+ {
+  "n": 30,
+  "name": "Theme and package ecosystem",
+  "src": "s20",
+  "orig": ".ryxotheme format, theme and skin packages, validation, self-test, metadata, dependencies, optional components, compatibility, instructions, integrity checks; signing and encryption per agreed scope; official packages first; never silently install executables.",
+  "mod": "Bundle installer present; package trust path fixed by earlier decision.",
+  "modules": "pkg/BundleInstaller.java",
+  "deps": "crypto",
+  "tests": "BundleInstallerTest",
+  "status": "PARTIALLY IMPLEMENTED",
+  "evidence": "BundleInstallerTest 13 checks, 0 failed: manifest, hashes and refusal paths. Package signing and encrypted distribution are absent.",
+  "missing": "",
+  "fix": "",
+  "mods_found": [
+   "pkg/BundleInstaller.java"
+  ],
+  "mods_missing": []
+ },
+ {
+  "n": 31,
+  "name": "Gaming and desktop performance",
+  "src": "s21",
+  "orig": "Resource-conscious design, no unnecessary background processes, user control of optional startup, clear performance information, no unmeasured performance promises, never terminate critical services.",
+  "mod": "No later change recorded.",
+  "modules": "gaming/*, system/*",
+  "deps": "OS",
+  "tests": "none",
+  "status": "PARTIALLY IMPLEMENTED",
+  "evidence": "No unnecessary polling beyond the sampler; optional modules can stay disabled. No measured performance figures and no automated resource test.",
+  "missing": "",
+  "fix": "",
+  "mods_found": [
+   "gaming/*",
+   "system/*"
+  ],
+  "mods_missing": []
+ },
+ {
+  "n": 32,
+  "name": "Application pages",
+  "src": "s22",
+  "orig": "Preserve and implement every agreed page: dashboard, themes, skins, desktop, system, studio, gaming, automation, clipboard, launcher, profiles, plugins, settings, about, Lisa. Never delete a page for being unimplemented.",
+  "mod": "18 pages registered in Shell.java; StubView unused.",
+  "modules": "ui/Shell.java, ui/views/*",
+  "deps": "none",
+  "tests": "page captures",
+  "status": "VERIFIED COMPLETE",
+  "evidence": "18 pages registered in Shell.java; the stub class is unused; pages captured and inspected.",
+  "missing": "",
+  "fix": "",
+  "mods_found": [
+   "ui/Shell.java",
+   "ui/views/*"
+  ],
+  "mods_missing": []
+ },
+ {
+  "n": 33,
+  "name": "Installer design",
+  "src": "s23",
+  "orig": "Professional installer with branding, logo, layout, navigation, progress, component selection, storage information, status, error handling, completion screen. Do not claim Windows installation tested if it was not.",
+  "mod": "InstallerWindow and cmd installer built; Windows install not run here.",
+  "modules": "pkg/InstallerWindow.java, packaging/*",
+  "deps": "jpackage",
+  "tests": "none here",
+  "status": "IMPLEMENTED, NOT FULLY VERIFIED",
+  "evidence": "Installer window and command installer exist with branding, progress and component selection. Not run on Windows.",
+  "missing": "",
+  "fix": "",
+  "mods_found": [
+   "pkg/InstallerWindow.java",
+   "packaging/*"
+  ],
+  "mods_missing": []
+ },
+ {
+  "n": 34,
+  "name": "Component selection",
+  "src": "s24",
+  "orig": "Component screen with name, description, required/optional, dependencies, download size, installed size, disk space, compatibility, status; totals calculated from measured sizes; logical groups; no invented measurements.",
+  "mod": "ComponentCatalogue with measured sizes and SHA-256; owner's later flow: offered at install time, then one Settings list.",
+  "modules": "components/*, ui/views/ComponentsView.java",
+  "deps": "network",
+  "tests": "ComponentTest",
+  "status": "PARTIALLY IMPLEMENTED",
+  "evidence": "ComponentCatalogue with measured sizes and SHA-256; ComponentTest 33/33. The owner's later optional-download flow (two sizes, multi-select, one archive) is not built.",
+  "missing": "",
+  "fix": "",
+  "mods_found": [
+   "components/*",
+   "ui/views/ComponentsView.java"
+  ],
+  "mods_missing": []
+ },
+ {
+  "n": 35,
+  "name": "Installation modes",
+  "src": "s25",
+  "orig": "Minimal, Custom, Complete, and optional offline assistant package with size and requirements shown; no silent large downloads.",
+  "mod": "No later change recorded.",
+  "modules": "packaging/*, pkg/*",
+  "deps": "jpackage",
+  "tests": "none",
+  "status": "NOT IMPLEMENTED",
+  "evidence": "No minimal/custom/complete installation mode anywhere in the packaging or installer code.",
+  "missing": "",
+  "fix": "",
+  "mods_found": [
+   "packaging/*",
+   "pkg/*"
+  ],
+  "mods_missing": []
+ },
+ {
+  "n": 36,
+  "name": "Encrypted application files",
+  "src": "s26",
+  "orig": "Real encrypted program-file packaging, installer and launcher cooperate: verify package, validate manifest, check files, handle protected resources, prepare launch, report failures. No universal secret in a public binary; document the model.",
+  "mod": "Not started per earlier inventory (section 26 untouched).",
+  "modules": "none found",
+  "deps": "crypto",
+  "tests": "none",
+  "status": "NOT IMPLEMENTED",
+  "evidence": "No encrypted program-file packaging, no manifest-verified launcher handshake.",
+  "missing": "",
+  "fix": "",
+  "mods_found": [],
+  "mods_missing": []
+ },
+ {
+  "n": 37,
+  "name": "RYXO Launcher",
+  "src": "s27",
+  "orig": "Locate installation, validate resources, check manifest, prepare protected resources, launch, handle missing files and invalid states, report errors, no unnecessary background activity.",
+  "mod": "Linux launcher script in packaging; no protected-resource preparation.",
+  "modules": "packaging/build-linux.sh launcher",
+  "deps": "runtime",
+  "tests": "started from its own runtime here",
+  "status": "PARTIALLY IMPLEMENTED",
+  "evidence": "The packaged launcher finds its own runtime and starts the app from it, verified by starting the Linux package here. No protected-resource preparation and no manifest validation in the launcher.",
+  "missing": "",
+  "fix": "",
+  "mods_found": [],
+  "mods_missing": [
+   "packaging/build-linux.sh launcher"
+  ]
+ },
+ {
+  "n": 38,
+  "name": "Build manifest",
+  "src": "s28",
+  "orig": "Actual build manifest per release: version, build id, date, platform, package type, components, file inventory, measured sizes, download and installed size, dependencies, hashes, integrity. Generated from real artifacts.",
+  "mod": "dist/manifest.json carries version, commit and per-artifact SHA-256 and bytes, Linux only; Windows README carries no commit.",
+  "modules": "packaging/build-linux.sh, dist/manifest.json",
+  "deps": "none",
+  "tests": "verified against the files on disk",
+  "status": "PARTIALLY IMPLEMENTED",
+  "evidence": "dist/manifest.json carries version, commit, bytes and SHA-256 per artifact, verified against the files. It covers Linux only and the Windows README carries no commit, which is how two different commit claims reached the site.",
+  "missing": "",
+  "fix": "",
+  "mods_found": [
+   "packaging/build-linux.sh",
+   "dist/manifest.json"
+  ],
+  "mods_missing": []
+ },
+ {
+  "n": 39,
+  "name": "Installation safety",
+  "src": "s29",
+  "orig": "Check disk space, detect existing installs, avoid silent overwrite, preserve configs on upgrade, explain changes, handle failures, rollback where possible, no partial install presented as success, validate files after install.",
+  "mod": "No later change recorded.",
+  "modules": "pkg/*, packaging/*",
+  "deps": "none",
+  "tests": "none",
+  "status": "PARTIALLY IMPLEMENTED",
+  "evidence": "Disk space and existing-install checks exist in packaging. No rollback on failure, no post-install validation, no test.",
+  "missing": "",
+  "fix": "",
+  "mods_found": [
+   "pkg/*",
+   "packaging/*"
+  ],
+  "mods_missing": []
+ },
+ {
+  "n": 40,
+  "name": "Upgrade and uninstallation",
+  "src": "s30",
+  "orig": "Safe upgrade preserving user data; uninstall distinguishes program files, settings, profiles, downloaded themes, skins, optional resources, user content; user chooses what is kept; never delete personal files silently.",
+  "mod": "No later change recorded.",
+  "modules": "none found",
+  "deps": "none",
+  "tests": "none",
+  "status": "NOT IMPLEMENTED",
+  "evidence": "No upgrade or uninstall code: nothing distinguishes program files, settings, profiles, downloaded themes and user content.",
+  "missing": "",
+  "fix": "",
+  "mods_found": [],
+  "mods_missing": []
+ },
+ {
+  "n": 41,
+  "name": "Website and download experience",
+  "src": "Part C",
+  "orig": "RYXO introduction, overview, features, screenshots, theme catalogue, skin catalogue, editions and packages, download section, requirements, install guidance, changelog, docs, FAQ, support, copyright; real sizes; distinguish stable from experimental; never publish an outdated package as latest; no new public release without approval.",
+  "mod": "Owner: site must not claim macOS until run there; feature list supplied from the build; download rows wait on the three-edition packages.",
+  "modules": "site/*",
+  "deps": "none",
+  "tests": "headless Chrome render",
+  "status": "PARTIALLY IMPLEMENTED",
+  "evidence": "Site builds and renders; it lists only files that exist with real sizes. Download rows for the three editions do not exist yet and nothing was published during this audit.",
+  "missing": "",
+  "fix": "",
+  "mods_found": [
+   "site/*"
+  ],
+  "mods_missing": []
+ },
+ {
+  "n": 42,
+  "name": "Real functionality standard",
+  "src": "s31",
+  "orig": "Every feature has real implementation, working controls, valid state, persistence, error handling, platform checks, permissions, tests. A page of dead buttons is not complete.",
+  "mod": "Owner's product-copy policy: nothing in the app may announce a missing capability.",
+  "modules": "whole app",
+  "deps": "none",
+  "tests": "audit",
+  "status": "PARTIALLY IMPLEMENTED",
+  "evidence": "Most features have real controls and state. Ten places announced a missing capability in the product; two were removed this audit (unsupported trigger entry, folder-opener refusal), eight await the owner's decision.",
+  "missing": "",
+  "fix": "",
+  "mods_found": [],
+  "mods_missing": [
+   "whole app"
+  ]
+ },
+ {
+  "n": 43,
+  "name": "Visual quality",
+  "src": "s32",
+  "orig": "Professional polished identity, no generic placeholder layouts, 20 structurally distinct skins, 300 genuinely different theme compositions, previews captured from real components.",
+  "mod": "Renders inspected theme by theme; similarity audit must stay at zero pairs.",
+  "modules": "themes, skins, css",
+  "deps": "none",
+  "tests": "differentiation-audit.py",
+  "status": "IMPLEMENTED, NOT FULLY VERIFIED",
+  "evidence": "Theme and skin renders inspected one by one, similarity audit at zero pairs. 25 themes and the 140 skin screenshots are outstanding.",
+  "missing": "",
+  "fix": "",
+  "mods_found": [],
+  "mods_missing": [
+   "themes",
+   "skins",
+   "css"
+  ]
+ },
+ {
+  "n": 44,
+  "name": "Performance",
+  "src": "s33",
+  "orig": "Avoid unnecessary memory, CPU, polling; load optional resources on demand; optional modules stay disabled; no UI freeze; async work; resource cleanup. No superficial claims.",
+  "mod": "Sampling interval configurable; performance mode exists.",
+  "modules": "metrics/*, ui/*",
+  "deps": "OSHI",
+  "tests": "none measured",
+  "status": "PARTIALLY IMPLEMENTED",
+  "evidence": "Sampling interval configurable, effects can be reduced, work is off the UI thread in the places inspected. No measurement of CPU, memory or startup time was made in this audit.",
+  "missing": "",
+  "fix": "",
+  "mods_found": [
+   "metrics/*",
+   "ui/*"
+  ],
+  "mods_missing": []
+ },
+ {
+  "n": 45,
+  "name": "Security and privacy",
+  "src": "s34",
+  "orig": "Local storage, secure API keys, explicit permissions, package validation, safe installation, recovery, confirmation for sensitive operations, no hidden uploads, no automatic cloud fallback, no arbitrary command execution from packages without controls.",
+  "mod": "Key stored owner-only; plugin permissions; package validation.",
+  "modules": "KeyProvider, plugins/*, pkg/*",
+  "deps": "crypto",
+  "tests": "plugin gate tests",
+  "status": "PARTIALLY IMPLEMENTED",
+  "evidence": "Keys stored owner-only, plugin permissions enforced, packages validated. No audit of every external input path, and no encrypted distribution.",
+  "missing": "",
+  "fix": "",
+  "mods_found": [
+   "KeyProvider",
+   "plugins/*",
+   "pkg/*"
+  ],
+  "mods_missing": []
+ },
+ {
+  "n": 46,
+  "name": "Testing and verification discipline",
+  "src": "s36",
+  "orig": "Keep Implemented, Build verified, Visually verified, Tested here, Tested on Windows, Not implemented, Blocked distinct. Run the final agreed pass on the latest state; re-run self-test and profile suite; verify artifacts; never invent Windows results.",
+  "mod": "Owner: a code-checked module closes; Windows written against the API closes with one line saying what would confirm it.",
+  "modules": "selftest/*, tools/*Test.java, selftest.sh",
+  "deps": "none",
+  "tests": "selftest.sh, EditionTest",
+  "status": "IMPLEMENTED, NOT FULLY VERIFIED",
+  "evidence": "Status vocabulary kept throughout. EditionTest was found outside the suite and wired in during this audit; the suite now runs 340 checks with 0 failures.",
+  "missing": "",
+  "fix": "",
+  "mods_found": [
+   "selftest/*",
+   "tools/*Test.java"
+  ],
+  "mods_missing": [
+   "selftest.sh"
+  ]
+ },
+ {
+  "n": 47,
+  "name": "Resource management and limits",
+  "src": "8 Dec message block 1",
+  "orig": "Configure CPU, RAM, GPU/VRAM limits where reliably enforceable; apply to Lisa, models, background work, animations, effects, widgets; clear monitoring; distinguish configured, measured and best-effort; no false hard-limit claims; graceful on low-resource machines; settings in the UI.",
+  "mod": "None.",
+  "modules": "none found",
+  "deps": "OS",
+  "tests": "none",
+  "status": "NOT IMPLEMENTED",
+  "evidence": "No resource limit control exists: no CPU, RAM, GPU/VRAM limit, no configured-versus-measured display, no pressure handling.",
+  "missing": "",
+  "fix": "",
+  "mods_found": [],
+  "mods_missing": []
+ },
+ {
+  "n": 48,
+  "name": "JSON configuration export and import",
+  "src": "block 2",
+  "orig": "Export config to JSON, restore exported configs, handle older and newer versions, explicit schema/version id, validate before apply, reject invalid safely, no partial overwrite, restore previous on failure, clear feedback; separate from full backup and Windows recovery.",
+  "mod": "Restore points and whole-data backups exist; no single-file JSON export with schema version.",
+  "modules": "core/BackupService.java, recovery/Backup.java",
+  "deps": "filesystem",
+  "tests": "BackupTest",
+  "status": "PARTIALLY IMPLEMENTED",
+  "evidence": "Restore points and whole-data backups with per-entry hashes exist and are tested. No single-file JSON export with a schema version, no validate-before-apply for an imported file, no restore-previous-on-failed-import.",
+  "missing": "",
+  "fix": "",
+  "mods_found": [
+   "core/BackupService.java",
+   "recovery/Backup.java"
+  ],
+  "mods_missing": []
+ },
+ {
+  "n": 49,
+  "name": "Safe Windows customisation and rollback",
+  "src": "block 3",
+  "orig": "Every customisation has a restoration path; originals preserved before changes; failed operations roll back; themes never leave Windows broken; unsupported components handled; nothing falsely reported successful; no unsafe patching of protected files; user can restore to previous state or defaults.",
+  "mod": "Nothing patches protected files; no per-customisation journal or restore.",
+  "modules": "desktop/WallpaperService.java, platform adapters",
+  "deps": "Windows API",
+  "tests": "none here",
+  "status": "PARTIALLY IMPLEMENTED",
+  "evidence": "Nothing patches protected files or the shell. There is no journal of customisations, no per-item restore, and no rollback of a half-applied change.",
+  "missing": "",
+  "fix": "",
+  "mods_found": [
+   "desktop/WallpaperService.java"
+  ],
+  "mods_missing": [
+   "platform adapters"
+  ]
+ },
+ {
+  "n": 50,
+  "name": "Maintenance and development safety",
+  "src": "block 4",
+  "orig": "Keep working code, checkpoints before risky changes, backups current, no unnecessary rewrites, shared components consistent across Lite/Max/Infinity, platform code separate from shared, no duplicate implementations, documented formats, recovery procedures themselves tested, plus the nine verification items.",
+  "mod": "Editions from one master list with a test; nine verification items recorded verbatim in docs/FOUR-BLOCKS.md.",
+  "modules": "editions.json, Editions.java, EditionTest",
+  "deps": "none",
+  "tests": "EditionTest in selftest",
+  "status": "PARTIALLY IMPLEMENTED",
+  "evidence": "Editions are computed from one master list with EditionTest 25/25 now in the suite. The nine verification items are recorded but only partly exercised, and platform code is not yet split per build.",
+  "missing": "",
+  "fix": "",
+  "mods_found": [
+   "Editions.java",
+   "EditionTest"
+  ],
+  "mods_missing": [
+   "editions.json"
+  ]
+ }
+]

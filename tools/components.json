@@ -1,0 +1,90 @@
+{
+ "version": "1.0.0",
+ "components": [
+  {
+   "id": "desktop.core",
+   "name": "RYXO Desktop core",
+   "description": "The application jar: shell, dashboard, themes, desktop surface, widgets, gaming, automation, plugins.",
+   "licence": "LicenseRef-Proprietary",
+   "licence_note": "Owner-authored application code. Redistribution is only permitted in packages the owner publishes.",
+   "editions": [
+    "lite",
+    "max",
+    "infinity"
+   ],
+   "kind": "runtime",
+   "platform": "any",
+   "file": "build/ryxo.jar",
+   "available": true,
+   "optional": false
+  },
+  {
+   "id": "desktop.installer.linux.lite",
+   "name": "RYXO Desktop Lite (Linux x64)",
+   "description": "Self-contained package carrying its own Java runtime. Unpack the zip and run ryxo/bin/ryxo.",
+   "licence": "LicenseRef-Proprietary",
+   "editions": [
+    "lite"
+   ],
+   "kind": "installer",
+   "platform": "linux",
+   "file": "dist/ryxo-1.0.0-lite-linux-x64.zip",
+   "requires": [
+    "desktop.core"
+   ],
+   "available": true,
+   "optional": false
+  },
+  {
+   "id": "desktop.installer.linux.max",
+   "name": "RYXO Desktop Max (Linux x64)",
+   "description": "Self-contained package carrying its own Java runtime. Unpack the zip and run ryxo/bin/ryxo.",
+   "licence": "LicenseRef-Proprietary",
+   "editions": [
+    "max"
+   ],
+   "kind": "installer",
+   "platform": "linux",
+   "file": "dist/ryxo-1.0.0-max-linux-x64.zip",
+   "requires": [
+    "desktop.core"
+   ],
+   "available": true,
+   "optional": false
+  },
+  {
+   "id": "desktop.installer.linux.infinity",
+   "name": "RYXO Desktop Infinity (Linux x64)",
+   "description": "Self-contained package carrying its own Java runtime. Unpack the zip and run ryxo/bin/ryxo.",
+   "licence": "LicenseRef-Proprietary",
+   "editions": [
+    "infinity"
+   ],
+   "kind": "installer",
+   "platform": "linux",
+   "file": "dist/ryxo-1.0.0-infinity-linux-x64.zip",
+   "requires": [
+    "desktop.core"
+   ],
+   "available": true,
+   "optional": false
+  },
+  {
+   "id": "desktop.installer.windows",
+   "name": "RYXO Desktop installer (Windows)",
+   "description": "Windows installer built from Windows jmods.",
+   "licence": "LicenseRef-Proprietary",
+   "editions": [
+    "infinity"
+   ],
+   "kind": "installer",
+   "platform": "windows",
+   "requires": [
+    "desktop.core"
+   ],
+   "available": false,
+   "availability_note": "not available in this release",
+   "optional": false
+  }
+ ]
+}

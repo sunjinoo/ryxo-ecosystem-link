@@ -1,0 +1,398 @@
+package com.dsx.integration;
+
+import com.dsx.core.Json;
+
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.io.OutputStream;
+import java.net.InetAddress;
+import java.net.InetSocketAddress;
+import java.net.Socket;
+import java.nio.charset.StandardCharsets;
+import java.util.LinkedHashMap;
+import java.util.Map;
+
+/**
+ * The desktop half of the RYXO AI link, written against the integration contract v1.
+ *
+ * <p>The desktop asks and never advertises: nothing here runs until a person presses connect, one request goes out,
+ * one answer comes back, and the connection closes. A refusal is an answer: this class never retries a pair with a
+ * different edition string, and it never decides the state itself - the AI app decides, and this reads what it said.
+ */
+public final class AiLink {
+
+    public static final String HOST = "127.0.0.1";
+    public static final int PORT = 47211;
+    /** The contract's line limit: a longer line is refused as malformed by the AI side, so it is never sent. */
+    public static final int MAX_LINE = 8192;
+
+    private AiLink() {
+    }
+
+    /** What the AI app answered. Fields default to the refused state, so a half-read answer cannot look like a grant. */
+    public static final class Answer {
+        public boolean ok;
+        public String product = "";
+        public String edition = "";
+        public String state = "off";
+        public String reason = "";
+        public String audit = "";
+        /** The action answer's own word: allowed, needs-confirmation, no-control, no-voice, unknown-kind. */
+        public String result = "";
+        /** The build the record came from, as the AI's audit line names it: commit/jar-prefix/version. */
+        public String build = "";
+        public boolean control;
+        public boolean voice;
+
+        /** The sentence the person sees for this answer, from the contract's own table. */
+        public String sentence() {
+            return reasonSentence(reason);
+        }
+
+        public String describe() {
+            if ("off".equals(state)) return sentence();
+            StringBuilder b = new StringBuilder();
+            b.append("assisted".equals(state) ? "Connected for this session only." : "Full integration.");
+            if (!edition.isBlank()) b.append(" RYXO AI is ").append(edition).append(".");
+            b.append(' ').append(sentence());
+            if (control) b.append(" Machine control is available in this session.");
+            if (voice) b.append(" Lisa can speak in this session.");
+            return b.toString().trim();
+        }
+    }
+
+    /** The refusal and grant sentences, verbatim from section 8 of the contract. */
+    public static String reasonSentence(String reason) {
+        if (reason == null) return "";
+        switch (reason) {
+            case "version": return "This version of the desktop link is not one this build understands.";
+            case "wrong-product": return "That request did not come from RYXO Desktop.";
+            case "unknown-edition": return "That desktop did not say which edition it is, or named one this build does not know.";
+            case "desktop-has-no-integration": return "This desktop edition does not include the Integration Manager, so it cannot connect to RYXO AI.";
+            case "ai-has-no-bridge": return "This AI edition does not include the desktop bridge.";
+            case "pair-capped": return "Connected for this session only. Full integration needs a desktop that carries the integration, with RYXO AI Max or Infinity.";
+            case "needs-confirmation": return "That action needs your confirmation before it runs.";
+            case "no-control": return "This AI edition cannot operate the machine.";
+            case "no-voice": return "This AI edition has no voice, so Lisa cannot speak this answer.";
+            case "session-ended": return "The desktop session ended.";
+            case "both-infinity": return "RYXO Desktop Infinity and RYXO AI are connected.";
+            case "record-missing": return "Full integration needs a signed build record from the desktop, and this build sent none.";
+            case "no-pinned-key": return "This AI build has no desktop key pinned, so it cannot check a signed desktop and the pair stays a session.";
+            case "fingerprint-not-pinned": return "This AI build does not pin the key that signed that desktop's record.";
+            case "signature-invalid": return "The signed build record from the desktop did not check out.";
+            case "record-mismatch": return "The signed build record does not match the desktop that sent it.";
+            case "allowed": return "RYXO AI allowed the action.";
+            case "unknown-kind": return "RYXO AI does not know that kind of request.";
+            case "unknown-action": return "RYXO AI does not publish that action, so it refused it.";
+            case "target-not-published": return "RYXO AI refused it: the action arrived with no target it recognises.";
+            case "malformed": return "";
+            default: return "";
+        }
+    }
+
+    /** The pair request as exactly one line of JSON. A blank record is left out rather than sent as an empty object. */
+    public static String pairRequest(String edition, String recordJson, String scope, String nonce) {
+        return pairRequest(edition, recordJson, scope, nonce, -1);
+    }
+
+    /** The pair line, carrying listen_port when this desktop is listening for the AI's own commands. */
+    public static String pairRequest(String edition, String recordJson, String scope, String nonce, int listenPort) {
+        StringBuilder b = new StringBuilder(160);
+        b.append("{\"v\":1");
+        b.append(",\"kind\":\"pair\"");
+        b.append(",\"product\":\"RYXO Desktop\"");
+        b.append(",\"edition\":").append(quote(edition == null ? "" : edition));
+        if (recordJson != null && !recordJson.isBlank()) b.append(",\"record\":").append(oneLine(recordJson));
+        if (scope != null && !scope.isBlank()) b.append(",\"scope\":").append(quote(scope));
+        if (nonce != null && !nonce.isBlank()) b.append(",\"nonce\":").append(quote(nonce));
+        if (listenPort > 0) b.append(",\"listen_port\":").append(listenPort);
+        b.append('}');
+        return b.toString();
+    }
+
+    public static String quote(String value) {
+        StringBuilder b = new StringBuilder(value.length() + 2).append('"');
+        for (int i = 0; i < value.length(); i++) {
+            char c = value.charAt(i);
+            if (c == '"' || c == '\\') b.append('\\').append(c);
+            else if (c == '\n') b.append("\\n");
+            else if (c == '\r') b.append("\\r");
+            else if (c == '\t') b.append("\\t");
+            else if (c < 0x20) b.append(String.format("\\u%04x", (int) c));
+            else b.append(c);
+        }
+        return b.append('"').toString();
+    }
+
+    /**
+     * Collapses JSON that a file or a map produced onto one line. The contract allows one object per line and 8 KiB,
+     * so a pretty-printed request would be read as a malformed first line and refused.
+     */
+    public static String oneLine(String json) {
+        StringBuilder b = new StringBuilder(json.length());
+        boolean inString = false;
+        boolean escape = false;
+        for (int i = 0; i < json.length(); i++) {
+            char c = json.charAt(i);
+            if (inString) {
+                b.append(c);
+                if (escape) escape = false;
+                else if (c == '\\') escape = true;
+                else if (c == '"') inString = false;
+                continue;
+            }
+            if (c == '"') { inString = true; b.append(c); continue; }
+            if (c == ' ' || c == '\n' || c == '\r' || c == '\t') continue;
+            b.append(c);
+        }
+        return b.toString();
+    }
+
+    /** Asks the AI app on this machine. Nothing is retried: one connection, one request, one answer. */
+    public static Answer pair(String edition, String recordJson, String scope, String nonce) throws IOException {
+        return ask(PORT, pairRequest(edition, recordJson, scope, nonce));
+    }
+
+    /** One request on one connection, on the given port so a test can answer instead of the real app. */
+    public static Answer ask(int port, String line) throws IOException {
+        if (line == null || line.getBytes(StandardCharsets.UTF_8).length > MAX_LINE) {
+            throw new IOException("the request is longer than the " + MAX_LINE + " byte line the contract allows");
+        }
+        try (Socket socket = new Socket()) {
+            socket.connect(new InetSocketAddress(InetAddress.getByName(HOST), port), 4000);
+            socket.setSoTimeout(10000);
+            OutputStream out = socket.getOutputStream();
+            out.write((line + "\n").getBytes(StandardCharsets.UTF_8));
+            out.flush();
+            BufferedReader in = new BufferedReader(new InputStreamReader(socket.getInputStream(), StandardCharsets.UTF_8));
+            String answer = in.readLine();
+            if (answer == null) throw new IOException("the AI app closed the connection without answering");
+            return parse(answer);
+        }
+    }
+
+    /** Reads the answer line. A line that is not a JSON object is refused as malformed, never read as a grant. */
+    public static Answer parse(String line) throws IOException {
+        Answer a = new Answer();
+        Map<String, Object> m;
+        try {
+            m = Json.parseObject(line);
+        } catch (RuntimeException e) {
+            a.ok = false;
+            a.state = "off";
+            a.reason = "malformed";
+            return a;
+        }
+        a.ok = Json.bool(m, "ok", false);
+        a.product = Json.str(m, "product", "");
+        a.edition = Json.str(m, "edition", "");
+        String state = Json.str(m, "state", "off");
+        a.state = state.equals("full") || state.equals("assisted") ? state : "off";
+        a.reason = Json.str(m, "reason", a.state.equals("off") ? "malformed" : "");
+        a.audit = Json.str(m, "audit", "");
+        a.result = Json.str(m, "result", "");
+        a.build = Json.str(m, "build", "");
+        a.control = Json.bool(m, "control", false);
+        a.voice = Json.bool(m, "voice", false);
+        return a;
+    }
+
+    /**
+     * The fingerprint this desktop presents on every line: the SHA-256 of the publicKey bytes in its signed record,
+     * which is the same value BuildRecord computes and the same form the AI pins.
+     */
+    public static String fingerprintOf(String recordJson) {
+        if (recordJson == null || recordJson.isBlank()) return "";
+        try {
+            java.util.Map<String, Object> m = Json.parseObject(recordJson);
+            String key = Json.str(m, "publicKey", "");
+            if (key.isBlank()) return "";
+            // The record's publicKey is the certificate DER; the fingerprint is over the key bytes inside it, which is
+            // the SubjectPublicKeyInfo form the AI pins alongside the certificate form.
+            byte[] certDer = java.util.Base64.getDecoder().decode(key);
+            java.security.cert.X509Certificate cert = (java.security.cert.X509Certificate)
+                    java.security.cert.CertificateFactory.getInstance("X.509")
+                            .generateCertificate(new java.io.ByteArrayInputStream(certDer));
+            // The AI pins both forms. The default sent is the key-bytes form (SubjectPublicKeyInfo); the certificate
+            // form is available with -Ddsx.fingerprintForm=der for a build pinned only that way.
+            byte[] material = "der".equalsIgnoreCase(System.getProperty("dsx.fingerprintForm", "spki"))
+                    ? certDer : cert.getPublicKey().getEncoded();
+            java.security.MessageDigest md = java.security.MessageDigest.getInstance("SHA-256");
+            StringBuilder b = new StringBuilder();
+            for (byte x : md.digest(material)) b.append(String.format("%02x", x));
+            return b.toString();
+        } catch (Exception e) {
+            return "";
+        }
+    }
+
+    /** A short id for one message, so a reply can be matched to the request it answers. */
+    /**
+     * A session token: 256 bits from the platform's cryptographic random source, one per session, never reused.
+     * Contract section 15, condition 1. The listener refuses any call whose token does not match the live session.
+     */
+    public static String sessionToken() {
+        byte[] b = new byte[32];
+        new java.security.SecureRandom().nextBytes(b);
+        StringBuilder sb = new StringBuilder(64);
+        for (byte x : b) sb.append(String.format("%02x", x));
+        return sb.toString();
+    }
+
+    public static String nonce() {
+        return String.format("%08x%04x", System.nanoTime() & 0xffffffffL,
+                java.util.concurrent.ThreadLocalRandom.current().nextInt(0x10000));
+    }
+
+    /** The action line: an id from the closed set this desktop publishes, a target it resolved, and the person's yes. */
+    /** The three fields every line after pairing must carry, or the AI refuses that line by name. */
+    public static String commonFields(String edition, String fingerprint) {
+        StringBuilder b = new StringBuilder(80);
+        b.append(",\"edition\":").append(quote(edition == null ? "" : edition));
+        b.append(",\"fingerprint\":").append(quote(fingerprint == null ? "" : fingerprint));
+        return b.toString();
+    }
+
+    public static String actionRequest(String actionId, String target, boolean confirm, String source, String messageId,
+                                       String edition, String fingerprint) {
+        StringBuilder b = new StringBuilder(160);
+        b.append("{\"v\":1");
+        b.append(",\"kind\":\"control\"");
+        // "id" is the message id the AI echoes; the action itself travels in "action", which is the field the AI reads.
+        b.append(",\"id\":").append(quote(messageId == null || messageId.isBlank() ? nonce() : messageId));
+        b.append(",\"action\":").append(quote(actionId == null ? "" : actionId));
+        b.append(",\"target\":").append(quote(target == null ? "" : target));
+        b.append(",\"source\":").append(quote(source == null || source.isBlank() ? "typed" : source));
+        b.append(",\"confirm\":").append(confirm);
+        b.append(commonFields(edition, fingerprint));
+        b.append('}');
+        return b.toString();
+    }
+
+    /**
+     * One open session: the pairing answer, and the actions that may follow on the same connection. The AI app keeps
+     * the session open after a pair, so an action is a second line on the same socket rather than a second pairing.
+     */
+    public static final class Session implements AutoCloseable {
+        private final Socket socket;
+        private final java.io.Writer out;
+        private final BufferedReader in;
+        public final Answer answer;
+        /** The edition and key-bytes fingerprint this session presents on every line after the pair. */
+        private final String edition;
+        private final String fingerprint;
+
+        private Session(Socket socket, java.io.Writer out, BufferedReader in, Answer answer,
+                        String edition, String fingerprint) {
+            this.edition = edition;
+            this.fingerprint = fingerprint;
+            this.socket = socket;
+            this.out = out;
+            this.in = in;
+            this.answer = answer;
+        }
+
+        public static Session open(String edition, String recordJson, String nonce) throws IOException {
+            return open(PORT, edition, recordJson, nonce);
+        }
+
+        /** Pairs on the given port and keeps the connection open. A test passes a port of its own. */
+        public static Session open(int port, String edition, String recordJson, String nonce) throws IOException {
+            return open(port, edition, recordJson, nonce, -1);
+        }
+
+        /** Pairs and keeps the connection open, publishing the port this desktop is listening on for the AI's commands. */
+        public static Session open(int port, String edition, String recordJson, String nonce, int listenPort)
+                throws IOException {
+            String line = pairRequest(edition, recordJson, "control", nonce, listenPort);
+            if (line.getBytes(StandardCharsets.UTF_8).length > MAX_LINE) {
+                throw new IOException("the request is longer than the " + MAX_LINE + " byte line the contract allows");
+            }
+            Socket socket = new Socket();
+            try {
+                socket.connect(new InetSocketAddress(InetAddress.getByName(HOST), port), 4000);
+                socket.setSoTimeout(10000);
+                java.io.Writer out = new java.io.OutputStreamWriter(socket.getOutputStream(), StandardCharsets.UTF_8);
+                BufferedReader in = new BufferedReader(
+                        new InputStreamReader(socket.getInputStream(), StandardCharsets.UTF_8));
+                out.write(line + "\n");
+                out.flush();
+                String first = in.readLine();
+                if (first == null) throw new IOException("the AI app closed the connection without answering");
+                String fp = fingerprintOf(recordJson);
+                return new Session(socket, out, in, parse(first), edition, fp);
+            } catch (IOException e) {
+                try { socket.close(); } catch (IOException ignored) { }
+                throw e;
+            }
+        }
+
+        /** True when the pair was granted something: a refused pair has no session for an action to travel on. */
+        public boolean usable() {
+            return !"off".equals(answer.state);
+        }
+
+        /** One action line, one answer line, on this same session. */
+        public Answer control(String actionId, String target, boolean confirm, String source) throws IOException {
+            String line = actionRequest(actionId, target, confirm, source, nonce(), edition, fingerprint);
+            if (line.getBytes(StandardCharsets.UTF_8).length > MAX_LINE) {
+                throw new IOException("the action is longer than the " + MAX_LINE + " byte line the contract allows");
+            }
+            out.write(line + "\n");
+            out.flush();
+            String reply = in.readLine();
+            if (reply == null) throw new IOException("the AI app closed the connection without answering the action");
+            return parse(reply);
+        }
+
+        /** One question, one answer. A reply whose id is not the one sent is refused rather than shown. */
+        public java.util.Map<String, Object> ask(String text) throws IOException {
+            String id = "ask-" + nonce();
+            String line = "{\"v\":1,\"kind\":\"ask\",\"id\":" + quote(id) + ",\"text\":" + quote(text == null ? "" : text)
+                    + commonFields(edition, fingerprint) + "}";
+            return matched(id, exchange(line));
+        }
+
+        /** One thing to read out, one reply carrying audio or the AI's own reason. */
+        public java.util.Map<String, Object> speak(String text) throws IOException {
+            String id = "speak-" + nonce();
+            String line = "{\"v\":1,\"kind\":\"speak\",\"id\":" + quote(id) + ",\"text\":" + quote(text == null ? "" : text)
+                    + commonFields(edition, fingerprint) + "}";
+            return matched(id, exchange(line));
+        }
+
+        /** A reply is only accepted when it echoes the id that was sent; anything else is refused with why=id_mismatch. */
+        private java.util.Map<String, Object> matched(String sentId, String reply) {
+            java.util.Map<String, Object> m;
+            try {
+                m = Json.parseObjectStrict(reply);
+            } catch (RuntimeException e) {
+                return java.util.Map.of("ok", false, "kind", "unreadable", "id", "", "reason", "the reply was not a JSON object");
+            }
+            String gotId = Json.str(m, "id", "");
+            if (!sentId.equals(gotId)) {
+                return java.util.Map.of("ok", false, "kind", "id_mismatch", "id", gotId,
+                        "reason", "the reply carried id " + gotId + " and the request was " + sentId);
+            }
+            return m;
+        }
+
+        /** One line out and one line back, for the message kinds that are not actions: ask and speak. */
+        public String exchange(String line) throws IOException {
+            if (line.getBytes(StandardCharsets.UTF_8).length > MAX_LINE) {
+                throw new IOException("the request is longer than the " + MAX_LINE + " byte line the contract allows");
+            }
+            out.write(line + "\n");
+            out.flush();
+            String reply = in.readLine();
+            if (reply == null) throw new IOException("the AI app closed the connection without answering");
+            return reply;
+        }
+
+        @Override
+        public void close() {
+            try { socket.close(); } catch (IOException ignored) { }
+        }
+    }
+}

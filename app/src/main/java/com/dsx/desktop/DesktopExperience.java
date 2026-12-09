@@ -1,0 +1,1493 @@
+package com.dsx.desktop;
+
+import com.dsx.core.AppPaths;
+import com.dsx.i18n.T;
+import com.dsx.metrics.Snapshot;
+import com.dsx.ui.AppContext;
+import com.dsx.ui.Shell;
+import javafx.animation.KeyFrame;
+import javafx.animation.Timeline;
+import javafx.application.Platform;
+import javafx.geometry.Insets;
+import javafx.geometry.Pos;
+import javafx.scene.Node;
+import javafx.scene.Parent;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
+import javafx.scene.control.ProgressBar;
+import javafx.scene.control.TextArea;
+import javafx.scene.control.TextField;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
+import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.ColumnConstraints;
+import javafx.scene.layout.FlowPane;
+import javafx.scene.layout.GridPane;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
+import javafx.scene.layout.StackPane;
+import javafx.scene.layout.VBox;
+import javafx.scene.paint.Color;
+import javafx.scene.paint.CycleMethod;
+import javafx.scene.paint.LinearGradient;
+import javafx.scene.paint.Stop;
+import javafx.util.Duration;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.TimeUnit;
+
+/**
+ * The desktop experience layer: one desktop theme, built for real.
+ *
+ * The wallpaper, the clock, the widget set and their arrangement, the dock, the media player and its visualizer
+ * all come from the theme's own specification, and every value they show is read live: the system clock, the real
+ * date, the same metrics sampler the dashboard uses, a real external media session, and a real spectrum recorded
+ * from the machine's own playback output. A value the system cannot supply is shown as unavailable with the reason.
+ */
+public final class DesktopExperience extends StackPane {
+
+    private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("EEE d MMMM yyyy");
+    private static final DateTimeFormatter SHORT = DateTimeFormatter.ofPattern("HH:mm");
+
+    private final AppContext ctx;
+    private final Shell shell;
+    private final MediaSession media;
+    private final AudioSpectrum audio = new AudioSpectrum();
+    private final WeatherService weather;
+
+    private final StackPane wallpaperLayer = new StackPane();
+    private ImageView wallpaperView;
+    private Image wallpaperImage;
+    /** How far the wallpaper is cropped in, so the visible part can slide without showing an edge. */
+    private static final double WALLPAPER_CROP = 1.16;
+    private final VBox composition = new VBox(14);
+    /** The surface the clock reads against, sized and weighted per theme once the layout is known. */
+    private StackPane clockPlate;
+    private final HBox dock = new HBox(10);
+    /** The media tile as drawn, kept so the site gallery can capture the real element. */
+    private javafx.scene.Node mediaTile;
+    private final List<Runnable> liveUpdaters = new ArrayList<>();
+    private final Map<String, Label> mediaLabels = new LinkedHashMap<>();
+    private final Map<String, ProgressBar> mediaBars = new LinkedHashMap<>();
+    private final List<Button> mediaButtons = new ArrayList<>();
+    private Button mediaPlay;
+
+    private DesktopThemeSpec spec;
+    private ClockFace clock;
+    private boolean clockDarkInk;
+    /** True when the theme's own background is light, so ink has to go dark to stay readable. */
+    private boolean lightTheme;
+    private String ink;
+    private String softInk;
+    private String cardInk;
+    private String cardSoftInk;
+    /** Mean brightness of the wallpaper's middle, where the clock and most cards sit. -1 until it is measured. */
+    private double wallpaperLuma = -1;
+    private SpectrumView spectrum;
+    private ScheduledExecutorService worker;
+    private volatile Snapshot latest;
+    private volatile MediaSession.Now now = MediaSession.Now.none("Nothing is playing yet.");
+    /** The owner's named per-element colours; empty means every element keeps the theme's own accent. */
+    private ElementThemes elementThemes;
+    /** Each element resolved to the theme it is drawn from: the look can come from another theme than the palette. */
+    private DesktopThemeSpec clockSpec, dockSpec, widgetSpec, vizSpec;
+    private volatile double[] bands;
+    private DeepWalls animatedWalls;
+    private javafx.scene.media.MediaPlayer videoPlayer;
+
+    public DesktopExperience(AppContext ctx, Shell shell) {
+        this.media = ctx.media;
+        this.ctx = ctx;
+        this.shell = shell;
+        this.weather = new WeatherService(ctx.settings);
+        getStyleClass().add("desktop-experience");
+        wallpaperLayer.getStyleClass().add("desktop-wallpaper");
+        // The wallpaper may only paint inside the pane. Without this, a wallpaper whose visible crop is smaller
+        // than the node can spill past the pane's edge and appear as a block of its own artwork somewhere else
+        // on the page, which is what theme 287 did below the pane's bottom edge.
+        javafx.scene.shape.Rectangle wallpaperClip = new javafx.scene.shape.Rectangle();
+        wallpaperClip.widthProperty().bind(wallpaperLayer.widthProperty());
+        wallpaperClip.heightProperty().bind(wallpaperLayer.heightProperty());
+        wallpaperLayer.setClip(wallpaperClip);
+        composition.setPadding(new Insets(26, 30, 26, 30));
+        composition.setAlignment(Pos.CENTER_LEFT);
+
+        BorderPane frame = new BorderPane();
+        frame.getStyleClass().add("desktop-layer");
+        frame.setCenter(composition);
+        frame.setBottom(dock);
+        getChildren().addAll(wallpaperLayer, frame);
+
+        setTheme(DesktopThemes.ALL.isEmpty() ? null : DesktopThemes.ALL.get(0));
+
+        Timeline tick = new Timeline(new KeyFrame(Duration.seconds(1), e -> tick()));
+        tick.setCycleCount(Timeline.INDEFINITE);
+        tick.play();
+    }
+
+    public DesktopThemeSpec theme() { return spec; }
+
+    /** Rebuilds the whole desktop for another theme. Nothing is carried over from the previous one. */
+    public void setTheme(DesktopThemeSpec spec) {
+        this.spec = spec;
+        // The plate holds the previous theme's clock canvas, so it has to be rebuilt with the new one: reusing it
+        // showed the old theme's clock face over the new theme's wallpaper.
+        clockPlate = null;
+        // A theme that carries an interface language switches the interface when it is applied, and the desktop
+        // mirrors with it. The language then stays until it is changed in Settings: a theme is not a mode that
+        // reverts behind the user's back when they move to a theme that carries no language.
+        if (spec != null && spec.uiLanguage != null && !spec.uiLanguage.equals(com.dsx.i18n.I18n.code())) {
+            com.dsx.i18n.I18n.set(spec.uiLanguage);
+        }
+        setNodeOrientation(com.dsx.i18n.I18n.rtl()
+                ? javafx.geometry.NodeOrientation.RIGHT_TO_LEFT
+                : javafx.geometry.NodeOrientation.LEFT_TO_RIGHT);
+        stopWorker();
+        if (animatedWalls != null) {
+            animatedWalls.stop();
+            animatedWalls = null;
+        }
+        composition.getChildren().clear();
+        dock.getChildren().clear();
+        liveUpdaters.clear();
+        mediaLabels.clear();
+        mediaBars.clear();
+        mediaButtons.clear();
+        mediaPlay = null;
+
+        elementThemes = new ElementThemes(ctx.settings);
+        clockSpec = elementThemes.specFor(ElementTheme.CLOCK, spec);
+        dockSpec = elementThemes.specFor(ElementTheme.DOCK, spec);
+        widgetSpec = elementThemes.specFor(ElementTheme.WIDGETS, spec);
+        vizSpec = elementThemes.specFor(ElementTheme.VISUALIZER, spec);
+        applyWallpaper();
+        applyPalette();
+        // The light/dark decision belongs to the surface the text sits on, not to the wallpaper's average: theme 146
+        // is a dark navy theme whose wallpaper is bright on average, so the wallpaper made it a "light" theme and
+        // drew black clock digits on a dark panel at 2.47:1. The card ink below already decided this way.
+        double baseLuma = luminance(spec.background);
+        lightTheme = baseLuma > 0.52;
+        ink = lightTheme ? shadeHex(spec.background, 0.60) : spec.text;
+        softInk = lightTheme ? shadeHex(spec.background, 0.80) : spec.text;
+        // Card ink is decided from the surface the text actually sits on, not from the wallpaper. A bright
+        // wallpaper over a mid-tone panel used to produce dark ink on a mid-tone card (theme 274 did exactly
+        // that), because the light/dark decision came from the wallpaper and the card colour came from the palette.
+        String cardSurface = lightTheme ? "#FFFFFF" : spec.panel;
+        boolean cardIsLight = luminance(cardSurface) > 0.50;
+        // Fit the card's inks to the card rather than to a fixed shade of the theme background: on a mid-tone
+        // background the fixed 30% shade measured 5.40:1 on theme 259, just under the gate's floor, and the 55%
+        // soft shade was thinner still.
+        cardInk = cardIsLight ? fitShade(spec.background, 10.0) : spec.text;
+        cardSoftInk = cardIsLight ? fitShade(spec.background, 7.0) : spec.text;
+
+        int faceSize = switch (widgetSpec.layout) {
+            case CENTER_ORBIT, RING_AROUND_CLOCK, DASHBOARD_SPLIT, TWO_PANEL, ASYMMETRIC -> 300;
+            default -> 220;
+        };
+        // the clock's ink is decided by the brightness of the wallpaper it actually sits on, measured, not guessed
+        // per theme: a dark theme with one bright band behind the clock would otherwise draw white on white
+        // The clock sits on a scrim of the theme's own background (see centre), so the ground it must read against is
+        // that background and not the wallpaper behind it: a measured wallpaper luma made the ink flip between themes
+        // whose artwork happened to cross the threshold, and one flip made the digits invisible.
+        // The clock is drawn on the desktop, not on a card: theme 146 has light cards but a dark navy desktop, and
+        // weighing the panel put black digits on that navy band. The background decides, and where a wallpaper or a
+        // plate covers the clock, that decides instead.
+        clockDarkInk = lightTheme || luminance(spec.background) > 0.50;
+        clock = new ClockFace(clockSpec, faceSize, clockDarkInk);
+        clock.getStyleClass().add("desktop-clock");
+
+        composition.getChildren().add(buildLayout());
+        // A clip is the backstop, not the fix: if any layout still overflows a narrow window, the card is cut at the
+        // pane's edge instead of drawing over the sidebar. The measurement above is what keeps that from happening.
+        javafx.scene.shape.Rectangle paneClip = new javafx.scene.shape.Rectangle();
+        paneClip.widthProperty().bind(widthProperty());
+        paneClip.heightProperty().bind(heightProperty());
+        setClip(paneClip);
+        buildDock();
+        Platform.runLater(() -> { applyCss(); layout(); refineClockInk(); fitClockScrim(); });
+
+        tick();
+        startWorker();
+    }
+
+    // ------------------------------------------------------------------ layout
+
+    private Node buildLayout() {
+        List<DesktopThemeSpec.Widget> others = new ArrayList<>(widgetSpec.widgets);
+        others.remove(DesktopThemeSpec.Widget.CLOCK);
+
+        switch (widgetSpec.layout) {
+            case EDGE_PANELS -> {
+                java.util.List<DesktopThemeSpec.Widget> leftItems = new ArrayList<>();
+                java.util.List<DesktopThemeSpec.Widget> rightItems = new ArrayList<>();
+                for (int i = 0; i < others.size(); i++) (i % 2 == 0 ? leftItems : rightItems).add(others.get(i));
+                StackPane mid = centre(clock);
+                FlowPane left = column(leftItems);
+                FlowPane right = column(rightItems);
+                // Two fixed 518-wide columns plus the clock are wider than any pane: they take a share of the width.
+                for (FlowPane side : new FlowPane[]{left, right}) {
+                    side.setMinWidth(0);
+                    // column() binds the panel to a share of the width; an edge panel takes a smaller share, so the
+                    // binding it came with is released first rather than set through a bound property.
+                    side.prefWidthProperty().unbind();
+                    side.prefWrapLengthProperty().unbind();
+                    side.setPrefWidth(0);
+                    side.setMaxWidth(Double.MAX_VALUE);
+                    side.prefWidthProperty().bind(widthProperty().multiply(0.30));
+                    side.prefWrapLengthProperty().bind(widthProperty().multiply(0.30));
+                    HBox.setHgrow(side, Priority.ALWAYS);
+                }
+                HBox row = new HBox(14, left, mid, right);
+                HBox.setHgrow(row, Priority.ALWAYS);
+                HBox.setHgrow(mid, Priority.ALWAYS);
+                return row;
+            }
+            case TOP_BAR_CLUSTER -> {
+                FlowPane bar = new FlowPane(10, 10);
+                for (DesktopThemeSpec.Widget w : others) bar.getChildren().add(tile(w));
+                VBox box = new VBox(14, bar, centre(clock));
+                VBox.setVgrow(box, Priority.ALWAYS);
+                return box;
+            }
+            case LEFT_COLUMN -> {
+                FlowPane col = column(others);
+                col.prefWrapLengthProperty().unbind();
+                col.setPrefWrapLength(250);
+                HBox row = new HBox(14, col, centre(clock));
+                HBox.setHgrow(col, Priority.NEVER);
+                HBox.setHgrow(row, Priority.ALWAYS);
+                return row;
+            }
+            case CENTER_ORBIT, RING_AROUND_CLOCK -> {
+                GridPane grid = new GridPane();
+                grid.setHgap(12);
+                grid.setVgap(12);
+                int slots = 8;
+                int[][] positions = {{0, 0}, {2, 0}, {0, 1}, {2, 1}, {0, 2}, {2, 2}, {1, 0}, {1, 2}};
+                for (int i = 0; i < Math.min(slots, others.size()); i++) {
+                    grid.add(tile(others.get(i)), positions[i][0], positions[i][1]);
+                }
+                grid.add(centre(clock), 1, 1);
+                for (int i = 0; i < 3; i++) {
+                    ColumnConstraints c = new ColumnConstraints();
+                    c.setPercentWidth(100.0 / 3);
+                    grid.getColumnConstraints().add(c);
+                }
+                // Percentage columns do not constrain the grid itself: without this the grid sized to its widest child
+                // and the right-hand cards were laid out past the pane's edge.
+                grid.setMinWidth(0);
+                grid.setPrefWidth(0);
+                grid.setMaxWidth(Double.MAX_VALUE);
+                return grid;
+            }
+            case CORNER_CLUSTER -> {
+                java.util.List<DesktopThemeSpec.Widget> firstHalf = new ArrayList<>();
+                java.util.List<DesktopThemeSpec.Widget> secondHalf = new ArrayList<>();
+                for (int i = 0; i < others.size(); i++) {
+                    (i < others.size() / 2 + others.size() % 2 ? firstHalf : secondHalf).add(others.get(i));
+                }
+                // corners, not a stack: one column anchored top-left, one bottom-right, the clock between them
+                FlowPane topLeft = column(firstHalf);
+                topLeft.prefWrapLengthProperty().unbind();
+                topLeft.setPrefWrapLength(250);
+                topLeft.setAlignment(Pos.TOP_LEFT);
+                FlowPane bottomRight = column(secondHalf);
+                bottomRight.prefWrapLengthProperty().unbind();
+                bottomRight.setPrefWrapLength(250);
+                bottomRight.setAlignment(Pos.BOTTOM_RIGHT);
+                VBox leftSide = new VBox(topLeft);
+                VBox.setVgrow(topLeft, Priority.ALWAYS);
+                VBox rightSide = new VBox(bottomRight);
+                rightSide.setAlignment(Pos.BOTTOM_RIGHT);
+                VBox.setVgrow(bottomRight, Priority.ALWAYS);
+                HBox row = new HBox(16, leftSide, centre(clock), rightSide);
+                HBox.setHgrow(leftSide, Priority.ALWAYS);
+                HBox.setHgrow(rightSide, Priority.ALWAYS);
+                return row;
+            }
+            case GRID_PANELS -> {
+                FlowPane grid = new FlowPane(10, 10);
+                grid.setPrefWrapLength(760);
+                for (DesktopThemeSpec.Widget w : others) grid.getChildren().add(tile(w));
+                VBox box = new VBox(14, centre(clock), grid);
+                VBox.setVgrow(grid, Priority.ALWAYS);
+                return box;
+            }
+            case TWO_PANEL -> {
+                FlowPane right = column(others);
+                HBox row = new HBox(16, centre(clock), right);
+                HBox.setHgrow(right, Priority.ALWAYS);
+                return row;
+            }
+            case BOTTOM_STRIP -> {
+                // A FlowPane kept the tiles at their preferred width, so a four-widget strip was wider than the pane
+                // and the leftmost tile was clipped by the card's edge. The tiles share the row now and never exceed it.
+                HBox strip = new HBox(10);
+                for (DesktopThemeSpec.Widget w : others) {
+                    Node t = tile(w);
+                    if (t instanceof javafx.scene.layout.Region r) {
+                        // A tile's computed minimum was its preferred width, so the row overflowed the pane by a few
+                        // pixels at each end instead of sharing the width: the minimum has to be released as well.
+                        r.setMinWidth(0);
+                        r.setPrefWidth(0);
+                        r.setMaxWidth(Double.MAX_VALUE);
+                        HBox.setHgrow(r, Priority.ALWAYS);
+                    }
+                    strip.getChildren().add(t);
+                }
+                strip.setFillHeight(true);
+                VBox box = new VBox(14, centre(clock), strip);
+                VBox.setVgrow(box, Priority.ALWAYS);
+                return box;
+            }
+            case DASHBOARD_SPLIT, ASYMMETRIC, SIDE_RAIL -> {
+                VBox left = new VBox(12, centre(clock));
+                // The clock's box carried a minimum as wide as its face plus padding, so the row could not shrink and
+                // the right-hand column was pushed past the window edge at 1000px, clipping the top card's caption.
+                left.setMinWidth(0);
+                left.setAlignment(Pos.CENTER);
+                VBox.setVgrow(left, Priority.ALWAYS);
+                FlowPane right = column(others);
+                right.setAlignment(Pos.TOP_RIGHT);
+                HBox row = new HBox(16, left, right);
+                HBox.setHgrow(left, Priority.ALWAYS);
+                return row;
+            }
+        }
+        return centre(clock);
+    }
+
+    /** A column of widgets that wraps two across, so a side panel reads as a panel and not as a list of bands. */
+    private FlowPane column(java.util.List<DesktopThemeSpec.Widget> items) {
+        FlowPane pane = new FlowPane(10, 10);
+        // Two cards across at a comfortable width, and narrower than that when the window is: a fixed 518 next to a
+        // 300px clock was wider than the pane on a 1000px window, the row overflowed and the left-hand card slid out
+        // of the pane, where its caption was clipped to "EATHER" and measured 1.17:1. A share of the width that never
+        // goes below one card means the panel wraps instead of leaving the pane.
+        pane.setMinWidth(0);
+        pane.setPrefWidth(0);
+        pane.setMaxWidth(Double.MAX_VALUE);
+        javafx.beans.binding.DoubleBinding share = javafx.beans.binding.Bindings.createDoubleBinding(
+                () -> Math.max(252, Math.min(518, widthProperty().get() * 0.24)), widthProperty());
+        pane.prefWidthProperty().bind(share);
+        pane.prefWrapLengthProperty().bind(share);
+        for (DesktopThemeSpec.Widget w : items) pane.getChildren().add(tile(w));
+        return pane;
+    }
+
+    /**
+     * Scenes whose wallpaper carries dense line work or small bright shapes. A card over one of these needs a denser
+     * fill, or the figures sit on top of the pattern: this is a class of scene, not a list of themes to patch.
+     */
+    private boolean busyWallpaper() {
+        return switch (spec.scene) {
+            case TELEMETRY_WALL, DIAGNOSTIC_WALL, GLITCH_BANDS, SCHEMATIC, GRID_FLOOR, NETWORK_NODES,
+                 CIRCUIT_TRACES, GEOMETRIC_LINES, SPEED_LINES, PIXEL_ART, CITY_NEON_DENSE, ARENA_STAGE, LAB_GRID,
+                 GEOMETRIC_RINGS, CRYSTAL, GLASS_LAYERS, GLASS_PRISM,
+                 MARBLE_VEINS, OPTICAL_ART, LOW_POLY, PIXEL_FUSION, SPECTRUM_PANELS,
+                 SIGNATURE_X, DARK_MATTER, ELEMENTAL_QUADRANTS, LIBRARY_SHELVES, IRON_STRUCTURE,
+                 UNDERWATER_GLASS, EMBERFALL, GOTHIC_CATHEDRAL, FLOATING_ISLANDS, SOLAR_FLARE,
+                 ANCIENT_FUTURE, DIMENSION_PORTALS, ETERNAL_NEXUS,
+                 VERTICAL_CITY, QUANTUM_LAB, OBSERVATORY_DOME, MOLECULAR_LATTICE,
+                 COCKPIT_INSTRUMENTS, RAILWAY_PLATFORM, ENGINE_MECHANISM -> true;
+            default -> false;
+        };
+    }
+
+    private StackPane centre(Node clockNode) {
+        Node shown = clockNode;
+        if (clockNode == clock) {
+            // The clock can sit on the theme's own artwork, and a theme whose clock cannot be read has failed at its
+            // one job. This is a surface the clock reads against, not a card: no corner radius, no border, and it runs
+            // the width of the pane. Its weight is decided per theme by fitClockScrim once the ground is measured.
+            if (clockPlate == null) {
+                clockPlate = new StackPane(clock);
+                clockPlate.setPadding(new Insets(14, 26, 14, 26));
+                clockPlate.setMaxWidth(Double.MAX_VALUE);
+                clockPlate.setStyle("-fx-background-color: " + rgba(spec.background, 0.35) + ";");
+            }
+                clockPlate.setMinWidth(0);
+            shown = clockPlate;
+        }
+        StackPane pane = new StackPane(shown);
+        pane.setMinWidth(0);
+        pane.setAlignment(Pos.CENTER);
+        pane.setMinHeight(240);
+        return pane;
+    }
+
+    /** The accent an element draws with: the owner's combination if it sets one, otherwise the theme's. */
+    private String accentOf(String element) {
+        if (elementThemes == null) return spec.accent;
+        return elementThemes.accentFor(element, spec.accent);
+    }
+
+    /** The theme as one element sees it, with the owner's colour for that element in place of the theme's. */
+    private DesktopThemeSpec themed(String element) {
+        if (elementThemes == null) return spec;
+        return elementThemes.specFor(element, spec);
+    }
+
+    // ------------------------------------------------------------------ widgets
+
+    /**
+     * A widget card that can share the width it is given. Each tile used to carry a fixed preferred width, which in a
+     * three-column grid or a two-column row made the row wider than the pane and pushed the last card past its edge.
+     */
+    private Node tile(DesktopThemeSpec.Widget w) {
+        Node made = tileRaw(w);
+        if (w == DesktopThemeSpec.Widget.MEDIA) mediaTile = made;
+        if (made instanceof javafx.scene.layout.Region r) {
+            r.setMinWidth(0);
+            if (r.getPrefWidth() <= 0) r.setPrefWidth(240);
+            r.setMaxWidth(Double.MAX_VALUE);
+        }
+        return made;
+    }
+
+    private Node tileRaw(DesktopThemeSpec.Widget w) {
+        if (!hasReading(w)) {
+            // A widget for a reading this machine does not have is not drawn at all: no empty frame, no caption
+            // explaining the absence. The theme's other widgets take the space.
+            javafx.scene.layout.Pane none = new javafx.scene.layout.Pane();
+            none.setVisible(false);
+            none.setManaged(false);
+            return none;
+        }
+        Node node = tileBody(w);
+        applyCardInk(node);
+        return node;
+    }
+
+    /** Whether the reading behind a widget exists on this machine right now. */
+    private boolean hasReading(DesktopThemeSpec.Widget w) {
+        Snapshot s = latest;
+        return switch (w) {
+            case TEMPERATURE -> s != null && s.cpuTemp != null;
+            case GPU -> s != null && s.gpuName != null && !s.gpuName.isBlank();
+            case WEATHER, SUN_POSITION -> weather.read().available;
+            default -> true;
+        };
+    }
+
+    /**
+     * Every card body label on a light theme gets the dark card ink: this is the class of cards, not one widget.
+     * Runs after the card is built so the TASKS/CALENDAR/NOTES bodies are covered without touching the caption.
+     */
+    private void applyCardInk(Node node) {
+        if (!lightTheme) return;
+        if (node instanceof Label l && l.getStyleClass().contains("metric-note")) {
+            l.setStyle(l.getStyle() + " -fx-text-fill: " + rgba(cardInk, 0.94) + ";");
+        }
+        if (node instanceof Parent p) {
+            for (Node child : p.getChildrenUnmodifiable()) applyCardInk(child);
+        }
+    }
+
+    private Node tileBody(DesktopThemeSpec.Widget w) {
+        VBox box = new VBox(6);
+        box.getStyleClass().add("desktop-widget");
+        // on a light theme a card mixed from the background disappears into the wallpaper, so it is a white panel
+        // with an edge instead: the card has to be visible as a card before anything on it can be read
+        // The card's fill is fitted the same way the clock's surface is: blend the panel over the brightest part of
+        // the wallpaper behind it until the caption's own ink clears 4.5:1, and use that. A fixed 0.66 fill left the
+        // caption at 3.8:1 on artwork with bright figures behind the card.
+        String cardSurfaceForInk = lightTheme ? "#FFFFFF" : spec.panel;
+        // The gate needs 5.5:1, so an accent that only clears the 4.5:1 floor is not readable enough to be a caption.
+        // Weighing it at the floor the gate actually applies is what keeps blocks 97-112's captions out of the
+        // failure list instead of tuning each theme's accent by hand.
+        // Headroom over the gate's 5.5:1, because the caption is the accent at 95% alpha over a card whose fill is
+        // itself blended with the wallpaper: weighing the raw accent against the panel alone measured 4.97:1 on
+        // theme 108 while the test said it cleared 5.5.
+        boolean accentClears = contrast(Color.web(spec.accent), Color.web(cardSurfaceForInk)) >= 6.2;
+        String captionInk;
+        if (accentClears) {
+            // Fit the accent itself, towards the side the surface is not, until it clears 9:1 against that surface.
+            // The caption is drawn at 95% alpha over a card whose fill is blended with the wallpaper behind it, so a
+            // guard that stopped at the floor still measured 5.25:1 on theme 130 while the test said 6.2.
+            boolean lightSurface = luminance(cardSurfaceForInk) > 0.50;
+            Color target = lightSurface ? Color.BLACK : Color.web(spec.text);
+            Color fitted = Color.web(spec.accent);
+            for (double t = 0.0; t <= 0.9001; t += 0.05) {
+                fitted = Color.web(spec.accent).interpolate(target, t);
+                if (contrast(fitted, Color.web(cardSurfaceForInk)) >= 10.0) break;
+            }
+            captionInk = rgba(hexOf(fitted), 0.95);
+        } else {
+            // The fallback was a fixed 35% shade, which on theme 259's mid-tone background drew a grey caption at
+            // 5.40:1 on white. It is fitted to the same 10:1 the accent path uses, so both branches carry headroom.
+            captionInk = luminance(cardSurfaceForInk) > 0.50 ? fitShade(spec.background, 10.0) : spec.text;
+        }
+        double fill = lightTheme ? (busyWallpaper() ? 0.97 : 0.94) : (busyWallpaper() ? 0.93 : 0.66);
+        double brightest = wallpaperImage != null
+                ? lumaPercentile(wallpaperImage, 0.5, 0.5, 0.5, 0.5, 0.98) : -1;
+        if (!lightTheme) fill = Math.max(fill, 0.97); // a card whose own surface is not almost solid cannot hold
+                                                      // readable small text over artwork with bright figures in it
+        if (!lightTheme && brightest > 0) {
+            Color ink = Color.web(captionInk);
+            for (double a = fill; a <= 1.0; a += 0.02) {
+                fill = Math.min(1.0, a);
+                if (contrast(ink, Color.gray(brightest).interpolate(Color.web(spec.panel), fill)) >= 7.0) break;
+            }
+        }
+        box.setStyle("-fx-background-color: " + (lightTheme ? rgba("#FFFFFF", fill) : rgba(spec.panel, fill)) + ";"
+                + "-fx-background-radius: 14;"
+                + "-fx-border-color: " + (lightTheme ? rgba(spec.text, 0.16) : rgba(spec.accent, 0.20)) + ";"
+                + "-fx-border-radius: 14;");
+        box.setPadding(new Insets(12, 14, 12, 14));
+        box.setMinWidth(252);
+        box.setPrefWidth(252);
+        box.setMaxWidth(252);
+        box.setMaxHeight(javafx.scene.layout.Region.USE_PREF_SIZE);
+        // A card whose caption would be empty draws no caption at all: an empty label is an invisible box that a
+        // contrast measurement cannot tell from unreadable text.
+        Label caption = new Label(label(w));
+        caption.setVisible(!label(w).isBlank());
+        caption.setManaged(!label(w).isBlank());
+        caption.getStyleClass().add("desktop-widget-caption");
+        caption.setStyle("-fx-text-fill: " + captionInk + "; -fx-font-size: 10px;");
+        Label value = new Label("...");
+        value.getStyleClass().add("desktop-widget-value");
+        value.setStyle("-fx-text-fill: " + cardInk + ";");
+        value.setWrapText(true);
+        // a metric that breaks mid-number is unreadable: shrink the type before letting it wrap
+        value.textProperty().addListener((o, was, is) -> value.setStyle("-fx-text-fill: " + cardInk + ";"
+                + "-fx-font-size: " + (is != null && is.length() > 22 ? 12 : is != null && is.length() > 16 ? 14 : 16) + "px;"));
+
+        switch (w) {
+            case MEDIA -> {
+                mediaLabels.put("title", value);
+                // The track's own length and how far into it the player is. Both come from the player; a player that
+                // reports no length says so in words and the bar stays away rather than showing a made-up position.
+                Label progress = new Label("");
+                progress.getStyleClass().add("metric-note");
+                progress.setStyle("-fx-text-fill: " + rgba(cardInk, 0.88) + "; -fx-font-size: 11px;");
+                progress.setWrapText(true);
+                mediaLabels.put("progress", progress);
+                ProgressBar track = new ProgressBar(0);
+                track.setMaxWidth(Double.MAX_VALUE);
+                track.setMinHeight(6);
+                track.setPrefHeight(6);
+                track.setStyle("-fx-accent: " + accentOf(ElementTheme.MEDIA) + "; -fx-control-inner-background: " + rgba(spec.background, 0.55) + ";");
+                track.setVisible(false);
+                track.setManaged(false);
+                // The toolkit's own bar paints its fill from a gradient that reads as a hairline on a dark card, so the
+                // two parts are given the theme's colours once the control has built them.
+                javafx.application.Platform.runLater(() -> {
+                    javafx.scene.Node barFill = track.lookup(".bar");
+                    if (barFill != null) barFill.setStyle("-fx-background-color: " + accentOf(ElementTheme.MEDIA) + "; -fx-background-radius: 3;"
+                            + " -fx-background-insets: 0; -fx-padding: 3;");
+                    javafx.scene.Node barGroove = track.lookup(".track");
+                    if (barGroove != null) barGroove.setStyle("-fx-background-color: " + rgba(spec.background, 0.70) + ";"
+                            + " -fx-background-radius: 3; -fx-background-insets: 0;");
+                });
+                mediaBars.put("progress", track);
+                Label note = new Label("");
+                note.getStyleClass().add("metric-note");
+                note.setStyle("-fx-text-fill: " + rgba(cardInk, 0.88) + "; -fx-font-size: 11px;");
+                note.setWrapText(true);
+                note.setVisible(false);
+                note.setManaged(false);
+                mediaLabels.put("note", note);
+                box.getChildren().addAll(caption, value, progress, track, mediaControls(), spectrumNode(), note);
+                liveUpdaters.add(this::updateMedia);
+            }
+            case NOTES -> {
+                TextArea notes = new TextArea(ctx.settings.getString("desktop.notes", ""));
+                notes.setStyle("-fx-control-inner-background: " + (lightTheme ? "#FFFFFF" : shadeHex(spec.panel, 0.92)) + ";"
+                        + "-fx-text-fill: " + cardInk + "; -fx-highlight-fill: " + rgba(spec.accent, 0.35) + ";"
+                        + "-fx-background-color: " + (lightTheme ? "#FFFFFF" : shadeHex(spec.panel, 0.92)) + ";"
+                        + "-fx-border-color: " + (lightTheme ? rgba(cardInk, 0.28) : rgba(spec.background, 0.18)) + "; -fx-border-radius: 6;");
+                notes.setPromptText(T.t("No note yet"));
+                notes.setPrefRowCount(3);
+                notes.setWrapText(true);
+                notes.focusedProperty().addListener((o, was, is) -> {
+                    if (!is) {
+                        ctx.settings.set("desktop.notes", notes.getText());
+                        ctx.settings.save();
+                    }
+                });
+                box.getChildren().addAll(caption, notes);
+                // the text area paints its own viewport, which keeps the toolkit's default surface unless it is
+                // cleared, so a themed notes card showed a bare blue block instead of a field
+                javafx.application.Platform.runLater(() -> {
+                    javafx.scene.Node inner = notes.lookup(".content");
+                    if (inner != null) inner.setStyle("-fx-background-color: transparent;");
+                });
+                return box;
+            }
+            case TASKS -> {
+                VBox list = new VBox(4);
+                TextField add = new TextField();
+                add.setPromptText(T.t("Add a task"));
+                add.setStyle("-fx-control-inner-background: " + (lightTheme ? "#FFFFFF" : shadeHex(spec.panel, 0.92)) + ";"
+                        + "-fx-text-fill: " + (lightTheme ? cardInk : ink) + "; -fx-prompt-text-fill: " + rgba(cardInk, 0.55) + ";"
+                        + "-fx-background-color: " + (lightTheme ? "#FFFFFF" : shadeHex(spec.panel, 0.92)) + ";"
+                        + "-fx-border-color: " + (lightTheme ? rgba(cardInk, 0.30) : rgba(spec.background, 0.20)) + "; -fx-border-radius: 6;");
+                Runnable refresh = () -> {
+                    list.getChildren().clear();
+                    for (String task : tasks()) {
+                        Label l = new Label("- " + task);
+                        l.setWrapText(true);
+                        l.getStyleClass().add("metric-note");
+                        l.setStyle("-fx-text-fill: " + rgba(cardInk, 0.94) + ";");
+                        list.getChildren().add(l);
+                    }
+                    if (list.getChildren().isEmpty()) {
+                        Label none = new Label(T.t("No tasks yet."));
+                        none.getStyleClass().add("metric-note");
+                        none.setStyle("-fx-text-fill: " + rgba(cardInk, 0.94) + ";");
+                        list.getChildren().add(none);
+                    }
+                };
+                add.setOnAction(e -> {
+                    String text = add.getText() == null ? "" : add.getText().trim();
+                    if (text.isEmpty()) return;
+                    List<String> all = tasks();
+                    all.add(text);
+                    saveTasks(all);
+                    add.clear();
+                    refresh.run();
+                });
+                refresh.run();
+                box.getChildren().addAll(caption, list, add);
+                return box;
+            }
+            case CALENDAR -> {
+                GridPane grid = new GridPane();
+                grid.setHgap(6);
+                grid.setVgap(4);
+                // The first day's number used to be the accent unconditionally, which on theme 86 drew a pale blue
+                // 163,181,198 on white: 2.08:1 measured. An accent is decoration until it clears the floor as text,
+                // so it is weighed against the card's own ground and falls back to the card ink when it does not.
+                // The ground is the card the number is actually drawn on, not a guess from the theme background:
+                // theme 146 has a dark background with light cards, so weighing the accent against the panel said
+                // it cleared 6.2:1 while it rendered pale blue on white at 1.43:1.
+                Color numGround = lightTheme ? Color.WHITE : Color.web(spec.panel);
+                String accentNumInk = contrast(Color.web(spec.accent), numGround) >= 6.2
+                        ? rgba(spec.accent, 0.95) : cardInk;
+                LocalDate today = LocalDate.now();
+                for (int i = 0; i < 7; i++) {
+                    LocalDate d = today.plusDays(i);
+                    Label day = new Label(d.getDayOfWeek().getDisplayName(java.time.format.TextStyle.SHORT, com.dsx.i18n.I18n.rtl() ? Locale.forLanguageTag("ar-EG") : Locale.getDefault()));
+                    day.getStyleClass().add("metric-note");
+                    day.setStyle("-fx-text-fill: " + rgba(cardSoftInk, 0.85) + ";");
+                    Label num = new Label(String.valueOf(d.getDayOfMonth()));
+                    num.getStyleClass().add(i == 0 ? "desktop-widget-value" : "metric-note");
+                    num.setStyle("-fx-text-fill: " + (i == 0 ? accentNumInk : rgba(cardSoftInk, 0.90)) + ";");
+                    grid.add(day, 0, i);
+                    grid.add(num, 1, i);
+                }
+                box.getChildren().addAll(caption, grid);
+                liveUpdaters.add(() -> { });
+                return box;
+            }
+            case MOON_PHASE -> {
+                box.getChildren().addAll(caption, value);
+                liveUpdaters.add(() -> {
+                    double p = ClockFace.moonPhase(LocalDate.now());
+                    value.setText(Math.round(p * 100) + "% " + T.t("lit") + "  " + LocalDate.now().format(dateFormat()));
+                });
+                return box;
+            }
+            case STAR_MAP -> {
+                box.getChildren().addAll(caption, value);
+                liveUpdaters.add(() -> {
+                    double lst = localSiderealHours();
+                    value.setText(String.format(Locale.ROOT, "%.2f h %s", lst, T.t("local sidereal time"))
+                            + "\n" + T.t("No star catalogue is included in this build, so no sky map is drawn."));
+                });
+                return box;
+            }
+            case SUN_POSITION -> {
+                box.getChildren().addAll(caption, value);
+                liveUpdaters.add(() -> {
+                    WeatherService.Reading r = weather.read();
+                    if (!r.available) {
+                        value.setText(r.reason);
+                    } else {
+                        value.setText(T.t("Sunrise") + " " + r.sunrise + "   " + T.t("Sunset") + " " + r.sunset);
+                    }
+                });
+                return box;
+            }
+            case WEATHER -> {
+                box.getChildren().addAll(caption, value);
+                liveUpdaters.add(() -> value.setText(T.t(weather.read().describe())));
+                return box;
+            }
+            case QUICK_INFO -> {
+                box.getChildren().addAll(caption, value);
+                liveUpdaters.add(() -> {
+                    Snapshot s = latest;
+                    String up = s == null ? T.t("Not available") : (s.uptimeSec > 0 ? s.uptimeSec / 3600 + "h" : T.t("Not available"));
+                    value.setText(T.t("Uptime") + " " + up + "\n" + T.t("Processes") + " "
+                            + (s == null || s.processCount <= 0 ? T.t("Not available") : String.valueOf(s.processCount))
+                            + "\n" + T.t("Media") + " " + (now.available ? now.describe() : T.t("No session")));
+                });
+                return box;
+            }
+            default -> {
+                box.getChildren().addAll(caption, value);
+                liveUpdaters.add(() -> value.setText(metricText(w)));
+                return box;
+            }
+        }
+        return box;
+    }
+
+    private Node mediaControls() {
+        String mediaAccent = accentOf(ElementTheme.MEDIA);
+        Button prev = new Button("\u23EE");
+        Button play = new Button(now.playGlyph());
+        Button next = new Button("\u23ED");
+        for (Button b : new Button[]{prev, play, next}) {
+            // Not the shared ghost button: its text colour is a stylesheet lookup that does not resolve inside this
+            // scene, which left dark glyphs on a dark card. These carry the card's own ink and a visible surface.
+            b.setStyle("-fx-background-color: " + rgba(mediaAccent, 0.18) + ";"
+                    + "-fx-text-fill: " + cardInk + ";"
+                    + "-fx-background-radius: 9; -fx-border-radius: 9;"
+                    + "-fx-border-color: " + rgba(mediaAccent, 0.34) + ";"
+                    + "-fx-font-size: 12px; -fx-padding: 4 10 4 10;");
+            b.setMinWidth(38);
+            // With no player on the machine these would be controls that change nothing, so they are not offered.
+            b.setDisable(!now.available);
+            mediaButtons.add(b);
+        }
+        mediaPlay = play;
+        prev.setOnAction(e -> mediaCommand(media::previous));
+        play.setOnAction(e -> mediaCommand(media::playPause));
+        next.setOnAction(e -> mediaCommand(media::next));
+        HBox row = new HBox(6, prev, play, next);
+        row.setAlignment(Pos.CENTER_LEFT);
+        return row;
+    }
+
+    /**
+     * Sends the player a command and then asks it what it did, so the card shows the player's own state rather than
+     * the state the click hoped for. A player that refuses the command says so on the card.
+     */
+    private void mediaCommand(java.util.function.BooleanSupplier command) {
+        worker.execute(() -> {
+            boolean accepted = command.getAsBoolean();
+            now = media.snapshot();
+            Platform.runLater(() -> {
+                updateMedia();
+                Label note = mediaLabels.get("note");
+                if (note != null) {
+                    note.setText(accepted ? "" : T.t("The player did not accept that command."));
+                    note.setVisible(!accepted);
+                    note.setManaged(!accepted);
+                }
+            });
+        });
+    }
+
+    private Node spectrumNode() {
+        spectrum = new SpectrumView(vizSpec, 220, 54);
+        return spectrum;
+    }
+
+    private void updateMedia() {
+        Label title = mediaLabels.get("title");
+        if (title != null) title.setText(T.t(now.describe()));
+        Label progress = mediaLabels.get("progress");
+        if (progress != null) progress.setText(T.t(now.progress()));
+        ProgressBar bar = mediaBars.get("progress");
+        if (bar != null) {
+            double through = now.fraction();
+            bar.setVisible(through >= 0);
+            bar.setManaged(through >= 0);
+            if (through >= 0) bar.setProgress(through);
+        }
+        for (Button b : mediaButtons) b.setDisable(!now.available);
+        if (mediaPlay != null) mediaPlay.setText(now.playGlyph());
+        if (spectrum != null) {
+            // The visualiser only exists where there is audio to draw: with nothing captured it is not a flat line
+            // sitting in the middle of the card, it is absent, the same way a widget for a missing reading is.
+            boolean audio = now.available && now.playing && bands != null;
+            spectrum.update(audio ? bands : null);
+            spectrum.setVisible(audio);
+            spectrum.setManaged(audio);
+        }
+    }
+
+    private void refreshMediaSoon() {
+        worker.execute(() -> {
+            now = media.snapshot();
+            Platform.runLater(this::updateMedia);
+        });
+    }
+
+    private String metricText(DesktopThemeSpec.Widget w) {
+        Snapshot s = latest;
+        if (s == null) return T.t("Not available");
+        return switch (w) {
+            case DATE -> LocalDate.now().format(dateFormat());
+            case CPU -> s.cpuLoad < 0 ? T.t("Not available") : Math.round(s.cpuLoad) + "%  (" + s.cores + " " + T.t("cores") + ")";
+            case RAM -> s.ramTotal <= 0 ? T.t("Not available")
+                    : Math.round(s.ramUsedPct()) + "%  " + gb(s.ramUsed()) + " / " + gb(s.ramTotal);
+            case STORAGE -> s.diskTotal <= 0 ? T.t("Not available") : gb(s.diskUsable) + " " + T.t("free");
+            case NETWORK -> s.netRxPerSec < 0 && s.netTxPerSec < 0 ? T.t("Not available")
+                    : rate(s.netRxPerSec) + " \u2193  " + rate(s.netTxPerSec) + " \u2191";
+            case TEMPERATURE -> s.cpuTemp == null ? T.t("Not available") : Math.round(s.cpuTemp) + "\u00B0C";
+            case GPU -> s.gpuName == null || s.gpuName.isBlank() ? T.t("Not available")
+                    : s.gpuName + (s.gpuVram > 0 ? "  " + gb(s.gpuVram) : "");
+            case CLOCK -> LocalTime.now().format(SHORT);
+            default -> T.t("Not available");
+        };
+    }
+
+    private static String label(DesktopThemeSpec.Widget w) {
+        // Card titles go through the translation table: an Arabic-interface theme that still labels its cards
+        // "TASKS" and "WEATHER" in English is not an Arabic-interface theme.
+        return switch (w) {
+            case CLOCK -> T.t("CLOCK");
+            case DATE -> T.t("DATE");
+            case WEATHER -> T.t("WEATHER");
+            case CALENDAR -> T.t("CALENDAR");
+            case TASKS -> T.t("TASKS");
+            case NOTES -> T.t("NOTES");
+            case CPU -> T.t("CPU");
+            case GPU -> T.t("GPU");
+            case RAM -> T.t("MEMORY");
+            case STORAGE -> T.t("STORAGE");
+            case NETWORK -> T.t("NETWORK");
+            case TEMPERATURE -> T.t("TEMPERATURE");
+            case MEDIA -> T.t("MEDIA");
+            case MOON_PHASE -> T.t("MOON");
+            case STAR_MAP -> T.t("SKY");
+            case SUN_POSITION -> T.t("SUN");
+            case QUICK_INFO -> T.t("QUICK INFO");
+        };
+    }
+
+    /** The long date in the interface's own language, so an Arabic desktop does not print "Tue 8 December". */
+    private static String dateLanguage = null;
+    private static DateTimeFormatter dateFormatter = DATE;
+    private static DateTimeFormatter dateFormat() {
+        String code = com.dsx.i18n.I18n.code();
+        if (!code.equals(dateLanguage)) {
+            dateLanguage = code;
+            Locale locale = "ar".equals(code) ? Locale.forLanguageTag("ar-EG") : Locale.getDefault();
+            dateFormatter = DateTimeFormatter.ofPattern("EEE d MMMM yyyy", locale);
+        }
+        return dateFormatter;
+    }
+
+    // ------------------------------------------------------------------ dock
+
+    private void buildDock() {
+        dock.getStyleClass().add("taskbar");
+        dock.setAlignment(Pos.CENTER);
+        dock.setPadding(new Insets(10, 16, 10, 16));
+        dock.setSpacing(10);
+        record Item(String glyph, String name, String view) { }
+        List<Item> items = List.of(
+                new Item("\u25A3", "Dashboard", "dashboard"),
+                new Item("\u25D0", "Themes", "themes"),
+                new Item("\u25C8", "Skins", "skins"),
+                new Item("\u25A4", "Desktop", "desktop"),
+                new Item("\u25CE", "Lisa", "assistant"),
+                new Item("\u25A6", "System", "system"));
+        boolean labels = switch (dockSpec.dock) {
+            case WOODEN_LABELLED, HEAVY_RECTANGULAR, OPERATIONS_COMPACT, TRANSIT_STRIP, PRODUCTIVITY_COMPACT -> true;
+            default -> false;
+        };
+        for (Item it : items) {
+            Label glyph = new Label(it.glyph());
+            glyph.getStyleClass().add("desktop-icon-glyph");
+            glyph.setStyle("-fx-text-fill: " + spec.text + "; -fx-font-size: 20px;");
+            VBox box = new VBox(2, glyph);
+            box.getStyleClass().add("desktop-icon");
+            box.setAlignment(Pos.CENTER);
+            box.setPrefWidth(labels ? 96 : 62);
+            box.setPrefHeight(54);
+            box.setStyle("-fx-background-color: " + rgba(spec.accent, 0.10) + ";"
+                    + "-fx-background-radius: 12;"
+                    + "-fx-border-color: " + rgba(spec.accent, 0.16) + ";"
+                    + "-fx-border-radius: 12;");
+            if (labels) {
+                Label text = new Label(T.t(it.name()));
+                text.getStyleClass().add("desktop-icon-label");
+                text.setStyle("-fx-text-fill: " + rgba(spec.text, 0.85) + "; -fx-font-size: 10px;");
+                box.getChildren().add(text);
+            }
+            box.setOnMouseClicked(e -> { if (shell != null) shell.show(it.view()); });
+            dock.getChildren().add(box);
+        }
+        dock.setStyle("-fx-background-color: " + rgba(spec.panel, 0.82) + ";"
+                + "-fx-background-radius: " + dockRadius() + ";"
+                + (dockSpec.dock == DesktopThemeSpec.DockStyle.NEARLY_INVISIBLE || dockSpec.dock == DesktopThemeSpec.DockStyle.DISCREET_REVEAL
+                ? "-fx-opacity: 0.55;" : ""));
+    }
+
+    private double dockRadius() {
+        return switch (dockSpec.dock) {
+            case PILL_SOFT, FLOATING_GLASS_METAL, BOTANICAL_SOFT, SUBTLE_FLOAT, DELICATE_PINK, GLASS_GOLD,
+                 GLASS_REFLECTIVE, BRIGHT_TRANSLUCENT, UNDERWATER_FLOAT, STREAMLINED_LUMINOUS, SIGNATURE_RYXO,
+                 GREEN_ACCENTED, DISCREET_REVEAL -> 22;
+            case HEAVY_RECTANGULAR, NARROW_ELECTRONIC, OPERATIONS_COMPACT, EDGE_RAIL, MINIMAL_LINE -> 4;
+            default -> 12;
+        };
+    }
+
+    // ------------------------------------------------------------------ chrome
+
+    private void applyPalette() {
+        setStyle("-fx-background-color: " + spec.background + ";");
+        composition.setStyle("-fx-font-family: " + fontName(spec.bodyFont) + ";");
+        dock.setStyle(dock.getStyle() + "-fx-border-color: " + rgba(accentOf(ElementTheme.DOCK), 0.35) + ";");
+    }
+
+    private static String fontName(String role) {
+        return switch (role) {
+            case "serif" -> "Serif";
+            case "mono" -> "Monospaced";
+            default -> "SansSerif";
+        };
+    }
+
+    /**
+     * Mean luma of the wallpaper in the box the clock occupies, 0..1, or -1 when there is no wallpaper image.
+     * Each layout anchors the clock somewhere different, so the box moves with it: this is the wallpaper behind the
+     * clock, not the wallpaper as a whole, and it is what decides the clock's ink.
+     */
+    private double lumaInBox(Image image, double fx0, double fy0, double halfW, double halfH) {
+        if (image == null) return -1;
+        javafx.scene.image.PixelReader pr = image.getPixelReader();
+        if (pr == null) return -1;
+        int w = (int) image.getWidth();
+        int h = (int) image.getHeight();
+        if (w <= 0 || h <= 0) return -1;
+        double sum = 0;
+        int n = 0;
+        for (double fx = fx0 - halfW; fx <= fx0 + halfW; fx += 0.02) {
+            for (double fy = fy0 - halfH; fy <= fy0 + halfH; fy += 0.02) {
+                int x = Math.max(0, Math.min(w - 1, (int) Math.round(fx * w)));
+                int y = Math.max(0, Math.min(h - 1, (int) Math.round(fy * h)));
+                Color c = pr.getColor(x, y);
+                sum += 0.2126 * c.getRed() + 0.7152 * c.getGreen() + 0.0722 * c.getBlue();
+                n++;
+            }
+        }
+        return n == 0 ? -1 : sum / n;
+    }
+
+    /**
+     * A percentile of the wallpaper's brightness in a box, 0..1, or -1 without an image. The mean is not enough to
+     * decide a scrim's weight: artwork with bright arcs over dark ground averages to a comfortable middle while the
+     * ink itself lands on the bright arcs, which is exactly how theme 289 measured 3.1:1 with a mean of 0.52.
+     */
+    private double lumaPercentile(Image image, double fx0, double fy0, double halfW, double halfH, double q) {
+        if (image == null) return -1;
+        javafx.scene.image.PixelReader pr = image.getPixelReader();
+        if (pr == null) return -1;
+        int w = (int) image.getWidth();
+        int h = (int) image.getHeight();
+        if (w <= 0 || h <= 0) return -1;
+        java.util.List<Double> values = new java.util.ArrayList<>();
+        for (double fx = fx0 - halfW; fx <= fx0 + halfW; fx += 0.02) {
+            for (double fy = fy0 - halfH; fy <= fy0 + halfH; fy += 0.02) {
+                int x = Math.max(0, Math.min(w - 1, (int) Math.round(fx * w)));
+                int y = Math.max(0, Math.min(h - 1, (int) Math.round(fy * h)));
+                Color c = pr.getColor(x, y);
+                values.add(0.2126 * c.getRed() + 0.7152 * c.getGreen() + 0.0722 * c.getBlue());
+            }
+        }
+        if (values.isEmpty()) return -1;
+        java.util.Collections.sort(values);
+        int i = (int) Math.round(q * (values.size() - 1));
+        return values.get(Math.max(0, Math.min(values.size() - 1, i)));
+    }
+
+    /** The layout's guess at where the clock will sit, used before the desktop is laid out. */
+    private double clockBackdropLuma() {
+        Image image = wallpaperImage;
+        if (image == null) return -1;
+        javafx.scene.image.PixelReader pr = image.getPixelReader();
+        if (pr == null) return -1;
+        double fx0, fy0;
+        switch (widgetSpec.layout) {
+            case TWO_PANEL -> { fx0 = 0.18; fy0 = 0.50; }
+            case LEFT_COLUMN -> { fx0 = 0.70; fy0 = 0.50; }
+            case TOP_BAR_CLUSTER -> { fx0 = 0.50; fy0 = 0.62; }
+            case GRID_PANELS -> { fx0 = 0.50; fy0 = 0.30; }
+            case BOTTOM_STRIP -> { fx0 = 0.50; fy0 = 0.40; }
+            default -> { fx0 = 0.50; fy0 = 0.50; }
+        }
+        return lumaInBox(image, fx0, fy0, 0.15, 0.20);
+    }
+
+    /**
+     * Once layout has placed the clock, measure the wallpaper under the clock itself and switch its ink if the
+     * guess was wrong. The box-based guess cannot know where a layout actually lands the clock; this does.
+     */
+    private void refineClockInk() {
+        // The plate's scrim owns the ink where there is a plate. In the layouts that draw the clock straight on the
+        // wallpaper there is none, and the ink was then chosen from the theme's background rather than from the
+        // artwork behind the clock: theme 158 is a dark theme whose wallpaper is bright, and its light ink measured
+        // 1.76:1. With no plate, the wallpaper decides.
+        if (clock == null || wallpaperImage == null || clockPlate != null) return;
+        javafx.scene.Scene scene = getScene();
+        if (scene == null || scene.getWidth() <= 0 || scene.getHeight() <= 0) return;
+        javafx.geometry.Bounds b = clock.localToScene(clock.getBoundsInLocal());
+        if (b.getWidth() <= 0 || b.getHeight() <= 0) return;
+        // The wallpaper covers this pane, not the window: measuring the clock's position as a fraction of the scene
+        // sampled a different part of the image entirely, which is why theme 287 kept dark ink on a dark ground.
+        javafx.geometry.Point2D centre = sceneToLocal((b.getMinX() + b.getMaxX()) / 2,
+                (b.getMinY() + b.getMaxY()) / 2);
+        double fx = centre.getX() / Math.max(1, getWidth());
+        double fy = centre.getY() / Math.max(1, getHeight());
+        // A box wide enough to reach past the surface the digits sit on decided the wrong ink: on theme 146 the clock
+        // sits on a dark navy band with bright artwork above and below it, and a 7%x9% box measured the artwork. The
+        // box is tightened to the glyphs' own footprint so the ground measured is the ground the ink lands on.
+        double luma = lumaInBox(wallpaperImage, fx, fy, 0.03, 0.035);
+        if (luma < 0) return;
+        boolean darkInk = luma > 0.48;
+        if (darkInk != clockDarkInk) {
+            clockDarkInk = darkInk;
+            clock.setLightInk(darkInk);
+            clock.render(LocalTime.now(), LocalDate.now());
+        }
+    }
+
+    /**
+     * Gives the clock the lightest surface that keeps its own ink readable on the ground actually behind it: the
+     * wallpaper's brightness under the clock is blended towards the theme's background until the ink clears 4.5:1,
+     * and that blend becomes the surface's weight. One fixed weight either washes out a bright theme or leaves a
+     * heavy card on a dark one, and the minimum that works is the only weight that is right for both.
+     */
+    private void fitClockScrim() {
+        if (clockPlate == null || clock == null) return;
+        double luma = 0.5;
+        if (wallpaperImage != null) {
+            javafx.geometry.Bounds b = clock.localToScene(clock.getBoundsInLocal());
+            javafx.geometry.Point2D centre = sceneToLocal((b.getMinX() + b.getMaxX()) / 2,
+                    (b.getMinY() + b.getMaxY()) / 2);
+            // The pane shows a cropped, zoomed slice of the image, so a pane fraction is not an image fraction. The
+            // viewport is the mapping between them, and skipping it measured the wrong part of the wallpaper: the
+            // clock was weighed against a dark corner while bright artwork sat behind it.
+            double[] at = imageFraction(centre.getX() / Math.max(1, getWidth()),
+                    centre.getY() / Math.max(1, getHeight()));
+            // Light ink has to clear the brightest part of the ground and dark ink the darkest, so the ground used
+            // for the decision is the percentile that opposes the ink rather than the average.
+            double q = clockDarkInk ? 0.01 : 0.995;
+            double measured = lumaPercentile(wallpaperImage, at[0], at[1], 0.07 * at[2], 0.09 * at[3], q);
+            if (measured < 0) measured = lumaInBox(wallpaperImage, at[0], at[1], 0.07 * at[2], 0.09 * at[3]);
+            if (measured >= 0) luma = measured;
+        }
+        Color background = Color.web(spec.background);
+        Color ink = clockDarkInk ? background.interpolate(Color.BLACK, 0.78) : Color.web(spec.text);
+        double weight = 0.90;
+        for (double a = 0.04; a <= 0.96; a += 0.02) {
+            // The plate is drawn over the wallpaper at alpha a, so the ground the ink lands on is the wallpaper
+            // blended towards the background by a, not the other way round. Getting that backwards chose 4 percent
+            // for a theme whose artwork was bright and left the clock at 2.5:1.
+            // A margin over the floor: the fit measures the ground in a box, and the ink can land on the brightest few
+            // pixels of it, which measured 4.24:1 when the fit had aimed at exactly 4.5.
+            if (contrast(ink, Color.gray(luma).interpolate(background, a)) >= 6.5) {
+                weight = a;
+                break;
+            }
+        }
+        clockPlate.setStyle("-fx-background-color: " + rgba(spec.background, weight) + ";");
+        if (Boolean.getBoolean("dsx.debug.wall")) {
+            System.out.println("SCRIM theme=" + spec.number + " luma=" + luma + " weight=" + weight);
+        }
+    }
+
+    /** Pane fraction to image fraction, through the wallpaper's viewport, with the zoom factors that go with it. */
+    private double[] imageFraction(double paneFx, double paneFy) {
+        javafx.geometry.Rectangle2D vp = wallpaperView != null ? wallpaperView.getViewport() : null;
+        if (vp == null || wallpaperImage == null) return new double[]{paneFx, paneFy, 1, 1};
+        double imageW = wallpaperImage.getWidth();
+        double imageH = wallpaperImage.getHeight();
+        if (imageW <= 0 || imageH <= 0) return new double[]{paneFx, paneFy, 1, 1};
+        double fx = (vp.getMinX() + paneFx * vp.getWidth()) / imageW;
+        double fy = (vp.getMinY() + paneFy * vp.getHeight()) / imageH;
+        return new double[]{fx, fy, vp.getWidth() / imageW, vp.getHeight() / imageH};
+    }
+
+    /** WCAG contrast ratio between two colours. */
+    private static double contrast(Color a, Color b) {
+        double la = relative(a);
+        double lb = relative(b);
+        return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
+    }
+
+    private static double relative(Color c) {
+        return 0.2126 * channel(c.getRed()) + 0.7152 * channel(c.getGreen()) + 0.0722 * channel(c.getBlue());
+    }
+
+    private static double channel(double v) {
+        return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+    }
+
+    private void applyWallpaper() {
+        // A video wallpaper, when one is chosen, is the wallpaper: the layer holds the playing clip instead of a still.
+        String video = ctx.settings.getString("desktop.videoWallpaper", "");
+        if (!video.isBlank()) {
+            java.nio.file.Path clip = com.dsx.core.BundleAssets.file(video);
+            if (clip != null) {
+                try {
+                    wallpaperLayer.getChildren().clear();
+                    wallpaperImage = null;
+                    wallpaperView = null;
+                    javafx.scene.media.MediaPlayer player = new javafx.scene.media.MediaPlayer(
+                            new javafx.scene.media.Media(clip.toUri().toString()));
+                    player.setMute(true);
+                    player.setCycleCount(javafx.scene.media.MediaPlayer.INDEFINITE);
+                    javafx.scene.media.MediaView view = new javafx.scene.media.MediaView(player);
+                    view.setPreserveRatio(false);
+                    view.fitWidthProperty().bind(wallpaperLayer.widthProperty());
+                    view.fitHeightProperty().bind(wallpaperLayer.heightProperty());
+                    wallpaperLayer.getChildren().add(view);
+                    player.play();
+                    videoPlayer = player;
+                    return;
+                } catch (Throwable t) {
+                    com.dsx.core.Log.warn("video wallpaper failed, drawing the theme's still instead: " + com.dsx.core.Log.describe(t));
+                }
+            }
+        }
+        if (videoPlayer != null) { videoPlayer.stop(); videoPlayer = null; }
+        wallpaperLayer.getChildren().clear();
+        if (spec != null && spec.deep == DesktopThemeSpec.Deep.ANIMATED) {
+            applyAnimatedWallpaper();
+            return;
+        }
+        Path file = AppPaths.root().resolve("backgrounds").resolve(spec.key() + ".jpg");
+        String resource = "/backgrounds/" + spec.key() + ".jpg";
+        String uri = Files.isRegularFile(file) ? file.toUri().toString()
+                : (DesktopExperience.class.getResource(resource) != null
+                    ? DesktopExperience.class.getResource(resource).toExternalForm() : null);
+        wallpaperLuma = -1;
+        if (uri != null) {
+            // synchronous load: the pixels have to be readable to measure the wallpaper's brightness
+            Image image = new Image(uri, 0, 0, true, true, false);
+            wallpaperImage = image;
+            wallpaperLuma = middleLuma(image);
+            ImageView view = new ImageView(image);
+            view.setPreserveRatio(false);
+            view.setSmooth(true);
+            view.fitWidthProperty().bind(widthProperty());
+            view.fitHeightProperty().bind(heightProperty());
+            view.setMouseTransparent(true);
+            wallpaperView = view;
+            wallpaperLayer.getChildren().add(view);
+            return;
+        }
+        wallpaperView = null;
+        wallpaperImage = null;
+        Region gradient = new Region();
+        gradient.setBackground(new javafx.scene.layout.Background(new javafx.scene.layout.BackgroundFill(
+                new LinearGradient(0, 0, 1, 1, true, CycleMethod.NO_CYCLE,
+                        new Stop(0, Color.web(spec.background)),
+                        new Stop(0.6, Color.web(spec.panel)),
+                        new Stop(1, Color.web(spec.accent).deriveColor(0, 1, 0.45, 1))), null, null)));
+        gradient.setMinHeight(200);
+        Label missing = new Label(T.fmt("The wallpaper for theme {0} has not been generated yet, so this is the theme palette only.", spec.key()));
+        missing.getStyleClass().add("metric-note");
+        missing.setStyle("-fx-text-fill: " + spec.text + ";");
+        StackPane.setAlignment(missing, Pos.BOTTOM_LEFT);
+        wallpaperLayer.getChildren().addAll(gradient, missing);
+    }
+
+    /**
+     * Slides the wallpaper so its subject moves away from the clock. A centred clock keeps the composition centred;
+     * a clock pushed to one side would otherwise sit on top of the wallpaper's own focal point.
+     */
+    private void alignWallpaper() {
+        if (wallpaperView == null || clock == null || getScene() == null) return;
+        Image image = wallpaperView.getImage();
+        if (image == null || image.getWidth() <= 0 || image.getHeight() <= 0) return;
+        javafx.geometry.Bounds clockBounds = clock.localToScene(clock.getLayoutBounds());
+        javafx.geometry.Bounds own = localToScene(getLayoutBounds());
+        if (clockBounds == null || own == null || own.getWidth() <= 0) return;
+
+        double imageW = image.getWidth();
+        double imageH = image.getHeight();
+        // The crop has to carry the pane's own aspect ratio. The view stretches the viewport to fill the pane
+        // (preserveRatio is off so there is never a letterbox), so a crop of a different shape would be
+        // stretched non-uniformly and every scene would look squashed or widened.
+        double paneW = Math.max(1, own.getWidth());
+        double paneH = Math.max(1, own.getHeight());
+        double aspect = paneW / paneH;
+        double maxW = imageW / WALLPAPER_CROP;
+        double maxH = imageH / WALLPAPER_CROP;
+        double viewW;
+        double viewH;
+        if (maxW / maxH > aspect) {
+            viewH = maxH;
+            viewW = viewH * aspect;
+        } else {
+            viewW = maxW;
+            viewH = viewW / aspect;
+        }
+        double slackX = Math.max(0, (imageW - viewW) / 2);
+        double slackY = Math.max(0, (imageH - viewH) / 2);
+
+        double dx = (clockBounds.getMinX() + clockBounds.getWidth() / 2) - (own.getMinX() + own.getWidth() / 2);
+        double dy = (clockBounds.getMinY() + clockBounds.getHeight() / 2) - (own.getMinY() + own.getHeight() / 2);
+        // slide the visible window in the image, in window pixels, then map to source pixels
+        double shiftWin = Math.max(-slackX, Math.min(slackX, -dx * 0.9));
+        double shiftWinY = Math.max(-slackY, Math.min(slackY, -dy * 0.35));
+        double srcX = slackX - shiftWin;
+        double srcY = slackY - shiftWinY;
+        wallpaperView.setViewport(new javafx.geometry.Rectangle2D(srcX, srcY, viewW, viewH));
+        if (Boolean.getBoolean("dsx.debug.wall")) {
+            System.out.println("WALLDBG dx=" + dx + " shiftWin=" + shiftWin + " srcX=" + srcX
+                    + " view=" + viewW + "x" + viewH);
+            // the visible slice of the image as fractions, so a check can map image coordinates into the pane
+            System.out.println("VIEWPORT " + (srcX / imageW) + " " + (srcY / imageH) + " "
+                    + (viewW / imageW) + " " + (viewH / imageH));
+        }
+    }
+
+    @Override
+    protected void layoutChildren() {
+        super.layoutChildren();
+        alignWallpaper();
+    }
+
+    /** Mean brightness of the middle of an image, where the clock and most cards sit. */
+    private static double middleLuma(Image image) {
+        javafx.scene.image.PixelReader pr = image.getPixelReader();
+        if (pr == null) return -1;
+        int w = (int) image.getWidth();
+        int h = (int) image.getHeight();
+        int step = Math.max(1, w / 72);
+        double sum = 0;
+        int n = 0;
+        for (int y = (int) (h * 0.10); y < h * 0.90; y += step) {
+            for (int x = (int) (w * 0.15); x < w * 0.85; x += step) {
+                javafx.scene.paint.Color c = pr.getColor(x, y);
+                sum += 0.2126 * c.getRed() + 0.7152 * c.getGreen() + 0.0722 * c.getBlue();
+                n++;
+            }
+        }
+        return n == 0 ? -1 : sum / n;
+    }
+
+    /** Rough perceived brightness of a #RRGGBB colour, 0 dark to 1 light. */
+    private static double luminance(String hex) {
+        String h = hex.startsWith("#") ? hex.substring(1) : hex;
+        int r = Integer.parseInt(h.substring(0, 2), 16);
+        int g = Integer.parseInt(h.substring(2, 4), 16);
+        int b = Integer.parseInt(h.substring(4, 6), 16);
+        return (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255.0;
+    }
+
+    /** Blends two #RRGGBB colours, t of the way from a to b. */
+    private static String mixHex(String a, String b, double t) {
+        String ha = a.startsWith("#") ? a.substring(1) : a;
+        String hb = b.startsWith("#") ? b.substring(1) : b;
+        int[] out = new int[3];
+        for (int i = 0; i < 3; i++) {
+            int ca = Integer.parseInt(ha.substring(i * 2, i * 2 + 2), 16);
+            int cb = Integer.parseInt(hb.substring(i * 2, i * 2 + 2), 16);
+            out[i] = (int) Math.round(ca + (cb - ca) * t);
+        }
+        return String.format("#%02X%02X%02X", out[0], out[1], out[2]);
+    }
+
+    /** Multiplies a #RRGGBB colour by a factor, for ink derived from the theme's own background. */
+    /** The darkest shade of a colour that clears a contrast ratio against a white card. */
+    private static String fitShade(String hex, double target) {
+        String shade = hex;
+        for (double f = 1.0; f >= 0.05; f -= 0.05) {
+            shade = shadeHex(hex, f);
+            if (contrast(Color.web(shade), Color.WHITE) >= target) break;
+        }
+        return shade;
+    }
+
+    private static String hexOf(Color c) {
+        return String.format(Locale.ROOT, "#%02X%02X%02X",
+                (int) Math.round(c.getRed() * 255), (int) Math.round(c.getGreen() * 255),
+                (int) Math.round(c.getBlue() * 255));
+    }
+
+    private static String shadeHex(String hex, double factor) {
+        String h = hex.startsWith("#") ? hex.substring(1) : hex;
+        int r = (int) Math.round(Math.min(255, Integer.parseInt(h.substring(0, 2), 16) * factor));
+        int g = (int) Math.round(Math.min(255, Integer.parseInt(h.substring(2, 4), 16) * factor));
+        int b = (int) Math.round(Math.min(255, Integer.parseInt(h.substring(4, 6), 16) * factor));
+        return String.format("#%02X%02X%02X", r, g, b);
+    }
+
+    private static String rgba(String hex, double alpha) {
+        Color c = Color.web(hex);
+        return String.format(Locale.ROOT, "rgba(%d,%d,%d,%.2f)",
+                (int) Math.round(c.getRed() * 255), (int) Math.round(c.getGreen() * 255),
+                (int) Math.round(c.getBlue() * 255), alpha);
+    }
+
+    // ------------------------------------------------------------------ live loop
+
+    private void startWorker() {
+        worker = Executors.newSingleThreadScheduledExecutor(r -> {
+            Thread t = new Thread(r, "ryxo-desktop-live");
+            t.setDaemon(true);
+            return t;
+        });
+        worker.scheduleWithFixedDelay(() -> {
+            try {
+                now = media.snapshot();
+                double[] read = audio.read();
+                Platform.runLater(() -> {
+                    bands = read;
+                    updateMedia();
+                });
+            } catch (Exception ignored) {
+            }
+        }, 0, 2, TimeUnit.SECONDS);
+    }
+
+    private void stopWorker() {
+        if (worker != null) {
+            worker.shutdownNow();
+            worker = null;
+        }
+    }
+
+    private void tick() {
+        LocalTime nowTime = LocalTime.now();
+        if (clock != null) clock.render(nowTime, LocalDate.now());
+        Snapshot s = ctx.metrics.latest();
+        if (s != null) latest = s;
+        for (Runnable r : liveUpdaters) {
+            try {
+                r.run();
+            } catch (Exception ignored) {
+            }
+        }
+    }
+
+    // ------------------------------------------------------------------ small helpers
+
+    private List<String> tasks() {
+        List<String> out = new ArrayList<>();
+        for (String line : ctx.settings.getString("desktop.tasks", "").split("\n")) {
+            if (!line.isBlank()) out.add(line);
+        }
+        return out;
+    }
+
+    private void saveTasks(List<String> tasks) {
+        ctx.settings.set("desktop.tasks", String.join("\n", tasks));
+        ctx.settings.save();
+    }
+
+    /** Local sidereal time from the real clock and the configured longitude; 0 when no place is set. */
+    private double localSiderealHours() {
+        String lon = ctx.settings.getString("weather.lon", "");
+        if (lon.isBlank()) return 0;
+        double longitude;
+        try {
+            longitude = Double.parseDouble(lon);
+        } catch (NumberFormatException e) {
+            return 0;
+        }
+        java.time.ZonedDateTime utc = java.time.ZonedDateTime.now(java.time.ZoneOffset.UTC);
+        double jd = utc.toEpochSecond() / 86400.0 + 2440587.5;
+        double t = (jd - 2451545.0) / 36525.0;
+        double gmst = 280.46061837 + 360.98564736629 * (jd - 2451545.0) + 0.000387933 * t * t;
+        double lst = (gmst + longitude) % 360.0;
+        if (lst < 0) lst += 360;
+        return lst / 15.0;
+    }
+
+    private static String gb(long bytes) {
+        return String.format(Locale.ROOT, "%.1f GB", bytes / (1024.0 * 1024.0 * 1024.0));
+    }
+
+    private static String rate(double bytesPerSecond) {
+        if (bytesPerSecond < 0) return "0 B/s";
+        if (bytesPerSecond < 1024) return Math.round(bytesPerSecond) + " B/s";
+        if (bytesPerSecond < 1024 * 1024) return String.format(Locale.ROOT, "%.1f KB/s", bytesPerSecond / 1024.0);
+        return String.format(Locale.ROOT, "%.1f MB/s", bytesPerSecond / (1024.0 * 1024.0));
+    }
+
+    // ------------------------------------------------------------------ deep themes
+
+    /** True when an animated wallpaper should actually move here: reduced motion wins, then the user's choice. */
+    private boolean deepAnimated() {
+        if (ctx.themeEngine != null && ctx.themeEngine.reduceEffects()) return false;
+        String choice = ctx.settings.getString("desktop.animatedWallpaper", "");
+        if (!choice.isBlank()) return Boolean.parseBoolean(choice);
+        // Animation is the feature, so every edition keeps it: Lite used to switch it off by default, which quietly
+        // stripped the ten animated themes from the edition that ships the themes. Performance mode stays the only
+        // switch that stops it.
+        return true;
+    }
+
+    /**
+     * A deep theme whose background is drawn live. The wallpaper layer gets a canvas instead of an image, the canvas
+     * is a function of elapsed time, and the cost of drawing it is measured and shown rather than described.
+     */
+    private void applyAnimatedWallpaper() {
+        wallpaperImage = null;
+        wallpaperView = null;
+        wallpaperLuma = -1;
+        DeepWalls.Style style;
+        try {
+            style = DeepWalls.Style.valueOf(spec.deepStyle.toUpperCase(java.util.Locale.ROOT));
+        } catch (Exception e) {
+            style = DeepWalls.Style.AURORA;
+        }
+        boolean animate = deepAnimated();
+        animatedWalls = new DeepWalls(spec, style, animate);
+        animatedWalls.widthProperty().bind(widthProperty());
+        animatedWalls.heightProperty().bind(heightProperty());
+        wallpaperLayer.getChildren().add(animatedWalls);
+
+        javafx.scene.control.Button chip = new javafx.scene.control.Button();
+        chip.getStyleClass().add("ghost-button");
+        chip.setStyle("-fx-text-fill: " + spec.text + ";");
+        StackPane.setAlignment(chip, Pos.BOTTOM_RIGHT);
+        StackPane.setMargin(chip, new Insets(0, 18, 18, 0));
+        chip.setOnAction(e -> {
+            boolean on = animatedWalls != null && !animatedWalls.animated();
+            ctx.settings.set("desktop.animatedWallpaper", on ? "true" : "false");
+            setTheme(spec);
+        });
+        chip.setText(chipText(animate));
+        wallpaperLayer.getChildren().add(chip);
+
+        Platform.runLater(() -> {
+            animatedWalls.start();
+            javafx.animation.PauseTransition wait = new javafx.animation.PauseTransition(Duration.seconds(2.5));
+            wait.setOnFinished(e -> chip.setText(chipText(animate)));
+            wait.play();
+        });
+    }
+
+    /** The state of the wallpaper and what it costs, in words, so neither is an adjective. */
+    private String chipText(boolean animate) {
+        String state = animate ? "Animated wallpaper: on" : "Animated wallpaper: frozen";
+        String cost = animatedWalls == null ? "" : animatedWalls.costText();
+        String hint = animate ? "Turn off" : "Turn on";
+        return state + "  -  " + cost + "  -  " + hint;
+    }
+
+    /** The real dock, clock and media tile, for capture only: the site shows what ships, not a drawing of it. */
+    public javafx.scene.Node dockNode() { return dock; }
+
+    public javafx.scene.Node clockNode() { return clock; }
+
+    public javafx.scene.Node mediaNode() { return mediaTile; }
+}

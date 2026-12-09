@@ -1,0 +1,157 @@
+name: windows-install-check
+
+# Free hosted Windows check of the published RyxoSetup.exe.
+#
+# Scope of what this job proves, and nothing beyond it: the package runs on a hosted Windows Server runner
+# with no GPU, under software rendering, and the files, shortcuts, registry entry, app window, screenshot and
+# uninstall behave as listed below. It is not Windows 10 or 11 on real hardware, and a pass here is not a claim
+# of that. Anything the session cannot do is reported as unverified with the reason, never worked around.
+#
+# It only reads from the download host. It never writes to it, never touches a published package, and needs no
+# secret.
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/windows-install-check.yml'
+
+jobs:
+  install-and-run:
+    runs-on: windows-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Record the runner scope
+        shell: pwsh
+        run: |
+          "Runner: $env:RUNNER_OS $env:RUNNER_NAME"
+          "Image:  $env:ImageOS"
+          (Get-CimInstance Win32_OperatingSystem | Select-Object Caption, Version, BuildNumber | Format-List | Out-String)
+          "GPU adapters:"; (Get-CimInstance Win32_VideoController | Select-Object Name, DriverVersion | Format-Table | Out-String)
+
+      - name: Download the published setup file
+        shell: pwsh
+        run: |
+          $url = 'https://dsx-downloads.surge.sh/RyxoSetup.exe'
+          New-Item -ItemType Directory -Force -Path "$env:RUNNER_TEMP\dl" | Out-Null
+          Invoke-WebRequest -Uri $url -OutFile "$env:RUNNER_TEMP\dl\RyxoSetup.exe" -UseBasicParsing
+          $f = Get-Item "$env:RUNNER_TEMP\dl\RyxoSetup.exe"
+          "downloaded $($f.Length) bytes"
+          "sha256 " + (Get-FileHash $f.FullName -Algorithm SHA256).Hash.ToLower()
+          if ($f.Length -lt 1000000) { throw "setup file is smaller than expected" }
+
+      - name: Run the setup file and record its exit code
+        shell: pwsh
+        run: |
+          $p = Start-Process -FilePath "$env:RUNNER_TEMP\dl\RyxoSetup.exe" -PassThru -Wait
+          "exit code: $($p.ExitCode)"
+          # the defect this job exists to catch: an SFX with no RunProgram only unpacks
+          $app = Join-Path $env:LOCALAPPDATA 'Ryxo'
+          if (-not (Test-Path $app)) {
+            throw "nothing was installed under %LOCALAPPDATA%\Ryxo - the package unpacked instead of installing"
+          }
+          "installed tree:"; Get-ChildItem $app | Select-Object -First 20 Name, Length | Format-Table | Out-String
+
+      - name: Check the shortcuts and the uninstall entry
+        shell: pwsh
+        run: |
+          $startMenu = @(
+            (Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs'),
+            (Join-Path $env:ProgramData 'Microsoft\Windows\Start Menu\Programs')
+          ) | Where-Object { Test-Path $_ } | ForEach-Object { Get-ChildItem $_ -Recurse -Filter '*Ryxo*' -ErrorAction SilentlyContinue }
+          "start menu entries: $($startMenu.Count)"; $startMenu | ForEach-Object { $_.FullName }
+          $desktop = Get-ChildItem ([Environment]::GetFolderPath('Desktop')) -Filter '*Ryxo*' -ErrorAction SilentlyContinue
+          "desktop entries: $($desktop.Count)"; $desktop | ForEach-Object { $_.FullName }
+          $keys = @(
+            'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*',
+            'HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*'
+          )
+          $entry = Get-ItemProperty $keys -ErrorAction SilentlyContinue | Where-Object { $_.DisplayName -like '*Ryxo*' }
+          if (-not $entry) { throw "no uninstall entry found" }
+          "DisplayName:      $($entry.DisplayName)"
+          "DisplayVersion:   $($entry.DisplayVersion)"
+          "Publisher:        $($entry.Publisher)"
+          "UninstallString:  $($entry.UninstallString)"
+          "InstallLocation:  $($entry.InstallLocation)"
+
+      - name: Start the application under software rendering and capture a window
+        shell: pwsh
+        run: |
+          $app = Join-Path $env:LOCALAPPDATA 'Ryxo'
+          $exe = Get-ChildItem $app -Recurse -Include '*.exe','*.bat','*.cmd' -ErrorAction SilentlyContinue |
+                 Where-Object { $_.Name -match 'ryxo' } | Select-Object -First 1
+          if (-not $exe) { throw "no launchable file found in the installed tree" }
+          "launching $($exe.FullName)"
+          # software rendering: this runner has no GPU, and a GUI failure here is recorded, not hidden
+          if ($exe.Extension -eq '.exe') {
+            $proc = Start-Process -FilePath $exe.FullName -ArgumentList '-Dprism.order=sw' -PassThru
+          } else {
+            $proc = Start-Process -FilePath 'cmd.exe' -ArgumentList "/c `"$($exe.FullName)`"" -PassThru
+          }
+          Start-Sleep -Seconds 25
+          $alive = -not $proc.HasExited
+          "process alive after 25s: $alive"
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          $bounds = [System.Windows.Forms.SystemInformation]::VirtualScreen
+          $bmp = New-Object System.Drawing.Bitmap $bounds.Width, $bounds.Height
+          $g = [System.Drawing.Graphics]::FromImage($bmp)
+          try { $g.CopyFromScreen($bounds.Left, $bounds.Top, 0, 0, $bmp.Size) } catch { "screen capture failed: $_" }
+          $shot = Join-Path $env:RUNNER_TEMP 'windows-session.png'
+          $bmp.Save($shot, [System.Drawing.Imaging.ImageFormat]::Png)
+          "screenshot: $shot"
+          $windows = (Get-Process | Where-Object { $_.MainWindowTitle -ne '' } | Select-Object ProcessName, MainWindowTitle)
+          "windows with a title:"; $windows | Format-Table | Out-String
+          if ($windows.MainWindowTitle -notcontains $null -and ($windows | Where-Object { $_.ProcessName -match 'java|ryxo' }).Count -eq 0) {
+            "NOTE: no java/ryxo window with a title was found; the GUI items are unverified in this session"
+          }
+          "##[group]gui result"
+          "process alive: $alive"
+          "##[endgroup]"
+
+      - name: Upload the session screenshot
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-session-screenshot
+          path: ${{ runner.temp }}/windows-session.png
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Uninstall and check for leftovers
+        if: always()
+        shell: pwsh
+        run: |
+          $app = Join-Path $env:LOCALAPPDATA 'Ryxo'
+          $entry = Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*' -ErrorAction SilentlyContinue |
+                   Where-Object { $_.DisplayName -like '*Ryxo*' } | Select-Object -First 1
+          if ($entry -and $entry.UninstallString) {
+            "uninstall string: $($entry.UninstallString)"
+            $cmd = $entry.UninstallString
+            if ($cmd -match 'msiexec') { Start-Process 'msiexec.exe' -ArgumentList ($cmd -replace '^.*msiexec(\.exe)?\s*',''), '/quiet' -Wait }
+            else { Start-Process -FilePath 'cmd.exe' -ArgumentList "/c $cmd" -Wait }
+          } elseif (Test-Path (Join-Path $app 'uninstall.cmd')) {
+            Start-Process -FilePath 'cmd.exe' -ArgumentList "/c `"$(Join-Path $app 'uninstall.cmd')`"" -Wait
+          } else {
+            "no uninstall route found"
+          }
+          Start-Sleep -Seconds 5
+          $left = @()
+          if (Test-Path $app) { $left += (Get-ChildItem $app -Recurse -ErrorAction SilentlyContinue | Select-Object -ExpandProperty FullName) }
+          "leftovers under the install path: $($left.Count)"
+          $left | Select-Object -First 40
+          $still = Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*' -ErrorAction SilentlyContinue |
+                   Where-Object { $_.DisplayName -like '*Ryxo*' }
+          "uninstall entry still present: $([bool]$still)"
+
+      - name: Summarise the scope
+        if: always()
+        shell: pwsh
+        run: |
+          @"
+          Scope of this run, exactly:
+          - hosted GitHub Windows Server runner, no GPU, software rendering
+          - the published RyxoSetup.exe as downloaded from the host
+          - a pass covers only these checks in this session
+          - it is not Windows 10 or 11 on real hardware, and nothing here is reported as that
+          "@ | Write-Output

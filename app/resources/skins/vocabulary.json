@@ -1,0 +1,68 @@
+{
+ "palette_identity": {
+  "Ember Forge": "coal and hot iron, warm metal highlights",
+  "Cobalt Frost": "cold blue steel with icy edge light",
+  "Moss Archive": "library green, quiet and papery",
+  "Orchid Smoke": "violet smoke with pink bloom",
+  "Copper Patina": "aged copper against oxidised green",
+  "Solar Flare": "sun-on-black, high contrast amber",
+  "Deep Reef": "teal depth with coral-free clarity",
+  "Slate Quarry": "stone grey, no colour noise",
+  "Ink Wash": "brush-ink black with one blue note",
+  "Blood Moon": "dark red field, lunar glow",
+  "Neon Rain": "rain-slick cyan with violet reflection",
+  "Amber Terminal": "amber phosphor console",
+  "Jade Circuit": "jade PCB traces on black",
+  "Steel Navy": "naval steel, disciplined blue",
+  "Sand Dusk": "warm paper with terracotta ink",
+  "Porcelain Blue": "glazed white with cobalt lines",
+  "Sage Studio": "muted studio green, editorial calm",
+  "Graphite Ledger": "graphite on off-white, accounting clean",
+  "Rose Quartz": "pale rose with berry accent",
+  "Cocoa Cream": "cocoa and cream, café light",
+  "Ultraviolet": "deep ultraviolet with neon violet",
+  "Signal Orange": "hazard orange, industrial signal",
+  "Arctic Mint": "mint frost on deep green",
+  "Brick Lane": "brick red with warm dust",
+  "Night Shift": "low-light neutral with soft indigo",
+  "Verdigris": "oxidised copper-green, museum quiet"
+ },
+ "shape_phrase": {
+  "Glass Grid": "layered glass surfaces on a diagonal wash",
+  "Hard Edge": "square corners, flat fills, zero shadow",
+  "Soft Pill": "very round glass with a radial bloom",
+  "Outline Sheet": "hairline outlines instead of filled cards",
+  "Neon Frame": "lit borders over a two-point mesh backdrop",
+  "Console Slab": "solid slab panels, monospaced throughout",
+  "Editorial Serif": "serif headings with generous margins",
+  "Dense Panel": "tight padding, information first",
+  "Lifted Glass": "deeper glass with a stronger lift",
+  "Quiet Mono": "monospaced body, sans headings, no shadow"
+ },
+ "shape_names": [
+  "Glass Grid",
+  "Hard Edge",
+  "Soft Pill",
+  "Outline Sheet",
+  "Neon Frame",
+  "Console Slab",
+  "Editorial Serif",
+  "Dense Panel",
+  "Lifted Glass",
+  "Quiet Mono"
+ ],
+ "component_labels": [
+  "Taskbar",
+  "Icon Shapes",
+  "Files",
+  "Clock",
+  "Window Frame",
+  "Open Apps",
+  "Lock Screen"
+ ],
+ "templates": {
+  "comprehensive": "{0}, cut as {1}: {2}. Changes the whole interface.",
+  "component": "{0}, applied to the {1} only. Rest of the interface keeps the current skin."
+ },
+ "note": "Translate the values, not the keys: the keys are the English source strings the app looks up."
+}

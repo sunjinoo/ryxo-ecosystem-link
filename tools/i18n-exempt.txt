@@ -1,0 +1,9 @@
+# Strings the interface asks for that must not be translated, one per line, with the reason.
+# The audit counts these separately instead of as missing coverage.
+Ryxo	brand name, never translated
+\u2191	arrow glyph, not a sentence
+\u2193	arrow glyph, not a sentence
+gpt-4o-mini	model identifier sent to the service, must stay exact
+https://api.openai.com/v1/chat/completions	endpoint address, must stay exact
+my.accent	Example token the user types as an accent id; translating it would teach the wrong value.
+page = settings	Example argument the user types into the assistant action field; it is syntax, not prose.

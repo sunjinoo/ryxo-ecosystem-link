@@ -1,0 +1,644 @@
+package com.dsx.ui;
+
+import com.dsx.core.*;
+import com.dsx.i18n.I18n;
+import com.dsx.metrics.MetricsService;
+import com.dsx.theme.Theme;
+import javafx.animation.PauseTransition;
+import javafx.application.Application;
+import javafx.application.Platform;
+import javafx.scene.Scene;
+import javafx.scene.image.PixelReader;
+import javafx.scene.image.WritableImage;
+import javafx.stage.Stage;
+import javafx.util.Duration;
+
+import javax.imageio.ImageIO;
+import java.awt.image.BufferedImage;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+
+/** Application entry point: crash guard, logging, settings, theme, metrics, then the shell. */
+public final class DsxApp extends Application {
+    private static final String VERSION = "1.0.0";
+    private static final String BUILD = "1";
+
+    private Shell shell;
+    private AppContext ctx;
+    private String snapshotPath;
+    private String snapshotDialogPath;
+    private double snapshotDelay = 6;
+    private double snapshotScale = 1.0;
+    private int windowWidth = 1420, windowHeight = 900;
+    private boolean exitAfterSnapshot;
+    private boolean startHidden;
+    private String sweepDir;
+    private int sweepFrom = 1, sweepTo = 0;
+    private double sweepDelay = 0.9;
+    private final TrayService tray = new TrayService();
+
+    public static void main(String[] args) {
+        // --data has to be read before anything opens the data directory: AppPaths caches its root on first use, and
+        // init() asks for the log folder, so parsing the arguments inside start() was too late and --data was
+        // silently ignored, which is also why a capture session kept reading the profile of every earlier session.
+        for (String a : args) {
+            if (a.startsWith("--data=")) System.setProperty("dsx.home", a.substring(7));
+        }
+        launch(args);
+    }
+
+    public static String version() { return VERSION; }
+    public static String build() { return BUILD; }
+
+    @Override
+    public void init() {
+        CrashGuard.install();
+        Path root = AppPaths.root();
+        Log.init(AppPaths.logs());
+        Log.info("Ryxo " + VERSION + " (" + BUILD + ") starting on " + PlatformInfo.describe());
+    }
+
+    @Override
+    public void start(Stage stage) {
+        Settings settings = new Settings(AppPaths.settingsFile());
+        settings.load();
+
+        String forcedView = null;
+        String forcedTheme = null;
+        String forcedLang = null;
+        String forcedSkin = null;
+        String forcedNav = null;
+        String forcedPackage = null;
+        for (String a : getParameters().getRaw()) {
+            if (a.startsWith("--view=")) forcedView = a.substring(7);
+            if (a.startsWith("--theme=")) forcedTheme = a.substring(8);
+            if (a.startsWith("--desk-theme=")) System.setProperty("dsx.deskTheme", a.substring(13));
+            if (a.startsWith("--desk-capture=")) System.setProperty("dsx.deskCapture", a.substring(15));
+            if (a.startsWith("--lang=")) forcedLang = a.substring(7);
+            if (a.startsWith("--skin=")) forcedSkin = a.substring(7);
+            if (a.startsWith("--nav=")) forcedNav = a.substring(6);
+            if (a.startsWith("--install-package=")) forcedPackage = a.substring(18);
+            if (a.startsWith("--data=")) System.setProperty("dsx.home", a.substring(7));
+            if (a.startsWith("--snapshot=")) snapshotPath = a.substring(11);
+            if (a.startsWith("--snapshot-dialog=")) snapshotDialogPath = a.substring(18);
+            if (a.startsWith("--snapshot-delay=")) snapshotDelay = Double.parseDouble(a.substring(17));
+            if (a.startsWith("--snapshot-scale=")) snapshotScale = Double.parseDouble(a.substring(17));
+            if (a.startsWith("--size=")) {
+                String[] wh = a.substring(7).split("[x,]");
+                windowWidth = Integer.parseInt(wh[0].trim());
+                windowHeight = Integer.parseInt(wh[1].trim());
+            }
+            if (a.startsWith("--sweep-dir=")) sweepDir = a.substring(12);
+            if (a.startsWith("--sweep-from=")) sweepFrom = Integer.parseInt(a.substring(13));
+            if (a.startsWith("--sweep-to=")) sweepTo = Integer.parseInt(a.substring(11));
+            if (a.startsWith("--sweep-delay=")) sweepDelay = Double.parseDouble(a.substring(14));
+            if (a.equals("--exit-after-snapshot")) exitAfterSnapshot = true;
+            if (a.equals("--tray")) startHidden = true;
+        }
+        if (forcedPackage != null) {
+            try {
+                com.dsx.pkg.PackageService.Result r =
+                        com.dsx.pkg.PackageService.install(java.nio.file.Path.of(forcedPackage), VERSION);
+                Log.info("package installed at start: " + r.summary() + " signed by " + r.publisher);
+            } catch (com.dsx.pkg.PackageException ex) {
+                Log.warn("package refused at start: " + com.dsx.core.Log.describe(ex));
+            }
+        }
+        if (forcedTheme != null) settings.set("ui.theme", forcedTheme);
+        if (forcedLang != null) I18n.set(forcedLang);
+        else if (System.getProperty("dsx.lang") != null) I18n.set(System.getProperty("dsx.lang"));
+        else I18n.set(settings.getString("ui.language", "en"));
+
+        boolean crashedLastTime = settings.getBool("app.cleanExit", true) == false && settings.getBool("app.firstRunDone", false);
+        if (crashedLastTime) {
+            Log.warn("previous run did not exit cleanly - starting in safe mode (effects reduced, plugins off)");
+            settings.set("ui.safeMode", true);
+            settings.set("ui.reduceEffects", true);
+        }
+        settings.set("app.cleanExit", false);
+        settings.set("app.firstRunDone", true);
+        settings.save();
+
+        ctx = new AppContext(settings);
+        AppContext.install(ctx);
+
+        ctx.themeEngine.setAppCss(cssUrl());
+        ctx.themeEngine.setReduceEffects(settings.getBool("ui.reduceEffects", false));
+        java.util.Map<String, Object> legacyTheme = settings.getMap("ui.theme");
+        if (!legacyTheme.isEmpty()) {
+            Object base = legacyTheme.get("base");
+            settings.set("ui.theme", base == null ? "stealth-black" : String.valueOf(base));
+            Log.warn("settings held a nested skin block; recovered the base skin " + base);
+        }
+        // one migration, once: the desktop keeps the theme it had, the interface gets its own skin, and
+        // the window says so rather than changing a selection behind the user's back
+        com.dsx.theme.SkinMigration.Result migrated =
+                com.dsx.theme.SkinMigration.applyTo(settings, com.dsx.appskin.AppSkins.defaultSkin().id);
+
+        String savedSkin = com.dsx.theme.SkinMigration.skinFor(
+                com.dsx.theme.SkinMigration.flat(settings), com.dsx.appskin.AppSkins.defaultSkin().id);
+        // a skin named on the command line is used for this run only and is not written to the settings, so a
+        // capture run can never change which skin the user has chosen
+        if (forcedSkin != null && com.dsx.appskin.AppSkins.exists(forcedSkin)) savedSkin = forcedSkin;
+        com.dsx.appskin.AppSkin wanted = com.dsx.appskin.AppSkins.byId(savedSkin);
+        if (wanted != null) {
+            // the appearance mode belongs to the skin and survives a restart the same way the skin does
+            // each skin remembers its own appearance mode, and a skin the user has never switched keeps the
+            // mode its identity was built for: a light-first skin must not open in dark because another skin
+            // was last used in dark
+            String savedMode = settings.getString("ui.skinMode." + wanted.id,
+                    settings.getString("ui.skinMode", wanted.darkByDefault ? "dark" : "light"));
+            boolean dark = wanted.hasVariant() && "dark".equals(savedMode);
+            ctx.appSkins.apply(wanted, dark);
+        } else {
+            ctx.notice(com.dsx.i18n.T.fmt("The saved interface skin ({0}) is not in this build, so the default skin is in use.", savedSkin));
+        }
+        // the migration note is written after the skin is in place, and it names the skin actually in use:
+        // a notice that claims one skin while another is on screen is a false statement in the window
+        if (migrated.needed && migrated.note != null) {
+            // a one-time migration the person cannot act on: recorded, not thrown in their face as a banner
+            String actualSkin = ctx.appSkins.current().id;
+            String note = (migrated.skin == null || migrated.skin.equals(actualSkin))
+                    ? migrated.note : migrated.note.replace(migrated.skin, actualSkin);
+            Log.info("interface skin migration: " + note);
+        }
+
+        String savedTheme = com.dsx.theme.SkinMigration.desktopThemeFor(
+                com.dsx.theme.SkinMigration.flat(settings), "stealth-black");
+        // A desktop theme key was being checked against the skin catalogue, so a perfectly good desktop theme was
+        // announced as missing on every start. The two catalogues are different lists; the check belongs to the one
+        // the value came from.
+        if (!desktopThemeExists(savedTheme)) {
+            ctx.notice(com.dsx.i18n.T.fmt("The saved desktop theme ({0}) is not in this build, so the default is in use.", savedTheme));
+        }
+        String savedBaseId = settings.getString("ui.themeBase", "stealth-black");
+        if (!com.dsx.theme.Themes.exists(savedBaseId)) {
+            ctx.notice(com.dsx.i18n.T.fmt("The skin the last arrangement was built on ({0}) is not in this build.", savedBaseId));
+        }
+        Theme savedBase = com.dsx.theme.Themes.byId(savedBaseId);
+        if (!"component".equals(savedBase.scope)) ctx.themeEngine.apply(savedBase);
+        // the interface theme comes from ui.theme, which is the application-theme catalogue. savedTheme is a
+        // desktop theme id from the other catalogue; resolving it here fell back on every start and then wrote the
+        // fallback back over the person's saved base, so their interface theme never survived a restart.
+        String appThemeId = settings.getString("ui.theme", "stealth-black");
+        Theme restored = com.dsx.theme.Themes.byId(com.dsx.theme.Themes.exists(appThemeId) ? appThemeId : "stealth-black");
+        if ("component".equals(restored.scope)) {
+            if (!ctx.themeEngine.applyComponent(restored)) {
+                Log.warn("saved component skin " + restored.id + " has no surface here; base skin kept");
+            }
+        } else {
+            ctx.themeEngine.apply(restored);
+            // repair a saved base that does not resolve; never overwrite one that does
+            if (!com.dsx.theme.Themes.exists(savedBaseId)) settings.set("ui.themeBase", restored.id);
+        }
+
+        if (com.dsx.i18n.I18n.fallbackNote() != null) ctx.notice(com.dsx.i18n.I18n.fallbackNote());
+
+        ctx.plugins.scan();
+        ctx.plugins.loadEnabled();
+
+        shell = new Shell(ctx, stage);
+        if ("collapsed".equals(forcedNav)) shell.setNavCollapsed(true);
+        else if (forcedNav != null) shell.show(forcedNav);
+        if (forcedView != null) { shell.setStartOverride(forcedView); shell.show(forcedView); }
+        javafx.scene.Parent rootNode = shell;
+        String deskCapture = System.getProperty("dsx.deskCapture");
+        if (deskCapture != null && !deskCapture.isBlank()) {
+            com.dsx.desktop.DesktopThemeSpec spec = null;
+            for (com.dsx.desktop.DesktopThemeSpec t : com.dsx.desktop.DesktopThemes.ALL) {
+                if (t.key().equals(deskCapture) || String.valueOf(t.number).equals(deskCapture)) spec = t;
+            }
+            com.dsx.desktop.DesktopExperience exp = new com.dsx.desktop.DesktopExperience(ctx, shell);
+            if (spec != null) exp.setTheme(spec);
+            rootNode = exp;
+        }
+        Scene scene = new Scene(rootNode, windowWidth, windowHeight);
+        ctx.themeEngine.register(scene);
+        ctx.appSkins.register(scene);
+        Theme t = ctx.themeEngine.current();
+        shell.refreshThemeChips(t);
+
+        stage.setTitle("Ryxo - Infinity Edition " + VERSION);
+        // the mark, at every size the window and the taskbar ask for
+        for (int size : new int[]{16, 24, 32, 48, 64, 128, 256}) {
+            java.io.InputStream in = DsxApp.class.getResourceAsStream("/branding/ryxo-" + size + ".png");
+            if (in != null) {
+                try (java.io.InputStream stream = in) {
+                    stage.getIcons().add(new javafx.scene.image.Image(stream));
+                } catch (Exception ignored) { }
+            }
+        }
+        stage.setScene(scene);
+        // read the widgets before the first view is shown, so a view that lists them is not blank at startup
+        ctx.widgets.load();
+        // window effects come from a JSON file the owner can edit and export
+        com.dsx.desktop.WindowEffects windowEffects = com.dsx.desktop.WindowEffects.load();
+        windowEffects.apply(stage, rootNode);
+        stage.setMinWidth(1080);
+        stage.setMinHeight(700);
+        stage.show();
+        wireTray(stage, scene);
+
+        // start with the session is the default, not an opt-in: the app is meant to be resident, and it only
+        // writes the entry once, so turning it off in settings stays off
+        if (!ctx.settings.getBool("ui.autostartChosen", false) && !com.dsx.core.PlatformInfo.CAPTURE) {
+            if (!com.dsx.core.Autostart.enabled()) {
+                com.dsx.core.Autostart.Result r = com.dsx.core.Autostart.enable();
+                Log.info("autostart enabled by default: " + r.message + " -> " + r.path);
+            }
+            ctx.settings.set("ui.autostartChosen", true);
+            ctx.settings.save();
+        }
+        startPlaybackWatch();
+
+        ctx.metrics.start(settings.getInt("metrics.intervalMs", 1000));
+        ctx.widgets.openAll();
+        javafx.animation.Timeline automationTick = new javafx.animation.Timeline(
+                new javafx.animation.KeyFrame(javafx.util.Duration.seconds(15), e -> ctx.automation.tick()));
+        automationTick.setCycleCount(javafx.animation.Timeline.INDEFINITE);
+        automationTick.play();
+        Log.info("automation engine started, " + ctx.automation.rules().size() + " rules");
+        ctx.notifications.success("Application started", "Running on " + PlatformInfo.describe());
+
+        if (settings.getBool("ui.safeMode", false)) {
+            ctx.notifications.warn("Safe mode is on", "The previous session ended unexpectedly. Effects are reduced and plugins stay off until you turn safe mode off in Settings.");
+        }
+
+        Log.info("window shown, theme=" + t.id);
+        stage.setOnCloseRequest(e -> {
+            if (!exitAfterSnapshot && trayActive() && ctx.settings.getBool("ui.closeToTray", true)) {
+                e.consume();
+                stage.hide();
+                Log.info("window closed to tray");
+                ctx.notifications.info("Still running", "Ryxo is in the notification area. Open it from the tray icon, or quit from its menu.");
+            } else {
+                shutdown();
+            }
+        });
+        maybeSnapshot(scene);
+        maybeSweep(scene);
+    }
+
+    private com.dsx.core.PlaybackWatcher playback;
+
+    /**
+     * Watches for playback starting and applies the active skin when it does, with no window in front. The skin
+     * and every part of it were already saved when the user chose them, so this asks nothing and shows no dialog.
+     */
+    private void startPlaybackWatch() {
+        if (!ctx.settings.getBool("ui.applyOnPlayback", true)) {
+            Log.info("apply on playback is off in settings");
+            return;
+        }
+        playback = new com.dsx.core.PlaybackWatcher(new com.dsx.core.PlaybackWatcher.Listener() {
+            @Override public void playbackStarted(String player) {
+                javafx.application.Platform.runLater(() -> applyActiveSkin());
+            }
+            @Override public void playbackStopped() { }
+        });
+        playback.start();
+    }
+
+    /** Applies whatever skin is currently saved, without a window and without asking anything. */
+    void applyActiveSkin() {
+        String id = ctx.settings.getString("ui.theme", "stealth-black");
+        Theme t = com.dsx.theme.Themes.byId(id);
+        if (t == null) return;
+        if (t.isComposite()) {
+            int n = ctx.themeEngine.applyComposite(t);
+            Log.info("playback applied composition " + t.id + " (" + n + " parts)");
+        } else if ("component".equals(t.scope)) {
+            boolean ok = ctx.themeEngine.applyComponent(t);
+            Log.info("playback applied part skin " + t.id + " ok=" + ok);
+        } else {
+            ctx.themeEngine.apply(t);
+            Log.info("playback applied theme " + t.id);
+        }
+        shell.refreshThemeChips(ctx.themeEngine.current());
+        ctx.notifications.info("Skin applied on playback", t.name + " is live. Nothing to confirm.");
+    }
+
+    private boolean trayActive() { return tray != null && tray.status().startsWith("active"); }
+
+    /** Tray presence plus close-to-tray. If the desktop has no tray host the window keeps its normal close. */
+    private void wireTray(Stage stage, Scene scene) {
+        // A capture session runs headless, where there is no notification area to install into; the warning it would
+        // raise describes the capture machine, not the product, so the capture does not attempt it.
+        if (snapshotPath != null) {
+            Log.info("capture session: no tray is installed");
+            return;
+        }
+        boolean wanted = ctx.settings.getBool("ui.closeToTray", true);
+        if (!wanted) {
+            Log.info("close to tray is off in settings");
+            return;
+        }
+        boolean ok = tray.install("Ryxo - Infinity Edition", () -> Platform.runLater(() -> {
+            stage.show();
+            stage.toFront();
+            stage.requestFocus();
+        }), () -> Platform.runLater(() -> {
+            shutdown();
+            Platform.exit();
+            System.exit(0);
+        }));
+        if (!ok) {
+            Log.warn("tray unavailable: " + tray.status());
+            ctx.notifications.warn("No notification area", "This desktop does not expose a system tray, so the window closes normally. " + tray.status());
+        }
+        if (startHidden && ok && snapshotPath == null) {
+            stage.hide();
+            Log.info("started hidden in the tray");
+        }
+    }
+
+
+    private void dumpLabels(javafx.scene.Node n, int depth) {
+        if (n instanceof javafx.scene.control.Label l && l.getText() != null && !l.getText().isEmpty()
+                && depth < 40 && l.getText().matches("^[0-9].*")) {
+            Log.info("DEBUG label '" + l.getText() + "' classes=" + l.getStyleClass() + " fill=" + l.getTextFill()
+                    + " style=" + l.getStyle());
+        }
+        if (n instanceof javafx.scene.Parent p) for (javafx.scene.Node c : p.getChildrenUnmodifiable()) dumpLabels(c, depth + 1);
+    }
+
+    private String cssUrl() {
+        try {
+            java.net.URL u = DsxApp.class.getResource("/app.css");
+            if (u != null) return u.toExternalForm();
+        } catch (Exception ignored) { }
+        return null;
+    }
+
+    /** Test and documentation helper: writes the real rendered window to a PNG without any external capture tool. */
+    private void maybeSnapshot(Scene scene) {
+        if (snapshotPath == null) return;
+        final boolean debugCss = System.getProperty("dsx.debug.css") != null;
+        PauseTransition wait = new PauseTransition(Duration.seconds(snapshotDelay));
+        wait.setOnFinished(e -> {
+            if (debugCss) {
+                Log.info("DEBUG stylesheets: " + scene.getStylesheets());
+                dumpLabels(scene.getRoot(), 0);
+            }
+            try {
+                javafx.scene.SnapshotParameters params = new javafx.scene.SnapshotParameters();
+                params.setFill(javafx.scene.paint.Color.TRANSPARENT);
+                if (snapshotScale != 1.0) {
+                    params.setTransform(new javafx.scene.transform.Scale(snapshotScale, snapshotScale));
+                }
+                WritableImage img = new WritableImage((int) Math.round(windowWidth * snapshotScale), (int) Math.round(windowHeight * snapshotScale));
+                if (System.getProperty("dsx.debug.bounds") != null) dumpBounds(scene.getRoot());
+                scene.getRoot().snapshot(params, img);
+                Path out = Paths.get(snapshotPath);
+                if (out.getParent() != null) Files.createDirectories(out.getParent());
+                writePng(img, out);
+                Log.info("snapshot written to " + out.toAbsolutePath() + " (" + (int) img.getWidth() + "x" + (int) img.getHeight() + ")");
+                captureOpenDialogs();
+            } catch (Exception ex) {
+                Log.error("snapshot failed", ex);
+            }
+            if (exitAfterSnapshot) {
+                shutdown();
+                Platform.exit();
+            }
+        });
+        wait.play();
+    }
+
+    /**
+     * Snapshots any dialog windows that are open. A dialog is its own window, so the main window snapshot never
+     * contains it; this walks the real windows and writes each one it finds.
+     */
+    private void captureOpenDialogs() {
+        if (snapshotDialogPath == null) return;
+        javafx.stage.Window primary = shell == null ? null : shell.stage();
+        java.util.List<javafx.stage.Window> dialogs = new java.util.ArrayList<>();
+        for (javafx.stage.Window w : javafx.stage.Window.getWindows()) {
+            if (!w.isShowing() || w == primary || w.getScene() == null) continue;
+            dialogs.add(w);
+        }
+        // the toolkit can hold more than one window object for the same dialog; the focused one is the live dialog
+        boolean anyFocused = false;
+        for (javafx.stage.Window w : dialogs) if (w.isFocused()) anyFocused = true;
+        if (anyFocused) dialogs.removeIf(w -> !w.isFocused());
+
+        int index = 0;
+        java.util.List<javafx.stage.Window> captured = new java.util.ArrayList<>();
+        java.util.Set<javafx.scene.Scene> seen = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
+        for (javafx.stage.Window w : dialogs) {
+            try {
+                javafx.scene.Scene sc = w.getScene();
+                if (!seen.add(sc)) continue;
+                index++;
+                double width = Math.max(1, sc.getWidth());
+                double height = Math.max(1, sc.getHeight());
+                javafx.scene.SnapshotParameters params = new javafx.scene.SnapshotParameters();
+                params.setFill(javafx.scene.paint.Color.TRANSPARENT);
+                WritableImage img = new WritableImage((int) Math.round(width), (int) Math.round(height));
+                sc.getRoot().snapshot(params, img);
+                String base = snapshotDialogPath.endsWith(".png")
+                        ? snapshotDialogPath.substring(0, snapshotDialogPath.length() - 4) : snapshotDialogPath;
+                Path out = Paths.get(base + "-" + index + ".png");
+                if (out.getParent() != null) Files.createDirectories(out.getParent());
+                writePng(img, out);
+                captured.add(w);
+                Log.info("dialog snapshot written to " + out.toAbsolutePath() + " (" + (int) img.getWidth() + "x" + (int) img.getHeight() + ")");
+            } catch (Exception ex) {
+                Log.error("dialog snapshot failed", ex);
+            }
+        }
+        // close the dialogs before the window system tears down: leaving a modal window open while the process
+        // exits crashes the native toolkit on this platform
+        for (javafx.stage.Window w : new java.util.ArrayList<>(javafx.stage.Window.getWindows())) {
+            if (w == primary) continue;
+            try { w.hide(); } catch (Exception ignored) { }
+        }
+        if (index == 0) Log.warn("no dialog window was open, so no dialog snapshot was written");
+    }
+
+    private static void writePng(WritableImage img, Path out) throws Exception {
+        int w = (int) img.getWidth();
+        int h = (int) img.getHeight();
+        BufferedImage bi = new BufferedImage(w, h, BufferedImage.TYPE_INT_ARGB);
+        PixelReader pr = img.getPixelReader();
+        for (int y = 0; y < h; y++) {
+            for (int x = 0; x < w; x++) {
+                bi.setRGB(x, y, pr.getArgb(x, y));
+            }
+        }
+        ImageIO.write(bi, "png", out.toFile());
+    }
+
+    private void shutdown() {
+        // The clean exit is recorded first, before anything is torn down: it used to be written after the widgets were
+        // closed, so a widget that threw on the way out left the flag false and the next start told the user their
+        // previous session had ended unexpectedly and put the app in safe mode. A teardown fault is not a crash.
+        try {
+            ctx.settings.set("app.cleanExit", true);
+            ctx.settings.save();
+            Log.info("clean exit recorded");
+        } catch (Exception e) {
+            Log.error("could not record the clean exit", e);
+        }
+        try {
+            Log.info("shutting down");
+            ctx.metrics.stop();
+            ctx.widgets.closeAll();
+            if (tray != null) tray.remove();
+        } catch (Exception e) {
+            Log.error("shutdown problem", e);
+        }
+    }
+
+    @Override
+    public void stop() { shutdown(); }
+    /**
+     * Writes the scene rectangles the legibility checker measures: the desktop pane, the clock, the date and every
+     * widget label, with the class names the checker reads.
+     */
+    private static void writeRects(javafx.scene.Node root, String path, boolean append) {
+        java.util.ArrayDeque<javafx.scene.Node> q = new java.util.ArrayDeque<>();
+        q.add(root);
+        javafx.geometry.Bounds win = root.localToScene(root.getLayoutBounds());
+        try (java.io.FileWriter fw = new java.io.FileWriter(path, append)) {
+            while (!q.isEmpty()) {
+                javafx.scene.Node n = q.poll();
+                String cls = String.join(".", n.getStyleClass());
+                // Only what is painted is measured. A second desktop experience exists in this window with its
+                // widgets laid out at 0,0 while it is not shown, and measuring those rects read flat sidebar pixels
+                // as if they were a theme's own text: that is where the 1.00:1 and 1.17:1 readings came from.
+                if ((cls.contains("desktop-experience") || cls.contains("desktop-clock")
+                        || cls.contains("widget") || cls.contains("desktop-date") || cls.contains("clock"))
+                        && painted(n, win)) {
+                    javafx.geometry.Bounds b = n.localToScene(n.getLayoutBounds());
+                    fw.write("{\"class\":\"" + cls + "\",\"x\":" + Math.round(b.getMinX())
+                            + ",\"y\":" + Math.round(b.getMinY()) + ",\"w\":" + Math.round(b.getWidth())
+                            + ",\"h\":" + Math.round(b.getHeight()) + "}\n");
+                }
+                if (n instanceof javafx.scene.Parent p) for (javafx.scene.Node c : p.getChildrenUnmodifiable()) q.add(c);
+            }
+        } catch (Exception ignored) { }
+    }
+
+    /** Whether a node is actually drawn: it and every ancestor visible, and its box on screen. */
+    private static boolean painted(javafx.scene.Node n, javafx.geometry.Bounds win) {
+        for (javafx.scene.Node p = n; p != null; p = p.getParent()) {
+            if (!p.isVisible() || p.getOpacity() <= 0.01) return false;
+        }
+        javafx.geometry.Bounds b = n.localToScene(n.getLayoutBounds());
+        if (b.getWidth() < 4 || b.getHeight() < 4) return false;
+        return b.getMaxX() > win.getMinX() && b.getMinX() < win.getMaxX()
+                && b.getMaxY() > win.getMinY() && b.getMinY() < win.getMaxY();
+    }
+
+    /** The desktop experience node, wherever the shell put it. */
+    private static com.dsx.desktop.DesktopExperience findExperience(javafx.scene.Node n) {
+        if (n instanceof com.dsx.desktop.DesktopExperience e) return e;
+        if (n instanceof javafx.scene.Parent p) {
+            for (javafx.scene.Node c : p.getChildrenUnmodifiable()) {
+                com.dsx.desktop.DesktopExperience found = findExperience(c);
+                if (found != null) return found;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Renders a range of desktop themes in one run. The gate over the whole catalogue needs 275 renders, and a fresh
+     * JVM and window per theme cost more than the render itself; the theme is switched through the same setTheme the
+     * picker calls, so the desktop measured here is the one a user gets. Each theme writes its PNG and its rectangles,
+     * and a SWEEP line names the theme so a log with many renders can still be read per theme.
+     */
+    private void maybeSweep(Scene scene) {
+        if (sweepDir == null || sweepTo < sweepFrom) return;
+        com.dsx.desktop.DesktopExperience experience = findExperience(scene.getRoot());
+        if (experience == null) {
+            Log.error("sweep: no desktop experience was found in the scene");
+            if (exitAfterSnapshot) { shutdown(); Platform.exit(); }
+            return;
+        }
+        java.util.List<com.dsx.desktop.DesktopThemeSpec> run = new java.util.ArrayList<>();
+        for (com.dsx.desktop.DesktopThemeSpec t : com.dsx.desktop.DesktopThemes.ALL) {
+            if (t.number >= sweepFrom && t.number <= sweepTo) run.add(t);
+        }
+        Log.info("sweep of " + run.size() + " themes into " + sweepDir);
+        final int[] at = {0};
+        final Runnable[] step = new Runnable[1];
+        step[0] = () -> {
+            if (at[0] >= run.size()) {
+                System.out.println("SWEEP done " + run.size());
+                shutdown();
+                Platform.exit();
+                return;
+            }
+            com.dsx.desktop.DesktopThemeSpec spec = run.get(at[0]);
+            experience.setTheme(spec);
+            PauseTransition wait = new PauseTransition(Duration.seconds(sweepDelay));
+            wait.setOnFinished(e -> {
+                try {
+                    scene.getRoot().applyCss();
+                    scene.getRoot().layout();
+                    javafx.scene.SnapshotParameters params = new javafx.scene.SnapshotParameters();
+                    params.setFill(javafx.scene.paint.Color.TRANSPARENT);
+                    WritableImage img = new WritableImage((int) Math.round(windowWidth * snapshotScale),
+                            (int) Math.round(windowHeight * snapshotScale));
+                    Path png = Paths.get(sweepDir, "render-" + spec.number + ".png");
+                    Files.createDirectories(png.getParent());
+                    Path rectPath = Paths.get(sweepDir, "rects-" + spec.number + ".json");
+                    Files.deleteIfExists(rectPath);
+                    writeRects(scene.getRoot(), rectPath.toString(), false);
+                    scene.getRoot().snapshot(params, img);
+                    writePng(img, png);
+                    System.out.println("SWEEP " + spec.number + " " + png.toAbsolutePath());
+                } catch (Exception ex) {
+                    Log.error("sweep failed for theme " + spec.number, ex);
+                }
+                at[0]++;
+                Platform.runLater(step[0]);
+            });
+            wait.play();
+        };
+        Platform.runLater(step[0]);
+    }
+
+    /**
+     * Temporary diagnostic: prints every node that paints wallpaper or desktop content, with its scene bounds
+     * and whether it is clipped. Used to find what draws a theme's artwork outside the desktop pane.
+     */
+    private static void dumpBounds(javafx.scene.Node root) {
+        javafx.geometry.Bounds win = root.localToScene(root.getLayoutBounds());
+        System.out.println("BOUNDS window=" + win);
+        java.util.ArrayDeque<javafx.scene.Node> q = new java.util.ArrayDeque<>();
+        q.add(root);
+        boolean first = true;
+        while (!q.isEmpty()) {
+            javafx.scene.Node n = q.poll();
+            String cls = String.join(".", n.getStyleClass());
+            javafx.geometry.Bounds b = n.localToScene(n.getLayoutBounds());
+            boolean interest = cls.contains("wallpaper") || cls.contains("desktop") || cls.contains("deep");
+            boolean outside = b.getMaxY() > win.getMaxY() + 0.5 || b.getMaxX() > win.getMaxX() + 0.5
+                    || b.getMinY() < win.getMinY() - 0.5 || b.getMinX() < win.getMinX() - 0.5;
+            String rects = System.getProperty("dsx.debug.rects");
+            // Once, not once per node: this used to run inside the walk, so one snapshot wrote 519 copies of the
+            // same twelve widgets and the measurement walked every duplicate.
+            if (rects != null && first) { writeRects(root, rects, false); first = false; }
+            if (interest || outside) {
+                System.out.println("BOUNDS " + n.getClass().getSimpleName() + " [" + cls + "] " + b
+                        + " clip=" + (n.getClip() != null ? n.getClip().getClass().getSimpleName() + n.getClip().getLayoutBounds() : "none")
+                        + (outside ? "  <-- outside window" : ""));
+            }
+            if (n instanceof javafx.scene.Parent par) for (javafx.scene.Node c : par.getChildrenUnmodifiable()) q.add(c);
+        }
+    }
+
+
+    /** Whether a saved desktop theme key or number is one of the themes this build carries. */
+    private static boolean desktopThemeExists(String key) {
+        if (key == null || key.isEmpty()) return false;
+        for (com.dsx.desktop.DesktopThemeSpec t : com.dsx.desktop.DesktopThemes.ALL) {
+            if (t.key().equals(key) || String.valueOf(t.number).equals(key)) return true;
+        }
+        return false;
+    }
+}

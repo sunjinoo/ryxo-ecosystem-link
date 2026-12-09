@@ -1,0 +1,179 @@
+#!/usr/bin/env python3
+"""Localisation coverage for Ryxo.
+
+Reads the Java sources and the translation table, and writes docs/I18N-REPORT.md.
+
+What it measures, and what it deliberately does not:
+
+  * every key the code asks for through T.t("...") / T.fmt("..."), and whether the Arabic
+    table has it;
+  * string literals handed straight to a control (new Label("..."), setText("..."), ...),
+    which never reach the translation layer and are therefore untranslated by construction;
+  * table entries nothing asks for any more.
+
+It does not decide whether an Arabic line is a good translation. That is a reading job, not a
+counting job, and the report says so rather than implying coverage equals quality.
+"""
+import os
+import re
+import sys
+import json
+from collections import Counter, defaultdict
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SRC = os.path.join(ROOT, "app", "src", "main", "java")
+TSV = os.path.join(ROOT, "app", "resources", "i18n", "ar.tsv")
+EXEMPT = os.path.join(ROOT, "tools", "i18n-exempt.txt")
+OUT = os.path.join(ROOT, "docs", "I18N-REPORT.md")
+
+T_CALL = re.compile(r'T\.(?:t|fmt)\(\s*"((?:[^"\\]|\\.)*)"')
+# a literal going straight into a visible control, with no T.t around it
+CONTROL = re.compile(r'(?:new\s+(?:Label|Button|Tooltip|CheckBox|RadioButton|TextField|ToggleButton|MenuItem)\(\s*|'
+                     r'setText\(\s*|setPromptText\(\s*|setTitle\(\s*|setTooltip\(new\s+Tooltip\(\s*|'
+                     r'setGraphic\(new\s+Label\(\s*|new\s+Tab\(\s*)'
+                     r'"((?:[^"\\]|\\.)*)"')
+# keys built from a prefix plus a variable, e.g. I18n.tr("nav." + id): counted, not resolvable
+DYNAMIC = re.compile(r'T\.(?:t|fmt)\(\s*[a-zA-Z_]')
+
+
+def java_files():
+    for base, _, files in os.walk(SRC):
+        for f in files:
+            if f.endswith(".java"):
+                yield os.path.join(base, f)
+
+
+def unescape(s):
+    return s.replace('\\"', '"').replace("\\n", "\n").replace("\\t", "\t")
+
+
+def load_exempt():
+    out = {}
+    if not os.path.exists(EXEMPT):
+        return out
+    with open(EXEMPT, encoding="utf-8") as fh:
+        for line in fh:
+            line = line.rstrip("\n")
+            if not line or line.startswith("#") or "\t" not in line:
+                continue
+            k, why = line.split("\t", 1)
+            out[k] = why
+    return out
+
+
+def load_tsv():
+    table = {}
+    if not os.path.exists(TSV):
+        return table
+    with open(TSV, encoding="utf-8") as fh:
+        for line in fh:
+            line = line.rstrip("\n")
+            if not line or line.startswith("#"):
+                continue
+            if "\t" not in line:
+                continue
+            k, v = line.split("\t", 1)
+            table[unescape(k)] = unescape(v)
+    return table
+
+
+def main():
+    table = load_tsv()
+    exempt = load_exempt()
+    used = Counter()
+    used_where = defaultdict(list)
+    hard = []
+    dynamic = []
+
+    for path in java_files():
+        rel = os.path.relpath(path, ROOT)
+        with open(path, encoding="utf-8") as fh:
+            raw = fh.read()
+        # a sentence split over several lines with + is one string at run time, so it is read as one here;
+        # the line numbers below are the line the string starts on in the joined text, which can differ by
+        # a few lines from the source file. The file is named, so the reader can find it.
+        joined = re.sub(r'"\s*\n\s*\+\s*"', '', raw)
+        for m in T_CALL.finditer(joined):
+            key = unescape(m.group(1))
+            if not re.search(r"[A-Za-z]", key):
+                continue  # a separator or a blank, not a sentence
+            used[key] += 1
+            used_where[key].append(f"{rel}:{joined.count(chr(10), 0, m.start()) + 1}")
+        for m in DYNAMIC.finditer(joined):
+            dynamic.append(f"{rel}:{joined.count(chr(10), 0, m.start()) + 1}")
+        for m in CONTROL.finditer(joined):
+            text = unescape(m.group(1))
+            # a literal that is only an icon, a style class or a number is not text
+            if not re.search(r"[A-Za-z]{2,}", text):
+                continue
+            if re.fullmatch(r"[a-z0-9\-_. ]+", text) and " " not in text:
+                continue  # style class, id, css name
+            if text.strip().startswith("Ryxo"):
+                continue  # the product's own name is the same in every language
+            hard.append((rel, joined.count(chr(10), 0, m.start()) + 1, text))
+
+    exempt_used = sorted(k for k in used if k in exempt and k not in table)
+    missing = sorted(k for k in used if k not in table and k not in exempt)
+    unused = sorted(k for k in table if k not in used)
+    total = len(used)
+    done = total - len(missing)
+    pct = (100.0 * done / total) if total else 100.0
+
+    os.makedirs(os.path.dirname(OUT), exist_ok=True)
+    with open(OUT, "w", encoding="utf-8") as fh:
+        fh.write("# Localisation report\n\n")
+        fh.write("Generated by `tools/i18n-audit.py`. Counts what the code asks for and what the table holds. "
+                 "It does not judge the quality of a translation, and coverage is not the same as good Arabic.\n\n")
+        fh.write("## Arabic coverage\n\n")
+        fh.write(f"- keys the code asks for: **{total}**\n")
+        fh.write(f"- of those, present in `ar.tsv`: **{done}** ({pct:.1f}%)\n")
+        fh.write(f"- missing from the table: **{len(missing)}**\n")
+        fh.write(f"- table entries nothing asks for: **{len(unused)}**\n")
+        fh.write(f"- deliberately not translated (brand, glyphs, addresses), each with its reason: **{len(exempt_used)}**\n")
+        fh.write(f"- string literals that reach a control without the translation layer: **{len(hard)}**\n")
+        fh.write(f"- calls whose key is built at run time (counted, not resolvable here): **{len(dynamic)}**\n\n")
+
+        fh.write("## Keys with no Arabic line\n\n")
+        if missing:
+            for k in missing:
+                fh.write(f"- `{k}`  \n  first use: {used_where[k][0]}\n")
+        else:
+            fh.write("None.\n")
+
+        fh.write("\n## Text that never reaches the translation layer\n\n")
+        fh.write("These are literals passed straight to a label, button, tooltip or window title. "
+                 "They show in English in both languages until they are moved behind `T.t`.\n\n")
+        if hard:
+            by_file = defaultdict(list)
+            for rel, n, text in hard:
+                by_file[rel].append((n, text))
+            for rel in sorted(by_file):
+                fh.write(f"### {rel}\n\n")
+                for n, text in sorted(by_file[rel]):
+                    fh.write(f"- line {n}: `{text}`\n")
+                fh.write("\n")
+        else:
+            fh.write("None.\n")
+
+        fh.write("\n## Table entries nothing asks for\n\n")
+        if unused:
+            for k in unused:
+                fh.write(f"- `{k}`\n")
+        else:
+            fh.write("None.\n")
+
+    print(json.dumps({
+        "used_keys": total,
+        "translated": done,
+        "missing": len(missing),
+        "unused": len(unused),
+        "exempt": len(exempt_used),
+        "hardcoded": len(hard),
+        "dynamic_calls": len(dynamic),
+        "coverage_percent": round(pct, 1),
+        "report": os.path.relpath(OUT, ROOT),
+    }, indent=2))
+
+
+if __name__ == "__main__":
+    main()

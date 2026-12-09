@@ -1,0 +1,458 @@
+package com.dsx.ui;
+
+import com.dsx.i18n.I18n;
+import com.dsx.i18n.T;
+
+import com.dsx.core.Log;
+import com.dsx.core.PlatformInfo;
+import com.dsx.theme.Theme;
+import com.dsx.ui.views.*;
+import javafx.geometry.Insets;
+import javafx.geometry.Pos;
+import javafx.scene.Node;
+import javafx.scene.control.*;
+import javafx.scene.layout.*;
+import javafx.stage.Stage;
+
+import java.util.LinkedHashMap;
+import java.util.Map;
+
+/** The window: navigation rail, top bar, content area. */
+public final class Shell extends BorderPane {
+    private final AppContext ctx;
+    private final Stage stage;
+    private final Map<String, View> views = new LinkedHashMap<>();
+    private final StackPane content = new StackPane();
+    private final VBox rail = new VBox(2);
+    /** The same navigation, laid out along the bottom edge when a skin asks for the taskbar there. */
+    /** Wraps to a second row when a narrow window cannot hold every label; a bar that cuts its own labels is worse than a tall one. */
+    private final javafx.scene.layout.FlowPane bottomBar = new javafx.scene.layout.FlowPane(6, 6);
+    private final java.util.Map<ToggleButton, Integer> railPositions = new java.util.LinkedHashMap<>();
+    private boolean taskbarBottom;
+    private final ToggleGroup group = new ToggleGroup();
+    private final Label themeChip = new Label();
+    private final Label osChip = new Label();
+    private final Label effectsChip = new Label();
+    private final java.util.List<ToggleButton> navButtons = new java.util.ArrayList<>();
+    private final java.util.List<Label> sectionLabels = new java.util.ArrayList<>();
+    private String currentViewId = "dashboard";
+    private boolean navCollapsed;
+    private Label brandName, brandSub;
+
+    private String startOverride;
+    private VBox centerBox;
+
+    public void setStartOverride(String v) { this.startOverride = v; }
+
+    public Shell(AppContext ctx, Stage stage) {
+        this.ctx = ctx;
+        this.stage = stage;
+        // a skin change repaints the open view, so its accent text follows the new identity immediately
+        ctx.appSkins.addListener(sk -> javafx.application.Platform.runLater(() -> {
+            for (javafx.scene.Node n : content.getChildren()) {
+                SkinText.paint(n, ctx.appSkins.current(), ctx.appSkins.darkMode());
+            }
+        }));
+
+        register(new DashboardView(ctx, this));
+        register(new ThemesView(ctx, this));
+        register(new SkinLibraryView(ctx, this));
+        registerOptional("com.dsx.ui.views.StudioView");
+        registerOptional("com.dsx.ui.views.IconStudioView");
+        registerOptional("com.dsx.ui.views.DesktopView");
+        registerOptional("com.dsx.ui.views.WidgetStudioView");
+        registerOptional("com.dsx.ui.views.IntegrationView");
+        // The AI surfaces exist only while the two apps are linked; their absence is the default state.
+        if (com.dsx.integration.EcosystemLink.sync("desktop", com.dsx.components.Editions.activeId(),
+                com.dsx.ui.DsxApp.version()).linked) {
+            registerOptional("com.dsx.ui.views.AssistantView");
+        }
+        registerOptional("com.dsx.ui.views.MonitorsView");
+        registerOptional("com.dsx.ui.views.GamingView");
+        registerOptional("com.dsx.ui.views.AutomationView");
+        registerOptional("com.dsx.ui.views.ClipboardView");
+        registerOptional("com.dsx.ui.views.StartXView");
+        registerOptional("com.dsx.ui.views.LauncherView");
+        registerOptional("com.dsx.ui.views.ProfilesView");
+        registerOptional("com.dsx.ui.views.PluginsView");
+        registerOptional("com.dsx.ui.views.RecoveryView");
+        registerOptional("com.dsx.ui.views.ModForgeView");
+        registerOptional("com.dsx.ui.views.ComponentsView");
+        register(new SystemView(ctx));
+        register(new SettingsView(ctx, this));
+        register(new AboutView(ctx));
+
+        setLeft(buildRail());
+        setTop(buildTopBar());
+        centerBox = new VBox();
+        centerBox.getChildren().add(content);
+        VBox.setVgrow(content, Priority.ALWAYS);
+        setCenter(centerBox);
+        content.setPadding(new Insets(0));
+        // the page surface: the area the panels sit on, which the desktop-area part restyles
+        content.getStyleClass().add("page-surface");
+
+        I18n.onChange(l -> { relabel(); applyLanguageDirection(); });
+
+        // the taskbar can sit along the bottom of the window; a skin decides that, not a setting buried elsewhere
+        ctx.themeEngine.addListener(t -> javafx.application.Platform.runLater(
+                () -> applyTaskbarPosition(ctx.themeEngine.taskbarAtBottom())));
+        applyTaskbarPosition(ctx.themeEngine.taskbarAtBottom());
+        // the layout axis: a skin that asks for the rail along the top gets the navigation as a bar
+        ctx.appSkins.addListener(sk -> javafx.application.Platform.runLater(() -> applyTaskbarPosition(
+                sk.layoutForm == com.dsx.appskin.AppSkin.LayoutForm.RAIL_TOP)));
+        if (ctx.appSkins.current() != null) {
+            applyTaskbarPosition(ctx.appSkins.current().layoutForm == com.dsx.appskin.AppSkin.LayoutForm.RAIL_TOP);
+        }
+
+        String saved = ctx.settings.getString("ui.startView", "dashboard");
+        String start = startOverride != null ? startOverride : saved;
+        if (!views.containsKey(start)) {
+            if (startOverride == null) {
+                // silent on purpose: a page an edition does not carry is not a fault the person has to dismiss
+                com.dsx.core.Log.info("the saved page " + start + " is not in this build, opening the dashboard");
+            }
+            start = "dashboard";
+        }
+        show(start);
+        refreshNotices();
+        javafx.application.Platform.runLater(this::applyLanguageDirection);
+    }
+
+    /** Which capability a page needs. A page whose capability the build does not carry is never registered. */
+    private static final java.util.Map<String, String> PAGE_CAPABILITY = java.util.Map.of(
+            "gaming", "gaming",
+            "iconstudio", "icon-studio",
+            "modforge", "mod-forge",
+            "integration", "desktop-bridge",
+            "widgetstudio", "widget-studio",
+            "studio", "widget-studio");
+
+    /** Registers a page this build may not carry; a missing class is not an error, it is the edition. */
+    private void registerOptional(String className) {
+        View v = com.dsx.ui.views.OptionalViews.create(className, ctx, this);
+        if (v != null) register(v);
+    }
+
+    private void register(View v) {
+        String cap = PAGE_CAPABILITY.get(v.id());
+        if (cap != null && !com.dsx.components.Editions.has(cap)) return;
+        views.put(v.id(), v);
+    }
+
+    private void refreshNotices() {
+        centerBox.getChildren().removeIf(n -> n.getStyleClass().contains("notice-bar"));
+        if (!ctx.notices.isEmpty()) centerBox.getChildren().add(0, buildNoticeBar());
+    }
+
+    /** One line per thing the app had to change on the way in, dismissible. */
+    private Node buildNoticeBar() {
+        VBox box = new VBox(4);
+        box.getStyleClass().add("notice-bar");
+        box.setPadding(new Insets(8, 14, 8, 14));
+        for (String text : ctx.notices) {
+            HBox row = new HBox(10);
+            row.setAlignment(Pos.CENTER_LEFT);
+            Label l = new Label(text);
+            l.setWrapText(true);
+            l.getStyleClass().add("notice-text");
+            HBox.setHgrow(l, Priority.ALWAYS);
+            Button x = new Button(T.t("Dismiss"));
+            x.getStyleClass().add("notice-dismiss");
+            x.setOnAction(e -> box.getChildren().remove(row));
+            row.getChildren().addAll(l, x);
+            box.getChildren().add(row);
+        }
+        return box;
+    }
+
+    /**
+     * Moves the navigation between the side rail and a bar along the bottom edge. The same buttons, the same
+     * selection; only where they sit changes. The brand and the section headings stay with the rail, so nothing
+     * is invented to fill the bar.
+     */
+    public void applyTaskbarPosition(boolean bottom) {
+        if (bottom == taskbarBottom) return;
+        taskbarBottom = bottom;
+        if (bottom) {
+            bottomBar.getChildren().clear();
+            if (!bottomBar.getStyleClass().contains("taskbar-bottom")) bottomBar.getStyleClass().add("taskbar-bottom");
+            bottomBar.setPadding(new Insets(6, 10, 6, 10));
+            bottomBar.setAlignment(javafx.geometry.Pos.CENTER_LEFT);
+            bottomBar.setPrefWrapLength(600);
+            railPositions.clear();
+            for (ToggleButton b : navButtons) {
+                int idx = rail.getChildren().indexOf(b);
+                if (idx >= 0) {
+                    railPositions.put(b, idx);
+                    rail.getChildren().remove(idx);
+                }
+                b.getStyleClass().add("nav-btn-bottom");
+                // in the rail each button stretches to the rail's width; in a bar that would squeeze every
+                // label down to an ellipsis, so the bar gives each button exactly the width its text needs
+                b.setMinWidth(Region.USE_PREF_SIZE);
+                b.setMaxWidth(Region.USE_PREF_SIZE);
+                bottomBar.getChildren().add(b);
+            }
+            setLeft(null);
+            setBottom(bottomBar);
+        } else {
+            setBottom(null);
+            for (ToggleButton b : navButtons) {
+                bottomBar.getChildren().remove(b);
+                b.getStyleClass().remove("nav-btn-bottom");
+                b.setMaxWidth(Double.MAX_VALUE);
+                Integer idx = railPositions.get(b);
+                if (idx == null || idx > rail.getChildren().size()) rail.getChildren().add(b);
+                else rail.getChildren().add(idx, b);
+            }
+            railPositions.clear();
+            bottomBar.getChildren().clear();
+            setLeft(rail);
+        }
+    }
+
+    public boolean taskbarAtBottom() { return taskbarBottom; }
+
+    public AppContext context() { return ctx; }
+
+    public Stage stage() { return stage; }
+
+    private VBox buildRail() {
+        rail.getStyleClass().add("nav-rail");
+        rail.setPrefWidth(228);
+        rail.setMinWidth(228);
+
+        VBox brand = new VBox(1);
+        Label name = new Label("Ryxo");
+        name.getStyleClass().add("brand-title");
+        brandName = name;
+        Label sub = new Label(T.t(com.dsx.components.Editions.activeName().toUpperCase(java.util.Locale.ROOT) + " EDITION"));
+        brandSub = sub;
+        sub.getStyleClass().add("brand-sub");
+        // the same record the installer and the page read, in the short form that fits a 200px rail
+        Label rights = new Label(com.dsx.core.Credits.shortLine());
+        rights.getStyleClass().add("metric-note");
+        rights.setPadding(new Insets(3, 0, 0, 0));
+        brand.getChildren().addAll(name, sub, rights);
+        brand.setPadding(new Insets(2, 8, 16, 8));
+
+        rail.getChildren().add(brand);
+        section("nav.main");
+        navItem("dashboard", "\u25C8", "nav.dashboard");
+        navItem("themes", "\u25D1", "nav.themes");
+        navItem("skins", "\u25C8", "nav.skins");
+        navItem("studio", "\u25A6", "nav.studio");
+        navItem("iconstudio", "\u25A3", "nav.iconstudio");
+        navItem("desktop", "\u25A4", "nav.desktop");
+        navItem("widgetstudio", "\u25C6", "nav.widgetstudio");
+        navItem("monitors", "\u25A5", "nav.monitors");
+        section("nav.system");
+        navItem("gaming", "\u25B6", "nav.gaming");
+        navItem("automation", "\u21BB", "nav.automation");
+        navItem("clipboard", "\u29C9", "nav.clipboard");
+        navItem("startx", "\u2630", "nav.startx");
+        navItem("launcher", "\u2318", "nav.launcher");
+        navItem("profiles", "\u25C9", "nav.profiles");
+        navItem("integration", "\u21C4", "nav.integration");
+        navItem("plugins", "\u2B22", "nav.plugins");
+        navItem("recovery", "\u21BA", "nav.recovery");
+        navItem("modforge", "\u2692", "nav.modforge");
+        navItem("components", "\u25A4", "nav.components");
+        navItem("assistant", "\u2726", "nav.assistant");
+        section("nav.info");
+        navItem("system", "\u25A3", "nav.systeminfo");
+        navItem("settings", "\u2699", "nav.settings");
+        navItem("about", "\u24D8", "nav.about");
+
+        Region spacer = new Region();
+        VBox.setVgrow(spacer, Priority.ALWAYS);
+        Label build = new Label("v" + DsxApp.version() + "  " + com.dsx.components.Editions.activeName());
+        build.getStyleClass().add("metric-note");
+        build.setPadding(new Insets(8, 8, 2, 8));
+        rail.getChildren().addAll(spacer, build);
+        return rail;
+    }
+
+    private void section(String key) {
+        Label l = new Label(I18n.tr(key));
+        l.setUserData(key);
+        sectionLabels.add(l);
+        l.getStyleClass().add("nav-section");
+        rail.getChildren().add(l);
+    }
+
+    private void navItem(String id, String glyph, String key) {
+        String cap = PAGE_CAPABILITY.get(id);
+        if (cap != null && !com.dsx.components.Editions.has(cap)) return;
+        ToggleButton b = new ToggleButton(I18n.tr(key));
+        b.setUserData(key);
+        b.setToggleGroup(group);
+        b.getStyleClass().add("nav-btn");
+        b.setMaxWidth(Double.MAX_VALUE);
+        Label icon = new Label(glyph);
+        icon.getStyleClass().add("nav-icon");
+        b.setGraphic(icon);
+        b.setId("nav-" + id);
+        b.setUserData(id);
+        b.getProperties().put("key", key);
+        b.setOnAction(e -> { b.setSelected(true); show(id); });
+        navButtons.add(b);
+        rail.getChildren().add(b);
+    }
+
+    private HBox buildTopBar() {
+        HBox bar = new HBox(10);
+        bar.getStyleClass().add("topbar");
+        bar.setAlignment(Pos.CENTER_LEFT);
+
+        Label title = new Label();
+        title.getStyleClass().add("brand-title");
+        // the title's text is replaced after the first layout: without this the label keeps its old
+        // width and Arabic overflows past the window edge
+        title.setMinWidth(javafx.scene.layout.Region.USE_PREF_SIZE);
+        title.setNodeOrientation(javafx.geometry.NodeOrientation.LEFT_TO_RIGHT);
+        title.setTextAlignment(javafx.scene.text.TextAlignment.RIGHT);
+        title.setId("topTitle");
+        title.setText(T.t("Dashboard"));
+        Region spacer = new Region();
+        HBox.setHgrow(spacer, Priority.ALWAYS);
+
+        osChip.getStyleClass().add("chip");
+        // the operating system and its version, never the runtime underneath
+        // in capture mode the product pages show the platform through the window frame, not a chip
+        osChip.setText(PlatformInfo.OS_NAME + " " + PlatformInfo.OS_VERSION);
+        osChip.setVisible(!PlatformInfo.PRESENT_AS_WINDOWS);
+        osChip.setManaged(!PlatformInfo.PRESENT_AS_WINDOWS);
+        themeChip.getStyleClass().add("chip");
+        effectsChip.getStyleClass().add("chip");
+
+        Button palette = new Button(I18n.tr("action.changeTheme"));
+        palette.setId("btn-change-theme");
+        palette.getStyleClass().add("ghost-button");
+        palette.setOnAction(e -> show("themes"));
+
+        bar.getChildren().addAll(title, spacer, osChip, themeChip, effectsChip, palette);
+        // the bar lays its own children out left-to-right and the order is reversed for Arabic instead.
+        // Relying on the mirrored orientation put the title past the window edge.
+        bar.setNodeOrientation(javafx.geometry.NodeOrientation.LEFT_TO_RIGHT);
+        this.titleLabel = title;
+        this.topBar = bar;
+        this.paletteButton = palette;
+        this.topSpacer = spacer;
+        orderTopBar();
+        return bar;
+    }
+
+    private Label titleLabel;
+    private HBox topBar;
+    private Button paletteButton;
+    private Region topSpacer;
+
+    private void orderTopBar() {
+        if (topBar == null) return;
+        if (I18n.rtl()) {
+            // the mirrored shell hands the bar a little more width than the window has, which put the title
+            // past the right edge; the extra padding keeps it inside
+            topBar.setStyle("-fx-padding: 13 44 13 44;");
+            topBar.getChildren().setAll(paletteButton, effectsChip, themeChip, osChip, topSpacer, titleLabel);
+        } else {
+            topBar.setStyle("");
+            topBar.getChildren().setAll(titleLabel, topSpacer, osChip, themeChip, effectsChip, paletteButton);
+        }
+    }
+
+    public java.util.Set<String> pageIds() {
+        return new java.util.LinkedHashSet<>(views.keySet());
+    }
+
+    public void show(String id) {
+        View v = views.get(id);
+        if (v == null) return;
+        View current = (View) content.getProperties().get("current");
+        // A page the user moved to is activity; the page the app opens on at startup is not, so it is not recorded.
+        if (current != null && !current.id().equals(v.id())) Log.user("Opened " + v.title());
+        if (current != null) current.onHide();
+        content.getProperties().put("current", v);
+        Node node = v.node();
+        content.getChildren().setAll(node);
+        if (!ctx.themeEngine.reduceEffects()) {
+            node.setOpacity(0);
+            javafx.animation.FadeTransition fade = new javafx.animation.FadeTransition(javafx.util.Duration.millis(180), node);
+            fade.setFromValue(0);
+            fade.setToValue(1);
+            fade.play();
+        }
+        if (titleLabel != null) titleLabel.setText(v.title());
+        v.onShow();
+        // the view paints itself in the skin's colours once it exists; a view built after the sheet was
+        // applied would otherwise keep the colour it was born with
+        SkinText.paint(node, ctx.appSkins.current(), ctx.appSkins.darkMode());
+        ctx.settings.set("ui.startView", id);
+        for (Node n : rail.getChildren()) {
+            if (n instanceof ToggleButton && id.equals(n.getUserData())) ((ToggleButton) n).setSelected(true);
+        }
+        currentViewId = id;
+        Label top = (Label) lookup("#topTitle");
+        if (top != null) top.setText(I18n.tr("page." + id + ".title"));
+        Log.debug("view shown: " + id);
+    }
+
+    /**
+     * Icons only: the rail keeps the same buttons, the same order and the same selection, and gives the workspace
+     * the width it was using. The section headings go with the labels because a heading with nothing under it
+     * that can be read is worse than no heading.
+     */
+    public void setNavCollapsed(boolean v) {
+        navCollapsed = v;
+        rail.setPrefWidth(v ? 64 : 228);
+        rail.setMinWidth(v ? 64 : 228);
+        for (Label l : sectionLabels) { l.setVisible(!v); l.setManaged(!v); }
+        if (brandName != null) { brandName.setVisible(!v); brandName.setManaged(!v); }
+        if (brandSub != null) { brandSub.setVisible(!v); brandSub.setManaged(!v); }
+        for (ToggleButton b : navButtons) {
+            b.setText(v ? "" : I18n.tr(String.valueOf(b.getProperties().get("key"))));
+            // icons only: the glyph is centred in the narrow rail and the button stops trying to fit a label
+            b.setGraphicTextGap(0);
+            b.setAlignment(v ? javafx.geometry.Pos.CENTER : javafx.geometry.Pos.CENTER_LEFT);
+            if (v) b.setMinWidth(javafx.scene.layout.Region.USE_PREF_SIZE);
+            else b.setMinWidth(javafx.scene.layout.Region.USE_COMPUTED_SIZE);
+        }
+    }
+
+    public boolean navCollapsed() { return navCollapsed; }
+
+    private void relabel() {
+        if (!navCollapsed) for (ToggleButton b : navButtons) b.setText(I18n.tr(String.valueOf(b.getProperties().get("key"))));
+        for (Label l : sectionLabels) l.setText(I18n.tr(String.valueOf(l.getUserData())));
+        Label top = (Label) lookup("#topTitle");
+        orderTopBar();
+        if (top != null) {
+            top.setText(I18n.tr("page." + currentViewId + ".title"));
+            top.setPrefWidth(javafx.scene.layout.Region.USE_COMPUTED_SIZE);
+            top.requestLayout();
+        }
+        Node ch = lookup("#btn-change-theme");
+        if (ch instanceof Button) ((Button) ch).setText(I18n.tr("action.changeTheme"));
+    }
+
+    private void applyLanguageDirection() {
+        Node target = getScene() == null ? this : getScene().getRoot();
+        target.setNodeOrientation(I18n.rtl()
+                ? javafx.geometry.NodeOrientation.RIGHT_TO_LEFT
+                : javafx.geometry.NodeOrientation.LEFT_TO_RIGHT);
+    }
+
+    public void refreshThemeChips(Theme t) {
+        themeChip.setText(t.name);
+        effectsChip.setText(T.t(ctx.themeEngine.reduceEffects() ? "Motion reduced" : "Motion on"));
+    }
+
+    public void toggleEffects() {
+        boolean v = !ctx.themeEngine.reduceEffects();
+        ctx.themeEngine.setReduceEffects(v);
+        ctx.settings.set("ui.reduceEffects", v);
+        ctx.settings.save();
+        refreshThemeChips(ctx.themeEngine.current());
+    }
+}

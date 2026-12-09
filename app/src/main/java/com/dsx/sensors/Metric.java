@@ -1,0 +1,60 @@
+package com.dsx.sensors;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/** One metric the Gaming Center may show. The catalogue is fixed here, so a page cannot invent a metric. */
+public final class Metric {
+
+    public enum Group { CPU, MEMORY, GPU, STORAGE, NETWORK, FRAME }
+
+    public final String id;
+    public final String label;
+    public final String unit;
+    public final Group group;
+
+    private Metric(String id, String label, String unit, Group group) {
+        this.id = id;
+        this.label = label;
+        this.unit = unit;
+        this.group = group;
+    }
+
+    /** Every metric the product knows how to name, whether or not this machine can measure it. */
+    public static List<Metric> catalogue() {
+        List<Metric> m = new ArrayList<>();
+        m.add(new Metric("cpu.name", "Processor", "", Group.CPU));
+        m.add(new Metric("cpu.cores", "Logical processors", "", Group.CPU));
+        m.add(new Metric("cpu.load.total", "CPU usage", "%", Group.CPU));
+        m.add(new Metric("cpu.clock", "CPU clock", "MHz", Group.CPU));
+        m.add(new Metric("cpu.temp", "CPU temperature", "C", Group.CPU));
+        m.add(new Metric("cpu.power", "CPU package power", "W", Group.CPU));
+        m.add(new Metric("cpu.fan", "CPU fan", "RPM", Group.CPU));
+        m.add(new Metric("ram.total", "Memory total", "B", Group.MEMORY));
+        m.add(new Metric("ram.used", "Memory used", "B", Group.MEMORY));
+        m.add(new Metric("ram.available", "Memory available", "B", Group.MEMORY));
+        m.add(new Metric("ram.percent", "Memory in use", "%", Group.MEMORY));
+        m.add(new Metric("gpu.name", "Graphics card", "", Group.GPU));
+        m.add(new Metric("gpu.load", "GPU usage", "%", Group.GPU));
+        m.add(new Metric("gpu.mem.used", "VRAM used", "B", Group.GPU));
+        m.add(new Metric("gpu.mem.total", "VRAM total", "B", Group.GPU));
+        m.add(new Metric("gpu.temp", "GPU temperature", "C", Group.GPU));
+        m.add(new Metric("gpu.clock", "GPU clock", "MHz", Group.GPU));
+        m.add(new Metric("gpu.power", "GPU power", "W", Group.GPU));
+        m.add(new Metric("gpu.fan", "GPU fan", "%", Group.GPU));
+        m.add(new Metric("disk.total", "Storage total", "B", Group.STORAGE));
+        m.add(new Metric("disk.free", "Storage free", "B", Group.STORAGE));
+        m.add(new Metric("net.rx", "Network in", "B/s", Group.NETWORK));
+        m.add(new Metric("net.tx", "Network out", "B/s", Group.NETWORK));
+        m.add(new Metric("fps.current", "Frame rate", "fps", Group.FRAME));
+        m.add(new Metric("fps.average", "Average frame rate", "fps", Group.FRAME));
+        m.add(new Metric("fps.low1", "1% low", "fps", Group.FRAME));
+        m.add(new Metric("frametime.average", "Average frame time", "ms", Group.FRAME));
+        return m;
+    }
+
+    public static Metric byId(String id) {
+        for (Metric m : catalogue()) if (m.id.equals(id)) return m;
+        return null;
+    }
+}

@@ -1,0 +1,124 @@
+package com.dsx.core;
+
+import java.io.*;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.*;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.*;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.Consumer;
+
+/** Application log: rotating file plus an in-memory ring buffer the UI reads for the activity feed. */
+public final class Log {
+    public enum Level { DEBUG, INFO, WARN, ERROR, CRASH }
+
+    public static final class Entry {
+        public final LocalDateTime at;
+        public final Level level;
+        public final String message;
+        Entry(LocalDateTime at, Level level, String message) { this.at = at; this.level = level; this.message = message; }
+        public String timeText() { return at.format(DateTimeFormatter.ofPattern("HH:mm:ss")); }
+        public String fullText() { return at.format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")) + " " + level + " " + message; }
+    }
+
+    private static final int RING = 500;
+    private static final DateTimeFormatter STAMP = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+    private static final LinkedList<Entry> ring = new LinkedList<>();
+    private static final List<Consumer<Entry>> listeners = new CopyOnWriteArrayList<>();
+    private static Path logFile;
+    private static boolean ready;
+
+    private Log() { }
+
+    public static synchronized void init(Path dir) {
+        try {
+            Files.createDirectories(dir);
+            logFile = dir.resolve("ryxo.log");
+            rotateIfLarge(dir);
+            ready = true;
+            info("Log started, file=" + logFile);
+        } catch (Exception e) {
+            ready = false;
+            System.err.println("log init failed: " + e);
+        }
+    }
+
+    private static void rotateIfLarge(Path dir) {
+        try {
+            if (Files.exists(logFile) && Files.size(logFile) > 4L * 1024 * 1024) {
+                Path old = dir.resolve("ryxo.log.1");
+                Files.deleteIfExists(old);
+                Files.move(logFile, old, StandardCopyOption.REPLACE_EXISTING);
+            }
+        } catch (Exception ignored) { }
+    }
+
+    public static void onEntry(Consumer<Entry> c) { listeners.add(c); }
+
+    public static List<Entry> recent(int n) {
+        synchronized (ring) {
+            int from = Math.max(0, ring.size() - n);
+            return new ArrayList<>(ring.subList(from, ring.size()));
+        }
+    }
+
+    public static void debug(String m) { add(Level.DEBUG, m); }
+    public static void info(String m) { add(Level.INFO, m); }
+    public static void warn(String m) { add(Level.WARN, m); }
+    public static void error(String m) { add(Level.ERROR, m); }
+    public static void error(String m, Throwable t) { add(Level.ERROR, m + ": " + describe(t)); }
+
+    /**
+     * Records something the user did or was told. The dashboard's activity card shows these and nothing else: what the
+     * app found on this machine while starting up is a log, not an activity feed, and a buyer reading "nvidia-smi not
+     * usable here" on the dashboard reads a defect.
+     */
+    public static void user(String m) { add(Level.INFO, USER_PREFIX + m); }
+
+    public static final String USER_PREFIX = "user: ";
+
+    public static void crash(String m, Throwable t) {
+        add(Level.CRASH, m + ": " + describe(t));
+        try {
+            Path dir = AppPaths.logs();
+            Files.createDirectories(dir);
+            Path f = dir.resolve("crash-" + LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss")) + ".log");
+            try (PrintWriter w = new PrintWriter(Files.newBufferedWriter(f, StandardCharsets.UTF_8))) {
+                w.println("Ryxo crash report");
+                w.println("time: " + LocalDateTime.now().format(STAMP));
+                w.println("message: " + m);
+                t.printStackTrace(w);
+                w.println();
+                w.println("--- last log lines ---");
+                for (Entry e : recent(60)) w.println(e.fullText());
+            }
+        } catch (Exception ignored) { }
+    }
+
+    public static String describe(Throwable t) {
+        if (t == null) return "unknown";
+        StringBuilder b = new StringBuilder(t.getClass().getSimpleName());
+        if (t.getMessage() != null) b.append(": ").append(t.getMessage());
+        StackTraceElement[] st = t.getStackTrace();
+        if (st.length > 0) b.append(" at ").append(st[0]);
+        return b.toString();
+    }
+
+    private static void add(Level lvl, String msg) {
+        Entry e = new Entry(LocalDateTime.now(), lvl, msg);
+        synchronized (ring) {
+            ring.add(e);
+            while (ring.size() > RING) ring.removeFirst();
+        }
+        if (ready) {
+            try (PrintWriter w = new PrintWriter(Files.newBufferedWriter(logFile, StandardCharsets.UTF_8,
+                    StandardOpenOption.CREATE, StandardOpenOption.APPEND))) {
+                w.println(e.fullText());
+            } catch (Exception ignored) { }
+        }
+        if (lvl != Level.DEBUG) for (Consumer<Entry> c : listeners) {
+            try { c.accept(e); } catch (Exception ignored) { }
+        }
+    }
+}

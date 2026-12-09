@@ -1,0 +1,784 @@
+  - active: 	- 积极的：
+ - the file is removed from disk. This does not change the desktop.	- 文件已从磁盘中删除。这不会改变桌面。
+ · commercial use NOT permitted	· 禁止商业用途
+ · commercial use permitted	· 允许商业用途
+A backup holds this app's own data: settings, profiles, theme choices and widget layouts. 	备份保存该应用程序自己的数据：设置、配置文件、主题选择和小部件布局。
+A copy of the previous state is in the backups folder.	先前状态的副本位于备份文件夹中。
+A panel shows live content as soon as a widget of that kind is bound to it on the Desktop page.	一旦桌面页面上绑定了此类小部件，面板就会显示实时内容。
+A persona is the name it answers to, the voice it uses and the language it speaks. They live in personas.json in the app's folder: add as many as you like, and add a language, without rebuilding anything.	角色是它所回应的名字、它使用的声音和它所说的语言。它们位于应用程序文件夹中的 personas.json 中：添加任意数量的内容，并添加语言，无需重建任何内容。
+A persona needs a name.	角色需要一个名字。
+A plugin is a folder with plugin.json and its jars. Nothing executes until you have seen what it asks for and approved it.	插件是一个包含plugin.json 及其jar 的文件夹。在您看到它的要求并批准它之前，什么都不会执行。
+A profile is a JSON file in the application's data folder. Export copies it somewhere else; import adds a copy under a new id so it cannot overwrite an existing profile.	配置文件是应用程序数据文件夹中的 JSON 文件。导出将其复制到其他地方； import 在新 ID 下添加一个副本，因此它无法覆盖现有配置文件。
+A profile remembers the whole desktop: the theme, the widgets and where they sit, 	配置文件会记住整个桌面：主题、小部件以及它们所在的位置，
+A profile sets the speaking rate and pitch handed to the system voice. 	配置文件设置系统语音的语速和音调。
+A restore point copies your settings and user themes so a bad change can be undone.	还原点会复制您的设置和用户主题，以便可以撤消错误的更改。
+A saved layout needs a name.	保存的布局需要一个名称。
+ACCENT	口音
+ACTIONS LISA CAN TAKE	Lisa可以采取的行动
+ACTIVE	积极的
+ACTIVE THEME	活动主题
+ADD PANEL	添加面板
+AI assistant	人工智能助手
+APPLICATIONS	应用领域
+APPLICATIONS TO CLOSE WHEN A GAME STARTS	比赛开始时关闭的应用程序
+APPLY TO AN APPLICATION	申请申请
+ARGUMENTS	论点
+ASSISTANT PERSONAS AND LANGUAGES	助理角色和语言
+AUTHOR	作者
+AUTOMATIC ROTATION	自动旋转
+Activate gaming mode	激活游戏模式
+Active persona	活跃人物形象
+Adapter	适配器
+Add a language as id|name|native name, for example fr|French|Francais	添加语言作为 id|name|native name，例如 fr|French|Francais
+Add a task	添加任务
+Add a wake phrase, for example: hey lisa	添加唤醒短语，例如：嘿Lisa
+Add language	添加语言
+Add persona	添加人物角色
+Add phrase	添加短语
+Add to library	添加到库
+Added	额外
+Appearance modes	外观模式
+Application Skin Library	应用皮肤库
+Application skin	应用皮肤
+Application skin changed	应用程序皮肤已更改
+Application type	应用类型
+Apply	申请
+Apply this icon	应用此图标
+Apply to application	申请申请
+Apply wallpaper	应用壁纸
+Apply {0}	申请{0}
+Architecture	建筑学
+Arguments	论点
+Arguments (optional)	参数（可选）
+Arrange overlay panels on a canvas, snap them to a grid, reorder layers, undo, and export the layout as JSON. 	在画布上排列覆盖面板、将它们对齐到网格、重新排序图层、撤消并将布局导出为 JSON。
+Ask about themes, the current counters, plugins, rules or widgets, or tell her what to do in RYXO...	询问主题、当前计数器、插件、规则或小部件，或者告诉她在 RYXO 中做什么...
+Ask something first.	有事先问一下。
+Ask {0} to close? Unsaved work in it may be lost.	要求{0}关闭？其中未保存的工作可能会丢失。
+Attribution	归因
+Automation and profiles	自动化和配置文件
+Available	可用的
+BACKUP	备份
+BACKUPS	备份
+BASE THEME	基本主题
+BUILD INFORMATION	构建信息
+BUILT MODS	内置模组
+BUILT-IN PROFILES	内置配置文件
+Back	后退
+Background listening is optional and off by default. With the switch on, 	后台监听是可选的，默认情况下处于关闭状态。当开关打开时，
+Backups are written to the backups folder inside this app's data folder. 	备份将写入此应用程序数据文件夹内的备份文件夹中。
+Bad answer	错误的答案
+Base frequency	基频
+Bottom colour	底色
+Bring back everything it closed when the game ends or the machine wakes	当游戏结束或机器唤醒时恢复关闭的所有内容
+Bring them back now	现在就把他们带回来
+Browse	浏览
+Build	建造
+Build a modification from components this copy really has: a desktop theme, a skin, an accent and a set of widgets. 	从此副本实际拥有的组件进行修改：桌面主题、皮肤、口音和一组小部件。
+Build the package	构建包
+Build verified	构建已验证
+Built	建成
+Busy	忙碌的
+CALENDAR	日历
+CANVAS	帆布
+CHECK AND BUILD	检查并构建
+CLOCK	钟
+CLOSED AND WAITING TO COME BACK	关闭并等待返回
+COMPONENTS FROM THIS BUILD	此版本的组件
+COMPOSE FROM PARTS	由多个部分组成
+COMPOSED	组合
+CONVERSATION	对话
+CPU	中央处理器
+CPU USAGE	中央处理器使用率
+CPU package temperature from the system sensor	来自系统传感器的 CPU 封装温度
+CPU temperature	CPU温度
+CPU temperature: not exposed by this platform	CPU温度：本平台未暴露
+CPU temperature: {0} C	CPU温度：{0}C
+CPU voltage	CPU电压
+CPU, memory and storage all have headroom.	CPU、内存和存储都有空间。
+CPU: {0}% of {1} logical processors	CPU：{0}% 的 {1} 逻辑处理器
+Cancel	取消
+Cannot read that file	无法读取该文件
+Cannot speak	不能说话
+Captured views	捕获的视图
+Catalogue	目录
+Check	查看
+Check now	立即查看
+Check the selected package	检查选择的包
+Choose a folder	选择一个文件夹
+Choose a profile file	选择一个配置文件
+Choose a wallpaper	选择壁纸
+Choose an action	选择一个动作
+Choose an application first.	首先选择一个应用程序。
+Choose an image first.	首先选择一个图像。
+Choose folder...	选择文件夹...
+Choose image...	选择图像...
+Choose which cards appear on the dashboard.	选择仪表板上显示的卡片。
+Chosen:	选择：
+Clear	清除
+Clear unpinned	清除未固定的
+Clipboard	剪贴板
+Clipboard history	剪贴板历史记录
+Close	关闭
+Close now (asks first)	现在关闭（先询问）
+Close window	关闭窗口
+Close-to-tray takes effect from the next window close.	Close-to-tray 从下次窗口关闭时生效。
+Closing the window keeps Ryxo running in the notification area	关闭窗口使 Ryxo 保持在通知区域中运行
+Compatibility	兼容性
+Components	成分
+Confirm action	确认动作
+Copied	已复制
+Copy	复制
+Copy last answer	复制最后一个答案
+Copyright	版权
+Corner	角落
+Could not apply	无法申请
+Could not apply the icon	无法应用图标
+Could not delete	无法删除
+Could not duplicate	无法复制
+Could not export	无法导出
+Could not load	无法加载
+Could not open the folder	无法打开文件夹
+Could not remove	无法删除
+Could not remove the model	无法删除模型
+Could not restore	无法恢复
+Could not save	无法保存
+Create backup now	立即创建备份
+Create group	创建群组
+Create restore point	创建还原点
+Current wallpaper	当前壁纸
+Customise cards	定制卡片
+DATA AND LOGS	数据和日志
+DATE	日期
+DESCRIPTION	描述
+DESIGN	设计
+DESKTOP EXPERIENCE	桌面体验
+DESKTOP SURFACE	桌面表面
+DESKTOP THEME	桌面主题
+DESKTOP WIDGETS	桌面小部件
+DEVELOPER NOTES	开发者笔记
+Dark	黑暗的
+Dashboard	仪表板
+Dashboard cards	仪表板卡
+Data folder	数据文件夹
+Defaults written to the definition file	默认值写入定义文件
+Definition file	定义文件
+Delete	删除
+Delete saved layout	删除保存的布局
+Delete this profile?	删除此个人资料吗？
+Delete {0}? The file is removed from the layouts folder.	删除{0}？该文件将从布局文件夹中删除。
+Deleted	已删除
+Dependencies	依赖关系
+Design an icon, export it as a multi-size .ico, or put it straight onto an application's shortcut.	设计一个图标，将其导出为多尺寸 .ico，或直接将其放在应用程序的快捷方式上。
+Desktop application that carries its own runtime; not a native system binary.	带有自己的运行时的桌面应用程序；不是本机系统二进制文件。
+Desktop customisation	桌面定制
+Detect automatically (checks every 4 seconds while this page is open)	自动检测（此页面打开时每 4 秒检查一次）
+Detection failed: 	检测失败：
+Detection support: {0} - {1}	检测支持：{0} - {1}
+Detects a fullscreen game where the operating system allows it, applies your profile, and restores everything when it ends.	检测操作系统允许的全屏游戏，应用您的配置文件，并在游戏结束时恢复所有内容。
+Disk	磁盘
+Dismiss	解雇
+Display	展示
+Displays	显示器
+Done	完毕
+Download	下载
+Download 	下载
+Download a component	下载组件
+Download and install	下载并安装
+Download cancelled; nothing was fetched.	下载已取消；什么也没取出来。
+Download the voice model	下载语音模型
+Downloading	正在下载
+Duplicate	复制
+Duplicate selected panel	复制选定的面板
+Duplicated	重复的
+EDITOR	编辑
+ENGINE	引擎
+EXPORT	出口
+Each entry is started again as the same executable with the same arguments. Window position and anything open inside it are not restored: no API this app can use puts another program's windows back where they were, and it does not pretend otherwise.	每个条目都会作为具有相同参数的相同可执行文件再次启动。窗口位置和其中打开的任何内容都不会恢复：此应用程序无法使用任何 API 将另一个程序的窗口放回到原来的位置，并且它不会假装不这样做。
+Each step is the canvas as it was before a change. Restoring an older step keeps the newer ones in the redo stack, so nothing is lost by looking back.	每一步都是画布，就像更改之前一样。恢复较旧的步骤会将较新的步骤保留在重做堆栈中，因此回看不会丢失任何内容。
+Edit	编辑
+Effects	效果
+Empty	空的
+Every	每一个
+Every application this machine already has, read from the system's own shortcuts. Nothing is downloaded and nothing is bundled.	这台机器已有的每个应用程序都从系统自己的快捷方式中读取。没有下载任何内容，也没有捆绑任何内容。
+Every colour, font and corner radius is applied to the whole application instantly. Nothing needs a restart.	每种颜色、字体和圆角半径都会立即应用于整个应用程序。没有什么需要重新启动。
+Every entry	每个条目
+Every file is checked against the publisher's checksum before anything is installed, 	在安装任何内容之前，都会根据发布者的校验和检查每个文件，
+Every part	每个部分
+Every saved item is pinned.	每个保存的项目都会被固定。
+Every switch keeps what the desktop looked like before it, so a profile you did not like can be undone.	每次切换都会保留桌面之前的样子，因此您不喜欢的配置文件可以撤消。
+Every visible window, with the three things you can ask of it: bring it to the front, minimise it, or ask it to close. A close is a normal request to the application, never a kill.	每个可见的窗口，您都可以要求它执行以下三项操作：将其置于最前面、最小化它或要求其关闭。关闭是对应用程序的正常请求，而不是终止。
+Everything checks out; this can be built.	一切都检查完毕；这是可以建造的。
+Everything installed on this machine, with the ones you keep close held in place.	所有安装在这台机器上的东西，以及您随身携带的东西都固定在适当的位置。
+Export	出口
+Export .ico	导出.ico
+Export JSON	导出 JSON
+Export a copy	导出副本
+Export failed	导出失败
+Export the conversation	导出对话
+Export theme	导出主题
+Exported	出口
+FANS	粉丝
+FILES THAT WILL BE DOWNLOADED	将要下载的文件
+FOLDERS	文件夹
+Fan speeds	风扇速度
+Favourite	最喜欢的
+File name	文件名
+Find applications	查找应用程序
+Fit	合身
+Folder of wallpapers	壁纸文件夹
+Folder opened	文件夹已打开
+Foreground application: {0} - {1}	前台应用程序：{0} - {1}
+Forget	忘记
+Frame rate: not measured - reading a game's frame rate needs to hook its renderer, which this build does not do.	帧速率：未测量 - 读取游戏的帧速率需要挂钩其渲染器，但此版本不这样做。
+Frame rate: not measured - this app does not hook a game's renderer.	帧速率：未测量 - 此应用程序不会挂钩游戏的渲染器。
+Front	正面
+Full themes	完整主题
+Fullscreen application detected: {0} - {1}	检测到全屏应用程序：{0} - {1}
+GAME LIBRARY	游戏库
+GPU	图形处理器
+GPU load	GPU负载
+GRAPHICS	图形
+Game launched	游戏上线
+Game name	游戏名称
+Game process: none active	游戏进程：无活动
+Game process: {0} - not among the busiest processes right now, so its own CPU and memory are not shown	游戏进程：{0} - 不是目前最繁忙的进程，因此其自己的 CPU 和内存未显示
+Game process: {0} - {1}% CPU, {2} MB resident	游戏进程：{0} - {1}% CPU，{2} MB 驻留
+Games you add yourself. Nothing is scanned or guessed: an entry exists because you pointed at its executable, and launching runs exactly that file.	您自己添加的游戏。不会扫描或猜测任何内容：条目存在是因为您指向了它的可执行文件，并且启动时正是运行该文件。
+Gaming mode	游戏模式
+Gaming mode: ON	游戏模式：开
+Gaming mode: off	游戏模式：关闭
+Glyph colour	字形颜色
+Good answer	好答案
+Graphics	图形
+Graphics card	显卡
+Graphics clocks, fan and utilisation	图形时钟、风扇和利用率
+Graphics usage: not measured - the platform reports the card and its memory, not its load.	图形使用情况：未测量 - 平台报告卡及其内存，而不是其负载。
+Groups	团体
+HH:mm, e.g. 20:30	HH:mm，例如20:30
+HISTORY	历史
+Healthy	健康
+Hear the greeting	听到问候
+Hello! I'm Lisa, your personal assistant. How can I help you?	你好！我是Lisa，您的私人助理。我怎么帮你？
+Hide desktop widgets	隐藏桌面小部件
+Hide desktop widgets so they cannot overlap the game	隐藏桌面小部件，使其无法与游戏重叠
+ID	ID
+IMPORT AND EXPORT	进出口
+INFINITY EDITION	无限版
+INSTALLED AND VERIFIED	安装并验证
+INSTALLED PACKAGES	已安装的软件包
+INSTALLED PLUGINS	安装的插件
+Icon Studio	图标工作室
+Icon applied	应用图标
+Icon exported	导出图标
+Implemented	实施的
+Import	进口
+Import JSON	导入 JSON
+Import a layout	导入布局
+Import a profile file	导入配置文件
+Import it anyway and it will report these again when you apply it?	无论如何导入它，当您应用它时它会再次报告这些吗？
+Import refused	进口被拒绝
+Import theme	导入主题
+Infinity Edition  ·  installer	Infinity版·安装程序
+Inner ring	内圈
+Install	安装
+Install a local recogniser and the switch will work.	安装本地识别器，开关就可以工作了。
+Install a signed package	安装签名包
+Install package	安装包
+It records the state as it is now. Changing the desktop afterwards does not change the profile until you update it.	它记录了现在的状态。之后更改桌面不会更改配置文件，除非您更新它。
+Its own bundled runtime - nothing to install separately	它自己的捆绑运行时 - 无需单独安装
+Keep the base	保留基础
+Keep this skin	保留这个皮肤
+Kernel / build	内核/构建
+Knowledge: {0}	知识：{0}
+LANGUAGE	语言
+LAYERS	层数
+LIBRARY	图书馆
+LISA - VOICE ASSISTANT	Lisa - 语音助手
+LISA - VOICE ENGINE	LISA - 语音引擎
+LIVE MONITORING WHILE YOU PLAY	玩游戏时进行实时监控
+Language added	添加语言
+Languages: 	语言：
+Last error: 	最后一个错误：
+Last run:	最后一次运行：
+Launch	发射
+Launcher	启动器
+Layout imported	布局已导入
+Layout loaded	布局已加载
+Layout saved	布局已保存
+Letter or symbol	字母或符号
+Licence	执照
+Light	光
+Linux desktop	Linux桌面
+Lisa answers with the language model installed on this machine. The badge above the conversation 	Lisa 使用本机安装的语言模型进行回答。对话上方的徽章
+Lisa controls this application, not the operating system. RYXO performs these itself; none of them is a shell command. 	Lisa 控制此应用程序，而不是操作系统。 RYXO 自己执行这些操作；它们都不是 shell 命令。
+Listen once	听一次
+Listening failed	收听失败
+Listening for: {0}	聆听：{0}
+Listening is not available	无法收听
+Load	加载
+Lock	锁
+Log file: 	日志档案：
+Logical threads	逻辑线程
+MAKE A BACKUP	进行备份
+MEDIA	媒体
+MEMORY	记忆
+MOON	月亮
+Made	制成
+Mark read	标记已读
+Marked as a bad answer.	标记为错误答案。
+Marked as a good answer.	标记为良好答案。
+Mechanism on this system: 	该系统的机制：
+Media	媒体
+Memory	记忆
+Memory: {0} GB in use of {1} GB	内存： {0} GB 正在使用 {1} GB
+Minimise	最小化
+Mod Forge	改装锻造
+Model	模型
+Model: {0}, {1} MB, {2}.	型号：{0}、{1} MB、{2}。
+Move to group	移至群组
+My accent	我的口音
+NAME	姓名
+NETWORK	网络
+NETWORK ADAPTERS	网络适​​配器
+NO BACKUPS YET	还没有备份
+NOT INSTALLED	未安装
+NOT VERIFIED	未验证
+NOTES	笔记
+NOTIFICATIONS	通知
+Name	姓名
+Network: {0} KB/s down, {1} KB/s up	网络：{0} KB/秒下降，{1} KB/秒上升
+New conversation	新对话
+New group name	新组名
+New rule	新规则
+No activity yet.	还没有活动。
+No answer yet in this conversation.	这次谈话还没有答案。
+No application matches that search.	没有应用程序与该搜索匹配。
+No application shortcuts found on this system.	在此系统上找不到应用程序快捷方式。
+No application shortcuts were found on this machine.	在此计算机上未找到应用程序快捷方式。
+No applications were found on this machine.	在这台机器上没有找到任何应​​用程序。
+No capture from the running application yet	尚未从正在运行的应用程序捕获
+No catalogue is installed yet. Packages can still be added by hand, and they stay third party.	尚未安装目录。软件包仍然可以手动添加，并且它们仍然是第三方的。
+No changes yet in this session.	本次会议还没有任何变化。
+No closable applications found.	未找到可关闭的应用程序。
+No desktop theme is implemented in this build.	此版本中未实现任何桌面主题。
+No executable	没有可执行文件
+No file chosen	未选择文件
+No frame-rate promises. This build measures CPU and memory before and after the mode changes, not frames per second, because it cannot hook a game's renderer.	没有帧率承诺。此版本测量模式更改前后的 CPU 和内存，而不是每秒帧数，因为它无法挂钩游戏的渲染器。
+No games added yet. Add one above and it gets its own profile and launch shortcut.	尚未添加任何游戏。在上面添加一个，它就会获得自己的配置文件和启动快捷方式。
+No groups yet. A group holds pinned applications together.	还没有组。一个组将固定的应用程序保存在一起。
+No name	无名
+No note yet	还没有备注
+No package files in this folder. Choose the folder that holds them.	该文件夹中没有包文件。选择保存它们的文件夹。
+No packages installed.	没有安装任何软件包。
+No panels yet. Add one from the left.	还没有面板。从左边添加一个。
+No plugins installed. Drop a plugin folder into {0} and press Rescan.	没有安装插件。将插件文件夹放入{0}并按重新扫描。
+No profiles yet. Set the desktop the way you want it, then save it here.	还没有个人资料。按照您想要的方式设置桌面，然后将其保存在此处。
+No publisher public key is installed, so no catalogue can be verified. Nothing is official until the key is in place.	未安装发布者公钥，因此无法验证目录。在钥匙就位之前，一切都不是正式的。
+No restore points yet.	还没有恢复点。
+No rules yet. A rule is a trigger plus the settings it changes.	还没有规则。规则是一个触发器加上它更改的设置。
+No saved item matches that search.	没有已保存的项目与该搜索匹配。
+No session	没有会话
+No skin	没有皮肤
+No standard folders were found in your home directory.	在您的主目录中找不到标准文件夹。
+No star catalogue is included in this build, so no sky map is drawn.	此版本中不包含星表，因此没有绘制星空图。
+No tasks yet.	还没有任务。
+No widgets yet.	还没有小部件。
+None of the usual application folders exist on this machine, so the list is empty. Nothing is invented to fill it.	此计算机上不存在常用的应用程序文件夹，因此列表为空。没有发明任何东西来填补它。
+Not added	未添加
+Not available	无法使用
+Not built	未建成
+Not launched	未推出
+Not loaded	未加载
+Not packaged yet	还没包装好
+Not reported	未报道
+Not reported by this platform	本平台未报道
+Not run	未运行
+Notes you asked it to keep, stored in a plain file on this machine and searched by word overlap before each answer. Nothing is remembered that was not put here.	您要求它保留的注释，存储在本机上的普通文件中，并在每个答案之前按单词重叠进行搜索。没有被记住的东西都放在这里。
+Nothing chosen yet.	还没有选择什么。
+Nothing closed by this app right now.	该应用程序目前没有关闭任何内容。
+Nothing copied yet. Copy text anywhere and it appears here.	尚未复制任何内容。将文本复制到任何地方，它就会出现在此处。
+Nothing has been applied. The file names things this build does not have:	没有应用任何内容。此构建没有的文件名：
+Nothing installed to show yet.	尚未安装任何可显示的内容。
+Nothing is pinned yet. Pin an application from the results above.	尚未固定任何内容。从上面的结果中固定一个应用程序。
+Nothing new on the clipboard.	剪贴板上没有什么新内容。
+Nothing recorded yet. The first switch will keep a copy of the state before it.	还没有记录任何内容。第一个开关将保留之前状态的副本。
+Nothing remembered matches that search.	记忆中没有任何内容与该搜索匹配。
+Nothing remembered yet. Use Remember this on an answer to keep it.	还没想起来什么。在答案上使用“记住这一点”以保留它。
+Nothing saved yet. Save the canvas under a name and it appears here.	尚未保存任何内容。将画布保存在一个名称下，它会出现在此处。
+Nothing selected	未选择任何内容
+Nothing started from Start X yet.	从Start X还没有开始。
+Nothing to clear	没有什么需要清除的
+Nothing to copy	没有什么可复制的
+Nothing to export	没有什么可导出的
+Nothing to install: no package files were found in the chosen folder.	没有要安装的内容：在所选文件夹中找不到包文件。
+Nothing to rate	没有什么可评价的
+Nothing to regenerate	没有什么可以再生
+Nothing to remember	没什么可记住的
+Nothing to report.	没什么可报告的。
+Nothing was recognised, so no command was run.	没有识别到​​任何内容，因此没有运行任何命令。
+Now playing and the audio visualiser read the media session your desktop exposes. 	现在正在播放，音频可视化器会读取您的桌面公开的媒体会话。
+OFFICIAL CATALOGUE	官方目录
+OPERATING SYSTEM	操作系统
+Off	离开
+On Linux the icon goes into the application's .desktop file. The original is backed up first, and where the file belongs to the system a user-level override is written instead. Windows shortcuts use a different format and are not covered yet, so this list is empty there rather than pretending.	在 Linux 上，图标进入应用程序的 .desktop 文件。首先备份原始文件，如果文件属于系统，则写入用户级覆盖。 Windows 快捷方式使用不同的格式并且尚未涵盖，因此该列表那里是空的而不是假装的。
+On-screen overlay	屏幕覆盖
+One or more resources are close to their limit right now.	目前，一项或多项资源已接近极限。
+Open	打开
+Open Ryxo	打开 Ryxo
+Open data folder	打开数据文件夹
+Open icon folder	打开图标文件夹
+Open log folder	打开日志文件夹
+Open plugins folder	打开插件文件夹
+Open theme engine	打开主题引擎
+Open-source components	开源组件
+Overlay on	叠加于
+PERFORMANCE AND APPEARANCE	性能与外观
+PERFORMANCE, LAST 90 SECONDS	最后 90 秒的表现
+PLATFORM	平台
+PLATFORM CAPABILITIES	平台能力
+PREVIEW	预览
+PREVIOUS STATES	之前的状态
+PROCESSOR	处理器
+PROFILE APPLIED IN GAMING MODE	游戏模式中应用的配置文件
+PROJECT	项目
+Package failed	包裹失败
+Package installed	已安装包
+Package refused	包裹被拒绝
+Package size	包装尺寸
+Page size	页面尺寸
+Path to the game executable	游戏可执行文件的路径
+Performance mode: reduce visual effects and glow	性能模式：减少视觉效果和发光
+Permissions: 	权限：
+Persona added	添加了人物角色
+Persona name	角色名称
+Physical cores	物理核心
+Physical modules	物理模块
+Pick a backup first.	首先选择一个备份。
+Pick a package first.	先选一个套餐。
+Pick a panel on the canvas or in the layer list first.	首先在画布上或图层列表中选择一个面板。
+Pick an action first.	首先选择一个动作。
+Pick from running applications. Closing is graceful and protected processes are refused. With the aggressive start on, this list is closed when gaming mode begins; with it off, you confirm each close yourself. Anti-cheat is never touched.	从正在运行的应用程序中选择。关闭是优雅的并且受保护的进程被拒绝。随着积极的开始，这个列表在游戏模式开始时关闭；关闭它后，您自己确认每个关闭。反作弊从来没有碰过。
+Pick the game executable	选择游戏可执行文件
+Pick the game's executable first.	首先选择游戏的可执行文件。
+Pin	别针
+Pin this conversation	固定此对话
+Pinned	已固定
+Platform	平台
+Plugin panel failed: 	插件面板失败：
+Plugins	插件
+Preview	预览
+Preview failed	预览失败
+Previewing a skin	预览皮肤
+Previewing {0} - not saved	预览 {0} - 未保存
+Privileges: lowering a process's nice value needs root or the CAP_SYS_NICE capability. Without it the app says so and leaves the priority alone; granting the capability, or running elevated, makes it apply. Closing applications needs no elevation. Dropping the operating system's page cache needs root and is never attempted.	权限：降低进程的nice值需要root或CAP_SYS_NICE能力。如果没有它，应用程序会这样说并保留优先级；授予该能力，或者提升该能力，使其适用。关闭应用程序不需要提升。删除操作系统的页面缓存需要 root 并且永远不会尝试。
+Privileges: raising a process's priority on Windows is done through the Windows API and works for your own programs. Closing an application needs no elevation; it is a normal close request, and protected processes are refused.	权限：提高进程在 Windows 上的优先级是通过 Windows API 完成的，适用于您自己的程序。关闭应用程序不需要提升；这是一个正常的关闭请求，受保护的进程会被拒绝。
+Process	过程
+Process names to close gracefully when this game starts, separated by commas	游戏开始时要优雅关闭的进程名称，以逗号分隔
+Processes	流程
+Profile	轮廓
+Profile name	个人资料名称
+Profiles	型材
+Publisher	出版商
+Put the original back	把原来的放回去
+Python found at 	Python 发现于
+Python was not found on this machine, so the engine cannot start even once the model is here. 	在这台机器上没有找到Python，因此即使模型在这里，引擎也无法启动。
+QUICK INFO	快速信息
+Quit	辞职
+RECENT ACTIVITY	最近的活动
+RESET	重置
+RESTORE	恢复
+RESTORE POINTS	恢复点
+RULES	规则
+RYXO installer	RYXO 安装程序
+RYXO installs small and grows on request. Each part says what it does, how big it is 	RYXO 安装较小，并可根据要求扩展。每个部分都说明了它的作用，它有多大
+RYXO overlay	RYXO 叠加
+RYXO package	RYXO套餐
+Raise the game's process priority (high; above normal at the very least)	提高游戏的进程优先级（高；至少高于正常水平）
+Rated	额定
+Read clipboard now	立即读取剪贴板
+Read from the operating system.	从操作系统读取。
+Read from this machine's own counters every few seconds while this page is open. A value the platform does not expose is marked unmeasured rather than estimated.	此页面打开时，每隔几秒就读取本机自己的计数器。平台未公开的值被标记为未测量而不是估计。
+Read from {0}.	从{0}开始读取。
+Read from {0}. Each line names the driver chip it came from and the file it was read from, so it can be checked by hand.	从{0}开始读取。每行都命名了它来自的驱动芯片和从中读取的文件，因此可以手动检查。
+Real counters sampled from this machine every {0}s	每 {0}s 从该机器采样的真实计数器
+Recently started	最近开始
+Recovery & Backup	恢复与备份
+Recovery & backup	恢复与备份
+Redistribution	再分配
+Redo	重做
+Reduce visual effects (disables glow and heavy shadows)	减少视觉效果（禁用发光和重阴影）
+Reduce visual effects and pause this app's animations	减少视觉效果并暂停此应用程序的动画
+Refresh	刷新
+Refresh running applications	刷新正在运行的应用程序
+Refresh window list	刷新窗口列表
+Refused	拒绝
+Regenerate	再生
+Release memory this app can release	释放该应用程序可以释放的内存
+Reload from file	从文件重新加载
+Remember this	记住这一点
+Remembered	记住了
+Remove	消除
+Remove game	删除游戏
+Remove group	删除组
+Remove the model	删除模型
+Remove {0} from the library? Its profile is deleted with it. The game itself is not touched.	从库中删除{0}？它的配置文件也随之删除。游戏本身并没有被触及。
+Removed	已删除
+Rename	重命名
+Rename this profile	重命名此配置文件
+Replace the current settings with this backup?	用此备份替换当前设置？
+Reported by the system	系统举报
+Required assets	所需资产
+Rescan	重新扫描
+Rescan folder	重新扫描文件夹
+Reset settings to defaults	将设置重置为默认值
+Reset to default	重置为默认值
+Reset to defaults	重置为默认值
+Resets every setting to its default. Themes you saved and restore points are kept.	将每个设置重置为其默认值。您保存的主题和恢复点将保留。
+Restore	恢复
+Restore a backup	恢复备份
+Restore cancelled; nothing was changed.	恢复已取消；一切都没有改变。
+Restore this backup	恢复此备份
+Restored	已恢复
+Results	结果
+Revert	恢复
+Review and approve	审核并批准
+Rotate wallpapers	旋转壁纸
+Rotates through every image in a folder you pick, on a timer while the application is open.	当应用程序打开时，在计时器上旋转您选择的文件夹中的每个图像。
+Rules run every 15 seconds while the application is open. Each rule says in words what it changes before you save it.	应用程序打开时，规则每 15 秒运行一次。每条规则在保存之前都用文字说明了它所更改的内容。
+Run action	奔跑动作
+Run in RYXO	运行RYXO
+Run it	运行它
+Run the aggressive start when gaming mode turns on	游戏模式打开时运行激进的启动
+Running on this machine.	在这台机器上运行。
+Runs on	运行于
+Runs on the processor. No graphics card is required, and none is used yet.	在处理器上运行。不需要显卡，也尚未使用任何显卡。
+Runtime	运行时
+Ryxo	瑞克索
+SAVE THE CURRENT DESKTOP	保存当前桌面
+SAVE, IMPORT AND DUPLICATE	保存、导​​入和复制
+SAVED LAYOUTS	保存的布局
+SAVED PROFILES	已保存的个人资料
+SENSORS AND DISPLAYS	传感器和显示器
+SKIN	皮肤
+SKY	天空
+START WITH	开始于
+STARTUP AND TRAY	启动和托盘
+STATUS AND DETECTION	状态和检测
+STORAGE	贮存
+SUN	太阳
+SYSTEM HEALTH	系统健康状况
+Safe mode (starts with reduced effects and no plugins)	安全模式（以降低效果且无插件启动）
+Sampling interval: 	采样间隔：
+Save a copy of this profile	保存此配置文件的副本
+Save and apply	保存并应用
+Save as profile	另存为配置文件
+Save as theme	另存为主题
+Save layout	保存布局
+Save layout as...	将布局另存为...
+Save this canvas under a name	以名称保存此画布
+Saved automatically. Every change takes effect at once.	自动保存。每个更改都会立即生效。
+Saved layouts are ordinary JSON files in the layouts folder. An import is checked before it replaces the canvas, and a file that holds no layout entries is refused with the reason.	保存的布局是布局文件夹中的普通 JSON 文件。在替换画布之前会检查导入，并且拒绝不包含布局条目的文件并给出原因。
+Saved to 	保存至
+Search applications	搜索应用程序
+Search by name or identity	按姓名或身份搜索
+Search the history	搜索历史记录
+Search what it remembers	搜索它记住的内容
+Send	发送
+Settings	设置
+Shape	形状
+Ships with the installer	随安装程序一起提供
+Show more	显示更多
+Show the monitoring strip over the game (only if the desktop can draw over it)	在游戏上方显示监控条（仅当桌面可以在其上方绘制时）
+Showing the first {0} of {1}. Type to narrow the list.	显示 {1} 的第一个 {0}。键入以缩小列表范围。
+Single-part changes	单部分更改
+Sizes written:	尺寸书写：
+Small sizes are stored uncompressed and the largest as PNG, which is what Windows reads.	小尺寸以未压缩的形式存储，最大尺寸为 PNG，这就是 Windows 读取的内容。
+Snap to 8 px grid	对齐 8 像素网格
+Soft shadow	软阴影
+Speak	说话
+Speak replies aloud	大声说出回复
+Start	开始
+Start Ryxo when I sign in (opens in the notification area)	当我登录时启动 Ryxo（在通知区域中打开）
+Start X	Start X
+Started a new conversation.	开始了新的对话。
+Stay quiet: suppress this app's own notifications	保持安静：禁止此应用程序自己的通知
+Step {0} back: {1} panels	向后退{0}：{1} 面板
+Stop	停止
+Stored on this machine and searchable from the memory card.	存储在本机上并可从存储卡中搜索。
+Sunrise	日出
+Sunset	日落
+Support	支持
+Switch to grid	切换到网格
+Switch to list	切换到列表
+Switching this on does real work, not a change of colours: the applications on your close list are closed gracefully, the game's process priority is raised, and this app releases what it can. Everything it changes is put back when the game ends.	Switching this on does real work, not a change of colours: the applications on your close list are closed gracefully, the game's process priority is raised, and this app releases what it can.当游戏结束时，它改变的所有内容都会被恢复。
+System dashboard	系统仪表板
+System information	系统信息
+TASKS	任务
+TEMPERATURE	温度
+TEMPLATE	模板
+THIRD-PARTY NOTICES	第三方声明
+TRIGGERS THIS BUILD SUPPORTS	触发此构建支持
+Take out	取出
+Tell Lisa what to do in RYXO: open settings, switch to the stealth-black theme, close game mode	告诉Lisa在RYXO做什么：打开设置，切换到隐身黑色主题，关闭游戏模式
+Tested here	在这里测试过
+Tested on Windows	测试于 Windows
+Text copied while the app is open is kept here, newest first, and stays after a restart. Pinned items are never dropped.	应用程序打开时复制的文本保留在此处，最新的在前，并在重新启动后保留。固定的物品永远不会掉落。
+That application did not start	该应用程序没有启动
+That is not one of RYXO's own actions, so nothing was run. 	这不是 RYXO 自己的操作之一，所以什么也没有运行。
+The app keeps working without it.	没有它该应用程序仍然可以工作。
+The backup failed	备份失败
+The catalogue carries no signature. Its packages are treated as third party until it is signed.	该目录没有签名。在签名之前，其软件包将被视为第三方。
+The conversation is empty.	谈话内容一片空白。
+The current state is copied to a new backup before anything is replaced.	在替换任何内容之前，当前状态将复制到新备份。
+The download failed	下载失败
+The entries do not match the signature. Do not install from this catalogue; it has been edited after signing.	条目与签名不匹配。不要从此目录安装；签字后已编辑。
+The exported .ico would be	导出的 .ico 将是
+The file holds no layout entries, so the canvas was left as it was.	该文件不包含布局条目，因此画布保持原样。
+The files come from the two repositories listed above, are checked against the publisher's 	这些文件来自上面列出的两个存储库，并根据发布者的文件进行检查
+The interface keeps its skin ({0}). No desktop theme was recorded before, so the desktop keeps its default.	界面保持其皮肤（{0}）。之前没有录制桌面主题，所以桌面保持默认。
+The interface now uses its own skin ({0}). Your desktop theme is unchanged.	该界面现在使用自己的皮肤（{0}）。您的桌面主题未更改。
+The item is back on the clipboard.	该项目又回到剪贴板上。
+The key that opens installed components is kept on this machine with owner-only 	打开已安装组件的密钥仅保留在该计算机上
+The last answer is on the clipboard.	最后的答案在剪贴板上。
+The machine is working but nothing is critical.	机器正在工作，但没有什么重要的。
+The model files were deleted. Lisa keeps working without them.	模型文件已被删除。 Lisa 没有它们也能继续工作。
+The notices for every component are in THIRD-PARTY-NOTICES.txt in the installation folder.	每个组件的注意事项位于安装文件夹中的 THIRD-PARTY-NOTICES.txt 中。
+The previous conversation was archived as 	之前的对话被存档为
+The publisher's signature over these entries is valid, so these packages are official.	发布者对这些条目的签名是有效的，因此这些包是官方的。
+The restore failed	恢复失败
+The same drawing is rendered at every size, so the small sizes stay legible instead of being a shrunken large picture.	相同的绘图以每种尺寸渲染，因此小尺寸保持清晰，而不是缩小的大图片。
+The saved interface skin ({0}) is not in this build, so the default skin is in use.	保存的界面皮肤（{0}）不在本版本中，因此使用默认皮肤。
+The saved language ({0}) is not in this build, so English is in use.	保存的语言 ({0}) 不在该版本中，因此使用英语。
+The saved page ({0}) is not in this build, so the dashboard is open.	保存的页面 ({0}) 不在此版本中，因此仪表板已打开。
+The saved skin ({0}) is not in this build, so the default skin is in use.	保存的皮肤 ({0}) 不在该版本中，因此使用默认皮肤。
+The skin the last arrangement was built on ({0}) is not in this build.	最后一个排列所构建的皮肤 ({0}) 不在本版本中。
+The strip floats over windowed and borderless games. An exclusive-fullscreen game owns the whole display, and no ordinary window can appear over it.	该条漂浮在有窗口和无边界的游戏之上。专属全屏游戏拥有整个显示屏，普通窗口不能出现在其上方。
+The wallpaper for theme {0} has not been generated yet, so this is the theme palette only.	主题{0}的壁纸尚未生成，因此这只是主题调色板。
+The window tool answered but listed no windows.	窗口工具回答了，但没有列出任何窗口。
+Theme	主题
+Theme engine	主题引擎
+There is no answer to keep yet.	目前尚无答案可保留。
+There is no answer yet.	目前还没有答案。
+There is no endpoint, no key and no network path: the model file is on this 	没有端点，没有密钥，也没有网络路径：模型文件就在这上面
+Thinking...	思维...
+This component has no download source in this build yet.	该组件在此版本中还没有下载源。
+This conversation is no longer pinned.	此对话不再固定。
+This conversation is pinned and stays at the top of the list.	此对话已固定并位于列表顶部。
+This conversation is written to disk on this machine and comes back when you reopen the app. Nothing is sent anywhere at all.	此对话将写入此计算机上的磁盘，并在您重新打开应用程序时返回。根本没有任何东西被发送到任何地方。
+This package is valid for this build.	此包对此版本有效。
+This platform has no desktop integration in this build	该平台在此版本中没有桌面集成
+This profile has problems	此配置文件有问题
+This rule will: 	该规则将：
+Tick the parts to install. Anything can be taken whole or a part at a time: a theme's app edges alone, its desktop alone, one language, one wallpaper.	勾选要安装的部件。任何东西都可以一次全部或部分处理：单独主题的应用程序边缘、单独桌面、一种语言、一种壁纸。
+Time (HH:mm)	时间（小时：分钟）
+Top colour	顶部颜色
+Total	全部的
+Total after installation	安装后总计
+Trigger	扳机
+Twenty complete interface identities. A skin changes how RYXO looks and never what it does, and it never touches your desktop theme.	二十个完整的接口标识。皮肤会改变 RYXO 的外观，但不会改变它的功能，并且它永远不会触及您的桌面主题。
+Type to search applications	输入搜索应用程序
+Unavailable	不可用
+Under pressure	压力之下
+Undo	撤消
+Unlock	开锁
+Unpin	取消固定
+Update	更新
+Uptime	正常运行时间
+Use id|name|native name.	使用 id|名称|本机名称。
+VERSION	版本
+VOICE	嗓音
+VRAM not reported	未报告显存
+Variant	变体
+Verify	核实
+Verify files	验证文件
+Version	版本
+Version 	版本
+Visual studio	视觉工作室
+Visually verified	目视验证
+WALLPAPER	墙纸
+WEATHER	天气
+WHAT GAMING MODE ACTUALLY DOES WHEN IT STARTS	游戏模式启动时实际上会做什么
+WHAT IT REMEMBERS	它记得什么
+WHAT SHE CAN ANSWER AND DO	她可以回答什么和做什么
+WHAT THIS MODE WILL NOT DO	此模式不会做什么
+WIDGETS	小部件
+WINDOW EFFECTS	窗口效果
+WINDOWS AND PROCESSES	窗口和流程
+Wake word	唤醒词
+Wake word is not available	唤醒词不可用
+Wallpaper changes go through the operating system's own API. Nothing here touches protected system files.	壁纸更改通过操作系统自己的 API 进行。这里没有任何内容触及受保护的系统文件。
+Watching the clipboard while the app is open.	在应用程序打开时查看剪贴板。
+Where the parts go. RYXO keeps everything inside this folder.	零件去哪里。 RYXO 将所有内容保存在该文件夹中。
+Widgets	小部件
+Widgets open as small always-on-top windows over your desktop. Drag them anywhere; positions are saved. 	小部件在您的桌面上作为始终位于顶部的小窗口打开。将它们拖到任何地方；位置已保存。
+Window	窗户
+Window effects reloaded	窗口效果重新加载
+Window effects reset	窗口效果重置
+Windows-specific features use the Win32 API path	Windows特定功能使用 Win32 API 路径
+You are using it now	你现在正在使用它
+Your desktop theme is recorded as {0}; the interface keeps its skin ({1}).	你的桌面主题记录为{0}；界面保持其皮肤（{1}）。
+Your desktop theme stays {0}, and the interface now uses its own skin ({1}). The two are separate from now on.	您的桌面主题保持{0}，界面现在使用自己的皮肤（{1}）。两人从此分开。
+Your name	你的名字
+Your name for it	你给它起的名字
+\u2191	§191
+\u2193	§2193
+bytes required	需要字节数
+composition {0}	成分{0}
+cores	核心
+every part of the interface	界面的每个部分
+file	文件
+files	文件
+files, checksums recorded	文件，记录校验和
+free	自由的
+holds no layout entries.	不包含布局条目。
+in the mods folder	在mods文件夹中
+just now	现在
+key	钥匙
+licence	执照
+lit	点亮
+local sidereal time	本地恒星时
+none	没有任何
+not permitted	不允许
+not reported by this desktop	此桌面未报告
+only the {0}; every other part keeps the current theme	只有{0}；其他所有部分都保持当前主题
+optional	选修的
+package: every part can be taken on its own	包装：每个部分都可以单独取出
+panels	面板
+panels from	面板来自
+permitted with attribution	允许归属
+process name, e.g. chrome	进程名称，例如铬合金
+required	必需的
+revision	修订
+showing {0} of {1} matching entries, {2} in the library	显示库中的 {0} 个匹配条目（共 {1} 个）、{2} 个
+size not readable	尺寸不可读
+sizes	尺寸
+this desktop does not report it	此桌面不报告它
+this desktop exposes no portable API for it, so it is left empty rather than guessed	这个桌面没有公开任何可移植的 API，因此它是空的而不是猜测的
+wake word \	唤醒词\
+was 	曾是
+{0}  Uptime {1}, {2} processes running.	{0} 正常运行时间 {1}，{2} 进程正在运行。
+{0} ({1} threads)	{0}（{1} 线程）
+{0} / {1} GB	{0} / {1} GB
+{0} / {1} threads	{0} / {1} 线程
+{0} MB free is needed, the model is kept in its own folder	需要 {0} MB 空闲空间，模型保存在自己的文件夹中
+{0} MB of RAM or more	{0} MB RAM 或更多
+{0} applications found.	找到{0}应用程序。
+{0} applications, {1} in favourites	{0} 应用程序，{1} 在收藏夹中
+{0} d ago	{0} 天前
+{0} down	{0} 向下
+{0} h ago	{0} 小时前
+{0} hours	{0}小时
+{0} items, {1} pinned, {2} seen since launch	{0} 项，{1} 已固定，{2} 自发布以来可见
+{0} min ago	{0} 分钟前
+{0} of {1} parts chosen	已选择 {0} 个零件（共 {1} 个）
+{0} reported	{0} 已报告
+{0} up - {1} GB received in total	{0} 向上 - {1} GB 共收到
+{0} used of {1} ({2})	{0} 用于 {1} ({2})
+{0} words a minute	每分钟 {0} 字
+{0}% used on {1}	{0}% 用于 {1}
+{0}% used, {1} GB free	已使用 {0}%，可用 {1} GB
+{0}/{1} interface keys and {2} content strings in {3}, {4} missing	{0}/{1} 界面按键和 {3}、{4} 中的 {2} 内容字符串缺失
+أهلًا! أنا Lisa، مساعدتك الشخصية. أقدر أساعدك في إيه؟	你好！我是 Lisa，你的私人助理。我能为您提供什么帮助？
+Downloading the engine. This is the only step that needs the internet.	下载引擎。这是唯一需要互联网的步骤。
+Install the engine	安装发动机
+The engine could not be installed: 	无法安装引擎：

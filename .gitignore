@@ -1,0 +1,45 @@
+# build output and local runtime state
+build/
+dist/
+out/
+*.class
+*.jar
+!gradle/wrapper/gradle-wrapper.jar
+
+# never commit secrets or signing material
+*.keystore
+*.jks
+*.p12
+*.pfx
+*.pem
+*.key
+*.cer
+*.crt
+secrets/
+.env
+.env.*
+*.env
+!*.env.example
+**/api-keys*
+**/credentials*
+local.properties
+
+# os and editor noise
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.iml
+*.log
+logs/
+
+# generated assets and build output (regenerate with assets/gen-wallpapers.sh and packaging/*.sh)
+assets/wallpapers/
+dist/
+build/pack-*/
+docs/catalog/skin-catalogue/captures/
+
+# python bytecode from the build-time generators
+tools/__pycache__/
+__pycache__/
+*.pyc

@@ -1,0 +1,348 @@
+package com.dsx.desktop;
+
+import com.dsx.core.Log;
+import com.dsx.i18n.T;
+import com.dsx.metrics.Snapshot;
+import com.dsx.ui.AppContext;
+import com.dsx.ui.Shell;
+import javafx.animation.KeyFrame;
+import javafx.animation.Timeline;
+import javafx.application.Platform;
+import javafx.geometry.Insets;
+import javafx.geometry.Pos;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
+import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.FlowPane;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
+import javafx.scene.layout.StackPane;
+import javafx.scene.layout.VBox;
+import javafx.util.Duration;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
+
+/**
+ * The desktop surface: the wallpaper layer, the icon column, the widget layer, the taskbar and the lock screen.
+ *
+ * This is the surface a desktop theme restyles - the theme engine writes the taskbar, clock, icon shapes, folder
+ * and lock-screen rules for it. Every number on it comes from the same live sampler as the dashboard, and a
+ * value the operating system does not expose is shown as not available rather than as a plausible figure.
+ */
+public final class DesktopSurface extends StackPane {
+
+    private static final DateTimeFormatter CLOCK = DateTimeFormatter.ofPattern("HH:mm");
+    private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("EEE d MMMM");
+
+    private final AppContext ctx;
+    private final Shell shell;
+    private final StackPane wallpaperLayer = new StackPane();
+    private String screenWallpaper = "";
+    /** How the icons are arranged: one column, two, or three. Chosen per screen on the Screens page. */
+    private final javafx.scene.layout.FlowPane iconLayer =
+            new javafx.scene.layout.FlowPane(javafx.geometry.Orientation.VERTICAL, 12, 12);
+    private String iconLayout = "stack";
+    private final FlowPane widgetLayer = new FlowPane(14, 14);
+    private final HBox taskbar = new HBox(8);
+    private final StackPane lockLayer = new StackPane();
+    private final Label clockLabel = new Label();
+    private final Label tileClock = new Label();
+    private final Label lockClock = new Label();
+    private final Label lockDate = new Label();
+    private final Label cpuTile = new Label();
+    private final Label memoryTile = new Label();
+    private final Label networkTile = new Label();
+    private final Label storageTile = new Label();
+    private final Label uptimeTile = new Label();
+
+    public DesktopSurface(AppContext ctx, Shell shell) {
+        this.ctx = ctx;
+        this.shell = shell;
+        getStyleClass().add("desktop-surface");
+
+        wallpaperLayer.getStyleClass().add("desktop-wallpaper");
+        wallpaperLayer.setMinHeight(240);
+
+        iconLayer.getStyleClass().add("desktop-icons");
+        iconLayer.setPadding(new Insets(18));
+        iconLayer.getChildren().addAll(
+                icon("\u25A3", "Dashboard", "dashboard"),
+                icon("\u25D0", "Themes", "themes"),
+                icon("\u25C8", "Skins", "skins"),
+                icon("\u25A4", "Desktop", "desktop"),
+                icon("\u25CE", "Lisa", "assistant"),
+                icon("\u25A6", "System", "system"));
+
+        widgetLayer.getStyleClass().add("desktop-widgets");
+        widgetLayer.setPadding(new Insets(18));
+        widgetLayer.setAlignment(Pos.TOP_LEFT);
+        widgetLayer.setPrefWrapLength(700);
+        widgetLayer.getChildren().addAll(
+                tile(tileClock, "CLOCK", 200, 96),
+                tile(cpuTile, "CPU", 180, 96),
+                tile(memoryTile, "MEMORY", 200, 96),
+                tile(networkTile, "NETWORK", 220, 96),
+                tile(storageTile, "STORAGE", 200, 96),
+                tile(uptimeTile, "UPTIME", 200, 96));
+
+        buildTaskbar();
+
+        BorderPane inner = new BorderPane();
+        inner.getStyleClass().add("desktop-layer");
+        inner.setLeft(iconLayer);
+        applyIconLayout();
+        inner.setCenter(widgetLayer);
+        inner.setBottom(taskbar);
+
+        buildLockLayer();
+
+        getChildren().addAll(wallpaperLayer, inner, lockLayer);
+        setPrefHeight(430);
+        setMinHeight(360);
+
+        applyWallpaper();
+
+        Timeline tick = new Timeline(new KeyFrame(Duration.seconds(1), e -> tickClock()));
+        tick.setCycleCount(Timeline.INDEFINITE);
+        tick.play();
+        tickClock();
+
+        if (System.getProperty("dsx.lock") != null) Platform.runLater(this::lock);
+
+        ctx.metrics.addListener(s -> Platform.runLater(() -> render(s)));
+        Snapshot latest = ctx.metrics.latest();
+        if (latest != null) render(latest);
+    }
+
+    // ------------------------------------------------------------------ layers
+
+    private VBox icon(String glyph, String name, String viewId) {
+        Label mark = new Label(glyph);
+        mark.getStyleClass().add("desktop-icon-glyph");
+        Label text = new Label(T.t(name));
+        text.getStyleClass().add("desktop-icon-label");
+        VBox box = new VBox(6, mark, text);
+        box.getStyleClass().add("desktop-icon");
+        box.setAlignment(Pos.CENTER);
+        box.setPrefWidth(84);
+        box.setOnMouseClicked(e -> {
+            if (shell != null) shell.show(viewId);
+        });
+        return box;
+    }
+
+    private VBox tile(Label value, String captionKey, double width, double height) {
+        Label caption = new Label(T.t(captionKey));
+        caption.getStyleClass().add("desktop-widget-caption");
+        value.getStyleClass().add("desktop-widget-value");
+        VBox box = new VBox(6, caption, value);
+        box.getStyleClass().add("desktop-widget");
+        box.setPrefSize(width, height);
+        box.setPadding(new Insets(12, 14, 12, 14));
+        return box;
+    }
+
+    private void buildTaskbar() {
+        taskbar.getStyleClass().add("taskbar");
+        taskbar.setAlignment(Pos.CENTER_LEFT);
+        taskbar.setPadding(new Insets(8, 14, 8, 14));
+
+        Button start = new Button(T.t("Start"));
+        start.getStyleClass().addAll("taskbar-button", "taskbar-start");
+        start.setOnAction(e -> {
+            if (shell != null) shell.show("launcher");
+        });
+
+        Region spacer = new Region();
+        HBox.setHgrow(spacer, Priority.ALWAYS);
+
+        clockLabel.getStyleClass().add("taskbar-clock");
+
+        Button lock = new Button(T.t("Lock"));
+        lock.getStyleClass().add("taskbar-button");
+        lock.setOnAction(e -> lock());
+
+        taskbar.getChildren().addAll(start, spacer, clockLabel, lock);
+    }
+
+    private void buildLockLayer() {
+        lockLayer.getStyleClass().add("lock-screen");
+        lockLayer.setVisible(false);
+        lockLayer.setManaged(false);
+        lockClock.getStyleClass().add("lock-clock");
+        lockDate.getStyleClass().add("lock-date");
+        Button unlock = new Button(T.t("Unlock"));
+        unlock.getStyleClass().add("lock-button");
+        unlock.setOnAction(e -> unlock());
+        VBox box = new VBox(8, lockClock, lockDate, unlock);
+        box.setAlignment(Pos.CENTER);
+        lockLayer.getChildren().add(box);
+    }
+
+    /**
+     * Shows the wallpaper for the desktop: the image the user chose, or the background that came with the desktop
+     * theme, or the plain gradient when neither exists. A file that is not on disk is skipped, never invented.
+     */
+    private void applyWallpaper() {
+        wallpaperLayer.getChildren().clear();
+        // a wallpaper chosen for this screen on the Screens page wins over the theme background and the desktop-wide
+        // setting; a path that is no longer on disk falls through instead of leaving an empty layer
+        if (!screenWallpaper.isBlank()) {
+            try {
+                Path chosen = Path.of(screenWallpaper);
+                if (Files.isRegularFile(chosen)) {
+                    showImage(chosen);
+                    return;
+                }
+                Log.warn("the wallpaper chosen for this screen is no longer on disk: " + screenWallpaper);
+            } catch (Exception e) {
+                Log.warn("the wallpaper chosen for this screen could not be read: " + e.getMessage());
+            }
+        }
+        Path themed = themeBackground();
+        if (themed != null) {
+            showImage(themed);
+            return;
+        }
+        String saved = ctx.settings.getString("desktop.wallpaper.lastPath", "");
+        if (saved.isBlank()) return;
+        try {
+            Path p = Path.of(saved);
+            if (!Files.isRegularFile(p)) {
+                Log.warn("the saved wallpaper is no longer on disk: " + saved);
+                return;
+            }
+            ImageView view = new ImageView(new Image(p.toUri().toString(), 0, 0, true, true, true));
+            view.setPreserveRatio(false);
+            view.setSmooth(true);
+            view.fitWidthProperty().bind(wallpaperLayer.widthProperty());
+            view.fitHeightProperty().bind(wallpaperLayer.heightProperty());
+            wallpaperLayer.getChildren().add(view);
+        } catch (Exception e) {
+            Log.warn("the saved wallpaper could not be loaded: " + e.getMessage());
+        }
+    }
+
+    /** The background shipped with the active desktop theme, or null when that theme has none here. */
+    private Path themeBackground() {
+        try {
+            String id = ctx.themeEngine.current() == null ? "" : ctx.themeEngine.current().id;
+            if (id == null || id.isBlank()) return null;
+            Path p = com.dsx.core.AppPaths.root().resolve("backgrounds").resolve(id + ".jpg");
+            return Files.isRegularFile(p) ? p : null;
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    private void showImage(Path p) {
+        try {
+            ImageView view = new ImageView(new Image(p.toUri().toString(), 0, 0, true, true, true));
+            view.setPreserveRatio(false);
+            view.setSmooth(true);
+            view.fitWidthProperty().bind(wallpaperLayer.widthProperty());
+            view.fitHeightProperty().bind(wallpaperLayer.heightProperty());
+            wallpaperLayer.getChildren().add(view);
+        } catch (Exception e) {
+            Log.warn("the theme background could not be loaded: " + e.getMessage());
+        }
+    }
+
+    // ------------------------------------------------------------------ live state
+
+    /**
+     * The icon arrangement for this screen. stack is one column, focus is one column centred, grid is two columns,
+     * canvas is three. The width the icons wrap at is computed from the column count, so the arrangement is real
+     * rather than a label.
+     */
+    public void setIconLayout(String layout) {
+        this.iconLayout = layout == null || layout.isBlank() ? "stack" : layout.trim();
+        applyIconLayout();
+    }
+
+    public String iconLayout() { return iconLayout; }
+
+    private void applyIconLayout() {
+        int columns;
+        switch (iconLayout) {
+            case "grid": columns = 2; break;
+            case "canvas": columns = 3; break;
+            default: columns = 1;
+        }
+        iconLayer.setPrefWrapLength(columns * 84.0);
+        iconLayer.setAlignment("focus".equals(iconLayout) ? Pos.CENTER_LEFT : Pos.TOP_LEFT);
+    }
+
+    /** The wallpaper this screen carries, from the Screens page; blank means the theme or desktop-wide setting. */
+    public void setScreenWallpaper(String path) {
+        this.screenWallpaper = path == null ? "" : path.trim();
+        applyWallpaper();
+    }
+
+    public void lock() {
+        lockLayer.setVisible(true);
+        lockLayer.setManaged(true);
+        tickClock();
+    }
+
+    public void unlock() {
+        lockLayer.setVisible(false);
+        lockLayer.setManaged(false);
+    }
+
+    public boolean locked() { return lockLayer.isVisible(); }
+
+    private void tickClock() {
+        LocalTime now = LocalTime.now();
+        clockLabel.setText(now.format(CLOCK));
+        tileClock.setText(now.format(CLOCK));
+        lockClock.setText(now.format(CLOCK));
+        lockDate.setText(LocalDate.now().format(DATE));
+        if (cpuTile.getText() == null || cpuTile.getText().isBlank()) cpuTile.setText(T.t("Not available"));
+    }
+
+    private void render(Snapshot s) {
+        if (s == null) return;
+        cpuTile.setText(s.cpuLoad < 0 ? T.t("Not available") : Math.round(s.cpuLoad) + "%");
+        if (s.ramTotal > 0) {
+            double used = (s.ramTotal - s.ramAvailable) / (double) s.ramTotal * 100.0;
+            memoryTile.setText(Math.round(used) + "% - " + gb(s.ramAvailable) + " " + T.t("free"));
+        } else {
+            memoryTile.setText(T.t("Not available"));
+        }
+        if (s.netRxPerSec < 0 && s.netTxPerSec < 0) {
+            networkTile.setText(T.t("Not available"));
+        } else {
+            networkTile.setText(rate(s.netRxPerSec) + " \u2193  " + rate(s.netTxPerSec) + " \u2191");
+        }
+        storageTile.setText(s.diskTotal > 0 ? gb(s.diskUsable) + " " + T.t("free") : T.t("Not available"));
+        uptimeTile.setText(s.uptimeSec > 0 ? duration(s.uptimeSec) : T.t("Not available"));
+    }
+
+    private static String gb(long bytes) {
+        return String.format("%.1f GB", bytes / (1024.0 * 1024.0 * 1024.0));
+    }
+
+    private static String rate(double bytesPerSecond) {
+        if (bytesPerSecond < 0) return "0 B/s";
+        if (bytesPerSecond < 1024) return Math.round(bytesPerSecond) + " B/s";
+        if (bytesPerSecond < 1024 * 1024) return String.format("%.1f KB/s", bytesPerSecond / 1024.0);
+        return String.format("%.1f MB/s", bytesPerSecond / (1024.0 * 1024.0));
+    }
+
+    private static String duration(long seconds) {
+        long h = seconds / 3600;
+        long m = (seconds % 3600) / 60;
+        return h > 0 ? h + "h " + m + "m" : m + "m";
+    }
+
+    /** The real taskbar, for capture only. */
+    public javafx.scene.Node taskbarNode() { return taskbar; }
+}

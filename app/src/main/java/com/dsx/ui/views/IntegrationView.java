@@ -1,0 +1,348 @@
+package com.dsx.ui.views;
+
+import com.dsx.i18n.T;
+import com.dsx.integration.AiAction;
+import com.dsx.integration.AiLink;
+import com.dsx.integration.BuildRecord;
+import com.dsx.integration.EcosystemLink;
+import com.dsx.ui.AppContext;
+import com.dsx.ui.Shell;
+import com.dsx.ui.View;
+import com.dsx.ui.components.Card;
+import javafx.geometry.Insets;
+import javafx.geometry.Pos;
+import javafx.scene.Node;
+import javafx.scene.control.Alert;
+import javafx.scene.control.Button;
+import javafx.scene.control.ButtonType;
+import javafx.scene.control.Label;
+import javafx.scene.control.ScrollPane;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.VBox;
+
+import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
+
+/**
+ * Integration Manager: the desktop side of the RYXO AI link.
+ *
+ * <p>The desktop asks and the AI app never advertises, so nothing here happens on its own: a person presses connect,
+ * one request goes to the AI app on this machine, and the answer - the state, the AI's own edition and the reason in
+ * the contract's own words - is shown. A person can then ask RYXO AI to allow one machine action: the AI decides, the
+ * confirmation carries the command this desktop resolved, and nothing runs unless the AI allows it and the person
+ * agrees. An action id or target this build did not publish never reaches a program.
+ */
+public final class IntegrationView implements View {
+
+    private final AppContext ctx;
+    private final Shell shell;
+    private final ScrollPane root = new ScrollPane();
+    private final VBox content = new VBox(14);
+    private final Label state = new Label();
+    private final Label detail = new Label();
+    private final VBox log = new VBox(4);
+    private final Button connect = new Button(T.t("Connect to RYXO AI"));
+    /** True once the AI granted a session in this visit; the machine actions stay disabled until then. */
+    private volatile boolean sessionUp = false;
+    private final java.util.List<Button> actionButtons = new java.util.ArrayList<>();
+    /** The port the AI may reach this desktop on, live only while a session is. */
+    private com.dsx.integration.ActionListener listener;
+    private final Label peers = new Label();
+    private boolean built;
+
+    public IntegrationView(AppContext ctx, Shell shell) {
+        this.ctx = ctx;
+        this.shell = shell;
+        root.setFitToWidth(true);
+        content.setPadding(new Insets(18, 20, 26, 20));
+        root.setContent(content);
+    }
+
+    @Override public String id() { return "integration"; }
+    @Override public String title() { return "Integration Manager"; }
+    @Override public Node node() { return root; }
+
+    @Override
+    public void onShow() {
+        if (!built) build();
+        refresh();
+    }
+
+    private void build() {
+        built = true;
+        Label t = new Label(T.t("Integration manager"));
+        t.getStyleClass().add("section-title");
+        Label sub = new Label(T.t("Connect this desktop to RYXO AI on the same machine. The desktop asks; the AI app answers with what it will allow, and nothing is sent until you press the button."));
+        sub.getStyleClass().add("section-sub");
+        sub.setWrapText(true);
+
+        Card link = new Card(T.t("RYXO AI ON THIS MACHINE")).withAccentBar();
+        state.getStyleClass().add("metric-value");
+        detail.getStyleClass().add("metric-note");
+        detail.setWrapText(true);
+        connect.getStyleClass().add("primary-button");
+        connect.setOnAction(e -> ask());
+        Button forget = new Button(T.t("Clear the log"));
+        forget.getStyleClass().add("ghost-button");
+        forget.setOnAction(e -> { log.getChildren().clear(); });
+        HBox actions = new HBox(8, connect, forget);
+        actions.setAlignment(Pos.CENTER_LEFT);
+        link.setBody(new VBox(10, state, detail, actions));
+
+        Card what = new Card(T.t("WHAT THIS BUILD CAN REACH")).withAccentBar();
+        Label body = new Label(T.t("Full integration needs RYXO Desktop Infinity with RYXO AI Infinity, and a signed build record whose key the AI side has pinned in its own build. Without both, the most this pair can be given is a session. This build connects and reads the AI app's answer; it does not yet send machine actions, so there is nothing here for a session to carry out. If the AI app is not running, or its switch for this desktop is off, the answer says so in its own words."));
+        body.getStyleClass().add("metric-note");
+        body.setWrapText(true);
+        what.setBody(body);
+
+        Card history = new Card(T.t("ANSWERS")).withAccentBar();
+        history.setBody(log);
+
+        javafx.scene.control.Button pick = new javafx.scene.control.Button(T.t("Choose the other app's folder"));
+        pick.setOnAction(e -> choosePeer());
+        Label linkTitle = new Label(T.t("Ecosystem link"));
+        linkTitle.getStyleClass().add("h3");
+        Label linkBody = new Label(T.t("The RYXO apps that carry the same linking code recognise each other here. This desktop writes its own entry and reads the other apps' entries; nothing is written into another app's folder."));
+        linkBody.setWrapText(true);
+        VBox linkCard = new VBox(8, linkTitle, linkBody, peers, pick);
+        linkCard.getStyleClass().add("card");
+        refreshLink();
+        content.getChildren().addAll(new VBox(2, t, sub), link, linkCard, actionsCard(), what, history);
+    }
+
+    private void refresh() {
+        if (log.getChildren().isEmpty()) {
+            Label l = new Label(T.t("Nothing asked yet in this session."));
+            l.getStyleClass().add("metric-note");
+            l.setWrapText(true);
+            log.getChildren().add(l);
+        }
+        if (state.getText() == null || state.getText().isBlank()) state.setText(T.t("Not connected"));
+    }
+
+    /** One ask, off the interface thread, because a socket that is not answered must not freeze the window. */
+    private void ask() {
+        connect.setDisable(true);
+        state.setText(T.t("Asking RYXO AI..."));
+        detail.setText("");
+        final String edition = com.dsx.components.Editions.activeId();
+        final BuildRecord record = record(edition);
+        new Thread(() -> {
+            String head;
+            String text;
+            try {
+                String token = AiLink.sessionToken();
+                if (listener != null) listener.close();
+                listener = com.dsx.integration.ActionListener.start(edition, record == null ? null : record.toSend(),
+                        token, com.dsx.core.AppPaths.logs().resolve("integration-inbound.log"));
+                int listenPort = listener == null ? -1 : listener.port();
+                AiLink.Answer a;
+                try (AiLink.Session s = AiLink.Session.open(AiLink.PORT, edition,
+                        record == null ? null : record.toSend(), token, listenPort)) {
+                    a = s.answer;
+                }
+                head = "off".equals(a.state) ? T.t("Not connected")
+                        : ("full".equals(a.state) ? T.t("Full integration") : T.t("Connected for this session"));
+                sessionUp = !"off".equals(a.state);
+                text = describe(a);
+                if (record != null && !record.verified) text = text + "  " + T.t("Build record not sent") + ": " + record.problem;
+            } catch (Exception e) {
+                head = T.t("Not connected");
+                sessionUp = false;
+                text = T.t("The AI app did not answer") + ": " + (e.getMessage() == null ? e.toString() : e.getMessage());
+            }
+            final String finalHead = head;
+            final String finalText = text;
+            javafx.application.Platform.runLater(() -> {
+                state.setText(finalHead);
+                detail.setText(finalText);
+                Label row = new Label(LocalTime.now().format(DateTimeFormatter.ofPattern("HH:mm:ss")) + "  " + finalText);
+                row.getStyleClass().add("metric-note");
+                row.setWrapText(true);
+                if (log.getChildren().size() == 1 && log.getChildren().get(0) instanceof Label first
+                        && first.getText() != null && first.getText().startsWith(T.t("Nothing asked yet"))) {
+                    log.getChildren().clear();
+                }
+                log.getChildren().add(0, row);
+                connect.setDisable(false);
+                for (Button b : actionButtons) b.setDisable(!sessionUp);
+            });
+        }, "ryxo-integration-ask").start();
+    }
+
+
+    /** The machine actions this build publishes, each one a real request to the AI and a real command here. */
+    private Card actionsCard() {
+        Card c = new Card(T.t("Machine actions")).withAccentBar();
+        java.util.List<String> ids = AiAction.publishedHere();
+        VBox rows = new VBox(8);
+        Label note = new Label(T.t("RYXO AI decides, this desktop acts, and you confirm in between. The confirmation shows the exact command that will run, worked out here and never taken from the AI's description. Nothing runs unless the AI allows it and you agree."));
+        note.setWrapText(true);
+        note.getStyleClass().add("metric-note");
+        rows.getChildren().add(note);
+        if (!ids.isEmpty() && !sessionUp) {
+            Label first = new Label(T.t("Connect first: these stay disabled until RYXO AI grants a session, because an action with no session has nothing to allow it."));
+            first.setWrapText(true);
+            first.getStyleClass().add("metric-note");
+            rows.getChildren().add(first);
+        }
+        if (ids.isEmpty()) {
+            Label none = new Label(T.t("No machine action is published on this system: there is no desktop entry to launch and no player interface this build can drive."));
+            none.setWrapText(true);
+            rows.getChildren().add(none);
+        }
+        for (String id : ids) {
+            Button b = new Button(T.t(AiAction.label(id)));
+            b.getStyleClass().add("ghost-button");
+            b.setDisable(!sessionUp);
+            b.setOnAction(e -> runAction(id, b));
+            actionButtons.add(b);
+            rows.getChildren().add(b);
+        }
+        c.setBody(rows);
+        return c;
+    }
+
+    /** Asks the AI for one action, then acts only on its allowance and the person's confirmation. */
+    private void runAction(String id, Button button) {
+        button.setDisable(true);
+        final String edition = com.dsx.components.Editions.activeId();
+        final BuildRecord record = record(edition);
+        final java.nio.file.Path audit = com.dsx.core.AppPaths.logs().resolve("integration-actions.log");
+        new Thread(() -> {
+            String message;
+            try (AiLink.Session s = AiLink.Session.open(edition, record == null ? null : record.toSend(), nonce())) {
+                String refusal = AiAction.validate(edition, com.dsx.ui.DsxApp.version(), record, id, targetFor(id), s.usable());
+                if (!refusal.isEmpty()) {
+                    AiAction.audit(audit, "action id=" + id + " target=" + targetFor(id) + " result=refused-here ran=no build="
+                            + AiAction.buildTag() + " why=" + refusal.replace('\n', ' '));
+                    message = T.t(refusal);
+                } else {
+                    AiLink.Answer first = s.control(id, targetFor(id), false, "typed");
+                    if ("needs-confirmation".equals(first.result) && AiAction.requiresConfirmation(AiAction.Source.TYPED)) {
+                        boolean yes = confirmOnScreen(id);
+                        if (!yes) {
+                            AiAction.audit(audit, "action id=" + id + " target=" + targetFor(id) + " result=declined-by-person build=" + AiAction.buildTag());
+                            message = T.t("You did not confirm, so nothing ran.");
+                        } else {
+                            AiLink.Answer allowed = s.control(id, targetFor(id), true, "typed");
+                            message = finishAction(id, allowed, audit);
+                        }
+                    } else {
+                        message = finishAction(id, first, audit);
+                    }
+                }
+            } catch (Exception e) {
+                message = T.t("The AI app did not answer") + ": " + (e.getMessage() == null ? e.toString() : e.getMessage());
+                AiAction.audit(audit, "action id=" + id + " result=no-answer " + e.getClass().getSimpleName());
+            }
+            final String finalMessage = message;
+            javafx.application.Platform.runLater(() -> {
+                detail.setText(finalMessage);
+                Label row = new Label(LocalTime.now().format(DateTimeFormatter.ofPattern("HH:mm:ss")) + "  " + finalMessage);
+                row.getStyleClass().add("metric-note");
+                row.setWrapText(true);
+                log.getChildren().add(0, row);
+                button.setDisable(false);
+            });
+        }, "ryxo-integration-action").start();
+    }
+
+    /** Runs the action only when the AI allowed it, and says what actually happened. */
+    private String finishAction(String id, AiLink.Answer answer, java.nio.file.Path audit) {
+        if (!answer.ok) {
+            AiAction.audit(audit, "action id=" + id + " result=" + answer.result + " ran=no build=" + AiAction.buildTag());
+            return T.t("RYXO AI did not allow it") + ": " + answer.sentence();
+        }
+        AiAction.Result r = AiAction.run(id, targetFor(id));
+        AiAction.audit(audit, "action id=" + id + " target=" + targetFor(id) + " result=allowed ran=" + (r.ok ? "yes" : "no") + " build=" + AiAction.buildTag()
+                + " " + r.message.replace('\n', ' '));
+        return r.message;
+    }
+
+    /** The target this desktop published for an action: the first one, which is the player or the first application. */
+    private static String targetFor(String id) {
+        java.util.List<AiAction.Target> t = AiAction.targets(id);
+        return t.isEmpty() ? "" : t.get(0).id;
+    }
+
+    /** The confirmation, on the interface thread, carrying the command this desktop resolved. */
+    private boolean confirmOnScreen(String id) {
+        java.util.concurrent.CountDownLatch latch = new java.util.concurrent.CountDownLatch(1);
+        java.util.concurrent.atomic.AtomicBoolean yes = new java.util.concurrent.atomic.AtomicBoolean(false);
+        javafx.application.Platform.runLater(() -> {
+            Alert a = new Alert(Alert.AlertType.CONFIRMATION);
+            a.setTitle(T.t("Confirm the action"));
+            a.setHeaderText(T.t("RYXO AI asked this desktop to act. Allow it?"));
+            a.setContentText(T.t("This will run") + ":\n" + AiAction.resolved(id, targetFor(id)));
+            a.getButtonTypes().setAll(ButtonType.OK, ButtonType.CANCEL);
+            a.showAndWait().ifPresent(bt -> yes.set(bt == ButtonType.OK));
+            latch.countDown();
+        });
+        try {
+            latch.await(120, java.util.concurrent.TimeUnit.SECONDS);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+        return yes.get();
+    }
+
+    private String describe(AiLink.Answer a) {
+        StringBuilder b = new StringBuilder(a.describe());
+        if (!a.edition.isBlank()) b.append("  (").append(T.t("AI edition") ).append(": ").append(a.edition).append(")");
+        if (!a.audit.isBlank()) b.append("  audit ").append(a.audit);
+        return b.toString().trim();
+    }
+
+    /** The signed build record for this running edition, looked for beside the jar and in the working folder. */
+    private static BuildRecord record(String edition) {
+        java.nio.file.Path jarDir = null;
+        try {
+            java.net.URL loc = IntegrationView.class.getProtectionDomain().getCodeSource().getLocation();
+            if (loc != null) {
+                java.nio.file.Path p = java.nio.file.Paths.get(loc.toURI());
+                jarDir = java.nio.file.Files.isDirectory(p) ? p : p.getParent();
+            }
+        } catch (Exception ignored) {
+            // no code source: the working folder is still tried
+        }
+        return BuildRecord.forEdition(edition,
+                java.nio.file.Paths.get("build-record.json"),
+                jarDir == null ? null : jarDir.resolve("build-record.json"),
+                jarDir == null || jarDir.getParent() == null ? null : jarDir.getParent().resolve("build-record.json"));
+    }
+
+    /** What the shared link directory says right now, in the person's words rather than the code's. */
+    private void refreshLink() {
+        String edition = com.dsx.components.Editions.activeId();
+        EcosystemLink.Pair p = EcosystemLink.sync("desktop", edition, com.dsx.ui.DsxApp.version());
+        if (p.linked) {
+            peers.setText(T.t("Linked") + ": " + String.join(" + ", p.apps)
+                    + "  (" + T.t("pair") + " " + p.id.substring(0, 8) + ")");
+        } else if (EcosystemLink.code() == null) {
+            // The page itself is only in builds that carry the linking code class, so this says what is true of the
+            // installation rather than of the edition: the code has not been provisioned here yet.
+            peers.setText(T.t("No linking code is set up on this installation yet, so it cannot link with the other apps."));
+        } else {
+            peers.setText(T.t("No linked app yet.") + ("no peer".equals(p.problem) || p.problem.isEmpty() ? "" : "  " + p.problem));
+        }
+    }
+
+    /** The manual pick for a portable install, where the other app is not in the standard place. */
+    private void choosePeer() {
+        javafx.stage.DirectoryChooser chooser = new javafx.stage.DirectoryChooser();
+        chooser.setTitle(T.t("Choose the other app's folder"));
+        java.io.File dir = chooser.showDialog(content.getScene() == null ? null : content.getScene().getWindow());
+        if (dir == null) return;
+        java.nio.file.Path candidate = dir.toPath().resolve("link").resolve(EcosystemLink.FILE_NAME);
+        if (!java.nio.file.Files.isRegularFile(candidate)) candidate = dir.toPath().resolve(EcosystemLink.FILE_NAME);
+        EcosystemLink.Peer peer = EcosystemLink.read(candidate);
+        peers.setText(peer.linked
+                ? T.t("That folder carries") + " " + peer.app + " " + peer.edition
+                : T.t("That folder is not a linked app") + (peer.problem.isEmpty() ? "" : ": " + peer.problem));
+    }
+
+    private String nonce() {
+        return Long.toHexString(System.nanoTime() & 0xffffffffL);
+    }
+}

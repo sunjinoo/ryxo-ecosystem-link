@@ -1,0 +1,43 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>DESKTOP STUDIO X - plugin SDK guide</title>
+<style>body{font-family:"Segoe UI",Arial,sans-serif;max-width:900px;margin:40px auto;padding:0 24px;line-height:1.6;color:#1b1f27}
+h1{border-bottom:2px solid #2f81f7;padding-bottom:8px}h2{margin-top:32px;color:#12306b}h3{color:#12306b}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14px}th,td{border:1px solid #ccd3de;padding:8px 10px;text-align:left}
+th{background:#eef2f8}pre{background:#0b0d13;color:#e6ecf5;padding:14px;border-radius:8px;overflow-x:auto;font-size:13px}
+code{font-family:Consolas,monospace}</style></head><body><h1>Plugin SDK guide</h1>
+
+<h2>Shape of a plugin</h2>
+<p>A plugin is a folder containing `plugin.json` and one or more jars.</p>
+
+<pre><code>
+{
+  &quot;id&quot;: &quot;hello-panel&quot;,
+  &quot;name&quot;: &quot;Hello Panel&quot;,
+  &quot;version&quot;: &quot;1.0.0&quot;,
+  &quot;description&quot;: &quot;Minimal example panel&quot;,
+  &quot;mainClass&quot;: &quot;com.example.HelloPanel&quot;,
+  &quot;permissions&quot;: [&quot;metrics.read&quot;],
+  &quot;jars&quot;: [&quot;hello-panel.jar&quot;]
+}
+</code></pre>
+
+<h2>The interface</h2>
+<p>Implement `com.dsx.plugins.PluginApi`:</p>
+
+<li>`id()`, `name()`, `version()`, `description()`</li>
+<li>`permissions()` - the permissions the host will show the user before approval</li>
+<li>`init(context)` - called once after approval</li>
+<li>`panel()` - a JavaFX node shown on the Plugins page</li>
+
+<h2>Permissions</h2>
+<p>`metrics.read`, `notifications.write`, `settings.write`, `files.read`. A plugin that asks for nothing gets nothing.</p>
+
+<h2>Loading rules</h2>
+<li>Nothing executes before the user approves the plugin.</li>
+<li>Each plugin gets its own class loader.</li>
+<li>Safe mode disables every plugin regardless of approval.</li>
+<li>The host grants no elevation and no network rights.</li>
+
+<h2>Building</h2>
+<p>`javac -cp ryxo.jar -d out src/**.java` then `jar --create --file hello-panel.jar -C out .`.</p>
+<p>A full JDK is bundled in the Full edition, so no separate Java installation is needed.</p>
+</body></html>

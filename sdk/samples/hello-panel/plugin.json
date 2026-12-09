@@ -1,0 +1,9 @@
+{
+  "id": "hello-panel",
+  "name": "Hello Panel",
+  "version": "1.0.0",
+  "description": "Sample plugin: shows the live CPU load and a counter of how long it has been open.",
+  "mainClass": "com.example.hellopanel.HelloPanel",
+  "permissions": ["metrics.read", "notifications.write"],
+  "jars": ["hello-panel.jar"]
+}
