@@ -17,8 +17,19 @@ the state the AI app answers with its own words.
 - **This build sends no machine actions.** It connects and reads the answer; it does not open apps, control a player
   or run anything on an instruction. The design for that is agreed and written down in the contract; it is not built.
 
+## The ecosystem link
+
+Desktop and AI both carry the same linking code, and each writes one entry of its own into a shared link folder; neither
+writes into the other's folder. An entry is encrypted, so a file written by one app cannot be opened by another, and a
+tampered entry is refused rather than trusted. The Integration Manager shows what the shared folder says, and says so
+plainly when there is no linked app yet.
+
 ## Known gaps in 1.0.0
 
-- Machine actions from the AI to the desktop: designed, not built.
-- The encrypted link file between the two apps: spec agreed, not built.
+- Machine actions from the AI to the desktop: designed, not built. A linked pair recognises each other and the desktop
+  reads the AI's answer; no action crosses over, and the AI pages do not come back while linked.
+- Full integration needs the AI side to pin this desktop's build key in a build it ships. It has not, so the pair gets a
+  session rather than Full, and the AI says why in its own words.
 - A portable Desktop install has no link with an AI install in the standard place.
+- Import and export are proved by tests for themes, per-element compositions, widgets and icons. Skins are chosen from
+  the built-in library and are not exported as files.

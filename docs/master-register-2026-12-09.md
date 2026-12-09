@@ -9,9 +9,9 @@ the mission brief allows and nothing else. Counts below are computed from the re
 
 | status | records | share |
 |---|---|---|
-| VERIFIED COMPLETE | 11 | 28% |
-| IMPLEMENTED NOT FULLY VERIFIED | 14 | 35% |
-| PARTIALLY IMPLEMENTED | 11 | 28% |
+| VERIFIED COMPLETE | 16 | 40% |
+| IMPLEMENTED NOT FULLY VERIFIED | 12 | 30% |
+| PARTIALLY IMPLEMENTED | 8 | 20% |
 | NOT IMPLEMENTED | 0 | 0% |
 | BLOCKED | 3 | 8% |
 | INTENTIONALLY REMOVED | 1 | 2% |
@@ -40,7 +40,7 @@ and the evidence is named. Windows is WINDOWS-UNVERIFIED in every record that to
 | D-WDG-002 | Track length and position shown | Lite, Max, Infinity | **VERIFIED COMPLETE** | P0 | MediaTest asserts the length from the player, not a guess | none; platform: Linux tested |
 | D-WDG-003 | Right-click close, pin, pass clicks through | Lite, Max, Infinity | **VERIFIED COMPLETE** | P0 | WidgetMenuTest; menu captured with a window manager (/downloads/widget-menu4.png) | pass-through depends on the platform helper; where unsupported the item is disabled with the reason; platform: Linux tested; Windows WINDOWS-UNVERIFIED |
 | D-WDG-004 | Pass-through settings reachable inside the app | Lite, Max, Infinity | **VERIFIED COMPLETE** | P0 | capture /downloads/widget-studio6.png | none; platform: Linux tested |
-| D-WDG-005 | Widgets move anywhere; positions survive restart | Lite, Max, Infinity | **VERIFIED COMPLETE** | P0 | drag writes screen position on release; positions restored on launch (seen in every capture session) | none; platform: Linux tested |
+| D-WDG-005 | Widgets move anywhere; positions survive restart | Lite, Max, Infinity | **VERIFIED COMPLETE** | P0 | WidgetRestartTest (9 checks): three widgets written through the settings path the host uses, the settings object discarded, a fresh one read the file, all fields came back; a moved widget came back at 1024,96; a hidden one stayed hidden; a damaged neighbour did not take the good entry with it | none; platform: Linux tested |
 | D-WDG-006 | Widgets on a second monitor; disconnect and resolution changes | Lite, Max, Infinity | **IMPLEMENTED NOT FULLY VERIFIED** | P0 | WidgetBoundsTest: 8 headless cases including a vanished monitor and an unplugged second display | no second display exists in this environment; platform: Linux single display; Windows WINDOWS-UNVERIFIED |
 | D-WDG-007 | Widgets cannot be lost off the desktop | Lite, Max, Infinity | **VERIFIED COMPLETE** | P0 | WidgetBoundsTest covers open, drag release and screen-list change | none; platform: Linux tested |
 
@@ -58,14 +58,14 @@ and the evidence is named. Windows is WINDOWS-UNVERIFIED in every record that to
 
 | ID | feature | editions | status | priority | evidence | missing / required verification |
 |---|---|---|---|---|---|---|
-| D-IEX-001 | Theme import and export with round trip | Lite, Max, Infinity | **PARTIALLY IMPLEMENTED** | P0 | editor writes and reads theme JSON; a round-trip test has not been run for every resource type | round-trip tests per resource, schema validation, corrupt-file rejection; platform: Linux |
-| D-IEX-002 | Composition, skin, widget and icon import/export | Lite, Max, Infinity | **PARTIALLY IMPLEMENTED** | P0 | each surface has a save path; round trips unproven | the same round-trip proof for each; platform: Linux |
+| D-IEX-001 | Theme import and export with round trip | Lite, Max, Infinity | **VERIFIED COMPLETE** | P0 | ImportExportTest: export to JSON, import through Themes.importFile, name, colours and type settings identical and present in the library; a truncated file, and JSON carrying no theme field, are refused with the library unchanged | none; platform: Linux tested |
+| D-IEX-002 | Composition, skin, widget and icon import/export | Lite, Max, Infinity | **IMPLEMENTED NOT FULLY VERIFIED** | P0 | ImportExportTest: per-element composition, widget definition and ICO icon round trips all pass, and a broken profile and a broken widget file are refused | skins are not exported as files at all: the library is built in and chosen by id; platform: Linux tested |
 
 ## E skins/studios
 
 | ID | feature | editions | status | priority | evidence | missing / required verification |
 |---|---|---|---|---|---|---|
-| D-SKN-001 | Twenty application skins with real visual differences | Lite, Max, Infinity | **PARTIALLY IMPLEMENTED** | P0 | the earlier matrix recorded fourteen skins; the library plan asks for a larger set with families | reconcile the actual skin count against the approved plan and render each; platform: Linux |
+| D-SKN-001 | Twenty application skins with real visual differences | Lite, Max, Infinity | **VERIFIED COMPLETE** | P0 | twenty skins rendered as the real application in the Infinity build, fresh data folder each, 1280x800, and the 20-tile dashboard sheet looked at: five card forms, six metric treatments, four layouts | none; platform: Linux tested |
 | D-SKN-002 | Theme Studio creates, saves, reopens and exports a real theme | Lite, Max, Infinity | **IMPLEMENTED NOT FULLY VERIFIED** | P0 | editor writes through to a stylesheet and applies instantly (earlier phases); reopen and export of a created theme not re-tested this session | a create/save/reopen/export proof; platform: Linux |
 | D-SKN-003 | Widget Studio creates, saves, reopens and exports a widget | Lite, Max, Infinity | **IMPLEMENTED NOT FULLY VERIFIED** | P0 | spec 7 verified: settings reachable in the app and captured | a create/save/reopen/export proof for a widget definition; platform: Linux |
 | D-SKN-004 | Icon Studio | Lite, Max, Infinity | **PARTIALLY IMPLEMENTED** | P1 | page and export exist (docs/icon-studio-export.png); round trip unproven | create/save/reopen/export proof; platform: Linux |
@@ -89,16 +89,16 @@ and the evidence is named. Windows is WINDOWS-UNVERIFIED in every record that to
 
 | ID | feature | editions | status | priority | evidence | missing / required verification |
 |---|---|---|---|---|---|---|
-| D-INT-001 | Integration Manager: nine edition combinations | Lite, Max, Infinity | **PARTIALLY IMPLEMENTED** | P0 | design exists; the nine combinations have not been tested | the manager itself, then nine combination tests; platform: Linux |
+| D-INT-001 | Integration Manager: nine edition combinations | Lite, Max, Infinity | **PARTIALLY IMPLEMENTED** | P0 | all nine combinations run as real processes with real packages; Infinity+Infinity with a signed record answers no-pinned-key; Lite carries no client at all | the action path (desktop to AI, AI to desktop, AI pages returning while linked) is designed and approved but not built; the AI side has not pinned this build key |
 | D-INT-002 | Old bridge file stays removed | Lite, Max, Infinity | **INTENTIONALLY REMOVED** | P0 | no bridge file in the tree (checked by build) | none, by decision; platform: n/a |
 
 ## 5 packaging
 
 | ID | feature | editions | status | priority | evidence | missing / required verification |
 |---|---|---|---|---|---|---|
-| D-PKG-001 | Linux Infinity package from current source | Infinity | **IMPLEMENTED NOT FULLY VERIFIED** | P0 | packages built earlier tonight are stale after tonight's changes | rebuild from the current commit; platform: Linux |
-| D-PKG-002 | Lite and Max packages with edition boundaries | Lite, Max | **IMPLEMENTED NOT FULLY VERIFIED** | P0 | edition definitions preserved; packages not rebuilt from current source | rebuild both and prove a page an edition does not carry is absent from its jar; platform: Linux |
-| D-PKG-003 | SHA-256 checksums and measured sizes from real files | Lite, Max, Infinity | **IMPLEMENTED NOT FULLY VERIFIED** | P0 | checksums computed from bytes in earlier phases; must be recomputed after the rebuild | recompute after rebuild; platform: Linux |
+| D-PKG-001 | Linux Infinity package from current source | Infinity | **VERIFIED COMPLETE** | P0 | cut from 4463714: ryxo-1.0.0-infinity-linux-x64.zip, 92,855,093 bytes, sha256 3c9a6e6e..., opened, jar hash matches its build record, signature verified with openssl, edition stamp infinity, launched from its own runtime and captured | none; platform: Linux tested |
+| D-PKG-002 | Lite and Max packages with edition boundaries | Lite, Max | **VERIFIED COMPLETE** | P0 | ryxo-1.0.0-lite-linux-x64.zip (92,763,954 bytes) and -max- (92,815,844 bytes), both opened: Lite carries no IntegrationView and no studios, Max carries the Integration Manager; both launched from their own runtime | none; platform: Linux tested |
+| D-PKG-003 | SHA-256 checksums and measured sizes from real files | Lite, Max, Infinity | **VERIFIED COMPLETE** | P0 | dist/SHA256SUMS.txt regenerated from the three files and checked with sha256sum -c (all OK); dist/manifest.json carries one entry per edition with the size and hash measured from disk | none; platform: Linux tested |
 
 ## 6 signing
 
@@ -129,7 +129,7 @@ and the evidence is named. Windows is WINDOWS-UNVERIFIED in every record that to
 
 | ID | feature | editions | status | priority | evidence | missing / required verification |
 |---|---|---|---|---|---|---|
-| D-TST-001 | Complete test suite, Linux | Lite, Max, Infinity | **VERIFIED COMPLETE** | P0 | 191 core checks and the per-class tests including ClockShapeTest and WidgetBoundsTest: 0 failed | none; platform: Linux |
+| D-TST-001 | Complete test suite, Linux | Lite, Max, Infinity | **VERIFIED COMPLETE** | P0 | 346 checks, 0 failed, exit 0, manifest-check 0 failed, after the import/export work (WidgetRestartTest and ImportExportTest now in selftest.sh) | none; platform: Linux tested |
 
 ## Source files and tests
 
