@@ -1,6 +1,7 @@
 package com.dsx.ui.views;
 
 import com.dsx.i18n.T;
+import com.dsx.integration.AiAction;
 import com.dsx.integration.AiLink;
 import com.dsx.integration.BuildRecord;
 import com.dsx.integration.EcosystemLink;
@@ -11,7 +12,9 @@ import com.dsx.ui.components.Card;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
+import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
+import javafx.scene.control.ButtonType;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.layout.HBox;
@@ -25,8 +28,9 @@ import java.time.format.DateTimeFormatter;
  *
  * <p>The desktop asks and the AI app never advertises, so nothing here happens on its own: a person presses connect,
  * one request goes to the AI app on this machine, and the answer - the state, the AI's own edition and the reason in
- * the contract's own words - is shown. This build asks and reads the answer; it does not yet hold the session open
- * after the answer, and it says that on the page rather than implying a session that is not there.
+ * the contract's own words - is shown. A person can then ask RYXO AI to allow one machine action: the AI decides, the
+ * confirmation carries the command this desktop resolved, and nothing runs unless the AI allows it and the person
+ * agrees. An action id or target this build did not publish never reaches a program.
  */
 public final class IntegrationView implements View {
 
@@ -98,7 +102,7 @@ public final class IntegrationView implements View {
         VBox linkCard = new VBox(8, linkTitle, linkBody, peers, pick);
         linkCard.getStyleClass().add("card");
         refreshLink();
-        content.getChildren().addAll(new VBox(2, t, sub), link, linkCard, what, history);
+        content.getChildren().addAll(new VBox(2, t, sub), link, linkCard, actionsCard(), what, history);
     }
 
     private void refresh() {
@@ -147,6 +151,112 @@ public final class IntegrationView implements View {
                 connect.setDisable(false);
             });
         }, "ryxo-integration-ask").start();
+    }
+
+
+    /** The machine actions this build publishes, each one a real request to the AI and a real command here. */
+    private Card actionsCard() {
+        Card c = new Card(T.t("Machine actions")).withAccentBar();
+        java.util.List<String> ids = AiAction.publishedHere();
+        VBox rows = new VBox(8);
+        Label note = new Label(T.t("RYXO AI decides, this desktop acts, and you confirm in between. The confirmation shows the exact command that will run, worked out here and never taken from the AI's description. Nothing runs unless the AI allows it and you agree."));
+        note.setWrapText(true);
+        note.getStyleClass().add("metric-note");
+        rows.getChildren().add(note);
+        if (ids.isEmpty()) {
+            Label none = new Label(T.t("No machine action is published on this system: there is no desktop entry to launch and no player interface this build can drive."));
+            none.setWrapText(true);
+            rows.getChildren().add(none);
+        }
+        for (String id : ids) {
+            Button b = new Button(T.t(AiAction.label(id)));
+            b.getStyleClass().add("ghost-button");
+            b.setOnAction(e -> runAction(id, b));
+            rows.getChildren().add(b);
+        }
+        c.setBody(rows);
+        return c;
+    }
+
+    /** Asks the AI for one action, then acts only on its allowance and the person's confirmation. */
+    private void runAction(String id, Button button) {
+        button.setDisable(true);
+        final String edition = com.dsx.components.Editions.activeId();
+        final BuildRecord record = record(edition);
+        final java.nio.file.Path audit = com.dsx.core.AppPaths.logs().resolve("integration-actions.log");
+        new Thread(() -> {
+            String message;
+            try (AiLink.Session s = AiLink.Session.open(edition, record == null ? null : record.toSend(), nonce())) {
+                if (!s.usable()) {
+                    message = T.t("No session with RYXO AI, so nothing was sent.") + " " + s.answer.sentence();
+                } else {
+                    AiLink.Answer first = s.control(id, targetFor(id), false);
+                    if ("needs-confirmation".equals(first.result)) {
+                        boolean yes = confirmOnScreen(id);
+                        if (!yes) {
+                            AiAction.audit(audit, "action id=" + id + " target=" + targetFor(id) + " result=declined-by-person");
+                            message = T.t("You did not confirm, so nothing ran.");
+                        } else {
+                            AiLink.Answer allowed = s.control(id, targetFor(id), true);
+                            message = finishAction(id, allowed, audit);
+                        }
+                    } else {
+                        message = finishAction(id, first, audit);
+                    }
+                }
+            } catch (Exception e) {
+                message = T.t("The AI app did not answer") + ": " + (e.getMessage() == null ? e.toString() : e.getMessage());
+                AiAction.audit(audit, "action id=" + id + " result=no-answer " + e.getClass().getSimpleName());
+            }
+            final String finalMessage = message;
+            javafx.application.Platform.runLater(() -> {
+                detail.setText(finalMessage);
+                Label row = new Label(LocalTime.now().format(DateTimeFormatter.ofPattern("HH:mm:ss")) + "  " + finalMessage);
+                row.getStyleClass().add("metric-note");
+                row.setWrapText(true);
+                log.getChildren().add(0, row);
+                button.setDisable(false);
+            });
+        }, "ryxo-integration-action").start();
+    }
+
+    /** Runs the action only when the AI allowed it, and says what actually happened. */
+    private String finishAction(String id, AiLink.Answer answer, java.nio.file.Path audit) {
+        if (!answer.ok) {
+            AiAction.audit(audit, "action id=" + id + " result=" + answer.result + " ran=no");
+            return T.t("RYXO AI did not allow it") + ": " + answer.sentence();
+        }
+        AiAction.Result r = AiAction.run(id, targetFor(id));
+        AiAction.audit(audit, "action id=" + id + " target=" + targetFor(id) + " result=allowed ran=" + (r.ok ? "yes" : "no")
+                + " " + r.message.replace('\n', ' '));
+        return r.message;
+    }
+
+    /** The target this desktop published for an action: the first one, which is the player or the first application. */
+    private static String targetFor(String id) {
+        java.util.List<AiAction.Target> t = AiAction.targets(id);
+        return t.isEmpty() ? "" : t.get(0).id;
+    }
+
+    /** The confirmation, on the interface thread, carrying the command this desktop resolved. */
+    private boolean confirmOnScreen(String id) {
+        java.util.concurrent.CountDownLatch latch = new java.util.concurrent.CountDownLatch(1);
+        java.util.concurrent.atomic.AtomicBoolean yes = new java.util.concurrent.atomic.AtomicBoolean(false);
+        javafx.application.Platform.runLater(() -> {
+            Alert a = new Alert(Alert.AlertType.CONFIRMATION);
+            a.setTitle(T.t("Confirm the action"));
+            a.setHeaderText(T.t("RYXO AI asked this desktop to act. Allow it?"));
+            a.setContentText(T.t("This will run") + ":\n" + AiAction.resolved(id, targetFor(id)));
+            a.getButtonTypes().setAll(ButtonType.OK, ButtonType.CANCEL);
+            a.showAndWait().ifPresent(bt -> yes.set(bt == ButtonType.OK));
+            latch.countDown();
+        });
+        try {
+            latch.await(120, java.util.concurrent.TimeUnit.SECONDS);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+        return yes.get();
     }
 
     private String describe(AiLink.Answer a) {
