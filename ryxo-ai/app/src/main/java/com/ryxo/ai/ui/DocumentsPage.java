@@ -31,6 +31,8 @@ public final class DocumentsPage implements Page {
     private final Button askButton = new Button();
     private final VBox answer = new VBox(6);
     private String selected;
+    /** The note that is open in the notes card, if one is. */
+    private String openNote;
     /** The section being read, when one is open. A question asked now stays inside it. */
     private com.ryxo.ai.docs.DocumentOutline.Section openSection;
     /** Set when a section was just opened, so the page scrolls to the section it was asked for. */
@@ -50,6 +52,118 @@ public final class DocumentsPage implements Page {
         scroll.setStyle("-fx-background:transparent;-fx-background-color:transparent;");
         refresh();
         return scroll;
+    }
+
+    /** Notes on this machine: the list, and the one that is open, with its sections and tags. */
+    private Region notesSection() {
+        VBox box = new VBox(8);
+        box.getStyleClass().add("card");
+        Label heading = new Label(I18n.t("notes.title"));
+        heading.getStyleClass().add("label");
+        Button create = new Button(I18n.t("notes.new"));
+        create.setOnAction(e -> {
+            com.ryxo.ai.docs.Note n = notes().create(I18n.t("notes.untitled"));
+            openNote = n.id;
+            refresh();
+        });
+        HBox head = new HBox(8, heading, create);
+        head.setAlignment(Pos.CENTER_LEFT);
+        box.getChildren().addAll(head, Paragraph.of(I18n.t("notes.sub"), "dim"));
+
+        if (openNote != null) {
+            com.ryxo.ai.docs.Note n = notes().load(openNote);
+            if (n == null) openNote = null;
+            else {
+                box.getChildren().add(noteEditor(n));
+                return box;
+            }
+        }
+
+        List<com.ryxo.ai.docs.Note> all = notes().list();
+        if (all.isEmpty()) {
+            Label none = new Label(I18n.t("notes.none"));
+            none.getStyleClass().add("dim");
+            box.getChildren().add(none);
+        }
+        for (com.ryxo.ai.docs.Note n : all) {
+            VBox row = new VBox(2);
+            Label t = new Label(n.title.isEmpty() ? I18n.t("notes.untitled") : n.title);
+            t.getStyleClass().add("label");
+            Label meta = new Label(n.tags.isEmpty() ? I18n.t("notes.noTags") : String.join(", ", n.tags));
+            meta.getStyleClass().add("dim");
+            Button open = new Button(I18n.t("notes.open"));
+            open.setOnAction(e -> { openNote = n.id; refresh(); });
+            row.getChildren().addAll(t, meta, open);
+            box.getChildren().add(row);
+        }
+        return box;
+    }
+
+    /** The open note: title, each section's heading and text, the tags, and what can be done with it. */
+    private Region noteEditor(com.ryxo.ai.docs.Note n) {
+        VBox v = new VBox(8);
+        javafx.scene.control.TextField title = new javafx.scene.control.TextField(n.title);
+        title.setPromptText(I18n.t("notes.titlePrompt"));
+        title.setMaxWidth(Double.MAX_VALUE);
+        VBox sections = new VBox(8);
+        for (com.ryxo.ai.docs.Note.Section sec : n.sections) {
+            VBox one = new VBox(4);
+            javafx.scene.control.TextField heading = new javafx.scene.control.TextField(sec.heading);
+            heading.setPromptText(I18n.t("notes.headingPrompt"));
+            javafx.scene.control.TextArea body = new javafx.scene.control.TextArea(sec.body);
+            body.setPromptText(I18n.t("notes.bodyPrompt"));
+            body.setWrapText(true);
+            body.setPrefRowCount(4);
+            heading.textProperty().addListener((o, a, b) -> sec.heading = b);
+            body.textProperty().addListener((o, a, b) -> sec.body = b);
+            one.getChildren().addAll(heading, body);
+            sections.getChildren().add(one);
+        }
+        javafx.scene.control.TextField tags = new javafx.scene.control.TextField(String.join(", ", n.tags));
+        tags.setPromptText(I18n.t("notes.tagsPrompt"));
+        Button addSection = new Button(I18n.t("notes.addSection"));
+        addSection.setOnAction(e -> {
+            n.title = title.getText();
+            n.sections.add(new com.ryxo.ai.docs.Note.Section("", ""));
+            n.tags.clear();
+            for (String t : tags.getText().split(",")) if (!t.trim().isEmpty()) n.tags.add(t.trim());
+            notes().save(n);
+            refresh();
+        });
+        Button save = new Button(I18n.t("notes.save"));
+        save.setOnAction(e -> {
+            n.title = title.getText();
+            n.tags.clear();
+            for (String t : tags.getText().split(",")) if (!t.trim().isEmpty()) n.tags.add(t.trim());
+            notes().save(n);
+            refresh();
+        });
+        Button export = new Button(I18n.t("notes.export"));
+        export.setOnAction(e -> {
+            javafx.stage.FileChooser fc = new javafx.stage.FileChooser();
+            fc.setTitle(I18n.t("notes.exportTitle"));
+            fc.setInitialFileName((n.title.isEmpty() ? "note" : n.title.replaceAll("[\\\\/:*?\"<>|]", "-")) + ".md");
+            fc.getExtensionFilters().add(new javafx.stage.FileChooser.ExtensionFilter("Markdown", "*.md"));
+            java.io.File f = fc.showSaveDialog(list.getScene() == null ? null : list.getScene().getWindow());
+            if (f == null) return;
+            try {
+                java.nio.file.Files.writeString(f.toPath(), n.asMarkdown(), java.nio.charset.StandardCharsets.UTF_8);
+            } catch (Exception ex) {
+                com.ryxo.ai.core.Log.warn("notes", "export failed: " + ex.getMessage());
+            }
+        });
+        Button close = new Button(I18n.t("notes.close"));
+        close.setOnAction(e -> { openNote = null; refresh(); });
+        Button delete = new Button(I18n.t("notes.delete"));
+        delete.setOnAction(e -> { notes().delete(n.id); openNote = null; refresh(); });
+        HBox actions = new HBox(8, addSection, save, export, close, delete);
+        actions.setAlignment(Pos.CENTER_LEFT);
+        v.getChildren().addAll(title, sections, tags, actions);
+        return v;
+    }
+
+    private com.ryxo.ai.docs.NotesStore notes() {
+        return new com.ryxo.ai.docs.NotesStore(App.notesDir());
     }
 
     public void refresh() {
@@ -73,7 +187,7 @@ public final class DocumentsPage implements Page {
         HBox tools = new HBox(8, add, remove, query, new Button(I18n.t("docs.search")) {{ setOnAction(e -> search()); }});
         tools.setAlignment(Pos.CENTER_LEFT);
         tools.setMaxWidth(javafx.scene.layout.Region.USE_PREF_SIZE);
-        list.getChildren().addAll(title, sub, tools, status, results);
+        list.getChildren().addAll(title, sub, notesSection(), tools, status, results);
 
         question.setPromptText(I18n.t("docs.askPrompt"));
         question.setPrefWidth(320);

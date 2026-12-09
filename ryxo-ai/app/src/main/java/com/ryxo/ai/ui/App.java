@@ -51,6 +51,8 @@ public final class App {
     public static com.ryxo.ai.assistant.AuditLog audit;
     /** The desktop bridge, when the person has allowed it to listen. Null otherwise. */
     public static com.ryxo.ai.bridge.IntegrationBridge desktopBridge;
+    /** Where notes live: one JSON file per note, inside the app's own folder. */
+    public static java.nio.file.Path notesDir() { return com.ryxo.ai.core.AppPaths.root().resolve("notes"); }
 
     private App() { }
 

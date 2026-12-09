@@ -515,3 +515,20 @@ settings.personal.prompt	Type here
 settings.personal.hint2	It stays on this machine.
 conv.export	Export as text
 conv.exportTitle	Save the conversation
+notes.title	Notes
+notes.sub	Notes you keep on this machine: a title, sections, and tags. Nothing here leaves the disk.
+notes.new	New note
+notes.untitled	Untitled note
+notes.none	No notes yet.
+notes.noTags	no tags
+notes.open	Open
+notes.titlePrompt	Title
+notes.headingPrompt	Section heading
+notes.bodyPrompt	What goes under this heading
+notes.tagsPrompt	tags, separated by commas
+notes.addSection	Add a section
+notes.save	Save
+notes.export	Export
+notes.exportTitle	Save the note
+notes.close	Close
+notes.delete	Delete

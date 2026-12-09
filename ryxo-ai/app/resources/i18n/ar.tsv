@@ -515,3 +515,20 @@ settings.personal.prompt	اكتب هنا
 settings.personal.hint2	يبقى على هذا الجهاز.
 conv.export	تصدير كنص
 conv.exportTitle	حفظ المحادثة
+notes.title	ملاحظات
+notes.sub	ملاحظاتك على هذا الجهاز: عنوان وأقسام ووسوم. لا شيء منها يخرج من الجهاز.
+notes.new	ملاحظة جديدة
+notes.untitled	ملاحظة بلا عنوان
+notes.none	لا توجد ملاحظات بعد.
+notes.noTags	بلا وسوم
+notes.open	افتح
+notes.titlePrompt	العنوان
+notes.headingPrompt	عنوان القسم
+notes.bodyPrompt	ما يكتب تحت هذا العنوان
+notes.tagsPrompt	الوسوم، مفصولة بفواصل
+notes.addSection	أضف قسمًا
+notes.save	حفظ
+notes.export	تصدير
+notes.exportTitle	حفظ الملاحظة
+notes.close	إغلاق
+notes.delete	حذف
