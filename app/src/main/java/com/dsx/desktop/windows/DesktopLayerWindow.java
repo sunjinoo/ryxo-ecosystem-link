@@ -33,6 +33,21 @@ public final class DesktopLayerWindow {
 
     /** Opens the layer on the primary display and attaches it to the desktop. Returns the stage for shutdown. */
     public static Stage open(AppContext ctx, Shell shell) {
+        // One layer per machine: a second instance would put a second window in the same place and fight the first.
+        java.nio.file.Path pidFile = com.dsx.core.AppPaths.root().resolve("desktop-layer.pid");
+        try {
+            if (java.nio.file.Files.exists(pidFile)) {
+                String previous = java.nio.file.Files.readString(pidFile).trim();
+                long pid = Long.parseLong(previous);
+                if (ProcessHandle.of(pid).map(ProcessHandle::isAlive).orElse(false)) {
+                    Log.warn("desktop layer already running as process " + pid + "; not starting a second one");
+                    return null;
+                }
+            }
+            java.nio.file.Files.writeString(pidFile, String.valueOf(ProcessHandle.current().pid()));
+        } catch (Exception e) {
+            Log.warn("desktop layer: could not read or write the single-instance file: " + Log.describe(e));
+        }
         Stage stage = new Stage(StageStyle.UNDECORATED);
         stage.setTitle(TITLE);
         DesktopExperience experience = new DesktopExperience(ctx, shell);
@@ -62,14 +77,27 @@ public final class DesktopLayerWindow {
                     Log.error("desktop layer: the window never appeared, so nothing was attached");
                     return;
                 }
-                DesktopLayer.Result r = DesktopLayer.attach(com.sun.jna.Pointer.nativeValue(hwnd.getPointer()));
+                long handle = com.sun.jna.Pointer.nativeValue(hwnd.getPointer());
+                DesktopLayer.Result r = DesktopLayer.attach(handle);
                 if (r.ok) Log.info("desktop layer: " + r.message + " (WorkerW 0x" + Long.toHexString(r.workerw) + ")");
                 else Log.error("desktop layer refused: " + r.message);
+                // Explorer restarting takes the layer with it; notice and put the layer back rather than vanishing.
+                javafx.animation.Timeline watch = new javafx.animation.Timeline(
+                        new javafx.animation.KeyFrame(javafx.util.Duration.seconds(5), ev -> {
+                            if (!DesktopLayer.isAttached(handle)) {
+                                DesktopLayer.Result again = DesktopLayer.attach(handle);
+                                Log.info("desktop layer: re-attached after losing the background layer: " + again.message);
+                            }
+                        }));
+                watch.setCycleCount(javafx.animation.Animation.INDEFINITE);
+                watch.play();
+                stage.setOnHidden(ev -> watch.stop());
             }
         };
         Platform.runLater(find);
         stage.setOnCloseRequest(e -> {
             try {
+                java.nio.file.Files.deleteIfExists(pidFile);
                 HWND hwnd = User32.INSTANCE.FindWindow(null, TITLE);
                 if (hwnd != null) DesktopLayer.detach(com.sun.jna.Pointer.nativeValue(hwnd.getPointer()));
             } catch (Throwable t) {

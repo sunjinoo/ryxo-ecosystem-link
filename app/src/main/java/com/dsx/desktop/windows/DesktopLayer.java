@@ -96,6 +96,20 @@ public final class DesktopLayer {
         return new Result(true, "attached to the desktop background layer", layer);
     }
 
+    /**
+     * True while the window is still parented to the desktop's background layer. Explorer restarting takes the layer
+     * away with it, so this is how the layer notices and re-attaches instead of quietly disappearing.
+     */
+    public static boolean isAttached(long hwnd) {
+        if (!available() || hwnd == 0) return false;
+        HWND parent = User32.INSTANCE.GetParent(new HWND(new Pointer(hwnd)));
+        if (parent == null) return false;
+        char[] name = new char[64];
+        User32.INSTANCE.GetClassName(parent, name, 64);
+        String cls = new String(name).trim();
+        return cls.equals("WorkerW") || cls.equals("Progman");
+    }
+
     /** Takes the window back out of the desktop layer, so closing or disabling RYXO leaves the desktop as it was. */
     public static Result detach(long hwnd) {
         if (!available() || hwnd == 0) return new Result(false, "nothing to detach", 0);

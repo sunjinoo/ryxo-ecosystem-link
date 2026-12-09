@@ -355,8 +355,9 @@ public final class DsxApp extends Application {
         }
         if (desktopLayer) {
             try {
-                com.dsx.desktop.windows.DesktopLayerWindow.open(ctx, shell);
-                Log.info("desktop layer: window opened");
+                javafx.stage.Stage layer = com.dsx.desktop.windows.DesktopLayerWindow.open(ctx, shell);
+                if (layer != null) Log.info("desktop layer: window opened");
+                else Log.info("desktop layer: not started, another instance owns it");
             } catch (Throwable t) {
                 Log.error("desktop layer failed to start", t);
             }
