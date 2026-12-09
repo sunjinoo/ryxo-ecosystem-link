@@ -113,4 +113,12 @@ bug later.
   else - the removal itself is complete, the working copy in `%APPDATA%` does delete itself, and the next install
   sweeps `ryxo-uninstall-*.cmd` from the settings folder, which is not where this file sits. Nothing in the package
   removes the `%TEMP%` copy: only Windows' own cleanup of that folder, or the user, will. Decided on 9 December: leave
-  it, do not cut `.20` for it, and fold it into the next build after `.19` has been proven by a Windows run.
+  it, do not cut `.20` for it, and fold it into the next build after the current build has been proven by a Windows run.
+- **Portable mode puts the app's own data inside the folder the uninstaller removes.** `AppPaths.root()` uses
+  `<install folder>\data` when a `data` folder sits next to the app, and both launchers set that up
+  (`packaging/windows/launch-hidden.vbs` line 143, `packaging/windows/ryxo.bat` line 24). In an installed copy that is
+  `%LOCALAPPDATA%\Ryxo\data`, which the uninstaller deletes with the folder. What it costs: a person who creates that
+  folder by hand loses the settings and themes they moved there, on uninstall. A normal install keeps its data in
+  `%APPDATA%\Ryxo`, which the uninstaller preserves, and that is the case the product is judged on. Decided on
+  9 December: leave it, do not cut a package for it, and carry both of these into the next build after the current one
+  is proven and published.
