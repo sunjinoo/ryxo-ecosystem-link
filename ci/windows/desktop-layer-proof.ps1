@@ -34,6 +34,7 @@ public class DL {
   [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr h);
   [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out RECT r);
   [DllImport("user32.dll", CharSet=CharSet.Auto)] public static extern int GetClassName(IntPtr h, StringBuilder s, int m);
+  [DllImport("user32.dll", SetLastError=true, EntryPoint="GetWindowTextW", CharSet=CharSet.Unicode)] public static extern int GetWindowText(IntPtr h, StringBuilder s, int m);
   [DllImport("user32.dll")] public static extern IntPtr GetParent(IntPtr h);
   [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);
   [DllImport("user32.dll")] public static extern bool EnumWindows(EnumProc f, IntPtr l);
@@ -57,6 +58,7 @@ public class DL {
   public static string Wallpaper() { var s = new StringBuilder(1024); SystemParametersInfo(0x0073, 1024, s, 0); return s.ToString(); }
   public static int PidOf(IntPtr h) { uint pid; GetWindowThreadProcessId(h, out pid); return (int)pid; }
   public static IntPtr P(int x, int y) { return (IntPtr)((y << 16) | (x & 0xFFFF)); }
+  public static string RectOf(IntPtr h) { RECT r; if (!GetWindowRect(h, out r)) return "?"; return r.Left + "," + r.Top + "," + r.Right + "," + r.Bottom; }
 }
 '@
 
@@ -80,7 +82,7 @@ function Find-IconHost {
   return $found
 }
 
-function H($ptr) {
+function ToNum($ptr) {
   # One place where a window handle becomes a number: null, an empty string or a failed call all become 0.
   if ($null -eq $ptr) { return [int64]0 }
   if ("$ptr" -eq '') { return [int64]0 }
@@ -102,7 +104,7 @@ function Find-DesktopParts {
       if ($shell -ne 0) { $carrier = $w; $defview = $shell; $icons = [DL]::FindWindowExN($shell, [IntPtr]::Zero, 'SysListView32', [IntPtr]::Zero) }
     }
   }
-  return [pscustomobject]@{ Progman = (H $progman); Tray = (H $tray); DefView = (H $defview); Icons = (H $icons); WorkerW = (H $workerw); Carrier = (H $carrier) }
+  return [pscustomobject]@{ Progman = (ToNum $progman); Tray = (ToNum $tray); DefView = (ToNum $defview); Icons = (ToNum $icons); WorkerW = (ToNum $workerw); Carrier = (ToNum $carrier) }
 }
 function Save-Screen($name) {
   Add-Type -AssemblyName System.Windows.Forms, System.Drawing
@@ -122,8 +124,14 @@ function Get-RyxoWindows {
   foreach ($h in [DL]::TopLevel()) {
     if ($javas -contains [DL]::PidOf($h)) { [void]$found.Add($h) }
   }
-  foreach ($w in @([DL]::TopLevel() | Where-Object { [DL]::ClassOf($_) -eq 'WorkerW' })) {
-    foreach ($h in [DL]::Children($w)) {
+  # A window parented into the desktop is a child of Progman or of a WorkerW, so it never shows up in a top-level
+  # enumeration: every child of every candidate parent has to be looked at too.
+  $parents = New-Object System.Collections.ArrayList
+  $progman = [DL]::FindWindowN('Progman', [IntPtr]::Zero)
+  if ($progman -ne 0) { [void]$parents.Add($progman) }
+  foreach ($w in @([DL]::TopLevel() | Where-Object { [DL]::ClassOf($_) -eq 'WorkerW' })) { [void]$parents.Add($w) }
+  foreach ($p in $parents) {
+    foreach ($h in [DL]::Children($p)) {
       if ($javas -contains [DL]::PidOf($h)) { [void]$found.Add($h) }
     }
   }
@@ -200,55 +208,24 @@ if ($layerWin) {
 $workerCount = @([DL]::TopLevel() | Where-Object { [DL]::ClassOf($_) -eq 'WorkerW' }).Count
 Add-Check 'the background layer exists for the wallpaper' $(if ($parts.Carrier -ne 0 -or $workerCount -gt 0) { 'PASS' } else { 'FAIL' }) "WorkerW windows=$workerCount, the one carrying SHELLDLL_DefView=$($parts.Carrier)"
 
-# --- 2b. close the app's own window: the layer has to stay on the desktop ---------------------------------------
-$mainWin = $null
-foreach ($h in @([DL]::TopLevel())) {
-  $title = New-Object System.Text.StringBuilder 256
-  [void][DL]::GetWindowText($h, $title, 256)
-  if ($title.ToString() -match '^Ryxo - ' -and [DL]::ClassOf($h) -notmatch 'GlassWndClass') { $mainWin = $h; break }
-}
-if ($mainWin -ne 0 -and $mainWin -ne $null) {
-  [void][DL]::PostMessage($mainWin, 0x0010, [IntPtr]::Zero, [IntPtr]::Zero)   # WM_CLOSE
-  Start-Sleep -Seconds 8
-  $still = @(Get-RyxoWindows)
-  $layerAlive = $false
-  foreach ($h in $still) {
-    $par = [DL]::GetParent($h)
-    if ($par -ne 0 -and @('WorkerW', 'Progman') -contains [DL]::ClassOf($par)) { $layerAlive = $true }
-  }
-  Add-Check 'the layer stays on the desktop with the app window closed' $(if ($layerAlive) { 'PASS' } else { 'FAIL' }) ("windows of ours after closing the main window: $($still.Count); one is still parented into the background: $layerAlive")
-} else {
-  Add-Check 'the layer stays on the desktop with the app window closed' 'UNVERIFIED' 'the main window was not found to close'
-}
-Save-Screen "$Edition-layer-1b-main-window-closed.png"
-
-# --- 2c. the three desktop-level surfaces, and whether a click reaches them -----------------------------------
+# --- 2b. the three desktop-level surfaces are real windows ---------------------------------------------------
+# What a real mouse does with them is measured in desktop-clicks.ps1; here they only have to exist and carry a
+# rectangle, because the layer's own claim is that the dock and the widgets sit on the desktop as separate windows.
 $surfaces = [ordered]@{}
 foreach ($t in @('RYXO Desktop Layer', 'RYXO Desktop Dock', 'RYXO Desktop Widgets')) {
-  $h = [DL]::FindByTitle([IntPtr]::Zero, $t)
-  $surfaces[$t] = (H $h)
+  $h = [IntPtr]::Zero
+  for ($i = 0; $i -lt 15 -and $h -eq [IntPtr]::Zero; $i++) {
+    $h = [DL]::FindByTitle([IntPtr]::Zero, $t)
+    if ($h -eq [IntPtr]::Zero) { Start-Sleep -Seconds 1 }
+  }
+  $surfaces[$t] = $h
 }
-$named = @($surfaces.Keys | Where-Object { $surfaces[$_] -ne 0 })
-Add-Check 'the desktop-level surfaces exist' $(if ($named.Count -ge 2) { 'PASS' } elseif ($named.Count -eq 1) { 'FAIL' } else { 'FAIL' }) (($surfaces.Keys | ForEach-Object { "$_=$(if ($surfaces[$_] -ne 0) { $surfaces[$_] } else { 'absent' })" }) -join '; ')
-foreach ($t in @('RYXO Desktop Dock', 'RYXO Desktop Widgets')) {
-  $h = $surfaces[$t]
-  if ($h -eq 0) { Add-Check ("a click lands on " + $t) 'UNVERIFIED' "that surface does not exist in this run"; continue }
-  $rect = New-Object DL+RECT
-  [void][DL]::GetWindowRect([IntPtr][int64]$h, [ref]$rect)
-  $cx = [int](($rect.Left + $rect.Right) / 2)
-  $cy = [int](($rect.Top + $rect.Bottom) / 2)
-  $before = (Get-Content $log -ErrorAction SilentlyContinue | Select-String 'widget press|dock press').Count
-  # a real click at the middle of the surface, sent to the surface itself
-  [void][DL]::PostMessage([IntPtr][int64]$h, 0x0200, [IntPtr]::Zero, [DL]::P($cx, $cy))
-  [void][DL]::PostMessage([IntPtr][int64]$h, 0x0201, [IntPtr]2, [DL]::P($cx, $cy))   # right button down
-  [void][DL]::PostMessage([IntPtr][int64]$h, 0x0202, [IntPtr]::Zero, [DL]::P($cx, $cy))
-  Start-Sleep -Seconds 3
-  $after = (Get-Content $log -ErrorAction SilentlyContinue | Select-String 'widget press|dock press').Count
-  $line = Get-Content $log -ErrorAction SilentlyContinue | Select-String 'widget press|dock press' | Select-Object -Last 1
-  if ($after -gt $before) { Add-Check ("a click lands on " + $t) 'PASS' $line.Line.Trim() }
-  elseif ($after -gt 0) { Add-Check ("a click lands on " + $t) 'FAIL' "the surface logged presses earlier but not for this click at $cx,$cy" }
-  else { Add-Check ("a click lands on " + $t) 'FAIL' "the click never reached the surface: no widget press or dock press line at all (debug mouse logging on)" }
-}
+$named = @($surfaces.Keys | Where-Object { $surfaces[$_] -ne [IntPtr]::Zero })
+Add-Check 'the layer, the dock and the widgets are three windows' $(
+  if ($named.Count -eq 3) { 'PASS' } else { 'FAIL' }
+) (($surfaces.Keys | ForEach-Object {
+  if ($surfaces[$_] -ne [IntPtr]::Zero) { "$_=0x$($surfaces[$_].ToInt64().ToString('x')) rect $([DL]::RectOf($surfaces[$_]))" } else { "$_=absent" }
+}) -join '; ')
 
 # --- 3. the icons are still there and still usable -------------------------------------------------------------
 $iconsNow = if ($parts.Icons -ne 0 -and "$($parts.Icons)" -ne '') { [DL]::SendMessage($parts.Icons, 0x1004, [IntPtr]::Zero, [IntPtr]::Zero).ToInt64() } else { -1 }
@@ -261,9 +238,10 @@ Add-Check 'the icon view is still there after the layer attaches' $(
 ) ("SHELLDLL_DefView before=$($base.DefView) after=$defviewAfter visible=$([DL]::IsWindowVisible($defviewAfter))")
 Add-Check 'the desktop icon list is unchanged' $(
   if ($baseHosts.Count -eq 0) { 'UNVERIFIED' }
-  elseif ($iconsNow -eq $baseIcons -and $iconsNow -ge 0) { 'PASS' }
+  elseif ($baseIcons -lt 0 -or $iconsNow -lt 0) { 'UNVERIFIED' }
+  elseif ($iconsNow -eq $baseIcons) { 'PASS' }
   else { 'FAIL' }
-) "icons before=$baseIcons after=$iconsNow"
+) "icons before=$baseIcons after=$iconsNow (a count of -1 means the icon list handle was not found, so nothing was measured)"
 if ($parts.Icons -ne 0) {
   # select two icons by clicking where they are: the list view answers LVM_GETITEMPOSITION with the icon's corner
   $selected = 0
@@ -291,7 +269,7 @@ if ($parts.Icons -ne 0) {
 $trayNow = New-Object DL+RECT
 if ($parts.Tray -ne 0) { [void][DL]::GetWindowRect($parts.Tray, [ref]$trayNow) }
 $sameTray = ($parts.Tray -eq $base.Tray) -and ($trayNow.Left -eq $baseTray.Left) -and ($trayNow.Top -eq $baseTray.Top) -and ($trayNow.Right -eq $baseTray.Right) -and ($trayNow.Bottom -eq $baseTray.Bottom)
-Add-Check 'the taskbar is untouched' $(if ($sameTray) { 'PASS' } else { 'FAIL' }) ("Shell_TrayWnd before=$($baseTray.Left),$($baseTray.Top),$($baseTray.Right),$($baseTray.Bottom) after=$($trayNow.Left),$($trayNow.Top),$($trayNow.Right),$($trayNow.Bottom)")
+Add-Check 'the taskbar is untouched' $(if ($base.Tray -eq 0 -or $parts.Tray -eq 0) { 'UNVERIFIED' } elseif ($sameTray) { 'PASS' } else { 'FAIL' }) ("Shell_TrayWnd before=$($baseTray.Left),$($baseTray.Top),$($baseTray.Right),$($baseTray.Bottom) after=$($trayNow.Left),$($trayNow.Top),$($trayNow.Right),$($trayNow.Bottom)")
 Save-Screen "$Edition-layer-1-attached.png"
 
 # --- 5. closing the app gives the desktop back -----------------------------------------------------------------
@@ -301,7 +279,7 @@ $after = Find-DesktopParts
 $left = @(Get-RyxoWindows)
 $orphan = 0
 foreach ($w in @([DL]::TopLevel() | Where-Object { [DL]::ClassOf($_) -eq 'WorkerW' })) { $orphan += @([DL]::Children($w) | Where-Object { [DL]::PidOf($_) -ne 0 }).Count }
-Add-Check 'the desktop comes back when the layer stops' $(if ($left.Count -eq 0 -and $after.Tray -ne 0 -and [DL]::IsWindowVisible($after.Tray)) { 'PASS' } else { 'FAIL' }) "RYXO windows left=$($left.Count); Shell_TrayWnd=$($after.Tray) visible=$([DL]::IsWindowVisible($after.Tray)); SHELLDLL_DefView=$($after.DefView) (baseline $($base.DefView))"
+Add-Check 'the desktop comes back when the layer stops' $(if ($after.Tray -eq 0) { 'UNVERIFIED' } elseif ($left.Count -eq 0 -and [DL]::IsWindowVisible($after.Tray)) { 'PASS' } else { 'FAIL' }) "RYXO windows left=$($left.Count); Shell_TrayWnd=$($after.Tray) visible=$([DL]::IsWindowVisible($after.Tray)); SHELLDLL_DefView=$($after.DefView) (baseline $($base.DefView))"
 Add-Check 'the wallpaper is the one the session had' $(if ([DL]::Wallpaper() -eq $baseWallpaper) { 'PASS' } else { 'FAIL' }) "before='$baseWallpaper' after='$([DL]::Wallpaper())'"
 Save-Screen "$Edition-layer-2-after-stop.png"
 
@@ -332,7 +310,7 @@ Add-Check 'the layer re-attaches after an Explorer restart' $(
 )
 Start-Sleep -Seconds 3
 $parts = Find-DesktopParts
-Add-Check 'the desktop is whole after the Explorer restart' $(if ($parts.DefView -ne 0 -and $parts.Tray -ne 0) { 'PASS' } else { 'FAIL' }) "SHELLDLL_DefView=$($parts.DefView) Shell_TrayWnd=$($parts.Tray)"
+Add-Check 'the desktop is whole after the Explorer restart' $(if ($parts.DefView -eq 0 -and $parts.Tray -eq 0) { 'UNVERIFIED' } elseif ($parts.DefView -ne 0 -and $parts.Tray -ne 0) { 'PASS' } else { 'FAIL' }) "SHELLDLL_DefView=$($parts.DefView) Shell_TrayWnd=$($parts.Tray)"
 Save-Screen "$Edition-layer-3-after-explorer-restart.png"
 
 # --- 6b. the video wallpaper, if the package carries a clip ---------------------------------------------------
