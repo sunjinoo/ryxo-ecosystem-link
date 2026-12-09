@@ -89,7 +89,8 @@ function Find-Colour([string]$path, [string]$hex) {
 }
 
 $controls = if ($ControlsFile -and (Test-Path $ControlsFile)) {
-  Get-Content $ControlsFile -Raw | ConvertFrom-Json
+  $doc = Get-Content $ControlsFile -Raw | ConvertFrom-Json
+  if ($doc.controls) { $doc.controls } else { $doc }
 } else {
   # the desktop theme presets are the coarsest control that must reach the desktop, and they are testable today
   @(
