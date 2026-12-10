@@ -55,7 +55,6 @@
         "icon-studio",
         "widget-studio",
         "mod-forge",
-        "window-effects",
         "multi-monitor",
         "theme-studio",
         "ecosystem-link",
@@ -65,7 +64,6 @@
         "icon-studio": "Icon Studio is Infinity only",
         "widget-studio": "this belongs to Infinity",
         "mod-forge": "this belongs to Infinity",
-        "window-effects": "this belongs to Infinity",
         "multi-monitor": "this belongs to Infinity",
         "theme-studio": "the theme studio is Infinity only",
         "ecosystem-link": "the assistant and the RYXO AI link are Infinity only",
@@ -92,7 +90,6 @@
         "icon-studio",
         "widget-studio",
         "mod-forge",
-        "window-effects",
         "multi-monitor",
         "ecosystem-link",
         "theme-studio"
@@ -103,7 +100,6 @@
         "icon-studio": "Icon Studio is Infinity only",
         "widget-studio": "this belongs to Infinity",
         "mod-forge": "this belongs to Infinity",
-        "window-effects": "this belongs to Infinity",
         "multi-monitor": "this belongs to Infinity",
         "ecosystem-link": "the linking code is not in Lite",
         "theme-studio": "the theme studio is Infinity only"
