@@ -124,6 +124,8 @@ public final class DesktopLayerWindow {
             if (f == null) return;
             dockSurface.fitToDock(f);
             widgetSurface.fitToWidgets(f);
+            dockSurface.placeIfMissing(dockAbove);
+            widgetSurface.placeIfMissing(widgetsAbove);
         };
         final javafx.animation.Timeline fitting = new javafx.animation.Timeline(
                 new javafx.animation.KeyFrame(javafx.util.Duration.millis(400), ev -> follow.run()));
@@ -223,10 +225,16 @@ public final class DesktopLayerWindow {
                     long widgets = handleWhenThere(WIDGET_TITLE, 20);
                     // Widgets are placed first and the dock is then put on top of them, so where the two ever overlap
                     // the dock band belongs to the dock, while a click on a widget still reaches that widget.
-                    if (widgets != 0) DesktopLayer.placeSurface(widgets, widgetLevel == LayerPlacement.Level.ABOVE_WINDOWS);
-                    else Log.warn("desktop layer: the widget surface window was not found, so its level was left alone");
-                    if (dock != 0) DesktopLayer.placeSurface(dock, dockLevel == LayerPlacement.Level.ABOVE_WINDOWS);
-                    else Log.warn("desktop layer: the dock surface window was not found, so its level was left alone");
+                    if (widgets != 0) {
+                        DesktopLayer.placeSurface(widgets, widgetLevel == LayerPlacement.Level.ABOVE_WINDOWS);
+                        widgetSurface.placed = true;
+                    } else Log.warn("desktop layer: the widget surface window was not found yet; the tick will place it"
+                            + " when it appears");
+                    if (dock != 0) {
+                        DesktopLayer.placeSurface(dock, dockLevel == LayerPlacement.Level.ABOVE_WINDOWS);
+                        dockSurface.placed = true;
+                    } else Log.warn("desktop layer: the dock surface window was not found yet; the tick will place it"
+                            + " when it appears");
                     if (dock != 0 && widgets != 0) {
                         if (LayerPlacement.orderWidgetsUnderDock(dockLevel, widgetLevel)) {
                             DesktopLayer.orderBelow(widgets, dock);
@@ -302,8 +310,18 @@ public final class DesktopLayerWindow {
         s.setScene(scene);
         s.setX(bounds.getMinX());
         s.setY(bounds.getMinY());
+        // The size is set before the show, not left to the scene: a window that is shown before it has a size can be
+        // made with no size at all on Windows, and a window with no size is in no enumeration and cannot be found by
+        // its title afterwards.
+        s.setWidth(bounds.getWidth());
+        s.setHeight(bounds.getHeight());
         s.show();
-        return new Surface(s, exp, holder);
+        Surface made = new Surface(s, exp, holder);
+        made.title = title;
+        long handle = handleOf(title);
+        Log.info("desktop layer: " + title + " shown, " + (int) s.getWidth() + "x" + (int) s.getHeight()
+                + ", native window " + (handle != 0 ? "0x" + Long.toHexString(handle) : "not there yet"));
+        return made;
     }
 
     /** The displays as the toolkit reports them: usable rectangle, scale, and which one Windows calls primary. */
@@ -355,6 +373,27 @@ public final class DesktopLayerWindow {
         SurfaceFit applied = SurfaceFit.none();
         /** True while the window is hidden because no widget card was visible, so that is said once, not every tick. */
         private boolean hiddenForNoCards;
+        /** The window title this surface is known by, so a window that appears late can still be found and placed. */
+        String title = "";
+        /** Whether the window order has been applied to this surface's window. */
+        boolean placed;
+
+        /**
+         * Places this surface's window if it was not there when the layer started, and says so once.
+         *
+         * <p>A toolkit window is made a moment after its stage is shown, and on a busy machine that moment can fall
+         * outside the wait the start does. The surface used to be left unplaced for the rest of the run with one warning
+         * in the log, which read as the widget surface never existing at all. This runs on the same tick that fits the
+         * surfaces, so a window that appears late is still placed, and the line says it happened.
+         */
+        void placeIfMissing(boolean aboveWindows) {
+            if (placed) return;
+            long h = handleOf(title);
+            if (h == 0) return;
+            DesktopLayer.placeSurface(h, aboveWindows);
+            placed = true;
+            Log.info("desktop layer: " + title + " appeared late and was placed (0x" + Long.toHexString(h) + ")");
+        }
 
         Surface(Stage stage, DesktopExperience exp, StackPane holder) {
             this.stage = stage;
