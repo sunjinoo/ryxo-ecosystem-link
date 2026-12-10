@@ -78,6 +78,16 @@ public final class ThemesView implements View {
         }
     }
 
+    @Override
+    public void onLanguage() {
+        // build() makes the page's own content from its own strings and puts it back in the root, so a language
+        // change only has to ask for it again; the draft theme the buyer is editing is kept.
+        built = false;
+        build();
+        refreshGallery();
+        refreshPackages();
+    }
+
     private void build() {
         built = true;
         VBox content = new VBox(14);

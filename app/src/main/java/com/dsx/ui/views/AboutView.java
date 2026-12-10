@@ -34,6 +34,15 @@ public final class AboutView implements View {
     @Override
     public void onShow() { if (!built) { built = true; build(); } }
 
+    @Override
+    public void onLanguage() {
+        // This page builds its labels once, so a language change has to throw them away and build them again.
+        if (!built) return;
+        content.getChildren().clear();
+        built = false;
+        build();
+    }
+
     private void build() {
         HBox hero = new HBox(16);
         hero.getStyleClass().add("hero");

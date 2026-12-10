@@ -71,6 +71,19 @@ public final class AssistantView implements View {
         return router;
     }
 
+    @Override
+    public void onLanguage() {
+        // The transcript and the conversation live in fields, so the page can be written again without losing what
+        // was asked. The labels that are fields too are given their text in the new language first.
+        emptyHint.setText(T.t("Nothing asked yet. Ask a question, or ask for a page or a theme."));
+        send.setText(T.t("Send"));
+        retryModel.setText(T.t("Try the model again"));
+        disconnect.setText(T.t("Disconnect"));
+        content.getChildren().clear();
+        build();
+        refreshStatus();
+    }
+
     private void build() {
         content.setPadding(new Insets(22, 26, 22, 26));
         Label title = new Label(T.t("Assistant"));

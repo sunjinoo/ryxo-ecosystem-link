@@ -154,6 +154,10 @@ public final class Shell extends BorderPane {
         String cap = PAGE_CAPABILITY.get(v.id());
         if (cap != null && !com.dsx.components.Editions.has(cap)) return;
         views.put(v.id(), v);
+        // Every page rebuilds its own labels when the language changes; the rail is not the only text on screen.
+        com.dsx.i18n.I18n.onChange(lang -> {
+            try { v.onLanguage(); } catch (Throwable t) { com.dsx.core.Log.error("a page could not rebuild its labels", t); }
+        });
     }
 
     private void refreshNotices() {

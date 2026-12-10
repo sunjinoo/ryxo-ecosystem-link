@@ -51,6 +51,12 @@ public final class ComponentsView implements View {
         rebuild();
     }
 
+    @Override
+    public void onLanguage() {
+        // This page already rebuilds from its own strings; a language change asks it for the same thing.
+        rebuild();
+    }
+
     private void rebuild() {
         built = true;
         content.getChildren().clear();

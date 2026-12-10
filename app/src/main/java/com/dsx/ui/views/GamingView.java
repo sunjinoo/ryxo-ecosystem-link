@@ -109,6 +109,15 @@ public final class GamingView implements View {
         if (poll != null) { poll.stop(); poll = null; }
     }
 
+    @Override
+    public void onLanguage() {
+        // This page builds its labels once, so a language change has to throw them away and build them again.
+        if (!built) return;
+        content.getChildren().clear();
+        built = false;
+        build();
+    }
+
     private void build() {
         built = true;
         content.getChildren().addAll(statusCard(), liveTiles(), gamesCard(), libraryCard(), monitorCard(), sensorsCard(), overlayCard(), windowsCard(), aggressiveCard(), restoreCard(), profileCard(), appsCard(), limitsCard());

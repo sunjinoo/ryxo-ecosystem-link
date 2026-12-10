@@ -39,6 +39,15 @@ public final class SystemView implements View {
     @Override
     public void onShow() { if (!built) { built = true; build(); } }
 
+    @Override
+    public void onLanguage() {
+        // This page builds its labels once, so a language change has to throw them away and build them again.
+        if (!built) return;
+        content.getChildren().clear();
+        built = false;
+        build();
+    }
+
     private void build() {
         VBox titles = new VBox(2);
         Label t = new Label(T.t("System information"));

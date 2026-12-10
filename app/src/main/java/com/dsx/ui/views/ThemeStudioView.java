@@ -66,6 +66,13 @@ public final class ThemeStudioView implements View {
     @Override public Node node() { return root; }
 
     /** Rebuilds the page for the current draft. Called on every change of starting point, not on every slider move. */
+    @Override
+    public void onLanguage() {
+        // startFrom() writes every card again from its own strings and keeps the draft and the ticks, so a language
+        // change only has to ask it for the page it is already showing.
+        startFrom(draft);
+    }
+
     private void startFrom(Theme t) {
         draft = t;
         content.getChildren().clear();

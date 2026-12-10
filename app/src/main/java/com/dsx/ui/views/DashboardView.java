@@ -123,6 +123,15 @@ public final class DashboardView implements View {
         com.dsx.ui.SkinText.paint(content, ctx.appSkins.current(), ctx.appSkins.darkMode());
     }
 
+    @Override
+    public void onLanguage() {
+        // This page builds its labels once, so a language change has to throw them away and build them again.
+        if (!built) return;
+        content.getChildren().clear();
+        built = false;
+        build();
+    }
+
     private void build() {
         built = true;
         content.getChildren().clear();

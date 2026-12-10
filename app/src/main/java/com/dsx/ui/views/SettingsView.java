@@ -45,6 +45,17 @@ public final class SettingsView implements View {
         refreshRestorePoints();
     }
 
+    @Override
+    public void onLanguage() {
+        // This page builds once and keeps its labels, so a language change has to throw them away: the buyer
+        // changes the language on this very page, and it was the only part of the window that stayed behind.
+        content.getChildren().clear();
+        restoreList.getChildren().clear();
+        built = false;
+        build();
+        refreshRestorePoints();
+    }
+
     private void build() {
         built = true;
         VBox titles = new VBox(2);

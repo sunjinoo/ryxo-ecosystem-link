@@ -48,6 +48,15 @@ public final class ClipboardView implements View {
         refresh();
     }
 
+    @Override
+    public void onLanguage() {
+        // This page builds its labels once, so a language change has to throw them away and build them again.
+        if (!built) return;
+        content.getChildren().clear();
+        built = false;
+        build();
+    }
+
     private void build() {
         built = true;
         VBox titles = new VBox(2);
