@@ -46,7 +46,8 @@ public final class IntegrationView implements View {
     private volatile boolean sessionUp = false;
     private final java.util.List<Button> actionButtons = new java.util.ArrayList<>();
     /** The port the AI may reach this desktop on, live only while a session is. */
-    private com.dsx.integration.ActionListener listener;
+    /** The token and the inbound listener travel together, so the AI is never given a session nothing is holding. */
+    private com.dsx.integration.PairingSession pairing;
     private final Label peers = new Label();
     private boolean built;
 
@@ -140,14 +141,13 @@ public final class IntegrationView implements View {
             String head;
             String text;
             try {
-                String token = AiLink.sessionToken();
-                if (listener != null) listener.close();
-                listener = com.dsx.integration.ActionListener.start(edition, record == null ? null : record.toSend(),
-                        token, com.dsx.core.AppPaths.logs().resolve("integration-inbound.log"));
-                int listenPort = listener == null ? -1 : listener.port();
+                if (pairing != null) pairing.close();
+                pairing = new com.dsx.integration.PairingSession(edition, record == null ? null : record.toSend(),
+                        com.dsx.core.AppPaths.logs().resolve("integration-inbound.log"));
+                int listenPort = pairing.ensureListener();
                 AiLink.Answer a;
                 try (AiLink.Session s = AiLink.Session.open(AiLink.PORT, edition,
-                        record == null ? null : record.toSend(), token, listenPort)) {
+                        record == null ? null : record.toSend(), pairing.token(), listenPort)) {
                     a = s.answer;
                 }
                 head = "off".equals(a.state) ? T.t("Not connected")
@@ -224,7 +224,18 @@ public final class IntegrationView implements View {
         final java.nio.file.Path audit = com.dsx.core.AppPaths.logs().resolve("integration-actions.log");
         new Thread(() -> {
             String message;
-            try (AiLink.Session s = AiLink.Session.open(edition, record == null ? null : record.toSend(), nonce())) {
+            // N-2: this path used to pair with a fresh 12-hex nonce and no listen port, so the session the AI was given
+            // was not the one the inbound listener held and no action could ever arrive. It pairs with the session's own
+            // token now, and makes sure the port the AI is told about is the one that is actually open.
+            com.dsx.integration.PairingSession live = pairing;
+            if (live == null) {
+                live = new com.dsx.integration.PairingSession(edition, record == null ? null : record.toSend(),
+                        com.dsx.core.AppPaths.logs().resolve("integration-inbound.log"));
+                pairing = live;
+            }
+            int listenPort = live.ensureListener();
+            try (AiLink.Session s = AiLink.Session.open(AiLink.PORT, edition,
+                    record == null ? null : record.toSend(), live.token(), listenPort)) {
                 AiAction.Reason refusal = AiAction.validateReason(edition, com.dsx.ui.DsxApp.version(), record, id,
                         targetFor(id), s.usable());
                 if (!refusal.isEmpty()) {
@@ -276,9 +287,9 @@ public final class IntegrationView implements View {
 
     /** Closes the inbound port, so a refused or failed pairing leaves nothing listening on loopback. */
     private void closeListener() {
-        if (listener != null) {
-            listener.close();
-            listener = null;
+        if (pairing != null) {
+            pairing.close();
+            pairing = null;
         }
     }
 
@@ -364,7 +375,4 @@ public final class IntegrationView implements View {
                 : T.t("That folder is not a linked app") + (peer.problem.isEmpty() ? "" : ": " + peer.problem));
     }
 
-    private String nonce() {
-        return Long.toHexString(System.nanoTime() & 0xffffffffL);
-    }
 }
