@@ -57,6 +57,17 @@ public final class AiLinkFixesTest {
                     presented.equals(r.fingerprintSha256));
         }
 
+        // N-6: there is one fingerprint per record. The spki switch that presented a different value is gone, so asking
+        // for it changes nothing.
+        if (recordJson != null) {
+            String der = AiLink.fingerprintOf(recordJson);
+            System.setProperty("dsx.fingerprintForm", "spki");
+            String spki = AiLink.fingerprintOf(recordJson);
+            System.clearProperty("dsx.fingerprintForm");
+            check("N-6 no property makes this build present a fingerprint its record does not store: " + spki,
+                    der.equals(spki) && der.equals(BuildRecord.of(recordJson).fingerprintSha256));
+        }
+
         // R-05: the matrix withholds machine control when nothing is published.
         try {
             Class<?> matrix = Class.forName("com.dsx.integration.EditionMatrix");

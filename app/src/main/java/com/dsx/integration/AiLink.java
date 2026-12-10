@@ -207,7 +207,11 @@ public final class AiLink {
     /**
      * The fingerprint this desktop presents on every line: the SHA-256 of the certificate DER carried in its signed
      * record, which is exactly what {@link BuildRecord#of} stores in {@code fingerprintSha256}. One build therefore has
-     * one fingerprint on both sides. The key-bytes form is still available with {@code -Ddsx.fingerprintForm=spki}.
+     * one fingerprint on both sides.
+     *
+     * <p>N-6: the {@code -Ddsx.fingerprintForm=spki} switch that used to select the key-bytes form is gone. It presented
+     * a value the record does not store, which is exactly the mismatch R-09 removed, and a build that can present two
+     * different fingerprints for one record is a build whose fingerprint means nothing.
      */
     public static String fingerprintOf(String recordJson) {
         if (recordJson == null || recordJson.isBlank()) return "";
@@ -223,11 +227,9 @@ public final class AiLink {
             // The record is the stored contract, so the presented value is computed the way the record computes it:
             // the SHA-256 of the certificate DER. A record written before this change keeps verifying, because nothing
             // about the record moved; only the value presented alongside it did.
-            byte[] material = "spki".equalsIgnoreCase(System.getProperty("dsx.fingerprintForm", "der"))
-                    ? cert.getPublicKey().getEncoded() : certDer;
             java.security.MessageDigest md = java.security.MessageDigest.getInstance("SHA-256");
             StringBuilder b = new StringBuilder();
-            for (byte x : md.digest(material)) b.append(String.format("%02x", x));
+            for (byte x : md.digest(certDer)) b.append(String.format("%02x", x));
             return b.toString();
         } catch (Exception e) {
             return "";
