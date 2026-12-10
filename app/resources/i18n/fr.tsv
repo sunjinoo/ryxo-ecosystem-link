@@ -1,894 +1,1513 @@
+  -  add it by hand, this build will not guess a file	  -  ajoute-le à la main, cette compilation ne devine pas un fichier
   - active: 	- actif:
-A backup holds this app's own data: settings, profiles, theme choices and widget layouts. 	Une sauvegarde contient les propres données de cette application : paramètres, profils, choix de thèmes et dispositions des widgets.
-A copy of the previous state is in the backups folder.	Une copie de l'état précédent se trouve dans le dossier des sauvegardes.
-A panel shows live content as soon as a widget of that kind is bound to it on the Desktop page.	Un panneau affiche le contenu en direct dès qu'un widget de ce type y est lié sur la page Bureau.
-A persona needs a name.	Un personnage a besoin d'un nom.
- · commercial use permitted	· utilisation commerciale autorisée
+ - free placement	 - placement libre
+ - grid {0} px	 - grille de {0} px
+ - nothing selected	 - rien de sélectionné
+ - selected: {0}	 - sélectionné : {0}
  - the file is removed from disk. This does not change the desktop.	- le fichier est supprimé du disque. Cela ne change pas le bureau.
+ KB	 Ko
+ KB)	 Ko)
+ asks for:	demande :
+ loaded	chargé
+ ms	 ms
  · commercial use NOT permitted	· utilisation commerciale NON autorisée
-A profile remembers the whole desktop: the theme, the widgets and where they sit, 	Un profil mémorise l'ensemble du bureau : le thème, les widgets et leur emplacement,
-A profile sets the speaking rate and pitch handed to the system voice. 	Un profil définit le débit de parole et la hauteur transmise à la voix du système.
+ · commercial use permitted	· utilisation commerciale autorisée
+(this theme)	(ce thème)
+-	-
+--	--
+. Anything left unticked was not written.	. Ce qui n'était pas coché n'a pas été écrit.
+64-bit	64 bits
+; {0} refused: {1}	; {0} refusé : {1}
+A backup holds this app's own data: settings, profiles, theme choices and widget layouts. 	Une sauvegarde contient les propres données de cette application : paramètres, profils, choix de thèmes et dispositions des widgets.
+A backup holds this app's own data: settings, profiles, theme choices and widget layouts. Your model key is left out on purpose, so a backup can be moved or shared without handing over a credential. A restore copies the current state to a new backup first, so it can be undone.	Une sauvegarde contient les données propres à cette application : réglages, profils, choix de thème et dispositions de widgets. Ta clé de modèle en est volontairement exclue, pour qu'une sauvegarde puisse être déplacée ou partagée sans livrer un identifiant. Une restauration copie d'abord l'état actuel dans une nouvelle sauvegarde, pour pouvoir être annulée.
+A blank theme is open. Every field below starts at its default.	Un thème vide est ouvert. Chaque champ ci-dessous part de sa valeur par défaut.
+A calm, dimensional identity drawn from deep water. Dark navy ground, ocean blue and turquoise light, layered gradient panels and gentle highlights. Movement is slow and the contrast stays strong enough to read at a glance, so the calm never costs clarity.	Une identité calme et dimensionnelle tirée de l'eau profonde. Fond bleu marine sombre, lumière bleu océan et turquoise, panneaux en dégradé par couches et reflets doux. Le mouvement est lent et le contraste reste assez fort pour lire d'un coup d'œil, donc le calme ne coûte jamais la clarté.
+A copy of the previous state is in the backups folder.	Une copie de l'état précédent se trouve dans le dossier des sauvegardes.
+A digital operations center. Deep charcoal surfaces, magenta and cyan traces, technical separators, luminous active indicators and compact information panels. Corners are square, the selected navigation item is a gradient block, and glow is spent on the active element only so a long session stays readable.	Un centre d'opérations numérique. Surfaces charbon profondes, tracés magenta et cyan, séparateurs techniques, indicateurs actifs lumineux et panneaux d'information compacts. Les coins sont carrés, l'élément de navigation sélectionné est un bloc en dégradé, et le halo est dépensé sur le seul élément actif pour qu'une longue session reste lisible.
+A dramatic dark identity: deep crimson accents on charcoal, bold serif headings and strong geometric structure. Red is used for identity and emphasis, not as the universal warning colour, so an actual error still stands out from the furniture of the skin.	Une identité sombre et théâtrale : accents carmin profond sur charbon, titres à empattements gras et structure géométrique forte. Le rouge sert à l'identité et à l'emphase, pas de couleur d'alerte universelle, pour qu'une vraie erreur se détache encore du mobilier du skin.
+A futuristic identity for holographic information surfaces. Near-black foundation, controlled iridescent cyan and violet, spectral gradient accents and refined layered depth. Highlights appear on the selected element and the accent bar, never everywhere, so the interface stays readable while it still feels like light on glass.	Une identité futuriste pour les surfaces d'information holographiques. Base presque noire, cyan et violet irisés maîtrisés, accents en dégradé spectral et profondeur raffinée en couches. Les reflets apparaissent sur l'élément sélectionné et sur la barre d'accent, jamais partout, pour que l'interface reste lisible tout en gardant l'air de lumière sur du verre.
+A gaming and performance identity: black foundation, metallic grey structure, a single aggressive red accent and an orange second light. Corners are almost square, section headings are heavy, monitoring panels are compact and the active state is marked with a hard edge rather than a glow. An original RYXO interpretation of the performance aesthetic, with no vendor artwork or logos.	Une identité gaming et performance : base noire, structure gris métal, un seul accent rouge agressif et une seconde lumière orange. Les coins sont presque carrés, les titres de section sont lourds, les panneaux de surveillance sont compacts et l'état actif se marque par une arête dure plutôt qu'un halo. Une interprétation RYXO originale de l'esthétique performance, sans visuel ni logo de fabricant.
+A light identity that removes weight instead of adding it: white surfaces on a faint blue-grey ground, thin cool hairlines, small radii, tight type and fast, quiet motion.	Une identité claire qui retire du poids au lieu d'en ajouter : surfaces blanches sur un fond gris bleuté pâle, fines lignes froides, petits rayons, typographie serrée et mouvement rapide et discret.
+A light identity the colour of late afternoon: warm off-white ground, amber accent with a coral second light, rounded panels, comfortable type and unhurried motion.	Une identité claire de la couleur de la fin d'après-midi : fond blanc cassé chaud, accent ambre avec une seconde lumière corail, panneaux arrondis, typographie confortable et mouvement sans hâte.
+A light identity with a cool sky ground, a teal accent and a violet second light, translucent panels, medium-large radii and soft glow. The one that feels like morning.	Une identité claire avec un fond de ciel froid, un accent bleu canard et une seconde lumière violette, des panneaux translucides, des rayons moyens et un halo doux. Celle qui a le goût du matin.
+A light working identity in mint and deep green: white surfaces on a pale green ground, a leaf-green accent with a teal second light, medium radii and steady motion.	Une identité claire de travail en menthe et vert profond : surfaces blanches sur un fond vert pâle, un accent vert feuille avec une seconde lumière bleu canard, des rayons moyens et un mouvement régulier.
+A monochromatic workspace where type, spacing, contrast and layout do the work. Black, white and a small ladder of greys, serif headings against a sans body, and cards that differ by structure and weight rather than by a bright accent. It ships with a dark variant, and it is the identity that depends most on alignment, so it is the strictest test of the layout grid.	Un espace de travail monochrome où la typographie, l'espacement, le contraste et la mise en page font le travail. Noir, blanc et une petite échelle de gris, titres à empattements sur un corps sans, et des cartes qui se distinguent par la structure et le poids plutôt que par un accent vif. Elle est livrée avec une variante sombre, et c'est l'identité qui dépend le plus de l'alignement : c'est donc le test le plus strict de la grille de mise en page.
+A panel shows live content as soon as a widget of that kind is bound to it on the Desktop page.	Un panneau affiche le contenu en direct dès qu'un widget de ce type y est lié sur la page Bureau.
 A persona is the name it answers to, the voice it uses and the language it speaks. They live in personas.json in the app's folder: add as many as you like, and add a language, without rebuilding anything.	Un personnage est le nom auquel il répond, la voix qu’il utilise et la langue qu’il parle. Ils vivent dans personas.json dans le dossier de l'application : ajoutez-en autant que vous le souhaitez, et ajoutez une langue, sans rien reconstruire.
+A persona needs a name.	Un personnage a besoin d'un nom.
+A playful light identity: lilac ground, white cards with fat corners and a violet drop edge, a pink second accent, heavy friendly headings and springy motion.	Une identité claire et joueuse : fond lilas, cartes blanches à gros coins avec une arête d'ombre violette, un second accent rose, des titres lourds et sympathiques et un mouvement élastique.
 A plugin is a folder with plugin.json and its jars. Nothing executes until you have seen what it asks for and approved it.	Un plugin est un dossier avec plugin.json et ses jars. Rien ne s'exécute tant que vous n'avez pas vu ce qu'il demande et que vous ne l'avez pas approuvé.
-A restore point copies your settings and user themes so a bad change can be undone.	Un point de restauration copie vos paramètres et thèmes utilisateur afin qu'une mauvaise modification puisse être annulée.
-ACCENT	ACCENT
-ACTIVE	ACTIF
+A professional technical identity for people who live in settings, diagnostics and system tools. Graphite grey surfaces, restrained amber and blue highlights, compact spacing, smaller type and precise rules. Tables, configuration panels and monitoring readouts are the surfaces it treats best: density without crowding.	Une identité technique professionnelle pour ceux qui vivent dans les réglages, les diagnostics et les outils système. Surfaces gris graphite, accents ambre et bleu contenus, espacement compact, typographie plus petite et filets précis. Les tableaux, les panneaux de configuration et les relevés de surveillance sont les surfaces qu'elle traite le mieux : de la densité sans entassement.
 A profile is a JSON file in the application's data folder. Export copies it somewhere else; import adds a copy under a new id so it cannot overwrite an existing profile.	Un profil est un fichier JSON dans le dossier de données de l'application. Exporter le copie ailleurs ; import ajoute une copie sous un nouvel identifiant afin qu'il ne puisse pas écraser un profil existant.
-APPLICATIONS	DEMANDES
-AI assistant	Assistant IA
-ACTIVE THEME	THÈME ACTIF
-ACTIONS LISA CAN TAKE	MESURES QUE LISA PEUT PRENDRE
-ADD PANEL	AJOUTER UN PANNEAU
-AUTHOR	AUTEUR
-APPLICATIONS TO CLOSE WHEN A GAME STARTS	DEMANDES À FERMER QUAND UN JEU COMMENCE
-ASSISTANT PERSONAS AND LANGUAGES	PERSONNES ASSISTANTES ET LANGUES
+A profile remembers the whole desktop: the theme, the widgets and where they sit, 	Un profil mémorise l'ensemble du bureau : le thème, les widgets et leur emplacement,
+A profile remembers the whole desktop: the theme, the widgets and where they sit, the wallpaper, the language, the effects setting and which rules are on. Applying one puts all of it back.	Un profil retient tout le bureau : le thème, les widgets et leur position, le fond d'écran, la langue, le réglage des effets et les règles actives. En appliquer un remet tout cela en place.
+A profile sets the speaking rate and pitch handed to the system voice. 	Un profil définit le débit de parole et la hauteur transmise à la voix du système.
+A quiet, premium glass identity. Near-black ground, translucent panels that sit in layers above it, wide corners and a single cool violet light with a cyan second. The navigation reads as a separate sheet from the workspace, dialogs feel like refined glass, and nothing glows more than it needs to. Where transparency is unavailable the surfaces stay opaque and readable.	Une identité de verre calme et haut de gamme. Fond presque noir, panneaux translucides posés en couches par-dessus, coins larges et une seule lumière violette froide avec une seconde cyan. La navigation se lit comme une feuille distincte de l'espace de travail, les boîtes de dialogue ont l'air de verre poli, et rien ne brille plus que nécessaire. Là où la transparence n'est pas disponible, les surfaces restent opaques et lisibles.
+A restore point copies your settings and user themes so a bad change can be undone.	Un point de restauration copie vos paramètres et thèmes utilisateur afin qu'une mauvaise modification puisse être annulée.
 A saved layout needs a name.	Une mise en page enregistrée a besoin d'un nom.
-Adapter	Adaptateur
-Add a language as id|name|native name, for example fr|French|Francais	Ajoutez une langue comme id|name|nom natif, par exemple fr|French|Francais
-Activate gaming mode	Activer le mode jeu
+A scientific identity: deep indigo and cool cyan, layered data surfaces, monospaced figures and instrument-like monitoring panels. It borrows the language of research equipment without inventing measurements: every figure it shows is a real value the application already has, and missing values still say they are missing.	Une identité scientifique : indigo profond et cyan froid, surfaces de données en couches, chiffres à chasse fixe et panneaux de surveillance façon instrument. Elle emprunte le langage de l'appareil de recherche sans inventer de mesures : chaque chiffre affiché est une valeur réelle que l'application possède déjà, et les valeurs manquantes disent toujours qu'elles manquent.
+A scratch pad saved to your settings folder	Un bloc-notes enregistré dans ton dossier de réglages
+A theme to take a part from	Un thème d'où prendre une partie
+A value this build cannot measure says so instead of showing a number from somewhere else.	Une valeur que cette compilation ne peut pas mesurer le dit, au lieu d'afficher un chiffre venu d'ailleurs.
+A warm, friendly identity built for comfort rather than density. Cream paper ground, apricot and butter accents, panels with large soft corners and no hard lines, roomy padding and slow motion. Nothing on this screen looks like a terminal.	Une identité chaleureuse et sympathique, faite pour le confort plutôt que pour la densité. Fond de papier crème, accents abricot et beurre, panneaux à grands coins doux et sans lignes dures, marges larges et mouvement lent. Rien sur cet écran ne ressemble à un terminal.
+A widget window opened. Drag it where you want it.	Une fenêtre de widget s'est ouverte. Fais-la glisser où tu veux.
+ACCENT	ACCENT
+ACTIONS LISA CAN TAKE	MESURES QUE LISA PEUT PRENDRE
+ACTIVE	ACTIF
+ACTIVE THEME	THÈME ACTIF
+ADD A WIDGET	AJOUTER UN WIDGET
+ADD PANEL	AJOUTER UN PANNEAU
+AI assistant	Assistant IA
+AI edition	Édition IA
+ANSWERS	RÉPONSES
+APPLICATIONS	DEMANDES
+APPLICATIONS TO CLOSE WHEN A GAME STARTS	DEMANDES À FERMER QUAND UN JEU COMMENCE
 APPLY TO AN APPLICATION	POSTULER À UNE DEMANDE
-Active persona	Personnage actif
+APPLY: THE WHOLE THEME, OR ONLY SOME PARTS	APPLIQUER : LE THÈME ENTIER OU SEULEMENT CERTAINES PARTIES
+APPROVED	APPROUVÉ
 ARGUMENTS	ARGUMENTS
+ASSISTANT PERSONAS AND LANGUAGES	PERSONNES ASSISTANTES ET LANGUES
+AUTHOR	AUTEUR
 AUTOMATIC ROTATION	ROTATION AUTOMATIQUE
-Add language	Ajouter une langue
-Added	Ajouté
+AWT SystemTray; closing the window keeps system changes, quitting restores them	AWT SystemTray ; fermer la fenêtre conserve les changements système, quitter les annule
+About	À propos
+Accent	Accent
+Accent bar height	Hauteur de la barre d'accent
+Accent, second	Accent secondaire
+Activate gaming mode	Activer le mode jeu
+Active persona	Personnage actif
+Adapter	Adaptateur
+Add	Ajouter
+Add a language as id|name|native name, for example fr|French|Francais	Ajoutez une langue comme id|name|nom natif, par exemple fr|French|Francais
+Add a task	Ajouter une tâche
 Add a wake phrase, for example: hey lisa	Ajoutez une phrase de réveil, par exemple : hé Lisa
+Add chosen	Ajouter la sélection
+Add language	Ajouter une langue
 Add persona	Ajouter un personnage
 Add phrase	Ajouter une phrase
 Add to library	Ajouter à la bibliothèque
-Application Skin Library	Bibliothèque d'apparences d'applications
-Add a task	Ajouter une tâche
+Added	Ajouté
+Added {0} to the desktop.	{0} a été ajouté au bureau.
+Adding a panel puts that widget on the desktop, not on a drawing of one.	Ajouter un panneau place ce widget sur le bureau, pas sur un dessin de celui-ci.
+All applications	Toutes les applications
+An advanced technical identity for people who read logs. Near-black surfaces, monospaced type throughout, green and cyan indicators, hairline rules and square corners. Diagnostic output, code and system information get the best treatment here. It stays a normal graphical application: navigation, buttons and dialogs keep their usual shapes.	Une identité technique avancée pour ceux qui lisent des journaux. Surfaces presque noires, chasse fixe partout, indicateurs verts et cyan, filets fins et coins carrés. Les sorties de diagnostic, le code et les informations système y sont le mieux traités. Elle reste une application graphique normale : la navigation, les boutons et les boîtes de dialogue gardent leurs formes habituelles.
+An industrial identity built on brushed titanium and precision hardware. Metallic grey surfaces, dark graphite structure, restrained silver highlights and firm dividers. Panels carry precise borders and a controlled top highlight instead of texture noise, so the interface reads as machined rather than busy.	Une identité industrielle bâtie sur le titane brossé et le matériel de précision. Surfaces gris métal, structure graphite sombre, reflets d'argent contenus et séparateurs fermes. Les panneaux portent des bordures précises et une lumière contrôlée en haut plutôt qu'un bruit de texture, pour que l'interface se lise comme usinée et non comme agitée.
+An interface drawn like an engineering drawing. Deep blueprint blue, a fine grid across the workspace, precise thin rules, rectangular structure and monospaced labels for technical values. Navigation and cards read as blocks on a drawing sheet, and the grid is kept faint so it never competes with the content.	Une interface dessinée comme un plan d'ingénieur. Bleu de plan profond, une grille fine sur l'espace de travail, des filets fins et précis, une structure rectangulaire et des libellés à chasse fixe pour les valeurs techniques. La navigation et les cartes se lisent comme des blocs sur une feuille à dessin, et la grille reste pâle pour ne jamais concurrencer le contenu.
+An original retro-computing identity. Amber display text on near-black, thick square rules, monospaced type and blocky panels with the feel of a classic information system. Retro elements are used where they do not cost usability: type stays readable, controls stay full size, and there is no fake scanline or pixel noise over content.	Une identité rétro-informatique originale. Texte ambre sur presque noir, filets épais et carrés, chasse fixe et panneaux en blocs avec le parfum d'un système d'information classique. Les éléments rétro servent là où ils ne coûtent pas d'ergonomie : la typographie reste lisible, les contrôles gardent leur taille, et il n'y a ni fausse ligne de balayage ni bruit de pixels sur le contenu.
+An upgrade keeps	Une mise à jour conserve
+Animated wallpapers: 4K clips that play on the desktop	Fonds animés : des clips 4K qui jouent sur le bureau
+Answered by	Répondu par
 Appearance modes	Modes d'apparence
-Apply	Appliquer
-Application type	Type de demande
-Apply this icon	Appliquer cette icône
-Application skin changed	L'habillage de l'application a été modifié
+Application Skin Library	Bibliothèque d'apparences d'applications
+Application launched	Application lancée
 Application skin	Peau d'application
-Apply wallpaper	Appliquer du papier peint
+Application skin changed	L'habillage de l'application a été modifié
+Application type	Type de demande
+Applied	Appliqué
+Applied the {0} theme.	J'ai appliqué le thème {0}.
+Applied to 	Appliqué à 
+Apply	Appliquer
+Apply only the ticked parts	Appliquer seulement les parties cochées
+Apply the first screen's setup to all	Appliquer la configuration du premier écran à tous
+Apply the whole theme	Appliquer le thème entier
+Apply this icon	Appliquer cette icône
+Apply this theme	Appliquer ce thème
 Apply to application	Postuler à la candidature
+Apply to the desktop	Appliquer au bureau
+Apply to the whole app	Appliquer à toute l'application
+Apply wallpaper	Appliquer du papier peint
+Apply {0}	Postuler {0}
+Applying goes through the operating system's own wallpaper mechanism.	L'application passe par le mécanisme de fond d'écran du système lui-même.
+Applying parts is not saved as a theme on its own. Save the theme to keep the combination; the record then names the base it stands on and which theme gave each part.	Appliquer des parties n'est pas enregistré comme un thème à part. Enregistre le thème pour garder la combinaison ; la fiche nomme alors la base sur laquelle elle repose et quel thème a fourni chaque partie.
+Approve plugin	Approuver l'extension
+Approving allows this code to run inside Ryxo. Only approve plugins you trust.	Approuver permet à ce code de s'exécuter dans Ryxo. N'approuve que les extensions auxquelles tu fais confiance.
 Architecture	Architecture
 Arguments	Arguments
-Ask something first.	Demandez quelque chose d’abord.
-Apply {0}	Postuler {0}
-Ask {0} to close? Unsaved work in it may be lost.	Demander {0} pour fermer ? Le travail non enregistré peut être perdu.
 Arguments (optional)	Arguments (facultatif)
-Attribution	Attribution
-Available	Disponible
-BACKUP	SAUVEGARDE
 Arrange overlay panels on a canvas, snap them to a grid, reorder layers, undo, and export the layout as JSON. 	Disposez les panneaux de superposition sur un canevas, alignez-les sur une grille, réorganisez les calques, annulez et exportez la mise en page au format JSON.
+Arrange the widgets that sit on the desktop, snap them to a grid, reorder layers, undo, and save the layout as JSON. Every panel on this canvas is a widget that is really on the desktop: moving it here moves it there, and it stays there after a restart. This does not rearrange the application's own pages.	Organise les widgets posés sur le bureau, aligne-les sur une grille, change l'ordre des calques, annule et enregistre la disposition en JSON. Chaque panneau de ce plan de travail est un widget réellement présent sur le bureau : le déplacer ici le déplace là-bas, et il y reste après un redémarrage. Cela ne réorganise pas les pages de l'application elle-même.
+Ask	Demander
+Ask RYXO AI	Demander à RYXO AI
 Ask about themes, the current counters, plugins, rules or widgets, or tell her what to do in RYXO...	Renseignez-vous sur les thèmes, les compteurs actuels, les plugins, les règles ou les widgets, ou dites-lui quoi faire en RYXO...
-BUILD INFORMATION	INFORMATIONS SUR LA CONSTRUCTION
+Ask me in Arabic or English. For free-form answers, connect RYXO AI from the Integration Manager.	Posez votre question en arabe ou en anglais. Pour des réponses libres, connectez RYXO AI depuis le gestionnaire d'intégration.
+Ask something first.	Demandez quelque chose d’abord.
+Ask {0} to close? Unsaved work in it may be lost.	Demander {0} pour fermer ? Le travail non enregistré peut être perdu.
+Asking RYXO AI...	Interrogation de RYXO AI...
+Assistant	Assistant
+At desktop level they stay behind ordinary windows and in front of the wallpaper, which is what a desktop part should do. Turn one on to keep it above your other windows instead.	Au niveau du bureau, ils restent derrière les fenêtres ordinaires et devant le fond d'écran, ce qui est le rôle d'une partie du bureau. Active-en un pour le garder au-dessus de tes autres fenêtres.
+Attribution	Attribution
+Audio visualiser	Visualiseur audio
+Automation	Automatisation
+Automation and profiles	Automatisation et profils
+Available	Disponible
+BACKGROUND	FOND
+BACKUP	SAUVEGARDE
 BACKUPS	SAUVEGARDES
+BASE THEME	THÈME DE BASE
+BORDER	BORDURE
+BUILD INFORMATION	INFORMATIONS SUR LA CONSTRUCTION
 BUILT MODS	MODS CONSTRUITS
 BUILT-IN PROFILES	PROFILS INTÉGRÉS
-Automation and profiles	Automatisation et profils
-BASE THEME	THÈME DE BASE
+BUNDLED WALLPAPERS	FONDS D'ÉCRAN FOURNIS
 Back	Dos
-Bad answer	Mauvaise réponse
-Bottom colour	Couleur du bas
-Base frequency	Fréquence de base
-Bring back everything it closed when the game ends or the machine wakes	Ramenez tout ce qu'il a fermé lorsque le jeu se termine ou que la machine se réveille
+Back to this theme's own frame	Revenir au cadre du thème
+Background	Fond
 Background listening is optional and off by default. With the switch on, 	L'écoute en arrière-plan est facultative et désactivée par défaut. Avec l'interrupteur allumé,
+Background reset	Fond réinitialisé
+Background set	Fond défini
+Background treatment	Traitement du fond
+Background, second	Fond secondaire
+Backup	Sauvegarde
 Backups are written to the backups folder inside this app's data folder. 	Les sauvegardes sont écrites dans le dossier de sauvegarde à l'intérieur du dossier de données de cette application.
+Backups are written to the backups folder inside this app's data folder. Logs and the model key are never included.	Les sauvegardes sont écrites dans le dossier des sauvegardes, à l'intérieur du dossier de données de cette application. Les journaux et la clé du modèle n'y sont jamais inclus.
+Bad answer	Mauvaise réponse
+Balanced	Équilibré
+Base frequency	Fréquence de base
+Black glass: translucent layered panels, wide corners, one cool violet light.	Verre noir : panneaux translucides en couches, coins larges, une lumière violette froide.
+Black, white and grey: structure and type instead of colour.	Noir, blanc et gris : structure et typographie au lieu de couleur.
+Blueprint blue, fine grid, precise lines, geometric structure.	Bleu de plan, grille fine, lignes précises, structure géométrique.
+Body font	Police du texte
+Body size	Taille du texte
+Border	Bordure
+Border width	Épaisseur de la bordure
+Bottom colour	Couleur du bas
+Bring back everything it closed when the game ends or the machine wakes	Ramenez tout ce qu'il a fermé lorsque le jeu se termine ou que la machine se réveille
+Bring them back now	Ramenez-les maintenant
+Brings back the applications it closed when the game ends or the machine wakes: the same executable with the same arguments.	Ramène les applications qu'il a fermées quand le jeu se termine ou que la machine se réveille : le même exécutable avec les mêmes arguments.
 Browse	Parcourir
+Brushed titanium: metallic greys, silver highlights, strong structure.	Titane brossé : gris métalliques, reflets d'argent, structure solide.
 Build	Construire
+Build a modification from components this copy really has: a desktop theme, a skin, an accent and a set of widgets. 	Construisez une modification à partir des composants que cette copie possède réellement : un thème de bureau, un skin, un accent et un ensemble de widgets.
+Build a modification from components this copy really has: a desktop theme, a skin, an accent and a set of widgets. A built mod is a .ryxomod package holding a description, not a program - it changes nothing on your system by itself.	Compose une modification avec des éléments que cette copie possède vraiment : un thème de bureau, un habillage, un accent et un jeu de widgets. Une mod construite est un paquet .ryxomod contenant une description, pas un programme : elle ne change rien à ton système par elle-même.
+Build record not sent	Fiche de compilation non envoyée
+Build the package	Construire le package
+Build verified	Construction vérifiée
 Built	Construit
+Built-in (this machine)	Intégré (cette machine)
+Built-in command engine	Moteur de commandes intégré
+Built-in model	Modèle intégré
+Busy	Occupé
 CALENDAR	CALENDRIER
 CANVAS	TOILE
-Build verified	Construction vérifiée
 CHECK AND BUILD	VÉRIFIER ET CONSTRUIRE
-Bring them back now	Ramenez-les maintenant
-Build the package	Construire le package
 CLOCK	HORLOGE
-Busy	Occupé
-CONVERSATION	CONVERSATION
-Build a modification from components this copy really has: a desktop theme, a skin, an accent and a set of widgets. 	Construisez une modification à partir des composants que cette copie possède réellement : un thème de bureau, un skin, un accent et un ensemble de widgets.
-CPU	Processeur
+CLOSED AND WAITING TO COME BACK	FERMÉ ET EN ATTENTE DE REVENIR
+COLOURS	COULEURS
+COMPONENTS FROM THIS BUILD	COMPOSANTS DE CETTE CONSTRUCTION
 COMPOSE FROM PARTS	COMPOSER À PARTIR DE PIÈCES
 COMPOSED	COMPOSÉ
+CONVERSATION	CONVERSATION
+CORE APPLICATION	APPLICATION PRINCIPALE
+CORNER RADIUS	RAYON DES COINS
+CPU	Processeur
 CPU USAGE	UTILISATION DU CPU
-CPU temperature	Température du processeur
+CPU monitor	Moniteur CPU
 CPU package temperature from the system sensor	Température du boîtier CPU provenant du capteur système
-CLOSED AND WAITING TO COME BACK	FERMÉ ET EN ATTENTE DE REVENIR
-COMPONENTS FROM THIS BUILD	COMPOSANTS DE CETTE CONSTRUCTION
-Cancel	Annuler
-CPU voltage	Tension du processeur
-Cannot read that file	Impossible de lire ce fichier
-CPU, memory and storage all have headroom.	Le processeur, la mémoire et le stockage disposent tous d’une marge.
+CPU temperature	Température du processeur
 CPU temperature: not exposed by this platform	Température du CPU : non exposée par cette plateforme
 CPU temperature: {0} C	Température du processeur : {0} C
+CPU voltage	Tension du processeur
+CPU, memory and storage all have headroom.	Le processeur, la mémoire et le stockage disposent tous d’une marge.
+CPU: not available - {0}	CPU : indisponible - {0}
+CPU: {0}	CPU : {0}
+CPU: {0} of {1} logical processors	CPU : {0} sur {1} processeurs logiques
 CPU: {0}% of {1} logical processors	CPU : {0} % des {1} processeurs logiques
-Catalogue	Catalogue
-Check	Vérifier
-Choose a folder	Choisissez un dossier
-Captured views	Vues capturées
-Choose a profile file	Choisissez un fichier de profil
-Choose a wallpaper	Choisissez un fond d'écran
-Check now	Vérifiez maintenant
+CUSTOM	PERSONNALISÉ
+Calendar	Calendrier
+Calm	Calme
+Cancel	Annuler
+Cannot read that file	Impossible de lire ce fichier
 Cannot speak	Je ne peux pas parler
-Choose an application first.	Choisissez d'abord une application.
+Captured views	Vues capturées
+Card padding	Marge intérieure de la carte
+Card treatment	Traitement de la carte
+Catalogue	Catalogue
+Change desktop wallpaper	Changer le fond d'écran du bureau
+Check	Vérifier
+Check now	Vérifiez maintenant
 Check the selected package	Vérifiez le forfait sélectionné
-Chosen:	Choisi:
-Clear	Clair
+Chip radius	Rayon des puces
+Choose a PNG, JPG or WEBP picture, or an MP4, WEBM or MOV video.	Choisis une image PNG, JPG ou WEBP, ou une vidéo MP4, WEBM ou MOV.
+Choose a combination first.	Choisis d'abord une combinaison.
+Choose a folder	Choisissez un dossier
+Choose a picture	Choisir une image
+Choose a profile file	Choisissez un fichier de profil
+Choose a theme to see its render.	Choisis un thème pour voir son rendu.
+Choose a video	Choisir une vidéo
+Choose a wallpaper	Choisissez un fond d'écran
+Choose a wallpaper for this screen	Choisir un fond pour cet écran
+Choose a wallpaper to see it.	Choisis un fond pour le voir.
+Choose an action	Choisissez une action
+Choose an application first.	Choisissez d'abord une application.
+Choose an image first.	Choisissez d'abord une image.
 Choose folder...	Choisissez le dossier...
 Choose image...	Choisissez une image...
-Clear unpinned	Effacer le désépinglage
-Choose an image first.	Choisissez d'abord une image.
-Choose an action	Choisissez une action
-Close	Fermer
-Clipboard	Presse-papiers
+Choose the other app's folder	Choisir le dossier de l'autre application
+Choose the theme the part comes from, then take the part.	Choisis le thème d'où vient la partie, puis prends la partie.
+Choose wallpaper	Choisir un fond
 Choose which cards appear on the dashboard.	Choisissez les cartes qui apparaissent sur le tableau de bord.
+Chosen:	Choisi:
+Circuit neon: charcoal ground, magenta and cyan traces, square edges, deliberate glow.	Néon de circuit : fond charbon, tracés magenta et cyan, arêtes carrées, halo volontaire.
+Clear	Clair
+Clear the log	Vider le journal
+Clear unpinned	Effacer le désépinglage
+Clipboard	Presse-papiers
+Clipboard history	Historique du presse-papiers
+Clock and status bar	Horloge et barre d'état
+Close	Fermer
+Close now (asks first)	Fermez maintenant (demande d'abord)
+Close window	Fermer la fenêtre
+Close-to-tray takes effect from the next window close.	L'option Close-to-tray prend effet à la prochaine fermeture de la fenêtre.
+Closing the window ends Ryxo: this desktop has no notification area	Fermer la fenêtre quitte Ryxo : ce bureau n'a pas de zone de notification
+Closing the window keeps Ryxo running in the notification area	La fermeture de la fenêtre permet à Ryxo de fonctionner dans la zone de notification
+Coal and hot iron, warm metal highlights. Lightly rounded corners at 8 px, a hairline border and a deep 12 px shadow, system sans type and square chips at 6 px, over a diagonal gradient.	Charbon et fer brûlant, reflets métalliques chauds. Coins légèrement arrondis à 8 px, une bordure filaire et une ombre profonde de 12 px, police sans système et puces carrées à 6 px, sur un dégradé diagonal.
+Coal and hot iron, warm metal highlights. Rounded corners at 20 px, no border and a deep 30 px shadow, plain sans type and pill chips, over a diagonal gradient.	Charbon et fer brûlant, reflets métalliques chauds. Coins arrondis à 20 px, aucune bordure et une ombre profonde de 30 px, police sans simple et puces en pastille, sur un dégradé diagonal.
+Cold blue console look with soft glow.	Allure de console bleu froid avec un halo doux.
+Cold blue steel with icy edge light. Lightly rounded corners at 8 px, a hairline border and a deep 12 px shadow, system sans type and square chips at 6 px, over a diagonal gradient.	Acier bleu froid avec une lumière glacée sur les arêtes. Coins légèrement arrondis à 8 px, une bordure filaire et une ombre profonde de 12 px, police sans système et puces carrées à 6 px, sur un dégradé diagonal.
+Cold blue steel with icy edge light. Rounded corners at 20 px, no border and a deep 30 px shadow, plain sans type and pill chips, over a diagonal gradient.	Acier bleu froid avec une lumière glacée sur les arêtes. Coins arrondis à 20 px, aucune bordure et une ombre profonde de 30 px, police sans simple et puces en pastille, sur un dégradé diagonal.
+Colours	Couleurs
 Compatibility	Compatibilité
 Components	Composants
+Compose what sits on the desktop: which widgets are there, how big they are and where they sit. Every change here is a change to the widget itself, not to a copy.	Compose ce qui est posé sur le bureau : quels widgets sont là, leur taille et leur position. Chaque changement ici est un changement du widget lui-même, pas d'une copie.
+Composition recorded on this theme: 	Composition enregistrée sur ce thème : 
 Confirm action	Confirmer l'action
+Confirm the action	Confirmer l'action
+Connect first: these stay disabled until RYXO AI grants a session, because an action with no session has nothing to allow it.	Connecte d'abord : ceci reste désactivé tant que RYXO AI n'accorde pas une session, car une action sans session n'a rien pour l'autoriser.
+Connect this desktop to RYXO AI on the same machine. The desktop asks; the AI app answers with what it will allow, and nothing is sent until you press the button.	Connecte ce bureau à RYXO AI sur la même machine. Le bureau demande ; l'application d'IA répond avec ce qu'elle autorisera, et rien n'est envoyé avant que tu appuies sur le bouton.
+Connect to RYXO AI	Se connecter à RYXO AI
+Connected for this session	Connecté pour cette session
+Console identity: monospaced everywhere, green on black, square corners.	Identité console : chasse fixe partout, vert sur noir, coins carrés.
+Cool	Froid
+Cool light interface for daylight work.	Interface claire et froide pour travailler à la lumière du jour.
 Copied	Copié
 Copy	Copie
-Closing the window keeps Ryxo running in the notification area	La fermeture de la fenêtre permet à Ryxo de fonctionner dans la zone de notification
-Close-to-tray takes effect from the next window close.	L'option Close-to-tray prend effet à la prochaine fermeture de la fenêtre.
+Copy last answer	Copier la dernière réponse
 Copyright	Droit d'auteur
 Corner	Coin
-Clipboard history	Historique du presse-papiers
-Close now (asks first)	Fermez maintenant (demande d'abord)
+Corner radius	Rayon des coins
 Could not apply	Impossible de postuler
 Could not apply the icon	Impossible d'appliquer l'icône
-Copy last answer	Copier la dernière réponse
-Close window	Fermer la fenêtre
 Could not delete	Impossible de supprimer
 Could not duplicate	Impossible de dupliquer
-Could not load	Impossible de charger
 Could not export	Impossible d'exporter
+Could not load	Impossible de charger
+Could not open the folder	Impossible d'ouvrir le dossier
 Could not remove	Impossible de supprimer
 Could not remove the model	Impossible de supprimer le modèle
-Could not open the folder	Impossible d'ouvrir le dossier
-Create group	Créer un groupe
-Create backup now	Créer une sauvegarde maintenant
-Could not save	Impossible d'enregistrer
 Could not restore	Impossible de restaurer
+Could not save	Impossible d'enregistrer
+Create backup now	Créer une sauvegarde maintenant
+Create group	Créer un groupe
 Create restore point	Créer un point de restauration
 Current wallpaper	Fond d'écran actuel
-DESCRIPTION	DESCRIPTION
-DATE	DATE
-DESIGN	CONCEPTION
-DESKTOP SURFACE	SURFACE DE BUREAU
+Cursors	Curseurs
 Customise cards	Personnaliser les cartes
 DATA AND LOGS	DONNÉES ET JOURNAUX
-DESKTOP WIDGETS	WIDGETS DE BUREAU
+DATE	DATE
+DESCRIPTION	DESCRIPTION
+DESIGN	CONCEPTION
 DESKTOP EXPERIENCE	EXPÉRIENCE DE BUREAU
+DESKTOP SURFACE	SURFACE DE BUREAU
 DESKTOP THEME	THÈME DE BUREAU
-Dashboard	Tableau de bord
-Dark	Sombre
-Delete	Supprimer
-Defaults written to the definition file	Valeurs par défaut écrites dans le fichier de définition
-Delete this profile?	Supprimer ce profil ?
-Definition file	Fichier de définition
+DESKTOP THEME GALLERY	GALERIE DE THÈMES DE BUREAU
+DESKTOP WIDGETS	WIDGETS DE BUREAU
 DEVELOPER NOTES	NOTES DU DÉVELOPPEUR
-Delete saved layout	Supprimer la mise en page enregistrée
+Danger	Danger
+Dark	Sombre
+Dark (default identity)	Sombre (identité par défaut)
+Dashboard	Tableau de bord
 Dashboard cards	Cartes de tableau de bord
 Data folder	Dossier de données
-Dependencies	Dépendances
-Deleted	Supprimé
+Deep black with a hot red edge. Built for the gaming dashboard.	Noir profond avec une arête rouge vif. Conçu pour le tableau de bord gaming.
+Deep crimson on charcoal, bold headers, confident geometry.	Carmin profond sur charbon, en-têtes gras, géométrie assurée.
+Deep indigo instrument panels, cool cyan, layered data surfaces.	Panneaux d'instruments indigo profond, cyan froid, surfaces de données en couches.
+Deep ocean navy with turquoise light, layered dimensional panels.	Bleu marine océanique profond avec une lumière turquoise, panneaux dimensionnels en couches.
+Defaults written to the definition file	Valeurs par défaut écrites dans le fichier de définition
+Definition file	Fichier de définition
+Delete	Supprimer
+Delete saved layout	Supprimer la mise en page enregistrée
+Delete the saved copy	Supprimer la copie enregistrée
+Delete this profile?	Supprimer ce profil ?
 Delete {0}? The file is removed from the layouts folder.	Supprimer {0} ? Le fichier est supprimé du dossier des mises en page.
+Deleted	Supprimé
+Dependencies	Dépendances
 Design an icon, export it as a multi-size .ico, or put it straight onto an application's shortcut.	Concevez une icône, exportez-la au format .ico multi-tailles ou placez-la directement sur le raccourci d'une application.
-Detect automatically (checks every 4 seconds while this page is open)	Détecter automatiquement (vérifie toutes les 4 secondes lorsque cette page est ouverte)
+Design my desktop	Concevoir mon bureau
+Design the desktop first, so you can see what would be applied.	Conçois d'abord le bureau, pour voir ce qui serait appliqué.
+Desktop	Bureau
+Desktop Architect	Architecte du bureau
 Desktop application that carries its own runtime; not a native system binary.	Application de bureau dotée de son propre environnement d'exécution ; pas un binaire système natif.
-Dismiss	Rejeter
-Disk	Disque
+Desktop area	Zone du bureau
 Desktop customisation	Personnalisation du bureau
+Desktop theme set	Jeu de thèmes de bureau
+Desktop updated	Bureau mis à jour
+Detect automatically (checks every 4 seconds while this page is open)	Détecter automatiquement (vérifie toutes les 4 secondes lorsque cette page est ouverte)
 Detection failed: 	Échec de la détection :
+Detection support: {0} - {1}	Prise en charge de la détection : {0} - {1}
+Detects a fullscreen game where the operating system allows it, applies your profile, and restores everything when it ends.	Détecte un jeu en plein écran lorsque le système d'exploitation le permet, applique votre profil et restaure tout à la fin.
+Digital clock	Horloge numérique
+Disabled	Désactivé
+Disconnect	Déconnecter
+Disk	Disque
+Dismiss	Rejeter
 Display	Afficher
+Displays	Affichages
+Does not claim frame-rate improvements: it cannot measure FPS without hooking the game.	Ne promet pas d'images par seconde en plus : il ne peut pas mesurer les FPS sans s'accrocher au jeu.
 Done	Fait
+Done.	Fait.
 Download	Télécharger
 Download 	Télécharger
+Download a component	Télécharger un composant
 Download and install	Téléchargez et installez
-Detection support: {0} - {1}	Prise en charge de la détection : {0} - {1}
-Downloading	Téléchargement
-Duplicate	Double
-Detects a fullscreen game where the operating system allows it, applies your profile, and restores everything when it ends.	Détecte un jeu en plein écran lorsque le système d'exploitation le permet, applique votre profil et restaure tout à la fin.
-Displays	Affichages
-Duplicate selected panel	Dupliquer le panneau sélectionné
-Download the voice model	Téléchargez le modèle vocal
 Download cancelled; nothing was fetched.	Téléchargement annulé ; rien n'a été récupéré.
+Download the voice model	Téléchargez le modèle vocal
+Downloading	Téléchargement
+Downloading the engine. This is the only step that needs the internet.	Téléchargement du moteur. C’est la seule étape qui nécessite Internet.
+Drag it where you want it, then lock it again so clicks reach the game.	Fais-le glisser où tu veux, puis verrouille-le à nouveau pour que les clics atteignent le jeu.
+Duplicate	Double
+Duplicate selected panel	Dupliquer le panneau sélectionné
+Duplicated	Dupliqué
+Duplicated {0} on the desktop.	{0} a été dupliqué sur le bureau.
+Dwarfs	Nains
 EDITOR	ÉDITEUR
-EXPORT	EXPORTER
+ELEMENT COLOURS	COULEURS DES ÉLÉMENTS
 ENGINE	MOTEUR
+EXPORT	EXPORTER
+Each element can carry a colour of its own instead of the theme's accent. Save the set under a name and choosing that name puts every element back at once.	Chaque élément peut porter sa propre couleur au lieu de l'accent du thème. Enregistre l'ensemble sous un nom, et choisir ce nom remet tous les éléments en place d'un coup.
+Each entry is started again as the same executable with the same arguments. Window position and anything open inside it are not restored: no API this app can use puts another program's windows back where they were, and it does not pretend otherwise.	Chaque entrée est redémarrée comme le même exécutable avec les mêmes arguments. La position de la fenêtre et tout ce qui est ouvert à l'intérieur ne sont pas restaurés : aucune API que cette application peut utiliser ne remet les fenêtres d'un autre programme là où elles étaient, et elle ne prétend pas le contraire.
+Each screen keeps its own wallpaper, layout and theme.	Chaque écran garde son propre fond, sa disposition et son thème.
+Each step is the canvas as it was before a change. Restoring an older step keeps the newer ones in the redo stack, so nothing is lost by looking back.	Chaque étape est la toile telle qu’elle était avant un changement. La restauration d'une étape plus ancienne conserve les plus récentes dans la pile de rétablissement, donc rien n'est perdu en regardant en arrière.
+Each theme's wallpaper ships inside this package. Browsing and applying here reads the file in the package folder, not the site and not the jar, and the line under the preview names the exact file and its size.	Le fond de chaque thème est livré dans ce paquet. Parcourir et appliquer lit ici le fichier du dossier du paquet, ni le site ni le jar, et la ligne sous l'aperçu nomme le fichier exact et sa taille.
+Ecosystem link	Lien d'écosystème
 Edit	Modifier
+Edit rule	Modifier la règle
 Effects	Effets
 Empty	Vide
+Enabled	Activé
+Engine	Moteur
 Every	Chaque
-Duplicated	Dupliqué
-Every colour, font and corner radius is applied to the whole application instantly. Nothing needs a restart.	Chaque couleur, police et rayon de coin est appliqué instantanément à l’ensemble de l’application. Rien n'a besoin d'un redémarrage.
-Each entry is started again as the same executable with the same arguments. Window position and anything open inside it are not restored: no API this app can use puts another program's windows back where they were, and it does not pretend otherwise.	Chaque entrée est redémarrée comme le même exécutable avec les mêmes arguments. La position de la fenêtre et tout ce qui est ouvert à l'intérieur ne sont pas restaurés : aucune API que cette application peut utiliser ne remet les fenêtres d'un autre programme là où elles étaient, et elle ne prétend pas le contraire.
-Each step is the canvas as it was before a change. Restoring an older step keeps the newer ones in the redo stack, so nothing is lost by looking back.	Chaque étape est la toile telle qu’elle était avant un changement. La restauration d'une étape plus ancienne conserve les plus récentes dans la pile de rétablissement, donc rien n'est perdu en regardant en arrière.
 Every application this machine already has, read from the system's own shortcuts. Nothing is downloaded and nothing is bundled.	Chaque application dont dispose déjà cette machine est lue à partir des propres raccourcis du système. Rien n'est téléchargé et rien n'est groupé.
-Every file is checked against the publisher's checksum before anything is installed, 	Chaque fichier est vérifié par rapport à la somme de contrôle de l'éditeur avant que quoi que ce soit ne soit installé,
-Every switch keeps what the desktop looked like before it, so a profile you did not like can be undone.	Chaque commutateur conserve l'apparence du bureau avant lui, de sorte qu'un profil que vous n'aimez pas peut être annulé.
+Every colour, font and corner radius is applied to the whole application instantly. Nothing needs a restart.	Chaque couleur, police et rayon de coin est appliqué instantanément à l’ensemble de l’application. Rien n'a besoin d'un redémarrage.
 Every entry	Chaque entrée
+Every file is checked against the publisher's checksum before anything is installed, 	Chaque fichier est vérifié par rapport à la somme de contrôle de l'éditeur avant que quoi que ce soit ne soit installé,
+Every game here launches the file you picked, with the profile you saved for it. A launch says whether it started.	Chaque jeu ici lance le fichier que tu as choisi, avec le profil que tu as enregistré pour lui. Un lancement indique s'il a démarré.
+Every number below is read from this machine and says where it came from. Where a sensor does not exist, the row says what was looked for instead of showing a figure.	Chaque chiffre ci-dessous est lu sur cette machine et dit d'où il vient. Là où un capteur n'existe pas, la ligne dit ce qui a été cherché au lieu d'afficher une valeur.
 Every part	Chaque partie
-Export	Exporter
 Every saved item is pinned.	Chaque élément enregistré est épinglé.
-Export JSON	Exporter JSON
+Every switch keeps what the desktop looked like before it, so a profile you did not like can be undone.	Chaque commutateur conserve l'apparence du bureau avant lui, de sorte qu'un profil que vous n'aimez pas peut être annulé.
+Every theme below is shown by its own render from inside this package, so the choice can be made without a connection.	Chaque thème ci-dessous est montré par son propre rendu depuis ce paquet, pour que le choix se fasse sans connexion.
 Every visible window, with the three things you can ask of it: bring it to the front, minimise it, or ask it to close. A close is a normal request to the application, never a kill.	Chaque fenêtre visible, avec les trois choses que vous pouvez lui demander : la mettre au premier plan, la minimiser ou lui demander de se fermer. Une fermeture est une requête normale adressée à l'application, jamais un kill.
-Everything installed on this machine, with the ones you keep close held in place.	Tout est installé sur cette machine, avec ceux que vous gardez à proximité maintenus en place.
-Export a copy	Exporter une copie
-Export .ico	Exporter .ico
+Every widget here reads the same counters as the dashboard.	Chaque widget ici lit les mêmes compteurs que le tableau de bord.
 Everything checks out; this can be built.	Tout est vérifié ; cela peut être construit.
+Everything installed on this machine, with the ones you keep close held in place.	Tout est installé sur cette machine, avec ceux que vous gardez à proximité maintenus en place.
+Everything the app keeps in its data folder, sorted by what it is. Your own files are never removed by the app.	Tout ce que l'application garde dans son dossier de données, trié par nature. Tes propres fichiers ne sont jamais supprimés par l'application.
+Everything this build carries, what each part does, how big it is and what licence it carries. All of it ships inside the application package.	Tout ce que porte cette compilation, ce que fait chaque partie, sa taille et sa licence. Tout cela est livré dans le paquet de l'application.
+Exit - restore the Windows desktop	Quitter - restaurer le bureau Windows
+Exit RYXO	Quitter RYXO
+Export	Exporter
+Export .ico	Exporter .ico
+Export JSON	Exporter JSON
+Export a copy	Exporter une copie
+Export as a file to share	Exporter en fichier à partager
 Export failed	Échec de l'exportation
 Export the conversation	Exporter la conversation
-FOLDERS	DOSSIERS
-FANS	VENTILATEURS
-Download a component	Télécharger un composant
 Export theme	Thème d'exportation
 Exported	Exporté
-File name	Nom de fichier
-Favourite	Préféré
-Fit	Ajuster
+FAMILIES	FAMILLES
+FANS	VENTILATEURS
 FILES THAT WILL BE DOWNLOADED	FICHIERS QUI SERONT TÉLÉCHARGÉS
-Forget	Oublier
-Frame rate: not measured - reading a game's frame rate needs to hook its renderer, which this build does not do.	Fréquence d'images : non mesurée - la lecture de la fréquence d'images d'un jeu doit accrocher son moteur de rendu, ce que cette version ne fait pas.
-Foreground application: {0} - {1}	Application au premier plan : {0} - {1}
-Front	Devant
-Find applications	Rechercher des candidatures
+FOLDERS	DOSSIERS
+FONT FAMILY	POLICE
+FONT SIZE	TAILLE DE POLICE
+FRAME RATE	IMAGES PAR SECONDE
 Fan speeds	Vitesses du ventilateur
-Folder opened	Dossier ouvert
+Favourite	Préféré
+File lists	Listes de fichiers
+File name	Nom de fichier
+Files	Fichiers
+Find applications	Rechercher des candidatures
+Fit	Ajuster
+Flat graphite slabs, square corners, no shadow at all. Nothing decorative.	Dalles de graphite plates, coins carrés, aucune ombre. Rien de décoratif.
+Folder	Dossier
 Folder of wallpapers	Dossier de fonds d'écran
-GPU	GPU
-GRAPHICS	GRAPHIQUE
+Folder opened	Dossier ouvert
+Folders	Dossiers
+For a free-form answer, connect RYXO AI from the Integration Manager.	Pour une réponse libre, connectez RYXO AI depuis le gestionnaire d'intégration.
+Foreground application: {0} - {1}	Application au premier plan : {0} - {1}
+Forget	Oublier
+Forward	Suivant
+Frame rate	Images par seconde
+Frame rate and frame times from PresentMon, if it is installed	Images par seconde et temps d'image depuis PresentMon, s'il est installé
+Frame rate, frame times and 1% low from the MangoHud log a game writes while it runs	Images par seconde, temps d'image et 1% bas depuis le journal MangoHud qu'un jeu écrit pendant qu'il tourne
+Frame rate: not measured - reading a game's frame rate needs to hook its renderer, which this build does not do.	Fréquence d'images : non mesurée - la lecture de la fréquence d'images d'un jeu doit accrocher son moteur de rendu, ce que cette version ne fait pas.
 Frame rate: not measured - this app does not hook a game's renderer.	Fréquence d'images : non mesurée - cette application n'accroche pas le moteur de rendu d'un jeu.
-Fullscreen application detected: {0} - {1}	Application plein écran détectée : {0} - {1}
-GPU load	Charge GPU
+Fresh mint: clean white, green accents, calm and open.	Menthe fraîche : blanc net, accents verts, calme et ouvert.
+Front	Devant
+Full integration	Intégration complète
+Full integration needs RYXO Desktop Infinity with RYXO AI Infinity, and a signed build record whose key the AI side has pinned in its own build. Without both, the most this pair can be given is a session. This build connects and reads the AI app's answer; it does not yet send machine actions, so there is nothing here for a session to carry out. If the AI app is not running, or its switch for this desktop is off, the answer says so in its own words.	L'intégration complète demande RYXO Desktop Infinity avec RYXO AI Infinity, et une fiche de compilation signée dont la clé a été épinglée par le côté IA dans sa propre compilation. Sans les deux, le maximum accordé à ce couple est une session. Cette compilation se connecte et lit la réponse de l'application d'IA ; elle n'envoie pas encore d'actions de la machine, donc il n'y a rien ici qu'une session puisse exécuter. Si l'application d'IA ne tourne pas, ou si son interrupteur pour ce bureau est éteint, la réponse le dit avec ses propres mots.
 Full themes	Thèmes complets
+Fullscreen application	Application en plein écran
+Fullscreen application detected: {0} - {1}	Application plein écran détectée : {0} - {1}
 GAME LIBRARY	BIBLIOTHÈQUE DE JEUX
+GAMING CENTER	CENTRE DE JEUX
+GLOW STRENGTH	INTENSITÉ DU HALO
+GNOME via gsettings; other desktops unsupported	GNOME via gsettings ; les autres bureaux ne sont pas pris en charge
+GPU	GPU
+GPU load	Charge GPU
+GRAPHICS	GRAPHIQUE
+Game detected	Jeu détecté
 Game launched	Jeu lancé
 Game name	Nom du jeu
 Game process: none active	Processus de jeu : aucun actif
-Game process: {0} - {1}% CPU, {2} MB resident	Processus de jeu : {0} - {1}% CPU, {2} Mo résident
 Game process: {0} - not among the busiest processes right now, so its own CPU and memory are not shown	Processus de jeu : {0} - ne fait pas partie des processus les plus occupés actuellement, donc son propre processeur et sa mémoire ne sont pas affichés
-Good answer	Bonne réponse
-Gaming mode: off	Mode jeu : désactivé
+Game process: {0} - {1}% CPU, {2} MB resident	Processus de jeu : {0} - {1}% CPU, {2} Mo résident
+Games added	Jeux ajoutés
+Games found on this machine	Jeux trouvés sur cette machine
+Games you add yourself, and games this machine already has. A scan offers what the launchers recorded, with the file it read, and you confirm each one: nothing is added silently and launching runs exactly the file you approved.	Les jeux que tu ajoutes et ceux que cette machine possède déjà. Une analyse propose ce que les lanceurs ont enregistré, avec le fichier lu, et tu confirmes chacun : rien n'est ajouté en silence et un lancement exécute exactement le fichier que tu as approuvé.
 Games you add yourself. Nothing is scanned or guessed: an entry exists because you pointed at its executable, and launching runs exactly that file.	Jeux que vous ajoutez vous-même. Rien n'est analysé ou deviné : une entrée existe parce que vous avez pointé sur son exécutable, et le lancement exécute exactement ce fichier.
+Gaming	Jeux
 Gaming mode	Mode jeu
-Glyph colour	Couleur du glyphe
 Gaming mode: ON	Mode jeu : activé
-Groups	Groupes
+Gaming mode: off	Mode jeu : désactivé
+Give it a name before saving.	Donne-lui un nom avant d'enregistrer.
+Glow	Lueur
+Glyph colour	Couleur du glyphe
+Good answer	Bonne réponse
 Graphics	Graphique
-HISTORY	HISTOIRE
-Healthy	En bonne santé
-Graphics clocks, fan and utilisation	Horloges graphiques, ventilateur et utilisation
-Graphics usage: not measured - the platform reports the card and its memory, not its load.	Utilisation graphique : non mesurée - la plateforme rapporte la carte et sa mémoire, pas sa charge.
-Hide desktop widgets	Masquer les widgets du bureau
-HH:mm, e.g. 20:30	HH:mm, par ex. 20h30
 Graphics card	Carte graphique
+Graphics card through NVML, the library the NVIDIA driver installs	Carte graphique via NVML, la bibliothèque que le pilote NVIDIA installe
+Graphics clocks, fan and utilisation	Horloges graphiques, ventilateur et utilisation
+Graphics usage: not available - {0}	Usage graphique : indisponible - {0}
+Graphics usage: not measured - the platform reports the card and its memory, not its load.	Utilisation graphique : non mesurée - la plateforme rapporte la carte et sa mémoire, pas sa charge.
+Graphics usage: {0}	Usage graphique : {0}
+Graphite and amber: dense, precise, built for diagnostics and long sessions.	Graphite et ambre : dense, précis, fait pour le diagnostic et les longues sessions.
+Graphite and steel with no colour noise.	Graphite et acier sans bruit de couleur.
+Green-on-black console: monospace everywhere, tight padding, flat panels.	Console vert sur noir : chasse fixe partout, marges serrées, panneaux plats.
+Groups	Groupes
+HH:mm, e.g. 20:30	HH:mm, par ex. 20h30
+HISTORY	HISTOIRE
+Heading font	Police des titres
+Healthy	En bonne santé
 Hear the greeting	Écoutez la salutation
 Hello! I'm Lisa, your personal assistant. How can I help you?	Bonjour! Je m'appelle Lisa, votre assistant personnel. Comment puis-je t'aider?
-ID	IDENTIFIANT
+Hide	Masquer
+Hide desktop widgets	Masquer les widgets du bureau
 Hide desktop widgets so they cannot overlap the game	Masquer les widgets du bureau afin qu'ils ne puissent pas chevaucher le jeu
-INSTALLED PLUGINS	PLUGINS INSTALLÉS
+Hide the Windows taskbar while Ryxo is running	Masquer la barre des tâches de Windows pendant que Ryxo tourne
+I am the built-in command engine: no network, no account and no model. I carry out commands on this machine.	Je suis le moteur de commandes intégré : sans réseau, sans compte et sans modèle. J'exécute des commandes sur cette machine.
+I could not answer that on this machine.	Je n'ai pas pu répondre à cela sur cette machine.
+I could not do that on this machine.	Je n'ai pas pu faire cela sur cette machine.
+I could not open {0}: {1}	Je n'ai pas pu ouvrir {0} : {1}
+I did not catch that. I am a command engine, not a language model, so I only carry out what I know.	Je n'ai pas compris. Je suis un moteur de commandes, pas un modèle de langage, donc je n'exécute que ce que je connais.
+I do not pick themes by name yet, so I opened the Themes page for you.	Je ne choisis pas encore les thèmes par leur nom, j'ai donc ouvert la page Thèmes.
+ID	IDENTIFIANT
 IMPORT AND EXPORT	IMPORTATION ET EXPORTATION
+IN USE	EN USAGE
 INFINITY EDITION	ÉDITION INFINI
 INSTALLED AND VERIFIED	INSTALLÉ ET VÉRIFIÉ
-Icon Studio	Studio d'icônes
 INSTALLED PACKAGES	FORFAITS INSTALLÉS
+INSTALLED PLUGINS	PLUGINS INSTALLÉS
+Icon Studio	Studio d'icônes
+Icon applied	Icône appliquée
+Icon exported	Icône exportée
+Icon layout	Disposition des icônes
+Icon shapes	Formes d'icônes
+Images	Images
 Implemented	Mis en œuvre
 Import	Importer
 Import JSON	Importer du JSON
 Import a layout	Importer une mise en page
-Icon exported	Icône exportée
-Icon applied	Icône appliquée
-Import it anyway and it will report these again when you apply it?	Importez-le quand même et il les signalera à nouveau lorsque vous l'appliquerez ?
-Install	Installer
-Import refused	Importation refusée
-Inner ring	Bague intérieure
-Import theme	Importer un thème
 Import a profile file	Importer un fichier de profil
+Import a theme file	Importer un fichier de thème
+Import it anyway and it will report these again when you apply it?	Importez-le quand même et il les signalera à nouveau lorsque vous l'appliquerez ?
+Import refused	Importation refusée
+Import theme	Importer un thème
+Imported	Importé
+In use	Utilisé
+Indigo depth with a violet accent.	Profondeur indigo avec un accent violet.
 Infinity Edition  ·  installer	Infinity Édition · installateur
+Inner ring	Bague intérieure
+Install	Installer
 Install a local recogniser and the switch will work.	Installez un outil de reconnaissance local et le commutateur fonctionnera.
-Its own bundled runtime - nothing to install separately	Son propre environnement d'exécution fourni - rien à installer séparément
-Kernel / build	Noyau / build
-Install package	Installer le package
-Keep the base	Gardez la base
 Install a signed package	Installer un package signé
-Keep this skin	Gardez cette peau
-LANGUAGE	LANGUE
-LIBRARY	BIBLIOTHÈQUE
+Install package	Installer le package
+Install the engine	Installer le moteur
+Integration	Intégration
+Integration manager	Gestion de l'intégration
+Iridescent cyan and violet on near-black, layered depth, spectral highlights.	Cyan et violet irisés sur presque noir, profondeur en couches, reflets spectraux.
+It is on the desktop now.	Il est maintenant sur le bureau.
 It records the state as it is now. Changing the desktop afterwards does not change the profile until you update it.	Il enregistre l'état tel qu'il est actuellement. Changer de bureau par la suite ne modifie pas le profil tant que vous ne l'avez pas mis à jour.
-LAYERS	COUCHES
+Its own bundled runtime - nothing to install separately	Son propre environnement d'exécution fourni - rien à installer séparément
+Keep	Garder
+Keep the base	Gardez la base
+Keep the dock above other windows	Garder le dock au-dessus des autres fenêtres
+Keep the widgets above other windows	Garder les widgets au-dessus des autres fenêtres
+Keep this skin	Gardez cette peau
+Kernel / build	Noyau / build
+Kind	Type
 Knowledge: {0}	Connaissance : {0}
+LANGUAGE	LANGUE
+LAYERS	COUCHES
+LIBRARY	BIBLIOTHÈQUE
 LISA - VOICE ASSISTANT	LISA - ASSISTANTE VOCALE
-Language added	Langue ajoutée
 LISA - VOICE ENGINE	LISA - MOTEUR VOCAL
+LIVE MONITORING WHILE YOU PLAY	SURVEILLANCE EN DIRECT PENDANT QUE VOUS JOUEZ
+LOADED	CHARGÉ
+Language added	Langue ajoutée
+Languages: 	Langues :
+Last error: 	Dernière erreur :
+Last run:	Dernière exécution :
+Last run: nothing has run yet in this session, so there is nothing to show about what the mode changed.	Dernière exécution : rien n'a encore tourné dans cette session, il n'y a donc rien à montrer sur ce que le mode a changé.
 Launch	Lancement
 Launcher	Lanceur
-Last run:	Dernière exécution :
-LIVE MONITORING WHILE YOU PLAY	SURVEILLANCE EN DIRECT PENDANT QUE VOUS JOUEZ
-Layout loaded	Mise en page chargée
-Last error: 	Dernière erreur :
-Layout saved	Mise en page enregistrée
-Languages: 	Langues :
-Letter or symbol	Lettre ou symbole
 Layout imported	Mise en page importée
+Layout loaded	Mise en page chargée
+Layout saved	Mise en page enregistrée
+Let clicks pass through	Laisser passer les clics
+Let clicks pass through (this machine cannot)	Laisser passer les clics (cette machine ne peut pas)
+Letter or symbol	Lettre ou symbole
+LibreHardwareMonitor is not running, so the WMI namespace {0} does not exist	LibreHardwareMonitor ne tourne pas, donc l'espace de noms WMI {0} n'existe pas
 Licence	Licence
 Light	Lumière
+Light (default identity), Deep blue dark	Clair (identité par défaut), Bleu profond sombre
+Light (default identity), Ember dark	Clair (identité par défaut), Braise sombre
+Light (default identity), Forest dark	Clair (identité par défaut), Forêt sombre
+Light (default identity), Night aurora	Clair (identité par défaut), Aurore nocturne
+Light (default identity), Violet night	Clair (identité par défaut), Nuit violette
+Light (default identity), Warm dark	Clair (identité par défaut), Sombre chaud
+Light (default) and Dark variant	Clair (par défaut) et variante sombre
+Lilac candy: bold violet, pink light, chunky rounded panels.	Bonbon lilas : violet franc, lumière rose, panneaux épais et arrondis.
+Limits: what you set, what this machine gives	Limites : ce que tu as fixé, ce que cette machine donne
+Line them up on the right	Les aligner à droite
+Linked	Lié
+Linux desktop	Linux bureau
+Lisa	Lisa
 Lisa answers with the language model installed on this machine. The badge above the conversation 	Lisa réponses avec le modèle de langage installé sur cette machine. Le badge au dessus de la conversation
 Lisa controls this application, not the operating system. RYXO performs these itself; none of them is a shell command. 	Lisa contrôle cette application, pas le système d'exploitation. RYXO les exécute lui-même ; aucun d’entre eux n’est une commande shell.
+Listen once	Écoute une fois
+Listening failed	Échec de l'écoute
+Listening for: {0}	À l'écoute : {0}
+Listening is not available	L'écoute n'est pas disponible
+Live CPU load and per-core bars	Charge CPU en direct et barres par cœur
 Load	Charger
 Lock	Verrouillage
-Listening for: {0}	À l'écoute : {0}
-Linux desktop	Linux bureau
-Listening failed	Échec de l'écoute
-Listen once	Écoute une fois
+Lock screen	Écran de verrouillage
+Locked: clicks pass through to the game	Verrouillé : les clics passent au jeu
 Log file: 	Fichier journal :
+Logical threads	Fils logiques
+Logs	Journaux
+Look again	Regarder encore
+Look for installed games	Chercher les jeux installés
+MAKE A BACKUP	FAIRE UNE SAUVEGARDE
 MEDIA	MÉDIAS
 MEMORY	MÉMOIRE
 MOON	LUNE
+Machine actions	Actions de la machine
 Made	Fait
+MangoHud is a Linux frame counter; on Windows RYXO reads PresentMon instead	MangoHud est un compteur d'images Linux ; sous Windows, RYXO lit PresentMon à la place
 Mark read	Marquer comme lu
-Listening is not available	L'écoute n'est pas disponible
+Marked as a bad answer.	Marqué comme mauvaise réponse.
+Marked as a good answer.	Marqué comme une bonne réponse.
+Mechanism on this system: 	Mécanisme sur ce système :
 Media	Médias
 Memory	Mémoire
-MAKE A BACKUP	FAIRE UNE SAUVEGARDE
-Marked as a good answer.	Marqué comme une bonne réponse.
-Marked as a bad answer.	Marqué comme mauvaise réponse.
-Logical threads	Fils logiques
-Minimise	Minimiser
-Model	Modèle
-Model: {0}, {1} MB, {2}.	Modèle : {0}, {1} Mo, {2}.
-Mechanism on this system: 	Mécanisme sur ce système :
+Memory and thread caps are recorded and shown here; this build does not enforce them on its own work. The parallel download cap is the one the app consults.	Les plafonds de mémoire et de threads sont enregistrés et affichés ici ; cette version ne les applique pas à son propre travail. Le plafond de téléchargements en parallèle est celui que l'application consulte.
+Memory cap	Plafond de mémoire
+Memory monitor	Moniteur mémoire
+Memory: not available - {0}	Mémoire : indisponible - {0}
 Memory: {0} GB in use of {1} GB	Mémoire : {0} Go en utilisation de {1} Go
-NETWORK	RÉSEAU
-NAME	NOM
-NOT INSTALLED	NON INSTALLÉ
-Move to group	Passer au groupe
-NETWORK ADAPTERS	ADAPTATEURS RÉSEAU
+Memory: {0} in use of {1}	Mémoire : {0} utilisés sur {1}
+Minimise	Minimiser
 Mod Forge	Forge de modules
+Model	Modèle
+Model: answered the last question in {0} ms.	Modèle : a répondu à la dernière question en {0} ms.
+Model: it did not load, so the command engine answers until you try it again.	Modèle : pas chargé, le moteur de commandes répond jusqu'à ce que vous réessayiez.
+Model: it was too slow here, so the command engine answers until you try it again.	Modèle : trop lent ici, le moteur de commandes répond jusqu'à ce que vous réessayiez.
+Model: not in this edition, so the command engine answers.	Modèle : absent de cette édition, le moteur de commandes répond.
+Model: the program that runs it is missing from this installation, so the command engine answers.	Modèle : le programme qui l'exécute manque dans cette installation, le moteur de commandes répond.
+Model: the small model shipped with this build is in place.	Modèle : le petit modèle livré avec cette version est en place.
+Model: {0}, {1} MB, {2}.	Modèle : {0}, {1} Mo, {2}.
+Modified	Modifié
+Monospaced terminal skin with square chips and a lit grid backdrop.	Skin terminal à chasse fixe avec des puces carrées et une grille rétroéclairée en fond.
+Mostly for	Surtout pour
+Mostly used at night	Surtout utilisé la nuit
+Motion on	Mouvement activé
+Move to group	Passer au groupe
+Moved {0} widget(s) on the desktop.	{0} widget(s) déplacé(s) sur le bureau.
 My accent	Mon accent
-NOT VERIFIED	NON VÉRIFIÉ
+NAME	NOM
+NEEDS APPROVAL	NÉCESSITE UNE APPROBATION
+NETWORK	RÉSEAU
+NETWORK ADAPTERS	ADAPTATEURS RÉSEAU
 NO BACKUPS YET	AUCUNE SAUVEGARDE ENCORE
-Name	Nom
-New conversation	Nouvelle conversation
-New rule	Nouvelle règle
+NOT INSTALLED	NON INSTALLÉ
+NOT VERIFIED	NON VÉRIFIÉ
 NOTES	REMARQUES
 NOTIFICATIONS	NOTIFICATIONS
-New group name	Nouveau nom de groupe
-No activity yet.	Aucune activité pour l'instant.
+NVML initialised but would not hand over the first device	NVML s'est initialisé mais n'a pas livré le premier périphérique
+Name	Nom
+Name this combination	Nommer cette combinaison
+Needs audio capture from the output device, which this build does not implement	Demande une capture audio du périphérique de sortie, que cette version n'implémente pas
+Network monitor	Moniteur réseau
+Network: not available - {0}	Réseau : indisponible - {0}
 Network: {0} KB/s down, {1} KB/s up	Réseau : {0} Ko/s en bas, {1} Ko/s en haut
-No application shortcuts were found on this machine.	Aucun raccourci d'application n'a été trouvé sur cette machine.
-No capture from the running application yet	Aucune capture depuis l'application en cours d'exécution pour l'instant
-No applications were found on this machine.	Aucune application n'a été trouvée sur cette machine.
-No application shortcuts found on this system.	Aucun raccourci d'application trouvé sur ce système.
+Network: {0} down, {1} up	Réseau : {0} en réception, {1} en émission
+Neutral	Neutre
+Never disables security software or Windows protections.	Ne désactive jamais un logiciel de sécurité ni les protections de Windows.
+Never force-kills anything: a graceful close request only, and you confirm each one.	Ne force jamais la fermeture de quoi que ce soit : une demande de fermeture propre seulement, et tu confirmes chacune.
+Never interferes with game anti-cheat systems.	N'interfère jamais avec les systèmes anti-triche des jeux.
+Never terminates Windows system processes, antivirus, security software, drivers, audio services, input services or accessibility tools.	Ne termine jamais de processus système Windows, antivirus, logiciel de sécurité, pilotes, services audio, services d'entrée ni outils d'accessibilité.
+New automation rule	Nouvelle règle d'automatisation
+New conversation	Nouvelle conversation
+New folder	Nouveau dossier
+New group name	Nouveau nom de groupe
+New rule	Nouvelle règle
+New theme	Nouveau thème
+New theme from nothing	Nouveau thème à partir de rien
+Next track	Piste suivante
+Next track.	Piste suivante.
+Night-city cyan and magenta over near-black glass.	Cyan et magenta de ville nocturne sur un verre presque noir.
+No D-Bus session bus is reachable, so no player can be asked for its state.	Aucun bus de session D-Bus n'est joignable, donc aucun lecteur ne peut être interrogé sur son état.
+No activity yet.	Aucune activité pour l'instant.
 No answer yet in this conversation.	Pas encore de réponse dans cette conversation.
 No application matches that search.	Aucune application ne correspond à cette recherche.
+No application shortcuts found on this system.	Aucun raccourci d'application trouvé sur ce système.
+No application shortcuts were found on this machine.	Aucun raccourci d'application n'a été trouvé sur cette machine.
+No applications were found on this machine.	Aucune application n'a été trouvée sur cette machine.
+No capture from the running application yet	Aucune capture depuis l'application en cours d'exécution pour l'instant
+No catalogue is installed yet. Packages can still be added by hand, and they stay third party.	Aucun catalogue n'est encore installé. Les packages peuvent toujours être ajoutés manuellement et restent tiers.
+No catalogue yet	Pas encore de catalogue
+No changes yet in this session.	Aucun changement pour l'instant dans cette session.
+No closable applications found.	Aucune application fermable trouvée.
+No desktop theme is implemented in this build.	Aucun thème de bureau n'est implémenté dans cette version.
 No executable	Aucun exécutable
 No file chosen	Aucun fichier choisi
-No closable applications found.	Aucune application fermable trouvée.
-No changes yet in this session.	Aucun changement pour l'instant dans cette session.
-No desktop theme is implemented in this build.	Aucun thème de bureau n'est implémenté dans cette version.
-No catalogue is installed yet. Packages can still be added by hand, and they stay third party.	Aucun catalogue n'est encore installé. Les packages peuvent toujours être ajoutés manuellement et restent tiers.
-No games added yet. Add one above and it gets its own profile and launch shortcut.	Aucun jeu ajouté pour l'instant. Ajoutez-en un ci-dessus et il obtient son propre profil et son propre raccourci de lancement.
-No name	Pas de nom
+No folder chosen	Aucun dossier choisi
 No frame-rate promises. This build measures CPU and memory before and after the mode changes, not frames per second, because it cannot hook a game's renderer.	Aucune promesse de framerate. Cette version mesure le processeur et la mémoire avant et après le changement de mode, et non les images par seconde, car elle ne peut pas accrocher le moteur de rendu d'un jeu.
-No note yet	Aucune note pour l'instant
+No games added yet. Add one above and it gets its own profile and launch shortcut.	Aucun jeu ajouté pour l'instant. Ajoutez-en un ci-dessus et il obtient son propre profil et son propre raccourci de lancement.
+No games found	Aucun jeu trouvé
+No games yet. Add one below, or scan for the games this machine already has.	Pas encore de jeux. Ajoute-en un ci-dessous, ou cherche les jeux que cette machine possède déjà.
 No groups yet. A group holds pinned applications together.	Aucun groupe pour l'instant. Un groupe regroupe les applications épinglées.
+No launcher library was found on this machine.	Aucune bibliothèque de lanceurs n'a été trouvée sur cette machine.
+No linked app yet.	Pas encore d'application liée.
+No linking code is set up on this installation yet, so it cannot link with the other apps.	Aucun code de liaison n'est encore configuré sur cette installation, elle ne peut donc pas se lier aux autres applications.
+No machine action is published on this system: there is no desktop entry to launch and no player interface this build can drive.	Aucune action de la machine n'est publiée sur ce système : il n'y a ni entrée de bureau à lancer ni interface de lecteur que cette compilation puisse piloter.
+No name	Pas de nom
+No note yet	Aucune note pour l'instant
 No package files in this folder. Choose the folder that holds them.	Aucun fichier de package dans ce dossier. Choisissez le dossier qui les contient.
-No restore points yet.	Aucun point de restauration pour l'instant.
-No panels yet. Add one from the left.	Pas encore de panneaux. Ajoutez-en un à gauche.
 No packages installed.	Aucun paquet installé.
+No panels yet. Add one from the left.	Pas encore de panneaux. Ajoutez-en un à gauche.
+No part applied	Aucune partie appliquée
 No plugins installed. Drop a plugin folder into {0} and press Rescan.	Aucun plugin installé. Déposez un dossier de plugin dans {0} et appuyez sur Rescan.
 No profiles yet. Set the desktop the way you want it, then save it here.	Aucun profil pour l'instant. Définissez le bureau comme vous le souhaitez, puis enregistrez-le ici.
-No saved item matches that search.	Aucun élément enregistré ne correspond à cette recherche.
+No publisher key installed	Aucune clé d'éditeur installée
 No publisher public key is installed, so no catalogue can be verified. Nothing is official until the key is in place.	Aucune clé publique d'éditeur n'est installée, aucun catalogue ne peut donc être vérifié. Rien n'est officiel tant que la clé n'est pas en place.
+No restore points yet.	Aucun point de restauration pour l'instant.
+No rules yet. A rule is a trigger plus the settings it changes.	Pas de règles pour l'instant. Une règle est un déclencheur et les paramètres qu'elle modifie.
+No saved item matches that search.	Aucun élément enregistré ne correspond à cette recherche.
+No screen reported by this machine.	Aucun écran signalé par cette machine.
+No screens	Aucun écran
+No session	Aucune séance
+No session with RYXO AI.	Aucune session avec RYXO AI.
+No signature	Aucune signature
+No skin	Pas de peau
 No standard folders were found in your home directory.	Aucun dossier standard n'a été trouvé dans votre répertoire personnel.
 No star catalogue is included in this build, so no sky map is drawn.	Aucun catalogue d'étoiles n'est inclus dans cette version, donc aucune carte du ciel n'est dessinée.
-No skin	Pas de peau
-No session	Aucune séance
 No tasks yet.	Aucune tâche pour l'instant.
-No rules yet. A rule is a trigger plus the settings it changes.	Pas de règles pour l'instant. Une règle est un déclencheur et les paramètres qu'elle modifie.
-Not built	Non construit
-Not available	Pas disponible
-Not added	Non ajouté
+No wallpaper chosen	Aucun fond choisi
 No widgets yet.	Aucun widget pour l'instant.
+No widgets yet. Add one from the left.	Pas encore de widgets. Ajoute-en un à gauche.
+None	Aucun
+None - the whole identity is drawn by its stylesheet	Aucun : toute l'identité est dessinée par sa feuille de style
+None of the usual application folders exist on this machine, so the list is empty. Nothing is invented to fill it.	Aucun des dossiers d'application habituels n'existe sur cette machine, la liste est donc vide. Rien n'est inventé pour le combler.
+Not a colour	Pas une couleur
+Not added	Non ajouté
+Not available	Pas disponible
+Not available on this machine: {0} - {1}	Indisponible sur cette machine : {0} - {1}
+Not available on this machine: {0}.	Indisponible sur cette machine : {0}.
+Not built	Non construit
+Not connected	Non connecté
+Not exported	Non exporté
 Not launched	Non lancé
+Not linked. Link this desktop to RYXO AI in the Integration Manager, and this page starts working.	Non lié. Liez ce bureau à RYXO AI dans le gestionnaire d’intégrations et cette page fonctionnera.
 Not loaded	Non chargé
 Not packaged yet	Pas encore emballé
+Not read:	Non lu :
+Not readable on this machine: {0} - {1}	Illisible sur cette machine : {0} - {1}
+Not readable on this machine: {0}.	Illisible sur cette machine : {0}.
 Not reported	Non signalé
-None of the usual application folders exist on this machine, so the list is empty. Nothing is invented to fill it.	Aucun des dossiers d'application habituels n'existe sur cette machine, la liste est donc vide. Rien n'est inventé pour le combler.
-Nothing chosen yet.	Rien de choisi pour l'instant.
 Not reported by this platform	Non signalé par cette plateforme
 Not run	Ne pas courir
+Not saved	Non enregistré
+Notes	Notes
+Notes you asked it to keep, stored in a plain file on this machine and searched by word overlap before each answer. Nothing is remembered that was not put here.	Notes que vous lui avez demandé de conserver, stockées dans un fichier simple sur cette machine et recherchées par chevauchement de mots avant chaque réponse. On ne se souvient de rien qui n'ait été mis ici.
+Nothing asked yet	Rien de demandé pour l'instant
+Nothing asked yet in this session.	Rien n'a encore été demandé dans cette session.
+Nothing asked yet.	Rien demandé pour l’instant.
+Nothing asked yet. Ask a question, or ask for a page or a theme.	Rien n'a encore été demandé. Posez une question, ou demandez une page ou un thème.
+Nothing chosen yet.	Rien de choisi pour l'instant.
+Nothing chosen yet. Show the plan to see exactly what would go.	Rien de choisi pour l'instant. Affiche le plan pour voir exactement ce qui partirait.
 Nothing closed by this app right now.	Rien de fermé par cette application pour le moment.
 Nothing copied yet. Copy text anywhere and it appears here.	Rien de copié pour l'instant. Copiez le texte n'importe où et il apparaît ici.
-Notes you asked it to keep, stored in a plain file on this machine and searched by word overlap before each answer. Nothing is remembered that was not put here.	Notes que vous lui avez demandé de conserver, stockées dans un fichier simple sur cette machine et recherchées par chevauchement de mots avant chaque réponse. On ne se souvient de rien qui n'ait été mis ici.
-Nothing recorded yet. The first switch will keep a copy of the state before it.	Rien d'enregistré pour l'instant. Le premier commutateur conservera une copie de l’état qui le précède.
-Nothing remembered matches that search.	Aucun souvenir ne correspond à cette recherche.
+Nothing designed yet.	Rien de conçu pour l'instant.
 Nothing has been applied. The file names things this build does not have:	Rien n'a été appliqué. Le fichier nomme les éléments que cette version n'a pas :
 Nothing installed to show yet.	Rien d'installé à montrer pour l'instant.
-Nothing new on the clipboard.	Rien de nouveau dans le presse-papiers.
 Nothing is pinned yet. Pin an application from the results above.	Rien n'est encore épinglé. Épinglez une application parmi les résultats ci-dessus.
-Nothing selected	Rien de sélectionné
-Nothing to clear	Rien à effacer
-Nothing to copy	Rien à copier
-Nothing started from Start X yet.	Rien n'a encore commencé à partir du Start X.
+Nothing is playing on this machine.	Rien ne joue sur cette machine.
+Nothing is playing yet.	Rien ne joue encore.
+Nothing is playing. Start a track and it appears here.	Rien ne joue. Lance un titre et il apparaît ici.
+Nothing new on the clipboard.	Rien de nouveau dans le presse-papiers.
+Nothing on the desktop yet. Add a widget below and it appears there at once.	Rien sur le bureau pour l'instant. Ajoute un widget ci-dessous et il y apparaît aussitôt.
+Nothing recorded yet. The first switch will keep a copy of the state before it.	Rien d'enregistré pour l'instant. Le premier commutateur conservera une copie de l’état qui le précède.
+Nothing remembered matches that search.	Aucun souvenir ne correspond à cette recherche.
 Nothing remembered yet. Use Remember this on an answer to keep it.	Je ne me souviens encore de rien. Utilisez Remember this sur une réponse pour la conserver.
 Nothing saved yet. Save the canvas under a name and it appears here.	Rien n'a encore été enregistré. Enregistrez le canevas sous un nom et il apparaît ici.
+Nothing selected	Rien de sélectionné
+Nothing started from Start X yet.	Rien n'a encore commencé à partir du Start X.
+Nothing ticked	Rien de coché
+Nothing to clear	Rien à effacer
+Nothing to copy	Rien à copier
+Nothing to delete	Rien à supprimer
+Nothing to export	Rien à exporter
+Nothing to install: no package files were found in the chosen folder.	Rien à installer : aucun fichier de package n'a été trouvé dans le dossier choisi.
+Nothing to rate	Rien à noter
+Nothing to regenerate	Rien à régénérer
 Nothing to remember	Rien à retenir
 Nothing to report.	Rien à signaler.
-Nothing to regenerate	Rien à régénérer
-Nothing to export	Rien à exporter
-Nothing to rate	Rien à noter
-Off	Désactivé
-OPERATING SYSTEM	SYSTÈME OPÉRATEUR
-Nothing to install: no package files were found in the chosen folder.	Rien à installer : aucun fichier de package n'a été trouvé dans le dossier choisi.
 Nothing was recognised, so no command was run.	Rien n'a été reconnu, donc aucune commande n'a été exécutée.
-Open	Ouvrir
-OFFICIAL CATALOGUE	CATALOGUE OFFICIEL
-Open Ryxo	Ouvrir Ryxo
-On-screen overlay	Superposition à l'écran
-Open data folder	Ouvrir le dossier de données
-On Linux the icon goes into the application's .desktop file. The original is backed up first, and where the file belongs to the system a user-level override is written instead. Windows shortcuts use a different format and are not covered yet, so this list is empty there rather than pretending.	Le Linux, l'icône va dans le fichier .desktop de l'application. L'original est sauvegardé en premier, et là où le fichier appartient au système, un remplacement au niveau de l'utilisateur est écrit à la place. Windows les raccourcis utilisent un format différent et ne sont pas encore couverts, cette liste est donc vide plutôt que de faire semblant.
+Nothing was removed	Rien n'a été retiré
+Nothing was removed.	Rien n'a été retiré.
+Now playing	Lecture en cours
 Now playing and the audio visualiser read the media session your desktop exposes. 	En cours de lecture, le visualiseur audio lit la session multimédia exposée par votre bureau.
+Now playing and the audio visualiser read the media session your desktop exposes. This desktop exposes none, so they stay quiet rather than showing invented track data.	"Now playing" et le visualiseur audio lisent la session multimédia exposée par ton bureau. Ce bureau n'en expose aucune, ils restent donc silencieux plutôt que d'afficher des données de piste inventées.
+OFFICIAL CATALOGUE	CATALOGUE OFFICIEL
+ON THE DESKTOP	SUR LE BUREAU
+ON-SCREEN OVERLAY	INCRUSTATION À L'ÉCRAN
+OPERATING SYSTEM	SYSTÈME OPÉRATEUR
+Off	Désactivé
+Off unless you turn it on. The sounds are the theme's own, played by the app for its own events; the Windows sound scheme is never changed.	Désactivé tant que tu ne l'actives pas. Les sons sont ceux du thème, joués par l'application pour ses propres événements ; le schéma sonore de Windows n'est jamais modifié.
+On Linux the icon goes into the application's .desktop file. The original is backed up first, and where the file belongs to the system a user-level override is written instead. Windows shortcuts use a different format and are not covered yet, so this list is empty there rather than pretending.	Le Linux, l'icône va dans le fichier .desktop de l'application. L'original est sauvegardé en premier, et là où le fichier appartient au système, un remplacement au niveau de l'utilisateur est écrit à la place. Windows les raccourcis utilisent un format différent et ne sont pas encore couverts, cette liste est donc vide plutôt que de faire semblant.
+On Windows this puts the theme's own background on your desktop, behind your icons, and it starts with the app and with Windows at sign-in. While it is on, RYXO is showing its own background instead of yours; turning it off gives yours back.	Sous Windows, cela pose le fond propre du thème sur ton bureau, derrière tes icônes, et il démarre avec l'application et avec Windows à l'ouverture de session. Tant que c'est actif, RYXO affiche son propre fond au lieu du tien ; en le désactivant, tu retrouves le tien.
+On-screen overlay	Superposition à l'écran
 One or more resources are close to their limit right now.	Une ou plusieurs ressources sont actuellement proches de leur limite.
+Open	Ouvrir
+Open RYXO	Ouvrir RYXO
+Open Ryxo	Ouvrir Ryxo
+Open an application	Ouvrir une application
+Open apps	Applications ouvertes
+Open data folder	Ouvrir le dossier de données
+Open icon folder	Ouvrir le dossier d'icônes
+Open log folder	Ouvrir le dossier des journaux
 Open plugins folder	Ouvrir le dossier des plugins
 Open theme engine	Moteur de thème ouvert
-Open log folder	Ouvrir le dossier des journaux
 Open-source components	Composants open source
-Open icon folder	Ouvrir le dossier d'icônes
+Opened	Ouvert
+Opened {0}.	{0} ouvert.
+Optional resources	Ressources optionnelles
 Overlay on	Superposition sur
-PREVIEW	APERÇU
-PROCESSOR	PROCESSEUR
-PLATFORM	PLATE-FORME
-PROJECT	PROJET
-PERFORMANCE, LAST 90 SECONDS	PERFORMANCE, 90 DERNIÈRES SECONDES
+Overlay unlocked	Incrustation déverrouillée
 PERFORMANCE AND APPEARANCE	PERFORMANCES ET APPARENCE
+PERFORMANCE, LAST 90 SECONDS	PERFORMANCE, 90 DERNIÈRES SECONDES
+PLATFORM	PLATE-FORME
+PLATFORM CAPABILITIES	CAPACITÉS DE LA PLATEFORME
+PREVIEW	APERÇU
+PREVIOUS STATES	ÉTATS PRÉCÉDENTS
+PROCESSOR	PROCESSEUR
 PROFILE APPLIED IN GAMING MODE	PROFIL APPLIQUÉ EN MODE JEU
+PROJECT	PROJET
+Package failed	Le paquet a échoué
+Package installed	Paquet installé
+Package refused	Colis refusé
 Package size	Taille du paquet
 Page size	Taille des pages
-PREVIOUS STATES	ÉTATS PRÉCÉDENTS
-Package failed	Le paquet a échoué
-Package refused	Colis refusé
-Package installed	Paquet installé
-PLATFORM CAPABILITIES	CAPACITÉS DE LA PLATEFORME
-Performance mode: reduce visual effects and glow	Mode Performance : réduit les effets visuels et la lueur
+Pale sky with a violet aurora: airy, luminous, gentle.	Ciel pâle avec une aurore violette : aéré, lumineux, doux.
+Panels and window surfaces	Panneaux et surfaces de fenêtre
+Paper-white outline skin: hairline borders instead of fills, generous air.	Skin contour blanc papier : bordures filaires au lieu d'aplats, beaucoup d'air.
+Parallel downloads	Téléchargements en parallèle
+Part taken	Partie prise
+Partially supported	Pris en charge en partie
+Parts applied	Parties appliquées
+Pass clicks through	Laisser passer les clics
 Path to the game executable	Chemin d'accès à l'exécutable du jeu
+Pause the player on this machine	Mettre en pause le lecteur de cette machine
+Paused.	En pause.
+Performance mode: reduce visual effects and glow	Mode Performance : réduit les effets visuels et la lueur
+Performance red on black: hard edges, dense readouts, one hot accent.	Rouge performance sur noir : arêtes dures, relevés denses, un seul accent chaud.
+Permissions: 	Autorisations :
 Persona added	Personnalité ajoutée
+Persona name	Nom du personnage
 Physical cores	Noyaux physiques
 Physical modules	Modules physiques
-Persona name	Nom du personnage
 Pick a backup first.	Choisissez d'abord une sauvegarde.
-Permissions: 	Autorisations :
-Pick the game's executable first.	Choisissez d'abord l'exécutable du jeu.
-Pin	Épingle
-Pin this conversation	Épinglez cette conversation
 Pick a package first.	Choisissez d'abord un forfait.
-Pick an action first.	Choisissez d'abord une action.
-Pick the game executable	Choisissez l'exécutable du jeu
-Pinned	Épinglé
-Platform	Plate-forme
-Plugins	Plugins
-Preview	Aperçu
-Pick from running applications. Closing is graceful and protected processes are refused. With the aggressive start on, this list is closed when gaming mode begins; with it off, you confirm each close yourself. Anti-cheat is never touched.	Choisissez parmi les applications en cours d’exécution. La clôture est gracieuse et les processus protégés sont refusés. Avec le démarrage agressif, cette liste se ferme lorsque le mode jeu commence ; avec celui-ci éteint, vous confirmez chaque fermeture vous-même. L’anti-triche n’est jamais touché.
 Pick a panel on the canvas or in the layer list first.	Choisissez d'abord un panneau sur le canevas ou dans la liste des calques.
-Previewing {0} - not saved	Aperçu {0} - non enregistré
-Process	Processus
+Pick a picture for the background, or a video to play behind your icons. The file is copied into RYXO's own folder, so it keeps working if you move or delete the original.	Choisis une image pour le fond, ou une vidéo à jouer derrière tes icônes. Le fichier est copié dans le dossier propre à RYXO, il continue donc de fonctionner si tu déplaces ou supprimes l'original.
+Pick a theme first	Choisis d'abord un thème
+Pick a widget on the canvas or in the layer list first.	Choisis d'abord un widget sur le plan de travail ou dans la liste des calques.
+Pick an action first.	Choisissez d'abord une action.
+Pick from running applications. Closing is graceful and protected processes are refused. With the aggressive start on, this list is closed when gaming mode begins; with it off, you confirm each close yourself. Anti-cheat is never touched.	Choisissez parmi les applications en cours d’exécution. La clôture est gracieuse et les processus protégés sont refusés. Avec le démarrage agressif, cette liste se ferme lorsque le mode jeu commence ; avec celui-ci éteint, vous confirmez chaque fermeture vous-même. L’anti-triche n’est jamais touché.
+Pick the game executable	Choisissez l'exécutable du jeu
+Pick the game's executable first.	Choisissez d'abord l'exécutable du jeu.
+Pictures	Images
+Pictures: PNG, JPG, WEBP. Video: MP4, WEBM, MOV.	Images : PNG, JPG, WEBP. Vidéo : MP4, WEBM, MOV.
+Pin	Épingle
+Pin on top	Épingler au-dessus
+Pin this conversation	Épinglez cette conversation
+Pinned	Épinglé
+Place	Lieu
+Platform	Plate-forme
+Play the player on this machine	Lire le lecteur de cette machine
+Play this theme's sounds	Jouer les sons de ce thème
+Playing from the package:	Lecture depuis le paquet :
+Playing.	Lecture en cours.
+Plugin approved	Extension approuvée
+Plugin not loaded	Extension non chargée
 Plugin panel failed: 	Le panneau du plugin a échoué :
-Previewing a skin	Aperçu d'un skin
+Plugins	Plugins
+PresentMon could not be started: {0}	PresentMon n'a pas pu démarrer : {0}
+PresentMon was not found beside the application or on the path, so frame rate is not measured	PresentMon n'a été trouvé ni à côté de l'application ni dans le chemin, la cadence n'est donc pas mesurée
+Preview	Aperçu
 Preview failed	Échec de l'aperçu
+Previewing a skin	Aperçu d'un skin
+Previewing {0} - not saved	Aperçu {0} - non enregistré
+Previous track.	Piste précédente.
+Privileges: lowering a process's nice value needs root or the CAP_SYS_NICE capability. Without it the app says so and leaves the priority alone; granting the capability, or running elevated, makes it apply. Closing applications needs no elevation. Dropping the operating system's page cache needs root and is never attempted.	Privilèges : réduire la valeur agréable d'un processus nécessite root ou la capacité CAP_SYS_NICE. Sans cela, l'application le dit et laisse la priorité tranquille ; l'octroi de la capacité, ou l'exécution d'une élévation de privilèges, la fait s'appliquer. La fermeture des applications ne nécessite aucune élévation. La suppression du cache de pages du système d'exploitation nécessite un accès root et n'est jamais tentée.
+Privileges: raising a process's priority on Windows is done through the Windows API and works for your own programs. Closing an application needs no elevation; it is a normal close request, and protected processes are refused.	Privilèges : l'augmentation de la priorité d'un processus sur Windows se fait via l'API Windows et fonctionne pour vos propres programmes. La fermeture d'une application ne nécessite aucune élévation ; il s'agit d'une demande de fermeture normale et les processus protégés sont refusés.
+Process	Processus
+Process names to close gracefully when this game starts, separated by commas	Traitez les noms pour qu'ils se ferment gracieusement au démarrage de ce jeu, séparés par des virgules
 Processes	Processus
+Processor, memory, storage and network counters through OSHI	Compteurs de processeur, mémoire, stockage et réseau via OSHI
 Profile	Profil
+Profile name	Nom du profil
 Profiles	Profils
 Publisher	Éditeur
-Privileges: raising a process's priority on Windows is done through the Windows API and works for your own programs. Closing an application needs no elevation; it is a normal close request, and protected processes are refused.	Privilèges : l'augmentation de la priorité d'un processus sur Windows se fait via l'API Windows et fonctionne pour vos propres programmes. La fermeture d'une application ne nécessite aucune élévation ; il s'agit d'une demande de fermeture normale et les processus protégés sont refusés.
-Process names to close gracefully when this game starts, separated by commas	Traitez les noms pour qu'ils se ferment gracieusement au démarrage de ce jeu, séparés par des virgules
-Privileges: lowering a process's nice value needs root or the CAP_SYS_NICE capability. Without it the app says so and leaves the priority alone; granting the capability, or running elevated, makes it apply. Closing applications needs no elevation. Dropping the operating system's page cache needs root and is never attempted.	Privilèges : réduire la valeur agréable d'un processus nécessite root ou la capacité CAP_SYS_NICE. Sans cela, l'application le dit et laisse la priorité tranquille ; l'octroi de la capacité, ou l'exécution d'une élévation de privilèges, la fait s'appliquer. La fermeture des applications ne nécessite aucune élévation. La suppression du cache de pages du système d'exploitation nécessite un accès root et n'est jamais tentée.
-Quit	Quitter
-Python found at 	Python trouvé sur
-RECENT ACTIVITY	ACTIVITÉ RÉCENTE
-QUICK INFO	INFORMATION RAPIDE
-Profile name	Nom du profil
+Put it back in the corner	Le remettre dans le coin
 Put the original back	Remettez l'original
-RESTORE	RESTAURER
-RESET	RÉINITIALISER
-RULES	RÈGLES
+Python found at 	Python trouvé sur
 Python was not found on this machine, so the engine cannot start even once the model is here. 	Python n'a pas été trouvé sur cette machine, le moteur ne peut donc pas démarrer même une fois le modèle là.
-RYXO installs small and grows on request. Each part says what it does, how big it is 	RYXO s'installe petit et grandit sur demande. Chaque partie dit ce qu'elle fait, quelle est sa taille
-Rated	Noté
+QUICK INFO	INFORMATION RAPIDE
+Quiet, dense and neutral. Least visual noise.	Calme, dense et neutre. Le moins de bruit visuel.
+Quit	Quitter
+RECENT ACTIVITY	ACTIVITÉ RÉCENTE
+RESET	RÉINITIALISER
+RESTORE	RESTAURER
 RESTORE POINTS	POINTS DE RESTAURATION
-Read clipboard now	Lire le presse-papiers maintenant
+RULES	RÈGLES
+RYXO 2.0.0.1 Infinity - Linux and Windows	RYXO 2.0.0.1 Infinity - Linux et Windows
+RYXO AI	RYXO AI
+RYXO AI (when linked)	RYXO AI (si connecté)
+RYXO AI ON THIS MACHINE	RYXO AI SUR CETTE MACHINE
+RYXO AI answered with a reason	RYXO AI a répondu avec une raison
+RYXO AI answers over the link this desktop holds. The page exists only while the two are linked; nothing here runs on its own.	RYXO AI répond par le lien que ce bureau détient. Cette page n’existe que tant que les deux sont liés ; rien ici ne fonctionne seul.
+RYXO AI asked this desktop to act. Allow it?	RYXO AI a demandé à ce bureau d'agir. L'autoriser ?
+RYXO AI decides, this desktop acts, and you confirm in between. The confirmation shows the exact command that will run, worked out here and never taken from the AI's description. Nothing runs unless the AI allows it and you agree.	RYXO AI décide, ce bureau agit, et tu confirmes entre les deux. La confirmation montre la commande exacte qui s'exécutera, calculée ici et jamais reprise de la description de l'IA. Rien ne s'exécute si l'IA ne l'autorise pas et si tu n'es pas d'accord.
+RYXO AI did not allow it	RYXO AI ne l'a pas autorisé
+RYXO AI did not answer.	RYXO AI n'a pas répondu.
+RYXO AI is not linked.	RYXO AI n'est pas lié.
+RYXO AI is not part of this edition.	RYXO AI ne fait pas partie de cette édition.
+RYXO AI: linked ({0}).	RYXO AI : lié ({0}).
+RYXO AI: not linked. Link it in the Integration Manager to use its engine here.	RYXO AI : non lié. Liez-le dans le gestionnaire d'intégration pour utiliser son moteur ici.
+RYXO AI: the link is not part of this edition.	RYXO AI : la liaison ne fait pas partie de cette édition.
+RYXO AI: the link is there but not usable right now.	RYXO AI : la liaison existe mais n'est pas utilisable pour l'instant.
 RYXO installer	RYXO installateur
-RYXO package	Forfait RYXO
+RYXO installs small and grows on request. Each part says what it does, how big it is 	RYXO s'installe petit et grandit sur demande. Chaque partie dit ce qu'elle fait, quelle est sa taille
 RYXO overlay	RYXO superposition
-Read from the operating system.	Lire à partir du système d'exploitation.
-Recently started	Récemment commencé
-Read from this machine's own counters every few seconds while this page is open. A value the platform does not expose is marked unmeasured rather than estimated.	Lisez les compteurs de cette machine toutes les quelques secondes pendant que cette page est ouverte. Une valeur que la plateforme n’expose pas est marquée comme non mesurée plutôt qu’estimée.
-Real counters sampled from this machine every {0}s	Compteurs réels échantillonnés sur cette machine toutes les {0}s
+RYXO package	Forfait RYXO
+RYXO's default identity and the quality bar for the other nineteen. A deep navy and near-black foundation, an electric violet to cyan accent pair, layered panels with luminous hairline borders and restrained gradients. The navigation is a clean vertical rail, the workspace is spacious, and performance figures sit in modular cards above the quick actions. Lisa is part of the surface, not a decoration beside it.	L'identité par défaut de RYXO et la référence de qualité pour les dix-neuf autres. Une base bleu marine profond et presque noire, un couple d'accents du violet électrique au cyan, des panneaux en couches avec des bordures filaires lumineuses et des dégradés contenus. La navigation est un rail vertical net, l'espace de travail est vaste, et les chiffres de performance tiennent dans des cartes modulaires au-dessus des actions rapides. Lisa fait partie de la surface, ce n'est pas une décoration posée à côté.
 Raise the game's process priority (high; above normal at the very least)	Augmenter la priorité du processus du jeu (élevée ; au-dessus de la normale à tout le moins)
-Redistribution	Redistribution
-Redo	Refaire
+Rated	Noté
+Read clipboard now	Lire le presse-papiers maintenant
+Read from the operating system.	Lire à partir du système d'exploitation.
+Read from this machine's own counters every few seconds while this page is open. A value the platform does not expose is marked unmeasured rather than estimated.	Lisez les compteurs de cette machine toutes les quelques secondes pendant que cette page est ouverte. Une valeur que la plateforme n’expose pas est marquée comme non mesurée plutôt qu’estimée.
 Read from {0}.	Lire à partir de {0}.
 Read from {0}. Each line names the driver chip it came from and the file it was read from, so it can be checked by hand.	Lire à partir de {0}. Chaque ligne nomme la puce du pilote dont elle provient et le fichier à partir duquel elle a été lue, afin qu'elle puisse être vérifiée manuellement.
+Read it aloud	Lire à voix haute
+Reading from the package:	Lecture depuis le paquet :
+Real counters sampled from this machine every {0}s	Compteurs réels échantillonnés sur cette machine toutes les {0}s
+Receive and send rates	Débits de réception et d'envoi
+Recent	Récents
+Recently started	Récemment commencé
 Recovery & Backup	Récupération et sauvegarde
 Recovery & backup	Récupération et sauvegarde
+Redistribution	Redistribution
+Redo	Refaire
+Reduce visual effects (disables glow and heavy shadows)	Réduire les effets visuels (désactive la lueur et les ombres lourdes)
+Reduce visual effects and pause this app's animations	Réduisez les effets visuels et mettez en pause les animations de cette application
 Refresh	Rafraîchir
+Refresh running applications	Actualiser les applications en cours d'exécution
+Refresh window list	Actualiser la liste des fenêtres
 Refused	Refusé
 Regenerate	Régénérer
-Reduce visual effects and pause this app's animations	Réduisez les effets visuels et mettez en pause les animations de cette application
-Reduce visual effects (disables glow and heavy shadows)	Réduire les effets visuels (désactive la lueur et les ombres lourdes)
 Release memory this app can release	Libérez de la mémoire que cette application peut libérer
-Refresh running applications	Actualiser les applications en cours d'exécution
-Remove	Retirer
-Remove group	Supprimer le groupe
-Refresh window list	Actualiser la liste des fenêtres
+Reload from file	Recharger à partir du fichier
 Remember this	Souviens-toi de ça
 Remembered	Rappelé
+Remove	Retirer
 Remove game	Supprimer le jeu
+Remove group	Supprimer le groupe
+Remove the files listed in the plan?	Retirer les fichiers listés dans le plan ?
 Remove the model	Supprimer le modèle
-Reload from file	Recharger à partir du fichier
+Remove what is not kept	Retirer ce qui n'est pas conservé
+Remove {0} from the library? Its profile is deleted with it. The game itself is not touched.	Supprimer {0} de la bibliothèque ? Son profil est supprimé avec lui. Le jeu lui-même n’est pas touché.
 Removed	Supprimé
 Rename	Rebaptiser
-Rescan	Nouvelle analyse
+Rename this profile	Renommer ce profil
 Replace the current settings with this backup?	Remplacer les paramètres actuels par cette sauvegarde ?
-Remove {0} from the library? Its profile is deleted with it. The game itself is not touched.	Supprimer {0} de la bibliothèque ? Son profil est supprimé avec lui. Le jeu lui-même n’est pas touché.
+Reported by the system	Signalé par le système
+Required assets	Actifs requis
+Rescan	Nouvelle analyse
+Rescan folder	Réanalyser le dossier
+Reset settings to defaults	Réinitialiser les paramètres aux valeurs par défaut
 Reset to default	Réinitialiser aux valeurs par défaut
 Reset to defaults	Réinitialiser aux valeurs par défaut
-Rename this profile	Renommer ce profil
-Rescan folder	Réanalyser le dossier
-Required assets	Actifs requis
-Reported by the system	Signalé par le système
-Restore	Restaurer
-Restored	Restauré
-Results	Résultats
-Revert	Revenir
-Reset settings to defaults	Réinitialiser les paramètres aux valeurs par défaut
 Resets every setting to its default. Themes you saved and restore points are kept.	Réinitialise chaque paramètre à sa valeur par défaut. Les thèmes que vous avez enregistrés et les points de restauration sont conservés.
+Resize	Redimensionner
+Restore	Restaurer
 Restore a backup	Restaurer une sauvegarde
 Restore cancelled; nothing was changed.	Restauration annulée ; rien n'a été changé.
 Restore this backup	Restaurer cette sauvegarde
-Rotate wallpapers	Faire pivoter les fonds d'écran
+Restored	Restauré
+Results	Résultats
+Retro computing: amber on black, thick rules, monospaced, square.	Informatique rétro : ambre sur noir, filets épais, chasse fixe, carré.
+Revert	Revenir
 Review and approve	Examiner et approuver
-Run it	Exécutez-le
+Rotate wallpapers	Faire pivoter les fonds d'écran
 Rotates through every image in a folder you pick, on a timer while the application is open.	Tourne à travers chaque image d'un dossier que vous choisissez, selon une minuterie pendant que l'application est ouverte.
-Run in RYXO	Exécutez en RYXO
-Run action	Exécuter une action
-Runs on	Fonctionne sur
-Running on this machine.	Fonctionnant sur cette machine.
-Run the aggressive start when gaming mode turns on	Exécutez le démarrage agressif lorsque le mode de jeu est activé
+Rounded corners, shadow and window opacity are drawn by the app itself and applied to every window it opens.	Les coins arrondis, l'ombre et l'opacité des fenêtres sont dessinés par l'application elle-même et appliqués à chaque fenêtre qu'elle ouvre.
 Rules run every 15 seconds while the application is open. Each rule says in words what it changes before you save it.	Les règles s'exécutent toutes les 15 secondes lorsque l'application est ouverte. Chaque règle indique en mots ce qu'elle change avant que vous ne l'enregistriez.
+Run action	Exécuter une action
+Run in RYXO	Exécutez en RYXO
+Run it	Exécutez-le
+Run the aggressive start when gaming mode turns on	Exécutez le démarrage agressif lorsque le mode de jeu est activé
+Running on this machine.	Fonctionnant sur cette machine.
+Runs on	Fonctionne sur
+Runs on the processor. No graphics card is required, and none is used yet.	Fonctionne sur le processeur. Aucune carte graphique n'est requise et aucune n'est encore utilisée.
 Runtime	Durée d'exécution
-SAVE, IMPORT AND DUPLICATE	ENREGISTRER, IMPORTER ET DUPLIQUER
-SAVED PROFILES	PROFILS ENREGISTRÉS
-SAVED LAYOUTS	DISPOSITIONS ENREGISTRÉES
 Ryxo	Ryxo
 SAVE THE CURRENT DESKTOP	SAUVEGARDER LE BUREAU ACTUEL
+SAVE, APPLY AND SHARE	ENREGISTRER, APPLIQUER ET PARTAGER
+SAVE, IMPORT AND DUPLICATE	ENREGISTRER, IMPORTER ET DUPLIQUER
+SAVED LAYOUTS	DISPOSITIONS ENREGISTRÉES
+SAVED PROFILES	PROFILS ENREGISTRÉS
+SECOND ACCENT	SECOND ACCENT
+SENSORS AND DISPLAYS	CAPTEURS ET AFFICHEURS
+SENSORS ON THIS MACHINE	CAPTEURS SUR CETTE MACHINE
+SHAPE, DEPTH AND DENSITY	FORME, PROFONDEUR ET DENSITÉ
+SIGTERM graceful close, deny-list enforced	fermeture propre par SIGTERM, liste de blocage appliquée
 SKIN	PEAU
 SKY	CIEL
-Runs on the processor. No graphics card is required, and none is used yet.	Fonctionne sur le processeur. Aucune carte graphique n'est requise et aucune n'est encore utilisée.
-SUN	SOLEIL
-STORAGE	STOCKAGE
-Safe mode (starts with reduced effects and no plugins)	Mode sans échec (démarre avec des effets réduits et aucun plugin)
-SENSORS AND DISPLAYS	CAPTEURS ET AFFICHEURS
-STARTUP AND TRAY	MISE EN MARCHE ET PLATEAU
+START	DÉMARRER
 START WITH	COMMENCER PAR
-SYSTEM HEALTH	SANTÉ DU SYSTÈME
+STARTUP AND TRAY	MISE EN MARCHE ET PLATEAU
 STATUS AND DETECTION	ÉTAT ET DÉTECTION
-Save layout	Enregistrer la mise en page
-Save as theme	Enregistrer comme thème
-Save as profile	Enregistrer en tant que profil
+STORAGE	STOCKAGE
+SUN	SOLEIL
+SURFACE	SURFACE
+SYSTEM HEALTH	SANTÉ DU SYSTÈME
+Safe mode (starts with reduced effects and no plugins)	Mode sans échec (démarre avec des effets réduits et aucun plugin)
+Same as the body font	Comme la police du texte
 Sampling interval: 	Intervalle d'échantillonnage :
-Save and apply	Enregistrer et postuler
-Save layout as...	Enregistrer la mise en page sous...
 Save a copy of this profile	Enregistrer une copie de ce profil
-Search applications	Rechercher des candidatures
-Saved to 	Enregistré dans
-Saved layouts are ordinary JSON files in the layouts folder. An import is checked before it replaces the canvas, and a file that holds no layout entries is refused with the reason.	Les mises en page enregistrées sont des fichiers JSON ordinaires dans le dossier des mises en page. Une importation est vérifiée avant de remplacer le canevas, et un fichier ne contenant aucune entrée de mise en page est refusé avec le motif.
-Send	Envoyer
-Saved automatically. Every change takes effect at once.	Enregistré automatiquement. Chaque changement prend effet immédiatement.
-Search by name or identity	Recherche par nom ou identité
+Save and apply	Enregistrer et postuler
+Save as profile	Enregistrer en tant que profil
+Save as theme	Enregistrer comme thème
+Save combination	Enregistrer la combinaison
+Save in my studio library	Enregistrer dans ma bibliothèque du studio
+Save layout	Enregistrer la mise en page
+Save layout as...	Enregistrer la mise en page sous...
+Save theme	Enregistrer le thème
 Save this canvas under a name	Enregistrez cette toile sous un nom
-Shape	Forme
-Settings	Paramètres
-Show more	Afficher plus
-Show the monitoring strip over the game (only if the desktop can draw over it)	Afficher la bande de surveillance sur le jeu (uniquement si le bureau peut dessiner dessus)
-Ships with the installer	Livré avec l'installateur
-Single-part changes	Modifications d'une seule partie
+Saved	Enregistré
+Saved automatically. Every change takes effect at once.	Enregistré automatiquement. Chaque changement prend effet immédiatement.
+Saved layouts are ordinary JSON files in the layouts folder. An import is checked before it replaces the canvas, and a file that holds no layout entries is refused with the reason.	Les mises en page enregistrées sont des fichiers JSON ordinaires dans le dossier des mises en page. Une importation est vérifiée avant de remplacer le canevas, et un fichier ne contenant aucune entrée de mise en page est refusé avec le motif.
+Saved screen settings could not be read: 	Les réglages d'écran enregistrés n'ont pas pu être lus : 
+Saved themes are stored encrypted inside the app, and the file name does not name the theme. Export is the only plain file, and it only happens when you ask for it.	Les thèmes enregistrés sont stockés chiffrés dans l'application, et le nom du fichier ne nomme pas le thème. L'export est le seul fichier en clair, et il n'a lieu que si tu le demandes.
+Saved to 	Enregistré dans
+Scan failed	L'analyse a échoué
+Screen	Écran
+Screen settings could not be saved: 	Les réglages d'écran n'ont pas pu être enregistrés : 
+Screens	Écrans
+Search	Rechercher
+Search applications	Rechercher des candidatures
+Search by name or identity	Recherche par nom ou identité
+Search by name or key	Chercher par nom ou par clé
 Search the history	Rechercher dans l'historique
 Search what it remembers	Rechercher ce dont il se souvient
-Speak	Parler
+Send	Envoyer
+Sensor directory could not be read: {0}	Le dossier des capteurs n'a pas pu être lu : {0}
+Serif headings on warm paper. Reads like a magazine, not a console.	Titres à empattements sur papier chaud. Se lit comme un magazine, pas comme une console.
+Set as desktop wallpaper	Définir comme fond d'écran du bureau
+Setting	Réglage
+Settings	Paramètres
+Shadow blur	Flou de l'ombre
+Shape	Forme
+Ships with the installer	Livré avec l'installateur
+Show	Afficher
+Show more	Afficher plus
+Show the Ryxo desktop layer (the themed desktop behind your icons)	Afficher la couche de bureau Ryxo (le bureau thématique derrière tes icônes)
+Show the monitoring strip over the game (only if the desktop can draw over it)	Afficher la bande de surveillance sur le jeu (uniquement si le bureau peut dessiner dessus)
+Show the plan	Afficher le plan
+Show the plan first, so nothing goes that you have not seen.	Affiche d'abord le plan, pour que rien ne parte que tu n'aies vu.
+Show them	Les afficher
+Showing	Affichage
 Showing the first {0} of {1}. Type to narrow the list.	Affichage du premier {0} de {1}. Tapez pour affiner la liste.
+Signature does not match	La signature ne correspond pas
+Signed and verified	Signé et vérifié
+Single-part changes	Modifications d'une seule partie
+Size	Taille
+Sizes written:	Tailles écrites :
+Skins	Skins
+Small sizes are stored uncompressed and the largest as PNG, which is what Windows reads.	Les petites tailles sont stockées non compressées et les plus grandes au format PNG, ce qui correspond à ce que lit Windows.
+Snap to 8 px grid	Aligner sur une grille de 8 px
+Snow white and glacier blue: air, light, and almost nothing else.	Blanc neige et bleu glacier : de l'air, de la lumière, et presque rien d'autre.
+Soft shadow	Ombre douce
+Sort	Tri
+Sounds	Sons
+Sources	Sources
+Speak	Parler
+Speak replies aloud	Prononcez les réponses à haute voix
 Start	Commencer
 Start Ryxo when I sign in (opens in the notification area)	Démarrez Ryxo lorsque je me connecte (s'ouvre dans la zone de notification)
-Small sizes are stored uncompressed and the largest as PNG, which is what Windows reads.	Les petites tailles sont stockées non compressées et les plus grandes au format PNG, ce qui correspond à ce que lit Windows.
 Start X	Start X
-Snap to 8 px grid	Aligner sur une grille de 8 px
-Speak replies aloud	Prononcez les réponses à haute voix
-Soft shadow	Ombre douce
-Sizes written:	Tailles écrites :
-Sunrise	Lever du soleil
-Stop	Arrêt
-Support	Soutien
-Sunset	Coucher de soleil
-Step {0} back: {1} panels	Étape {0} arrière : {1} panneaux
+Start X is a dashboard page inside Ryxo. It is not a replacement for the Windows Start menu, and it does not change the Windows shell.	Start X est une page du tableau de bord dans Ryxo. Ce n'est pas un remplacement du menu Démarrer de Windows, et cela ne change pas le shell de Windows.
+Start from a theme in the library	Partir d'un thème de la bibliothèque
+Start from the active theme	Partir du thème actif
 Started a new conversation.	J'ai commencé une nouvelle conversation.
-Stored on this machine and searchable from the memory card.	Stocké sur cette machine et consultable à partir de la carte mémoire.
+Starting from a theme copies it: the library entry itself is never changed by what you do here.	Partir d'un thème le copie : l'entrée de la bibliothèque n'est jamais modifiée par ce que tu fais ici.
 Stay quiet: suppress this app's own notifications	Restez silencieux : supprimez les propres notifications de cette application
-Switching this on does real work, not a change of colours: the applications on your close list are closed gracefully, the game's process priority is raised, and this app releases what it can. Everything it changes is put back when the game ends.	L'activer fait un vrai travail, pas un changement de couleurs : les applications de votre liste proche sont fermées gracieusement, la priorité du processus du jeu est augmentée et cette application publie ce qu'elle peut. Tout ce que cela change est remis en place à la fin du jeu.
-Switch to list	Passer à la liste
-TASKS	TÂCHES
+Step {0} back: {1} panels	Étape {0} arrière : {1} panneaux
+Stepped down: {0}	Niveau inférieur : {0}
+Stop	Arrêt
+Storage monitor	Moniteur stockage
+Stored on this machine and searchable from the memory card.	Stocké sur cette machine et consultable à partir de la carte mémoire.
+Studio	Studio
+Success	Succès
+Sunlit amber and peach: warm, bright, and friendly.	Ambre ensoleillé et pêche : chaud, lumineux et sympathique.
+Sunrise	Lever du soleil
+Sunset	Coucher de soleil
+Support	Soutien
+Surface	Surface
+Surface, second	Surface secondaire
 Switch to grid	Passer à la grille
+Switch to list	Passer à la liste
+Switching this on does real work, not a change of colours: the applications on your close list are closed gracefully, the game's process priority is raised, and this app releases what it can. Everything it changes is put back when the game ends.	L'activer fait un vrai travail, pas un changement de couleurs : les applications de votre liste proche sont fermées gracieusement, la priorité du processus du jeu est augmentée et cette application publie ce qu'elle peut. Tout ce que cela change est remis en place à la fin du jeu.
+System	Système
 System dashboard	Tableau de bord du système
 System information	Informations système
+TAKE PARTS FROM OTHER THEMES	PRENDRE DES PARTIES D'AUTRES THÈMES
+TASKS	TÂCHES
 TEMPERATURE	TEMPÉRATURE
 TEMPLATE	MODÈLE
-Take out	Sortir
-TRIGGERS THIS BUILD SUPPORTS	DÉCLENCHE LES SUPPORTS DE CETTE CONSTRUCTION
-Tell Lisa what to do in RYXO: open settings, switch to the stealth-black theme, close game mode	Dites à Lisa quoi faire dans RYXO : ouvrez les paramètres, passez au thème noir furtif, fermez le mode de jeu
-Text copied while the app is open is kept here, newest first, and stays after a restart. Pinned items are never dropped.	Le texte copié pendant que l'application est ouverte est conservé ici, le plus récent en premier, et reste après un redémarrage. Les éléments épinglés ne sont jamais supprimés.
+TEXT	TEXTE
+THEME	THÈME
 THIRD-PARTY NOTICES	AVIS AUX TIERS
+TRIGGERS THIS BUILD SUPPORTS	DÉCLENCHE LES SUPPORTS DE CETTE CONSTRUCTION
+TYPE	TYPOGRAPHIE
+Take out	Sortir
+Take the 	Prends la 
+Taskbar	Barre des tâches
+Taskbar at the bottom	Barre des tâches en bas
+Tell Lisa what to do in RYXO: open settings, switch to the stealth-black theme, close game mode	Dites à Lisa quoi faire dans RYXO : ouvrez les paramètres, passez au thème noir furtif, fermez le mode de jeu
+Temperatures, fans and power from /sys/class/hwmon	Températures, ventilateurs et puissance depuis /sys/class/hwmon
+Temperatures, fans and power that LibreHardwareMonitor publishes over WMI, when it is running	Températures, ventilateurs et puissance que LibreHardwareMonitor publie via WMI, quand il tourne
+Terminal green on black, minimal chrome.	Vert terminal sur noir, cadre minimal.
 Tested here	Testé ici
 Tested on Windows	Testé le Windows
-The app keeps working without it.	L'application continue de fonctionner sans cela.
+Text	Texte
+Text copied while the app is open is kept here, newest first, and stays after a restart. Pinned items are never dropped.	Le texte copié pendant que l'application est ouverte est conservé ici, le plus récent en premier, et reste après un redémarrage. Les éléments épinglés ne sont jamais supprimés.
+Text size: {0}x	Taille du texte : {0}x
+Text, dimmed	Texte atténué
 That application did not start	Cette application n'a pas démarré
-The conversation is empty.	La conversation est vide.
+That file could not be used	Ce fichier n'a pas pu être utilisé
+That folder carries	Ce dossier contient
+That folder is not a linked app	Ce dossier n'est pas une application liée
 That is not one of RYXO's own actions, so nothing was run. 	Ce n'est pas une des actions de RYXO, donc rien n'a été exécuté.
-The catalogue carries no signature. Its packages are treated as third party until it is signed.	Le catalogue ne porte aucune signature. Ses colis sont traités comme tiers jusqu'à sa signature.
-The backup failed	La sauvegarde a échoué
-The download failed	Le téléchargement a échoué
-The current state is copied to a new backup before anything is replaced.	L'état actuel est copié dans une nouvelle sauvegarde avant que quoi que ce soit ne soit remplacé.
-The file holds no layout entries, so the canvas was left as it was.	Le fichier ne contient aucune entrée de mise en page, le canevas est donc resté tel quel.
-The exported .ico would be	Le .ico exporté serait
-The interface now uses its own skin ({0}). Your desktop theme is unchanged.	L'interface utilise désormais son propre skin ({0}). Le thème de votre bureau est inchangé.
-The entries do not match the signature. Do not install from this catalogue; it has been edited after signing.	Les entrées ne correspondent pas à la signature. N'installez pas à partir de ce catalogue ; il a été édité après signature.
-The interface keeps its skin ({0}). No desktop theme was recorded before, so the desktop keeps its default.	L'interface garde son skin ({0}). Aucun thème de bureau n'a été enregistré auparavant, le bureau conserve donc sa valeur par défaut.
-The files come from the two repositories listed above, are checked against the publisher's 	Les fichiers proviennent des deux référentiels listés ci-dessus, sont vérifiés par rapport à ceux de l'éditeur.
-The key that opens installed components is kept on this machine with owner-only 	La clé qui ouvre les composants installés est conservée sur cette machine avec un accès réservé au propriétaire.
-The machine is working but nothing is critical.	La machine fonctionne mais rien n'est critique.
-The last answer is on the clipboard.	La dernière réponse est dans le presse-papiers.
-The item is back on the clipboard.	L'élément est de nouveau dans le presse-papiers.
-The previous conversation was archived as 	La conversation précédente a été archivée sous
-The model files were deleted. Lisa keeps working without them.	Les fichiers de modèle ont été supprimés. Lisa continue de fonctionner sans eux.
-The same drawing is rendered at every size, so the small sizes stay legible instead of being a shrunken large picture.	Le même dessin est rendu dans toutes les tailles, de sorte que les petites tailles restent lisibles au lieu de constituer une grande image réduite.
-The notices for every component are in THIRD-PARTY-NOTICES.txt in the installation folder.	Les avis pour chaque composant se trouvent dans THIRD-PARTY-NOTICES.txt dans le dossier d'installation.
-The publisher's signature over these entries is valid, so these packages are official.	La signature de l'éditeur sur ces entrées est valide, ces packages sont donc officiels.
-The restore failed	La restauration a échoué
-The saved skin ({0}) is not in this build, so the default skin is in use.	Le skin enregistré ({0}) n'est pas dans cette version, donc le skin par défaut est utilisé.
-The saved language ({0}) is not in this build, so English is in use.	La langue enregistrée ({0}) n'est pas dans cette version, donc l'anglais est utilisé.
-The saved interface skin ({0}) is not in this build, so the default skin is in use.	Le skin d'interface enregistré ({0}) n'est pas dans cette version, donc le skin par défaut est utilisé.
-The skin the last arrangement was built on ({0}) is not in this build.	Le skin sur lequel le dernier arrangement a été construit ({0}) n'est pas dans cette version.
-The strip floats over windowed and borderless games. An exclusive-fullscreen game owns the whole display, and no ordinary window can appear over it.	La bande flotte sur des jeux fenêtrés et sans frontières. Un jeu exclusif en plein écran possède l’intégralité de l’affichage et aucune fenêtre ordinaire ne peut apparaître dessus.
-Theme	Thème
-The saved page ({0}) is not in this build, so the dashboard is open.	La page enregistrée ({0}) n'est pas dans cette version, le tableau de bord est donc ouvert.
-Theme engine	Moteur de thème
-There is no answer yet.	Il n'y a pas encore de réponse.
-Thinking...	Pensée...
-The window tool answered but listed no windows.	L'outil de fenêtre a répondu mais n'a répertorié aucune fenêtre.
-There is no answer to keep yet.	Il n’y a pas encore de réponse à conserver.
-The wallpaper for theme {0} has not been generated yet, so this is the theme palette only.	Le fond d'écran du thème {0} n'a pas encore été généré, il s'agit donc uniquement de la palette de thèmes.
-There is no endpoint, no key and no network path: the model file is on this 	Il n'y a pas de point final, pas de clé et pas de chemin réseau : le fichier modèle se trouve là-dessus
-This conversation is pinned and stays at the top of the list.	Cette conversation est épinglée et reste en haut de la liste.
-This component has no download source in this build yet.	Ce composant n'a pas encore de source de téléchargement dans cette version.
-This conversation is no longer pinned.	Cette conversation n'est plus épinglée.
-This conversation is written to disk on this machine and comes back when you reopen the app. Nothing is sent anywhere at all.	Cette conversation est écrite sur le disque de cette machine et revient lorsque vous rouvrez l'application. Rien n’est envoyé nulle part.
-This package is valid for this build.	Ce package est valide pour cette version.
-This profile has problems	Ce profil a des problèmes
-Total	Total
-This platform has no desktop integration in this build	Cette plate-forme n'a pas d'intégration de bureau dans cette version
-Trigger	Déclenchement
-Total after installation	Total après installation
-Top colour	Couleur supérieure
-Time (HH:mm)	Heure (HH:mm)
-This rule will: 	Cette règle :
-Under pressure	Sous pression
-Undo	Défaire
-Unavailable	Indisponible
-Unlock	Ouvrir
-Unpin	Détacher
-Update	Mise à jour
-VERSION	VERSION
-VOICE	VOIX
-Tick the parts to install. Anything can be taken whole or a part at a time: a theme's app edges alone, its desktop alone, one language, one wallpaper.	Cochez les pièces à installer. Tout peut être pris en totalité ou en partie à la fois : les bords de l'application d'un thème seuls, son bureau seul, une langue, un fond d'écran.
-Twenty complete interface identities. A skin changes how RYXO looks and never what it does, and it never touches your desktop theme.	Vingt identités d'interface complètes. Un skin change l'apparence de RYXO et jamais ce qu'il fait, et il ne touche jamais le thème de votre bureau.
-Variant	Variante
-Verify	Vérifier
-Version	Version
-Version 	Version
-Type to search applications	Tapez pour rechercher des applications
-Verify files	Vérifier les fichiers
-Visual studio	Studio visuel
-Use id|name|native name.	Utilisez id|name|nom natif.
-Uptime	Temps de disponibilité
-VRAM not reported	VRAM non signalée
-WALLPAPER	PAPIER PEINT
-WEATHER	MÉTÉO
-WHAT GAMING MODE ACTUALLY DOES WHEN IT STARTS	CE QUE FAIT RÉELLEMENT LE MODE DE JEU QUAND IL DÉMARRE
-WHAT SHE CAN ANSWER AND DO	CE QU'ELLE PEUT RÉPONDRE ET FAIRE
-WHAT THIS MODE WILL NOT DO	CE QUE CE MODE NE FERA PAS
-Visually verified	Vérifié visuellement
-WHAT IT REMEMBERS	CE QUE IL SE SOUVENIT
-WIDGETS	WIDGETS
-Wake word	Mot de réveil
-WINDOW EFFECTS	EFFETS DE FENÊTRE
-WINDOWS AND PROCESSES	FENÊTRES ET PROCESSUS
-Widgets	Widgets
-Wake word is not available	Le mot de réveil n'est pas disponible
-Wallpaper changes go through the operating system's own API. Nothing here touches protected system files.	Les modifications du fond d'écran passent par la propre API du système d'exploitation. Rien ici ne touche les fichiers système protégés.
-Watching the clipboard while the app is open.	Regarder le presse-papiers pendant que l'application est ouverte.
-Window	Fenêtre
-Windows-specific features use the Win32 API path	Les fonctionnalités spécifiques à Windows utilisent le chemin de l'API Win32
-You are using it now	Vous l'utilisez maintenant
-Window effects reset	Réinitialisation des effets de fenêtre
-Widgets open as small always-on-top windows over your desktop. Drag them anywhere; positions are saved. 	Les widgets s'ouvrent sous forme de petites fenêtres toujours visibles sur votre bureau. Faites-les glisser n'importe où ; les positions sont enregistrées.
-Window effects reloaded	Effets de fenêtre rechargés
-Your desktop theme is recorded as {0}; the interface keeps its skin ({1}).	Votre thème de bureau est enregistré sous la forme {0} ; l'interface garde son habillage ({1}).
-Where the parts go. RYXO keeps everything inside this folder.	Où vont les pièces. RYXO conserve tout dans ce dossier.
-Your name	Votre nom
-composition {0}	composition {0}
-\u2191	\u2191
-bytes required	octets requis
-Your name for it	Votre nom pour cela
-\u2193	\u2193
-files	fichiers
-cores	noyaux
-file	déposer
-free	gratuit
-Your desktop theme stays {0}, and the interface now uses its own skin ({1}). The two are separate from now on.	Le thème de votre bureau reste {0} et l'interface utilise désormais son propre skin ({1}). Les deux sont désormais séparés.
-key	clé
-just now	tout à l' heure
-licence	licence
-lit	allumé
-none	aucun
-in the mods folder	dans le dossier mods
-holds no layout entries.	ne contient aucune entrée de mise en page.
-local sidereal time	heure sidérale locale
-not permitted	non autorisé
-optional	facultatif
-every part of the interface	chaque partie de l'interface
-files, checksums recorded	fichiers, sommes de contrôle enregistrées
-panels	panneaux
-panels from	panneaux de
-process name, e.g. chrome	nom du processus, par ex. chrome
-permitted with attribution	autorisé avec attribution
-only the {0}; every other part keeps the current theme	seulement le {0} ; toutes les autres parties conservent le thème actuel
-not reported by this desktop	non signalé par ce bureau
-package: every part can be taken on its own	paquet : chaque pièce peut être prise seule
-revision	révision
-required	requis
-sizes	tailles
-was 	était
-showing {0} of {1} matching entries, {2} in the library	affichant {0} sur {1} entrées correspondantes, {2} dans la bibliothèque
-this desktop exposes no portable API for it, so it is left empty rather than guessed	ce bureau n'expose aucune API portable, il est donc laissé vide plutôt que deviné
-{0}  Uptime {1}, {2} processes running.	{0} Temps de disponibilité {1}, {2} processus en cours d'exécution.
-this desktop does not report it	ce bureau ne le signale pas
-size not readable	taille non lisible
-wake word \	mot de réveil \
-{0} ({1} threads)	{0} ({1} fils)
-{0} applications found.	{0} applications trouvées.
-{0} / {1} threads	Fils {0} / {1}
-{0} MB of RAM or more	{0} Mo de RAM ou plus
-{0} / {1} GB	{0} / {1} Go
-{0} MB free is needed, the model is kept in its own folder	{0} Mo d'espace libre sont nécessaires, le modèle est conservé dans son propre dossier
-{0} hours	{0} heures
-{0} h ago	il y a {0} h
-{0} d ago	il y a {0} j
-{0} down	{0} vers le bas
-{0} items, {1} pinned, {2} seen since launch	{0} éléments, {1} épinglés, {2} vus depuis le lancement
-{0} applications, {1} in favourites	{0} applications, {1} en favoris
-{0} reported	{0} signalé
-{0} min ago	il y a {0} minute
-{0} words a minute	{0} mots par minute
-{0} up - {1} GB received in total	{0} up - {1} Go reçus au total
-{0} used of {1} ({2})	{0} utilisé pour {1} ({2})
-{0} of {1} parts chosen	{0} des {1} pièces choisies
-{0}/{1} interface keys and {2} content strings in {3}, {4} missing	Touches d'interface {0}/{1} et chaînes de contenu {2} dans {3}, {4} manquantes
-{0}% used on {1}	{0}% utilisé le {1}
-{0}% used, {1} GB free	{0}% utilisés, {1} Go gratuits
-أهلًا! أنا Lisa، مساعدتك الشخصية. أقدر أساعدك في إيه؟	أهلًا! أنا Lisa، مساعدتك الشخصية. أقدر أساعدك في إيه؟
-Downloading the engine. This is the only step that needs the internet.	Téléchargement du moteur. C’est la seule étape qui nécessite Internet.
-Install the engine	Installer le moteur
-The engine could not be installed: 	Le moteur n'a pas pu être installé :
-Window chrome	Habillage des fenêtres
-The frame, the title bar and the corner geometry RYXO draws around its own windows. Every theme wears one; pick another and it applies to the theme that is running.	Le cadre, la barre de titre et la géométrie des angles que RYXO dessine autour de ses propres fenêtres. Chaque thème en porte un ; choisissez-en un autre et il s'applique au thème actif.
-IN USE	EN USAGE
-FAMILIES	FAMILLES
-In use	Utilisé
-Use for this theme	Utiliser pour ce thème
-This theme uses {0}.	Ce thème utilise {0}.
-Back to this theme's own frame	Revenir au cadre du thème
-Recent	Récents
-All applications	Toutes les applications
-{0} applications, {1} shown	{0} applications, {1} affichées
-Files	Fichiers
-The folders and files on this machine, in the running theme's own list. Nothing is shown that is not on disk.	Les dossiers et fichiers de cette machine, dans la liste du thème actif. Rien n'est affiché qui ne soit sur le disque.
-Forward	Suivant
-Up	Dossier parent
-New folder	Nouveau dossier
-Kind	Type
-Size	Taille
-Modified	Modifié
-Sort	Tri
-Type a name	Saisissez un nom
-{0} items	{0} éléments
-Search	Rechercher
-This folder is empty.	Ce dossier est vide.
-This desktop does not offer a way to open a file from here.	Ce bureau n'offre aucun moyen d'ouvrir un fichier d'ici.
-Folder	Dossier
-
-Open RYXO	Ouvrir RYXO
-Exit RYXO	Quitter RYXO
-Ask RYXO AI	Demander à RYXO AI
-Asking RYXO AI...	Interrogation de RYXO AI...
-Linked	Lié
-No session with RYXO AI.	Aucune session avec RYXO AI.
-Not linked. Link this desktop to RYXO AI in the Integration Manager, and this page starts working.	Non lié. Liez ce bureau à RYXO AI dans le gestionnaire d’intégrations et cette page fonctionnera.
-Nothing asked yet.	Rien demandé pour l’instant.
-RYXO AI answered with a reason	RYXO AI a répondu avec une raison
-RYXO AI answers over the link this desktop holds. The page exists only while the two are linked; nothing here runs on its own.	RYXO AI répond par le lien que ce bureau détient. Cette page n’existe que tant que les deux sont liés ; rien ici ne fonctionne seul.
-Read it aloud	Lire à voix haute
+That part is back at desktop level, behind ordinary windows.	Cette partie est revenue au niveau du bureau, derrière les fenêtres ordinaires.
+That part now stays above your other windows.	Cette partie reste maintenant au-dessus de tes autres fenêtres.
+That theme is not in the studio library.	Ce thème n'est pas dans la bibliothèque du studio.
 The AI answered with nothing.	L’IA n’a rien répondu.
 The AI app did not answer	L’application IA n’a pas répondu
 The AI's voice was written here	La voix de l’IA a été écrite ici
+The RYXO apps that carry the same linking code recognise each other here. This desktop writes its own entry and reads the other apps' entries; nothing is written into another app's folder.	Les applications RYXO qui portent le même code de liaison se reconnaissent ici. Ce bureau écrit sa propre entrée et lit les entrées des autres applications ; rien n'est écrit dans le dossier d'une autre application.
+The app keeps working without it.	L'application continue de fonctionner sans cela.
+The backup failed	La sauvegarde a échoué
+The catalogue carries no signature. Its packages are treated as third party until it is signed.	Le catalogue ne porte aucune signature. Ses colis sont traités comme tiers jusqu'à sa signature.
+The command engine carries out commands: open a page, change a theme, control the player, launch an application. The model answers free-form questions. Both work with no network.	Le moteur de commandes exécute des commandes : ouvrir une page, changer de thème, piloter le lecteur, lancer une application. Le modèle répond aux questions libres. Les deux fonctionnent sans réseau.
+The conversation is empty.	La conversation est vide.
+The current state is copied to a new backup before anything is replaced.	L'état actuel est copié dans une nouvelle sauvegarde avant que quoi que ce soit ne soit remplacé.
+The data folder could not be read	Le dossier de données n'a pas pu être lu
+The desktop already matches this layout.	Le bureau correspond déjà à cette disposition.
+The download failed	Le téléchargement a échoué
+The engine could not be installed: 	Le moteur n'a pas pu être installé :
+The entries do not match the signature. Do not install from this catalogue; it has been edited after signing.	Les entrées ne correspondent pas à la signature. N'installez pas à partir de ce catalogue ; il a été édité après signature.
+The exported .ico would be	Le .ico exporté serait
+The file holds no layout entries, so the canvas was left as it was.	Le fichier ne contient aucune entrée de mise en page, le canevas est donc resté tel quel.
+The files come from the two repositories listed above, are checked against the publisher's 	Les fichiers proviennent des deux référentiels listés ci-dessus, sont vérifiés par rapport à ceux de l'éditeur.
+The flagship command center: deep navy, violet and cyan, calm depth.	Le centre de commande phare : bleu marine profond, violet et cyan, une profondeur calme.
+The folders and files on this machine, in the running theme's own list. Nothing is shown that is not on disk.	Les dossiers et fichiers de cette machine, dans la liste du thème actif. Rien n'est affiché qui ne soit sur le disque.
+The frame, the title bar and the corner geometry RYXO draws around its own windows. Every theme wears one; pick another and it applies to the theme that is running.	Le cadre, la barre de titre et la géométrie des angles que RYXO dessine autour de ses propres fenêtres. Chaque thème en porte un ; choisissez-en un autre et il s'applique au thème actif.
+The frame, the title bar and the corner geometry RYXO draws around its own windows. Every theme wears one; pick another and it applies to the theme that is running. Other applications keep their own frames: this applies to Ryxo's windows only.	Le cadre, la barre de titre et la géométrie des coins que RYXO dessine autour de ses propres fenêtres. Chaque thème en porte un ; choisis-en un autre et il s'applique au thème en cours. Les autres applications gardent leurs propres cadres : cela ne concerne que les fenêtres de Ryxo.
+The interface keeps its skin ({0}). No desktop theme was recorded before, so the desktop keeps its default.	L'interface garde son skin ({0}). Aucun thème de bureau n'a été enregistré auparavant, le bureau conserve donc sa valeur par défaut.
+The interface now uses its own skin ({0}). Your desktop theme is unchanged.	L'interface utilise désormais son propre skin ({0}). Le thème de votre bureau est inchangé.
+The item is back on the clipboard.	L'élément est de nouveau dans le presse-papiers.
+The key that opens installed components is kept on this machine with owner-only 	La clé qui ouvre les composants installés est conservée sur cette machine avec un accès réservé au propriétaire.
+The key that opens installed components is kept on this machine with owner-only permissions. The encryption protects the files from casual copying; it is not a claim that the owner of this computer cannot open them.	La clé qui ouvre les composants installés est gardée sur cette machine avec des permissions réservées au propriétaire. Le chiffrement protège les fichiers d'une copie fortuite ; il n'affirme pas que le propriétaire de cet ordinateur ne peut pas les ouvrir.
+The last answer is on the clipboard.	La dernière réponse est dans le presse-papiers.
 The link	Le lien
+The link to RYXO AI failed.	La liaison avec RYXO AI a échoué.
+The machine is working and nothing is close to its limit.	La machine travaille et rien n'est près de sa limite.
+The machine is working but nothing is critical.	La machine fonctionne mais rien n'est critique.
+The model did not load.	Le modèle ne s'est pas chargé.
+The model files were deleted. Lisa keeps working without them.	Les fichiers de modèle ont été supprimés. Lisa continue de fonctionner sans eux.
+The model was too slow here.	Le modèle a été trop lent ici.
+The notices for every component are in THIRD-PARTY-NOTICES.txt in the installation folder.	Les avis pour chaque composant se trouvent dans THIRD-PARTY-NOTICES.txt dans le dossier d'installation.
+The part is copied into the theme you are building. The other theme is not changed, and nothing here overwrites the library.	La partie est copiée dans le thème que tu construis. L'autre thème n'est pas modifié, et rien ici n'écrase la bibliothèque.
+The player did not accept that command.	Le lecteur n'a pas accepté cette commande.
+The player running on this machine: the track, how far into it the player is and how long it runs, with play, previous and next. It reads MPRIS on Linux, the system media transport controls on Windows and the player's AppleScript interface on macOS, and says in words when nothing is playing	Le lecteur qui tourne sur cette machine : le titre, où il en est et combien de temps il dure, avec lecture, précédent et suivant. Il lit MPRIS sous Linux, les commandes de transport multimédia du système sous Windows et l'interface AppleScript du lecteur sous macOS, et il dit en mots quand rien ne joue
+The previous conversation was archived as 	La conversation précédente a été archivée sous
+The program that runs the model is missing from this installation.	Le programme qui exécute le modèle manque dans cette installation.
+The publisher's signature over these entries is valid, so these packages are official.	La signature de l'éditeur sur ces entrées est valide, ces packages sont donc officiels.
 The reply did not match the request, so it was not shown	La réponse ne correspondait pas à la demande, elle n’a pas été affichée
+The restore failed	La restauration a échoué
+The same drawing is rendered at every size, so the small sizes stay legible instead of being a shrunken large picture.	Le même dessin est rendu dans toutes les tailles, de sorte que les petites tailles restent lisibles au lieu de constituer une grande image réduite.
+The saved desktop theme ({0}) is not in this build, so the default is in use.	Le thème de bureau enregistré ({0}) n'est pas dans cette compilation, c'est donc celui par défaut qui est utilisé.
+The saved interface skin ({0}) is not in this build, so the default skin is in use.	Le skin d'interface enregistré ({0}) n'est pas dans cette version, donc le skin par défaut est utilisé.
+The saved language ({0}) is not in this build, so English is in use.	La langue enregistrée ({0}) n'est pas dans cette version, donc l'anglais est utilisé.
+The saved page ({0}) is not in this build, so the dashboard is open.	La page enregistrée ({0}) n'est pas dans cette version, le tableau de bord est donc ouvert.
+The saved skin ({0}) is not in this build, so the default skin is in use.	Le skin enregistré ({0}) n'est pas dans cette version, donc le skin par défaut est utilisé.
+The sensor directories exist but expose no temperature, fan, voltage, power or PWM inputs on this machine.	Les dossiers de capteurs existent mais n'exposent sur cette machine aucune entrée de température, de ventilateur, de tension, de puissance ou de PWM.
+The skin the last arrangement was built on ({0}) is not in this build.	Le skin sur lequel le dernier arrangement a été construit ({0}) n'est pas dans cette version.
+The strip floats over windowed and borderless games. An exclusive-fullscreen game owns the display, and no ordinary window can appear over it. Locked means it is click-through: the game receives every click and the strip cannot be moved by accident.	La bande flotte au-dessus des jeux en fenêtre et sans bordure. Un jeu en plein écran exclusif possède l'affichage, et aucune fenêtre ordinaire ne peut apparaître par-dessus. Verrouillé signifie qu'elle laisse passer les clics : le jeu reçoit chaque clic et la bande ne peut pas être déplacée par accident.
+The strip floats over windowed and borderless games. An exclusive-fullscreen game owns the whole display, and no ordinary window can appear over it.	La bande flotte sur des jeux fenêtrés et sans frontières. Un jeu exclusif en plein écran possède l’intégralité de l’affichage et aucune fenêtre ordinaire ne peut apparaître dessus.
+The taskbar feature is not in this copy of the build, so the taskbar is not touched. Every other setting on this page works normally.	La fonction de barre des tâches n'est pas dans cette copie de la compilation, la barre des tâches n'est donc pas touchée. Tous les autres réglages de cette page fonctionnent normalement.
+The theme needs a name	Le thème a besoin d'un nom
+The theme's own background is back on the desktop.	Le fond propre du thème est de nouveau sur le bureau.
+The wallpaper for theme {0} has not been generated yet, so this is the theme palette only.	Le fond d'écran du thème {0} n'a pas encore été généré, il s'agit donc uniquement de la palette de thèmes.
+The wallpaper, icons, widgets, taskbar and lock screen above are the desktop surface. Desktop themes restyle it; every number on it is read from this machine.	Le fond d'écran, les icônes, les widgets, la barre des tâches et l'écran de verrouillage ci-dessus sont la surface du bureau. Les thèmes de bureau la restylent ; chaque chiffre qu'elle porte est lu sur cette machine.
+The whole theme changes every part at once. Applying only the ticked parts changes those and leaves everything else exactly as it is on screen now, so a theme can give one part and another theme the rest.	Le thème entier change chaque partie d'un coup. N'appliquer que les parties cochées change celles-là et laisse tout le reste exactement comme il est à l'écran maintenant, ainsi un thème peut donner une partie et un autre le reste.
+The window tool answered but listed no windows.	L'outil de fenêtre a répondu mais n'a répertorié aucune fenêtre.
+Theme	Thème
+Theme engine	Moteur de thème
+Themes	Thèmes
+Themes saved in the studio	Thèmes enregistrés dans le studio
+There is no answer to keep yet.	Il n’y a pas encore de réponse à conserver.
+There is no answer yet.	Il n'y a pas encore de réponse.
+There is no endpoint, no key and no network path: the model file is on this 	Il n'y a pas de point final, pas de clé et pas de chemin réseau : le fichier modèle se trouve là-dessus
+These are rules, not a model. The same answers always produce the same desktop, and every choice below says why it was made.	Ce sont des règles, pas un modèle. Les mêmes réponses donnent toujours le même bureau, et chaque choix ci-dessous dit pourquoi il a été fait.
+Thinking...	Pensée...
+This build carries no animated wallpaper.	Cette compilation ne porte aucun fond animé.
+This build carries no bundled wallpapers, so this section shows nothing rather than a placeholder.	Cette compilation ne porte aucun fond fourni, cette section n'affiche donc rien plutôt qu'un texte de remplissage.
+This build carries no theme renders, so this gallery shows nothing rather than a placeholder.	Cette compilation ne porte aucun rendu de thème, cette galerie n'affiche donc rien plutôt qu'un texte de remplissage.
+This changes your desktop wallpaper to:	Ceci remplace ton fond d'écran du bureau par :
+This chat answers on this machine. Nothing is sent anywhere unless you link RYXO AI.	Ce chat répond sur cette machine. Rien n'est envoyé nulle part sauf si vous connectez RYXO AI.
+This component has no download source in this build yet.	Ce composant n'a pas encore de source de téléchargement dans cette version.
+This conversation is no longer pinned.	Cette conversation n'est plus épinglée.
+This conversation is pinned and stays at the top of the list.	Cette conversation est épinglée et reste en haut de la liste.
+This conversation is written to disk on this machine and comes back when you reopen the app. Nothing is sent anywhere at all.	Cette conversation est écrite sur le disque de cette machine et revient lorsque vous rouvrez l'application. Rien n’est envoyé nulle part.
+This desktop does not offer a way to open a file from here.	Ce bureau n'offre aucun moyen d'ouvrir un fichier d'ici.
+This edition does not carry the model.	Cette édition n'inclut pas le modèle.
+This folder is empty.	Ce dossier est vide.
+This is the desktop theme itself, not the application skin: its wallpaper, clock, widgets, dock and media player. The clock reads the system time, the calendar real dates, the meters the same sampler as the dashboard, the player the media session this machine exposes, and the visualizer a real recording of the output.	C'est le thème de bureau lui-même, pas l'habillage de l'application : son fond, son horloge, ses widgets, son dock et son lecteur multimédia. L'horloge lit l'heure du système, le calendrier de vraies dates, les jauges le même échantillonneur que le tableau de bord, le lecteur la session multimédia exposée par cette machine, et le visualiseur un véritable enregistrement de la sortie.
+This machine	Cette machine
+This machine did not report any display, so there is nothing to set up here.	Cette machine n'a signalé aucun écran, il n'y a donc rien à configurer ici.
+This machine has no supported way for an application to set the desktop wallpaper, so applying is unavailable here. Browsing is unaffected.	Cette machine n'offre aucun moyen pris en charge pour qu'une application définisse le fond d'écran du bureau, l'application est donc indisponible ici. Le parcours n'est pas affecté.
+This month with today highlighted	Ce mois avec aujourd'hui mis en avant
+This package is valid for this build.	Ce package est valide pour cette version.
+This platform has no desktop integration in this build	Cette plate-forme n'a pas d'intégration de bureau dans cette version
+This profile has problems	Ce profil a des problèmes
+This rule will: 	Cette règle :
+This system does not publish sensor values under /sys/class/hwmon; on Windows the readings come from the vendor tool below.	Ce système ne publie pas de valeurs de capteurs sous /sys/class/hwmon ; sous Windows les relevés viennent de l'outil du fabricant ci-dessous.
+This theme uses {0}.	Ce thème utilise {0}.
+This will run	Ceci va exécuter
+Thread cap	Plafond de threads
+Tick the games you want in the library. Each line names the launcher and the file it came from.	Coche les jeux que tu veux dans la bibliothèque. Chaque ligne nomme le lanceur et le fichier d'où elle vient.
+Tick the parts to install. Anything can be taken whole or a part at a time: a theme's app edges alone, its desktop alone, one language, one wallpaper.	Cochez les pièces à installer. Tout peut être pris en totalité ou en partie à la fois : les bords de l'application d'un thème seuls, son bureau seul, une langue, un fond d'écran.
+Tick the parts you want applied, or use the whole-theme button beside this one.	Coche les parties à appliquer, ou utilise le bouton du thème entier à côté.
+Time (HH:mm)	Heure (HH:mm)
+Time and date from the system clock	Heure et date de l'horloge système
+Time of day	Heure du jour
+Title size	Taille du titre
+Top colour	Couleur supérieure
+Total	Total
+Total after installation	Total après installation
+Transparency: {0}% opaque	Transparence : {0} % opaque
+Trigger	Déclenchement
+Try the model again	Réessayer le modèle
+Try: {0}.	Essayez : {0}
+Twenty complete interface identities. A skin changes how RYXO looks and never what it does, and it never touches your desktop theme.	Vingt identités d'interface complètes. Un skin change l'apparence de RYXO et jamais ce qu'il fait, et il ne touche jamais le thème de votre bureau.
+Type	Typographie
+Type a name	Saisissez un nom
+Type a question	Posez une question
 Type a question first.	Saisissez d’abord une question.
 Type a question for RYXO AI	Saisissez une question pour RYXO AI
-Ask	Demander
-Try the model again	Réessayer le modèle
-Disconnect	Déconnecter
-Assistant	Assistant
-This chat answers on this machine. Nothing is sent anywhere unless you link RYXO AI.	Ce chat répond sur cette machine. Rien n'est envoyé nulle part sauf si vous connectez RYXO AI.
-Engine	Moteur
-Answered by	Répondu par
-Built-in (this machine)	Intégré (cette machine)
-RYXO AI (when linked)	RYXO AI (si connecté)
-Type a question	Posez une question
+Type to search applications	Tapez pour rechercher des applications
+UPTIME	DURÉE DE FONCTIONNEMENT
+USE A PICTURE OR A VIDEO FROM THIS DEVICE	UTILISER UNE IMAGE OU UNE VIDÉO DE CET APPAREIL
+Unavailable	Indisponible
+Under pressure	Sous pression
+Undo	Défaire
+Uninstall and upgrade	Désinstaller et mettre à jour
+Unlock	Ouvrir
+Unpin	Détacher
+Unplugged screens	Écrans débranchés
+Untitled theme	Thème sans titre
+Up	Dossier parent
+Update	Mise à jour
+Uptime	Temps de disponibilité
+Use for this theme	Utiliser pour ce thème
+Use id|name|native name.	Utilisez id|name|nom natif.
+Use the theme's own background	Utiliser le fond propre du thème
+Use this theme	Utiliser ce thème
+Used and available RAM	RAM utilisée et disponible
+Used and free space on the largest volume	Espace utilisé et libre sur le plus grand volume
+VERSION	VERSION
+VOICE	VOIX
+VRAM not reported	VRAM non signalée
+Variant	Variante
+Verify	Vérifier
+Verify files	Vérifier les fichiers
+Version	Version
+Version 	Version
+Version {0} (build {1})	Version {0} (compilation {1})
+Very round glass bubbles over a violet glow. The softest skin in the set.	Bulles de verre très rondes sur un halo violet. Le skin le plus doux du lot.
+Video	Vidéo
+Video wallpaper set	Fond vidéo défini
+Visual studio	Studio visuel
+Visually verified	Vérifié visuellement
+WALLPAPER	PAPIER PEINT
+WEATHER	MÉTÉO
+WHAT GAMING MODE ACTUALLY DOES WHEN IT STARTS	CE QUE FAIT RÉELLEMENT LE MODE DE JEU QUAND IL DÉMARRE
+WHAT IT REMEMBERS	CE QUE IL SE SOUVENIT
+WHAT SHE CAN ANSWER AND DO	CE QU'ELLE PEUT RÉPONDRE ET FAIRE
+WHAT THIS BUILD CAN REACH	CE QUE CETTE COMPILATION PEUT ATTEINDRE
+WHAT THIS MODE WILL NOT DO	CE QUE CE MODE NE FERA PAS
+WHERE THE DOCK AND THE WIDGETS SIT	OÙ SE TROUVENT LE DOCK ET LES WIDGETS
+WIDGET STUDIO	STUDIO DE WIDGETS
+WIDGETS	WIDGETS
+WINDOW EFFECTS	EFFETS DE FENÊTRE
+WINDOWS AND PROCESSES	FENÊTRES ET PROCESSUS
+Wake word	Mot de réveil
+Wake word is not available	Le mot de réveil n'est pas disponible
+Wallpaper	Fond d'écran
+Wallpaper changed	Fond modifié
+Wallpaper changes go through the operating system's own API. Nothing here touches protected system files.	Les modifications du fond d'écran passent par la propre API du système d'exploitation. Rien ici ne touche les fichiers système protégés.
+Wallpaper not changed	Fond non modifié
+Warm	Chaud
+Warm cream and apricot: soft corners, generous space, unhurried.	Crème chaude et abricot : coins doux, espace généreux, sans hâte.
+Warning	Avertissement
+Watching the clipboard while the app is open.	Regarder le presse-papiers pendant que l'application est ouverte.
+What that means	Ce que cela veut dire
+What this page does and does not change	Ce que cette page change et ne change pas
+Where the parts go. RYXO keeps everything inside this folder.	Où vont les pièces. RYXO conserve tout dans ce dossier.
+Widgets	Widgets
+Widgets open as small always-on-top windows over your desktop. Drag them anywhere; positions are saved. 	Les widgets s'ouvrent sous forme de petites fenêtres toujours visibles sur votre bureau. Faites-les glisser n'importe où ; les positions sont enregistrées.
+Widgets open as small always-on-top windows over your desktop. Drag them anywhere; positions are saved. They read the same live counters as the dashboard.	Les widgets s'ouvrent en petites fenêtres toujours au-dessus de ton bureau. Fais-les glisser où tu veux ; les positions sont enregistrées. Ils lisent les mêmes compteurs en direct que le tableau de bord.
+Window	Fenêtre
+Window chrome	Habillage des fenêtres
+Window effects reloaded	Effets de fenêtre rechargés
+Window effects reset	Réinitialisation des effets de fenêtre
+Window frames	Cadres de fenêtre
+Windows	Windows
+Windows only, off by default. Ryxo hides the real taskbar and a separate watchdog process puts it back when Ryxo closes, stops answering, or you sign in again. If the watchdog cannot start, the taskbar is not hidden at all. The Windows Start menu, the shell and the notification area are not changed.	Windows uniquement, désactivé par défaut. Ryxo masque la vraie barre des tâches et un processus de surveillance séparé la remet quand Ryxo se ferme, cesse de répondre ou que tu ouvres une nouvelle session. Si la surveillance ne peut pas démarrer, la barre des tâches n'est pas masquée du tout. Le menu Démarrer, le shell et la zone de notification de Windows ne sont pas modifiés.
+Windows-specific features use the Win32 API path	Les fonctionnalités spécifiques à Windows utilisent le chemin de l'API Win32
+Work	Travail
+Working	En cours
+X11 EWMH fullscreen state	état plein écran via X11 EWMH
+YOUR GAMES	TES JEUX
 You	Vous
-RYXO AI	RYXO AI
-Built-in model	Modèle intégré
-Built-in command engine	Moteur de commandes intégré
-I could not do that on this machine.	Je n'ai pas pu faire cela sur cette machine.
-Next track.	Piste suivante.
-Nothing is playing on this machine.	Rien ne joue sur cette machine.
-Previous track.	Piste précédente.
-Paused.	En pause.
-Playing.	Lecture en cours.
-Done.	Fait.
-Applied the {0} theme.	J'ai appliqué le thème {0}.
-I do not pick themes by name yet, so I opened the Themes page for you.	Je ne choisis pas encore les thèmes par leur nom, j'ai donc ouvert la page Thèmes.
-Opened {0}.	{0} ouvert.
-I could not open {0}: {1}	Je n'ai pas pu ouvrir {0} : {1}
-open {0}	ouvrir {0}
-I am the built-in command engine: no network, no account and no model. I carry out commands on this machine.	Je suis le moteur de commandes intégré : sans réseau, sans compte et sans modèle. J'exécute des commandes sur cette machine.
-Ask me in Arabic or English. For free-form answers, connect RYXO AI from the Integration Manager.	Posez votre question en arabe ou en anglais. Pour des réponses libres, connectez RYXO AI depuis le gestionnaire d'intégration.
-You are talking to the built-in command engine. RYXO AI%s is connected and can take over when you choose it.	Vous parlez au moteur de commandes intégré. RYXO AI%s est connecté et peut prendre le relais quand vous le choisissez.
 You are talking to the built-in command engine. RYXO AI is not connected, so nothing leaves this machine.	Vous parlez au moteur de commandes intégré. RYXO AI n'est pas connecté, rien ne quitte cette machine.
-I did not catch that. I am a command engine, not a language model, so I only carry out what I know.	Je n'ai pas compris. Je suis un moteur de commandes, pas un modèle de langage, donc je n'exécute que ce que je connais.
-Try: {0}.	Essayez : {0}
-For a free-form answer, connect RYXO AI from the Integration Manager.	Pour une réponse libre, connectez RYXO AI depuis le gestionnaire d'intégration.
-RYXO AI is not linked.	RYXO AI n'est pas lié.
-RYXO AI is not part of this edition.	RYXO AI ne fait pas partie de cette édition.
-This edition does not carry the model.	Cette édition n'inclut pas le modèle.
-The program that runs the model is missing from this installation.	Le programme qui exécute le modèle manque dans cette installation.
-The model was too slow here.	Le modèle a été trop lent ici.
-The model did not load.	Le modèle ne s'est pas chargé.
-The link to RYXO AI failed.	La liaison avec RYXO AI a échoué.
-RYXO AI did not answer.	RYXO AI n'a pas répondu.
-Stepped down: {0}	Niveau inférieur : {0}
-Model: answered the last question in {0} ms.	Modèle : a répondu à la dernière question en {0} ms.
-Model: the small model shipped with this build is in place.	Modèle : le petit modèle livré avec cette version est en place.
-Model: not in this edition, so the command engine answers.	Modèle : absent de cette édition, le moteur de commandes répond.
-Model: the program that runs it is missing from this installation, so the command engine answers.	Modèle : le programme qui l'exécute manque dans cette installation, le moteur de commandes répond.
-Model: it was too slow here, so the command engine answers until you try it again.	Modèle : trop lent ici, le moteur de commandes répond jusqu'à ce que vous réessayiez.
-Model: it did not load, so the command engine answers until you try it again.	Modèle : pas chargé, le moteur de commandes répond jusqu'à ce que vous réessayiez.
-RYXO AI: linked ({0}).	RYXO AI : lié ({0}).
-RYXO AI: the link is not part of this edition.	RYXO AI : la liaison ne fait pas partie de cette édition.
-RYXO AI: not linked. Link it in the Integration Manager to use its engine here.	RYXO AI : non lié. Liez-le dans le gestionnaire d'intégration pour utiliser son moteur ici.
-RYXO AI: the link is there but not usable right now.	RYXO AI : la liaison existe mais n'est pas utilisable pour l'instant.
-The command engine carries out commands: open a page, change a theme, control the player, launch an application. The model answers free-form questions. Both work with no network.	Le moteur de commandes exécute des commandes : ouvrir une page, changer de thème, piloter le lecteur, lancer une application. Le modèle répond aux questions libres. Les deux fonctionnent sans réseau.
-Nothing asked yet. Ask a question, or ask for a page or a theme.	Rien n'a encore été demandé. Posez une question, ou demandez une page ou un thème.
-I could not answer that on this machine.	Je n'ai pas pu répondre à cela sur cette machine.
-Themes	Thèmes
-Skins	Skins
-Desktop	Bureau
-Studio	Studio
-Gaming	Jeux
-Automation	Automatisation
-Backup	Sauvegarde
-System	Système
-Integration	Intégration
-About	À propos
+You are talking to the built-in command engine. RYXO AI%s is connected and can take over when you choose it.	Vous parlez au moteur de commandes intégré. RYXO AI%s est connecté et peut prendre le relais quand vous le choisissez.
+You are using it now	Vous l'utilisez maintenant
+You did not confirm, so nothing ran.	Tu n'as pas confirmé, rien ne s'est donc exécuté.
+You set	Ce que tu as mis
+Your current wallpaper is replaced. RYXO does not back up the previous image; the operating system keeps its own history.	Ton fond actuel est remplacé. RYXO ne sauvegarde pas l'image précédente ; le système garde son propre historique.
+Your desktop theme is recorded as {0}; the interface keeps its skin ({1}).	Votre thème de bureau est enregistré sous la forme {0} ; l'interface garde son habillage ({1}).
+Your desktop theme stays {0}, and the interface now uses its own skin ({1}). The two are separate from now on.	Le thème de votre bureau reste {0} et l'interface utilise désormais son propre skin ({1}). Les deux sont désormais séparés.
+Your name	Votre nom
+Your name for it	Votre nom pour cela
+Your own files	Tes propres fichiers
+\u2191	\u2191
+\u2193	\u2193
+always-on-top overlay windows, all platforms	fenêtres flottantes toujours au-dessus, sur toutes les plateformes
+an overlay window sits above the desktop icons on this platform	sur cette plateforme une fenêtre flottante se place au-dessus des icônes du bureau
+app-owned state journal with restore, all platforms	journal d'état propre à l'application avec restauration, sur toutes les plateformes
+at {0},{1}	à {0},{1}
+automatic	automatique
+base	base
+bundled	fourni
+bytes required	octets requis
+coal and hot iron, warm metal highlights	charbon et fer brûlant, reflets métalliques chauds
+cold blue steel with icy edge light	acier bleu froid avec une lumière glacée sur les arêtes
+colours	couleurs
+composition {0}	composition {0}
+console slab	dalle console
+cores	noyaux
+deeper glass with a stronger lift	verre plus profond avec une surélévation plus forte
+dense panel	panneau dense
+depends on gaming mode detection, see that page	dépend de la détection du mode jeu, voir cette page
+edit	modifier
+editorial serif	serif éditorial
+effects off	effets désactivés
+effects on	effets activés
+every part of the interface	chaque partie de l'interface
+file	déposer
+files	fichiers
+files removed	fichiers supprimés
+files, checksums recorded	fichiers, sommes de contrôle enregistrées
+foreground window covers the screen	la fenêtre au premier plan couvre l'écran
+foreground window is windowed	la fenêtre au premier plan est en fenêtre
+frame capture through PresentMon exists on Windows only	la capture d'images par PresentMon n'existe que sous Windows
+free	gratuit
+freed	libéré
+freedesktop autostart entry	entrée de démarrage automatique freedesktop
+fullscreen detection needs a desktop that reports window state, and this one does not	la détection du plein écran demande un bureau qui signale l'état des fenêtres, et celui-ci ne le fait pas
+fullscreen probe failed	la sonde de plein écran a échoué
+fully supported - checked every 15 seconds	pleinement pris en charge - vérifié toutes les 15 secondes
+glass grid	grille de verre
+hairline outlines instead of filled cards	contours filaires au lieu de cartes remplies
+hard edge	arête dure
+holds no layout entries.	ne contient aucune entrée de mise en page.
+in the mods folder	dans le dossier mods
+in-app, all platforms	dans l'application, sur toutes les plateformes
+is in your studio library, encrypted, as	est dans ta bibliothèque du studio, chiffré, sous
+is live across the application.	est actif dans toute l'application.
+it is what the desktop shows next.	c'est ce que le bureau affichera ensuite.
+it plays on the desktop from now on.	il joue sur le bureau à partir de maintenant.
+just now	tout à l' heure
+key	clé
+layered glass surfaces on a diagonal wash	surfaces de verre en couches sur un dégradé diagonal
+library green, quiet and papery	vert bibliothèque, calme et papier
+licence	licence
+lifted glass	verre surélevé
+lit	allumé
+lit borders over a two-point mesh backdrop	bordures éclairées sur un fond en maillage à deux points
+local sidereal time	heure sidérale locale
+matching by process name on this platform	correspondance par nom de processus sur cette plateforme
+monospaced body, sans headings, no shadow	corps à chasse fixe, titres sans, aucune ombre
+neon frame	cadre néon
+no NVIDIA driver library is installed on this machine (looked for nvml.dll and libnvidia-ml.so)	aucune bibliothèque de pilote NVIDIA n'est installée sur cette machine (recherche de nvml.dll et libnvidia-ml.so)
+no cap	aucun plafond
+no frame counter on this machine	aucun compteur d'images sur cette machine
+no game launched from RYXO is writing a frame log ({0} does not exist), and MangoHud is {1}, so nothing here can count a game's frames	aucun jeu lancé depuis RYXO n'écrit de journal d'images ({0} n'existe pas), et MangoHud {1}, donc rien ici ne peut compter les images d'un jeu
+no game process was named, so there is nothing to capture	aucun processus de jeu n'a été nommé, il n'y a donc rien à capturer
+no parts taken	aucune partie prise
+no permissions	aucune permission
+no portable desktop API	aucune API de bureau portable
+no source on this machine	aucune source sur cette machine
+no theme recorded	aucun thème enregistré
+no wallpaper change	pas de changement de fond
+none	aucun
+none declared	rien de déclaré
+not counted here	pas comptés ici
+not installed on this machine	non installé sur cette machine
+not measured	non mesuré
+not permitted	non autorisé
+not reported by this desktop	non signalé par ce bureau
+not set up yet	pas encore configuré
+nothing	rien
+nothing is capped; the runtime decides	rien n'est plafonné ; l'environnement d'exécution décide
+now come from	viennent maintenant de
+of	sur
+of your own files stay, whatever you choose here	de tes propres fichiers restent, quel que soit ton choix ici
+only the {0}; every other part keeps the current theme	seulement le {0} ; toutes les autres parties conservent le thème actuel
+open {0}	ouvrir {0}
+optional	facultatif
+outline sheet	feuille contour
+package: every part can be taken on its own	paquet : chaque pièce peut être prise seule
+pair	paire
+panels	panneaux
+panels from	panneaux de
+parts	parties
+permitted with attribution	autorisé avec attribution
+process name, e.g. chrome	nom du processus, par ex. chrome
+quiet mono	mono discret
+read from the operating system, all platforms	lues dans le système d'exploitation, sur toutes les plateformes
+read from {0}	lu depuis {0}
+reads hwmon when the kernel exposes it	lit hwmon quand le noyau l'expose
+rendered	rendu
+required	requis
+revision	révision
+runtime heap {0} MB	tas d'exécution {0} Mo
+scheduled by the app, GNOME only	planifié par l'application, GNOME uniquement
+scope	portée
+screen	écran
+screens	écrans
+serif headings with generous margins	titres à empattements avec des marges généreuses
+set up	configuré
+settings kept	réglages conservés
+settings, profiles, downloaded themes and skins, optional resources and your own files	réglages, profils, thèmes et habillages téléchargés, ressources optionnelles et tes propres fichiers
+shape	forme
+showing the first {0} of {1} skins matching these filters, {2} skins in this build	affichage des {0} premiers habillages sur {1} correspondant à ces filtres, {2} habillages dans cette compilation
+showing {0} of {1} matching entries, {2} in the library	affichant {0} sur {1} entrées correspondantes, {2} dans la bibliothèque
+size not readable	taille non lisible
+sizes	tailles
+soft pill	pastille douce
+solid slab panels, monospaced throughout	panneaux en dalle pleine, chasse fixe partout
+square corners, flat fills, zero shadow	coins carrés, aplats, aucune ombre
+supported where the OS reports a foreground process	pris en charge là où le système signale un processus au premier plan
+the app does not keep a live count of downloads in flight, so this row shows the setting only	l'application ne tient pas de compte en direct des téléchargements en cours, donc cette ligne montre seulement le réglage
+the app picks from the processors it sees	l'application choisit parmi les processeurs qu'elle voit
+the frame capture ended: {0}	la capture d'images s'est terminée : {0}
+the kernel exposes no hwmon tree here	le noyau n'expose ici aucune arborescence hwmon
+the source failed to start: {0}	la source n'a pas pu démarrer : {0}
+theme id, blank for the desktop theme	id du thème, vide pour le thème de bureau
+this desktop does not report it	ce bureau ne le signale pas
+this desktop exposes no portable API for it	ce bureau n'expose aucune API portable pour cela
+this desktop exposes no portable API for it, so it is left empty rather than guessed	ce bureau n'expose aucune API portable, il est donc laissé vide plutôt que deviné
+this source exists on Windows only	cette source n'existe que sous Windows
+ticked parts are live; every other part kept the theme that was already on screen.	les parties cochées sont actives ; chaque autre partie a gardé le thème déjà présent à l'écran.
+tight padding, information first	marges serrées, l'information d'abord
+type	typographie
+unplugged	débranché
+very round glass with a radial bloom	verre très rond avec une lueur radiale
+video	vidéo
+wake word \	mot de réveil \
+wallpaper	fond d'écran
+was 	était
+{0}  Uptime {1}, {2} processes running.	{0} Temps de disponibilité {1}, {2} processus en cours d'exécution.
+{0} %	{0} %
+{0} ({1} threads)	{0} ({1} fils)
+{0} / {1} GB	{0} / {1} Go
+{0} / {1} threads	Fils {0} / {1}
+{0} C	{0} C
+{0} GB free	{0} Go libres
+{0} MB	{0} Mo
+{0} MB free is needed, the model is kept in its own folder	{0} Mo d'espace libre sont nécessaires, le modèle est conservé dans son propre dossier
+{0} MB of RAM or more	{0} Mo de RAM ou plus
+{0} added	{0} ajouté
+{0} added to the library.	{0} a été ajouté à la bibliothèque.
+{0} applications found.	{0} applications trouvées.
+{0} applications, {1} in favourites	{0} applications, {1} en favoris
+{0} applications, {1} shown	{0} applications, {1} affichées
+{0} at a time	{0} à la fois
+{0} d ago	il y a {0} j
+{0} does not exist on this system	{0} n'existe pas sur ce système
+{0} does not exist on this system, so no temperatures, fan speeds or voltages are exposed to the app.	{0} n'existe pas sur ce système, aucune température, vitesse de ventilateur ou tension n'est donc exposée à l'application.
+{0} down	{0} vers le bas
+{0} fps	{0} i/s
+{0} h ago	il y a {0} h
+{0} hours	{0} heures
+{0} items	{0} éléments
+{0} items, {1} pinned, {2} seen since launch	{0} éléments, {1} épinglés, {2} vus depuis le lancement
+{0} min ago	il y a {0} minute
+{0} of {1}	{0} sur {1}
+{0} of {1} parts chosen	{0} des {1} pièces choisies
+{0} processor	{0} processeur
+{0} processors	{0} processeurs
+{0} reported	{0} signalé
+{0} threads	{0} fils
+{0} up	{0} en émission
+{0} up - {1} GB received in total	{0} up - {1} Go reçus au total
+{0} used of {1} ({2})	{0} utilisé pour {1} ({2})
+{0} widget	{0} widget
+{0} widgets	{0} widgets
+{0} widgets on the desktop	{0} widgets sur le bureau
+{0} words a minute	{0} mots par minute
+{0}% used on {1}	{0}% utilisé le {1}
+{0}% used, {1} GB free	{0}% utilisés, {1} Go gratuits
+{0}, cut as {1}: {2}. Changes the whole interface.	{0}, taillé en {1} : {2}. Change toute l'interface.
+{0}/{1} interface keys and {2} content strings in {3}, {4} missing	Touches d'interface {0}/{1} et chaînes de contenu {2} dans {3}, {4} manquantes
+{0}: not available - no source for it in this build	{0} : indisponible - aucune source pour cela dans cette compilation
+{0}: not available - {1}	{0} : indisponible - {1}
+{0}: {1}	{0} : {1}
+أهلًا! أنا Lisa، مساعدتك الشخصية. أقدر أساعدك في إيه؟	أهلًا! أنا Lisa، مساعدتك الشخصية. أقدر أساعدك في إيه؟
