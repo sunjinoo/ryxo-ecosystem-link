@@ -135,6 +135,22 @@ bug later.
   9 December: leave it, do not cut a package for it, and carry both of these into the next build after the current one
   is proven and published.
 
+## Builds 66 to 69 (recorded 10 December 2026)
+
+Rows 1 to 95 above stop at the `.24` packaging. This section records build 69 from measurements taken on the shipped
+files, and states plainly which earlier builds have no row at all. Nothing here is inferred from a report: each row
+names the file or the run it was read from.
+
+| # | What | Commit | How it was tested | Result | Status |
+|---|------|--------|-------------------|--------|--------|
+| 96 | Build 69 ships as four files cut from one commit | f91ee7a | `packaging/build-linux.sh` and `packaging/build-windows-edition.sh lite|max|infinity`, each cut running its own edition test before packaging | Windows Infinity 861,145,676 bytes; Max 340,452,766; Lite 169,508,247; Linux Infinity 868,416,022. Every cut printed ALL PASS, and each receipt records commit f91ee7a | VERIFIED WORKS |
+| 97 | Every offered language answers every interface key and every content string, measured inside the shipped jar | f91ee7a | `ryxo/lib/ryxo.jar` extracted from the uploaded `ryxo-2.0.0-infinity.69-linux-x64.zip`; 1,063 content source strings and 65 interface map keys asked of each language through the jar's own translation API | ar, de, es, fr, pt-BR, zh-CN: 0 blank, 0 falling back to English. The only interface values equal to English are product names: Ryxo, Start X, Skins, Mod Forge, and the German INFO and SYSTEM | VERIFIED WORKS |
+| 98 | Build 69 Windows Infinity: language choice survives a restart, Arabic mirrors the interface, the window-frame button applies and persists | f91ee7a | Harness jobs `langswitch` (run 48633721612) and `frame` (run 48633725695) on the uploaded package, Windows Server 2025 Datacenter 24H2 build 26100, one runner at 1920x1080 | German selected, still German after the restart; Arabic Settings and rail mirrored with no coverage counter anywhere; the frame applied and was still applied after the restart. Screenshots kept in the run artifacts | VERIFIED WORKS on Windows Server 2025; Windows 10/11 on real hardware is NOT TESTED |
+| 99 | Build 69 published append-only and downloaded back | f91ee7a | Nine assets appended to public release 474914635; every zip then downloaded from its own public URL and streamed through `sha256sum` | All four hashes matched the local files (32725ddf, 3e228320, 9967b7b6, cfc4a6df); the 55 assets that were already in the release were re-checked by id, name, size and digest and are unchanged | VERIFIED WORKS |
+| 100 | Builds 66, 67 and 68 verification records | not recorded | Search of this ledger and of the repository | No row exists for any of the three. Their packages are present in the public release, so the packages exist and their verification evidence does not. They are marked missing here rather than reconstructed | NOT RECORDED (package exists, evidence missing) |
+| 101 | Windows 10 and 11 on real GPU hardware | not recorded | Not run | Every Windows result in this ledger comes from a Windows Server 2025 runner. Nothing here demonstrates Windows 10 or 11 behaviour on real graphics hardware | NOT TESTED |
+| 102 | Linux on real hardware and on other distributions | not recorded | Runs under Xvfb on this machine only | The Linux results are from a virtual display in this environment; no physical Linux machine and no other distribution was used | NOT TESTED |
+
 ## Test switches
 
 These exist so a path that cannot be produced from outside the app can still be tested. All are off by default and none
