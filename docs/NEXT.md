@@ -95,12 +95,10 @@ arrives with 312 entries, generated descriptions, its own preview and its own pa
    windowOpacity, cornerRadius, shadowRadius, shadowOpacity, shadowOffsetY, shadowColor, contentInset,
    backgroundBlur. Settings card shows the values, the path, and Reload / Export / Reset. Blur behind the
    window is stated as unavailable, never faked.
-3. **Plugin catalogue and permissions, inside the install flow.** Catalogue signing DONE (e465ea7):
-   Ed25519 signature over the official catalogue, status card on the Plugins page, proven UNSIGNED /
-   VERIFIED / TAMPERED. The permission screen shown before activation is still open. `PluginApi.permissions()` already declares
-   permissions; `PluginManager` has no catalogue and no approval gate. Next: an official-package catalogue
-   with a trust marker, a permission screen shown before activation, approvals stored in settings, and
-   activation refused until every declared permission is approved.
+3. **Plugin catalogue and permissions - REJECTED, not done.** He rejected the plugin and script layer
+   for 2.0 on 10 December 2026 (14:13). The plugin package, the Plugins page, the SDK and the sample were
+   removed in build 68 (commits e4e2143 and dc694b3). The catalogue signing work that used to be recorded
+   here (e465ea7) stays in the history of builds 67 and earlier and is no longer a live plan item.
 4. **Package signing and Lisa command execution with confirmation - DONE.** Confirmed by him. Signing
    (e465ea7) as above. Lisa (398ee16): a tool registry where every tool declares its parameters and its
    sensitivity, and a gate that refuses a sensitive or destructive call without a yes for that exact call.
@@ -187,7 +185,7 @@ reading; theme count not stated). The master-minus-list computation and its test
 
 The build produces two profiles per platform, "lite" and "full", which are JDK module profiles, not editions: the jar,
 themes, skins and backgrounds are identical in both, and full only adds jdk.jshell, jdk.compiler, javafx-media,
-javafx-web and the sdk folder. No packaging script reads editions.json and the app has no edition switch at runtime, so
+javafx-web. No packaging script reads editions.json and the app has no edition switch at runtime, so
 both published packages are the complete product under two names.
 
 To make the editions real: enforce them at build time from editions.json, so each package contains only its own parts,

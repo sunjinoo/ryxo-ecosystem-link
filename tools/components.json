@@ -4,7 +4,7 @@
   {
    "id": "desktop.core",
    "name": "RYXO Desktop core",
-   "description": "The application jar: shell, dashboard, themes, desktop surface, widgets, gaming, automation, plugins.",
+   "description": "The application jar: shell, dashboard, themes, desktop surface, widgets, gaming, automation.",
    "licence": "LicenseRef-Proprietary",
    "licence_note": "Owner-authored application code. Redistribution is only permitted in packages the owner publishes.",
    "editions": [
