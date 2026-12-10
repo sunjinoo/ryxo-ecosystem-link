@@ -1511,3 +1511,12 @@ was 	era
 {0}: not available - {1}	{0}: indisponível - {1}
 {0}: {1}	{0}: {1}
 أهلًا! أنا Lisa، مساعدتك الشخصية. أقدر أساعدك في إيه؟	sim! أنا Lisa، مساعدتك الشخصية. أقدر أساعدك في إيه؟
+ASSISTANT	ASSISTENTE
+Connect	Conectar
+Engine choice	Escolha do motor
+Answering now	Respondendo agora
+Open the assistant	Abrir o assistente
+This chat answers on this machine. RYXO AI answers too when it is linked, and the built-in engines take over whenever it is closed, disconnected or unavailable.	Este chat responde nesta máquina. O RYXO AI também responde quando está vinculado, e os motores integrados assumem quando ele está fechado, desconectado ou indisponível.
+RYXO AI: connected ({0}).	RYXO AI: conectado ({0}).
+RYXO AI: disconnected by you. Connect it again to use its engine here.	RYXO AI: desconectado por você. Conecte de novo para usar o motor dele aqui.
+You disconnected RYXO AI from this desktop.	Você desconectou o RYXO AI desta máquina.

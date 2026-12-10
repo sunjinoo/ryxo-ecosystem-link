@@ -1511,3 +1511,12 @@ was 	War
 {0}: not available - {1}	{0}: nicht verfügbar - {1}
 {0}: {1}	{0}: {1}
 أهلًا! أنا Lisa، مساعدتك الشخصية. أقدر أساعدك في إيه؟	Ja! Lisa، أناعدتك الشخصية. أساعدك أساعدك في إيه؟
+ASSISTANT	ASSISTENT
+Connect	Verbinden
+Engine choice	Engine-Auswahl
+Answering now	Antwortet jetzt
+Open the assistant	Assistent öffnen
+This chat answers on this machine. RYXO AI answers too when it is linked, and the built-in engines take over whenever it is closed, disconnected or unavailable.	Dieser Chat antwortet auf diesem Rechner. RYXO AI antwortet ebenfalls, wenn es verbunden ist, und die eingebauten Engines übernehmen, sobald es geschlossen, getrennt oder nicht verfügbar ist.
+RYXO AI: connected ({0}).	RYXO AI: verbunden ({0}).
+RYXO AI: disconnected by you. Connect it again to use its engine here.	RYXO AI: von dir getrennt. Verbinde es erneut, um seine Engine hier zu nutzen.
+You disconnected RYXO AI from this desktop.	Du hast RYXO AI von diesem Rechner getrennt.

@@ -7,7 +7,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * The RYXO AI engine, reached over the integration protocol this desktop already speaks.
+ * The RYXO AI engine, reached over the integration protocol this desktop already uses.
  *
  * <p>Nothing new is defined here: the same link file, the same session handshake, the same permission answers the
  * Integration Manager already uses. This class only puts that into the same Answer shape the built-in engines return,
@@ -56,7 +56,9 @@ public final class LinkedEngine implements AiEngine, AutoCloseable {
         String why = readiness();
         if (!why.isEmpty()) return new Answer(null, RYXO_AI, why, false);
         try {
-            if (session == null || !usable()) open();
+            // One session per question: the linked app may have closed or restarted since the last turn, and a
+            // socket that outlived it would answer nothing. A fresh handshake costs a local round trip.
+            open();
             if (session == null) return new Answer(null, RYXO_AI, "no-session", false);
             String state = answerState();
             if (!answerOk()) {
@@ -73,9 +75,10 @@ public final class LinkedEngine implements AiEngine, AutoCloseable {
         } catch (ClassNotFoundException absent) {
             return new Answer(null, RYXO_AI, "link-unavailable", false);
         } catch (Exception e) {
-            closeQuietly();
             Log.warn("RYXO AI did not answer; the built-in engine will: " + Log.describe(e));
             return new Answer(null, RYXO_AI, "error", false);
+        } finally {
+            closeQuietly();
         }
     }
 

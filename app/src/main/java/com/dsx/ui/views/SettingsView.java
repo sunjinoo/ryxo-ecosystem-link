@@ -26,6 +26,7 @@ public final class SettingsView implements View {
     private final VBox content = new VBox(14);
     private final VBox restoreList = new VBox(6);
     private boolean built;
+    private com.dsx.ai.EngineRouter settingsRouter;
 
     public SettingsView(AppContext ctx, Shell shell) {
         this.ctx = ctx;
@@ -67,7 +68,9 @@ public final class SettingsView implements View {
         sub.getStyleClass().add("section-sub");
         titles.getChildren().addAll(t, sub);
 
-        content.getChildren().addAll(titles, languageCard(), startupCard(), performanceCard(), windowEffectsCard());
+        content.getChildren().addAll(titles, languageCard());
+        if (shell.pageIds().contains("assistant")) content.getChildren().add(assistantCard());
+        content.getChildren().addAll(startupCard(), performanceCard(), windowEffectsCard());
         // capture mode: the storage card prints this machine's folders, which are not the reader's
         if (!com.dsx.core.PlatformInfo.PRESENT_AS_WINDOWS) content.getChildren().add(storageCard());
         content.getChildren().addAll(restoreCard(), dangerCard());
@@ -309,6 +312,107 @@ public final class SettingsView implements View {
         } catch (Throwable t) {
             return false;
         }
+    }
+
+
+    /**
+     * The assistant's engine, in the place the person looks for a setting.
+     *
+     * <p>Four things and nothing else: which engine is chosen, whether RYXO AI is connected, the disconnect that is
+     * the person's to press, and the engine that would answer the next question. It writes through the same settings
+     * key the assistant page reads, so the two surfaces cannot disagree.
+     */
+    private Card assistantCard() {
+        Card c = new Card(T.t("ASSISTANT")).withAccentBar();
+        Label hint = new Label(T.t("This chat answers on this machine. RYXO AI answers too when it is linked, and the built-in engines take over whenever it is closed, disconnected or unavailable."));
+        hint.setWrapText(true);
+        hint.getStyleClass().add("metric-note");
+
+        Label choiceLabel = new Label(T.t("Engine choice"));
+        choiceLabel.getStyleClass().add("metric-note");
+        ToggleGroup modes = new ToggleGroup();
+        RadioButton builtin = new RadioButton(T.t("Built-in (this machine)"));
+        RadioButton linked = new RadioButton(T.t("RYXO AI (when linked)"));
+        builtin.setToggleGroup(modes);
+        linked.setToggleGroup(modes);
+        HBox choices = new HBox(16, builtin, linked);
+        choices.setAlignment(Pos.CENTER_LEFT);
+
+        Label status = new Label();
+        status.setWrapText(true);
+        Label answering = new Label();
+        answering.setWrapText(true);
+
+        Button disconnect = new Button(T.t("Disconnect"));
+        disconnect.getStyleClass().add("ghost-button");
+        Button connect = new Button(T.t("Connect"));
+        connect.getStyleClass().add("ghost-button");
+        Button open = new Button(T.t("Open the assistant"));
+        open.getStyleClass().add("ghost-button");
+        HBox buttons = new HBox(10, disconnect, connect, open);
+        buttons.setAlignment(Pos.CENTER_LEFT);
+
+        Runnable refresh = () -> {
+            com.dsx.ai.EngineRouter r = settingsRouter();
+            boolean rxyo = com.dsx.ai.AiEngine.RYXO_AI.equals(r.mode());
+            if (rxyo) linked.setSelected(true); else builtin.setSelected(true);
+            String link = r.linkState();
+            if (link.isEmpty()) {
+                status.setText(com.dsx.ai.EngineText.fmt("RYXO AI: connected ({0}).", "RYXO AI: connected ({0}).",
+                        com.dsx.components.Editions.activeId()));
+            } else if ("disconnected".equals(link)) {
+                status.setText(T.t("RYXO AI: disconnected by you. Connect it again to use its engine here."));
+            } else if ("link-unavailable".equals(link)) {
+                status.setText(T.t("RYXO AI: the link is not part of this edition."));
+            } else if ("not-linked".equals(link)) {
+                status.setText(T.t("RYXO AI: not linked. Link it in the Integration Manager to use its engine here."));
+            } else {
+                status.setText(T.t("RYXO AI: the link is there but not usable right now."));
+            }
+            answering.setText(T.t("Answering now") + ": " + engineName(r.nextEngine()));
+            disconnect.setVisible(link.isEmpty());
+            disconnect.setManaged(link.isEmpty());
+            connect.setVisible("disconnected".equals(link));
+            connect.setManaged("disconnected".equals(link));
+        };
+
+        modes.selectedToggleProperty().addListener((obs, was, now) -> {
+            if (now == null) {
+                modes.selectToggle(was);
+                return;
+            }
+            settingsRouter().setMode(now == linked ? com.dsx.ai.AiEngine.RYXO_AI : com.dsx.ai.EngineRouter.MODE_BUILTIN);
+            refresh.run();
+        });
+        disconnect.setOnAction(e -> {
+            settingsRouter().setLinkAllowed(false);
+            refresh.run();
+        });
+        connect.setOnAction(e -> {
+            settingsRouter().setLinkAllowed(true);
+            refresh.run();
+        });
+        open.setOnAction(e -> shell.show("assistant"));
+
+        VBox box = new VBox(8, hint, choiceLabel, choices, status, answering, buttons);
+        c.setBody(box);
+        refresh.run();
+        return c;
+    }
+
+    private com.dsx.ai.EngineRouter settingsRouter() {
+        if (settingsRouter == null) {
+            settingsRouter = new com.dsx.ai.EngineRouter(ctx.settings,
+                    new com.dsx.ai.DesktopActionsImpl(ctx, shell), "desktop",
+                    com.dsx.components.Editions.activeId(), com.dsx.ui.DsxApp.version());
+        }
+        return settingsRouter;
+    }
+
+    private static String engineName(String engineId) {
+        if (com.dsx.ai.AiEngine.RYXO_AI.equals(engineId)) return T.t("RYXO AI");
+        if (com.dsx.ai.AiEngine.BUILTIN_MODEL.equals(engineId)) return T.t("Built-in model");
+        return T.t("Built-in command engine");
     }
 
     private Card performanceCard() {
