@@ -166,14 +166,19 @@ public final class LauncherScriptTest {
                 bat.contains("java.exe") && bat.contains("com.dsx.ui.Main"));
         check("bin\\ryxo.bat still pauses on an error", bat.contains("pause"));
 
-        // The editions ship the reporting half, with Windows line endings, or it does nothing on Windows.
-        for (String script : new String[]{"packaging/build-windows.sh", "packaging/build-windows-edition.sh"}) {
-            String s = read(script);
-            check(script + " ships the reporting half",
-                    s.contains("cp packaging/windows/launch-hidden.vbs \"$work/bin/launch-hidden.vbs\""));
-            check(script + " gives it Windows line endings",
-                    s.contains("\"$work/bin/launch-hidden.vbs\""));
-        }
+        // packaging/build-windows.sh is a refusal stub now: the Windows cut moved to build-windows-edition.sh, one
+        // edition at a time, and this file is kept only so an old caller gets a clear answer instead of a package with
+        // no receipt. This check asserted the stub shipped the reporting half, which it deliberately does not, so it
+        // could only ever fail. The stub is held to what it now promises, and the reporting half is checked on the
+        // script that actually cuts.
+        String stub = read("packaging/build-windows.sh");
+        check("packaging/build-windows.sh refuses and names the script that cuts",
+                stub.contains("build-windows-edition.sh") && stub.contains("exit 2"));
+        String windowsCut = read("packaging/build-windows-edition.sh");
+        check("packaging/build-windows-edition.sh ships the reporting half",
+                windowsCut.contains("cp packaging/windows/launch-hidden.vbs \"$work/bin/launch-hidden.vbs\""));
+        check("packaging/build-windows-edition.sh gives it Windows line endings",
+                windowsCut.contains("\"$work/bin/launch-hidden.vbs\""));
         check("the README says where a failed start leaves its log",
                 readme.contains("launcher.log") && readme.contains("ryxo.log"));
 
