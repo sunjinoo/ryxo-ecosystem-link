@@ -262,7 +262,7 @@ public final class DesktopLayerWindow {
                     // the toolkit has made it, and a single read at this moment found neither surface in an earlier run.
                     LayerPlacement.Level level = LayerPlacement.levelFor(dockAbove || widgetsAbove, false);
                     long iconHost = DesktopLayer.iconHostHandle();
-                    long dock = handleWhenThere(DOCK_TITLE, 20);
+                    long dock = dockSurface.handle != 0 ? dockSurface.handle : handleWhenThere(DOCK_TITLE, 20);
                     if (dock != 0) {
                         DesktopLayer.placeSurface(dock, level == LayerPlacement.Level.ABOVE_WINDOWS);
                         dockSurface.placed = true;
@@ -371,9 +371,11 @@ public final class DesktopLayerWindow {
         // this one only says the window was shown, and the handle is looked up after it, in its own guard.
         Log.info("desktop layer: " + title + " shown, " + (int) s.getWidth() + "x" + (int) s.getHeight());
         try {
-            long handle = handleOf(title);
+            // Waited for rather than read once, and kept on the surface: every later placement uses this handle, so the
+            // window is never looked up by its title again after the one moment it was created.
+            made.handle = handleWhenThere(title, 40);
             Log.info("desktop layer: " + title + " native window "
-                    + (handle != 0 ? "0x" + Long.toHexString(handle) : "not there yet"));
+                    + (made.handle != 0 ? "0x" + Long.toHexString(made.handle) : "not there yet after 2 s"));
         } catch (Throwable t) {
             Log.warn("desktop layer: " + title + " is shown, but looking up its native window failed: " + Log.describe(t));
         }
@@ -434,6 +436,12 @@ public final class DesktopLayerWindow {
         String title = "";
         /** Whether the window order has been applied to this surface's window. */
         boolean placed;
+        /**
+         * The native handle found while the window was being created. It is kept so nothing has to look the window up by
+         * its title a second time: on a Windows run the later lookup missed a window that existed, and a handle already
+         * in hand cannot miss.
+         */
+        long handle;
 
         /**
          * Places this surface's window if it was not there when the layer started, and says so once.
@@ -455,7 +463,9 @@ public final class DesktopLayerWindow {
             misses++;
             long h;
             try {
-                h = handleOf(title);
+                // The handle taken at creation is used first; the title lookup is only the fallback for a window that
+                // did not exist then.
+                h = handle != 0 ? handle : handleOf(title);
             } catch (Throwable t) {
                 // A throw here would end the tick that fits the surfaces, so the guard is not decoration.
                 Log.warn("desktop layer: looking up " + title + " to place it failed: " + Log.describe(t));

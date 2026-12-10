@@ -705,6 +705,18 @@ public final class DsxApp extends Application {
                 shutdown();
                 javafx.application.Platform.exit();
             }
+        } else if (layerStage != null && layerStage.isShowing() && ctx != null
+                && ctx.settings.getBool("ui.closeToTray", true) && !trayActive()) {
+            // The desktop layer is up and there is no notification area to bring the window back from. Quitting here took
+            // the whole desktop with it: the layer closed, the dock and the cards went, and the wallpaper stayed. The
+            // window therefore stays open and says why, which is recoverable; a desktop with no layer is not.
+            e.consume();
+            Log.warn("the window stays open: the desktop layer is up and there is no notification area to reopen it from"
+                    + " (" + trayStatus() + "). Closing it would take the themed desktop with it.");
+            ctx.notifications.warn("The window stays open",
+                    "This desktop has no notification area, so a closed window could not be reopened, and closing it"
+                            + " would also take the themed desktop away. Turn the desktop layer off in Settings if you"
+                            + " want to close it.");
         } else {
             Log.info("closing the window ends the app: "
                     + (ctx == null ? "no context yet"
