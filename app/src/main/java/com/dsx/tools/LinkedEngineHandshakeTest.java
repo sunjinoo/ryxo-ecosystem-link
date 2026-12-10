@@ -55,10 +55,13 @@ public final class LinkedEngineHandshakeTest {
         StandInAi.trust(record);
 
         // 1. an AI that proves itself: the engine answers with its text, and the pair line named a port
+        int firstPort;
         try (ContractPort ai = new ContractPort(record, "infinity", true)) {
+            firstPort = ai.port();
+            com.dsx.integration.AiLink.setPeer("127.0.0.1", firstPort);
             AtomicReference<String> pairLine = ai.pairLine;
             System.out.println("direct exchange: "
-                    + com.dsx.integration.PeerHandshake.run(47211, "infinity", "probe-token").reason);
+                    + com.dsx.integration.PeerHandshake.run(firstPort, "infinity", "probe-token").reason);
             com.dsx.integration.PeerHandshake.clearPin();
             LinkedEngine engine = new LinkedEngine("desktop", "infinity", "2.0.0");
             AiEngine.Answer answer = engine.ask(List.of(new AiEngine.Turn("user", "what is this")), "what is this");
@@ -69,12 +72,14 @@ public final class LinkedEngineHandshakeTest {
                     pairLine.get() != null && pairLine.get().contains("\"listen_port\":"));
             engine.close();
         }
+        check("the port the first case used is released when that case ends: " + firstPort, !listening(firstPort));
 
         // 2. an AI whose identity this build does not publish: the engine stands down, the built-in engines answer
         if (untrusted.isBlank()) {
             check("the second fixture record is present, for the failure case", false);
         } else {
             try (ContractPort ai = new ContractPort(untrusted, "infinity", true)) {
+                com.dsx.integration.AiLink.setPeer("127.0.0.1", ai.port());
                 LinkedEngine engine = new LinkedEngine("desktop", "infinity", "2.0.0");
                 AiEngine.Answer answer = engine.ask(List.of(new AiEngine.Turn("user", "what is this")), "what is this");
                 System.out.println("unproved: text=" + answer.text + " reason=" + answer.fallbackReason);
@@ -110,6 +115,7 @@ public final class LinkedEngineHandshakeTest {
         private final boolean answerFull;
         final AtomicReference<String> pairLine = new AtomicReference<>("");
         final java.util.concurrent.atomic.AtomicInteger listenPort = new java.util.concurrent.atomic.AtomicInteger(-1);
+        private final int port;
         private final Thread thread;
 
         ContractPort(String record, String edition, boolean answerFull) throws Exception {
@@ -117,10 +123,18 @@ public final class LinkedEngineHandshakeTest {
             this.edition = edition;
             this.answerFull = answerFull;
             this.server = new ServerSocket();
-            server.bind(new InetSocketAddress(InetAddress.getLoopbackAddress(), 47211));
+            // one ephemeral port per case: two cases sharing the built-in 47211 made the second case fail to bind,
+            // and a port left over from an earlier case could make a later one pass against the wrong stand-in.
+            server.bind(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0));
+            this.port = server.getLocalPort();
             this.thread = new Thread(this::serve, "contract-port");
             thread.setDaemon(true);
             thread.start();
+        }
+
+        /** The port this stand-in answers on, which the contract is pointed at for the case that owns it. */
+        int port() {
+            return port;
         }
 
         private void serve() {
@@ -176,11 +190,18 @@ public final class LinkedEngineHandshakeTest {
                     Map<String, Object> m = Json.parseObject(first);
                     listenPort.set((int) Json.dbl(m, "listen_port", -1));
                     Writer out = new OutputStreamWriter(client.getOutputStream(), StandardCharsets.UTF_8);
-                    // the pair answer, then the answer to the question this engine will ask on the same connection:
-                    // both written at once, so the stand-in does not depend on when the question arrives
+                    // the pair answer, then the answer to the question this engine asks on the same connection.
+                    // The contract only accepts a reply that echoes the id of the request (AiLink.Session.matched),
+                    // so the stand-in reads the question and answers with its own id - a real peer has to do the same.
                     out.write("{\"ok\":true,\"product\":\"RYXO AI\",\"edition\":\"" + edition + "\",\"state\":\""
                             + (answerFull ? "full" : "off") + "\",\"control\":true,\"voice\":true}\n");
-                    out.write("{\"answer\":\"answer from the stand-in\",\"state\":\"ok\"}\n");
+                    out.flush();
+                    String question = in.readLine();
+                    if (question == null) return;
+                    String askedId = Json.str(Json.parseObject(question), "id", "");
+                    String safeId = askedId.replace("\\", "").replace("\"", "");
+                    out.write("{\"v\":1,\"kind\":\"ask\",\"id\":\"" + safeId
+                            + "\",\"answer\":\"answer from the stand-in\",\"state\":\"ok\"}\n");
                     out.flush();
                     // hold the connection open until the engine closes it
                     while (in.readLine() != null) {
