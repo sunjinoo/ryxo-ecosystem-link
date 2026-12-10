@@ -23,7 +23,12 @@ import java.util.Map;
 public final class AiLink {
 
     public static final String HOST = "127.0.0.1";
+
+    /** Where the AI app answers. Settable so a stand-in can be aimed at on a real install; loopback by default. */
+    private static volatile String peerHost = HOST;
     public static final int PORT = 47211;
+
+    private static volatile int peerPort = PORT;
     /** The contract's line limit: a longer line is refused as malformed by the AI side, so it is never sent. */
     public static final int MAX_LINE = 8192;
 
@@ -166,7 +171,7 @@ public final class AiLink {
             throw new IOException("the request is longer than the " + MAX_LINE + " byte line the contract allows");
         }
         try (Socket socket = new Socket()) {
-            socket.connect(new InetSocketAddress(InetAddress.getByName(HOST), port), 4000);
+            socket.connect(new InetSocketAddress(InetAddress.getByName(peerHost), port), 4000);
             socket.setSoTimeout(10000);
             OutputStream out = socket.getOutputStream();
             out.write((line + "\n").getBytes(StandardCharsets.UTF_8));
@@ -275,6 +280,21 @@ public final class AiLink {
         b.append(commonFields(edition, fingerprint));
         b.append('}');
         return b.toString();
+    }
+
+    /** Points the contract at a host and port of the caller's choosing, for a stand-in on a real install. */
+    public static void setPeer(String host, int port) {
+        if (host == null || host.isBlank() || port < 1 || port > 65535) return;
+        peerHost = host.trim();
+        peerPort = port;
+    }
+
+    public static String peerHost() {
+        return peerHost;
+    }
+
+    public static int peerPort() {
+        return peerPort;
     }
 
     /**

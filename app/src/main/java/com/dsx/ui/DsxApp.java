@@ -78,6 +78,26 @@ public final class DsxApp extends Application {
         // the command line, and it reads the same folder the rest of the app would.
         for (String a : args) {
             if (a.startsWith("--data=")) com.dsx.core.AppPaths.setPortableRoot(java.nio.file.Paths.get(a.substring(7)));
+            // --profile-dir is the same statement as --data under the name the proof runner uses: this run keeps its
+            // settings, logs, vault and pair record here and nowhere else.
+            if (a.startsWith("--profile-dir=")) {
+                com.dsx.core.AppPaths.setPortableRoot(java.nio.file.Paths.get(a.substring(14)));
+            }
+            // --ai-peer=host:port aims the AI contract at a stand-in. It is read here, before anything opens the link,
+            // and it changes nothing about which key is trusted: a stand-in still has to prove a published identity.
+            if (a.startsWith("--ai-peer=")) {
+                String value = a.substring(10);
+                int colon = value.lastIndexOf(':');
+                if (colon > 0) {
+                    try {
+                        Class.forName("com.dsx.integration.AiLink")
+                                .getMethod("setPeer", String.class, int.class)
+                                .invoke(null, value.substring(0, colon), Integer.parseInt(value.substring(colon + 1)));
+                    } catch (Exception | LinkageError ignored) {
+                        // the editions without the link have nothing to point at
+                    }
+                }
+            }
         }
         for (String a : args) {
             if (a.equals("--restore-wallpaper")) {

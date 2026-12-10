@@ -129,9 +129,17 @@ public final class LinkedEngine implements AiEngine, AutoCloseable {
         }
     }
 
-    /** The port the protocol listens on, read from the protocol class rather than repeated here. */
+    /**
+     * The port the protocol listens on, read from the protocol class rather than repeated here. It follows
+     * {@code --ai-peer}, so a stand-in can be aimed at on a real install instead of only the default loopback port.
+     */
     private static int contractPort() throws Exception {
-        return Class.forName("com.dsx.integration.AiLink").getField("PORT").getInt(null);
+        Class<?> link = Class.forName("com.dsx.integration.AiLink");
+        try {
+            return (Integer) link.getMethod("peerPort").invoke(null);
+        } catch (NoSuchMethodException older) {
+            return link.getField("PORT").getInt(null);
+        }
     }
 
     /**
