@@ -1,5 +1,6 @@
 package com.dsx.tools;
 
+import com.dsx.integration.ActionListener;
 import com.dsx.integration.AiAction;
 import com.dsx.integration.AiLink;
 import com.dsx.integration.BuildRecord;
@@ -35,6 +36,8 @@ public final class AiLinkFixesTest {
     }
 
     public static void main(String[] args) throws Exception {
+        // R-03: an action the AI asks for now needs a person at this desktop to allow it. This run is the person.
+        ActionListener.setConfirmer(req -> true);
         Path root = Files.createTempDirectory("ryxo-fixes");
         // The data root is read once, so it is pointed at a temporary folder before anything asks for it.
         System.setProperty("dsx.home", root.toString());
@@ -230,8 +233,22 @@ public final class AiLinkFixesTest {
             System.out.println("NOTE  no library game on this machine, so the inbound half of N-3 cannot run");
             return;
         }
+        // R-03: the engine's listener only accepts a session that proved itself. This drives the exchange the engine
+        // runs, for the same token, and then uses the key it proved on the pair line.
+        String record = Files.isRegularFile(Path.of("tools/fixtures/infinity-test-record.json"))
+                ? Files.readString(Path.of("tools/fixtures/infinity-test-record.json")).trim() : null;
+        String provedKey = "a".repeat(64);
+        if (record != null) {
+            StandInAi.trust(record);
+            try (StandInAi ai = new StandInAi(record, "infinity", true)) {
+                com.dsx.integration.PeerHandshake.Result proof =
+                        com.dsx.integration.PeerHandshake.run(ai.port(), "infinity", token);
+                System.out.println("the engine's AI proved its identity: ok=" + proof.ok + " reason=" + proof.reason);
+                if (proof.ok) provedKey = proof.fingerprint;
+            }
+        }
         String aiPair = "{\"kind\":\"pair\",\"product\":\"RYXO AI\",\"edition\":\"infinity\",\"session\":\""
-                + token + "\",\"fingerprint\":\"" + "a".repeat(64) + "\"}";
+                + token + "\",\"fingerprint\":\"" + provedKey + "\"}";
         String control = "{\"kind\":\"control\",\"id\":\"h1\",\"action\":\"open-game\",\"target\":\""
                 + targetForHandshake() + "\"}";
         String answer = null;
@@ -248,7 +265,7 @@ public final class AiLinkFixesTest {
             answer = "could not connect: " + e.getMessage();
         }
         System.out.println("inbound to the engine's own port -> " + answer);
-        check("N-3 the engine's handshake leaves a listener on that port holding that token: " + answer,
+        check("N-3 the engine's handshake leaves a listener on that port holding that token, with a proved session and the person saying yes: " + answer,
                 answer != null && answer.contains("\"ok\":true"));
     }
 

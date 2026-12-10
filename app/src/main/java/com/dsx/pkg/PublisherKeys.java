@@ -47,7 +47,7 @@ public final class PublisherKeys {
         }
         fingerprints = new ArrayList<>();
         String extra = System.getProperty(EXTRA_PROPERTY, "");
-        if (!extra.isBlank()) {
+        if (!extra.isBlank() && harnessPresent()) {
             try {
                 for (String line : java.nio.file.Files.readAllLines(java.nio.file.Path.of(extra.trim()))) {
                     String value = line.trim();
@@ -80,6 +80,26 @@ public final class PublisherKeys {
     public static synchronized List<String> trustedFingerprints() {
         if (cache == null) trusted();
         return List.copyOf(fingerprints);
+    }
+
+    /**
+     * Whether this run carries a test harness.
+     *
+     * <p>The extra keys are honoured only when it does. A shipped package has no harness class - the build leaves every
+     * harness out of the jar - so a shipped build ignores the property entirely and trusts only the official key. A
+     * property set by a local process can therefore add a key only to a run that is already a test run, which is the
+     * only place the extra keys exist for.
+     */
+    private static boolean harnessPresent() {
+        for (String harness : new String[]{"com.dsx.tools.StandInAi", "com.dsx.tools.PeerHandshakeTest"}) {
+            try {
+                Class.forName(harness);
+                return true;
+            } catch (ClassNotFoundException absent) {
+                // try the next one
+            }
+        }
+        return false;
     }
 
     /** Forgets the cache, so a test can change {@code dsx.trustedKeysFile} and ask again. */

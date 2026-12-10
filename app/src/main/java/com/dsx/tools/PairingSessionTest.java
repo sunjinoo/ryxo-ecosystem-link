@@ -1,5 +1,6 @@
 package com.dsx.tools;
 
+import com.dsx.integration.ActionListener;
 import com.dsx.integration.AiAction;
 import com.dsx.integration.AiLink;
 import com.dsx.integration.PairingSession;
@@ -47,6 +48,8 @@ public final class PairingSessionTest {
     }
 
     public static void main(String[] args) throws Exception {
+        // R-03: an action the AI asks for now needs a person at this desktop to allow it. This run is the person.
+        ActionListener.setConfirmer(req -> true);
         Path dir = Files.createTempDirectory("ryxo-pairing");
         System.setProperty("dsx.home", dir.toString());
         Path data = dir.resolve("data");
@@ -87,14 +90,28 @@ public final class PairingSessionTest {
         if (target.isEmpty()) {
             System.out.println("NOTE  no library game on this machine, so the end-to-end half cannot run");
         } else {
+            // R-03: the listener only accepts a session that proved itself, so the AI half runs the exchange first,
+            // exactly as the real app has to. The key on the pair line is then the key that proved.
+            String proofRecord = Files.isRegularFile(Path.of("tools/fixtures/infinity-test-record.json"))
+                    ? Files.readString(Path.of("tools/fixtures/infinity-test-record.json")).trim() : null;
+            String provedKey = "a".repeat(64);
+            if (proofRecord != null) {
+                StandInAi.trust(proofRecord);
+                try (StandInAi ai = new StandInAi(proofRecord, "infinity", true)) {
+                    com.dsx.integration.PeerHandshake.Result proof =
+                            com.dsx.integration.PeerHandshake.run(ai.port(), "infinity", p.token());
+                    System.out.println("the AI proved its identity: ok=" + proof.ok + " reason=" + proof.reason);
+                    if (proof.ok) provedKey = proof.fingerprint;
+                }
+            }
             // The AI answers with its own pair line, naming the session the desktop just gave it: that is the token the
             // listener has to be holding for an action to arrive at all.
             String aiPair = "{\"kind\":\"pair\",\"product\":\"RYXO AI\",\"edition\":\"infinity\",\"session\":\""
-                    + p.token() + "\",\"fingerprint\":\"" + "a".repeat(64) + "\"}";
+                    + p.token() + "\",\"fingerprint\":\"" + provedKey + "\"}";
             String control = "{\"kind\":\"control\",\"id\":\"p1\",\"action\":\"open-game\",\"target\":\"" + target + "\"}";
             String answer = call(port, aiPair, control);
             System.out.println("the AI's own pair line -> " + answer);
-            check("N-2 the listener accepts the pair line this session produced: " + answer,
+            check("N-2 the listener accepts the pair line this session produced, with a proved session and the person saying yes: " + answer,
                     answer != null && answer.contains("\"ok\":true"));
         }
 
