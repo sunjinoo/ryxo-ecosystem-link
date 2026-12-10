@@ -20,15 +20,14 @@ CODE_FILE=${DSX_ECOSYSTEM_CODE_FILE:-$HOME/.ryxo-release/ecosystem-code.txt}
 AI_RUNTIME=${DSX_AI_RUNTIME_LINUX:?Point DSX_AI_RUNTIME_LINUX at the pinned llama.cpp Linux x64 CPU runtime}
 MODEL="$ROOT/assets/ai-engines/qwen2.5-0.5b-instruct-q5_k_m.gguf"
 [[ -s "$CODE_FILE" && -s "$MODEL" && -x "$AI_RUNTIME/llama-cli" ]] || { echo 'Missing local model, runtime, or link provisioning' >&2; exit 1; }
-ldd "$AI_RUNTIME/llama-cli" > "${TMPDIR:-/tmp}/ryxo-llama-ldd.$$.log"
-if grep -q 'not found' "${TMPDIR:-/tmp}/ryxo-llama-ldd.$$.log"; then cat "${TMPDIR:-/tmp}/ryxo-llama-ldd.$$.log" >&2; exit 1; fi
-rm "${TMPDIR:-/tmp}/ryxo-llama-ldd.$$.log"
+WORK=$(mktemp -d "$DIST/.linux-$REV.XXXXXX")
+trap 'rm -rf "$WORK"' EXIT
+ldd "$AI_RUNTIME/llama-cli" > "$WORK/llama-ldd.log"
+if grep -q 'not found' "$WORK/llama-ldd.log"; then cat "$WORK/llama-ldd.log" >&2; exit 1; fi
 JH="$JH" JFX="$JFX" LIBS="$LIBS" ECOSYSTEM_CODE_FILE="$CODE_FILE" \
     FX_PLATFORM=linux EDITION=infinity EXCLUDE= ./build.sh
 [[ $(unzip -p build/ryxo.jar edition.txt) == infinity ]] || { echo 'Missing Infinity edition stamp' >&2; exit 1; }
 "$JH/bin/java" -cp "build/ryxo.jar:$LIBS/*" com.dsx.tools.EditionTest
-WORK=$(mktemp -d "$DIST/.linux-$REV.XXXXXX")
-trap 'rm -rf "$WORK"' EXIT
 APP="$WORK/ryxo"
 mkdir -p "$APP"/{lib,bin,assets,ai/engine/bin}
 MODULES=java.base,java.desktop,java.logging,java.net.http,java.management,java.sql,java.naming,java.xml,java.prefs,java.scripting,jdk.crypto.ec,jdk.unsupported,jdk.zipfs,jdk.management,jdk.localedata
