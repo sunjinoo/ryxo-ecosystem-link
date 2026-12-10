@@ -27,6 +27,9 @@ import javafx.stage.StageStyle;
 public final class DesktopLayerWindow {
 
     private static final String TITLE = "RYXO Desktop Layer";
+    /** The colour a surface window is keyed out at when the session cannot do per-pixel transparency. */
+    private static final String TRANSPARENT_KEY_CSS = "#FF00FE";
+    private static final int TRANSPARENT_KEY_RGB = 0xFF00FE;
 
     /** The dock and widget surface is a second window, found by this title when its level is set on Windows. */
     private static final String DOCK_TITLE = "RYXO Desktop Dock";
@@ -390,6 +393,18 @@ public final class DesktopLayerWindow {
                     + (made.handle != 0 ? "0x" + Long.toHexString(made.handle) : "not there yet after 2 s"));
         } catch (Throwable t) {
             Log.warn("desktop layer: " + title + " is shown, but looking up its native window failed: " + Log.describe(t));
+        }
+        // A TRANSPARENT stage is only see-through where the session composites windows. Where it does not, the window
+        // paints the system's window colour across everything it covers - a solid panel over the desktop - so the same
+        // colour is keyed out of the window instead and only the dock band and the cards remain.
+        boolean dwm = DesktopLayer.dwmComposition();
+        Log.info("desktop layer: " + title + " transparency: the session "
+                + (dwm ? "composites windows, so the transparent stage is enough" : "does NOT composite windows, so the"
+                + " window is made see-through by colour key"));
+        if (!dwm && made.handle != 0) {
+            root.setStyle("-fx-background-color: " + TRANSPARENT_KEY_CSS + ";");
+            holder.setStyle("-fx-background-color: " + TRANSPARENT_KEY_CSS + ";");
+            DesktopLayer.keyOutColour(made.handle, TRANSPARENT_KEY_RGB);
         }
         return made;
     }

@@ -461,6 +461,53 @@ public final class DesktopLayer {
         Log.info("desktop layer: surface 0x" + Long.toHexString(hwnd) + " ordered below 0x" + Long.toHexString(above));
     }
 
+    /** dwmapi, declared here because the bundled JNA platform has no binding for it. */
+    private interface DwmApi extends com.sun.jna.win32.StdCallLibrary {
+        DwmApi INSTANCE = com.sun.jna.Native.load("dwmapi", DwmApi.class,
+                com.sun.jna.win32.W32APIOptions.DEFAULT_OPTIONS);
+
+        int DwmIsCompositionEnabled(com.sun.jna.ptr.IntByReference enabled);
+    }
+
+    /**
+     * Whether this session composites windows, which is what per-pixel transparency of a TRANSPARENT stage needs. In a
+     * session with composition off the stage draws its client area in the system window colour - a solid panel over the
+     * desktop - and no amount of transparent scene fill changes that. The answer is logged so a run says which kind of
+     * session it is instead of leaving a colour to be inferred from a screenshot.
+     */
+    public static boolean dwmComposition() {
+        if (!available()) return false;
+        try {
+            com.sun.jna.ptr.IntByReference on = new com.sun.jna.ptr.IntByReference();
+            return DwmApi.INSTANCE.DwmIsCompositionEnabled(on) == 0 && on.getValue() != 0;
+        } catch (Throwable t) {
+            Log.warn("desktop layer: the session could not be asked whether it composites: " + Log.describe(t));
+            return false;
+        }
+    }
+
+    /**
+     * Makes one colour of a window see-through, which is how a surface stays transparent in a session that cannot do
+     * per-pixel alpha. Everything drawn in that colour disappears and everything else stays as it is.
+     */
+    public static boolean keyOutColour(long hwnd, int rgb) {
+        if (!available() || hwnd == 0) return false;
+        try {
+            HWND h = new HWND(new Pointer(hwnd));
+            int ex = User32.INSTANCE.GetWindowLong(h, com.sun.jna.platform.win32.WinUser.GWL_EXSTYLE);
+            User32.INSTANCE.SetWindowLong(h, com.sun.jna.platform.win32.WinUser.GWL_EXSTYLE,
+                    ex | com.sun.jna.platform.win32.WinUser.WS_EX_LAYERED);
+            boolean ok = User32.INSTANCE.SetLayeredWindowAttributes(h, rgb, (byte) 0,
+                    com.sun.jna.platform.win32.WinUser.LWA_COLORKEY);
+            Log.info("desktop layer: window 0x" + Long.toHexString(hwnd) + " made see-through at colour #"
+                    + String.format("%06X", rgb & 0xFFFFFF) + ": " + (ok ? "the shell accepted it" : "the shell refused it"));
+            return ok;
+        } catch (Throwable t) {
+            Log.warn("desktop layer: the window could not be made see-through by colour: " + Log.describe(t));
+            return false;
+        }
+    }
+
     /** Which of our two surfaces the window manager currently has on top, for a Windows run to quote. */
     public static String describeOrder(long dockHwnd, long widgetHwnd) {
         if (!available() || dockHwnd == 0 || widgetHwnd == 0) return "surfaces: order unknown";
