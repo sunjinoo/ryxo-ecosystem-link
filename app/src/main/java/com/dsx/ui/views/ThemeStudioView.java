@@ -444,7 +444,7 @@ public final class ThemeStudioView implements View {
 
     private void refreshDesktop() {
         try {
-            com.dsx.ui.DsxApp.refreshDesktopLayer();
+            com.dsx.ui.DsxApp.refreshDesktop();
         } catch (Throwable t) {
             Log.warn("desktop refresh after a background change failed: " + Log.describe(t));
         }

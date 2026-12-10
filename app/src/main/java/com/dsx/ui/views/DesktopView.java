@@ -271,7 +271,7 @@ public final class DesktopView implements View {
             ctx.settings.set("desktop.iconLayout", plan[0].layout);
             ctx.settings.save();
             rebuild();
-            com.dsx.ui.DsxApp.refreshDesktopLayer();
+            com.dsx.ui.DsxApp.applyDesktopTheme(plan[0].themeKey);
         });
 
         javafx.scene.layout.HBox actions = new javafx.scene.layout.HBox(8, design, apply);
@@ -361,10 +361,7 @@ public final class DesktopView implements View {
             boolean chosen = !t.key().equals(ctx.settings.getString("desktop.experience.theme", ""));
             ctx.settings.set("desktop.experience.theme", t.key());
             ctx.settings.save();
-            if (chosen) {
-                com.dsx.ui.DsxApp.applyThemeWallpaper(ctx, t.key());
-                com.dsx.ui.DsxApp.refreshDesktopLayer();
-            }
+            if (chosen) com.dsx.ui.DsxApp.applyDesktopTheme(t.key());
         });
 
         // The dwarf theme carries two axes inside itself: how the dwarfs are made and the place they are in. They are
@@ -405,7 +402,7 @@ public final class DesktopView implements View {
             ctx.settings.save();
             selectedTheme = themes.get(picker.getSelectionModel().getSelectedIndex());
             experience.setTheme(selectedTheme);
-            if (chosen) com.dsx.ui.DsxApp.refreshDesktopLayer();
+            if (chosen) com.dsx.ui.DsxApp.refreshDesktop();
         });
         place.setOnAction(e -> {
             com.dsx.desktop.DwarfOptions.set(look.getSelectionModel().getSelectedIndex(),
@@ -417,7 +414,7 @@ public final class DesktopView implements View {
             ctx.settings.save();
             selectedTheme = themes.get(picker.getSelectionModel().getSelectedIndex());
             experience.setTheme(selectedTheme);
-            if (chosen) com.dsx.ui.DsxApp.refreshDesktopLayer();
+            if (chosen) com.dsx.ui.DsxApp.refreshDesktop();
         });
 
         javafx.scene.control.Label note = new javafx.scene.control.Label(T.t(
@@ -520,7 +517,7 @@ public final class DesktopView implements View {
             if (pick.getValue() == null) { report.setText(T.t("Choose a combination first.")); return; }
             report.setText(new com.dsx.desktop.ElementThemes(ctx.settings).apply(pick.getValue()));
             redraw.run();
-            com.dsx.ui.DsxApp.refreshDesktopLayer();
+            com.dsx.ui.DsxApp.refreshDesktop();
         });
         Button drop = new Button(T.t("Remove"));
         drop.getStyleClass().add("ghost-button");
@@ -530,7 +527,7 @@ public final class DesktopView implements View {
             pick.getItems().remove(pick.getValue());
             pick.setValue(null);
             redraw.run();
-            com.dsx.ui.DsxApp.refreshDesktopLayer();
+            com.dsx.ui.DsxApp.refreshDesktop();
         });
 
         HBox saveRow = new HBox(8, comboName, save);
@@ -647,7 +644,7 @@ public final class DesktopView implements View {
                 WallpaperService.Result r = WallpaperService.apply(selected, fit.getValue());
                 ctx.settings.set("desktop.wallpaper.lastPath", selected.toString());
                 ctx.settings.set("desktop.wallpaper.fit", fit.getValue());
-                com.dsx.ui.DsxApp.refreshDesktopLayer();
+                com.dsx.ui.DsxApp.refreshDesktop();
                 ctx.settings.save();
                 resultLabel.setText(r.message);
                 if (r.ok) {
@@ -813,7 +810,7 @@ public final class DesktopView implements View {
             name.setMinWidth(240);
             Button toggle = new Button(w.visible ? "Hide" : "Show");
             toggle.getStyleClass().add("ghost-button");
-            toggle.setOnAction(e -> { ctx.widgets.toggle(w); refreshWidgets(); com.dsx.ui.DsxApp.refreshDesktopLayer(); });
+            toggle.setOnAction(e -> { ctx.widgets.toggle(w); refreshWidgets(); com.dsx.ui.DsxApp.refreshDesktop(); });
             Button remove = new Button(T.t("Remove"));
             remove.getStyleClass().addAll("ghost-button", "danger-button");
             remove.setOnAction(e -> { ctx.widgets.remove(w); refreshWidgets(); });

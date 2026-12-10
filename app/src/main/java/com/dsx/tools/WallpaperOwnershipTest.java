@@ -54,7 +54,9 @@ public final class WallpaperOwnershipTest {
                 app.contains("settings.set(\"desktop.experience.theme\", spec.key())"));
         // The layer and its background belong to the desktop switch, not to the notification area.
         int layerOpen = app.indexOf("boolean layerWanted = desktopLayer || desktopLayerEnabled(");
-        int trayGate = app.indexOf("close to tray is off in settings");
+        // The close handler mentions the same words earlier in the file, so the gate is the last one: the one
+        // inside the tray wiring, after the layer block.
+        int trayGate = app.lastIndexOf("close to tray is off in settings");
         failures += check("the layer and its background do not wait on the close-to-tray setting",
                 layerOpen > 0 && trayGate > 0 && layerOpen < trayGate);
         failures += check("every path that leaves the background unset says why",
@@ -93,9 +95,11 @@ public final class WallpaperOwnershipTest {
                 app.contains("else if (com.dsx.desktop.WallpaperService.owed()) com.dsx.desktop.WallpaperService.restorePrevious();"));
         String themes = read("app/src/main/java/com/dsx/ui/views/ThemesView.java");
         String desk = read("app/src/main/java/com/dsx/ui/views/DesktopView.java");
-        failures += check("applying a theme from either page sets the background",
-                themes.contains("DsxApp.applyThemeWallpaper(ctx, t.key())")
-                        && desk.contains("DsxApp.applyThemeWallpaper(ctx, t.key())"));
+        // A desktop theme sets the background from either page; an application skin never does, by the owner's order.
+        failures += check("applying a desktop theme from either page sets the background",
+                themes.contains("DsxApp.applyDesktopTheme(t.key())")
+                        && desk.contains("DsxApp.applyDesktopTheme(")
+                        && !themes.contains("DsxApp.applyThemeWallpaper(ctx, t.key())"));
         String settings = read("app/src/main/java/com/dsx/ui/views/SettingsView.java");
         failures += check("turning the switch off gives the buyer his own wallpaper back",
                 settings.contains("if (!layer.isSelected()) com.dsx.desktop.WallpaperService.restorePrevious();"));

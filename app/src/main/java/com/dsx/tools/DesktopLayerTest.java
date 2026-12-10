@@ -56,13 +56,18 @@ public final class DesktopLayerTest {
         failures += check("the app asks for the layer by the shared rule, not a bare false",
                 app.contains("desktopLayerEnabled(ctx.settings"));
         failures += check("the settings switch shows the same rule", settingsView.contains("desktopLayerEnabled("));
-        failures += check("applying a theme asks for the layer, the editor and the gallery card",
-                count(themes, "refreshDesktopLayer()") >= 6);
-        failures += check("the desktop page asks for the layer on every desktop control",
-                count(desk, "refreshDesktopLayer()") >= 7);
-        failures += check("wallpaper fit on the themes page asks for the layer",
+        // The owner's order: a desktop theme changes the desktop, an application skin changes the interface only.
+        failures += check("applying a desktop theme asks for the desktop, with its own background",
+                count(themes, "applyDesktopTheme(") >= 1);
+        failures += check("the desktop page asks for the desktop on every desktop control",
+                count(desk, "refreshDesktop()") + count(desk, "applyDesktopTheme(") >= 7);
+        failures += check("wallpaper fit on the themes page asks for the desktop",
                 themes.contains("desktop.wallpaper.fit\", fit.getValue());\n                // the fit is a desktop setting"));
-        failures += check("skin mode asks for the layer", count(skins, "refreshDesktopLayer()") >= 2);
+        failures += check("a skin never reaches the desktop: no layer, no wallpaper, no dock, no widgets",
+                count(skins, "refreshDesktop") == 0 && count(skins, "applyDesktopTheme(") == 0
+                        && count(themes, "refreshDesktopLayer()") == 0
+                        && count(themes, "applyThemeWallpaper(") == 0
+                        && count(themes, "applyDesktopTheme(") == 1);
         // The shell that keeps its icons in Progman paints the wallpaper itself, over every child it has, so a layer
         // parented to Progman renders and is never seen. The window that paints it is SHELLDLL_DefView, and a child of
         // that draws above the painting and below the icon list.

@@ -204,7 +204,6 @@ public final class SkinLibraryView implements View {
         skinChosen();
         ctx.settings.set(SkinMigration.KEY_SKIN, s.id);
         ctx.settings.set("ui.skinMode", dark ? "dark" : "light");
-        com.dsx.ui.DsxApp.refreshDesktopLayer();
         ctx.settings.set("ui.skinMode." + s.id, dark ? "dark" : "light");
         ctx.settings.save();
         ctx.notifications.info(T.t("Application skin changed"), s.name);
@@ -215,7 +214,6 @@ public final class SkinLibraryView implements View {
         skinChosen();
         ctx.settings.set(SkinMigration.KEY_SKIN, s.id);
         ctx.settings.set("ui.skinMode", s.darkByDefault ? "dark" : "light");
-        com.dsx.ui.DsxApp.refreshDesktopLayer();
         ctx.settings.set("ui.skinMode." + s.id, s.darkByDefault ? "dark" : "light");
         ctx.settings.save();
         ctx.notifications.info(T.t("Application skin changed"), s.name);

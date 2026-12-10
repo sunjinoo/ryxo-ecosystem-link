@@ -869,32 +869,59 @@ public final class DsxApp extends Application {
     }
 
     /**
-     * Rebuilds the desktop layer after something that only the layer draws has changed, such as a background the user
-     * picked from their own device. Without this the change would be saved and not seen until the next start, which is
-     * the dead-control case: the setting would move and the desktop would not.
+     * A desktop setting changed: the layer is rebuilt, and brought up when the switch says the desktop is themed but
+     * nothing is showing. It never touches the wallpaper. The desktop themes and the application skins are two
+     * separate things by the owner's order: a desktop theme changes the wallpaper, the dock and the widgets, and an
+     * application skin changes the RYXO interface only. Nothing on a skin's path may reach a desktop setting.
+     */
+    public static void refreshDesktop() {
+        DsxApp app = current;
+        if (app == null || app.ctx == null) return;
+        Platform.runLater(() -> {
+            if (app.snapshotPath != null) {
+                Log.info("desktop layer: a capture session, so the desktop is left alone");
+                return;
+            }
+            // An explicit off stays off: with the switch off, a desktop change rebuilds nothing and stores nothing.
+            if (!desktopLayerEnabled(app.ctx.settings, com.dsx.core.PlatformInfo.WINDOWS)) {
+                Log.info("desktop layer: the switch is off, so a desktop change rebuilds nothing");
+                return;
+            }
+            if (app.layerStage == null || !app.layerStage.isShowing()) {
+                Log.info("desktop layer: the switch is on and nothing is showing, so the layer is opened now");
+                app.openLayer();
+                return;
+            }
+            app.closeLayer();
+            app.openLayer();
+            Log.info("desktop layer: rebuilt after a desktop change");
+        });
+    }
+
+    /**
+     * A desktop theme was chosen: that theme's own background becomes the wallpaper, and then the desktop is rebuilt
+     * or brought up. This is the only path from a theme choice to the Windows wallpaper, and the only place a
+     * background file is handed to the system.
+     */
+    public static void applyDesktopTheme(String themeKey) {
+        DsxApp app = current;
+        if (app == null || app.ctx == null) return;
+        Platform.runLater(() -> {
+            if (app.snapshotPath != null) return;
+            applyThemeWallpaper(app.ctx, themeKey);
+            refreshDesktop();
+        });
+    }
+
+    /**
+     * Rebuilds the layer only while it is already up, for a change that only the layer draws. It opens nothing and
+     * sets no wallpaper: a caller that is not a desktop change must not be able to put a desktop on the machine.
      */
     public static void refreshDesktopLayer() {
         DsxApp app = current;
         if (app == null) return;
         Platform.runLater(() -> {
-            // An explicit off stays off: with the switch off, a desktop change rebuilds nothing and stores nothing.
-            // What the switch being ON means is that the desktop is themed, and the stage only says whether the layer
-            // got up yet. A layer that never opened - a start before the shell was ready, a failed attach, a run that
-            // lost its single-instance file - used to make every later theme change a no-op: the setting moved, the
-            // window said the theme was set, and the desktop kept the old one with nothing in the log to say why.
-            if (app.snapshotPath != null) {
-                Log.info("desktop layer: a capture session, so the desktop is left alone");
-                return;
-            }
-            if (app.layerStage == null || !app.layerStage.isShowing()) {
-                if (desktopLayerEnabled(app.ctx.settings, com.dsx.core.PlatformInfo.WINDOWS)) {
-                    Log.info("desktop layer: the switch is on and nothing is showing, so the layer is opened now");
-                    app.openLayer();
-                } else {
-                    Log.info("desktop layer: the switch is off, so a desktop change rebuilds nothing");
-                }
-                return;
-            }
+            if (app.layerStage == null || !app.layerStage.isShowing()) return;
             app.closeLayer();
             app.openLayer();
             Log.info("desktop layer: rebuilt after a desktop change");
