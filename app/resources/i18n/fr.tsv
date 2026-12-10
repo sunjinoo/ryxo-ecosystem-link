@@ -282,6 +282,15 @@ The pinned AI identity is cleared. The next pairing will pin the key it finds.	L
 Nothing was pinned, so there was nothing to clear.	Rien n'était épinglé, il n'y avait donc rien à effacer.
 No AI identity is pinned yet. The first AI app that proves a signed identity will be pinned here, and every later pairing is checked against it.	Aucune identité d'IA n'est encore épinglée. La première app d'IA qui prouve une identité signée sera épinglée ici, et chaque appairage ultérieur sera vérifié par rapport à elle.
 Pinned AI identity	Identité d'IA épinglée
+From	De
+Key	Clé
+none	aucune
+published RYXO build	build RYXO publié
+not a published build	build non publié
+pinned on first contact	épinglée au premier contact
+Action	Action
+Target	Cible
+This starts a program on this machine.	Cela lance un programme sur cette machine.
 Console identity: monospaced everywhere, green on black, square corners.	Identité console : chasse fixe partout, vert sur noir, coins carrés.
 Cool	Froid
 Cool light interface for daylight work.	Interface claire et froide pour travailler à la lumière du jour.

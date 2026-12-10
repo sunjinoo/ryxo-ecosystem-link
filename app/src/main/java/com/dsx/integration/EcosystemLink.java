@@ -188,11 +188,12 @@ public final class EcosystemLink {
                     }
                 }
             }
-            // A pair record that no longer opens, or that names a peer which is gone, is pruned rather than trusted.
+            // R-10, cross-version: a record this build cannot open is kept, not deleted. Deleting it is what turned
+            // "this build does not know that format" into "this pairing is gone", and it is the file an older build
+            // deletes in turn, so one build that cannot read it would destroy a pairing both sides still hold. It is
+            // replaced only when a new pair is actually written, which is a record that opens.
             Pair existing = readPair();
-            if (existing != null && !existing.linked) Files.deleteIfExists(pairFile());
             if (peers.isEmpty()) {
-                Files.deleteIfExists(pairFile());
                 return new Pair("", new String[0], false, stale.isEmpty() ? "no peer" : "no peer: " + stale.get(0)[1]);
             }
             String[] apps = new String[]{app + " " + edition, peers.get(0)[0] + " " + peers.get(0)[1]};
@@ -231,14 +232,6 @@ public final class EcosystemLink {
             c.updateAAD((v + "|" + app + "|" + Json.str(m, "edition", "")).getBytes(StandardCharsets.UTF_8));
             String plain = new String(c.doFinal(ct), StandardCharsets.UTF_8);
             Map<String, Object> body = Json.parseObject(plain);
-            if (v == LEGACY_VERSION) {
-                // the pair record is this app's own file, so it is rewritten with the work factor on the way out
-                try {
-                    writePayload(f, "pair", plain.trim());
-                } catch (Exception ignored) {
-                    // a record that cannot be rewritten is still a record that was read
-                }
-            }
             String id = Json.str(body, "id", "");
             // R-12: the record carries both apps, so the pair this answers with carries them too. An empty array here
             // made a linked pair look like a pair with nothing in it.
@@ -271,14 +264,20 @@ public final class EcosystemLink {
         byte[] nonce = new byte[12];
         new SecureRandom().nextBytes(salt);
         new SecureRandom().nextBytes(nonce);
-        int iters = iterations();
+        // R-10, cross-version: the pair record is the one file an older build deletes when it cannot read it. Its
+        // sync() reads this file, and a record it cannot open is "not linked", and a record that is not linked is
+        // deleted and re-minted with a new id. So this file stays in the envelope and under the construction every
+        // version reads (v1, one HKDF pass): an older build that meets this record still finds a linked pair and
+        // leaves it alone. The work factor covers the entry files, which are the files that carry the code inside
+        // them; this one carries a pair id and two app names, and it is the price of a pairing that survives one app
+        // updating alone.
         Cipher c = Cipher.getInstance("AES/GCM/NoPadding");
-        c.init(Cipher.ENCRYPT_MODE, new SecretKeySpec(keyFor(code, app, salt, iters), "AES"),
+        c.init(Cipher.ENCRYPT_MODE, new SecretKeySpec(hkdf(code, salt, INFO + app), "AES"),
                 new GCMParameterSpec(128, nonce));
-        String aad = VERSION + "|" + app + "|" + "pair";
+        String aad = LEGACY_VERSION + "|" + app + "|" + "pair";
         c.updateAAD(aad.getBytes(StandardCharsets.UTF_8));
         byte[] ct = c.doFinal(payload.getBytes(StandardCharsets.UTF_8));
-        writeAtomically(file, "{\"v\":" + VERSION + ",\"app\":" + Json.quote(app) + ",\"edition\":\"pair\",\"alg\":\"AES-256-GCM\",\"kdf\":\"" + KDF + "\",\"iters\":" + iters + ",\"salt\":\""
+        writeAtomically(file, "{\"v\":" + LEGACY_VERSION + ",\"app\":" + Json.quote(app) + ",\"edition\":\"pair\",\"alg\":\"AES-256-GCM\",\"kdf\":\"HKDF-SHA256\",\"salt\":\""
                 + Base64.getEncoder().encodeToString(salt) + "\",\"nonce\":\""
                 + Base64.getEncoder().encodeToString(nonce) + "\",\"ct\":\""
                 + Base64.getEncoder().encodeToString(ct) + "\"}\n");
@@ -295,6 +294,7 @@ public final class EcosystemLink {
     private static void writeAtomically(Path file, String content) throws java.io.IOException {
         Path dir = file.getParent();
         Files.createDirectories(dir);
+        preserve(file);
         Path temp = Files.createTempFile(dir, file.getFileName().toString(), ".tmp");
         try {
             Files.writeString(temp, content, StandardCharsets.UTF_8);
@@ -307,6 +307,23 @@ public final class EcosystemLink {
             }
         } finally {
             Files.deleteIfExists(temp);
+        }
+    }
+
+    /**
+     * Keeps the file that is about to be replaced, once, as {@code <name>.bak}.
+     *
+     * <p>R-10: a record this build could not open is never destroyed by a write that follows. If a record is replaced -
+     * by a new pair, or by a new entry - the previous bytes are still there to go back to, so a bad migration or a
+     * wrong code is recoverable by hand rather than lost.
+     */
+    private static void preserve(Path file) {
+        try {
+            if (!Files.isRegularFile(file)) return;
+            Path backup = file.resolveSibling(file.getFileName() + ".bak");
+            Files.copy(file, backup, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+        } catch (Exception ignored) {
+            // a backup that could not be made does not stop the write; the write is atomic either way
         }
     }
 
@@ -360,7 +377,10 @@ public final class EcosystemLink {
             String edition = Json.str(m, "edition", "");
             // R-10: a file written before the work factor is still opened, with the construction it was written with,
             // so upgrading this build never locks an install out of the peers it was already linked to.
-            if (v != VERSION && v != LEGACY_VERSION) return new Peer(app, edition, false, "unknown version " + v);
+            if (v != VERSION && v != LEGACY_VERSION) {
+                return new Peer(app, edition, false, "written by a newer build (format " + v
+                        + "), so this build leaves it alone");
+            }
             if (app.isBlank()) return new Peer(app, edition, false, "no app name");
             byte[] salt = Base64.getDecoder().decode(Json.str(m, "salt", ""));
             byte[] nonce = Base64.getDecoder().decode(Json.str(m, "nonce", ""));
@@ -436,19 +456,33 @@ public final class EcosystemLink {
         return key;
     }
 
-    /** PBKDF2-HMAC-SHA256 over the code, with the app's info folded into the salt so one file's key is not another's. */
+    /**
+     * PBKDF2-HMAC-SHA256 over the code bytes, with the app's info folded into the salt so one file's key is not
+     * another's.
+     *
+     * <p>The password is the code bytes, exactly: no character set sits between them. The JCE's PBEKeySpec takes a
+     * char[], and its PBKDF2 encodes those chars as UTF-8, so a code byte at or above 0x80 would arrive as two bytes
+     * and every peer would have to reproduce that round trip to derive the same key. Doing the HMAC loop here over the
+     * bytes leaves nothing to reproduce: password = the code bytes, salt = the file's 16-byte salt followed by the
+     * ASCII bytes of {@code info}, iterations as carried in the file, output 32 bytes (one block, so no block counter
+     * beyond 1). Verified against the JCE in LinkWorkFactorTest for a code whose bytes are all ASCII, where the two
+     * routes must agree.
+     */
     static byte[] derive(byte[] code, byte[] salt, int iters, String info) throws Exception {
         byte[] infoBytes = info.getBytes(StandardCharsets.UTF_8);
-        byte[] salted = new byte[salt.length + infoBytes.length];
+        byte[] salted = new byte[salt.length + infoBytes.length + 4];
         System.arraycopy(salt, 0, salted, 0, salt.length);
         System.arraycopy(infoBytes, 0, salted, salt.length, infoBytes.length);
-        char[] password = new String(code, StandardCharsets.ISO_8859_1).toCharArray();
-        PBEKeySpec spec = new PBEKeySpec(password, salted, iters, 256);
-        try {
-            return SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256").generateSecret(spec).getEncoded();
-        } finally {
-            spec.clearPassword();
+        salted[salted.length - 1] = 1;                       // the block index, one block of 32 bytes
+        Mac mac = Mac.getInstance("HmacSHA256");
+        mac.init(new SecretKeySpec(code, "HmacSHA256"));
+        byte[] u = mac.doFinal(salted);
+        byte[] out = u.clone();
+        for (int i = 1; i < iters; i++) {
+            u = mac.doFinal(u);
+            for (int b = 0; b < out.length; b++) out[b] ^= u[b];
         }
+        return out;
     }
 
     static byte[] hkdf(byte[] ikm, byte[] salt, String info) throws Exception {

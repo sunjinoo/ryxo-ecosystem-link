@@ -305,6 +305,15 @@ The pinned AI identity is cleared. The next pairing will pin the key it finds.	�
 Nothing was pinned, so there was nothing to clear.	لم يكن هناك شيء مثبَّت، فلا شيء لمسحه.
 No AI identity is pinned yet. The first AI app that proves a signed identity will be pinned here, and every later pairing is checked against it.	لم تُثبَّت أي هوية ذكاء اصطناعي بعد. أول تطبيق ذكاء اصطناعي يثبت هويته الموقَّعة سيُثبَّت هنا، وكل اقتران لاحق يُفحص مقابله.
 Pinned AI identity	هوية الذكاء الاصطناعي المثبَّتة
+From	من
+Key	المفتاح
+none	لا شيء
+published RYXO build	بناء RYXO منشور
+not a published build	ليس بناءً منشورًا
+pinned on first contact	ثُبِّت عند أول تواصل
+Action	الإجراء
+Target	الهدف
+This starts a program on this machine.	هذا يشغّل برنامجًا على هذا الجهاز.
 Console identity: monospaced everywhere, green on black, square corners.	هوية طرفية: خط ثابت العرض في كل مكان، وأخضر على أسود، وزوايا مربعة.
 Conversation history stays in memory for this session only; it is not written to disk.	سجل المحادثة يبقى في الذاكرة لهذه الجلسة فقط؛ ولا يُكتب على القرص.
 Cool	بارد

@@ -99,6 +99,34 @@ public final class LinkedEngine implements AiEngine, AutoCloseable {
         Object s = sessionType.getMethod("open", int.class, String.class, String.class, String.class, int.class)
                 .invoke(null, contractPort(), edition, record, token, listenPort);
         session = s;
+        // R-03: the listener this engine just opened only accepts a peer that proved itself through the hello/accept
+        // exchange, so the engine runs that exchange now, with the same token the listener holds. A peer that cannot
+        // prove a published identity leaves no session and no open port behind, and the built-in engines answer, which
+        // is the same fallback every other failure on this path takes.
+        if (!proveIdentity(token)) {
+            closeQuietly();
+        }
+    }
+
+    /**
+     * Runs the identity exchange against the AI on the contract port, for the token this handshake minted.
+     *
+     * <p>Reached by name for the same reason the session is: the class is cut from the editions without the link.
+     */
+    private boolean proveIdentity(String token) {
+        try {
+            Class<?> handshake = Class.forName("com.dsx.integration.PeerHandshake");
+            Object result = handshake.getMethod("run", int.class, String.class, String.class)
+                    .invoke(null, contractPort(), edition, token);
+            Object ok = result.getClass().getField("ok").get(result);
+            if (Boolean.TRUE.equals(ok)) return true;
+            Log.warn("RYXO AI did not prove its identity, so the linked tier stands down: "
+                    + result.getClass().getField("reason").get(result));
+            return false;
+        } catch (Exception | LinkageError e) {
+            Log.warn("the identity exchange could not run, so the linked tier stands down: " + Log.describe(e));
+            return false;
+        }
     }
 
     /** The port the protocol listens on, read from the protocol class rather than repeated here. */

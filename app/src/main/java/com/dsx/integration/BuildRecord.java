@@ -123,7 +123,7 @@ public final class BuildRecord {
         return verified ? json : null;
     }
 
-    static String sha256(byte[] bytes) throws Exception {
+    public static String sha256(byte[] bytes) throws Exception {
         byte[] d = MessageDigest.getInstance("SHA-256").digest(bytes);
         StringBuilder b = new StringBuilder();
         for (byte x : d) b.append(String.format("%02x", x));

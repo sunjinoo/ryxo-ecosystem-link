@@ -56,7 +56,46 @@ public final class ActionListener implements AutoCloseable {
      * a headless run, or a page that is not open - nothing runs.
      */
     public interface Confirmer {
-        boolean allow(String action, String target, String resolved);
+        boolean allow(Request request);
+    }
+
+    /**
+     * What a person is shown before an action runs: the identity that proved itself, what was asked, the command this
+     * desktop resolved, and what the action does.
+     *
+     * <p>The identity is here because a confirmation without one asks a person to approve a command from an unnamed
+     * caller. {@code fingerprint} is the key that proved the session and is pinned here; {@code trusted} says whether
+     * that identity is a published RYXO build; {@code pinnedOnFirstContact} says this desktop had never seen that key
+     * before this pairing. There is no key material beyond the fingerprint the pin row already shows.
+     */
+    public static final class Request {
+        public final String action;
+        public final String label;
+        public final String target;
+        public final String targetLabel;
+        public final String resolved;
+        public final String edition;
+        public final String fingerprint;
+        public final boolean trusted;
+        public final boolean pinnedOnFirstContact;
+
+        Request(String action, String label, String target, String targetLabel, String resolved, String edition,
+                String fingerprint, boolean trusted, boolean pinnedOnFirstContact) {
+            this.action = action;
+            this.label = label;
+            this.target = target;
+            this.targetLabel = targetLabel;
+            this.resolved = resolved;
+            this.edition = edition;
+            this.fingerprint = fingerprint;
+            this.trusted = trusted;
+            this.pinnedOnFirstContact = pinnedOnFirstContact;
+        }
+    }
+
+    /** Whether this action launches something the person should think about before agreeing to it. */
+    public static boolean consequential(String action) {
+        return AiAction.OPEN_APP.equals(action) || AiAction.OPEN_GAME.equals(action);
     }
 
     private static volatile Confirmer confirmer;
@@ -68,14 +107,14 @@ public final class ActionListener implements AutoCloseable {
      * again. A replay of an allowed action would run it again, so an id is answered once and remembered. Bounded: a
      * session that sends more than this has long since stopped being a session this desktop wants to answer.
      */
+    private static final int LIMIT = 4096;
     private final java.util.Set<String> answered = java.util.Collections.synchronizedSet(
             new java.util.LinkedHashSet<>() {
                 @Override
                 public boolean add(String id) {
-                    if (size() >= 64) {
-                        java.util.Iterator<String> it = iterator();
-                        if (it.hasNext()) { it.next(); it.remove(); }
-                    }
+                    // No eviction: evicting the oldest id would make it replayable again inside one long session,
+                    // which is exactly what this set is for. At the limit the session is finished answering.
+                    if (size() >= LIMIT) return false;
                     return super.add(id);
                 }
             });
@@ -222,7 +261,7 @@ public final class ActionListener implements AutoCloseable {
             return controlResult("", false, "the control line carried no id");
         }
         if (!answered.add(id)) {
-            AiAction.audit(audit, "inbound id=" + id + " result=refused why=replay");
+            AiAction.audit(audit, "inbound id=" + id + " result=refused why=replay-or-full");
             return controlResult(id, false, "that control was already answered here, so it was not run again");
         }
         // The same gate as an outbound action: edition, published id, published target, verified record, fingerprint.
@@ -238,15 +277,29 @@ public final class ActionListener implements AutoCloseable {
         // R-03: an allowed action is not a run action. The person at this desktop says yes to the command this desktop
         // resolved, and with nobody there to ask, nothing runs.
         Confirmer person = confirmer;
+        String fingerprint = PeerHandshake.provenFingerprint(sessionToken);
         String resolved = AiAction.resolved(action, target);
+        // R-03: the confirmation has to show a command this desktop worked out. If it cannot, the AI's own words are
+        // all there is, and those are exactly what a person must never be asked to approve.
+        if (resolved == null || resolved.isBlank()) {
+            AiAction.audit(audit, "inbound id=" + id + " action=" + action + " result=refused why=no resolved command");
+            return controlResult(id, false, "this desktop could not work out the command, so it did not run");
+        }
         if (person == null) {
             AiAction.audit(audit, "inbound id=" + id + " action=" + action + " target=" + target
                     + " result=refused why=nobody at this desktop to allow it");
             return controlResult(id, false, "nobody is at this desktop to allow it, so it did not run");
         }
+        String targetLabel = "";
+        for (AiAction.Target t : AiAction.targets(action)) {
+            if (t.id.equals(target)) targetLabel = t.label;
+        }
+        Request request = new Request(action, AiAction.label(action), target, targetLabel, resolved, edition,
+                fingerprint, !fingerprint.isBlank() && PeerHandshake.identityTrusted(fingerprint),
+                PeerHandshake.wasPinnedOnFirstContact(fingerprint));
         boolean allowed;
         try {
-            allowed = person.allow(action, target, resolved);
+            allowed = person.allow(request);
         } catch (RuntimeException e) {
             allowed = false;
         }

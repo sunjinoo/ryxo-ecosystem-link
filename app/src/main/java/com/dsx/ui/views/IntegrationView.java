@@ -355,15 +355,29 @@ public final class IntegrationView implements View {
      * {@code AiAction.resolved(action, target)} - worked out here, never taken from the AI's line - so the person sees
      * what will actually run.
      */
-    public static boolean confirmInbound(String action, String target, String resolved) {
+    public static boolean confirmInbound(com.dsx.integration.ActionListener.Request r) {
         java.util.concurrent.CountDownLatch latch = new java.util.concurrent.CountDownLatch(1);
         java.util.concurrent.atomic.AtomicBoolean yes = new java.util.concurrent.atomic.AtomicBoolean(false);
         javafx.application.Platform.runLater(() -> {
             Alert a = new Alert(Alert.AlertType.CONFIRMATION);
             a.setTitle(T.t("Confirm the action"));
             a.setHeaderText(T.t("RYXO AI asked this desktop to act. Allow it?"));
-            a.setContentText(T.t("This will run") + ":\n" + (resolved == null || resolved.isBlank()
-                    ? action + " " + target : resolved));
+            StringBuilder body = new StringBuilder();
+            // who is asking: the key that proved itself, whether it is a published build, and whether this desktop had
+            // seen it before. A confirmation without the requester asks a person to approve an unnamed caller.
+            body.append(T.t("From")).append(": RYXO AI ").append(r.edition).append('\n');
+            body.append(T.t("Key")).append(": ").append(r.fingerprint.isEmpty() ? T.t("none")
+                    : r.fingerprint.substring(0, 16) + "…");
+            body.append(r.trusted ? "  (" + T.t("published RYXO build") + ")" : "  (" + T.t("not a published build") + ")");
+            if (r.pinnedOnFirstContact) body.append("  ").append(T.t("pinned on first contact"));
+            body.append('\n').append(T.t("Action")).append(": ").append(r.label)
+                    .append(" (").append(r.action).append(')');
+            if (!r.targetLabel.isBlank()) body.append('\n').append(T.t("Target")).append(": ").append(r.targetLabel);
+            body.append('\n').append(T.t("This will run")).append(":\n").append(r.resolved);
+            if (com.dsx.integration.ActionListener.consequential(r.action)) {
+                body.append('\n').append(T.t("This starts a program on this machine."));
+            }
+            a.setContentText(body.toString());
             a.getButtonTypes().setAll(ButtonType.OK, ButtonType.CANCEL);
             a.showAndWait().ifPresent(bt -> yes.set(bt == ButtonType.OK));
             latch.countDown();

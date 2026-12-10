@@ -282,6 +282,15 @@ The pinned AI identity is cleared. The next pairing will pin the key it finds.	�
 Nothing was pinned, so there was nothing to clear.	没有任何固定项，因此没有需要清除的内容。
 No AI identity is pinned yet. The first AI app that proves a signed identity will be pinned here, and every later pairing is checked against it.	尚未固定任何 AI 身份。第一个证明其签名身份的 AI 应用将在此被固定，之后的每次配对都会与之核对。
 Pinned AI identity	已固定的 AI 身份
+From	来自
+Key	密钥
+none	无
+published RYXO build	已发布的 RYXO 构建
+not a published build	不是已发布的构建
+pinned on first contact	首次接触时固定
+Action	操作
+Target	目标
+This starts a program on this machine.	这将在本机启动一个程序。
 Console identity: monospaced everywhere, green on black, square corners.	控制台身份：全局等宽，黑底绿字，方形角落。
 Cool	冷调
 Cool light interface for daylight work.	适合白天工作的清冷浅色界面。

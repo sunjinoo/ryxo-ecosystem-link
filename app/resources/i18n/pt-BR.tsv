@@ -282,6 +282,15 @@ The pinned AI identity is cleared. The next pairing will pin the key it finds.	A
 Nothing was pinned, so there was nothing to clear.	Nada estava fixado, então não havia nada a apagar.
 No AI identity is pinned yet. The first AI app that proves a signed identity will be pinned here, and every later pairing is checked against it.	Nenhuma identidade de IA foi fixada ainda. O primeiro app de IA que provar uma identidade assinada será fixado aqui, e cada emparelhamento posterior será verificado contra ela.
 Pinned AI identity	Identidade de IA fixada
+From	De
+Key	Chave
+none	nenhuma
+published RYXO build	build RYXO publicado
+not a published build	não é um build publicado
+pinned on first contact	fixada no primeiro contato
+Action	Ação
+Target	Alvo
+This starts a program on this machine.	Isto inicia um programa nesta máquina.
 Console identity: monospaced everywhere, green on black, square corners.	Identidade de console: monoespaçado em tudo, verde sobre preto, cantos retos.
 Cool	Frio
 Cool light interface for daylight work.	Interface clara e fria para trabalhar com luz do dia.

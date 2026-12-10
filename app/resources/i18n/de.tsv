@@ -282,6 +282,15 @@ The pinned AI identity is cleared. The next pairing will pin the key it finds.	D
 Nothing was pinned, so there was nothing to clear.	Es war nichts angeheftet, also gab es nichts zu löschen.
 No AI identity is pinned yet. The first AI app that proves a signed identity will be pinned here, and every later pairing is checked against it.	Es ist noch keine KI-Identität angeheftet. Die erste KI-App, die eine signierte Identität nachweist, wird hier angeheftet, und jede spätere Kopplung wird daran geprüft.
 Pinned AI identity	Angeheftete KI-Identität
+From	Von
+Key	Schlüssel
+none	keiner
+published RYXO build	veröffentlichter RYXO-Build
+not a published build	kein veröffentlichter Build
+pinned on first contact	beim ersten Kontakt angeheftet
+Action	Aktion
+Target	Ziel
+This starts a program on this machine.	Dies startet ein Programm auf diesem Rechner.
 Console identity: monospaced everywhere, green on black, square corners.	Konsolen-Identität: überall Monospace, Grün auf Schwarz, eckige Kanten.
 Cool	Kühl
 Cool light interface for daylight work.	Kühle helle Oberfläche für die Arbeit bei Tageslicht.

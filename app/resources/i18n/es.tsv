@@ -285,6 +285,15 @@ The pinned AI identity is cleared. The next pairing will pin the key it finds.	S
 Nothing was pinned, so there was nothing to clear.	No había nada fijado, así que no había nada que borrar.
 No AI identity is pinned yet. The first AI app that proves a signed identity will be pinned here, and every later pairing is checked against it.	Todavía no hay ninguna identidad de IA fijada. La primera app de IA que demuestre una identidad firmada se fijará aquí, y cada vinculación posterior se comprobará contra ella.
 Pinned AI identity	Identidad de IA fijada
+From	De
+Key	Clave
+none	ninguna
+published RYXO build	compilación RYXO publicada
+not a published build	no es una compilación publicada
+pinned on first contact	fijada en el primer contacto
+Action	Acción
+Target	Objetivo
+This starts a program on this machine.	Esto inicia un programa en esta máquina.
 Console identity: monospaced everywhere, green on black, square corners.	Identidad de consola: monoespaciado en todo, verde sobre negro, esquinas rectas.
 Conversation history stays in memory for this session only; it is not written to disk.	El historial de la conversación solo se guarda en memoria durante esta sesión; no se escribe en el disco.
 Cool	Frío

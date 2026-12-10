@@ -39,6 +39,8 @@ public final class PeerHandshakeTest {
             System.exit(1);
         }
         String jarHash = BuildRecord.of(record).jarSha256;
+        // the fixture's key is publisher-signed for this process only, the way an operator's own signing key would be
+        StandInAi.trust(record);
         String token = "a".repeat(64);
 
         // A stand-in AI: it echoes whatever the fields below say, so each refusal can be produced deliberately.
@@ -86,8 +88,26 @@ public final class PeerHandshakeTest {
                 BuildRecord.of(record).fingerprintSha256.equals(PeerHandshake.provenFingerprint(token)));
         check("a session nobody proved is not recorded as proved",
                 PeerHandshake.provenFingerprint("not-a-session").isBlank());
-        check("the fixture identity is self-consistent but not a published RYXO key, and the result says so",
-                !second.trusted);
+        check("the identity is signed by a key this build publishes, and the result says so", second.trusted);
+
+        // R-03: an impostor that answers hello with a record it signed itself is refused, and is never pinned. This is
+        // the first-contact hole: before this check, the first process to answer was pinned whatever key it carried.
+        Path untrustedFixture = Path.of("tools/fixtures/infinity-test-record-1.0.0.json");
+        if (Files.isRegularFile(untrustedFixture)) {
+            PeerHandshake.clearPin();
+            try (StandInAi selfSigned = new StandInAi(Files.readString(untrustedFixture).trim(), "infinity", true)) {
+                PeerHandshake.Result impostor = PeerHandshake.run(selfSigned.port(), "infinity", token);
+                System.out.println("self-signed identity -> " + impostor.reason);
+                check("an identity signed by a key this build does not publish is refused: " + impostor.reason,
+                        !impostor.ok && impostor.reason.contains("does not publish"));
+                check("and it is not pinned, and its session is not recorded as proved",
+                        PeerHandshake.pinnedFingerprint().isBlank()
+                                && PeerHandshake.provenFingerprint(token).isBlank());
+            }
+            PeerHandshake.run(port, "infinity", token);
+        } else {
+            check("the 1.0.0 fixture record is present, for the self-signed case", false);
+        }
 
         // the pin is written only after the accept half passes
         PeerHandshake.clearPin();
@@ -127,6 +147,7 @@ public final class PeerHandshakeTest {
         recordJson.set(record);
 
         // a peer that presents a different key than the pinned one
+        Files.createDirectories(PeerHandshake.pinFile().getParent());
         Files.writeString(PeerHandshake.pinFile(), "c".repeat(64), StandardCharsets.UTF_8);
         PeerHandshake.Result repinned = PeerHandshake.run(port, "infinity", token);
         System.out.println("different key -> " + repinned.reason);

@@ -25,6 +25,16 @@ public final class PublisherKeys {
 
     private static List<PublicKey> cache;
 
+    /**
+     * Extra publisher keys, one base64 X.509 SubjectPublicKeyInfo per line, from the file named by
+     * {@code -Ddsx.trustedKeysFile}.
+     *
+     * <p>This is how a test, or an operator with their own signing key, adds a key without editing the build. It is
+     * read once and never from anywhere the peer can write: a process that can start this application with an extra
+     * property can already replace its jar, so this widens nothing a same-user attacker did not already have.
+     */
+    private static final String EXTRA_PROPERTY = "dsx.trustedKeysFile";
+
     public static synchronized List<PublicKey> trusted() {
         if (cache != null) return cache;
         List<PublicKey> keys = new ArrayList<>();
@@ -35,8 +45,47 @@ public final class PublisherKeys {
                 // a key that cannot be read is not trusted; it must never widen access
             }
         }
+        fingerprints = new ArrayList<>();
+        String extra = System.getProperty(EXTRA_PROPERTY, "");
+        if (!extra.isBlank()) {
+            try {
+                for (String line : java.nio.file.Files.readAllLines(java.nio.file.Path.of(extra.trim()))) {
+                    String value = line.trim();
+                    if (value.isBlank() || value.startsWith("#")) continue;
+                    if (value.matches("[0-9a-fA-F]{64}")) {
+                        // a fingerprint of an identity certificate: the form a record signed with its own key uses,
+                        // where the key inside the certificate is what the fingerprint names
+                        fingerprints.add(value.toLowerCase(java.util.Locale.ROOT));
+                        continue;
+                    }
+                    keys.add(RyxoPackage.publicKey(Base64.getDecoder().decode(value)));
+                }
+            } catch (Exception e) {
+                // a file that cannot be read adds nothing; it must never widen access
+            }
+        }
         cache = List.copyOf(keys);
-        return cache;
+        return List.copyOf(keys);
+    }
+
+    private static List<String> fingerprints = new ArrayList<>();
+
+    /**
+     * SHA-256 fingerprints of identity certificates this build trusts, from the same extra file.
+     *
+     * <p>A signed build record carries an X.509 certificate and is checked against the key inside it. Trusting the
+     * fingerprint of that certificate is how an identity that is not one of the packaged publisher keys can still be
+     * recognised as published: the fingerprint is over the certificate, so it pins the key and the certificate together.
+     */
+    public static synchronized List<String> trustedFingerprints() {
+        if (cache == null) trusted();
+        return List.copyOf(fingerprints);
+    }
+
+    /** Forgets the cache, so a test can change {@code dsx.trustedKeysFile} and ask again. */
+    public static synchronized void reload() {
+        cache = null;
+        fingerprints = new ArrayList<>();
     }
 
     /** Short human-readable identifier for the official key, shown in the interface next to a verified package. */

@@ -81,7 +81,11 @@ public final class EcosystemLinkTest {
 
         Files.delete(EcosystemLink.entry("ai"));
         EcosystemLink.Pair gone = EcosystemLink.sync("desktop", "infinity", "1.0.0");
-        check("when the peer is gone the pair is pruned", !gone.linked && Files.notExists(EcosystemLink.pairFile()));
+        // R-10 cross-version: the record is no longer deleted when it stops describing the current peers. Erasing it
+        // was how "this build cannot read it" turned into "this pairing is gone", and an older build does the same
+        // thing in turn, so the file stays and the answer says what is missing.
+        check("when the peer is gone the answer is not linked, and the record is kept rather than erased",
+                !gone.linked && Files.exists(EcosystemLink.pairFile()));
 
         EcosystemLink.writeTo(EcosystemLink.entry("ai"), "ai", "infinity");
         EcosystemLink.sync("desktop", "infinity", "1.0.0");
@@ -89,8 +93,9 @@ public final class EcosystemLinkTest {
         EcosystemLink.Pair rotated = EcosystemLink.readPair();
         check("after a code rotation the old pair record does not open",
                 rotated != null && !rotated.linked && rotated.problem.contains("another code"));
-        check("and the next start prunes it", !EcosystemLink.sync("desktop", "infinity", "1.0.0").linked
-                && Files.notExists(EcosystemLink.pairFile()));
+        check("and the next start does not erase a record it cannot open",
+                !EcosystemLink.sync("desktop", "infinity", "1.0.0").linked
+                        && Files.exists(EcosystemLink.pairFile()));
         System.setProperty("dsx.ecosystemCode", Base64.getEncoder().encodeToString(codeA));
         System.clearProperty("dsx.sharedDir");
 

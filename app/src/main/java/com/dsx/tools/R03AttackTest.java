@@ -70,6 +70,9 @@ public final class R03AttackTest {
             System.exit(1);
         }
         String key = BuildRecord.of(record).fingerprintSha256;
+        // The honest AI's key is publisher-signed for this process. The impostor below signs with its own key, which is
+        // not in the trusted set, which is exactly the difference the exchange has to be able to see.
+        StandInAi.trust(record);
         String target = AiAction.targets(AiAction.OPEN_GAME).isEmpty() ? ""
                 : AiAction.targets(AiAction.OPEN_GAME).get(0).id;
         if (target.isEmpty()) {
@@ -128,23 +131,40 @@ public final class R03AttackTest {
         check("a process holding the token, which never proved an identity, cannot drive an action: " + stolen,
                 stolen != null && stolen.contains("\"ok\":false") && stolen.contains("has not proved"));
 
-        // 4. It cannot get round that by proving a key of its own either: the pin is what the gate checks.
-        PeerHandshake.clearPin();
-        Files.createDirectories(PeerHandshake.pinFile().getParent());
-        Files.writeString(PeerHandshake.pinFile(), "d".repeat(64), StandardCharsets.UTF_8);
-        PeerHandshake.markProven(stolenToken, key);
-        String unpinned = call(listenPort, pairLine, control);
-        System.out.println("proved a key that is not the pinned one -> " + unpinned);
-        check("a key that is proved but not the one pinned here is refused: " + unpinned,
-                unpinned != null && unpinned.contains("\"ok\":false") && unpinned.contains("not the one pinned"));
+        // 4. The stronger attacker: one that answers the hello exchange too, with a record it signed itself. This is
+        // the first-contact hole - before the publisher check, the first process to answer was pinned whatever key it
+        // carried, and then looked proved for ever.
+        String selfSigned = Files.isRegularFile(Path.of("tools/fixtures/infinity-test-record-1.0.0.json"))
+                ? Files.readString(Path.of("tools/fixtures/infinity-test-record-1.0.0.json")).trim() : "";
+        if (selfSigned.isBlank()) {
+            check("the second fixture record is present, for the self-signed attacker", false);
+        } else {
+            PeerHandshake.clearPin();
+            try (StandInAi impostorAi = new StandInAi(selfSigned, "infinity", true)) {
+                PeerHandshake.Result proved = PeerHandshake.run(impostorAi.port(), "infinity", stolenToken);
+                System.out.println("an impostor that answers the exchange -> " + proved.reason);
+                check("an impostor that answers hello with its own key is refused: " + proved.reason,
+                        !proved.ok && proved.reason.contains("does not publish"));
+                check("it is not pinned, and its session is not proved",
+                        PeerHandshake.pinnedFingerprint().isBlank()
+                                && PeerHandshake.provenFingerprint(stolenToken).isBlank());
+            }
+        }
 
-        // 5. The boundary: proved, pinned, and a person says yes - then it runs. Without that, the checks above would
-        // prove only that nothing works.
+        // 5. The boundary: the honest AI runs the exchange, the key is pinned, and a person says yes - then it runs.
+        // Without this, the checks above would prove only that nothing works.
+        String proofOk;
+        try (StandInAi honest = new StandInAi(record, "infinity", true)) {
+            PeerHandshake.Result proved = PeerHandshake.run(honest.port(), "infinity", stolenToken);
+            proofOk = proved.ok ? "proved, pinned now=" + proved.pinnedNow : "refused: " + proved.reason;
+            check("the honest AI proves its identity and is pinned: " + proofOk,
+                    proved.ok && !PeerHandshake.pinnedFingerprint().isBlank());
+        }
         Files.writeString(PeerHandshake.pinFile(), key, StandardCharsets.UTF_8);
         String noOne = call(listenPort, pairLine, control.replace("\"a1\"", "\"a2\""));
         check("with the proof and the pin right, and nobody to confirm it, it still does not run: " + noOne,
                 noOne != null && noOne.contains("\"ok\":false") && noOne.contains("nobody is at this desktop"));
-        ActionListener.setConfirmer((a, t, r) -> true);
+        ActionListener.setConfirmer(req -> true);
         String allowed = call(listenPort, pairLine, control.replace("\"a1\"", "\"a3\""));
         System.out.println("proved, pinned, person said yes -> " + allowed);
         check("proved, pinned and confirmed by the person, the same line runs: " + allowed,

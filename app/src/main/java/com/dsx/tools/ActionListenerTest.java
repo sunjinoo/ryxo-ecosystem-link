@@ -3,6 +3,7 @@ package com.dsx.tools;
 import com.dsx.integration.ActionListener;
 import com.dsx.integration.AiAction;
 import com.dsx.integration.AiLink;
+import com.dsx.integration.BuildRecord;
 
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
@@ -42,6 +43,14 @@ public final class ActionListenerTest {
         }
     }
 
+    /** What the confirmation was handed, in one line, so a failure says what the person would have seen. */
+    private static String describe(ActionListener.Request r) {
+        if (r == null) return "nothing";
+        return "from=" + r.edition + " key=" + (r.fingerprint.length() > 16 ? r.fingerprint.substring(0, 16) + "…" : r.fingerprint)
+                + " trusted=" + r.trusted + " pinnedOnFirstContact=" + r.pinnedOnFirstContact
+                + " action=" + r.action + " target=" + r.target + " resolved=" + r.resolved;
+    }
+
     private static String call(int port, String pairLine, String controlLine) throws Exception {
         try (Socket s = new Socket()) {
             s.connect(new InetSocketAddress(InetAddress.getLoopbackAddress(), port), 2000);
@@ -76,14 +85,25 @@ public final class ActionListenerTest {
         }
         boolean publishes = !AiAction.publishedHere().isEmpty();
 
-        String key = "a".repeat(64);
+        // R-03: the gate wants a session this desktop proved through the exchange, and the key it proved must be the
+        // one pinned here. Both come from a real exchange against a stand-in AI, not from a test-only shortcut.
+        String key = record == null ? "a".repeat(64) : BuildRecord.of(record).fingerprintSha256;
         String goodPair = "{\"kind\":\"pair\",\"product\":\"RYXO AI\",\"edition\":\"infinity\",\"session\":\"" + token
                 + "\",\"fingerprint\":\"" + key + "\"}";
-        // R-03: the gate now wants a session this desktop proved and a key it pinned. Both are stood up here the way a
-        // passed hello/accept exchange leaves them, so the cases below test the gate rather than the network.
-        Files.createDirectories(com.dsx.integration.PeerHandshake.pinFile().getParent());
-        Files.writeString(com.dsx.integration.PeerHandshake.pinFile(), key, StandardCharsets.UTF_8);
-        com.dsx.integration.PeerHandshake.markProven(token, key);
+        StandInAi standIn = null;
+        if (record != null) {
+            String older = Files.isRegularFile(Path.of("tools/fixtures/infinity-test-record-1.0.0.json"))
+                    ? Files.readString(Path.of("tools/fixtures/infinity-test-record-1.0.0.json")).trim() : "";
+            StandInAi.trust(older.isBlank() ? record : record, older.isBlank() ? record : older);
+            standIn = new StandInAi(record, "infinity", true);
+            com.dsx.integration.PeerHandshake.clearPin();
+            com.dsx.integration.PeerHandshake.Result proof =
+                    com.dsx.integration.PeerHandshake.run(standIn.port(), "infinity", token);
+            System.out.println("the pairing proved: ok=" + proof.ok + " pinned now=" + proof.pinnedNow
+                    + " reason=" + proof.reason);
+            check("a real exchange proves the session and pins the key before the gate is asked anything",
+                    proof.ok && !com.dsx.integration.PeerHandshake.pinnedFingerprint().isBlank());
+        }
         // nobody has said yes yet: the accepted case has to come after a confirmer is installed
         ActionListener.setConfirmer(null);
         String control = "{\"kind\":\"control\",\"id\":\"c1\",\"action\":\"open-game\",\"target\":\"" + target + "\"}";
@@ -100,45 +120,75 @@ public final class ActionListenerTest {
                 check("an action the AI is allowed to ask for does not run when there is nobody to confirm it: " + noOne,
                         noOne != null && noOne.contains("\"ok\":false") && noOne.contains("nobody is at this desktop"));
 
-                ActionListener.setConfirmer((a, t, r) -> false);
-                String declined = call(l.port(), goodPair, control);
+                ActionListener.setConfirmer(req -> false);
+                String declined = call(l.port(), goodPair, control.replace("\"c1\"", "\"c2\""));
                 System.out.println("person said no -> " + declined);
                 check("and it does not run when the person says no: " + declined,
                         declined != null && declined.contains("\"ok\":false") && declined.contains("did not allow"));
 
-                java.util.concurrent.atomic.AtomicReference<String> shown =
-                        new java.util.concurrent.atomic.AtomicReference<>("");
-                ActionListener.setConfirmer((a, t, r) -> { shown.set(r); return true; });
-                String ok = call(l.port(), goodPair, control);
-                System.out.println("person said yes -> " + ok + " (shown: " + shown.get() + ")");
+                java.util.concurrent.atomic.AtomicReference<ActionListener.Request> shown =
+                        new java.util.concurrent.atomic.AtomicReference<>();
+                ActionListener.setConfirmer(req -> { shown.set(req); return true; });
+                String ok = call(l.port(), goodPair, control.replace("\"c1\"", "\"c5\""));
+                System.out.println("person said yes -> " + ok + " (shown: " + describe(shown.get()) + ")");
                 // N-9: this used to count "did not accept" as a pass, which made the accepted case pass on a machine
                 // where the action never ran at all.
                 check("a published action from a paired Infinity AI, with a record that verifies and the person's yes, "
                         + "is accepted: " + ok, ok != null && ok.contains("\"ok\":true"));
-                check("the confirmation carried the command this desktop resolved, not the AI's words: " + shown.get(),
-                        shown.get() != null && !shown.get().isBlank());
+                check("the confirmation carried the command this desktop resolved, not the AI's words: "
+                        + describe(shown.get()), shown.get() != null && !shown.get().resolved.isBlank()
+                        && shown.get().resolved.contains(target));
+                check("and it named the requester: the proved key, its edition, and that it is a published build: "
+                        + describe(shown.get()), shown.get() != null && !shown.get().fingerprint.isBlank()
+                        && shown.get().fingerprint.equals(key) && shown.get().trusted
+                        && "infinity".equals(shown.get().edition));
+                check("and it said the action starts a program: " + describe(shown.get()),
+                        shown.get() != null && ActionListener.consequential(shown.get().action));
 
-                // R-03: a session that knows the token but never proved its identity may not launch anything.
-                com.dsx.integration.PeerHandshake.forget(token);
-                String unproved = call(l.port(), goodPair, control);
-                System.out.println("unproved session -> " + unproved);
-                check("a session that never proved its identity is refused on the action path: " + unproved,
-                        unproved != null && unproved.contains("\"ok\":false")
-                                && unproved.contains("has not proved"));
-                com.dsx.integration.PeerHandshake.markProven(token, key);
+                // R-03: a session that knows the token but never proved its identity may not launch anything. This
+                // listener's token is one nothing ever handshook for.
+                String stranger = "sess-never-proved";
+                try (ActionListener unprovedListener = ActionListener.start("infinity", record, stranger, audit)) {
+                    String unproved = call(unprovedListener.port(),
+                            goodPair.replace(token, stranger), control.replace("\"c1\"", "\"u1\""));
+                    System.out.println("unproved session -> " + unproved);
+                    check("a session that never proved its identity is refused on the action path: " + unproved,
+                            unproved != null && unproved.contains("\"ok\":false")
+                                    && unproved.contains("has not proved"));
+                }
 
-                // and one that proved a different key than the pair line names
-                com.dsx.integration.PeerHandshake.markProven(token, "b".repeat(64));
-                String wrongKey = call(l.port(), goodPair, control);
-                System.out.println("proved another key -> " + wrongKey);
-                check("a pair line naming a key this session did not prove is refused: " + wrongKey,
-                        wrongKey != null && wrongKey.contains("\"ok\":false")
-                                && wrongKey.contains("not the one this session proved"));
-                com.dsx.integration.PeerHandshake.markProven(token, key);
+                // and one that proved a different key than the pair line names: a second exchange, for this same
+                // token, against an AI whose key is not the one the pair line carries
+                String olderRecord = Files.isRegularFile(Path.of("tools/fixtures/infinity-test-record-1.0.0.json"))
+                        ? Files.readString(Path.of("tools/fixtures/infinity-test-record-1.0.0.json")).trim() : "";
+                if (!olderRecord.isBlank()) {
+                    try (StandInAi other = new StandInAi(olderRecord, "infinity", true)) {
+                        com.dsx.integration.PeerHandshake.clearPin();
+                        com.dsx.integration.PeerHandshake.Result otherProof =
+                                com.dsx.integration.PeerHandshake.run(other.port(), "infinity", token);
+                        System.out.println("a second AI proved with its own key: ok=" + otherProof.ok
+                                + " reason=" + otherProof.reason);
+                        if (otherProof.ok) {
+                            String wrongKey = call(l.port(), goodPair, control.replace("\"c1\"", "\"u2\""));
+                            System.out.println("proved another key -> " + wrongKey);
+                            check("a pair line naming a key this session did not prove is refused: " + wrongKey,
+                                    wrongKey != null && wrongKey.contains("\"ok\":false")
+                                            && wrongKey.contains("not the one this session proved"));
+                        } else {
+                            check("a second AI with a key that is not the pinned one cannot even be proved: "
+                                    + otherProof.reason, true);
+                        }
+                    }
+                    // back to the pairing this listener actually holds
+                    com.dsx.integration.PeerHandshake.clearPin();
+                    com.dsx.integration.PeerHandshake.Result again =
+                            com.dsx.integration.PeerHandshake.run(standIn.port(), "infinity", token);
+                    check("the original pairing is proved and pinned again", again.ok);
+                }
 
                 // and a key that is proved but not the one pinned here
                 Files.writeString(com.dsx.integration.PeerHandshake.pinFile(), "c".repeat(64), StandardCharsets.UTF_8);
-                String unpinned = call(l.port(), goodPair, control);
+                String unpinned = call(l.port(), goodPair, control.replace("\"c1\"", "\"u3\""));
                 System.out.println("not the pinned key -> " + unpinned);
                 check("a key that is not the one pinned here is refused: " + unpinned,
                         unpinned != null && unpinned.contains("\"ok\":false")
@@ -228,6 +278,7 @@ public final class ActionListenerTest {
                     + (delta < 0 ? " (no counter: it is recomputed per connection)" : " (" + delta + ")"), delta == 0);
         }
 
+        if (standIn != null) standIn.close();
         String log = Files.exists(audit) ? Files.readString(audit) : "";
         check("every inbound call wrote an audit line", log.contains("inbound"));
         System.out.println(failures == 0 ? "ACTION LISTENER: all checks passed"

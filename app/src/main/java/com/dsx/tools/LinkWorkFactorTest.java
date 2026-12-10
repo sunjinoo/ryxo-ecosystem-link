@@ -100,10 +100,12 @@ public final class LinkWorkFactorTest {
                 + "\"}\n", StandardCharsets.UTF_8);
         EcosystemLink.Pair oldPair = EcosystemLink.readPair();
         check("an old pair record opens", oldPair != null && oldPair.linked);
-        Map<String, Object> upgraded = Json.parseObject(Files.readString(pair, StandardCharsets.UTF_8).trim());
-        check("and it is rewritten with the work factor on the way out: v=" + Json.dbl(upgraded, "v", 0),
-                (int) Json.dbl(upgraded, "v", 0) == 2);
-        check("the upgraded record still names both apps", EcosystemLink.readPair() != null
+        Map<String, Object> after = Json.parseObject(Files.readString(pair, StandardCharsets.UTF_8).trim());
+        // R-10 cross-version: the pair record is deliberately left in the envelope every version reads, because an
+        // older build deletes a record it cannot open and re-mints the pair id. It is not converted on the way out.
+        check("reading it leaves it in the envelope an older build still reads: v=" + Json.dbl(after, "v", 0),
+                (int) Json.dbl(after, "v", 0) == 1);
+        check("the record still names both apps", EcosystemLink.readPair() != null
                 && EcosystemLink.readPair().apps.length == 2);
 
         // the minimum: reported, never enforced by refusal
@@ -134,6 +136,35 @@ public final class LinkWorkFactorTest {
                 stretched >= 20);
         check("and it costs far more than the one-pass entry it replaced (" + stretched + " vs " + legacy + " ms)",
                 stretched > legacy * 5);
+
+        // the derivation is the raw code bytes through HMAC, so it has to agree with the JCE for a code whose bytes are
+        // all ASCII - where the char route and the byte route are the same thing. A code with a high byte is exactly
+        // where they would differ, and there the bytes are what this build uses.
+        byte[] ascii = "a-code-that-is-all-ascii-bytes-ok".getBytes(StandardCharsets.US_ASCII);
+        byte[] probeSalt = new byte[16];
+        new java.security.SecureRandom().nextBytes(probeSalt);
+        byte[] mine = deriveByReflection(ascii, probeSalt, 2000, "ryxo-link-v1:probe");
+        javax.crypto.SecretKeyFactory f = javax.crypto.SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256");
+        byte[] salted = new byte[probeSalt.length + "ryxo-link-v1:probe".length()];
+        System.arraycopy(probeSalt, 0, salted, 0, probeSalt.length);
+        System.arraycopy("ryxo-link-v1:probe".getBytes(StandardCharsets.UTF_8), 0, salted, probeSalt.length,
+                "ryxo-link-v1:probe".length());
+        javax.crypto.spec.PBEKeySpec spec = new javax.crypto.spec.PBEKeySpec(
+                new String(ascii, StandardCharsets.ISO_8859_1).toCharArray(), salted, 2000, 256);
+        byte[] jce = f.generateSecret(spec).getEncoded();
+        check("the derivation matches the JCE for an ASCII code, so the HMAC loop is PBKDF2-HMAC-SHA256: "
+                + java.util.Arrays.toString(java.util.Arrays.copyOf(mine, 4)),
+                mine != null && java.util.Arrays.equals(mine, jce));
+
+        // and a code with a high byte derives from the bytes themselves, not from a character round trip
+        byte[] high = new byte[]{(byte) 0x8c, (byte) 0xf8, 0x41, 0x42, 0x43, 0x44, 0x45, 0x46,
+                0x47, 0x48, 0x49, 0x4a, 0x4b, 0x4c, 0x4d, 0x4e};
+        byte[] bytesRoute = deriveByReflection(high, probeSalt, 2000, "ryxo-link-v1:probe");
+        javax.crypto.spec.PBEKeySpec charSpec = new javax.crypto.spec.PBEKeySpec(
+                new String(high, StandardCharsets.ISO_8859_1).toCharArray(), salted, 2000, 256);
+        byte[] charRoute = f.generateSecret(charSpec).getEncoded();
+        check("a code with a high byte derives from its bytes, and differs from the char round trip a peer would have "
+                + "to reproduce otherwise", bytesRoute != null && !java.util.Arrays.equals(bytesRoute, charRoute));
 
         System.out.println(failures == 0 ? "LINK WORK FACTOR: all checks passed"
                 : "LINK WORK FACTOR: " + failures + " check(s) failed");
@@ -166,6 +197,18 @@ public final class LinkWorkFactorTest {
         byte[] key = new byte[32];
         System.arraycopy(out, 0, key, 0, 32);
         return key;
+    }
+
+    /** The derivation itself, reached by reflection because it is package-private to the linker. */
+    private static byte[] deriveByReflection(byte[] code, byte[] salt, int iters, String info) {
+        try {
+            java.lang.reflect.Method m = EcosystemLink.class.getDeclaredMethod("derive",
+                    byte[].class, byte[].class, int.class, String.class);
+            m.setAccessible(true);
+            return (byte[]) m.invoke(null, code, salt, iters, info);
+        } catch (ReflectiveOperationException absent) {
+            return null;
+        }
     }
 
     /** The stretch count this build would use now, read reflectively so the test runs on a jar without it. */

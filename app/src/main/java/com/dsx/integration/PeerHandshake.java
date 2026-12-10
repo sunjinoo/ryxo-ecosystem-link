@@ -173,14 +173,23 @@ public final class PeerHandshake {
         if (fingerprint == null || !fingerprint.matches("[0-9a-f]{64}")) {
             return Result.refused("the signed identity carried no usable key");
         }
+        // 6b. R-03: whose key is it? A record checked against the key it carries proves only that the record is
+        // consistent with that key. On the first pairing there is no pin, so without this check the first process to
+        // answer would be pinned and then look proved for ever. The identity therefore has to be signed by a key this
+        // build publishes: an impostor's own key cannot be, so it never reaches the pin.
+        boolean trusted = publisherTrusted(recordMap);
+        if (!trusted) {
+            return Result.refused("the AI app's identity is signed by a key this build does not publish, so this"
+                    + " pairing stays a session; a key it signs itself would only prove the record agrees with itself");
+        }
         String pinned = pinnedFingerprint();
         if (!pinned.isBlank() && !pinned.equals(fingerprint)) {
-            return Result.refused("the AI app presented a different key from the one pinned here"
-                    + " (pinned " + pinned.substring(0, 12) + ", offered " + fingerprint.substring(0, 12)
-                    + "); clear the pinned key on this page if the AI app was reinstalled");
+            // R-03: no key material in the sentence. The page and the audit line say that the key differs and what to
+            // do about it; the values themselves are only in the pin file.
+            return Result.refused("the AI app presented a different key from the one pinned here;"
+                    + " clear the pinned key on this page if the AI app was reinstalled");
         }
         boolean pinnedNow = pinned.isBlank();
-        boolean trusted = publisherTrusted(recordMap);
 
         // 7. the accept half first: this desktop states its own identity and the AI runs the same checks on it. The pin
         // is written only after that, so a peer that proves a key and then fails accept is not left pinned here.
@@ -189,15 +198,31 @@ public final class PeerHandshake {
         }
         if (pinnedNow) pin(fingerprint);
         PROVEN.put(sessionToken, fingerprint);
+        IDENTITY.put(fingerprint, new boolean[]{true, pinnedNow});
         return new Result(true, "", product, edition, record.version, protocol, fingerprint, pinnedNow, trusted);
     }
 
-    /** Whether the identity is signed by a key this build ships, rather than by whatever key it carried. */
+    /**
+     * Whether the identity is signed by a key this build ships, rather than by whatever key it carried.
+     *
+     * <p>The record carries an X.509 certificate; the trusted list holds public keys. The comparison is therefore
+     * between the certificate's own public key encoding and the trusted keys' encodings, which is the same value on
+     * both sides.
+     */
     private static boolean publisherTrusted(Map<String, Object> recordMap) {
         try {
             byte[] der = java.util.Base64.getDecoder().decode(Json.str(recordMap, "publicKey", ""));
+            java.security.cert.X509Certificate cert = (java.security.cert.X509Certificate)
+                    java.security.cert.CertificateFactory.getInstance("X.509")
+                            .generateCertificate(new java.io.ByteArrayInputStream(der));
+            byte[] keyBytes = cert.getPublicKey().getEncoded();
             for (java.security.PublicKey k : com.dsx.pkg.PublisherKeys.trusted()) {
-                if (java.util.Arrays.equals(k.getEncoded(), der)) return true;
+                if (java.util.Arrays.equals(k.getEncoded(), keyBytes)) return true;
+            }
+            // or the certificate itself is one this build was told to trust, by fingerprint
+            String fingerprint = BuildRecord.sha256(der);
+            for (String trusted : com.dsx.pkg.PublisherKeys.trustedFingerprints()) {
+                if (trusted.equalsIgnoreCase(fingerprint)) return true;
             }
         } catch (Exception ignored) {
             // an identity this build cannot compare is not one it can call published
@@ -215,11 +240,35 @@ public final class PeerHandshake {
         return f == null ? "" : f;
     }
 
-    /** Records a proof, for the action gate and for a test that drives the gate without a network. */
-    public static void markProven(String sessionToken, String fingerprint) {
+    /**
+     * Records a proof. Package-private on purpose: the only thing that may record one is {@link #run}, which has done
+     * the exchange. A public method here would be the bypass the action gate exists to close.
+     */
+    static void markProven(String sessionToken, String fingerprint) {
         if (sessionToken == null || sessionToken.isBlank()) return;
         if (fingerprint == null || !fingerprint.matches("[0-9a-f]{64}")) return;
         PROVEN.put(sessionToken, fingerprint);
+    }
+
+    /** The identity facts for one proved key, kept so the dialog and the pin row can name the requester. */
+    private static final java.util.Map<String, boolean[]> IDENTITY = java.util.Collections.synchronizedMap(
+            new java.util.LinkedHashMap<>(8, 0.75f, true) {
+                @Override
+                protected boolean removeEldestEntry(java.util.Map.Entry<String, boolean[]> eldest) {
+                    return size() > 8;
+                }
+            });
+
+    /** True when the key with this fingerprint was proved by a published RYXO build. */
+    public static boolean identityTrusted(String fingerprint) {
+        boolean[] facts = fingerprint == null ? null : IDENTITY.get(fingerprint);
+        return facts != null && facts[0];
+    }
+
+    /** True when this desktop had never seen that key before the pairing that proved it. */
+    public static boolean wasPinnedOnFirstContact(String fingerprint) {
+        boolean[] facts = fingerprint == null ? null : IDENTITY.get(fingerprint);
+        return facts != null && facts[1];
     }
 
     /** Forgets one session's proof, so closing a pairing closes what it was allowed to do. */
