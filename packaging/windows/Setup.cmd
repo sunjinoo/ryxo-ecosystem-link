@@ -53,6 +53,10 @@ rem is skipped rather than passed by accident.
 set "ENGINE_FILE=__ENGINE_FILE__"
 set "ENGINE_SHA=__ENGINE_SHA__"
 set "ENGINE_BYTES=__ENGINE_BYTES__"
+rem The program that runs the model: llama-cli.exe and the DLLs it loads, in ai\engine\bin beside the weights. It is
+rem checked file by file from the list further down, because a program that lost one DLL starts, says nothing useful
+rem and exits - which looks to a buyer like a broken assistant rather than a damaged download.
+set "ENGINE_RUNTIME=__ENGINE_RUNTIME__"
 
 rem --- where things go ------------------------------------------------------
 rem %~dp0 ends with a backslash: the package folder this file is in.
@@ -268,6 +272,31 @@ for %%f in ("%~1") do if not "%%~zf"=="%ENGINE_BYTES%" exit /b 1
 call :hash_matches "%~1" "%ENGINE_SHA%"
 exit /b %ERRORLEVEL%
 
+rem :check_runtime <root>
+rem Checks every file of the runtime program against the size and hash this Setup was cut with. %1 is the folder the
+rem files sit under: the package first, then the staged copy after it is made. Sets RT_RC, kept apart the same way as
+rem the jar: 0 all present and unchanged, 1 a file missing or different, 3 a file could not be checked.
+:check_runtime
+if not defined ENGINE_RUNTIME exit /b 0
+set "RT_ROOT=%~1"
+set "RT_RC=0"
+rem __ENGINE_RUNTIME_MANIFEST__
+exit /b %RT_RC%
+
+rem :rt_one <relative path> <bytes> <sha256>
+rem One runtime file. The first failure is kept and the rest are skipped: the buyer needs the first thing that is
+rem wrong, not a list of everything after it.
+:rt_one
+if not "%RT_RC%"=="0" exit /b 0
+if not exist "%RT_ROOT%\%~1" set "RT_RC=1"
+if not "%RT_RC%"=="0" exit /b 0
+for %%f in ("%RT_ROOT%\%~1") do if not "%%~zf"=="%~2" set "RT_RC=1"
+if not "%RT_RC%"=="0" exit /b 0
+call :hash_matches "%RT_ROOT%\%~1" "%~3"
+set "RT_HASH=%ERRORLEVEL%"
+if not "%RT_HASH%"=="0" set "RT_RC=%RT_HASH%"
+exit /b 0
+
 rem :hash_matches <file> <expected sha256>
 rem 0 the file is that file. 1 the file is a different file. 3 the check could not be made at all.
 rem The three are kept apart because they send a buyer to three different places: a damaged download, a missing
@@ -362,6 +391,13 @@ set "ENGINE_RC=%ERRORLEVEL%"
 call :log "[2/8] engine [%SRC%%ENGINE_FILE%] against [%ENGINE_SHA%], result [%ENGINE_RC%]"
 if "%ENGINE_RC%"=="3" goto :fail_no_tool
 if "%ENGINE_RC%"=="1" goto :fail_engine
+if defined ENGINE_RUNTIME (
+  echo   %C_DIM%      checking the program that runs it, file by file, against the checksums this Setup was cut with%C_OFF%
+  call :check_runtime "%SRC%"
+  call :log "[2/8] runtime program under [%SRC%], result [%RT_RC%]"
+  if "%RT_RC%"=="3" goto :fail_no_tool
+  if "%RT_RC%"=="1" goto :fail_engine
+)
 
 :install_3
 if not exist "%INSTALL_DIR%\Ryxo.cmd" goto :install_4
@@ -418,6 +454,12 @@ set "ENGINE_RC=%ERRORLEVEL%"
 call :log "[4/8] engine in [%STAGE_DIR%] result [%ENGINE_RC%]"
 if "%ENGINE_RC%"=="3" goto :fail_no_tool_4
 if "%ENGINE_RC%"=="1" goto :fail_engine_staged
+if defined ENGINE_RUNTIME (
+  call :check_runtime "%STAGE_DIR%"
+  call :log "[4/8] runtime program in [%STAGE_DIR%], result [%RT_RC%]"
+  if "%RT_RC%"=="3" goto :fail_no_tool_4
+  if "%RT_RC%"=="1" goto :fail_engine_staged
+)
 
 :install_6
 if not defined INSTALL_DIR goto :fail_no_dest

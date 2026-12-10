@@ -45,3 +45,7 @@ __pycache__/
 *.pyc
 # The model files are downloaded at build time, not committed: GitHub refuses files over 100 MB.
 assets/ai-engines/*.gguf
+# the llama.cpp program that runs the model is a release binary, unpacked outside the tree; a build takes it from
+# $DSX_AI_RUNTIME (default ~/.ryxo-release/ai-bin/bin) and it never enters git
+assets/ai-engines/bin/
+assets/ai-engines/*.zip

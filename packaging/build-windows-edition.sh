@@ -115,7 +115,8 @@ echo "   assets: $(find "$work/assets" -type f | wc -l) files, $(du -sb "$work/a
 # names, copied whole, and the Setup verifies it by size and by sha256 after the copy, so a truncated engine is
 # refused instead of installed. The three values stay empty for the editions with no engine, and the Setup skips
 # every engine check when they are empty rather than passing it by accident.
-ENGINE_FILE=""; ENGINE_SHA=""; ENGINE_BYTES=""; ENGINE_POSIX=""
+ENGINE_FILE=""; ENGINE_SHA=""; ENGINE_BYTES=""; ENGINE_POSIX=""; ENGINE_RUNTIME=""
+ENGINE_MANIFEST=""
 if [ "$EDITION" = "infinity" ]; then
   ENGINE_SRC="$ROOT/assets/ai-engines/qwen2.5-0.5b-instruct-q5_k_m.gguf"
   [ -f "$ENGINE_SRC" ] || { echo "refusing to cut infinity: no engine at $ENGINE_SRC" >&2; exit 1; }
@@ -126,6 +127,29 @@ if [ "$EDITION" = "infinity" ]; then
   ENGINE_SHA=$(sha256sum "$ENGINE_SRC" | awk '{print $1}')
   ENGINE_BYTES=$(stat -c %s "$ENGINE_SRC")
   echo "   engine: $ENGINE_FILE, $ENGINE_BYTES bytes, sha256 $ENGINE_SHA"
+  # The program that runs the model. It lives in ai/engine/bin beside the weights because llama.cpp loads its DLLs
+  # from its own folder on Windows, and the app looks for it exactly there (AiPaths.runtimeProgram). It is not in the
+  # repository: a release build takes it from a llama.cpp Windows CPU build, unpacked outside the tree, and refuses
+  # to cut an edition whose assistant could not answer rather than shipping one that cannot.
+  RUNTIME_SRC="${DSX_AI_RUNTIME:-$HOME/.ryxo-release/ai-bin/bin}"
+  [ -f "$RUNTIME_SRC/llama-cli.exe" ] || {
+    echo "refusing to cut infinity: no llama-cli.exe in $RUNTIME_SRC (set DSX_AI_RUNTIME to the folder that holds it)" >&2
+    exit 1
+  }
+  mkdir -p "$work/ai/engine/bin"
+  cp "$RUNTIME_SRC"/* "$work/ai/engine/bin/"
+  ENGINE_RUNTIME=1
+  # One line per file for the Setup: the size and the sha256 of every program file, checked before and after the copy.
+  # The list is made from what was actually copied, never typed, so it cannot drift from the package.
+  ENGINE_MANIFEST="$(mktemp)"
+  : > "$ENGINE_MANIFEST"
+  ( cd "$work" && find ai/engine/bin -type f | LC_ALL=C sort ) | while IFS= read -r rel; do
+    printf 'call :rt_one "%s" "%s" "%s"\n' \
+      "$(printf '%s' "$rel" | tr '/' '\\')" \
+      "$(stat -c %s "$work/$rel")" \
+      "$(sha256sum "$work/$rel" | awk '{print $1}')" >> "$ENGINE_MANIFEST"
+  done
+  echo "   runtime: $(find "$work/ai/engine/bin" -type f | wc -l) file(s), $(du -sb "$work/ai/engine/bin" | cut -f1) bytes, sha256 listed per file"
 fi
 
 # --- the Setup the buyer runs -----------------------------------------------
@@ -138,11 +162,18 @@ JAR_SHA=$(sha256sum build/ryxo.jar | awk '{print $1}')
 sed -e "s|__EDITION__|$EDNAME|g" -e "s|__VERSION__|$APP_VERSION|g" \
     -e "s|__BUILD__|$PKG_VERSION|g" -e "s|__JAR_SHA__|$JAR_SHA|g" \
     packaging/windows/Setup.cmd > "$work/Setup.cmd"
-python3 - "$work/Setup.cmd" "$ENGINE_FILE" "$ENGINE_SHA" "$ENGINE_BYTES" <<'PYSTAMP'
-import sys
-p, f, sha, size = sys.argv[1:5]
+python3 - "$work/Setup.cmd" "$ENGINE_FILE" "$ENGINE_SHA" "$ENGINE_BYTES" "$ENGINE_RUNTIME" "$ENGINE_MANIFEST" <<'PYSTAMP'
+import os, sys
+p, f, sha, size, runtime, manifest = sys.argv[1:7]
 t = open(p, newline='').read()
 t = t.replace('__ENGINE_FILE__', f).replace('__ENGINE_SHA__', sha).replace('__ENGINE_BYTES__', size)
+t = t.replace('__ENGINE_RUNTIME__', runtime)
+lines = ''
+if manifest and os.path.exists(manifest):
+    lines = open(manifest, newline='').read().rstrip('\n')
+if not lines:
+    lines = 'rem this edition carries no runtime program'
+t = t.replace('rem __ENGINE_RUNTIME_MANIFEST__', lines)
 open(p, 'w', newline='').write(t)
 PYSTAMP
 if grep -n '__[A-Z][A-Z_]*__' "$work/Setup.cmd"; then

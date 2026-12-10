@@ -1245,4 +1245,13 @@ OpenJFX 17.0.13 is distributed under the GNU General Public License version 2 wi
 Classpath Exception, the same terms reproduced immediately above for the runtime. Source is available
 from https://openjfx.io/ under those terms.
 
+llama.cpp (the program that runs the built-in model in the Infinity edition) is distributed under the MIT
+License. Copyright (c) 2023-2026 The ggml authors. The release this product packages also carries the LLVM
+OpenMP runtime, distributed under the Apache License 2.0 with the LLVM exception; its own licence file ships
+beside the program in ai/engine/bin. Source is available from https://github.com/ggml-org/llama.cpp under
+those terms.
+
+The built-in model, Qwen2.5-0.5B-Instruct (GGUF, q5_k_m), is distributed under the Apache License 2.0.
+Copyright (c) 2024 Alibaba Cloud. Source and terms: https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF
+
 --- End of notices ---
