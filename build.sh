@@ -32,6 +32,11 @@ package com.dsx.core;
 public final class BuildFlags {
     public static final boolean TEST_BUILD = $test_flag;
 
+    /** Reads a test-only system property. A shipped build has TEST_BUILD false and never reads one. */
+    public static String testProperty(String name, String fallback) {
+        return TEST_BUILD ? System.getProperty(name, fallback) : fallback;
+    }
+
     private BuildFlags() {
     }
 }

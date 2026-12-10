@@ -157,12 +157,13 @@ public final class LinkedEngine implements AiEngine, AutoCloseable {
     /**
      * The signed record this build may present, or null when there is nothing honest to send. Reached by name for the
      * same reason the session is: the record class is cut from Lite and Max, and this engine ships in every edition.
-     * {@code -Ddsx.buildRecord} names a record explicitly, which is what the handshake test uses.
+     * {@code -Ddsx.buildRecord} names a record explicitly, and a test build reads it; a shipped build ignores the
+     * property, so no local process can point this at a record of its own.
      */
     private String recordJson() {
         try {
             Class<?> recordType = Class.forName("com.dsx.integration.BuildRecord");
-            String explicit = System.getProperty("dsx.buildRecord", "");
+            String explicit = com.dsx.core.BuildFlags.testProperty("dsx.buildRecord", "");
             java.nio.file.Path named = explicit.isBlank() ? null : java.nio.file.Paths.get(explicit);
             Object r = recordType.getMethod("forEdition", String.class, java.nio.file.Path[].class)
                     .invoke(null, edition, new java.nio.file.Path[]{named,

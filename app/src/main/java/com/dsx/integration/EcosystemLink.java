@@ -95,7 +95,7 @@ public final class EcosystemLink {
 
     /** The code this build carries: a property, a provisioned file, or the packaged resource. Null when it has none. */
     public static byte[] code() {
-        String prop = System.getProperty("dsx.ecosystemCode", "");
+        String prop = com.dsx.core.BuildFlags.testProperty("dsx.ecosystemCode", "");
         if (!prop.isBlank()) {
             // A malformed property is "no code", the same answer the provisioned file and the packaged resource give,
             // rather than an exception thrown out of sync(), read() and write() by a bad -D flag.
@@ -123,7 +123,7 @@ public final class EcosystemLink {
 
     /** The shared directory both apps write to: not inside either app's settings folder, because both use it. */
     public static Path sharedDir() {
-        String override = System.getProperty("dsx.sharedDir", "");
+        String override = com.dsx.core.BuildFlags.testProperty("dsx.sharedDir", "");
         if (!override.isBlank()) return Paths.get(override);
         String base = System.getenv("XDG_DATA_HOME");
         Path root = (base == null || base.isBlank())
@@ -401,11 +401,12 @@ public final class EcosystemLink {
     }
 
     /**
-     * The stretch count for new files. A test may lower it with -Ddsx.ecosystemKdfIters so a suite that writes many
-     * files stays quick; a shipped build sets nothing and gets {@link #ITERATIONS}.
+     * The stretch count for new files. A test build may lower it with -Ddsx.ecosystemKdfIters so a suite that writes
+     * many files stays quick. A shipped build never reads the property at all, so nothing outside can lower the
+     * stretch of a package that is already installed.
      */
     public static int iterations() {
-        String p = System.getProperty("dsx.ecosystemKdfIters", "");
+        String p = com.dsx.core.BuildFlags.testProperty("dsx.ecosystemKdfIters", "");
         if (!p.isBlank()) {
             try {
                 int v = Integer.parseInt(p.trim());
