@@ -282,9 +282,16 @@ rem failure stops the rest: the buyer needs the first thing that is wrong, not e
 if not defined ENGINE_RUNTIME exit /b 0
 set "RT_ROOT=%~1"
 set "RT_RC=0"
+rem The file being checked. The manifest below sets it before it tests each file, and every test is followed by a jump
+rem out, so when a check fails this still names the file that failed: before this, a damaged llama.dll was reported as
+rem "the engine this edition carries is not the file this Setup was cut with", and the engine is the model, not the
+rem program that runs it.
+set "RT_CUR="
 rem __ENGINE_RUNTIME_MANIFEST__
 :check_runtime_done
 exit /b %RT_RC%
+
+
 
 rem :hash_matches <file> <expected sha256>
 rem 0 the file is that file. 1 the file is a different file. 3 the check could not be made at all.
@@ -388,7 +395,7 @@ echo   %C_DIM%      checking the program that runs it, file by file, against the
 call :check_runtime "%SRC%"
 call :log "[2/8] runtime program under [%SRC%], result [%RT_RC%]"
 if "%RT_RC%"=="3" goto :fail_no_tool
-if "%RT_RC%"=="1" goto :fail_engine
+if "%RT_RC%"=="1" goto :fail_engine_program
 :install_2_runtime_done
 
 :install_3
@@ -450,7 +457,7 @@ if not defined ENGINE_RUNTIME goto :install_5_runtime_done
 call :check_runtime "%STAGE_DIR%"
 call :log "[4/8] runtime program in [%STAGE_DIR%], result [%RT_RC%]"
 if "%RT_RC%"=="3" goto :fail_no_tool_4
-if "%RT_RC%"=="1" goto :fail_engine_staged
+if "%RT_RC%"=="1" goto :fail_engine_program_staged
 :install_5_runtime_done
 
 :install_6
@@ -518,6 +525,25 @@ echo   %C_ERR%step 2/8 failed: lib\ryxo.jar in this folder is not the file this 
 echo   %C_DIM%expected %JAR_SHA%%C_OFF%
 echo   %C_DIM%The folder was changed or damaged after download. Extract the zip again and run this Setup from there.%C_OFF%
 call :log "FAILED step 2/8: [%SRC%lib\ryxo.jar] is not [%JAR_SHA%]"
+call :say_log
+endlocal
+exit /b 3
+
+:fail_engine_program
+echo   %C_ERR%step 2/8 failed: a file of the program that runs the model is not the file this Setup was cut with.%C_OFF%
+echo   %C_DIM%the file that does not match: %RT_CUR%%C_OFF%
+echo   %C_DIM%This is the program, not the model. The model is %ENGINE_FILE%, and it has its own check.%C_OFF%
+echo   %C_DIM%The folder was changed or damaged after download. Extract the zip again and run this Setup from there.%C_OFF%
+call :log "FAILED step 2/8: runtime program file [%SRC%%RT_CUR%] is not the file this Setup was cut with"
+call :say_log
+endlocal
+exit /b 3
+
+:fail_engine_program_staged
+echo   %C_ERR%step 4/8 failed: a file of the program that runs the model, as it landed in the copy, is not the file this Setup was cut with.%C_OFF%
+echo   %C_DIM%the file that does not match: %RT_CUR%%C_OFF%
+echo   %C_DIM%The copy was made but a file in it is not the one this Setup carries. There is usually no room left on the disk.%C_OFF%
+call :log "FAILED step 4/8: runtime program file [%STAGE_DIR%%RT_CUR%] is not the file this Setup was cut with"
 call :say_log
 endlocal
 exit /b 3

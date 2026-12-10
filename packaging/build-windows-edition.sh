@@ -149,6 +149,7 @@ if [ "$EDITION" = "infinity" ]; then
     sha="$(sha256sum "$work/$rel" | awk '{print $1}')"
     {
       printf 'if not "%%RT_RC%%"=="0" goto :check_runtime_done\n'
+      printf 'set "RT_CUR=%s"\n' "$win"
       printf 'if not exist "%%RT_ROOT%%\\%s" set "RT_RC=1"\n' "$win"
       printf 'if not "%%RT_RC%%"=="0" goto :check_runtime_done\n'
       printf 'for %%%%f in ("%%RT_ROOT%%\\%s") do if not "%%%%~zf"=="%s" set "RT_RC=1"\n' "$win" "$bytes"
