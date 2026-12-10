@@ -1,0 +1,145 @@
+package com.dsx.tools;
+
+import com.dsx.integration.BuildRecord;
+import com.dsx.integration.PeerHandshake;
+import com.sun.net.httpserver.HttpExchange;
+import com.sun.net.httpserver.HttpServer;
+
+import java.io.OutputStream;
+import java.net.InetAddress;
+import java.net.InetSocketAddress;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.concurrent.atomic.AtomicReference;
+
+/**
+ * R-03: the hello/accept exchange, driven against a stand-in AI that answers on loopback.
+ *
+ * <p>Every refusal below is a case the line protocol cannot tell apart from the real thing: a process that answers the
+ * port and says whatever it likes. The exchange is what separates them, so the test drives the real client against a
+ * real HTTP server and reads what the desktop concludes.
+ */
+public final class PeerHandshakeTest {
+
+    private static int failures = 0;
+
+    private static void check(String what, boolean ok) {
+        System.out.println((ok ? "PASS  " : "FAIL  ") + what);
+        if (!ok) failures++;
+    }
+
+    public static void main(String[] args) throws Exception {
+        Path home = Files.createTempDirectory("peer-handshake");
+        System.setProperty("dsx.home", home.toString());
+        Path fixture = Path.of("tools/fixtures/infinity-test-record.json");
+        String record = Files.isRegularFile(fixture) ? Files.readString(fixture).trim() : "";
+        if (record.isBlank()) {
+            check("the signed fixture record is present", false);
+            System.exit(1);
+        }
+        String jarHash = BuildRecord.of(record).jarSha256;
+        String token = "a".repeat(64);
+
+        // A stand-in AI: it echoes whatever the fields below say, so each refusal can be produced deliberately.
+        AtomicReference<String> session = new AtomicReference<>(token);
+        AtomicReference<String> edition = new AtomicReference<>("infinity");
+        AtomicReference<String> recordJson = new AtomicReference<>(record);
+        AtomicReference<String> protocol = new AtomicReference<>("1.0");
+        HttpServer server = HttpServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0);
+        server.createContext("/integration/v1/hello", exchange -> {
+            String nonce = query(exchange.getRequestURI().getQuery(), "nonce");
+            String body = "{\"protocol\":\"" + protocol.get() + "\",\"product_id\":\"ryxo-ai\""
+                    + ",\"edition\":\"" + edition.get() + "\",\"session\":\"" + session.get() + "\""
+                    + ",\"nonce\":\"" + nonce + "\",\"build_sha256\":\"" + jarHash + "\""
+                    + ",\"record\":" + recordJson.get() + "}";
+            reply(exchange, 200, body);
+        });
+        server.createContext("/integration/v1/accept", exchange -> reply(exchange, 200, "{\"ok\":true}"));
+        server.start();
+        int port = server.getAddress().getPort();
+
+        PeerHandshake.Result first = PeerHandshake.run(port, "infinity", token);
+        System.out.println("first exchange: ok=" + first.ok + " reason=" + first.reason
+                + " pinned now=" + first.pinnedNow);
+        check("a peer that proves its identity is accepted", first.ok);
+        check("it is read as the AI product at its edition", "ryxo-ai".equals(first.product) && "infinity".equals(first.edition));
+        check("and its key is pinned the first time it is seen", first.pinnedNow
+                && Files.isRegularFile(PeerHandshake.pinFile()));
+        String pinned = PeerHandshake.pinnedFingerprint();
+        check("the pin is the key the identity carried", pinned.equals(BuildRecord.of(record).fingerprintSha256));
+
+        PeerHandshake.Result second = PeerHandshake.run(port, "infinity", token);
+        check("the same peer is accepted again without re-pinning", second.ok && !second.pinnedNow);
+
+        session.set("b".repeat(64));
+        PeerHandshake.Result wrongSession = PeerHandshake.run(port, "infinity", token);
+        System.out.println("wrong session -> " + wrongSession.reason);
+        check("a peer that does not echo this desktop's session is refused: " + wrongSession.reason,
+                !wrongSession.ok && wrongSession.reason.contains("session"));
+        session.set(token);
+
+        edition.set("lite");
+        PeerHandshake.Result lite = PeerHandshake.run(port, "infinity", token);
+        check("an AI edition with no bridge is refused: " + lite.reason, !lite.ok && lite.reason.contains("bridge"));
+        edition.set("infinity");
+
+        protocol.set("2.0");
+        PeerHandshake.Result major = PeerHandshake.run(port, "infinity", token);
+        check("a different protocol major is refused: " + major.reason,
+                !major.ok && major.reason.contains("protocol"));
+        protocol.set("1.0");
+
+        String tampered = record.replace("\"edition\":\"infinity\"", "\"edition\":\"max\"");
+        recordJson.set(tampered);
+        PeerHandshake.Result broken = PeerHandshake.run(port, "infinity", token);
+        check("an identity whose signature does not check out is refused: " + broken.reason,
+                !broken.ok && broken.reason.contains("did not verify"));
+        recordJson.set(record);
+
+        // a peer that presents a different key than the pinned one
+        Files.writeString(PeerHandshake.pinFile(), "c".repeat(64), StandardCharsets.UTF_8);
+        PeerHandshake.Result repinned = PeerHandshake.run(port, "infinity", token);
+        System.out.println("different key -> " + repinned.reason);
+        check("a peer presenting a different key from the pinned one is refused: " + repinned.reason,
+                !repinned.ok && repinned.reason.contains("different key"));
+        Files.deleteIfExists(PeerHandshake.pinFile());
+
+        server.stop(0);
+        PeerHandshake.Result silent = PeerHandshake.run(port, "infinity", token);
+        check("a port that answers nothing is not a pairing: " + silent.reason, !silent.ok);
+
+        // what the page shows, driven: the claim alone never earns Full integration
+        PeerHandshake.Result refusedProof = PeerHandshake.run(port, "infinity", token);
+        check("the page shows Full integration only after the proof passes",
+                "full".equals(com.dsx.ui.views.IntegrationView.stateAfterProof("full", second)));
+        check("a refused proof leaves the page at Connected for this session: " + refusedProof.reason,
+                "session".equals(com.dsx.ui.views.IntegrationView.stateAfterProof("full", refusedProof)));
+        check("a session-only answer is not upgraded by anything",
+                "session".equals(com.dsx.ui.views.IntegrationView.stateAfterProof("session", second)));
+        check("a peer that said off is not shown as connected",
+                "off".equals(com.dsx.ui.views.IntegrationView.stateAfterProof("off", second)));
+
+        System.out.println(failures == 0 ? "PEER HANDSHAKE: all checks passed"
+                : "PEER HANDSHAKE: " + failures + " check(s) failed");
+        if (failures > 0) System.exit(1);
+    }
+
+    private static String query(String query, String name) {
+        if (query == null) return "";
+        for (String part : query.split("&")) {
+            int eq = part.indexOf('=');
+            if (eq > 0 && part.substring(0, eq).equals(name)) return part.substring(eq + 1);
+        }
+        return "";
+    }
+
+    private static void reply(HttpExchange exchange, int status, String body) throws java.io.IOException {
+        byte[] bytes = body.getBytes(StandardCharsets.UTF_8);
+        exchange.getResponseHeaders().add("Content-Type", "application/json");
+        exchange.sendResponseHeaders(status, bytes.length);
+        try (OutputStream out = exchange.getResponseBody()) {
+            out.write(bytes);
+        }
+    }
+}

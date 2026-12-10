@@ -299,6 +299,7 @@ Connect first: these stay disabled until RYXO AI grants a session, because an ac
 Connect this desktop to RYXO AI on the same machine. The desktop asks; the AI app answers with what it will allow, and nothing is sent until you press the button.	اربط سطح المكتب هذا بـ RYXO AI على الجهاز نفسه. سطح المكتب يسأل، وتطبيق الذكاء الاصطناعي يجيب بما يسمح به، ولا يُرسل شيء حتى تضغط الزر.
 Connect to RYXO AI	الاتصال بـ RYXO AI
 Connected for this session	متصل لهذه الجلسة
+Full integration not shown	التكامل الكامل غير معروض
 Console identity: monospaced everywhere, green on black, square corners.	هوية طرفية: خط ثابت العرض في كل مكان، وأخضر على أسود، وزوايا مربعة.
 Conversation history stays in memory for this session only; it is not written to disk.	سجل المحادثة يبقى في الذاكرة لهذه الجلسة فقط؛ ولا يُكتب على القرص.
 Cool	بارد

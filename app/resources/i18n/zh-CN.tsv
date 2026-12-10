@@ -276,6 +276,7 @@ Connect first: these stay disabled until RYXO AI grants a session, because an ac
 Connect this desktop to RYXO AI on the same machine. The desktop asks; the AI app answers with what it will allow, and nothing is sent until you press the button.	将本桌面连接到同一台机器上的 RYXO AI。桌面发问；AI 应用回答它允许什么，在你按下按钮之前不会发送任何内容。
 Connect to RYXO AI	连接到 RYXO AI
 Connected for this session	本次会话已连接
+Full integration not shown	未显示完整集成
 Console identity: monospaced everywhere, green on black, square corners.	控制台身份：全局等宽，黑底绿字，方形角落。
 Cool	冷调
 Cool light interface for daylight work.	适合白天工作的清冷浅色界面。

@@ -279,6 +279,7 @@ Connect first: these stay disabled until RYXO AI grants a session, because an ac
 Connect this desktop to RYXO AI on the same machine. The desktop asks; the AI app answers with what it will allow, and nothing is sent until you press the button.	Conecta este escritorio con RYXO AI en la misma máquina. El escritorio pregunta; la aplicación de IA responde con lo que permitirá, y no se envía nada hasta que pulses el botón.
 Connect to RYXO AI	Conectar con RYXO AI
 Connected for this session	Conectado para esta sesión
+Full integration not shown	Integración completa no mostrada
 Console identity: monospaced everywhere, green on black, square corners.	Identidad de consola: monoespaciado en todo, verde sobre negro, esquinas rectas.
 Conversation history stays in memory for this session only; it is not written to disk.	El historial de la conversación solo se guarda en memoria durante esta sesión; no se escribe en el disco.
 Cool	Frío

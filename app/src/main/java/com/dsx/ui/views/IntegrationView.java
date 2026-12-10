@@ -130,6 +130,16 @@ public final class IntegrationView implements View {
         if (state.getText() == null || state.getText().isBlank()) state.setText(T.t("Not connected"));
     }
 
+    /**
+     * What the page shows once the proof has been asked for: a line-protocol claim of "full" stands only if the peer
+     * proved its identity. Anything else keeps the session it was granted, so the page never reads Full integration on
+     * the strength of an answer alone.
+     */
+    public static String stateAfterProof(String claimed, com.dsx.integration.PeerHandshake.Result proof) {
+        if ("full".equals(claimed) && (proof == null || !proof.ok)) return "session";
+        return claimed;
+    }
+
     /** One ask, off the interface thread, because a socket that is not answered must not freeze the window. */
     private void ask() {
         connect.setDisable(true);
@@ -150,10 +160,25 @@ public final class IntegrationView implements View {
                         record == null ? null : record.toSend(), pairing.token(), listenPort)) {
                     a = s.answer;
                 }
-                head = "off".equals(a.state) ? T.t("Not connected")
-                        : ("full".equals(a.state) ? T.t("Full integration") : T.t("Connected for this session"));
-                sessionUp = !"off".equals(a.state);
+                // R-03: "full" from the line protocol is a claim, not proof. Before the page shows Full integration the
+                // AI side has to prove itself - hello/accept with a fresh nonce, this desktop's session echoed back, and
+                // a signed build record whose key is pinned here. A peer that cannot prove it keeps the session it was
+                // granted and the page says why it was not shown as full.
+                String provenState = a.state;
+                String proofRefusal = null;
+                if ("full".equals(provenState)) {
+                    com.dsx.integration.PeerHandshake.Result proof =
+                            com.dsx.integration.PeerHandshake.run(AiLink.PORT, edition, pairing.token());
+                    provenState = stateAfterProof(a.state, proof);
+                    if (!proof.ok) proofRefusal = proof.reason;
+                }
+                head = "off".equals(provenState) ? T.t("Not connected")
+                        : ("full".equals(provenState) ? T.t("Full integration") : T.t("Connected for this session"));
+                sessionUp = !"off".equals(provenState);
                 text = describe(a);
+                if (proofRefusal != null) {
+                    text = text + "  " + T.t("Full integration not shown") + ": " + proofRefusal;
+                }
                 if (record != null && !record.verified) text = text + "  " + T.t("Build record not sent") + ": " + record.problem;
                 // The inbound port lives only while a session does. A refused pair closes it here instead of leaving a
                 // listener open on loopback for the rest of the session, which is what used to happen.
