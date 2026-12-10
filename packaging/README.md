@@ -9,7 +9,7 @@ Two profiles per platform:
   write plugins against the SDK.
 
 Each image is a zip containing `runtime/` (a jlink runtime), `lib/` (the app jar, JavaFX jars and the OSHI/JNA
-libraries), `bin/` (a launcher that uses the bundled runtime, never the machine's Java) and `sdk/`.
+libraries), `bin/` (a launcher that uses the bundled runtime, never the machine's Java).
 
 `build-linux.sh` was run in this project's environment: both zips were built, and the lite image was unpacked and
 started under Xvfb to confirm it launches from its own runtime.

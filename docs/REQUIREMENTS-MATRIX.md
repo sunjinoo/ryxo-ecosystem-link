@@ -14,7 +14,7 @@ Every section of the master prompt is listed. This file is updated at each phase
 | Native Windows desktop application | **BLOCKED by decision** | Built as a Java 17 + JavaFX application so it runs on the user's machine. Not a native Win32 binary; stated in About and on the site. |
 | Windows 10 22H2 / Windows 11 targeting | WRITTEN / UNVERIFIED | Windows build produced by jlink against Windows jmods; cannot be executed here. |
 | C# / .NET / WPF as preferred stack | Superseded | User has no Windows machine; Java chosen deliberately (see Phase 1 report). |
-| Modular architecture | WORKS / VERIFIED | Packages: core, metrics, theme, ui, desktop, gaming, automation, plugins, ai. |
+| Modular architecture | WORKS / VERIFIED | Packages: core, metrics, theme, ui, desktop, gaming, automation, ai. (A plugins package existed in 67 and earlier; removed in 68.) |
 | Installer and uninstaller | NOT YET | jpackage/zip launcher per platform planned in Phase 8. |
 | Persistent settings | WORKS / VERIFIED | JSON store, atomic save, survives restart. |
 | Crash recovery | WORKS / VERIFIED | Unclean exit detected on next start, safe mode engaged, user told. |
@@ -67,17 +67,12 @@ Phase 4 - detection, per-game profiles, safe app closing with deny-list, before/
 | Rule editor, edit and delete | WORKS / VERIFIED | Verified on screen. |
 | System-state triggers | BLOCKED (not implemented) | Listed in the editor as unsupported rather than half-wired. |
 
-## 8. Plugin system and SDK
+## 8. Plugin system and SDK - removed in 2.0
 | Item | Status | Note |
 |---|---|---|
-| Manifest scan and permission list | WORKS / VERIFIED | plugin.json: id, name, version, mainClass, permissions, jars. |
-| Approval gate before execution | WORKS / VERIFIED | Nothing loads until approved; approval persisted. |
-| Isolated class loader per plugin | WORKS / VERIFIED | URLClassLoader per plugin, no shared state. |
-| Enable / disable / remove | WORKS / VERIFIED | Verified on screen. |
-| Safe mode lockout | WORKS / VERIFIED | Safe mode disables every plugin regardless of approval. |
-| Sample plugin end to end | WORKS / VERIFIED | sdk/samples/hello-panel built by sdk/build-sample.sh, loaded, panel rendered in the host. |
-| Plugin UI wiring in the app | WORKS / VERIFIED | Installed list, state badges, panel host. |
-| Install from archive, update channel | NOT YET | Not built. |
+| External plugins and script execution | REMOVED (build 68, commit e4e2143) | He rejected the plugin and script layer for 2.0. The plugins package (PluginManager, PluginApi), the Plugins page, its rail entry, its AI page entry, its settings keys and its strings in all seven languages are gone. The sample plugin, its build script and the plugin SDK guide went with it. No class loader, no script engine and no other extension point is left in the tree. |
+| Earlier builds (67 and before) | HISTORICAL ONLY | The rows that used to sit here - manifest scan, approval gate before execution, per-plugin class loader, enable/disable/remove, safe-mode lockout, sample plugin end to end, plugin UI wiring - described build 67 and earlier. They do not describe build 68 and must not be read as current. |
+| Install from archive, update channel | NOT BUILT | Not built, and out of scope for 2.0. |
 
 ## 9. AI assistant
 | Item | Status | Note |
@@ -131,7 +126,7 @@ Linux: tested here. Windows/macOS: built but not executed here - labelled verifi
 Phases 1-8 followed in order, each built and run before the next.
 
 ## 18. Final delivery
-Source, build scripts, website, docs, SDK docs, compatibility matrix, release notes, legal templates - assembled at Phase 8.
+Source, build scripts, website, docs, compatibility matrix, release notes, legal templates - assembled at Phase 8. (The plugin SDK docs are gone: the SDK was removed in build 68.)
 
 ## Progress log
 - Phase 1 (d1914ba): shell, navigation, settings, logging, crash recovery + safe mode, live OSHI dashboard, eight-theme engine.

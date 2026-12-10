@@ -13,7 +13,7 @@ WIN_RT="${WIN_RT:-$ROOT/build/toolchain/winrt}"
 VERSION=$(cat app/version.txt | tr -d '\n')
 TREE="$ROOT/build/full/ryxo"
 rm -rf "$ROOT/build/full"
-mkdir -p "$TREE"/{lib,jdk-linux,jdk-win,wallpapers,docs,sdk,bin}
+mkdir -p "$TREE"/{lib,jdk-linux,jdk-win,wallpapers,docs,bin}
 
 ./build.sh
 ./assets/gen-wallpapers.sh >/dev/null
@@ -44,7 +44,6 @@ if [ -n "$WIN_JDK" ] && [ -d "$WIN_JDK" ]; then cp -r "$WIN_JDK"/. "$TREE/jdk-wi
 # --- assets, docs, SDK
 cp -r assets/wallpapers/. "$TREE/wallpapers/"
 cp -r docs/offline/. "$TREE/docs/"
-cp -r sdk/. "$TREE/sdk/"
 
 cat > "$TREE/bin/ryxo" <<'LAUNCH'
 #!/usr/bin/env bash
@@ -65,7 +64,6 @@ runtime-linux/ runtime-win/   jlink runtimes used by the launchers
 lib/                          application jar, JavaFX and OSHI/JNA libraries
 wallpapers/                   14 skins x 3 resolutions, generated from each skin
 docs/                         user guide, SDK guide, skin reference, requirements matrix
-sdk/                          plugin API, samples and build scripts
 EOF
 
 {
@@ -73,7 +71,7 @@ EOF
   echo
   printf '%-28s %14s\n' "component" "bytes"
   total=0
-  for d in lib runtime-linux runtime-win jdk-linux jdk-win wallpapers docs sdk bin; do
+  for d in lib runtime-linux runtime-win jdk-linux jdk-win wallpapers docs bin; do
     [ -d "$TREE/$d" ] || continue
     b=$(du -sb "$TREE/$d" | cut -f1)
     total=$((total + b))
@@ -83,5 +81,4 @@ EOF
   echo
   echo "wallpaper files: $(find "$TREE/wallpapers" -name '*.png' | wc -l)"
   echo "docs files:      $(find "$TREE/docs" -type f | wc -l)"
-  echo "sdk files:       $(find "$TREE/sdk" -type f | wc -l)"
 } | tee build/full-composition.txt

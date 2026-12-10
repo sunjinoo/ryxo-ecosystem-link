@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generates the website data drop from the real tree: skins, themes, plugins, docs.
+"""Generates the website data drop from the real tree: skins, themes, docs.
 
 Run from the project root. Writes JSON into /downloads/site-data.
 Everything here is derived: skin palettes and shapes from assets/gen-skin-library.py (the generator that
@@ -75,10 +75,6 @@ for m in re.finditer(r't\("([a-z0-9\-]+)",\s*"([^"]+)",\s*"([^"]*)"', tj):
 json.dump({"count": len(themes), "themes": themes}, open(f"{OUT}/themes.json", "w"), indent=1)
 print("themes", len(themes))
 
-p = json.load(open("sdk/samples/hello-panel/plugin.json"))
-p.update({"author": "Mohamed.A.F", "licence": "sample code shipped with the SDK; terms not published yet",
-          "bundled": True, "status": "works: loaded by the app on this machine and shown on the Plugins page"})
-json.dump({"count": 1, "plugins": [p]}, open(f"{OUT}/plugins.json", "w"), indent=1)
 
 docs = {}
 for f in sorted(os.listdir("docs/offline")):

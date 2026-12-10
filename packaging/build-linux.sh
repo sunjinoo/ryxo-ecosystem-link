@@ -35,7 +35,6 @@ build_profile() {
   if [ "$profile" = "full" ]; then
     cp "$JFX"/javafx-media-17.0.13-linux.jar "$JFX"/javafx-web-17.0.13-linux.jar "$work/ryxo/lib/" 2>/dev/null || true
   fi
-  cp -r sdk "$work/ryxo/sdk" 2>/dev/null || true
   cp THIRD-PARTY-NOTICES.txt "$work/ryxo/"
 
   cat > "$work/ryxo/bin/ryxo" <<'LAUNCH'
