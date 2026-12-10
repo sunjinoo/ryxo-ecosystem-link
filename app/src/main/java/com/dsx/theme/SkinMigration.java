@@ -63,7 +63,15 @@ public final class SkinMigration {
         // The old single-theme key now holds an interface theme id, which is a different catalogue from the desktop
         // themes. Adopting one as a desktop theme wrote a value that cannot exist there, and the next start then told
         // the person their desktop theme was missing while the interface theme it named was applied.
-        if (!legacy.isEmpty() && !desktopThemeInBuild(legacy)) legacy = "";
+        // When it is not a theme this build carries, it is not adopted: writing it would leave the desktop pointing at
+        // a theme that cannot paint, and the next start would tell the person their desktop theme is missing. It is not
+        // dropped silently either - the note below names it and names what the desktop shows instead, because a choice
+        // replaced without being named is the one thing this class exists to prevent.
+        String replaced = "";
+        if (!legacy.isEmpty() && !desktopThemeInBuild(legacy)) {
+            replaced = legacy;
+            legacy = "";
+        }
 
         if (!skin.isEmpty() && !current.isEmpty()) {
             return new Result(false, current, skin, null);
@@ -71,7 +79,12 @@ public final class SkinMigration {
         String desktopOut = !desktop.isEmpty() ? desktop : (legacy.isEmpty() ? "" : legacy);
         String skinOut = !skin.isEmpty() ? skin : defaultSkin;
         String note;
-        if (desktop.isEmpty() && !legacy.isEmpty()) {
+        if (desktop.isEmpty() && !replaced.isEmpty()) {
+            String shown = com.dsx.desktop.DesktopThemes.ALL.isEmpty() ? ""
+                    : com.dsx.desktop.DesktopThemes.ALL.get(0).key();
+            note = com.dsx.i18n.T.fmt("Your desktop theme was {0}, which this build no longer carries, so the desktop"
+                    + " shows {1}. The interface now uses its own skin ({2}).", replaced, shown, skinOut);
+        } else if (desktop.isEmpty() && !legacy.isEmpty()) {
             note = com.dsx.i18n.T.fmt("Your desktop theme stays {0}, and the interface now uses its own skin ({1}). The two are separate from now on.", legacy, skinOut);
         } else if (skin.isEmpty()) {
             note = com.dsx.i18n.T.fmt("The interface now uses its own skin ({0}). Your desktop theme is unchanged.", skinOut);

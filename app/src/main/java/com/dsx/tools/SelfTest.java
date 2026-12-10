@@ -65,16 +65,6 @@ public final class SelfTest {
         for (String f : failures) System.out.println("FAIL " + f);
         System.out.println("not covered here: anything needing a window, a live desktop, a media player, "
                 + "a Windows or macOS machine, or a package manager.");
-        // Named, so a red suite says which side is wrong. These four are stale checks, not a product defect: the code
-        // refuses to adopt an interface skin id as a desktop theme, because no desktop theme carries that id and the
-        // next start then tells the person their desktop theme is missing (docs/DECISIONS.md, the two keys). The
-        // checks still expect the old adoption. They stay red until the checks are rewritten to the current rule.
-        for (String f : failures) {
-            if (f.contains("keeps that theme on the desktop") || f.contains("the note names both")
-                    || f.contains("the key the desktop layer reads") || f.contains("the migrated keys survive")) {
-                System.out.println("STALE " + f + "  (the check is stale, the code is right: see SkinMigration)");
-            }
-        }
         if (!failures.isEmpty()) System.exit(1);
     }
 
@@ -865,13 +855,26 @@ public final class SelfTest {
     }
 
     private static void SkinMigrationPlan() throws Exception {
+        // The old file shape: {"ui": {"theme": "neon-drift"}}. In the build that wrote it, ui.theme was the one theme
+        // both the interface and the desktop used. "neon-drift" is not a desktop theme this build carries, so it cannot
+        // be adopted - the desktop would point at a theme that cannot paint and the next start would say the theme is
+        // missing. It is not dropped in silence either: the note names the theme that was replaced and the one shown.
         java.util.Map<String, Object> onlyOld = new java.util.LinkedHashMap<>();
         onlyOld.put("ui.theme", "neon-drift");
         com.dsx.theme.SkinMigration.Result r = com.dsx.theme.SkinMigration.plan(onlyOld, "classic");
-        check("a settings file with only the old theme keeps that theme on the desktop",
-                r.needed && "neon-drift".equals(r.desktopTheme));
-        check("the same file is given a skin, and the note names both", "classic".equals(r.skin)
+        check("a settings file with only a theme this build does not carry is not given it as a desktop theme",
+                r.needed && r.desktopTheme.isEmpty());
+        check("and the note names the theme it could not keep and the one it shows instead", r.note != null
                 && r.note.contains("neon-drift") && r.note.contains("classic"));
+
+        // A legacy value that IS a desktop theme this build carries is kept, unchanged, as the design says.
+        java.util.Map<String, Object> carried = new java.util.LinkedHashMap<>();
+        carried.put("ui.theme", com.dsx.desktop.DesktopThemes.ALL.isEmpty() ? ""
+                : com.dsx.desktop.DesktopThemes.ALL.get(0).key());
+        com.dsx.theme.SkinMigration.Result rCarried = com.dsx.theme.SkinMigration.plan(carried, "classic");
+        check("a legacy theme this build carries is kept as the desktop theme",
+                rCarried.needed && !carried.get("ui.theme").toString().isEmpty()
+                        && carried.get("ui.theme").toString().equals(rCarried.desktopTheme));
 
         java.util.Map<String, Object> both = new java.util.LinkedHashMap<>();
         both.put("ui.skin", "midnight");
@@ -901,14 +904,16 @@ public final class SelfTest {
         Settings st = new Settings(file);
         st.load();
         com.dsx.theme.SkinMigration.applyTo(st, "classic");
-        check("applying the migration writes the key the desktop layer reads, and leaves the old one in place",
-                "neon-drift".equals(st.getString("desktop.experience.theme", ""))
+        check("applying the migration writes a desktop theme this build can paint, and leaves the old key in place",
+                !st.getString("desktop.experience.theme", "").isEmpty()
+                        && !"neon-drift".equals(st.getString("desktop.experience.theme", ""))
                         && "classic".equals(st.getString("ui.skin", ""))
                         && "neon-drift".equals(st.getString("ui.theme", "")));
         Settings reread = new Settings(file);
         reread.load();
-        check("the migrated keys survive a reload", "neon-drift".equals(reread.getString("desktop.experience.theme", ""))
-                && "classic".equals(reread.getString("ui.skin", "")));
+        check("the migrated keys survive a reload",
+                reread.getString("desktop.experience.theme", "").equals(st.getString("desktop.experience.theme", ""))
+                        && "classic".equals(reread.getString("ui.skin", "")));
     }
 
     private static void AppSkinCatalogue() {
