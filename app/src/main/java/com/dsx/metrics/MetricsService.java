@@ -62,8 +62,13 @@ public final class MetricsService {
             for (Consumer<Snapshot> c : listeners) {
                 try { c.accept(s); } catch (Exception e) { Log.error("metrics listener failed", e); }
             }
-        } catch (Exception e) {
-            Log.error("metrics sample failed", e);
+        } catch (Throwable e) {
+            // Throwable, not Exception: OSHI reaches the platform through JNA, and a native library that cannot be
+            // loaded raises UnsatisfiedLinkError, which is an Error. That escaped this catch on Windows, and a task
+            // scheduled with scheduleWithFixedDelay stops for good once it throws, so every OSHI-backed tile kept the
+            // "Not available" it started with while the clock and the weather - different threads - kept working.
+            // Caught here, the reason is logged with its own class name and the sampler survives to try again.
+            Log.error("metrics sample failed (" + e.getClass().getName() + ")", e);
             // One failing read used to leave every tile saying "Not available", the date included. Keep the last
             // good sample, and on the first failure fall back to what the JVM itself can see of the machine.
             if (latest == null) {
