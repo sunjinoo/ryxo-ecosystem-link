@@ -451,6 +451,11 @@ public final class DesktopLayerWindow {
          * in the log, which read as the widget surface never existing at all. This runs on the same tick that fits the
          * surfaces, so a window that appears late is still placed, and the line says it happened.
          */
+        /** How many ticks have found no native window for this surface, so a surface that never got one is shown again. */
+        private int misses;
+        /** Whether the surface has already been shown a second time, so that happens once and not every two seconds. */
+        private boolean reshown;
+
         void placeIfMissing(boolean aboveWindows) {
             if (placed) return;
             long h;
@@ -461,7 +466,26 @@ public final class DesktopLayerWindow {
                 Log.warn("desktop layer: looking up " + title + " to place it failed: " + Log.describe(t));
                 return;
             }
-            if (h == 0) return;
+            if (h == 0) {
+                // A stage that has been shown but has no window of its own: the toolkit did not make one. On the
+                // runner's .51 logs that is exactly what two of the three themes showed - the surface was fitted to a
+                // rectangle and no window of that name existed in the process. Showing it again is the one thing the
+                // application can do about it, and it is said in the log either way, so the next run answers whether a
+                // second show makes the window or whether the toolkit refuses it on those themes.
+                if (++misses >= 5 && !reshown) {
+                    reshown = true;
+                    Log.warn("desktop layer: " + title + " has no native window after " + (misses * 400)
+                            + " ms of ticks, so it is hidden and shown again");
+                    try {
+                        stage.hide();
+                        stage.show();
+                        Log.info("desktop layer: " + title + " shown again, showing=" + stage.isShowing());
+                    } catch (Throwable t) {
+                        Log.error("desktop layer: " + title + " could not be shown again", t);
+                    }
+                }
+                return;
+            }
             DesktopLayer.placeSurface(h, aboveWindows);
             placed = true;
             Log.info("desktop layer: " + title + " appeared late and was placed (0x" + Long.toHexString(h) + ")");
