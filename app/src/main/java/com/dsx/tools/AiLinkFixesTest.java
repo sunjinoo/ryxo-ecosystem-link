@@ -101,7 +101,9 @@ public final class AiLinkFixesTest {
         Path data = root.resolve("data");
         Files.createDirectories(data);
         // Two games: one that starts, and one whose executable is not there, so the outcome can be measured both ways.
-        Files.writeString(data.resolve("settings.json"),
+        // The settings file is named for the running edition now (settings-<edition>.json); writing the old bare name
+        // left the fixture unread, so the library looked empty and four checks failed for the fixture's reason.
+        Files.writeString(data.resolve("settings-" + com.dsx.core.AppPaths.edition() + ".json"),
                 "{\"gaming.library\":[{\"id\":\"game-1\",\"name\":\"Test Game\",\"exe\":\"/bin/true\"},"
                         + "{\"id\":\"game-2\",\"name\":\"Missing Game\",\"exe\":\"/tmp/ryxo-not-here/game\"}]}");
         check("R-06 a game in the library gives open-game a target",

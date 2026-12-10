@@ -14,9 +14,16 @@ import java.util.function.Predicate;
 public final class PowerShell {
     private PowerShell() { }
 
+    /** Names the tool that PATH resolution could not find, so a reader can tell it from a refusal. */
+    private static void missing(String tool) {
+        com.dsx.core.Log.info("powershell: " + tool + " is not on PATH, so PATH resolution did not find it");
+    }
+
     /** The full path to powershell.exe, or null when this system has none. */
     public static String exe() {
-        return resolve(System.getenv("SystemRoot"), System.getenv("PATH"), f -> f.isFile() && f.canExecute());
+        String found = resolve(System.getenv("SystemRoot"), System.getenv("PATH"), f -> f.isFile() && f.canExecute());
+        if (found == null || found.isBlank()) missing("powershell.exe");
+        return found;
     }
 
     /** The same rule, with the environment passed in so it can be held to a test. */
