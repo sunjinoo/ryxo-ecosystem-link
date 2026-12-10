@@ -206,11 +206,7 @@ public final class DesktopExperience extends StackPane {
 
     /** The desktop theme the settings name, or the first one this build carries. */
     private static DesktopThemeSpec themeFromSettings(AppContext ctx) {
-        String wanted = ctx == null ? "" : ctx.settings.getString("desktop.experience.theme", "");
-        for (DesktopThemeSpec t : DesktopThemes.ALL) {
-            if (t.key().equals(wanted) || String.valueOf(t.number).equals(wanted)) return t;
-        }
-        return DesktopThemes.ALL.isEmpty() ? null : DesktopThemes.ALL.get(0);
+        return DesktopThemes.specFor(ctx == null ? "" : ctx.settings.getString("desktop.experience.theme", ""));
     }
 
     public DesktopThemeSpec theme() { return spec; }

@@ -80,10 +80,10 @@ public final class SkinMigration {
         String skinOut = !skin.isEmpty() ? skin : defaultSkin;
         String note;
         if (desktop.isEmpty() && !replaced.isEmpty()) {
-            String shown = com.dsx.desktop.DesktopThemes.ALL.isEmpty() ? ""
-                    : com.dsx.desktop.DesktopThemes.ALL.get(0).key();
-            note = com.dsx.i18n.T.fmt("Your desktop theme was {0}, which this build no longer carries, so the desktop"
-                    + " shows {1}. The interface now uses its own skin ({2}).", replaced, shown, skinOut);
+            // The theme the desktop will actually show, asked of the resolver the desktop itself asks, so this
+            // sentence cannot be true in the code and false on the screen.
+            String shown = com.dsx.desktop.DesktopThemes.keyFor(desktop);
+            note = com.dsx.i18n.T.fmt("Your desktop theme was {0}, which this build no longer carries, so the desktop shows {1}. The interface now uses its own skin ({2}).", replaced, shown, skinOut);
         } else if (desktop.isEmpty() && !legacy.isEmpty()) {
             note = com.dsx.i18n.T.fmt("Your desktop theme stays {0}, and the interface now uses its own skin ({1}). The two are separate from now on.", legacy, skinOut);
         } else if (skin.isEmpty()) {
@@ -106,7 +106,7 @@ public final class SkinMigration {
         if (!r.needed) return r;
         String desktop = r.desktopTheme;
         if (desktop.isEmpty()) {
-            desktop = com.dsx.desktop.DesktopThemes.ALL.isEmpty() ? "" : com.dsx.desktop.DesktopThemes.ALL.get(0).key();
+            desktop = com.dsx.desktop.DesktopThemes.keyFor("");
         }
         if (!desktop.isEmpty()) settings.set(KEY_DESKTOP_THEME, desktop);
         settings.set(KEY_SKIN, r.skin);

@@ -1328,6 +1328,7 @@ You set	Ce que tu as mis
 Your current wallpaper is replaced. RYXO does not back up the previous image; the operating system keeps its own history.	Ton fond actuel est remplacé. RYXO ne sauvegarde pas l'image précédente ; le système garde son propre historique.
 Your desktop theme is recorded as {0}; the interface keeps its skin ({1}).	Votre thème de bureau est enregistré sous la forme {0} ; l'interface garde son habillage ({1}).
 Your desktop theme stays {0}, and the interface now uses its own skin ({1}). The two are separate from now on.	Le thème de votre bureau reste {0} et l'interface utilise désormais son propre skin ({1}). Les deux sont désormais séparés.
+Your desktop theme was {0}, which this build no longer carries, so the desktop shows {1}. The interface now uses its own skin ({2}).	Votre thème de bureau était {0}, que cette version ne fournit plus, le bureau affiche donc {1}. L'interface utilise désormais son propre skin ({2}).
 Your name	Votre nom
 Your name for it	Votre nom pour cela
 Your own files	Tes propres fichiers

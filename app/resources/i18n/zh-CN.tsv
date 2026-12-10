@@ -1328,6 +1328,7 @@ You set	你的设定
 Your current wallpaper is replaced. RYXO does not back up the previous image; the operating system keeps its own history.	你当前的壁纸会被替换。RYXO 不会备份之前的图片；操作系统保留自己的历史。
 Your desktop theme is recorded as {0}; the interface keeps its skin ({1}).	你的桌面主题记录为{0}；界面保持其皮肤（{1}）。
 Your desktop theme stays {0}, and the interface now uses its own skin ({1}). The two are separate from now on.	您的桌面主题保持{0}，界面现在使用自己的皮肤（{1}）。两人从此分开。
+Your desktop theme was {0}, which this build no longer carries, so the desktop shows {1}. The interface now uses its own skin ({2}).	您的桌面主题曾是{0}，此版本已不再提供，因此桌面显示{1}。界面现在使用自己的皮肤（{2}）。
 Your name	你的名字
 Your name for it	你给它起的名字
 Your own files	你自己的文件

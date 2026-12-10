@@ -8,6 +8,7 @@ they fall back to English but do not disqualify a language.
 import os
 import re
 import subprocess
+import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, "app/src/main/java")
@@ -95,6 +96,17 @@ def main():
         print("%-6s %4d entries, %3d interface missing, %3d content short, %2d map keys missing%s"
               % (code, content, miss, short, map_miss, "  OFFERED" if code in offered else ""))
     print("offered:", ", ".join(offered))
+    # --strict is the suite's gate: a language the picker offers may not leave a source string in English, and a
+    # language may not lose the content rows it is offered on. A missing entry falls back to English silently in the
+    # interface, which is the kind of quiet downgrade this release refuses everywhere else.
+    if "--strict" in sys.argv:
+        bad = [r for r in report if r[2] > 0 or r[3] > 0 or r[4] > 0]
+        if bad:
+            for code, content, miss, short, map_miss in bad:
+                print("FAIL %s: %d source strings fall back, %d content rows short, %d map keys missing"
+                      % (code, miss, short, map_miss))
+            return 1
+    return 0
 
 
-main()
+sys.exit(main())

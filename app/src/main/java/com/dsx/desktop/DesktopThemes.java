@@ -4171,6 +4171,25 @@ public final class DesktopThemes {
      */
     public static final List<DesktopThemeSpec> ALL = all();
 
+    /**
+     * The theme a stored id names - by key or by number - or the first theme this build carries when the id names
+     * nothing. This is the one place the desktop's fallback is decided: the desktop asks it to paint, and the
+     * migration note asks it so the theme it says the desktop shows is the theme the desktop shows.
+     */
+    public static DesktopThemeSpec specFor(String wanted) {
+        String want = wanted == null ? "" : wanted.trim();
+        for (DesktopThemeSpec t : ALL) {
+            if (t.key().equals(want) || String.valueOf(t.number).equals(want)) return t;
+        }
+        return ALL.isEmpty() ? null : ALL.get(0);
+    }
+
+    /** The key {@link #specFor} resolves, or "" when this build carries no theme at all. */
+    public static String keyFor(String wanted) {
+        DesktopThemeSpec t = specFor(wanted);
+        return t == null ? "" : t.key();
+    }
+
     private static List<DesktopThemeSpec> all() {
         java.util.List<DesktopThemeSpec> out = new java.util.ArrayList<>(CORE);
         out.addAll(DesktopThemesDeep.ALL);

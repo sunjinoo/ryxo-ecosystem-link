@@ -866,6 +866,17 @@ public final class SelfTest {
                 r.needed && r.desktopTheme.isEmpty());
         check("and the note names the theme it could not keep and the one it shows instead", r.note != null
                 && r.note.contains("neon-drift") && r.note.contains("classic"));
+        // The "shows" half is asked of the resolver the desktop itself asks, not read off the first entry of the list:
+        // a note that keeps the promise in the code and breaks it on the screen is the failure this class prevents.
+        String shownByResolver = com.dsx.desktop.DesktopThemes.keyFor("");
+        check("the note names the theme the desktop's own resolver picks", r.note != null
+                && !shownByResolver.isEmpty() && r.note.contains(shownByResolver));
+        check("and that resolver reads a stored id by number, and falls back to the first theme for an unknown one",
+                com.dsx.desktop.DesktopThemes.ALL.size() < 2
+                        || (com.dsx.desktop.DesktopThemes.keyFor(
+                                String.valueOf(com.dsx.desktop.DesktopThemes.ALL.get(1).number))
+                                .equals(com.dsx.desktop.DesktopThemes.ALL.get(1).key())
+                            && com.dsx.desktop.DesktopThemes.keyFor("no-such-theme-anywhere").equals(shownByResolver)));
 
         // A legacy value that IS a desktop theme this build carries is kept, unchanged, as the design says.
         java.util.Map<String, Object> carried = new java.util.LinkedHashMap<>();

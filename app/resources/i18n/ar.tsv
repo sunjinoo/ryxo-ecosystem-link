@@ -1427,6 +1427,7 @@ You set	ما تضبطه
 Your current wallpaper is replaced. RYXO does not back up the previous image; the operating system keeps its own history.	خلفيتك الحالية تُستبدل. RYXO لا يحتفظ بنسخة من الصورة السابقة؛ نظام التشغيل يحتفظ بسجله.
 Your desktop theme is recorded as {0}; the interface keeps its skin ({1}).	ثيم سطح مكتبك مسجّل كـ {0}؛ والواجهة تحتفظ بسكينها ({1}).
 Your desktop theme stays {0}, and the interface now uses its own skin ({1}). The two are separate from now on.	ثيم سطح مكتبك يبقى {0}، والواجهة الآن تستخدم سكينها الخاص ({1}). الاثنان منفصلان من الآن.
+Your desktop theme was {0}, which this build no longer carries, so the desktop shows {1}. The interface now uses its own skin ({2}).	ثيم سطح مكتبك كان {0}، ولم يعد هذا الإصدار يحتوي عليه، لذا يعرض سطح المكتب {1}. والواجهة الآن تستخدم سكينها الخاص ({2}).
 Your name	اسمك
 Your name for it	اسمك له
 Your own files	ملفاتك الخاصة

@@ -1328,6 +1328,7 @@ You set	Von Ihnen gesetzt
 Your current wallpaper is replaced. RYXO does not back up the previous image; the operating system keeps its own history.	Ihr aktuelles Hintergrundbild wird ersetzt. RYXO sichert das vorherige Bild nicht; das Betriebssystem führt seine eigene Historie.
 Your desktop theme is recorded as {0}; the interface keeps its skin ({1}).	Ihr Desktop-Thema wird als {0} aufgezeichnet; Die Schnittstelle behält ihre Skin ({1}).
 Your desktop theme stays {0}, and the interface now uses its own skin ({1}). The two are separate from now on.	Ihr Desktop-Thema bleibt {0} und die Benutzeroberfläche verwendet jetzt einen eigenen Skin ({1}). Die beiden sind von nun an getrennt.
+Your desktop theme was {0}, which this build no longer carries, so the desktop shows {1}. The interface now uses its own skin ({2}).	Ihr Desktop-Thema war {0}, das dieser Build nicht mehr enthält, deshalb zeigt der Desktop {1}. Die Benutzeroberfläche verwendet jetzt einen eigenen Skin ({2}).
 Your name	Ihr Name
 Your name for it	Ihr Name dafür
 Your own files	Ihre eigenen Dateien
