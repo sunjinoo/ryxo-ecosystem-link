@@ -45,6 +45,12 @@ if [ "$baked" != "$EDITION" ]; then
 fi
 echo "   jar carries edition: $baked"
 
+# The gate, on the jar this cut just made: a jar that breaks the exclusion rule never becomes an artifact, on any
+# platform. Whatever the rule is today, this asks it about the real file.
+python3 tools/jar-exclusions.py --check build/ryxo.jar > /tmp/jar-gate-$EDITION.log 2>&1 \
+  || { echo "refusing to package: the jar carries a class the exclusion rule forbids, see /tmp/jar-gate-$EDITION.log" >&2; cat /tmp/jar-gate-$EDITION.log >&2; exit 1; }
+tail -1 /tmp/jar-gate-$EDITION.log | sed 's/^/   /'
+
 # the edition test proves the component sets; it must pass for this build
 "$JH/bin/java" -cp "build/ryxo.jar:$(ls "$LIBS"/*.jar | tr '\n' ':')" com.dsx.support.EditionTest >/tmp/edition-$EDITION.log 2>&1 \
   || { echo "refusing to package: the edition test failed, see /tmp/edition-$EDITION.log" >&2; exit 1; }

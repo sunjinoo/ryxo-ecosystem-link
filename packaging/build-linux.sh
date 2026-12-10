@@ -28,6 +28,11 @@ JH="$JH" JFX="$JFX" LIBS="$LIBS" ECOSYSTEM_CODE_FILE="$CODE_FILE" \
     FX_PLATFORM=linux EDITION=infinity EXCLUDE= ./build.sh
 [[ $(unzip -p build/ryxo.jar edition.txt) == infinity ]] || { echo 'Missing Infinity edition stamp' >&2; exit 1; }
 "$JH/bin/java" -cp "build/ryxo.jar:$LIBS/*" com.dsx.support.EditionTest
+# The gate, on the jar this cut just made: a jar that breaks the exclusion rule never becomes an artifact, on any
+# platform. Whatever the rule is today, this asks it about the real file.
+python3 tools/jar-exclusions.py --check build/ryxo.jar > /tmp/jar-gate-linux-infinity.log 2>&1 \
+  || { echo "refusing to package: the jar carries a class the exclusion rule forbids, see /tmp/jar-gate-linux-infinity.log" >&2; cat /tmp/jar-gate-linux-infinity.log >&2; exit 1; }
+tail -1 /tmp/jar-gate-linux-infinity.log | sed 's/^/   /'
 APP="$WORK/ryxo"
 mkdir -p "$APP"/{lib,bin,assets,ai/engine/bin}
 MODULES=java.base,java.desktop,java.logging,java.net.http,java.management,java.sql,java.naming,java.xml,java.prefs,java.scripting,jdk.crypto.ec,jdk.unsupported,jdk.zipfs,jdk.management,jdk.localedata
