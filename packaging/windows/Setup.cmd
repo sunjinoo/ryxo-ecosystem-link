@@ -391,13 +391,16 @@ set "ENGINE_RC=%ERRORLEVEL%"
 call :log "[2/8] engine [%SRC%%ENGINE_FILE%] against [%ENGINE_SHA%], result [%ENGINE_RC%]"
 if "%ENGINE_RC%"=="3" goto :fail_no_tool
 if "%ENGINE_RC%"=="1" goto :fail_engine
-if defined ENGINE_RUNTIME (
-  echo   %C_DIM%      checking the program that runs it, file by file, against the checksums this Setup was cut with%C_OFF%
-  call :check_runtime "%SRC%"
-  call :log "[2/8] runtime program under [%SRC%], result [%RT_RC%]"
-  if "%RT_RC%"=="3" goto :fail_no_tool
-  if "%RT_RC%"=="1" goto :fail_engine
-)
+rem The runtime program is checked the same way, file by file, before and after the copy. The three steps are written
+rem out one per line rather than in a bracketed block: inside a block cmd expands %RT_RC% when it parses the block,
+rem which is before the check has run, and the failure would then be read as an empty string and ignored.
+if not defined ENGINE_RUNTIME goto :install_2_runtime_done
+echo   %C_DIM%      checking the program that runs it, file by file, against the checksums this Setup was cut with%C_OFF%
+call :check_runtime "%SRC%"
+call :log "[2/8] runtime program under [%SRC%], result [%RT_RC%]"
+if "%RT_RC%"=="3" goto :fail_no_tool
+if "%RT_RC%"=="1" goto :fail_engine
+:install_2_runtime_done
 
 :install_3
 if not exist "%INSTALL_DIR%\Ryxo.cmd" goto :install_4
@@ -454,12 +457,12 @@ set "ENGINE_RC=%ERRORLEVEL%"
 call :log "[4/8] engine in [%STAGE_DIR%] result [%ENGINE_RC%]"
 if "%ENGINE_RC%"=="3" goto :fail_no_tool_4
 if "%ENGINE_RC%"=="1" goto :fail_engine_staged
-if defined ENGINE_RUNTIME (
-  call :check_runtime "%STAGE_DIR%"
-  call :log "[4/8] runtime program in [%STAGE_DIR%], result [%RT_RC%]"
-  if "%RT_RC%"=="3" goto :fail_no_tool_4
-  if "%RT_RC%"=="1" goto :fail_engine_staged
-)
+if not defined ENGINE_RUNTIME goto :install_5_runtime_done
+call :check_runtime "%STAGE_DIR%"
+call :log "[4/8] runtime program in [%STAGE_DIR%], result [%RT_RC%]"
+if "%RT_RC%"=="3" goto :fail_no_tool_4
+if "%RT_RC%"=="1" goto :fail_engine_staged
+:install_5_runtime_done
 
 :install_6
 if not defined INSTALL_DIR goto :fail_no_dest
