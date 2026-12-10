@@ -162,7 +162,7 @@ public final class AiLink {
 
     /** Asks the AI app on this machine. Nothing is retried: one connection, one request, one answer. */
     public static Answer pair(String edition, String recordJson, String scope, String nonce) throws IOException {
-        return ask(PORT, pairRequest(edition, recordJson, scope, nonce));
+        return ask(peerPort, pairRequest(edition, recordJson, scope, nonce));
     }
 
     /** One request on one connection, on the given port so a test can answer instead of the real app. */
@@ -282,6 +282,53 @@ public final class AiLink {
         return b.toString();
     }
 
+    /** The one place this class decides where the AI app is. Host from the peer setting, port from the caller. */
+    private static InetSocketAddress peerAddress(int port) throws java.net.UnknownHostException {
+        return new InetSocketAddress(InetAddress.getByName(peerHost), port);
+    }
+
+    /**
+     * Points the contract at an address of the caller's choosing, for a stand-in on a real install. Accepted forms
+     * are {@code host:port}, a bare {@code host} (the default port is used), and a bracketed IPv6 address with or
+     * without a port, {@code [::1]:9999}. Anything else is refused with a sentence rather than half-applied.
+     */
+    public static void setPeer(String spec) {
+        if (spec == null || spec.isBlank()) throw new IllegalArgumentException("the peer address is empty");
+        String text = spec.trim();
+        String host;
+        String portText = "";
+        if (text.startsWith("[")) {
+            int close = text.indexOf(']');
+            if (close < 0) throw new IllegalArgumentException("the peer address is missing its closing bracket: " + text);
+            host = text.substring(1, close);
+            String rest = text.substring(close + 1);
+            if (rest.startsWith(":")) portText = rest.substring(1);
+            else if (!rest.isEmpty()) throw new IllegalArgumentException("the peer address has something after the bracket: " + text);
+        } else {
+            int colon = text.lastIndexOf(':');
+            if (colon < 0) {
+                host = text;
+            } else {
+                if (text.indexOf(':') != colon) {
+                    throw new IllegalArgumentException("an IPv6 address has to be written in brackets: " + text);
+                }
+                host = text.substring(0, colon);
+                portText = text.substring(colon + 1);
+            }
+        }
+        if (host.isBlank()) throw new IllegalArgumentException("the peer address names no host: " + text);
+        int port = PORT;
+        if (!portText.isBlank()) {
+            try {
+                port = Integer.parseInt(portText);
+            } catch (NumberFormatException notANumber) {
+                throw new IllegalArgumentException("the peer port is not a number: " + portText);
+            }
+        }
+        if (port < 1 || port > 65535) throw new IllegalArgumentException("the peer port is outside 1-65535: " + port);
+        setPeer(host, port);
+    }
+
     /** Points the contract at a host and port of the caller's choosing, for a stand-in on a real install. */
     public static void setPeer(String host, int port) {
         if (host == null || host.isBlank() || port < 1 || port > 65535) return;
@@ -321,7 +368,7 @@ public final class AiLink {
         }
 
         public static Session open(String edition, String recordJson, String nonce) throws IOException {
-            return open(PORT, edition, recordJson, nonce);
+            return open(peerPort, edition, recordJson, nonce);
         }
 
         /** Pairs on the given port and keeps the connection open. A test passes a port of its own. */
@@ -338,7 +385,7 @@ public final class AiLink {
             }
             Socket socket = new Socket();
             try {
-                socket.connect(new InetSocketAddress(InetAddress.getByName(HOST), port), 4000);
+                socket.connect(peerAddress(port), 4000);
                 socket.setSoTimeout(10000);
                 java.io.Writer out = new java.io.OutputStreamWriter(socket.getOutputStream(), StandardCharsets.UTF_8);
                 BufferedReader in = new BufferedReader(

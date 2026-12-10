@@ -87,15 +87,15 @@ public final class DsxApp extends Application {
             // and it changes nothing about which key is trusted: a stand-in still has to prove a published identity.
             if (a.startsWith("--ai-peer=")) {
                 String value = a.substring(10);
-                int colon = value.lastIndexOf(':');
-                if (colon > 0) {
-                    try {
-                        Class.forName("com.dsx.integration.AiLink")
-                                .getMethod("setPeer", String.class, int.class)
-                                .invoke(null, value.substring(0, colon), Integer.parseInt(value.substring(colon + 1)));
-                    } catch (Exception | LinkageError ignored) {
-                        // the editions without the link have nothing to point at
-                    }
+                try {
+                    Class.forName("com.dsx.integration.AiLink").getMethod("setPeer", String.class).invoke(null, value);
+                } catch (java.lang.reflect.InvocationTargetException refused) {
+                    // a flag that cannot be honoured is said out loud, never half-applied: the run continues on the
+                    // default address and the log carries the reason.
+                    Throwable why = refused.getCause() == null ? refused : refused.getCause();
+                    com.dsx.core.Log.warn("--ai-peer was not used: " + (why.getMessage() == null ? why.toString() : why.getMessage()));
+                } catch (Exception | LinkageError ignored) {
+                    // the editions without the link have nothing to point at
                 }
             }
         }

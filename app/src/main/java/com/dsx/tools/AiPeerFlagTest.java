@@ -31,6 +31,21 @@ public final class AiPeerFlagTest {
         link.getMethod("setPeer", String.class, int.class).invoke(null, "  ", 5000);
         check("a blank host is ignored", 47299, link.getMethod("peerPort").invoke(null));
 
+        // the flag's own grammar: each form either lands exactly or is refused with a sentence, never half-applied
+        Method spec = link.getMethod("setPeer", String.class);
+        spec.invoke(null, "127.0.0.1:48001");
+        check("host:port is taken", 48001, link.getMethod("peerPort").invoke(null));
+        spec.invoke(null, "10.1.2.3:48002");
+        check("and the host with it", "10.1.2.3", link.getMethod("peerHost").invoke(null));
+        spec.invoke(null, "127.0.0.1");
+        check("a bare host keeps the default port", 47211, link.getMethod("peerPort").invoke(null));
+        spec.invoke(null, "[::1]:48003");
+        check("a bracketed IPv6 address with a port is accepted", 48003, link.getMethod("peerPort").invoke(null));
+        check("a port that is not a number is refused", true, refuses(spec, "127.0.0.1:not-a-port"));
+        check("a port outside the range is refused", true, refuses(spec, "127.0.0.1:70000"));
+        check("an unbracketed IPv6 address is refused", true, refuses(spec, "::1:9999"));
+        check("an empty address is refused", true, refuses(spec, "  "));
+
         Class<?> paths = Class.forName("com.dsx.core.AppPaths");
         Path root = Paths.get("/tmp/ryxo-profile-flag-proof").toAbsolutePath();
         paths.getMethod("setPortableRoot", Path.class).invoke(null, root);
@@ -39,6 +54,17 @@ public final class AiPeerFlagTest {
 
         System.out.println(failures == 0 ? "ALL PASS" : failures + " FAILED");
         System.exit(failures == 0 ? 0 : 1);
+    }
+
+    private static boolean refuses(Method setter, String spec) {
+        try {
+            setter.invoke(null, spec);
+            return false;
+        } catch (java.lang.reflect.InvocationTargetException refused) {
+            return refused.getCause() instanceof IllegalArgumentException;
+        } catch (Exception other) {
+            return false;
+        }
     }
 
     private static void check(String what, Object want, Object got) {

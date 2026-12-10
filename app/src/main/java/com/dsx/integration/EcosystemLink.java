@@ -86,6 +86,10 @@ public final class EcosystemLink {
 
     /** Another app's file, in that app's settings folder. Never written here, only read. */
     public static Path peerFile(String app) {
+        // a run with its own data root keeps the other app's file inside that root too, so a proof run never reads the
+        // pairing an installed app is using
+        Path stated = AppPaths.portableRoot();
+        if (stated != null) return sharedDir().resolve("peers").resolve(app).resolve("link").resolve(FILE_NAME);
         String base = System.getenv("XDG_DATA_HOME");
         Path root = (base == null || base.isBlank())
                 ? Paths.get(System.getProperty("user.home"), ".local", "share")
@@ -125,6 +129,11 @@ public final class EcosystemLink {
     public static Path sharedDir() {
         String override = com.dsx.core.BuildFlags.testProperty("dsx.sharedDir", "");
         if (!override.isBlank()) return Paths.get(override);
+        // A run started with its own data root (--data, --profile-dir) keeps the pair record, the entries and the
+        // shared files inside that root. Without this the flag moved the settings, the logs, the vault and the AI pin
+        // and left the pair record in the installed location, shared with whatever the person has installed.
+        Path stated = AppPaths.portableRoot();
+        if (stated != null) return AppPaths.root().resolve("ecosystem");
         String base = System.getenv("XDG_DATA_HOME");
         Path root = (base == null || base.isBlank())
                 ? Paths.get(System.getProperty("user.home"), ".local", "share")
