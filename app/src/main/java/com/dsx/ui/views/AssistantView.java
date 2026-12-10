@@ -43,6 +43,7 @@ public final class AssistantView implements View {
     private final ScrollPane root = new ScrollPane();
     private final VBox content = new VBox(14);
     private final VBox transcript = new VBox(10);
+    private final Label emptyHint = new Label(T.t("Nothing asked yet. Ask a question, or ask for a page or a theme."));
     private final ScrollPane transcriptScroll = new ScrollPane();
     private final TextField question = new TextField();
     private final Button send = new Button(T.t("Send"));
@@ -135,6 +136,9 @@ public final class AssistantView implements View {
     private Card chatCard() {
         Card card = new Card(T.t("Ask")).withAccentBar();
         transcript.setPadding(new Insets(4));
+        emptyHint.setWrapText(true);
+        emptyHint.getStyleClass().add("metric-note");
+        transcript.getChildren().add(emptyHint);
         transcriptScroll.setContent(transcript);
         transcriptScroll.setFitToWidth(true);
         transcriptScroll.setPrefViewportHeight(300);
@@ -191,6 +195,7 @@ public final class AssistantView implements View {
     }
 
     private void addTurn(String role, String text, String engineId, String reason) {
+        transcript.getChildren().remove(emptyHint);
         VBox block = new VBox(4);
         Label who = new Label("user".equals(role) ? T.t("You") : engineName(engineId));
         who.getStyleClass().add("metric-note");
