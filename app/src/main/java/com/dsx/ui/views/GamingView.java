@@ -152,7 +152,7 @@ public final class GamingView implements View {
 
         Label cap = new Label(T.fmt("Detection support: {0} - {1}",
                 T.t(PlatformInfo.label(PlatformInfo.capability("fullscreen.detect"))),
-                T.t(PlatformInfo.note("fullscreen.detect"))));
+                PlatformInfo.note("fullscreen.detect")));
         cap.getStyleClass().add("metric-note");
         cap.setWrapText(true);
 

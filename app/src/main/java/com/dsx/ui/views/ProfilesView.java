@@ -132,7 +132,7 @@ public final class ProfilesView implements View {
             VBox text = new VBox(2);
             Label name = new Label(h.name);
             name.getStyleClass().add("metric-small");
-            Label desc = new Label(T.t(h.describe()));
+            Label desc = new Label(h.describe());
             desc.getStyleClass().add("metric-note");
             desc.setWrapText(true);
             text.getChildren().addAll(name, desc);
@@ -227,7 +227,7 @@ public final class ProfilesView implements View {
             active.setStyle("-fx-background-color: rgba(47,129,247,0.18); -fx-text-fill: #7fb0ff;");
             nameRow.getChildren().add(active);
         }
-        Label desc = new Label(T.t(p.describe()));
+        Label desc = new Label(p.describe());
         desc.getStyleClass().add("metric-note");
         desc.setWrapText(true);
         text.getChildren().addAll(nameRow, desc);

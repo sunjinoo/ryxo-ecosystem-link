@@ -1521,3 +1521,122 @@ RYXO AI: connected ({0}).	RYXO AI : connecté ({0}).
 RYXO AI: disconnected by you. Connect it again to use its engine here.	RYXO AI : déconnecté par vous. Reconnectez-le pour utiliser son moteur ici.
 You disconnected RYXO AI from this desktop.	Vous avez déconnecté RYXO AI de cette machine.
 Readings, their sources, and their current status.	Mesures, leurs sources et leur état actuel.
+Alerts	Alertes
+An alert is raised once when a metric stays past its threshold, then stays quiet for its cooldown. A sensor that stops answering never raises one.	Une alerte se déclenche une fois si une mesure reste au-delà du seuil, puis attend le délai prévu. Un capteur qui ne répond plus ne déclenche pas d’alerte.
+Average	Moyenne
+CPU usage	Utilisation du processeur
+Create profile	Créer un profil
+Each logical processor as the operating system counts it. A machine that reports one core per package shows what it has.	Les processeurs logiques sont affichés tels que le système les compte. Si la machine signale un cœur par boîtier, cette valeur est affichée.
+Every metric	Toutes les mesures
+GPU temperature	Température du GPU
+GPU usage	Utilisation du GPU
+Hardware	Matériel
+High	Maximum
+Live readings from this machine, with the source of every figure. Monitoring only: nothing on this page changes a clock, a voltage or a fan.	Mesures en direct de cet appareil, avec la source de chaque valeur. La surveillance ne modifie ni fréquence, ni tension, ni ventilateur.
+Low	Minimum
+Lowest, average and highest of every metric measured since the app started. Absent samples are not counted as zero.	Minimum, moyenne et maximum depuis le démarrage. Les échantillons sans valeur ne comptent pas comme zéro.
+Measured, not estimated: the sampler's own time per sample, the app's processor use and the memory it holds.	Valeurs mesurées, non estimées : durée d’un relevé, utilisation du processeur et mémoire de l’application.
+Memory in use	Mémoire utilisée
+Metric	Mesure
+Name the game	Nommez le jeu
+No alerts are set.	Aucune alerte configurée.
+No game has its own profile yet. The overlay uses the global settings.	La superposition utilise les réglages globaux jusqu’à la création d’un profil de jeu.
+Nothing measured yet.	Pas encore de mesure.
+Per core	Par cœur
+Per-game overlay profiles	Profils de superposition par jeu
+Sampling every {0} ms costs about {1} ms of one core, which is {2} of the time between samples. The app is using {3} of the processor and {4} MB of memory. {5} of {6} sensor sources are answering.	Un relevé toutes les {0} ms mobilise environ {1} ms d’un cœur, soit {2} de l’intervalle. L’application utilise {3} du processeur et {4} Mo de mémoire. {5} sources sur {6} répondent.
+Source or reason	Source ou raison
+That threshold is not a number	Le seuil n’est pas un nombre
+The monitor is taking its first sample.	La première mesure est en cours.
+This machine does not report per-core usage.	Cet appareil ne fournit pas l’utilisation par cœur.
+This session	Cette session
+VRAM used	Mémoire vidéo utilisée
+Value	Valeur
+What monitoring costs	Coût de la surveillance
+What the overlay shows, where it sits and how big it is, for one game at a time. A profile matches a game by its executable name.	Choisissez le contenu, la position et la taille de la superposition pour chaque jeu. Le profil le reconnaît par le nom de son exécutable.
+When	Quand
+Write the executable name the game runs as, for example eldenring.exe.	Saisissez le nom de l’exécutable du jeu, par exemple eldenring.exe.
+Write the figure the alert compares against, for example 85.	Saisissez la valeur de comparaison de l’alerte, par exemple 85.
+game executable, for example eldenring.exe	Exécutable du jeu, par ex. eldenring.exe
+metrics	mesures
+not reported by this runtime	non fourni par l’environnement d’exécution
+opacity	opacité
+opaque	opaque
+size	taille
+{0} measured, {1} not supported on this machine, {2} not available right now.	{0} mesurés, {1} non pris en charge sur cet appareil, {2} indisponibles actuellement.
+NOT SUPPORTED	NON PRIS EN CHARGE
+Graphics usage, video memory and clocks from the kernel's graphics driver counters	Utilisation graphique, mémoire vidéo et fréquences issues des compteurs du pilote graphique du noyau
+Graphics usage and video memory from the Windows GPU performance counters	Utilisation graphique et mémoire vidéo issues des compteurs de performance GPU de Windows
+Processor clock and thermal zone temperature from the Windows performance counters	Fréquence du processeur et température de zone thermique issues des compteurs de performance de Windows
+Not reported by the operating system	Non signalé par le système d’exploitation
+no IPv4 address	aucune adresse IPv4
+A fullscreen game starts gaming mode.	Un jeu en plein écran active le mode jeu.
+Application started	Application démarrée
+Applications restored	Applications rétablies
+Applies the next time the application starts.	S’applique au prochain démarrage de l’application.
+Automatic wallpaper rotation is off.	La rotation automatique du fond d’écran est désactivée.
+Back from sleep	Retour de veille
+Built-in theme	Thème intégré
+Built-in themes cannot be deleted.	Les thèmes intégrés ne peuvent pas être supprimés.
+Cannot open folder	Impossible d’ouvrir le dossier
+Cannot read folder	Impossible de lire le dossier
+Choose a folder of wallpapers first.	Choisissez d’abord un dossier de fonds d’écran.
+Closing the window now quits the app.	Fermer la fenêtre quitte maintenant l’application.
+Desktop layer updated	Couche de bureau mise à jour
+Gaming mode is manual only.	Le mode jeu est manuel uniquement.
+Gaming mode off	Mode jeu désactivé
+Gaming mode on	Mode jeu activé
+Import failed	Échec de l’importation
+Layout exported	Disposition exportée
+No folder	Aucun dossier
+No images	Aucune image
+No notification area	Pas de zone de notification
+Not applied	Non appliqué
+Not closed	Non fermé
+Not running	Ne s’exécute pas
+Nothing to restore.	Rien à rétablir.
+Nothing was restored	Rien n’a été rétabli
+Part not in this build	Partie absente de cette version
+Previous state restored	État précédent rétabli
+Profile applied	Profil appliqué
+Profile applied with gaps	Profil appliqué avec des manques
+Profile duplicated	Profil dupliqué
+Profile exported	Profil exporté
+Profile imported	Profil importé
+Profile not exported	Profil non exporté
+Profile not imported	Profil non importé
+Profile not saved	Profil non enregistré
+Profile saved	Profil enregistré
+Profile updated	Profil mis à jour
+Restart the application to load the defaults.	Redémarrez l’application pour charger les valeurs par défaut.
+Restore point created	Point de restauration créé
+Restore point failed	Échec du point de restauration
+Rotation started	Rotation démarrée
+Rotation stopped	Rotation arrêtée
+Rule could not change the theme	La règle n’a pas pu changer le thème
+Rule saved	Règle enregistrée
+Ryxo is in the notification area. Open it from the tray icon, or quit from its menu.	Ryxo est dans la zone de notification. Ouvrez-le depuis l’icône ou quittez depuis son menu.
+Safe mode is on	Le mode sans échec est activé
+Setting saved	Réglage enregistré
+Settings reset	Réglages réinitialisés
+Skin applied	Habillage appliqué
+Skin applied on playback	Habillage appliqué à la lecture
+Something failed	Quelque chose a échoué
+Start with system not changed	Le démarrage avec le système n’a pas changé
+Start with system updated	Démarrage avec le système mis à jour
+Still running	Toujours en cours
+That folder has no images the wallpaper API can use.	Ce dossier ne contient aucune image utilisable par l’API de fond d’écran.
+The Windows taskbar is showing.	La barre des tâches Windows est visible.
+The app keeps running in the notification area when the window closes. Restart to pick up the change now.	L’application reste dans la zone de notification à la fermeture. Redémarrez pour appliquer le changement.
+The layer is off and has been closed.	La couche est désactivée et a été fermée.
+The layer is on. It starts with the app and with Windows.	La couche est activée. Elle démarre avec l’application et avec Windows.
+The profile file could not be written.	Le fichier de profil n’a pas pu être écrit.
+The taskbar is hidden. A separate watchdog process puts it back if Ryxo stops or stops answering.	La barre des tâches est masquée. Un processus de surveillance la rétablit si Ryxo s’arrête ou ne répond plus.
+The window stays open	La fenêtre reste ouverte
+Theme applied	Thème appliqué
+Theme deleted	Thème supprimé
+Theme exported	Thème exporté
+Theme imported	Thème importé
+Theme not in this build	Thème absent de cette version
+Theme saved	Thème enregistré
+This warning shows at every start until you turn safe mode off in Settings. After a crash, effects start reduced as well.	Cet avertissement s’affiche à chaque démarrage jusqu’à la désactivation du mode sans échec dans les réglages. Après un plantage, les effets démarrent aussi réduits.

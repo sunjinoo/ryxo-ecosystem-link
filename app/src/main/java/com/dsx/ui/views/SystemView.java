@@ -33,7 +33,7 @@ public final class SystemView implements View {
     }
 
     @Override public String id() { return "system"; }
-    @Override public String title() { return "System Info"; }
+    @Override public String title() { return com.dsx.i18n.I18n.tr("nav.systeminfo"); }
     @Override public Node node() { return root; }
 
     @Override
@@ -208,11 +208,11 @@ public final class SystemView implements View {
     private void row(VBox box, String key, String value) {
         if (value == null || value.isBlank()) return;
         HBox row = new HBox(10);
-        Label k = new Label(T.t(key));
+        Label k = new Label(T.tIfPresent(key));
         k.getStyleClass().add("metric-note");
         k.setMinWidth(190);
         k.setMaxWidth(190);
-        Label v = new Label(value == null || value.isBlank() ? T.t("Unavailable") : value);
+        Label v = new Label(value == null || value.isBlank() ? T.t("Unavailable") : T.tIfPresent(value));
         v.getStyleClass().add("metric-note");
         v.setStyle("-fx-text-fill: -dsx-text;");
         v.setWrapText(true);
@@ -240,9 +240,9 @@ public final class SystemView implements View {
         int r = 1;
         for (com.dsx.system.LimitsReport.Row row : rows) {
             Label name = new Label(T.t(row.label));
-            Label set = new Label(T.t(row.configured));
+            Label set = new Label(T.tIfPresent(row.configured));
             set.getStyleClass().add("metric-note");
-            Label measured = new Label(T.t(row.measured));
+            Label measured = new Label(row.measured);
             measured.getStyleClass().add("metric-note");
             Label verdict = new Label(T.t(row.verdict));
             verdict.getStyleClass().add("metric-note");

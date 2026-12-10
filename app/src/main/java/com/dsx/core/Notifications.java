@@ -26,6 +26,10 @@ public final class Notifications {
     private final List<Consumer<Note>> listeners = new CopyOnWriteArrayList<>();
 
     public void add(Kind kind, String title, String text) {
+        // Toasts are written where the action happens; translating here keeps that call site readable and leaves
+        // sentences the app builds at runtime (a file name, a count) exactly as they were written.
+        title = com.dsx.i18n.T.tIfPresent(title);
+        text = com.dsx.i18n.T.tIfPresent(text);
         // The theme's sound pack, when the user turned sound on. Nothing plays otherwise, and nothing touches the
         // Windows sound scheme: this is the application's own audio for its own events.
         com.dsx.theme.SoundPacks.play(kind == Kind.ERROR || kind == Kind.WARN ? "error" : "notification");

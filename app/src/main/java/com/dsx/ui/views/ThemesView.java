@@ -820,14 +820,14 @@ public final class ThemesView implements View {
             box.getSelectionModel().selectFirst();
             box.setOnAction(e -> updateComposeCount());
             partPicks.put(part, box);
-            VBox row = new VBox(2, small(T.t(Theme.partName(part)).toUpperCase()), box);
+            VBox row = new VBox(2, small(Theme.partName(part)), box);
             rows.getChildren().add(row);
         }
         Button saveIt = new Button(T.t("Save and apply"));
         saveIt.getStyleClass().add("primary-button");
         saveIt.setOnAction(e -> saveComposition());
-        VBox baseBox = new VBox(2, small(T.t("BASE THEME").toUpperCase()), composeBase);
-        VBox nameBox = new VBox(2, small(T.t("NAME").toUpperCase()), composeName);
+        VBox baseBox = new VBox(2, small("BASE THEME"), composeBase);
+        VBox nameBox = new VBox(2, small("NAME"), composeName);
         compose.getChildren().addAll(baseBox, rows, nameBox, new HBox(8, saveIt, composeCount));
         updateComposeCount();
     }
@@ -1053,7 +1053,7 @@ public final class ThemesView implements View {
     /** Lists the packages this machine has installed, read from the install record rather than from memory. */
     private void refreshPackages() {
         packagesBox.getChildren().clear();
-        Label head = small(T.t("INSTALLED PACKAGES"));
+        Label head = small("INSTALLED PACKAGES");
         packagesBox.getChildren().add(head);
         List<Map<String, Object>> rows = PackageService.installed();
         if (rows.isEmpty()) {

@@ -1521,3 +1521,122 @@ RYXO AI: connected ({0}).	RYXO AI：已连接（{0}）。
 RYXO AI: disconnected by you. Connect it again to use its engine here.	RYXO AI：已由你断开。再次连接即可在此使用它的引擎。
 You disconnected RYXO AI from this desktop.	你已断开 RYXO AI 与此电脑的连接。
 Readings, their sources, and their current status.	读数、来源及当前状态。
+Alerts	提醒
+An alert is raised once when a metric stays past its threshold, then stays quiet for its cooldown. A sensor that stops answering never raises one.	指标持续越过阈值时只提醒一次，之后进入冷却期。没有响应的传感器不会触发提醒。
+Average	平均值
+CPU usage	CPU 使用率
+Create profile	创建配置
+Each logical processor as the operating system counts it. A machine that reports one core per package shows what it has.	按操作系统的计数显示逻辑处理器。如果系统报告每个封装只有一个核心，就按报告显示。
+Every metric	所有指标
+GPU temperature	GPU 温度
+GPU usage	GPU 使用率
+Hardware	硬件
+High	最高值
+Live readings from this machine, with the source of every figure. Monitoring only: nothing on this page changes a clock, a voltage or a fan.	实时显示本机读数及其来源。此页面仅用于监控，不会更改频率、电压或风扇设置。
+Low	最低值
+Lowest, average and highest of every metric measured since the app started. Absent samples are not counted as zero.	显示应用启动以来每项指标的最低值、平均值和最高值。无读数的样本不计为零。
+Measured, not estimated: the sampler's own time per sample, the app's processor use and the memory it holds.	这些是实测值：每次采样耗时，以及应用的 CPU 和内存占用。
+Memory in use	已用内存
+Metric	指标
+Name the game	为游戏命名
+No alerts are set.	尚未配置提醒。
+No game has its own profile yet. The overlay uses the global settings.	创建游戏配置前，叠加层使用全局设置。
+Nothing measured yet.	尚无测量数据。
+Per core	按核心
+Per-game overlay profiles	按游戏设置的叠加层配置
+Sampling every {0} ms costs about {1} ms of one core, which is {2} of the time between samples. The app is using {3} of the processor and {4} MB of memory. {5} of {6} sensor sources are answering.	每 {0} 毫秒采样一次，约占用单个核心 {1} 毫秒，即采样间隔的 {2}。应用占用 {3} 的 CPU 和 {4} MB 内存。{6} 个传感器来源中有 {5} 个响应。
+Source or reason	来源或原因
+That threshold is not a number	阈值不是数字
+The monitor is taking its first sample.	监控器正在采集第一个样本。
+This machine does not report per-core usage.	本机未报告各核心的使用率。
+This session	本次会话
+VRAM used	已用显存
+Value	数值
+What monitoring costs	监控资源开销
+What the overlay shows, where it sits and how big it is, for one game at a time. A profile matches a game by its executable name.	按游戏设置叠加层的内容、位置和大小。配置按可执行文件名匹配游戏。
+When	条件
+Write the executable name the game runs as, for example eldenring.exe.	输入游戏的可执行文件名，例如 eldenring.exe。
+Write the figure the alert compares against, for example 85.	输入提醒的比较值，例如 85。
+game executable, for example eldenring.exe	游戏可执行文件，例如 eldenring.exe
+metrics	指标
+not reported by this runtime	运行环境未报告
+opacity	不透明度
+opaque	不透明
+size	大小
+{0} measured, {1} not supported on this machine, {2} not available right now.	已测量 {0} 项，本机不支持 {1} 项，暂不可用 {2} 项。
+NOT SUPPORTED	不支持
+Graphics usage, video memory and clocks from the kernel's graphics driver counters	来自内核显卡驱动计数器的图形使用率、显存和频率
+Graphics usage and video memory from the Windows GPU performance counters	来自 Windows GPU 性能计数器的图形使用率和显存
+Processor clock and thermal zone temperature from the Windows performance counters	来自 Windows 性能计数器的处理器频率和热区温度
+Not reported by the operating system	操作系统未报告
+no IPv4 address	无 IPv4 地址
+A fullscreen game starts gaming mode.	全屏游戏会启动游戏模式。
+Application started	应用已启动
+Applications restored	已恢复应用
+Applies the next time the application starts.	下次启动应用时生效。
+Automatic wallpaper rotation is off.	自动更换壁纸已关闭。
+Back from sleep	从睡眠恢复
+Built-in theme	内置主题
+Built-in themes cannot be deleted.	内置主题无法删除。
+Cannot open folder	无法打开文件夹
+Cannot read folder	无法读取文件夹
+Choose a folder of wallpapers first.	请先选择一个壁纸文件夹。
+Closing the window now quits the app.	现在关闭窗口将退出应用。
+Desktop layer updated	桌面层已更新
+Gaming mode is manual only.	游戏模式仅限手动。
+Gaming mode off	游戏模式已关闭
+Gaming mode on	游戏模式已开启
+Import failed	导入失败
+Layout exported	布局已导出
+No folder	没有文件夹
+No images	没有图片
+No notification area	没有通知区域
+Not applied	未应用
+Not closed	未关闭
+Not running	未运行
+Nothing to restore.	没有可恢复的内容。
+Nothing was restored	未恢复任何内容
+Part not in this build	此版本不包含该部分
+Previous state restored	已恢复之前的状态
+Profile applied	配置已应用
+Profile applied with gaps	配置已应用，但有缺项
+Profile duplicated	配置已复制
+Profile exported	配置已导出
+Profile imported	配置已导入
+Profile not exported	配置未导出
+Profile not imported	配置未导入
+Profile not saved	配置未保存
+Profile saved	配置已保存
+Profile updated	配置已更新
+Restart the application to load the defaults.	重启应用以加载默认值。
+Restore point created	已创建还原点
+Restore point failed	还原点创建失败
+Rotation started	已开始轮换
+Rotation stopped	已停止轮换
+Rule could not change the theme	规则未能更改主题
+Rule saved	规则已保存
+Ryxo is in the notification area. Open it from the tray icon, or quit from its menu.	Ryxo 已在通知区域。可从托盘图标打开，或从其菜单退出。
+Safe mode is on	安全模式已开启
+Setting saved	设置已保存
+Settings reset	设置已重置
+Skin applied	皮肤已应用
+Skin applied on playback	播放时应用了皮肤
+Something failed	出现了失败
+Start with system not changed	开机启动未更改
+Start with system updated	开机启动已更新
+Still running	仍在运行
+That folder has no images the wallpaper API can use.	该文件夹中没有壁纸接口可用的图片。
+The Windows taskbar is showing.	Windows 任务栏已显示。
+The app keeps running in the notification area when the window closes. Restart to pick up the change now.	关闭窗口后应用仍在通知区域运行。重启后即可生效。
+The layer is off and has been closed.	桌面层已关闭并停止。
+The layer is on. It starts with the app and with Windows.	桌面层已开启，随应用和 Windows 一起启动。
+The profile file could not be written.	无法写入配置文件。
+The taskbar is hidden. A separate watchdog process puts it back if Ryxo stops or stops answering.	任务栏已隐藏。若 Ryxo 停止或失去响应，独立守护进程会恢复它。
+The window stays open	窗口保持打开
+Theme applied	主题已应用
+Theme deleted	主题已删除
+Theme exported	主题已导出
+Theme imported	主题已导入
+Theme not in this build	此版本不包含该主题
+Theme saved	主题已保存
+This warning shows at every start until you turn safe mode off in Settings. After a crash, effects start reduced as well.	在设置中关闭安全模式前，每次启动都会显示此提示。发生崩溃后，效果也会以降低状态启动。

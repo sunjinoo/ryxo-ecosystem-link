@@ -71,7 +71,7 @@ public final class SensorHub {
                 ok = false;
                 reason = T.fmt("the source failed to start: {0}", e.getMessage());
             }
-            out.add(new ProviderStatus(p.id(), T.t(p.describe()), ok, T.t(reason)));
+            out.add(new ProviderStatus(p.id(), T.t(p.describe()), ok, T.tIfPresent(reason)));
         }
         return out;
     }

@@ -70,6 +70,11 @@ public final class T {
         return v;
     }
 
+    /** Translate known keys; leave already formatted diagnostics intact. */
+    public static String tIfPresent(String text) {
+        return has(text) ? t(text) : text;
+    }
+
     /** Translate a pattern and fill {0}, {1}... so a sentence built at runtime stays one translatable unit. */
     public static String fmt(String en, Object... args) {
         String s = t(en);

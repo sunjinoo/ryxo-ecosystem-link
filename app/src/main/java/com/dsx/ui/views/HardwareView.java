@@ -192,7 +192,7 @@ public final class HardwareView implements View {
             double p = r.measured ? Math.max(0, Math.min(100, r.value)) : 0;
             fill.setMaxWidth(Math.max(1, 240 * p / 100.0));
             fill.setPrefWidth(Math.max(1, 240 * p / 100.0));
-            pct.setText(r.measured ? Math.round(p) + " %" : r.stateLabel());
+            pct.setText(r.measured ? Math.round(p) + " %" : readingState(r));
             shown++;
         }
         if (shown == 0) {
@@ -226,7 +226,7 @@ public final class HardwareView implements View {
         for (Reading r : readings) {
             Metric m = Metric.describe(r.metric);
             Label name = new Label(m == null ? r.metric : T.t(m.label));
-            Label value = new Label(r.measured ? r.display() : r.stateLabel());
+            Label value = new Label(r.measured ? r.display() : readingState(r));
             Label why = new Label(r.measured ? r.source : r.reason);
             why.setWrapText(true);
             why.getStyleClass().add("metric-note");
@@ -421,6 +421,10 @@ public final class HardwareView implements View {
         return card;
     }
 
+    private static String readingState(Reading reading) {
+        return reading.state == Reading.State.UNSUPPORTED ? T.t("NOT SUPPORTED") : T.t("Unavailable");
+    }
+
     // ---- one sample into the page ----------------------------------------------------------------------------
 
     private void apply(HardwareMonitor.Sample s) {
@@ -435,7 +439,7 @@ public final class HardwareView implements View {
 
         for (Reading r : s.readings) {
             Label v = values.get(r.metric);
-            if (v != null) v.setText(r.measured ? r.display() : r.stateLabel());
+            if (v != null) v.setText(r.measured ? r.display() : readingState(r));
             Sparkline g = graphs.get(r.metric);
             if (g != null && r.measured) g.push(r.value);
         }

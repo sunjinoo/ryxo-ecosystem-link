@@ -139,13 +139,6 @@ public final class StudioView implements View {
         note.getStyleClass().add("metric-note");
         note.setWrapText(true);
         adders.getChildren().add(note);
-        for (WidgetKind k : WidgetKind.values()) {
-            if (k.functional) continue;
-            Label no = new Label(T.t(k.label) + " - " + T.t(k.description));
-            no.getStyleClass().add("metric-note");
-            no.setWrapText(true);
-            adders.getChildren().add(no);
-        }
         palette.setBody(adders);
         palette.setPrefWidth(196);
         palette.setMinWidth(180);

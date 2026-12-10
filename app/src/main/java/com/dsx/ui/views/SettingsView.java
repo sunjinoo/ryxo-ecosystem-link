@@ -205,7 +205,7 @@ public final class SettingsView implements View {
         Label entry = new Label();
         entry.getStyleClass().add("mono-small");
         entry.setWrapText(true);
-        entry.setText(T.t(com.dsx.core.Autostart.describe()));
+        entry.setText(com.dsx.core.Autostart.describe());
         autostart.setOnAction(e -> {
             com.dsx.core.Autostart.Result r = autostart.isSelected()
                     ? com.dsx.core.Autostart.enable(
@@ -214,11 +214,11 @@ public final class SettingsView implements View {
                     : com.dsx.core.Autostart.disable();
             autostart.setSelected(com.dsx.core.Autostart.enabled());
             autostartNote.setText(r.message);
-            entry.setText(T.t(com.dsx.core.Autostart.describe()));
+            entry.setText(com.dsx.core.Autostart.describe());
             if (r.ok) ctx.notifications.success("Start with system updated", r.message);
             else ctx.notifications.warn("Start with system not changed", r.message);
         });
-        autostartNote.setText(T.t("Mechanism on this system: ") + T.t(com.dsx.core.Autostart.method()) + ".");
+        autostartNote.setText(T.t("Mechanism on this system: ") + com.dsx.core.Autostart.method() + ".");
 
         CheckBox layer = new CheckBox(T.t("Show the Ryxo desktop layer (the themed desktop behind your icons)"));
         layer.setSelected(com.dsx.ui.DsxApp.desktopLayerEnabled(ctx.settings, com.dsx.core.PlatformInfo.WINDOWS));
@@ -235,7 +235,7 @@ public final class SettingsView implements View {
             // the login command carries the flag, so the desktop is themed before anyone opens the app
             if (com.dsx.core.Autostart.enabled()) {
                 com.dsx.core.Autostart.enable(layer.isSelected() ? "--desktop-layer" : "");
-                entry.setText(T.t(com.dsx.core.Autostart.describe()));
+                entry.setText(com.dsx.core.Autostart.describe());
             }
             ctx.notifications.success("Desktop layer updated", layer.isSelected()
                     ? "The layer is on. It starts with the app and with Windows."
@@ -440,7 +440,7 @@ public final class SettingsView implements View {
         skins.setCellFactory(v -> new javafx.scene.control.ListCell<>() {
             @Override protected void updateItem(com.dsx.appskin.AppSkin s, boolean empty) {
                 super.updateItem(s, empty);
-                setText(empty || s == null ? null : T.t(s.name) + " - " + T.t(s.description));
+                setText(empty || s == null ? null : s.name + " - " + T.t(s.description));
             }
         });
         skins.setButtonCell(skins.getCellFactory().call(null));
