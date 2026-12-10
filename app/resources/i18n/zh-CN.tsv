@@ -267,7 +267,7 @@ Cold blue steel with icy edge light. Lightly rounded corners at 8 px, a hairline
 Cold blue steel with icy edge light. Rounded corners at 20 px, no border and a deep 30 px shadow, plain sans type and pill chips, over a diagonal gradient.	冷蓝钢，边缘带冰光。20 px 的圆角，没有边框和 30 px 的深阴影，朴素的无衬线字体和药丸标签，铺在对角渐变上。
 Colours	颜色
 Compatibility	兼容性
-Components	成分
+Components	组件
 Compose what sits on the desktop: which widgets are there, how big they are and where they sit. Every change here is a change to the widget itself, not to a copy.	组合桌面上的内容：有哪些小组件、多大、放在哪里。这里的每一次改动都是对小组件本身的改动，而不是对副本的改动。
 Composition recorded on this theme: 	记录在此主题上的组合：
 Confirm action	确认动作
@@ -1339,7 +1339,7 @@ bytes required	需要字节数
 coal and hot iron, warm metal highlights	煤与炽铁，温暖的金属高光
 cold blue steel with icy edge light	冷蓝钢，边缘带冰光
 colours	颜色
-composition {0}	成分{0}
+composition {0}	组合 {0}
 console slab	控制台石板
 cores	核心
 deeper glass with a stronger lift	更深的玻璃，抬起更强
