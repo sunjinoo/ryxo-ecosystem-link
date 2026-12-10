@@ -144,8 +144,12 @@ public final class LauncherScriptTest {
                 vbs.substring(failBlock, failEnd).contains("MsgBox") && !successPath.contains("MsgBox"));
 
         // The failure this is most likely to meet: the runtime is not beside the launcher.
+        // The launcher sits in the folder the runtime ships in, so that is the folder the check reads: `work` is the
+        // folder the app is started from and is only set further down, next to the junction. Reading it here tested an
+        // unset variable and, from a working directory that was not the package, reported the runtime missing when it
+        // was there. The launcher was fixed to read `here`; this check was left expecting `work`.
         check("a missing runtime is reported instead of starting nothing",
-                vbs.contains("If Not fso.FileExists(work & \"runtime\\bin\\\" & runtimeName) Then"));
+                vbs.contains("If Not fso.FileExists(here & \"runtime\\bin\\\" & runtimeName) Then"));
         check("the missing-runtime box says what was expected",
                 vbs.contains("Expected: "));
 

@@ -102,8 +102,10 @@ public final class EditionExclusionsTest {
         }
         check("the theme studio is cut from Lite and Max, as the product says",
                 liteCuts.contains("ThemeStudioView") && maxCuts.contains("ThemeStudioView"));
-        check("the linking class is cut from Lite, and carried by Max, which editions.json grants it to",
-                liteCuts.contains("EcosystemLink") && !maxCuts.contains("EcosystemLink"));
+        // The owner removed the ecosystem link from Max as well as Lite, and editions.json says so in both removes
+        // lists. This check still asserted the older rule, that Max carried it.
+        check("the linking classes are cut from Lite and from Max, which is what editions.json removes",
+                liteCuts.contains("EcosystemLink") && maxCuts.contains("EcosystemLink"));
 
         // No class that ships in every edition may reference a class some edition is cut without.
         List<String> offenders = new ArrayList<>();
