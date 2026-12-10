@@ -12,6 +12,7 @@ The value is a compile-time constant, so it is read out of com/dsx/core/BuildFla
 Run with --check JAR. Exit 1 when the jar carries a class from that package, a true test flag, or a class in
 com/dsx/support that is not on the list of what may ship.
 """
+import glob
 import os
 import struct
 import sys
@@ -223,7 +224,18 @@ def stray_entry_points(jar):
         # the manifest can start a class too, and those are entry points whatever their main() says
         if "META-INF/MANIFEST.MF" in z.namelist():
             manifest = z.read("META-INF/MANIFEST.MF").decode("utf-8", "replace")
+            # a manifest line longer than 72 bytes is folded: the continuation starts with one space
+            joined, for_line = [], ""
             for line in manifest.splitlines():
+                if line.startswith(" ") and for_line:
+                    for_line += line[1:]
+                    continue
+                if for_line:
+                    joined.append(for_line)
+                for_line = line
+            if for_line:
+                joined.append(for_line)
+            for line in joined:
                 if ":" not in line:
                     continue
                 key, _, value = line.partition(":")
@@ -285,8 +297,20 @@ def self_test():
     flags = os.path.join(ROOT, "build", "classes", "com", "dsx", "core", "BuildFlags.class")
     support = os.path.join(ROOT, "build", "classes", "com", "dsx", "support", "ClipboardStore.class")
     if not (os.path.isfile(flags) and os.path.isfile(support)):
-        print("self test skipped: build/classes is not there yet")
-        return 0
+        # inside a build that has just compiled, a missing build/classes means the self test cannot run, and a check
+        # that cannot run is not a pass
+        print("SELF TEST FAILED: build/classes is not there, so the gate cannot be tested")
+        return 1
+    # a class that can be started, taken from the build tree, to be planted under a name the allow list does not know
+    planted = None
+    for candidate in sorted(glob.glob(os.path.join(ROOT, "build", "test-classes", "com", "dsx", "tools", "*.class"))):
+        with open(candidate, "rb") as f:
+            if has_main(f.read()):
+                planted = candidate
+                break
+    if planted is None:
+        print("SELF TEST FAILED: no compiled class with a main() to plant, so the detector cannot be tested")
+        return 1
     with tempfile.TemporaryDirectory() as tmp:
         clean = os.path.join(tmp, "clean.jar")
         with zipfile.ZipFile(clean, "w") as z:
@@ -299,7 +323,18 @@ def self_test():
         if check(clean, expect_test=bool(test_flag(clean))) != 0:
             print("SELF TEST FAILED: a jar whose only support entries are directories and the two allowed classes")
             ok = False
-    print("self test: directory entries are not classes" if ok else "self test failed")
+        # the negative case: a jar with a stray main() outside the allow list must be refused. A gate that stops
+        # detecting is the failure this project already had twice, and a self test that only checks a clean jar
+        # cannot see it.
+        stray = os.path.join(tmp, "stray.jar")
+        with zipfile.ZipFile(stray, "w") as z:
+            z.writestr("com/dsx/core/BuildFlags.class", open(flags, "rb").read())
+            z.writestr("com/dsx/Evil.class", open(planted, "rb").read())
+        if check(stray, expect_test=bool(test_flag(stray))) != 1:
+            print("SELF TEST FAILED: a jar carrying a class that can be started was not refused")
+            ok = False
+    print("self test: directory entries are not classes, and a stray program is refused"
+          if ok else "self test failed")
     return 0 if ok else 1
 
 

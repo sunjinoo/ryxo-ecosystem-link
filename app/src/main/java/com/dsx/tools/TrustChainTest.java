@@ -87,6 +87,27 @@ public final class TrustChainTest {
         check("an RSA record with a correct signature is refused", !refused.verified);
         check("the refusal names Ed25519", refused.problem.toLowerCase().contains("ed25519"));
 
+        // 6. the reader is as strict as the writer: a short source_commit is a broken record, not provenance
+        Map<String, Object> shortCommit = new LinkedHashMap<>(m);
+        shortCommit.put("source_commit", "f91ee7a");
+        BuildRecord loose = BuildRecord.of(toJson(shortCommit));
+        check("a record with a 7-hex source_commit is refused", !loose.verified);
+
+        // 7. a record whose publicKey is a certificate, not a bare key: publicKeyOf takes the key out of it
+        java.nio.file.Path certRecord = java.nio.file.Path.of("tools/fixtures/infinity-test-record-cert.json");
+        if (java.nio.file.Files.isRegularFile(certRecord)) {
+            String certJson = java.nio.file.Files.readString(certRecord).trim();
+            BuildRecord withCert = BuildRecord.of(certJson);
+            byte[] certDer = Base64.getDecoder().decode(
+                    com.dsx.core.Json.str(com.dsx.core.Json.parseObject(certJson), "publicKey", ""));
+            check("a record carrying a certificate verifies", withCert.verified);
+            check("its fingerprint is the certificate's own DER", withCert.fingerprintSha256.equals(BuildRecord.sha256(certDer)));
+            check("and a certificate this build does not publish is not trusted",
+                    !PublisherKeys.trustsKey(BuildRecord.publicKeyOf(certDer).getEncoded()));
+        } else {
+            check("the certificate fixture is in the tree", false);
+        }
+
         System.out.println(failures == 0 ? "TRUST CHAIN: all checks passed"
                 : "TRUST CHAIN: " + failures + " check(s) failed");
         if (failures != 0) System.exit(1);
