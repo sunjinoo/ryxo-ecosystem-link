@@ -483,7 +483,9 @@ public final class AiAction {
      * this build carries no record rather than being invented.
      */
     public static String buildTag() {
-        String version = System.getProperty("dsx.version", "unknown");
+        String version = System.getProperty("dsx.version", "");
+        if (version.isBlank()) version = appVersion();
+        if (version.isBlank()) version = "unknown";
         String commit = "unrecorded";
         String jarPrefix = "nojar";
         try {
@@ -510,6 +512,19 @@ public final class AiAction {
             // a build with no record still names itself by version and jar prefix
         }
         return commit + "/" + jarPrefix + "/" + version;
+    }
+
+    /**
+     * The version this build carries, from the constant the package installer uses. Reached by name because that class
+     * is not in every edition, and an audit line that says "unknown" names no build at all.
+     */
+    public static String appVersion() {
+        try {
+            Object v = Class.forName("com.dsx.pkg.BundleInstaller").getField("APP_VERSION").get(null);
+            return v == null ? "" : String.valueOf(v).trim();
+        } catch (Exception | LinkageError e) {
+            return "";
+        }
     }
 
     private static String sha256Prefix(java.nio.file.Path file) {
@@ -540,14 +555,36 @@ public final class AiAction {
         }
     }
 
-    private static boolean has(String binary) {
+    /**
+     * Whether a program is on PATH. On Windows the name is written without its extension, so the extensions the system
+     * declares in PATHEXT have to be tried as well: looking only for the bare name found nothing there, which turned
+     * every PATH-backed feature off on that platform.
+     */
+    static boolean has(String binary) {
         String path = System.getenv("PATH");
         if (path == null) return false;
+        java.util.List<String> names = new java.util.ArrayList<>();
+        names.add(binary);
+        String os = System.getProperty("os.name", "").toLowerCase(java.util.Locale.ROOT);
+        if (os.contains("win")) {
+            String exts = System.getenv("PATHEXT");
+            if (exts == null || exts.isBlank()) exts = ".COM;.EXE;.BAT;.CMD";
+            for (String ext : exts.split(";")) {
+                if (!ext.isBlank()) names.add(binary + ext.trim().toLowerCase(java.util.Locale.ROOT));
+            }
+        }
         for (String dir : path.split(java.io.File.pathSeparator)) {
-            try {
-                if (Files.isExecutable(Path.of(dir, binary))) return true;
-            } catch (Exception ignored) {
-                // an unreadable PATH entry is simply not a match
+            if (dir.isBlank()) continue;
+            for (String name : names) {
+                try {
+                    Path candidate = Path.of(dir, name);
+                    if (Files.isRegularFile(candidate) && (Files.isExecutable(candidate)
+                            || name.toLowerCase(java.util.Locale.ROOT).endsWith(".exe"))) {
+                        return true;
+                    }
+                } catch (Exception ignored) {
+                    // an unreadable PATH entry is simply not a match
+                }
             }
         }
         return false;

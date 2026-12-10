@@ -1,0 +1,51 @@
+package com.dsx.tools;
+
+import com.dsx.integration.AiAction;
+
+import java.lang.reflect.Method;
+
+/**
+ * Proves the audit tag names a real build, and that a program is found on PATH the way the platform writes it.
+ * The tag used to fall back to the word "unknown" whenever the version property was unset, which is every run that
+ * starts from the launcher, so a line in the AI's audit could not be matched to a build at all.
+ */
+public final class BuildTagTest {
+    private static int failures = 0;
+
+    public static void main(String[] args) throws Exception {
+        String version = AiAction.appVersion();
+        check("the build carries a version constant: " + version, true, !version.isBlank() && !"unknown".equals(version));
+
+        System.clearProperty("dsx.version");
+        String tag = AiAction.buildTag();
+        System.out.println("tag with no property: " + tag);
+        check("the tag ends with the build's own version, not unknown: " + tag, true,
+                tag.endsWith("/" + version) && !tag.contains("unknown"));
+
+        System.setProperty("dsx.version", "9.9.9");
+        String stated = AiAction.buildTag();
+        check("a stated version is used as given: " + stated, true, stated.endsWith("/9.9.9"));
+        System.clearProperty("dsx.version");
+
+        Method has = AiAction.class.getDeclaredMethod("has", String.class);
+        has.setAccessible(true);
+        check("a program that is on PATH is found: sh", true, has.invoke(null, "sh"));
+        check("a program that is not on PATH is not found", false, has.invoke(null, "ryxo-not-a-program-9f3a"));
+        String os = System.getProperty("os.name", "").toLowerCase(java.util.Locale.ROOT);
+        if (os.contains("win")) {
+            // the name is written without its extension on that platform, which is the case that used to fail
+            check("a Windows program is found by its bare name: cmd", true, has.invoke(null, "cmd"));
+        } else {
+            System.out.println("SKIP the Windows extension case: this is " + os);
+        }
+
+        System.out.println(failures == 0 ? "ALL PASS" : failures + " FAILED");
+        System.exit(failures == 0 ? 0 : 1);
+    }
+
+    private static void check(String what, Object want, Object got) {
+        boolean ok = want == null ? got == null : want.equals(got);
+        if (!ok) failures++;
+        System.out.println((ok ? "PASS " : "FAIL ") + what + (ok ? "" : " (want " + want + ", got " + got + ")"));
+    }
+}

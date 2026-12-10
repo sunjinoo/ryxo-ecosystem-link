@@ -87,6 +87,12 @@ public final class DsxApp extends Application {
                 return;
             }
         }
+        // The build's own version, stated once so every reader of dsx.version names the same build. An audit line that
+        // says "unknown" cannot be matched against anything.
+        if (System.getProperty("dsx.version", "").isBlank()) {
+            String version = com.dsx.integration.AiAction.appVersion();
+            if (!version.isBlank()) System.setProperty("dsx.version", version);
+        }
         // --data has to be read before anything opens the data directory: AppPaths caches its root on first use, and
         // init() asks for the log folder, so parsing the arguments inside start() was too late and --data was
         // silently ignored, which is also why a capture session kept reading the profile of every earlier session.
