@@ -85,10 +85,21 @@ public final class DesktopLayerWindow {
         Surface widgetSurface = overlaySurface(ctx, shell, bounds, DesktopExperience.Surface.WIDGETS_ONLY, WIDGET_TITLE);
         // The background instance keeps only its half.
         experience.setSurface(DesktopExperience.Surface.BACKGROUND_ONLY);
+        Log.info("desktop layer: the dock surface is " + (dockSurface.stage.isShowing() ? "showing" : "NOT showing")
+                + ", the widget surface is " + (widgetSurface.stage.isShowing() ? "showing" : "NOT showing"));
         Log.info("desktop layer: dock on its own surface, " + (dockAbove ? "above ordinary windows" : "at desktop level")
                 + "; widgets on their own surface, " + (widgetsAbove ? "above ordinary windows" : "at desktop level"));
+        // The dock and the widget surfaces are separate windows, so hiding the background must not take them with it.
+        // It did: when the background could not be attached it hid itself, and this handler closed both surfaces in the
+        // same moment, so the log said they were on their own surfaces and the machine had no dock and no widgets. The
+        // flag is set only by that one branch.
+        final boolean[] backgroundOnly = {false};
         stage.addEventHandler(javafx.stage.WindowEvent.WINDOW_HIDDEN, ev -> {
             com.dsx.desktop.DockBand.clear();
+            if (backgroundOnly[0]) {
+                Log.info("desktop layer: the background is hidden and the dock and widget surfaces are left up");
+                return;
+            }
             dockSurface.stage.close();
             widgetSurface.stage.close();
         });
@@ -195,6 +206,7 @@ public final class DesktopLayerWindow {
                     // and the widgets are separate windows and are unaffected.
                     Log.info("desktop layer: no background window; " + r.message
                             + ". The desktop background itself: " + com.dsx.desktop.WallpaperService.lastOutcome());
+                    backgroundOnly[0] = true;
                     stage.hide();
                 }
                 // The dock surface is an ordinary window, not part of the desktop background, so it is placed in the
@@ -203,8 +215,12 @@ public final class DesktopLayerWindow {
                     LayerPlacement.Level dockLevel = LayerPlacement.levelFor(dockAbove, false);
                     LayerPlacement.Level widgetLevel = LayerPlacement.levelFor(widgetsAbove, false);
                     long iconHost = DesktopLayer.iconHostHandle();
-                    long dock = handleOf(DOCK_TITLE);
-                    long widgets = handleOf(WIDGET_TITLE);
+                    // A window handle exists only once the toolkit has made the window, and one lookup taken at the
+                    // moment the background was attached found neither surface: the log then said both were "not
+                    // found, so its level was left alone" while the windows were there a moment later. Each lookup
+                    // waits for its window instead of reading it once.
+                    long dock = handleWhenThere(DOCK_TITLE, 20);
+                    long widgets = handleWhenThere(WIDGET_TITLE, 20);
                     // Widgets are placed first and the dock is then put on top of them, so where the two ever overlap
                     // the dock band belongs to the dock, while a click on a widget still reaches that widget.
                     if (widgets != 0) DesktopLayer.placeSurface(widgets, widgetLevel == LayerPlacement.Level.ABOVE_WINDOWS);
@@ -306,6 +322,29 @@ public final class DesktopLayerWindow {
     private static long handleOf(String title) {
         HWND h = User32.INSTANCE.FindWindow(null, title);
         return h == null ? 0 : com.sun.jna.Pointer.nativeValue(h.getPointer());
+    }
+
+    /**
+     * Waits for one of our surface windows to exist, and says what it found. A toolkit window is made on the FX thread
+     * a moment after the stage is shown, so a lookup taken straight afterwards can miss a window that is about to be
+     * there; this waits up to the given number of 50 ms steps and reports the wait in the log either way.
+     */
+    private static long handleWhenThere(String title, int steps) {
+        for (int i = 0; i < steps; i++) {
+            long h = handleOf(title);
+            if (h != 0) {
+                if (i > 0) Log.info("desktop layer: the window titled " + title + " was found after " + (i * 50) + " ms");
+                return h;
+            }
+            try {
+                Thread.sleep(50);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                break;
+            }
+        }
+        Log.warn("desktop layer: no window titled " + title + " appeared within " + (steps * 50) + " ms");
+        return 0;
     }
 
     /** One of our surface windows, with the scene that shows the whole desktop through it. */
