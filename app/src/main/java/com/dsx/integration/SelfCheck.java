@@ -79,7 +79,14 @@ public final class SelfCheck {
             out.println("ryxo-check: refusal " + r.problem);
             return REFUSED;
         }
-        boolean trusted = PublisherKeys.trustsFingerprint(r.fingerprintSha256);
+        boolean trusted = false;
+        try {
+            byte[] der = java.util.Base64.getDecoder().decode(com.dsx.core.Json.str(
+                    com.dsx.core.Json.parseObject(r.json), "publicKey", ""));
+            trusted = PublisherKeys.trustsKey(BuildRecord.publicKeyOf(der).getEncoded());
+        } catch (Exception notAKey) {
+            out.println("ryxo-check: record key unreadable: " + notAKey.getMessage());
+        }
         out.println("ryxo-check: record trusted " + trusted);
         Path engine = runningJar();
         if (engine != null) {

@@ -100,16 +100,6 @@ public final class PublisherKeys {
         }
     }
 
-    /** Whether a record's key fingerprint is one this build publishes: by the pinned key or a compiled-in pin. */
-    public static boolean trustsFingerprint(String fingerprint) {
-        if (fingerprint == null || fingerprint.isBlank()) return false;
-        if (fingerprint.equalsIgnoreCase(pinnedFingerprint())) return true;
-        for (String trusted : trustedFingerprints()) {
-            if (trusted.equalsIgnoreCase(fingerprint)) return true;
-        }
-        return false;
-    }
-
     /** Whether this build publishes this key, by its encoded bytes. The one predicate the trust half rests on. */
     public static boolean trustsKey(byte[] encoded) {
         for (PublicKey key : trusted()) {

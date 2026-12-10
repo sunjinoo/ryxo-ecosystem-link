@@ -85,6 +85,12 @@ public final class BuildRecord {
             if (product.isBlank() || edition.isBlank() || version.isBlank() || jarSha.isBlank()) {
                 return new BuildRecord(json, product, edition, version, commit, jarSha, "", false, "record is missing a field");
             }
+            // The writer refuses anything but the full sha; the reader is as strict, so a short or made-up commit is a
+            // broken record here rather than a value that only looks like provenance.
+            if (!commit.matches("[0-9a-f]{40}")) {
+                return new BuildRecord(json, product, edition, version, commit, jarSha, "", false,
+                        "the record's source_commit is not a full 40-hex sha: " + commit);
+            }
             if (pub.isBlank() || sig.isBlank()) {
                 return new BuildRecord(json, product, edition, version, commit, jarSha, "", false, "record is not signed");
             }

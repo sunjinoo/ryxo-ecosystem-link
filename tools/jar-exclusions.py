@@ -167,8 +167,9 @@ def has_main(data):
     fields = struct.unpack_from(">H", data, pos)[0]
     pos += 2
     for _ in range(fields):
-        attrs = struct.unpack_from(">H", data, pos + 4)[0]
-        pos += 6
+        # a field_info is 8 bytes - access, name, descriptor, attribute count - then the attributes
+        attrs = struct.unpack_from(">H", data, pos + 6)[0]
+        pos += 8
         for _ in range(attrs):
             length = struct.unpack_from(">I", data, pos + 2)[0]
             pos += 6 + length
@@ -196,24 +197,41 @@ KNOWN_PROBES = {"com/dsx/desktop/MediaTest", "com/dsx/desktop/windows/LayerProbe
 
 
 def stray_entry_points(jar):
+    """Every class that can be started, and every class the parser could not read. A failure is never a pass."""
     out = []
+    unreadable = []
     with zipfile.ZipFile(jar) as z:
-        for n in z.namelist():
+        entries = [n for n in z.namelist() if not is_directory(n)]
+        for n in entries:
             name = normalise(n)
-            if is_directory(n) or not name.endswith(".class") or "$" in name:
-                continue
-            if in_package(name, PACKAGE):
+            # nested classes run too: java -cp jar Outer$Inner starts a static nested main
+            if not name.endswith(".class") or in_package(name, PACKAGE):
                 continue
             try:
-                if has_main(z.read(n)):
-                    stem = name[:-6]
-                    if stem.startswith("META-INF/versions/"):
-                        stem = stem.split("/", 3)[3]
-                    if stem not in ENTRY_POINTS and stem not in KNOWN_PROBES:
-                        out.append(stem)
-            except Exception:
+                started = has_main(z.read(n))
+            except Exception as failure:
+                unreadable.append("%s (%s)" % (name, failure))
                 continue
-    return sorted(out)
+            if started:
+                stem = name[:-6]
+                if stem.startswith("META-INF/versions/"):
+                    parts = stem.split("/", 3)
+                    if len(parts) == 4:
+                        stem = parts[3]
+                if stem not in ENTRY_POINTS and stem not in KNOWN_PROBES:
+                    out.append(stem)
+        # the manifest can start a class too, and those are entry points whatever their main() says
+        if "META-INF/MANIFEST.MF" in z.namelist():
+            manifest = z.read("META-INF/MANIFEST.MF").decode("utf-8", "replace")
+            for line in manifest.splitlines():
+                if ":" not in line:
+                    continue
+                key, _, value = line.partition(":")
+                if key.strip() in ("Premain-Class", "Launcher-Agent-Class", "Agent-Class"):
+                    stem = value.strip().replace(".", "/")
+                    if stem and stem not in ENTRY_POINTS and stem not in KNOWN_PROBES:
+                        out.append("%s (from the manifest: %s)" % (stem, key.strip()))
+    return sorted(out), unreadable
 
 
 def check(jar, expect_test=False):
@@ -236,10 +254,14 @@ def check(jar, expect_test=False):
         if simple not in SUPPORT_ALLOWED:
             problems.append("class in %s that is not on the ship list: %s" % (SUPPORT, n))
             break
-    strays = stray_entry_points(jar)
+    strays, unreadable = stray_entry_points(jar)
     if strays:
-        problems.append("programs with a main() that must not ship: %d\n%s"
+        problems.append("programs that can be started and must not ship: %d\n%s"
                         % (len(strays), "\n".join(strays[:20])))
+    if unreadable:
+        # a class the checker cannot read is a class it cannot clear, so it is a failure, not a skip
+        problems.append("classes the checker could not read: %d\n%s"
+                        % (len(unreadable), "\n".join(unreadable[:20])))
     flag = test_flag(jar)
     if flag is None:
         problems.append("%s is not in the jar, so the test flag cannot be read" % FLAGS)
@@ -247,8 +269,8 @@ def check(jar, expect_test=False):
         problems.append("the jar was built with the test flag true: it trusts extra publisher keys")
     elif expect_test and not flag:
         problems.append("this was built as a test jar and the flag is false, so the suites would not see their doors")
-    print("jar %s: %d classes from %s, %d stray entry points (%d known probes), test flag %s"
-          % (jar, len(tools), PACKAGE, len(strays), len(KNOWN_PROBES), flag))
+    print("jar %s: %d classes from %s, %d stray entry points (%d known probes), %d unreadable, test flag %s"
+          % (jar, len(tools), PACKAGE, len(strays), len(KNOWN_PROBES), len(unreadable), flag))
     if problems:
         print("\n".join(problems))
         return 1

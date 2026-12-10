@@ -29,7 +29,7 @@ public final class TrustChainTest {
         // 1. a record signed with an Ed25519 key, carrying the bare SubjectPublicKeyInfo the publisher keys use
         KeyPairGenerator g = KeyPairGenerator.getInstance("Ed25519");
         KeyPair pair = g.generateKeyPair();
-        String body = BuildRecord.signedBody("RYXO", "Infinity", "70.0.0", "deadbeef", "0123456789abcdef");
+        String body = BuildRecord.signedBody("RYXO", "Infinity", "70.0.0", "f91ee7a4c1d2b3e4f5061728394a5b6c7d8e9f01", "0123456789abcdef");
         Signature s = Signature.getInstance("Ed25519");
         s.initSign(pair.getPrivate());
         s.update(body.getBytes(StandardCharsets.UTF_8));
@@ -39,7 +39,7 @@ public final class TrustChainTest {
         m.put("product", "RYXO");
         m.put("edition", "Infinity");
         m.put("version", "70.0.0");
-        m.put("source_commit", "deadbeef");
+        m.put("source_commit", "f91ee7a4c1d2b3e4f5061728394a5b6c7d8e9f01");
         m.put("jar_sha256", "0123456789abcdef");
         m.put("publicKey", Base64.getEncoder().encodeToString(pair.getPublic().getEncoded()));
         m.put("signature", sig);

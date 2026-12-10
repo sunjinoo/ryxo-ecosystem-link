@@ -71,7 +71,7 @@ python3 tools/jar-exclusions.py --check build/ryxo.jar > /tmp/jar-gate-win-$EDIT
   || { echo "refusing to package: the jar carries a class the exclusion rule forbids, see /tmp/jar-gate-win-$EDITION.log" >&2; cat /tmp/jar-gate-win-$EDITION.log >&2; exit 1; }
 tail -1 /tmp/jar-gate-win-$EDITION.log | sed 's/^/   /'
 
-"$JH/bin/java" -cp "build/ryxo.jar:$(ls "$LIBS"/*.jar | tr '\n' ':')" com.dsx.support.EditionTest >/tmp/edition-win-$EDITION.log 2>&1 \
+"$JH/bin/java" -cp "build/classes:build/test-classes:$(ls "$JFX"/javafx-*-17.0.13-*.jar | tr '\n' ':')$(ls "$LIBS"/*.jar | tr '\n' ':')" com.dsx.tools.EditionTest >/tmp/edition-win-$EDITION.log 2>&1 \
   || { echo "refusing to package: the edition test failed, see /tmp/edition-win-$EDITION.log" >&2; exit 1; }
 echo "   edition test passed"
 

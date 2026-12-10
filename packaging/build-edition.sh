@@ -51,8 +51,9 @@ python3 tools/jar-exclusions.py --check build/ryxo.jar > /tmp/jar-gate-$EDITION.
   || { echo "refusing to package: the jar carries a class the exclusion rule forbids, see /tmp/jar-gate-$EDITION.log" >&2; cat /tmp/jar-gate-$EDITION.log >&2; exit 1; }
 tail -1 /tmp/jar-gate-$EDITION.log | sed 's/^/   /'
 
-# the edition test proves the component sets; it must pass for this build
-"$JH/bin/java" -cp "build/ryxo.jar:$(ls "$LIBS"/*.jar | tr '\n' ':')" com.dsx.support.EditionTest >/tmp/edition-$EDITION.log 2>&1 \
+# the edition test proves the component sets; it must pass for this build. It runs on the build tree: it lives in
+# com/dsx/tools, and no shipped jar carries that package, so running it out of the jar can only fail.
+"$JH/bin/java" -cp "build/classes:build/test-classes:$(ls "$JFX"/javafx-*-17.0.13-*.jar | tr '\n' ':')$(ls "$LIBS"/*.jar | tr '\n' ':')" com.dsx.tools.EditionTest >/tmp/edition-$EDITION.log 2>&1 \
   || { echo "refusing to package: the edition test failed, see /tmp/edition-$EDITION.log" >&2; exit 1; }
 echo "   edition test passed"
 

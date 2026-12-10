@@ -27,7 +27,7 @@ if grep -q 'not found' "$WORK/llama-ldd.log"; then cat "$WORK/llama-ldd.log" >&2
 JH="$JH" JFX="$JFX" LIBS="$LIBS" ECOSYSTEM_CODE_FILE="$CODE_FILE" \
     FX_PLATFORM=linux EDITION=infinity EXCLUDE= ./build.sh
 [[ $(unzip -p build/ryxo.jar edition.txt) == infinity ]] || { echo 'Missing Infinity edition stamp' >&2; exit 1; }
-"$JH/bin/java" -cp "build/ryxo.jar:$LIBS/*" com.dsx.support.EditionTest
+"$JH/bin/java" -cp "build/classes:build/test-classes:$(ls "$JFX"/javafx-*-17.0.13-*.jar | tr '\n' ':')$LIBS/*" com.dsx.tools.EditionTest
 # The gate, on the jar this cut just made: a jar that breaks the exclusion rule never becomes an artifact, on any
 # platform. Whatever the rule is today, this asks it about the real file.
 python3 tools/jar-exclusions.py --check build/ryxo.jar > /tmp/jar-gate-linux-infinity.log 2>&1 \

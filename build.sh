@@ -61,6 +61,10 @@ fi
 # them here, but a shipped package carries no class from that package at all - not by a name list, and not by asking
 # whether a class has a main(). Product code that used to live there is in com/dsx/support.
 if [ -d build/classes/com/dsx/tools ]; then
+  # Kept beside the jar, never in it: the edition test runs on the build tree before a package is made, and it is the
+  # one thing a cutter needs from this package.
+  rm -rf build/test-classes && mkdir -p build/test-classes/com/dsx
+  cp -r build/classes/com/dsx/tools build/test-classes/com/dsx/
   removed=$(find build/classes/com/dsx/tools -name '*.class' | wc -l)
   rm -rf build/classes/com/dsx/tools
   echo "left out of the jar: $removed class files; com/dsx/tools does not ship"
