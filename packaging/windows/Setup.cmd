@@ -19,7 +19,8 @@ rem  wrong rather than "it is thinking". Exit codes: 0 done, 1 bad usage or the
 rem  wrong edition, 2 this folder is not a complete package, 3 the jar is not the
 rem  file this Setup was cut with, 4 the checksum tool did not run, 5 the copy
 rem  failed, 6 the files could not be moved into place or the uninstaller could
-rem  not make its working copy, 8 some files could not be removed. An uninstall
+rem  not make its working copy, 8 some files could not be removed, 9 the build record
+rem  is missing or does not name the jar in this folder. An uninstall
 rem  that finds nothing to remove exits 0: the end state is the one the buyer
 rem  asked for, so it is not a failure. 7 used to mean that case and is unused.
 rem
@@ -57,6 +58,9 @@ rem The program that runs the model: llama-cli.exe and the DLLs it loads, in ai\
 rem checked file by file from the list further down, because a program that lost one DLL starts, says nothing useful
 rem and exits - which looks to a buyer like a broken assistant rather than a damaged download.
 set "ENGINE_RUNTIME=__ENGINE_RUNTIME__"
+rem Whether this edition carries a signed build record, stamped at cut time: 1 for Max and Infinity, 0 for Lite,
+rem which ships none on purpose because its jar has no class that could read one.
+set "RECORD_REQUIRED=__RECORD_REQUIRED__"
 
 rem --- where things go ------------------------------------------------------
 rem %~dp0 ends with a backslash: the package folder this file is in.
@@ -262,6 +266,32 @@ for %%f in ("Ryxo.cmd" "lib\ryxo.jar" "runtime\bin\java.exe" "runtime\bin\javaw.
 if defined MISSING exit /b 2
 exit /b 0
 
+rem :check_record <root>
+rem The build record the app presents at the handshake, checked for completeness rather than for trust: it has to
+rem name the jar this Setup has just verified, and in an edition that carries one it has to be there at all. A record
+rem naming a different jar is a package put together from two different builds, and the app would present an identity
+rem that contradicts the files beside it. 0 fine, 1 missing when required or naming another jar.
+:check_record
+set "REC_RC=0"
+if not exist "%~1build-record.json" goto :check_record_absent
+set "REC_LINE="
+for /f "usebackq delims=" %%a in ("%~1build-record.json") do set "REC_LINE=%%a"
+if not defined REC_LINE goto :check_record_bad
+set "REC_TAIL=!REC_LINE:*jar_sha256=!"
+if "!REC_TAIL!"=="!REC_LINE!" goto :check_record_bad
+rem after the marker comes the colon and the opening quote, three characters, then the 64 hex digits
+set "REC_TAIL=!REC_TAIL:~3!"
+set "REC_SHA=!REC_TAIL:~0,64!"
+if /i not "!REC_SHA!"=="%JAR_SHA%" goto :check_record_bad
+goto :check_record_done
+:check_record_absent
+if "%RECORD_REQUIRED%"=="1" set "REC_RC=1"
+goto :check_record_done
+:check_record_bad
+set "REC_RC=1"
+:check_record_done
+exit /b %REC_RC%
+
 rem :engine_matches <file>
 rem 0 the engine is the file this Setup was cut with, at the recorded size. 1 it is not. 3 it could not be checked.
 rem The size is compared before the hash: a truncated copy of a 522 MB file is the failure this is here to catch,
@@ -378,7 +408,22 @@ set "HASH_RC=%ERRORLEVEL%"
 call :log "      result: [%HASH_RC%] (0 match, 1 different file, 3 could not be checked)"
 if "%HASH_RC%"=="3" goto :fail_no_tool
 if "%HASH_RC%"=="1" goto :fail_mismatch
+:fail_record
+echo   %C_ERR%step 2/8 failed: the build record in this folder does not name the jar it ships.%C_OFF%
+echo   %C_DIM%The record is the identity the app presents when it pairs, and it names a different jar from the one this Setup verified.%C_OFF%
+echo   %C_DIM%Extract the zip again and run this Setup from there. Nothing was installed; an existing installation is untouched.%C_OFF%
+call :log "FAILED step 2/8: build-record.json in [%SRC%] is missing or does not name [%JAR_SHA%]"
+call :say_log
+endlocal
+exit /b 9
+
+:fail_mismatch
 call :log "      the jar in this folder is the one this Setup was cut with"
+call :check_record "%SRC%"
+set "REC_RC=%ERRORLEVEL%"
+call :log "[2/8] build record under [%SRC%], required [%RECORD_REQUIRED%], result [%REC_RC%]"
+if "%REC_RC%"=="1" goto :fail_record
+echo   %C_DIM%      the build record in this folder names the jar it ships%C_OFF%
 
 if not defined ENGINE_FILE goto :install_3
 echo   %C_DIM%      checking the engine it carries, %ENGINE_FILE%, against the checksum this Setup was cut with%C_OFF%

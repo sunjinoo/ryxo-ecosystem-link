@@ -46,7 +46,7 @@ fi
 echo "   jar carries edition: $baked"
 
 # the edition test proves the component sets; it must pass for this build
-"$JH/bin/java" -cp "build/ryxo.jar:$(ls "$LIBS"/*.jar | tr '\n' ':')" com.dsx.tools.EditionTest >/tmp/edition-$EDITION.log 2>&1 \
+"$JH/bin/java" -cp "build/ryxo.jar:$(ls "$LIBS"/*.jar | tr '\n' ':')" com.dsx.support.EditionTest >/tmp/edition-$EDITION.log 2>&1 \
   || { echo "refusing to package: the edition test failed, see /tmp/edition-$EDITION.log" >&2; exit 1; }
 echo "   edition test passed"
 

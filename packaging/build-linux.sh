@@ -27,7 +27,7 @@ if grep -q 'not found' "$WORK/llama-ldd.log"; then cat "$WORK/llama-ldd.log" >&2
 JH="$JH" JFX="$JFX" LIBS="$LIBS" ECOSYSTEM_CODE_FILE="$CODE_FILE" \
     FX_PLATFORM=linux EDITION=infinity EXCLUDE= ./build.sh
 [[ $(unzip -p build/ryxo.jar edition.txt) == infinity ]] || { echo 'Missing Infinity edition stamp' >&2; exit 1; }
-"$JH/bin/java" -cp "build/ryxo.jar:$LIBS/*" com.dsx.tools.EditionTest
+"$JH/bin/java" -cp "build/ryxo.jar:$LIBS/*" com.dsx.support.EditionTest
 APP="$WORK/ryxo"
 mkdir -p "$APP"/{lib,bin,assets,ai/engine/bin}
 MODULES=java.base,java.desktop,java.logging,java.net.http,java.management,java.sql,java.naming,java.xml,java.prefs,java.scripting,jdk.crypto.ec,jdk.unsupported,jdk.zipfs,jdk.management,jdk.localedata

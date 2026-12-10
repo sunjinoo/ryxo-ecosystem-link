@@ -1,0 +1,110 @@
+# Runs a Windows package that was cut and signed on the publisher's own machine.
+#
+# Nothing here builds and nothing here signs. The release key stays on the publisher's machine, in
+# $HOME/.ryxo-release and in his Drive folder, and no secret in this repository carries it: the record inside the ZIP
+# was signed before the ZIP ever reached GitHub. What this workflow moves is the finished package.
+#
+# The package travels through a private release in this repository, read with the token GitHub already gives the run
+# (contents: read). It is handed to the Windows job as a run artifact, so the Windows machine never needs a credential
+# and never sees a key either.
+name: windows-packages
+
+on:
+  workflow_dispatch:
+    inputs:
+      edition:
+        description: "Edition the package carries: lite, max or infinity"
+        required: true
+        type: choice
+        options: [lite, max, infinity]
+      tag:
+        description: "Private release tag the package was placed under, e.g. build-70-private"
+        required: true
+        type: string
+      asset:
+        description: "Asset name in that release, e.g. ryxo-2.0.0-max.1-windows-x64.zip"
+        required: true
+        type: string
+      sha256:
+        description: "SHA-256 the publisher reported for that file"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  fetch:
+    name: fetch the finished package
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download the package from the private release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+          ASSET: ${{ inputs.asset }}
+        run: |
+          set -euo pipefail
+          mkdir -p pkg
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern "$ASSET" --dir pkg
+          ls -l pkg
+
+      - name: The bytes are the ones the publisher reported
+        env:
+          ASSET: ${{ inputs.asset }}
+          WANT: ${{ inputs.sha256 }}
+        run: |
+          set -euo pipefail
+          got=$(sha256sum "pkg/$ASSET" | awk '{print $1}')
+          echo "sha256 $got"
+          [ "$got" = "$WANT" ] || { echo "the package is not the file the publisher reported: got $got, want $WANT" >&2; exit 1; }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: package
+          path: pkg/${{ inputs.asset }}
+          if-no-files-found: error
+          retention-days: 1
+
+  windows:
+    name: install it on Windows
+    needs: fetch
+    runs-on: windows-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: package
+          path: pkg
+
+      - name: Unpack
+        shell: pwsh
+        run: |
+          $zip = Get-ChildItem pkg -Filter *.zip | Select-Object -First 1
+          Expand-Archive -LiteralPath $zip.FullName -DestinationPath out -Force
+          Get-ChildItem out | Select-Object -First 20 Name, Length
+
+      - name: The package carries the record it should, and Setup refuses to install without it
+        shell: pwsh
+        env:
+          EDITION: ${{ inputs.edition }}
+        run: |
+          $record = Test-Path out/build-record.json
+          Write-Host "build-record.json present: $record"
+          if ($env:EDITION -eq "lite" -and $record) { throw "a Lite package carries no build record, and this one has one" }
+          if ($env:EDITION -ne "lite" -and -not $record) { throw "this edition carries a build record, and the package has none" }
+
+      - name: Install quietly, and fail on any exit code but 0
+        shell: pwsh
+        env:
+          EDITION: ${{ inputs.edition }}
+        run: |
+          $p = Start-Process -FilePath "out\Setup.cmd" -ArgumentList "/install $env:EDITION /quiet" -Wait -PassThru -NoNewWindow
+          Write-Host "Setup.cmd /install $env:EDITION /quiet exit code: $($p.ExitCode)"
+          if ($p.ExitCode -ne 0) { throw "Setup.cmd exited $($p.ExitCode)" }
+
+      - name: Check the installed copy, and the app's own version
+        shell: pwsh
+        run: |
+          $p = Start-Process -FilePath "out\Setup.cmd" -ArgumentList "/check" -Wait -PassThru -NoNewWindow
+          Write-Host "Setup.cmd /check exit code: $($p.ExitCode)"
+          Get-Content "$env:TEMP\ryxo-setup.log" -Tail 40

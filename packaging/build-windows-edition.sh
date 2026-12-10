@@ -66,7 +66,7 @@ if [ "$baked" != "$EDITION" ]; then
 fi
 echo "   jar carries edition: $baked"
 
-"$JH/bin/java" -cp "build/ryxo.jar:$(ls "$LIBS"/*.jar | tr '\n' ':')" com.dsx.tools.EditionTest >/tmp/edition-win-$EDITION.log 2>&1 \
+"$JH/bin/java" -cp "build/ryxo.jar:$(ls "$LIBS"/*.jar | tr '\n' ':')" com.dsx.support.EditionTest >/tmp/edition-win-$EDITION.log 2>&1 \
   || { echo "refusing to package: the edition test failed, see /tmp/edition-win-$EDITION.log" >&2; exit 1; }
 echo "   edition test passed"
 
@@ -93,21 +93,86 @@ cp packaging/windows/Ryxo.cmd "$work/Ryxo.cmd"
 cp packaging/windows/launch-hidden.vbs "$work/bin/launch-hidden.vbs"
 
 # --- the signed build record ------------------------------------------------
-# The AI side will not trust this desktop's identity without a record, and the record has to sit where the app looks
-# for it: the working folder, the settings folder, beside the jar, and one folder up. In this layout the jar is
-# lib/ryxo.jar, so the package root is the one place every reader reaches: IntegrationView tries the working folder,
-# lib/ and the root; PeerHandshake tries the settings folder, lib/ and the root; AiAction reads the root. A cut with
-# no key is a failed cut, not a package with no identity: a build that cannot present one can never pair.
-KEY="${RYXO_RELEASE_KEY:-$HOME/.ryxo-release/desktop-release.key}"
-CERT="${RYXO_RELEASE_CERT:-$HOME/.ryxo-release/desktop-release.der}"
-for f in "$KEY" "$CERT"; do
-  [ -f "$f" ] || {
-    echo "refusing to cut $EDITION: no release key or certificate at $f, and a package without a build record cannot present an identity" >&2
+# Max and Infinity carry the record: it is the identity the AI side checks before it will pair, and it has to sit where
+# the app looks for it. In this layout the jar is lib/ryxo.jar, so the package root is the one place every reader
+# reaches: IntegrationView tries the working folder, lib/ and the root; PeerHandshake tries the settings folder, lib/
+# and the root; AiAction reads the root.
+#
+# Lite carries no record at all. Its jar has no BuildRecord class, so nothing in a Lite install can read one and a
+# record would be an unchecked claim in a file. Its absence is checked below rather than assumed, and a Lite cut does
+# not need a key.
+if [ "$EDITION" = "lite" ]; then
+  echo "   lite: no build record; the tree is checked for one below"
+else
+  KEY="${RYXO_RELEASE_KEY:-$HOME/.ryxo-release/desktop-release-ed25519.key}"
+  CERT="${RYXO_RELEASE_CERT:-$HOME/.ryxo-release/desktop-release-ed25519.der}"
+  for f in "$KEY" "$CERT"; do
+    [ -f "$f" ] || {
+      echo "refusing to cut $EDITION: no release key or certificate at $f, and a package without a build record cannot present an identity" >&2
+      exit 1
+    }
+  done
+  OUT="$work/build-record.json" bash tools/make-build-record.sh "$work/lib/ryxo.jar" "$EDITION" "$VERSION" "$COMMIT" "$KEY" "$CERT"
+  echo "   build record signed into the package root, edition $EDITION, commit $COMMIT"
+  # A record that does not verify against the key this build pins is not a package: it looks signed and the AI side
+  # refuses it, which is worse than a cut that never happened. The pin is read from the build itself, so the check is
+  # against the constant that ships, never against a fingerprint this script was told to expect.
+  PINNED=$(python3 - "$(find app/src -name PublisherKeys.java | head -1)" <<'PYPIN'
+import re, sys
+t = open(sys.argv[1]).read()
+m = re.search(r'OFFICIAL_CERT_FINGERPRINTS\s*=\s*\{(.*?)\};', t, re.S)
+print(' '.join(x.lower() for x in re.findall(r'"([0-9a-fA-F]{64})"', m.group(1))) if m else '')
+PYPIN
+)
+  [ -n "$PINNED" ] || {
+    echo "refusing to cut $EDITION: PublisherKeys.java pins no publisher certificate fingerprint, so a record this cut signs cannot be checked by the app that ships with it" >&2
     exit 1
   }
-done
-OUT="$work/build-record.json" bash tools/make-build-record.sh "$work/lib/ryxo.jar" "$EDITION" "$VERSION" "$COMMIT" "$KEY" "$CERT"
-echo "   build record signed into the package root, edition $EDITION, commit $COMMIT"
+  REC_JAR_SHA=$(sha256sum "$work/lib/ryxo.jar" | awk '{print $1}')
+  python3 - "$work/build-record.json" "$PINNED" "$EDITION" "$VERSION" "$COMMIT" "$REC_JAR_SHA" <<'PYVER' || {
+import base64, hashlib, json, os, subprocess, sys, tempfile
+rec, pinned, edition, version, commit, jar_sha = sys.argv[1:7]
+r = json.loads(open(rec).read())
+def die(msg):
+    print("refusing to cut: " + msg, file=sys.stderr)
+    sys.exit(1)
+for field, want in (("edition", edition), ("version", version), ("source_commit", commit), ("jar_sha256", jar_sha)):
+    if r.get(field) != want:
+        die("the record's %s is %r, and this cut is %r" % (field, r.get(field), want))
+der = base64.b64decode(r["publicKey"])
+sig = base64.b64decode(r["signature"])
+fingerprint = hashlib.sha256(der).hexdigest()
+if fingerprint not in pinned.split():
+    die("the record's key fingerprint is %s, and the build pins %s" % (fingerprint, pinned))
+body = ('{"product":"%s","edition":"%s","version":"%s","source_commit":"%s","jar_sha256":"%s"}'
+        % (r["product"], r["edition"], r["version"], r["source_commit"], r["jar_sha256"]))
+d = tempfile.mkdtemp()
+for name, data in (("body", body.encode()), ("sig", sig), ("der", der)):
+    open(os.path.join(d, name), "wb").write(data)
+cert = subprocess.run(["openssl", "x509", "-inform", "DER", "-in", os.path.join(d, "der"), "-pubkey", "-noout"],
+                      capture_output=True)
+if cert.returncode == 0:
+    pub = cert.stdout
+    alg = "Ed25519"
+else:
+    pub = subprocess.run(["openssl", "pkey", "-pubin", "-inform", "DER", "-in", os.path.join(d, "der"), "-pubout"],
+                         capture_output=True).stdout
+    alg = "SHA256withRSA"
+open(os.path.join(d, "pub.pem"), "wb").write(pub)
+if alg == "Ed25519":
+    v = subprocess.run(["openssl", "pkeyutl", "-verify", "-rawin", "-pubin", "-inkey", os.path.join(d, "pub.pem"),
+                        "-in", os.path.join(d, "body"), "-sigfile", os.path.join(d, "sig")], capture_output=True)
+else:
+    v = subprocess.run(["openssl", "dgst", "-sha256", "-verify", os.path.join(d, "pub.pem"),
+                        "-signature", os.path.join(d, "sig"), os.path.join(d, "body")], capture_output=True)
+if v.returncode != 0:
+    die("the signature on the record does not verify with the key it carries: " + v.stderr.decode().strip())
+print("   record verifies: %s, key fingerprint %s, pinned in this build" % (alg, fingerprint))
+PYVER
+    echo "refusing to cut $EDITION: the signed build record does not verify against the fingerprint this build pins" >&2
+    exit 1
+  }
+fi
 
 # --- the whole product, inside the one file ---------------------------------
 # Every asset a page reads through BundleAssets ships in the package, in the layout the app reads it from:
@@ -209,10 +274,14 @@ fi
 # the jar's checksum, so a folder that lost or damaged a file is refused instead of installed. Setup.cmd makes no
 # network call of any kind, and a literal placeholder left in it is a failed cut.
 case "$EDITION" in lite) EDNAME=Lite ;; max) EDNAME=Max ;; *) EDNAME=Infinity ;; esac
+# What the Setup requires of the record: Max and Infinity carry one and must find it naming their jar; Lite carries
+# none, and its Setup skips the check rather than demanding a file that is not there.
+case "$EDITION" in lite) RECORD_REQUIRED=0 ;; *) RECORD_REQUIRED=1 ;; esac
 APP_VERSION=$(tr -d '\n' < app/version.txt); APP_VERSION=${APP_VERSION%%-*}
 JAR_SHA=$(sha256sum build/ryxo.jar | awk '{print $1}')
 sed -e "s|__EDITION__|$EDNAME|g" -e "s|__VERSION__|$APP_VERSION|g" \
     -e "s|__BUILD__|$PKG_VERSION|g" -e "s|__JAR_SHA__|$JAR_SHA|g" \
+    -e "s|__RECORD_REQUIRED__|$RECORD_REQUIRED|g" \
     packaging/windows/Setup.cmd > "$work/Setup.cmd"
 python3 - "$work/Setup.cmd" "$ENGINE_FILE" "$ENGINE_SHA" "$ENGINE_BYTES" "$ENGINE_RUNTIME" "$ENGINE_MANIFEST" <<'PYSTAMP'
 import os, sys
@@ -267,9 +336,18 @@ for need in bin/ryxo.bat bin/launch-hidden.vbs Ryxo.cmd Setup.cmd runtime/bin/ja
     runtime/lib/modules lib/ryxo.jar lib/javafx-base-17.0.13-win.jar lib/javafx-graphics-17.0.13-win.jar \
     lib/javafx-controls-17.0.13-win.jar lib/javafx-media-17.0.13-win.jar lib/oshi-core-6.6.5.jar \
     lib/sqlite-jdbc-3.46.1.3.jar lib/slf4j-api-2.0.13.jar lib/jna-5.15.0.jar lib/jna-platform-5.15.0.jar \
-    assets/renders/theme-1.jpg assets/renders/theme-300.jpg build-record.json; do
+    assets/renders/theme-1.jpg assets/renders/theme-300.jpg; do
   [ -f "$work/$need" ] || { echo "refusing to package: $need is missing from the tree" >&2; exit 1; }
 done
+# The record is present exactly where it is meant to be: in Max and Infinity, and nowhere in Lite.
+if [ "$EDITION" = "lite" ]; then
+  [ ! -e "$work/build-record.json" ] || {
+    echo "refusing to package: a Lite package carries no build record, and one is in the tree at build-record.json" >&2
+    exit 1
+  }
+else
+  [ -f "$work/build-record.json" ] || { echo "refusing to package: the signed build record is missing from the tree" >&2; exit 1; }
+fi
 if [ "$EDITION" = "infinity" ]; then
   [ -f "$work/$ENGINE_POSIX" ] || { echo "refusing to package: the engine is missing from the tree" >&2; exit 1; }
   [ "$(stat -c %s "$work/$ENGINE_POSIX")" = "$ENGINE_BYTES" ] || { echo "refusing to package: the engine in the tree is the wrong size" >&2; exit 1; }

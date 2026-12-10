@@ -1,9 +1,13 @@
 #!/usr/bin/env bash
 # Signs the desktop build record that the AI side verifies before it will grant Full.
 #
-# The record is one line of JSON over exactly five fields, signed SHA256withRSA with the release key kept outside this
-# repository, and carrying the public certificate so the AI side can check the signature and compare its fingerprint
-# against the one pinned in its own build. Nothing here claims public trust: the trust is the pinned fingerprint.
+# The record is one line of JSON over exactly five fields, signed with the release key kept outside this repository,
+# and carrying the public certificate so the AI side can check the signature and compare its fingerprint against the
+# one pinned in its own build. Nothing here claims public trust: the trust is the pinned fingerprint.
+#
+# The signature follows the key, the way BuildRecord.signatureAlgorithm does on the reading side: an Ed25519 key signs
+# Ed25519 over the body's bytes, an RSA key signs SHA256withRSA. The release key is Ed25519; the RSA pair is kept as a
+# documented fallback and still produces a record that verifies.
 #
 # Usage: tools/make-build-record.sh <jar> <edition> <version> <commit> [key] [cert]
 set -euo pipefail
@@ -12,8 +16,8 @@ JAR="${1:?usage: make-build-record.sh <jar> <edition> <version> <commit> [key] [
 EDITION="${2:?edition}"
 VERSION="${3:?version}"
 COMMIT="${4:?commit}"
-KEY="${5:-$HOME/.ryxo-release/desktop-release.key}"
-CERT="${6:-$HOME/.ryxo-release/desktop-release.der}"
+KEY="${5:-$HOME/.ryxo-release/desktop-release-ed25519.key}"
+CERT="${6:-$HOME/.ryxo-release/desktop-release-ed25519.der}"
 OUT="${OUT:-dist/build-record-$EDITION.json}"
 
 [ -f "$JAR" ] || { echo "no such jar: $JAR" >&2; exit 1; }
@@ -25,7 +29,14 @@ BODY=$(printf '{"product":"RYXO Desktop","edition":"%s","version":"%s","source_c
         "$EDITION" "$VERSION" "$COMMIT" "$JAR_SHA")
 TMP=$(mktemp)
 printf '%s' "$BODY" > "$TMP"
-SIG=$(openssl dgst -sha256 -sign "$KEY" -out /dev/stdout "$TMP" | base64 -w0)
+# Ed25519 signs the message itself; there is no digest step, and asking openssl for one fails outright.
+if openssl pkey -in "$KEY" -noout -text 2>/dev/null | head -1 | grep -qi 'ed25519'; then
+  SIG=$(openssl pkeyutl -sign -rawin -inkey "$KEY" -in "$TMP" | base64 -w0)
+  ALG=Ed25519
+else
+  SIG=$(openssl dgst -sha256 -sign "$KEY" -out /dev/stdout "$TMP" | base64 -w0)
+  ALG=SHA256withRSA
+fi
 PUB=$(base64 -w0 "$CERT")
 rm -f "$TMP"
 mkdir -p "$(dirname "$OUT")"
@@ -34,4 +45,5 @@ printf '{"product":"RYXO Desktop","edition":"%s","version":"%s","source_commit":
 echo "record: $OUT"
 echo "  edition $EDITION  version $VERSION  commit $COMMIT"
 echo "  jar_sha256 $JAR_SHA"
+echo "  signature $ALG"
 echo "  key fingerprint sha256 $(sha256sum "$CERT" | cut -d' ' -f1)"
