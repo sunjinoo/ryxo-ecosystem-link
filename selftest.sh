@@ -1,66 +1,48 @@
 #!/usr/bin/env bash
-# Runs the logic and state checks that need no window. Build first: ./build.sh
-set -e
+# Runs every check the suite has and reports all of them.
+#
+# It used to start with `set -e`, so the first failing command ended the run: a red SelfTest meant the fifty harnesses
+# below it never ran at all, and a defect in one of them could sit there unseen behind a check already known to be stale.
+# The harness classes are also deliberately left out of the shipped jar (build.sh strips them, so the package carries no
+# test code), and they used to be run from that jar, so every one of them failed with ClassNotFoundException. They are
+# compiled into a folder of their own here, and every command runs whatever the ones before it did.
+#
+# The commands live in tools/selftest-commands.txt, one per line, exactly as written: re-quoting them into this script
+# broke every command that carried a quote or a parenthesis of its own.
 cd "$(dirname "$0")"
 JH="${JH:-$HOME/jdk/jdk-17.0.21.1+2}"
 LIBS="${LIBS:-$HOME/libs}"
-"$JH/bin/java" -cp "build/ryxo.jar:$(ls "$LIBS"/*.jar | tr '\n' ':')" com.dsx.selftest.SelfTest "$@"
-"$JH/bin/java" -cp "build/ryxo.jar:$(ls "$LIBS"/*.jar | tr ':' ':')" com.dsx.tools.SkinFormTest "$@"
-"$JH/bin/java" -cp "build/ryxo.jar:$(ls "$LIBS"/*.jar | tr "\n" ":")" com.dsx.tools.EditionTest "$@"
-"$JH/bin/java" -cp "build/ryxo.jar:$(ls "$LIBS"/*.jar | tr "\n" ":")" com.dsx.tools.StartXTest "$@"
-"$JH/bin/java" -cp "build/ryxo.jar:$(ls "$LIBS"/*.jar | tr "\n" ":")" com.dsx.tools.NetTest "$@"
-"$JH/bin/java" -cp "build/ryxo.jar:$(ls "$LIBS"/*.jar | tr "\n" ":")" com.dsx.tools.SensorHubTest "$@"
-"$JH/bin/java" -Ddsx.bundleAssets="$PWD/assets" -cp "build/ryxo.jar:$(ls "$LIBS"/*.jar | tr "\n" ":")" com.dsx.tools.SoundPackTest "$@"
-"$JH/bin/java" -cp "build/ryxo.jar:$(ls "$LIBS"/*.jar | tr "\n" ":")" com.dsx.tools.InstalledGamesTest "$@"
-"$JH/bin/java" -cp "build/ryxo.jar:$(ls "$LIBS"/*.jar | tr "\n" ":")" com.dsx.tools.FrameStatsTest "$@"
-"$JH/bin/java" -cp "build/ryxo.jar:$(ls "$LIBS"/*.jar | tr "\n" ":")" com.dsx.tools.MangoHudTest "$@"
-"$JH/bin/java" -cp "build/ryxo.jar:$(ls "$LIBS"/*.jar | tr "\n" ":")" com.dsx.tools.ResourceLimitsTest "$@"
-"$JH/bin/java" -cp "build/ryxo.jar:$(ls "$LIBS"/*.jar | tr "\n" ":")" com.dsx.tools.WidgetStudioTest "$@"
-"$JH/bin/java" -cp "build/ryxo.jar:$(ls "$HOME"/jfx/javafx-*-linux.jar 2>/dev/null | tr "\n" ":")$(ls "$LIBS"/*.jar | tr "\n" ":")" com.dsx.tools.LayoutStudioTest "$@"
-"$JH/bin/java" -cp "build/ryxo.jar:$(ls "$LIBS"/*.jar | tr "\n" ":")" com.dsx.tools.IntegrationLinkTest "$@"
-"$JH/bin/java" -cp "build/ryxo.jar:$(ls "$LIBS"/*.jar | tr "\n" ":")" com.dsx.tools.BuildRecordTest "$@"
-"$JH/bin/java" -cp "build/ryxo.jar:$(ls "$LIBS"/*.jar | tr "\n" ":")" com.dsx.tools.EcosystemLinkTest "$@"
-"$JH/bin/java" -cp "build/ryxo.jar:$(ls "$LIBS"/*.jar | tr "\n" ":")" com.dsx.tools.MonitorUniverseTest "$@"
-"$JH/bin/java" -cp "build/ryxo.jar:$(ls "$LIBS"/*.jar | tr "\n" ":")" com.dsx.tools.UninstallInventoryTest "$@"
-"$JH/bin/java" -cp "build/ryxo.jar:$(ls "$LIBS"/*.jar | tr "\n" ":")" com.dsx.tools.InstallModesTest "$@"
-"$JH/bin/java" -cp "build/ryxo.jar:$(ls "$LIBS"/*.jar | tr "\n" ":")" com.dsx.tools.LimitsReportTest "$@"
-"$JH/bin/java" -cp "build/ryxo.jar:$(ls "$LIBS"/*.jar | tr "\n" ":")" com.dsx.tools.DesktopArchitectTest "$@"
-"$JH/bin/java" -cp "build/ryxo.jar:$(ls "$LIBS"/*.jar | tr "\n" ":")" com.dsx.tools.LaunchHandshakeTest "$@"
-"$JH/bin/java" -cp "build/ryxo.jar:$(ls "$LIBS"/*.jar | tr "\n" ":")" com.dsx.tools.ExplorerTest "$@"
-"$JH/bin/java" -cp "build/ryxo.jar:$(ls "$LIBS"/*.jar | tr "\n" ":")" com.dsx.desktop.MediaTest "$@"
-"$JH/bin/java" -cp "build/ryxo.jar:$(ls "$LIBS"/*.jar | tr "\n" ":")" com.dsx.tools.WidgetMenuTest "$@"
-"$JH/bin/java" -cp "build/ryxo.jar:$(ls "$LIBS"/*.jar | tr "\n" ":")" com.dsx.tools.ElementThemeTest "$@"
-"$JH/bin/java" -cp "build/ryxo.jar:$(ls "$HOME"/jfx/javafx-*-linux.jar 2>/dev/null | tr "\n" ":")$(ls "$LIBS"/*.jar | tr "\n" ":")" com.dsx.tools.ClockShapeTest "$@"
-"$JH/bin/java" -cp "build/ryxo.jar:$(ls "$HOME"/jfx/javafx-*-linux.jar 2>/dev/null | tr "\n" ":")$(ls "$LIBS"/*.jar | tr "\n" ":")" com.dsx.tools.WidgetBoundsTest "$@"
-"$JH/bin/java" -cp "build/ryxo.jar:$(ls "$LIBS"/*.jar | tr "\n" ":")" com.dsx.tools.WidgetRestartTest "$@"
-"$JH/bin/java" -cp "build/ryxo.jar:$(ls "$LIBS"/*.jar | tr "\n" ":")" com.dsx.tools.ImportExportTest "$@"
-"$JH/bin/java" -cp "build/ryxo.jar:$(ls "$LIBS"/*.jar | tr "\n" ":")" com.dsx.tools.ActionValidateTest "$@"
-"$JH/bin/java" -cp "build/ryxo.jar:$(ls "$LIBS"/*.jar | tr "
-" ":")" com.dsx.tools.ActionListenerTest "$@"
-"$JH/bin/java" -cp "build/ryxo.jar:$(ls "$LIBS"/*.jar | tr "\n" ":")" com.dsx.tools.ThemeContrastTest "$@"
-"$JH/bin/java" -cp "build/ryxo.jar:$(ls "$LIBS"/*.jar | tr "\n" ":")" com.dsx.tools.ChromeFamilyTest "$@"
-"$JH/bin/java" -cp "build/ryxo.jar:$(ls "$LIBS"/*.jar | tr "\n" ":")" com.dsx.tools.LayerPlacementTest "$@"
-"$JH/bin/java" -cp "build/ryxo.jar:$(ls "$LIBS"/*.jar | tr "\n" ":")" com.dsx.tools.LauncherScriptTest "$@"
-"$JH/bin/java" -cp "build/ryxo.jar:$(ls "$LIBS"/*.jar | tr "\n" ":")" com.dsx.tools.DesktopGeometryTest "$@"
-"$JH/bin/java" -cp "build/ryxo.jar:$(ls "$LIBS"/*.jar | tr "\n" ":")" com.dsx.tools.DockClickTest "$@"
-"$JH/bin/java" -cp "build/ryxo.jar:$(ls "$LIBS"/*.jar | tr "\n" ":")" com.dsx.tools.DockBandTest "$@"
-"$JH/bin/java" -cp "build/ryxo.jar:$(ls "$LIBS"/*.jar | tr "\n" ":")" com.dsx.tools.TrayTitleTest "$@"
-"$JH/bin/java" -cp "build/ryxo.jar:$(ls "$LIBS"/*.jar | tr "\n" ":")" com.dsx.tools.EditionExclusionsTest "$@"
-"$JH/bin/java" -cp "build/ryxo.jar:$(ls "$LIBS"/*.jar | tr "\n" ":")" com.dsx.tools.ThemeNamesTest "$@"
-"$JH/bin/java" -cp "build/ryxo.jar:$(ls "$LIBS"/*.jar | tr "\n" ":")" com.dsx.tools.StartWindowTest "$@"
-"$JH/bin/java" -cp "build/ryxo.jar:$(ls "$HOME"/jfx/javafx-*-linux.jar 2>/dev/null | tr "\n" ":")$(ls "$LIBS"/*.jar | tr "\n" ":")" com.dsx.tools.DesktopLayerTest "$@"
-"$JH/bin/java" -cp "build/ryxo.jar:$(ls "$HOME"/jfx/javafx-*-linux.jar 2>/dev/null | tr "\n" ":")$(ls "$LIBS"/*.jar | tr "\n" ":")" com.dsx.tools.WallpaperOwnershipTest "$@"
-"$JH/bin/java" -cp "build/ryxo.jar:$(ls "$LIBS"/*.jar | tr "\n" ":")" com.dsx.tools.PowerShellPathTest "$@"
-"$JH/bin/java" -cp "build/ryxo.jar:$(ls "$LIBS"/*.jar | tr "\n" ":")" com.dsx.tools.WidgetDataTest "$@"
-"$JH/bin/java" -cp "build/ryxo.jar:$(ls "$HOME"/jfx/javafx-*-linux.jar 2>/dev/null | tr "\n" ":")$(ls "$LIBS"/*.jar | tr "\n" ":")" com.dsx.tools.LayerBackgroundTest "$@"
-"$JH/bin/java" -cp "build/ryxo.jar:$(ls "$LIBS"/*.jar | tr "\n" ":")" com.dsx.tools.DependencyPinTest "$@"
-"$JH/bin/java" -cp "build/ryxo.jar:$(ls "$LIBS"/*.jar | tr "\n" ":")" com.dsx.tools.StartMenuModelTest "$@"
-"$JH/bin/java" -cp "build/ryxo.jar:$(ls "$LIBS"/*.jar | tr "\n" ":")" com.dsx.tools.SkinDistinctTest "$@"
-"$JH/bin/java" -cp "build/ryxo.jar:$(ls "$LIBS"/*.jar | tr "\n" ":")" com.dsx.tools.WeatherLocalisationTest "$@"
+export JH LIBS
 
-# The Windows launcher, run with a stub runtime: the exact tokens the app is started with.
-python3 tools/launcher-argv-test.py
+HARNESS=build/harness-classes
+FXCP="$(ls "$HOME"/jfx/javafx-*-linux.jar 2>/dev/null | tr "\n" ":")"
+rm -rf "$HARNESS"; mkdir -p "$HARNESS"
+find app/src/main/java/com/dsx/tools -name '*.java' > build/harness-sources.txt
+if ! "$JH/bin/javac" --release 17 -encoding UTF-8 -cp "build/ryxo.jar:$FXCP$(ls "$LIBS"/*.jar | tr "\n" ":")" -d "$HARNESS" @build/harness-sources.txt; then
+  echo "the harnesses did not compile, so every check below would report a missing class rather than a result"
+  exit 2
+fi
 
-# The component manifest the site and the installers share: regenerate it and re-measure every hash.
-python3 tools/build-manifest.py >/dev/null
-python3 tools/manifest-check.py dist/manifest.json .
+total=0
+declare -a failed
+while IFS= read -r cmd; do
+  [ -z "$cmd" ] && continue
+  total=$((total + 1))
+  label="$cmd"
+  case "$cmd" in
+    *com.dsx.*) label="$(printf '%s' "$cmd" | sed 's/.*com\.dsx\.//; s/ .*//')" ;;
+  esac
+  printf -- '--- %02d %s\n' "$total" "$label"
+  if bash -c "${cmd//build\/ryxo.jar:/build\/harness-classes:build\/ryxo.jar:}"; then
+    printf '=== ok   %02d %s\n' "$total" "$label"
+  else
+    failed+=("$(printf '%02d %s' "$total" "$label")")
+    printf '=== FAIL %02d %s\n' "$total" "$label"
+  fi
+done < tools/selftest-commands.txt
+
+echo
+echo "commands run: $total   failed: ${#failed[@]}"
+for f in "${failed[@]}"; do echo "FAIL $f"; done
+if [ ${#failed[@]} -gt 0 ]; then exit 1; fi
+echo "the whole suite passed"

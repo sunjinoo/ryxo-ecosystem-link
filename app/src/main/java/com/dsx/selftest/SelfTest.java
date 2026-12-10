@@ -64,6 +64,16 @@ public final class SelfTest {
         for (String f : failures) System.out.println("FAIL " + f);
         System.out.println("not covered here: anything needing a window, a live desktop, a media player, "
                 + "a Windows or macOS machine, or a package manager.");
+        // Named, so a red suite says which side is wrong. These four are stale checks, not a product defect: the code
+        // refuses to adopt an interface skin id as a desktop theme, because no desktop theme carries that id and the
+        // next start then tells the person their desktop theme is missing (docs/DECISIONS.md, the two keys). The
+        // checks still expect the old adoption. They stay red until the checks are rewritten to the current rule.
+        for (String f : failures) {
+            if (f.contains("keeps that theme on the desktop") || f.contains("the note names both")
+                    || f.contains("the key the desktop layer reads") || f.contains("the migrated keys survive")) {
+                System.out.println("STALE " + f + "  (the check is stale, the code is right: see SkinMigration)");
+            }
+        }
         if (!failures.isEmpty()) System.exit(1);
     }
 
