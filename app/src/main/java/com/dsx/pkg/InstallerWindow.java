@@ -411,9 +411,9 @@ public final class InstallerWindow {
             KeyProvider keys = packageKey == null ? new LocalKeyProvider() : new LocalKeyProvider(packageKey);
             BundleInstaller.Report report = BundleInstaller.installSelected(
                     from, root, BundleInstaller.APP_VERSION, trust, keys, new java.util.LinkedHashSet<>(chosen));
-            String text = report.installed.size() + (report.installed.size() == 1 ? " part installed" : " parts installed");
-            if (!report.failed.isEmpty()) text += "; " + report.failed.size() + " refused: " + String.join(", ", report.failed);
-            status.setText(text + ". Anything left unticked was not written.");
+            String text = T.fmt(report.installed.size() == 1 ? "{0} part installed" : "{0} parts installed", report.installed.size());
+            if (!report.failed.isEmpty()) text += T.fmt("; {0} refused: {1}", report.failed.size(), String.join(", ", report.failed));
+            status.setText(text + T.t(". Anything left unticked was not written."));
         });
 
         HBox line = new HBox(10, folderField, browse);
@@ -471,7 +471,7 @@ public final class InstallerWindow {
             }
         }
         totalValue.setText(human(bytes));
-        totalNote.setText(chosen.size() + (chosen.size() == 1 ? " part chosen" : " parts chosen"));
+        totalNote.setText(T.fmt(chosen.size() == 1 ? "{0} part chosen" : "{0} parts chosen", chosen.size()));
     }
 
     

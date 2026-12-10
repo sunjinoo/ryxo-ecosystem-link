@@ -61,7 +61,7 @@ public final class MonitorsView implements View {
         try {
             universe.load(store);
         } catch (Exception e) {
-            report.setText("Saved screen settings could not be read: " + e.getMessage());
+            report.setText(T.t("Saved screen settings could not be read: ") + e.getMessage());
         }
         root.setFitToWidth(true);
         content.setPadding(new Insets(18, 20, 26, 20));
@@ -245,7 +245,7 @@ public final class MonitorsView implements View {
         try {
             universe.save(store);
         } catch (Exception e) {
-            report.setText("Screen settings could not be saved: " + e.getMessage());
+            report.setText(T.t("Screen settings could not be saved: ") + e.getMessage());
         }
     }
 

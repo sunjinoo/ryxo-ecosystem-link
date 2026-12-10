@@ -25,6 +25,17 @@ public final class AutomationView implements View {
     private final VBox rulesBox = new VBox(6);
     private boolean built;
 
+    /** Trigger ids the engine reads, and the words the editor shows for them, in the same order. */
+    private static final String[] TRIGGER_IDS = {"TIME_OF_DAY", "APP_LAUNCHED", "GAME_DETECTED", "FULLSCREEN"};
+    private static final String[] TRIGGER_KEYS = {"Time of day", "Application launched", "Game detected", "Fullscreen"};
+    private static final String[] EFFECT_KEYS = {"leave effects alone", "reduce effects", "turn effects on"};
+    private static final String[] WIDGET_KEYS = {"leave widgets alone", "hide widgets", "show widgets"};
+
+    private static int indexOf(String[] values, String value) {
+        for (int i = 0; i < values.length; i++) if (values[i].equals(value)) return i;
+        return 0;
+    }
+
     private static final String[][] PROFILES = {
             {"Gaming", "Reduced effects, quiet notifications"},
             {"Work", "Stealth theme, effects on"},
@@ -165,13 +176,16 @@ public final class AutomationView implements View {
     private void openEditor(Rule existing) {
         Rule r = existing == null ? new Rule() : existing;
         Dialog<Boolean> d = new Dialog<>();
-        d.setTitle(existing == null ? "New automation rule" : "Edit rule");
+        d.setTitle(existing == null ? T.t("New automation rule") : T.t("Edit rule"));
         d.initOwner(shell.stage());
 
         TextField name = new TextField(r.name);
         ComboBox<String> trigger = new ComboBox<>();
-        trigger.getItems().addAll("TIME_OF_DAY", "APP_LAUNCHED", "GAME_DETECTED", "FULLSCREEN");
-        trigger.setValue(r.trigger);
+        // The combo shows the translated name of each trigger and the rule still stores the id the engine reads, so
+        // translating the list cannot change what a saved rule does. Matching by index keeps the pair together even
+        // when two triggers read the same in one language.
+        for (String key : TRIGGER_KEYS) trigger.getItems().add(T.t(key));
+        trigger.getSelectionModel().select(indexOf(TRIGGER_IDS, r.trigger));
         TextField time = new TextField(r.triggerValue);
         time.setPromptText(T.t("HH:mm, e.g. 20:30"));
         TextField process = new TextField(r.triggerProcess);
@@ -183,12 +197,12 @@ public final class AutomationView implements View {
         theme.setValue(r.actionTheme.isEmpty() ? "" : r.actionTheme);
 
         ComboBox<String> effects = new ComboBox<>();
-        effects.getItems().addAll("leave effects alone", "reduce effects", "turn effects on");
-        effects.setValue(r.actionReduceEffects == null ? "leave effects alone" : (r.actionReduceEffects ? "reduce effects" : "turn effects on"));
+        for (String key : EFFECT_KEYS) effects.getItems().add(T.t(key));
+        effects.getSelectionModel().select(r.actionReduceEffects == null ? 0 : (r.actionReduceEffects ? 1 : 2));
 
         ComboBox<String> widgets = new ComboBox<>();
-        widgets.getItems().addAll("leave widgets alone", "hide widgets", "show widgets");
-        widgets.setValue(r.actionHideWidgets == null ? "leave widgets alone" : (r.actionHideWidgets ? "hide widgets" : "show widgets"));
+        for (String key : WIDGET_KEYS) widgets.getItems().add(T.t(key));
+        widgets.getSelectionModel().select(r.actionHideWidgets == null ? 0 : (r.actionHideWidgets ? 1 : 2));
 
         Label preview = new Label();
         preview.getStyleClass().add("metric-note");
@@ -196,14 +210,14 @@ public final class AutomationView implements View {
 
         Runnable update = () -> {
             r.name = name.getText().isBlank() ? "Untitled rule" : name.getText();
-            r.trigger = trigger.getValue();
+            r.trigger = TRIGGER_IDS[Math.max(0, trigger.getSelectionModel().getSelectedIndex())];
             r.triggerValue = time.getText().trim();
             r.triggerProcess = process.getText().trim();
             r.actionTheme = theme.getValue() == null ? "" : theme.getValue();
-            String ef = effects.getValue();
-            r.actionReduceEffects = ef.startsWith("leave") ? null : ef.startsWith("reduce");
-            String wf = widgets.getValue();
-            r.actionHideWidgets = wf.startsWith("leave") ? null : wf.startsWith("hide");
+            int ei = Math.max(0, effects.getSelectionModel().getSelectedIndex());
+            r.actionReduceEffects = ei == 0 ? null : ei == 1;
+            int wi = Math.max(0, widgets.getSelectionModel().getSelectedIndex());
+            r.actionHideWidgets = wi == 0 ? null : wi == 1;
             preview.setText(T.t("This rule will: ") + r.explain());
         };
         name.textProperty().addListener((o, a, b) -> update.run());

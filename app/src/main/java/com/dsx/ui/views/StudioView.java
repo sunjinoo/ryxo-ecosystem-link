@@ -392,9 +392,9 @@ public final class StudioView implements View {
     }
 
     private void updateStatus() {
-        status.setText(elements.size() + " widget" + (elements.size() == 1 ? "" : "s") + " on the desktop"
-                + (snap.isSelected() ? " - grid " + GRID + " px" : " - free placement")
-                + (selectedId == null ? " - nothing selected" : " - selected: " + labelOf(selectedId)));
+        status.setText(T.fmt(elements.size() == 1 ? "{0} widget on the desktop" : "{0} widgets on the desktop", elements.size())
+                + (snap.isSelected() ? T.fmt(" - grid {0} px", GRID) : T.t(" - free placement"))
+                + (selectedId == null ? T.t(" - nothing selected") : T.fmt(" - selected: {0}", labelOf(selectedId))));
     }
 
     private String labelOf(String id) {

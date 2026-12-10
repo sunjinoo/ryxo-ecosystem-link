@@ -1,6 +1,7 @@
 package com.dsx.widgets;
 
 import com.dsx.core.Log;
+import com.dsx.i18n.T;
 import com.dsx.metrics.Snapshot;
 import com.dsx.ui.AppContext;
 import javafx.application.Platform;
@@ -347,12 +348,12 @@ public final class WidgetHost {
         Stage s = new Stage(StageStyle.TRANSPARENT);
         s.initOwner(null);
         s.setAlwaysOnTop(w.pinned);
-        s.setTitle("Ryxo " + w.kind.label);
+        s.setTitle("Ryxo " + T.t(w.kind.label));
 
         VBox box = new VBox(4);
         box.setPadding(new Insets(12, 14, 12, 14));
         box.setStyle("-fx-background-color: rgba(12,14,20,0.82); -fx-background-radius: 14; -fx-border-radius: 14; -fx-border-color: rgba(255,255,255,0.12);");
-        Label title = new Label(w.kind.label.toUpperCase());
+        Label title = new Label(T.t(w.kind.label).toUpperCase());
         title.setStyle("-fx-text-fill: rgba(255,255,255,0.55); -fx-font-size: 9.5px; -fx-font-weight: bold;");
         Label value = new Label("");
         value.setStyle("-fx-text-fill: #ffffff; -fx-font-size: 22px; -fx-font-weight: bold;");
@@ -489,18 +490,18 @@ public final class WidgetHost {
             if (l == null) continue;
             switch (w.kind) {
                 case CPU:
-                    l.setText(String.format(Locale.ROOT, "%.1f%%", s.cpuLoad) + "\n" + s.cores + " threads");
+                    l.setText(String.format(Locale.ROOT, "%.1f%%", s.cpuLoad) + "\n" + T.fmt("{0} threads", s.cores));
                     break;
                 case MEMORY:
                     l.setText(String.format(Locale.ROOT, "%.1f%%", s.ramUsedPct()) + "\n"
-                            + String.format(Locale.ROOT, "%.1f GB free", s.ramAvailable / (1024.0 * 1024 * 1024)));
+                            + T.fmt("{0} GB free", String.format(Locale.ROOT, "%.1f", s.ramAvailable / (1024.0 * 1024 * 1024))));
                     break;
                 case NETWORK:
-                    l.setText(rate(s.netRxPerSec) + " down\n" + rate(s.netTxPerSec) + " up");
+                    l.setText(T.fmt("{0} down", rate(s.netRxPerSec)) + "\n" + T.fmt("{0} up", rate(s.netTxPerSec)));
                     break;
                 case STORAGE:
                     l.setText(String.format(Locale.ROOT, "%.1f%%", s.diskUsedPct()) + "\n"
-                            + String.format(Locale.ROOT, "%.1f GB free", s.diskUsable / (1024.0 * 1024 * 1024)));
+                            + T.fmt("{0} GB free", String.format(Locale.ROOT, "%.1f", s.diskUsable / (1024.0 * 1024 * 1024))));
                     break;
                 default:
                     break;

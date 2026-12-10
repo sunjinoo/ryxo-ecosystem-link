@@ -1,5 +1,7 @@
 package com.dsx.gaming;
 
+import com.dsx.i18n.T;
+
 import com.dsx.core.Log;
 import com.dsx.core.PlatformInfo;
 import com.sun.jna.Library;
@@ -53,16 +55,16 @@ public final class GameDetector {
                 int sw = WinUser32.INSTANCE.GetSystemMetrics(SM_CXSCREEN);
                 int sh = WinUser32.INSTANCE.GetSystemMetrics(SM_CYSCREEN);
                 boolean full = ok && w >= sw - 2 && h >= sh - 2;
-                return new Detection(full, name, full ? "foreground window covers the screen" : "foreground window is windowed");
+                return new Detection(full, name, full ? T.t("foreground window covers the screen") : T.t("foreground window is windowed"));
             } catch (Throwable t) {
                 Log.warn("fullscreen probe failed: " + Log.describe(t));
-                return new Detection(false, "", "fullscreen probe failed");
+                return new Detection(false, "", T.t("fullscreen probe failed"));
             }
         }
         String best = guessFromProcesses();
         return new Detection(false, best, PlatformInfo.LINUX
-                ? "matching by process name on this platform"
-                : "fullscreen detection needs a desktop that reports window state, and this one does not");
+                ? T.t("matching by process name on this platform")
+                : T.t("fullscreen detection needs a desktop that reports window state, and this one does not"));
     }
 
     public String foregroundProcess() {

@@ -380,10 +380,10 @@ public final class DesktopExperience extends StackPane {
             com.dsx.core.Log.info("desktop widget " + w + " hidden on theme " + (spec == null ? 0 : spec.number)
                     + "; it stays in the Widget Studio");
         });
-        javafx.scene.control.MenuItem through = new javafx.scene.control.MenuItem("Let clicks pass through");
+        javafx.scene.control.MenuItem through = new javafx.scene.control.MenuItem(com.dsx.i18n.T.t("Let clicks pass through"));
         boolean canPass = ClickThrough.supported();
         through.setDisable(!canPass);
-        if (!canPass) through.setText("Let clicks pass through (this machine cannot)");
+        if (!canPass) through.setText(com.dsx.i18n.T.t("Let clicks pass through (this machine cannot)"));
         through.setOnAction(a -> {
             boolean on = !"true".equals(ctx.settings.getString("desktop.widgets.clickThrough", "false"));
             boolean done = ClickThrough.apply("RYXO Desktop Widgets", on);

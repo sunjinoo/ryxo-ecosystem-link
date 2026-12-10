@@ -31,6 +31,10 @@ import java.util.stream.Stream;
 
 /** Desktop customisation. Wallpaper works through the real OS mechanism; everything else says what it cannot do. */
 public final class DesktopView implements View {
+    /** The answers the architect switches on, and the words the Desktop Architect card offers for them. */
+    private static final String[] PURPOSE_IDS = {"Work", "Gaming", "Studio", "Media"};
+    private static final String[] DENSITY_IDS = {"Calm", "Balanced", "Busy"};
+    private static final String[] PALETTE_IDS = {"Warm", "Cool", "Neutral"};
     private final AppContext ctx;
     private final Shell shell;
     private final ScrollPane root = new ScrollPane();
@@ -215,13 +219,15 @@ public final class DesktopView implements View {
         statement.getStyleClass().add("metric-note");
 
         javafx.scene.control.ComboBox<String> purpose = new javafx.scene.control.ComboBox<>();
-        purpose.getItems().addAll("Work", "Gaming", "Studio", "Media");
+        // The three lists show translated words and the plan still reads the English answer, by position: the answer
+        // is what the architect switches on, so a translated label must never reach it.
+        for (String id : PURPOSE_IDS) purpose.getItems().add(T.t(id));
         purpose.getSelectionModel().select(0);
         javafx.scene.control.ComboBox<String> density = new javafx.scene.control.ComboBox<>();
-        density.getItems().addAll("Calm", "Balanced", "Busy");
+        for (String id : DENSITY_IDS) density.getItems().add(T.t(id));
         density.getSelectionModel().select(1);
         javafx.scene.control.ComboBox<String> palette = new javafx.scene.control.ComboBox<>();
-        palette.getItems().addAll("Warm", "Cool", "Neutral");
+        for (String id : PALETTE_IDS) palette.getItems().add(T.t(id));
         palette.getSelectionModel().select(2);
         javafx.scene.control.CheckBox night = new javafx.scene.control.CheckBox(T.t("Mostly used at night"));
 
@@ -246,9 +252,9 @@ public final class DesktopView implements View {
         javafx.scene.control.Button design = new javafx.scene.control.Button(T.t("Design my desktop"));
         design.setOnAction(e -> {
             com.dsx.desktop.DesktopArchitect.Answers a = new com.dsx.desktop.DesktopArchitect.Answers(
-                    com.dsx.desktop.DesktopArchitect.Purpose.valueOf(String.valueOf(purpose.getValue()).toUpperCase(java.util.Locale.ROOT)),
-                    com.dsx.desktop.DesktopArchitect.Density.valueOf(String.valueOf(density.getValue()).toUpperCase(java.util.Locale.ROOT)),
-                    com.dsx.desktop.DesktopArchitect.Palette.valueOf(String.valueOf(palette.getValue()).toUpperCase(java.util.Locale.ROOT)),
+                    com.dsx.desktop.DesktopArchitect.Purpose.valueOf(PURPOSE_IDS[Math.max(0, purpose.getSelectionModel().getSelectedIndex())].toUpperCase(java.util.Locale.ROOT)),
+                    com.dsx.desktop.DesktopArchitect.Density.valueOf(DENSITY_IDS[Math.max(0, density.getSelectionModel().getSelectedIndex())].toUpperCase(java.util.Locale.ROOT)),
+                    com.dsx.desktop.DesktopArchitect.Palette.valueOf(PALETTE_IDS[Math.max(0, palette.getSelectionModel().getSelectedIndex())].toUpperCase(java.util.Locale.ROOT)),
                     night.isSelected());
             plan[0] = com.dsx.desktop.DesktopArchitect.design(a);
             apply.setDisable(plan[0] == null);
@@ -687,7 +693,7 @@ public final class DesktopView implements View {
 
         Button pickFolder = new Button(T.t("Choose folder..."));
         pickFolder.getStyleClass().add("ghost-button");
-        Label folderLabel = new Label(ctx.settings.getString("desktop.wallpaper.rotation.folder", "No folder chosen"));
+        Label folderLabel = new Label(T.t(ctx.settings.getString("desktop.wallpaper.rotation.folder", "No folder chosen")));
         folderLabel.getStyleClass().add("picker-value");
         folderLabel.setPrefWidth(360);
         folderLabel.setMinWidth(0);
@@ -810,7 +816,7 @@ public final class DesktopView implements View {
             Label name = new Label(w.kind.label + "  (" + (int) w.x + ", " + (int) w.y + ")");
             name.getStyleClass().add("metric-note");
             name.setMinWidth(240);
-            Button toggle = new Button(w.visible ? "Hide" : "Show");
+            Button toggle = new Button(w.visible ? T.t("Hide") : T.t("Show"));
             toggle.getStyleClass().add("ghost-button");
             toggle.setOnAction(e -> { ctx.widgets.toggle(w); refreshWidgets(); com.dsx.ui.DsxApp.refreshDesktop(); });
             Button remove = new Button(T.t("Remove"));

@@ -1,5 +1,7 @@
 package com.dsx.sensors;
 
+import com.dsx.i18n.T;
+
 import com.dsx.system.Sensors;
 
 import java.nio.file.Path;
@@ -24,8 +26,8 @@ public final class HwmonProvider implements SensorProvider {
     }
 
     @Override public String unavailableReason() {
-        if (!java.nio.file.Files.exists(ROOT)) return ROOT + " does not exist on this system";
-        return "the kernel exposes no hwmon tree here";
+        if (!java.nio.file.Files.exists(ROOT)) return T.fmt("{0} does not exist on this system", ROOT);
+        return T.t("the kernel exposes no hwmon tree here");
     }
 
     @Override public List<Reading> read() {

@@ -1,5 +1,7 @@
 package com.dsx.sensors;
 
+import com.dsx.i18n.T;
+
 import com.dsx.core.Log;
 import com.dsx.core.PlatformInfo;
 
@@ -100,12 +102,12 @@ public final class MangoHudProvider implements SensorProvider {
     @Override public String unavailableReason() {
         Path dir = directory();
         if (!PlatformInfo.LINUX) {
-            return "MangoHud is a Linux frame counter; on Windows RYXO reads PresentMon instead";
+            return T.t("MangoHud is a Linux frame counter; on Windows RYXO reads PresentMon instead");
         }
         if (!Files.isDirectory(dir)) {
-            return "no game launched from RYXO is writing a frame log (" + dir + " does not exist), and MangoHud is "
-                    + (mangohudInstalled() ? "installed but not running" : "not installed on this machine")
-                    + ", so nothing here can count a game's frames";
+            return T.fmt("no game launched from RYXO is writing a frame log ({0} does not exist), and MangoHud is {1}, so nothing here can count a game's frames",
+                    dir.toString(),
+                    T.t(mangohudInstalled() ? "installed but not running" : "not installed on this machine"));
         }
         Path newest = null;
         long newestAt = 0;

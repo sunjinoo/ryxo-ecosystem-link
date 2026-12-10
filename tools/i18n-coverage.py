@@ -17,19 +17,23 @@ OUT = os.path.join(ROOT, "app/resources/i18n")
 
 
 def source_strings():
-    out = subprocess.run(["grep", "-rho", r'T\.\(t\|fmt\)("[^"]*"', SRC],
-                         capture_output=True, text=True).stdout
+    # A sentence split over several lines with + is one string at run time, so the sources are joined before the
+    # calls are read. Reading them line by line (the grep this used to run) counted the first half of every split
+    # sentence as a key of its own, so the file reported languages as short of strings nobody had ever written.
     keys = set()
-    for line in out.splitlines():
-        m = re.match(r'T\.[a-z]+\("(.*)"$', line)
-        if not m:
-            continue
-        s = m.group(1)
-        if len(s.strip()) < 2 or re.match(r"^[\W_]*$", s):
-            continue
-        if re.match(r"^[a-z]+\.[a-z]+$", s) or " = " in s:
-            continue
-        keys.add(s)
+    for base, _, files in os.walk(SRC):
+        for name in files:
+            if not name.endswith(".java"):
+                continue
+            raw = open(os.path.join(base, name), encoding="utf-8").read()
+            joined = re.sub(r'"\s*\n\s*\+\s*"', "", raw)
+            for m in re.finditer(r'T\.(?:t|fmt)\(\s*"((?:[^"\\]|\\.)*)"', joined):
+                s = m.group(1).replace('\\"', '"').replace("\\n", "\n").replace("\\t", "\t")
+                if len(s.strip()) < 2 or re.match(r"^[\W_]*$", s):
+                    continue
+                if re.match(r"^[a-z]+\.[a-z]+$", s) or " = " in s:
+                    continue
+                keys.add(s)
     return keys
 
 
