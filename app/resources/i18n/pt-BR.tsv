@@ -841,3 +841,54 @@ You	Você
 RYXO AI	RYXO AI
 Built-in model	Modelo integrado
 Built-in command engine	Motor de comandos integrado
+I could not do that on this machine.	Não consegui fazer isso nesta máquina.
+Next track.	Próxima faixa.
+Nothing is playing on this machine.	Nada está tocando nesta máquina.
+Previous track.	Faixa anterior.
+Paused.	Pausado.
+Playing.	Reproduzindo.
+Done.	Feito.
+Applied the {0} theme.	Apliquei o tema {0}.
+I do not pick themes by name yet, so I opened the Themes page for you.	Ainda não escolho temas por nome, então abri a página Temas.
+Opened {0}.	Abri {0}.
+I could not open {0}: {1}	Não consegui abrir {0}: {1}
+open {0}	abrir {0}
+I am the built-in command engine: no network, no account and no model. I carry out commands on this machine.	Sou o motor de comandos integrado: sem rede, sem conta e sem modelo. Executo comandos nesta máquina.
+Ask me in Arabic or English. For free-form answers, connect RYXO AI from the Integration Manager.	Pergunte em árabe ou inglês. Para respostas livres, conecte o RYXO AI no Gerenciador de integração.
+You are talking to the built-in command engine. RYXO AI%s is connected and can take over when you choose it.	Você está falando com o motor de comandos integrado. O RYXO AI%s está conectado e pode assumir quando você escolher.
+You are talking to the built-in command engine. RYXO AI is not connected, so nothing leaves this machine.	Você está falando com o motor de comandos integrado. O RYXO AI não está conectado, então nada sai desta máquina.
+I did not catch that. I am a command engine, not a language model, so I only carry out what I know.	Não entendi. Sou um motor de comandos, não um modelo de linguagem, então só executo o que conheço.
+Try: {0}.	Tente: {0}.
+For a free-form answer, connect RYXO AI from the Integration Manager.	Para uma resposta livre, conecte o RYXO AI no Gerenciador de integração.
+RYXO AI is not linked.	O RYXO AI não está vinculado.
+RYXO AI is not part of this edition.	O RYXO AI não faz parte desta edição.
+This edition does not carry the model.	Esta edição não inclui o modelo.
+The program that runs the model is missing from this installation.	Falta nesta instalação o programa que executa o modelo.
+The model was too slow here.	O modelo foi lento demais aqui.
+The model did not load.	O modelo não carregou.
+The link to RYXO AI failed.	A ligação com o RYXO AI falhou.
+RYXO AI did not answer.	O RYXO AI não respondeu.
+Stepped down: {0}	Passou para um nível abaixo: {0}
+Model: answered the last question in {0} ms.	Modelo: respondeu à última pergunta em {0} ms.
+Model: the small model shipped with this build is in place.	Modelo: o modelo pequeno desta compilação está no lugar.
+Model: not in this edition, so the command engine answers.	Modelo: não está nesta edição, então o motor de comandos responde.
+Model: the program that runs it is missing from this installation, so the command engine answers.	Modelo: falta o programa que o executa nesta instalação, então o motor de comandos responde.
+Model: it was too slow here, so the command engine answers until you try it again.	Modelo: lento demais aqui, então o motor de comandos responde até você tentar de novo.
+Model: it did not load, so the command engine answers until you try it again.	Modelo: não carregou, então o motor de comandos responde até você tentar de novo.
+RYXO AI: linked ({0}).	RYXO AI: vinculado ({0}).
+RYXO AI: the link is not part of this edition.	RYXO AI: a ligação não faz parte desta edição.
+RYXO AI: not linked. Link it in the Integration Manager to use its engine here.	RYXO AI: não vinculado. Vincule no Gerenciador de integração para usar o motor dele aqui.
+RYXO AI: the link is there but not usable right now.	RYXO AI: a ligação existe mas não está utilizável agora.
+The command engine carries out commands: open a page, change a theme, control the player, launch an application. The model answers free-form questions. Both work with no network.	O motor de comandos executa comandos: abrir uma página, trocar um tema, controlar o player, iniciar um aplicativo. O modelo responde perguntas livres. Os dois funcionam sem rede.
+Nothing asked yet. Ask a question, or ask for a page or a theme.	Nada perguntado ainda. Faça uma pergunta ou peça uma página ou um tema.
+I could not answer that on this machine.	Não consegui responder isso nesta máquina.
+Themes	Temas
+Skins	Skins
+Desktop	Área de trabalho
+Studio	Estúdio
+Gaming	Jogos
+Automation	Automação
+Backup	Backup
+System	Sistema
+Integration	Integração
+About	Sobre

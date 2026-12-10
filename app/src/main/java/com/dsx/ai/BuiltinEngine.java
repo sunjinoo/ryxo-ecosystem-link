@@ -206,7 +206,7 @@ public final class BuiltinEngine implements AiEngine {
             for (String w : p.words) {
                 if (q.contains(norm(w))) {
                     if (actions.openPage(p.id)) {
-                        return Answer.of(EngineText.fmt("Opened {0}.", "Opened {0}.", p.name), BUILTIN_COMMAND, true);
+                        return Answer.of(EngineText.fmt("Opened {0}.", "Opened {0}.", name(p)), BUILTIN_COMMAND, true);
                     }
                 }
             }
@@ -231,7 +231,7 @@ public final class BuiltinEngine implements AiEngine {
         List<String> can = new ArrayList<>();
         for (Intent i : INTENTS) can.add(i.description);
         for (Page p : PAGES) {
-            if (actions.pages().contains(p.id)) can.add(EngineText.fmt("open {0}", "open {0}", p.name));
+            if (actions.pages().contains(p.id)) can.add(EngineText.fmt("open {0}", "open {0}", name(p)));
         }
         int shown = Math.min(can.size(), 10);
         String list = String.join(", ", can.subList(0, shown));
@@ -255,7 +255,7 @@ public final class BuiltinEngine implements AiEngine {
     private String unknownText(String q) {
         List<String> can = new ArrayList<>();
         for (Page p : PAGES) {
-            if (actions.pages().contains(p.id)) can.add(EngineText.fmt("open {0}", "open {0}", p.name));
+            if (actions.pages().contains(p.id)) can.add(EngineText.fmt("open {0}", "open {0}", name(p)));
         }
         int shown = Math.min(can.size(), 6);
         String list = shown == 0 ? "" : String.join(", ", can.subList(0, shown));
@@ -265,6 +265,11 @@ public final class BuiltinEngine implements AiEngine {
         String more = "\n\n" + EngineText.t("For a free-form answer, connect RYXO AI from the Integration Manager.",
                 "For a free-form answer, connect RYXO AI from the Integration Manager.");
         return head + tail + more;
+    }
+
+    /** A page's name in the interface's own language, so an Arabic answer does not say "Opened Themes". */
+    private static String name(Page p) {
+        return EngineText.t(p.name, p.name);
     }
 
     private static boolean matchesAny(String q, String... words) {

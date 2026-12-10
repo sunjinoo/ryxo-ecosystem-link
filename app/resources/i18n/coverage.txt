@@ -2,9 +2,9 @@
 # table is complete and it carries the 781 content strings the app asks for (I18n.shippable,
 # T.REQUIRED_CONTENT_KEYS). The second list is not offered, and says what it is short of.
 offered: en
-not offered: ar (1059/781 content strings, 319 interface strings missing)
-not offered: de (842/781 content strings, 320 interface strings missing)
-not offered: es (866/781 content strings, 320 interface strings missing)
-not offered: fr (842/781 content strings, 320 interface strings missing)
-not offered: pt-BR (842/781 content strings, 320 interface strings missing)
-not offered: zh-CN (842/781 content strings, 320 interface strings missing)
+not offered: ar (1110/781 content strings, 319 interface strings missing)
+not offered: de (893/781 content strings, 320 interface strings missing)
+not offered: es (917/781 content strings, 320 interface strings missing)
+not offered: fr (893/781 content strings, 320 interface strings missing)
+not offered: pt-BR (893/781 content strings, 320 interface strings missing)
+not offered: zh-CN (893/781 content strings, 320 interface strings missing)

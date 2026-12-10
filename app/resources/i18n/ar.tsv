@@ -1071,3 +1071,54 @@ You	انت
 RYXO AI	RYXO AI
 Built-in model	الموديل المدمج
 Built-in command engine	محرك الأوامر المدمج
+I could not do that on this machine.	مقدرتش أعمل ده على الجهاز ده.
+Next track.	التراك اللي بعده.
+Nothing is playing on this machine.	مفيش حاجة شغالة على الجهاز دلوقتي.
+Previous track.	التراك اللي قبله.
+Paused.	وقفت التشغيل.
+Playing.	شغّلت.
+Done.	تم.
+Applied the {0} theme.	طبقت ثيم {0}.
+I do not pick themes by name yet, so I opened the Themes page for you.	لسه مش بختار الثيمات بالاسم، ففتحتلك صفحة الثيمات.
+Opened {0}.	فتحت {0}.
+I could not open {0}: {1}	مقدرتش أفتح {0}: {1}
+open {0}	افتح {0}
+I am the built-in command engine: no network, no account and no model. I carry out commands on this machine.	أنا محرك الأوامر المدمج: مفيش نت، مفيش حساب، ومفيش موديل. بنفذ الأوامر على الجهاز ده.
+Ask me in Arabic or English. For free-form answers, connect RYXO AI from the Integration Manager.	اسألني بالعربي أو الإنجليزي. لو عايز إجابات حرة، اربط RYXO AI من مدير التكامل.
+You are talking to the built-in command engine. RYXO AI%s is connected and can take over when you choose it.	انت بتكلم محرك الأوامر المدمج. RYXO AI%s مربوط ويقدر ياخد مكانه لما تختاره.
+You are talking to the built-in command engine. RYXO AI is not connected, so nothing leaves this machine.	انت بتكلم محرك الأوامر المدمج. RYXO AI مش مربوط، فمفيش حاجة بتخرج من الجهاز.
+I did not catch that. I am a command engine, not a language model, so I only carry out what I know.	مفهمتش الطلب ده. أنا محرك أوامر مش موديل لغوي، فنفذت اللي أعرفه بس.
+Try: {0}.	جرب: {0}.
+For a free-form answer, connect RYXO AI from the Integration Manager.	لإجابة حرة، اربط RYXO AI من مدير التكامل.
+RYXO AI is not linked.	RYXO AI مش مربوط.
+RYXO AI is not part of this edition.	RYXO AI مش جزء من الإصدار ده.
+This edition does not carry the model.	الإصدار ده مش فيه الموديل.
+The program that runs the model is missing from this installation.	البرنامج اللي بيشغل الموديل مش موجود في التنصيبة دي.
+The model was too slow here.	الموديل كان بطيء هنا.
+The model did not load.	الموديل محمّلش.
+The link to RYXO AI failed.	الاتصال بـ RYXO AI فشل.
+RYXO AI did not answer.	RYXO AI مردش.
+Stepped down: {0}	نزلت لمحرك أقل: {0}
+Model: answered the last question in {0} ms.	الموديل: رد على آخر سؤال في {0} مللي ثانية.
+Model: the small model shipped with this build is in place.	الموديل: الموديل الصغير اللي مع البناء ده موجود.
+Model: not in this edition, so the command engine answers.	الموديل: مش في الإصدار ده، فمحرك الأوامر هو اللي بيرد.
+Model: the program that runs it is missing from this installation, so the command engine answers.	الموديل: البرنامج اللي بيشغله مش موجود في التنصيبة دي، فمحرك الأوامر هو اللي بيرد.
+Model: it was too slow here, so the command engine answers until you try it again.	الموديل: كان بطيء هنا، فمحرك الأوامر بيرد لحد ما تجربه تاني.
+Model: it did not load, so the command engine answers until you try it again.	الموديل: محمّلش، فمحرك الأوامر بيرد لحد ما تجربه تاني.
+RYXO AI: linked ({0}).	RYXO AI: مربوط ({0}).
+RYXO AI: the link is not part of this edition.	RYXO AI: الربط مش جزء من الإصدار ده.
+RYXO AI: not linked. Link it in the Integration Manager to use its engine here.	RYXO AI: مش مربوط. اربطه من مدير التكامل عشان تستخدم محركه هنا.
+RYXO AI: the link is there but not usable right now.	RYXO AI: الربط موجود بس مش شغال دلوقتي.
+The command engine carries out commands: open a page, change a theme, control the player, launch an application. The model answers free-form questions. Both work with no network.	محرك الأوامر بينفذ أوامر: افتح صفحة، غيّر ثيم، تحكم في المشغل، شغّل تطبيق. الموديل بيرد على الأسئلة الحرة. الاتنين بيشتغلوا بدون نت.
+Nothing asked yet. Ask a question, or ask for a page or a theme.	مفيش سؤال لسه. اسأل سؤال، أو اطلب صفحة أو ثيم.
+I could not answer that on this machine.	مقدرتش أرد على ده على الجهاز ده.
+Themes	الثيمات
+Skins	السكينات
+Desktop	سطح المكتب
+Studio	الاستوديو
+Gaming	الألعاب
+Automation	الأتمتة
+Backup	النسخ الاحتياطي
+System	النظام
+Integration	التكامل
+About	حول
