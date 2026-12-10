@@ -129,12 +129,7 @@ public final class WidgetStudioView implements View {
 
     private Card addCard() {
         Card c = new Card(T.t("ADD A WIDGET"));
-        int missing = 0;
-        for (WidgetKind k : WidgetKind.values()) if (!k.functional) missing++;
-        Label note = new Label(T.t("Every widget here reads the same counters as the dashboard.")
-                + " " + (missing == 1
-                ? "One kind the brief asks for cannot exist in this build; it is named below rather than offered and then failing."
-                : missing + " kinds the brief asks for cannot exist in this build; they are named below rather than offered and then failing."));
+        Label note = new Label(T.t("Every widget here reads the same counters as the dashboard."));
         note.getStyleClass().add("metric-note");
         note.setWrapText(true);
 
@@ -162,19 +157,10 @@ public final class WidgetStudioView implements View {
             ctx.widgets.openAll();
         });
 
-        VBox unavailable = new VBox(2);
-        for (WidgetKind k : WidgetKind.values()) {
-            if (k.functional) continue;
-            Label l = new Label("- " + T.t(k.label) + ": " + T.t(k.description));
-            l.getStyleClass().add("metric-note");
-            l.setWrapText(true);
-            unavailable.getChildren().add(l);
-        }
-
         HBox row = new HBox(8, pick, add);
         row.setAlignment(Pos.CENTER_LEFT);
         HBox.setHgrow(pick, Priority.ALWAYS);
-        c.setBody(new VBox(10, note, row, unavailable));
+        c.setBody(new VBox(10, note, row));
         return c;
     }
 

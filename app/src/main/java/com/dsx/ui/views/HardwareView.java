@@ -206,7 +206,7 @@ public final class HardwareView implements View {
 
     private Card tableCard() {
         Card card = new Card(T.t("Every metric")).withAccentBar();
-        card.subtitle(T.t("What was read, where it came from, and why anything missing is missing."));
+        card.subtitle(T.t("Readings, their sources, and their current status."));
         table.setHgap(14);
         table.setVgap(6);
         Label h1 = new Label(T.t("Metric"));

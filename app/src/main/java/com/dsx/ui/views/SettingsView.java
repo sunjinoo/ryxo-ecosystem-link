@@ -92,18 +92,14 @@ public final class SettingsView implements View {
         javafx.scene.control.Label hint = new javafx.scene.control.Label(I18n.tr("settings.language.hint"));
         hint.getStyleClass().add("metric-note");
         hint.setWrapText(true);
-        javafx.scene.control.Label coverage = new javafx.scene.control.Label(I18n.coverage());
-        coverage.getStyleClass().add("metric-note");
         box.setOnAction(e -> {
             I18n.Lang sel = box.getSelectionModel().getSelectedItem();
             if (sel == null) return;
             I18n.set(sel.code);
             ctx.settings.set("ui.language", sel.code);
             ctx.settings.save();
-            coverage.setText(I18n.coverage());
-            ctx.notifications.success("Language changed", sel.name + " - " + I18n.coverage());
         });
-        javafx.scene.layout.HBox row = new javafx.scene.layout.HBox(10, box, coverage);
+        javafx.scene.layout.HBox row = new javafx.scene.layout.HBox(10, box);
         row.setAlignment(javafx.geometry.Pos.CENTER_LEFT);
         javafx.scene.layout.VBox body = new javafx.scene.layout.VBox(8, row, hint);
         c.setBody(body);

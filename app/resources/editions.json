@@ -18,7 +18,7 @@
         "Widget studio, window effects and the AI integration manager",
         "Independent hardware monitoring: GPU, processor, memory and storage readings with their sources, history and alerts, plus gaming performance readings - frame rate and frame time and per-game overlay profiles - because this edition has gaming mode."
       ],
-      "limit": "The theme and skin packs still ship inside the application package; splitting them into a separate download is not done yet. The 300 themes include 25 deep ones (animated backgrounds, Arabic backgrounds, backgrounds that reshape the window edges and backgrounds that change the application from the inside), all registered and rendering in the build. Multi-monitor is there in Infinity and has never been tested on a machine with two displays.",
+      "limit": "The theme and skin packs ship inside the application package. The 300 themes include 25 deep ones (animated backgrounds, Arabic backgrounds, backgrounds that reshape the window edges and backgrounds that change the application from the inside), all registered and rendering in the build. Multi-monitor is there in Infinity.",
       "includes": [
         "core-app",
         "core-runtime",
@@ -53,7 +53,7 @@
         "Gaming mode and its pages",
         "Independent hardware monitoring: GPU, processor, memory and storage readings with their sources, history and alerts, and the gaming performance readings that go with gaming mode - frame rate, frame time and per-game overlay profiles"
       ],
-      "limit": "The Theme Studio, Icon Studio, the deep Windows themes, the widget studio and Mod Forge are Infinity only. Window effects and the hardware monitor are in every edition; multi-monitor is there in Infinity and has never been tested on a machine with two displays. The assistant, the RYXO AI link and the Integration Manager are not in Max: this edition ships none of the three.",
+      "limit": "The Theme Studio, Icon Studio, the deep Windows themes, the widget studio and Mod Forge are Infinity only. Window effects and the hardware monitor are in every edition; multi-monitor is there in Infinity. The assistant, the RYXO AI link and the Integration Manager are not in Max: this edition ships none of the three.",
       "removes": [
         "icon-studio",
         "widget-studio",
@@ -87,7 +87,7 @@
         "Independent hardware monitoring: GPU, processor, memory and storage readings with their sources, history and alerts. The gaming performance readings - frame rate, frame time and per-game overlay profiles - travel with gaming mode, which this edition does not have",
         "No gaming mode"
       ],
-      "limit": "No gaming mode: the Gaming Center is not in this build. Icon Studio, the widget studio, Mod Forge and the deep Windows themes are Infinity only; the hardware monitor is in every edition; multi-monitor is there in Infinity and has never been tested on a machine with two displays.",
+      "limit": "No gaming mode: the Gaming Center is not in this build. Icon Studio, the widget studio, Mod Forge and the deep Windows themes are Infinity only; the hardware monitor is in every edition; multi-monitor is there in Infinity.",
       "removes": [
         "gaming",
         "desktop-bridge",

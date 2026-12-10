@@ -159,7 +159,10 @@ public final class ThemesView implements View {
         right.setPrefWidth(400);
         right.setMinWidth(400);
         body.getChildren().addAll(left, right);
-        content.getChildren().addAll(titles, perf, wallpaperCard(), themeGalleryCard(), body);
+        content.getChildren().addAll(titles, perf);
+        if (!BundleAssets.folders("wallpapers").isEmpty()) content.getChildren().add(wallpaperCard());
+        if (BundleAssets.file("renders/theme-1.jpg") != null) content.getChildren().add(themeGalleryCard());
+        content.getChildren().add(body);
         root.setContent(content);
     }
 
@@ -174,15 +177,6 @@ public final class ThemesView implements View {
         VBox box = new VBox(10);
 
         List<Path> dirs = BundleAssets.folders("wallpapers");
-        if (dirs.isEmpty()) {
-            Label none = new Label(T.t("This build carries no bundled wallpapers, so this section shows nothing rather than a placeholder."));
-            none.getStyleClass().add("metric-note");
-            none.setWrapText(true);
-            box.getChildren().add(none);
-            card.setBody(box);
-            return card;
-        }
-
         Label sub = new Label(T.t("Each theme's wallpaper ships inside this package. Browsing and applying here reads the file in the package folder, not the site and not the jar, and the line under the preview names the exact file and its size."));
         sub.getStyleClass().add("metric-note");
         sub.setWrapText(true);
@@ -338,13 +332,14 @@ public final class ThemesView implements View {
             });
         });
 
-        Label videoTitle = new Label(videos > 0
-                ? T.t("Animated wallpapers: 4K clips that play on the desktop")
-                : T.t("This build carries no animated wallpaper."));
-        videoTitle.getStyleClass().add("metric-note");
-        videoTitle.setWrapText(true);
-        box.getChildren().addAll(sub, strip, preview, videoHolder, videos > 0 ? videoStrip : new Label(""), videoTitle, source,
-                new HBox(10, new Label(T.t("Fit")), fit, apply), support);
+        box.getChildren().addAll(sub, strip, preview, videoHolder);
+        if (videos > 0) {
+            Label videoTitle = new Label(T.t("Animated wallpapers: 4K clips that play on the desktop"));
+            videoTitle.getStyleClass().add("metric-note");
+            videoTitle.setWrapText(true);
+            box.getChildren().addAll(videoStrip, videoTitle);
+        }
+        box.getChildren().addAll(source, new HBox(10, new Label(T.t("Fit")), fit, apply), support);
         card.setBody(box);
         return card;
     }
@@ -363,15 +358,6 @@ public final class ThemesView implements View {
         for (com.dsx.desktop.DesktopThemeSpec t : themes) {
             if (BundleAssets.file("renders/theme-" + t.number + ".jpg") != null) withRender.add(t);
         }
-        if (withRender.isEmpty()) {
-            Label none = new Label(T.t("This build carries no theme renders, so this gallery shows nothing rather than a placeholder."));
-            none.getStyleClass().add("metric-note");
-            none.setWrapText(true);
-            box.getChildren().add(none);
-            card.setBody(box);
-            return card;
-        }
-
         Label sub = new Label(T.t("Every theme below is shown by its own render from inside this package, so the choice can be made without a connection."));
         sub.getStyleClass().add("metric-note");
         sub.setWrapText(true);
