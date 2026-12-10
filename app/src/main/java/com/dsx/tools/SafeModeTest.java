@@ -1,0 +1,102 @@
+package com.dsx.tools;
+
+import java.lang.reflect.Method;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+
+/**
+ * Safe mode has to mean the same thing wherever it is turned on, and the window and the live sample have to obey it.
+ *
+ * <p>Every call is by name so this runs against a build that does not have the method yet: an absent method is a failed
+ * check with a message, not a crash, which is what makes the before/after comparison readable.
+ */
+public final class SafeModeTest {
+
+    private static int failures = 0;
+
+    private static void check(String what, boolean ok) {
+        System.out.println((ok ? "PASS  " : "FAIL  ") + what);
+        if (!ok) failures++;
+    }
+
+    private static Method method(String owner, String name, Class<?>... types) {
+        try {
+            Method m = Class.forName(owner).getDeclaredMethod(name, types);
+            m.setAccessible(true);
+            return m;
+        } catch (Exception | LinkageError absent) {
+            return null;
+        }
+    }
+
+    public static void main(String[] args) throws Exception {
+        // 1. The manual switch reduces effects exactly the way the crash path does.
+        Method forTwo = method("com.dsx.ui.views.SettingsView", "reduceEffectsFor", boolean.class, boolean.class);
+        check("safe mode reduces effects like the crash path (SettingsView.reduceEffectsFor exists)", forTwo != null);
+        if (forTwo != null) {
+            check("safe mode on reduces effects", Boolean.TRUE.equals(forTwo.invoke(null, true, false)));
+            check("the reduce-effects switch on its own reduces them", Boolean.TRUE.equals(forTwo.invoke(null, false, true)));
+            check("both off reduces nothing", Boolean.FALSE.equals(forTwo.invoke(null, false, false)));
+        }
+        Method write = method("com.dsx.ui.views.SettingsView", "writeEffectsFlags",
+                com.dsx.core.Settings.class, boolean.class, boolean.class);
+        if (write == null) {
+            check("the switch writes ui.reduceEffects, not only ui.safeMode", false);
+        } else {
+            Path dir = Files.createTempDirectory("safe-mode");
+            com.dsx.core.Settings settings = new com.dsx.core.Settings(dir.resolve("settings.json"));
+            write.invoke(null, settings, true, true);
+            check("ticking safe mode writes ui.reduceEffects=true",
+                    settings.getBool("ui.reduceEffects", false));
+            check("and marks it as the person's, so a clean run never clears it",
+                    "person".equals(settings.getString("ui.safeModeSource", "")));
+            write.invoke(null, settings, false, false);
+            check("unticking it turns the reduction off again", !settings.getBool("ui.reduceEffects", true));
+        }
+
+        // 2. The window's own shadow and opacity come under the same reduction.
+        Method shadows = method("com.dsx.desktop.WindowEffects", "shadowsAllowed", boolean.class, boolean.class);
+        check("the window shadow and opacity are gated by the reduction (WindowEffects.shadowsAllowed exists)",
+                shadows != null);
+        if (shadows != null) {
+            check("reduced effects means no shadow and no window opacity",
+                    Boolean.FALSE.equals(shadows.invoke(null, true, true)));
+            check("without a reduction the file's own values still apply",
+                    Boolean.TRUE.equals(shadows.invoke(null, true, false)));
+            check("a disabled effects file applies nothing either way",
+                    Boolean.FALSE.equals(shadows.invoke(null, false, false)));
+        }
+        Path app = Path.of("app/src/main/java/com/dsx/ui/DsxApp.java");
+        check("the window is applied with the reduction passed in",
+                Files.isRegularFile(app) && Files.readString(app, StandardCharsets.UTF_8)
+                        .contains("windowEffects.apply(stage, rootNode, ctx.themeEngine.reduceEffects())"));
+
+        // 3. The media and spectrum sample drops to fifteen seconds under reduced effects.
+        Method due = method("com.dsx.desktop.DesktopExperience", "sampleDue", boolean.class, long.class);
+        check("the live sample obeys the reduction (DesktopExperience.sampleDue exists)", due != null);
+        if (due != null) {
+            long two = java.util.concurrent.TimeUnit.SECONDS.toNanos(2);
+            long fifteen = java.util.concurrent.TimeUnit.SECONDS.toNanos(15);
+            check("normally every two seconds is due", Boolean.TRUE.equals(due.invoke(null, false, two)));
+            check("under reduced effects two seconds is not due", Boolean.FALSE.equals(due.invoke(null, true, two)));
+            check("and fifteen seconds is due", Boolean.TRUE.equals(due.invoke(null, true, fifteen)));
+        }
+
+        // 4. The guide says what the app does.
+        Path guide = Path.of("docs/offline/user-guide.html");
+        if (!Files.isRegularFile(guide)) {
+            check("the user guide is here", false);
+        } else {
+            String text = Files.readString(guide, StandardCharsets.UTF_8);
+            check("the guide does not say safe mode turns plugins off", !text.contains("plugins off"));
+            check("the guide does not list a Plugins page", !text.contains("**Plugins**"));
+            check("the guide does not say Gaming Mode reduces effects",
+                    !text.contains("Gaming Mode** - reduced effects"));
+        }
+
+        System.out.println(failures == 0 ? "SAFE MODE: all checks passed"
+                : "SAFE MODE: " + failures + " check(s) failed");
+        if (failures > 0) System.exit(1);
+    }
+}

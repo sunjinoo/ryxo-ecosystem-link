@@ -97,6 +97,9 @@ public final class DesktopExperience extends StackPane {
     private double wallpaperLuma = -1;
     private SpectrumView spectrum;
     private ScheduledExecutorService worker;
+    /** The last time the media and spectrum sample ran, in nanoseconds, and the gap safe mode asks for. */
+    private volatile long lastSample;
+    private static final long REDUCED_SAMPLE_NANOS = java.util.concurrent.TimeUnit.SECONDS.toNanos(15);
     private volatile Snapshot latest;
     private volatile MediaSession.Now now = MediaSession.Now.none("Nothing is playing yet.");
     /** The owner's named per-element colours; empty means every element keeps the theme's own accent. */
@@ -1622,6 +1625,11 @@ public final class DesktopExperience extends StackPane {
         });
         worker.scheduleWithFixedDelay(() -> {
             try {
+                // Under reduced effects the media and spectrum sample runs every fifteen seconds instead of every two.
+                // The tick stays at two seconds so a change of setting takes effect without a restart; a skipped tick
+                // costs one clock comparison.
+                if (!sampleDue(reduced(), System.nanoTime() - lastSample)) return;
+                lastSample = System.nanoTime();
                 now = media.snapshot();
                 double[] read = audio.read();
                 Platform.runLater(() -> {
@@ -1631,6 +1639,15 @@ public final class DesktopExperience extends StackPane {
             } catch (Exception ignored) {
             }
         }, 0, 2, TimeUnit.SECONDS);
+    }
+
+    /** True when this tick should do the work: always, unless effects are reduced and the last sample was too recent. */
+    static boolean sampleDue(boolean reduceEffects, long sinceLastSampleNanos) {
+        return !reduceEffects || sinceLastSampleNanos >= REDUCED_SAMPLE_NANOS;
+    }
+
+    private boolean reduced() {
+        return ctx != null && ctx.themeEngine != null && ctx.themeEngine.reduceEffects();
     }
 
     private void stopWorker() {

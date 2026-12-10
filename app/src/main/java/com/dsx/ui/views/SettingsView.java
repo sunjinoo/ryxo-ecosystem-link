@@ -411,23 +411,45 @@ public final class SettingsView implements View {
         return T.t("Built-in command engine");
     }
 
+    /**
+     * Whether effects are reduced, from the two switches that can ask for it.
+     *
+     * <p>Safe mode reduces effects the same way the crash path does. It used to write only ui.safeMode, so a person who
+     * ticked it got the warning at startup and nothing else.
+     */
+    public static boolean reduceEffectsFor(boolean safeModeOn, boolean reduceBoxOn) {
+        return safeModeOn || reduceBoxOn;
+    }
+
+    /**
+     * Writes the flags a change of either switch produces. The source is marked "person" so a later clean run never
+     * clears a switch the person set themselves - only a crash-set safe mode is cleared.
+     */
+    public static void writeEffectsFlags(com.dsx.core.Settings settings, boolean safeModeOn, boolean reduce) {
+        settings.set("ui.reduceEffects", reduce);
+        settings.set("ui.safeModeSource", safeModeOn ? "person" : "");
+    }
+
     private Card performanceCard() {
         Card c = new Card(T.t("PERFORMANCE AND APPEARANCE")).withAccentBar();
 
         CheckBox effects = new CheckBox(T.t("Reduce visual effects (disables glow and heavy shadows)"));
         effects.setSelected(ctx.themeEngine.reduceEffects());
-        effects.setOnAction(e -> {
-            ctx.themeEngine.setReduceEffects(effects.isSelected());
-            ctx.settings.set("ui.reduceEffects", effects.isSelected());
-            ctx.settings.save();
-            shell.refreshThemeChips(ctx.themeEngine.current());
-        });
 
         CheckBox safe = new CheckBox(T.t("Safe mode (shows a warning at startup)"));
         safe.setSelected(ctx.settings.getBool("ui.safeMode", false));
-        safe.setOnAction(e -> {
+
+        Runnable applyEffects = () -> {
+            boolean reduce = reduceEffectsFor(safe.isSelected(), effects.isSelected());
+            ctx.themeEngine.setReduceEffects(reduce);
             ctx.settings.set("ui.safeMode", safe.isSelected());
+            writeEffectsFlags(ctx.settings, safe.isSelected(), reduce);
             ctx.settings.save();
+            shell.refreshThemeChips(ctx.themeEngine.current());
+        };
+        effects.setOnAction(e -> applyEffects.run());
+        safe.setOnAction(e -> {
+            applyEffects.run();
             ctx.notifications.info("Safe mode " + (safe.isSelected() ? "on" : "off"), "Applies the next time the application starts.");
         });
 

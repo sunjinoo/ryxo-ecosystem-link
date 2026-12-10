@@ -489,7 +489,9 @@ public final class DsxApp extends Application {
         ctx.widgets.load();
         // window effects come from a JSON file the owner can edit and export
         com.dsx.desktop.WindowEffects windowEffects = com.dsx.desktop.WindowEffects.load();
-        windowEffects.apply(stage, rootNode);
+        // safe mode and "reduce visual effects" reduce the window's own shadow and opacity too, which used to be applied
+        // whatever the setting said
+        windowEffects.apply(stage, rootNode, ctx.themeEngine.reduceEffects());
         // A window larger than the screen opens with its title bar above the top edge, where nobody can drag it back:
         // on a 1024x768 screen the 1420x900 window the app asks for landed at -206,-73. The remembered size is cut
         // down to the usable area and centred in it, and the minimum size with it, because a 1080 wide minimum cannot

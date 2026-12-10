@@ -107,6 +107,26 @@ public final class WindowEffects {
 
     /** Applies the effects to a shown stage. Values outside a sane range are clamped, not trusted. */
     public void apply(Stage stage, Parent root) {
+        apply(stage, root, false);
+    }
+
+    /**
+     * The same, with the safe-mode and reduce-effects reduction taken into account.
+     *
+     * <p>The window's own drop shadow and the sub-1.0 root opacity are the heaviest things this window draws, and they
+     * used to be applied whatever the setting said. Under a reduction neither is applied and the window is fully
+     * opaque; the corner clip stays, because it is not an effect and without it the rounded corners go square.
+     */
+    public void apply(Stage stage, Parent root, boolean reduceEffects) {
+        if (!shadowsAllowed(enabled, reduceEffects)) {
+            if (stage != null) stage.setOpacity(1.0);
+            if (root != null) {
+                root.setEffect(null);
+                if (!enabled) root.setClip(null);
+                else applyClip(root);
+            }
+            return;
+        }
         if (!enabled) {
             if (stage != null) stage.setOpacity(1.0);
             if (root != null) {
@@ -128,6 +148,15 @@ public final class WindowEffects {
             root.setEffect(null);
         }
 
+        applyClip(root);
+    }
+
+    /** True when the shadow and the window opacity may be applied: the file enables them and nothing reduced them. */
+    static boolean shadowsAllowed(boolean enabled, boolean reduceEffects) {
+        return enabled && !reduceEffects;
+    }
+
+    private void applyClip(Parent root) {
         double r = clamp(cornerRadius, 0, 48);
         if (r > 0) {
             Rectangle clip = new Rectangle();
