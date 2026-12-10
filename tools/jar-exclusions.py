@@ -247,6 +247,63 @@ def stray_entry_points(jar):
     return sorted(out), unreadable
 
 
+def flag_with(data, value):
+    """The compiled BuildFlags with TEST_BUILD's ConstantValue set to value.
+
+    The flag arm of the check has two directions and a jar built one way can only show one of them, so the self test
+    rewrites the constant in the class bytes instead of needing a second build.
+    """
+    data = bytearray(data)
+    pos = 8
+    count = struct.unpack_from(">H", data, pos)[0]
+    pos += 2
+    utf8, ints = {}, {}
+    i = 1
+    while i < count:
+        tag = data[pos]
+        pos += 1
+        if tag == 1:
+            length = struct.unpack_from(">H", data, pos)[0]
+            pos += 2
+            utf8[i] = bytes(data[pos:pos + length]).decode("utf-8", "replace")
+            pos += length
+        elif tag == 3:
+            ints[i] = pos
+            pos += 4
+        elif tag == 4:
+            pos += 4
+        elif tag in (5, 6):
+            pos += 8
+            i += 1
+        elif tag in (7, 8, 16, 19, 20):
+            pos += 2
+        elif tag in (9, 10, 11, 12, 17, 18):
+            pos += 4
+        elif tag == 15:
+            pos += 3
+        else:
+            raise ValueError("constant pool tag %d" % tag)
+        i += 1
+    pos += 6
+    interfaces = struct.unpack_from(">H", data, pos)[0]
+    pos += 2 + 2 * interfaces
+    fields = struct.unpack_from(">H", data, pos)[0]
+    pos += 2
+    for _ in range(fields):
+        name_index = struct.unpack_from(">H", data, pos + 2)[0]
+        attrs = struct.unpack_from(">H", data, pos + 6)[0]
+        pos += 8
+        for _ in range(attrs):
+            attr_name = utf8.get(struct.unpack_from(">H", data, pos)[0], "")
+            length = struct.unpack_from(">I", data, pos + 2)[0]
+            if attr_name == "ConstantValue" and utf8.get(name_index) == "TEST_BUILD":
+                index = struct.unpack_from(">H", data, pos + 6)[0]
+                struct.pack_into(">i", data, ints[index], 1 if value else 0)
+                return bytes(data)
+            pos += 6 + length
+    raise ValueError("no TEST_BUILD constant")
+
+
 def problems_for(jar, expect_test=False):
     """Every reason this jar must not ship, and the numbers behind them. One function so the self test and the build
     ask exactly the same question."""
@@ -323,29 +380,46 @@ def self_test():
     base = [("com/dsx/core/BuildFlags.class", flag_bytes)]
     dirs = [("com/", b""), ("com/dsx/", b""), ("com/dsx/support/", b""), ("com/dsx/core/", b"")]
 
-    # each case: name, extra entries, expected exit, a phrase the refusal must contain
+    # each case: name, extra entries, expected exit, a phrase the refusal must contain, and its own expect_test.
+    # expect_test is never derived from the jar: deriving it made three branches of the check unreachable here, and
+    # an unreachable branch is an arm nobody has ever tested.
     cases = [
-        ("clean jar with directory entries", dirs + [("com/dsx/support/ClipboardStore.class", support_bytes)], 0, ""),
-        ("a class from com/dsx/tools", [("com/dsx/tools/EditionTest.class", planted)], 1, PACKAGE),
+        ("clean jar with directory entries", dirs + [("com/dsx/support/ClipboardStore.class", support_bytes)],
+         [], 0, "", False),
+        ("a class from com/dsx/tools", [("com/dsx/tools/EditionTest.class", planted)], [], 1, PACKAGE, False),
         ("a class in com/dsx/support that is not on the ship list",
-         [("com/dsx/support/Evil.class", planted)], 1, "not on the ship list"),
-        ("a class the checker cannot read", [("com/dsx/Broken.class", b"\xca\xfe\xba\xbe\x00\x00")], 1,
-         "could not read"),
+         [("com/dsx/support/Evil.class", planted)], [], 1, "not on the ship list", False),
+        ("a class the checker cannot read", [("com/dsx/Broken.class", b"\xca\xfe\xba\xbe\x00\x00")], [], 1,
+         "could not read", False),
         ("a manifest that starts a class",
-         [("META-INF/MANIFEST.MF", b"Manifest-Version: 1.0\nPremain-Class: com.dsx.Evil\n")], 1, "manifest"),
+         [("META-INF/MANIFEST.MF", b"Manifest-Version: 1.0\nPremain-Class: com.dsx.Evil\n")], [], 1, "manifest",
+         False),
         ("a folded manifest line",
-         [("META-INF/MANIFEST.MF", b"Manifest-Version: 1.0\nLauncher-Agent-Class: com.dsx.\n Evil\n")], 1,
-         "manifest"),
-        ("a program that can be started", [("com/dsx/Evil.class", planted)], 1, "must not ship"),
+         [("META-INF/MANIFEST.MF", b"Manifest-Version: 1.0\nLauncher-Agent-Class: com.dsx.\n Evil\n")], [], 1,
+         "manifest", False),
+        ("a program that can be started", [("com/dsx/Evil.class", planted)], [], 1, "must not ship", False),
+        ("a jar with the test flag true", [], [("com/dsx/core/BuildFlags.class", flag_with(flag_bytes, True))], 1,
+         "test flag true", False),
+        ("a jar built as a test jar whose flag is false", [], [], 1, "flag is false", True),
+        ("a jar with no BuildFlags at all", [], [("com/dsx/core/BuildFlags.class", None)], 1, "not in the jar",
+         False),
     ]
     ok = True
     with tempfile.TemporaryDirectory() as tmp:
-        for index, (name, entries, want, phrase) in enumerate(cases):
+        for index, (name, entries, override, want, phrase, expect) in enumerate(cases):
             jar = os.path.join(tmp, "case%d.jar" % index)
+            written = {}
+            for entry, data in base + entries:
+                written[entry] = data
+            for entry, data in override:
+                if data is None:
+                    written.pop(entry, None)
+                else:
+                    written[entry] = data
             with zipfile.ZipFile(jar, "w") as z:
-                for entry, data in base + entries:
+                for entry, data in written.items():
                     z.writestr(entry, data)
-            problems, info = problems_for(jar, expect_test=bool(test_flag(jar)))
+            problems, info = problems_for(jar, expect_test=expect)
             got = 1 if problems else 0
             if got != want:
                 print("SELF TEST FAILED: %s -> exit %d, wanted %d" % (name, got, want))
