@@ -57,6 +57,8 @@ public final class ActionListener implements AutoCloseable {
     public static ActionListener start(String edition, String recordJson, String sessionToken,
                                        java.nio.file.Path audit) {
         try {
+            // one refresh per pairing: the gate answers from this for every connection the pairing accepts
+            AiAction.refreshPublished();
             ServerSocket socket = new ServerSocket();
             socket.bind(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0));
             socket.setSoTimeout(READ_TIMEOUT_MS);
@@ -121,7 +123,9 @@ public final class ActionListener implements AutoCloseable {
         // asked with what this machine actually publishes, so a system where no machine action exists - Windows today -
         // is refused here by name instead of being promised and then failing.
         String aiEdition = Json.str(m, "edition", "");
-        EditionMatrix.Pair pair = EditionMatrix.decide(edition, aiEdition, !AiAction.publishedHere().isEmpty());
+        // the cached answer: this gate runs on every connection, and working the published set out here meant scanning
+        // the launcher index and reading the settings file for each line that arrived
+        EditionMatrix.Pair pair = EditionMatrix.decide(edition, aiEdition, !AiAction.publishedCached().isEmpty());
         if (!pair.integrate) {
             String why = AiLink.reasonSentence(pair.reason);
             return why.isBlank() ? "that pairing is not in the compatibility matrix" : why;

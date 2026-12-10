@@ -177,8 +177,46 @@ public final class AiAction {
         return System.getProperty("os.name", "").toLowerCase(Locale.ROOT).contains("linux");
     }
 
-    /** The ids that can actually do something on this machine right now, so the page never offers a dead action. */
+    /**
+     * The ids that can actually do something on this machine right now, so the page never offers a dead action.
+     *
+     * <p>This is the expensive answer: it scans the launcher index, reads the settings file and reads the game library.
+     * A page asks it once when it is built. The inbound gate asks {@link #publishedCached()} instead, because it used to
+     * run this on every connection it accepted.
+     */
     public static List<String> publishedHere() {
+        return computePublished();
+    }
+
+    /** Counts how often the published set has been worked out, so its cost can be measured rather than guessed. */
+    private static final java.util.concurrent.atomic.AtomicInteger COMPUTATIONS =
+            new java.util.concurrent.atomic.AtomicInteger();
+
+    /** How many times the published set has been recomputed in this process. */
+    public static int publishedComputations() {
+        return COMPUTATIONS.get();
+    }
+
+    private static volatile List<String> cachedPublished;
+
+    /**
+     * The published set as of the last refresh: what the inbound gate asks on each connection, so accepting a line does
+     * not scan the launcher index and read the settings file every time. Refreshed when a pairing starts.
+     */
+    public static List<String> publishedCached() {
+        List<String> held = cachedPublished;
+        return held != null ? held : refreshPublished();
+    }
+
+    /** Works the published set out again and keeps it until the next refresh. */
+    public static List<String> refreshPublished() {
+        List<String> fresh = java.util.Collections.unmodifiableList(new ArrayList<>(computePublished()));
+        cachedPublished = fresh;
+        return fresh;
+    }
+
+    private static List<String> computePublished() {
+        COMPUTATIONS.incrementAndGet();
         List<String> ids = new ArrayList<>();
         if (!openAppTargets().isEmpty()) ids.add(OPEN_APP);
         // A game is started by the library's own launcher, which runs the executable the person added himself, so the

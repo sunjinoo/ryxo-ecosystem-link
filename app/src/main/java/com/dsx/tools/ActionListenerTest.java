@@ -33,6 +33,15 @@ public final class ActionListenerTest {
         if (!ok) failures++;
     }
 
+    /** The published-set counter, reached by name so this test can also run against a build that has no counter. */
+    private static int computations() {
+        try {
+            return (Integer) Class.forName("com.dsx.integration.AiAction").getMethod("publishedComputations").invoke(null);
+        } catch (Exception | LinkageError absent) {
+            return -1;
+        }
+    }
+
     private static String call(int port, String pairLine, String controlLine) throws Exception {
         try (Socket s = new Socket()) {
             s.connect(new InetSocketAddress(InetAddress.getLoopbackAddress(), port), 2000);
@@ -151,6 +160,20 @@ public final class ActionListenerTest {
                         refused != null && refused.contains("\"ok\":false")
                                 && refused.contains("The signed record is for version"));
             }
+        }
+
+        // N-7: accepting a line must not work out what this desktop publishes. That answer scans the launcher index,
+        // reads the settings file and reads the game library, and the gate ran it on every connection it accepted.
+        int beforeAccept = computations();
+        try (ActionListener l = ActionListener.start("infinity", record, token, audit)) {
+            int atStart = computations();
+            for (int i = 0; i < 5; i++) call(l.port(), goodPair.replace(token, "not-the-session-" + i), control);
+            int after = computations();
+            int delta = atStart < 0 || after < 0 ? -1 : after - atStart;
+            System.out.println("five refused connections cost " + (delta < 0 ? "an unmeasured" : String.valueOf(delta))
+                    + " recomputations of the published set");
+            check("N-7 five accepted connections do not work the published set out again"
+                    + (delta < 0 ? " (no counter: it is recomputed per connection)" : " (" + delta + ")"), delta == 0);
         }
 
         String log = Files.exists(audit) ? Files.readString(audit) : "";
