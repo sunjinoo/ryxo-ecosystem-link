@@ -33,6 +33,8 @@ public final class AiEngineTest {
             commandEngine(tmp.resolve("pages"));
             routerWithoutModel(tmp);
             routerTiers(tmp);
+            linkDisconnect(tmp);
+            linkTier(tmp);
             modelStates(tmp);
             pathsOverride(tmp);
         } finally {
@@ -164,6 +166,113 @@ public final class AiEngineTest {
         check("prompt opens a chat turn", prompt.startsWith("<|im_start|>system"));
         check("prompt carries the question", prompt.contains("how are you"));
         check("prompt leaves the model to answer", prompt.endsWith("<|im_start|>assistant\n"));
+    }
+
+
+    /** The manual disconnect: it is the person's, it is remembered, and the chat keeps answering through it. */
+    private static void linkDisconnect(Path tmp) throws Exception {
+        Path file = tmp.resolve("link.json");
+        Settings settings = new Settings(file);
+        Fake actions = new Fake(Set.of("dashboard"), List.of());
+        LocalModelEngine stub = new LocalModelEngine(null, null) {
+            @Override public boolean present() { return true; }
+            @Override public String readiness() { return ""; }
+            @Override public AiEngine.Answer ask(List<AiEngine.Turn> history, String question) {
+                return AiEngine.Answer.of("model answer: " + question, AiEngine.BUILTIN_MODEL, false);
+            }
+        };
+        EngineRouter router = new EngineRouter(settings, actions, "desktop", "infinity", "2.0.0", stub);
+        router.setMode(AiEngine.RYXO_AI);
+        check("the link is allowed until the person says otherwise", router.linkAllowed());
+
+        router.setLinkAllowed(false);
+        check("the disconnect is remembered in the settings", !router.linkAllowed());
+        check("the state says the person disconnected it", "disconnected".equals(router.linkState()));
+        check("and the link is not live", !router.linkLive());
+
+        AiEngine.Answer a = router.ask(null, "tell me a story");
+        check("a question still gets answered after the disconnect", a.ok());
+        check("by the built-in tier", AiEngine.BUILTIN_MODEL.equals(a.engineId));
+        check("and the step down names the disconnect",
+                a.fallbackReason != null && a.fallbackReason.startsWith("disconnected"));
+
+        Settings reloaded = new Settings(file);
+        reloaded.load();
+        check("the disconnect survives a reload", !reloaded.getBool(EngineRouter.KEY_LINK_USE, true));
+
+        router.setLinkAllowed(true);
+        Settings again = new Settings(file);
+        again.load();
+        check("connecting again is remembered too", again.getBool(EngineRouter.KEY_LINK_USE, false));
+
+        check("nextEngine names the tier that would answer", AiEngine.BUILTIN_MODEL.equals(router.nextEngine()));
+        LocalModelEngine absent = new LocalModelEngine(tmp.resolve("none.gguf"), tmp.resolve("none/llama-cli"));
+        EngineRouter noModel = new EngineRouter(new Settings(tmp.resolve("nm.json")), actions, "desktop", "lite",
+                "2.0.0", absent);
+        check("with no model the next answer comes from the command engine",
+                AiEngine.BUILTIN_COMMAND.equals(noModel.nextEngine()));
+    }
+
+
+    /** The linked tier, with a stand-in for RYXO AI so the routing can be shown without a second application. */
+    private static void linkTier(Path tmp) throws Exception {
+        Fake actions = new Fake(Set.of("dashboard"), List.of());
+        LocalModelEngine model = new LocalModelEngine(null, null) {
+            @Override public boolean present() { return true; }
+            @Override public String readiness() { return ""; }
+            @Override public AiEngine.Answer ask(List<AiEngine.Turn> history, String question) {
+                return AiEngine.Answer.of("model answer", AiEngine.BUILTIN_MODEL, false);
+            }
+        };
+        int[] asked = {0};
+
+        AiEngine answering = new AiEngine() {
+            @Override public String id() { return AiEngine.RYXO_AI; }
+            @Override public String readiness() { return ""; }
+            @Override public Answer ask(List<Turn> history, String question) {
+                asked[0]++;
+                return Answer.of("RYXO AI answer", AiEngine.RYXO_AI, false);
+            }
+        };
+        EngineRouter router = new EngineRouter(new Settings(tmp.resolve("lt1.json")), actions, "desktop",
+                "infinity", "2.0.0", model, answering);
+        router.setMode(AiEngine.RYXO_AI);
+        AiEngine.Answer a = router.ask(null, "what is a theme");
+        check("a linked RYXO AI answers the question", AiEngine.RYXO_AI.equals(a.engineId) && a.ok());
+        check("and nothing steps down", a.fallbackReason == null);
+        check("the linked tier was really asked", asked[0] == 1);
+
+        AiEngine refusing = new AiEngine() {
+            @Override public String id() { return AiEngine.RYXO_AI; }
+            @Override public String readiness() { return ""; }
+            @Override public Answer ask(List<Turn> history, String question) {
+                return new Answer(null, AiEngine.RYXO_AI, "protocol-mismatch", false);
+            }
+        };
+        EngineRouter r2 = new EngineRouter(new Settings(tmp.resolve("lt2.json")), actions, "desktop",
+                "infinity", "2.0.0", model, refusing);
+        r2.setMode(AiEngine.RYXO_AI);
+        AiEngine.Answer b = r2.ask(null, "what is a theme");
+        check("a protocol mismatch is a step down, not an error", b.ok());
+        check("the built-in tier answered", AiEngine.BUILTIN_MODEL.equals(b.engineId));
+        check("and the reason is the one the link gave",
+                b.fallbackReason != null && b.fallbackReason.contains("protocol-mismatch"));
+
+        AiEngine closed = new AiEngine() {
+            @Override public String id() { return AiEngine.RYXO_AI; }
+            @Override public String readiness() { return "not-linked"; }
+            @Override public Answer ask(List<Turn> history, String question) {
+                asked[0]++;
+                return new Answer(null, AiEngine.RYXO_AI, "not-linked", false);
+            }
+        };
+        int before = asked[0];
+        EngineRouter r3 = new EngineRouter(new Settings(tmp.resolve("lt3.json")), actions, "desktop",
+                "infinity", "2.0.0", model, closed);
+        r3.setMode(AiEngine.RYXO_AI);
+        AiEngine.Answer c = r3.ask(null, "what is a theme");
+        check("a closed app is a step down, not a hang", c.ok() && AiEngine.BUILTIN_MODEL.equals(c.engineId));
+        check("and it is not asked once it says it is gone", asked[0] == before);
     }
 
     private static void pathsOverride(Path tmp) throws Exception {
