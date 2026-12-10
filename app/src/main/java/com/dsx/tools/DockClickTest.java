@@ -61,8 +61,15 @@ public final class DockClickTest {
                         && LayerPlacement.orderWidgetsUnderDock(Level.DESKTOP, Level.DESKTOP));
         check("a topmost widget surface is never pushed under a desktop-level dock",
                 !LayerPlacement.orderWidgetsUnderDock(Level.DESKTOP, Level.ABOVE_WINDOWS));
-        check("the layer uses that rule rather than ordering blindly",
-                layer.contains("LayerPlacement.orderWidgetsUnderDock(dockLevel, widgetLevel)"));
+        // The layer does not call the rule above with two levels any more, because it has only one level to give: it
+        // computes one level for the dock and the widget surface together and applies it to both. So the check is the
+        // guarantee the layer now makes - one computed level, and the same value reaching both surfaces - rather than a
+        // call with argument names that no longer exist. LayerPlacement.orderWidgetsUnderDock is left unused by this.
+        check("the layer derives the dock and widget levels from one computed level",
+                layer.contains("LayerPlacement.levelFor(")
+                        && layer.contains("DesktopLayer.placeSurface(dock, level == LayerPlacement.Level.ABOVE_WINDOWS)"));
+        check("and the log line describes that same level for both surfaces",
+                layer.contains("LayerPlacement.describe(level, level, iconHost)"));
 
         System.out.println(failures == 0 ? "DockClickTest: all checks passed"
                 : "DockClickTest: " + failures + " FAILED");
