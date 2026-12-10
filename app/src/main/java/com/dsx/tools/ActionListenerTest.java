@@ -135,6 +135,18 @@ public final class ActionListenerTest {
                 // where the action never ran at all.
                 check("a published action from a paired Infinity AI, with a record that verifies and the person's yes, "
                         + "is accepted: " + ok, ok != null && ok.contains("\"ok\":true"));
+                // A confirmer that throws is not a person saying no: the audit line and the answer must name the real
+                // cause, and the action must not run.
+                ActionListener.setConfirmer(req -> { throw new IllegalStateException("the confirmation window is gone"); });
+                String broken = call(l.port(), goodPair, control.replace("\"c1\"", "\"c6\""));
+                System.out.println("confirmer threw -> " + broken);
+                check("a confirmer that throws refuses the action: " + broken,
+                        broken != null && broken.contains("\"ok\":false"));
+                check("and says the confirmation could not be asked: " + broken,
+                        broken != null && broken.contains("could not ask the person"));
+                check("and does not report it as the person saying no: " + broken,
+                        broken != null && !broken.contains("did not allow"));
+
                 check("the confirmation carried the command this desktop resolved, not the AI's words: "
                         + describe(shown.get()), shown.get() != null && !shown.get().resolved.isBlank()
                         && shown.get().resolved.contains(target));
@@ -290,6 +302,9 @@ public final class ActionListenerTest {
 
         if (standIn != null) standIn.close();
         String log = Files.exists(audit) ? Files.readString(audit) : "";
+        check("a confirmer that threw is audited as the confirmation failing", log.contains("the confirmation could not be asked"));
+        check("and no audit line calls that a person's decision",
+                !log.contains("id=c6") || !log.lines().anyMatch(l -> l.contains("id=c6") && l.contains("the person did not allow it")));
         check("every inbound call wrote an audit line", log.contains("inbound"));
         System.out.println(failures == 0 ? "ACTION LISTENER: all checks passed"
                 : "ACTION LISTENER: " + failures + " check(s) failed");

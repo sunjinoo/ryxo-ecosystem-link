@@ -312,8 +312,14 @@ public final class ActionListener implements AutoCloseable {
         boolean allowed;
         try {
             allowed = person.allow(request);
-        } catch (RuntimeException e) {
-            allowed = false;
+        } catch (RuntimeException confirmerFailed) {
+            // A confirmer that throws is not a person saying no. Reporting it as one put "the person did not allow it"
+            // in the audit trail for a decision no person made, and the only trace of the real cause was gone.
+            AiAction.audit(audit, "inbound id=" + id + " action=" + action + " target=" + target
+                    + " result=refused why=the confirmation could not be asked: "
+                    + com.dsx.core.Log.describe(confirmerFailed));
+            return controlResult(id, false,
+                    "this desktop could not ask the person to confirm it, so it did not run");
         }
         if (!allowed) {
             AiAction.audit(audit, "inbound id=" + id + " action=" + action + " target=" + target
