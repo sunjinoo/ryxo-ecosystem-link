@@ -721,19 +721,28 @@ public final class ThemesView implements View {
         edit.getStyleClass().add("ghost-button");
         edit.setOnAction(e -> { draft = th.copy(); draft.id = th.id + "-copy"; draft.name = th.name + " copy"; buildEditor(); });
 
-        javafx.scene.layout.FlowPane actions = new javafx.scene.layout.FlowPane(6, 6, apply, edit);
+        // A visible control that opens the detail, so the page never depends on a gesture being delivered.
+        Button open = new Button(T.t("Open"));
+        open.getStyleClass().add("ghost-button");
+        open.setOnAction(e -> openDetail(th));
+        javafx.scene.layout.FlowPane actions = new javafx.scene.layout.FlowPane(6, 6, open, apply, edit);
         VBox box = new VBox(8, desc, preview, actions);
         box.setAlignment(Pos.TOP_LEFT);
         c.setBody(box);
         c.headerRight(badge);
 
-        // One click anywhere on the card opens that theme's detail. Only the card's own action buttons are left
-        // to themselves, so Apply and Edit still act instead of navigating. The test is by identity, not by type:
-        // the card is itself drawn inside a Button, so refusing every click that passes through a ButtonBase
-        // refused every click on the card as well, which is exactly what the Windows run measured.
-        final javafx.scene.Node[] ownActions = {apply, edit};
+        // Opening the detail hangs on the press, not on the click. A Button - and the card is drawn inside one -
+        // handles the press itself and the click that follows never reaches a handler under it, which is why two
+        // builds shipped a click guard that read correctly and did nothing on Windows. A press is delivered to the
+        // node under the pointer first, so the mockup and the description open the detail here, and the card does
+        // the same for the empty space around them, leaving its own buttons alone. The Open button above is the
+        // third route and the one that cannot be swallowed by anything.
+        final javafx.scene.Node[] ownActions = {open, apply, edit};
         c.setCursor(javafx.scene.Cursor.HAND);
-        c.setOnMouseClicked(e -> {
+        preview.setMouseTransparent(false);
+        preview.setOnMousePressed(e -> { e.consume(); openDetail(th); });
+        desc.setOnMousePressed(e -> { e.consume(); openDetail(th); });
+        c.setOnMousePressed(e -> {
             javafx.scene.Node n = e.getTarget() instanceof javafx.scene.Node ? (javafx.scene.Node) e.getTarget() : null;
             while (n != null && n != c) {
                 for (javafx.scene.Node own : ownActions) {
@@ -741,10 +750,7 @@ public final class ThemesView implements View {
                 }
                 n = n.getParent();
             }
-            // consumed here so the card's own Button cannot run its action on the same press and redraw the grid
-            // over the detail that just opened
-            e.consume();
-            openThemeDetail(th);
+            openDetail(th);
         });
         return c;
     }
