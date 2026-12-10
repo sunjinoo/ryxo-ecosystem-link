@@ -1,13 +1,14 @@
 package com.dsx.ui;
 
+import com.dsx.support.ClipboardStore;
+import com.dsx.support.ClipboardWatcher;
+
 import com.dsx.core.*;
 import com.dsx.metrics.MetricsService;
 import com.dsx.theme.ThemeEngine;
 import com.dsx.widgets.WidgetHost;
 import com.dsx.gaming.GamingMode;
 import com.dsx.automation.AutomationEngine;
-import com.dsx.tools.ClipboardStore;
-import com.dsx.tools.ClipboardWatcher;
 import com.dsx.appskin.AppSkinEngine;
 
 /** Single wiring point for the application's services. */

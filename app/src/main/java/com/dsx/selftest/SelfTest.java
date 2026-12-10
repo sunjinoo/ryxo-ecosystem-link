@@ -1,5 +1,7 @@
 package com.dsx.selftest;
 
+import com.dsx.support.ClipboardStore;
+
 import com.dsx.automation.Rule;
 import com.dsx.core.Autostart;
 import com.dsx.core.Json;
@@ -12,7 +14,6 @@ import com.dsx.profiles.ProfileEngine;
 import com.dsx.theme.Themes;
 import com.dsx.theme.SkinPack;
 import com.dsx.theme.Theme;
-import com.dsx.tools.ClipboardStore;
 
 import java.nio.file.Files;
 import java.nio.file.Path;

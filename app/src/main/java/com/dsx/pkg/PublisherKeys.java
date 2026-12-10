@@ -113,15 +113,12 @@ public final class PublisherKeys {
      * only place the extra keys exist for.
      */
     private static boolean harnessPresent() {
-        for (String harness : new String[]{"com.dsx.tools.StandInAi", "com.dsx.tools.PeerHandshakeTest"}) {
-            try {
-                Class.forName(harness);
-                return true;
-            } catch (ClassNotFoundException absent) {
-                // try the next one
-            }
-        }
-        return false;
+        // The build-time flag, and nothing else. The previous version asked whether a test class could be loaded,
+        // which is a question a shipped jar answers by containing the class - and it did, because this file named it,
+        // and the exclusion step kept any class the product named. A name in shipped code is what put the harness in
+        // the package. BuildFlags.TEST_BUILD is compiled in: a package built without DSX_TEST_BUILD has it false and
+        // nothing a local process can do changes that.
+        return com.dsx.core.BuildFlags.TEST_BUILD;
     }
 
     /** Forgets the cache, so a test can change {@code dsx.trustedKeysFile} and ask again. */

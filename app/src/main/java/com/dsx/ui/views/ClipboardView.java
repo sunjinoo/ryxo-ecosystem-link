@@ -1,8 +1,9 @@
 package com.dsx.ui.views;
 
+import com.dsx.support.ClipboardStore;
+
 import com.dsx.i18n.T;
-import com.dsx.tools.ClipboardStore;
-import com.dsx.tools.ClipboardWatcher;
+import com.dsx.support.ClipboardWatcher;
 import com.dsx.ui.AppContext;
 import com.dsx.ui.Shell;
 import com.dsx.ui.View;

@@ -1,85 +1,34 @@
 #!/usr/bin/env python3
-"""Prints the test and tool harnesses that must not be in a shipped jar, one class name per line.
+"""Checks that a built jar carries no class from com/dsx/tools.
 
-A harness is a class in com/dsx/tools that has a main() and is not named anywhere outside that package. The four
-classes there that are not harnesses stay: ClipboardStore and ClipboardWatcher are product code, and EditionTest and
-WidgetStudioTest are called by the application itself, so they are named outside the package and are kept by the same
-rule that drops the others.
+Every class in com/dsx/tools is a self test, a probe or a screenshot helper: they are compiled so the tests can run
+here, and they must never ship. The rule is the package, not a name list and not "has a main()" - a helper with no
+main() is still a test helper, and a name list only ever agrees with itself.
 
-Run with --check to have it exit 1 if any harness class is still in a jar given as the second argument.
+Run with --check JAR to inspect a jar's actual contents. It exits 1 when any entry from that package is inside, which
+is the only question worth asking of a built artifact.
 """
-import glob
-import os
-import re
 import sys
 import zipfile
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SRC = os.path.join(ROOT, "app", "src", "main", "java")
-TOOLS = os.path.join(SRC, "com", "dsx", "tools")
+PACKAGE = "com/dsx/tools/"
 
 
-def harnesses():
-    everything = {}
-    for path in glob.glob(os.path.join(SRC, "**", "*.java"), recursive=True):
-        with open(path, encoding="utf-8") as f:
-            everything[path] = f.read()
-    in_package = {}
-    for path in sorted(glob.glob(os.path.join(TOOLS, "*.java"))):
-        in_package[os.path.basename(path)[:-5]] = path
-
-    # Kept: anything named by code outside com/dsx/tools, and anything a kept class names - transitively, because
-    # EditionTest lives in this package and calls ExportCatalogue at run time. A harness that another kept class needs
-    # is not a harness, it is a dependency.
-    keep = set()
-    changed = True
-    while changed:
-        changed = False
-        for name, path in in_package.items():
-            if name in keep:
-                continue
-            if not re.search(r"public static void main\s*\(", everything[path]):
-                continue
-            needed = False
-            for other, text in everything.items():
-                other_name = os.path.basename(other)[:-5]
-                if other.startswith(TOOLS + os.sep) and other_name not in keep:
-                    continue
-                if re.search(r"\b" + re.escape(name) + r"\b", text):
-                    needed = True
-                    break
-            if needed:
-                keep.add(name)
-                changed = True
-    # Everything in the package without a main() is product code or a helper and stays as well.
-    out = []
-    for name, path in in_package.items():
-        if name in keep:
-            continue
-        if not re.search(r"public static void main\s*\(", everything[path]):
-            continue
-        out.append(name)
-    return sorted(out)
+def in_jar(jar):
+    with zipfile.ZipFile(jar) as z:
+        return sorted(n for n in z.namelist() if n.startswith(PACKAGE))
 
 
 def main():
-    names = harnesses()
-    if len(sys.argv) > 2 and sys.argv[1] == "--check":
-        jar = sys.argv[2]
-        inside = []
-        with zipfile.ZipFile(jar) as z:
-            entries = z.namelist()
-            for n in names:
-                prefix = "com/dsx/tools/" + n
-                for e in entries:
-                    if e == prefix + ".class" or e.startswith(prefix + "$"):
-                        inside.append(e)
-        print("harnesses in the tree: %d, in %s: %d" % (len(names), jar, len(inside)))
-        if inside:
-            print("\n".join(sorted(inside)[:20]))
-            return 1
-        return 0
-    print("\n".join(names))
+    if len(sys.argv) < 3 or sys.argv[1] != "--check":
+        print("usage: jar-exclusions.py --check JAR", file=sys.stderr)
+        return 2
+    jar = sys.argv[2]
+    inside = in_jar(jar)
+    print("classes from %s in %s: %d" % (PACKAGE, jar, len(inside)))
+    if inside:
+        print("\n".join(inside[:40]))
+        return 1
     return 0
 
 

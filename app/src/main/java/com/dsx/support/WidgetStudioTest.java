@@ -1,4 +1,4 @@
-package com.dsx.tools;
+package com.dsx.support;
 
 import com.dsx.widgets.Widget;
 import com.dsx.widgets.WidgetKind;

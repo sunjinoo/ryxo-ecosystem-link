@@ -1,0 +1,215 @@
+package com.dsx.tools;
+
+import com.dsx.ai.AiEngine;
+import com.dsx.ai.LinkedEngine;
+import com.dsx.core.Json;
+import com.dsx.integration.EcosystemLink;
+
+import java.io.BufferedReader;
+import java.io.InputStreamReader;
+import java.io.OutputStream;
+import java.io.OutputStreamWriter;
+import java.io.Writer;
+import java.net.InetAddress;
+import java.net.InetSocketAddress;
+import java.net.ServerSocket;
+import java.net.Socket;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Base64;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.atomic.AtomicReference;
+
+/**
+ * R-03 for the assistant's own path: the engine must prove the AI's identity, and when it cannot, it must stand down
+ * to the built-in engines with a reason rather than leave a listener open for a peer nothing proved.
+ *
+ * <p>The stand-in here speaks both halves on the contract port: the line protocol (one pair line, one answer) and the
+ * hello/accept exchange over HTTP on the same socket, which is what the real app has to do.
+ */
+public final class LinkedEngineHandshakeTest {
+
+    private static int failures = 0;
+
+    private static void check(String what, boolean ok) {
+        System.out.println((ok ? "PASS  " : "FAIL  ") + what);
+        if (!ok) failures++;
+    }
+
+    public static void main(String[] args) throws Exception {
+        Path home = Files.createTempDirectory("linked-engine");
+        System.setProperty("dsx.home", home.toString());
+        System.setProperty("dsx.sharedDir", home.resolve("shared").toString());
+        byte[] code = new byte[32];
+        new java.security.SecureRandom().nextBytes(code);
+        System.setProperty("dsx.ecosystemCode", Base64.getEncoder().encodeToString(code));
+        // the engine asks the linker whether this build is linked at all before it tries anything
+        EcosystemLink.writeTo(EcosystemLink.entry("ryxo-ai"), "ryxo-ai", "infinity");
+        EcosystemLink.sync("desktop", "infinity", "2.0.0");
+
+        String record = Files.readString(Path.of("tools/fixtures/infinity-test-record.json")).trim();
+        String untrusted = Files.isRegularFile(Path.of("tools/fixtures/infinity-test-record-1.0.0.json"))
+                ? Files.readString(Path.of("tools/fixtures/infinity-test-record-1.0.0.json")).trim() : "";
+        StandInAi.trust(record);
+
+        // 1. an AI that proves itself: the engine answers with its text, and the pair line named a port
+        try (ContractPort ai = new ContractPort(record, "infinity", true)) {
+            AtomicReference<String> pairLine = ai.pairLine;
+            System.out.println("direct exchange: "
+                    + com.dsx.integration.PeerHandshake.run(47211, "infinity", "probe-token").reason);
+            com.dsx.integration.PeerHandshake.clearPin();
+            LinkedEngine engine = new LinkedEngine("desktop", "infinity", "2.0.0");
+            AiEngine.Answer answer = engine.ask(List.of(new AiEngine.Turn("user", "what is this")), "what is this");
+            System.out.println("proved: text=" + answer.text + " reason=" + answer.fallbackReason);
+            check("the engine answers with the AI's own text when the AI proves its identity: " + answer.text,
+                    answer.text != null && answer.text.contains("answer from the stand-in"));
+            check("and the pair line named the port the AI sends its actions to",
+                    pairLine.get() != null && pairLine.get().contains("\"listen_port\":"));
+            engine.close();
+        }
+
+        // 2. an AI whose identity this build does not publish: the engine stands down, the built-in engines answer
+        if (untrusted.isBlank()) {
+            check("the second fixture record is present, for the failure case", false);
+        } else {
+            try (ContractPort ai = new ContractPort(untrusted, "infinity", true)) {
+                LinkedEngine engine = new LinkedEngine("desktop", "infinity", "2.0.0");
+                AiEngine.Answer answer = engine.ask(List.of(new AiEngine.Turn("user", "what is this")), "what is this");
+                System.out.println("unproved: text=" + answer.text + " reason=" + answer.fallbackReason);
+                check("a peer that cannot prove a published identity leaves no answer from it: " + answer.text,
+                        answer.text == null);
+                check("and the reason says the link stood down, so the router falls back: " + answer.fallbackReason,
+                        answer.fallbackReason != null && !answer.fallbackReason.isBlank());
+                int port = ai.listenPort.get();
+                check("and no listener is left open for it: " + port, port <= 0 || !listening(port));
+                engine.close();
+            }
+        }
+
+        System.out.println(failures == 0 ? "LINKED ENGINE HANDSHAKE: all checks passed"
+                : "LINKED ENGINE HANDSHAKE: " + failures + " check(s) failed");
+        if (failures > 0) System.exit(1);
+    }
+
+    private static boolean listening(int port) {
+        try (Socket s = new Socket()) {
+            s.connect(new InetSocketAddress(InetAddress.getLoopbackAddress(), port), 400);
+            return true;
+        } catch (Exception closed) {
+            return false;
+        }
+    }
+
+    /** Both halves of the contract on one loopback port, the way the real app has to answer them. */
+    private static final class ContractPort implements AutoCloseable {
+        private final ServerSocket server;
+        private final String record;
+        private final String edition;
+        private final boolean answerFull;
+        final AtomicReference<String> pairLine = new AtomicReference<>("");
+        final java.util.concurrent.atomic.AtomicInteger listenPort = new java.util.concurrent.atomic.AtomicInteger(-1);
+        private final Thread thread;
+
+        ContractPort(String record, String edition, boolean answerFull) throws Exception {
+            this.record = record;
+            this.edition = edition;
+            this.answerFull = answerFull;
+            this.server = new ServerSocket();
+            server.bind(new InetSocketAddress(InetAddress.getLoopbackAddress(), 47211));
+            this.thread = new Thread(this::serve, "contract-port");
+            thread.setDaemon(true);
+            thread.start();
+        }
+
+        private void serve() {
+            while (!server.isClosed()) {
+                final Socket accepted;
+                try {
+                    accepted = server.accept();
+                } catch (Exception closed) {
+                    return;
+                }
+                // one thread per connection: the engine's session stays open while the identity exchange runs on its
+                // own connection, so a stand-in that served one connection at a time would deadlock itself
+                Thread handler = new Thread(() -> handle(accepted), "contract-port-connection");
+                handler.setDaemon(true);
+                handler.start();
+            }
+        }
+
+        private void handle(Socket client) {
+            try (Socket open = client) {
+                    client.setSoTimeout(8000);
+                    BufferedReader in = new BufferedReader(
+                            new InputStreamReader(client.getInputStream(), StandardCharsets.UTF_8));
+                    String first = in.readLine();
+                    if (first == null) return;
+                    if (first.startsWith("GET ") || first.startsWith("POST ")) {
+                        // the headers carry the session this desktop minted, which the hello has to echo back
+                        String session = "";
+                        int length = 0;
+                        for (String header = in.readLine(); header != null && !header.isBlank(); header = in.readLine()) {
+                            String lower = header.toLowerCase(java.util.Locale.ROOT);
+                            if (lower.startsWith("x-ryxo-session:")) session = header.substring(header.indexOf(':') + 1).trim();
+                            if (lower.startsWith("content-length:")) {
+                                try {
+                                    length = Integer.parseInt(header.substring(header.indexOf(':') + 1).trim());
+                                } catch (NumberFormatException ignored) {
+                                    length = 0;
+                                }
+                            }
+                        }
+                        for (int i = 0; i < length; i++) in.read();   // the accept body, which this stand-in does not read
+                        String body = first.startsWith("GET ") ? helloBody(first, session) : "{\"ok\":true}";
+                        String status = "200 OK";
+                        byte[] bytes = body.getBytes(StandardCharsets.UTF_8);
+                        OutputStream out = client.getOutputStream();
+                        out.write(("HTTP/1.1 " + status + "\r\nContent-Type: application/json\r\nContent-Length: "
+                                + bytes.length + "\r\nConnection: close\r\n\r\n").getBytes(StandardCharsets.UTF_8));
+                        out.write(bytes);
+                        out.flush();
+                        return;
+                    }
+                    pairLine.set(first);
+                    Map<String, Object> m = Json.parseObject(first);
+                    listenPort.set((int) Json.dbl(m, "listen_port", -1));
+                    Writer out = new OutputStreamWriter(client.getOutputStream(), StandardCharsets.UTF_8);
+                    // the pair answer, then the answer to the question this engine will ask on the same connection:
+                    // both written at once, so the stand-in does not depend on when the question arrives
+                    out.write("{\"ok\":true,\"product\":\"RYXO AI\",\"edition\":\"" + edition + "\",\"state\":\""
+                            + (answerFull ? "full" : "off") + "\",\"control\":true,\"voice\":true}\n");
+                    out.write("{\"answer\":\"answer from the stand-in\",\"state\":\"ok\"}\n");
+                    out.flush();
+                    // hold the connection open until the engine closes it
+                    while (in.readLine() != null) {
+                        // nothing more is asked of this stand-in
+                    }
+            } catch (Exception ignored) {
+                // a connection that ends is not this test's subject
+            }
+        }
+
+        private String helloBody(String requestLine, String session) {
+            String nonce = "";
+            int at = requestLine.indexOf("nonce=");
+            if (at >= 0) {
+                nonce = requestLine.substring(at + 6).split("[ &]")[0];
+            }
+            Map<String, Object> m = Json.parseObject(record);
+            return "{\"protocol\":\"1.0\",\"product_id\":\"ryxo-ai\",\"edition\":\"" + edition + "\""
+                    + ",\"session\":\"" + session + "\",\"nonce\":\"" + nonce + "\""
+                    + ",\"build_sha256\":\"" + Json.str(m, "jar_sha256", "") + "\",\"record\":" + record + "}";
+        }
+
+        @Override
+        public void close() {
+            try {
+                server.close();
+            } catch (Exception ignored) {
+                // closing a closed socket is nothing
+            }
+        }
+    }
+}
