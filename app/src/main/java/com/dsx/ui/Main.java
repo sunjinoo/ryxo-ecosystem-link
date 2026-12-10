@@ -13,6 +13,17 @@ import java.time.LocalDateTime;
 public final class Main {
 
     /**
+     * The exit codes of {@code --self-check}. Each state a runner can meet has its own number, so a runner cannot record
+     * a broken Infinity build as the expected answer from Lite: before this, "no record found", "this edition carries
+     * no checker" and "the checker could not run" all left through 2.
+     */
+    public static final int CHECK_TRUSTED = 0;
+    public static final int CHECK_REFUSED = 1;
+    public static final int CHECK_NO_RECORD = 2;
+    public static final int CHECK_NO_CHAIN = 3;
+    public static final int CHECK_BROKEN = 4;
+
+    /**
      * A first-frame failure used to be invisible on Windows: the launcher runs javaw with no console, so an exception
      * during startup left no window, no process and no trace anywhere. This writes the failure to a fixed path that
      * does not depend on the application's own logging having started, then lets the process fail as it would have.
@@ -20,19 +31,31 @@ public final class Main {
     public static void main(String[] args) {
         for (String arg : args) {
             if ("--self-check".equals(arg)) {
-                // No window, no properties: the trust chain printed one fact per line and an exit code. The checker is
-                // cut from the editions without the link, so it is reached by name and only where the capability is;
-                // an edition without it says so and fails, rather than loading a class it does not carry.
-                if (!com.dsx.integration.EditionMatrix.desktopCarriesIntegration(com.dsx.core.AppPaths.edition())) {
-                    System.out.println("ryxo-check: this edition carries no trust chain to check");
-                    System.exit(2);
+                // No window, no properties: the trust chain printed one fact per line and an exit code.
+                //
+                // The capability is the class itself, never the edition stamp the jar carries. The stamp is a claim a
+                // cut jar can lose or inherit: a jar stamped lite that still carries the checker used to answer "this
+                // edition carries no trust chain" and exit without checking anything, and a cut jar whose stamp went
+                // missing named itself infinity and took the real checker. The class is present or it is not, and that
+                // is the only question the check that proves what a build is may ask about the build.
+                Class<?> check;
+                try {
+                    check = Class.forName("com.dsx.integration.SelfCheck");
+                } catch (ClassNotFoundException absent) {
+                    System.out.println("ryxo-check: this build carries no trust chain to check");
+                    System.exit(CHECK_NO_CHAIN);
+                    return;
+                } catch (LinkageError broken) {
+                    // the class is in the package and something it needs is not: that is a broken build, not a Lite one
+                    System.out.println("ryxo-check: the checker could not be loaded: " + broken);
+                    System.exit(CHECK_BROKEN);
+                    return;
                 }
                 try {
-                    Class<?> check = Class.forName("com.dsx.integration.SelfCheck");
                     System.exit((Integer) check.getMethod("run", java.io.PrintStream.class).invoke(null, System.out));
                 } catch (Exception | LinkageError e) {
                     System.out.println("ryxo-check: the checker could not run: " + e);
-                    System.exit(2);
+                    System.exit(CHECK_BROKEN);
                 }
             }
         }
