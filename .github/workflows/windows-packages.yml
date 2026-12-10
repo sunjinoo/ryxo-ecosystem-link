@@ -7,6 +7,9 @@
 # The package travels through a private release in this repository, read with the token GitHub already gives the run
 # (contents: read). It is handed to the Windows job as a run artifact, so the Windows machine never needs a credential
 # and never sees a key either.
+#
+# Tag convention: ryxo-2.0.0-build<N>, N the build number, so Build 70 is ryxo-2.0.0-build70. The asset name is the one
+# the cut printed, e.g. ryxo-2.0.0-max.1-windows-x64.zip, and the sha256 is the one the cut printed with it.
 name: windows-packages
 
 on:
@@ -18,7 +21,7 @@ on:
         type: choice
         options: [lite, max, infinity]
       tag:
-        description: "Private release tag the package was placed under, e.g. build-70-private"
+        description: "Private release tag the package was placed under, convention ryxo-2.0.0-build<N> with N the build number"
         required: true
         type: string
       asset:
