@@ -166,9 +166,11 @@ public final class EcosystemLink {
                 Files.deleteIfExists(pairFile());
                 return new Pair("", new String[0], false, stale.isEmpty() ? "no peer" : "no peer: " + stale.get(0)[1]);
             }
-            if (existing != null && existing.linked) return existing;
             String[] apps = new String[]{app + " " + edition, peers.get(0)[0] + " " + peers.get(0)[1]};
-            String id = newId();
+            // R-12: the record is only re-used when it still names the peer that is there now. Returning the open
+            // record unchanged meant a pair naming a peer which had gone was handed back as if it were current.
+            if (existing != null && existing.linked && java.util.Arrays.equals(existing.apps, apps)) return existing;
+            String id = existing != null && existing.linked ? existing.id : newId();
             String payload = "{\"id\":\"" + id + "\",\"apps\":["
                     + "{\"app\":" + Json.quote(app) + ",\"edition\":" + Json.quote(edition) + ",\"version\":" + Json.quote(version) + "},"
                     + "{\"app\":" + Json.quote(peers.get(0)[0]) + ",\"edition\":" + Json.quote(peers.get(0)[1]) + ",\"version\":\"\"},"
@@ -199,7 +201,16 @@ public final class EcosystemLink {
             c.updateAAD((v + "|" + app + "|" + Json.str(m, "edition", "")).getBytes(StandardCharsets.UTF_8));
             Map<String, Object> body = Json.parseObject(new String(c.doFinal(ct), StandardCharsets.UTF_8));
             String id = Json.str(body, "id", "");
-            return new Pair(id, new String[0], !id.isBlank(), id.isBlank() ? "no pair id" : "");
+            // R-12: the record carries both apps, so the pair this answers with carries them too. An empty array here
+            // made a linked pair look like a pair with nothing in it.
+            java.util.List<String> apps = new java.util.ArrayList<>();
+            for (Object o : Json.list(body, "apps")) {
+                if (!(o instanceof Map<?, ?>)) continue;
+                @SuppressWarnings("unchecked")
+                Map<String, Object> one = (Map<String, Object>) o;
+                apps.add(Json.str(one, "app", "") + " " + Json.str(one, "edition", ""));
+            }
+            return new Pair(id, apps.toArray(new String[0]), !id.isBlank(), id.isBlank() ? "no pair id" : "");
         } catch (javax.crypto.AEADBadTagException e) {
             return new Pair("", new String[0], false, "the pair record was written with another code");
         } catch (Exception e) {
@@ -227,11 +238,36 @@ public final class EcosystemLink {
         String aad = VERSION + "|" + app + "|" + "pair";
         c.updateAAD(aad.getBytes(StandardCharsets.UTF_8));
         byte[] ct = c.doFinal(payload.getBytes(StandardCharsets.UTF_8));
-        Files.createDirectories(file.getParent());
-        Files.writeString(file, "{\"v\":" + VERSION + ",\"app\":" + Json.quote(app) + ",\"edition\":\"pair\",\"alg\":\"AES-256-GCM\",\"kdf\":\"HKDF-SHA256\",\"salt\":\""
+        writeAtomically(file, "{\"v\":" + VERSION + ",\"app\":" + Json.quote(app) + ",\"edition\":\"pair\",\"alg\":\"AES-256-GCM\",\"kdf\":\"HKDF-SHA256\",\"salt\":\""
                 + Base64.getEncoder().encodeToString(salt) + "\",\"nonce\":\""
                 + Base64.getEncoder().encodeToString(nonce) + "\",\"ct\":\""
-                + Base64.getEncoder().encodeToString(ct) + "\"}\n", StandardCharsets.UTF_8);
+                + Base64.getEncoder().encodeToString(ct) + "\"}\n");
+    }
+
+    /**
+     * Writes a record through a temporary file in the same folder and renames it into place.
+     *
+     * <p>R-13: the files used to be written straight to their final path, so a reader that arrived mid-write saw a
+     * truncated JSON object and reported "pair record unreadable", which reads as "not linked" with no retry. A rename
+     * inside one folder is atomic on every filesystem this product runs on, so a reader sees the old record or the new
+     * one and never half of either.
+     */
+    private static void writeAtomically(Path file, String content) throws java.io.IOException {
+        Path dir = file.getParent();
+        Files.createDirectories(dir);
+        Path temp = Files.createTempFile(dir, file.getFileName().toString(), ".tmp");
+        try {
+            Files.writeString(temp, content, StandardCharsets.UTF_8);
+            try {
+                Files.move(temp, file, java.nio.file.StandardCopyOption.REPLACE_EXISTING,
+                        java.nio.file.StandardCopyOption.ATOMIC_MOVE);
+            } catch (java.nio.file.AtomicMoveNotSupportedException noAtomicMove) {
+                // a filesystem that cannot rename atomically still gets the write through a complete temporary file
+                Files.move(temp, file, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            }
+        } finally {
+            Files.deleteIfExists(temp);
+        }
     }
 
     /** Writes this app's file. Returns the path written, or null when this build carries no code. */
@@ -264,8 +300,7 @@ public final class EcosystemLink {
                     + Base64.getEncoder().encodeToString(salt) + "\",\"nonce\":\""
                     + Base64.getEncoder().encodeToString(nonce) + "\",\"ct\":\""
                     + Base64.getEncoder().encodeToString(ct) + "\"}";
-            Files.createDirectories(file.getParent());
-            Files.writeString(file, line + "\n", StandardCharsets.UTF_8);
+            writeAtomically(file, line + "\n");
             return file;
         } catch (Exception e) {
             return null;
