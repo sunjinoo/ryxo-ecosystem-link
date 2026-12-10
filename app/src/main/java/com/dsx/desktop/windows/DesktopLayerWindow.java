@@ -355,8 +355,27 @@ public final class DesktopLayerWindow {
         // its title afterwards.
         s.setWidth(bounds.getWidth());
         s.setHeight(bounds.getHeight());
+        // The content is built BEFORE the window is shown, so the first fit measures real cards and the dock band
+        // rather than an empty holder. Showing first and building after was a regression: the fit ran against nothing
+        // and sized the surface to a stub at the top-left corner (a 282x173 window for theme 89 where the layer computed
+        // 1070x376 at 14,188). A build that throws still leaves a window, because the throw is caught here and the
+        // window is shown anyway with the failure named in the log.
+        DesktopExperience built = null;
+        try {
+            built = new DesktopExperience(ctx, shell);
+            built.setTheme(themeFor(ctx));
+            built.setSurface(surface);
+            built.setPickOnBounds(false);
+            holder.getChildren().add(built);
+            LIVE.add(built);
+            Log.info("desktop layer: " + title + " content built before the window is shown, "
+                    + built.widgetNodes().size() + " widget card(s)");
+        } catch (Throwable t) {
+            Log.error("desktop layer: the content of " + title + " could not be built, so that window is shown empty"
+                    + " and this is the failure that left it that way", t);
+        }
         s.show();
-        Surface made = new Surface(s, null, holder);
+        Surface made = new Surface(s, built, holder);
         made.title = title;
         // This line is written before anything that can fail. It used to carry the native window handle, so a failed
         // lookup lost the line while the window itself was there: on .51 one theme had a widget window at 1, 3 and 6
@@ -369,21 +388,6 @@ public final class DesktopLayerWindow {
                     + (handle != 0 ? "0x" + Long.toHexString(handle) : "not there yet"));
         } catch (Throwable t) {
             Log.warn("desktop layer: " + title + " is shown, but looking up its native window failed: " + Log.describe(t));
-        }
-        // Only now, with the window up, is the content built and put inside it.
-        try {
-            DesktopExperience exp = new DesktopExperience(ctx, shell);
-            exp.setTheme(themeFor(ctx));
-            exp.setSurface(surface);
-            exp.setPickOnBounds(false);
-            holder.getChildren().add(exp);
-            made.exp = exp;
-            LIVE.add(exp);
-            Log.info("desktop layer: " + title + " content built after the window was up, "
-                    + exp.widgetNodes().size() + " widget card(s)");
-        } catch (Throwable t) {
-            Log.error("desktop layer: the content of " + title + " could not be built, so that window is up and empty"
-                    + " and this is the failure that left it that way", t);
         }
         return made;
     }
