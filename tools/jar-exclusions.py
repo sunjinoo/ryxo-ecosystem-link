@@ -391,7 +391,11 @@ def self_test():
         return 1
     flag_bytes = open(flags, "rb").read()
     support_bytes = open(support, "rb").read()
-    base = [("com/dsx/core/BuildFlags.class", flag_bytes)]
+    # Every synthetic jar here states its own flag instead of inheriting the tree's. Taking the flag from
+    # build/classes made the cases describe whichever build happened to run last: in a test build the "clean jar"
+    # case became a test-flag jar and was refused for the wrong reason, and the "test jar whose flag is false" case
+    # became consistent and passed. A case that names a flag has to carry that flag.
+    base = [("com/dsx/core/BuildFlags.class", flag_with(flag_bytes, False))]
     dirs = [("com/", b""), ("com/dsx/", b""), ("com/dsx/support/", b""), ("com/dsx/core/", b"")]
 
     # each case: name, extra entries, expected exit, a phrase the refusal must contain, and its own expect_test.
@@ -425,7 +429,11 @@ def self_test():
         ("a class under META-INF/versions in com/dsx/support that is not on the ship list",
          [("META-INF/versions/11/com/dsx/support/Evil.class", planted)], [], 1, "class in " + SUPPORT + " that is not on the ship list", False),
 
-        ("a jar built as a test jar whose flag is false", [], [], 1, "this was built as a test jar", True),
+        # The jar this case describes has the flag FALSE, so it has to be written that way: taking the flag from
+        # build/classes made the case mean "flag true, expect_test true" in a test build, which is consistent and
+        # therefore passed - the case was silently describing a different jar than its name says.
+        ("a jar built as a test jar whose flag is false", [],
+         [("com/dsx/core/BuildFlags.class", flag_with(flag_bytes, False))], 1, "this was built as a test jar", True),
         ("a jar with no BuildFlags at all", [], [("com/dsx/core/BuildFlags.class", None)], 1,
          FLAGS + " is not in the jar", False),
     ]
