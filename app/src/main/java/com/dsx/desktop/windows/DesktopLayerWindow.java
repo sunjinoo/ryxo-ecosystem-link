@@ -353,6 +353,8 @@ public final class DesktopLayerWindow {
         final DesktopExperience exp;
         final StackPane holder;
         SurfaceFit applied = SurfaceFit.none();
+        /** True while the window is hidden because no widget card was visible, so that is said once, not every tick. */
+        private boolean hiddenForNoCards;
 
         Surface(Stage stage, DesktopExperience exp, StackPane holder) {
             this.stage = stage;
@@ -377,6 +379,7 @@ public final class DesktopLayerWindow {
         /** Fits the window to the widget cards. While one is dragged the window takes the screen, so it can travel. */
         void fitToWidgets(DesktopGeometry.Frame frame) {
             if (exp.widgetDragActive()) {
+                showAgain();
                 apply(SurfaceFit.full(frame.width, frame.height), frame);
                 return;
             }
@@ -385,8 +388,33 @@ public final class DesktopLayerWindow {
                 if (n.getScene() == null || !n.isVisible()) continue;
                 rects.add(rectOf(n));
             }
-            apply(SurfaceFit.fit(SurfaceFit.union(rects), frame.width, frame.height,
+            double[] cards = SurfaceFit.union(rects);
+            if (cards == null) {
+                // No card to show. This used to resize the window to nothing, and a window with no size is in no window
+                // enumeration and leaves no line anywhere: it read as the widget surface disappearing on its own. It is
+                // hidden on purpose instead, said once, and it comes back by itself on the next fit that has a card in
+                // it, so a machine that loses its cards for a moment gets them back without a restart.
+                if (stage.isShowing()) {
+                    stage.hide();
+                    Log.info("no widget card is visible, so the widget surface is hidden");
+                }
+                hiddenForNoCards = true;
+                applied = SurfaceFit.none();
+                return;
+            }
+            showAgain();
+            apply(SurfaceFit.fit(cards, frame.width, frame.height,
                     DesktopGeometry.scaled(16, frame.scale)), frame);
+        }
+
+        /** Brings the window back after a fit that had no cards in it, and says so once. */
+        private void showAgain() {
+            if (!hiddenForNoCards) return;
+            hiddenForNoCards = false;
+            if (!stage.isShowing()) {
+                stage.show();
+                Log.info("a widget card is visible again, so the widget surface is shown");
+            }
         }
 
         /** A node's rectangle in desktop coordinates, whatever part of the desktop the window is showing. */
