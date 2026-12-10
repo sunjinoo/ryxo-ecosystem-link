@@ -18,6 +18,12 @@ public final class Main {
      * does not depend on the application's own logging having started, then lets the process fail as it would have.
      */
     public static void main(String[] args) {
+        for (String arg : args) {
+            if ("--self-check".equals(arg)) {
+                // No window, no properties: the trust chain printed one fact per line and an exit code.
+                System.exit(com.dsx.integration.SelfCheck.run(System.out));
+            }
+        }
         Thread.setDefaultUncaughtExceptionHandler((t, e) -> writeStartupFailure("uncaught in thread " + t.getName(), e));
         try {
             DsxApp.main(args);

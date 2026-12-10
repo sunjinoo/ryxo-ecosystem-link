@@ -96,6 +96,26 @@ public final class PublisherKeys {
         return List.copyOf(all);
     }
 
+    /** The pinned release key's SHA-256 over its SubjectPublicKeyInfo, 64 lowercase hex, as a build-time constant. */
+    public static String pinnedFingerprint() {
+        try {
+            List<PublicKey> keys = trusted();
+            return keys.isEmpty() ? "" : com.dsx.integration.BuildRecord.sha256(keys.get(0).getEncoded());
+        } catch (Exception e) {
+            return "";
+        }
+    }
+
+    /** Whether a record's key fingerprint is one this build publishes: by the pinned key or a compiled-in pin. */
+    public static boolean trustsFingerprint(String fingerprint) {
+        if (fingerprint == null || fingerprint.isBlank()) return false;
+        if (fingerprint.equalsIgnoreCase(pinnedFingerprint())) return true;
+        for (String trusted : trustedFingerprints()) {
+            if (trusted.equalsIgnoreCase(fingerprint)) return true;
+        }
+        return false;
+    }
+
     /** Whether this build publishes this key, by its encoded bytes. The one predicate the trust half rests on. */
     public static boolean trustsKey(byte[] encoded) {
         for (PublicKey key : trusted()) {

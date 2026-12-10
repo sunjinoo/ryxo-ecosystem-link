@@ -39,9 +39,16 @@ public final class BuildRecord {
     public final String fingerprintSha256;
     public final boolean verified;
     public final String problem;
+    public final String signatureAlgorithm;
 
     private BuildRecord(String json, String product, String edition, String version, String sourceCommit,
                         String jarSha256, String fingerprintSha256, boolean verified, String problem) {
+        this(json, product, edition, version, sourceCommit, jarSha256, fingerprintSha256, verified, problem, "");
+    }
+
+    private BuildRecord(String json, String product, String edition, String version, String sourceCommit,
+                        String jarSha256, String fingerprintSha256, boolean verified, String problem,
+                        String signatureAlgorithm) {
         this.json = json;
         this.product = product;
         this.edition = edition;
@@ -51,6 +58,7 @@ public final class BuildRecord {
         this.fingerprintSha256 = fingerprintSha256;
         this.verified = verified;
         this.problem = problem;
+        this.signatureAlgorithm = signatureAlgorithm;
     }
 
     /** The bytes that were signed: the five fields, in this order, with no whitespace. */
@@ -92,7 +100,7 @@ public final class BuildRecord {
             v.update(signedBody(product, edition, version, commit, jarSha).getBytes(StandardCharsets.UTF_8));
             boolean ok = v.verify(signature);
             return new BuildRecord(json, product, edition, version, commit, jarSha, fingerprint, ok,
-                    ok ? "" : "the signature does not match the fields");
+                    ok ? "" : "the signature does not match the fields", signatureAlgorithm(key));
         } catch (Exception e) {
             return new BuildRecord(json, "", "", "", "", "", "", false, "record could not be read: " + e.getMessage());
         }
