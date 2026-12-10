@@ -94,11 +94,35 @@ public final class TrayService {
         }
     }
 
+    /**
+     * A real notification-area balloon, so a person who has just closed the window is told what happened on the desktop
+     * rather than inside the window they just lost. The app's own notification list is not visible from there.
+     *
+     * @return whether the shell accepted it, so the caller can log the truth instead of assuming it was seen.
+     */
+    public synchronized boolean notify(String title, String text) {
+        if (icon == null) {
+            Log.info("tray: no icon, so no balloon was raised for: " + title);
+            return false;
+        }
+        try {
+            icon.displayMessage(title, text, TrayIcon.MessageType.INFO);
+            Log.info("tray: balloon raised - " + title + " / " + text);
+            return true;
+        } catch (Throwable t) {
+            Log.warn("tray: the balloon could not be raised: " + t.getClass().getSimpleName());
+            return false;
+        }
+    }
+
     private PopupMenu buildMenu(Runnable onOpen, Runnable onQuit) {
         PopupMenu m = new PopupMenu();
         MenuItem open = new MenuItem(T.t("Open RYXO"));
         open.addActionListener(e -> onOpen.run());
-        MenuItem quit = new MenuItem(T.t("Exit RYXO"));
+        // The third item is the deliberate quit, and it says what happens to the machine: the wallpaper goes back and
+        // the dock and the widgets come off the desktop. A quit that left the desktop themed would be a quit that did
+        // not do what its name said.
+        MenuItem quit = new MenuItem(T.t("Exit - restore the Windows desktop"));
         quit.addActionListener(e -> onQuit.run());
         m.add(open);
         m.addSeparator();

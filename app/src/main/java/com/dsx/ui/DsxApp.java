@@ -650,6 +650,13 @@ public final class DsxApp extends Application {
                 Log.info("window hidden to the notification area in " + ms + " ms; still running as pid "
                         + ProcessHandle.current().pid() + " (tray: " + trayStatus() + ")");
                 ctx.notifications.info("Still running", "Ryxo is in the notification area. Open it from the tray icon, or quit from its menu.");
+                // The note above lives in this app's own notification list, which is inside the window that has just
+                // gone. A person who pressed the close button needs the answer on the desktop, from the icon that is
+                // still there, or the close reads as the app having quit and left their desktop changed.
+                if (tray != null) {
+                    tray.notify("Ryxo is still running",
+                            "Your desktop stays themed. Open it from this icon; Exit from its menu restores the Windows desktop.");
+                }
                 if (!trayActive()) {
                     javafx.animation.PauseTransition check = new javafx.animation.PauseTransition(javafx.util.Duration.seconds(2));
                     check.setOnFinished(ev -> {
@@ -718,7 +725,8 @@ public final class DsxApp extends Application {
         }
         trayState = "installing";
         tray = com.dsx.core.TrayLink.create();
-        boolean ok = tray.install("Ryxo - " + com.dsx.components.Editions.activeName() + " Edition",
+        boolean ok = tray.install("Ryxo - " + com.dsx.components.Editions.activeName() + " Edition"
+                        + (layerWanted ? " - desktop themed" : ""),
                 () -> Platform.runLater(() -> bringForward(stage)),
                 () -> Platform.runLater(() -> {
             shutdown();

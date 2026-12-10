@@ -19,11 +19,11 @@ public final class TrayLink {
     private static final String CLASS = "com.dsx.core.TrayService";
 
     private final Object service;
-    private final Method install, remove, status, tooltip, available, iconSource;
+    private final Method install, remove, status, tooltip, available, iconSource, notify;
     private final String problem;
 
     private TrayLink(Object service, Method install, Method remove, Method status, Method tooltip,
-                     Method available, Method iconSource, String problem) {
+                     Method available, Method iconSource, Method notify, String problem) {
         this.service = service;
         this.install = install;
         this.remove = remove;
@@ -31,6 +31,7 @@ public final class TrayLink {
         this.tooltip = tooltip;
         this.available = available;
         this.iconSource = iconSource;
+        this.notify = notify;
         this.problem = problem;
     }
 
@@ -46,12 +47,13 @@ public final class TrayLink {
                     c.getMethod("tooltip"),
                     c.getMethod("available"),
                     c.getMethod("iconSource"),
+                    c.getMethod("notify", String.class, String.class),
                     "");
         } catch (Throwable t) {
             String why = t.getClass().getSimpleName() + (t.getMessage() == null ? "" : " " + t.getMessage());
             Log.warn("tray: the notification-area class is not usable in this copy (" + why + "); "
                     + "the window opens and closing it ends the app");
-            return new TrayLink(null, null, null, null, null, null, null, why);
+            return new TrayLink(null, null, null, null, null, null, null, null, why);
         }
     }
 
@@ -104,6 +106,17 @@ public final class TrayLink {
             return Boolean.TRUE.equals(install.invoke(service, tooltipText, onOpen, onQuit));
         } catch (Throwable t) {
             Log.warn("tray: the icon could not be installed (" + t.getClass().getSimpleName() + ")");
+            return false;
+        }
+    }
+
+    /** A real notification-area balloon. False, with a line in the log, when there is no icon to raise it from. */
+    public boolean notify(String title, String text) {
+        if (service == null || notify == null) return false;
+        try {
+            return Boolean.TRUE.equals(notify.invoke(service, title, text));
+        } catch (Throwable t) {
+            Log.warn("tray: the balloon could not be raised (" + t.getClass().getSimpleName() + ")");
             return false;
         }
     }
