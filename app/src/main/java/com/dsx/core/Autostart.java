@@ -71,24 +71,53 @@ public final class Autostart {
             if (extraFlags != null && !extraFlags.isBlank()) sb.append(' ').append(extraFlags.trim());
             return sb.toString();
         }
+        // No launcher anywhere. Build a command that starts the app from facts this process can check, and never
+        // copy this process's command line: on Windows that is javaw.exe with the app's arguments and none of the
+        // classpath, which fails in the JVM Launcher dialog before the app reaches its own code.
+        return built(extraFlags);
+    }
+
+    /** The main class the packaged jar declares. */
+    public static final String MAIN_CLASS = "com.dsx.ui.Main";
+
+    /**
+     * The login command built from this runtime and this classpath, for an install that ships no launcher.
+     * The java comes from java.home, so it starts the app wherever that is; the classpath is the folder holding the
+     * app's own jar when this is a packaged install, so it does not depend on how the app happened to be started.
+     */
+    public static String built(String extraFlags) {
+        boolean windows = System.getProperty("os.name", "").toLowerCase(java.util.Locale.ROOT).contains("win");
+        String javaHome = System.getProperty("java.home", "");
+        String exe = javaHome == null || javaHome.isBlank()
+                ? (windows ? "javaw.exe" : "java")
+                : java.nio.file.Paths.get(javaHome, "bin", windows ? "javaw.exe" : "java").toString();
+        StringBuilder sb = new StringBuilder(quoteIfNeeded(exe));
+        String cp = classpath();
+        if (cp != null && !cp.isBlank()) sb.append(" -cp ").append(quoteIfNeeded(cp));
+        sb.append(' ').append(MAIN_CLASS).append(" --tray");
+        if (extraFlags != null && !extraFlags.isBlank()) sb.append(' ').append(extraFlags.trim());
+        return sb.toString();
+    }
+
+    /** {@code <install>/lib/*} when this runs from a packaged jar, else the classpath this process was loaded with. */
+    static String classpath() {
+        java.nio.file.Path lib = libDir();
+        if (lib != null) return lib.toString() + java.io.File.separator + "*";
+        return System.getProperty("java.class.path", "");
+    }
+
+    /** The folder holding this app's own jar, when that folder is the lib folder of a packaged install. */
+    static java.nio.file.Path libDir() {
         try {
-            ProcessHandle.Info info = ProcessHandle.current().info();
-            String cmd = info.command().orElse("");
-            String[] argv = info.arguments().orElse(new String[0]);
-            StringBuilder sb = new StringBuilder(quoteIfNeeded(cmd));
-            for (String a : argv) {
-                if (a.startsWith("--snapshot") || a.startsWith("--view=") || a.startsWith("--exit-after")) continue;
-                // managed here, never copied from this launch
-                if (a.equals("--tray") || a.equals("--desktop-layer")) continue;
-                sb.append(' ').append(quoteIfNeeded(a));
-            }
-            sb.append(" --tray");
-            if (extraFlags != null && !extraFlags.isBlank()) sb.append(' ').append(extraFlags.trim());
-            return sb.toString();
+            java.security.CodeSource cs = Autostart.class.getProtectionDomain().getCodeSource();
+            if (cs == null || cs.getLocation() == null) return null;
+            java.nio.file.Path p = java.nio.file.Paths.get(cs.getLocation().toURI());
+            java.nio.file.Path dir = java.nio.file.Files.isDirectory(p) ? p : p.getParent();
+            if (dir == null) return null;
+            return java.nio.file.Files.isRegularFile(dir.resolve("ryxo.jar")) ? dir : null;
         } catch (Throwable ignored) {
+            return null;
         }
-        String fallback = quoteIfNeeded(System.getProperty("java.home") + "/bin/java") + " --tray";
-        return extraFlags == null || extraFlags.isBlank() ? fallback : fallback + " " + extraFlags.trim();
     }
 
     /**
@@ -107,6 +136,16 @@ public final class Autostart {
         String javaHome = System.getProperty("java.home", "");
         if (javaHome != null && !javaHome.isBlank()) {
             java.nio.file.Path install = java.nio.file.Paths.get(javaHome).getParent();
+            if (install != null) {
+                java.nio.file.Path p = install.resolve("Ryxo.cmd");
+                if (java.nio.file.Files.isRegularFile(p)) return p;
+            }
+        }
+        // The install this process is actually running from: <install>/lib/ryxo.jar puts the launcher at <install>.
+        // java.home can point anywhere, or nowhere inside the install, when the app was started with another java.
+        java.nio.file.Path lib = libDir();
+        if (lib != null) {
+            java.nio.file.Path install = lib.getParent();
             if (install != null) {
                 java.nio.file.Path p = install.resolve("Ryxo.cmd");
                 if (java.nio.file.Files.isRegularFile(p)) return p;
