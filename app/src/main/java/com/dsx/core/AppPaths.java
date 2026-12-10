@@ -20,7 +20,14 @@ public final class AppPaths {
         return portableRoot;
     }
 
-    public static synchronized Path root() {
+    /**
+     * The data root, computed and not created.
+     *
+     * <p>Asking where something might be is not a reason to make a directory: a search for a build record, a log file
+     * probe or a checker deciding where to look used to leave an empty data folder behind on a machine that had never
+     * run the app. Callers that are about to write use {@link #root()}, which creates it.
+     */
+    public static synchronized Path rootPath() {
         if (root != null) return root;
         // dsx.home is a test hook and only a test build reads it; a shipped package decides from --data, which only
         // this process can set, and from the platform's own folder. The data root holds the settings, the logs, the
@@ -42,8 +49,14 @@ public final class AppPaths {
                 root = Paths.get(xdg == null ? System.getProperty("user.home") + "/.config" : xdg, "ryxo");
             }
         }
-        try { Files.createDirectories(root); } catch (Exception ignored) { }
         return root;
+    }
+
+    /** The data root, created. Everything that writes goes through here; everything that only looks uses rootPath(). */
+    public static synchronized Path root() {
+        Path computed = rootPath();
+        try { Files.createDirectories(computed); } catch (Exception ignored) { }
+        return computed;
     }
 
     public static Path logs() { return root().resolve("logs"); }

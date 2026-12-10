@@ -31,6 +31,15 @@ public final class SelfCheck {
         return new ArrayList<>(java.util.Arrays.asList(BuildRecord.defaultCandidates()));
     }
 
+    /**
+     * Whether the running jar is the one the record names. A blank expected hash is no evidence, not a match: a record
+     * that names no jar cannot say this is that jar, and reading an empty field as agreement turned a record with
+     * nothing to say into a pass.
+     */
+    static boolean engineMatches(String expected, String actual) {
+        return expected != null && !expected.isBlank() && actual != null && actual.equalsIgnoreCase(expected);
+    }
+
     /** The jar this class is running from, or null when it is not in one. */
     public static Path runningJar() {
         try {
@@ -85,8 +94,7 @@ public final class SelfCheck {
         if (engine != null) {
             try {
                 String actual = BuildRecord.sha256(Files.readAllBytes(engine));
-                // a blank hash is no evidence, not a match: a record that names no jar cannot say this is the jar
-                boolean match = !r.jarSha256.isBlank() && actual.equalsIgnoreCase(r.jarSha256);
+                boolean match = engineMatches(r.jarSha256, actual);
                 out.println("ryxo-check: engine file " + engine.getFileName());
                 out.println("ryxo-check: engine sha256 " + actual);
                 out.println("ryxo-check: engine expected " + r.jarSha256);

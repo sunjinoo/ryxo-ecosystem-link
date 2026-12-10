@@ -119,13 +119,14 @@ public final class LinkedEngine implements AiEngine, AutoCloseable {
         String record = recordJson();
         if (record == null || record.isBlank()) {
             // nothing honest to present: opening anyway would send "record":null and be refused by the peer, and the
-            // person would read a peer's complaint instead of the real cause. The cause has to be the real one: a build
-            // with no record class carries no link at all, and telling that person their build has "no signed record"
-            // describes a build they are not running.
-            boolean linkPresent = !recordClassAbsent;
-            refusal = linkPresent ? "no-record" : "link-unavailable";
-            String sentence = noRecordSentence(linkPresent, edition);
-            if (linkPresent) Log.warn(sentence); else Log.info(sentence);
+            // person would read a peer's complaint instead of the real cause. The cause has to be the real one, and in
+            // this branch the link is present by construction - readiness() answers "not-linked" and stops the call
+            // before open() when the linker is absent - so what is missing is the record class, and that is what the
+            // sentence and the refusal code say. "link-unavailable" is readiness()'s word for a linker that threw.
+            boolean recordClassPresent = !recordClassAbsent;
+            refusal = noRecordRefusal(recordClassPresent);
+            String sentence = noRecordSentence(recordClassPresent, edition);
+            if (recordClassPresent) Log.warn(sentence); else Log.info(sentence);
             return;
         }
         int listenPort = startInbound(record, token);
@@ -261,12 +262,17 @@ public final class LinkedEngine implements AiEngine, AutoCloseable {
      * read one. A build with the class and no record is missing a record. Saying the second when the first is true
      * describes a build the person is not running.
      */
-    static String noRecordSentence(boolean linkPresent, String edition) {
-        if (!linkPresent) {
-            return "RYXO AI cannot be paired: the " + (edition == null || edition.isBlank() ? "running" : edition)
-                    + " edition carries no link at all, so there is no record to present";
+    static String noRecordSentence(boolean recordClassPresent, String edition) {
+        if (!recordClassPresent) {
+            return "RYXO AI cannot be paired: this build carries no build-record class, so there is no record to"
+                    + " present";
         }
         return "RYXO AI cannot be paired: this build has no signed record to present";
+    }
+
+    /** The refusal code for the same two states, so a caller can tell a missing record from a missing record class. */
+    static String noRecordRefusal(boolean recordClassPresent) {
+        return recordClassPresent ? "no-record" : "no-record-class";
     }
 
     /** A session token for this handshake, from the protocol class that mints them. */

@@ -19,12 +19,19 @@ public final class LinkedEngineRefusalTest {
 
         String cut = (String) sentence.invoke(null, false, "lite");
         String missing = (String) sentence.invoke(null, true, "infinity");
-        System.out.println("no link class -> " + cut);
-        System.out.println("record missing -> " + missing);
+        Method code = LinkedEngine.class.getDeclaredMethod("noRecordRefusal", boolean.class);
+        code.setAccessible(true);
+        System.out.println("no record class -> " + cut + " [" + code.invoke(null, false) + "]");
+        System.out.println("record missing -> " + missing + " [" + code.invoke(null, true) + "]");
 
-        check("a build with no record class is told its edition carries no link", true,
-                cut.contains("lite") && cut.contains("carries no link"));
+        // the branch is reachable only when the link is present and paired, so the sentence names the record class and
+        // never claims the edition has no link
+        check("a build with no record class is told that is what it lacks", true,
+                cut.contains("no build-record class"));
+        check("and is not told its edition carries no link", false, cut.contains("carries no link"));
         check("and is not told it has no signed record", false, cut.contains("no signed record to present"));
+        check("the record-class case has its own refusal code", "no-record-class", code.invoke(null, false));
+        check("and a missing record keeps no-record, not readiness's link-unavailable", "no-record", code.invoke(null, true));
         check("a build with the class and no record still gets the record sentence", true,
                 missing.contains("no signed record to present"));
         check("and is not told its edition carries no link", false, missing.contains("carries no link"));

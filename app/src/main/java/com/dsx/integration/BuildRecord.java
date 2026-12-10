@@ -196,7 +196,8 @@ public final class BuildRecord {
             out.add(jarDir.resolve("build-record.json"));
             if (jarDir.getParent() != null) out.add(jarDir.getParent().resolve("build-record.json"));
         }
-        out.add(com.dsx.core.AppPaths.root().resolve("build-record.json"));
+        // rootPath, not root: looking for a record must not create a data folder as a side effect
+        out.add(com.dsx.core.AppPaths.rootPath().resolve("build-record.json"));
         String cwdAllowed = com.dsx.core.BuildFlags.testProperty("dsx.recordCwd", "");
         if ("1".equals(cwdAllowed.trim())) {
             Path cwd = Path.of("").toAbsolutePath();
