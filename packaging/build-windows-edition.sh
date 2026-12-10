@@ -30,11 +30,17 @@ mkdir -p "$DIST"
 # The revision in the file name is not a version: every cut gets a name of its own, so a download can always be
 # traced back to the cut that made it and two cuts never share a link. PKG_REV is the only thing that changes.
 PKG_REV="${PKG_REV:-1}"
-PKG_VERSION="2.0.0-$EDITION.$PKG_REV"
-# the version the build record carries, read the way build-edition.sh reads it: the package name carries the edition
-# and the revision, the record carries the product version
+# The version is read, never typed here. com/dsx/core/AppVersion.VERSION is the one place this build's version is
+# written down: the window, the installer name, the build record and the audit tag all read it. A cut carrying its own
+# literal could name a package one version while the record inside it said another, which is exactly the drift this
+# removes.
+APP_VERSION=$(sed -n 's/.*String VERSION *= *"\([^"]*\)".*/\1/p' app/src/main/java/com/dsx/core/AppVersion.java | head -1)
+[ -n "$APP_VERSION" ] || { echo "refusing to cut: no AppVersion.VERSION in app/src/main/java/com/dsx/core/AppVersion.java" >&2; exit 1; }
+PKG_VERSION="$APP_VERSION-$EDITION.$PKG_REV"
+# the version the build record carries is that same constant, and the file the rest of the tree reads must agree
 FULL_VERSION=$(tr -d '\n' < app/version.txt)
 VERSION=${FULL_VERSION%%-*}
+[ "$VERSION" = "$APP_VERSION" ] || { echo "refusing to cut: app/version.txt says $VERSION and AppVersion.VERSION says $APP_VERSION" >&2; exit 1; }
 NAME="ryxo-$PKG_VERSION-windows-x64"
 
 if [ ! -d "$WIN_JDK/jmods" ]; then
@@ -65,6 +71,11 @@ if [ "$baked" != "$EDITION" ]; then
   exit 1
 fi
 echo "   jar carries edition: $baked"
+# The jar has to carry the version this cut is naming, and the constant is compiled into the class, so the class file is
+# asked rather than trusted. A jar whose AppVersion says something else would ship a package named one version.
+unzip -p build/ryxo.jar com/dsx/core/AppVersion.class | grep -aq "$APP_VERSION" \
+  || { echo "refusing to package: the jar's AppVersion.class does not carry $APP_VERSION" >&2; exit 1; }
+echo "   jar carries version: $APP_VERSION"
 # The gate the reviewer asked for, run on the jar this cut just made rather than on the source: whatever the exclusion
 # rule is today, a jar that fails it never becomes a package.
 python3 tools/jar-exclusions.py --check build/ryxo.jar > /tmp/jar-gate-win-$EDITION.log 2>&1 \
@@ -296,7 +307,6 @@ case "$EDITION" in lite) EDNAME=Lite ;; max) EDNAME=Max ;; *) EDNAME=Infinity ;;
 # What the Setup requires of the record: Max and Infinity carry one and must find it naming their jar; Lite carries
 # none, and its Setup skips the check rather than demanding a file that is not there.
 case "$EDITION" in lite) RECORD_REQUIRED=0 ;; *) RECORD_REQUIRED=1 ;; esac
-APP_VERSION=$(tr -d '\n' < app/version.txt); APP_VERSION=${APP_VERSION%%-*}
 JAR_SHA=$(sha256sum build/ryxo.jar | awk '{print $1}')
 sed -e "s|__EDITION__|$EDNAME|g" -e "s|__VERSION__|$APP_VERSION|g" \
     -e "s|__BUILD__|$PKG_VERSION|g" -e "s|__JAR_SHA__|$JAR_SHA|g" \
