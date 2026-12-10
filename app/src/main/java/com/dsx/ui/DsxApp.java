@@ -438,7 +438,7 @@ public final class DsxApp extends Application {
         if (!ctx.settings.getBool("ui.autostartChosen", false) && !com.dsx.core.PlatformInfo.CAPTURE) {
             if (!com.dsx.core.Autostart.enabled()) {
                 com.dsx.core.Autostart.Result r = com.dsx.core.Autostart.enable(
-                        ctx.settings.getBool("ui.desktopLayer", false) ? "--desktop-layer" : "");
+                        desktopLayerEnabled(ctx.settings, com.dsx.core.PlatformInfo.WINDOWS) ? "--desktop-layer" : "");
                 Log.info("autostart enabled by default: " + r.message + " -> " + r.path);
             }
             ctx.settings.set("ui.autostartChosen", true);
@@ -877,9 +877,24 @@ public final class DsxApp extends Application {
         DsxApp app = current;
         if (app == null) return;
         Platform.runLater(() -> {
-            // An explicit off stays off: a desktop change while the layer is closed rebuilds nothing and stores
-            // nothing. The layer is up on a first start because the default is on, not because a change forced it.
-            if (app.layerStage == null || !app.layerStage.isShowing()) return;
+            // An explicit off stays off: with the switch off, a desktop change rebuilds nothing and stores nothing.
+            // What the switch being ON means is that the desktop is themed, and the stage only says whether the layer
+            // got up yet. A layer that never opened - a start before the shell was ready, a failed attach, a run that
+            // lost its single-instance file - used to make every later theme change a no-op: the setting moved, the
+            // window said the theme was set, and the desktop kept the old one with nothing in the log to say why.
+            if (app.snapshotPath != null) {
+                Log.info("desktop layer: a capture session, so the desktop is left alone");
+                return;
+            }
+            if (app.layerStage == null || !app.layerStage.isShowing()) {
+                if (desktopLayerEnabled(app.ctx.settings, com.dsx.core.PlatformInfo.WINDOWS)) {
+                    Log.info("desktop layer: the switch is on and nothing is showing, so the layer is opened now");
+                    app.openLayer();
+                } else {
+                    Log.info("desktop layer: the switch is off, so a desktop change rebuilds nothing");
+                }
+                return;
+            }
             app.closeLayer();
             app.openLayer();
             Log.info("desktop layer: rebuilt after a desktop change");

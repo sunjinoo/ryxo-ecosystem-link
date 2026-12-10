@@ -412,6 +412,9 @@ public final class ThemesView implements View {
             ctx.settings.set("desktop.experience.theme", t.key());
             ctx.settings.save();
             com.dsx.ui.DsxApp.applyThemeWallpaper(ctx, t.key());
+            // The dock, the widgets and the clock are drawn by the layer, not by this page: without this the wallpaper
+            // changed and the desktop kept painting the previous theme until something else rebuilt it.
+            com.dsx.ui.DsxApp.refreshDesktopLayer();
             ctx.notifications.success(T.t("Desktop theme set"), t.nameEn + " - " + T.t("it is what the desktop shows next."));
         });
 

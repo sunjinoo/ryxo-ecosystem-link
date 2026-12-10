@@ -238,6 +238,11 @@ public final class DesktopView implements View {
         VBox reasons = new VBox(3);
         final com.dsx.desktop.DesktopArchitect.Plan[] plan = {null};
 
+        javafx.scene.control.Button apply = new javafx.scene.control.Button(T.t("Apply this theme"));
+        // Nothing to apply until the questions above have been answered, so the button says so by being unavailable:
+        // it used to be pressable from the first moment, and pressing it before "Design my desktop" wrote nothing and
+        // changed nothing - a control that looks live and is not.
+        apply.setDisable(true);
         javafx.scene.control.Button design = new javafx.scene.control.Button(T.t("Design my desktop"));
         design.setOnAction(e -> {
             com.dsx.desktop.DesktopArchitect.Answers a = new com.dsx.desktop.DesktopArchitect.Answers(
@@ -246,6 +251,7 @@ public final class DesktopView implements View {
                     com.dsx.desktop.DesktopArchitect.Palette.valueOf(String.valueOf(palette.getValue()).toUpperCase(java.util.Locale.ROOT)),
                     night.isSelected());
             plan[0] = com.dsx.desktop.DesktopArchitect.design(a);
+            apply.setDisable(plan[0] == null);
             result.setText(plan[0].summary);
             reasons.getChildren().clear();
             for (String r : plan[0].reasons) {
@@ -256,7 +262,6 @@ public final class DesktopView implements View {
             }
         });
 
-        javafx.scene.control.Button apply = new javafx.scene.control.Button(T.t("Apply this theme"));
         apply.setOnAction(e -> {
             if (plan[0] == null) {
                 result.setText(T.t("Design the desktop first, so you can see what would be applied."));

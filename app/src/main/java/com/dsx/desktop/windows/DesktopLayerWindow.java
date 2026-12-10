@@ -44,8 +44,16 @@ public final class DesktopLayerWindow {
                 String previous = java.nio.file.Files.readString(pidFile).trim();
                 long pid = Long.parseLong(previous);
                 if (pid != ProcessHandle.current().pid() && LayerProcess.running(pid)) {
-                    Log.warn("desktop layer already running as process " + pid + "; not starting a second one");
-                    return null;
+                    // A live pid is not proof of a live layer: a killed run leaves the file behind, the number is
+                    // reused by something else on the machine, and every later start then refuses to open a desktop
+                    // for as long as that other process lives - the dock and the widgets simply never appear, with
+                    // one line in the log. The window is the thing that decides.
+                    if (User32.INSTANCE.FindWindow(null, TITLE) != null) {
+                        Log.warn("desktop layer already running as process " + pid + "; not starting a second one");
+                        return null;
+                    }
+                    Log.warn("desktop layer: the single-instance file names process " + pid
+                            + ", which is alive but has no layer window, so that claim is stale and the layer starts");
                 }
             }
             java.nio.file.Files.writeString(pidFile, String.valueOf(ProcessHandle.current().pid()));
