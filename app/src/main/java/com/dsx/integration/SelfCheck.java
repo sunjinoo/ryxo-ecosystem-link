@@ -23,19 +23,12 @@ public final class SelfCheck {
     private SelfCheck() {
     }
 
-    /** The places a record is read from, in the order the application tries them. */
+    /**
+     * The places a record is read from, in the order the application tries them: the same list the page and the engine
+     * use, so the checker cannot pass on a file the application would never read.
+     */
     public static List<Path> candidates() {
-        List<Path> out = new ArrayList<>();
-        Path cwd = Path.of("").toAbsolutePath();
-        out.add(cwd.resolve("build-record.json"));
-        out.add(cwd.resolve("lib").resolve("build-record.json"));
-        Path running = runningJar();
-        if (running != null && running.getParent() != null) {
-            Path lib = running.getParent();
-            out.add(lib.resolve("build-record.json"));
-            if (lib.getParent() != null) out.add(lib.getParent().resolve("build-record.json"));
-        }
-        return out;
+        return new ArrayList<>(java.util.Arrays.asList(BuildRecord.defaultCandidates()));
     }
 
     /** The jar this class is running from, or null when it is not in one. */
@@ -92,7 +85,8 @@ public final class SelfCheck {
         if (engine != null) {
             try {
                 String actual = BuildRecord.sha256(Files.readAllBytes(engine));
-                boolean match = r.jarSha256.isBlank() || actual.equalsIgnoreCase(r.jarSha256);
+                // a blank hash is no evidence, not a match: a record that names no jar cannot say this is the jar
+                boolean match = !r.jarSha256.isBlank() && actual.equalsIgnoreCase(r.jarSha256);
                 out.println("ryxo-check: engine file " + engine.getFileName());
                 out.println("ryxo-check: engine sha256 " + actual);
                 out.println("ryxo-check: engine expected " + r.jarSha256);

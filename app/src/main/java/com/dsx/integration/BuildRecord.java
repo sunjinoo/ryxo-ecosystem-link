@@ -146,25 +146,76 @@ public final class BuildRecord {
         return "";
     }
 
-    /** The record that may be sent for this running edition, or null when there is nothing honest to send. */
+    /**
+     * The record that may be sent for this running edition, or null when there is nothing honest to send.
+     *
+     * <p>A record that may not be sent is a problem to report, not the end of the search: this used to return the first
+     * candidate that parsed, so a stale, other-edition or unverified file in one place hid a good record in the next
+     * and turned the trust chain off for that launch. Every candidate is tried, the first one that verifies for this
+     * edition is the answer, and the first problem is returned only when nothing verifies.
+     */
     public static BuildRecord forEdition(String runningEdition, Path... candidates) {
+        BuildRecord problem = null;
         for (Path p : candidates) {
             if (p == null) continue;
             try {
                 if (!Files.isRegularFile(p)) continue;
                 BuildRecord r = of(Files.readString(p, StandardCharsets.UTF_8).trim());
-                if (!r.verified) return r;                     // reported, never sent
+                if (!r.verified) {
+                    if (problem == null) problem = r;           // reported, never sent
+                    continue;
+                }
                 if (!r.edition.equalsIgnoreCase(runningEdition)) {
-                    return new BuildRecord(r.json, r.product, r.edition, r.version, r.sourceCommit, r.jarSha256,
-                            r.fingerprintSha256, false,
-                            "the record is for " + r.edition + ", and this is " + runningEdition);
+                    if (problem == null) {
+                        problem = new BuildRecord(r.json, r.product, r.edition, r.version, r.sourceCommit,
+                                r.jarSha256, r.fingerprintSha256, false,
+                                "the record is for " + r.edition + ", and this is " + runningEdition);
+                    }
+                    continue;
                 }
                 return r;
             } catch (Exception ignored) {
                 // try the next place
             }
         }
-        return null;
+        return problem;
+    }
+
+    /**
+     * The places a record is read from, in the one order that decides what this build may claim about itself.
+     *
+     * <p>Beside the jar first, this app's own settings folder second, and the working directory last and only when a
+     * test build was told to look there. It used to be the other way round in three separate copies of the list, so a
+     * build-record.json in whatever folder a process happened to start from outranked the one shipped with the build,
+     * and a stale, other-edition or corrupt-but-parseable file there was enough to turn the trust chain off.
+     */
+    public static Path[] defaultCandidates() {
+        java.util.List<Path> out = new java.util.ArrayList<>();
+        Path jarDir = ownJarDir();
+        if (jarDir != null) {
+            out.add(jarDir.resolve("build-record.json"));
+            if (jarDir.getParent() != null) out.add(jarDir.getParent().resolve("build-record.json"));
+        }
+        out.add(com.dsx.core.AppPaths.root().resolve("build-record.json"));
+        String cwdAllowed = com.dsx.core.BuildFlags.testProperty("dsx.recordCwd", "");
+        if ("1".equals(cwdAllowed.trim())) {
+            Path cwd = Path.of("").toAbsolutePath();
+            out.add(cwd.resolve("build-record.json"));
+            out.add(cwd.resolve("lib").resolve("build-record.json"));
+        }
+        return out.toArray(new Path[0]);
+    }
+
+    /** The folder the running class came from: the jar's own folder, or the class tree's when run from classes. */
+    public static Path ownJarDir() {
+        try {
+            java.net.URL loc = BuildRecord.class.getProtectionDomain().getCodeSource().getLocation();
+            if (loc == null) return null;
+            Path p = Path.of(loc.toURI());
+            return Files.isDirectory(p) ? p : p.getParent();
+        } catch (Exception noCodeSource) {
+            return null;
+        }
     }
 
     /** The record JSON to send, or null when nothing may be sent. */

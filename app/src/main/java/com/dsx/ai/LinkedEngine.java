@@ -220,10 +220,16 @@ public final class LinkedEngine implements AiEngine, AutoCloseable {
             Class<?> recordType = Class.forName("com.dsx.integration.BuildRecord");
             String explicit = com.dsx.core.BuildFlags.testProperty("dsx.buildRecord", "");
             java.nio.file.Path named = explicit.isBlank() ? null : java.nio.file.Paths.get(explicit);
+            // the places are the record class's own list, reached by name for the same reason: beside the jar first,
+            // this app's settings folder second, the working directory only in a test build. This used to keep its own
+            // copy of the list with the working directory first, so the engine could read a record the page never would.
+            java.nio.file.Path[] defaults = (java.nio.file.Path[]) recordType.getMethod("defaultCandidates")
+                    .invoke(null);
+            java.nio.file.Path[] all = new java.nio.file.Path[defaults.length + 1];
+            all[0] = named;
+            System.arraycopy(defaults, 0, all, 1, defaults.length);
             Object r = recordType.getMethod("forEdition", String.class, java.nio.file.Path[].class)
-                    .invoke(null, edition, new java.nio.file.Path[]{named,
-                            java.nio.file.Paths.get("build-record.json"),
-                            besideJar("build-record.json"), besideJar("../build-record.json")});
+                    .invoke(null, edition, all);
             if (r == null) return null;
             Object send = recordType.getMethod("toSend").invoke(r);
             return send == null ? null : String.valueOf(send);
