@@ -31,6 +31,10 @@ mkdir -p "$DIST"
 # traced back to the cut that made it and two cuts never share a link. PKG_REV is the only thing that changes.
 PKG_REV="${PKG_REV:-1}"
 PKG_VERSION="2.0.0-$EDITION.$PKG_REV"
+# the version the build record carries, read the way build-edition.sh reads it: the package name carries the edition
+# and the revision, the record carries the product version
+FULL_VERSION=$(tr -d '\n' < app/version.txt)
+VERSION=${FULL_VERSION%%-*}
 NAME="ryxo-$PKG_VERSION-windows-x64"
 
 if [ ! -d "$WIN_JDK/jmods" ]; then
@@ -87,6 +91,23 @@ python3 tools/readme-edition.py "$work/README.txt" $EDITION "$PKG_VERSION"
 cp packaging/windows/ryxo.bat "$work/bin/ryxo.bat"
 cp packaging/windows/Ryxo.cmd "$work/Ryxo.cmd"
 cp packaging/windows/launch-hidden.vbs "$work/bin/launch-hidden.vbs"
+
+# --- the signed build record ------------------------------------------------
+# The AI side will not trust this desktop's identity without a record, and the record has to sit where the app looks
+# for it: the working folder, the settings folder, beside the jar, and one folder up. In this layout the jar is
+# lib/ryxo.jar, so the package root is the one place every reader reaches: IntegrationView tries the working folder,
+# lib/ and the root; PeerHandshake tries the settings folder, lib/ and the root; AiAction reads the root. A cut with
+# no key is a failed cut, not a package with no identity: a build that cannot present one can never pair.
+KEY="${RYXO_RELEASE_KEY:-$HOME/.ryxo-release/desktop-release.key}"
+CERT="${RYXO_RELEASE_CERT:-$HOME/.ryxo-release/desktop-release.der}"
+for f in "$KEY" "$CERT"; do
+  [ -f "$f" ] || {
+    echo "refusing to cut $EDITION: no release key or certificate at $f, and a package without a build record cannot present an identity" >&2
+    exit 1
+  }
+done
+OUT="$work/build-record.json" bash tools/make-build-record.sh "$work/lib/ryxo.jar" "$EDITION" "$VERSION" "$COMMIT" "$KEY" "$CERT"
+echo "   build record signed into the package root, edition $EDITION, commit $COMMIT"
 
 # --- the whole product, inside the one file ---------------------------------
 # Every asset a page reads through BundleAssets ships in the package, in the layout the app reads it from:
@@ -246,7 +267,7 @@ for need in bin/ryxo.bat bin/launch-hidden.vbs Ryxo.cmd Setup.cmd runtime/bin/ja
     runtime/lib/modules lib/ryxo.jar lib/javafx-base-17.0.13-win.jar lib/javafx-graphics-17.0.13-win.jar \
     lib/javafx-controls-17.0.13-win.jar lib/javafx-media-17.0.13-win.jar lib/oshi-core-6.6.5.jar \
     lib/sqlite-jdbc-3.46.1.3.jar lib/slf4j-api-2.0.13.jar lib/jna-5.15.0.jar lib/jna-platform-5.15.0.jar \
-    assets/renders/theme-1.jpg assets/renders/theme-300.jpg; do
+    assets/renders/theme-1.jpg assets/renders/theme-300.jpg build-record.json; do
   [ -f "$work/$need" ] || { echo "refusing to package: $need is missing from the tree" >&2; exit 1; }
 done
 if [ "$EDITION" = "infinity" ]; then
