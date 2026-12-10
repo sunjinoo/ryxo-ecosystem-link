@@ -30,6 +30,8 @@ public final class LinkedEngine implements AiEngine, AutoCloseable {
     private final String version;
     private Object session;
     private Class<?> sessionType;
+    /** The inbound port this handshake opened for the AI's own commands, or null when none could be bound. */
+    private Object inbound;
 
     public LinkedEngine(String desktopId, String edition, String version) {
         this.desktopId = desktopId == null ? "" : desktopId;
@@ -87,9 +89,41 @@ public final class LinkedEngine implements AiEngine, AutoCloseable {
         // Session.open(edition, recordJson, sessionToken). This used to pass the desktop id, the edition and the
         // version, which filled every slot with the wrong value: the pair line then carried edition "desktop", a record
         // that was the word "infinity", and a token that was the version string, so the tier could never pair.
-        Object s = sessionType.getMethod("open", String.class, String.class, String.class)
-                .invoke(null, edition, recordJson(), sessionToken());
+        //
+        // N-3: the token is minted once and the listener that holds it is started here, so the pair line can name the
+        // port the AI sends its actions to. Pairing with no port made the engine able to pair and unable to be driven:
+        // the AI had a session but nowhere to send a command, and the token it was given was one no listener held.
+        String token = sessionToken();
+        String record = recordJson();
+        int listenPort = startInbound(record, token);
+        Object s = sessionType.getMethod("open", int.class, String.class, String.class, String.class, int.class)
+                .invoke(null, contractPort(), edition, record, token, listenPort);
         session = s;
+    }
+
+    /** The port the protocol listens on, read from the protocol class rather than repeated here. */
+    private static int contractPort() throws Exception {
+        return Class.forName("com.dsx.integration.AiLink").getField("PORT").getInt(null);
+    }
+
+    /**
+     * Starts the inbound listener that holds this handshake's token, and answers its port, or -1 when none could be
+     * bound. Reached by name for the same reason the session is: the class is cut from the editions without the link.
+     */
+    private int startInbound(String record, String token) {
+        try {
+            Class<?> type = Class.forName("com.dsx.integration.ActionListener");
+            Object started = type.getMethod("start", String.class, String.class, String.class,
+                            java.nio.file.Path.class)
+                    .invoke(null, edition, record, token,
+                            com.dsx.core.AppPaths.logs().resolve("integration-inbound.log"));
+            if (started == null) return -1;
+            inbound = started;
+            return (Integer) type.getMethod("port").invoke(started);
+        } catch (Exception | LinkageError e) {
+            Log.warn("the inbound port for RYXO AI could not be opened: " + Log.describe(e));
+            return -1;
+        }
     }
 
     /**
@@ -176,6 +210,14 @@ public final class LinkedEngine implements AiEngine, AutoCloseable {
             // closing a dead socket is not worth a message
         }
         session = null;
+        if (inbound != null) {
+            try {
+                inbound.getClass().getMethod("close").invoke(inbound);
+            } catch (Exception ignored) {
+                // closing a listener that is already gone is not worth a message
+            }
+            inbound = null;
+        }
     }
 
     @Override

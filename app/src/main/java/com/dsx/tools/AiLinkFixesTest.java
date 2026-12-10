@@ -193,5 +193,43 @@ public final class AiLinkFixesTest {
                 got.matches(".*\"session\":\"[0-9a-f]{64}\".*"));
         check("R-04 and it carries the signed record itself rather than the word for an edition",
                 recordJson != null && got.contains("\"record\":{\"product\":\"RYXO Desktop\""));
+
+        // N-3: pairing with no port made the engine able to pair and unable to be driven. The line must name the port
+        // the AI sends to, and that port must be one holding this handshake's own token.
+        java.util.regex.Matcher portMatcher = java.util.regex.Pattern.compile("\"listen_port\":(\\d+)").matcher(got);
+        java.util.regex.Matcher tokenMatcher = java.util.regex.Pattern.compile("\"session\":\"([0-9a-f]{64})\"").matcher(got);
+        check("N-3 the pair line names the port the AI sends its actions to", portMatcher.find());
+        check("N-3 and the session token travels with it", tokenMatcher.find());
+        if (!portMatcher.find(0) || !tokenMatcher.find(0)) return;
+        int listenPort = Integer.parseInt(portMatcher.group(1));
+        String token = tokenMatcher.group(1);
+        if (targetForHandshake().isEmpty()) {
+            System.out.println("NOTE  no library game on this machine, so the inbound half of N-3 cannot run");
+            return;
+        }
+        String aiPair = "{\"kind\":\"pair\",\"product\":\"RYXO AI\",\"edition\":\"infinity\",\"session\":\""
+                + token + "\",\"fingerprint\":\"" + "a".repeat(64) + "\"}";
+        String control = "{\"kind\":\"control\",\"id\":\"h1\",\"action\":\"open-game\",\"target\":\""
+                + targetForHandshake() + "\"}";
+        String answer = null;
+        try (Socket s = new Socket()) {
+            s.connect(new InetSocketAddress(InetAddress.getLoopbackAddress(), listenPort), 2000);
+            s.setSoTimeout(8000);
+            java.io.Writer out = new java.io.OutputStreamWriter(s.getOutputStream(), StandardCharsets.UTF_8);
+            BufferedReader in = new BufferedReader(new InputStreamReader(s.getInputStream(), StandardCharsets.UTF_8));
+            out.write(aiPair + "\n");
+            out.write(control + "\n");
+            out.flush();
+            answer = in.readLine();
+        } catch (Exception e) {
+            answer = "could not connect: " + e.getMessage();
+        }
+        System.out.println("inbound to the engine's own port -> " + answer);
+        check("N-3 the engine's handshake leaves a listener on that port holding that token: " + answer,
+                answer != null && answer.contains("\"ok\":true"));
+    }
+
+    private static String targetForHandshake() {
+        return AiAction.targets(AiAction.OPEN_GAME).isEmpty() ? "" : AiAction.targets(AiAction.OPEN_GAME).get(0).id;
     }
 }
