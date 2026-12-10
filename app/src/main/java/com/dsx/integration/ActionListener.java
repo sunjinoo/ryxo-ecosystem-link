@@ -61,6 +61,25 @@ public final class ActionListener implements AutoCloseable {
 
     private static volatile Confirmer confirmer;
 
+    /**
+     * The control ids this session has already answered, so the same line sent twice is refused the second time.
+     *
+     * <p>One connection carries one control line, but nothing stopped a second connection from sending the same line
+     * again. A replay of an allowed action would run it again, so an id is answered once and remembered. Bounded: a
+     * session that sends more than this has long since stopped being a session this desktop wants to answer.
+     */
+    private final java.util.Set<String> answered = java.util.Collections.synchronizedSet(
+            new java.util.LinkedHashSet<>() {
+                @Override
+                public boolean add(String id) {
+                    if (size() >= 64) {
+                        java.util.Iterator<String> it = iterator();
+                        if (it.hasNext()) { it.next(); it.remove(); }
+                    }
+                    return super.add(id);
+                }
+            });
+
     /** Installs the confirmation step. Passing null puts the listener back to refusing every action. */
     public static void setConfirmer(Confirmer c) {
         confirmer = c;
@@ -195,6 +214,16 @@ public final class ActionListener implements AutoCloseable {
         String id = Json.str(m, "id", "");
         if (!"control".equals(Json.str(m, "kind", ""))) {
             return controlResult(id, false, "the second line was not a control");
+        }
+        // R-03: an id is what makes a control line answerable and what makes a replay visible. One without an id cannot
+        // be told from the next one, and one already answered is not answered again.
+        if (id.isBlank()) {
+            AiAction.audit(audit, "inbound result=refused why=no id");
+            return controlResult("", false, "the control line carried no id");
+        }
+        if (!answered.add(id)) {
+            AiAction.audit(audit, "inbound id=" + id + " result=refused why=replay");
+            return controlResult(id, false, "that control was already answered here, so it was not run again");
         }
         // The same gate as an outbound action: edition, published id, published target, verified record, fingerprint.
         String why = AiAction.validate(edition, version(), record(), Json.str(m, "action", ""),
