@@ -243,9 +243,10 @@ public final class ActionListener implements AutoCloseable {
         // different roots cannot see each other's pair record. Saying it here keeps this desktop's folder out of an
         // answer to a peer that has not proved anything, and names neither path - the person knows both.
         String theirRoot = Json.str(m, "root_hash", "");
-        java.nio.file.Path ours = com.dsx.core.AppPaths.portableRoot();
-        if (!theirRoot.isBlank() && ours != null) {
-            String ourHash = AiLink.rootHash(ours);
+        // The same root the pair record is written under, so the comparison is against the folder that decides whether
+        // the two halves can see each other at all.
+        if (!theirRoot.isBlank()) {
+            String ourHash = AiLink.rootHash(com.dsx.core.AppPaths.rootPath());
             if (!ourHash.isBlank() && !ourHash.equals(theirRoot)) {
                 return "the AI app and this desktop keep their profiles in different folders, so start both with"
                         + " the same --profile-dir";

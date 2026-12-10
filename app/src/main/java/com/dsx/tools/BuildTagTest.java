@@ -38,6 +38,24 @@ public final class BuildTagTest {
         check("a different folder hashes differently", true, !a.equals(c));
         check("and the hash is not the path", true, !a.contains("tmp"));
 
+        // The pair line states the root the pair record is written under, not the --data folder as typed and not
+        // nothing at all: a desktop on its default root and an AI app started with a profile directory could not be
+        // told apart while the field was omitted on the default root.
+        String line = com.dsx.integration.AiLink.pairRequest("max", null, "control", "tok", 1);
+        String rootField = field(line, "root_hash");
+        check("the pair line states the data root the pair record lives in", true,
+                !rootField.isBlank()
+                        && rootField.equals(com.dsx.integration.AiLink.rootHash(com.dsx.core.AppPaths.rootPath())));
+        java.nio.file.Path portable = java.nio.file.Files.createTempDirectory("ryxo-root-a");
+        java.nio.file.Path other = java.nio.file.Files.createTempDirectory("ryxo-root-b");
+        com.dsx.core.AppPaths.setPortableRoot(portable);
+        String moved = field(com.dsx.integration.AiLink.pairRequest("max", null, "control", "tok", 1), "root_hash");
+        com.dsx.core.AppPaths.setPortableRoot(other);
+        String elsewhere = field(com.dsx.integration.AiLink.pairRequest("max", null, "control", "tok", 1), "root_hash");
+        com.dsx.core.AppPaths.setPortableRoot(null);
+        check("and it follows the root the process was started on", true,
+                !moved.isBlank() && !elsewhere.isBlank() && !moved.equals(elsewhere));
+
         Method has = AiAction.class.getDeclaredMethod("has", String.class);
         has.setAccessible(true);
         check("a program that is on PATH is found: sh", true, has.invoke(null, "sh"));
@@ -52,6 +70,15 @@ public final class BuildTagTest {
 
         System.out.println(failures == 0 ? "ALL PASS" : failures + " FAILED");
         System.exit(failures == 0 ? 0 : 1);
+    }
+
+    /** The string field {@code name} in a one-line JSON object, or "" when it is not there. */
+    private static String field(String line, String name) {
+        int at = line.indexOf("\"" + name + "\":\"");
+        if (at < 0) return "";
+        int from = at + name.length() + 4;
+        int to = line.indexOf('"', from);
+        return to < 0 ? "" : line.substring(from, to);
     }
 
     private static void check(String what, Object want, Object got) {

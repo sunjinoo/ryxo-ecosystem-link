@@ -40,7 +40,7 @@ exchange, closed. A refusal is an answer: the desktop never retries with a diffe
 | `scope` | no | `read` (default) or `control`. A request, not a grant. |
 | `session` | yes | The session token this desktop minted for this pairing: 64 hex characters. Read as `session`; `nonce` is also accepted so an AI build that used the earlier field name still pairs. |
 | `listen_port` | when listening | The port the desktop opened for the AI's own control lines (section 8). Omitted when the desktop could not open one; a desktop that omits it cannot be driven. |
-| `root_hash` | no | SHA-256 of the desktop's data root, normalised and case-folded on Windows. Omitted when the desktop runs on the default root. Two apps on different roots cannot see each other's pair record, and this is how the AI can say so. |
+| `root_hash` | no | SHA-256 of the desktop's data root, the folder its pair record is written under: normalised, case-folded on Windows, hashed so the path never travels. Always sent. Two apps on different roots cannot see each other's pair record, and this is how the AI can say so; the desktop refuses with the same sentence. |
 
 The pair line is one line. A pretty-printed record would be read as a malformed first line, so the record is collapsed
 onto one line before it is sent.

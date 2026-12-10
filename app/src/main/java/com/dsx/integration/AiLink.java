@@ -121,10 +121,13 @@ public final class AiLink {
         // The data root this desktop keeps its profile in, as a hash. Two apps started on different roots cannot see
         // each other's pair record, and without this the failure reads as an ordinary pairing refusal. A hash and not
         // the path: the pair line goes out before the peer has proved anything, and the person who needs the sentence
-        // already knows both folders. Nothing here creates a directory: only a stated root is named, never root().
-        java.nio.file.Path stated = com.dsx.core.AppPaths.portableRoot();
-        if (stated != null) {
-            b.append(",\"root_hash\":").append(quote(rootHash(stated)));
+        // already knows both folders. This hashes the root the pair record is actually written under, and it is always
+        // sent: it used to hash the --data folder as stated, and to send nothing at all on a default root, so a desktop
+        // on its default root and an AI app started with a profile directory could never be told apart. rootPath()
+        // computes the folder and never creates it, so nothing here leaves a directory behind.
+        String rootName = rootHash(com.dsx.core.AppPaths.rootPath());
+        if (!rootName.isBlank()) {
+            b.append(",\"root_hash\":").append(quote(rootName));
         }
         b.append('}');
         return b.toString();
