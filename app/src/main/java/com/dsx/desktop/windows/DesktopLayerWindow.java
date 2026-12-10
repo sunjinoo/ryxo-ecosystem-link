@@ -318,9 +318,18 @@ public final class DesktopLayerWindow {
         s.show();
         Surface made = new Surface(s, null, holder);
         made.title = title;
-        long handle = handleOf(title);
-        Log.info("desktop layer: " + title + " shown, " + (int) s.getWidth() + "x" + (int) s.getHeight()
-                + ", native window " + (handle != 0 ? "0x" + Long.toHexString(handle) : "not there yet"));
+        // This line is written before anything that can fail. It used to carry the native window handle, so a failed
+        // lookup lost the line while the window itself was there: on .51 one theme had a widget window at 1, 3 and 6
+        // seconds and no "shown" line at all, and the log read as if the surface had never been made. Two lines now:
+        // this one only says the window was shown, and the handle is looked up after it, in its own guard.
+        Log.info("desktop layer: " + title + " shown, " + (int) s.getWidth() + "x" + (int) s.getHeight());
+        try {
+            long handle = handleOf(title);
+            Log.info("desktop layer: " + title + " native window "
+                    + (handle != 0 ? "0x" + Long.toHexString(handle) : "not there yet"));
+        } catch (Throwable t) {
+            Log.warn("desktop layer: " + title + " is shown, but looking up its native window failed: " + Log.describe(t));
+        }
         // Only now, with the window up, is the content built and put inside it.
         try {
             DesktopExperience exp = new DesktopExperience(ctx, shell);
@@ -403,7 +412,14 @@ public final class DesktopLayerWindow {
          */
         void placeIfMissing(boolean aboveWindows) {
             if (placed) return;
-            long h = handleOf(title);
+            long h;
+            try {
+                h = handleOf(title);
+            } catch (Throwable t) {
+                // A throw here would end the tick that fits the surfaces, so the guard is not decoration.
+                Log.warn("desktop layer: looking up " + title + " to place it failed: " + Log.describe(t));
+                return;
+            }
             if (h == 0) return;
             DesktopLayer.placeSurface(h, aboveWindows);
             placed = true;
