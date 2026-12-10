@@ -48,6 +48,11 @@ rem transit is refused instead of installed. Read from the package, never from a
 rem certutil.exe, a plain program every supported Windows carries in System32: it does not use PowerShell, a cmdlet or
 rem a module, so a caller's environment - PSModulePath, execution policy, a stripped PATH - cannot change the answer.
 set "JAR_SHA=__JAR_SHA__"
+rem The local engine this edition carries. Empty in an edition that carries none, so every engine check below
+rem is skipped rather than passed by accident.
+set "ENGINE_FILE=__ENGINE_FILE__"
+set "ENGINE_SHA=__ENGINE_SHA__"
+set "ENGINE_BYTES=__ENGINE_BYTES__"
 
 rem --- where things go ------------------------------------------------------
 rem %~dp0 ends with a backslash: the package folder this file is in.
@@ -253,6 +258,16 @@ for %%f in ("Ryxo.cmd" "lib\ryxo.jar" "runtime\bin\java.exe" "runtime\bin\javaw.
 if defined MISSING exit /b 2
 exit /b 0
 
+rem :engine_matches <file>
+rem 0 the engine is the file this Setup was cut with, at the recorded size. 1 it is not. 3 it could not be checked.
+rem The size is compared before the hash: a truncated copy of a 522 MB file is the failure this is here to catch,
+rem and certutil would take minutes to say the same thing.
+:engine_matches
+if not exist "%~1" exit /b 1
+for %%f in ("%~1") do if not "%%~zf"=="%ENGINE_BYTES%" exit /b 1
+call :hash_matches "%~1" "%ENGINE_SHA%"
+exit /b %ERRORLEVEL%
+
 rem :hash_matches <file> <expected sha256>
 rem 0 the file is that file. 1 the file is a different file. 3 the check could not be made at all.
 rem The three are kept apart because they send a buyer to three different places: a damaged download, a missing
@@ -340,6 +355,14 @@ if "%HASH_RC%"=="3" goto :fail_no_tool
 if "%HASH_RC%"=="1" goto :fail_mismatch
 call :log "      the jar in this folder is the one this Setup was cut with"
 
+if not defined ENGINE_FILE goto :install_3
+echo   %C_DIM%      checking the engine it carries, %ENGINE_FILE%, against the checksum this Setup was cut with%C_OFF%
+call :engine_matches "%SRC%%ENGINE_FILE%"
+set "ENGINE_RC=%ERRORLEVEL%"
+call :log "[2/8] engine [%SRC%%ENGINE_FILE%] against [%ENGINE_SHA%], result [%ENGINE_RC%]"
+if "%ENGINE_RC%"=="3" goto :fail_no_tool
+if "%ENGINE_RC%"=="1" goto :fail_engine
+
 :install_3
 if not exist "%INSTALL_DIR%\Ryxo.cmd" goto :install_4
 echo   %C_WARN%      an installation already exists and will be replaced%C_OFF%
@@ -388,6 +411,13 @@ call :log "      result: [%HASH_RC%] (0 match, 1 different file, 3 could not be 
 if "%HASH_RC%"=="3" goto :fail_no_tool_4
 if "%HASH_RC%"=="1" goto :fail_staged
 call :log "      the copy carries the jar this Setup was cut with"
+
+if not defined ENGINE_FILE goto :install_6
+call :engine_matches "%STAGE_DIR%\%ENGINE_FILE%"
+set "ENGINE_RC=%ERRORLEVEL%"
+call :log "[4/8] engine in [%STAGE_DIR%] result [%ENGINE_RC%]"
+if "%ENGINE_RC%"=="3" goto :fail_no_tool_4
+if "%ENGINE_RC%"=="1" goto :fail_engine_staged
 
 :install_6
 if not defined INSTALL_DIR goto :fail_no_dest
@@ -454,6 +484,23 @@ echo   %C_ERR%step 2/8 failed: lib\ryxo.jar in this folder is not the file this 
 echo   %C_DIM%expected %JAR_SHA%%C_OFF%
 echo   %C_DIM%The folder was changed or damaged after download. Extract the zip again and run this Setup from there.%C_OFF%
 call :log "FAILED step 2/8: [%SRC%lib\ryxo.jar] is not [%JAR_SHA%]"
+call :say_log
+endlocal
+exit /b 3
+
+:fail_engine
+echo   %C_ERR%step 2/8 failed: the engine this edition carries is not the file this Setup was cut with.%C_OFF%
+echo   %C_DIM%expected %ENGINE_SHA% for %ENGINE_FILE%%C_OFF%
+echo   %C_DIM%The folder was changed or damaged after download. Extract the zip again and run this Setup from there.%C_OFF%
+call :log "FAILED step 2/8: engine [%SRC%%ENGINE_FILE%] is not [%ENGINE_SHA%]"
+call :say_log
+endlocal
+exit /b 3
+
+:fail_engine_staged
+echo   %C_ERR%step 4/8 failed: the engine that landed in the copy is not the file this Setup was cut with.%C_OFF%
+echo   %C_DIM%expected %ENGINE_SHA% for %ENGINE_FILE%%C_OFF%
+call :log "FAILED step 4/8: engine in [%STAGE_DIR%] is not [%ENGINE_SHA%]"
 call :say_log
 endlocal
 exit /b 3
@@ -725,8 +772,21 @@ for %%f in ("lib\ryxo.jar") do if exist "!SRC!%%~f" echo   %C_DIM%application  l
 set "CHECK_RC=0"
 call :hash_matches "%SRC%lib\ryxo.jar" "%JAR_SHA%"
 if errorlevel 3 (set "CHECK_RC=4" & echo   %C_WARN%checksum     could not be checked: certutil.exe did not run%C_OFF%) else (if errorlevel 1 (set "CHECK_RC=3" & echo   %C_ERR%checksum     does not match the value this Setup was cut with%C_OFF%) else (echo   %C_DIM%checksum     matches the value this Setup was cut with%C_OFF%))
+if defined ENGINE_FILE call :check_engine
+
 rem No file or asset count is printed here. That was a directory listing fed to a counter, the same construct that
 rem judged a good copy a bad one at step 3 three times over, and a number nothing tests is not information.
+:check_engine
+if not exist "%SRC%%ENGINE_FILE%" goto :check_engine_missing
+for %%f in ("%SRC%%ENGINE_FILE%") do echo   %C_DIM%engine       %ENGINE_FILE%, %%~zf bytes%C_OFF%
+call :hash_matches "%SRC%%ENGINE_FILE%" "%ENGINE_SHA%"
+if errorlevel 3 (set "CHECK_RC=4" & echo   %C_WARN%engine       could not be checked: certutil.exe did not run%C_OFF%) else (if errorlevel 1 (set "CHECK_RC=3" & echo   %C_ERR%engine       does not match the value this Setup was cut with%C_OFF%) else (echo   %C_DIM%engine       matches the value this Setup was cut with%C_OFF%))
+exit /b 0
+:check_engine_missing
+set "CHECK_RC=3"
+echo   %C_ERR%engine       missing %ENGINE_FILE%%C_OFF%
+exit /b 0
+
 :check_machine
 echo.
 echo   %C_BOLD%This machine%C_OFF%

@@ -1,5 +1,5 @@
 {
-  "_source": "docs/AI-ENGINES.md: sizes and SHA-256 values read from the Hugging Face Hub API on 2026-12-08 (the size field and the lfs.oid of each file). All three repositories are Apache-2.0. Revisions read from the Hub API on 2026-12-08 and pinned in every URL, so a moving branch cannot change what a user downloads. The quantisation of each engine is recorded as its own field so a page can label two engines of the same parameter count instead of showing a bare name and a size difference: the Desktop large engine is Qwen2.5-7B-Instruct at Q8_0 in three shards (8,098,525,408 bytes), while a Q5_K_M build of the same 7B family is two shards totalling 5,444,831,360 bytes.",
+  "_source": "docs/AI-ENGINES.md: sizes and SHA-256 values read from the Hugging Face Hub API on 2026-12-08 (the size field and the lfs.oid of each file). All three repositories are Apache-2.0. Revisions read from the Hub API on 2026-12-08 and pinned in every URL, so a moving branch cannot change what a user downloads. The quantisation of each engine is recorded as its own field so a page can label two engines of the same parameter count instead of showing a bare name and a size difference: the only engine any Desktop edition carries is the small one, Qwen2.5-0.5B-Instruct at Q5_K_M, 522,186,592 bytes, and it is carried by Infinity alone. The larger engines listed here are not Desktop engines at all: they belong to the RYXO AI product.",
   "engines": [
     {
       "id": "ai-engine-small",
@@ -15,7 +15,8 @@
       "editions": [],
       "_note": "No edition selects this engine: Lite has no assistant and no chat, and Max and Infinity use the medium and large engines. Kept as a real artifact; it appears in no manifest until an edition offers it.",
       "revision": "9217f5db79a29953eb74d5343926648285ec7e67",
-      "url": "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF/resolve/9217f5db79a29953eb74d5343926648285ec7e67/qwen2.5-0.5b-instruct-q5_k_m.gguf"
+      "url": "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF/resolve/9217f5db79a29953eb74d5343926648285ec7e67/qwen2.5-0.5b-instruct-q5_k_m.gguf",
+      "carried_by": "Desktop Infinity, and no other Desktop edition"
     },
     {
       "id": "ai-engine-medium",
@@ -33,7 +34,8 @@
         "infinity"
       ],
       "revision": "91cad51170dc346986eccefdc2dd33a9da36ead9",
-      "url": "https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/resolve/91cad51170dc346986eccefdc2dd33a9da36ead9/qwen2.5-1.5b-instruct-q6_k.gguf"
+      "url": "https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/resolve/91cad51170dc346986eccefdc2dd33a9da36ead9/qwen2.5-1.5b-instruct-q6_k.gguf",
+      "carried_by": "RYXO AI only, not a Desktop engine"
     },
     {
       "id": "ai-engine-large",
@@ -70,7 +72,8 @@
         }
       ],
       "revision": "bb5d59e06d9551d752d08b292a50eb208b07ab1f",
-      "url": "https://huggingface.co/Qwen/Qwen2.5-7B-Instruct-GGUF/resolve/bb5d59e06d9551d752d08b292a50eb208b07ab1f/qwen2.5-7b-instruct-q8_0.gguf"
+      "url": "https://huggingface.co/Qwen/Qwen2.5-7B-Instruct-GGUF/resolve/bb5d59e06d9551d752d08b292a50eb208b07ab1f/qwen2.5-7b-instruct-q8_0.gguf",
+      "carried_by": "RYXO AI only, not a Desktop engine"
     }
   ]
 }

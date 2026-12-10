@@ -110,6 +110,24 @@ if [ -d assets/sounds ]; then mkdir -p "$work/assets/sounds"; cp -r assets/sound
 if [ -d assets/skins ]; then mkdir -p "$work/assets/skins"; cp assets/skins/*.jpg "$work/assets/skins/"; fi
 echo "   assets: $(find "$work/assets" -type f | wc -l) files, $(du -sb "$work/assets" | cut -f1) bytes"
 
+# --- the local engine -------------------------------------------------------
+# Infinity is the edition that carries a model; Lite and Max carry none at all. The file is the one the record
+# names, copied whole, and the Setup verifies it by size and by sha256 after the copy, so a truncated engine is
+# refused instead of installed. The three values stay empty for the editions with no engine, and the Setup skips
+# every engine check when they are empty rather than passing it by accident.
+ENGINE_FILE=""; ENGINE_SHA=""; ENGINE_BYTES=""; ENGINE_POSIX=""
+if [ "$EDITION" = "infinity" ]; then
+  ENGINE_SRC="$ROOT/assets/ai-engines/qwen2.5-0.5b-instruct-q5_k_m.gguf"
+  [ -f "$ENGINE_SRC" ] || { echo "refusing to cut infinity: no engine at $ENGINE_SRC" >&2; exit 1; }
+  mkdir -p "$work/ai/engine"
+  cp "$ENGINE_SRC" "$work/ai/engine/"
+  ENGINE_POSIX='ai/engine/qwen2.5-0.5b-instruct-q5_k_m.gguf'
+  ENGINE_FILE='ai\engine\qwen2.5-0.5b-instruct-q5_k_m.gguf'
+  ENGINE_SHA=$(sha256sum "$ENGINE_SRC" | awk '{print $1}')
+  ENGINE_BYTES=$(stat -c %s "$ENGINE_SRC")
+  echo "   engine: $ENGINE_FILE, $ENGINE_BYTES bytes, sha256 $ENGINE_SHA"
+fi
+
 # --- the Setup the buyer runs -----------------------------------------------
 # Stamped here, from the jar that is actually in the package: the edition name, the version, this cut's own name and
 # the jar's checksum, so a folder that lost or damaged a file is refused instead of installed. Setup.cmd makes no
@@ -120,6 +138,13 @@ JAR_SHA=$(sha256sum build/ryxo.jar | awk '{print $1}')
 sed -e "s|__EDITION__|$EDNAME|g" -e "s|__VERSION__|$APP_VERSION|g" \
     -e "s|__BUILD__|$PKG_VERSION|g" -e "s|__JAR_SHA__|$JAR_SHA|g" \
     packaging/windows/Setup.cmd > "$work/Setup.cmd"
+python3 - "$work/Setup.cmd" "$ENGINE_FILE" "$ENGINE_SHA" "$ENGINE_BYTES" <<'PYSTAMP'
+import sys
+p, f, sha, size = sys.argv[1:5]
+t = open(p, newline='').read()
+t = t.replace('__ENGINE_FILE__', f).replace('__ENGINE_SHA__', sha).replace('__ENGINE_BYTES__', size)
+open(p, 'w', newline='').write(t)
+PYSTAMP
 if grep -n '__[A-Z][A-Z_]*__' "$work/Setup.cmd"; then
   echo "refusing to package: an unstamped placeholder is left in Setup.cmd" >&2
   exit 1
@@ -162,6 +187,11 @@ for need in bin/ryxo.bat bin/launch-hidden.vbs Ryxo.cmd Setup.cmd runtime/bin/ja
     assets/renders/theme-1.jpg assets/renders/theme-300.jpg; do
   [ -f "$work/$need" ] || { echo "refusing to package: $need is missing from the tree" >&2; exit 1; }
 done
+if [ "$EDITION" = "infinity" ]; then
+  [ -f "$work/$ENGINE_POSIX" ] || { echo "refusing to package: the engine is missing from the tree" >&2; exit 1; }
+  [ "$(stat -c %s "$work/$ENGINE_POSIX")" = "$ENGINE_BYTES" ] || { echo "refusing to package: the engine in the tree is the wrong size" >&2; exit 1; }
+  echo "   engine in the tree: $(stat -c %s "$work/$ENGINE_POSIX") bytes"
+fi
 echo "   tree complete: runtime image, JavaFX incl. media, JNA and platform 5.15.0, oshi, sqlite, slf4j"
 
 out="$DIST/$NAME.zip"
