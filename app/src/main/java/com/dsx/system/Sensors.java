@@ -1,5 +1,7 @@
 package com.dsx.system;
 
+import com.dsx.i18n.T;
+
 import com.dsx.core.Log;
 import com.dsx.core.PlatformInfo;
 
@@ -79,8 +81,8 @@ public final class Sensors {
         String reason = "";
         if (!Files.isDirectory(root)) {
             reason = PlatformInfo.WINDOWS
-                    ? "This system does not publish sensor values under /sys/class/hwmon; on Windows the readings come from the vendor tool below."
-                    : root + " does not exist on this system, so no temperatures, fan speeds or voltages are exposed to the app.";
+                    ? T.t("This system does not publish sensor values under /sys/class/hwmon; on Windows the readings come from the vendor tool below.")
+                    : T.fmt("{0} does not exist on this system, so no temperatures, fan speeds or voltages are exposed to the app.", root.toString());
         } else {
             try (DirectoryStream<Path> chips = Files.newDirectoryStream(root, "hwmon*")) {
                 List<Path> sorted = new ArrayList<>();
@@ -88,10 +90,10 @@ public final class Sensors {
                 sorted.sort(Comparator.comparing(Path::toString));
                 for (Path chip : sorted) readings.addAll(readChip(chip));
             } catch (Exception e) {
-                reason = "Sensor directory could not be read: " + Log.describe(e);
+                reason = T.fmt("Sensor directory could not be read: {0}", Log.describe(e));
             }
             if (readings.isEmpty()) {
-                reason = "The sensor directories exist but expose no temperature, fan, voltage, power or PWM inputs on this machine.";
+                reason = T.t("The sensor directories exist but expose no temperature, fan, voltage, power or PWM inputs on this machine.");
             }
         }
         List<String> clocks = readNvidiaClocks();

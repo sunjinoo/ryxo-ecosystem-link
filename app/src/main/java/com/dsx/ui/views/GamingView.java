@@ -694,7 +694,7 @@ public final class GamingView implements View {
                 if (c.executablesFound.isEmpty()) {
                     cb.setSelected(false);
                     cb.setDisable(true);
-                    cb.setText(c.describe() + "  -  add it by hand, this build will not guess a file");
+                    cb.setText(c.describe() + T.t("  -  add it by hand, this build will not guess a file"));
                 } else if (c.executablesFound.size() == 1) {
                     pick.getItems().add(c.executablesFound.get(0));
                     pick.setValue(c.executablesFound.get(0));
@@ -970,7 +970,7 @@ public final class GamingView implements View {
             monNet.setText(T.fmt("Network: not available - {0}", rx.reason));
         }
 
-        monTemp.setText(line("CPU temperature", at.apply("cpu.temp")));
+        monTemp.setText(line(T.t("CPU temperature"), at.apply("cpu.temp")));
         com.dsx.sensors.Reading gpu = at.apply("gpu.load");
         if (gpu != null && gpu.measured) {
             monGpu.setText(T.fmt("Graphics usage: {0}", gpu.display()));
@@ -978,9 +978,9 @@ public final class GamingView implements View {
             com.dsx.sensors.Reading name = at.apply("gpu.name");
             monGpu.setText(name != null && name.measured
                     ? T.fmt("Graphics usage: not available - {0}", gpu == null ? "" : gpu.reason)
-                    : line("Graphics card", name));
+                    : line(T.t("Graphics card"), name));
         }
-        monFps.setText(line("Frame rate", at.apply("fps.current")));
+        monFps.setText(line(T.t("Frame rate"), at.apply("fps.current")));
 
         Snapshot s = ctx.metrics.latest();
         if (s == null) return;

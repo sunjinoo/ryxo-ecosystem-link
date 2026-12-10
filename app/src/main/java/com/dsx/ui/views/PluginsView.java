@@ -84,7 +84,7 @@ public final class PluginsView implements View {
         detail.setWrapText(true);
         javafx.scene.layout.VBox list = new javafx.scene.layout.VBox(4);
         for (com.dsx.pkg.OfficialCatalogue.Entry e : cat.entries) {
-            Label row = new Label("  " + e.name + "  " + e.version + "  (" + e.kind + ", " + (e.sizeBytes / 1024) + " KB)");
+            Label row = new Label("  " + e.name + "  " + e.version + "  (" + e.kind + ", " + (e.sizeBytes / 1024) + T.t(" KB)"));
             row.getStyleClass().add("metric-note");
             list.getChildren().add(row);
         }
@@ -164,7 +164,7 @@ public final class PluginsView implements View {
             head.setAlignment(Pos.CENTER_LEFT);
             Label name = new Label(p.name + "  " + p.version);
             name.getStyleClass().add("metric-small");
-            Label state = new Label(p.loaded ? "LOADED" : (p.approved(ctx.settings) ? "APPROVED" : "NEEDS APPROVAL"));
+            Label state = new Label(p.loaded ? T.t("LOADED") : (p.approved(ctx.settings) ? T.t("APPROVED") : T.t("NEEDS APPROVAL")));
             state.getStyleClass().addAll("badge", p.loaded ? "badge-ok" : (p.approved(ctx.settings) ? "badge-info" : "badge-warn"));
             state.setMinWidth(Region.USE_PREF_SIZE);
             head.getChildren().addAll(name, state);
@@ -173,7 +173,7 @@ public final class PluginsView implements View {
             desc.getStyleClass().add("metric-note");
             desc.setWrapText(true);
 
-            Label perms = new Label(T.t("Permissions: ") + (p.permissions.isEmpty() ? "none declared" : String.join(", ", p.permissions)));
+            Label perms = new Label(T.t("Permissions: ") + (p.permissions.isEmpty() ? T.t("none declared") : String.join(", ", p.permissions)));
             perms.getStyleClass().add("metric-note");
             perms.setWrapText(true);
 
@@ -183,27 +183,27 @@ public final class PluginsView implements View {
                 approve.getStyleClass().add("primary-button");
                 approve.setOnAction(e -> {
                     Alert a = new Alert(Alert.AlertType.CONFIRMATION,
-                            p.name + " " + p.version + " asks for:\n\n"
-                                    + (p.permissions.isEmpty() ? "no permissions" : String.join("\n", p.permissions))
-                                    + "\n\nApproving allows this code to run inside Ryxo. Only approve plugins you trust.",
+                            p.name + " " + p.version + T.t(" asks for:") + "\n\n"
+                                    + (p.permissions.isEmpty() ? T.t("no permissions") : String.join("\n", p.permissions))
+                                    + "\n\n" + T.t("Approving allows this code to run inside Ryxo. Only approve plugins you trust."),
                             ButtonType.CANCEL, ButtonType.OK);
                     a.initOwner(shell.stage());
-                    a.setHeaderText("Approve plugin");
+                    a.setHeaderText(T.t("Approve plugin"));
                     a.showAndWait().ifPresent(bt -> {
                         if (bt != ButtonType.OK) return;
                         ctx.plugins.approve(p);
                         ctx.plugins.setEnabled(p, true);
-                        ctx.notifications.success("Plugin approved", p.name + (p.loaded ? " loaded" : " - " + p.error));
+                        ctx.notifications.success(T.t("Plugin approved"), p.name + (p.loaded ? T.t(" loaded") : " - " + p.error));
                         refresh();
                     });
                 });
                 buttons.getChildren().add(approve);
             } else {
-                ToggleButton enable = new ToggleButton(p.enabled(ctx.settings) ? "Enabled" : "Disabled");
+                ToggleButton enable = new ToggleButton(p.enabled(ctx.settings) ? T.t("Enabled") : T.t("Disabled"));
                 enable.setSelected(p.enabled(ctx.settings));
                 enable.setOnAction(e -> {
                     ctx.plugins.setEnabled(p, enable.isSelected());
-                    if (enable.isSelected() && !p.loaded) ctx.notifications.warn("Plugin not loaded", p.name + ": " + p.error);
+                    if (enable.isSelected() && !p.loaded) ctx.notifications.warn(T.t("Plugin not loaded"), p.name + ": " + p.error);
                     refresh();
                 });
                 buttons.getChildren().add(enable);

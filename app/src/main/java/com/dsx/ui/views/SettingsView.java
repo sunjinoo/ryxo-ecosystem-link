@@ -346,10 +346,10 @@ public final class SettingsView implements View {
         interval.setShowTickLabels(true);
         interval.setMajorTickUnit(1000);
         interval.setBlockIncrement(250);
-        intervalLabel.setText(T.t("Sampling interval: ") + ctx.settings.getInt("metrics.intervalMs", 1000) + " ms");
+        intervalLabel.setText(T.t("Sampling interval: ") + ctx.settings.getInt("metrics.intervalMs", 1000) + T.t(" ms"));
         interval.valueProperty().addListener((o, a, b) -> {
             int ms = (int) Math.round(b.doubleValue() / 100.0) * 100;
-            intervalLabel.setText(T.t("Sampling interval: ") + ms + " ms");
+            intervalLabel.setText(T.t("Sampling interval: ") + ms + T.t(" ms"));
             ctx.settings.set("metrics.intervalMs", ms);
             ctx.settings.save();
             ctx.metrics.start(ms);

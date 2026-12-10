@@ -1,5 +1,7 @@
 package com.dsx.sensors;
 
+import com.dsx.i18n.T;
+
 import com.dsx.core.Log;
 import com.dsx.core.PlatformInfo;
 
@@ -60,8 +62,8 @@ public final class PresentMonProvider implements SensorProvider {
     }
 
     @Override public String unavailableReason() {
-        if (!PlatformInfo.WINDOWS) return "frame capture through PresentMon exists on Windows only";
-        return "PresentMon was not found beside the application or on the path, so frame rate is not measured";
+        if (!PlatformInfo.WINDOWS) return T.t("frame capture through PresentMon exists on Windows only");
+        return T.t("PresentMon was not found beside the application or on the path, so frame rate is not measured");
     }
 
     public boolean capturing() { return capture != null && capture.isAlive(); }
@@ -74,7 +76,7 @@ public final class PresentMonProvider implements SensorProvider {
         if (capturing()) return "";
         Path exe = found();
         if (exe == null) return unavailableReason();
-        if (processName == null || processName.isBlank()) return "no game process was named, so there is nothing to capture";
+        if (processName == null || processName.isBlank()) return T.t("no game process was named, so there is nothing to capture");
         try {
             ProcessBuilder pb = new ProcessBuilder(exe.toString(),
                     "--process_name", processName,
@@ -96,7 +98,7 @@ public final class PresentMonProvider implements SensorProvider {
                         if (ms != null) stats.frame(ms);
                     }
                 } catch (Exception e) {
-                    lastFailure = "the frame capture ended: " + e.getMessage();
+                    lastFailure = T.fmt("the frame capture ended: {0}", String.valueOf(e.getMessage()));
                     Log.warn(lastFailure);
                 }
             }, "ryxo-presentmon");
@@ -104,7 +106,7 @@ public final class PresentMonProvider implements SensorProvider {
             t.start();
             return "";
         } catch (Exception e) {
-            lastFailure = "PresentMon could not be started: " + e.getMessage();
+            lastFailure = T.fmt("PresentMon could not be started: {0}", String.valueOf(e.getMessage()));
             capture = null;
             return lastFailure;
         }

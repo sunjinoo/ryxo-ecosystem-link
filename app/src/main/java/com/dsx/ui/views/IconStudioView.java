@@ -242,7 +242,7 @@ public final class IconStudioView implements View {
             set(preview32, 32);
             set(preview16, 16);
             int bytes = IcoWriter.build(design).length;
-            sizeLine.setText(T.t("The exported .ico would be") + " " + (bytes / 1024) + " KB");
+            sizeLine.setText(T.t("The exported .ico would be") + " " + (bytes / 1024) + T.t(" KB"));
         } catch (Exception e) {
             sizeLine.setText(T.t("Preview failed") + ": " + com.dsx.core.Log.describe(e));
         }

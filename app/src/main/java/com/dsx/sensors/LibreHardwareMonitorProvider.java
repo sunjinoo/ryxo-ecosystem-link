@@ -1,5 +1,7 @@
 package com.dsx.sensors;
 
+import com.dsx.i18n.T;
+
 import com.dsx.core.PlatformInfo;
 
 import java.io.BufferedReader;
@@ -37,13 +39,13 @@ public final class LibreHardwareMonitorProvider implements SensorProvider {
     }
 
     @Override public boolean available() {
-        if (!onWindows()) { failure = "this source exists on Windows only"; return false; }
+        if (!onWindows()) { failure = T.t("this source exists on Windows only"); return false; }
         probe();
         return present;
     }
 
     @Override public String unavailableReason() {
-        if (!onWindows()) return "this source exists on Windows only";
+        if (!onWindows()) return T.t("this source exists on Windows only");
         probe();
         return failure;
     }
@@ -56,7 +58,7 @@ public final class LibreHardwareMonitorProvider implements SensorProvider {
                 + "ForEach-Object { $_.SensorType + '|' + $_.Name + '|' + $_.Value }", 6000);
         if (lines == null) {
             present = false;
-            failure = "LibreHardwareMonitor is not running, so the WMI namespace " + NAMESPACE + " does not exist";
+            failure = T.fmt("LibreHardwareMonitor is not running, so the WMI namespace {0} does not exist", NAMESPACE);
             return;
         }
         present = true;

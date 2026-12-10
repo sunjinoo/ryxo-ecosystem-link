@@ -1,5 +1,7 @@
 package com.dsx.core;
 
+import com.dsx.i18n.T;
+
 import java.util.LinkedHashMap;
 import java.util.Map;
 
@@ -185,7 +187,7 @@ public final class PlatformInfo {
                         : "an overlay window sits above the desktop icons on this platform");
     }
 
-    private static void put(String key, Support s, String note) { caps.put(key, s); notes.put(key, note); }
+    private static void put(String key, Support s, String note) { caps.put(key, s); notes.put(key, T.t(note)); }
 
     public static Support capability(String key) { return caps.getOrDefault(key, Support.UNSUPPORTED); }
 

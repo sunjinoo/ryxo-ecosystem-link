@@ -1,5 +1,7 @@
 package com.dsx.sensors;
 
+import com.dsx.i18n.T;
+
 import com.dsx.core.Log;
 
 import java.util.ArrayList;
@@ -59,9 +61,9 @@ public final class SensorHub {
                 reason = ok ? "" : p.unavailableReason();
             } catch (Exception e) {
                 ok = false;
-                reason = "the source failed to start: " + e.getMessage();
+                reason = T.fmt("the source failed to start: {0}", e.getMessage());
             }
-            out.add(new ProviderStatus(p.id(), p.describe(), ok, reason));
+            out.add(new ProviderStatus(p.id(), T.t(p.describe()), ok, T.t(reason)));
         }
         return out;
     }

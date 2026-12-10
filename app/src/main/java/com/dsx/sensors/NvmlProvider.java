@@ -1,5 +1,7 @@
 package com.dsx.sensors;
 
+import com.dsx.i18n.T;
+
 import com.sun.jna.Library;
 import com.sun.jna.Native;
 import com.sun.jna.Pointer;
@@ -75,7 +77,7 @@ public final class NvmlProvider implements SensorProvider {
                 Pointer[] dev = new Pointer[1];
                 if (lib.nvmlDeviceGetHandleByIndex_v2(0, dev) != 0 || dev[0] == null) {
                     lib.nvmlShutdown();
-                    loadFailure = "NVML initialised but would not hand over the first device";
+                    loadFailure = T.t("NVML initialised but would not hand over the first device");
                     continue;
                 }
                 nvml = lib;
@@ -83,7 +85,7 @@ public final class NvmlProvider implements SensorProvider {
                 loadFailure = "";
                 return;
             } catch (Throwable t) {
-                loadFailure = "no NVIDIA driver library is installed on this machine (looked for nvml.dll and libnvidia-ml.so)";
+                loadFailure = T.t("no NVIDIA driver library is installed on this machine (looked for nvml.dll and libnvidia-ml.so)");
             }
         }
     }
