@@ -31,6 +31,20 @@ public final class DsxApp extends Application {
     private volatile String trayState = "not started";
     private String snapshotDialogPath;
     private double snapshotDelay = 6;
+    /**
+     * Seconds after the window is up at which the verification switch fires the tray's own Exit action, or a negative
+     * number when the switch was not given. Off unless {@code --tray-exit-after=<seconds>} is on the command line.
+     */
+    private double trayExitAfter = -1;
+    /**
+     * The quit the notification area's "Exit - restore the Windows desktop" item runs. It is one object, held here, so
+     * the menu item and the verification switch cannot drift apart: whatever proves the switch proves the item.
+     */
+    private final Runnable trayExit = () -> Platform.runLater(() -> {
+        shutdown();
+        Platform.exit();
+        System.exit(0);
+    });
     private double snapshotScale = 1.0;
     private int windowWidth = 1420, windowHeight = 900;
     private boolean exitAfterSnapshot;
@@ -215,12 +229,13 @@ public final class DsxApp extends Application {
             if (a.equals("--tray")) startHidden = true;
             if (a.startsWith("--desktop-theme=")) forcedDesktopTheme = a.substring(16);
             if (a.equals("--desktop-layer")) desktopLayer = true;
+            if (a.startsWith("--tray-exit-after=")) trayExitAfter = Double.parseDouble(a.substring(18));
         }
         // One copy per user. A second launch - a double-click while the app is resident, or a login that fires more
         // than one entry - asks the copy that is running to come forward and exits, instead of adding a second window,
         // a second tray icon and a second desktop layer to the same machine.
         current = this;
-        if (snapshotPath == null && !exitAfterSnapshot) {
+        if (snapshotPath == null && !exitAfterSnapshot && trayExitAfter < 0) {
             if (!SingleInstance.acquire()) {
                 Log.info("another Ryxo is already running; asked it to come to the front and exiting");
                 SingleInstance.requestFocus();
@@ -511,6 +526,20 @@ public final class DsxApp extends Application {
             Log.warn("RAILGEOM startup dump failed: " + railDumpFailed);
         }
         wireTray(stage, scene);
+        // A verification aid, not a product feature: with --tray-exit-after=<seconds> the app runs the tray's own Exit
+        // action after that delay, so the restore path can be proven end to end in a script where no mouse can reach
+        // the notification area's menu. It is the same Runnable the menu item runs, so a pass here is a pass for the
+        // item. Nothing in the interface, the menus or the shortcuts mentions it, and without the flag it never runs.
+        if (trayExitAfter >= 0) {
+            Log.info("tray exit switch: the tray's Exit action will run in " + trayExitAfter + " s"
+                    + " (--tray-exit-after, verification aid)");
+            PauseTransition quitSwitch = new PauseTransition(Duration.seconds(trayExitAfter));
+            quitSwitch.setOnFinished(ev -> {
+                Log.info("tray exit switch: running the tray's Exit action now");
+                trayExit.run();
+            });
+            quitSwitch.play();
+        }
         // TEMPORARY DIAGNOSTIC (rev 26): which windows exist over the app window, where they are, and whether they take
         // the mouse. The dock surface was measured at desktop 0,640 1024x80, which overlaps a 1024x720 window.
         if (com.dsx.core.PlatformInfo.WINDOWS) {
@@ -728,11 +757,7 @@ public final class DsxApp extends Application {
         boolean ok = tray.install("Ryxo - " + com.dsx.components.Editions.activeName() + " Edition"
                         + (layerWanted ? " - desktop themed" : ""),
                 () -> Platform.runLater(() -> bringForward(stage)),
-                () -> Platform.runLater(() -> {
-            shutdown();
-            Platform.exit();
-            System.exit(0);
-        }));
+                trayExit);
         trayState = ok ? "active" : "failed";
         if (!ok) {
             Log.warn("tray unavailable: " + trayStatus());

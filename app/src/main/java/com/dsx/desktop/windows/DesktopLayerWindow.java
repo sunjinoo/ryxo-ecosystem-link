@@ -291,15 +291,15 @@ public final class DesktopLayerWindow {
                                           DesktopExperience.Surface surface, String title) {
         Stage s = new Stage(StageStyle.TRANSPARENT);
         s.setTitle(title);
-        DesktopExperience exp = new DesktopExperience(ctx, shell);
-        exp.setTheme(themeFor(ctx));
-        exp.setSurface(surface);
-        StackPane holder = new StackPane(exp);
+        // The holder starts empty and the window is shown before anything is built into it. Building the cards first
+        // meant a theme whose cards could not be built took the window with it: the surface was never shown, nothing
+        // said why, and on that theme the desktop had no widgets at all. Now the window exists first, its content is
+        // built after it, and a failure is named in the log instead of being silence.
+        StackPane holder = new StackPane();
         holder.setMinSize(bounds.getWidth(), bounds.getHeight());
         holder.setPrefSize(bounds.getWidth(), bounds.getHeight());
         holder.setMaxSize(bounds.getWidth(), bounds.getHeight());
         holder.setPickOnBounds(false);
-        exp.setPickOnBounds(false);
         StackPane root = new StackPane(holder);
         StackPane.setAlignment(holder, javafx.geometry.Pos.TOP_LEFT);
         root.setPickOnBounds(false);
@@ -316,11 +316,25 @@ public final class DesktopLayerWindow {
         s.setWidth(bounds.getWidth());
         s.setHeight(bounds.getHeight());
         s.show();
-        Surface made = new Surface(s, exp, holder);
+        Surface made = new Surface(s, null, holder);
         made.title = title;
         long handle = handleOf(title);
         Log.info("desktop layer: " + title + " shown, " + (int) s.getWidth() + "x" + (int) s.getHeight()
                 + ", native window " + (handle != 0 ? "0x" + Long.toHexString(handle) : "not there yet"));
+        // Only now, with the window up, is the content built and put inside it.
+        try {
+            DesktopExperience exp = new DesktopExperience(ctx, shell);
+            exp.setTheme(themeFor(ctx));
+            exp.setSurface(surface);
+            exp.setPickOnBounds(false);
+            holder.getChildren().add(exp);
+            made.exp = exp;
+            Log.info("desktop layer: " + title + " content built after the window was up, "
+                    + exp.widgetNodes().size() + " widget card(s)");
+        } catch (Throwable t) {
+            Log.error("desktop layer: the content of " + title + " could not be built, so that window is up and empty"
+                    + " and this is the failure that left it that way", t);
+        }
         return made;
     }
 
@@ -368,7 +382,8 @@ public final class DesktopLayerWindow {
     /** One of our surface windows, with the scene that shows the whole desktop through it. */
     private static final class Surface {
         final Stage stage;
-        final DesktopExperience exp;
+        /** The content, built once the window is up. Null while the window is up and its content is not. */
+        DesktopExperience exp;
         final StackPane holder;
         SurfaceFit applied = SurfaceFit.none();
         /** True while the window is hidden because no widget card was visible, so that is said once, not every tick. */
@@ -411,12 +426,14 @@ public final class DesktopLayerWindow {
 
         /** Fits the window to the dock band: the dock takes a click, and every other click reaches the desktop. */
         void fitToDock(DesktopGeometry.Frame frame) {
+            if (exp == null) return;
             apply(SurfaceFit.fit(rectOf(exp.dockNode()), frame.width, frame.height,
                     DesktopGeometry.scaled(6, frame.scale)), frame);
         }
 
         /** Fits the window to the widget cards. While one is dragged the window takes the screen, so it can travel. */
         void fitToWidgets(DesktopGeometry.Frame frame) {
+            if (exp == null) return;
             if (exp.widgetDragActive()) {
                 showAgain();
                 apply(SurfaceFit.full(frame.width, frame.height), frame);

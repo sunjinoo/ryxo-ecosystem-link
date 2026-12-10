@@ -1,6 +1,8 @@
 #!/bin/bash
 # Genuine per-skin captures: one 1280x800 JPEG per application skin, rendered by the real application with that skin
 # applied, from a fresh data folder so one skin cannot inherit another's state.
+# -Ddsx.captureNoEdition leaves the edition name out of the rail: one capture is shown in every edition, so a picture
+# that named the edition it was taken in would tell a buyer on another edition that they are looking at the wrong build.
 # Usage: tools/skin-previews.sh [OUTDIR] [FIRST] [LAST] [IDS-FILE]
 # With an ids file (one skin id per line, from tools/skin-capture-ids.py) it captures exactly those skins, in that order,
 # and skips one that already has a capture, so a set that was interrupted resumes instead of starting again.
@@ -28,7 +30,7 @@ for id in $IDS; do
   if [ "${4:-}" != "" ] && [ -f "$OUT/$id.jpg" ]; then continue; fi
   png="/tmp/skin-$id.png"
   rm -rf "/tmp/dsxSkin$id"
-  DISPLAY=":$DISPLAY_NUM" timeout 45 "$JH/bin/java" -Dprism.order=sw -Ddsx.home="/tmp/dsxSkin$id" -cp "$CP" \
+  DISPLAY=":$DISPLAY_NUM" timeout 45 "$JH/bin/java" -Dprism.order=sw -Ddsx.captureNoEdition=true -Ddsx.home="/tmp/dsxSkin$id" -cp "$CP" \
     com.dsx.ui.Main --nav=${NAV:-desktop} --skin="$id" --size=1280x800 --snapshot="$png" \
     --snapshot-delay=4 --exit-after-snapshot >/dev/null 2>&1
   if [ -f "$png" ]; then
