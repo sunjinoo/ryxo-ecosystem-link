@@ -829,3 +829,15 @@ The reply did not match the request, so it was not shown	回复与请求不符�
 Type a question first.	请先输入问题。
 Type a question for RYXO AI	输入要问 RYXO AI 的问题
 Ask	询问
+Try the model again	再次尝试模型
+Disconnect	断开
+This chat answers on this machine. Nothing is sent anywhere unless you link RYXO AI.	此聊天在本机作答。除非你连接 RYXO AI，否则不会发送到任何地方。
+Engine	引擎
+Answered by	回答者
+Built-in (this machine)	内置（本机）
+RYXO AI (when linked)	RYXO AI（已连接时）
+Type a question	输入问题
+You	你
+RYXO AI	RYXO AI
+Built-in model	内置模型
+Built-in command engine	内置命令引擎

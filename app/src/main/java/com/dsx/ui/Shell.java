@@ -74,14 +74,10 @@ public final class Shell extends BorderPane {
         registerOptional("com.dsx.ui.views.DesktopView");
         registerOptional("com.dsx.ui.views.WidgetStudioView");
         registerOptional("com.dsx.ui.views.IntegrationView");
-        // The AI surfaces exist only while the two apps are linked; their absence is the default state. Lite and Max are
-        // cut without the linking class, so the question goes through LinkStatus, which asks for that class by name and
-        // answers "not linked" when it is not there. Calling it directly here is what stopped those two editions from
-        // starting at all, with NoClassDefFoundError, before any window opened.
-        if (com.dsx.integration.LinkStatus.linked("desktop", com.dsx.components.Editions.activeId(),
-                com.dsx.ui.DsxApp.version())) {
-            registerOptional("com.dsx.ui.views.AssistantView");
-        }
+        // The assistant is a page in every edition now, linked or not: its built-in engines need no link and no network.
+        // The page asks the link for its state when it is drawn, and that question goes through a class that answers
+        // "not linked" in the editions cut without it, so nothing here touches the linking class while starting up.
+        registerOptional("com.dsx.ui.views.AssistantView");
         registerOptional("com.dsx.ui.views.MonitorsView");
         registerOptional("com.dsx.ui.views.GamingView");
         registerOptional("com.dsx.ui.views.AutomationView");
