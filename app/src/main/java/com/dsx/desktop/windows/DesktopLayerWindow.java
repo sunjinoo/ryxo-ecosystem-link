@@ -458,6 +458,9 @@ public final class DesktopLayerWindow {
 
         void placeIfMissing(boolean aboveWindows) {
             if (placed) return;
+            // Counted before the lookup, so a lookup that throws still advances it: on .54 the retry never fired on the
+            // theme with no widget window, and a throw on every tick would look exactly like that from the log.
+            misses++;
             long h;
             try {
                 h = handleOf(title);
@@ -472,7 +475,7 @@ public final class DesktopLayerWindow {
                 // rectangle and no window of that name existed in the process. Showing it again is the one thing the
                 // application can do about it, and it is said in the log either way, so the next run answers whether a
                 // second show makes the window or whether the toolkit refuses it on those themes.
-                if (++misses >= 5 && !reshown) {
+                if (misses >= 5 && !reshown) {
                     reshown = true;
                     Log.warn("desktop layer: " + title + " has no native window after " + (misses * 400)
                             + " ms of ticks, so it is hidden and shown again");
