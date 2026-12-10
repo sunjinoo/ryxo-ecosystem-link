@@ -59,3 +59,4 @@ python3 tools/manifest-check.py dist/manifest.json .
 "$JH/bin/java" -cp "$CP" com.dsx.tools.SelfCheckGateTest build/classes "$@"
 "$JH/bin/java" -Ddsx.home=/tmp/ryxo-selftest-side-effects -cp "$CP" com.dsx.tools.SearchSideEffectTest /tmp/ryxo-selftest-side-effects "$@"
 bash tools/contract-tests.sh
+"$JH/bin/java" -cp "$CP" com.dsx.tools.LauncherScanDeadlineTest "$@"

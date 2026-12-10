@@ -53,19 +53,35 @@ public final class LauncherIndex {
 
     /** Every application the given folders describe, sorted by name, one entry per command. */
     public static List<AppEntry> scan(List<Path> dirs) {
+        return scan(dirs, Long.MAX_VALUE, Integer.MAX_VALUE);
+    }
+
+    /**
+     * The same scan, with a deadline and an entry budget, returning what it found so far.
+     *
+     * <p>The application directories are the machine's, not this app's data folder: a large or slow-mounted
+     * /usr/share/applications used to be walked in full before the first pairing could be answered, because the cap on
+     * what was kept did not bound what was walked. This bounds the walk itself. A truncated answer is a partial answer,
+     * never "this desktop publishes nothing": the caller keeps what it found and the rest arrives from a later refresh.
+     */
+    public static List<AppEntry> scan(List<Path> dirs, long deadlineNanos, int entryBudget) {
         List<AppEntry> out = new ArrayList<>();
         Set<String> seen = new HashSet<>();
         for (Path dir : dirs) {
             if (dir == null || !Files.isDirectory(dir)) continue;
+            if (System.nanoTime() > deadlineNanos || out.size() >= entryBudget) break;
             try (Stream<Path> s = Files.walk(dir, 4)) {
-                s.filter(Files::isRegularFile).forEach(p -> {
+                java.util.Iterator<Path> it = s.filter(Files::isRegularFile).iterator();
+                while (it.hasNext()) {
+                    if (System.nanoTime() > deadlineNanos || out.size() >= entryBudget) break;
+                    Path p = it.next();
                     String file = p.getFileName().toString().toLowerCase();
                     AppEntry e = null;
                     if (file.endsWith(".desktop")) e = fromDesktopFile(p);
                     else if (file.endsWith(".app")) e = new AppEntry(stripSuffix(p.getFileName().toString(), ".app"), "", p.toString(), "", "", "", p.toString());
                     else if (file.endsWith(".lnk") || file.endsWith(".url")) e = new AppEntry(stripSuffix(p.getFileName().toString(), file.substring(file.lastIndexOf('.'))), "", p.toString(), "", "", "", p.toString());
                     if (e != null && !e.name.isBlank() && seen.add(e.key())) out.add(e);
-                });
+                }
             } catch (Exception ex) {
                 Log.warn("launcher could not read " + dir + ": " + Log.describe(ex));
             }

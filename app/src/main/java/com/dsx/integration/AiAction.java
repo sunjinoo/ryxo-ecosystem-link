@@ -301,7 +301,10 @@ public final class AiAction {
         }
         try {
             SCANS.incrementAndGet();
-            for (AppEntry e : LauncherIndex.scan(LauncherIndex.defaultDirs())) {
+            // bounded: this runs on the thread that answers the first pairing, and the tree is the machine's
+            long deadline = System.nanoTime() + java.util.concurrent.TimeUnit.MILLISECONDS.toNanos(750);
+            List<AppEntry> found = LauncherIndex.scan(LauncherIndex.defaultDirs(), deadline, 400);
+            for (AppEntry e : found) {
                 String id = desktopId(e);
                 if (id.isEmpty() || e.name.isBlank()) continue;
                 out.add(new Target(id, e.name, List.of("gtk-launch", id)));

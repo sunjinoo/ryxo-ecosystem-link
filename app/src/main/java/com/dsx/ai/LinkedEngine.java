@@ -66,7 +66,9 @@ public final class LinkedEngine implements AiEngine, AutoCloseable {
             if (session == null) {
                 return new Answer(null, RYXO_AI, refusal.isBlank() ? "no-session" : refusal, false);
             }
-            String state = answerState();
+            // the state this engine reports is the state the page is allowed to show: a desktop that cannot ask the
+            // person to confirm an action does not pass "full" on to a tray tooltip or a status line either
+            String state = LinkStatus.stateFor(answerState());
             if (!answerOk()) {
                 return new Answer(null, RYXO_AI, state.isBlank() ? "refused" : state, false);
             }
