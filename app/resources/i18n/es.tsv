@@ -916,3 +916,12 @@ Backup	Copia de seguridad
 System	Sistema
 Integration	Integración
 About	Acerca de
+ASSISTANT	ASISTENTE
+Connect	Conectar
+Engine choice	Elección de motor
+Answering now	Responde ahora
+Open the assistant	Abrir el asistente
+This chat answers on this machine. RYXO AI answers too when it is linked, and the built-in engines take over whenever it is closed, disconnected or unavailable.	Este chat responde en este equipo. RYXO AI también responde cuando está vinculado, y los motores integrados toman el relevo si está cerrado, desconectado o no disponible.
+RYXO AI: connected ({0}).	RYXO AI: conectado ({0}).
+RYXO AI: disconnected by you. Connect it again to use its engine here.	RYXO AI: lo desconectaste tú. Conéctalo otra vez para usar su motor aquí.
+You disconnected RYXO AI from this desktop.	Desconectaste RYXO AI de este equipo.

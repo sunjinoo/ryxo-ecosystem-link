@@ -892,3 +892,12 @@ Backup	备份
 System	系统
 Integration	集成
 About	关于
+ASSISTANT	助手
+Connect	连接
+Engine choice	引擎选择
+Answering now	当前回答者
+Open the assistant	打开助手
+This chat answers on this machine. RYXO AI answers too when it is linked, and the built-in engines take over whenever it is closed, disconnected or unavailable.	此聊天在本机作答。连接后 RYXO AI 也会作答；一旦它关闭、断开或不可用，内置引擎接手。
+RYXO AI: connected ({0}).	RYXO AI：已连接（{0}）。
+RYXO AI: disconnected by you. Connect it again to use its engine here.	RYXO AI：已由你断开。再次连接即可在此使用它的引擎。
+You disconnected RYXO AI from this desktop.	你已断开 RYXO AI 与此电脑的连接。

@@ -53,6 +53,7 @@ public final class AssistantView implements View {
     private final Label fallbackState = new Label();
     private final Button retryModel = new Button(T.t("Try the model again"));
     private final Button disconnect = new Button(T.t("Disconnect"));
+    private final Button connect = new Button(T.t("Connect"));
     private final List<AiEngine.Turn> history = new ArrayList<>();
     private EngineRouter router;
     private long lastAnswerMs;
@@ -116,10 +117,16 @@ public final class AssistantView implements View {
             router().modelEngine().reset();
             refreshStatus();
         });
+        // The manual disconnect is the person's, and it is remembered: this desktop stops using the link until the
+        // same button turns it back on. The other app is never touched.
         disconnect.getStyleClass().add("ghost-button");
         disconnect.setOnAction(e -> {
-            // Closing the session drops this desktop's side of the link; the linked app is untouched.
-            router().close();
+            router().setLinkAllowed(false);
+            refreshStatus();
+        });
+        connect.getStyleClass().add("ghost-button");
+        connect.setOnAction(e -> {
+            router().setLinkAllowed(true);
             refreshStatus();
         });
 
@@ -132,7 +139,7 @@ public final class AssistantView implements View {
         modeRow.setAlignment(Pos.CENTER_LEFT);
         HBox badgeRow = new HBox(10, badgeCaption, engineBadge);
         badgeRow.setAlignment(Pos.CENTER_LEFT);
-        HBox buttons = new HBox(10, retryModel, disconnect);
+        HBox buttons = new HBox(10, retryModel, disconnect, connect);
         buttons.setAlignment(Pos.CENTER_LEFT);
 
         card.setBody(new VBox(10, badgeRow, modeRow, modelState, linkState, fallbackState, buttons));
@@ -254,6 +261,9 @@ public final class AssistantView implements View {
         } else if ("link-unavailable".equals(link)) {
             linkState.setText(EngineText.t("RYXO AI: the link is not part of this edition.",
                     "RYXO AI: the link is not part of this edition."));
+        } else if ("disconnected".equals(link)) {
+            linkState.setText(EngineText.t("RYXO AI: disconnected by you. Connect it again to use its engine here.",
+                    "RYXO AI: disconnected by you. Connect it again to use its engine here."));
         } else if ("not-linked".equals(link)) {
             linkState.setText(EngineText.t("RYXO AI: not linked. Link it in the Integration Manager to use its engine here.",
                     "RYXO AI: not linked. Link it in the Integration Manager to use its engine here."));
@@ -266,6 +276,8 @@ public final class AssistantView implements View {
         retryModel.setManaged(retryModel.isVisible());
         disconnect.setVisible(link.isEmpty());
         disconnect.setManaged(disconnect.isVisible());
+        connect.setVisible("disconnected".equals(link));
+        connect.setManaged(connect.isVisible());
 
         if (st.fallbackReason == null || st.fallbackReason.isEmpty()) {
             fallbackState.setText("");
@@ -288,6 +300,9 @@ public final class AssistantView implements View {
         String said;
         if (c.contains("not-linked")) {
             said = EngineText.t("RYXO AI is not linked.", "RYXO AI is not linked.");
+        } else if (c.contains("disconnected")) {
+            said = EngineText.t("You disconnected RYXO AI from this desktop.",
+                    "You disconnected RYXO AI from this desktop.");
         } else if (c.contains("link-unavailable")) {
             said = EngineText.t("RYXO AI is not part of this edition.", "RYXO AI is not part of this edition.");
         } else if (c.contains("model-missing")) {

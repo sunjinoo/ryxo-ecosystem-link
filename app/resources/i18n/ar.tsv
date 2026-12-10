@@ -1671,3 +1671,12 @@ within the processors this machine has	داخل المعالجات التي يم
 {0}: not available - {1}	⁨{0}⁩: غير متاح - ⁨{1}⁩
 {0}: {1}	{0}: {1}
 أهلًا! أنا Lisa، مساعدتك الشخصية. أقدر أساعدك في إيه؟	أهلًا! أنا Lisa، مساعدتك الشخصية. أقدر أساعدك في إيه؟
+ASSISTANT	المساعد
+Connect	اتصال
+Engine choice	اختيار المحرك
+Answering now	بيرد دلوقتي
+Open the assistant	افتح المساعد
+This chat answers on this machine. RYXO AI answers too when it is linked, and the built-in engines take over whenever it is closed, disconnected or unavailable.	الشات ده بيرد من الجهاز نفسه. وRYXO AI بيرد كمان لما يكون مربوط، والمحركات المدمجة بتاخد مكانه لو اتقفل أو اتفصل أو مش متاح.
+RYXO AI: connected ({0}).	RYXO AI: متصل ({0}).
+RYXO AI: disconnected by you. Connect it again to use its engine here.	RYXO AI: انت فصلته. اوصله تاني عشان تستخدم محركه هنا.
+You disconnected RYXO AI from this desktop.	انت فصلت RYXO AI عن الجهاز ده.
