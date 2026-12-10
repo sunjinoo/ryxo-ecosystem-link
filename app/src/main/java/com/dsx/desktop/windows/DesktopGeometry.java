@@ -98,7 +98,7 @@ public final class DesktopGeometry {
     /** One line for the log, naming what changed, so a Windows run can quote it. */
     public static String changeLine(Frame was, Frame now) {
         if (now == null) return "display changed: the toolkit reports no displays, so the layer stays as it was";
-        if (was == null) return "display changed: layer now " + now.describe();
+        if (was == null) return "display changed: the display is now " + now.describe();
         return "display changed: layer was " + was.describe() + ", now " + now.describe();
     }
 }

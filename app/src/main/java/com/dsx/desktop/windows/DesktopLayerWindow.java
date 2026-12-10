@@ -281,6 +281,7 @@ public final class DesktopLayerWindow {
                         widgetSurface.placed = true;
                         Log.info("desktop layer: one surface holds the dock and the widgets, placed at 0x"
                                 + Long.toHexString(dock));
+                        dockSurface.logOnScreen("after placement");
                     } else {
                         Log.warn("desktop layer: the dock and widget surface window was not found yet; the tick will"
                                 + " place it when it appears");
@@ -346,6 +347,11 @@ public final class DesktopLayerWindow {
         StackPane root = new StackPane(holder);
         StackPane.setAlignment(holder, javafx.geometry.Pos.TOP_LEFT);
         root.setPickOnBounds(false);
+        // Modena, the stock JavaFX stylesheet, paints the scene root #F4F4F4 - a light grey - no matter what the scene
+        // fill is. A transparent stage over that is a solid grey panel across the whole window, which is exactly what a
+        // measured 244,244,244 over the desktop was. The root is given its own transparent background so the default
+        // stops showing through; the holder and the cards keep whatever they already paint.
+        root.setStyle("-fx-background-color: transparent;");
         // The root may not claim a minimum size, or the window could never be fitted smaller than the whole desktop.
         root.setMinSize(0, 0);
         Scene scene = new Scene(root, bounds.getWidth(), bounds.getHeight());
@@ -659,6 +665,23 @@ public final class DesktopLayerWindow {
             double wx = frame.x + f.x, wy = frame.y + f.y;
             if (Math.abs(stage.getX() - wx) >= 1) stage.setX(wx);
             if (Math.abs(stage.getY() - wy) >= 1) stage.setY(wy);
+            logOnScreen("after a fit");
+        }
+
+        /**
+         * Says where the window really is, as the shell reports it, beside where it was asked to be. The toolkit's own
+         * numbers are kept in the same line rather than dropped: a gap between the two is the useful part, and it is
+         * what a later reader needs to see instead of one number that only looked authoritative.
+         */
+        void logOnScreen(String why) {
+            long h = handle != 0 ? handle : handleWhenThere(title, 2);
+            int[] m = DesktopLayer.measure(h);
+            if (m == null) {
+                Log.info("desktop layer: " + title + " on screen: the shell did not report its rectangle (" + why + ")");
+                return;
+            }
+            Log.info("desktop layer: " + title + " on screen " + m[2] + "x" + m[3] + " at " + m[0] + "," + m[1]
+                    + " (" + why + "; asked for " + applied + ")");
         }
     }
 

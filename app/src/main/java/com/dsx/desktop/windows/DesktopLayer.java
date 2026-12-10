@@ -508,6 +508,22 @@ public final class DesktopLayer {
         }
     }
 
+    /**
+     * A window's rectangle as the shell itself reports it: x, y, width, height. The toolkit's own idea of a stage's
+     * geometry and what is on screen are two different numbers on Windows, and a log that quotes the first while the
+     * second is what a person can see sends the next reader hunting in the wrong place. Null where it cannot be read.
+     */
+    public static int[] measure(long hwnd) {
+        if (!available() || hwnd == 0) return null;
+        try {
+            com.sun.jna.platform.win32.WinDef.RECT r = new com.sun.jna.platform.win32.WinDef.RECT();
+            if (!User32.INSTANCE.GetWindowRect(new HWND(new Pointer(hwnd)), r)) return null;
+            return new int[]{r.left, r.top, r.right - r.left, r.bottom - r.top};
+        } catch (Throwable t) {
+            return null;
+        }
+    }
+
     /** Which of our two surfaces the window manager currently has on top, for a Windows run to quote. */
     public static String describeOrder(long dockHwnd, long widgetHwnd) {
         if (!available() || dockHwnd == 0 || widgetHwnd == 0) return "surfaces: order unknown";
