@@ -14,6 +14,11 @@ OUT="$ROOT/build/installer"
 rm -rf "$OUT" && mkdir -p "$OUT/input" "$OUT/jfxmods" "$OUT/appimage"
 
 ./build.sh
+# No jar reaches an artifact without the exclusion check: whatever the rule is today, this asks it about the real
+# file, and a jar that breaks it never gets copied anywhere.
+python3 tools/jar-exclusions.py --check build/ryxo.jar > /tmp/jar-gate-installer.log 2>&1 \
+  || { echo "refusing to build: the jar carries a class the exclusion rule forbids, see /tmp/jar-gate-installer.log" >&2; cat /tmp/jar-gate-installer.log >&2; exit 1; }
+tail -1 /tmp/jar-gate-installer.log | sed 's/^/   /'
 cp build/ryxo.jar "$OUT/input/"
 cp "$LIBS"/*.jar "$OUT/input/"
 # JavaFX goes in as real modules, not as classpath jars: jlink then puts them in the runtime

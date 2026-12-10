@@ -16,6 +16,11 @@ rm -rf "$ROOT/build/full"
 mkdir -p "$TREE"/{lib,jdk-linux,jdk-win,wallpapers,docs,bin}
 
 ./build.sh
+# No jar reaches an artifact without the exclusion check: whatever the rule is today, this asks it about the real
+# file, and a jar that breaks it never gets copied anywhere.
+python3 tools/jar-exclusions.py --check build/ryxo.jar > /tmp/jar-gate-full.log 2>&1 \
+  || { echo "refusing to build: the jar carries a class the exclusion rule forbids, see /tmp/jar-gate-full.log" >&2; cat /tmp/jar-gate-full.log >&2; exit 1; }
+tail -1 /tmp/jar-gate-full.log | sed 's/^/   /'
 ./assets/gen-wallpapers.sh >/dev/null
 
 # --- the application and its libraries
