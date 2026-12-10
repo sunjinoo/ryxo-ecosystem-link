@@ -54,14 +54,26 @@ public final class EditionMatrix {
         return MAX.equals(a) || INFINITY.equals(a);
     }
 
-    /** The decision for one pairing. Never throws: an edition it does not know is refused, not guessed. */
+    /** The decision for one pairing when this desktop publishes at least one machine action. Never throws. */
     public static Pair decide(String desktopEdition, String aiEdition) {
+        return decide(desktopEdition, aiEdition, true);
+    }
+
+    /**
+     * The decision for one pairing, given whether this desktop publishes a machine action on this system at all.
+     *
+     * <p>Machine control is granted only when something is actually published. A desktop that carries the integration
+     * but publishes nothing here - Windows today, where the launcher and the player interface this build drives are
+     * absent - says so in the pairing instead of promising control the person can never use. Nothing else about the
+     * pairing changes: the session is still granted, and only the machine-control claim is withheld.
+     */
+    public static Pair decide(String desktopEdition, String aiEdition, boolean actionsPublished) {
         String d = norm(desktopEdition);
         String a = norm(aiEdition);
         if (!known(d) || !known(a)) return new Pair(false, false, "unknown-edition");
         if (!desktopCarriesIntegration(d)) return new Pair(false, false, "desktop-has-no-integration");
         if (!aiCarriesBridge(a)) return new Pair(false, false, "ai-has-no-bridge");
-        return new Pair(true, true, "");
+        return new Pair(true, actionsPublished, actionsPublished ? "" : "no-published-action");
     }
 
     private static boolean known(String edition) {

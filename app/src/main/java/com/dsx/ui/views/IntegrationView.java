@@ -99,7 +99,7 @@ public final class IntegrationView implements View {
         link.setBody(new VBox(10, state, detail, actions));
 
         Card what = new Card(T.t("WHAT THIS BUILD CAN REACH")).withAccentBar();
-        Label body = new Label(T.t("Full integration needs RYXO Desktop Infinity with RYXO AI Infinity, and a signed build record whose key the AI side has pinned in its own build. Without both, the most this pair can be given is a session. This build connects and reads the AI app's answer; it does not yet send machine actions, so there is nothing here for a session to carry out. If the AI app is not running, or its switch for this desktop is off, the answer says so in its own words."));
+        Label body = new Label(T.t("Full integration needs RYXO Desktop Infinity with RYXO AI Max or Infinity, and a signed build record whose key the AI side has pinned in its own build. Without both, the most this pair can be given is a session. When RYXO AI allows a machine action, this desktop runs it only after you confirm, and the confirmation shows the exact command worked out here. If the AI app is not running, or its switch for this desktop is off, the answer says so in its own words."));
         body.getStyleClass().add("metric-note");
         body.setWrapText(true);
         what.setBody(body);
@@ -155,7 +155,11 @@ public final class IntegrationView implements View {
                 sessionUp = !"off".equals(a.state);
                 text = describe(a);
                 if (record != null && !record.verified) text = text + "  " + T.t("Build record not sent") + ": " + record.problem;
+                // The inbound port lives only while a session does. A refused pair closes it here instead of leaving a
+                // listener open on loopback for the rest of the session, which is what used to happen.
+                if (!sessionUp) closeListener();
             } catch (Exception e) {
+                closeListener();
                 head = T.t("Not connected");
                 sessionUp = false;
                 text = T.t("The AI app did not answer") + ": " + (e.getMessage() == null ? e.toString() : e.getMessage());
@@ -196,7 +200,7 @@ public final class IntegrationView implements View {
             rows.getChildren().add(first);
         }
         if (ids.isEmpty()) {
-            Label none = new Label(T.t("No machine action is published on this system: there is no desktop entry to launch and no player interface this build can drive."));
+            Label none = new Label(T.t("Machine control is not available on this system. This build publishes no machine action here, so there is nothing for RYXO AI to allow, and the pairing does not claim machine control. An action needs an application launcher, a game in your library, or a player interface this build can drive, and none of those is present."));
             none.setWrapText(true);
             rows.getChildren().add(none);
         }
@@ -221,11 +225,12 @@ public final class IntegrationView implements View {
         new Thread(() -> {
             String message;
             try (AiLink.Session s = AiLink.Session.open(edition, record == null ? null : record.toSend(), nonce())) {
-                String refusal = AiAction.validate(edition, com.dsx.ui.DsxApp.version(), record, id, targetFor(id), s.usable());
+                AiAction.Reason refusal = AiAction.validateReason(edition, com.dsx.ui.DsxApp.version(), record, id,
+                        targetFor(id), s.usable());
                 if (!refusal.isEmpty()) {
                     AiAction.audit(audit, "action id=" + id + " target=" + targetFor(id) + " result=refused-here ran=no build="
-                            + AiAction.buildTag() + " why=" + refusal.replace('\n', ' '));
-                    message = T.t(refusal);
+                            + AiAction.buildTag() + " why=" + refusal.english().replace('\n', ' '));
+                    message = refusal.translated();
                 } else {
                     AiLink.Answer first = s.control(id, targetFor(id), false, "typed");
                     if ("needs-confirmation".equals(first.result) && AiAction.requiresConfirmation(AiAction.Source.TYPED)) {
@@ -266,7 +271,15 @@ public final class IntegrationView implements View {
         AiAction.Result r = AiAction.run(id, targetFor(id));
         AiAction.audit(audit, "action id=" + id + " target=" + targetFor(id) + " result=allowed ran=" + (r.ok ? "yes" : "no") + " build=" + AiAction.buildTag()
                 + " " + r.message.replace('\n', ' '));
-        return r.message;
+        return r.translated();
+    }
+
+    /** Closes the inbound port, so a refused or failed pairing leaves nothing listening on loopback. */
+    private void closeListener() {
+        if (listener != null) {
+            listener.close();
+            listener = null;
+        }
     }
 
     /** The target this desktop published for an action: the first one, which is the player or the first application. */

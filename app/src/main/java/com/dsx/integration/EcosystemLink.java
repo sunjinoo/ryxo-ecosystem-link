@@ -67,7 +67,15 @@ public final class EcosystemLink {
     /** The code this build carries: a property, a provisioned file, or the packaged resource. Null when it has none. */
     public static byte[] code() {
         String prop = System.getProperty("dsx.ecosystemCode", "");
-        if (!prop.isBlank()) return Base64.getDecoder().decode(prop.trim());
+        if (!prop.isBlank()) {
+            // A malformed property is "no code", the same answer the provisioned file and the packaged resource give,
+            // rather than an exception thrown out of sync(), read() and write() by a bad -D flag.
+            try {
+                return Base64.getDecoder().decode(prop.trim());
+            } catch (IllegalArgumentException bad) {
+                return null;
+            }
+        }
         Path provisioned = AppPaths.root().resolve("ecosystem-code.txt");
         try {
             if (Files.isRegularFile(provisioned)) {

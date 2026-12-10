@@ -92,12 +92,13 @@ public final class AiLink {
     }
 
     /** The pair request as exactly one line of JSON. A blank record is left out rather than sent as an empty object. */
-    public static String pairRequest(String edition, String recordJson, String scope, String nonce) {
-        return pairRequest(edition, recordJson, scope, nonce, -1);
+    public static String pairRequest(String edition, String recordJson, String scope, String sessionToken) {
+        return pairRequest(edition, recordJson, scope, sessionToken, -1);
     }
 
     /** The pair line, carrying listen_port when this desktop is listening for the AI's own commands. */
-    public static String pairRequest(String edition, String recordJson, String scope, String nonce, int listenPort) {
+    public static String pairRequest(String edition, String recordJson, String scope, String sessionToken,
+                                     int listenPort) {
         StringBuilder b = new StringBuilder(160);
         b.append("{\"v\":1");
         b.append(",\"kind\":\"pair\"");
@@ -105,7 +106,12 @@ public final class AiLink {
         b.append(",\"edition\":").append(quote(edition == null ? "" : edition));
         if (recordJson != null && !recordJson.isBlank()) b.append(",\"record\":").append(oneLine(recordJson));
         if (scope != null && !scope.isBlank()) b.append(",\"scope\":").append(quote(scope));
-        if (nonce != null && !nonce.isBlank()) b.append(",\"nonce\":").append(quote(nonce));
+        // The session token travels as "session": the field this product's own listener reads, and the one its refusal
+        // wording names. It used to be written here as "nonce", a field the listener never looked at, so the two halves
+        // of the same product could not agree on where the token was.
+        if (sessionToken != null && !sessionToken.isBlank()) {
+            b.append(",\"session\":").append(quote(sessionToken));
+        }
         if (listenPort > 0) b.append(",\"listen_port\":").append(listenPort);
         b.append('}');
         return b.toString();
@@ -199,8 +205,9 @@ public final class AiLink {
     }
 
     /**
-     * The fingerprint this desktop presents on every line: the SHA-256 of the publicKey bytes in its signed record,
-     * which is the same value BuildRecord computes and the same form the AI pins.
+     * The fingerprint this desktop presents on every line: the SHA-256 of the certificate DER carried in its signed
+     * record, which is exactly what {@link BuildRecord#of} stores in {@code fingerprintSha256}. One build therefore has
+     * one fingerprint on both sides. The key-bytes form is still available with {@code -Ddsx.fingerprintForm=spki}.
      */
     public static String fingerprintOf(String recordJson) {
         if (recordJson == null || recordJson.isBlank()) return "";
@@ -208,16 +215,16 @@ public final class AiLink {
             java.util.Map<String, Object> m = Json.parseObject(recordJson);
             String key = Json.str(m, "publicKey", "");
             if (key.isBlank()) return "";
-            // The record's publicKey is the certificate DER; the fingerprint is over the key bytes inside it, which is
-            // the SubjectPublicKeyInfo form the AI pins alongside the certificate form.
+            // The record's publicKey is the certificate DER.
             byte[] certDer = java.util.Base64.getDecoder().decode(key);
             java.security.cert.X509Certificate cert = (java.security.cert.X509Certificate)
                     java.security.cert.CertificateFactory.getInstance("X.509")
                             .generateCertificate(new java.io.ByteArrayInputStream(certDer));
-            // The AI pins both forms. The default sent is the key-bytes form (SubjectPublicKeyInfo); the certificate
-            // form is available with -Ddsx.fingerprintForm=der for a build pinned only that way.
-            byte[] material = "der".equalsIgnoreCase(System.getProperty("dsx.fingerprintForm", "spki"))
-                    ? certDer : cert.getPublicKey().getEncoded();
+            // The record is the stored contract, so the presented value is computed the way the record computes it:
+            // the SHA-256 of the certificate DER. A record written before this change keeps verifying, because nothing
+            // about the record moved; only the value presented alongside it did.
+            byte[] material = "spki".equalsIgnoreCase(System.getProperty("dsx.fingerprintForm", "der"))
+                    ? cert.getPublicKey().getEncoded() : certDer;
             java.security.MessageDigest md = java.security.MessageDigest.getInstance("SHA-256");
             StringBuilder b = new StringBuilder();
             for (byte x : md.digest(material)) b.append(String.format("%02x", x));
@@ -227,7 +234,6 @@ public final class AiLink {
         }
     }
 
-    /** A short id for one message, so a reply can be matched to the request it answers. */
     /**
      * A session token: 256 bits from the platform's cryptographic random source, one per session, never reused.
      * Contract section 15, condition 1. The listener refuses any call whose token does not match the live session.

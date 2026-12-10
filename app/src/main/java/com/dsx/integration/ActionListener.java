@@ -36,6 +36,8 @@ public final class ActionListener implements AutoCloseable {
     /** What the pair said, so an inbound call can be checked against it rather than trusted for saying so. */
     private final String edition;
     private final String recordJson;
+    /** The record, read once and kept. Never null: an absent or broken record comes back unverified, and is refused. */
+    private volatile BuildRecord record;
     private final String sessionToken;
     private final java.nio.file.Path audit;
     private final java.util.concurrent.atomic.AtomicInteger connections = new java.util.concurrent.atomic.AtomicInteger();
@@ -115,18 +117,23 @@ public final class ActionListener implements AutoCloseable {
         }
         if (!"pair".equals(Json.str(m, "kind", ""))) return "the first line was not a pair";
         if (!"RYXO AI".equals(Json.str(m, "product", ""))) return "that did not say it was RYXO AI";
-        // The compatibility matrix decides this, not an Infinity-only rule: RYXO AI Max carries the bridge too.
+        // The compatibility matrix decides this, not an Infinity-only rule: RYXO AI Max carries the bridge too. It is
+        // asked with what this machine actually publishes, so a system where no machine action exists - Windows today -
+        // is refused here by name instead of being promised and then failing.
         String aiEdition = Json.str(m, "edition", "");
-        EditionMatrix.Pair pair = EditionMatrix.decide(edition, aiEdition);
+        EditionMatrix.Pair pair = EditionMatrix.decide(edition, aiEdition, !AiAction.publishedHere().isEmpty());
         if (!pair.integrate) {
             String why = AiLink.reasonSentence(pair.reason);
             return why.isBlank() ? "that pairing is not in the compatibility matrix" : why;
         }
         if (!pair.machineControl) {
-            return "this desktop does not give machine control to RYXO AI " + aiEdition;
+            return "this desktop publishes no machine action on this system, so it cannot give RYXO AI " + aiEdition
+                    + " machine control";
         }
-        String token = Json.str(m, "session", "");
-        if (sessionToken == null || sessionToken.isBlank() || !sessionToken.equals(token)) {
+        // The token travels as "session". "nonce" is read too, so an AI build that followed the earlier field name
+        // still pairs instead of being refused over the name of a field.
+        String token = Json.str(m, "session", Json.str(m, "nonce", ""));
+        if (sessionToken == null || sessionToken.isBlank() || !sameToken(sessionToken, token)) {
             return "that session is not the one this desktop paired with";
         }
         String fingerprint = Json.str(m, "fingerprint", "");
@@ -193,8 +200,26 @@ public final class ActionListener implements AutoCloseable {
         }
     }
 
+    /**
+     * The signed record this desktop paired with, read once and kept. It is never null: a build with no record, or one
+     * whose signature does not check out, comes back as an unverified record and {@link AiAction#validate} refuses every
+     * inbound action on it. Returning null here is what used to skip the record checks altogether.
+     */
     private BuildRecord record() {
-        return null;
+        BuildRecord r = record;
+        if (r == null) {
+            r = BuildRecord.of(recordJson);
+            record = r;
+        }
+        return r;
+    }
+
+    /** Constant-time comparison, so the session token is not checked in a way that leaks how much of it matched. */
+    private static boolean sameToken(String expected, String presented) {
+        if (expected == null || presented == null) return false;
+        return java.security.MessageDigest.isEqual(
+                expected.getBytes(java.nio.charset.StandardCharsets.UTF_8),
+                presented.getBytes(java.nio.charset.StandardCharsets.UTF_8));
     }
 
     /** The published ids, for a caller that wants to say what it accepts. */

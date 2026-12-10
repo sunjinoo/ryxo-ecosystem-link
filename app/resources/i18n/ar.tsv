@@ -1813,3 +1813,23 @@ snow showers	زخات ثلج
 thunderstorm	عاصفة رعدية
 unknown conditions	حالة غير معروفة
 Run key	مفتاح التشغيل
+Machine control needs a desktop that carries the integration, and this build runs as {0}.	التحكم في الجهاز يحتاج نسخة سطح مكتب تحمل التكامل، وهذه النسخة تعمل باسم {0}.
+There is no session with RYXO AI, so nothing was sent.	لا توجد جلسة مع RYXO AI، لذلك لم يُرسل شيء.
+This desktop does not publish the action {0}.	سطح المكتب هذا لا ينشر الإجراء {0}.
+That target was not one this desktop published for {0}.	ذلك الهدف ليس من الأهداف التي نشرها سطح المكتب هذا للإجراء {0}.
+The signed build record did not check out: {0}	لم يُقبل سجل البناء الموقّع: {0}
+The signed record names {0} and this build runs as {1}.	السجل الموقّع يذكر {0} وهذه النسخة تعمل باسم {1}.
+The signed record is for version {0} and this build is {1}.	السجل الموقّع لإصدار {0} وهذه النسخة {1}.
+The signed record carries no key fingerprint, so it cannot be matched.	السجل الموقّع لا يحمل بصمة مفتاح، لذلك لا يمكن مطابقته.
+That target was not one this desktop published, so nothing ran.	ذلك الهدف ليس من الأهداف التي نشرها سطح المكتب هذا، لذلك لم يُنفَّذ شيء.
+That application is not in the published list.	ذلك التطبيق ليس في القائمة المنشورة.
+That game is not in this machine's library.	تلك اللعبة ليست في مكتبة هذا الجهاز.
+Launched {0}.	تم تشغيل {0}.
+The launch did not start: {0}	لم يبدأ التشغيل: {0}
+The player is playing.	المشغّل يعمل الآن.
+The player is paused.	المشغّل متوقف مؤقتًا.
+Skipped to the next track.	تم الانتقال إلى المقطع التالي.
+The player on this machine did not accept the command, or there is no player to ask.	المشغّل على هذا الجهاز لم يقبل الأمر، أو لا يوجد مشغّل لسؤاله.
+{0} refused the launch (exit {1}).	{0} رفض التشغيل (رمز الخروج {1}).
+Full integration needs RYXO Desktop Infinity with RYXO AI Max or Infinity, and a signed build record whose key the AI side has pinned in its own build. Without both, the most this pair can be given is a session. When RYXO AI allows a machine action, this desktop runs it only after you confirm, and the confirmation shows the exact command worked out here. If the AI app is not running, or its switch for this desktop is off, the answer says so in its own words.	التكامل الكامل يحتاج RYXO Desktop Infinity مع RYXO AI Max أو Infinity، وسجل بناء موقّعًا مفتاحه مثبَّت في نسخة RYXO AI نفسها. بدون الاثنين، أقصى ما يمكن منحه لهذا الاقتران هو جلسة. عندما يسمح RYXO AI بإجراء على الجهاز، لا ينفّذه سطح المكتب هذا إلا بعد تأكيدك، والتأكيد يعرض الأمر الدقيق كما حُسب هنا. إذا لم يكن تطبيق RYXO AI يعمل، أو كان مفتاحه لهذا السطح مغلقًا، فالجواب يقول ذلك بكلماته.
+Machine control is not available on this system. This build publishes no machine action here, so there is nothing for RYXO AI to allow, and the pairing does not claim machine control. An action needs an application launcher, a game in your library, or a player interface this build can drive, and none of those is present.	التحكم في الجهاز غير متاح على هذا النظام. هذه النسخة لا تنشر أي إجراء على الجهاز هنا، لذلك لا يوجد ما يسمح به RYXO AI، والاقتران لا يدّعي التحكم في الجهاز. يحتاج الإجراء إلى مشغّل تطبيقات، أو لعبة في مكتبتك، أو واجهة مشغّل يستطيع هذا البناء تشغيلها، ولا شيء من ذلك موجود.

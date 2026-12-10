@@ -1,0 +1,197 @@
+package com.dsx.tools;
+
+import com.dsx.integration.AiAction;
+import com.dsx.integration.AiLink;
+import com.dsx.integration.BuildRecord;
+import com.dsx.integration.EcosystemLink;
+
+import java.io.BufferedReader;
+import java.io.InputStreamReader;
+import java.net.InetAddress;
+import java.net.InetSocketAddress;
+import java.net.ServerSocket;
+import java.net.Socket;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.concurrent.atomic.AtomicReference;
+
+/**
+ * The link defects that made machine control and the RYXO AI tier unusable, each checked directly rather than by
+ * reading the source: the field the session token travels in, the fingerprint the desktop presents, the matrix's
+ * machine-control grant, a malformed linking code, the handshake the assistant's linked engine sends, and the game
+ * action that was declared but never published.
+ *
+ * <p>Every check runs against the classes as built. Run it from the repository root, because it reads the signed
+ * fixture record under tools/fixtures/ and points the data root at a temporary folder.
+ */
+public final class AiLinkFixesTest {
+
+    private static int failures = 0;
+
+    private static void check(String what, boolean ok) {
+        System.out.println((ok ? "PASS  " : "FAIL  ") + what);
+        if (!ok) failures++;
+    }
+
+    public static void main(String[] args) throws Exception {
+        Path root = Files.createTempDirectory("ryxo-fixes");
+        // The data root is read once, so it is pointed at a temporary folder before anything asks for it.
+        System.setProperty("dsx.home", root.toString());
+        Path fixture = Path.of("tools/fixtures/infinity-test-record.json");
+        String recordJson = Files.isRegularFile(fixture) ? Files.readString(fixture).trim() : null;
+
+        // R-02: the token travels in the field the listener reads.
+        String pair = AiLink.pairRequest("infinity", recordJson, "control", "tok-1234");
+        check("R-02 the pair line carries the session token as \"session\"", pair.contains("\"session\":\"tok-1234\""));
+        check("R-02 and no longer writes it as \"nonce\"", !pair.contains("\"nonce\""));
+
+        // R-09: the fingerprint presented is the one the record stores.
+        if (recordJson == null) {
+            System.out.println("NOTE  no fixture record, so the fingerprint and record checks cannot run");
+        } else {
+            BuildRecord r = BuildRecord.of(recordJson);
+            check("R-09 the fixture record verifies against the key it carries", r.verified);
+            String presented = AiLink.fingerprintOf(recordJson);
+            check("R-09 the presented fingerprint is the record's own value: " + presented,
+                    presented.equals(r.fingerprintSha256));
+        }
+
+        // R-05: the matrix withholds machine control when nothing is published.
+        try {
+            Class<?> matrix = Class.forName("com.dsx.integration.EditionMatrix");
+            java.lang.reflect.Method decide =
+                    matrix.getMethod("decide", String.class, String.class, boolean.class);
+            Object none = decide.invoke(null, "infinity", "infinity", false);
+            Object some = decide.invoke(null, "infinity", "infinity", true);
+            check("R-05 a pairing that publishes no action does not claim machine control",
+                    Boolean.FALSE.equals(none.getClass().getField("machineControl").get(none))
+                            && Boolean.TRUE.equals(none.getClass().getField("integrate").get(none)));
+            check("R-05 and still grants it when an action is published",
+                    Boolean.TRUE.equals(some.getClass().getField("machineControl").get(some)));
+        } catch (NoSuchMethodException missing) {
+            check("R-05 the matrix can be asked what this system publishes (decide/3 is absent)", false);
+        }
+
+        // R-11: a malformed linking code is "no code", not an exception out of sync().
+        System.setProperty("dsx.ecosystemCode", "this is not base64 !!");
+        try {
+            check("R-11 a malformed linking code is reported as no code", EcosystemLink.code() == null);
+        } catch (RuntimeException e) {
+            check("R-11 a malformed linking code threw " + e.getClass().getSimpleName(), false);
+        } finally {
+            System.clearProperty("dsx.ecosystemCode");
+        }
+
+        // R-06: an action with a target is published, so run() can reach it.
+        Path data = root.resolve("data");
+        Files.createDirectories(data);
+        Files.writeString(data.resolve("settings.json"),
+                "{\"gaming.library\":[{\"id\":\"game-1\",\"name\":\"Test Game\",\"exe\":\"/bin/true\"}]}");
+        check("R-06 a game in the library gives open-game a target",
+                !AiAction.targets(AiAction.OPEN_GAME).isEmpty());
+        check("R-06 and open-game is published once it has one: " + AiAction.publishedHere(),
+                AiAction.published(AiAction.OPEN_GAME));
+
+        // R-16: every sentence the integration can show is in all six tables, in that language.
+        sentencesTranslated();
+
+        // R-04: the assistant's linked engine sends the handshake the protocol actually takes.
+        handshake(recordJson, root);
+
+        System.out.println(failures == 0 ? "AI LINK FIXES: all checks passed"
+                : "AI LINK FIXES: " + failures + " check(s) failed");
+        if (failures > 0) System.exit(1);
+    }
+
+    /** Every sentence the integration can return must have a row in each of the six tables. */
+    private static void sentencesTranslated() throws Exception {
+        java.util.List<String> sentences;
+        try {
+            @SuppressWarnings("unchecked")
+            java.util.List<String> found =
+                    (java.util.List<String>) AiAction.class.getMethod("sentences").invoke(null);
+            sentences = found;
+        } catch (NoSuchMethodException missing) {
+            check("R-16 the integration's sentences can be listed (AiAction.sentences is absent)", false);
+            return;
+        }
+        for (String code : new String[]{"ar", "de", "es", "fr", "pt-BR", "zh-CN"}) {
+            java.util.Set<String> have = new java.util.HashSet<>();
+            try (java.io.InputStream in = AiLinkFixesTest.class.getResourceAsStream("/i18n/" + code + ".tsv")) {
+                if (in == null) {
+                    check("R-16 the " + code + " table is on the classpath", false);
+                    continue;
+                }
+                for (String line : new String(in.readAllBytes(), StandardCharsets.UTF_8).split("\n")) {
+                    if (line.isBlank() || line.startsWith("#")) continue;
+                    int tab = line.indexOf('\t');
+                    if (tab > 0) have.add(line.substring(0, tab));
+                }
+            }
+            java.util.List<String> missing = new java.util.ArrayList<>();
+            for (String sentence : sentences) if (!have.contains(sentence)) missing.add(sentence);
+            check("R-16 the " + code + " table carries all " + sentences.size() + " integration sentences"
+                    + (missing.isEmpty() ? "" : " (missing " + missing.size() + ": " + missing.get(0) + ")"),
+                    missing.isEmpty());
+        }
+    }
+
+    /**
+     * Starts a stand-in for the AI app on the contract's port, drives the linked engine's own handshake, and reads the
+     * pair line it produced. The engine's open() is private and takes no arguments, so it is called by reflection; the
+     * line it writes is the whole point.
+     */
+    private static void handshake(String recordJson, Path root) throws Exception {
+        ServerSocket server;
+        try {
+            server = new ServerSocket();
+            server.bind(new InetSocketAddress(InetAddress.getLoopbackAddress(), AiLink.PORT));
+        } catch (Exception busy) {
+            System.out.println("NOTE  port " + AiLink.PORT + " is in use, so the handshake shape cannot be read");
+            return;
+        }
+        AtomicReference<String> line = new AtomicReference<>("");
+        Thread stand = new Thread(() -> {
+            try (Socket s = server.accept()) {
+                BufferedReader in = new BufferedReader(
+                        new InputStreamReader(s.getInputStream(), StandardCharsets.UTF_8));
+                String got = in.readLine();
+                if (got != null) line.set(got);
+            } catch (Exception ignored) {
+                // the engine closes as soon as it has no answer to read
+            }
+        }, "ryxo-fake-ai");
+        stand.setDaemon(true);
+        stand.start();
+
+        System.setProperty("dsx.buildRecord", "tools/fixtures/infinity-test-record.json");
+        try {
+            Object engine = Class.forName("com.dsx.ai.LinkedEngine")
+                    .getConstructor(String.class, String.class, String.class)
+                    .newInstance("desktop", "infinity", "2.0.0");
+            java.lang.reflect.Method open = engine.getClass().getDeclaredMethod("open");
+            open.setAccessible(true);
+            try {
+                open.invoke(engine);
+            } catch (java.lang.reflect.InvocationTargetException expected) {
+                // the stand-in answers nothing, so the handshake fails after the line has been written
+            }
+        } catch (NoSuchMethodException missing) {
+            System.out.println("NOTE  LinkedEngine.open() is not present, so the handshake shape cannot be read");
+        } finally {
+            System.clearProperty("dsx.buildRecord");
+            server.close();
+        }
+        stand.join(4000);
+
+        String got = line.get();
+        System.out.println("handshake pair line: " + got);
+        check("R-04 the handshake names the edition this build runs as, not the desktop id",
+                got.contains("\"edition\":\"infinity\""));
+        check("R-04 it carries a 64-hex session token",
+                got.matches(".*\"session\":\"[0-9a-f]{64}\".*"));
+        check("R-04 and it carries the signed record itself rather than the word for an edition",
+                recordJson != null && got.contains("\"record\":{\"product\":\"RYXO Desktop\""));
+    }
+}

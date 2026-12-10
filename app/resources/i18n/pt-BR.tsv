@@ -1656,3 +1656,23 @@ thunderstorm	tempestade
 unknown conditions	condições desconhecidas
 Run key	Chave Run
 Not set. Nothing runs at sign-in.	Não definido. Nada é iniciado ao entrar.
+Machine control needs a desktop that carries the integration, and this build runs as {0}.	O controle da máquina precisa de um desktop que traga a integração, e esta compilação roda como {0}.
+There is no session with RYXO AI, so nothing was sent.	Não há sessão com o RYXO AI, então nada foi enviado.
+This desktop does not publish the action {0}.	Este desktop não publica a ação {0}.
+That target was not one this desktop published for {0}.	Esse alvo não é um dos que este desktop publicou para {0}.
+The signed build record did not check out: {0}	O registro de compilação assinado não foi validado: {0}
+The signed record names {0} and this build runs as {1}.	O registro assinado indica {0} e esta compilação roda como {1}.
+The signed record is for version {0} and this build is {1}.	O registro assinado é da versão {0} e esta compilação é {1}.
+The signed record carries no key fingerprint, so it cannot be matched.	O registro assinado não traz impressão digital de chave, então não pode ser comparado.
+That target was not one this desktop published, so nothing ran.	Esse alvo não é um dos que este desktop publicou, então nada foi executado.
+That application is not in the published list.	Esse aplicativo não está na lista publicada.
+That game is not in this machine's library.	Esse jogo não está na biblioteca desta máquina.
+Launched {0}.	{0} foi iniciado.
+The launch did not start: {0}	O início não começou: {0}
+The player is playing.	O player está tocando.
+The player is paused.	O player está pausado.
+Skipped to the next track.	Pulado para a próxima faixa.
+The player on this machine did not accept the command, or there is no player to ask.	O player desta máquina não aceitou o comando, ou não há player para consultar.
+{0} refused the launch (exit {1}).	{0} recusou o início (saída {1}).
+Full integration needs RYXO Desktop Infinity with RYXO AI Max or Infinity, and a signed build record whose key the AI side has pinned in its own build. Without both, the most this pair can be given is a session. When RYXO AI allows a machine action, this desktop runs it only after you confirm, and the confirmation shows the exact command worked out here. If the AI app is not running, or its switch for this desktop is off, the answer says so in its own words.	A integração completa precisa do RYXO Desktop Infinity com o RYXO AI Max ou Infinity, e de um registro de compilação assinado cuja chave esteja fixada no próprio RYXO AI. Sem os dois, o máximo que este pareamento pode receber é uma sessão. Quando o RYXO AI permite uma ação na máquina, este desktop só a executa depois da sua confirmação, e a confirmação mostra o comando exato como foi calculado aqui. Se o app do RYXO AI não estiver rodando, ou se a chave dele para este desktop estiver desligada, a resposta diz isso com as próprias palavras.
+Machine control is not available on this system. This build publishes no machine action here, so there is nothing for RYXO AI to allow, and the pairing does not claim machine control. An action needs an application launcher, a game in your library, or a player interface this build can drive, and none of those is present.	O controle da máquina não está disponível neste sistema. Esta compilação não publica nenhuma ação de máquina aqui, então não há nada para o RYXO AI permitir, e o pareamento não reivindica controle da máquina. Uma ação precisa de um inicializador de aplicativos, de um jogo na sua biblioteca ou de uma interface de player que esta compilação consiga controlar, e nada disso está presente.

@@ -85,7 +85,7 @@ public final class ActionRoundTripTest {
 
             AiLink.Answer spoken = s.control(AiAction.MEDIA_NEXT, "this-player", true, "typed");
             AiAction.Result spokenRun = spoken.ok ? AiAction.run(AiAction.MEDIA_NEXT, "this-player")
-                    : new AiAction.Result(false, "refused");
+                    : AiAction.Result.of(false, "refused");
             java.nio.file.Path voiceAudit = java.nio.file.Files.createTempDirectory("voice-audit")
                     .resolve("actions.log");
             AiAction.audit(voiceAudit, "action id=" + AiAction.MEDIA_NEXT + " source=voice result=" + spoken.result

@@ -1,6 +1,7 @@
 package com.dsx.integration;
 
 import com.dsx.desktop.MediaSession;
+import com.dsx.i18n.T;
 import com.dsx.launcher.AppEntry;
 import com.dsx.launcher.LauncherIndex;
 
@@ -73,14 +74,102 @@ public final class AiAction {
         }
     }
 
+    /**
+     * One refusal or one result, as a stable code plus the values it carries, so the interface can say it in the
+     * language the person chose. The English template is the wire's detail line and the audit line; the same template
+     * translated is what the page shows. The keys are the English templates themselves, the way every other string in
+     * this product is translated, and a template's values go in through {0}, {1} so a translation can order them.
+     */
+    public static final class Reason {
+        public final String code;
+        private final String template;
+        private final String[] args;
+
+        Reason(String code, String template, String... args) {
+            this.code = code;
+            this.template = template == null ? "" : template;
+            this.args = args == null ? new String[0] : args;
+        }
+
+        public boolean isEmpty() {
+            return template.isEmpty();
+        }
+
+        /** The English sentence: what travels to the AI and into the audit log. */
+        public String english() {
+            return fill(template, args);
+        }
+
+        /** The same sentence in the interface language, with the same values in the same places. */
+        public String translated() {
+            return isEmpty() ? "" : fill(T.t(template), args);
+        }
+    }
+
+    private static String fill(String template, String[] args) {
+        String out = template;
+        for (int i = 0; i < args.length; i++) {
+            out = out.replace("{" + i + "}", args[i] == null ? "" : args[i]);
+        }
+        return out;
+    }
+
+    /** Every sentence this class can return, as its translation key. One line each, English source. */
+    static final String NO_INTEGRATION =
+            "Machine control needs a desktop that carries the integration, and this build runs as {0}.";
+    static final String NO_SESSION = "There is no session with RYXO AI, so nothing was sent.";
+    static final String NOT_PUBLISHED = "This desktop does not publish the action {0}.";
+    static final String TARGET_NOT_PUBLISHED = "That target was not one this desktop published for {0}.";
+    static final String RECORD_UNVERIFIED = "The signed build record did not check out: {0}";
+    static final String RECORD_EDITION = "The signed record names {0} and this build runs as {1}.";
+    static final String RECORD_VERSION = "The signed record is for version {0} and this build is {1}.";
+    static final String RECORD_NO_FINGERPRINT =
+            "The signed record carries no key fingerprint, so it cannot be matched.";
+    static final String TARGET_NOT_KNOWN = "That target was not one this desktop published, so nothing ran.";
+    static final String APP_NOT_IN_LIST = "That application is not in the published list.";
+    static final String OPENED = "Opened {0}.";
+    static final String GAME_NOT_IN_LIBRARY = "That game is not in this machine's library.";
+    static final String LAUNCHED = "Launched {0}.";
+    static final String LAUNCH_FAILED = "The launch did not start: {0}";
+    static final String PLAYING = "The player is playing.";
+    static final String PAUSED = "The player is paused.";
+    static final String NEXT_TRACK = "Skipped to the next track.";
+    static final String PLAYER_REFUSED =
+            "The player on this machine did not accept the command, or there is no player to ask.";
+    static final String LAUNCH_REFUSED = "{0} refused the launch (exit {1}).";
+
+    /**
+     * Every sentence this class can return, as its translation key. The six tables must carry all of them: a refusal or
+     * a result the person cannot read in their own language is the same as no message at all.
+     */
+    public static List<String> sentences() {
+        return List.of(NO_INTEGRATION, NO_SESSION, NOT_PUBLISHED, TARGET_NOT_PUBLISHED, RECORD_UNVERIFIED,
+                RECORD_EDITION, RECORD_VERSION, RECORD_NO_FINGERPRINT, TARGET_NOT_KNOWN, APP_NOT_IN_LIST, OPENED,
+                GAME_NOT_IN_LIBRARY, LAUNCHED, LAUNCH_FAILED, PLAYING, PAUSED, NEXT_TRACK, PLAYER_REFUSED,
+                LAUNCH_REFUSED);
+    }
+
     /** What happened, in the person's words. Never a claim of success the child did not show. */
     public static final class Result {
         public final boolean ok;
+        /** The English sentence, for the wire and the audit log. */
         public final String message;
+        private final Reason reason;
 
-        public Result(boolean ok, String message) {
+        Result(boolean ok, Reason reason) {
             this.ok = ok;
-            this.message = message;
+            this.reason = reason;
+            this.message = reason.english();
+        }
+
+        /** A result whose sentence is already final, for a caller that has nothing of its own to say. */
+        public static Result of(boolean ok, String sentence) {
+            return new Result(ok, new Reason("", sentence));
+        }
+
+        /** The same result in the interface language. */
+        public String translated() {
+            return reason.translated();
         }
     }
 
@@ -92,6 +181,10 @@ public final class AiAction {
     public static List<String> publishedHere() {
         List<String> ids = new ArrayList<>();
         if (!openAppTargets().isEmpty()) ids.add(OPEN_APP);
+        // A game is started by the library's own launcher, which runs the executable the person added himself, so the
+        // id works wherever that library does. It is offered only when there is at least one game to point at, and it
+        // was declared, targeted and validated but never published before this line existed.
+        if (!gameTargets().isEmpty()) ids.add(OPEN_GAME);
         // MPRIS has Play and Pause as separate calls. The Windows and macOS paths only toggle, so those two ids are
         // not published there rather than being published as a toggle that says "play" and pauses.
         if (linux()) {
@@ -195,31 +288,37 @@ public final class AiAction {
      */
     public static String validate(String edition, String version, BuildRecord record, String id, String target,
                                   boolean sessionUsable) {
+        return validateReason(edition, version, record, id, target, sessionUsable).english();
+    }
+
+    /** The same gate, as a reason the interface can say in its own language. An empty code means it may go out. */
+    public static Reason validateReason(String edition, String version, BuildRecord record, String id, String target,
+                                        boolean sessionUsable) {
         if (!EditionMatrix.desktopCarriesIntegration(edition)) {
-            return "Machine control needs a desktop that carries the integration, and this build runs as " + edition + ".";
+            return new Reason("no-integration", NO_INTEGRATION, edition);
         }
         if (!sessionUsable) {
-            return "There is no session with RYXO AI, so nothing was sent.";
+            return new Reason("no-session", NO_SESSION);
         }
         if (!IDS.contains(id)) {
-            return "This desktop does not publish the action " + id + ".";
+            return new Reason("not-published", NOT_PUBLISHED, id);
         }
         if (!knownTarget(id, target)) {
-            return "That target was not one this desktop published for " + id + ".";
+            return new Reason("target-not-published", TARGET_NOT_PUBLISHED, id);
         }
         if (record != null) {
-            if (!record.verified) return "The signed build record did not check out: " + record.problem;
+            if (!record.verified) return new Reason("record-unverified", RECORD_UNVERIFIED, record.problem);
             if (!edition.equalsIgnoreCase(record.edition)) {
-                return "The signed record names " + record.edition + " and this build runs as " + edition + ".";
+                return new Reason("record-edition", RECORD_EDITION, record.edition, edition);
             }
             if (!version.equals(record.version)) {
-                return "The signed record is for version " + record.version + " and this build is " + version + ".";
+                return new Reason("record-version", RECORD_VERSION, record.version, version);
             }
             if (record.fingerprintSha256 == null || record.fingerprintSha256.isBlank()) {
-                return "The signed record carries no key fingerprint, so it cannot be matched.";
+                return new Reason("record-no-fingerprint", RECORD_NO_FINGERPRINT);
             }
         }
-        return "";
+        return new Reason("", "");
     }
 
     /** True when the target names something this desktop published for this action. */
@@ -231,17 +330,17 @@ public final class AiAction {
     /** Runs one action. Only a published id with a published target can reach the point where anything starts. */
     public static Result run(String id, String targetId) {
         if (!published(id)) {
-            return new Result(false, "This desktop does not publish the action " + id + ".");
+            return new Result(false, new Reason("not-published", NOT_PUBLISHED, id));
         }
         if (!knownTarget(id, targetId)) {
-            return new Result(false, "That target was not one this desktop published, so nothing ran.");
+            return new Result(false, new Reason("target-not-known", TARGET_NOT_KNOWN));
         }
         switch (id) {
             case OPEN_APP: {
                 Target t = null;
                 for (Target c : targets(id)) if (c.id.equals(targetId)) t = c;
-                if (t == null) return new Result(false, "That application is not in the published list.");
-                return launch(t.command, "Opened " + t.label + ".");
+                if (t == null) return new Result(false, new Reason("app-not-in-list", APP_NOT_IN_LIST));
+                return launch(t.command, new Reason("opened", OPENED, t.label));
             }
             case OPEN_GAME: {
                 try {
@@ -250,38 +349,40 @@ public final class AiAction {
                     settings.load();
                     com.dsx.gaming.GameLibrary lib = new com.dsx.gaming.GameLibrary(settings);
                     com.dsx.gaming.GameLibrary.Game g = lib.get(targetId);
-                    if (g == null) return new Result(false, "That game is not in this machine's library.");
+                    if (g == null) return new Result(false, new Reason("game-not-in-library", GAME_NOT_IN_LIBRARY));
                     String said = lib.launch(g);
-                    return new Result(true, said == null || said.isBlank() ? "Launched " + g.name + "." : said);
+                    return new Result(true, said == null || said.isBlank()
+                            ? new Reason("launched", LAUNCHED, g.name) : new Reason("launched", said));
                 } catch (Throwable e) {
-                    return new Result(false, "The launch did not start: " + (e.getMessage() == null ? e.toString() : e.getMessage()));
+                    return new Result(false, new Reason("launch-failed", LAUNCH_FAILED,
+                            e.getMessage() == null ? e.toString() : e.getMessage()));
                 }
             }
             case MEDIA_PLAY:
-                return media(new MediaSession().play(), "The player is playing.");
+                return media(new MediaSession().play(), new Reason("playing", PLAYING));
             case MEDIA_PAUSE:
-                return media(new MediaSession().pause(), "The player is paused.");
+                return media(new MediaSession().pause(), new Reason("paused", PAUSED));
             case MEDIA_NEXT:
-                return media(new MediaSession().next(), "Skipped to the next track.");
+                return media(new MediaSession().next(), new Reason("next-track", NEXT_TRACK));
             default:
-                return new Result(false, "This desktop does not publish the action " + id + ".");
+                return new Result(false, new Reason("not-published", NOT_PUBLISHED, id));
         }
     }
 
-    private static Result media(boolean ok, String done) {
-        return ok ? new Result(true, done)
-                : new Result(false, "The player on this machine did not accept the command, or there is no player to ask.");
+    private static Result media(boolean ok, Reason done) {
+        return ok ? new Result(true, done) : new Result(false, new Reason("player-refused", PLAYER_REFUSED));
     }
 
     /** Starts a published command with no shell, waits a bounded time, and never leaves a child behind on failure. */
-    private static Result launch(List<String> command, String done) {
+    private static Result launch(List<String> command, Reason done) {
         try {
             ProcessBuilder pb = new ProcessBuilder(command);
             pb.redirectErrorStream(true);
             Process p = pb.start();
             boolean exited = p.waitFor(LAUNCH_TIMEOUT_MS, TimeUnit.MILLISECONDS);
             if (exited && p.exitValue() != 0) {
-                return new Result(false, command.get(0) + " refused the launch (exit " + p.exitValue() + ").");
+                return new Result(false, new Reason("launch-refused", LAUNCH_REFUSED, command.get(0),
+                        String.valueOf(p.exitValue())));
             }
             if (!exited) {
                 // A launched application is expected to keep running; that is not a failure. It is left running on
@@ -290,7 +391,8 @@ public final class AiAction {
             }
             return new Result(true, done);
         } catch (Exception e) {
-            return new Result(false, "The launch did not start: " + (e.getMessage() == null ? e.toString() : e.getMessage()));
+            return new Result(false, new Reason("launch-failed", LAUNCH_FAILED,
+                    e.getMessage() == null ? e.toString() : e.getMessage()));
         }
     }
 

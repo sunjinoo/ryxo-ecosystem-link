@@ -17,9 +17,9 @@ import java.util.Map;
  * <p>The protocol classes are reached by name, never imported. Lite and Max are cut without them, and a class that
  * ships in every edition may not reference one an edition does not carry: that direct reference is a
  * NoClassDefFoundError the moment the class loads, which is how those two editions used to die before a window opened.
- * The shape reached here is the one the protocol documents: {@code Session.open(app, edition, version)},
- * {@code usable()}, {@code ask(String)} returning the reply map, {@code close()}, and the public {@code answer} field
- * with its {@code ok} and {@code state}.
+ * The shape reached here is the one the protocol actually has: {@code Session.open(edition, recordJson, sessionToken)},
+ * {@code ask(String)} returning the reply map, {@code close()}, and the public {@code answer} field with its
+ * {@code ok} and {@code state}.
  */
 public final class LinkedEngine implements AiEngine, AutoCloseable {
 
@@ -84,17 +84,56 @@ public final class LinkedEngine implements AiEngine, AutoCloseable {
 
     private void open() throws Exception {
         sessionType = Class.forName(SESSION_CLASS);
+        // Session.open(edition, recordJson, sessionToken). This used to pass the desktop id, the edition and the
+        // version, which filled every slot with the wrong value: the pair line then carried edition "desktop", a record
+        // that was the word "infinity", and a token that was the version string, so the tier could never pair.
         Object s = sessionType.getMethod("open", String.class, String.class, String.class)
-                .invoke(null, desktopId, edition, version);
+                .invoke(null, edition, recordJson(), sessionToken());
         session = s;
     }
 
-    private boolean usable() {
+    /**
+     * The signed record this build may present, or null when there is nothing honest to send. Reached by name for the
+     * same reason the session is: the record class is cut from Lite and Max, and this engine ships in every edition.
+     * {@code -Ddsx.buildRecord} names a record explicitly, which is what the handshake test uses.
+     */
+    private String recordJson() {
         try {
-            Object u = sessionType.getMethod("usable").invoke(session);
-            return Boolean.TRUE.equals(u);
+            Class<?> recordType = Class.forName("com.dsx.integration.BuildRecord");
+            String explicit = System.getProperty("dsx.buildRecord", "");
+            java.nio.file.Path named = explicit.isBlank() ? null : java.nio.file.Paths.get(explicit);
+            Object r = recordType.getMethod("forEdition", String.class, java.nio.file.Path[].class)
+                    .invoke(null, edition, new java.nio.file.Path[]{named,
+                            java.nio.file.Paths.get("build-record.json"),
+                            besideJar("build-record.json"), besideJar("../build-record.json")});
+            if (r == null) return null;
+            Object send = recordType.getMethod("toSend").invoke(r);
+            return send == null ? null : String.valueOf(send);
+        } catch (Exception | LinkageError e) {
+            return null;
+        }
+    }
+
+    /** A session token for this handshake, from the protocol class that mints them. */
+    private String sessionToken() {
+        try {
+            Class<?> link = Class.forName("com.dsx.integration.AiLink");
+            return String.valueOf(link.getMethod("sessionToken").invoke(null));
+        } catch (Exception | LinkageError e) {
+            return "";
+        }
+    }
+
+    /** A path beside this build's jar, or null when this runs from loose classes. */
+    private static java.nio.file.Path besideJar(String name) {
+        try {
+            java.net.URL loc = LinkedEngine.class.getProtectionDomain().getCodeSource().getLocation();
+            if (loc == null) return null;
+            java.nio.file.Path p = java.nio.file.Paths.get(loc.toURI());
+            java.nio.file.Path dir = java.nio.file.Files.isDirectory(p) ? p : p.getParent();
+            return dir == null ? null : dir.resolve(name);
         } catch (Exception e) {
-            return false;
+            return null;
         }
     }
 

@@ -53,7 +53,9 @@ public final class IntegrationLinkTest {
                         && "RYXO Desktop".equals(com.dsx.core.Json.str(sent, "product", ""))
                         && "infinity".equals(com.dsx.core.Json.str(sent, "edition", ""))
                         && "control".equals(com.dsx.core.Json.str(sent, "scope", ""))
-                        && "6f1c9a2e".equals(com.dsx.core.Json.str(sent, "nonce", "")));
+                        // The session token travels as "session": the field the desktop's own listener reads. It was
+                        // written as "nonce" here and read as "session" there, so the two halves never agreed.
+                        && "6f1c9a2e".equals(com.dsx.core.Json.str(sent, "session", "")));
         check("a build with no record sends no record rather than an empty one", !sent.containsKey("record"));
         check("the request is a single line even though it carries nested JSON",
                 !request.contains("\n") && AiLink.oneLine("{\n \"a\": \"b c\" \n}").equals("{\"a\":\"b c\"}"));

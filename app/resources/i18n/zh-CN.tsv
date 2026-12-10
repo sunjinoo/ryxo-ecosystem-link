@@ -1654,3 +1654,23 @@ thunderstorm	雷暴
 unknown conditions	未知天气
 Run key	Run 键
 Not set. Nothing runs at sign-in.	未设置。登录时不会启动任何程序。
+Machine control needs a desktop that carries the integration, and this build runs as {0}.	机器控制需要包含集成功能的桌面版本，而此版本以 {0} 运行。
+There is no session with RYXO AI, so nothing was sent.	没有与 RYXO AI 的会话，因此未发送任何内容。
+This desktop does not publish the action {0}.	此桌面未发布操作 {0}。
+That target was not one this desktop published for {0}.	该目标不是此桌面为 {0} 发布的目标。
+The signed build record did not check out: {0}	签名构建记录未通过校验：{0}
+The signed record names {0} and this build runs as {1}.	签名记录标明 {0}，而此版本以 {1} 运行。
+The signed record is for version {0} and this build is {1}.	签名记录属于版本 {0}，而此版本是 {1}。
+The signed record carries no key fingerprint, so it cannot be matched.	签名记录未包含密钥指纹，因此无法比对。
+That target was not one this desktop published, so nothing ran.	该目标不是此桌面发布的目标，因此未执行任何操作。
+That application is not in the published list.	该应用不在已发布列表中。
+That game is not in this machine's library.	该游戏不在本机游戏库中。
+Launched {0}.	已启动 {0}。
+The launch did not start: {0}	启动未开始：{0}
+The player is playing.	播放器正在播放。
+The player is paused.	播放器已暂停。
+Skipped to the next track.	已跳到下一首。
+The player on this machine did not accept the command, or there is no player to ask.	本机播放器未接受该命令，或没有可询问的播放器。
+{0} refused the launch (exit {1}).	{0} 拒绝了启动（退出码 {1}）。
+Full integration needs RYXO Desktop Infinity with RYXO AI Max or Infinity, and a signed build record whose key the AI side has pinned in its own build. Without both, the most this pair can be given is a session. When RYXO AI allows a machine action, this desktop runs it only after you confirm, and the confirmation shows the exact command worked out here. If the AI app is not running, or its switch for this desktop is off, the answer says so in its own words.	完整集成需要 RYXO Desktop Infinity 搭配 RYXO AI Max 或 Infinity，以及一份其密钥已在 RYXO AI 本身中固定的签名构建记录。两者缺一，此配对最多只能获得一次会话。当 RYXO AI 允许某个机器操作时，此桌面只会在你确认后执行，确认窗口显示在此计算出的确切命令。如果 RYXO AI 应用未运行，或它针对此桌面的开关已关闭，回答会用自身的措辞说明。
+Machine control is not available on this system. This build publishes no machine action here, so there is nothing for RYXO AI to allow, and the pairing does not claim machine control. An action needs an application launcher, a game in your library, or a player interface this build can drive, and none of those is present.	本系统不提供机器控制。此版本在此不发布任何机器操作，因此 RYXO AI 没有任何可允许的内容，配对也不会声称拥有机器控制。一个操作需要应用启动器、你游戏库中的游戏，或此版本可以驱动的播放器界面，而这些都不存在。
