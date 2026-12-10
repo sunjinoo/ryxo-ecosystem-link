@@ -25,7 +25,8 @@ import java.util.Map;
 public final class BundleInstaller {
 
     /** The version this build reports when it checks a package's minApp. Matches the shipped 2.0.0.1 artifacts. */
-    public static final String APP_VERSION = "2.0.0.1";
+    /** The same constant the window and the record check use: one build, one version. */
+    public static final String APP_VERSION = com.dsx.core.AppVersion.VERSION;
 
     public static final List<String> ROLES = List.of(
             "application", "skins", "gaming", "languages", "other");
