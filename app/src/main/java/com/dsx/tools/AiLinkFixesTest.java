@@ -41,6 +41,9 @@ public final class AiLinkFixesTest {
         Path root = Files.createTempDirectory("ryxo-fixes");
         // The data root is read once, so it is pointed at a temporary folder before anything asks for it.
         System.setProperty("dsx.home", root.toString());
+        // A build with no signed record refuses to pair before it opens a session, so the handshake cases would measure
+        // an empty pair line. The record is named through the test-only property, which a shipped build ignores.
+        System.setProperty("dsx.buildRecord", "tools/fixtures/infinity-test-record.json");
         Path fixture = Path.of("tools/fixtures/infinity-test-record.json");
         String recordJson = Files.isRegularFile(fixture) ? Files.readString(fixture).trim() : null;
 
@@ -101,11 +104,13 @@ public final class AiLinkFixesTest {
         Path data = root.resolve("data");
         Files.createDirectories(data);
         // Two games: one that starts, and one whose executable is not there, so the outcome can be measured both ways.
-        // The settings file is named for the running edition now (settings-<edition>.json); writing the old bare name
-        // left the fixture unread, so the library looked empty and four checks failed for the fixture's reason.
-        Files.writeString(data.resolve("settings-" + com.dsx.core.AppPaths.edition() + ".json"),
+        // The action path reads the bare settings.json from the data root. The earlier reading of these failures was
+        // wrong: the file name was never the cause. The cause was the target cache, which the cases above filled while
+        // the library was still empty, so the fixture written afterwards was never read. refreshTargets() drops it.
+        Files.writeString(data.resolve("settings.json"),
                 "{\"gaming.library\":[{\"id\":\"game-1\",\"name\":\"Test Game\",\"exe\":\"/bin/true\"},"
                         + "{\"id\":\"game-2\",\"name\":\"Missing Game\",\"exe\":\"/tmp/ryxo-not-here/game\"}]}");
+        com.dsx.integration.AiAction.refreshTargets();
         check("R-06 a game in the library gives open-game a target",
                 !AiAction.targets(AiAction.OPEN_GAME).isEmpty());
         check("R-06 and open-game is published once it has one: " + AiAction.publishedHere(),
