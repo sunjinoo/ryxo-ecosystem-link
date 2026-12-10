@@ -445,9 +445,9 @@ public final class DesktopLayer {
         }
         HWND after = LayerPlacement.insertAtTop(aboveHost) ? HWND_TOP : new HWND(new Pointer(aboveHost));
         User32.INSTANCE.SetWindowPos(surface, after, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
-        Log.info("desktop layer: surface 0x" + Long.toHexString(hwnd) + " placed directly above the icon host "
-                + (aboveHost == 0 ? "(nothing sat above it, so the top of the ordinary order)"
-                        : "under 0x" + Long.toHexString(aboveHost) + ")"));
+        String where = aboveHost == 0 ? "(nothing sat above it, so the top of the ordinary order)"
+                : "under 0x" + Long.toHexString(aboveHost);
+        Log.info("desktop layer: surface 0x" + Long.toHexString(hwnd) + " placed directly above the icon host " + where);
     }
 
     /**

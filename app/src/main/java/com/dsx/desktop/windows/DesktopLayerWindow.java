@@ -32,7 +32,45 @@ public final class DesktopLayerWindow {
     private static final String DOCK_TITLE = "RYXO Desktop Dock";
     private static final String WIDGET_TITLE = "RYXO Desktop Widgets";
 
+    /**
+     * The experiences this process has running: the background, the dock surface and the widget surface. A theme change
+     * is applied to these in place, so it never has to close and reopen the windows to show a new theme.
+     */
+    private static final java.util.List<DesktopExperience> LIVE = new java.util.concurrent.CopyOnWriteArrayList<>();
+
     private DesktopLayerWindow() {
+    }
+
+    /**
+     * Applies a desktop theme to the layer that is already up, without closing a window.
+     *
+     * <p>Changing the desktop theme used to close the layer and open a new one. On a Windows run that cost the whole
+     * desktop: the close detached the background from Explorer, and the layer that replaced it could not find its own
+     * window again, so ten seconds later the log said "the window never appeared, so nothing was attached" and the
+     * desktop had no themed background at all. The wallpaper write happens on the same path, which is why it looked
+     * intermittent: any theme change that also wrote a wallpaper started the cycle. The three experiences already draw
+     * everything from the theme, so the theme is simply given to them.
+     *
+     * @return whether a running layer was found and given the theme
+     */
+    public static boolean retheme(AppContext ctx) {
+        DesktopThemeSpec spec = themeFor(ctx);
+        int done = 0;
+        for (DesktopExperience e : LIVE) {
+            try {
+                e.setTheme(spec);
+                done++;
+            } catch (Throwable t) {
+                Log.error("desktop layer: the running layer could not take the new theme", t);
+            }
+        }
+        if (done == 0) {
+            Log.info("desktop layer: no running layer to re-theme");
+            return false;
+        }
+        Log.info("desktop layer: theme " + (spec == null ? "none" : spec.key() + " (" + spec.nameEn + ")")
+                + " applied to the running layer in place, " + done + " surface(s); no window was closed");
+        return true;
     }
 
     /** Opens the layer on the primary display and attaches it to the desktop. Returns the stage for shutdown. */
@@ -62,8 +100,10 @@ public final class DesktopLayerWindow {
         }
         Stage stage = new Stage(StageStyle.UNDECORATED);
         stage.setTitle(TITLE);
+        LIVE.clear();
         DesktopExperience experience = new DesktopExperience(ctx, shell);
         experience.setTheme(themeFor(ctx));
+        LIVE.add(experience);
         StackPane root = new StackPane(experience);
         javafx.geometry.Rectangle2D bounds = Screen.getPrimary().getVisualBounds();
         Scene scene = new Scene(root, bounds.getWidth(), bounds.getHeight());
@@ -338,6 +378,7 @@ public final class DesktopLayerWindow {
             exp.setPickOnBounds(false);
             holder.getChildren().add(exp);
             made.exp = exp;
+            LIVE.add(exp);
             Log.info("desktop layer: " + title + " content built after the window was up, "
                     + exp.widgetNodes().size() + " widget card(s)");
         } catch (Throwable t) {

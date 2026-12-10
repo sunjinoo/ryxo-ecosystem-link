@@ -1032,9 +1032,16 @@ public final class DsxApp extends Application {
                 app.openLayer();
                 return;
             }
-            app.closeLayer();
-            app.openLayer();
-            Log.info("desktop layer: rebuilt after a desktop change");
+            // The theme is given to the layer that is already up. Closing it and opening a new one used to detach the
+            // background from Explorer and then fail to find its own new window, which left the desktop with no layer
+            // at all - and a theme change that also writes a wallpaper takes exactly this path.
+            if (com.dsx.desktop.windows.DesktopLayerWindow.retheme(app.ctx)) {
+                Log.info("desktop layer: the running layer took the new theme; no window was closed");
+            } else {
+                Log.info("desktop layer: the running layer did not take the theme, so it is rebuilt");
+                app.closeLayer();
+                app.openLayer();
+            }
         });
     }
 
@@ -1062,9 +1069,16 @@ public final class DsxApp extends Application {
         if (app == null) return;
         Platform.runLater(() -> {
             if (app.layerStage == null || !app.layerStage.isShowing()) return;
-            app.closeLayer();
-            app.openLayer();
-            Log.info("desktop layer: rebuilt after a desktop change");
+            // The theme is given to the layer that is already up. Closing it and opening a new one used to detach the
+            // background from Explorer and then fail to find its own new window, which left the desktop with no layer
+            // at all - and a theme change that also writes a wallpaper takes exactly this path.
+            if (com.dsx.desktop.windows.DesktopLayerWindow.retheme(app.ctx)) {
+                Log.info("desktop layer: the running layer took the new theme; no window was closed");
+            } else {
+                Log.info("desktop layer: the running layer did not take the theme, so it is rebuilt");
+                app.closeLayer();
+                app.openLayer();
+            }
         });
     }
 
