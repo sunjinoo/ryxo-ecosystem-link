@@ -71,7 +71,53 @@ public final class DsxApp extends Application {
             }
             if (a.startsWith("--apply-theme=")) System.exit(applyThemeCommand(a.substring(14)));
         }
+        // Chosen before the toolkit starts, so a key this build does not carry is a line in the log and nothing else: it
+        // used to be resolved inside start(), where anything that went wrong took the whole start with it and left the
+        // launcher putting a modal box on screen - for a typed key, which should simply open the app on the theme it
+        // already had.
+        try {
+            chooseDesktopThemeFromCommandLine(args);
+        } catch (Throwable t) {
+            Log.warn("the desktop theme named on the command line was ignored: " + Log.describe(t));
+        }
         launch(args);
+    }
+
+    /**
+     * A desktop theme named on the command line, as {@code --desktop-theme=<key>} or {@code -Ddsx.desktopTheme=<key>}.
+     *
+     * <p>The key is the theme's two-digit number or the plain number in its own name: 09, 9, 104. It is written where
+     * the layer and the wallpaper both read it, so the start that follows puts that theme's own background on the
+     * desktop and brings the dock and the widgets up, with nothing clicked. A key this build does not carry writes
+     * nothing, changes nothing, logs an error naming the key, and the app starts on the theme it already had.
+     */
+    static void chooseDesktopThemeFromCommandLine(String[] args) {
+        String wanted = System.getProperty("dsx.desktopTheme", null);
+        if (args != null) {
+            for (String a : args) {
+                if (a.startsWith("--desktop-theme=")) wanted = a.substring("--desktop-theme=".length());
+            }
+        }
+        if (wanted == null || wanted.isBlank()) return;
+        String key = wanted.trim();
+        if (key.matches("\\d")) key = "0" + key;
+        com.dsx.desktop.DesktopThemeSpec spec = null;
+        for (com.dsx.desktop.DesktopThemeSpec t : com.dsx.desktop.DesktopThemes.ALL) {
+            if (t.key().equals(key) || String.valueOf(t.number).equals(key)) { spec = t; break; }
+        }
+        Log.init(AppPaths.logs());
+        if (spec == null) {
+            Log.error("--desktop-theme " + wanted + ": this build has no desktop theme with that key, so nothing was"
+                    + " applied and the desktop keeps the theme it had");
+            return;
+        }
+        Settings settings = new Settings(AppPaths.settingsFile());
+        settings.load();
+        settings.set("desktop.experience.theme", spec.key());
+        settings.save();
+        System.setProperty("dsx.deskTheme", spec.key());
+        Log.info("--desktop-theme " + spec.key() + " (" + spec.nameEn + "): recorded as the desktop theme, so the"
+                + " wallpaper and the layer use it from this start");
     }
 
     /**
@@ -191,30 +237,6 @@ public final class DsxApp extends Application {
                 Log.warn("package refused at start: " + com.dsx.core.Log.describe(ex));
             }
         }
-        // A desktop theme named on the command line or as -Ddsx.desktopTheme=<key>, so a capture run can put any of the
-        // 300 on the real desktop without a person clicking: the key is the theme's two-digit number ("09") or the plain
-        // number ("9"). It is written where the layer and the wallpaper both read it, and the start that follows sets
-        // its own background as the Windows wallpaper and brings the layer up. A key this build does not carry is
-        // reported and changes nothing, so a capture can never be filed under the wrong theme.
-        if (forcedDesktopTheme == null) forcedDesktopTheme = System.getProperty("dsx.desktopTheme", null);
-        if (forcedDesktopTheme != null && !forcedDesktopTheme.isBlank()) {
-            String want = forcedDesktopTheme.trim();
-            if (want.matches("\\d")) want = "0" + want;
-            com.dsx.desktop.DesktopThemeSpec spec = null;
-            for (com.dsx.desktop.DesktopThemeSpec t : com.dsx.desktop.DesktopThemes.ALL) {
-                if (t.key().equals(want) || String.valueOf(t.number).equals(want)) { spec = t; break; }
-            }
-            if (spec == null) {
-                Log.error("--desktop-theme " + forcedDesktopTheme + ": this build has no desktop theme with that key,"
-                        + " so nothing was applied and the desktop is unchanged");
-            } else {
-                settings.set("desktop.experience.theme", spec.key());
-                settings.save();
-                System.setProperty("dsx.deskTheme", spec.key());
-                Log.info("--desktop-theme " + spec.key() + " (" + spec.nameEn + "): recorded as the desktop theme, so the"
-                        + " wallpaper and the layer use it from this start");
-            }
-        }
         // The same key through -Ddsx.detail=<key> opens the Desktop page on that theme instead of the skin's detail page,
         // which is what it used to do for every value: the skin catalogue and the desktop catalogue are different, and a
         // desktop theme key has no skin to open.
@@ -256,6 +278,17 @@ public final class DsxApp extends Application {
             Log.warn("previous run did not exit cleanly - starting in safe mode (effects reduced, plugins off)");
             settings.set("ui.safeMode", true);
             settings.set("ui.reduceEffects", true);
+            // What turned it on, so a later start can turn it off again. A switch the person flipped is theirs and is
+            // never cleared; this one was set by a crash and would otherwise outlive the crash for ever.
+            settings.set("ui.safeModeSource", "crash");
+        }
+        else if ("crash".equals(settings.getString("ui.safeModeSource", ""))) {
+            // The run before this one exited cleanly, so the crash that turned safe mode on is over. The flags go back
+            // to off and the marker with them, and the log says so; nothing is cleared that the person set themselves.
+            settings.set("ui.safeMode", false);
+            settings.set("ui.reduceEffects", false);
+            settings.set("ui.safeModeSource", "");
+            Log.info("safe mode cleared: the run before this one exited cleanly, so the crash that turned it on is over");
         }
         settings.set("app.cleanExit", false);
         settings.set("app.firstRunDone", true);
@@ -300,6 +333,7 @@ public final class DsxApp extends Application {
                         + " that id, so the interface is unchanged");
             }
         }
+
         com.dsx.appskin.AppSkin wanted = com.dsx.appskin.AppSkins.byId(savedSkin);
         if (wanted != null) {
             // the appearance mode belongs to the skin and survives a restart the same way the skin does
