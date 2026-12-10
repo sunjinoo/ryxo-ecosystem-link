@@ -133,3 +133,32 @@ of integration, and the manager says so plainly then.
 
 Settled: no purchase flow, no account, no serial, no machine binding, no expiry. If he ever sells an edition,
 that arrives as one more check behind the same handshake question.
+
+## 11. What is built today, and what the rest of this document asks for
+
+Sections 5 and 6 are the specification. This section says, without softening it, which part of that specification
+the shipped build implements and which part it does not, because a reader who takes the whole document as a
+description of the product would be wrong about one thing that matters.
+
+**The channel that exists is a line protocol on loopback, not the HTTP handshake.** Desktop opens a TCP connection
+to `127.0.0.1:47211` and writes one JSON line; the peer answers with one JSON line. There is no `GET
+/integration/v1/hello`, no `POST /integration/v1/accept`, no `ai-session.json` written by the peer, and no nonce
+echo. The line protocol is desktop-internal: it is the shape this product's own two halves speak to each other, it
+is not published as a contract for anything else to implement, and nothing in it is a security boundary by itself.
+
+**There is no second trusting path, and the build does not pretend there is one.** The desktop verifies the peer's
+signed build identity, its edition and its fingerprint against the record it holds, and it refuses an inbound line
+whose record does not check out, whose edition does not match, whose version is not this build's, or whose session
+token is not the one this desktop minted. What it cannot do today is prove *which process on this machine* is
+answering: a local process that binds 47211 before RYXO AI does can answer the pair line and claim a state.
+
+**What that does and does not cost.** Such a process gains no power of its own. It cannot make the desktop run
+anything the person did not press, it cannot read the desktop's data, and it receives only the pair line the
+desktop would have sent to RYXO AI anyway: edition, signed record, version, session token and the inbound port.
+What it can do is lie about the peer's state, so the page can say "Full integration" when the thing on the other
+end is not RYXO AI. That is a false claim about the other side, not a grant of authority.
+
+**What closes it.** The hello/accept exchange in sections 5 and 6, with the pinned peer key and the signed identity
+checked in the order given there. Until that exists, the pinning rules in section 5 are unenforced on this side and
+this document does not claim otherwise. The interim state is deliberately a single trusting path: one line protocol,
+one set of checks on it, and no second channel that would be easier to talk to.
