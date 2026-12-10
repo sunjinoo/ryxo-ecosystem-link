@@ -1,0 +1,88 @@
+package com.dsx.tools;
+
+import com.dsx.integration.BuildRecord;
+import com.dsx.pkg.PublisherKeys;
+
+import java.nio.charset.StandardCharsets;
+import java.security.KeyPair;
+import java.security.KeyPairGenerator;
+import java.security.Signature;
+import java.util.Base64;
+import java.util.LinkedHashMap;
+import java.util.Map;
+
+/**
+ * The end-to-end trust chain, each half measured on its own: a record signed with an Ed25519 key verifies here, and
+ * the key this build publishes is one it trusts. Both halves are needed for the accept half to pass in a shipped
+ * package, and either one alone was enough to refuse every real pairing.
+ */
+public final class TrustChainTest {
+
+    private static int failures;
+
+    private static void check(String what, boolean ok) {
+        System.out.println((ok ? "PASS  " : "FAIL  ") + what);
+        if (!ok) failures++;
+    }
+
+    public static void main(String[] args) throws Exception {
+        // 1. a record signed with an Ed25519 key, carrying the bare SubjectPublicKeyInfo the publisher keys use
+        KeyPairGenerator g = KeyPairGenerator.getInstance("Ed25519");
+        KeyPair pair = g.generateKeyPair();
+        String body = BuildRecord.signedBody("RYXO", "Infinity", "70.0.0", "deadbeef", "0123456789abcdef");
+        Signature s = Signature.getInstance("Ed25519");
+        s.initSign(pair.getPrivate());
+        s.update(body.getBytes(StandardCharsets.UTF_8));
+        String sig = Base64.getEncoder().encodeToString(s.sign());
+
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("product", "RYXO");
+        m.put("edition", "Infinity");
+        m.put("version", "70.0.0");
+        m.put("source_commit", "deadbeef");
+        m.put("jar_sha256", "0123456789abcdef");
+        m.put("publicKey", Base64.getEncoder().encodeToString(pair.getPublic().getEncoded()));
+        m.put("signature", sig);
+        String json = toJson(m);
+
+        BuildRecord r = BuildRecord.of(json);
+        check("a record signed with an Ed25519 key verifies here", r.verified);
+        check("the algorithm follows the key, not a constant",
+                "Ed25519".equals(BuildRecord.signatureAlgorithm(pair.getPublic())));
+        check("a record signed with another key's signature does not verify",
+                !BuildRecord.of(json.replace(sig.substring(0, 8), flip(sig.substring(0, 8)))).verified);
+
+        // 2. the trust half: the key this build publishes is trusted, a key it does not publish is not
+        check("this build publishes a key to trust", !PublisherKeys.trusted().isEmpty());
+        check("the published key is trusted by its encoded bytes",
+                PublisherKeys.trustsKey(PublisherKeys.trusted().get(0).getEncoded()));
+        check("a key this build does not publish is not trusted",
+                !PublisherKeys.trustsKey(pair.getPublic().getEncoded()));
+
+        // 3. and the two halves joined: the record above verifies but its key is not published, so it is not trusted
+        java.lang.reflect.Method pubTrusted = com.dsx.integration.PeerHandshake.class
+                .getDeclaredMethod("publisherTrusted", Map.class);
+        pubTrusted.setAccessible(true);
+        check("a verified record from an unpublished key is not publisher-trusted",
+                !((Boolean) pubTrusted.invoke(null, m)));
+
+        System.out.println(failures == 0 ? "TRUST CHAIN: all checks passed"
+                : "TRUST CHAIN: " + failures + " check(s) failed");
+        if (failures != 0) System.exit(1);
+    }
+
+    private static String flip(String hex) {
+        return ("0".equals(hex.substring(0, 1)) ? "1" : "0") + hex.substring(1);
+    }
+
+    private static String toJson(Map<String, Object> m) {
+        StringBuilder b = new StringBuilder("{");
+        boolean first = true;
+        for (Map.Entry<String, Object> e : m.entrySet()) {
+            if (!first) b.append(',');
+            first = false;
+            b.append('"').append(e.getKey()).append("\":\"").append(e.getValue()).append('"');
+        }
+        return b.append('}').toString();
+    }
+}

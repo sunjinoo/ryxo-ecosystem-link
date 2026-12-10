@@ -212,13 +212,8 @@ public final class PeerHandshake {
     private static boolean publisherTrusted(Map<String, Object> recordMap) {
         try {
             byte[] der = java.util.Base64.getDecoder().decode(Json.str(recordMap, "publicKey", ""));
-            java.security.cert.X509Certificate cert = (java.security.cert.X509Certificate)
-                    java.security.cert.CertificateFactory.getInstance("X.509")
-                            .generateCertificate(new java.io.ByteArrayInputStream(der));
-            byte[] keyBytes = cert.getPublicKey().getEncoded();
-            for (java.security.PublicKey k : com.dsx.pkg.PublisherKeys.trusted()) {
-                if (java.util.Arrays.equals(k.getEncoded(), keyBytes)) return true;
-            }
+            byte[] keyBytes = BuildRecord.publicKeyOf(der).getEncoded();
+            if (com.dsx.pkg.PublisherKeys.trustsKey(keyBytes)) return true;
             // or the certificate itself is one this build was told to trust, by fingerprint
             String fingerprint = BuildRecord.sha256(der);
             for (String trusted : com.dsx.pkg.PublisherKeys.trustedFingerprints()) {

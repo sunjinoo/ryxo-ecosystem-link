@@ -21,6 +21,18 @@ public final class PublisherKeys {
             "MCowBQYDK2VwAyEAmmB5oSDEnsh/ks9fYpS2KZCy9s87w54R5x3Tmf9Xo6w="
     };
 
+    /**
+     * SHA-256 fingerprints of publisher certificates this build trusts, as build-time constants.
+     *
+     * <p>A signed build record carries a certificate and is checked against the key inside it; trusting the
+     * certificate's fingerprint is how a record signed by the release key is recognised with no property, no
+     * environment variable and no file read at run time. Empty here means this build trusts no certificate by
+     * fingerprint, and only the packaged keys below.
+     */
+    private static final String[] OFFICIAL_CERT_FINGERPRINTS = {
+            // filled by the packaging step from the release certificate the publisher signs with
+    };
+
     private PublisherKeys() { }
 
     private static List<PublicKey> cache;
@@ -79,7 +91,17 @@ public final class PublisherKeys {
      */
     public static synchronized List<String> trustedFingerprints() {
         if (cache == null) trusted();
-        return List.copyOf(fingerprints);
+        List<String> all = new ArrayList<>(List.of(OFFICIAL_CERT_FINGERPRINTS));
+        all.addAll(fingerprints);
+        return List.copyOf(all);
+    }
+
+    /** Whether this build publishes this key, by its encoded bytes. The one predicate the trust half rests on. */
+    public static boolean trustsKey(byte[] encoded) {
+        for (PublicKey key : trusted()) {
+            if (java.util.Arrays.equals(key.getEncoded(), encoded)) return true;
+        }
+        return false;
     }
 
     /**

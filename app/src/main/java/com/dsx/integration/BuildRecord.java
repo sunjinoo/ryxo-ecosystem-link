@@ -83,10 +83,11 @@ public final class BuildRecord {
             byte[] der = Base64.getDecoder().decode(pub);
             byte[] signature = Base64.getDecoder().decode(sig);
             String fingerprint = sha256(der);
-            X509Certificate cert = (X509Certificate) CertificateFactory.getInstance("X.509")
-                    .generateCertificate(new ByteArrayInputStream(der));
-            PublicKey key = cert.getPublicKey();
-            Signature v = Signature.getInstance("SHA256withRSA");
+            PublicKey key = publicKeyOf(der);
+            // The algorithm follows the key. A record signed by the Ed25519 publisher key was checked with
+            // SHA256withRSA, which no Ed25519 key can satisfy, so every record a build could actually sign came back
+            // unverified and the accept half refused every real pairing.
+            Signature v = Signature.getInstance(signatureAlgorithm(key));
             v.initVerify(key);
             v.update(signedBody(product, edition, version, commit, jarSha).getBytes(StandardCharsets.UTF_8));
             boolean ok = v.verify(signature);
@@ -95,6 +96,26 @@ public final class BuildRecord {
         } catch (Exception e) {
             return new BuildRecord(json, "", "", "", "", "", "", false, "record could not be read: " + e.getMessage());
         }
+    }
+
+    /**
+     * The key a record carries: a certificate, or a bare SubjectPublicKeyInfo of the kind the packaged publisher keys
+     * are. Both name one key; the fingerprint is over whichever bytes the record carried.
+     */
+    public static PublicKey publicKeyOf(byte[] der) throws Exception {
+        try {
+            return ((X509Certificate) CertificateFactory.getInstance("X.509")
+                    .generateCertificate(new ByteArrayInputStream(der))).getPublicKey();
+        } catch (Exception notACertificate) {
+            return com.dsx.pkg.RyxoPackage.publicKey(der);
+        }
+    }
+
+    /** The signature algorithm this key uses. An Ed25519 key cannot be checked with SHA256withRSA, and vice versa. */
+    public static String signatureAlgorithm(PublicKey key) {
+        String name = key.getAlgorithm();
+        if ("Ed25519".equalsIgnoreCase(name) || "EdDSA".equalsIgnoreCase(name)) return "Ed25519";
+        return "SHA256withRSA";
     }
 
     /** The record that may be sent for this running edition, or null when there is nothing honest to send. */
