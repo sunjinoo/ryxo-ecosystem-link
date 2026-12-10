@@ -78,8 +78,27 @@ public final class Log {
 
     public static final String USER_PREFIX = "user: ";
 
+    /** True when the run before this one left a crash report, and clears the marker so it is read once. */
+    public static boolean takeCrashMarker() {
+        try {
+            Path marker = AppPaths.root().resolve("last-run-crashed");
+            if (!Files.isRegularFile(marker)) return false;
+            Files.deleteIfExists(marker);
+            return true;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
     public static void crash(String m, Throwable t) {
         add(Level.CRASH, m + ": " + describe(t));
+        // The marker the next start reads. A run that was killed, or a machine that was restarted, writes no crash
+        // report and no marker, so it can no longer be mistaken for a crash and can no longer put the app in safe mode.
+        try {
+            Files.createDirectories(AppPaths.root());
+            Files.writeString(AppPaths.root().resolve("last-run-crashed"), String.valueOf(System.currentTimeMillis()),
+                    StandardCharsets.UTF_8);
+        } catch (Exception ignored) { }
         try {
             Path dir = AppPaths.logs();
             Files.createDirectories(dir);

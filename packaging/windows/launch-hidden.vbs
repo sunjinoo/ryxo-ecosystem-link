@@ -15,7 +15,7 @@
 
 Option Explicit
 
-Dim shell, fso, here, logDir, logFile, appLog, appArgs, i, arg, command, rc, text, runtimeName, runtimePath, ascii, work, base, target, ps, script, junction, psRun, madeJunction, portable, deleteRc, penv, debugFile, dbg
+Dim shell, fso, here, logDir, logFile, appLog, appArgs, i, arg, command, rc, text, runtimeName, runtimePath, ascii, work, base, target, startMarker, ps, script, junction, psRun, madeJunction, portable, deleteRc, penv, debugFile, dbg
 
 Set shell = CreateObject("WScript.Shell")
 Set fso = CreateObject("Scripting.FileSystemObject")
@@ -151,6 +151,8 @@ command = """" & runtimePath & """ -Dfile.encoding=UTF-8" & portable & " -cp """
 If fso.FileExists(logFile) Then
     If fso.GetFile(logFile).Size > 65536 Then fso.DeleteFile logFile, True
 End If
+startMarker = logDir & "\launcher-starting.txt"
+WriteLine startMarker, "starting"
 WriteLine logFile, "starting in: " & work
 WriteLine logFile, "starting: " & command
 
@@ -166,7 +168,7 @@ If madeJunction Then
 End If
 
 
-If rc <> 0 Then
+If rc <> 0 And fso.FileExists(startMarker) Then
     text = "RYXO stopped with an error (exit code " & rc & ")." & vbCrLf & vbCrLf & LastLines(appLog, 20)
     text = text & vbCrLf & vbCrLf & "The app's own log is " & appLog
     text = text & vbCrLf & "The launcher recorded the command it ran in " & logFile
@@ -177,6 +179,12 @@ If rc <> 0 Then
                "whose name uses Latin letters."
     End If
     MsgBox text, 16, "RYXO"
+ElseIf rc <> 0 Then
+    ' A run that got as far as its own window and then ended with a non-zero code was stopped from outside: a kill, a
+    ' log-off, a machine that was shut down. A modal box for that greets nobody, blocks nothing that is running, and
+    ' stays on screen after the launcher has gone - five launches left five of them. The app deletes the marker once
+    ' its window is up, so the marker still being there is exactly "it never started". The rest goes to the log.
+    WriteLine logFile, "stopped with exit code " & rc & " after its window was up; no dialog shown"
 End If
 
 WScript.Quit 0

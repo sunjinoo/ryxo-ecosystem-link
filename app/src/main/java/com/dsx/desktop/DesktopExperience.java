@@ -187,11 +187,24 @@ public final class DesktopExperience extends StackPane {
         frame.setBottom(dock);
         getChildren().addAll(wallpaperLayer, frame);
 
-        setTheme(DesktopThemes.ALL.isEmpty() ? null : DesktopThemes.ALL.get(0));
+        // The theme the desktop is set to, not the first in the catalogue: every instance used to load theme 01 and
+        // then the chosen theme on top of it, so a start read "theme background 01" and "theme background 89" three
+        // times each and the log never said plainly which one the layer was on. The fallback is still the first theme,
+        // for a desktop that has chosen nothing.
+        setTheme(themeFromSettings(ctx));
 
         Timeline tick = new Timeline(new KeyFrame(Duration.seconds(1), e -> tick()));
         tick.setCycleCount(Timeline.INDEFINITE);
         tick.play();
+    }
+
+    /** The desktop theme the settings name, or the first one this build carries. */
+    private static DesktopThemeSpec themeFromSettings(AppContext ctx) {
+        String wanted = ctx == null ? "" : ctx.settings.getString("desktop.experience.theme", "");
+        for (DesktopThemeSpec t : DesktopThemes.ALL) {
+            if (t.key().equals(wanted) || String.valueOf(t.number).equals(wanted)) return t;
+        }
+        return DesktopThemes.ALL.isEmpty() ? null : DesktopThemes.ALL.get(0);
     }
 
     public DesktopThemeSpec theme() { return spec; }

@@ -135,12 +135,14 @@ public final class LauncherScriptTest {
                 vbs.contains("appLog = logDir & \"\\ryxo.log\"") && vbs.contains("The app's own log is "));
         check("the launcher records the command it ran before starting it",
                 vbs.contains("WriteLine logFile, \"starting: \" & command"));
-        int failBlock = vbs.indexOf("If rc <> 0 Then");
+        int failBlock = vbs.indexOf("If rc <> 0 And fso.FileExists(startMarker) Then");
         // the outer End If, which is the last one before the quit: the failure branch carries its own If for the folder
         // name, and taking the first End If would end the branch in the middle of it
         int failEnd = vbs.lastIndexOf("End If", vbs.indexOf("WScript.Quit 0", failBlock));
         String successPath = vbs.substring(failEnd, vbs.indexOf("WScript.Quit 0", failEnd));
-        check("the box sits inside the non-zero branch, and the normal path shows nothing",
+        // Only a start that never reached its own window shows a box; a run stopped from outside writes a line to the
+        // launcher log instead, because a modal box left behind by every kill is a box on the desktop for ever.
+        check("the box sits inside the start-failure branch, and the normal path shows nothing",
                 vbs.substring(failBlock, failEnd).contains("MsgBox") && !successPath.contains("MsgBox"));
 
         // The failure this is most likely to meet: the runtime is not beside the launcher.

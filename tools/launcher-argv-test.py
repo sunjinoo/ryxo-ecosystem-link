@@ -745,8 +745,10 @@ def main():
     shell, fso, written, boxes = run_launcher(vbs, [here], rc=1, data_folder=True)
     check("a data folder beside the launcher keeps the logs there",
           "data\\logs\\ryxo.log" in (boxes[0] if boxes else ""), str(boxes))
+    # The first line written is now the start marker the app clears once its window is up, so the record is looked for
+    # among the lines rather than in the first one.
     check("and the launcher writes its record there too",
-          bool(written) and "data\\logs\\launcher.log" in written[0], str(written))
+          any("data\\logs\\launcher.log" in w for w in written), str(written))
 
     # A portable copy: the app reads its data from the working directory, which is now the junction, so the real folder
     # is handed over as well. Without it the copy would quietly start reading %APPDATA%\Ryxo.

@@ -246,7 +246,12 @@ public final class DsxApp extends Application {
 
         // Read before the flag below is written: this is the only moment that knows whether this is the first start.
         firstRun = !settings.getBool("app.firstRunDone", false);
-        boolean crashedLastTime = settings.getBool("app.cleanExit", true) == false && settings.getBool("app.firstRunDone", false);
+        // A crash report is the evidence. A run that was killed, an uninstall that stopped the app, or a machine that
+        // was restarted all leave app.cleanExit false with no crash behind them, and every one of them used to put the
+        // app in safe mode and write that into the settings file for good.
+        boolean crashedLastTime = settings.getBool("app.cleanExit", true) == false
+                && settings.getBool("app.firstRunDone", false)
+                && com.dsx.core.Log.takeCrashMarker();
         if (crashedLastTime) {
             Log.warn("previous run did not exit cleanly - starting in safe mode (effects reduced, plugins off)");
             settings.set("ui.safeMode", true);
@@ -521,6 +526,13 @@ public final class DsxApp extends Application {
         }
 
         Log.info("window shown, theme=" + t.id);
+        // The launcher writes this before it starts the app and reads it after: a run that ended with a non-zero code
+        // while the marker is still here never got as far as its window, which is the only case that deserves a dialog.
+        try {
+            java.nio.file.Files.deleteIfExists(AppPaths.logs().resolve("launcher-starting.txt"));
+        } catch (Exception e) {
+            Log.debug("could not clear the launcher's start marker: " + Log.describe(e));
+        }
         maybeSnapshot(scene);
         maybeSweep(scene);
     }
