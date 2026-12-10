@@ -38,10 +38,12 @@ One line of UTF-8 JSON, and these values are not negotiable:
 {"v":2,"app":"<your app name>","edition":"<your edition>","alg":"AES-256-GCM","kdf":"PBKDF2-HMAC-SHA256","iters":200000,"salt":"<b64 16>","nonce":"<b64 12>","ct":"<b64>"}
 ```
 
-- Key: PBKDF2-HMAC-SHA256 over the code bytes, 200000 iterations, 256-bit output, with the app's info folded into
-  the salt: the password is the code bytes read one byte per char (ISO-8859-1), the PBKDF2 salt is the file's
-  16-byte `salt` followed by the ASCII bytes of `ryxo-link-v1:` + **the app name in the file you are reading**,
-  never your own. This is the one place a linking bug hides: derive with your own name and no two different apps
+- Key: PBKDF2-HMAC-SHA256 over the code bytes, 200000 iterations, 256-bit output. The password is the code bytes
+  themselves, with no character set between them: the HMAC loop runs over the bytes, so there is no char encoding to
+  reproduce. The PBKDF2 salt is the file's 16-byte `salt` followed by the UTF-8 bytes of `ryxo-link-v1:` + **the app
+  name in the file you are reading**, never your own, and the block index follows as four big-endian bytes (`0x00000001`,
+  one block). A peer in another language implements exactly this: `U1 = HMAC-SHA256(code, salt||info||00000001)`, then
+  `Ui = HMAC-SHA256(code, U(i-1))` for `iters-1` more rounds, and the key is the XOR of all of them. This is the one place a linking bug hides: derive with your own name and no two different apps
   can ever link, while a test that pairs an app with itself still passes. The app name and the edition are the
   writer's, read from the header, and the edition is not a gate: any two apps carrying the code link, whatever
   their editions.
@@ -50,6 +52,9 @@ One line of UTF-8 JSON, and these values are not negotiable:
   section 3 read before this change (IKM = the code bytes, salt = the file's `salt`, info = `ryxo-link-v1:` + the
   app name), and it writes every new file as `v` 2. An install that upgrades must keep reading `v` 1, or the peers
   it was already linked to disappear.
+- The pair record is written in the v1 envelope and under the v1 construction on purpose. It is the file an older
+  build deletes when it cannot open it, so a v2 pair record would cost the pairing the first time an older build ran
+  alone. The work factor covers the entry files, which are the files that carry the code inside them.
 - The reason for the stretch: with one HKDF pass, one entry file was an offline oracle at one tag check per guess.
   At 200000 iterations a guess costs a real derivation instead of a hash, so a short code is a slow attack rather
   than a free one. It does not make a short code safe, which is why the code itself has a floor: a build refuses to
