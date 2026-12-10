@@ -132,6 +132,28 @@ public final class AutostartCases {
         check("the choice is now recorded", s4.getBool(Autostart.KEY_CHOSEN, false), true);
         check("chooseOnFirstRun reports true", recorded5, true);
 
+        System.out.println("Case 6: the command written into the entry");
+        Path install = dir.resolve("Ryxo");
+        Files.createDirectories(install.resolve("runtime").resolve("bin"));
+        Path launcher = install.resolve("Ryxo.cmd");
+        Files.write(launcher, "@echo off\r\n".getBytes(StandardCharsets.UTF_8));
+        String savedHome = System.getProperty("java.home");
+        String savedLaunch = System.getProperty("dsx.launchCommand");
+        System.clearProperty("dsx.launchCommand");
+        System.setProperty("java.home", install.resolve("runtime").toString());
+        String cmd = Autostart.launchCommand("");
+        check("the entry names the launcher, not javaw", cmd.startsWith("\"" + launcher.toAbsolutePath() + "\""), true);
+        check("the entry carries --tray", cmd.endsWith(" --tray"), true);
+        check("the entry does not name a java executable", cmd.contains("javaw") || cmd.contains("/bin/java"), false);
+        String cmdLayer = Autostart.launchCommand("--desktop-layer");
+        check("the layer flag follows the launcher", cmdLayer.endsWith(" --tray --desktop-layer"), true);
+        check("the launcher is found", Autostart.launcher() != null, true);
+        // A machine with no launcher beside the runtime keeps the old behaviour rather than writing a path that is not there.
+        System.setProperty("java.home", dir.resolve("no-launcher").resolve("runtime").toString());
+        check("no launcher is reported when there is none", Autostart.launcher() == null, true);
+        if (savedHome != null) System.setProperty("java.home", savedHome);
+        if (savedLaunch != null) System.setProperty("dsx.launchCommand", savedLaunch);
+
         System.out.println();
         System.out.println(failures == 0 ? "all cases agree" : failures + " case(s) disagreed");
         System.exit(failures == 0 ? 0 : 1);

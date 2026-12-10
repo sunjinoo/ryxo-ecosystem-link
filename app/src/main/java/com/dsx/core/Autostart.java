@@ -59,6 +59,18 @@ public final class Autostart {
         if (explicit != null && !explicit.isBlank()) {
             return extraFlags == null || extraFlags.isBlank() ? explicit : explicit + " " + extraFlags.trim();
         }
+        // The launcher the package ships is the one form measured to start the app, so it is the one written into the
+        // entry. The command line of this process is not: it is whatever started us, and on Windows that is
+        // javaw.exe with the app's arguments but none of the classpath the launcher sets, which fails before the app
+        // reaches its own code. Standardising on the launcher is the fix; a raw javaw command is never written here.
+        java.nio.file.Path launcher = launcher();
+        if (launcher != null) {
+            // Quoted the way the installer writes it, so a user name or folder with a space cannot split the command.
+            StringBuilder sb = new StringBuilder("\"").append(launcher.toAbsolutePath()).append("\"");
+            sb.append(" --tray");
+            if (extraFlags != null && !extraFlags.isBlank()) sb.append(' ').append(extraFlags.trim());
+            return sb.toString();
+        }
         try {
             ProcessHandle.Info info = ProcessHandle.current().info();
             String cmd = info.command().orElse("");
@@ -77,6 +89,30 @@ public final class Autostart {
         }
         String fallback = quoteIfNeeded(System.getProperty("java.home") + "/bin/java") + " --tray";
         return extraFlags == null || extraFlags.isBlank() ? fallback : fallback + " " + extraFlags.trim();
+    }
+
+    /**
+     * The launcher script this install ships, or null when this is not a packaged install.
+     *
+     * The package puts Ryxo.cmd beside the runtime folder, and the packaged runtime lives at
+     * {@code <install>/runtime}, so the launcher is the parent of java.home. A portable copy keeps its own
+     * Ryxo.cmd beside the data folder, and dsx.home names that folder.
+     */
+    public static java.nio.file.Path launcher() {
+        String home = System.getProperty("dsx.home", "");
+        if (home != null && !home.isBlank()) {
+            java.nio.file.Path p = java.nio.file.Paths.get(home, "Ryxo.cmd");
+            if (java.nio.file.Files.isRegularFile(p)) return p;
+        }
+        String javaHome = System.getProperty("java.home", "");
+        if (javaHome != null && !javaHome.isBlank()) {
+            java.nio.file.Path install = java.nio.file.Paths.get(javaHome).getParent();
+            if (install != null) {
+                java.nio.file.Path p = install.resolve("Ryxo.cmd");
+                if (java.nio.file.Files.isRegularFile(p)) return p;
+            }
+        }
+        return null;
     }
 
     private static String quoteIfNeeded(String s) {
