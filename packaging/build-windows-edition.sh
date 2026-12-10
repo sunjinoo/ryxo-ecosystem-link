@@ -24,6 +24,9 @@ JFX="${JFX:-$HOME/jfx}"
 LIBS="${LIBS:-$HOME/libs}"
 COMMIT=$(git rev-parse --short HEAD 2>/dev/null || echo unknown)
 DIST="$ROOT/dist"
+# dist/ is gitignored, so a clean clone has none. Without this the cut runs the compile, the edition test, the
+# runtime image and the stamped Setup and then fails on its last line, with nowhere to write the zip.
+mkdir -p "$DIST"
 # The revision in the file name is not a version: every cut gets a name of its own, so a download can always be
 # traced back to the cut that made it and two cuts never share a link. PKG_REV is the only thing that changes.
 PKG_REV="${PKG_REV:-1}"
@@ -120,6 +123,24 @@ ENGINE_MANIFEST=""
 if [ "$EDITION" = "infinity" ]; then
   ENGINE_SRC="$ROOT/assets/ai-engines/qwen2.5-0.5b-instruct-q5_k_m.gguf"
   [ -f "$ENGINE_SRC" ] || { echo "refusing to cut infinity: no engine at $ENGINE_SRC" >&2; exit 1; }
+  # The model must be the one the docs record, byte for byte, or the cut stops here. Setup verifies the engine against
+  # the hash stamped into it, so without this check a wrong or truncated file is stamped with its own hash, installs
+  # cleanly and ships a model nobody chose.
+  ENGINE_DOC="$ROOT/docs/AI-ENGINES.md"
+  ENGINE_NAME=$(basename "$ENGINE_SRC")
+  ENGINE_WANT_SHA=$(awk -v n="$ENGINE_NAME" '$1=="File:" && $2==n {f=1; next} f && $1=="SHA-256:" {print $2; exit}' "$ENGINE_DOC" 2>/dev/null || true)
+  ENGINE_WANT_BYTES=$(awk -v n="$ENGINE_NAME" '$1=="File:" && $2==n {f=1; next} f && $1=="Size:" {print $2; exit}' "$ENGINE_DOC" 2>/dev/null | tr -d ',' || true)
+  if [ -z "$ENGINE_WANT_SHA" ] || [ -z "$ENGINE_WANT_BYTES" ]; then
+    echo "refusing to cut infinity: $ENGINE_DOC records no size and SHA-256 for $ENGINE_NAME" >&2
+    exit 1
+  fi
+  ENGINE_GOT_SHA=$(sha256sum "$ENGINE_SRC" | awk '{print $1}')
+  ENGINE_GOT_BYTES=$(stat -c %s "$ENGINE_SRC")
+  if [ "$ENGINE_GOT_SHA" != "$ENGINE_WANT_SHA" ] || [ "$ENGINE_GOT_BYTES" != "$ENGINE_WANT_BYTES" ]; then
+    echo "refusing to cut infinity: the engine at $ENGINE_SRC is $ENGINE_GOT_BYTES bytes sha256 $ENGINE_GOT_SHA, and $ENGINE_DOC records $ENGINE_WANT_BYTES bytes sha256 $ENGINE_WANT_SHA" >&2
+    exit 1
+  fi
+  echo "   engine matches $ENGINE_DOC: $ENGINE_WANT_BYTES bytes, sha256 $ENGINE_WANT_SHA"
   mkdir -p "$work/ai/engine"
   cp "$ENGINE_SRC" "$work/ai/engine/"
   ENGINE_POSIX='ai/engine/qwen2.5-0.5b-instruct-q5_k_m.gguf'
