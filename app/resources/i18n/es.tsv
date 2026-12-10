@@ -626,7 +626,7 @@ Memory: not available - {0}	Memoria: no disponible - {0}
 Memory: {0} GB in use of {1} GB	Memoria: {0} GB en uso de {1} GB
 Memory: {0} in use of {1}	Memoria: {0} en uso de {1}
 Minimise	Minimizar
-Mod Forge	Mod Forja
+Mod Forge	Forja de mods
 Model	Modelo
 Model: answered the last question in {0} ms.	Modelo: respondió la última pregunta en {0} ms.
 Model: it did not load, so the command engine answers until you try it again.	Modelo: no se cargó, así que responde el motor de comandos hasta que lo pruebes otra vez.
