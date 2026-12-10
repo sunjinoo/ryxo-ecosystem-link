@@ -585,15 +585,12 @@ public final class DsxApp extends Application {
         focusWatch.play();
 
         // start with the session is the default, not an opt-in: the app is meant to be resident, and it only
-        // writes the entry once, so turning it off in settings stays off
-        if (!ctx.settings.getBool("ui.autostartChosen", false) && !com.dsx.core.PlatformInfo.CAPTURE) {
-            if (!com.dsx.core.Autostart.enabled()) {
-                com.dsx.core.Autostart.Result r = com.dsx.core.Autostart.enable(
-                        desktopLayerEnabled(ctx.settings, com.dsx.core.PlatformInfo.WINDOWS) ? "--desktop-layer" : "");
-                Log.info("autostart enabled by default: " + r.message + " -> " + r.path);
-            }
-            ctx.settings.set("ui.autostartChosen", true);
-            ctx.settings.save();
+        // writes the entry once, so turning it off in settings stays off. The choice is recorded inside
+        // chooseOnFirstRun and only when the platform really wrote the entry: a failed write leaves it unmade so
+        // the next start tries again instead of the app telling itself the job is done.
+        if (!com.dsx.core.PlatformInfo.CAPTURE) {
+            com.dsx.core.Autostart.chooseOnFirstRun(ctx.settings,
+                    desktopLayerEnabled(ctx.settings, com.dsx.core.PlatformInfo.WINDOWS));
         }
         startPlaybackWatch();
 

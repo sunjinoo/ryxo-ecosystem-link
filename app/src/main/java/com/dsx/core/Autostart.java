@@ -26,13 +26,24 @@ public final class Autostart {
         public Result(boolean ok, String message, Path path) { this.ok = ok; this.message = message; this.path = path; }
     }
 
+    /** The key that records the user's choice, once the platform has actually written what it says it wrote. */
+    public static final String KEY_CHOSEN = "ui.autostartChosen";
+
+    /**
+     * The adapter in use. A test swaps it for a stand-in so the decision below can be exercised without a registry.
+     * The application never swaps it: the adapter is chosen once from the real operating system.
+     */
+    private static PlatformAdapter adapter = Platforms.current();
+
+    static void useAdapterForTest(PlatformAdapter a) { adapter = a; }
+
     private Autostart() { }
 
-    public static String method() { return Platforms.current().autostartMethod(); }
+    public static String method() { return adapter.autostartMethod(); }
 
-    public static Path entryPath() { return Platforms.current().autostartEntry(); }
+    public static Path entryPath() { return adapter.autostartEntry(); }
 
-    public static boolean enabled() { return Platforms.current().autostartEnabled(); }
+    public static boolean enabled() { return adapter.autostartEnabled(); }
 
     /** The command the OS should run at login. The launcher script can set dsx.launchCommand to make it exact. */
     public static String launchCommand() { return launchCommand(""); }
@@ -81,17 +92,42 @@ public final class Autostart {
      */
     public static Result enable(String extraFlags) {
         String cmd = launchCommand(extraFlags);
-        PlatformAdapter.Result r = Platforms.current().enableAutostart(cmd);
+        PlatformAdapter.Result r = adapter.enableAutostart(cmd);
         if (r.ok) Log.info("autostart enabled: " + r.message + " -> " + cmd);
         return new Result(r.ok, r.message, r.path);
     }
 
     public static Result disable() {
-        PlatformAdapter.Result r = Platforms.current().disableAutostart();
+        PlatformAdapter.Result r = adapter.disableAutostart();
         if (r.ok) Log.info("autostart disabled: " + r.message);
         return new Result(r.ok, r.message, r.path);
     }
 
     /** Reads the entry back as text, so the settings page can show what will actually run. */
-    public static String describe() { return Platforms.current().autostartDescribe(); }
+    public static String describe() { return adapter.autostartDescribe(); }
+
+    /**
+     * The first-run default: start with the system, written once.
+     *
+     * The choice is recorded only when the platform reported that it really wrote the entry and read it back. A write
+     * that fails leaves the choice unmade, so the next start tries again; the earlier code saved the choice whatever
+     * happened, which turned one failed write into a permanent, silent no.
+     *
+     * @return true when this call recorded the choice
+     */
+    public static boolean chooseOnFirstRun(Settings settings, boolean layerOn) {
+        if (settings.getBool(KEY_CHOSEN, false)) return false;
+        if (!enabled()) {
+            Result r = enable(layerOn ? "--desktop-layer" : "");
+            if (!r.ok) {
+                Log.error("autostart enable failed on the first run, so the choice is left unmade and the next start "
+                        + "will try again: " + r.message, null);
+                return false;
+            }
+            Log.info("autostart enabled by default: " + r.message + " -> " + r.path);
+        }
+        settings.set(KEY_CHOSEN, true);
+        settings.save();
+        return true;
+    }
 }
