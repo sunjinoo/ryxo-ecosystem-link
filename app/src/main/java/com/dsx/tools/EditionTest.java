@@ -1,4 +1,4 @@
-package com.dsx.support;
+package com.dsx.tools;
 
 import com.dsx.components.Component;
 import com.dsx.components.ComponentCatalogue;

@@ -70,7 +70,12 @@ public final class InstallerWindow {
     /** Set only by the preview: the package key a locally made package was sealed with. */
     private static Path packageKey;
     public static void packageKey(Path keyFile) { packageKey = keyFile; }
-    public static void extraTrust(List<java.security.PublicKey> keys) { extraTrust = List.copyOf(keys); }
+    public static void extraTrust(List<java.security.PublicKey> keys) {
+        // It widens the list a package is opened against, and nothing outside a test calls it. A shipped build
+        // ignores it, so no code that runs in the same process can add a key to the installer's trust.
+        if (!com.dsx.core.BuildFlags.TEST_BUILD) return;
+        extraTrust = List.copyOf(keys);
+    }
     private final Map<String, CheckBox> boxes = new LinkedHashMap<>();
     private final java.util.Set<String> chosen = new java.util.LinkedHashSet<>();
     private final VBox rows = new VBox(6);

@@ -17,6 +17,12 @@ EDITION="${2:?edition}"
 VERSION="${3:?version}"
 COMMIT="${4:?commit}"
 KEY="${5:-$HOME/.ryxo-release/desktop-release-ed25519.key}"
+# The full sha, not the short one: a short sha is ambiguous and cannot be checked out, so a record carrying one names
+# a build nobody can reproduce.
+case "$COMMIT" in
+  [0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f]) ;;
+  *) echo "refusing to sign a record with a commit that is not the full 40-hex sha: $COMMIT" >&2; exit 1 ;;
+esac
 CERT="${6:-$HOME/.ryxo-release/desktop-release-ed25519.der}"
 OUT="${OUT:-dist/build-record-$EDITION.json}"
 

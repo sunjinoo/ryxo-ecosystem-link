@@ -1,4 +1,4 @@
-package com.dsx.selftest;
+package com.dsx.tools;
 
 import com.dsx.support.ClipboardStore;
 

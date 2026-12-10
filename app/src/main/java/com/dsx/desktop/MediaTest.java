@@ -1,5 +1,6 @@
 package com.dsx.desktop;
 
+
 /**
  * Headless proof of what the media widget shows and sends.
  *

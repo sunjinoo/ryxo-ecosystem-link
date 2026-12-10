@@ -77,7 +77,7 @@ public final class DsxApp extends Application {
         // The data folder is settled in a pass of its own first: a wallpaper command may be written before --data on
         // the command line, and it reads the same folder the rest of the app would.
         for (String a : args) {
-            if (a.startsWith("--data=")) System.setProperty("dsx.home", a.substring(7));
+            if (a.startsWith("--data=")) com.dsx.core.AppPaths.setPortableRoot(java.nio.file.Paths.get(a.substring(7)));
         }
         for (String a : args) {
             if (a.equals("--restore-wallpaper")) {
@@ -215,7 +215,7 @@ public final class DsxApp extends Application {
             if (a.startsWith("--skin=")) forcedSkin = a.substring(7);
             if (a.startsWith("--nav=")) forcedNav = a.substring(6);
             if (a.startsWith("--install-package=")) forcedPackage = a.substring(18);
-            if (a.startsWith("--data=")) System.setProperty("dsx.home", a.substring(7));
+            if (a.startsWith("--data=")) com.dsx.core.AppPaths.setPortableRoot(java.nio.file.Paths.get(a.substring(7)));
             if (a.startsWith("--snapshot=")) snapshotPath = a.substring(11);
             if (a.startsWith("--snapshot-dialog=")) snapshotDialogPath = a.substring(18);
             if (a.startsWith("--snapshot-delay=")) snapshotDelay = Double.parseDouble(a.substring(17));

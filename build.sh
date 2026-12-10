@@ -24,7 +24,7 @@ find app/src/main/java -name '*.java' > build/sources.txt
 # compiled in: DSX_TEST_BUILD=1 makes a jar for the self tests, and every package built without it has the flag false
 # and no way to turn it on from outside.
 mkdir -p build/gen/com/dsx/core
-if [ -n "${DSX_TEST_BUILD:-}" ]; then test_flag=true; else test_flag=false; fi
+if [ "${DSX_TEST_BUILD:-}" = "1" ]; then test_flag=true; else test_flag=false; fi
 cat > build/gen/com/dsx/core/BuildFlags.java <<FLAGS
 package com.dsx.core;
 
@@ -77,4 +77,11 @@ if [ -n "${EDITION:-}" ]; then
 fi
 mkdir -p build/classes/META-INF
 "$JH/bin/jar" --create --file build/ryxo.jar --main-class com.dsx.ui.Main -C build/classes .
+# The gate is checked on the artifact, by the build, every time: a jar that carries com/dsx/tools or a true test flag
+# fails here instead of being called a build.
+if [ "$test_flag" = "true" ]; then
+  python3 tools/jar-exclusions.py --check build/ryxo.jar --test-build
+else
+  python3 tools/jar-exclusions.py --check build/ryxo.jar
+fi
 echo "built build/ryxo.jar"

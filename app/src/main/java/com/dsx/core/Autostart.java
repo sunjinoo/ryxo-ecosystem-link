@@ -128,7 +128,8 @@ public final class Autostart {
      * Ryxo.cmd beside the data folder, and dsx.home names that folder.
      */
     public static java.nio.file.Path launcher() {
-        String home = System.getProperty("dsx.home", "");
+        java.nio.file.Path homeDir = com.dsx.core.AppPaths.portableRoot();
+        String home = homeDir == null ? "" : homeDir.toString();
         if (home != null && !home.isBlank()) {
             java.nio.file.Path p = java.nio.file.Paths.get(home, "Ryxo.cmd");
             if (java.nio.file.Files.isRegularFile(p)) return p;

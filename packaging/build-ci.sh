@@ -48,7 +48,13 @@ find app/src/main/java -name '*.java' > "$WORK/sources.txt"
 javac --release 17 -encoding UTF-8 -cp "$CP" -d build/classes @"$WORK/sources.txt"
 cp -r app/resources/* build/classes/
 mkdir -p build/classes/META-INF
+# The same gate the normal build runs: the tests and probes are compiled here so the self tests can run, and none of
+# them may reach the jar.
+if [ -d build/classes/com/dsx/tools ]; then
+  rm -rf build/classes/com/dsx/tools
+fi
 jar --create --file build/ryxo.jar --main-class com.dsx.ui.Main -C build/classes .
+python3 tools/jar-exclusions.py --check build/ryxo.jar
 echo "built build/ryxo.jar ($(stat -c%s build/ryxo.jar 2>/dev/null || wc -c < build/ryxo.jar) bytes)"
 # The classpath file must be written in the form the java on this host reads: semicolons and drive-letter
 # paths on Windows, colons and plain paths elsewhere. The workflow splits it on semicolons, so it stays unchanged.

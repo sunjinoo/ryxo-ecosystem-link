@@ -1,6 +1,5 @@
 package com.dsx.widgets;
 
-import com.dsx.support.WidgetStudioTest;
 
 import java.util.ArrayList;
 import java.util.List;

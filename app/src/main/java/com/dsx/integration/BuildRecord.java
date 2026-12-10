@@ -91,16 +91,24 @@ public final class BuildRecord {
             byte[] der = Base64.getDecoder().decode(pub);
             byte[] signature = Base64.getDecoder().decode(sig);
             String fingerprint = sha256(der);
-            PublicKey key = publicKeyOf(der);
-            // The algorithm follows the key. A record signed by the Ed25519 publisher key was checked with
-            // SHA256withRSA, which no Ed25519 key can satisfy, so every record a build could actually sign came back
-            // unverified and the accept half refused every real pairing.
-            Signature v = Signature.getInstance(signatureAlgorithm(key));
+            PublicKey key;
+            try {
+                key = publicKeyOf(der);
+            } catch (Exception notAKey) {
+                return new BuildRecord(json, product, edition, version, commit, jarSha, fingerprint, false,
+                        "the record's key is not an Ed25519 public key this build can read: " + notAKey.getMessage(), "");
+            }
+            // The algorithm follows the key, and only one algorithm is accepted. A record signed by the Ed25519
+            // publisher key used to be checked with SHA256withRSA, which no Ed25519 key can satisfy, so every record a
+            // build could actually sign came back unverified. RSA is a documented fallback in the design, not a live
+            // path: a record carrying an RSA key is refused by name rather than verified with the other algorithm.
+            String algorithm = signatureAlgorithm(key);
+            Signature v = Signature.getInstance(algorithm);
             v.initVerify(key);
             v.update(signedBody(product, edition, version, commit, jarSha).getBytes(StandardCharsets.UTF_8));
             boolean ok = v.verify(signature);
             return new BuildRecord(json, product, edition, version, commit, jarSha, fingerprint, ok,
-                    ok ? "" : "the signature does not match the fields", signatureAlgorithm(key));
+                    ok ? "" : "the signature does not match the fields", algorithm);
         } catch (Exception e) {
             return new BuildRecord(json, "", "", "", "", "", "", false, "record could not be read: " + e.getMessage());
         }

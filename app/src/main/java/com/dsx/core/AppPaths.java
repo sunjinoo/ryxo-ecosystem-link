@@ -5,13 +5,30 @@ import java.nio.file.*;
 /** Where the app keeps its data, per OS. Portable mode wins if a "data" folder sits next to the app. */
 public final class AppPaths {
     private static Path root;
+    private static Path portableRoot;
 
     private AppPaths() { }
 
+    /** {@code --data=DIR}: portable mode, stated by the process itself and not readable from the environment. */
+    public static synchronized void setPortableRoot(Path dir) {
+        portableRoot = dir;
+        root = null;
+    }
+
+    /** The portable root this process was started with, or null. */
+    public static synchronized Path portableRoot() {
+        return portableRoot;
+    }
+
     public static synchronized Path root() {
         if (root != null) return root;
-        Path portable = Paths.get(System.getProperty("dsx.home", ""), "data");
-        if (Files.isDirectory(portable) || System.getProperty("dsx.home") != null) {
+        // dsx.home is a test hook and only a test build reads it; a shipped package decides from --data, which only
+        // this process can set, and from the platform's own folder. The data root holds the settings, the logs, the
+        // vault, the pair record and the audit trail, so nothing outside the process may choose it.
+        String testHome = BuildFlags.testProperty("dsx.home", "");
+        Path stated = portableRoot != null ? portableRoot : (testHome.isBlank() ? null : Paths.get(testHome));
+        Path portable = stated == null ? null : stated.resolve("data");
+        if (portable != null && (Files.isDirectory(portable) || stated != null)) {
             root = portable.toAbsolutePath();
         } else {
             String os = System.getProperty("os.name", "").toLowerCase();

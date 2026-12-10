@@ -15,22 +15,12 @@ public final class PublisherKeys {
 
     /**
      * RYXO official, Ed25519, 32-byte key, X.509 SubjectPublicKeyInfo.
-     * Fingerprint: ceecfe14df63ea2c (first 16 hex of SHA-256 over the encoded key).
+     * Fingerprint: ae85471a2fde400bb5f5120ca7fbc09f9e58f15082ede0a27259a17421758247, SHA-256 over the encoded key.
+     * This is the one anchor. A record is trusted when the key it carries is these bytes, so there is no second
+     * mechanism and no array a build step has to fill.
      */
     private static final String[] OFFICIAL = {
-            "MCowBQYDK2VwAyEAmmB5oSDEnsh/ks9fYpS2KZCy9s87w54R5x3Tmf9Xo6w="
-    };
-
-    /**
-     * SHA-256 fingerprints of publisher certificates this build trusts, as build-time constants.
-     *
-     * <p>A signed build record carries a certificate and is checked against the key inside it; trusting the
-     * certificate's fingerprint is how a record signed by the release key is recognised with no property, no
-     * environment variable and no file read at run time. Empty here means this build trusts no certificate by
-     * fingerprint, and only the packaged keys below.
-     */
-    private static final String[] OFFICIAL_CERT_FINGERPRINTS = {
-            // filled by the packaging step from the release certificate the publisher signs with
+            "MCowBQYDK2VwAyEApPgf7jZENJlCpmuqFJrYRq5CtBP1TvlILrgClWBqBXM="
     };
 
     private PublisherKeys() { }
@@ -83,7 +73,7 @@ public final class PublisherKeys {
     private static List<String> fingerprints = new ArrayList<>();
 
     /**
-     * SHA-256 fingerprints of identity certificates this build trusts, from the same extra file.
+     * SHA-256 fingerprints of identity certificates a test build was told to trust, from the extra file.
      *
      * <p>A signed build record carries an X.509 certificate and is checked against the key inside it. Trusting the
      * fingerprint of that certificate is how an identity that is not one of the packaged publisher keys can still be
@@ -91,16 +81,20 @@ public final class PublisherKeys {
      */
     public static synchronized List<String> trustedFingerprints() {
         if (cache == null) trusted();
-        List<String> all = new ArrayList<>(List.of(OFFICIAL_CERT_FINGERPRINTS));
-        all.addAll(fingerprints);
-        return List.copyOf(all);
+        return List.copyOf(fingerprints);
     }
 
     /** The pinned release key's SHA-256 over its SubjectPublicKeyInfo, 64 lowercase hex, as a build-time constant. */
     public static String pinnedFingerprint() {
         try {
             List<PublicKey> keys = trusted();
-            return keys.isEmpty() ? "" : com.dsx.integration.BuildRecord.sha256(keys.get(0).getEncoded());
+            // Its own digest: BuildRecord is cut from Lite and Max, and a NoClassDefFoundError is an Error, which
+            // the callers' catch (Exception) would not hold.
+            if (keys.isEmpty()) return "";
+            byte[] d = java.security.MessageDigest.getInstance("SHA-256").digest(keys.get(0).getEncoded());
+            StringBuilder b = new StringBuilder();
+            for (byte x : d) b.append(String.format("%02x", x));
+            return b.toString();
         } catch (Exception e) {
             return "";
         }
