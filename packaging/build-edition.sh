@@ -17,7 +17,7 @@ LIBS="${LIBS:-$HOME/libs}"
 FULL_VERSION=$(tr -d '\n' < app/version.txt)
 # the artifact name carries the edition, so the edition word is not repeated inside the version
 VERSION=${FULL_VERSION%%-*}
-COMMIT=$(git rev-parse --short HEAD 2>/dev/null || echo unknown)
+COMMIT=$(git rev-parse HEAD 2>/dev/null || echo unknown)
 DIST="$ROOT/dist"
 mkdir -p "$DIST"
 

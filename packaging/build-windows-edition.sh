@@ -22,7 +22,7 @@ JH="${JH:-$HOME/jdk/jdk-17.0.21.1+2}"
 WIN_JDK="${WIN_JDK:-/downloads/winjdk/jdk-17.0.13+11}"
 JFX="${JFX:-$HOME/jfx}"
 LIBS="${LIBS:-$HOME/libs}"
-COMMIT=$(git rev-parse --short HEAD 2>/dev/null || echo unknown)
+COMMIT=$(git rev-parse HEAD 2>/dev/null || echo unknown)
 DIST="$ROOT/dist"
 # dist/ is gitignored, so a clean clone has none. Without this the cut runs the compile, the edition test, the
 # runtime image and the stamped Setup and then fails on its last line, with nowhere to write the zip.
@@ -65,6 +65,11 @@ if [ "$baked" != "$EDITION" ]; then
   exit 1
 fi
 echo "   jar carries edition: $baked"
+# The gate the reviewer asked for, run on the jar this cut just made rather than on the source: whatever the exclusion
+# rule is today, a jar that fails it never becomes a package.
+python3 tools/jar-exclusions.py --check build/ryxo.jar > /tmp/jar-gate-win-$EDITION.log 2>&1 \
+  || { echo "refusing to package: the jar carries a class the exclusion rule forbids, see /tmp/jar-gate-win-$EDITION.log" >&2; cat /tmp/jar-gate-win-$EDITION.log >&2; exit 1; }
+tail -1 /tmp/jar-gate-win-$EDITION.log | sed 's/^/   /'
 
 "$JH/bin/java" -cp "build/ryxo.jar:$(ls "$LIBS"/*.jar | tr '\n' ':')" com.dsx.support.EditionTest >/tmp/edition-win-$EDITION.log 2>&1 \
   || { echo "refusing to package: the edition test failed, see /tmp/edition-win-$EDITION.log" >&2; exit 1; }

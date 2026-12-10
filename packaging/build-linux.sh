@@ -10,7 +10,7 @@ REV=${PKG_REV:?Set PKG_REV to the release build revision}
 [[ "$REV" =~ ^[1-9][0-9]*$ ]] || { echo 'Invalid PKG_REV' >&2; exit 1; }
 [[ $(uname -s)-$(uname -m) == Linux-x86_64 ]] || { echo 'Requires a Linux x64 build host' >&2; exit 1; }
 VERSION=$(tr -d '\r\n' < app/version.txt)
-COMMIT=$(git rev-parse --short HEAD)
+COMMIT=$(git rev-parse HEAD)
 NAME="ryxo-$VERSION-infinity.$REV-linux-x64"
 DIST=${DIST:-$ROOT/dist}
 mkdir -p "$DIST"
