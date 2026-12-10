@@ -354,6 +354,18 @@ def check(jar, expect_test=False):
     return 0
 
 
+def refused_for(problems, phrase):
+    """The reason has to be the one this case is about: the phrase starts a reason, and any second phrase is present.
+
+    Matching anywhere in the text is not enough - a versioned com/dsx/tools class caught by the stray-program arm
+    still mentions the package name, which would pass a loose test while the arm that should have caught it is dead.
+    """
+    starts, also = phrase if isinstance(phrase, tuple) else (phrase, None)
+    if not any(p.startswith(starts) for p in problems):
+        return False
+    return also is None or any(also in p for p in problems)
+
+
 def self_test():
     """One jar per arm of the check, each violating exactly that arm, each refused for that reason.
 
@@ -386,23 +398,34 @@ def self_test():
     cases = [
         ("clean jar with directory entries", dirs + [("com/dsx/support/ClipboardStore.class", support_bytes)],
          [], 0, "", False),
-        ("a class from com/dsx/tools", [("com/dsx/tools/EditionTest.class", planted)], [], 1, PACKAGE, False),
+        ("a class from com/dsx/tools", [("com/dsx/tools/EditionTest.class", planted)], [], 1,
+         ("classes from " + PACKAGE, None), False),
         ("a class in com/dsx/support that is not on the ship list",
-         [("com/dsx/support/Evil.class", planted)], [], 1, "not on the ship list", False),
+         [("com/dsx/support/Evil.class", planted)], [], 1, "class in " + SUPPORT + " that is not on the ship list", False),
         ("a class the checker cannot read", [("com/dsx/Broken.class", b"\xca\xfe\xba\xbe\x00\x00")], [], 1,
-         "could not read", False),
+         "classes the checker could not read", False),
         ("a manifest that starts a class",
-         [("META-INF/MANIFEST.MF", b"Manifest-Version: 1.0\nPremain-Class: com.dsx.Evil\n")], [], 1, "manifest",
-         False),
+         [("META-INF/MANIFEST.MF", b"Manifest-Version: 1.0\nPremain-Class: com.dsx.Evil\n")], [], 1,
+         ("programs that can be started", "Premain-Class"), False),
         ("a folded manifest line",
          [("META-INF/MANIFEST.MF", b"Manifest-Version: 1.0\nLauncher-Agent-Class: com.dsx.\n Evil\n")], [], 1,
-         "manifest", False),
-        ("a program that can be started", [("com/dsx/Evil.class", planted)], [], 1, "must not ship", False),
+         ("programs that can be started", "Launcher-Agent-Class"), False),
+        ("a program that can be started", [("com/dsx/Evil.class", planted)], [], 1,
+         ("programs that can be started", None), False),
         ("a jar with the test flag true", [], [("com/dsx/core/BuildFlags.class", flag_with(flag_bytes, True))], 1,
-         "test flag true", False),
-        ("a jar built as a test jar whose flag is false", [], [], 1, "flag is false", True),
-        ("a jar with no BuildFlags at all", [], [("com/dsx/core/BuildFlags.class", None)], 1, "not in the jar",
-         False),
+         "the jar was built with the test flag true", False),
+        ("a manifest with Agent-Class",
+         [("META-INF/MANIFEST.MF", b"Manifest-Version: 1.0\nAgent-Class: com.dsx.Evil\n")], [], 1,
+         ("programs that can be started", "Agent-Class"), False),
+        ("a class under META-INF/versions from com/dsx/tools",
+         [("META-INF/versions/11/com/dsx/tools/EditionTest.class", planted)], [], 1,
+         ("classes from " + PACKAGE, None), False),
+        ("a class under META-INF/versions in com/dsx/support that is not on the ship list",
+         [("META-INF/versions/11/com/dsx/support/Evil.class", planted)], [], 1, "class in " + SUPPORT + " that is not on the ship list", False),
+
+        ("a jar built as a test jar whose flag is false", [], [], 1, "this was built as a test jar", True),
+        ("a jar with no BuildFlags at all", [], [("com/dsx/core/BuildFlags.class", None)], 1,
+         FLAGS + " is not in the jar", False),
     ]
     ok = True
     with tempfile.TemporaryDirectory() as tmp:
@@ -424,11 +447,11 @@ def self_test():
             if got != want:
                 print("SELF TEST FAILED: %s -> exit %d, wanted %d" % (name, got, want))
                 ok = False
-            elif want == 1 and phrase not in "\n".join(problems):
+            elif want == 1 and not refused_for(problems, phrase):
                 print("SELF TEST FAILED: %s was refused for the wrong reason: %s" % (name, problems))
                 ok = False
             else:
-                print("self test: %-46s exit %d%s" % (name, got, "" if want == 0 else " (%s)" % phrase))
+                print("self test: %-46s exit %d%s" % (name, got, "" if want == 0 else " (%s)" % (phrase,)))
     print("self test: every arm of the gate refuses its own case" if ok else "self test failed")
     return 0 if ok else 1
 
