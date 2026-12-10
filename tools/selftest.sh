@@ -5,7 +5,7 @@
 #   build/test-classes : build/ryxo.jar : $LIBS/*.jar : $JFX/javafx-*-linux.jar
 # Without the first and the last of those, no test class loads at all - which is what a fresh checkout used to do.
 #
-# Usage: tools/selftest.sh [--no-build] [name-fragment ...]
+# Usage: tools/selftest.sh [--no-build] [--from N] [--to N] [name-fragment ...]
 #   JH   the JDK home to run with (default: the newest under $HOME/jdk, else java on PATH)
 #   LIBS the folder holding the extra jars (default: $HOME/libs)
 #   JFX  the folder holding the JavaFX jars (default: $HOME/jfx)
@@ -25,10 +25,14 @@ CP="build/test-classes:build/ryxo.jar:$(ls "$LIBS"/*.jar 2>/dev/null | tr '\n' '
 export CP
 
 BUILD=1
+FROM=1
+TO=9999
 FILTERS=()
 for arg in "$@"; do
   case "$arg" in
     --no-build) BUILD=0 ;;
+    --from) shift; FROM="${1:-1}" ;;
+    --to) shift; TO="${1:-9999}" ;;
     *) FILTERS+=("$arg") ;;
   esac
 done
@@ -79,10 +83,24 @@ while IFS= read -r line; do
   n=$((n+1))
   log="build/selftest-logs/$(printf '%02d' "$n").log"
   printf '%s\n' "$line" > "$log"
+  # A suite must not be able to see what another suite wrote. A pair record left in the data root by one command made
+  # the next one answer from a link that was live, which is how AiEngineTest read red in one environment and green in
+  # another for the same bytes. Every command therefore gets its own empty HOME and XDG directories, checked empty
+  # before it starts and removed after it ends. The working directory stays the repository root because the command list
+  # names fixtures relative to it, and no shipped code reads a build record from the working directory any more.
+  iso="build/selftest-run/$(printf '%03d' "$n")"
+  rm -rf "$iso"; mkdir -p "$iso/home" "$iso/xdg-data" "$iso/xdg-config"
+  notempty=0
+  for d in home xdg-data xdg-config; do [ -z "$(ls -A "$iso/$d" 2>/dev/null)" ] || notempty=1; done
+  if [ "$notempty" != "0" ]; then
+    echo "FAIL $iso is not empty before the command runs"
+    fail=$((fail+1)); continue
+  fi
   start=$(date +%s)
   # shellcheck disable=SC2086
-  $RUNNER bash -c "$line" >> "$log" 2>&1
+  HOME="$iso/home" XDG_DATA_HOME="$iso/xdg-data" XDG_CONFIG_HOME="$iso/xdg-config" $RUNNER bash -c "$line" >> "$log" 2>&1
   rc=$?
+  rm -rf "$iso"
   took=$(( $(date +%s) - start ))
   if [ "$rc" = "0" ]; then
     pass=$((pass+1)); echo "ok   ${took}s  $line"
@@ -94,6 +112,7 @@ while IFS= read -r line; do
 done < tools/selftest-commands.txt
 echo
 echo "selftest: $pass ok, $fail failed, $skip skipped, classpath=$CP"
+echo "selftest: every command ran with its own empty HOME and XDG directories, removed afterwards"
 if [ "$fail" != "0" ]; then
   echo "failed commands:$failed_lines"
   exit 1
