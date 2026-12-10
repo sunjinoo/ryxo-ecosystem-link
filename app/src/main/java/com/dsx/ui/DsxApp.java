@@ -1090,7 +1090,13 @@ public final class DsxApp extends Application {
         DsxApp app = current;
         if (app == null || app.ctx == null) return;
         Platform.runLater(() -> {
-            if (app.snapshotPath != null) return;
+            // Every way out of this path says which one it took. A silent return here is what made a theme choice
+            // look like a dead click: nothing in the log said the apply had been skipped.
+            Log.info("desktop theme " + themeKey + ": applying it to the desktop now");
+            if (app.snapshotPath != null) {
+                Log.info("desktop theme " + themeKey + ": this is a capture session, so the desktop is left alone");
+                return;
+            }
             applyThemeWallpaper(app.ctx, themeKey);
             refreshDesktop();
         });

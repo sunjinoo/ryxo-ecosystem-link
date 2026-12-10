@@ -357,11 +357,13 @@ public final class DesktopView implements View {
             com.dsx.desktop.DesktopThemeSpec t = themes.get(i);
             selectedTheme = t;
             experience.setTheme(t);
-            // building the page sets the current value, and that must not count as someone choosing it
-            boolean chosen = !t.key().equals(ctx.settings.getString("desktop.experience.theme", ""));
+            // Building the page sets the current value and that is not a choice, which the wiring flag already
+            // covers. Comparing the key with the stored one was the wrong guard: when the stored theme was this one
+            // and the layer had never taken it, picking it again did nothing at all, and the desktop stayed wrong
+            // with no line in the log to say why.
             ctx.settings.set("desktop.experience.theme", t.key());
             ctx.settings.save();
-            if (chosen) com.dsx.ui.DsxApp.applyDesktopTheme(t.key());
+            com.dsx.ui.DsxApp.applyDesktopTheme(t.key());
         });
 
         // The dwarf theme carries two axes inside itself: how the dwarfs are made and the place they are in. They are

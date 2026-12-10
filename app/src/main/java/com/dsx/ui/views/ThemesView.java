@@ -380,6 +380,20 @@ public final class ThemesView implements View {
         Button use = new Button(T.t("Use this theme"));
         use.setDisable(true);
 
+        // Choosing a theme is the click itself. A card used to only select, so a click changed the page and nothing
+        // else: the desktop kept the theme it had, no line in the log said why, and the apply sat one button away
+        // from the thing that looked like the choice. The card and the button both go through here now.
+        java.util.function.Consumer<com.dsx.desktop.DesktopThemeSpec> applyChosen =
+                t -> {
+                    ctx.settings.set("desktop.experience.theme", t.key());
+                    ctx.settings.save();
+                    // A desktop theme, so its own background becomes the wallpaper and the desktop is rebuilt: the dock,
+                    // the widgets and the clock are drawn by the layer, not by this page.
+                    com.dsx.ui.DsxApp.applyDesktopTheme(t.key());
+                    ctx.notifications.success(T.t("Desktop theme set"),
+                            t.nameEn + " - " + T.t("it is what the desktop shows next."));
+                };
+
         java.util.concurrent.atomic.AtomicReference<com.dsx.desktop.DesktopThemeSpec> chosen =
                 new java.util.concurrent.atomic.AtomicReference<>();
         FlowPane strip = new FlowPane(10, 10);
@@ -401,6 +415,7 @@ public final class ThemesView implements View {
                 where.setText(T.t("Reading from the package:") + " " + render + "  ("
                         + (int) full.getWidth() + " x " + (int) full.getHeight() + ", " + megabytes(render) + ")");
                 use.setDisable(false);
+                applyChosen.accept(t);
             });
             strip.getChildren().add(pick);
         }
@@ -409,12 +424,7 @@ public final class ThemesView implements View {
         use.setOnAction(e -> {
             com.dsx.desktop.DesktopThemeSpec t = chosen.get();
             if (t == null) return;
-            ctx.settings.set("desktop.experience.theme", t.key());
-            ctx.settings.save();
-            // A desktop theme, so its own background becomes the wallpaper and the desktop is rebuilt: the dock, the
-            // widgets and the clock are drawn by the layer, not by this page.
-            com.dsx.ui.DsxApp.applyDesktopTheme(t.key());
-            ctx.notifications.success(T.t("Desktop theme set"), t.nameEn + " - " + T.t("it is what the desktop shows next."));
+            applyChosen.accept(t);
         });
 
         String pickIdx = System.getProperty("dsx.pickThemeRender", "");
