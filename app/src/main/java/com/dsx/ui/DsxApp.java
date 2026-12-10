@@ -969,8 +969,13 @@ public final class DsxApp extends Application {
                         return ask.invoke(null, args[0]);
                     });
             listener.getMethod("setConfirmer", confirmerType).invoke(null, confirmer);
+            com.dsx.integration.LinkStatus.setInboundProblem("");
         } catch (Exception | LinkageError e) {
-            Log.warn("the confirmation for an inbound action could not be installed: " + Log.describe(e));
+            // the page reads this, so a desktop that cannot ask anybody to allow an action stops claiming Full
+            // integration instead of leaving one warning in a log while every action is refused for an unseen reason
+            String why = "the confirmation for an inbound action could not be installed: " + Log.describe(e);
+            com.dsx.integration.LinkStatus.setInboundProblem(why);
+            Log.warn(why);
         }
     }
 

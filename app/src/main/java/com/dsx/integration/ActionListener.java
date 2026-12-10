@@ -298,6 +298,14 @@ public final class ActionListener implements AutoCloseable {
             return controlResult(id, false, "this desktop could not work out the command, so it did not run");
         }
         if (person == null) {
+            // a desktop whose confirmation could not be installed has nobody to ask for a reason, and that reason is
+            // not "nobody is here": the person is there, the desktop could not reach them
+            String inboundProblem = LinkStatus.inboundProblem();
+            if (!inboundProblem.isBlank()) {
+                AiAction.audit(audit, "inbound id=" + id + " action=" + action + " target=" + target
+                        + " result=refused why=" + inboundProblem);
+                return controlResult(id, false, inboundProblem + ", so it did not run");
+            }
             AiAction.audit(audit, "inbound id=" + id + " action=" + action + " target=" + target
                     + " result=refused why=nobody at this desktop to allow it");
             return controlResult(id, false, "nobody is at this desktop to allow it, so it did not run");

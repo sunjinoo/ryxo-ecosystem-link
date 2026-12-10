@@ -193,11 +193,18 @@ public final class IntegrationView implements View {
                     provenState = stateAfterProof(a.state, proof);
                     if (!proof.ok) proofRefusal = proof.reason;
                 }
+                // a build that cannot ask the person to confirm an action may not claim Full integration, whatever the
+                // peer said: the state is what this desktop can do, and it cannot do that part
+                provenState = com.dsx.integration.LinkStatus.stateFor(provenState);
+                String inboundProblem = com.dsx.integration.LinkStatus.inboundProblem();
                 head = "off".equals(provenState) ? T.t("Not connected")
                         : ("full".equals(provenState) ? T.t("Full integration") : T.t("Connected for this session"));
                 sessionUp = !"off".equals(provenState);
                 text = proofRefusal == null ? describe(a) : describeWithoutClaim(a) + "  " + T.t("Full integration not shown") + ": " + proofRefusal;
                 if (record != null && !record.verified) text = text + "  " + T.t("Build record not sent") + ": " + record.problem;
+                if (!inboundProblem.isBlank()) {
+                    text = text + "  " + T.t("Full integration not shown") + ": " + inboundProblem;
+                }
                 // The inbound port lives only while a session does. A refused pair closes it here instead of leaving a
                 // listener open on loopback for the rest of the session, which is what used to happen.
                 if (!sessionUp) closeListener();

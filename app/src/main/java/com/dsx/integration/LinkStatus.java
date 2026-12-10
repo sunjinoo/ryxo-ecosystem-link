@@ -37,6 +37,33 @@ public final class LinkStatus {
         }
     }
 
+    private static volatile String inboundProblem = "";
+
+    /**
+     * Records that the person's confirmation for inbound actions could not be installed, with the reason, or clears it.
+     *
+     * <p>An install that fails used to leave one warning in a log while the page went on saying Full integration: the
+     * page was reporting the strongest state the build could have while the desktop could no longer ask anybody to
+     * allow an action, so every inbound action was refused for a reason nobody could see.
+     */
+    public static void setInboundProblem(String problem) {
+        inboundProblem = problem == null ? "" : problem.trim();
+    }
+
+    /** The reason the confirmation could not be installed, or empty when it is in place. */
+    public static String inboundProblem() {
+        return inboundProblem;
+    }
+
+    /**
+     * The state this build may claim, given what the peer said: "full" stands only when the confirmation for inbound
+     * actions is in place, because Full integration is a claim about what this desktop can do and it cannot ask anybody.
+     */
+    public static String stateFor(String claimed) {
+        if ("full".equals(claimed) && !inboundProblem.isEmpty()) return "session";
+        return claimed;
+    }
+
     /** Whether this build is linked, using the linker every edition may carry. */
     public static boolean linked(String app, String edition, String version) {
         return linked(LINKER, app, edition, version);

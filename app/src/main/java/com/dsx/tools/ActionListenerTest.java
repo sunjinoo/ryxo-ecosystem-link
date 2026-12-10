@@ -135,6 +135,26 @@ public final class ActionListenerTest {
                 // where the action never ran at all.
                 check("a published action from a paired Infinity AI, with a record that verifies and the person's yes, "
                         + "is accepted: " + ok, ok != null && ok.contains("\"ok\":true"));
+                // A confirmer that could not be installed at all: the state is downgraded and the refusal names that
+                // reason instead of reporting "nobody is at this desktop".
+                ActionListener.setConfirmer(null);
+                com.dsx.integration.LinkStatus.setInboundProblem(
+                        "the confirmation for an inbound action could not be installed: stub failure");
+                check("a build whose confirmation could not be installed may not claim Full integration",
+                        "session".equals(com.dsx.integration.LinkStatus.stateFor("full")));
+                String uninstalled = call(l.port(), goodPair, control.replace("\"c1\"", "\"c7\""));
+                System.out.println("confirmation not installed -> " + uninstalled);
+                check("and the refusal names that reason: " + uninstalled,
+                        uninstalled != null && uninstalled.contains("could not be installed"));
+                check("and does not say nobody is at this desktop: " + uninstalled,
+                        uninstalled != null && !uninstalled.contains("nobody is at this desktop"));
+                com.dsx.integration.LinkStatus.setInboundProblem("");
+                check("with the confirmation in place, Full integration may be claimed again",
+                        "full".equals(com.dsx.integration.LinkStatus.stateFor("full")));
+                String nobody = call(l.port(), goodPair, control.replace("\"c1\"", "\"c8\""));
+                check("and an uninstalled confirmer that is simply absent still reads as nobody here: " + nobody,
+                        nobody != null && nobody.contains("nobody is at this desktop"));
+
                 // A confirmer that throws is not a person saying no: the audit line and the answer must name the real
                 // cause, and the action must not run.
                 ActionListener.setConfirmer(req -> { throw new IllegalStateException("the confirmation window is gone"); });
