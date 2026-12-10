@@ -42,6 +42,7 @@ A saved layout needs a name.	التخطيط المحفوظ يحتاج اسماً
 A scratch pad saved to your settings folder	مسودة تُحفظ في مجلد الإعدادات
 A theme to take a part from	ثيم تأخذ منه جزءاً
 A value this build cannot measure says so instead of showing a number from somewhere else.	القيمة التي لا تستطيع هذه النسخة قياسها تقول ذلك بدل عرض رقم من مكان آخر.
+A widget window opened. Drag it where you want it.	فُتحت نافذة الويدجت. اسحبها إلى المكان الذي تريده.
 ACCENT	اللون المميز
 ACTIONS LISA CAN TAKE	الأفعال التي تستطيع ليسا تنفيذها
 ACTIVE	نشط
@@ -1558,6 +1559,7 @@ window-frame	إطار النافذة
 {0} GB free	⁨{0}⁩ غيغابايت متاحة
 {0} MB free is needed, the model is kept in its own folder	مطلوب {0} ميغابايت حرة، والنموذج محفوظ في مجلده الخاص
 {0} MB of RAM or more	{0} ميغابايت من الذاكرة أو أكثر
+{0} added	تمت إضافة {0}
 {0} added to the library.	أُضيف {0} إلى المكتبة.
 {0} applications found.	تم العثور على {0} تطبيقًا.
 {0} applications, {1} in favourites	{0} تطبيق، و{1} في المفضلة
