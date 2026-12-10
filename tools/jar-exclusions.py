@@ -12,7 +12,9 @@ The value is a compile-time constant, so it is read out of com/dsx/core/BuildFla
 Run with --check JAR. Exit 1 when the jar carries a class from that package, a true test flag, or a class in
 com/dsx/support that is not on the list of what may ship.
 """
+import contextlib
 import glob
+import io
 import os
 import struct
 import tempfile
@@ -428,6 +430,23 @@ def self_test():
          FLAGS + " is not in the jar", False),
     ]
     ok = True
+
+    # The only negative assertions in this file, and they pin the tightening that closed the versions hole.
+    # A reason that merely mentions the phrase somewhere is not the reason this case is about: a versioned
+    # com/dsx/tools class caught by the stray-program arm still mentions the package name.
+    stray_message = ["programs that can be started and must not ship: 1\ncom/dsx/tools/EditionTest"]
+    if refused_for(stray_message, ("classes from " + PACKAGE, None)):
+        print("SELF TEST FAILED: refused_for accepted a reason that only mentions the phrase mid-text")
+        ok = False
+    if refused_for(["a reason that mentions classes from com/dsx/tools/ halfway through"],
+                   ("classes from " + PACKAGE, None)):
+        print("SELF TEST FAILED: refused_for matched the phrase anywhere instead of at the start")
+        ok = False
+    if refused_for(["programs that can be started and must not ship: 1\ncom/dsx/Evil"],
+                   ("programs that can be started", "Premain-Class")):
+        print("SELF TEST FAILED: refused_for accepted a case without its second distinguishing phrase")
+        ok = False
+
     with tempfile.TemporaryDirectory() as tmp:
         for index, (name, entries, override, want, phrase, expect) in enumerate(cases):
             jar = os.path.join(tmp, "case%d.jar" % index)
@@ -442,13 +461,22 @@ def self_test():
             with zipfile.ZipFile(jar, "w") as z:
                 for entry, data in written.items():
                     z.writestr(entry, data)
-            problems, info = problems_for(jar, expect_test=expect)
-            got = 1 if problems else 0
+            # The self test calls check(), the same function build.sh and the cutters run, so the wrapper that turns
+            # the analysis into a build failure is exercised too. Testing problems_for alone left check() free to
+            # stop failing the build with nothing noticing.
+            printed = io.StringIO()
+            with contextlib.redirect_stdout(printed):
+                got = check(jar, expect_test=expect)
+            text = printed.getvalue()
+            problems = [line for line in text.splitlines() if not line.startswith("jar ")]
             if got != want:
                 print("SELF TEST FAILED: %s -> exit %d, wanted %d" % (name, got, want))
                 ok = False
             elif want == 1 and not refused_for(problems, phrase):
                 print("SELF TEST FAILED: %s was refused for the wrong reason: %s" % (name, problems))
+                ok = False
+            elif want == 1 and not text.strip():
+                print("SELF TEST FAILED: %s refused but printed nothing" % name)
                 ok = False
             else:
                 print("self test: %-46s exit %d%s" % (name, got, "" if want == 0 else " (%s)" % (phrase,)))
