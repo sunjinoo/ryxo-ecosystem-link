@@ -45,14 +45,36 @@ Add-Type -Namespace RyxoCapture -Name Native -MemberDefinition @'
 public static extern bool PostMessage(System.IntPtr hWnd, uint Msg, System.IntPtr wParam, System.IntPtr lParam);
 [System.Runtime.InteropServices.DllImport("user32.dll")]
 public static extern bool SetForegroundWindow(System.IntPtr hWnd);
+[System.Runtime.InteropServices.DllImport("user32.dll")]
+public static extern bool EnumWindows(EnumProc cb, System.IntPtr extra);
+[System.Runtime.InteropServices.DllImport("user32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode)]
+public static extern int GetWindowText(System.IntPtr hWnd, System.Text.StringBuilder text, int max);
+public delegate bool EnumProc(System.IntPtr hWnd, System.IntPtr extra);
 '@
+
+# Every top-level window title on the machine, so a capture can say whether the desktop layer was really up. Nineteen of the
+# 300 themes (the deep ones: 276-283 and 290-300) ship no background image on purpose - the layer draws their background -
+# so for those the wallpaper underneath is whatever the last theme left. A capture of one of them is only the theme if the
+# layer window is there; without it the PNG would file a stale wallpaper under a deep theme's name.
+function Get-WindowTitles {
+    $titles = New-Object System.Collections.Generic.List[string]
+    $cb = [RyxoCapture.Native+EnumProc]{
+        param($h, $x)
+        $sb = New-Object System.Text.StringBuilder 512
+        [void][RyxoCapture.Native]::GetWindowText($h, $sb, 512)
+        if ($sb.Length -gt 0) { $titles.Add($sb.ToString()) }
+        return $true
+    }
+    [void][RyxoCapture.Native]::EnumWindows($cb, [IntPtr]::Zero)
+    return $titles
+}
 
 $java = Join-Path $AppDir 'runtime\bin\java.exe'
 if (-not (Test-Path $java)) { throw "no runtime at $java - is -AppDir the install folder (the one holding runtime\ and lib\?)" }
 if (-not (Test-Path (Join-Path $AppDir 'lib'))) { throw "no lib folder under $AppDir" }
 New-Item -ItemType Directory -Force -Path $Out | Out-Null
 $csv = Join-Path $Out "capture-$Edition.csv"
-if (-not (Test-Path $csv)) { '"edition","kind","item","png","bytes","windowMs","settleSeconds","closed","exitCode","at"' | Out-File -Encoding utf8 $csv }
+if (-not (Test-Path $csv)) { '"edition","kind","item","png","bytes","windowMs","settleSeconds","layer","closed","exitCode","at"' | Out-File -Encoding utf8 $csv }
 
 # The keys come from the build itself: 300 desktop themes, numbered 01..300, and the 20 application skins by id.
 $themeKeys = @(1..300 | ForEach-Object { '{0:d2}' -f $_ })
@@ -91,7 +113,7 @@ function Invoke-Capture([string]$kind, [string]$item, [string]$flag) {
     $windowMs = [int]$sw.Elapsed.TotalMilliseconds
     if ($h -eq [IntPtr]::Zero) {
         $code = if ($p.HasExited) { $p.ExitCode } else { 'running, no window' }
-        "$Edition,$kind,$item,,,$windowMs,$SettleSeconds,NO-WINDOW,$code,$(Get-Date -Format s)" | Out-File -Append -Encoding utf8 $csv
+        "$Edition,$kind,$item,,,$windowMs,$SettleSeconds,NO-WINDOW,NO-WINDOW,$code,$(Get-Date -Format s)" | Out-File -Append -Encoding utf8 $csv
         Write-Warning "$Edition $kind $item : no window after $WaitForWindowSeconds s (exit $code) - stopping the sweep"
         if (-not $p.HasExited) { [void][RyxoCapture.Native]::PostMessage($h, 0x0010, [IntPtr]::Zero, [IntPtr]::Zero) }
         return 'stop'
@@ -99,6 +121,10 @@ function Invoke-Capture([string]$kind, [string]$item, [string]$flag) {
 
     [void][RyxoCapture.Native]::SetForegroundWindow($h)
     Start-Sleep -Seconds $SettleSeconds
+    $layer = if ((Get-WindowTitles) -contains 'RYXO Desktop Layer') { 'yes' } else { 'no' }
+    if ($kind -eq 'theme' -and $layer -ne 'yes') {
+        Write-Warning "$Edition theme $item : the desktop layer window is not up, so this capture shows the wallpaper the last theme left, not this theme's own background"
+    }
     Save-Screen $png
 
     [void][RyxoCapture.Native]::PostMessage($h, 0x0010, [IntPtr]::Zero, [IntPtr]::Zero)   # WM_CLOSE: the same close a person does
@@ -109,7 +135,7 @@ function Invoke-Capture([string]$kind, [string]$item, [string]$flag) {
     }
     $code = if ($p.HasExited) { $p.ExitCode } else { 'still running' }
     $bytes = if (Test-Path $png) { (Get-Item $png).Length } else { 0 }
-    "$Edition,$kind,$item,$png,$bytes,$windowMs,$SettleSeconds,$closed,$code,$(Get-Date -Format s)" | Out-File -Append -Encoding utf8 $csv
+    "$Edition,$kind,$item,$png,$bytes,$windowMs,$SettleSeconds,$layer,$closed,$code,$(Get-Date -Format s)" | Out-File -Append -Encoding utf8 $csv
     if ($closed -ne 'yes') { return 'stop' }
     return 'ok'
 }
