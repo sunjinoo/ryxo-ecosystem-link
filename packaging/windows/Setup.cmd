@@ -276,26 +276,15 @@ rem :check_runtime <root>
 rem Checks every file of the runtime program against the size and hash this Setup was cut with. %1 is the folder the
 rem files sit under: the package first, then the staged copy after it is made. Sets RT_RC, kept apart the same way as
 rem the jar: 0 all present and unchanged, 1 a file missing or different, 3 a file could not be checked.
+rem The list below is written out one file at a time by the build, from what was actually copied, and the first
+rem failure stops the rest: the buyer needs the first thing that is wrong, not everything after it.
 :check_runtime
 if not defined ENGINE_RUNTIME exit /b 0
 set "RT_ROOT=%~1"
 set "RT_RC=0"
 rem __ENGINE_RUNTIME_MANIFEST__
+:check_runtime_done
 exit /b %RT_RC%
-
-rem :rt_one <relative path> <bytes> <sha256>
-rem One runtime file. The first failure is kept and the rest are skipped: the buyer needs the first thing that is
-rem wrong, not a list of everything after it.
-:rt_one
-if not "%RT_RC%"=="0" exit /b 0
-if not exist "%RT_ROOT%\%~1" set "RT_RC=1"
-if not "%RT_RC%"=="0" exit /b 0
-for %%f in ("%RT_ROOT%\%~1") do if not "%%~zf"=="%~2" set "RT_RC=1"
-if not "%RT_RC%"=="0" exit /b 0
-call :hash_matches "%RT_ROOT%\%~1" "%~3"
-set "RT_HASH=%ERRORLEVEL%"
-if not "%RT_HASH%"=="0" set "RT_RC=%RT_HASH%"
-exit /b 0
 
 rem :hash_matches <file> <expected sha256>
 rem 0 the file is that file. 1 the file is a different file. 3 the check could not be made at all.

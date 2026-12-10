@@ -144,10 +144,19 @@ if [ "$EDITION" = "infinity" ]; then
   ENGINE_MANIFEST="$(mktemp)"
   : > "$ENGINE_MANIFEST"
   ( cd "$work" && find ai/engine/bin -type f | LC_ALL=C sort ) | while IFS= read -r rel; do
-    printf 'call :rt_one "%s" "%s" "%s"\n' \
-      "$(printf '%s' "$rel" | tr '/' '\\')" \
-      "$(stat -c %s "$work/$rel")" \
-      "$(sha256sum "$work/$rel" | awk '{print $1}')" >> "$ENGINE_MANIFEST"
+    win="$(printf '%s' "$rel" | tr '/' '\\')"
+    bytes="$(stat -c %s "$work/$rel")"
+    sha="$(sha256sum "$work/$rel" | awk '{print $1}')"
+    {
+      printf 'if not "%%RT_RC%%"=="0" goto :check_runtime_done\n'
+      printf 'if not exist "%%RT_ROOT%%\\%s" set "RT_RC=1"\n' "$win"
+      printf 'if not "%%RT_RC%%"=="0" goto :check_runtime_done\n'
+      printf 'for %%%%f in ("%%RT_ROOT%%\\%s") do if not "%%%%~zf"=="%s" set "RT_RC=1"\n' "$win" "$bytes"
+      printf 'if not "%%RT_RC%%"=="0" goto :check_runtime_done\n'
+      printf 'call :hash_matches "%%RT_ROOT%%\\%s" "%s"\n' "$win" "$sha"
+      printf 'set "RT_HASH=%%ERRORLEVEL%%"\n'
+      printf 'if not "%%RT_HASH%%"=="0" set "RT_RC=%%RT_HASH%%"\n'
+    } >> "$ENGINE_MANIFEST"
   done
   echo "   runtime: $(find "$work/ai/engine/bin" -type f | wc -l) file(s), $(du -sb "$work/ai/engine/bin" | cut -f1) bytes, sha256 listed per file"
 fi
