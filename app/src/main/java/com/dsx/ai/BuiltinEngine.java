@@ -59,7 +59,6 @@ public final class BuiltinEngine implements AiEngine {
             new Page("profiles", "Profiles", "profile", "profiles", "بروفايل", "بروفايلات"),
             new Page("recovery", "Backup", "backup", "restore", "نسخ احتياطي", "استرجاع"),
             new Page("modforge", "Mod Forge", "mod forge", "mods", "مود", "المودات"),
-            new Page("components", "Components", "components", "مكونات", "المكونات"),
             new Page("system", "System", "system", "sensors", "نظام", "الحساسات"),
             new Page("settings", "Settings", "settings", "setting", "اعدادات", "الاعدادات"),
             new Page("integration", "Integration", "integration", "link", "ربط", "التكامل"),

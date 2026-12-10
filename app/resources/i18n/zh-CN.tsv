@@ -197,7 +197,6 @@ COMPONENTS FROM THIS BUILD	此版本的组件
 COMPOSE FROM PARTS	由多个部分组成
 COMPOSED	组合
 CONVERSATION	对话
-CORE APPLICATION	核心应用
 CORNER RADIUS	圆角
 CPU	中央处理器
 CPU USAGE	中央处理器使用率
@@ -267,7 +266,6 @@ Cold blue steel with icy edge light. Lightly rounded corners at 8 px, a hairline
 Cold blue steel with icy edge light. Rounded corners at 20 px, no border and a deep 30 px shadow, plain sans type and pill chips, over a diagonal gradient.	冷蓝钢，边缘带冰光。20 px 的圆角，没有边框和 30 px 的深阴影，朴素的无衬线字体和药丸标签，铺在对角渐变上。
 Colours	颜色
 Compatibility	兼容性
-Components	组件
 Compose what sits on the desktop: which widgets are there, how big they are and where they sit. Every change here is a change to the widget itself, not to a copy.	组合桌面上的内容：有哪些小组件、多大、放在哪里。这里的每一次改动都是对小组件本身的改动，而不是对副本的改动。
 Composition recorded on this theme: 	记录在此主题上的组合：
 Confirm action	确认动作
@@ -307,7 +305,6 @@ Could not duplicate	无法复制
 Could not export	无法导出
 Could not load	无法加载
 Could not open the folder	无法打开文件夹
-Could not remove	无法删除
 Could not remove the model	无法删除模型
 Could not restore	无法恢复
 Could not save	无法保存
@@ -416,7 +413,6 @@ Every widget here reads the same counters as the dashboard.	这里的每个小�
 Everything checks out; this can be built.	一切都检查完毕；这是可以建造的。
 Everything installed on this machine, with the ones you keep close held in place.	所有安装在这台机器上的东西，以及您随身携带的东西都固定在适当的位置。
 Everything the app keeps in its data folder, sorted by what it is. Your own files are never removed by the app.	应用保存在其数据文件夹中的所有内容，按种类排列。你自己的文件永远不会被应用删除。
-Everything this build carries, what each part does, how big it is and what licence it carries. All of it ships inside the application package.	此版本携带的所有内容、每个部分做什么、有多大、带什么许可。全部随应用包一起发布。
 Exit - restore the Windows desktop	退出 - 恢复 Windows 桌面
 Exit RYXO	退出 RYXO
 Export	出口
@@ -746,7 +742,6 @@ Not exported	未导出
 Not launched	未推出
 Not linked. Link this desktop to RYXO AI in the Integration Manager, and this page starts working.	未连接。在集成管理器中将此桌面连接到 RYXO AI，此页面即可使用。
 Not loaded	未加载
-Not packaged yet	还没包装好
 Not read:	未读取：
 Not readable on this machine: {0} - {1}	此机器上不可读：{0} - {1}
 Not readable on this machine: {0}.	此机器上不可读：{0}。
@@ -964,7 +959,6 @@ Remove the files listed in the plan?	移除计划中列出的文件吗？
 Remove the model	删除模型
 Remove what is not kept	移除不保留的内容
 Remove {0} from the library? Its profile is deleted with it. The game itself is not touched.	从库中删除{0}？它的配置文件也随之删除。游戏本身并没有被触及。
-Removed	已删除
 Rename	重命名
 Rename this profile	重命名此配置文件
 Replace the current settings with this backup?	用此备份替换当前设置？
@@ -1056,7 +1050,6 @@ Setting	设置项
 Settings	设置
 Shadow blur	阴影模糊
 Shape	形状
-Ships with the installer	随安装程序一起提供
 Show	显示
 Show more	显示更多
 Show the Ryxo desktop layer (the themed desktop behind your icons)	显示 Ryxo 桌面层（图标之后的主题化桌面）
@@ -1144,7 +1137,6 @@ The AI answered with nothing.	AI 没有返回任何内容。
 The AI app did not answer	AI 应用没有回应
 The AI's voice was written here	AI 的语音已写在这里
 The RYXO apps that carry the same linking code recognise each other here. This desktop writes its own entry and reads the other apps' entries; nothing is written into another app's folder.	携带相同连接码的 RYXO 应用会在此互相识别。本桌面写入自己的条目并读取其他应用的条目；不会写入任何其他应用的文件夹。
-The app keeps working without it.	没有它该应用程序仍然可以工作。
 The backup failed	备份失败
 The catalogue carries no signature. Its packages are treated as third party until it is signed.	该目录没有签名。在签名之前，其软件包将被视为第三方。
 The command engine carries out commands: open a page, change a theme, control the player, launch an application. The model answers free-form questions. Both work with no network.	命令引擎执行命令：打开页面、切换主题、控制播放器、启动应用。模型回答自由问题。两者都无需网络。
@@ -1166,7 +1158,6 @@ The interface keeps its skin ({0}). No desktop theme was recorded before, so the
 The interface now uses its own skin ({0}). Your desktop theme is unchanged.	该界面现在使用自己的皮肤（{0}）。您的桌面主题未更改。
 The item is back on the clipboard.	该项目又回到剪贴板上。
 The key that opens installed components is kept on this machine with owner-only 	打开已安装组件的密钥仅保留在该计算机上
-The key that opens installed components is kept on this machine with owner-only permissions. The encryption protects the files from casual copying; it is not a claim that the owner of this computer cannot open them.	打开已安装组件的密钥保存在这台机器上，权限仅限所有者。加密保护这些文件不被随意复制；它并不声称这台电脑的所有者打不开它们。
 The last answer is on the clipboard.	最后的答案在剪贴板上。
 The link	连接
 The link to RYXO AI failed.	与 RYXO AI 的连接失败。
@@ -1332,7 +1323,6 @@ YOUR GAMES	你的游戏
 You	你
 You are talking to the built-in command engine. RYXO AI is not connected, so nothing leaves this machine.	你正在与内置命令引擎对话。RYXO AI 未连接，因此不会有任何内容离开本机。
 You are talking to the built-in command engine. RYXO AI%s is connected and can take over when you choose it.	你正在与内置命令引擎对话。RYXO AI%s 已连接，你可以选择由它接手。
-You are using it now	你现在正在使用它
 You did not confirm, so nothing ran.	你没有确认，所以没有运行任何东西。
 You set	你的设定
 Your current wallpaper is replaced. RYXO does not back up the previous image; the operating system keeps its own history.	你当前的壁纸会被替换。RYXO 不会备份之前的图片；操作系统保留自己的历史。
@@ -1392,7 +1382,6 @@ just now	现在
 key	钥匙
 layered glass surfaces on a diagonal wash	对角渐变上的分层玻璃表面
 library green, quiet and papery	图书馆绿，安静而带纸感
-licence	执照
 lifted glass	抬起玻璃
 lit	点亮
 lit borders over a two-point mesh backdrop	两点网格背景上的发光边框
@@ -1426,7 +1415,6 @@ of	的
 of your own files stay, whatever you choose here	你自己的文件会保留，无论你在这里选择什么
 only the {0}; every other part keeps the current theme	只有{0}；其他所有部分都保持当前主题
 open {0}	打开 {0}
-optional	选修的
 outline sheet	描边纸
 package: every part can be taken on its own	包装：每个部分都可以单独取出
 pair	配对
@@ -1440,7 +1428,6 @@ read from the operating system, all platforms	从操作系统读取，适用于�
 read from {0}	读取自 {0}
 reads hwmon when the kernel exposes it	内核提供时读取 hwmon
 rendered	已渲染
-required	必需的
 revision	修订
 runtime heap {0} MB	运行时堆 {0} MB
 scheduled by the app, GNOME only	由应用调度，仅限 GNOME
@@ -1689,3 +1676,5 @@ The player on this machine did not accept the command, or there is no player to 
 {0} refused the launch (exit {1}).	{0} 拒绝了启动（退出码 {1}）。
 Full integration needs RYXO Desktop Infinity with RYXO AI Max or Infinity, and a signed build record whose key the AI side has pinned in its own build. Without both, the most this pair can be given is a session. When RYXO AI allows a machine action, this desktop runs it only after you confirm, and the confirmation shows the exact command worked out here. If the AI app is not running, or its switch for this desktop is off, the answer says so in its own words.	完整集成需要 RYXO Desktop Infinity 搭配 RYXO AI Max 或 Infinity，以及一份其密钥已在 RYXO AI 本身中固定的签名构建记录。两者缺一，此配对最多只能获得一次会话。当 RYXO AI 允许某个机器操作时，此桌面只会在你确认后执行，确认窗口显示在此计算出的确切命令。如果 RYXO AI 应用未运行，或它针对此桌面的开关已关闭，回答会用自身的措辞说明。
 This build publishes no machine action right now. Nothing here has an application launcher, a game in your library, or a player interface this build can drive, so there is nothing for RYXO AI to allow, and the pairing does not claim machine control.	此版本目前不发布任何机器操作。这里没有应用启动器、没有你游戏库中的游戏，也没有此版本可以驱动的播放器界面，因此 RYXO AI 没有任何可允许的内容，配对也不会声称拥有机器控制。
+Size and licence	大小与许可证
+The RYXO application is {0}, licensed {1}.	RYXO 应用程序大小为 {0}，许可证为 {1}。

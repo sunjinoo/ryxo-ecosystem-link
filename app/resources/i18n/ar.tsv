@@ -212,7 +212,6 @@ COMPONENTS FROM THIS BUILD	مكوّنات من هذه النسخة
 COMPOSE FROM PARTS	التأليف من الأجزاء
 COMPOSED	مؤلَّفة
 CONVERSATION	المحادثة
-CORE APPLICATION	التطبيق الأساسي
 CORNER RADIUS	نصف قطر الزاوية
 CPU	المعالج
 CPU USAGE	استخدام المعالج
@@ -287,7 +286,6 @@ Cold blue steel with icy edge light. Rounded corners at 20 px, no border and a d
 Colours	الألوان
 Compatibility	التوافق
 Component	عناصر
-Components	المكوّنات
 Compose what sits on the desktop: which widgets are there, how big they are and where they sit. Every change here is a change to the widget itself, not to a copy.	نسّق ما يستقر على سطح المكتب: أي ويدجت هناك، وما حجمها، وأين تستقر. كل تغيير هنا تغيير في الويدجت نفسه، لا في نسخة منه.
 Composition applied	تم تطبيق التوليفة
 Composition recorded on this theme: 	التركيبة المسجلة على هذا الثيم: 
@@ -331,7 +329,6 @@ Could not duplicate	تعذّر النسخ
 Could not export	تعذّر التصدير
 Could not load	تعذّر التحميل
 Could not open the folder	تعذّر فتح المجلد
-Could not remove	تعذّر الإزالة
 Could not remove the model	تعذّر إزالة النموذج
 Could not restore	تعذّر الاستعادة
 Could not save	تعذّر الحفظ
@@ -447,7 +444,6 @@ Every widget here reads the same counters as the dashboard.	كل ويدجت هن
 Everything checks out; this can be built.	كل شيء سليم؛ يمكن بناء هذا.
 Everything installed on this machine, with the ones you keep close held in place.	كل ما هو مثبّت على هذا الجهاز، مع ما تحتفظ به قريبًا في مكانه.
 Everything the app keeps in its data folder, sorted by what it is. Your own files are never removed by the app.	كل ما يحتفظ به التطبيق في مجلد بياناته، مرتباً حسب نوعه. ملفاتك الخاصة لا يحذفها التطبيق أبداً.
-Everything this build carries, what each part does, how big it is and what licence it carries. All of it ships inside the application package.	كل ما تحمله هذه النسخة، وما يفعله كل جزء، وحجمه، ورخصته. كل ذلك يأتي داخل حزمة التطبيق.
 Exit - restore the Windows desktop	خروج - إعادة سطح مكتب ويندوز كما كان
 Exit RYXO	خروج من RYXO
 Export	تصدير
@@ -801,7 +797,6 @@ Not exposed by any portable API; this build does not invent it	غير متاح �
 Not launched	لم يُشغَّل
 Not linked. Link this desktop to RYXO AI in the Integration Manager, and this page starts working.	مش متصل. اربط الديسكتوب بـ RYXO AI من مدير التكامل، والصفحة دي هتشتغل.
 Not loaded	لم يُحمَّل
-Not packaged yet	لم يُحزَّم بعد
 Not read:	لم يُقرأ:
 Not readable on this machine: {0} - {1}	غير مقروء على هذا الجهاز: {0} - {1}
 Not readable on this machine: {0}.	غير مقروء على هذا الجهاز: {0}.
@@ -1034,7 +1029,6 @@ Remove the files listed in the plan?	أأزيل الملفات المذكورة 
 Remove the model	أزل النموذج
 Remove what is not kept	إزالة ما لا يُحتفظ به
 Remove {0} from the library? Its profile is deleted with it. The game itself is not touched.	أتزيل {0} من المكتبة؟ يُحذف ملفها معها. اللعبة نفسها لا تُمسّ.
-Removed	أُزيل
 Rename	إعادة تسمية
 Rename this profile	أعد تسمية هذا الملف
 Reopens previously closed applications only if you ask it to; anything it cannot restore is reported.	يعيد فتح التطبيقات التي أُغلقت فقط إذا طلبت ذلك؛ وكل ما لا يستطيع استعادته يُبلَّغ عنه.
@@ -1132,7 +1126,6 @@ Setting	الإعداد
 Settings	الإعدادات
 Shadow blur	تمويه الظل
 Shape	الشكل
-Ships with the installer	يأتي مع المثبّت
 Show	إظهار
 Show more	عرض المزيد
 Show the Ryxo desktop layer (the themed desktop behind your icons)	إظهار طبقة سطح مكتب Ryxo (سطح المكتب المنسَّق خلف أيقوناتك)
@@ -1229,7 +1222,6 @@ The AI answered with nothing.	الذكاء الاصطناعي ردّ من غير
 The AI app did not answer	تطبيق الذكاء الاصطناعي مردّش
 The AI's voice was written here	صوت الذكاء الاصطناعي اتكتب هنا
 The RYXO apps that carry the same linking code recognise each other here. This desktop writes its own entry and reads the other apps' entries; nothing is written into another app's folder.	تطبيقات RYXO التي تحمل شيفرة الربط نفسها تتعرف على بعضها هنا. سطح المكتب هذا يكتب مدخله ويقرأ مدخلات التطبيقات الأخرى، ولا يُكتب شيء داخل مجلد تطبيق آخر.
-The app keeps working without it.	التطبيق يعمل بدونه.
 The backup failed	فشلت النسخة الاحتياطية
 The catalogue carries no signature. Its packages are treated as third party until it is signed.	الكتالوج بلا توقيع. حزمه تُعامَل كطرف ثالث حتى يُوقَّع.
 The command engine carries out commands: open a page, change a theme, control the player, launch an application. The model answers free-form questions. Both work with no network.	محرك الأوامر بينفذ أوامر: افتح صفحة، غيّر ثيم، تحكم في المشغل، شغّل تطبيق. الموديل بيرد على الأسئلة الحرة. الاتنين بيشتغلوا بدون نت.
@@ -1253,7 +1245,6 @@ The interface now uses its own skin ({0}). Your desktop theme is unchanged.	ال
 The item is back on the clipboard.	العنصر رجع للحافظة.
 The key is written to ai.key in this app's data folder, readable by your user account only. It is never logged, never shown back in this page, and never sent anywhere except the endpoint above. Leave it empty to keep using the preset assistant.	المفتاح بيتكتب في ai.key جوه مجلد بيانات التطبيق، ومقروء لحسابك إنت بس. مش بيتسجل في السجل، ومش بيظهر تاني في الصفحة دي، ومش بيتبعت لحتة غير نقطة الخدمة اللي فوق. سيبه فاضي عشان تفضل على المساعد الجاهز.
 The key that opens installed components is kept on this machine with owner-only 	المفتاح الذي يفتح المكوّنات المثبّتة محفوظ على هذا الجهاز بصلاحية المالك فقط 
-The key that opens installed components is kept on this machine with owner-only permissions. The encryption protects the files from casual copying; it is not a claim that the owner of this computer cannot open them.	المفتاح الذي يفتح المكوّنات المثبّتة محفوظ على هذا الجهاز بصلاحية المالك فقط. والتشفير يحمي الملفات من النسخ العابر؛ وليس ادعاءً بأن مالك هذا الحاسوب لا يستطيع فتحها.
 The last answer is on the clipboard.	آخر إجابة في الحافظة.
 The link	الربط
 The link to RYXO AI failed.	الاتصال بـ RYXO AI فشل.
@@ -1431,7 +1422,6 @@ YOUR GAMES	ألعابك
 You	انت
 You are talking to the built-in command engine. RYXO AI is not connected, so nothing leaves this machine.	انت بتكلم محرك الأوامر المدمج. RYXO AI مش مربوط، فمفيش حاجة بتخرج من الجهاز.
 You are talking to the built-in command engine. RYXO AI%s is connected and can take over when you choose it.	انت بتكلم محرك الأوامر المدمج. RYXO AI%s مربوط ويقدر ياخد مكانه لما تختاره.
-You are using it now	أنت تستخدمه الآن
 You did not confirm, so nothing ran.	لم تؤكد، فلم ينفَّذ شيء.
 You set	ما تضبطه
 Your current wallpaper is replaced. RYXO does not back up the previous image; the operating system keeps its own history.	خلفيتك الحالية تُستبدل. RYXO لا يحتفظ بنسخة من الصورة السابقة؛ نظام التشغيل يحتفظ بسجله.
@@ -1507,7 +1497,6 @@ just now	دلوقتي
 key	مفتاح
 layered glass surfaces on a diagonal wash	أسطح زجاجية متعددة الطبقات على غسل قطري
 library green, quiet and papery	أخضر مكتبي هادئ بملمس ورقي
-licence	ترخيص
 lifted glass	زجاج مرتفع
 lit	مضيء
 lit borders over a two-point mesh backdrop	حدود مضيئة على خلفية شبكية بنقطتين
@@ -1554,7 +1543,6 @@ one processor	معالج واحد
 only the {0}; every other part keeps the current theme	{0} فقط، وكل جزء آخر يبقى على السمة الحالية
 open {0}	افتح {0}
 open-apps	التطبيقات المفتوحة
-optional	اختياري
 outline sheet	صحيفة خطية
 oxidised copper-green, museum quiet	أخضر نحاسي مؤكسد، هدوء متحفي
 package: every part can be taken on its own	حزمة: كل جزء يمكن أخذه على حدة
@@ -1574,7 +1562,6 @@ read from {0}	مقروء من ⁨{0}⁩
 read-only on Windows 11	للقراءة فقط على ويندوز 11
 reads hwmon when the kernel exposes it	يقرأ من hwmon عندما تعرضه النواة
 rendered	صورة عرض
-required	مطلوب
 requires shell extension registration	يحتاج تسجيل امتداد للصدفة
 revision	المراجعة
 runtime heap {0} MB	كومة التشغيل {0} ميغابايت
@@ -1848,3 +1835,5 @@ The player on this machine did not accept the command, or there is no player to 
 {0} refused the launch (exit {1}).	{0} رفض التشغيل (رمز الخروج {1}).
 Full integration needs RYXO Desktop Infinity with RYXO AI Max or Infinity, and a signed build record whose key the AI side has pinned in its own build. Without both, the most this pair can be given is a session. When RYXO AI allows a machine action, this desktop runs it only after you confirm, and the confirmation shows the exact command worked out here. If the AI app is not running, or its switch for this desktop is off, the answer says so in its own words.	التكامل الكامل يحتاج RYXO Desktop Infinity مع RYXO AI Max أو Infinity، وسجل بناء موقّعًا مفتاحه مثبَّت في نسخة RYXO AI نفسها. بدون الاثنين، أقصى ما يمكن منحه لهذا الاقتران هو جلسة. عندما يسمح RYXO AI بإجراء على الجهاز، لا ينفّذه سطح المكتب هذا إلا بعد تأكيدك، والتأكيد يعرض الأمر الدقيق كما حُسب هنا. إذا لم يكن تطبيق RYXO AI يعمل، أو كان مفتاحه لهذا السطح مغلقًا، فالجواب يقول ذلك بكلماته.
 This build publishes no machine action right now. Nothing here has an application launcher, a game in your library, or a player interface this build can drive, so there is nothing for RYXO AI to allow, and the pairing does not claim machine control.	هذه النسخة لا تنشر أي إجراء على الجهاز الآن. لا يوجد هنا مشغّل تطبيقات، ولا لعبة في مكتبتك، ولا واجهة مشغّل يستطيع هذا البناء تشغيلها، لذلك لا يوجد ما يسمح به RYXO AI، والاقتران لا يدّعي التحكم في الجهاز.
+Size and licence	الحجم والترخيص
+The RYXO application is {0}, licensed {1}.	تطبيق ريكسو حجمه {0}، ورخصته {1}.

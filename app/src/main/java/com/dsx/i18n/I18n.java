@@ -63,8 +63,6 @@ public final class I18n {
         m.put("nav.recovery", "Recovery & Backup");
         m.put("page.recovery.title", "Recovery & Backup");
         m.put("nav.modforge", "Mod Forge");
-        m.put("nav.components", "Components");
-        m.put("page.components.title", "Components");
         m.put("page.modforge.title", "Mod Forge");
         m.put("nav.automation", "Automation");
         m.put("nav.profiles", "Profiles");
@@ -116,10 +114,8 @@ public final class I18n {
         m.put("app.title", "ريكسو");
         m.put("app.edition", "إصدار إنفينيتي");
         m.put("nav.main", "الرئيسية");
-        m.put("nav.components", "المكوّنات");
         m.put("nav.modforge", "مصنع التعديلات");
         m.put("nav.recovery", "الاستعادة والنسخ الاحتياطي");
-        m.put("page.components.title", "المكوّنات");
         m.put("page.modforge.title", "مصنع التعديلات");
         m.put("page.recovery.title", "الاستعادة والنسخ الاحتياطي");
         m.put("nav.system", "النظام");
@@ -260,8 +256,6 @@ public final class I18n {
         m.put("page.recovery.title", "Récupération et sauvegarde");
         m.put("nav.modforge", "Forge de modules");
         m.put("page.modforge.title", "Forge de modules");
-        m.put("nav.components", "Composants");
-        m.put("page.components.title", "Composants");
         m.put("page.monitors.title", "Écrans");
         m.put("nav.gaming", "Mode jeu");
         m.put("nav.automation", "Automatisation");
@@ -330,8 +324,6 @@ public final class I18n {
         m.put("page.recovery.title", "Wiederherstellung und Backup");
         m.put("nav.modforge", "Mod Forge");
         m.put("page.modforge.title", "Mod Forge");
-        m.put("nav.components", "Komponenten");
-        m.put("page.components.title", "Komponenten");
         m.put("page.monitors.title", "Bildschirme");
         m.put("nav.gaming", "Spielmodus");
         m.put("nav.automation", "Automatisierung");
@@ -400,8 +392,6 @@ public final class I18n {
         m.put("page.recovery.title", "Recuperación y copia de seguridad");
         m.put("nav.modforge", "Forja de mods");
         m.put("page.modforge.title", "Forja de mods");
-        m.put("nav.components", "Componentes");
-        m.put("page.components.title", "Componentes");
         m.put("page.monitors.title", "Pantallas");
         m.put("nav.gaming", "Modo juego");
         m.put("nav.automation", "Automatización");
@@ -473,8 +463,6 @@ public final class I18n {
         m.put("page.recovery.title", "Recuperação e Backup");
         m.put("nav.modforge", "Forja de mods");
         m.put("page.modforge.title", "Forja de mods");
-        m.put("nav.components", "Componentes");
-        m.put("page.components.title", "Componentes");
         m.put("nav.themestudio", "Estúdio de temas");
         m.put("page.themestudio.title", "Estúdio de temas");
         m.put("page.monitors.title", "Telas");
@@ -542,8 +530,6 @@ public final class I18n {
         m.put("page.recovery.title", "恢复与备份");
         m.put("nav.modforge", "改装锻造");
         m.put("page.modforge.title", "改装锻造");
-        m.put("nav.components", "组件");
-        m.put("page.components.title", "组件");
         m.put("nav.themestudio", "主题工作室");
         m.put("page.themestudio.title", "主题工作室");
         m.put("nav.gaming", "游戏模式");

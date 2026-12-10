@@ -65,6 +65,11 @@ public final class AboutView implements View {
         row(box, T.t("Runs on"), T.t("Its own bundled runtime - nothing to install separately"));
         row(box, T.t("Platform"), PlatformInfo.describe());
         row(box, T.t("Application type"), T.t("Desktop application that carries its own runtime; not a native system binary."));
+        // the one place the app states its own size and licence now that the Components page is gone; both
+        // values come from the same catalogue row that page read, so neither is retyped or approximated
+        com.dsx.components.Component self = com.dsx.components.ComponentCatalogue.byId("core-app");
+        row(box, T.t("Size and licence"), T.fmt("The RYXO application is {0}, licensed {1}.",
+                self == null ? "" : self.humanSize(), self == null ? "" : self.license));
         // capture mode: the folder belongs to the machine that is running, not to the reader
         if (!com.dsx.core.PlatformInfo.CAPTURE) row(box, T.t("Data folder"), AppPaths.root().toString());
         row(box, T.t("Publisher"), com.dsx.core.Credits.NAME);

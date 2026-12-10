@@ -197,7 +197,6 @@ COMPONENTS FROM THIS BUILD	COMPOSANTS DE CETTE CONSTRUCTION
 COMPOSE FROM PARTS	COMPOSER À PARTIR DE PIÈCES
 COMPOSED	COMPOSÉ
 CONVERSATION	CONVERSATION
-CORE APPLICATION	APPLICATION PRINCIPALE
 CORNER RADIUS	RAYON DES COINS
 CPU	Processeur
 CPU USAGE	UTILISATION DU CPU
@@ -267,7 +266,6 @@ Cold blue steel with icy edge light. Lightly rounded corners at 8 px, a hairline
 Cold blue steel with icy edge light. Rounded corners at 20 px, no border and a deep 30 px shadow, plain sans type and pill chips, over a diagonal gradient.	Acier bleu froid avec une lumière glacée sur les arêtes. Coins arrondis à 20 px, aucune bordure et une ombre profonde de 30 px, police sans simple et puces en pastille, sur un dégradé diagonal.
 Colours	Couleurs
 Compatibility	Compatibilité
-Components	Composants
 Compose what sits on the desktop: which widgets are there, how big they are and where they sit. Every change here is a change to the widget itself, not to a copy.	Compose ce qui est posé sur le bureau : quels widgets sont là, leur taille et leur position. Chaque changement ici est un changement du widget lui-même, pas d'une copie.
 Composition recorded on this theme: 	Composition enregistrée sur ce thème : 
 Confirm action	Confirmer l'action
@@ -307,7 +305,6 @@ Could not duplicate	Impossible de dupliquer
 Could not export	Impossible d'exporter
 Could not load	Impossible de charger
 Could not open the folder	Impossible d'ouvrir le dossier
-Could not remove	Impossible de supprimer
 Could not remove the model	Impossible de supprimer le modèle
 Could not restore	Impossible de restaurer
 Could not save	Impossible d'enregistrer
@@ -416,7 +413,6 @@ Every widget here reads the same counters as the dashboard.	Chaque widget ici li
 Everything checks out; this can be built.	Tout est vérifié ; cela peut être construit.
 Everything installed on this machine, with the ones you keep close held in place.	Tout est installé sur cette machine, avec ceux que vous gardez à proximité maintenus en place.
 Everything the app keeps in its data folder, sorted by what it is. Your own files are never removed by the app.	Tout ce que l'application garde dans son dossier de données, trié par nature. Tes propres fichiers ne sont jamais supprimés par l'application.
-Everything this build carries, what each part does, how big it is and what licence it carries. All of it ships inside the application package.	Tout ce que porte cette compilation, ce que fait chaque partie, sa taille et sa licence. Tout cela est livré dans le paquet de l'application.
 Exit - restore the Windows desktop	Quitter - restaurer le bureau Windows
 Exit RYXO	Quitter RYXO
 Export	Exporter
@@ -746,7 +742,6 @@ Not exported	Non exporté
 Not launched	Non lancé
 Not linked. Link this desktop to RYXO AI in the Integration Manager, and this page starts working.	Non lié. Liez ce bureau à RYXO AI dans le gestionnaire d’intégrations et cette page fonctionnera.
 Not loaded	Non chargé
-Not packaged yet	Pas encore emballé
 Not read:	Non lu :
 Not readable on this machine: {0} - {1}	Illisible sur cette machine : {0} - {1}
 Not readable on this machine: {0}.	Illisible sur cette machine : {0}.
@@ -964,7 +959,6 @@ Remove the files listed in the plan?	Retirer les fichiers listés dans le plan ?
 Remove the model	Supprimer le modèle
 Remove what is not kept	Retirer ce qui n'est pas conservé
 Remove {0} from the library? Its profile is deleted with it. The game itself is not touched.	Supprimer {0} de la bibliothèque ? Son profil est supprimé avec lui. Le jeu lui-même n’est pas touché.
-Removed	Supprimé
 Rename	Rebaptiser
 Rename this profile	Renommer ce profil
 Replace the current settings with this backup?	Remplacer les paramètres actuels par cette sauvegarde ?
@@ -1056,7 +1050,6 @@ Setting	Réglage
 Settings	Paramètres
 Shadow blur	Flou de l'ombre
 Shape	Forme
-Ships with the installer	Livré avec l'installateur
 Show	Afficher
 Show more	Afficher plus
 Show the Ryxo desktop layer (the themed desktop behind your icons)	Afficher la couche de bureau Ryxo (le bureau thématique derrière tes icônes)
@@ -1144,7 +1137,6 @@ The AI answered with nothing.	L’IA n’a rien répondu.
 The AI app did not answer	L’application IA n’a pas répondu
 The AI's voice was written here	La voix de l’IA a été écrite ici
 The RYXO apps that carry the same linking code recognise each other here. This desktop writes its own entry and reads the other apps' entries; nothing is written into another app's folder.	Les applications RYXO qui portent le même code de liaison se reconnaissent ici. Ce bureau écrit sa propre entrée et lit les entrées des autres applications ; rien n'est écrit dans le dossier d'une autre application.
-The app keeps working without it.	L'application continue de fonctionner sans cela.
 The backup failed	La sauvegarde a échoué
 The catalogue carries no signature. Its packages are treated as third party until it is signed.	Le catalogue ne porte aucune signature. Ses colis sont traités comme tiers jusqu'à sa signature.
 The command engine carries out commands: open a page, change a theme, control the player, launch an application. The model answers free-form questions. Both work with no network.	Le moteur de commandes exécute des commandes : ouvrir une page, changer de thème, piloter le lecteur, lancer une application. Le modèle répond aux questions libres. Les deux fonctionnent sans réseau.
@@ -1166,7 +1158,6 @@ The interface keeps its skin ({0}). No desktop theme was recorded before, so the
 The interface now uses its own skin ({0}). Your desktop theme is unchanged.	L'interface utilise désormais son propre skin ({0}). Le thème de votre bureau est inchangé.
 The item is back on the clipboard.	L'élément est de nouveau dans le presse-papiers.
 The key that opens installed components is kept on this machine with owner-only 	La clé qui ouvre les composants installés est conservée sur cette machine avec un accès réservé au propriétaire.
-The key that opens installed components is kept on this machine with owner-only permissions. The encryption protects the files from casual copying; it is not a claim that the owner of this computer cannot open them.	La clé qui ouvre les composants installés est gardée sur cette machine avec des permissions réservées au propriétaire. Le chiffrement protège les fichiers d'une copie fortuite ; il n'affirme pas que le propriétaire de cet ordinateur ne peut pas les ouvrir.
 The last answer is on the clipboard.	La dernière réponse est dans le presse-papiers.
 The link	Le lien
 The link to RYXO AI failed.	La liaison avec RYXO AI a échoué.
@@ -1332,7 +1323,6 @@ YOUR GAMES	TES JEUX
 You	Vous
 You are talking to the built-in command engine. RYXO AI is not connected, so nothing leaves this machine.	Vous parlez au moteur de commandes intégré. RYXO AI n'est pas connecté, rien ne quitte cette machine.
 You are talking to the built-in command engine. RYXO AI%s is connected and can take over when you choose it.	Vous parlez au moteur de commandes intégré. RYXO AI%s est connecté et peut prendre le relais quand vous le choisissez.
-You are using it now	Vous l'utilisez maintenant
 You did not confirm, so nothing ran.	Tu n'as pas confirmé, rien ne s'est donc exécuté.
 You set	Ce que tu as mis
 Your current wallpaper is replaced. RYXO does not back up the previous image; the operating system keeps its own history.	Ton fond actuel est remplacé. RYXO ne sauvegarde pas l'image précédente ; le système garde son propre historique.
@@ -1392,7 +1382,6 @@ just now	tout à l' heure
 key	clé
 layered glass surfaces on a diagonal wash	surfaces de verre en couches sur un dégradé diagonal
 library green, quiet and papery	vert bibliothèque, calme et papier
-licence	licence
 lifted glass	verre surélevé
 lit	allumé
 lit borders over a two-point mesh backdrop	bordures éclairées sur un fond en maillage à deux points
@@ -1426,7 +1415,6 @@ of	sur
 of your own files stay, whatever you choose here	de tes propres fichiers restent, quel que soit ton choix ici
 only the {0}; every other part keeps the current theme	seulement le {0} ; toutes les autres parties conservent le thème actuel
 open {0}	ouvrir {0}
-optional	facultatif
 outline sheet	feuille contour
 package: every part can be taken on its own	paquet : chaque pièce peut être prise seule
 pair	paire
@@ -1440,7 +1428,6 @@ read from the operating system, all platforms	lues dans le système d'exploitati
 read from {0}	lu depuis {0}
 reads hwmon when the kernel exposes it	lit hwmon quand le noyau l'expose
 rendered	rendu
-required	requis
 revision	révision
 runtime heap {0} MB	tas d'exécution {0} Mo
 scheduled by the app, GNOME only	planifié par l'application, GNOME uniquement
@@ -1689,3 +1676,5 @@ The player on this machine did not accept the command, or there is no player to 
 {0} refused the launch (exit {1}).	{0} a refusé le lancement (sortie {1}).
 Full integration needs RYXO Desktop Infinity with RYXO AI Max or Infinity, and a signed build record whose key the AI side has pinned in its own build. Without both, the most this pair can be given is a session. When RYXO AI allows a machine action, this desktop runs it only after you confirm, and the confirmation shows the exact command worked out here. If the AI app is not running, or its switch for this desktop is off, the answer says so in its own words.	L'intégration complète exige RYXO Desktop Infinity avec RYXO AI Max ou Infinity, et un enregistrement de build signé dont la clé est épinglée dans RYXO AI lui-même. Sans les deux, le plus que cette paire puisse obtenir est une session. Quand RYXO AI autorise une action sur la machine, ce bureau ne l'exécute qu'après votre confirmation, et la confirmation montre la commande exacte telle qu'elle a été calculée ici. Si l'application RYXO AI ne tourne pas, ou si son interrupteur pour ce bureau est coupé, la réponse le dit avec ses propres mots.
 This build publishes no machine action right now. Nothing here has an application launcher, a game in your library, or a player interface this build can drive, so there is nothing for RYXO AI to allow, and the pairing does not claim machine control.	Cette version ne publie aucune action sur la machine pour le moment. Il n'y a ici ni lanceur d'applications, ni jeu dans votre bibliothèque, ni interface de lecteur que cette version puisse piloter : il n'y a donc rien que RYXO AI puisse autoriser, et l'appairage ne revendique pas le contrôle de la machine.
+Size and licence	Taille et licence
+The RYXO application is {0}, licensed {1}.	L'application RYXO occupe {0} et est sous licence {1}.
