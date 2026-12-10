@@ -134,13 +134,13 @@ public final class WidgetStudioView implements View {
         pick.setCellFactory(v -> new ListCell<>() {
             @Override protected void updateItem(WidgetKind k, boolean empty) {
                 super.updateItem(k, empty);
-                setText(empty || k == null ? "" : k.label + "  -  " + k.description);
+                setText(empty || k == null ? "" : T.t(k.label) + "  -  " + T.t(k.description));
             }
         });
         pick.setButtonCell(new ListCell<>() {
             @Override protected void updateItem(WidgetKind k, boolean empty) {
                 super.updateItem(k, empty);
-                setText(empty || k == null ? "" : k.label);
+                setText(empty || k == null ? "" : T.t(k.label));
             }
         });
         // The value goes in after the button cell is set, or the box shows the last kind it built a cell for.
@@ -156,7 +156,7 @@ public final class WidgetStudioView implements View {
         VBox unavailable = new VBox(2);
         for (WidgetKind k : WidgetKind.values()) {
             if (k.functional) continue;
-            Label l = new Label("- " + k.label + ": " + k.description);
+            Label l = new Label("- " + T.t(k.label) + ": " + T.t(k.description));
             l.getStyleClass().add("metric-note");
             l.setWrapText(true);
             unavailable.getChildren().add(l);
@@ -184,7 +184,7 @@ public final class WidgetStudioView implements View {
     }
 
     private Node row(Widget w) {
-        Label name = new Label(w.kind.label);
+        Label name = new Label(T.t(w.kind.label));
         name.getStyleClass().add("card-title");
         Label where = new Label(T.fmt("at {0},{1}", num(w.x), num(w.y)));
         where.getStyleClass().add("metric-note");

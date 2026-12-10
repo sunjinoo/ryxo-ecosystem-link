@@ -120,7 +120,7 @@ public final class StudioView implements View {
         VBox adders = new VBox(6);
         for (WidgetKind k : WidgetKind.values()) {
             if (!k.functional) continue;
-            Button b = new Button("+ " + k.label);
+            Button b = new Button("+ " + T.t(k.label));
             b.getStyleClass().add("ghost-button");
             b.setMaxWidth(Double.MAX_VALUE);
             b.setOnAction(e -> addWidget(k));
@@ -132,7 +132,7 @@ public final class StudioView implements View {
         adders.getChildren().add(note);
         for (WidgetKind k : WidgetKind.values()) {
             if (k.functional) continue;
-            Label no = new Label(k.label + " - " + k.description);
+            Label no = new Label(T.t(k.label) + " - " + T.t(k.description));
             no.getStyleClass().add("metric-note");
             no.setWrapText(true);
             adders.getChildren().add(no);
@@ -160,7 +160,10 @@ public final class StudioView implements View {
         Button export = new Button(T.t("Export JSON"));
         export.getStyleClass().add("ghost-button");
         export.setOnAction(e -> exportLayout());
-        HBox tools = new HBox(8, snap, undoBtn, redoBtn, clear, apply, export);
+        javafx.scene.layout.FlowPane tools = new javafx.scene.layout.FlowPane(8, 8, snap, undoBtn, redoBtn, clear, apply, export);
+        for (javafx.scene.Node n : tools.getChildren()) {
+            if (n instanceof javafx.scene.control.ButtonBase bb) bb.setMinWidth(javafx.scene.layout.Region.USE_PREF_SIZE);
+        }
         tools.setAlignment(Pos.CENTER_LEFT);
         canvasCard.headerRight(tools);
 
@@ -247,7 +250,7 @@ public final class StudioView implements View {
             El el = new El();
             el.id = w.id;
             el.kind = w.kind.name();
-            el.label = w.kind.label;
+            el.label = T.t(w.kind.label);
             el.x = w.x;
             el.y = w.y;
             el.w = w.w;
@@ -274,7 +277,7 @@ public final class StudioView implements View {
         syncFromWidgets();
         selectedId = w.id;
         render();
-        say(T.fmt("Added {0} to the desktop.", kind.label));
+        say(T.fmt("Added {0} to the desktop.", T.t(kind.label)));
     }
 
     private void say(String message) {
@@ -692,7 +695,7 @@ public final class StudioView implements View {
         syncFromWidgets();
         selectedId = copy.id;
         render();
-        say(T.fmt("Duplicated {0} on the desktop.", src.kind.label));
+        say(T.fmt("Duplicated {0} on the desktop.", T.t(src.kind.label)));
     }
 
     private Card historyCard() {

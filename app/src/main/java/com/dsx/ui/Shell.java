@@ -799,4 +799,5 @@ public final class Shell extends BorderPane {
         ctx.settings.save();
         refreshThemeChips(ctx.themeEngine.current());
     }
+
 }

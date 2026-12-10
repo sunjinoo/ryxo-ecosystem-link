@@ -39,6 +39,7 @@ A profile sets the speaking rate and pitch handed to the system voice. 	المل
 A profile sets the speaking rate and pitch handed to the system voice. Nothing is recorded and nothing is uploaded.	النمط بيحدد سرعة الكلام والنغمة اللي بتتبعت لصوت النظام. مفيش حاجة بتتسجل ومفيش حاجة بتترفع.
 A restore point copies your settings and user themes so a bad change can be undone.	نقطة الاستعادة تنسخ إعداداتك وثيماتك المحفوظة، فيمكن التراجع عن أي تغيير سيئ.
 A saved layout needs a name.	التخطيط المحفوظ يحتاج اسماً.
+A scratch pad saved to your settings folder	مسودة تُحفظ في مجلد الإعدادات
 A theme to take a part from	ثيم تأخذ منه جزءاً
 A value this build cannot measure says so instead of showing a number from somewhere else.	القيمة التي لا تستطيع هذه النسخة قياسها تقول ذلك بدل عرض رقم من مكان آخر.
 ACCENT	اللون المميز
@@ -127,6 +128,7 @@ Asking RYXO AI...	بيسأل RYXO AI...
 Assistant	المساعد
 At desktop level they stay behind ordinary windows and in front of the wallpaper, which is what a desktop part should do. Turn one on to keep it above your other windows instead.	في مستوى سطح المكتب تبقى خلف النوافذ العادية وأمام الخلفية، وهذا ما يجب أن يفعله جزء سطح المكتب. افتح أحدها ليبقى فوق نوافذك الأخرى بدلاً من ذلك.
 Attribution	الإسناد
+Audio visualiser	مُصوِّر صوتي
 Automation	الأتمتة
 Automation and profiles	الأتمتة والملفات الجاهزة
 Available	المتاح
@@ -190,6 +192,7 @@ CORE APPLICATION	التطبيق الأساسي
 CORNER RADIUS	نصف قطر الزاوية
 CPU	المعالج
 CPU USAGE	استخدام المعالج
+CPU monitor	مراقب المعالج
 CPU package temperature from the system sensor	حرارة حزمة المعالج من مستشعر النظام
 CPU temperature	حرارة المعالج
 CPU temperature: not exposed by this platform	حرارة المعالج: هذه المنصة لا تُظهرها
@@ -202,6 +205,7 @@ CPU: {0} of {1} logical processors	المعالج: ⁨{0}⁩ من ⁨{1}⁩ مع
 CPU: {0}% of {1} logical processors	المعالج: {0}% من {1} معالج منطقي
 CUSTOM	خاصة
 CUSTOM THEME	سمة خاصة
+Calendar	تقويم
 Calm	هادئ
 Cancel	إلغاء
 Cannot read that file	لا يمكن قراءة هذا الملف
@@ -333,6 +337,7 @@ Detect automatically (checks every 4 seconds while this page is open)	اكتشا
 Detection failed: 	فشل الكشف: 
 Detection support: {0} - {1}	دعم الاكتشاف: {0} - {1}
 Detects a fullscreen game where the operating system allows it, applies your profile, and restores everything when it ends.	يكتشف لعبة بملء الشاشة حيث يسمح نظام التشغيل، ويطبّق ملفك الجاهز، ويعيد كل شيء عند انتهائها.
+Digital clock	ساعة رقمية
 Disabled	معطّل
 Disconnect	فصل الاتصال
 Disk	القرص
@@ -580,6 +585,7 @@ Listen once	اسمع مرة واحدة
 Listening failed	الاستماع فشل
 Listening for: {0}	بيسمع على: {0}
 Listening is not available	الاستماع مش متاح
+Live CPU load and per-core bars	حمل المعالج الحالي وأشرطة لكل نواة
 Load	تحميل
 Lock	قفل
 Lock screen	شاشة القفل
@@ -605,6 +611,7 @@ Media	الوسائط
 Memory	الذاكرة
 Memory and thread caps are recorded and shown here; this build does not enforce them on its own work. The parallel download cap is the one the app consults.	حدود الذاكرة والخيوط تُسجَّل وتُعرض هنا؛ هذه النسخة لا تفرضها على عملها. حد التنزيلات المتوازية هو الذي يستشيره التطبيق.
 Memory cap	حد الذاكرة
+Memory monitor	مراقب الذاكرة
 Memory: not available - {0}	الذاكرة: غير متاح - ⁨{0}⁩
 Memory: {0} GB in use of {1} GB	الذاكرة: {0} غيغابايت مستخدمة من {1} غيغابايت
 Memory: {0} in use of {1}	الذاكرة: ⁨{0}⁩ مستخدمة من ⁨{1}⁩
@@ -641,6 +648,8 @@ NVML initialised but would not hand over the first device	NVML عمل لكنه �
 Name	الاسم
 Name needed	الاسم مطلوب
 Name this combination	اسمِّ هذه التركيبة
+Needs audio capture from the output device, which this build does not implement	يحتاج التقاط الصوت من جهاز الخروج، وهذا البناء لا يطبّقه
+Network monitor	مراقب الشبكة
 Network: not available - {0}	الشبكة: غير متاح - ⁨{0}⁩
 Network: {0} KB/s down, {1} KB/s up	الشبكة: {0} كيلوبايت/ث نزولاً، {1} كيلوبايت/ث صعوداً
 Network: {0} down, {1} up	الشبكة: ⁨{0}⁩ تنزيل، ⁨{1}⁩ رفع
@@ -737,6 +746,7 @@ Not reported by this platform	لا تُبلّغ عنه هذه المنصة
 Not run	لم يُشغَّل
 Not saved	لم يُحفظ
 Not set. Nothing runs at sign-in.	غير مضبوط. لا شيء يعمل عند تسجيل الدخول.
+Notes	ملاحظات
 Notes you asked it to keep, stored in a plain file on this machine and searched by word overlap before each answer. Nothing is remembered that was not put here.	ملاحظات طلبت منها حفظها، محفوظة في ملف عادي على هذا الجهاز ويُبحث فيها بتطابق الكلمات قبل كل إجابة. لا يُحفظ شيء لم يوضع هنا.
 Nothing asked yet	لم يُسأل شيء بعد
 Nothing asked yet in this session.	لم يُسأل شيء بعد في هذه الجلسة.
@@ -777,6 +787,7 @@ Nothing was removed	لم يُزل شيء
 Nothing was removed.	لم يُزل شيء.
 Notification area: available on this desktop. Close-to-tray takes effect from the next window close.	منطقة الإشعارات متاحة على سطح المكتب هذا. الإغلاق إلى الإشعارات يعمل من إغلاق النافذة التالي.
 Notification area: not available on this desktop ({0}), so the window always closes normally. On Windows the window closes to the notification area and the tray menu reopens or quits it.	منطقة الإشعارات غير متاحة على سطح المكتب هذا ({0})، لذلك تُغلق النافذة دائماً إغلاقاً عادياً. على ويندوز تُغلق النافذة إلى منطقة الإشعارات، وقائمة الإشعارات تعيد فتح البرنامج أو تُنهيه.
+Now playing	يُشغَّل الآن
 Now playing and the audio visualiser read the media session your desktop exposes. 	اللي شغال دلوقتي والموجة الصوتية بيقروا جلسة الوسائط اللي سطح المكتب بيوفّرها. 
 Now playing and the audio visualiser read the media session your desktop exposes. This desktop exposes none, so they stay quiet rather than showing invented track data.	الآن يُشغَّل ومحلّل الصوت يقرآن جلسة الوسائط التي يوفرها سطح المكتب. سطح المكتب هذا لا يوفر أي جلسة، لذلك يبقيان صامتين بدل عرض بيانات ملفّقة.
 OFFICIAL CATALOGUE	الكتالوج الرسمي
@@ -928,6 +939,7 @@ Read it aloud	اقرأه بصوت عالي
 Reading from the package:	يُقرأ من الحزمة:
 Real counters sampled from this machine every {0}s	قراءات حقيقية من هذا الجهاز كل {0} ثانية
 Real counters sampled from this machine every {0}s via OSHI	عدّادات حقيقية تُقرأ من هذا الجهاز كل {0} ثانية عبر OSHI
+Receive and send rates	معدل الاستقبال والإرسال
 Recent	الأخيرة
 Recently started	المفتوحة حديثًا
 Recovery & Backup	الاستعادة والنسخ الاحتياطي
@@ -1088,6 +1100,7 @@ Stay quiet: suppress this app's own notifications	الهدوء: كتم إشعا�
 Step {0} back: {1} panels	خطوة {0} إلى الوراء: {1} لوحة
 Stepped down: {0}	نزلت لمحرك أقل: {0}
 Stop	قف
+Storage monitor	مراقب التخزين
 Stored in ai.key with owner-only permissions	يُحفظ في ai.key بأذونات المالك فقط
 Stored on this machine and searchable from the memory card.	محفوظ على هذا الجهاز وقابل للبحث من بطاقة الذاكرة.
 Studio	الاستوديو
@@ -1179,6 +1192,7 @@ The model was too slow here.	الموديل كان بطيء هنا.
 The notices for every component are in THIRD-PARTY-NOTICES.txt in the installation folder.	إشعارات كل مكوّن موجودة في ملف THIRD-PARTY-NOTICES.txt داخل مجلد التثبيت.
 The part is copied into the theme you are building. The other theme is not changed, and nothing here overwrites the library.	الجزء يُنسخ إلى الثيم الذي تبنيه. الثيم الآخر لا يتغيّر، ولا شيء هنا يستبدل المكتبة.
 The player did not accept that command.	المشغّل لم يقبل هذا الأمر.
+The player running on this machine: the track, how far into it the player is and how long it runs, with play, previous and next. It reads MPRIS on Linux, the system media transport controls on Windows and the player's AppleScript interface on macOS, and says in words when nothing is playing	المشغّل العامل على هذا الجهاز: المقطع، وموضعه فيه، ومدته، مع تشغيل والسابق والتالي. يقرأ MPRIS على لينكس، وأزرار النقل في ويندوز، وواجهة AppleScript للمشغّل على macOS، ويقول بالكلام عندما لا يُشغَّل شيء
 The previous conversation was archived as 	أُرشفت المحادثة السابقة باسم 
 The program that runs the model is missing from this installation.	البرنامج اللي بيشغل الموديل مش موجود في التنصيبة دي.
 The publisher's signature over these entries is valid, so these packages are official.	توقيع الناشر على هذه المدخلات صحيح، فهذه الحزم رسمية.
@@ -1229,6 +1243,7 @@ This is the desktop theme itself, not the application skin: its wallpaper, clock
 This machine	هذا الجهاز
 This machine did not report any display, so there is nothing to set up here.	لم يبلّغ هذا الجهاز عن أي عرض، فلا شيء لضبطه هنا.
 This machine has no supported way for an application to set the desktop wallpaper, so applying is unavailable here. Browsing is unaffected.	هذا الجهاز ليس فيه طريقة مدعومة لتطبيق يضبط خلفية سطح المكتب، فالتطبيق غير متاح هنا. التصفح لم يتأثر.
+This month with today highlighted	هذا الشهر مع تمييز اليوم
 This package is valid for this build.	هذه الحزمة صالحة لهذا البناء.
 This platform exposes no CPU temperature sensor to user programs.	هذه المنصة لا تتيح لمستشعر حرارة المعالج أن يُقرأ من البرامج.
 This platform has no desktop integration in this build	هذه المنصة بلا تكامل مع سطح المكتب في هذا الإصدار
@@ -1242,6 +1257,7 @@ Tick the games you want in the library. Each line names the launcher and the fil
 Tick the parts to install. Anything can be taken whole or a part at a time: a theme's app edges alone, its desktop alone, one language, one wallpaper.	حدّد الأجزاء التي تريد تثبيتها. يمكن أخذ كل شيء كاملاً أو جزءاً في المرة: حواف التطبيق لثيم وحده، أو سطح مكتبه وحده، أو لغة واحدة، أو خلفية واحدة.
 Tick the parts you want applied, or use the whole-theme button beside this one.	أشّر على الأجزاء التي تريد تطبيقها، أو استخدم زر الثيم الكامل بجانب هذا.
 Time (HH:mm)	الوقت (HH:mm)
+Time and date from the system clock	الوقت والتاريخ من ساعة النظام
 Time of day	الوقت من اليوم
 Title size	حجم العنوان
 Top colour	لون الأعلى
@@ -1277,6 +1293,8 @@ Use for this theme	استخدمه لهذه السمة
 Use id|name|native name.	استخدم معرّف|الاسم|الاسم الأصلي.
 Use the theme's own background	استخدام خلفية الثيم نفسها
 Use this theme	استخدام هذا الثيم
+Used and available RAM	الذاكرة المستخدمة والمتاحة
+Used and free space on the largest volume	المساحة المستخدمة والمتاحة على أكبر قرص
 VERSION	الإصدار
 VOICE	الصوت
 VRAM not reported	ذاكرة الرسوميات غير مبلَّغ عنها

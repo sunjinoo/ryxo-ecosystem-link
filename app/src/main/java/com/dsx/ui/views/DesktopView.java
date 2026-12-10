@@ -774,13 +774,13 @@ public final class DesktopView implements View {
 
         FlowPane adders = new FlowPane(8, 8);
         for (WidgetKind kind : WidgetKind.values()) {
-            Button b = new Button("+ " + kind.label);
+            Button b = new Button("+ " + T.t(kind.label));
             b.getStyleClass().add("ghost-button");
-            b.setTooltip(new Tooltip(kind.description));
+            b.setTooltip(new Tooltip(T.t(kind.description)));
             if (!kind.functional) b.setDisable(true);
             b.setOnAction(e -> {
                 ctx.widgets.add(kind);
-                ctx.notifications.success(kind.label + " added", "A widget window opened. Drag it where you want it.");
+                ctx.notifications.success(T.fmt("{0} added", T.t(kind.label)), T.t("A widget window opened. Drag it where you want it."));
                 refreshWidgets();
             });
             adders.getChildren().add(b);
@@ -813,7 +813,7 @@ public final class DesktopView implements View {
         for (Widget w : new ArrayList<>(ctx.widgets.widgets())) {
             HBox row = new HBox(8);
             row.setAlignment(Pos.CENTER_LEFT);
-            Label name = new Label(w.kind.label + "  (" + (int) w.x + ", " + (int) w.y + ")");
+            Label name = new Label(T.t(w.kind.label) + "  (" + (int) w.x + ", " + (int) w.y + ")");
             name.getStyleClass().add("metric-note");
             name.setMinWidth(240);
             Button toggle = new Button(w.visible ? T.t("Hide") : T.t("Show"));

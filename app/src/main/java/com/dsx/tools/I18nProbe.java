@@ -70,6 +70,10 @@ public final class I18nProbe {
                     clipped += problems.size();
                     System.out.println("PAGE " + id + " clipped=" + problems.size());
                     for (String p : problems) System.out.println("   " + p);
+                    List<String> wide = new ArrayList<>();
+                    widest(scene.getRoot(), wide);
+                    wide.sort((a, b) -> Double.compare(Double.parseDouble(b.split(" ")[0]), Double.parseDouble(a.split(" ")[0])));
+                    for (int i = 0; i < Math.min(4, wide.size()); i++) System.out.println("   WIDE " + wide.get(i));
                 }
                 System.out.println("MISSING_KEYS " + I18n.missing().size());
                 for (String k : I18n.missing()) System.out.println("   " + k.replace("\n", "\\n"));
@@ -87,6 +91,16 @@ public final class I18nProbe {
         List<String> out = new ArrayList<>();
         walk(root, out, sceneWidth);
         return out;
+    }
+
+    /** The widest text-bearing nodes on the page, to find what pushes an RTL layout wider than the window. */
+    private static void widest(Node n, List<String> out) {
+        if (n instanceof javafx.scene.control.Labeled l && l.getText() != null && !l.getText().isBlank() && l.getWidth() > 0) {
+            String t = l.getText().replace("\n", " ");
+            out.add(String.format(java.util.Locale.ROOT, "%.0f wrap=%s %s [%s]", l.getWidth(), l.isWrapText(),
+                    l.getClass().getSimpleName(), t.length() > 45 ? t.substring(0, 45) : t));
+        }
+        if (n instanceof javafx.scene.Parent par) for (Node c : par.getChildrenUnmodifiable()) widest(c, out);
     }
 
     private static void walk(Node n, List<String> out, double sceneWidth) {
@@ -110,7 +124,11 @@ public final class I18nProbe {
                 if (n instanceof Labeled l && l.getText() != null) {
                     label += " [" + (l.getText().length() > 40 ? l.getText().substring(0, 40) : l.getText()) + "]";
                 }
-                out.add(String.format("past the edge: %s at %.0f > %.0f", label, maxX, sceneWidth));
+                StringBuilder chain = new StringBuilder();
+                for (Node q = n.getParent(); q != null && chain.length() < 160; q = q.getParent()) {
+                    chain.append(q.getClass().getSimpleName()).append('(').append((int) q.getBoundsInLocal().getWidth()).append(")>");
+                }
+                out.add(String.format("past the edge: %s at %.0f > %.0f via %s", label, maxX, sceneWidth, chain));
             }
         }
         if (n instanceof Parent p) {

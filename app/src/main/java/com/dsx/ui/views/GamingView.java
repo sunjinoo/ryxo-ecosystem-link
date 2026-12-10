@@ -240,7 +240,9 @@ public final class GamingView implements View {
             return;
         }
         for (String name : wl) {
-            HBox row = new HBox(8);
+            // a row that keeps each control at its own size and moves to a second line when the Arabic labels
+            // no longer fit, instead of running past the card edge
+            javafx.scene.layout.FlowPane row = new javafx.scene.layout.FlowPane(8, 6);
             row.setAlignment(Pos.CENTER_LEFT);
             Label l = new Label(name);
             l.getStyleClass().add("metric-note");
@@ -1126,7 +1128,7 @@ public final class GamingView implements View {
         int shown = 0;
         for (com.dsx.desktop.WindowManager.Win w : wins) {
             if (shown++ >= 20) break;
-            HBox row = new HBox(8);
+            javafx.scene.layout.FlowPane row = new javafx.scene.layout.FlowPane(8, 6);
             row.setAlignment(Pos.CENTER_LEFT);
             Label l = new Label(w.line());
             l.getStyleClass().add("metric-note");
