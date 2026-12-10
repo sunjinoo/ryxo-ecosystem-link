@@ -1642,3 +1642,15 @@ Theme imported	Tema importado
 Theme not in this build	O tema não está nesta versão
 Theme saved	Tema salvo
 This warning shows at every start until you turn safe mode off in Settings. After a crash, effects start reduced as well.	Este aviso aparece a cada início até você desativar o modo de segurança nas configurações. Após uma falha, os efeitos também começam reduzidos.
+clear	limpo
+mostly clear	predominantemente limpo
+partly cloudy	parcialmente nublado
+overcast	encoberto
+fog	nevoeiro
+drizzle	garoa
+rain	chuva
+snow	neve
+rain showers	pancadas de chuva
+snow showers	pancadas de neve
+thunderstorm	tempestade
+unknown conditions	condições desconhecidas

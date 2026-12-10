@@ -162,21 +162,9 @@ public final class WeatherService {
      * Only the words change here, never the layout or the numbers.
      */
     public static String localise(String english) {
-        if (!"ar".equals(com.dsx.i18n.I18n.code())) return english;
-        return switch (english) {
-            case "clear" -> "\u0635\u0627\u0641\u064d";
-            case "mostly clear" -> "\u0635\u0627\u0641\u064d \u063a\u0627\u0644\u0628\u0627\u064b";
-            case "partly cloudy" -> "\u063a\u0627\u0626\u0645 \u062c\u0632\u0626\u064a\u0627\u064b";
-            case "overcast" -> "\u063a\u0627\u0626\u0645";
-            case "fog" -> "\u0636\u0628\u0627\u0628";
-            case "drizzle" -> "\u0631\u0630\u0627\u0630";
-            case "rain" -> "\u0645\u0637\u0631";
-            case "snow" -> "\u062b\u0644\u062c";
-            case "rain showers" -> "\u0632\u062e\u0627\u062a \u0645\u0637\u0631";
-            case "snow showers" -> "\u0632\u062e\u0627\u062a \u062b\u0644\u062c";
-            case "thunderstorm" -> "\u0639\u0627\u0635\u0641\u0629 \u0631\u0639\u062f\u064a\u0629";
-            default -> "\u062d\u0627\u0644\u0629 \u063a\u064a\u0631 \u0645\u0639\u0631\u0648\u0641\u0629";
-        };
+        // The words live in the same tables as the rest of the interface, so every offered language gets them and
+        // an unmapped code says "unknown conditions" in that language instead of falling back to English.
+        return com.dsx.i18n.T.tIfPresent(english);
     }
 
     /** The English words the provider's codes map to. */

@@ -1640,3 +1640,15 @@ Theme imported	Thème importé
 Theme not in this build	Thème absent de cette version
 Theme saved	Thème enregistré
 This warning shows at every start until you turn safe mode off in Settings. After a crash, effects start reduced as well.	Cet avertissement s’affiche à chaque démarrage jusqu’à la désactivation du mode sans échec dans les réglages. Après un plantage, les effets démarrent aussi réduits.
+clear	dégagé
+mostly clear	plutôt dégagé
+partly cloudy	partiellement nuageux
+overcast	couvert
+fog	brouillard
+drizzle	bruine
+rain	pluie
+snow	neige
+rain showers	averses de pluie
+snow showers	averses de neige
+thunderstorm	orage
+unknown conditions	conditions inconnues

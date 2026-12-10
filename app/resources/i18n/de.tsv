@@ -1640,3 +1640,15 @@ Theme imported	Design importiert
 Theme not in this build	Design nicht in dieser Version
 Theme saved	Design gespeichert
 This warning shows at every start until you turn safe mode off in Settings. After a crash, effects start reduced as well.	Diese Warnung erscheint bei jedem Start, bis Sie den abgesicherten Modus in den Einstellungen ausschalten. Nach einem Absturz starten auch die Effekte reduziert.
+clear	klar
+mostly clear	überwiegend klar
+partly cloudy	teilweise bewölkt
+overcast	bedeckt
+fog	Nebel
+drizzle	Nieselregen
+rain	Regen
+snow	Schnee
+rain showers	Regenschauer
+snow showers	Schneeschauer
+thunderstorm	Gewitter
+unknown conditions	unbekannte Bedingungen

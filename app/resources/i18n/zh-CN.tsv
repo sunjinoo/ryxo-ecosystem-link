@@ -1640,3 +1640,15 @@ Theme imported	主题已导入
 Theme not in this build	此版本不包含该主题
 Theme saved	主题已保存
 This warning shows at every start until you turn safe mode off in Settings. After a crash, effects start reduced as well.	在设置中关闭安全模式前，每次启动都会显示此提示。发生崩溃后，效果也会以降低状态启动。
+clear	晴
+mostly clear	大部晴朗
+partly cloudy	局部多云
+overcast	阴
+fog	雾
+drizzle	毛毛雨
+rain	雨
+snow	雪
+rain showers	阵雨
+snow showers	阵雪
+thunderstorm	雷暴
+unknown conditions	未知天气

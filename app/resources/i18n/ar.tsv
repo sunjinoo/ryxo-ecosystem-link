@@ -1800,3 +1800,15 @@ Theme imported	استُوردت السمة
 Theme not in this build	السمة غير موجودة في هذا الإصدار
 Theme saved	حُفظت السمة
 This warning shows at every start until you turn safe mode off in Settings. After a crash, effects start reduced as well.	يظهر هذا التحذير عند كل بدء حتى تُغلق الوضع الآمن من الإعدادات. بعد تعطّل، تبدأ التأثيرات مخفّضة أيضًا.
+clear	صافٍ
+mostly clear	صافٍ غالبًا
+partly cloudy	غائم جزئيًا
+overcast	غائم
+fog	ضباب
+drizzle	رذاذ
+rain	مطر
+snow	ثلج
+rain showers	زخات مطر
+snow showers	زخات ثلج
+thunderstorm	عاصفة رعدية
+unknown conditions	حالة غير معروفة
