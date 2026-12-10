@@ -120,8 +120,9 @@ public final class ActionListener implements AutoCloseable {
         if (!"pair".equals(Json.str(m, "kind", ""))) return "the first line was not a pair";
         if (!"RYXO AI".equals(Json.str(m, "product", ""))) return "that did not say it was RYXO AI";
         // The compatibility matrix decides this, not an Infinity-only rule: RYXO AI Max carries the bridge too. It is
-        // asked with what this machine actually publishes, so a system where no machine action exists - Windows today -
-        // is refused here by name instead of being promised and then failing.
+        // asked with what this machine actually publishes, so a system where nothing is published at that moment is
+        // refused here by name instead of being promised and then failing. Which edition has nothing published is not
+        // fixed: a Windows machine with a game in the library publishes open-game like any other.
         String aiEdition = Json.str(m, "edition", "");
         // the cached answer: this gate runs on every connection, and working the published set out here meant scanning
         // the launcher index and reading the settings file for each line that arrived

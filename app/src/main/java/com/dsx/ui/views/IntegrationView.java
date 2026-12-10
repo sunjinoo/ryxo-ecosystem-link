@@ -200,7 +200,7 @@ public final class IntegrationView implements View {
             rows.getChildren().add(first);
         }
         if (ids.isEmpty()) {
-            Label none = new Label(T.t("Machine control is not available on this system. This build publishes no machine action here, so there is nothing for RYXO AI to allow, and the pairing does not claim machine control. An action needs an application launcher, a game in your library, or a player interface this build can drive, and none of those is present."));
+            Label none = new Label(T.t("This build publishes no machine action right now. Nothing here has an application launcher, a game in your library, or a player interface this build can drive, so there is nothing for RYXO AI to allow, and the pairing does not claim machine control."));
             none.setWrapText(true);
             rows.getChildren().add(none);
         }
