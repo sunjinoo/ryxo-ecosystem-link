@@ -300,6 +300,11 @@ Connect this desktop to RYXO AI on the same machine. The desktop asks; the AI ap
 Connect to RYXO AI	الاتصال بـ RYXO AI
 Connected for this session	متصل لهذه الجلسة
 Full integration not shown	التكامل الكامل غير معروض
+Forget the pinned AI identity	انسَ هوية الذكاء الاصطناعي المثبَّتة
+The pinned AI identity is cleared. The next pairing will pin the key it finds.	تم مسح هوية الذكاء الاصطناعي المثبَّتة. الاقتران التالي سيثبّت المفتاح الذي يجده.
+Nothing was pinned, so there was nothing to clear.	لم يكن هناك شيء مثبَّت، فلا شيء لمسحه.
+No AI identity is pinned yet. The first AI app that proves a signed identity will be pinned here, and every later pairing is checked against it.	لم تُثبَّت أي هوية ذكاء اصطناعي بعد. أول تطبيق ذكاء اصطناعي يثبت هويته الموقَّعة سيُثبَّت هنا، وكل اقتران لاحق يُفحص مقابله.
+Pinned AI identity	هوية الذكاء الاصطناعي المثبَّتة
 Console identity: monospaced everywhere, green on black, square corners.	هوية طرفية: خط ثابت العرض في كل مكان، وأخضر على أسود، وزوايا مربعة.
 Conversation history stays in memory for this session only; it is not written to disk.	سجل المحادثة يبقى في الذاكرة لهذه الجلسة فقط؛ ولا يُكتب على القرص.
 Cool	بارد

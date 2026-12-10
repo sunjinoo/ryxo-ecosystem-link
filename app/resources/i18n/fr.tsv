@@ -277,6 +277,11 @@ Connect this desktop to RYXO AI on the same machine. The desktop asks; the AI ap
 Connect to RYXO AI	Se connecter à RYXO AI
 Connected for this session	Connecté pour cette session
 Full integration not shown	Intégration complète non affichée
+Forget the pinned AI identity	Oublier l'identité d'IA épinglée
+The pinned AI identity is cleared. The next pairing will pin the key it finds.	L'identité d'IA épinglée est effacée. Le prochain appairage épinglera la clé qu'il trouve.
+Nothing was pinned, so there was nothing to clear.	Rien n'était épinglé, il n'y avait donc rien à effacer.
+No AI identity is pinned yet. The first AI app that proves a signed identity will be pinned here, and every later pairing is checked against it.	Aucune identité d'IA n'est encore épinglée. La première app d'IA qui prouve une identité signée sera épinglée ici, et chaque appairage ultérieur sera vérifié par rapport à elle.
+Pinned AI identity	Identité d'IA épinglée
 Console identity: monospaced everywhere, green on black, square corners.	Identité console : chasse fixe partout, vert sur noir, coins carrés.
 Cool	Froid
 Cool light interface for daylight work.	Interface claire et froide pour travailler à la lumière du jour.

@@ -23,15 +23,37 @@ import java.util.Set;
  * answer it and claim any state it likes. This exchange is the one that requires the peer to present a signed build
  * identity, a protocol version and a key that is the same one it presented last time.
  *
- * <p>The checks run in the document's order and stop at the first failure: session token echoed, loopback only, protocol
- * major, pinned key, identity signature, jar hash, product id, edition. Nothing is pinned and nothing is written until
- * they have all passed.
+ * <p>The checks run in the document's order and stop at the first failure: session token echoed, nonce echoed, loopback
+ * only, protocol major, product id, edition, identity signature, jar hash, pinned key. Nothing is pinned and nothing is
+ * written until they have all passed <em>and</em> the peer has accepted this desktop's own identity.
+ *
+ * <p>What this proves, and what it does not. A record's signature is checked against the key the record carries, so it
+ * proves the record is consistent with that key: it does not prove who holds the key. On the first pairing there is no
+ * pin yet, so the first process to answer with a well-formed record is the one pinned. That is trust on first use, and
+ * it is why {@link Result#trusted} exists: when the identity is signed by a key in {@code PublisherKeys.trusted()} the
+ * page may say the peer is a published RYXO build, and when it is not, the page says the identity was pinned on first
+ * contact instead. The pin file lives in this app's own settings folder, not the shared folder the peer apps write, and
+ * it is owner-only; neither stops a process running as the same user, which is why the action gate asks the person
+ * before it launches anything.
  */
 public final class PeerHandshake {
 
     /** The protocol this build speaks. A different major is a refusal, not a negotiation. */
     public static final String PROTOCOL = "1.0";
     private static final SecureRandom NONCE = new SecureRandom();
+
+    /**
+     * The sessions this process has proved, token to the key that proved it. The action gate asks this before it runs
+     * anything: a session that only knows the token is a session that was never proved, and the token itself is handed
+     * to whoever answers on the port first.
+     */
+    private static final java.util.Map<String, String> PROVEN = java.util.Collections.synchronizedMap(
+            new java.util.LinkedHashMap<>(8, 0.75f, true) {
+                @Override
+                protected boolean removeEldestEntry(java.util.Map.Entry<String, String> eldest) {
+                    return size() > 8;
+                }
+            });
     /** The product id the AI app states. Anything else is not this product. */
     public static final String AI_PRODUCT = "ryxo-ai";
 
@@ -45,9 +67,11 @@ public final class PeerHandshake {
         public final String protocol;
         public final String fingerprint;
         public final boolean pinnedNow;
+        /** True when the identity is signed by a key this build ships as a publisher key, not merely self-consistent. */
+        public final boolean trusted;
 
         Result(boolean ok, String reason, String product, String edition, String version, String protocol,
-               String fingerprint, boolean pinnedNow) {
+               String fingerprint, boolean pinnedNow, boolean trusted) {
             this.ok = ok;
             this.reason = reason;
             this.product = product;
@@ -56,10 +80,11 @@ public final class PeerHandshake {
             this.protocol = protocol;
             this.fingerprint = fingerprint;
             this.pinnedNow = pinnedNow;
+            this.trusted = trusted;
         }
 
         static Result refused(String reason) {
-            return new Result(false, reason, "", "", "", "", "", false);
+            return new Result(false, reason, "", "", "", "", "", false, false);
         }
     }
 
@@ -149,28 +174,92 @@ public final class PeerHandshake {
             return Result.refused("the signed identity carried no usable key");
         }
         String pinned = pinnedFingerprint();
-        boolean pinnedNow = false;
         if (!pinned.isBlank() && !pinned.equals(fingerprint)) {
-            return Result.refused("the AI app presented a different key from the one pinned here");
+            return Result.refused("the AI app presented a different key from the one pinned here"
+                    + " (pinned " + pinned.substring(0, 12) + ", offered " + fingerprint.substring(0, 12)
+                    + "); clear the pinned key on this page if the AI app was reinstalled");
         }
-        if (pinned.isBlank()) {
-            pin(fingerprint);
-            pinnedNow = true;
-        }
+        boolean pinnedNow = pinned.isBlank();
+        boolean trusted = publisherTrusted(recordMap);
 
-        Result ok = new Result(true, "", product, edition, record.version, protocol, fingerprint, pinnedNow);
-        // 7. the accept half: this desktop states its own identity, and the AI runs the same checks on it
-        if (!accept(port, sessionToken)) return Result.refused("the AI app did not accept this desktop's identity");
-        return ok;
+        // 7. the accept half first: this desktop states its own identity and the AI runs the same checks on it. The pin
+        // is written only after that, so a peer that proves a key and then fails accept is not left pinned here.
+        if (!accept(port, sessionToken, expectedEdition)) {
+            return Result.refused("the AI app did not accept this desktop's identity");
+        }
+        if (pinnedNow) pin(fingerprint);
+        PROVEN.put(sessionToken, fingerprint);
+        return new Result(true, "", product, edition, record.version, protocol, fingerprint, pinnedNow, trusted);
     }
 
-    private static boolean accept(int port, String sessionToken) {
+    /** Whether the identity is signed by a key this build ships, rather than by whatever key it carried. */
+    private static boolean publisherTrusted(Map<String, Object> recordMap) {
         try {
-            String recordJson = BuildRecord.forEdition("infinity", Path.of("build-record.json")) == null ? ""
-                    : BuildRecord.forEdition("infinity", Path.of("build-record.json")).toSend();
+            byte[] der = java.util.Base64.getDecoder().decode(Json.str(recordMap, "publicKey", ""));
+            for (java.security.PublicKey k : com.dsx.pkg.PublisherKeys.trusted()) {
+                if (java.util.Arrays.equals(k.getEncoded(), der)) return true;
+            }
+        } catch (Exception ignored) {
+            // an identity this build cannot compare is not one it can call published
+        }
+        return false;
+    }
+
+    /**
+     * The key the given session proved, or "" when this process has not seen that session proved. The action gate asks
+     * this: a session that never proved anything may carry a token, but it may not launch anything.
+     */
+    public static String provenFingerprint(String sessionToken) {
+        if (sessionToken == null || sessionToken.isBlank()) return "";
+        String f = PROVEN.get(sessionToken);
+        return f == null ? "" : f;
+    }
+
+    /** Records a proof, for the action gate and for a test that drives the gate without a network. */
+    public static void markProven(String sessionToken, String fingerprint) {
+        if (sessionToken == null || sessionToken.isBlank()) return;
+        if (fingerprint == null || !fingerprint.matches("[0-9a-f]{64}")) return;
+        PROVEN.put(sessionToken, fingerprint);
+    }
+
+    /** Forgets one session's proof, so closing a pairing closes what it was allowed to do. */
+    public static void forget(String sessionToken) {
+        if (sessionToken != null) PROVEN.remove(sessionToken);
+    }
+
+    /**
+     * The desktop's own identity for the accept half, for the edition that is actually running.
+     *
+     * <p>It used to be hardcoded to Infinity and to read {@code build-record.json} from the working directory, so a
+     * normal install, started from anywhere else, sent no identity at all and the exchange ended in a refusal nobody
+     * could fix. The places are the same ones the page uses: the working folder, this app's settings folder, and beside
+     * the jar.
+     */
+    static BuildRecord ownRecord(String edition) {
+        java.nio.file.Path jarDir = null;
+        try {
+            java.net.URL loc = PeerHandshake.class.getProtectionDomain().getCodeSource().getLocation();
+            if (loc != null) {
+                java.nio.file.Path p = java.nio.file.Paths.get(loc.toURI());
+                jarDir = Files.isDirectory(p) ? p : p.getParent();
+            }
+        } catch (Exception ignored) {
+            // no code source: the other places are still tried
+        }
+        return BuildRecord.forEdition(edition,
+                java.nio.file.Paths.get("build-record.json"),
+                com.dsx.core.AppPaths.root().resolve("build-record.json"),
+                jarDir == null ? null : jarDir.resolve("build-record.json"),
+                jarDir == null || jarDir.getParent() == null ? null : jarDir.getParent().resolve("build-record.json"));
+    }
+
+    private static boolean accept(int port, String sessionToken, String edition) {
+        try {
+            BuildRecord mine = ownRecord(edition);
+            String recordJson = mine == null ? "" : mine.toSend();
             String body = "{\"protocol\":" + AiLink.quote(PROTOCOL) + ",\"product_id\":\"ryxo-desktop\""
                     + ",\"version\":" + AiLink.quote(com.dsx.ui.DsxApp.version())
-                    + ",\"edition\":\"infinity\""
+                    + ",\"edition\":" + AiLink.quote(edition)
                     + (recordJson == null || recordJson.isBlank() ? "" : ",\"record\":" + recordJson) + "}";
             HttpClient client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(2)).build();
             HttpRequest request = HttpRequest.newBuilder(
@@ -190,9 +279,31 @@ public final class PeerHandshake {
         return dot < 0 ? protocol : protocol.substring(0, dot);
     }
 
-    /** Where the pinned key lives: beside the link files, owner-only. */
+    /**
+     * Where the pinned key lives: this app's own settings folder, owner-only.
+     *
+     * <p>It used to sit in the shared folder every peer app writes to. That folder is still the same user, so this does
+     * not stop a process running as that user; what it does is keep the value this desktop checks against out of the
+     * folder the peer apps are invited to write.
+     */
     public static Path pinFile() {
-        return EcosystemLink.sharedFiles().resolve("ai-peer-key");
+        return com.dsx.core.AppPaths.root().resolve("link").resolve("ai-peer-key");
+    }
+
+    /**
+     * Forgets the pinned key, so the next pairing pins the key it finds.
+     *
+     * <p>Without this, a reinstalled AI app with a new key, or one wrong pin, refused every later pairing with no way
+     * out inside the app.
+     */
+    public static boolean clearPin() {
+        try {
+            boolean gone = Files.deleteIfExists(pinFile());
+            PROVEN.clear();
+            return gone;
+        } catch (Exception e) {
+            return false;
+        }
     }
 
     /** The pinned peer key, or "" when this desktop has not pinned one yet. */

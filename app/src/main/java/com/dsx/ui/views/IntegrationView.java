@@ -49,6 +49,9 @@ public final class IntegrationView implements View {
     /** The token and the inbound listener travel together, so the AI is never given a session nothing is holding. */
     private com.dsx.integration.PairingSession pairing;
     private final Label peers = new Label();
+    /** What this desktop has pinned for the AI app's key, in the person's words, and the way to clear it. */
+    private final Label pinState = new Label();
+    private final Button forgetPin = new Button(T.t("Forget the pinned AI identity"));
     private boolean built;
 
     public IntegrationView(AppContext ctx, Shell shell) {
@@ -97,7 +100,22 @@ public final class IntegrationView implements View {
         forget.setOnAction(e -> { log.getChildren().clear(); });
         HBox actions = new HBox(8, connect, forget);
         actions.setAlignment(Pos.CENTER_LEFT);
-        link.setBody(new VBox(10, state, detail, actions));
+        // R-03: the pinned key is the value every later pairing is checked against, so the page says what is pinned and
+        // offers the one way to clear it. Without this a reinstalled AI with a new key refused every pairing for good.
+        pinState.getStyleClass().add("metric-note");
+        pinState.setWrapText(true);
+        forgetPin.getStyleClass().add("ghost-button");
+        forgetPin.setOnAction(e -> {
+            boolean cleared = com.dsx.integration.PeerHandshake.clearPin();
+            refreshPin();
+            detail.setText(cleared
+                    ? T.t("The pinned AI identity is cleared. The next pairing will pin the key it finds.")
+                    : T.t("Nothing was pinned, so there was nothing to clear."));
+        });
+        HBox pinRow = new HBox(8, pinState, forgetPin);
+        pinRow.setAlignment(Pos.CENTER_LEFT);
+        link.setBody(new VBox(10, state, detail, actions, pinRow));
+        refreshPin();
 
         Card what = new Card(T.t("WHAT THIS BUILD CAN REACH")).withAccentBar();
         Label body = new Label(T.t("Full integration needs RYXO Desktop Infinity with RYXO AI Max or Infinity, and a signed build record whose key the AI side has pinned in its own build. Without both, the most this pair can be given is a session. When RYXO AI allows a machine action, this desktop runs it only after you confirm, and the confirmation shows the exact command worked out here. If the AI app is not running, or its switch for this desktop is off, the answer says so in its own words."));
@@ -155,6 +173,9 @@ public final class IntegrationView implements View {
                 pairing = new com.dsx.integration.PairingSession(edition, record == null ? null : record.toSend(),
                         com.dsx.core.AppPaths.logs().resolve("integration-inbound.log"));
                 int listenPort = pairing.ensureListener();
+                // R-03: the inbound path asks a person before it runs anything. The confirmer is installed with the
+                // pairing, so a listener that is live always has someone to ask.
+                com.dsx.integration.ActionListener.setConfirmer(IntegrationView::confirmInbound);
                 AiLink.Answer a;
                 try (AiLink.Session s = AiLink.Session.open(AiLink.PORT, edition,
                         record == null ? null : record.toSend(), pairing.token(), listenPort)) {
@@ -175,10 +196,7 @@ public final class IntegrationView implements View {
                 head = "off".equals(provenState) ? T.t("Not connected")
                         : ("full".equals(provenState) ? T.t("Full integration") : T.t("Connected for this session"));
                 sessionUp = !"off".equals(provenState);
-                text = describe(a);
-                if (proofRefusal != null) {
-                    text = text + "  " + T.t("Full integration not shown") + ": " + proofRefusal;
-                }
+                text = proofRefusal == null ? describe(a) : describeWithoutClaim(a) + "  " + T.t("Full integration not shown") + ": " + proofRefusal;
                 if (record != null && !record.verified) text = text + "  " + T.t("Build record not sent") + ": " + record.problem;
                 // The inbound port lives only while a session does. A refused pair closes it here instead of leaving a
                 // listener open on loopback for the rest of the session, which is what used to happen.
@@ -202,6 +220,7 @@ public final class IntegrationView implements View {
                     log.getChildren().clear();
                 }
                 log.getChildren().add(0, row);
+                refreshPin();
                 connect.setDisable(false);
                 for (Button b : actionButtons) b.setDisable(!sessionUp);
             });
@@ -316,6 +335,8 @@ public final class IntegrationView implements View {
     /** Closes the inbound port, so a refused or failed pairing leaves nothing listening on loopback. */
     private void closeListener() {
         if (pairing != null) {
+            // the proof belonged to that session, so it ends with it
+            com.dsx.integration.PeerHandshake.forget(pairing.token());
             pairing.close();
             pairing = null;
         }
@@ -325,6 +346,34 @@ public final class IntegrationView implements View {
     private static String targetFor(String id) {
         java.util.List<AiAction.Target> t = AiAction.targets(id);
         return t.isEmpty() ? "" : t.get(0).id;
+    }
+
+    /**
+     * The confirmation for an action the AI asked for, carrying the command this desktop resolved from its own table.
+     *
+     * <p>Called on the listener thread, so it waits for the person on the interface thread. The command shown is
+     * {@code AiAction.resolved(action, target)} - worked out here, never taken from the AI's line - so the person sees
+     * what will actually run.
+     */
+    public static boolean confirmInbound(String action, String target, String resolved) {
+        java.util.concurrent.CountDownLatch latch = new java.util.concurrent.CountDownLatch(1);
+        java.util.concurrent.atomic.AtomicBoolean yes = new java.util.concurrent.atomic.AtomicBoolean(false);
+        javafx.application.Platform.runLater(() -> {
+            Alert a = new Alert(Alert.AlertType.CONFIRMATION);
+            a.setTitle(T.t("Confirm the action"));
+            a.setHeaderText(T.t("RYXO AI asked this desktop to act. Allow it?"));
+            a.setContentText(T.t("This will run") + ":\n" + (resolved == null || resolved.isBlank()
+                    ? action + " " + target : resolved));
+            a.getButtonTypes().setAll(ButtonType.OK, ButtonType.CANCEL);
+            a.showAndWait().ifPresent(bt -> yes.set(bt == ButtonType.OK));
+            latch.countDown();
+        });
+        try {
+            latch.await(120, java.util.concurrent.TimeUnit.SECONDS);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+        return yes.get();
     }
 
     /** The confirmation, on the interface thread, carrying the command this desktop resolved. */
@@ -346,6 +395,20 @@ public final class IntegrationView implements View {
             Thread.currentThread().interrupt();
         }
         return yes.get();
+    }
+
+    /**
+     * The answer without its own claim about the pairing state.
+     *
+     * <p>R-03: after a failed proof the detail line used to end with the AI's own sentence, which says "Full
+     * integration" whatever the proof found. The page cannot correct a peer's words by appending to them, so when the
+     * proof fails the peer's state sentence is not shown at all: the edition and the audit line are.
+     */
+    private String describeWithoutClaim(AiLink.Answer a) {
+        StringBuilder b = new StringBuilder(T.t("Connected for this session"));
+        if (!a.edition.isBlank()) b.append("  (").append(T.t("AI edition")).append(": ").append(a.edition).append(")");
+        if (!a.audit.isBlank()) b.append("  audit ").append(a.audit);
+        return b.toString().trim();
     }
 
     private String describe(AiLink.Answer a) {
@@ -371,6 +434,18 @@ public final class IntegrationView implements View {
                 java.nio.file.Paths.get("build-record.json"),
                 jarDir == null ? null : jarDir.resolve("build-record.json"),
                 jarDir == null || jarDir.getParent() == null ? null : jarDir.getParent().resolve("build-record.json"));
+    }
+
+    /** Says what is pinned, in the person's words, and hides the clear button when nothing is. */
+    private void refreshPin() {
+        String pinned = com.dsx.integration.PeerHandshake.pinnedFingerprint();
+        if (pinned.isBlank()) {
+            pinState.setText(T.t("No AI identity is pinned yet. The first AI app that proves a signed identity will be pinned here, and every later pairing is checked against it."));
+            forgetPin.setDisable(true);
+        } else {
+            pinState.setText(T.t("Pinned AI identity") + ": " + pinned.substring(0, 16) + "…");
+            forgetPin.setDisable(false);
+        }
     }
 
     /** What the shared link directory says right now, in the person's words rather than the code's. */

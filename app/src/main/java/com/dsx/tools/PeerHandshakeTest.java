@@ -57,6 +57,17 @@ public final class PeerHandshakeTest {
         });
         server.createContext("/integration/v1/accept", exchange -> reply(exchange, 200, "{\"ok\":true}"));
         server.start();
+        // a second stand-in that answers the hello honestly and then refuses the accept half
+        HttpServer refusesAccept = HttpServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0);
+        refusesAccept.createContext("/integration/v1/hello", exchange -> {
+            String nonce = query(exchange.getRequestURI().getQuery(), "nonce");
+            String body = "{\"protocol\":\"1.0\",\"product_id\":\"ryxo-ai\",\"edition\":\"infinity\""
+                    + ",\"session\":\"" + token + "\",\"nonce\":\"" + nonce + "\""
+                    + ",\"build_sha256\":\"" + jarHash + "\",\"record\":" + record + "}";
+            reply(exchange, 200, body);
+        });
+        refusesAccept.createContext("/integration/v1/accept", exchange -> reply(exchange, 500, "{\"ok\":false}"));
+        refusesAccept.start();
         int port = server.getAddress().getPort();
 
         PeerHandshake.Result first = PeerHandshake.run(port, "infinity", token);
@@ -71,6 +82,24 @@ public final class PeerHandshakeTest {
 
         PeerHandshake.Result second = PeerHandshake.run(port, "infinity", token);
         check("the same peer is accepted again without re-pinning", second.ok && !second.pinnedNow);
+        check("the session is recorded as proved, with the key that proved it",
+                BuildRecord.of(record).fingerprintSha256.equals(PeerHandshake.provenFingerprint(token)));
+        check("a session nobody proved is not recorded as proved",
+                PeerHandshake.provenFingerprint("not-a-session").isBlank());
+        check("the fixture identity is self-consistent but not a published RYXO key, and the result says so",
+                !second.trusted);
+
+        // the pin is written only after the accept half passes
+        PeerHandshake.clearPin();
+        check("clearing the pin forgets it", PeerHandshake.pinnedFingerprint().isBlank());
+        PeerHandshake.Result afterAcceptRefused = PeerHandshake.run(refusesAccept.getAddress().getPort(),
+                "infinity", token);
+        System.out.println("accept refused -> " + afterAcceptRefused.reason);
+        check("a peer that proves a key and then fails the accept half is not left pinned: " + afterAcceptRefused.reason,
+                !afterAcceptRefused.ok && PeerHandshake.pinnedFingerprint().isBlank()
+                        && !Files.exists(PeerHandshake.pinFile()));
+        PeerHandshake.Result rePinned = PeerHandshake.run(port, "infinity", token);
+        check("after clearing, the next honest pairing pins again", rePinned.ok && rePinned.pinnedNow);
 
         session.set("b".repeat(64));
         PeerHandshake.Result wrongSession = PeerHandshake.run(port, "infinity", token);
@@ -105,6 +134,7 @@ public final class PeerHandshakeTest {
                 !repinned.ok && repinned.reason.contains("different key"));
         Files.deleteIfExists(PeerHandshake.pinFile());
 
+        refusesAccept.stop(0);
         server.stop(0);
         PeerHandshake.Result silent = PeerHandshake.run(port, "infinity", token);
         check("a port that answers nothing is not a pairing: " + silent.reason, !silent.ok);

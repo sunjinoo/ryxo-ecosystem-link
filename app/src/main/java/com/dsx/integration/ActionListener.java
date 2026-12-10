@@ -22,7 +22,13 @@ import java.util.Map;
  * published to the AI in the pair line as listen_port and closed when the session ends. One connection, one pair line,
  * one control line, one result, no retry. Every inbound call is checked exactly as an outbound one is: the session must
  * be live, the action id must be one this desktop publishes, the target must be one it published, the edition must be
- * Infinity, the signed record must verify, and the fingerprint must be a form this desktop accepts.
+ * in the compatibility matrix, and the signed record must verify.
+ *
+ * <p>R-03: the pair line also has to name a key this desktop has actually pinned and a session the hello/accept exchange
+ * proved in this process. Knowing the session token is not enough - the token is handed to whoever answers the port
+ * first - so a process that never proved its identity is refused here, on the path that launches things, not only on
+ * the page. And an allowed action still does not run until a person at this desktop says yes: with nobody to ask, the
+ * listener refuses.
  */
 public final class ActionListener implements AutoCloseable {
 
@@ -41,6 +47,24 @@ public final class ActionListener implements AutoCloseable {
     private final String sessionToken;
     private final java.nio.file.Path audit;
     private final java.util.concurrent.atomic.AtomicInteger connections = new java.util.concurrent.atomic.AtomicInteger();
+
+    /**
+     * Who a person is, for the listener: it asks whether one action may run, and only a yes runs it.
+     *
+     * <p>An inbound action used to run as soon as the AI allowed it, which meant the AI's own answer was the only gate.
+     * The page installs a confirmer that shows the resolved command and waits for the person. With none installed -
+     * a headless run, or a page that is not open - nothing runs.
+     */
+    public interface Confirmer {
+        boolean allow(String action, String target, String resolved);
+    }
+
+    private static volatile Confirmer confirmer;
+
+    /** Installs the confirmation step. Passing null puts the listener back to refusing every action. */
+    public static void setConfirmer(Confirmer c) {
+        confirmer = c;
+    }
 
     private ActionListener(ServerSocket server, String edition, String recordJson, String sessionToken,
                            java.nio.file.Path audit) {
@@ -144,6 +168,19 @@ public final class ActionListener implements AutoCloseable {
         String fingerprint = Json.str(m, "fingerprint", "");
         if (fingerprint.isBlank()) return "the pair line carried no fingerprint";
         if (!fingerprint.matches("[0-9a-f]{64}")) return "the fingerprint was not a SHA-256 hex value";
+        // R-03: the token is not the identity. The session has to be one this desktop proved in this process, with the
+        // key the pair line names, and that key has to be the one pinned here.
+        String proven = PeerHandshake.provenFingerprint(token);
+        if (proven.isBlank()) {
+            return "this pairing has not proved the AI app's identity, so nothing here runs for it";
+        }
+        if (!proven.equals(fingerprint)) {
+            return "the key on the pair line is not the one this session proved";
+        }
+        String pinned = PeerHandshake.pinnedFingerprint();
+        if (pinned.isBlank() || !pinned.equals(fingerprint)) {
+            return "the AI app's key is not the one pinned on this desktop";
+        }
         return "";
     }
 
@@ -167,7 +204,29 @@ public final class ActionListener implements AutoCloseable {
                     + " target=" + Json.str(m, "target", "") + " result=refused why=" + why);
             return controlResult(id, false, why);
         }
-        AiAction.Result r = AiAction.run(Json.str(m, "action", ""), Json.str(m, "target", ""));
+        String action = Json.str(m, "action", "");
+        String target = Json.str(m, "target", "");
+        // R-03: an allowed action is not a run action. The person at this desktop says yes to the command this desktop
+        // resolved, and with nobody there to ask, nothing runs.
+        Confirmer person = confirmer;
+        String resolved = AiAction.resolved(action, target);
+        if (person == null) {
+            AiAction.audit(audit, "inbound id=" + id + " action=" + action + " target=" + target
+                    + " result=refused why=nobody at this desktop to allow it");
+            return controlResult(id, false, "nobody is at this desktop to allow it, so it did not run");
+        }
+        boolean allowed;
+        try {
+            allowed = person.allow(action, target, resolved);
+        } catch (RuntimeException e) {
+            allowed = false;
+        }
+        if (!allowed) {
+            AiAction.audit(audit, "inbound id=" + id + " action=" + action + " target=" + target
+                    + " result=refused why=the person did not allow it");
+            return controlResult(id, false, "the person at this desktop did not allow it");
+        }
+        AiAction.Result r = AiAction.run(action, target);
         AiAction.audit(audit, "inbound id=" + id + " action=" + Json.str(m, "action", "")
                 + " target=" + Json.str(m, "target", "") + " result=" + (r.ok ? "ran" : "failed")
                 + " build=" + AiAction.buildTag() + " detail=" + r.message.replace('\n', ' '));

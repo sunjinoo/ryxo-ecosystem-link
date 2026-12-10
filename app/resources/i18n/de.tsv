@@ -277,6 +277,11 @@ Connect this desktop to RYXO AI on the same machine. The desktop asks; the AI ap
 Connect to RYXO AI	Mit RYXO AI verbinden
 Connected for this session	Für diese Sitzung verbunden
 Full integration not shown	Vollständige Integration nicht angezeigt
+Forget the pinned AI identity	Die angeheftete KI-Identität vergessen
+The pinned AI identity is cleared. The next pairing will pin the key it finds.	Die angeheftete KI-Identität ist gelöscht. Die nächste Kopplung heftet den Schlüssel an, den sie findet.
+Nothing was pinned, so there was nothing to clear.	Es war nichts angeheftet, also gab es nichts zu löschen.
+No AI identity is pinned yet. The first AI app that proves a signed identity will be pinned here, and every later pairing is checked against it.	Es ist noch keine KI-Identität angeheftet. Die erste KI-App, die eine signierte Identität nachweist, wird hier angeheftet, und jede spätere Kopplung wird daran geprüft.
+Pinned AI identity	Angeheftete KI-Identität
 Console identity: monospaced everywhere, green on black, square corners.	Konsolen-Identität: überall Monospace, Grün auf Schwarz, eckige Kanten.
 Cool	Kühl
 Cool light interface for daylight work.	Kühle helle Oberfläche für die Arbeit bei Tageslicht.

@@ -277,6 +277,11 @@ Connect this desktop to RYXO AI on the same machine. The desktop asks; the AI ap
 Connect to RYXO AI	Conectar ao RYXO AI
 Connected for this session	Conectado para esta sessão
 Full integration not shown	Integração completa não mostrada
+Forget the pinned AI identity	Esquecer a identidade de IA fixada
+The pinned AI identity is cleared. The next pairing will pin the key it finds.	A identidade de IA fixada foi apagada. O próximo emparelhamento fixará a chave que encontrar.
+Nothing was pinned, so there was nothing to clear.	Nada estava fixado, então não havia nada a apagar.
+No AI identity is pinned yet. The first AI app that proves a signed identity will be pinned here, and every later pairing is checked against it.	Nenhuma identidade de IA foi fixada ainda. O primeiro app de IA que provar uma identidade assinada será fixado aqui, e cada emparelhamento posterior será verificado contra ela.
+Pinned AI identity	Identidade de IA fixada
 Console identity: monospaced everywhere, green on black, square corners.	Identidade de console: monoespaçado em tudo, verde sobre preto, cantos retos.
 Cool	Frio
 Cool light interface for daylight work.	Interface clara e fria para trabalhar com luz do dia.

@@ -76,8 +76,16 @@ public final class ActionListenerTest {
         }
         boolean publishes = !AiAction.publishedHere().isEmpty();
 
+        String key = "a".repeat(64);
         String goodPair = "{\"kind\":\"pair\",\"product\":\"RYXO AI\",\"edition\":\"infinity\",\"session\":\"" + token
-                + "\",\"fingerprint\":\"" + "a".repeat(64) + "\"}";
+                + "\",\"fingerprint\":\"" + key + "\"}";
+        // R-03: the gate now wants a session this desktop proved and a key it pinned. Both are stood up here the way a
+        // passed hello/accept exchange leaves them, so the cases below test the gate rather than the network.
+        Files.createDirectories(com.dsx.integration.PeerHandshake.pinFile().getParent());
+        Files.writeString(com.dsx.integration.PeerHandshake.pinFile(), key, StandardCharsets.UTF_8);
+        com.dsx.integration.PeerHandshake.markProven(token, key);
+        // nobody has said yes yet: the accepted case has to come after a confirmer is installed
+        ActionListener.setConfirmer(null);
         String control = "{\"kind\":\"control\",\"id\":\"c1\",\"action\":\"open-game\",\"target\":\"" + target + "\"}";
 
         try (ActionListener l = ActionListener.start("infinity", record, token, audit)) {
@@ -86,12 +94,56 @@ public final class ActionListenerTest {
                 System.out.println("NOTE  no library game on this machine, so only the refusals can be exercised");
             }
             if (publishes) {
+                // R-03: with nobody at this desktop to allow it, an otherwise accepted action does not run.
+                String noOne = call(l.port(), goodPair, control);
+                System.out.println("nobody to ask -> " + noOne);
+                check("an action the AI is allowed to ask for does not run when there is nobody to confirm it: " + noOne,
+                        noOne != null && noOne.contains("\"ok\":false") && noOne.contains("nobody is at this desktop"));
+
+                ActionListener.setConfirmer((a, t, r) -> false);
+                String declined = call(l.port(), goodPair, control);
+                System.out.println("person said no -> " + declined);
+                check("and it does not run when the person says no: " + declined,
+                        declined != null && declined.contains("\"ok\":false") && declined.contains("did not allow"));
+
+                java.util.concurrent.atomic.AtomicReference<String> shown =
+                        new java.util.concurrent.atomic.AtomicReference<>("");
+                ActionListener.setConfirmer((a, t, r) -> { shown.set(r); return true; });
                 String ok = call(l.port(), goodPair, control);
-                System.out.println("published action -> " + ok);
+                System.out.println("person said yes -> " + ok + " (shown: " + shown.get() + ")");
                 // N-9: this used to count "did not accept" as a pass, which made the accepted case pass on a machine
                 // where the action never ran at all.
-                check("a published action from a paired Infinity AI, with a record that verifies, is accepted: " + ok,
-                        ok != null && ok.contains("\"ok\":true"));
+                check("a published action from a paired Infinity AI, with a record that verifies and the person's yes, "
+                        + "is accepted: " + ok, ok != null && ok.contains("\"ok\":true"));
+                check("the confirmation carried the command this desktop resolved, not the AI's words: " + shown.get(),
+                        shown.get() != null && !shown.get().isBlank());
+
+                // R-03: a session that knows the token but never proved its identity may not launch anything.
+                com.dsx.integration.PeerHandshake.forget(token);
+                String unproved = call(l.port(), goodPair, control);
+                System.out.println("unproved session -> " + unproved);
+                check("a session that never proved its identity is refused on the action path: " + unproved,
+                        unproved != null && unproved.contains("\"ok\":false")
+                                && unproved.contains("has not proved"));
+                com.dsx.integration.PeerHandshake.markProven(token, key);
+
+                // and one that proved a different key than the pair line names
+                com.dsx.integration.PeerHandshake.markProven(token, "b".repeat(64));
+                String wrongKey = call(l.port(), goodPair, control);
+                System.out.println("proved another key -> " + wrongKey);
+                check("a pair line naming a key this session did not prove is refused: " + wrongKey,
+                        wrongKey != null && wrongKey.contains("\"ok\":false")
+                                && wrongKey.contains("not the one this session proved"));
+                com.dsx.integration.PeerHandshake.markProven(token, key);
+
+                // and a key that is proved but not the one pinned here
+                Files.writeString(com.dsx.integration.PeerHandshake.pinFile(), "c".repeat(64), StandardCharsets.UTF_8);
+                String unpinned = call(l.port(), goodPair, control);
+                System.out.println("not the pinned key -> " + unpinned);
+                check("a key that is not the one pinned here is refused: " + unpinned,
+                        unpinned != null && unpinned.contains("\"ok\":false")
+                                && unpinned.contains("not the one pinned"));
+                Files.writeString(com.dsx.integration.PeerHandshake.pinFile(), key, StandardCharsets.UTF_8);
             } else {
                 String none = call(l.port(), goodPair, control);
                 System.out.println("no published action -> " + none);

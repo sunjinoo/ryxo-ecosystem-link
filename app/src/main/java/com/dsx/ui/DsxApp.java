@@ -410,6 +410,9 @@ public final class DsxApp extends Application {
         if (com.dsx.i18n.I18n.fallbackNote() != null) ctx.notice(com.dsx.i18n.I18n.fallbackNote());
 
 
+        // R-03: an action the AI asks for is confirmed by a person before it runs, whatever page is open - the
+        // assistant's own listener asks here too, not only the integration page.
+        com.dsx.integration.ActionListener.setConfirmer(com.dsx.ui.views.IntegrationView::confirmInbound);
         shell = new Shell(ctx, stage);
         if ("collapsed".equals(forcedNav)) shell.setNavCollapsed(true);
         else if (forcedNav != null) shell.show(forcedNav);

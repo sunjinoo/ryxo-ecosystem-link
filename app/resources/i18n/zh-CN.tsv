@@ -277,6 +277,11 @@ Connect this desktop to RYXO AI on the same machine. The desktop asks; the AI ap
 Connect to RYXO AI	连接到 RYXO AI
 Connected for this session	本次会话已连接
 Full integration not shown	未显示完整集成
+Forget the pinned AI identity	忘记已固定的 AI 身份
+The pinned AI identity is cleared. The next pairing will pin the key it finds.	已清除固定的 AI 身份。下次配对将固定它找到的密钥。
+Nothing was pinned, so there was nothing to clear.	没有任何固定项，因此没有需要清除的内容。
+No AI identity is pinned yet. The first AI app that proves a signed identity will be pinned here, and every later pairing is checked against it.	尚未固定任何 AI 身份。第一个证明其签名身份的 AI 应用将在此被固定，之后的每次配对都会与之核对。
+Pinned AI identity	已固定的 AI 身份
 Console identity: monospaced everywhere, green on black, square corners.	控制台身份：全局等宽，黑底绿字，方形角落。
 Cool	冷调
 Cool light interface for daylight work.	适合白天工作的清冷浅色界面。
