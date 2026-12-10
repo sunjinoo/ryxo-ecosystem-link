@@ -1,5 +1,6 @@
 package com.dsx.core;
 
+import com.dsx.i18n.T;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -90,13 +91,13 @@ public final class Profile {
     /** One line the interface can show under the profile's name. */
     public String describe() {
         StringBuilder b = new StringBuilder();
-        b.append(themeId.isEmpty() ? "no theme recorded" : themeId);
-        b.append(" - ").append(widgets.size()).append(widgets.size() == 1 ? " widget" : " widgets");
-        b.append(" - ").append(wallpaper.isEmpty() ? "no wallpaper change" : "wallpaper");
-        b.append(" - ").append(reduceEffects ? "effects off" : "effects on");
+        b.append(themeId.isEmpty() ? T.t("no theme recorded") : themeId);
+        b.append(" - ").append(T.fmt(widgets.size() == 1 ? "{0} widget" : "{0} widgets", widgets.size()));
+        b.append(" - ").append(wallpaper.isEmpty() ? T.t("no wallpaper change") : T.t("wallpaper"));
+        b.append(" - ").append(reduceEffects ? T.t("effects off") : T.t("effects on"));
         b.append(" - ").append(language);
-        if (!rulesEnabled.isEmpty()) b.append(" - ").append(rulesEnabled.size()).append(rulesEnabled.size() == 1 ? " rule" : " rules");
-        if (!preferences.isEmpty()) b.append(" - ").append(preferences.size()).append(preferences.size() == 1 ? " preference" : " preferences");
+        if (!rulesEnabled.isEmpty()) b.append(" - ").append(T.fmt(rulesEnabled.size() == 1 ? "{0} rule" : "{0} rules", rulesEnabled.size()));
+        if (!preferences.isEmpty()) b.append(" - ").append(T.fmt(preferences.size() == 1 ? "{0} preference" : "{0} preferences", preferences.size()));
         return b.toString();
     }
 }

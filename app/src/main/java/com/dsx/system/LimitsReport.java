@@ -1,5 +1,6 @@
 package com.dsx.system;
 
+import com.dsx.i18n.T;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -49,21 +50,21 @@ public final class LimitsReport {
         long heapMb = maxHeap / (1024L * 1024L);
 
         out.add(new Row("Memory cap",
-                memoryMb <= 0 ? "no cap" : memoryMb + " MB",
-                "runtime heap " + heapMb + " MB",
+                memoryMb <= 0 ? "no cap" : T.fmt("{0} MB", memoryMb),
+                T.fmt("runtime heap {0} MB", heapMb),
                 memoryMb <= 0 ? "nothing is capped; the runtime decides"
                         : memoryMb > heapMb ? "the cap is larger than the heap this runtime will use, so it never bites"
                         : "within the heap this runtime will use"));
 
         out.add(new Row("Thread cap",
-                threads <= 0 ? "automatic" : threads + " threads",
-                cores + (cores == 1 ? " processor" : " processors"),
+                threads <= 0 ? "automatic" : T.fmt("{0} threads", threads),
+                cores == 1 ? T.fmt("{0} processor", cores) : T.fmt("{0} processors", cores),
                 threads <= 0 ? "the app picks from the processors it sees"
                         : threads > cores ? "more threads than processors: the work will queue"
                         : "within the processors this machine has"));
 
         out.add(new Row("Parallel downloads",
-                downloads + (downloads == 1 ? " at a time" : " at a time"),
+                T.fmt("{0} at a time", downloads),
                 "not counted here",
                 "the app does not keep a live count of downloads in flight, so this row shows the setting only"));
         return out;

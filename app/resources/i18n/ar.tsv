@@ -1456,6 +1456,8 @@ depends on firmware exposing it through WMI	يتوقف على إظهار الب�
 depends on gaming mode detection, see that page	يعتمد على اكتشاف وضع الألعاب، انظر تلك الصفحة
 edit	تعديل
 editorial serif	تحريري مذيّل
+effects off	التأثيرات مطفأة
+effects on	التأثيرات مفعّلة
 every part of the interface	كل أجزاء الواجهة
 file	ملف
 files	ملفات
@@ -1500,6 +1502,7 @@ low-light neutral with soft indigo	محايد لإضاءة خفيفة مع ني�
 matching by process name on this platform	المطابقة باسم العملية على هذه المنصة
 mint frost on deep green	نعناعي صقيعي على أخضر عميق
 monospaced body, sans headings, no shadow	نص ثابت العرض وعناوين بلا حواف وظل
+more threads than processors: the work will queue	خيوط أكثر من المعالجات: سينتظر العمل في الطابور
 muted studio green, editorial calm	أخضر استوديو خافت، هدوء تحريري
 naval steel, disciplined blue	فولاذ بحري، أزرق منضبط
 needs a separate renderer process	يحتاج عملية عرض منفصلة
@@ -1514,6 +1517,8 @@ no permissions	لا أذونات
 no portable desktop API	لا توجد واجهة برمجة سطح مكتب محمولة
 no sensor source on this machine exposes it	لا يوجد مصدر حساسات على هذا الجهاز يعرضه
 no source on this machine	لا مصدر في هذا الجهاز
+no theme recorded	لا ثيم مسجل
+no wallpaper change	بلا تغيير للخلفية
 none	لا شيء
 none declared	لا شيء معلن
 not available as a trigger; no rule can fire on it	غير متاح كمُشغِّل؛ لا يمكن لأي قاعدة أن تعمل عليه
@@ -1530,6 +1535,7 @@ nothing is capped; the runtime decides	لا شيء محدود؛ بيئة الت�
 now come from	تأتي الآن من
 of	من
 of your own files stay, whatever you choose here	من ملفاتك الخاصة تبقى، مهما اخترت هنا
+one processor	معالج واحد
 only the {0}; every other part keeps the current theme	{0} فقط، وكل جزء آخر يبقى على السمة الحالية
 open {0}	افتح {0}
 open-apps	التطبيقات المفتوحة
@@ -1556,6 +1562,7 @@ rendered	صورة عرض
 required	مطلوب
 requires shell extension registration	يحتاج تسجيل امتداد للصدفة
 revision	المراجعة
+runtime heap {0} MB	كومة التشغيل {0} ميغابايت
 scheduled by the app	مجدولة من التطبيق
 scheduled by the app, GNOME only	مجدولة من التطبيق، على GNOME فقط
 scope	النطاق
@@ -1584,6 +1591,7 @@ the Windows foreground-window call compared against the monitor rectangle	ندا
 the Windows window-attribute call, attributes 20/34/35/36. Windows exposes no getter, so restore resets to the system default.	نداء سمات النافذة في ويندوز، السمات 20/34/35/36. ويندوز لا يوفر دالة قراءة، لذلك تُعيد الاستعادة الإعداد الافتراضي للنظام.
 the app does not keep a live count of downloads in flight, so this row shows the setting only	التطبيق لا يحتفظ بعدد حي للتنزيلات الجارية، فهذا السطر يعرض الإعداد فقط
 the app picks from the processors it sees	التطبيق يختار من المعالجات التي يراها
+the cap is larger than the heap this runtime will use, so it never bites	الحد أكبر من الكومة التي ستستخدمها بيئة التشغيل، فلا يقيّد شيئاً
 the frame capture ended: {0}	انتهى التقاط الإطارات: {0}
 the kernel exposes no hwmon tree here	النواة لا تعرض شجرة hwmon هنا
 the source failed to start: {0}	فشل تشغيل المصدر: {0}
@@ -1605,9 +1613,12 @@ video	فيديو
 violet smoke with pink bloom	دخان بنفسجي مع توهج وردي
 wake word "{0}" - {1} voice - {2}	كلمة التنبيه "{0}" - صوت {1} - {2}
 wake word \	كلمة التنبيه \
+wallpaper	خلفية
 warm paper with terracotta ink	ورق دافئ بحبر طيني
 was 	كان 
 window-frame	إطار النافذة
+within the heap this runtime will use	داخل الكومة التي ستستخدمها بيئة التشغيل
+within the processors this machine has	داخل المعالجات التي يملكها هذا الجهاز
 {0}  Uptime {1}, {2} processes running.	{0}  مدة التشغيل {1}، و{2} عملية قيد التشغيل.
 {0} %	{0}٪
 {0} ({1} threads)	{0} ({1} مسار)
@@ -1615,6 +1626,7 @@ window-frame	إطار النافذة
 {0} / {1} threads	{0} / {1} مسار
 {0} C	⁨{0}⁩ مئوية
 {0} GB free	⁨{0}⁩ غيغابايت متاحة
+{0} MB	{0} ميغابايت
 {0} MB free is needed, the model is kept in its own folder	مطلوب {0} ميغابايت حرة، والنموذج محفوظ في مجلده الخاص
 {0} MB of RAM or more	{0} ميغابايت من الذاكرة أو أكثر
 {0} added	تمت إضافة {0}
@@ -1622,6 +1634,7 @@ window-frame	إطار النافذة
 {0} applications found.	تم العثور على {0} تطبيقًا.
 {0} applications, {1} in favourites	{0} تطبيق، و{1} في المفضلة
 {0} applications, {1} shown	{0} تطبيقًا، المعروض {1}
+{0} at a time	{0} في المرة
 {0} d ago	من {0} يوم
 {0} does not exist on this system	{0} غير موجود على هذا النظام
 {0} does not exist on this system, so no temperatures, fan speeds or voltages are exposed to the app.	{0} غير موجود على هذا النظام، لذلك لا تُعرض للتطبيق درجات حرارة ولا سرعات مراوح ولا فولتيات.
@@ -1634,11 +1647,19 @@ window-frame	إطار النافذة
 {0} min ago	من {0} دقيقة
 {0} of {1}	⁨{0}⁩ من ⁨{1}⁩
 {0} of {1} parts chosen	اختير {0} من {1} أجزاء
+{0} preference	{0} تفضيل
+{0} preferences	{0} تفضيلات
+{0} processor	{0} معالج
+{0} processors	{0} معالجات
 {0} reported	{0} مُبلَّغة
+{0} rule	{0} قاعدة
+{0} rules	{0} قواعد
 {0} threads	⁨{0}⁩ خيط
 {0} up	{0} رفع
 {0} up - {1} GB received in total	رفع {0} - إجمالي ما استُقبل {1} جيجابايت
 {0} used of {1} ({2})	المستخدم {0} من {1} ({2})
+{0} widget	{0} ويدجت
+{0} widgets	{0} ويدجت
 {0} widgets on the desktop	{0} ويدجت على سطح المكتب
 {0} words a minute	{0} كلمة في الدقيقة
 {0}% used on {1}	المستخدم {0} بالمئة على {1}
