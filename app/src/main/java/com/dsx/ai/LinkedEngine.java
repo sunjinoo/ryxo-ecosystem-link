@@ -119,9 +119,13 @@ public final class LinkedEngine implements AiEngine, AutoCloseable {
         String record = recordJson();
         if (record == null || record.isBlank()) {
             // nothing honest to present: opening anyway would send "record":null and be refused by the peer, and the
-            // person would read a peer's complaint instead of the real cause.
-            refusal = "no-record";
-            Log.warn("RYXO AI cannot be paired: this build has no signed record to present");
+            // person would read a peer's complaint instead of the real cause. The cause has to be the real one: a build
+            // with no record class carries no link at all, and telling that person their build has "no signed record"
+            // describes a build they are not running.
+            boolean linkPresent = !recordClassAbsent;
+            refusal = linkPresent ? "no-record" : "link-unavailable";
+            String sentence = noRecordSentence(linkPresent, edition);
+            if (linkPresent) Log.warn(sentence); else Log.info(sentence);
             return;
         }
         int listenPort = startInbound(record, token);
@@ -216,8 +220,17 @@ public final class LinkedEngine implements AiEngine, AutoCloseable {
      * property, so no local process can point this at a record of its own.
      */
     private String recordJson() {
+        recordClassAbsent = false;
         try {
-            Class<?> recordType = Class.forName("com.dsx.integration.BuildRecord");
+            Class<?> recordType;
+            try {
+                recordType = Class.forName("com.dsx.integration.BuildRecord");
+            } catch (ClassNotFoundException noRecordClass) {
+                // the class is cut from Lite and Max: that is an edition without a link, not a build with a missing
+                // record, and the two must not read the same to the person
+                recordClassAbsent = true;
+                return null;
+            }
             String explicit = com.dsx.core.BuildFlags.testProperty("dsx.buildRecord", "");
             java.nio.file.Path named = explicit.isBlank() ? null : java.nio.file.Paths.get(explicit);
             // the places are the record class's own list, reached by name for the same reason: beside the jar first,
@@ -236,6 +249,24 @@ public final class LinkedEngine implements AiEngine, AutoCloseable {
         } catch (Exception | LinkageError e) {
             return null;
         }
+    }
+
+    /** Whether the last recordJson() failed because this build carries no record class at all. */
+    private boolean recordClassAbsent;
+
+    /**
+     * What the person is told when there is no record to present, in the words of the reason their build has.
+     *
+     * <p>A build without the record class has no link: there is nothing to sign a record with and nothing that would
+     * read one. A build with the class and no record is missing a record. Saying the second when the first is true
+     * describes a build the person is not running.
+     */
+    static String noRecordSentence(boolean linkPresent, String edition) {
+        if (!linkPresent) {
+            return "RYXO AI cannot be paired: the " + (edition == null || edition.isBlank() ? "running" : edition)
+                    + " edition carries no link at all, so there is no record to present";
+        }
+        return "RYXO AI cannot be paired: this build has no signed record to present";
     }
 
     /** A session token for this handshake, from the protocol class that mints them. */
