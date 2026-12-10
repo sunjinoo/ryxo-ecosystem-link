@@ -86,12 +86,24 @@ public final class AiLinkFixesTest {
         // R-06: an action with a target is published, so run() can reach it.
         Path data = root.resolve("data");
         Files.createDirectories(data);
+        // Two games: one that starts, and one whose executable is not there, so the outcome can be measured both ways.
         Files.writeString(data.resolve("settings.json"),
-                "{\"gaming.library\":[{\"id\":\"game-1\",\"name\":\"Test Game\",\"exe\":\"/bin/true\"}]}");
+                "{\"gaming.library\":[{\"id\":\"game-1\",\"name\":\"Test Game\",\"exe\":\"/bin/true\"},"
+                        + "{\"id\":\"game-2\",\"name\":\"Missing Game\",\"exe\":\"/tmp/ryxo-not-here/game\"}]}");
         check("R-06 a game in the library gives open-game a target",
                 !AiAction.targets(AiAction.OPEN_GAME).isEmpty());
         check("R-06 and open-game is published once it has one: " + AiAction.publishedHere(),
                 AiAction.published(AiAction.OPEN_GAME));
+
+        // N-4: the code and ok follow the outcome. A game whose executable is missing used to come back ok=true with
+        // code "launched" and the library's own "Not launched" sentence as its text.
+        AiAction.Result missing = AiAction.run(AiAction.OPEN_GAME, "game-2");
+        System.out.println("a game that cannot start -> ok=" + missing.ok + " " + missing.message);
+        check("N-4 a game that cannot start is a failure, not a run: " + missing.message, !missing.ok);
+        check("N-4 and its sentence is the launch-failure sentence, not the library's own wording",
+                missing.message.startsWith("The launch did not start:"));
+        AiAction.Result started = AiAction.run(AiAction.OPEN_GAME, "game-1");
+        check("N-4 a game that does start is still a success: " + started.message, started.ok);
 
         // R-16: every sentence the integration can show is in all six tables, in that language.
         sentencesTranslated();

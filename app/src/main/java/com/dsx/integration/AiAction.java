@@ -351,6 +351,16 @@ public final class AiAction {
                     com.dsx.gaming.GameLibrary.Game g = lib.get(targetId);
                     if (g == null) return new Result(false, new Reason("game-not-in-library", GAME_NOT_IN_LIBRARY));
                     String said = lib.launch(g);
+                    // N-4: the code and ok follow the outcome, not the fact that the library was asked. A launch that
+                    // said "Not launched: ... is not marked executable" used to travel as code "launched" with ok true,
+                    // so the AI was told the action ran and the audit line read result=ran over a failure.
+                    boolean started = said == null || said.isBlank() || said.startsWith("Launched ");
+                    if (!started) {
+                        // the library's own prefix is dropped so the sentence reads once: "The launch did not start:
+                        // <the path> does not exist."
+                        String why = said == null ? "" : said.replaceFirst("^(Not launched|Could not launch [^:]*): ", "");
+                        return new Result(false, new Reason("launch-failed", LAUNCH_FAILED, why));
+                    }
                     return new Result(true, said == null || said.isBlank()
                             ? new Reason("launched", LAUNCHED, g.name) : new Reason("launched", said));
                 } catch (Throwable e) {
