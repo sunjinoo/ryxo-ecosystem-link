@@ -28,12 +28,12 @@ BUILD=1
 FROM=1
 TO=9999
 FILTERS=()
-for arg in "$@"; do
-  case "$arg" in
-    --no-build) BUILD=0 ;;
-    --from) shift; FROM="${1:-1}" ;;
-    --to) shift; TO="${1:-9999}" ;;
-    *) FILTERS+=("$arg") ;;
+while [ "$#" -gt 0 ]; do
+  case "$1" in
+    --no-build) BUILD=0; shift ;;
+    --from) FROM="${2:-1}"; shift 2 ;;
+    --to) TO="${2:-9999}"; shift 2 ;;
+    *) FILTERS+=("$1"); shift ;;
   esac
 done
 if [ "$BUILD" = "1" ] || [ ! -f build/ryxo.jar ] || [ ! -d build/test-classes ]; then
@@ -81,6 +81,7 @@ while IFS= read -r line; do
     if [ "$match" = "0" ]; then skip=$((skip+1)); continue; fi
   fi
   n=$((n+1))
+  if [ "$n" -lt "$FROM" ] || [ "$n" -gt "$TO" ]; then skip=$((skip+1)); continue; fi
   log="build/selftest-logs/$(printf '%02d' "$n").log"
   printf '%s\n' "$line" > "$log"
   # A suite must not be able to see what another suite wrote. A pair record left in the data root by one command made
