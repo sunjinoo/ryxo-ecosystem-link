@@ -79,6 +79,7 @@ mkdir -p build/classes/META-INF
 "$JH/bin/jar" --create --file build/ryxo.jar --main-class com.dsx.ui.Main -C build/classes .
 # The gate is checked on the artifact, by the build, every time: a jar that carries com/dsx/tools or a true test flag
 # fails here instead of being called a build.
+python3 tools/jar-exclusions.py --self-test
 if [ "$test_flag" = "true" ]; then
   python3 tools/jar-exclusions.py --check build/ryxo.jar --test-build
 else

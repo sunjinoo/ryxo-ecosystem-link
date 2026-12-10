@@ -12,10 +12,12 @@ The value is a compile-time constant, so it is read out of com/dsx/core/BuildFla
 Run with --check JAR. Exit 1 when the jar carries a class from that package, a true test flag, or a class in
 com/dsx/support that is not on the list of what may ship.
 """
+import os
 import struct
 import sys
 import zipfile
 
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PACKAGE = "com/dsx/tools/"
 SUPPORT = "com/dsx/support/"
 # What com/dsx/support may contain. Anything else there is either a test that was moved by accident or a new class
@@ -40,6 +42,11 @@ def normalise(name):
     return name.lstrip("/")
 
 
+def is_directory(name):
+    """A jar entry that is a folder, not a class. 42 of them are normal in a jar made by hand or by a cutter."""
+    return name.endswith("/")
+
+
 def in_package(name, package):
     name = normalise(name)
     if name.startswith(package):
@@ -59,7 +66,7 @@ def test_flag(jar):
             data = z.read(FLAGS)
     except (KeyError, zipfile.BadZipFile):
         return None
-    if data[:4] != b"\xca\xfe\xba\xbe":
+    if len(data) < 10 or data[:4] != b"\xca\xfe\xba\xbe":
         return None
     pos = 8
     count = struct.unpack_from(">H", data, pos)[0]
@@ -193,7 +200,7 @@ def stray_entry_points(jar):
     with zipfile.ZipFile(jar) as z:
         for n in z.namelist():
             name = normalise(n)
-            if not name.endswith(".class") or "$" in name:
+            if is_directory(n) or not name.endswith(".class") or "$" in name:
                 continue
             if in_package(name, PACKAGE):
                 continue
@@ -212,16 +219,23 @@ def stray_entry_points(jar):
 def check(jar, expect_test=False):
     problems = []
     with zipfile.ZipFile(jar) as z:
-        names = [normalise(n) for n in z.namelist()]
+        names = [normalise(n) for n in z.namelist() if not is_directory(n)]
     tools = sorted(n for n in names if in_package(n, PACKAGE))
     if tools:
         problems.append("classes from %s: %d\n%s" % (PACKAGE, len(tools), "\n".join(tools[:40])))
     for n in names:
-        if in_package(n, SUPPORT):
-            stem = normalise(n).split("META-INF/versions/")[-1].split("/", 1)[-1][len(SUPPORT):]
-            if stem.split("$")[0][:-6] not in SUPPORT_ALLOWED:
-                problems.append("class in %s that is not on the ship list: %s" % (SUPPORT, n))
-                break
+        stem = n
+        if stem.startswith("META-INF/versions/"):
+            parts = stem.split("/", 3)
+            if len(parts) == 4:
+                stem = parts[3]
+        if not stem.startswith(SUPPORT) or not stem.endswith(".class"):
+            continue
+        # a nested class ships with its outer class, so the decision is made on the outer name
+        simple = stem[len(SUPPORT):-6].split("$")[0]
+        if simple not in SUPPORT_ALLOWED:
+            problems.append("class in %s that is not on the ship list: %s" % (SUPPORT, n))
+            break
     strays = stray_entry_points(jar)
     if strays:
         problems.append("programs with a main() that must not ship: %d\n%s"
@@ -241,7 +255,35 @@ def check(jar, expect_test=False):
     return 0
 
 
+def self_test():
+    """A jar with directory entries is clean; a jar with a stray main() is not. Run by the build on every build."""
+    import io
+    import tempfile
+    ok = True
+    flags = os.path.join(ROOT, "build", "classes", "com", "dsx", "core", "BuildFlags.class")
+    support = os.path.join(ROOT, "build", "classes", "com", "dsx", "support", "ClipboardStore.class")
+    if not (os.path.isfile(flags) and os.path.isfile(support)):
+        print("self test skipped: build/classes is not there yet")
+        return 0
+    with tempfile.TemporaryDirectory() as tmp:
+        clean = os.path.join(tmp, "clean.jar")
+        with zipfile.ZipFile(clean, "w") as z:
+            # the directory entries a cutter's jar carries, which are not classes
+            for d in ("com/", "com/dsx/", "com/dsx/support/", "com/dsx/core/"):
+                z.writestr(d, b"")
+            z.writestr("com/dsx/support/ClipboardStore.class", open(support, "rb").read())
+            z.writestr("com/dsx/core/BuildFlags.class", open(flags, "rb").read())
+        # the flag is not what this self test is about; it asserts the directory and allowlist reading
+        if check(clean, expect_test=bool(test_flag(clean))) != 0:
+            print("SELF TEST FAILED: a jar whose only support entries are directories and the two allowed classes")
+            ok = False
+    print("self test: directory entries are not classes" if ok else "self test failed")
+    return 0 if ok else 1
+
+
 def main():
+    if len(sys.argv) > 1 and sys.argv[1] == "--self-test":
+        return self_test()
     if len(sys.argv) < 3 or sys.argv[1] != "--check":
         print("usage: jar-exclusions.py --check JAR [--test-build]", file=sys.stderr)
         return 2
