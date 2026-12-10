@@ -853,3 +853,66 @@ The reply did not match the request, so it was not shown	La respuesta no coincid
 Type a question first.	Escribe una pregunta primero.
 Type a question for RYXO AI	Escribe una pregunta para RYXO AI
 Ask	Preguntar
+Try the model again	Probar el modelo otra vez
+Disconnect	Desconectar
+This chat answers on this machine. Nothing is sent anywhere unless you link RYXO AI.	Este chat responde en este equipo. No se envía nada a ningún sitio salvo que conectes RYXO AI.
+Engine	Motor
+Answered by	Respondido por
+Built-in (this machine)	Integrado (este equipo)
+RYXO AI (when linked)	RYXO AI (si está conectado)
+Type a question	Escribe una pregunta
+You	Tú
+RYXO AI	RYXO AI
+Built-in model	Modelo integrado
+Built-in command engine	Motor de comandos integrado
+I could not do that on this machine.	No pude hacer eso en este equipo.
+Next track.	Siguiente pista.
+Nothing is playing on this machine.	No se está reproduciendo nada en este equipo.
+Previous track.	Pista anterior.
+Paused.	En pausa.
+Playing.	Reproduciendo.
+Done.	Hecho.
+Applied the {0} theme.	Apliqué el tema {0}.
+I do not pick themes by name yet, so I opened the Themes page for you.	Todavía no elijo temas por nombre, así que abrí la página Temas.
+Opened {0}.	Abrí {0}.
+I could not open {0}: {1}	No pude abrir {0}: {1}
+open {0}	abrir {0}
+I am the built-in command engine: no network, no account and no model. I carry out commands on this machine.	Soy el motor de comandos integrado: sin red, sin cuenta y sin modelo. Ejecuto comandos en este equipo.
+Ask me in Arabic or English. For free-form answers, connect RYXO AI from the Integration Manager.	Pregúntame en árabe o en inglés. Para respuestas libres, conecta RYXO AI desde el Gestor de integración.
+You are talking to the built-in command engine. RYXO AI%s is connected and can take over when you choose it.	Estás hablando con el motor de comandos integrado. RYXO AI%s está conectado y puede tomar el relevo cuando lo elijas.
+You are talking to the built-in command engine. RYXO AI is not connected, so nothing leaves this machine.	Estás hablando con el motor de comandos integrado. RYXO AI no está conectado, así que nada sale de este equipo.
+I did not catch that. I am a command engine, not a language model, so I only carry out what I know.	No te he entendido. Soy un motor de comandos, no un modelo de lenguaje, así que solo ejecuto lo que conozco.
+Try: {0}.	Prueba: {0}.
+For a free-form answer, connect RYXO AI from the Integration Manager.	Para una respuesta libre, conecta RYXO AI desde el Gestor de integración.
+RYXO AI is not linked.	RYXO AI no está vinculado.
+RYXO AI is not part of this edition.	RYXO AI no forma parte de esta edición.
+This edition does not carry the model.	Esta edición no incluye el modelo.
+The program that runs the model is missing from this installation.	Falta en esta instalación el programa que ejecuta el modelo.
+The model was too slow here.	El modelo fue demasiado lento aquí.
+The model did not load.	El modelo no se cargó.
+The link to RYXO AI failed.	Falló la conexión con RYXO AI.
+RYXO AI did not answer.	RYXO AI no respondió.
+Stepped down: {0}	Bajó un nivel: {0}
+Model: answered the last question in {0} ms.	Modelo: respondió la última pregunta en {0} ms.
+Model: the small model shipped with this build is in place.	Modelo: el modelo pequeño de esta compilación está en su sitio.
+Model: not in this edition, so the command engine answers.	Modelo: no está en esta edición, así que responde el motor de comandos.
+Model: the program that runs it is missing from this installation, so the command engine answers.	Modelo: falta el programa que lo ejecuta en esta instalación, así que responde el motor de comandos.
+Model: it was too slow here, so the command engine answers until you try it again.	Modelo: fue demasiado lento aquí, así que responde el motor de comandos hasta que lo pruebes otra vez.
+Model: it did not load, so the command engine answers until you try it again.	Modelo: no se cargó, así que responde el motor de comandos hasta que lo pruebes otra vez.
+RYXO AI: linked ({0}).	RYXO AI: vinculado ({0}).
+RYXO AI: the link is not part of this edition.	RYXO AI: la conexión no forma parte de esta edición.
+RYXO AI: not linked. Link it in the Integration Manager to use its engine here.	RYXO AI: no vinculado. Vincúlalo en el Gestor de integración para usar su motor aquí.
+RYXO AI: the link is there but not usable right now.	RYXO AI: la conexión existe pero no se puede usar ahora.
+The command engine carries out commands: open a page, change a theme, control the player, launch an application. The model answers free-form questions. Both work with no network.	El motor de comandos ejecuta comandos: abrir una página, cambiar un tema, controlar el reproductor, lanzar una aplicación. El modelo responde preguntas libres. Ambos funcionan sin red.
+Nothing asked yet. Ask a question, or ask for a page or a theme.	Aún no hay preguntas. Haz una pregunta o pide una página o un tema.
+I could not answer that on this machine.	No pude responder a eso en este equipo.
+Themes	Temas
+Skins	Skins
+Desktop	Escritorio
+Studio	Estudio
+Gaming	Juegos
+Automation	Automatización
+Backup	Copia de seguridad
+System	Sistema
+Integration	Integración
+About	Acerca de

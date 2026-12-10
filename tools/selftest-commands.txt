@@ -53,3 +53,4 @@
 python3 tools/launcher-argv-test.py
 python3 tools/build-manifest.py >/dev/null
 python3 tools/manifest-check.py dist/manifest.json .
+"$JH/bin/java" -cp "build/ryxo.jar:$(ls "$LIBS"/*.jar | tr "\n" ":")" com.dsx.tools.AiEngineTest "$@"

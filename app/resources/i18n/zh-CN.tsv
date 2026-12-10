@@ -829,3 +829,66 @@ The reply did not match the request, so it was not shown	回复与请求不符�
 Type a question first.	请先输入问题。
 Type a question for RYXO AI	输入要问 RYXO AI 的问题
 Ask	询问
+Try the model again	再次尝试模型
+Disconnect	断开
+This chat answers on this machine. Nothing is sent anywhere unless you link RYXO AI.	此聊天在本机作答。除非你连接 RYXO AI，否则不会发送到任何地方。
+Engine	引擎
+Answered by	回答者
+Built-in (this machine)	内置（本机）
+RYXO AI (when linked)	RYXO AI（已连接时）
+Type a question	输入问题
+You	你
+RYXO AI	RYXO AI
+Built-in model	内置模型
+Built-in command engine	内置命令引擎
+I could not do that on this machine.	我无法在本机完成该操作。
+Next track.	下一首。
+Nothing is playing on this machine.	本机当前没有正在播放的内容。
+Previous track.	上一首。
+Paused.	已暂停。
+Playing.	正在播放。
+Done.	已完成。
+Applied the {0} theme.	已应用主题 {0}。
+I do not pick themes by name yet, so I opened the Themes page for you.	我还不能按名称选择主题，所以为你打开了主题页面。
+Opened {0}.	已打开 {0}。
+I could not open {0}: {1}	我无法打开 {0}：{1}
+open {0}	打开 {0}
+I am the built-in command engine: no network, no account and no model. I carry out commands on this machine.	我是内置命令引擎：无网络、无账号、无模型。我在本机执行命令。
+Ask me in Arabic or English. For free-form answers, connect RYXO AI from the Integration Manager.	可以用阿拉伯语或英语提问。需要自由回答，请在集成管理器中连接 RYXO AI。
+You are talking to the built-in command engine. RYXO AI%s is connected and can take over when you choose it.	你正在与内置命令引擎对话。RYXO AI%s 已连接，你可以选择由它接手。
+You are talking to the built-in command engine. RYXO AI is not connected, so nothing leaves this machine.	你正在与内置命令引擎对话。RYXO AI 未连接，因此不会有任何内容离开本机。
+I did not catch that. I am a command engine, not a language model, so I only carry out what I know.	我没听懂。我是命令引擎，不是语言模型，只执行我知道的命令。
+Try: {0}.	试试：{0}。
+For a free-form answer, connect RYXO AI from the Integration Manager.	需要自由回答，请在集成管理器中连接 RYXO AI。
+RYXO AI is not linked.	RYXO AI 未连接。
+RYXO AI is not part of this edition.	RYXO AI 不属于此版本。
+This edition does not carry the model.	此版本不含该模型。
+The program that runs the model is missing from this installation.	此安装缺少运行该模型的程序。
+The model was too slow here.	模型在此处太慢。
+The model did not load.	模型未加载。
+The link to RYXO AI failed.	与 RYXO AI 的连接失败。
+RYXO AI did not answer.	RYXO AI 没有回答。
+Stepped down: {0}	已降级：{0}
+Model: answered the last question in {0} ms.	模型：上一问在 {0} 毫秒内作答。
+Model: the small model shipped with this build is in place.	模型：此构建附带的小模型已就位。
+Model: not in this edition, so the command engine answers.	模型：此版本不含，改由命令引擎回答。
+Model: the program that runs it is missing from this installation, so the command engine answers.	模型：此安装缺少运行它的程序，改由命令引擎回答。
+Model: it was too slow here, so the command engine answers until you try it again.	模型：在此太慢，改由命令引擎回答，直到你再次尝试。
+Model: it did not load, so the command engine answers until you try it again.	模型：未加载，改由命令引擎回答，直到你再次尝试。
+RYXO AI: linked ({0}).	RYXO AI：已连接（{0}）。
+RYXO AI: the link is not part of this edition.	RYXO AI：此版本不含该连接。
+RYXO AI: not linked. Link it in the Integration Manager to use its engine here.	RYXO AI：未连接。请在集成管理器中连接，以便在此使用它的引擎。
+RYXO AI: the link is there but not usable right now.	RYXO AI：连接存在，但当前不可用。
+The command engine carries out commands: open a page, change a theme, control the player, launch an application. The model answers free-form questions. Both work with no network.	命令引擎执行命令：打开页面、切换主题、控制播放器、启动应用。模型回答自由问题。两者都无需网络。
+Nothing asked yet. Ask a question, or ask for a page or a theme.	还没有提问。可以提问，或要求打开页面、切换主题。
+I could not answer that on this machine.	我无法在本机回答该问题。
+Themes	主题
+Skins	皮肤
+Desktop	桌面
+Studio	工作室
+Gaming	游戏
+Automation	自动化
+Backup	备份
+System	系统
+Integration	集成
+About	关于
