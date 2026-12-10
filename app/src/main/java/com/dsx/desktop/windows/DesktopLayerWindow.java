@@ -98,6 +98,12 @@ public final class DesktopLayerWindow {
         } catch (Exception e) {
             Log.warn("desktop layer: could not read or write the single-instance file: " + Log.describe(e));
         }
+        if (User32.INSTANCE.FindWindow(null, TITLE) != null) {
+            // A second layer window would fight the first for the same desktop, and closing one of them reads as the layer
+            // vanishing. There is exactly one.
+            Log.warn("desktop layer: a layer window already exists, so no second one is made");
+            return null;
+        }
         Stage stage = new Stage(StageStyle.UNDECORATED);
         stage.setTitle(TITLE);
         LIVE.clear();
@@ -140,6 +146,9 @@ public final class DesktopLayerWindow {
         // same moment, so the log said they were on their own surfaces and the machine had no dock and no widgets. The
         // flag is set only by that one branch.
         final boolean[] backgroundOnly = {false};
+        stage.addEventHandler(javafx.stage.WindowEvent.WINDOW_HIDING, ev ->
+                Log.info("desktop layer: the background window is being hidden"
+                        + (backgroundOnly[0] ? " by the attach path, the surfaces stay up" : " and it is not the attach path")));
         stage.addEventHandler(javafx.stage.WindowEvent.WINDOW_HIDDEN, ev -> {
             com.dsx.desktop.DockBand.clear();
             if (backgroundOnly[0]) {
@@ -297,6 +306,9 @@ public final class DesktopLayerWindow {
         };
         Platform.runLater(find);
         stage.setOnCloseRequest(e -> {
+            // Named, with a stack, the moment it happens: on .56 the layer was placed and then destroyed in the same
+            // second with no shutdown in the log, so something is closing this stage and inference was not finding it.
+            Log.error("desktop layer: the layer window was asked to close; this is the caller", new Throwable("layer close"));
             try {
                 java.nio.file.Files.deleteIfExists(pidFile);
                 HWND hwnd = User32.INSTANCE.FindWindow(null, TITLE);
