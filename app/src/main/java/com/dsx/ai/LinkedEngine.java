@@ -32,6 +32,8 @@ public final class LinkedEngine implements AiEngine, AutoCloseable {
     private Class<?> sessionType;
     /** The inbound port this handshake opened for the AI's own commands, or null when none could be bound. */
     private Object inbound;
+    /** Why this handshake stood down, in the words the person should see, or empty when it did not. */
+    private String refusal = "";
 
     public LinkedEngine(String desktopId, String edition, String version) {
         this.desktopId = desktopId == null ? "" : desktopId;
@@ -61,17 +63,34 @@ public final class LinkedEngine implements AiEngine, AutoCloseable {
             // One session per question: the linked app may have closed or restarted since the last turn, and a
             // socket that outlived it would answer nothing. A fresh handshake costs a local round trip.
             open();
-            if (session == null) return new Answer(null, RYXO_AI, "no-session", false);
+            if (session == null) {
+                return new Answer(null, RYXO_AI, refusal.isBlank() ? "no-session" : refusal, false);
+            }
             String state = answerState();
             if (!answerOk()) {
                 return new Answer(null, RYXO_AI, state.isBlank() ? "refused" : state, false);
             }
-            Object reply = sessionType.getMethod("ask", String.class).invoke(session, question);
+            Object reply;
+            try {
+                reply = sessionType.getMethod("ask", String.class).invoke(session, question);
+            } catch (java.lang.reflect.InvocationTargetException wrapped) {
+                // the contract refuses with its own reason (a reply that carries the wrong id, a closed socket, a line
+                // that is not JSON). Reaching the person as "error" hides the one sentence that says what to fix.
+                Throwable cause = wrapped.getCause() == null ? wrapped : wrapped.getCause();
+                String said = cause.getMessage() == null ? "" : cause.getMessage().trim();
+                Log.warn("RYXO AI refused the question; the built-in engine will: " + Log.describe(cause));
+                return new Answer(null, RYXO_AI, said.isBlank() ? "refused" : "refused: " + said, false);
+            }
             if (!(reply instanceof Map<?, ?> map)) return new Answer(null, RYXO_AI, "no-reply", false);
             String text = str(map.get("answer"));
             if (text.isBlank()) {
+                // the contract answers a refused question with its own reason (a reply that carried the wrong id, a
+                // line that was not JSON). Keeping that sentence is the difference between "empty-answer" and the one
+                // thing a person can act on.
+                String said = str(map.get("reason"));
                 String replyState = str(map.get("state"));
-                return new Answer(null, RYXO_AI, replyState.isBlank() ? "empty-answer" : replyState, false);
+                String refusalWhy = !said.isBlank() ? said : (replyState.isBlank() ? "empty-answer" : replyState);
+                return new Answer(null, RYXO_AI, refusalWhy, false);
             }
             return Answer.of(text, RYXO_AI, false);
         } catch (ClassNotFoundException absent) {
@@ -95,7 +114,21 @@ public final class LinkedEngine implements AiEngine, AutoCloseable {
         // the AI had a session but nowhere to send a command, and the token it was given was one no listener held.
         String token = sessionToken();
         String record = recordJson();
+        if (record == null || record.isBlank()) {
+            // nothing honest to present: opening anyway would send "record":null and be refused by the peer, and the
+            // person would read a peer's complaint instead of the real cause.
+            refusal = "no-record";
+            Log.warn("RYXO AI cannot be paired: this build has no signed record to present");
+            return;
+        }
         int listenPort = startInbound(record, token);
+        if (listenPort < 0) {
+            // a pair line naming -1 pairs the AI and leaves it nowhere to send a command. Refuse instead of pairing
+            // into a session nothing can drive.
+            refusal = "no-inbound";
+            Log.warn("RYXO AI cannot be paired: no inbound port could be opened for its commands");
+            return;
+        }
         Object s = sessionType.getMethod("open", int.class, String.class, String.class, String.class, int.class)
                 .invoke(null, contractPort(), edition, record, token, listenPort);
         session = s;
@@ -104,6 +137,7 @@ public final class LinkedEngine implements AiEngine, AutoCloseable {
         // prove a published identity leaves no session and no open port behind, and the built-in engines answer, which
         // is the same fallback every other failure on this path takes.
         if (!proveIdentity(token)) {
+            if (refusal.isBlank()) refusal = "not-proved";
             closeQuietly();
         }
     }
@@ -119,9 +153,19 @@ public final class LinkedEngine implements AiEngine, AutoCloseable {
             Object result = handshake.getMethod("run", int.class, String.class, String.class)
                     .invoke(null, contractPort(), edition, token);
             Object ok = result.getClass().getField("ok").get(result);
-            if (Boolean.TRUE.equals(ok)) return true;
-            Log.warn("RYXO AI did not prove its identity, so the linked tier stands down: "
-                    + result.getClass().getField("reason").get(result));
+            Object trusted = result.getClass().getField("trusted").get(result);
+            Object pinnedNow = result.getClass().getField("pinnedNow").get(result);
+            String reason = str(result.getClass().getField("reason").get(result));
+            // ok alone is not a proof: the answer path honours the same two facts the exchange reported, so a peer
+            // that was accepted for a session but whose identity this build does not publish never answers a question.
+            if (Boolean.TRUE.equals(ok) && Boolean.TRUE.equals(trusted)) {
+                if (Boolean.TRUE.equals(pinnedNow)) {
+                    Log.info("RYXO AI proved its identity and its key was pinned for the first time");
+                }
+                return true;
+            }
+            refusal = reason.isBlank() ? "not-proved" : reason;
+            Log.warn("RYXO AI did not prove its identity, so the linked tier stands down: " + refusal);
             return false;
         } catch (Exception | LinkageError e) {
             Log.warn("the identity exchange could not run, so the linked tier stands down: " + Log.describe(e));

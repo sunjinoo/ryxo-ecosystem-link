@@ -53,6 +53,10 @@ public final class LinkedEngineHandshakeTest {
         String untrusted = Files.isRegularFile(Path.of("tools/fixtures/infinity-test-record-1.0.0.json"))
                 ? Files.readString(Path.of("tools/fixtures/infinity-test-record-1.0.0.json")).trim() : "";
         StandInAi.trust(record);
+        // The engine has to present a signed record of its own; without one it now refuses before it opens a session
+        // (reason "no-record") instead of sending a null record. The desktop's own record comes from packaging, so the
+        // test build names a fixture through the test-only property.
+        System.setProperty("dsx.buildRecord", "tools/fixtures/infinity-test-record.json");
 
         // 1. an AI that proves itself: the engine answers with its text, and the pair line named a port
         int firstPort;
@@ -88,14 +92,57 @@ public final class LinkedEngineHandshakeTest {
                 check("and the reason says the link stood down, so the router falls back: " + answer.fallbackReason,
                         answer.fallbackReason != null && !answer.fallbackReason.isBlank());
                 int port = ai.listenPort.get();
-                check("and no listener is left open for it: " + port, port <= 0 || !listening(port));
                 engine.close();
+                check("and no listener is left open for it: " + port, port <= 0 || !listeningSoon(port));
             }
+        }
+
+        // 3. a reply that carries the wrong id: the contract refuses it, and the engine reports the peer's own words
+        // instead of a reflection wrapper, so the person is told what happened.
+        try (ContractPort ai = new ContractPort(record, "infinity", true)) {
+            com.dsx.integration.AiLink.setPeer("127.0.0.1", ai.port());
+            ai.wrongId = true;
+            LinkedEngine engine = new LinkedEngine("desktop", "infinity", "2.0.0");
+            AiEngine.Answer answer = engine.ask(List.of(new AiEngine.Turn("user", "what is this")), "what is this");
+            System.out.println("wrong id: text=" + answer.text + " reason=" + answer.fallbackReason);
+            check("a reply with the wrong id is not accepted as an answer: " + answer.text, answer.text == null);
+            check("and the reason is the contract's own refusal, not a reflection wrapper: " + answer.fallbackReason,
+                    answer.fallbackReason != null && answer.fallbackReason.contains("ask-someone-else")
+                            && answer.fallbackReason.contains("the request was"));
+            engine.close();
+        }
+
+        // 4. no signed record to present: the engine refuses before it opens a session, instead of sending a null
+        // record and letting the peer's complaint stand in for the cause.
+        System.setProperty("dsx.buildRecord", "tools/fixtures/does-not-exist.json");
+        try {
+            LinkedEngine engine = new LinkedEngine("desktop", "infinity", "2.0.0");
+            AiEngine.Answer answer = engine.ask(List.of(new AiEngine.Turn("user", "what is this")), "what is this");
+            System.out.println("no record: text=" + answer.text + " reason=" + answer.fallbackReason);
+            check("a build with no signed record does not answer: " + answer.text, answer.text == null);
+            check("and says so in its own words: " + answer.fallbackReason, "no-record".equals(answer.fallbackReason));
+            engine.close();
+        } finally {
+            System.setProperty("dsx.buildRecord", "tools/fixtures/infinity-test-record.json");
         }
 
         System.out.println(failures == 0 ? "LINKED ENGINE HANDSHAKE: all checks passed"
                 : "LINKED ENGINE HANDSHAKE: " + failures + " check(s) failed");
         if (failures > 0) System.exit(1);
+    }
+
+    /** Waits a moment for a closing socket to stop answering, so the check is not a race with the engine's own close. */
+    private static boolean listeningSoon(int port) {
+        for (int i = 0; i < 20; i++) {
+            if (!listening(port)) return false;
+            try {
+                Thread.sleep(25);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                return true;
+            }
+        }
+        return true;
     }
 
     private static boolean listening(int port) {
@@ -115,6 +162,8 @@ public final class LinkedEngineHandshakeTest {
         private final boolean answerFull;
         final AtomicReference<String> pairLine = new AtomicReference<>("");
         final java.util.concurrent.atomic.AtomicInteger listenPort = new java.util.concurrent.atomic.AtomicInteger(-1);
+        /** When set, the ask reply carries an id of its own instead of the one that was asked. */
+        volatile boolean wrongId;
         private final int port;
         private final Thread thread;
 
@@ -200,7 +249,8 @@ public final class LinkedEngineHandshakeTest {
                     if (question == null) return;
                     String askedId = Json.str(Json.parseObject(question), "id", "");
                     String safeId = askedId.replace("\\", "").replace("\"", "");
-                    out.write("{\"v\":1,\"kind\":\"ask\",\"id\":\"" + safeId
+                    String replyId = wrongId ? "ask-someone-else" : safeId;
+                    out.write("{\"v\":1,\"kind\":\"ask\",\"id\":\"" + replyId
                             + "\",\"answer\":\"answer from the stand-in\",\"state\":\"ok\"}\n");
                     out.flush();
                     // hold the connection open until the engine closes it
