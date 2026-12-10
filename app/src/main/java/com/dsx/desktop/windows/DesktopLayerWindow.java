@@ -121,14 +121,20 @@ public final class DesktopLayerWindow {
                 ctx.settings.getBool("desktop.overlay.aboveWindows", false));
         final boolean widgetsAbove = ctx.settings.getBool("desktop.widgets.aboveWindows",
                 ctx.settings.getBool("desktop.overlay.aboveWindows", false));
-        Surface dockSurface = overlaySurface(ctx, shell, bounds, DesktopExperience.Surface.DOCK_ONLY, DOCK_TITLE);
-        Surface widgetSurface = overlaySurface(ctx, shell, bounds, DesktopExperience.Surface.WIDGETS_ONLY, WIDGET_TITLE);
+        // One window carries the dock and the widgets on Windows. The second window failed in five different ways
+        // across six builds - never made, made late, made as a stub, made with no line, and made only for the layer to
+        // detach afterwards - and each fix moved the failure rather than removing it. A node cannot live in two
+        // windows, but it does not have to: the dock and the widget cards are drawn by the same DesktopExperience, so
+        // one surface draws both and there is no second surface to lose. OVERLAY_ONLY is exactly that: no wallpaper,
+        // the widget composition and the dock.
+        Surface dockSurface = overlaySurface(ctx, shell, bounds, DesktopExperience.Surface.OVERLAY_ONLY, DOCK_TITLE);
+        Surface widgetSurface = dockSurface;
         // The background instance keeps only its half.
         experience.setSurface(DesktopExperience.Surface.BACKGROUND_ONLY);
-        Log.info("desktop layer: the dock surface is " + (dockSurface.stage.isShowing() ? "showing" : "NOT showing")
-                + ", the widget surface is " + (widgetSurface.stage.isShowing() ? "showing" : "NOT showing"));
-        Log.info("desktop layer: dock on its own surface, " + (dockAbove ? "above ordinary windows" : "at desktop level")
-                + "; widgets on their own surface, " + (widgetsAbove ? "above ordinary windows" : "at desktop level"));
+        Log.info("desktop layer: one surface carries the dock and the widgets on Windows, and it is "
+                + (dockSurface.stage.isShowing() ? "showing" : "NOT showing") + " as \"" + DOCK_TITLE + "\"");
+        Log.info("desktop layer: the dock and the widgets share it, "
+                + (dockAbove || widgetsAbove ? "above ordinary windows" : "at desktop level"));
         // The dock and the widget surfaces are separate windows, so hiding the background must not take them with it.
         // It did: when the background could not be attached it hid itself, and this handler closed both surfaces in the
         // same moment, so the log said they were on their own surfaces and the machine had no dock and no widgets. The
@@ -141,7 +147,7 @@ public final class DesktopLayerWindow {
                 return;
             }
             dockSurface.stage.close();
-            widgetSurface.stage.close();
+            if (widgetSurface != dockSurface) widgetSurface.stage.close();
         });
         // One tick follows the displays and keeps both surfaces fitted. A display added or removed, a resolution change
         // and a scale change all land here: the layer moves and resizes to the primary display, the scenes inside the
@@ -162,10 +168,8 @@ public final class DesktopLayerWindow {
             }
             DesktopGeometry.Frame f = lastFrame[0];
             if (f == null) return;
-            dockSurface.fitToDock(f);
-            widgetSurface.fitToWidgets(f);
-            dockSurface.placeIfMissing(dockAbove);
-            widgetSurface.placeIfMissing(widgetsAbove);
+            dockSurface.fitToDockAndWidgets(f);
+            dockSurface.placeIfMissing(dockAbove || widgetsAbove);
         };
         final javafx.animation.Timeline fitting = new javafx.animation.Timeline(
                 new javafx.animation.KeyFrame(javafx.util.Duration.millis(400), ev -> follow.run()));
@@ -188,8 +192,7 @@ public final class DesktopLayerWindow {
         if (!surfaceShots.isBlank()) {
             javafx.animation.PauseTransition wait = new javafx.animation.PauseTransition(javafx.util.Duration.seconds(7));
             wait.setOnFinished(e -> {
-                dockSurface.snapshotTo(surfaceShots + "-dock.png");
-                widgetSurface.snapshotTo(surfaceShots + "-widgets.png");
+                dockSurface.snapshotTo(surfaceShots + "-dock-and-widgets.png");
             });
             wait.play();
         }
@@ -517,6 +520,37 @@ public final class DesktopLayerWindow {
             if (exp == null) return;
             apply(SurfaceFit.fit(rectOf(exp.dockNode()), frame.width, frame.height,
                     DesktopGeometry.scaled(6, frame.scale)), frame);
+        }
+
+        /**
+         * Fits the window to the dock band and the widget cards together, which is what the one surface carries. The
+         * union is never empty while the dock draws, so this surface cannot be hidden for having nothing in it.
+         */
+        void fitToDockAndWidgets(DesktopGeometry.Frame frame) {
+            if (exp == null) return;
+            if (exp.widgetDragActive()) {
+                showAgain();
+                apply(SurfaceFit.full(frame.width, frame.height), frame);
+                return;
+            }
+            java.util.List<double[]> rects = new java.util.ArrayList<>();
+            try {
+                rects.add(rectOf(exp.dockNode()));
+            } catch (Throwable t) {
+                Log.warn("desktop layer: the dock band could not be measured: " + Log.describe(t));
+            }
+            for (javafx.scene.Node n : exp.widgetNodes()) {
+                if (n.getScene() == null || !n.isVisible()) continue;
+                rects.add(rectOf(n));
+            }
+            double[] all = SurfaceFit.union(rects);
+            if (all == null) {
+                Log.warn("desktop layer: neither the dock nor a widget card could be measured, so the surface is left"
+                        + " at its current size");
+                return;
+            }
+            showAgain();
+            apply(SurfaceFit.fit(all, frame.width, frame.height, DesktopGeometry.scaled(16, frame.scale)), frame);
         }
 
         /** Fits the window to the widget cards. While one is dragged the window takes the screen, so it can travel. */

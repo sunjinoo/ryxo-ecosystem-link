@@ -1038,9 +1038,11 @@ public final class DsxApp extends Application {
             if (com.dsx.desktop.windows.DesktopLayerWindow.retheme(app.ctx)) {
                 Log.info("desktop layer: the running layer took the new theme; no window was closed");
             } else {
-                Log.info("desktop layer: the running layer did not take the theme, so it is rebuilt");
-                app.closeLayer();
-                app.openLayer();
+                // A layer that is up is never closed to show a new theme. Closing it detached the background from
+                // Explorer and the replacement could not find its own window, which left the desktop with no layer at
+                // all. A desktop still showing the previous theme is recoverable; a desktop with no layer is the defect.
+                Log.warn("desktop layer: the running layer did not take the new theme, so it is left standing as it is"
+                        + " rather than closed and rebuilt");
             }
         });
     }
@@ -1075,9 +1077,11 @@ public final class DsxApp extends Application {
             if (com.dsx.desktop.windows.DesktopLayerWindow.retheme(app.ctx)) {
                 Log.info("desktop layer: the running layer took the new theme; no window was closed");
             } else {
-                Log.info("desktop layer: the running layer did not take the theme, so it is rebuilt");
-                app.closeLayer();
-                app.openLayer();
+                // A layer that is up is never closed to show a new theme. Closing it detached the background from
+                // Explorer and the replacement could not find its own window, which left the desktop with no layer at
+                // all. A desktop still showing the previous theme is recoverable; a desktop with no layer is the defect.
+                Log.warn("desktop layer: the running layer did not take the new theme, so it is left standing as it is"
+                        + " rather than closed and rebuilt");
             }
         });
     }
