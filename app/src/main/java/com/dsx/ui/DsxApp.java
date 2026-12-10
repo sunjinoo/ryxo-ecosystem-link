@@ -37,6 +37,11 @@ public final class DsxApp extends Application {
      */
     private double trayExitAfter = -1;
     /**
+     * Seconds after the window is up at which the verification switch hides it, or a negative number when the switch was
+     * not given. Off unless {@code --hide-window-after=<seconds>} is on the command line.
+     */
+    private double hideWindowAfter = -1;
+    /**
      * The quit the notification area's "Exit - restore the Windows desktop" item runs. It is one object, held here, so
      * the menu item and the verification switch cannot drift apart: whatever proves the switch proves the item.
      */
@@ -230,6 +235,7 @@ public final class DsxApp extends Application {
             if (a.startsWith("--desktop-theme=")) forcedDesktopTheme = a.substring(16);
             if (a.equals("--desktop-layer")) desktopLayer = true;
             if (a.startsWith("--tray-exit-after=")) trayExitAfter = Double.parseDouble(a.substring(18));
+            if (a.startsWith("--hide-window-after=")) hideWindowAfter = Double.parseDouble(a.substring(20));
         }
         // One copy per user. A second launch - a double-click while the app is resident, or a login that fires more
         // than one entry - asks the copy that is running to come forward and exits, instead of adding a second window,
@@ -530,6 +536,22 @@ public final class DsxApp extends Application {
         // action after that delay, so the restore path can be proven end to end in a script where no mouse can reach
         // the notification area's menu. It is the same Runnable the menu item runs, so a pass here is a pass for the
         // item. Nothing in the interface, the menus or the shortcuts mentions it, and without the flag it never runs.
+        // The second verification aid: hide the main window the way the tray's Open item toggles it, without needing a
+        // notification area. A session with no tray cannot hide the window at all - every close either quits the app or
+        // has to be fought with the close box - so a capture of the desktop with the app still running was impossible
+        // there. Documented, off by default, named nowhere in the interface, and it says so in the log when it runs.
+        if (hideWindowAfter >= 0) {
+            Log.info("window hide switch: the main window will be hidden in " + hideWindowAfter + " s"
+                    + " (--hide-window-after, verification aid)");
+            PauseTransition hideSwitch = new PauseTransition(Duration.seconds(hideWindowAfter));
+            hideSwitch.setOnFinished(ev -> {
+                stage.hide();
+                Log.info("window hide switch: the main window is hidden, the app is still running as pid "
+                        + ProcessHandle.current().pid() + ", desktop layer "
+                        + (layerStage != null && layerStage.isShowing() ? "up" : "not up"));
+            });
+            hideSwitch.play();
+        }
         if (trayExitAfter >= 0) {
             Log.info("tray exit switch: the tray's Exit action will run in " + trayExitAfter + " s"
                     + " (--tray-exit-after, verification aid)");
