@@ -120,60 +120,74 @@ else
   OUT="$work/build-record.json" bash tools/make-build-record.sh "$work/lib/ryxo.jar" "$EDITION" "$VERSION" "$COMMIT" "$KEY" "$CERT"
   echo "   build record signed into the package root, edition $EDITION, commit $COMMIT"
   # A record that does not verify against the key this build pins is not a package: it looks signed and the AI side
-  # refuses it, which is worse than a cut that never happened. The pin is read from the build itself, so the check is
-  # against the constant that ships, never against a fingerprint this script was told to expect.
-  PINNED=$(python3 - "$(find app/src -name PublisherKeys.java | head -1)" <<'PYPIN'
-import re, sys
-t = open(sys.argv[1]).read()
-m = re.search(r'OFFICIAL_CERT_FINGERPRINTS\s*=\s*\{(.*?)\};', t, re.S)
-print(' '.join(x.lower() for x in re.findall(r'"([0-9a-fA-F]{64})"', m.group(1))) if m else '')
-PYPIN
-)
-  [ -n "$PINNED" ] || {
-    echo "refusing to cut $EDITION: PublisherKeys.java pins no publisher certificate fingerprint, so a record this cut signs cannot be checked by the app that ships with it" >&2
-    exit 1
-  }
+  # refuses it, which is worse than a cut that never happened. The pin is read out of the build's own source, so the
+  # check is against the constant that ships, never against a fingerprint this script was told to expect. Both pin
+  # forms count: a bare SubjectPublicKeyInfo in OFFICIAL, and a certificate fingerprint in OFFICIAL_CERT_FINGERPRINTS.
   REC_JAR_SHA=$(sha256sum "$work/lib/ryxo.jar" | awk '{print $1}')
-  python3 - "$work/build-record.json" "$PINNED" "$EDITION" "$VERSION" "$COMMIT" "$REC_JAR_SHA" <<'PYVER' || {
-import base64, hashlib, json, os, subprocess, sys, tempfile
-rec, pinned, edition, version, commit, jar_sha = sys.argv[1:7]
-r = json.loads(open(rec).read())
+  REC_KEYS=$(find app/src -name PublisherKeys.java | head -1)
+  REC_CHECK=$(mktemp)
+  cat > "$REC_CHECK" <<'PYVER'
+import base64, hashlib, json, os, re, subprocess, sys, tempfile
+
+rec, keys_src, edition, version, commit, jar_sha = sys.argv[1:7]
+
+
 def die(msg):
     print("refusing to cut: " + msg, file=sys.stderr)
     sys.exit(1)
+
+
+source = open(keys_src).read()
+m = re.search(r'OFFICIAL\s*=\s*\{(.*?)\};', source, re.S)
+official = re.findall(r'"([A-Za-z0-9+/=]{20,})"', m.group(1)) if m else []
+m = re.search(r'OFFICIAL_CERT_FINGERPRINTS\s*=\s*\{(.*?)\};', source, re.S)
+certs = [x.lower() for x in re.findall(r'"([0-9a-fA-F]{64})"', m.group(1))] if m else []
+if not official and not certs:
+    die("PublisherKeys.java pins no publisher key and no certificate fingerprint, so a record this cut signs cannot"
+        " be checked by the app that ships with it")
+pinned_keys = {hashlib.sha256(base64.b64decode(k)).hexdigest(): k for k in official}
+
+r = json.loads(open(rec).read())
 for field, want in (("edition", edition), ("version", version), ("source_commit", commit), ("jar_sha256", jar_sha)):
     if r.get(field) != want:
         die("the record's %s is %r, and this cut is %r" % (field, r.get(field), want))
 der = base64.b64decode(r["publicKey"])
 sig = base64.b64decode(r["signature"])
-fingerprint = hashlib.sha256(der).hexdigest()
-if fingerprint not in pinned.split():
-    die("the record's key fingerprint is %s, and the build pins %s" % (fingerprint, pinned))
 body = ('{"product":"%s","edition":"%s","version":"%s","source_commit":"%s","jar_sha256":"%s"}'
-        % (r["product"], r["edition"], r["version"], r["source_commit"], r["jar_sha256"]))
+        % (r["product"], r["edition"], r["version"], r["source_commit"], r["jar_sha256"])).encode()
 d = tempfile.mkdtemp()
-for name, data in (("body", body.encode()), ("sig", sig), ("der", der)):
+for name, data in (("body", body), ("sig", sig), ("der", der)):
     open(os.path.join(d, name), "wb").write(data)
-cert = subprocess.run(["openssl", "x509", "-inform", "DER", "-in", os.path.join(d, "der"), "-pubkey", "-noout"],
-                      capture_output=True)
-if cert.returncode == 0:
-    pub = cert.stdout
-    alg = "Ed25519"
+
+# The key inside whatever the record carried, as DER: a certificate's public key, or the DER itself when it is already
+# a SubjectPublicKeyInfo.
+is_cert = subprocess.run(["openssl", "x509", "-inform", "DER", "-in", os.path.join(d, "der"), "-noout"],
+                         capture_output=True).returncode == 0
+if is_cert:
+    subprocess.run("openssl x509 -inform DER -in %s/der -pubkey -noout 2>/dev/null | openssl pkey -pubin -outform DER -out %s/spki"
+                   % (d, d), shell=True, check=True)
 else:
-    pub = subprocess.run(["openssl", "pkey", "-pubin", "-inform", "DER", "-in", os.path.join(d, "der"), "-pubout"],
-                         capture_output=True).stdout
-    alg = "SHA256withRSA"
-open(os.path.join(d, "pub.pem"), "wb").write(pub)
-if alg == "Ed25519":
-    v = subprocess.run(["openssl", "pkeyutl", "-verify", "-rawin", "-pubin", "-inkey", os.path.join(d, "pub.pem"),
-                        "-in", os.path.join(d, "body"), "-sigfile", os.path.join(d, "sig")], capture_output=True)
-else:
+    open(os.path.join(d, "spki"), "wb").write(der)
+spki = open(os.path.join(d, "spki"), "rb").read()
+record_fp = hashlib.sha256(der).hexdigest()
+key_fp = hashlib.sha256(spki).hexdigest()
+if record_fp not in certs and key_fp not in pinned_keys:
+    die("the record's identity is not one this build pins: record %s, key %s, pinned keys %s, pinned certificates %s"
+        % (record_fp, key_fp, list(pinned_keys), certs))
+
+subprocess.run(["openssl", "pkey", "-pubin", "-inform", "DER", "-in", os.path.join(d, "spki"),
+                "-pubout", "-out", os.path.join(d, "pub.pem")], check=True, capture_output=True)
+v = subprocess.run(["openssl", "pkeyutl", "-verify", "-rawin", "-pubin", "-inkey", os.path.join(d, "pub.pem"),
+                    "-in", os.path.join(d, "body"), "-sigfile", os.path.join(d, "sig")], capture_output=True)
+if v.returncode != 0:
     v = subprocess.run(["openssl", "dgst", "-sha256", "-verify", os.path.join(d, "pub.pem"),
                         "-signature", os.path.join(d, "sig"), os.path.join(d, "body")], capture_output=True)
 if v.returncode != 0:
     die("the signature on the record does not verify with the key it carries: " + v.stderr.decode().strip())
-print("   record verifies: %s, key fingerprint %s, pinned in this build" % (alg, fingerprint))
+print("   record verifies: key fingerprint %s pinned in this build, record fingerprint %s, source_commit %s"
+      % (key_fp, record_fp, r["source_commit"]))
 PYVER
+  python3 "$REC_CHECK" "$work/build-record.json" "$REC_KEYS" "$EDITION" "$VERSION" "$COMMIT" "$REC_JAR_SHA" || {
     echo "refusing to cut $EDITION: the signed build record does not verify against the fingerprint this build pins" >&2
     exit 1
   }
