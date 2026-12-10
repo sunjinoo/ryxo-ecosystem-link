@@ -1,10 +1,8 @@
 package com.dsx.ai;
 
 import com.dsx.core.Log;
-import com.dsx.integration.AiLink;
 import com.dsx.integration.LinkStatus;
 
-import java.io.IOException;
 import java.util.List;
 import java.util.Map;
 
@@ -12,16 +10,26 @@ import java.util.Map;
  * The RYXO AI engine, reached over the integration protocol this desktop already speaks.
  *
  * <p>Nothing new is defined here: the same link file, the same session handshake, the same permission answers the
- * Integration Manager already uses. This class only puts that into the same Answer shape the built-in engine
- * returns, and turns every failure into a reason the router reports, so a broken link is a fallback and never an
- * error in front of the user.
+ * Integration Manager already uses. This class only puts that into the same Answer shape the built-in engines return,
+ * and turns every failure into a reason the router reports, so a broken link is a fallback and never an error in front
+ * of the user.
+ *
+ * <p>The protocol classes are reached by name, never imported. Lite and Max are cut without them, and a class that
+ * ships in every edition may not reference one an edition does not carry: that direct reference is a
+ * NoClassDefFoundError the moment the class loads, which is how those two editions used to die before a window opened.
+ * The shape reached here is the one the protocol documents: {@code Session.open(app, edition, version)},
+ * {@code usable()}, {@code ask(String)} returning the reply map, {@code close()}, and the public {@code answer} field
+ * with its {@code ok} and {@code state}.
  */
 public final class LinkedEngine implements AiEngine, AutoCloseable {
+
+    private static final String SESSION_CLASS = "com.dsx.integration.AiLink$Session";
 
     private final String desktopId;
     private final String edition;
     private final String version;
-    private AiLink.Session session;
+    private Object session;
+    private Class<?> sessionType;
 
     public LinkedEngine(String desktopId, String edition, String version) {
         this.desktopId = desktopId == null ? "" : desktopId;
@@ -37,11 +45,10 @@ public final class LinkedEngine implements AiEngine, AutoCloseable {
     @Override
     public String readiness() {
         try {
-            if (!LinkStatus.linked(desktopId, edition, version)) return "not-linked";
+            return LinkStatus.linked(desktopId, edition, version) ? "" : "not-linked";
         } catch (RuntimeException | LinkageError e) {
             return "link-unavailable";
         }
-        return "";
     }
 
     @Override
@@ -49,30 +56,70 @@ public final class LinkedEngine implements AiEngine, AutoCloseable {
         String why = readiness();
         if (!why.isEmpty()) return new Answer(null, RYXO_AI, why, false);
         try {
-            if (session == null || !session.usable()) {
-                session = AiLink.Session.open(desktopId, edition, version);
+            if (session == null || !usable()) open();
+            if (session == null) return new Answer(null, RYXO_AI, "no-session", false);
+            String state = answerState();
+            if (!answerOk()) {
+                return new Answer(null, RYXO_AI, state.isBlank() ? "refused" : state, false);
             }
-            if (session == null || session.answer == null) return new Answer(null, RYXO_AI, "no-answer", false);
-            if (!session.answer.ok) {
-                String state = session.answer.state == null || session.answer.state.isBlank()
-                        ? "refused" : session.answer.state;
-                return new Answer(null, RYXO_AI, state, false);
-            }
-            Map<String, Object> reply = session.ask(question);
-            String text = str(reply == null ? null : reply.get("answer"));
+            Object reply = sessionType.getMethod("ask", String.class).invoke(session, question);
+            if (!(reply instanceof Map<?, ?> map)) return new Answer(null, RYXO_AI, "no-reply", false);
+            String text = str(map.get("answer"));
             if (text.isBlank()) {
-                String state = str(reply == null ? null : reply.get("state"));
-                return new Answer(null, RYXO_AI, state.isBlank() ? "empty-answer" : state, false);
+                String replyState = str(map.get("state"));
+                return new Answer(null, RYXO_AI, replyState.isBlank() ? "empty-answer" : replyState, false);
             }
             return Answer.of(text, RYXO_AI, false);
-        } catch (IOException e) {
+        } catch (ClassNotFoundException absent) {
+            return new Answer(null, RYXO_AI, "link-unavailable", false);
+        } catch (Exception e) {
             closeQuietly();
             Log.warn("RYXO AI did not answer; the built-in engine will: " + Log.describe(e));
-            return new Answer(null, RYXO_AI, "io", false);
-        } catch (RuntimeException e) {
-            closeQuietly();
-            Log.warn("RYXO AI link failed; the built-in engine will: " + Log.describe(e));
             return new Answer(null, RYXO_AI, "error", false);
+        }
+    }
+
+    private void open() throws Exception {
+        sessionType = Class.forName(SESSION_CLASS);
+        Object s = sessionType.getMethod("open", String.class, String.class, String.class)
+                .invoke(null, desktopId, edition, version);
+        session = s;
+    }
+
+    private boolean usable() {
+        try {
+            Object u = sessionType.getMethod("usable").invoke(session);
+            return Boolean.TRUE.equals(u);
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    private Object answerField() {
+        try {
+            return sessionType.getField("answer").get(session);
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    private boolean answerOk() {
+        Object a = answerField();
+        if (a == null) return false;
+        try {
+            return Boolean.TRUE.equals(a.getClass().getField("ok").get(a));
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    private String answerState() {
+        Object a = answerField();
+        if (a == null) return "";
+        try {
+            return str(a.getClass().getField("state").get(a));
+        } catch (Exception e) {
+            return "";
         }
     }
 
@@ -82,8 +129,8 @@ public final class LinkedEngine implements AiEngine, AutoCloseable {
 
     private void closeQuietly() {
         try {
-            if (session != null) session.close();
-        } catch (RuntimeException ignored) {
+            if (session != null && sessionType != null) sessionType.getMethod("close").invoke(session);
+        } catch (Exception ignored) {
             // closing a dead socket is not worth a message
         }
         session = null;

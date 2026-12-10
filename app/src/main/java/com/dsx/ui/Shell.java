@@ -75,8 +75,13 @@ public final class Shell extends BorderPane {
         registerOptional("com.dsx.ui.views.WidgetStudioView");
         registerOptional("com.dsx.ui.views.IntegrationView");
         // The assistant is a page in every edition now, linked or not: its built-in engines need no link and no network.
-        // The page asks the link for its state when it is drawn, and that question goes through a class that answers
-        // "not linked" in the editions cut without it, so nothing here touches the linking class while starting up.
+        // The link itself is asked through LinkStatus, which answers "not linked" in the editions cut without it, so
+        // nothing here touches the linking class while starting up. The answer is a startup line in the log, and the
+        // page asks again for itself whenever it is drawn.
+        com.dsx.core.Log.info("assistant: RYXO AI "
+                + (com.dsx.integration.LinkStatus.linked("desktop", com.dsx.components.Editions.activeId(),
+                        com.dsx.ui.DsxApp.version()) ? "linked" : "not linked")
+                + " at startup; the built-in engines answer either way");
         registerOptional("com.dsx.ui.views.AssistantView");
         registerOptional("com.dsx.ui.views.MonitorsView");
         registerOptional("com.dsx.ui.views.GamingView");
