@@ -34,6 +34,30 @@ Exit codes: `0` the background is set, `1` the package has no background for tha
 `2` the desktop background switch is off, `3` no desktop theme carries that key. Every run writes what it did to
 `%APPDATA%\Ryxo\logs\ryxo.log`, including what `SystemParametersInfo` returned and the system's own error code.
 
+## `--desktop-theme=<key>` and `-Ddsx.desktopTheme=<key>`
+
+Opens the app with a desktop theme chosen, so the theme's own wallpaper is on the real Windows desktop and the dock and
+the widgets are up, with no click anywhere. This is the form a capture run uses for the 300 desktop themes.
+
+- `<key>` is the theme's two-digit number or the number in its own name: `--desktop-theme=09`, `--desktop-theme=9`,
+  `--desktop-theme=104`. `-Ddsx.desktopTheme=9` does the same from the JVM's own options.
+- It writes the same setting the Desktop page writes, `desktop.experience.theme`, and saves it, so the choice survives
+  closing and reopening the app.
+- A key this build does not carry writes nothing, changes nothing and puts an error line in the log naming the key.
+- It is a desktop theme only. It never changes the application's skin.
+
+## `--skin=<id>` and `-Ddsx.skin=<id>`
+
+Opens the app with an application skin chosen, for the 20 application skins (`ryxo-nexus`, `msi-overdrive`,
+`arctic-minimal`, ...) or any theme-engine interface theme by its own id (`arctic-white`, ...). It changes the RYXO
+interface only: no wallpaper, no dock, no widgets. An id this build does not carry is reported and changes nothing.
+
+## `-Ddsx.detail=<key>`
+
+Opens one entry's own page at start. A desktop theme key (two digits or the plain number) opens the Desktop page with
+that theme selected; an interface theme or skin id opens that skin's detail page in the Theme Engine. It used to accept
+only a skin id, so a desktop theme key resolved to nothing.
+
 ## `--restore-wallpaper`
 
 Puts back the wallpaper RYXO found, with the fit mode it had, and forgets it. Nothing happens, and nothing is

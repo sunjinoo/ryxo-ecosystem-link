@@ -136,6 +136,7 @@ public final class DsxApp extends Application {
 
         String forcedView = null;
         String forcedTheme = null;
+        String forcedDesktopTheme = null;
         String forcedLang = null;
         String forcedSkin = null;
         String forcedNav = null;
@@ -166,6 +167,7 @@ public final class DsxApp extends Application {
             if (a.startsWith("--sweep-step=")) sweepStep = Integer.parseInt(a.substring(13));
             if (a.equals("--exit-after-snapshot")) exitAfterSnapshot = true;
             if (a.equals("--tray")) startHidden = true;
+            if (a.startsWith("--desktop-theme=")) forcedDesktopTheme = a.substring(16);
             if (a.equals("--desktop-layer")) desktopLayer = true;
         }
         // One copy per user. A second launch - a double-click while the app is resident, or a login that fires more
@@ -189,6 +191,50 @@ public final class DsxApp extends Application {
                 Log.warn("package refused at start: " + com.dsx.core.Log.describe(ex));
             }
         }
+        // A desktop theme named on the command line or as -Ddsx.desktopTheme=<key>, so a capture run can put any of the
+        // 300 on the real desktop without a person clicking: the key is the theme's two-digit number ("09") or the plain
+        // number ("9"). It is written where the layer and the wallpaper both read it, and the start that follows sets
+        // its own background as the Windows wallpaper and brings the layer up. A key this build does not carry is
+        // reported and changes nothing, so a capture can never be filed under the wrong theme.
+        if (forcedDesktopTheme == null) forcedDesktopTheme = System.getProperty("dsx.desktopTheme", null);
+        if (forcedDesktopTheme != null && !forcedDesktopTheme.isBlank()) {
+            String want = forcedDesktopTheme.trim();
+            if (want.matches("\\d")) want = "0" + want;
+            com.dsx.desktop.DesktopThemeSpec spec = null;
+            for (com.dsx.desktop.DesktopThemeSpec t : com.dsx.desktop.DesktopThemes.ALL) {
+                if (t.key().equals(want) || String.valueOf(t.number).equals(want)) { spec = t; break; }
+            }
+            if (spec == null) {
+                Log.error("--desktop-theme " + forcedDesktopTheme + ": this build has no desktop theme with that key,"
+                        + " so nothing was applied and the desktop is unchanged");
+            } else {
+                settings.set("desktop.experience.theme", spec.key());
+                settings.save();
+                System.setProperty("dsx.deskTheme", spec.key());
+                Log.info("--desktop-theme " + spec.key() + " (" + spec.nameEn + "): recorded as the desktop theme, so the"
+                        + " wallpaper and the layer use it from this start");
+            }
+        }
+        // The same key through -Ddsx.detail=<key> opens the Desktop page on that theme instead of the skin's detail page,
+        // which is what it used to do for every value: the skin catalogue and the desktop catalogue are different, and a
+        // desktop theme key has no skin to open.
+        String detailWanted = System.getProperty("dsx.detail", "");
+        if (!detailWanted.isBlank()) {
+            String want = detailWanted.trim();
+            if (want.matches("\\d")) want = "0" + want;
+            for (com.dsx.desktop.DesktopThemeSpec t : com.dsx.desktop.DesktopThemes.ALL) {
+                if (t.key().equals(want) || String.valueOf(t.number).equals(want)) {
+                    System.setProperty("dsx.deskTheme", t.key());
+                    if (forcedView == null) forcedView = "desktop";
+                    Log.info("-Ddsx.detail=" + detailWanted + " names desktop theme " + t.key() + " (" + t.nameEn
+                            + "), so the Desktop page opens on it");
+                    break;
+                }
+            }
+        }
+        if (forcedSkin == null) forcedSkin = System.getProperty("dsx.skin", null);
+        if (forcedTheme == null) forcedTheme = System.getProperty("dsx.theme", null);
+
         if (forcedTheme != null) {
             settings.set("ui.theme", forcedTheme);
             // a theme named on the command line is a chosen theme for this run, so a capture run renders it
@@ -233,7 +279,22 @@ public final class DsxApp extends Application {
                 com.dsx.theme.SkinMigration.flat(settings), com.dsx.appskin.AppSkins.defaultSkin().id);
         // a skin named on the command line is used for this run only and is not written to the settings, so a
         // capture run can never change which skin the user has chosen
-        if (forcedSkin != null && com.dsx.appskin.AppSkins.exists(forcedSkin)) savedSkin = forcedSkin;
+        if (forcedSkin != null && com.dsx.appskin.AppSkins.exists(forcedSkin)) {
+            savedSkin = forcedSkin;
+        } else if (forcedSkin != null) {
+            // The 20 application skins are not the only interface themes: the theme engine also carries its own
+            // catalogue, and a capture run has to be able to name any of them by its own id. An id in neither is
+            // reported rather than silently ignored, which is what a typo used to do.
+            if (com.dsx.theme.Themes.exists(forcedSkin)) {
+                settings.set("ui.theme", forcedSkin);
+                settings.set("ui.themeChosen", true);
+                settings.save();
+                Log.info("--skin " + forcedSkin + ": an interface theme from the theme engine, applied for this run");
+            } else {
+                Log.error("--skin " + forcedSkin + ": this build has no application skin and no interface theme with"
+                        + " that id, so the interface is unchanged");
+            }
+        }
         com.dsx.appskin.AppSkin wanted = com.dsx.appskin.AppSkins.byId(savedSkin);
         if (wanted != null) {
             // the appearance mode belongs to the skin and survives a restart the same way the skin does
