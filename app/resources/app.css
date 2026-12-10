@@ -170,9 +170,19 @@
 .list-view .list-cell:filled:selected { -fx-background-color: -dsx-glass-strong; }
 .list-view .list-cell:filled:hover { -fx-background-color: -dsx-glass; }
 
+/* A scroll bar is a control, and on a dark page it was invisible. The thumb was drawn in the theme's border colour -
+   measured on the .62 Windows capture at 8 by 17 px and about 1.5:1 against the page behind it - with the track, the
+   arrow buttons and the arrows themselves styled away, so a person looking at a list of 300 themes had nothing to grab
+   and the runner's element lookup found no scroll bar at all. The track is now a faint surface and the thumb the
+   theme's accent, inset, with a hover and a pressed state. What the bar does is unchanged: no policy here, no width
+   changed on the page, nothing about how a list scrolls. */
 .scroll-pane, .scroll-pane > .viewport { -fx-background-color: transparent; }
-.scroll-bar { -fx-background-color: transparent; }
-.scroll-bar .thumb { -fx-background-color: -dsx-border; -fx-background-radius: 999; }
+.scroll-bar:vertical { -fx-background-color: -dsx-border-soft; -fx-background-radius: 999; -fx-pref-width: 12; }
+.scroll-bar:horizontal { -fx-background-color: -dsx-border-soft; -fx-background-radius: 999; -fx-pref-height: 12; }
+.scroll-bar .thumb { -fx-background-color: -dsx-accent; -fx-background-insets: 2; -fx-background-radius: 999; -fx-opacity: 0.9; }
+.scroll-bar .thumb:hover { -fx-opacity: 1; }
+.scroll-bar .thumb:pressed { -fx-opacity: 1; }
+.scroll-bar .track { -fx-background-color: transparent; }
 .scroll-bar .increment-button, .scroll-bar .decrement-button { -fx-background-color: transparent; -fx-padding: 0; }
 .scroll-bar .increment-arrow, .scroll-bar .decrement-arrow { -fx-shape: ""; -fx-padding: 0; }
 
