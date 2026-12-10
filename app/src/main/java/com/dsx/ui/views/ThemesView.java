@@ -559,13 +559,17 @@ public final class ThemesView implements View {
         close.setOnAction(e -> back());
 
         Card card = new Card(th.name.toUpperCase()).withAccentBar();
-        VBox pane = new VBox(14, head, big);
+        // The actions sit under the title, not at the end of the page: the values and the real capture below are
+        // long, and a person had to scroll to the bottom to apply a theme they had just chosen. Same three buttons,
+        // same handlers, moved to where they are reachable when the page opens.
+        HBox actions = new HBox(8, apply, edit, close);
+        VBox pane = new VBox(14, head, actions, big);
         // the real window with this skin applied, under the drawn preview and above the description. The drawn preview
         // stays the face of the page; this is there when the skin is opened up. A skin this package has no capture for
         // adds no node, so the page looks exactly as it did before for those.
         Node real = com.dsx.ui.components.SkinCapture.library(th.id, 940, 587.5);
         if (real != null) pane.getChildren().add(real);
-        pane.getChildren().addAll(body, facts, new HBox(8, apply, edit, close));
+        pane.getChildren().addAll(body, facts);
         card.setBody(pane);
 
         previousContent = root.getContent();
