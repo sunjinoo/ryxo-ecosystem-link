@@ -27,21 +27,36 @@
 A backup holds this app's own data: settings, profiles, theme choices and widget layouts. 	النسخة الاحتياطية تحفظ بيانات هذا التطبيق نفسه: الإعدادات والملفات الشخصية واختيارات الثيمات وتخطيطات الودجات. 
 A backup holds this app's own data: settings, profiles, theme choices and widget layouts. Your model key is left out on purpose, so a backup can be moved or shared without handing over a credential. A restore copies the current state to a new backup first, so it can be undone.	النسخة الاحتياطية تحفظ بيانات هذا التطبيق نفسه: الإعدادات والملفات الشخصية واختيارات الثيمات وتخطيطات الودجات. مفتاح النموذج مستبعَد عن قصد، لتُنقل النسخة أو تُشارك دون تسليم أي بيانات دخول. والاستعادة تنسخ الحالة الحالية إلى نسخة جديدة أولاً، فيمكن التراجع عنها.
 A blank theme is open. Every field below starts at its default.	ثيم فارغ مفتوح. كل حقل أدناه يبدأ بقيمته الافتراضية.
+A calm, dimensional identity drawn from deep water. Dark navy ground, ocean blue and turquoise light, layered gradient panels and gentle highlights. Movement is slow and the contrast stays strong enough to read at a glance, so the calm never costs clarity.	هوية هادئة مجسّمة مستوحاة من الماء العميق. أرضية كحلية داكنة، وأزرق محيطي وضوء فيروزي، ولوحات متدرجة متراكبة ولمعات لطيفة. الحركة بطيئة والتباين يبقى قوياً بما يكفي للقراءة بنظرة، فلا يكلّف الهدوء الوضوح.
 A copy of the previous state is in the backups folder.	نسخة من الحالة السابقة في مجلد النسخ الاحتياطية.
+A digital operations center. Deep charcoal surfaces, magenta and cyan traces, technical separators, luminous active indicators and compact information panels. Corners are square, the selected navigation item is a gradient block, and glow is spent on the active element only so a long session stays readable.	مركز عمليات رقمي. أسطح فحمية عميقة، وخطوط أرجوانية وسماوية، وفواصل تقنية، ومؤشرات نشطة مضيئة، ولوحات معلومات مضغوطة. الزوايا مربعة، وعنصر التنقل المحدد كتلة متدرجة، والتوهّج يُصرف على العنصر النشط وحده ليبقى العمل الطويل مقروءاً.
+A dramatic dark identity: deep crimson accents on charcoal, bold serif headings and strong geometric structure. Red is used for identity and emphasis, not as the universal warning colour, so an actual error still stands out from the furniture of the skin.	هوية داكنة درامية: لمسات قرمزية عميقة على فحمي، وعناوين بخط مذيّل جسور، وبنية هندسية قوية. يُستخدم الأحمر للهوية والتأكيد، لا كونه لون التحذير العام، فيبقى الخطأ الحقيقي بارزاً عن أثاث السكين.
+A futuristic identity for holographic information surfaces. Near-black foundation, controlled iridescent cyan and violet, spectral gradient accents and refined layered depth. Highlights appear on the selected element and the accent bar, never everywhere, so the interface stays readable while it still feels like light on glass.	هوية مستقبلية لأسطح معلومات مجسّمة. أساس يقارب الأسود، وسماوي وبنفسجي متغيّرا اللون باعتدال، ولمسات متدرجة طيفية، وعمق متراكب مصقول. تظهر اللمعات على العنصر المحدد وعلى شريط التمييز، لا في كل مكان، فتبقى الواجهة مقروءة وهي تشبه الضوء على الزجاج.
+A gaming and performance identity: black foundation, metallic grey structure, a single aggressive red accent and an orange second light. Corners are almost square, section headings are heavy, monitoring panels are compact and the active state is marked with a hard edge rather than a glow. An original RYXO interpretation of the performance aesthetic, with no vendor artwork or logos.	هوية للألعاب والأداء: أساس أسود، وبنية رمادية معدنية، ولون تمييز أحمر واحد صارخ، وضوء ثانٍ برتقالي. الزوايا شبه مربعة، وعناوين الأقسام ثقيلة، ولوحات المراقبة مضغوطة، والحالة النشطة تُعلَّم بحد حاد لا بتوهّج. قراءة أصيلة من RYXO لجمالية الأداء، بلا رسوم أو شعارات من أي شركة.
+A light identity that removes weight instead of adding it: white surfaces on a faint blue-grey ground, thin cool hairlines, small radii, tight type and fast, quiet motion.	هوية فاتحة تُزيل الثقل بدل أن تضيفه: أسطح بيضاء على أرضية رمادية زرقاء باهتة، وحدود باردة رفيعة، وأنصاف أقطار صغيرة، وخطوط مضغوطة، وحركة سريعة هادئة.
+A light identity the colour of late afternoon: warm off-white ground, amber accent with a coral second light, rounded panels, comfortable type and unhurried motion.	هوية فاتحة بلون العصر المتأخر: أرضية بيضاء دافئة، ولون تمييز كهرماني مع ضوء ثانٍ مرجاني، ولوحات مستديرة، وخط مريح، وحركة غير مستعجلة.
+A light identity with a cool sky ground, a teal accent and a violet second light, translucent panels, medium-large radii and soft glow. The one that feels like morning.	هوية فاتحة بأرضية سماء باردة، ولون تمييز أخضر مزرق، وضوء ثانٍ بنفسجي، ولوحات شبه شفافة، وأنصاف أقطار متوسطة إلى كبيرة، وتوهّج ناعم. الهوية التي تشبه الصباح.
+A light working identity in mint and deep green: white surfaces on a pale green ground, a leaf-green accent with a teal second light, medium radii and steady motion.	هوية عمل فاتحة بالنعناع والأخضر العميق: أسطح بيضاء على أرضية خضراء باهتة، ولون تمييز أخضر ورقي مع ضوء ثانٍ أخضر مزرق، وأنصاف أقطار متوسطة، وحركة ثابتة.
+A monochromatic workspace where type, spacing, contrast and layout do the work. Black, white and a small ladder of greys, serif headings against a sans body, and cards that differ by structure and weight rather than by a bright accent. It ships with a dark variant, and it is the identity that depends most on alignment, so it is the strictest test of the layout grid.	مساحة عمل أحادية اللون يقوم فيها الخط والتباعد والتباين والتخطيط بالعمل. أسود وأبيض وسلّم صغير من الرمادي، وعناوين بخط مذيّل مقابل متن بلا زخرفة، وبطاقات تختلف بالبنية والوزن لا بلون تمييز ساطع. تأتي بنسخة داكنة، وهي الهوية الأكثر اعتماداً على المحاذاة، فهي أصعب اختبار لشبكة التخطيط.
 A panel shows live content as soon as a widget of that kind is bound to it on the Desktop page.	تُظهر اللوحة محتوى حياً بمجرد ربط ويدجت من هذا النوع بها من صفحة سطح المكتب.
 A persona is the name it answers to, the voice it uses and the language it speaks. They live in personas.json in the app's folder: add as many as you like, and add a language, without rebuilding anything.	الشخصية هي الاسم الذي تُنادى به والصوت الذي تستخدمه واللغة التي تتحدثها. وهي محفوظة في ملف personas.json داخل مجلد التطبيق: أضف ما تشاء منها، وأضف لغة، دون إعادة بناء أي شيء.
 A persona needs a name.	الشخصية تحتاج اسماً.
+A playful light identity: lilac ground, white cards with fat corners and a violet drop edge, a pink second accent, heavy friendly headings and springy motion.	هوية فاتحة مرحة: أرضية ليلكية، وبطاقات بيضاء بزوايا عريضة وحافة سفلية بنفسجية، ولون تمييز ثانٍ وردي، وعناوين ثقيلة ودودة، وحركة نابضة.
 A plugin is a folder with plugin.json and its jars. Nothing executes until you have seen what it asks for and approved it.	الإضافة مجلد يحتوي plugin.json وملفات jar الخاصة بها. لا شيء يُنفَّذ قبل أن ترى ما تطلبه وتوافق عليه.
+A professional technical identity for people who live in settings, diagnostics and system tools. Graphite grey surfaces, restrained amber and blue highlights, compact spacing, smaller type and precise rules. Tables, configuration panels and monitoring readouts are the surfaces it treats best: density without crowding.	هوية تقنية احترافية لمن يقضون وقتهم في الإعدادات والتشخيص وأدوات النظام. أسطح رمادية غرافيتية، ولمعات كهرمانية وزرقاء هادئة، وتباعد مضغوط، وخط أصغر، وقواعد دقيقة. الجداول ولوحات الإعداد وقراءات المراقبة هي أفضل ما تعالجه: كثافة بلا ازدحام.
 A profile is a JSON file in the application's data folder. Export copies it somewhere else; import adds a copy under a new id so it cannot overwrite an existing profile.	الملف الجاهز ملف JSON داخل مجلد بيانات التطبيق. التصدير ينسخه إلى مكان آخر، والاستيراد يضيف نسخة بمعرّف جديد حتى لا يستبدل ملفًا موجودًا.
 A profile remembers the whole desktop: the theme, the widgets and where they sit, 	الملف الجاهز بيحفظ سطح المكتب كله: الثيم، والودجات، وأماكنها، 
 A profile remembers the whole desktop: the theme, the widgets and where they sit, the wallpaper, the language, the effects setting and which rules are on. Applying one puts all of it back.	الملف الجاهز يتذكر سطح المكتب بالكامل: الثيم، الودجات وأماكنها، الخلفية، اللغة، إعداد التأثيرات، والقواعد التي تعمل. تطبيقه يعيد كل ذلك.
 A profile sets the speaking rate and pitch handed to the system voice. 	الملف الصوتي يحدد سرعة الكلام ودرجته التي تُسلَّم لصوت النظام. 
 A profile sets the speaking rate and pitch handed to the system voice. Nothing is recorded and nothing is uploaded.	النمط بيحدد سرعة الكلام والنغمة اللي بتتبعت لصوت النظام. مفيش حاجة بتتسجل ومفيش حاجة بتترفع.
+A quiet, premium glass identity. Near-black ground, translucent panels that sit in layers above it, wide corners and a single cool violet light with a cyan second. The navigation reads as a separate sheet from the workspace, dialogs feel like refined glass, and nothing glows more than it needs to. Where transparency is unavailable the surfaces stay opaque and readable.	هوية زجاجية هادئة وفاخرة. أرضية تقارب الأسود، ولوحات شبه شفافة تقف طبقات فوقها، وزوايا واسعة، وضوء بنفسجي بارد واحد مع سماوي ثانٍ. يُقرأ التنقل كورقة منفصلة عن مساحة العمل، وتبدو الحوارات كزجاج مصقول، ولا شيء يتوهّج أكثر مما يحتاج. وحيث لا تتوفر الشفافية تبقى الأسطح معتمة ومقروءة.
 A restore point copies your settings and user themes so a bad change can be undone.	نقطة الاستعادة تنسخ إعداداتك وثيماتك المحفوظة، فيمكن التراجع عن أي تغيير سيئ.
 A saved layout needs a name.	التخطيط المحفوظ يحتاج اسماً.
+A scientific identity: deep indigo and cool cyan, layered data surfaces, monospaced figures and instrument-like monitoring panels. It borrows the language of research equipment without inventing measurements: every figure it shows is a real value the application already has, and missing values still say they are missing.	هوية علمية: نيلي عميق وسماوي بارد، وأسطح بيانات متراكبة، وأرقام ثابتة العرض، ولوحات مراقبة تشبه أجهزة القياس. تستعير لغة أجهزة البحث دون أن تختلق قياسات: كل رقم تعرضه قيمة حقيقية يملكها التطبيق، والقيم الناقصة تقول إنها ناقصة.
 A scratch pad saved to your settings folder	مسودة تُحفظ في مجلد الإعدادات
 A theme to take a part from	ثيم تأخذ منه جزءاً
 A value this build cannot measure says so instead of showing a number from somewhere else.	القيمة التي لا تستطيع هذه النسخة قياسها تقول ذلك بدل عرض رقم من مكان آخر.
+A warm, friendly identity built for comfort rather than density. Cream paper ground, apricot and butter accents, panels with large soft corners and no hard lines, roomy padding and slow motion. Nothing on this screen looks like a terminal.	هوية دافئة وودودة مبنية للراحة لا للكثافة. أرضية ورقية كريمية، ولمسات مشمشية وزبدية، ولوحات بزوايا ناعمة كبيرة وبلا خطوط حادة، وحشو واسع، وحركة بطيئة. لا شيء على هذه الشاشة يشبه الطرفية.
 A widget window opened. Drag it where you want it.	فُتحت نافذة الويدجت. اسحبها إلى المكان الذي تريده.
 ACCENT	اللون المميز
 ACTIONS LISA CAN TAKE	الأفعال التي تستطيع ليسا تنفيذها
@@ -85,6 +100,10 @@ Added {0} to the desktop.	أُضيف {0} إلى سطح المكتب.
 Adding a panel puts that widget on the desktop, not on a drawing of one.	إضافة لوحة تضع ذلك الويدجت على سطح المكتب، لا على رسم له.
 All applications	كل التطبيقات
 All skins	كل الثيمات
+An advanced technical identity for people who read logs. Near-black surfaces, monospaced type throughout, green and cyan indicators, hairline rules and square corners. Diagnostic output, code and system information get the best treatment here. It stays a normal graphical application: navigation, buttons and dialogs keep their usual shapes.	هوية تقنية متقدمة لمن يقرأون السجلات. أسطح تقارب السود، وخط ثابت العرض في كل مكان، ومؤشرات خضراء وسماوية، وخطوط فاصلة رفيعة، وزوايا مربعة. مخرجات التشخيص والشيفرة ومعلومات النظام هي أفضل ما يُعرض هنا. ويبقى تطبيقاً رسومياً عادياً: التنقل والأزرار والحوارات تحتفظ بأشكالها المعتادة.
+An industrial identity built on brushed titanium and precision hardware. Metallic grey surfaces, dark graphite structure, restrained silver highlights and firm dividers. Panels carry precise borders and a controlled top highlight instead of texture noise, so the interface reads as machined rather than busy.	هوية صناعية مبنية على تيتانيوم مصنفر وعتاد دقيق. أسطح رمادية معدنية، وبنية غرافيتية داكنة، ولمعات فضية هادئة، وفواصل ثابتة. تحمل اللوحات حدوداً مضبوطة ولمعة علوية محسوبة بدل ضجيج الملمس، فتُقرأ الواجهة كقطعة مشغولة لا كسطح مزدحم.
+An interface drawn like an engineering drawing. Deep blueprint blue, a fine grid across the workspace, precise thin rules, rectangular structure and monospaced labels for technical values. Navigation and cards read as blocks on a drawing sheet, and the grid is kept faint so it never competes with the content.	واجهة مرسومة كمخطط هندسي. أزرق مخططات عميق، وشبكة دقيقة عبر مساحة العمل، وخطوط فاصلة رفيعة مضبوطة، وبنية مستطيلة، وتسميات ثابتة العرض للقيم التقنية. يُقرأ التنقل والبطاقات ككتل على ورقة رسم، والشبكة تبقى باهتة حتى لا تنافس المحتوى.
+An original retro-computing identity. Amber display text on near-black, thick square rules, monospaced type and blocky panels with the feel of a classic information system. Retro elements are used where they do not cost usability: type stays readable, controls stay full size, and there is no fake scanline or pixel noise over content.	هوية حوسبة قديمة أصيلة. نص كهرماني على أسود يقارب السواد، وخطوط مربعة سميكة، وخط ثابت العرض، ولوحات صندوقية بروح أنظمة المعلومات الكلاسيكية. تُستخدم العناصر القديمة حيث لا تكلّف سهولة الاستخدام: يبقى الخط مقروءاً، وتبقى العناصر بحجمها الكامل، ولا خطوط مسح وهمية ولا ضجيج بكسلات فوق المحتوى.
 An upgrade keeps	الترقية تحتفظ بـ
 Animated wallpapers: 4K clips that play on the desktop	خلفيات متحركة: مقاطع 4K تعمل على سطح المكتب
 Answered by	اللي رد
@@ -159,6 +178,9 @@ Backups are written to the backups folder inside this app's data folder. Logs an
 Bad answer	إجابة سيئة
 Balanced	متوازن
 Base frequency	التردد الأساسي
+Black glass: translucent layered panels, wide corners, one cool violet light.	زجاج أسود: لوحات شبه شفافة متراكبة، وزوايا واسعة، وضوء بنفسجي بارد واحد.
+Black, white and grey: structure and type instead of colour.	أسود وأبيض ورمادي: بنية وخط بدل اللون.
+Blueprint blue, fine grid, precise lines, geometric structure.	أزرق المخططات، وشبكة دقيقة، وخطوط مضبوطة، وبنية هندسية.
 Body font	خط المتن
 Body size	حجم المتن
 Border	الحدود
@@ -168,6 +190,7 @@ Bring back everything it closed when the game ends or the machine wakes	أعد �
 Bring them back now	أعدها الآن
 Brings back the applications it closed when the game ends or the machine wakes: the same executable with the same arguments.	يعيد التطبيقات التي أغلقها عند انتهاء اللعبة أو استيقاظ الجهاز: الملف التنفيذي نفسه بالمعاملات نفسها.
 Browse	استعراض
+Brushed titanium: metallic greys, silver highlights, strong structure.	تيتانيوم مصنفر: رمادي معدني، ولمعات فضية، وبنية قوية.
 Build	البناء
 Build a modification from components this copy really has: a desktop theme, a skin, an accent and a set of widgets. 	ابنِ تعديلاً من مكوّنات تملكها هذه النسخة فعلاً: ثيم سطح مكتب، وسكين، ولون تمييز، ومجموعة ودجات. 
 Build a modification from components this copy really has: a desktop theme, a skin, an accent and a set of widgets. A built mod is a .ryxomod package holding a description, not a program - it changes nothing on your system by itself.	ابنِ تعديلاً من مكوّنات تملكها هذه النسخة فعلاً: ثيم سطح مكتب، وسكين، ولون تمييز، ومجموعة ودجات. التعديل المبني حزمة .ryxomod تحمل وصفاً لا برنامجاً - فهي لا تغيّر شيئاً في نظامك بنفسها.
@@ -242,6 +265,7 @@ Choose the theme the part comes from, then take the part.	اختر الثيم ا
 Choose wallpaper	اختيار خلفية
 Choose which cards appear on the dashboard.	اختر البطاقات التي تظهر في لوحة النظام.
 Chosen:	المختار:
+Circuit neon: charcoal ground, magenta and cyan traces, square edges, deliberate glow.	نيون الدوائر: أرضية فحمية، وخطوط أرجوانية وسماوية، وحواف مربعة، وتوهّج مقصود.
 Clear	تفريغ
 Clear the log	مسح السجل
 Clear unpinned	امسح غير المثبّت
@@ -255,7 +279,11 @@ Close window	أغلق النافذة
 Close-to-tray takes effect from the next window close.	يسري مفعول إغلاق الدرج اعتبارًا من إغلاق النافذة التالية.
 Closing the window ends Ryxo: this desktop has no notification area	إغلاق النافذة ينهي Ryxo: سطح المكتب هذا بلا منطقة إشعارات
 Closing the window keeps Ryxo running in the notification area	يؤدي إغلاق النافذة إلى استمرار تشغيل Ryxo في منطقة الإعلام
+Coal and hot iron, warm metal highlights. Lightly rounded corners at 8 px, a hairline border and a deep 12 px shadow, system sans type and square chips at 6 px, over a diagonal gradient.	فحم وحديد ساخن، ولمعات معدن دافئة. زوايا مستديرة قليلاً عند 8 بكسل، وحد رفيع، وظل عميق 12 بكسل، وخط النظام بلا زخرفة وشرائح مربعة عند 6 بكسل، فوق تدرّج مائل.
+Coal and hot iron, warm metal highlights. Rounded corners at 20 px, no border and a deep 30 px shadow, plain sans type and pill chips, over a diagonal gradient.	فحم وحديد ساخن، ولمعات معدن دافئة. زوايا مستديرة عند 20 بكسل، وبلا حد، وظل عميق 30 بكسل، وخط بلا زخرفة وشرائح كبسولية، فوق تدرّج مائل.
 Cold blue console look with soft glow.	مظهر طرفية أزرق بارد مع توهج ناعم.
+Cold blue steel with icy edge light. Lightly rounded corners at 8 px, a hairline border and a deep 12 px shadow, system sans type and square chips at 6 px, over a diagonal gradient.	فولاذ أزرق بارد بضوء جليدي على الحواف. زوايا مستديرة قليلاً عند 8 بكسل، وحد رفيع، وظل عميق 12 بكسل، وخط النظام بلا زخرفة وشرائح مربعة عند 6 بكسل، فوق تدرّج مائل.
+Cold blue steel with icy edge light. Rounded corners at 20 px, no border and a deep 30 px shadow, plain sans type and pill chips, over a diagonal gradient.	فولاذ أزرق بارد بضوء جليدي على الحواف. زوايا مستديرة عند 20 بكسل، وبلا حد، وظل عميق 30 بكسل، وخط بلا زخرفة وشرائح كبسولية، فوق تدرّج مائل.
 Colours	الألوان
 Compatibility	التوافق
 Component	عناصر
@@ -271,6 +299,7 @@ Connect first: these stay disabled until RYXO AI grants a session, because an ac
 Connect this desktop to RYXO AI on the same machine. The desktop asks; the AI app answers with what it will allow, and nothing is sent until you press the button.	اربط سطح المكتب هذا بـ RYXO AI على الجهاز نفسه. سطح المكتب يسأل، وتطبيق الذكاء الاصطناعي يجيب بما يسمح به، ولا يُرسل شيء حتى تضغط الزر.
 Connect to RYXO AI	الاتصال بـ RYXO AI
 Connected for this session	متصل لهذه الجلسة
+Console identity: monospaced everywhere, green on black, square corners.	هوية طرفية: خط ثابت العرض في كل مكان، وأخضر على أسود، وزوايا مربعة.
 Conversation history stays in memory for this session only; it is not written to disk.	سجل المحادثة يبقى في الذاكرة لهذه الجلسة فقط؛ ولا يُكتب على القرص.
 Cool	بارد
 Cool light interface for daylight work.	واجهة فاتحة باردة للعمل في ضوء النهار.
@@ -310,10 +339,14 @@ DESKTOP WIDGETS	ويدجت سطح المكتب
 DEVELOPER NOTES	ملاحظات للمطوّرين
 Danger	خطر
 Dark	داكن
+Dark (default identity)	داكن (الهوية الافتراضية)
 Dashboard	لوحة النظام
 Dashboard cards	بطاقات لوحة النظام
 Data folder	مجلد البيانات
 Deep black with a hot red edge. Built for the gaming dashboard.	أسود عميق بحافة حمراء ساخنة. مصمم للوحة الألعاب.
+Deep crimson on charcoal, bold headers, confident geometry.	قرمزي عميق على فحمي، وعناوين جسورة، وهندسة واثقة.
+Deep indigo instrument panels, cool cyan, layered data surfaces.	لوحات أجهزة بنفسجية نيليّة عميقة، وسماوي بارد، وأسطح بيانات متراكبة.
+Deep ocean navy with turquoise light, layered dimensional panels.	كحلي محيط عميق بضوء فيروزي، ولوحات مجسّمة متراكبة.
 Defaults written to the definition file	كُتبت القيم الافتراضية في ملف التعريف
 Definition file	ملف التعريف
 Delete	حذف
@@ -436,8 +469,10 @@ Forget	انسَ
 Forward	التالي
 Frame rate	معدل الإطارات
 Frame rate and frame times from PresentMon, if it is installed	معدل الإطارات وأزمنتها من PresentMon إن كان مثبّتاً
+Frame rate, frame times and 1% low from the MangoHud log a game writes while it runs	معدل الإطارات وأزمنتها وأدنى 1% من سجل MangoHud الذي تكتبه اللعبة أثناء تشغيلها
 Frame rate: not measured - reading a game's frame rate needs to hook its renderer, which this build does not do.	معدل الإطارات: غير مقيس - قراءة معدل إطارات لعبة تحتاج إلى اعتراض محرك رسمها، وهذا البناء لا يفعله.
 Frame rate: not measured - this app does not hook a game's renderer.	معدل الإطارات: غير مقيس - هذا التطبيق لا يعترض محرك رسم اللعبة.
+Fresh mint: clean white, green accents, calm and open.	نعناع منعش: أبيض نقي، ولمسات خضراء، وهدوء وانفتاح.
 Front	المقدمة
 Full integration	تكامل كامل
 Full integration needs RYXO Desktop Infinity with RYXO AI Infinity, and a signed build record whose key the AI side has pinned in its own build. Without both, the most this pair can be given is a session. This build connects and reads the AI app's answer; it does not yet send machine actions, so there is nothing here for a session to carry out. If the AI app is not running, or its switch for this desktop is off, the answer says so in its own words.	التكامل الكامل يحتاج RYXO Desktop Infinity مع RYXO AI Infinity، وسجل بناء موقّعاً مفتاحه مثبَّت في بناء الجانب الذكي. وبدون الاثنين، أقصى ما يُمنح لهذا الزوج جلسة. هذه النسخة تتصل وتقرأ جواب تطبيق الذكاء الاصطناعي، لكنها لا ترسل أوامر للجهاز بعد، فلا شيء هنا لتنفّذه الجلسة. وإن لم يكن تطبيق الذكاء الاصطناعي يعمل، أو كان مفتاحه لهذا السطح مغلقاً، يقول الجواب ذلك بكلماته.
@@ -473,10 +508,12 @@ Glyph colour	لون الرمز
 Good answer	إجابة جيدة
 Graphics	الرسوميات
 Graphics card	كرت الرسوميات
+Graphics card through NVML, the library the NVIDIA driver installs	كرت الرسوميات عبر NVML، المكتبة التي يثبّتها تعريف NVIDIA
 Graphics clocks, fan and utilisation	ترددات كرت الرسوميات ومروحته ونسبة استخدامه
 Graphics usage: not available - {0}	استخدام الرسوميات: غير متاح - ⁨{0}⁩
 Graphics usage: not measured - the platform reports the card and its memory, not its load.	استخدام الرسوميات: غير مقيس - المنصة تُبلّغ عن الكرت وذاكرته، لا عن حمله.
 Graphics usage: {0}	استخدام الرسوميات: ⁨{0}⁩
+Graphite and amber: dense, precise, built for diagnostics and long sessions.	غرافيت وكهرمان: مكثفة ودقيقة، مصنوعة للتشخيص والجلسات الطويلة.
 Graphite and steel with no colour noise.	جرافيت وفولاذ بلا ضجيج لوني.
 Green-on-black console: monospace everywhere, tight padding, flat panels.	طرفية خضراء على سواد: خط ثابت العرض في كل مكان، وحشو ضيق، وألواح مسطحة.
 Groups	المجموعات
@@ -534,6 +571,7 @@ Install package	تثبيت حزمة
 Install the engine	قم بتثبيت المحرك
 Integration	التكامل
 Integration manager	مدير التكامل
+Iridescent cyan and violet on near-black, layered depth, spectral highlights.	سماوي وبنفسجي متغيّرا اللون على أسود يقارب السواد، وعمق متراكب، ولمعات طيفية.
 It is on the desktop now.	هي على سطح المكتب الآن.
 It records the state as it is now. Changing the desktop afterwards does not change the profile until you update it.	يسجل الحالة الحالية. أي تغيير بعد ذلك لا يغيّر الملف حتى تحدّثه.
 Its own bundled runtime - nothing to install separately	بيئة تشغيلية مضمّنة داخل البرنامج، لا شيء يُثبَّت بشكل منفصل
@@ -572,6 +610,14 @@ Letter or symbol	حرف أو رمز
 LibreHardwareMonitor is not running, so the WMI namespace {0} does not exist	LibreHardwareMonitor لا يعمل، لذلك مساحة WMI المسماة {0} غير موجودة
 Licence	الترخيص
 Light	فاتح
+Light (default identity), Deep blue dark	فاتح (الهوية الافتراضية)، وأزرق عميق داكن
+Light (default identity), Ember dark	فاتح (الهوية الافتراضية)، وجمر داكن
+Light (default identity), Forest dark	فاتح (الهوية الافتراضية)، وغابة داكنة
+Light (default identity), Night aurora	فاتح (الهوية الافتراضية)، وشفق ليلي
+Light (default identity), Violet night	فاتح (الهوية الافتراضية)، وليلة بنفسجية
+Light (default identity), Warm dark	فاتح (الهوية الافتراضية)، ودافئ داكن
+Light (default) and Dark variant	فاتح (افتراضي) ونسخة داكنة
+Lilac candy: bold violet, pink light, chunky rounded panels.	حلوى الليلك: بنفسجي جسور، وضوء وردي، ولوحات مستديرة سميكة.
 Limits: what you set, what this machine gives	الحدود: ما تضبطه أنت، وما يمنحه هذا الجهاز
 Line them up on the right	رتّبها على اليمين
 Linked	متصل
@@ -593,6 +639,7 @@ Lock screen	شاشة القفل
 Locked: clicks pass through to the game	مقفل: النقرات تمر إلى اللعبة
 Log file: 	ملف السجل: 
 Logical threads	المسارات المنطقية
+Logs	السجلات
 Look again	أعِد الفحص
 Look for installed games	ابحث عن ألعاب مثبَّتة
 MAKE A BACKUP	أنشئ نسخة احتياطية
@@ -723,6 +770,8 @@ No tasks yet.	لا مهام بعد.
 No wallpaper chosen	لم تُختر خلفية
 No widgets yet.	لا توجد ويدجت بعد.
 No widgets yet. Add one from the left.	لا ويدجت بعد. أضف واحدة من اليسار.
+None	لا شيء
+None - the whole identity is drawn by its stylesheet	لا شيء - الهوية كلها مرسومة بورقة أنماطها
 None of the usual application folders exist on this machine, so the list is empty. Nothing is invented to fill it.	مفيش أي من مجلدات التطبيقات المعروفة على الجهاز، فالقائمة فاضية. ومفيش حاجة مخترعة تملأها.
 Not a colour	ليس لوناً
 Not added	لم يُضف
@@ -831,6 +880,7 @@ Package installed	تم تثبيت الحزمة
 Package refused	تم رفض الحزمة
 Package size	حجم الحزمة
 Page size	حجم الصفحة
+Pale sky with a violet aurora: airy, luminous, gentle.	سماء شاحبة بشفق بنفسجي: خفيفة ومضيئة ولطيفة.
 Panels and window surfaces	اللوحات وأسطح النوافذ
 Panels are layout placeholders. A panel becomes live when a widget of that kind is bound to it on the Desktop page.	اللوحات عناصر تخطيط مؤقتة. تصبح اللوحة حيّة عندما يُربَط بها ويدجت من النوع نفسه في صفحة سطح المكتب.
 Paper-white outline skin: hairline borders instead of fills, generous air.	ثيم ورقي أبيض بخطوط رفيعة بدل التعبئات، ومساحات واسعة.
@@ -844,6 +894,7 @@ Path to the game executable	مسار الملف التنفيذي للعبة
 Pause the player on this machine	إيقاف المشغّل مؤقتاً على هذا الجهاز
 Paused.	وقفت التشغيل.
 Performance mode: reduce visual effects and glow	وضع الأداء: تقليل المؤثرات البصرية والتوهج
+Performance red on black: hard edges, dense readouts, one hot accent.	أحمر أداء على أسود: حواف حادة، وقراءات مكثفة، ولون تمييز واحد حار.
 Permissions: 	الأذونات: 
 Persona added	أُضيفت الشخصية
 Persona name	اسم الشخصية
@@ -906,6 +957,7 @@ RESET	إعادة الضبط
 RESTORE	استعادة
 RESTORE POINTS	نقاط الاستعادة
 RULES	القواعد
+RYXO 2.0.0.1 Infinity - Linux and Windows	RYXO 2.0.0.1 Infinity - لينكس وويندوز
 RYXO AI	RYXO AI
 RYXO AI (when linked)	RYXO AI (لو مربوط)
 RYXO AI ON THIS MACHINE	RYXO AI على هذا الجهاز
@@ -927,6 +979,7 @@ RYXO installs small and grows on request. Each part below says what it is respon
 RYXO installs small and grows on request. Each part says what it does, how big it is 	RYXO يتم تركيبه صغيراً وينمو حسب الطلب. كل جزء يقول ما يفعله، وكم هو كبير
 RYXO overlay	تراكب ريكسو
 RYXO package	حزمة RYXO
+RYXO's default identity and the quality bar for the other nineteen. A deep navy and near-black foundation, an electric violet to cyan accent pair, layered panels with luminous hairline borders and restrained gradients. The navigation is a clean vertical rail, the workspace is spacious, and performance figures sit in modular cards above the quick actions. Lisa is part of the surface, not a decoration beside it.	هوية RYXO الافتراضية ومعيار الجودة للهويات التسع عشرة الأخرى. أساس كحلي عميق يقارب الأسود، ولونا تمييز: بنفسجي كهربي وسماوي، ولوحات متراكبة بحدود رفيعة مضيئة وتدرّجات هادئة. التنقل شريط رأسي نظيف، ومساحة العمل واسعة، وأرقام الأداء في بطاقات معيارية فوق الإجراءات السريعة. ليسا جزء من السطح نفسه، لا زينة بجانبه.
 Raise the game's process priority (high; above normal at the very least)	ارفع أولوية عملية اللعبة (عالية؛ وفوق العادي على الأقل)
 Rated	وُسم
 Read clipboard now	اقرأ الحافظة دلوقتي
@@ -987,6 +1040,7 @@ Restore cancelled; nothing was changed.	أُلغيت الاستعادة؛ لم �
 Restore this backup	استعد هذه النسخة
 Restored	استُعيد
 Results	النتائج
+Retro computing: amber on black, thick rules, monospaced, square.	حوسبة قديمة: كهرماني على أسود، وخطوط سميكة، وخط ثابت العرض، وزوايا مربعة.
 Revert	تراجع
 Review and approve	مراجعة وموافقة
 Rotate wallpapers	تدوير الخلفيات
@@ -1082,6 +1136,7 @@ Sizes written:	الأحجام المكتوبة:
 Skins	السكينات
 Small sizes are stored uncompressed and the largest as PNG, which is what Windows reads.	الأحجام الصغيرة تُحفظ غير مضغوطة والأكبر بصيغة PNG، وهي ما يقرأه ويندوز.
 Snap to 8 px grid	الالتصاق بشبكة 8 بكسل
+Snow white and glacier blue: air, light, and almost nothing else.	أبيض ثلجي وأزرق جليدي: هواء وضوء ولا شيء آخر تقريباً.
 Soft shadow	ظل ناعم
 Sort	الترتيب
 Sounds	الأصوات
@@ -1106,6 +1161,7 @@ Stored in ai.key with owner-only permissions	يُحفظ في ai.key بأذونا
 Stored on this machine and searchable from the memory card.	محفوظ على هذا الجهاز وقابل للبحث من بطاقة الذاكرة.
 Studio	الاستوديو
 Success	نجاح
+Sunlit amber and peach: warm, bright, and friendly.	كهرمان مشمس وخوخ: دافئ ومشرق وودود.
 Sunrise	الشروق
 Sunset	الغروب
 Support	الدعم
@@ -1173,6 +1229,7 @@ The exported .ico would be	ملف .ico المصدَّر سيكون
 The file holds no layout entries, so the canvas was left as it was.	الملف لا يحوي مدخلات تخطيط، فتُركت اللوحة كما هي.
 The files come from the two repositories listed above, are checked against the publisher's 	الملفات تأتي من المستودعين المذكورين أعلاه، وتُفحص مقابل 
 The files come from the two repositories listed above, are checked against the publisher's checksums, and are kept in the app's own models folder. Nothing else is downloaded.	الملفات تأتي من المستودعين المذكورين أعلاه، وتُفحص مقابل بصمات الناشر، وتُحفظ في مجلد النماذج الخاص بالتطبيق. لا يُنزَّل شيء آخر.
+The flagship command center: deep navy, violet and cyan, calm depth.	مركز القيادة الرئيسي: كحلي عميق وبنفسجي وسماوي، بعمق هادئ.
 The folders and files on this machine, in the running theme's own list. Nothing is shown that is not on disk.	المجلدات والملفات على هذا الجهاز، بقائمة السمة الجارية. لا يُعرض شيء غير موجود على القرص.
 The frame, the title bar and the corner geometry RYXO draws around its own windows. Every theme wears one; pick another and it applies to the theme that is running.	الإطار وشريط العنوان وهندسة الزوايا التي يرسمها RYXO حول نوافذه. لكل سمة إطارها، واختيار إطار آخر يطبّقه على السمة الجارية.
 The frame, the title bar and the corner geometry RYXO draws around its own windows. Every theme wears one; pick another and it applies to the theme that is running. Other applications keep their own frames: this applies to Ryxo's windows only.	الإطار وشريط العنوان وهندسة الزوايا التي يرسمها RYXO حول نوافذه. كل ثيم يلبس واحداً، واختيار آخر يطبّقه على الثيم الذي يعمل. التطبيقات الأخرى تحتفظ بإطاراتها: هذا يخص نوافذ Ryxo وحدها.
@@ -1332,6 +1389,7 @@ Wallpaper changed	تغيّرت الخلفية
 Wallpaper changes go through the operating system's own API. Nothing here touches protected system files.	تغيير الخلفية يمر عبر واجهة نظام التشغيل نفسها. لا يلمس شيء هنا ملفات النظام المحمية.
 Wallpaper not changed	لم تتغير الخلفية
 Warm	دافئ
+Warm cream and apricot: soft corners, generous space, unhurried.	كريمي دافئ ومشمش: زوايا ناعمة، ومساحة سخية، وبلا عجلة.
 Warning	تحذير
 Watching the clipboard while the app is open.	بيراقب الحافظة والتطبيق شغال.
 What that means	ماذا يعني ذلك
