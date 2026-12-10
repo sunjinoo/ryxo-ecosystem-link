@@ -257,38 +257,23 @@ public final class DesktopLayerWindow {
                 // The dock surface is an ordinary window, not part of the desktop background, so it is placed in the
                 // window order rather than attached: desktop level by default, above other windows when asked for.
                 if (DesktopLayer.available()) {
-                    LayerPlacement.Level dockLevel = LayerPlacement.levelFor(dockAbove, false);
-                    LayerPlacement.Level widgetLevel = LayerPlacement.levelFor(widgetsAbove, false);
+                    // One window now carries the dock and the widgets, so there is one handle to find and one level
+                    // to set. The lookup waits for the window instead of reading it once: a handle exists only after
+                    // the toolkit has made it, and a single read at this moment found neither surface in an earlier run.
+                    LayerPlacement.Level level = LayerPlacement.levelFor(dockAbove || widgetsAbove, false);
                     long iconHost = DesktopLayer.iconHostHandle();
-                    // A window handle exists only once the toolkit has made the window, and one lookup taken at the
-                    // moment the background was attached found neither surface: the log then said both were "not
-                    // found, so its level was left alone" while the windows were there a moment later. Each lookup
-                    // waits for its window instead of reading it once.
                     long dock = handleWhenThere(DOCK_TITLE, 20);
-                    long widgets = handleWhenThere(WIDGET_TITLE, 20);
-                    // Widgets are placed first and the dock is then put on top of them, so where the two ever overlap
-                    // the dock band belongs to the dock, while a click on a widget still reaches that widget.
-                    if (widgets != 0) {
-                        DesktopLayer.placeSurface(widgets, widgetLevel == LayerPlacement.Level.ABOVE_WINDOWS);
-                        widgetSurface.placed = true;
-                    } else Log.warn("desktop layer: the widget surface window was not found yet; the tick will place it"
-                            + " when it appears");
                     if (dock != 0) {
-                        DesktopLayer.placeSurface(dock, dockLevel == LayerPlacement.Level.ABOVE_WINDOWS);
+                        DesktopLayer.placeSurface(dock, level == LayerPlacement.Level.ABOVE_WINDOWS);
                         dockSurface.placed = true;
-                    } else Log.warn("desktop layer: the dock surface window was not found yet; the tick will place it"
-                            + " when it appears");
-                    if (dock != 0 && widgets != 0) {
-                        if (LayerPlacement.orderWidgetsUnderDock(dockLevel, widgetLevel)) {
-                            DesktopLayer.orderBelow(widgets, dock);
-                            Log.info(DesktopLayer.describeOrder(dock, widgets));
-                        } else {
-                            Log.info("desktop layer: the widget surface is above ordinary windows and the dock is not,"
-                                    + " so the widget surface stays above the dock; a widget dragged over the dock band"
-                                    + " takes the click there");
-                        }
+                        widgetSurface.placed = true;
+                        Log.info("desktop layer: one surface holds the dock and the widgets, placed at 0x"
+                                + Long.toHexString(dock));
+                    } else {
+                        Log.warn("desktop layer: the dock and widget surface window was not found yet; the tick will"
+                                + " place it when it appears");
                     }
-                    Log.info(LayerPlacement.describe(dockLevel, widgetLevel, iconHost));
+                    Log.info(LayerPlacement.describe(level, level, iconHost));
                 }
                 // Explorer restarting takes the layer with it; notice and put the layer back rather than vanishing.
                 // Only while something was attached: an unattached window has nothing to watch for.
