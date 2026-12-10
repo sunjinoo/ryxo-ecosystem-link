@@ -295,22 +295,7 @@ public final class DsxApp extends Application {
         boolean crashedLastTime = settings.getBool("app.cleanExit", true) == false
                 && settings.getBool("app.firstRunDone", false)
                 && com.dsx.core.Log.takeCrashMarker();
-        if (crashedLastTime) {
-            Log.warn("previous run did not exit cleanly - starting in safe mode (effects reduced)");
-            settings.set("ui.safeMode", true);
-            settings.set("ui.reduceEffects", true);
-            // What turned it on, so a later start can turn it off again. A switch the person flipped is theirs and is
-            // never cleared; this one was set by a crash and would otherwise outlive the crash for ever.
-            settings.set("ui.safeModeSource", "crash");
-        }
-        else if ("crash".equals(settings.getString("ui.safeModeSource", ""))) {
-            // The run before this one exited cleanly, so the crash that turned safe mode on is over. The flags go back
-            // to off and the marker with them, and the log says so; nothing is cleared that the person set themselves.
-            settings.set("ui.safeMode", false);
-            settings.set("ui.reduceEffects", false);
-            settings.set("ui.safeModeSource", "");
-            Log.info("safe mode cleared: the run before this one exited cleanly, so the crash that turned it on is over");
-        }
+        com.dsx.core.SafeModeStartup.apply(settings, crashedLastTime);
         settings.set("app.cleanExit", false);
         settings.set("app.firstRunDone", true);
         settings.save();

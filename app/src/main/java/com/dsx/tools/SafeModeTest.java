@@ -31,6 +31,36 @@ public final class SafeModeTest {
     }
 
     public static void main(String[] args) throws Exception {
+        // A crash after a person turned the reduction on must not overwrite their setting, and the clean run after it
+        // must not clear it either. Only a reduction this code set by itself is cleared.
+        java.nio.file.Path startupDir = java.nio.file.Files.createTempDirectory("safemode-startup");
+        Class<?> startup = null;
+        try {
+            startup = Class.forName("com.dsx.core.SafeModeStartup");
+        } catch (ClassNotFoundException absent) {
+            // the check below reports it
+        }
+        check("the startup crash decision has a class of its own (SafeModeStartup)", startup != null);
+        if (startup != null) {
+            java.lang.reflect.Method apply = startup.getMethod("apply", com.dsx.core.Settings.class, boolean.class);
+            com.dsx.core.Settings mine = new com.dsx.core.Settings(startupDir.resolve("mine.json"));
+            mine.set("ui.safeMode", true);
+            mine.set("ui.reduceEffects", true);
+            mine.set("ui.safeModeSource", "person");
+            apply.invoke(null, mine, true);
+            check("a crash leaves a person's source alone", "person".equals(mine.getString("ui.safeModeSource", "")));
+            check("a crash leaves a person's reduction on", mine.getBool("ui.reduceEffects", false));
+            apply.invoke(null, mine, false);
+            check("a clean run does not clear a person's setting", mine.getBool("ui.reduceEffects", false));
+            check("a clean run does not clear a person's source", "person".equals(mine.getString("ui.safeModeSource", "")));
+            com.dsx.core.Settings auto = new com.dsx.core.Settings(startupDir.resolve("auto.json"));
+            apply.invoke(null, auto, true);
+            check("a crash sets the reduction when nobody set it",
+                    auto.getBool("ui.reduceEffects", false) && "crash".equals(auto.getString("ui.safeModeSource", "")));
+            apply.invoke(null, auto, false);
+            check("a clean run clears an auto-set reduction",
+                    !auto.getBool("ui.reduceEffects", true) && "".equals(auto.getString("ui.safeModeSource", "x")));
+        }
         // 1. The manual switch reduces effects exactly the way the crash path does.
         Method forTwo = method("com.dsx.ui.views.SettingsView", "reduceEffectsFor", boolean.class, boolean.class);
         check("safe mode reduces effects like the crash path (SettingsView.reduceEffectsFor exists)", forTwo != null);
