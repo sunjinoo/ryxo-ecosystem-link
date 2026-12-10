@@ -377,6 +377,14 @@ if [ "$EDITION" = "lite" ]; then
 else
   [ -f "$work/build-record.json" ] || { echo "refusing to package: the signed build record is missing from the tree" >&2; exit 1; }
 fi
+# A record only means something where the package can check it: the classes that read it must be in the jar it ships
+# beside, and its version must be the version the jar was built as. Max used to ship the record with the verifier cut.
+if [ "$EDITION" = "lite" ]; then
+  python3 tools/check-edition-record.py --jar "$work/lib/ryxo.jar" --edition "$EDITION" || exit 1
+else
+  python3 tools/check-edition-record.py --jar "$work/lib/ryxo.jar" --edition "$EDITION" --require-verifier \
+    --record "$work/build-record.json" || exit 1
+fi
 if [ "$EDITION" = "infinity" ]; then
   [ -f "$work/$ENGINE_POSIX" ] || { echo "refusing to package: the engine is missing from the tree" >&2; exit 1; }
   [ "$(stat -c %s "$work/$ENGINE_POSIX")" = "$ENGINE_BYTES" ] || { echo "refusing to package: the engine in the tree is the wrong size" >&2; exit 1; }

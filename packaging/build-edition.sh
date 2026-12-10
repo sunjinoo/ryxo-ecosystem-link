@@ -123,11 +123,27 @@ fi
 # key the package still builds, and it says so rather than shipping a record that would not verify.
 KEY="${RYXO_RELEASE_KEY:-$HOME/.ryxo-release/desktop-release.key}"
 CERT="${RYXO_RELEASE_CERT:-$HOME/.ryxo-release/desktop-release.der}"
-if [ -f "$KEY" ] && [ -f "$CERT" ]; then
+if [ "$EDITION" = "lite" ]; then
+  # Lite ships no build record at all, so this cut never signs one for it. It used to sign whatever edition was asked
+  # for, which put a record in the Lite package that Lite has no class to read.
+  [ ! -e "$work/ryxo/build-record.json" ] || {
+    echo "refusing to package: a Lite package carries no build record, and one is in the tree at build-record.json" >&2
+    exit 1
+  }
+  echo "   lite ships no build record"
+elif [ -f "$KEY" ] && [ -f "$CERT" ]; then
   OUT="$work/ryxo/build-record.json" bash tools/make-build-record.sh "$work/ryxo/lib/ryxo.jar" "$EDITION" "$VERSION" "$COMMIT" "$KEY" "$CERT" >/dev/null
   echo "   build record signed for $EDITION against the shipped jar"
 else
   echo "   no release key at $KEY: this package ships with no build record" >&2
+fi
+# A record only means something where the package can check it: the classes that read it must be in the jar it ships
+# beside, and its version must be the version the jar was built as. Max used to ship the record with the verifier cut.
+if [ -f "$work/ryxo/build-record.json" ]; then
+  python3 tools/check-edition-record.py --jar "$work/ryxo/lib/ryxo.jar" --edition "$EDITION" --require-verifier \
+    --record "$work/ryxo/build-record.json" || exit 1
+else
+  python3 tools/check-edition-record.py --jar "$work/ryxo/lib/ryxo.jar" --edition "$EDITION" || exit 1
 fi
 cat > "$work/ryxo/bin/ryxo" <<'LAUNCH'
 #!/usr/bin/env bash

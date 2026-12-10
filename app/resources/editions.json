@@ -1,258 +1,263 @@
 {
-  "_note": "One master build. Infinity is the master and carries every capability the product has. Max and Lite are that same build with capabilities removed, never with anything added, so a capability cannot exist in a lower edition and be missing from the master.",
-  "master": "infinity",
-  "capability_components": {
-    "themes": "themes-pack"
+ "_note": "One master build. Infinity is the master and carries every capability the product has. Max and Lite are that same build with capabilities removed, never with anything added, so a capability cannot exist in a lower edition and be missing from the master.",
+ "master": "infinity",
+ "capability_components": {
+  "themes": "themes-pack"
+ },
+ "editions": [
+  {
+   "id": "infinity",
+   "name": "Infinity",
+   "master": true,
+   "tagline": "Everything the desktop does.",
+   "description": "The master build: every page and editor, every theme and skin, Icon Studio, the widget studio, Mod Forge and window effects.",
+   "features": [
+    "Every page and every editor",
+    "300 desktop themes and 20 skins",
+    "Icon Studio and Mod Forge",
+    "Widget studio, window effects and the AI integration manager",
+    "Independent hardware monitoring: GPU, processor, memory and storage readings with their sources, history and alerts, plus gaming performance readings - frame rate and frame time and per-game overlay profiles - because this edition has gaming mode."
+   ],
+   "limit": "The theme and skin packs ship inside the application package. The 300 themes include 25 deep ones (animated backgrounds, Arabic backgrounds, backgrounds that reshape the window edges and backgrounds that change the application from the inside), all registered and rendering in the build. Multi-monitor is there in Infinity.",
+   "includes": [
+    "core-app",
+    "core-runtime",
+    "skins",
+    "themes",
+    "languages",
+    "other",
+    "gaming",
+    "hardware-monitor",
+    "icon-studio",
+    "widget-studio",
+    "desktop-bridge",
+    "mod-forge",
+    "window-effects",
+    "multi-monitor",
+    "theme-studio",
+    "ecosystem-link",
+    "record-check"
+   ],
+   "removes": [],
+   "reasons": {},
+   "themes_included": 300,
+   "versioned": true
   },
-  "editions": [
-    {
-      "id": "infinity",
-      "name": "Infinity",
-      "master": true,
-      "tagline": "Everything the desktop does.",
-      "description": "The master build: every page and editor, every theme and skin, Icon Studio, the widget studio, Mod Forge and window effects.",
-      "features": [
-        "Every page and every editor",
-        "300 desktop themes and 20 skins",
-        "Icon Studio and Mod Forge",
-        "Widget studio, window effects and the AI integration manager",
-        "Independent hardware monitoring: GPU, processor, memory and storage readings with their sources, history and alerts, plus gaming performance readings - frame rate and frame time and per-game overlay profiles - because this edition has gaming mode."
-      ],
-      "limit": "The theme and skin packs ship inside the application package. The 300 themes include 25 deep ones (animated backgrounds, Arabic backgrounds, backgrounds that reshape the window edges and backgrounds that change the application from the inside), all registered and rendering in the build. Multi-monitor is there in Infinity.",
-      "includes": [
-        "core-app",
-        "core-runtime",
-        "skins",
-        "themes",
-        "languages",
-        "other",
-        "gaming",
-        "hardware-monitor",
-        "icon-studio",
-        "widget-studio",
-        "desktop-bridge",
-        "mod-forge",
-        "window-effects",
-        "multi-monitor",
-        "theme-studio",
-        "ecosystem-link"
-      ],
-      "removes": [],
-      "reasons": {},
-      "themes_included": 300,
-      "versioned": true
-    },
-    {
-      "id": "max",
-      "name": "Max",
-      "tagline": "The desktop with gaming.",
-      "description": "Everything Lite has, plus gaming mode and its pages. No assistant, no linking and no Integration Manager: the AI assistant, the RYXO AI bridge and the Integration Manager are not in this edition.",
-      "features": [
-        "Every page and every editor except the AI assistant, the RYXO AI link and the Integration Manager, with the Theme Studio reserved for Infinity",
-        "300 desktop themes and the same skins as Infinity",
-        "Gaming mode and its pages",
-        "Independent hardware monitoring: GPU, processor, memory and storage readings with their sources, history and alerts, and the gaming performance readings that go with gaming mode - frame rate, frame time and per-game overlay profiles"
-      ],
-      "limit": "The Theme Studio, Icon Studio, the deep Windows themes, the widget studio and Mod Forge are Infinity only. Window effects and the hardware monitor are in every edition; multi-monitor is there in Infinity. The assistant, the RYXO AI link and the Integration Manager are not in Max: this edition ships none of the three.",
-      "removes": [
-        "icon-studio",
-        "widget-studio",
-        "mod-forge",
-        "multi-monitor",
-        "theme-studio",
-        "ecosystem-link",
-        "desktop-bridge"
-      ],
-      "reasons": {
-        "icon-studio": "Icon Studio is Infinity only",
-        "widget-studio": "this belongs to Infinity",
-        "mod-forge": "this belongs to Infinity",
-        "multi-monitor": "this belongs to Infinity",
-        "theme-studio": "the theme studio is Infinity only",
-        "ecosystem-link": "the assistant and the RYXO AI link are Infinity only",
-        "desktop-bridge": "the Integration Manager is Infinity only"
-      },
-      "themes_included": 300,
-      "versioned": false,
-      "includes": []
-    },
-    {
-      "id": "lite",
-      "name": "Lite",
-      "tagline": "The desktop work.",
-      "description": "Skins, themes, languages and extras: the desktop, its editors and its pages, without gaming mode.",
-      "features": [
-        "300 desktop themes and the same skins as Infinity",
-        "The desktop, its editors and its pages",
-        "Independent hardware monitoring: GPU, processor, memory and storage readings with their sources, history and alerts. The gaming performance readings - frame rate, frame time and per-game overlay profiles - travel with gaming mode, which this edition does not have",
-        "No gaming mode"
-      ],
-      "limit": "No gaming mode: the Gaming Center is not in this build. Icon Studio, the widget studio, Mod Forge and the deep Windows themes are Infinity only; the hardware monitor is in every edition; multi-monitor is there in Infinity.",
-      "removes": [
-        "gaming",
-        "desktop-bridge",
-        "icon-studio",
-        "widget-studio",
-        "mod-forge",
-        "multi-monitor",
-        "ecosystem-link",
-        "theme-studio"
-      ],
-      "reasons": {
-        "gaming": "gaming starts at Max",
-        "desktop-bridge": "the Integration Manager is not in Lite",
-        "icon-studio": "Icon Studio is Infinity only",
-        "widget-studio": "this belongs to Infinity",
-        "mod-forge": "this belongs to Infinity",
-        "multi-monitor": "this belongs to Infinity",
-        "ecosystem-link": "the linking code is not in Lite",
-        "theme-studio": "the theme studio is Infinity only"
-      },
-      "themes_included": 300,
-      "versioned": false,
-      "includes": []
-    }
-  ],
-  "pages": [
-    {
-      "id": "dashboard",
-      "class": "DashboardView",
-      "capability": "core-app"
-    },
-    {
-      "id": "themes",
-      "class": "ThemesView",
-      "capability": "themes"
-    },
-    {
-      "id": "themestudio",
-      "class": "ThemeStudioView",
-      "capability": "theme-studio"
-    },
-    {
-      "id": "skins",
-      "class": "SkinLibraryView",
-      "capability": "skins"
-    },
-    {
-      "id": "studio",
-      "class": "StudioView",
-      "capability": "widget-studio"
-    },
-    {
-      "id": "iconstudio",
-      "class": "IconStudioView",
-      "capability": "icon-studio"
-    },
-    {
-      "id": "desktop",
-      "class": "DesktopView",
-      "capability": "core-app"
-    },
-    {
-      "id": "chrome",
-      "class": "ChromeView",
-      "capability": "core-app"
-    },
-    {
-      "id": "files",
-      "class": "FilesView",
-      "capability": "core-app"
-    },
-    {
-      "id": "widgetstudio",
-      "class": "WidgetStudioView",
-      "capability": "widget-studio"
-    },
-    {
-      "id": "screens",
-      "class": "MonitorsView",
-      "capability": "multi-monitor"
-    },
-    {
-      "id": "gaming",
-      "class": "GamingView",
-      "capability": "gaming"
-    },
-    {
-      "id": "integration",
-      "class": "IntegrationView",
-      "capability": "desktop-bridge"
-    },
-    {
-      "id": "assistant",
-      "class": "AssistantView",
-      "capability": "ecosystem-link"
-    },
-    {
-      "id": "automation",
-      "class": "AutomationView",
-      "capability": "core-app"
-    },
-    {
-      "id": "clipboard",
-      "class": "ClipboardView",
-      "capability": "core-app"
-    },
-    {
-      "id": "startx",
-      "class": "StartXView",
-      "capability": "core-app"
-    },
-    {
-      "id": "launcher",
-      "class": "LauncherView",
-      "capability": "core-app"
-    },
-    {
-      "id": "profiles",
-      "class": "ProfilesView",
-      "capability": "core-app"
-    },
-    {
-      "id": "recovery",
-      "class": "RecoveryView",
-      "capability": "core-app"
-    },
-    {
-      "id": "modforge",
-      "class": "ModForgeView",
-      "capability": "mod-forge"
-    },
-    {
-      "id": "components",
-      "class": "ComponentsView",
-      "capability": "core-app"
-    },
-    {
-      "id": "system",
-      "class": "SystemView",
-      "capability": "core-app"
-    },
-    {
-      "id": "settings",
-      "class": "SettingsView",
-      "capability": "core-app"
-    },
-    {
-      "id": "about",
-      "class": "AboutView",
-      "capability": "core-app"
-    }
-  ],
-  "capability_classes": {
-    "ecosystem-link": [
-      "EcosystemLink",
-      "AiLink",
-      "ActionListener",
-      "AiAction",
-      "BuildRecord",
-      "PairingSession",
-      "PeerHandshake",
-      "SelfCheck"
-    ],
-    "theme-studio": [
-      "ThemeStudioView"
-    ]
+  {
+   "id": "max",
+   "name": "Max",
+   "tagline": "The desktop with gaming.",
+   "description": "Everything Lite has, plus gaming mode and its pages. No assistant, no linking and no Integration Manager: the AI assistant, the RYXO AI bridge and the Integration Manager are not in this edition.",
+   "features": [
+    "Every page and every editor except the AI assistant, the RYXO AI link and the Integration Manager, with the Theme Studio reserved for Infinity",
+    "300 desktop themes and the same skins as Infinity",
+    "Gaming mode and its pages",
+    "Independent hardware monitoring: GPU, processor, memory and storage readings with their sources, history and alerts, and the gaming performance readings that go with gaming mode - frame rate, frame time and per-game overlay profiles"
+   ],
+   "limit": "The Theme Studio, Icon Studio, the deep Windows themes, the widget studio and Mod Forge are Infinity only. Window effects and the hardware monitor are in every edition; multi-monitor is there in Infinity. The assistant, the RYXO AI link and the Integration Manager are not in Max: this edition ships none of the three.",
+   "removes": [
+    "icon-studio",
+    "widget-studio",
+    "mod-forge",
+    "multi-monitor",
+    "theme-studio",
+    "ecosystem-link",
+    "desktop-bridge"
+   ],
+   "reasons": {
+    "icon-studio": "Icon Studio is Infinity only",
+    "widget-studio": "this belongs to Infinity",
+    "mod-forge": "this belongs to Infinity",
+    "multi-monitor": "this belongs to Infinity",
+    "theme-studio": "the theme studio is Infinity only",
+    "ecosystem-link": "the assistant and the RYXO AI link are Infinity only",
+    "desktop-bridge": "the Integration Manager is Infinity only"
+   },
+   "themes_included": 300,
+   "versioned": false,
+   "includes": []
+  },
+  {
+   "id": "lite",
+   "name": "Lite",
+   "tagline": "The desktop work.",
+   "description": "Skins, themes, languages and extras: the desktop, its editors and its pages, without gaming mode.",
+   "features": [
+    "300 desktop themes and the same skins as Infinity",
+    "The desktop, its editors and its pages",
+    "Independent hardware monitoring: GPU, processor, memory and storage readings with their sources, history and alerts. The gaming performance readings - frame rate, frame time and per-game overlay profiles - travel with gaming mode, which this edition does not have",
+    "No gaming mode"
+   ],
+   "limit": "No gaming mode: the Gaming Center is not in this build. Icon Studio, the widget studio, Mod Forge and the deep Windows themes are Infinity only; the hardware monitor is in every edition; multi-monitor is there in Infinity.",
+   "removes": [
+    "gaming",
+    "desktop-bridge",
+    "icon-studio",
+    "widget-studio",
+    "mod-forge",
+    "multi-monitor",
+    "ecosystem-link",
+    "theme-studio",
+    "record-check"
+   ],
+   "reasons": {
+    "gaming": "gaming starts at Max",
+    "desktop-bridge": "the Integration Manager is not in Lite",
+    "icon-studio": "Icon Studio is Infinity only",
+    "widget-studio": "this belongs to Infinity",
+    "mod-forge": "this belongs to Infinity",
+    "multi-monitor": "this belongs to Infinity",
+    "ecosystem-link": "the linking code is not in Lite",
+    "theme-studio": "the theme studio is Infinity only",
+    "record-check": "Lite ships no build record, so it carries nothing to check one"
+   },
+   "themes_included": 300,
+   "versioned": false,
+   "includes": []
   }
+ ],
+ "pages": [
+  {
+   "id": "dashboard",
+   "class": "DashboardView",
+   "capability": "core-app"
+  },
+  {
+   "id": "themes",
+   "class": "ThemesView",
+   "capability": "themes"
+  },
+  {
+   "id": "themestudio",
+   "class": "ThemeStudioView",
+   "capability": "theme-studio"
+  },
+  {
+   "id": "skins",
+   "class": "SkinLibraryView",
+   "capability": "skins"
+  },
+  {
+   "id": "studio",
+   "class": "StudioView",
+   "capability": "widget-studio"
+  },
+  {
+   "id": "iconstudio",
+   "class": "IconStudioView",
+   "capability": "icon-studio"
+  },
+  {
+   "id": "desktop",
+   "class": "DesktopView",
+   "capability": "core-app"
+  },
+  {
+   "id": "chrome",
+   "class": "ChromeView",
+   "capability": "core-app"
+  },
+  {
+   "id": "files",
+   "class": "FilesView",
+   "capability": "core-app"
+  },
+  {
+   "id": "widgetstudio",
+   "class": "WidgetStudioView",
+   "capability": "widget-studio"
+  },
+  {
+   "id": "screens",
+   "class": "MonitorsView",
+   "capability": "multi-monitor"
+  },
+  {
+   "id": "gaming",
+   "class": "GamingView",
+   "capability": "gaming"
+  },
+  {
+   "id": "integration",
+   "class": "IntegrationView",
+   "capability": "desktop-bridge"
+  },
+  {
+   "id": "assistant",
+   "class": "AssistantView",
+   "capability": "ecosystem-link"
+  },
+  {
+   "id": "automation",
+   "class": "AutomationView",
+   "capability": "core-app"
+  },
+  {
+   "id": "clipboard",
+   "class": "ClipboardView",
+   "capability": "core-app"
+  },
+  {
+   "id": "startx",
+   "class": "StartXView",
+   "capability": "core-app"
+  },
+  {
+   "id": "launcher",
+   "class": "LauncherView",
+   "capability": "core-app"
+  },
+  {
+   "id": "profiles",
+   "class": "ProfilesView",
+   "capability": "core-app"
+  },
+  {
+   "id": "recovery",
+   "class": "RecoveryView",
+   "capability": "core-app"
+  },
+  {
+   "id": "modforge",
+   "class": "ModForgeView",
+   "capability": "mod-forge"
+  },
+  {
+   "id": "components",
+   "class": "ComponentsView",
+   "capability": "core-app"
+  },
+  {
+   "id": "system",
+   "class": "SystemView",
+   "capability": "core-app"
+  },
+  {
+   "id": "settings",
+   "class": "SettingsView",
+   "capability": "core-app"
+  },
+  {
+   "id": "about",
+   "class": "AboutView",
+   "capability": "core-app"
+  }
+ ],
+ "capability_classes": {
+  "ecosystem-link": [
+   "EcosystemLink",
+   "AiLink",
+   "ActionListener",
+   "AiAction",
+   "PairingSession",
+   "PeerHandshake"
+  ],
+  "theme-studio": [
+   "ThemeStudioView"
+  ],
+  "record-check": [
+   "BuildRecord",
+   "SelfCheck"
+  ]
+ }
 }

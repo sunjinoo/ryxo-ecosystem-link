@@ -79,9 +79,10 @@ public final class SelfCheckGateTest {
     }
 
     /**
-     * Whether a class file is one the real Lite and Max cuts remove: the ecosystem-link capability from
-     * app/resources/editions.json, and nothing else. Cutting the whole package would remove EditionMatrix and
-     * LinkStatus, which every edition keeps, and a tree no edition produces is not a case.
+     * Whether a class file is one the real Lite cut removes: the ecosystem-link and record-check capabilities from
+     * app/resources/editions.json, and nothing else. The checker is its own capability, so a cut of ecosystem-link
+     * alone leaves SelfCheck in the tree and models no edition that exists. Cutting the whole package would remove
+     * EditionMatrix and LinkStatus, which every edition keeps, and a tree no edition produces is not a case.
      */
     private static boolean cutClass(String fileName) {
         if (cut == null) {
@@ -90,14 +91,17 @@ public final class SelfCheckGateTest {
                 Object root = com.dsx.core.Json.parseObject(
                         Files.readString(Path.of("app/resources/editions.json"), StandardCharsets.UTF_8));
                 Object classes = ((java.util.Map<?, ?>) root).get("capability_classes");
-                Object link = classes instanceof java.util.Map<?, ?> m ? m.get("ecosystem-link") : null;
-                if (link instanceof java.util.List<?> names) {
-                    for (Object name : names) cut.add(String.valueOf(name) + ".class");
+                if (classes instanceof java.util.Map<?, ?> m) {
+                    for (String capability : new String[] { "ecosystem-link", "record-check" }) {
+                        if (m.get(capability) instanceof java.util.List<?> names) {
+                            for (Object name : names) cut.add(String.valueOf(name) + ".class");
+                        }
+                    }
                 }
             } catch (Exception unreadable) {
                 throw new IllegalStateException("the edition manifest could not be read", unreadable);
             }
-            if (cut.isEmpty()) throw new IllegalStateException("the manifest cut no ecosystem-link class");
+            if (cut.isEmpty()) throw new IllegalStateException("the manifest cut no ecosystem-link or record-check class");
         }
         for (String name : cut) {
             // the manifest names classes, and a class with nested types ships its own files beside them
