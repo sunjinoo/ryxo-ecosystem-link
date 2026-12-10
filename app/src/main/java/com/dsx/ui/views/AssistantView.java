@@ -79,7 +79,13 @@ public final class AssistantView implements View {
         sub.setWrapText(true);
         sub.getStyleClass().add("metric-note");
 
-        content.getChildren().addAll(new VBox(2, title, sub), engineCard(), chatCard());
+        Card ask = chatCard();
+        content.getChildren().addAll(new VBox(2, title, sub), engineCard(), ask);
+        // The input row belongs on the window's bottom edge, not wherever the stack happens to end. The page
+        // fills the window height and the Ask card takes the slack, so the transcript gives up height first
+        // and the row stays inside the window at every window height. Below the point where the page's own
+        // minimum does not fit, the page scrolls instead.
+        VBox.setVgrow(ask, Priority.ALWAYS);
         refreshStatus();
     }
 
@@ -158,7 +164,10 @@ public final class AssistantView implements View {
         hint.setWrapText(true);
         hint.getStyleClass().add("metric-note");
 
-        card.setBody(new VBox(10, transcriptScroll, row, hint));
+        VBox body = new VBox(10, transcriptScroll, row, hint);
+        VBox.setVgrow(transcriptScroll, Priority.ALWAYS);
+        transcriptScroll.setMinHeight(0);
+        card.setBody(body);
         return card;
     }
 
@@ -312,6 +321,8 @@ public final class AssistantView implements View {
     public javafx.scene.Node node() {
         root.setContent(content);
         root.setFitToWidth(true);
+        // The page is exactly the window height, so the Ask card's input row sits on the bottom edge.
+        root.setFitToHeight(true);
         return root;
     }
 }
