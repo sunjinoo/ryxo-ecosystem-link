@@ -266,11 +266,40 @@ public final class AiAction {
         return List.of();
     }
 
+    private static volatile List<Target> cachedApps;
+    private static volatile List<Target> cachedGames;
+    private static final java.util.concurrent.atomic.AtomicInteger SCANS =
+            new java.util.concurrent.atomic.AtomicInteger();
+
+    /** How many times the launcher's folders have been walked in this process, so the cost can be measured. */
+    public static int launcherScans() {
+        return SCANS.get();
+    }
+
+    /**
+     * Forgets the resolved targets and the published set, so the next question walks the filesystem again.
+     *
+     * <p>R-07: resolving a target walked every launcher folder, and that happened on the page build, in validate, in
+     * run and again inside knownTarget. The resolved targets are kept now and this is the explicit way to drop them,
+     * which the page does once when it is built.
+     */
+    public static void refreshTargets() {
+        cachedApps = null;
+        cachedGames = null;
+        cachedPublished = null;
+    }
+
     /** The applications the desktop publishes: the launcher's own entries, launched through gtk-launch. */
     public static List<Target> openAppTargets() {
+        List<Target> held = cachedApps;
+        if (held != null) return held;
         List<Target> out = new ArrayList<>();
-        if (!linux() || !has("gtk-launch")) return out;
+        if (!linux() || !has("gtk-launch")) {
+            cachedApps = out;
+            return out;
+        }
         try {
+            SCANS.incrementAndGet();
             for (AppEntry e : LauncherIndex.scan(LauncherIndex.defaultDirs())) {
                 String id = desktopId(e);
                 if (id.isEmpty() || e.name.isBlank()) continue;
@@ -280,11 +309,14 @@ public final class AiAction {
         } catch (Throwable ignored) {
             // a machine with no desktop entries simply publishes no application target
         }
+        cachedApps = out;
         return out;
     }
 
     /** The games in this machine's library, launched through the library's own launcher. */
     public static List<Target> gameTargets() {
+        List<Target> held = cachedGames;
+        if (held != null) return held;
         List<Target> out = new ArrayList<>();
         try {
             com.dsx.core.Settings settings = new com.dsx.core.Settings(
@@ -298,6 +330,7 @@ public final class AiAction {
         } catch (Throwable ignored) {
             // no library on this machine means no game target, which the page states
         }
+        cachedGames = out;
         return out;
     }
 

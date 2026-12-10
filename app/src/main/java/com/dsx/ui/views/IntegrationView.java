@@ -187,6 +187,9 @@ public final class IntegrationView implements View {
     /** The machine actions this build publishes, each one a real request to the AI and a real command here. */
     private Card actionsCard() {
         Card c = new Card(T.t("Machine actions")).withAccentBar();
+        // R-07: the page resolves what this desktop publishes once, here, instead of walking the launcher's folders
+        // again for every check an action goes through afterwards.
+        AiAction.refreshTargets();
         java.util.List<String> ids = AiAction.publishedHere();
         VBox rows = new VBox(8);
         Label note = new Label(T.t("RYXO AI decides, this desktop acts, and you confirm in between. The confirmation shows the exact command that will run, worked out here and never taken from the AI's description. Nothing runs unless the AI allows it and you agree."));
