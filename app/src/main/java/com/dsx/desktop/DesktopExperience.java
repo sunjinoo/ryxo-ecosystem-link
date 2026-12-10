@@ -144,6 +144,9 @@ public final class DesktopExperience extends StackPane {
     /** Sets which half this instance draws. Call it after the theme is set, so the visibility it applies sticks. */
     public void setSurface(Surface s) {
         this.surface = s == null ? Surface.FULL : s;
+        // The palette depends on which surface this is, and the theme is applied before the surface is set, so it is
+        // applied again here rather than left with the colour the full surface would have.
+        if (spec != null) applyPalette();
         boolean bg = this.surface == Surface.BACKGROUND_ONLY;
         boolean overlay = this.surface == Surface.OVERLAY_ONLY;
         boolean dockOnly = this.surface == Surface.DOCK_ONLY;
@@ -1172,7 +1175,13 @@ public final class DesktopExperience extends StackPane {
     // ------------------------------------------------------------------ chrome
 
     private void applyPalette() {
-        setStyle("-fx-background-color: " + spec.background + ";");
+        // A surface that shares the desktop draws only what it carries. Painting the theme's own background here made the
+        // merged dock-and-widgets surface an opaque panel: on theme 89 the desktop was covered from y=166 down and the
+        // theme's wallpaper showed only in a strip across the top. The full surface and the background-only surface keep
+        // the theme colour; an overlay surface is transparent everywhere it draws nothing.
+        boolean overlay = surface != Surface.FULL && surface != Surface.BACKGROUND_ONLY;
+        setStyle(overlay ? "-fx-background-color: transparent;"
+                : "-fx-background-color: " + (spec == null ? "#000000" : spec.background) + ";");
         composition.setStyle("-fx-font-family: " + fontName(spec.bodyFont) + ";");
         dock.setStyle(dock.getStyle() + "-fx-border-color: " + rgba(accentOf(ElementTheme.DOCK), 0.35) + ";");
     }
