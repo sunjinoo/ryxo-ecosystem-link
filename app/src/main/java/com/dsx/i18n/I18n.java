@@ -348,8 +348,8 @@ public final class I18n {
         m.put("nav.monitors", "Pantallas");
         m.put("nav.recovery", "Recuperación y copia de seguridad");
         m.put("page.recovery.title", "Recuperación y copia de seguridad");
-        m.put("nav.modforge", "Mod Forja");
-        m.put("page.modforge.title", "Mod Forja");
+        m.put("nav.modforge", "Forja de mods");
+        m.put("page.modforge.title", "Forja de mods");
         m.put("nav.components", "Componentes");
         m.put("page.components.title", "Componentes");
         m.put("page.monitors.title", "Pantallas");
@@ -423,8 +423,8 @@ public final class I18n {
         m.put("nav.monitors", "Telas");
         m.put("nav.recovery", "Recuperação e Backup");
         m.put("page.recovery.title", "Recuperação e Backup");
-        m.put("nav.modforge", "Mod Forja");
-        m.put("page.modforge.title", "Mod Forja");
+        m.put("nav.modforge", "Forja de mods");
+        m.put("page.modforge.title", "Forja de mods");
         m.put("nav.components", "Componentes");
         m.put("page.components.title", "Componentes");
         m.put("nav.themestudio", "Estúdio de temas");
