@@ -1,88 +1,64 @@
 #!/usr/bin/env bash
-# Builds a runnable Linux image: a jlink runtime, the app jar, the JavaFX jars it needs, and a launcher.
-# Two profiles:
-#   lite - only the JDK modules this application actually uses, and only the JavaFX jars it loads.
-#   full - the same plus javafx.web, javafx.media and the scripting/compiler modules, for plugin authors.
-# Every artifact gets a real SHA-256 computed from the bytes written, and a manifest entry.
+# Build the single Linux x64 edition with its runtime, assets and local model.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-ROOT=$(pwd)
-JH="${JH:-$HOME/jdk/jdk-17.0.21.1+2}"
-JFX="${JFX:-$HOME/jfx}"
-LIBS="${LIBS:-$HOME/libs}"
-VERSION=$(cat app/version.txt 2>/dev/null | tr -d '\n')
-COMMIT=$(git rev-parse --short HEAD 2>/dev/null || echo unknown)
-DIST="$ROOT/dist"
+ROOT=$PWD
+JH=${JH:-$HOME/jdk/jdk-17.0.21.1+2}
+JFX=${JFX:-$HOME/jfx}
+LIBS=${LIBS:-$HOME/libs}
+REV=${PKG_REV:?Set PKG_REV to the release build revision}
+[[ "$REV" =~ ^[1-9][0-9]*$ ]] || { echo 'Invalid PKG_REV' >&2; exit 1; }
+[[ $(uname -s)-$(uname -m) == Linux-x86_64 ]] || { echo 'Requires a Linux x64 build host' >&2; exit 1; }
+VERSION=$(tr -d '\r\n' < app/version.txt)
+COMMIT=$(git rev-parse --short HEAD)
+NAME="ryxo-$VERSION-infinity.$REV-linux-x64"
+DIST=${DIST:-$ROOT/dist}
 mkdir -p "$DIST"
-
-./build.sh
-
-build_profile() {
-  local profile="$1"; shift
-  local modules="$*"
-  local work="$ROOT/build/pack-$profile"
-  rm -rf "$work"
-  mkdir -p "$work/ryxo/lib" "$work/ryxo/bin"
-
-  "$JH/bin/jlink" --add-modules "$modules" --strip-debug --no-header-files --no-man-pages \
-      --compress=2 --output "$work/ryxo/runtime"
-
-  cp build/ryxo.jar "$work/ryxo/lib/"
-  # third-party runtime libraries: OSHI counters, JNA and the rest of $LIBS
-  cp "$LIBS"/*.jar "$work/ryxo/lib/"
-  cp "$JFX"/javafx-base-17.0.13-linux.jar "$JFX"/javafx-graphics-17.0.13-linux.jar \
-     "$JFX"/javafx-controls-17.0.13-linux.jar "$work/ryxo/lib/"
-  if [ "$profile" = "full" ]; then
-    cp "$JFX"/javafx-media-17.0.13-linux.jar "$JFX"/javafx-web-17.0.13-linux.jar "$work/ryxo/lib/" 2>/dev/null || true
-  fi
-  cp THIRD-PARTY-NOTICES.txt "$work/ryxo/"
-
-  cat > "$work/ryxo/bin/ryxo" <<'LAUNCH'
+DIST=$(cd "$DIST" && pwd)
+[[ ! -e "$DIST/$NAME.zip" && ! -e "$DIST/$NAME.txt" ]] || { echo "$NAME was already cut" >&2; exit 1; }
+CODE_FILE=${DSX_ECOSYSTEM_CODE_FILE:-$HOME/.ryxo-release/ecosystem-code.txt}
+AI_RUNTIME=${DSX_AI_RUNTIME_LINUX:?Point DSX_AI_RUNTIME_LINUX at the pinned llama.cpp Linux x64 CPU runtime}
+MODEL="$ROOT/assets/ai-engines/qwen2.5-0.5b-instruct-q5_k_m.gguf"
+[[ -s "$CODE_FILE" && -s "$MODEL" && -x "$AI_RUNTIME/llama-cli" ]] || { echo 'Missing local model, runtime, or link provisioning' >&2; exit 1; }
+ldd "$AI_RUNTIME/llama-cli" > "${TMPDIR:-/tmp}/ryxo-llama-ldd.$$.log"
+if grep -q 'not found' "${TMPDIR:-/tmp}/ryxo-llama-ldd.$$.log"; then cat "${TMPDIR:-/tmp}/ryxo-llama-ldd.$$.log" >&2; exit 1; fi
+rm "${TMPDIR:-/tmp}/ryxo-llama-ldd.$$.log"
+JH="$JH" JFX="$JFX" LIBS="$LIBS" ECOSYSTEM_CODE_FILE="$CODE_FILE" \
+    FX_PLATFORM=linux EDITION=infinity EXCLUDE= ./build.sh
+[[ $(unzip -p build/ryxo.jar edition.txt) == infinity ]] || { echo 'Missing Infinity edition stamp' >&2; exit 1; }
+"$JH/bin/java" -cp "build/ryxo.jar:$LIBS/*" com.dsx.tools.EditionTest
+WORK=$(mktemp -d "$DIST/.linux-$REV.XXXXXX")
+trap 'rm -rf "$WORK"' EXIT
+APP="$WORK/ryxo"
+mkdir -p "$APP"/{lib,bin,assets,ai/engine/bin}
+MODULES=java.base,java.desktop,java.logging,java.net.http,java.management,java.sql,java.naming,java.xml,java.prefs,java.scripting,jdk.crypto.ec,jdk.unsupported,jdk.zipfs,jdk.management,jdk.localedata
+"$JH/bin/jlink" --add-modules "$MODULES" --strip-debug --no-header-files --no-man-pages --compress=2 --output "$APP/runtime"
+cp build/ryxo.jar "$LIBS"/*.jar "$JFX"/javafx-{base,graphics,controls,media}-17.0.13-linux.jar "$APP/lib/"
+cp THIRD-PARTY-NOTICES.txt "$APP/"
+for dir in renders video-wallpapers cursors sounds skins; do
+    cp -a "assets/$dir" "$APP/assets/"
+done
+mkdir -p "$APP/assets/4K wallpapers"
+cp assets/wallpapers-4k/*.jpg "$APP/assets/4K wallpapers/"
+cp "$MODEL" "$APP/ai/engine/"
+cp -a "$AI_RUNTIME"/llama-cli "$AI_RUNTIME"/lib*.so* "$APP/ai/engine/bin/"
+for f in "$AI_RUNTIME"/LICENSE*; do [[ ! -f "$f" ]] || cp "$f" "$APP/ai/engine/bin/"; done
+cat > "$APP/bin/ryxo" <<'LAUNCH'
 #!/usr/bin/env bash
-# Ryxo launcher. Uses the runtime shipped next to it, never the machine's Java.
+set -e
 HERE=$(cd -- "$(dirname -- "$0")/.." && pwd)
-exec "$HERE/runtime/bin/java" -cp "$HERE/lib/*" com.dsx.ui.Main "$@"
+exec "$HERE/runtime/bin/java" -Dfile.encoding=UTF-8 -cp "$HERE/lib/*" com.dsx.ui.Main "$@"
 LAUNCH
-  chmod +x "$work/ryxo/bin/ryxo"
-
-  cat > "$work/ryxo/README.txt" <<EOF
-Ryxo $VERSION ($profile, linux-x64)
-commit $COMMIT
-
-Run:   ./bin/ryxo
-Data:  ~/.config/ryxo (settings.json, logs/, plugins/, themes/)
-Runtime: bundled with the application. Nothing needs to be installed first.
-Licences: THIRD-PARTY-NOTICES.txt, in this folder.
-
-This image was built on Linux and started here to confirm it runs.
-EOF
-
-  local out="$DIST/ryxo-$VERSION-linux-x64-$profile.zip"
-  rm -f "$out"
-  (cd "$work" && zip -qr "$out" ryxo)
-  local sum bytes
-  sum=$(sha256sum "$out" | cut -d' ' -f1)
-  bytes=$(stat -c %s "$out")
-  printf '%s  %s\n' "$sum" "$(basename "$out")" >> "$DIST/SHA256SUMS.txt"
-  python3 - "$out" "$sum" "$bytes" "$profile" "$modules" <<'PY'
-import json, os, sys, subprocess
-out, sum_, bytes_, profile, modules = sys.argv[1:6]
-man = os.path.join(os.path.dirname(out), "manifest.json")
-data = json.load(open(man)) if os.path.exists(man) else {"artifacts": []}
-data["version"] = open("app/version.txt").read().strip()
-data["commit"] = subprocess.check_output(["git", "rev-parse", "--short", "HEAD"], text=True).strip()
-data["artifacts"] = [a for a in data["artifacts"] if a["file"] != os.path.basename(out)]
-data["artifacts"].append({
-    "file": os.path.basename(out), "platform": "linux-x64", "profile": profile,
-    "sha256": sum_, "bytes": int(bytes_), "modules": modules,
-    "verified": "built and started on Linux x64 in the project's build environment",
-})
-json.dump(data, open(man, "w"), indent=2)
-PY
-  echo "packaged $out ($bytes bytes, sha256 $sum)"
-}
-
-build_profile lite java.base,java.desktop,java.logging,java.net.http,java.management,jdk.crypto.ec,jdk.unsupported,jdk.zipfs
-build_profile full java.base,java.desktop,java.logging,java.net.http,java.management,jdk.crypto.ec,jdk.unsupported,jdk.zipfs,jdk.jshell,jdk.compiler
-
-echo "done. artifacts in dist/"
+chmod +x "$APP/bin/ryxo"
+cat > "$APP/README.txt" <<README
+RYXO $VERSION Infinity for Linux x64, build $REV
+Source commit: $COMMIT
+Extract this folder and run ./bin/ryxo. The Java runtime is included.
+Third-party notices are in THIRD-PARTY-NOTICES.txt.
+README
+(cd "$WORK" && zip -qry "$NAME.zip" ryxo)
+SUM=$(sha256sum "$WORK/$NAME.zip" | cut -d' ' -f1)
+BYTES=$(stat -c %s "$WORK/$NAME.zip")
+printf '%s\ncommit %s\n%s bytes\nsha256 %s\n' "$NAME.zip" "$COMMIT" "$BYTES" "$SUM" > "$WORK/$NAME.txt"
+mv -n "$WORK/$NAME.zip" "$WORK/$NAME.txt" "$DIST/"
+cat "$DIST/$NAME.txt"
