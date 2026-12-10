@@ -103,6 +103,12 @@ public final class BuildRecord {
             // build could actually sign came back unverified. RSA is a documented fallback in the design, not a live
             // path: a record carrying an RSA key is refused by name rather than verified with the other algorithm.
             String algorithm = signatureAlgorithm(key);
+            if (algorithm.isEmpty()) {
+                // RSA is a documented fallback in the design, not a live path. A record that carries an RSA key is
+                // refused by name rather than verified with the other algorithm, whatever else it says correctly.
+                return new BuildRecord(json, product, edition, version, commit, jarSha, fingerprint, false,
+                        "the record's key is " + key.getAlgorithm() + ", and only an Ed25519 key is accepted", "");
+            }
             Signature v = Signature.getInstance(algorithm);
             v.initVerify(key);
             v.update(signedBody(product, edition, version, commit, jarSha).getBytes(StandardCharsets.UTF_8));
@@ -131,7 +137,7 @@ public final class BuildRecord {
     public static String signatureAlgorithm(PublicKey key) {
         String name = key.getAlgorithm();
         if ("Ed25519".equalsIgnoreCase(name) || "EdDSA".equalsIgnoreCase(name)) return "Ed25519";
-        return "SHA256withRSA";
+        return "";
     }
 
     /** The record that may be sent for this running edition, or null when there is nothing honest to send. */

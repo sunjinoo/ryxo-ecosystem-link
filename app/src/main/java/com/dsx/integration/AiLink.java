@@ -219,11 +219,10 @@ public final class AiLink {
             java.util.Map<String, Object> m = Json.parseObject(recordJson);
             String key = Json.str(m, "publicKey", "");
             if (key.isBlank()) return "";
-            // The record's publicKey is the certificate DER.
+            // The record's publicKey is the key's DER: a certificate, or the bare SubjectPublicKeyInfo the publisher
+            // keys use. Read it the same way BuildRecord does, so one record has one fingerprint everywhere.
             byte[] certDer = java.util.Base64.getDecoder().decode(key);
-            java.security.cert.X509Certificate cert = (java.security.cert.X509Certificate)
-                    java.security.cert.CertificateFactory.getInstance("X.509")
-                            .generateCertificate(new java.io.ByteArrayInputStream(certDer));
+            com.dsx.integration.BuildRecord.publicKeyOf(certDer);
             // The record is the stored contract, so the presented value is computed the way the record computes it:
             // the SHA-256 of the certificate DER. A record written before this change keeps verifying, because nothing
             // about the record moved; only the value presented alongside it did.

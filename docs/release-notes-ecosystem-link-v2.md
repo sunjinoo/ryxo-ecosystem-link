@@ -29,3 +29,9 @@ The old format derived the key from the linking code in one pass, so one entry f
 with a single tag check. The new format stretches the code (PBKDF2-HMAC-SHA256, 200000 iterations) with a fresh salt
 for every file, so a guess costs a real derivation. It only helps if the code itself has entropy, which is why a build
 now refuses to ship a code shorter than 16 bytes, and a build that finds a shorter one says so instead of pretending.
+
+## How a published jar is made
+
+Any published jar must come from `build.sh` or `packaging/build-ci.sh`. Those are the only two paths that run the
+jar gate, and the gate is what keeps the self tests, the probes and a test build's extra trusted keys out of a
+package. A jar exported from an IDE, or made by any other script, carries no such check and must not be published.
