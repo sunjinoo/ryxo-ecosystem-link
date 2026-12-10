@@ -63,7 +63,7 @@ public final class LinuxAdapter implements PlatformAdapter {
         }
     }
 
-    @Override public String autostartMethod() { return "freedesktop autostart entry"; }
+    @Override public String autostartMethod() { return com.dsx.i18n.T.t("freedesktop autostart entry"); }
 
     @Override public Path autostartEntry() {
         String xdg = System.getenv("XDG_CONFIG_HOME");

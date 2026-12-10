@@ -182,7 +182,7 @@ public final class WindowsAdapter implements PlatformAdapter {
     private static final String RUN_KEY = "Software\\Microsoft\\Windows\\CurrentVersion\\Run";
     private static final String RUN_VALUE = "Ryxo";
 
-    @Override public String autostartMethod() { return "Run key (HKEY_CURRENT_USER\\" + RUN_KEY + ")"; }
+    @Override public String autostartMethod() { return com.dsx.i18n.T.t("Run key") + " (HKEY_CURRENT_USER\\" + RUN_KEY + ")"; }
 
     /**
      * The Startup-folder entry an earlier build wrote. It is no longer the mechanism: the per-user Run key is, so there
@@ -206,7 +206,7 @@ public final class WindowsAdapter implements PlatformAdapter {
     @Override public String autostartDescribe() {
         try {
             if (!Advapi32Util.registryValueExists(WinReg.HKEY_CURRENT_USER, RUN_KEY, RUN_VALUE)) {
-                return "Not set. Nothing runs at sign-in.";
+                return com.dsx.i18n.T.t("Not set. Nothing runs at sign-in.");
             }
             return autostartMethod() + System.lineSeparator()
                     + Advapi32Util.registryGetStringValue(WinReg.HKEY_CURRENT_USER, RUN_KEY, RUN_VALUE);
