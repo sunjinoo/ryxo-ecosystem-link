@@ -54,10 +54,9 @@ public final class EditionMatrix {
         return MAX.equals(a) || INFINITY.equals(a);
     }
 
-    /** The decision for one pairing when this desktop publishes at least one machine action. Never throws. */
-    public static Pair decide(String desktopEdition, String aiEdition) {
-        return decide(desktopEdition, aiEdition, true);
-    }
+    // N-5: the two-argument decide() is gone. It answered with actionsPublished=true, so any caller on the old
+    // signature kept the promise that machine control exists on a system where nothing is published. Every caller now
+    // says what this desktop publishes.
 
     /**
      * The decision for one pairing, given whether this desktop publishes a machine action on this system at all.
@@ -80,13 +79,16 @@ public final class EditionMatrix {
         return LITE.equals(edition) || MAX.equals(edition) || INFINITY.equals(edition);
     }
 
-    /** The whole matrix as a table: every pairing, what it gets, and why it does not when it does not. */
-    public static String table() {
+    /**
+     * The whole matrix as a table: every pairing, what it gets, and why it does not when it does not. The machine-control
+     * column needs to know whether the desktop asking publishes anything, so it is a parameter and not an assumption.
+     */
+    public static String table(boolean actionsPublished) {
         StringBuilder b = new StringBuilder();
         b.append("Desktop edition | RYXO AI edition | Integrates | Machine control | Otherwise\n");
         for (String d : new String[]{LITE, MAX, INFINITY}) {
             for (String a : new String[]{LITE, MAX, INFINITY}) {
-                Pair p = decide(d, a);
+                Pair p = decide(d, a, actionsPublished);
                 b.append(d).append(" | ").append(a).append(" | ")
                         .append(p.integrate ? "yes" : "no").append(" | ")
                         .append(p.machineControl ? "yes" : "no").append(" | ")
