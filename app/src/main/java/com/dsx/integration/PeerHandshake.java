@@ -168,6 +168,15 @@ public final class PeerHandshake {
         if (!jarHash.equalsIgnoreCase(record.jarSha256)) {
             return Result.refused("the jar hash in the hello is not the one in the signed identity");
         }
+        // 5c. the version the signed identity names. The record is the desktop build the AI app was installed with,
+        // and the contract says that version must be the running one: an identity for another build is an identity
+        // this build cannot speak to, and accepting it made the version field decorative.
+        String recordVersion = record.version == null ? "" : record.version.trim();
+        String running = com.dsx.core.AppVersion.VERSION;
+        if (!running.equals(recordVersion)) {
+            return Result.refused("the AI app's build identity names version "
+                    + (recordVersion.isBlank() ? "unknown" : recordVersion) + " and this build is " + running);
+        }
         // 6. the key itself: the same one as last time, or the first one this desktop has seen
         String fingerprint = record.fingerprintSha256;
         if (fingerprint == null || !fingerprint.matches("[0-9a-f]{64}")) {
@@ -280,21 +289,7 @@ public final class PeerHandshake {
      * the jar.
      */
     static BuildRecord ownRecord(String edition) {
-        java.nio.file.Path jarDir = null;
-        try {
-            java.net.URL loc = PeerHandshake.class.getProtectionDomain().getCodeSource().getLocation();
-            if (loc != null) {
-                java.nio.file.Path p = java.nio.file.Paths.get(loc.toURI());
-                jarDir = Files.isDirectory(p) ? p : p.getParent();
-            }
-        } catch (Exception ignored) {
-            // no code source: the other places are still tried
-        }
-        return BuildRecord.forEdition(edition,
-                java.nio.file.Paths.get("build-record.json"),
-                com.dsx.core.AppPaths.root().resolve("build-record.json"),
-                jarDir == null ? null : jarDir.resolve("build-record.json"),
-                jarDir == null || jarDir.getParent() == null ? null : jarDir.getParent().resolve("build-record.json"));
+        return BuildRecord.forEdition(edition, BuildRecord.defaultCandidates());
     }
 
     private static boolean accept(int port, String sessionToken, String edition) {
