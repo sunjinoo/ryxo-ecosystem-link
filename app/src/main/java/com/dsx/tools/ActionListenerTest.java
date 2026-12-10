@@ -48,10 +48,18 @@ public final class ActionListenerTest {
 
     public static void main(String[] args) throws Exception {
         Path dir = Files.createTempDirectory("ryxo-listener");
+        // The data root is read once, so it is pointed at a temporary folder before anything asks for it: the library
+        // game below is what gives open-game a target, and an action with a real target is the only way the record
+        // checks are reached at all - a target this desktop did not publish is refused before them.
+        System.setProperty("dsx.home", dir.toString());
+        Path data = dir.resolve("data");
+        Files.createDirectories(data);
+        Files.writeString(data.resolve("settings.json"),
+                "{\"gaming.library\":[{\"id\":\"game-1\",\"name\":\"Test Game\",\"exe\":\"/bin/true\"}]}");
         Path audit = dir.resolve("inbound.log");
         String token = "sess-1234";
-        String target = AiAction.targets(AiAction.MEDIA_NEXT).isEmpty() ? ""
-                : AiAction.targets(AiAction.MEDIA_NEXT).get(0).id;
+        String target = AiAction.targets(AiAction.OPEN_GAME).isEmpty() ? ""
+                : AiAction.targets(AiAction.OPEN_GAME).get(0).id;
         Path fixture = Path.of("tools/fixtures/infinity-test-record.json");
         String record = Files.isRegularFile(fixture) ? Files.readString(fixture).trim() : null;
         if (record == null) {
@@ -61,18 +69,20 @@ public final class ActionListenerTest {
 
         String goodPair = "{\"kind\":\"pair\",\"product\":\"RYXO AI\",\"edition\":\"infinity\",\"session\":\"" + token
                 + "\",\"fingerprint\":\"" + "a".repeat(64) + "\"}";
-        String control = "{\"kind\":\"control\",\"id\":\"c1\",\"action\":\"media-next\",\"target\":\"" + target + "\"}";
+        String control = "{\"kind\":\"control\",\"id\":\"c1\",\"action\":\"open-game\",\"target\":\"" + target + "\"}";
 
         try (ActionListener l = ActionListener.start("infinity", record, token, audit)) {
             check("the listener binds a port on loopback", l != null && l.port() > 0);
             if (l == null || target.isEmpty()) {
-                System.out.println("NOTE  no media target on this machine, so only the refusals can be exercised");
+                System.out.println("NOTE  no library game on this machine, so only the refusals can be exercised");
             }
             if (publishes) {
                 String ok = call(l.port(), goodPair, control);
                 System.out.println("published action -> " + ok);
-                check("a published action from a paired Infinity AI, with a record that verifies, is accepted",
-                        ok != null && (ok.contains("\"ok\":true") || ok.contains("did not accept")));
+                // N-9: this used to count "did not accept" as a pass, which made the accepted case pass on a machine
+                // where the action never ran at all.
+                check("a published action from a paired Infinity AI, with a record that verifies, is accepted: " + ok,
+                        ok != null && ok.contains("\"ok\":true"));
             } else {
                 String none = call(l.port(), goodPair, control);
                 System.out.println("no published action -> " + none);
@@ -96,7 +106,7 @@ public final class ActionListenerTest {
                             && unpublished.contains("does not publish"));
 
             String badTarget = call(l.port(), goodPair,
-                    "{\"kind\":\"control\",\"id\":\"c4\",\"action\":\"media-next\",\"target\":\"/bin/sh\"}");
+                    "{\"kind\":\"control\",\"id\":\"c4\",\"action\":\"open-game\",\"target\":\"/bin/sh\"}");
             check("a target this desktop did not publish is refused: " + badTarget,
                     badTarget != null && badTarget.contains("\"ok\":false"));
 
@@ -105,7 +115,11 @@ public final class ActionListenerTest {
                     + legacyField, legacyField != null && !legacyField.contains("not the one this desktop paired with"));
         }
 
-        if (record != null && publishes) {
+        if (record == null) {
+            check("R-01 the signed fixture record is present, so the record cases can run", false);
+        } else if (!publishes) {
+            System.out.println("NOTE  this system publishes no action, so the two R-01 record cases cannot run here");
+        } else {
             try (ActionListener noRecord = ActionListener.start("infinity", null, token, audit)) {
                 String refused = call(noRecord.port(), goodPair, control);
                 System.out.println("no record -> " + refused);
@@ -118,6 +132,24 @@ public final class ActionListenerTest {
                 System.out.println("tampered record -> " + refused);
                 check("R-01 a record whose signature does not check out is refused: " + refused,
                         refused != null && refused.contains("\"ok\":false") && refused.contains("record"));
+            }
+        }
+
+        // N-1: the record is checked against this build's version, not against the copy inside the record. Before the
+        // fix the listener read the version out of the record it was comparing, so this case was accepted and the
+        // action ran; the record below is a genuinely signed one, for another version.
+        Path older = Path.of("tools/fixtures/infinity-test-record-1.0.0.json");
+        if (!Files.isRegularFile(older)) {
+            check("N-1 the 1.0.0 fixture record is present", false);
+        } else if (target.isEmpty()) {
+            System.out.println("NOTE  no library game on this machine, so the N-1 version case cannot run");
+        } else {
+            try (ActionListener stale = ActionListener.start("infinity", Files.readString(older).trim(), token, audit)) {
+                String refused = call(stale.port(), goodPair, control);
+                System.out.println("1.0.0 record -> " + refused);
+                check("N-1 a signed record for another version is refused, not compared with itself: " + refused,
+                        refused != null && refused.contains("\"ok\":false")
+                                && refused.contains("The signed record is for version"));
             }
         }
 

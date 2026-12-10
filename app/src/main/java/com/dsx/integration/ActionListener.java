@@ -191,13 +191,15 @@ public final class ActionListener implements AutoCloseable {
         return sb.length() == 0 ? null : sb.toString();
     }
 
-    private String version() {
-        try {
-            Map<String, Object> m = Json.parseObject(recordJson == null ? "" : recordJson);
-            return Json.str(m, "version", "1.0.0");
-        } catch (RuntimeException e) {
-            return "1.0.0";
-        }
+    /**
+     * The version the record is checked against: this build's own, never the one the record carries.
+     *
+     * <p>Reading it out of the record made the check unable to fail - the gate compared the record with itself while the
+     * outbound path compared it with the running build, so an inbound record for another version was accepted here and
+     * refused there. This is the same value the interface sends, so both halves of the link agree.
+     */
+    private static String version() {
+        return com.dsx.ui.DsxApp.version();
     }
 
     /**
