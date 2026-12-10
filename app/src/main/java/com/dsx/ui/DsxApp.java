@@ -70,34 +70,30 @@ public final class DsxApp extends Application {
     private Stage layerStage;
     private static DsxApp current;
 
+    /** What {@code --help} prints: the flags a proof run or a support call needs, one sentence each. */
+    private static final String USAGE = String.join(System.lineSeparator(),
+            "RYXO",
+            "  --data=DIR             Keep this run's whole profile in DIR.",
+            "  --profile-dir=DIR      Keep this run's settings, logs, vault, AI pin and ecosystem pair record in DIR;",
+            "                         both apps have to be started with the same root to see each other.",
+            "  --ai-peer=HOST[:PORT]  Aim the RYXO AI contract at that address instead of 127.0.0.1:47211; it changes",
+            "                         where the app looks, not what it trusts.",
+            "  --help                 Print this.");
+
     public static void main(String[] args) {
+        for (String a : args) {
+            if (a.equals("--help") || a.equals("-h")) {
+                System.out.println(USAGE);
+                return;
+            }
+        }
         // --data has to be read before anything opens the data directory: AppPaths caches its root on first use, and
         // init() asks for the log folder, so parsing the arguments inside start() was too late and --data was
         // silently ignored, which is also why a capture session kept reading the profile of every earlier session.
         // The data folder is settled in a pass of its own first: a wallpaper command may be written before --data on
         // the command line, and it reads the same folder the rest of the app would.
         for (String a : args) {
-            if (a.startsWith("--data=")) com.dsx.core.AppPaths.setPortableRoot(java.nio.file.Paths.get(a.substring(7)));
-            // --profile-dir is the same statement as --data under the name the proof runner uses: this run keeps its
-            // settings, logs, vault and pair record here and nowhere else.
-            if (a.startsWith("--profile-dir=")) {
-                com.dsx.core.AppPaths.setPortableRoot(java.nio.file.Paths.get(a.substring(14)));
-            }
-            // --ai-peer=host:port aims the AI contract at a stand-in. It is read here, before anything opens the link,
-            // and it changes nothing about which key is trusted: a stand-in still has to prove a published identity.
-            if (a.startsWith("--ai-peer=")) {
-                String value = a.substring(10);
-                try {
-                    Class.forName("com.dsx.integration.AiLink").getMethod("setPeer", String.class).invoke(null, value);
-                } catch (java.lang.reflect.InvocationTargetException refused) {
-                    // a flag that cannot be honoured is said out loud, never half-applied: the run continues on the
-                    // default address and the log carries the reason.
-                    Throwable why = refused.getCause() == null ? refused : refused.getCause();
-                    com.dsx.core.Log.warn("--ai-peer was not used: " + (why.getMessage() == null ? why.toString() : why.getMessage()));
-                } catch (Exception | LinkageError ignored) {
-                    // the editions without the link have nothing to point at
-                }
-            }
+            applyRootFlag(a);
         }
         for (String a : args) {
             if (a.equals("--restore-wallpaper")) {
@@ -235,7 +231,7 @@ public final class DsxApp extends Application {
             if (a.startsWith("--skin=")) forcedSkin = a.substring(7);
             if (a.startsWith("--nav=")) forcedNav = a.substring(6);
             if (a.startsWith("--install-package=")) forcedPackage = a.substring(18);
-            if (a.startsWith("--data=")) com.dsx.core.AppPaths.setPortableRoot(java.nio.file.Paths.get(a.substring(7)));
+            applyRootFlag(a);
             if (a.startsWith("--snapshot=")) snapshotPath = a.substring(11);
             if (a.startsWith("--snapshot-dialog=")) snapshotDialogPath = a.substring(18);
             if (a.startsWith("--snapshot-delay=")) snapshotDelay = Double.parseDouble(a.substring(17));
@@ -917,6 +913,34 @@ public final class DsxApp extends Application {
             if (u != null) return u.toExternalForm();
         } catch (Exception ignored) { }
         return null;
+    }
+
+    /**
+     * The flags that state where this run keeps its profile and where it looks for the AI app. Read in both argument
+     * passes, so a flag means the same thing whichever pass sees it first.
+     */
+    private static void applyRootFlag(String a) {
+        if (a.startsWith("--data=")) com.dsx.core.AppPaths.setPortableRoot(java.nio.file.Paths.get(a.substring(7)));
+        // --profile-dir is the same statement as --data under the name the proof runner uses: this run keeps its
+        // settings, logs, vault, AI pin and ecosystem pair record here and nowhere else. Both apps have to be started
+        // with the same root to see each other.
+        if (a.startsWith("--profile-dir=")) {
+            com.dsx.core.AppPaths.setPortableRoot(java.nio.file.Paths.get(a.substring(14)));
+        }
+        // --ai-peer=host:port aims the AI contract at a stand-in, and changes nothing about what this build trusts.
+        if (a.startsWith("--ai-peer=")) {
+            String value = a.substring(10);
+            try {
+                Class.forName("com.dsx.integration.AiLink").getMethod("setPeer", String.class).invoke(null, value);
+            } catch (java.lang.reflect.InvocationTargetException refused) {
+                // a flag that cannot be honoured is said out loud, never half-applied: the run continues on the
+                // default address and the log carries the reason.
+                Throwable why = refused.getCause() == null ? refused : refused.getCause();
+                com.dsx.core.Log.warn("--ai-peer was not used: " + (why.getMessage() == null ? why.toString() : why.getMessage()));
+            } catch (Exception | LinkageError ignored) {
+                // the editions without the link have nothing to point at
+            }
+        }
     }
 
     /** Test and documentation helper: writes the real rendered window to a PNG without any external capture tool. */

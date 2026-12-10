@@ -35,3 +35,12 @@ now refuses to ship a code shorter than 16 bytes, and a build that finds a short
 Any published jar must come from `build.sh` or `packaging/build-ci.sh`. Those are the only two paths that run the
 jar gate, and the gate is what keeps the self tests, the probes and a test build's extra trusted keys out of a
 package. A jar exported from an IDE, or made by any other script, carries no such check and must not be published.
+
+## Runs that keep their own profile
+
+`--data=DIR` and `--profile-dir=DIR` do the same thing: the run keeps its settings, logs, vault, AI pin and the
+ecosystem pair record inside DIR. Both apps have to be started with the same root to see each other, because the pair
+record moves with the profile.
+
+`--ai-peer=HOST[:PORT]` aims the AI contract at another address, so a stand-in can answer on a real install. It
+changes where the app looks, not what it trusts: a peer still has to prove an identity this build publishes.
