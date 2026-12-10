@@ -82,6 +82,8 @@ public final class Shell extends BorderPane {
                 + (com.dsx.integration.LinkStatus.linked("desktop", com.dsx.components.Editions.activeId(),
                         com.dsx.ui.DsxApp.version()) ? "linked" : "not linked")
                 + " at startup; the built-in engines answer either way");
+        String codeProblem = com.dsx.integration.LinkStatus.codeProblem();
+        if (!codeProblem.isBlank()) com.dsx.core.Log.warn("ecosystem link: " + codeProblem);
         registerOptional("com.dsx.ui.views.AssistantView");
         registerOptional("com.dsx.ui.views.MonitorsView");
         // Hardware monitoring is in every edition: Lite, Max and Infinity all carry it, so it is registered rather

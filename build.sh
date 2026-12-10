@@ -25,8 +25,15 @@ cp -r app/resources/* build/classes/
 # The linking code ships inside the package for the editions that carry it, so a fresh install links with nothing
 # provisioned and no system property set. The property and the file in the data folder stay as overrides.
 if [ -n "${ECOSYSTEM_CODE_FILE:-}" ]; then
+  # R-10: the work factor can only protect a code that has entropy to begin with. 16 bytes is the floor, and a short
+  # code fails the build here instead of shipping as a weak one.
+  code_bytes=$(python3 -c 'import base64,sys; print(len(base64.b64decode(open(sys.argv[1]).read().strip())))' "$ECOSYSTEM_CODE_FILE" 2>/dev/null || echo 0)
+  if [ "${code_bytes:-0}" -lt 16 ]; then
+    echo "refusing to bake the linking code from $ECOSYSTEM_CODE_FILE: $code_bytes bytes, and 16 are needed" >&2
+    exit 1
+  fi
   cp "$ECOSYSTEM_CODE_FILE" build/classes/ecosystem-code.txt
-  echo "baked the linking code from $ECOSYSTEM_CODE_FILE"
+  echo "baked the linking code from $ECOSYSTEM_CODE_FILE ($code_bytes bytes)"
 fi
 # Test and tool harnesses are compiled, because the self tests need them here, and then left out of the jar: a class
 # whose only entry point is a hand-run main() has no business inside a shipped package. The list is computed from the

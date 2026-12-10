@@ -10,10 +10,14 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.security.SecureRandom;
 import java.util.Base64;
+import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import javax.crypto.Cipher;
 import javax.crypto.Mac;
+import javax.crypto.SecretKeyFactory;
 import javax.crypto.spec.GCMParameterSpec;
+import javax.crypto.spec.PBEKeySpec;
 import javax.crypto.spec.SecretKeySpec;
 
 /**
@@ -30,7 +34,32 @@ public final class EcosystemLink {
 
     public static final String FILE_NAME = "ecosystem.link";
     public static final String INFO = "ryxo-link-v1:";
-    public static final int VERSION = 1;
+    /** The format this build writes: a key stretched from the code, never the code itself as the key. */
+    public static final int VERSION = 2;
+    /** The format builds before this one wrote. Still opened, so an existing entry file never locks an install out. */
+    public static final int LEGACY_VERSION = 1;
+    public static final String KDF = "PBKDF2-HMAC-SHA256";
+    /**
+     * R-10: how many times the code is stretched before it becomes a key. One entry file used to be an offline oracle
+     * at one AES-GCM tag check per guess; at this count each guess costs a real derivation, so a short code is a slow
+     * attack instead of a free one. The count travels in the file, so a file written here opens with the count it was
+     * written with even after this default changes.
+     */
+    public static final int ITERATIONS = 200_000;
+    /** The shortest code a build should ship: 128 bits. Short codes still open, and are reported instead. */
+    public static final int MIN_CODE_BYTES = 16;
+
+    /**
+     * Derived keys by app and salt, so the sync that reads the same few files on every page build stretches once per
+     * file rather than once per read. Bounded: sixteen entries is more files than one desktop has.
+     */
+    private static final Map<String, byte[]> KEYS = Collections.synchronizedMap(
+            new LinkedHashMap<>(16, 0.75f, true) {
+                @Override
+                protected boolean removeEldestEntry(Map.Entry<String, byte[]> eldest) {
+                    return size() > 16;
+                }
+            });
 
     private EcosystemLink() {
     }
@@ -195,11 +224,21 @@ public final class EcosystemLink {
             byte[] ct = Base64.getDecoder().decode(Json.str(m, "ct", ""));
             String app = Json.str(m, "app", "");
             int v = (int) Json.dbl(m, "v", 0);
+            if (v != VERSION && v != LEGACY_VERSION) return new Pair("", new String[0], false, "unknown version " + v);
             Cipher c = Cipher.getInstance("AES/GCM/NoPadding");
-            c.init(Cipher.DECRYPT_MODE, new SecretKeySpec(hkdf(code, salt, INFO + app), "AES"),
+            c.init(Cipher.DECRYPT_MODE, new SecretKeySpec(keyIn(m, code, app, salt, v), "AES"),
                     new GCMParameterSpec(128, nonce));
             c.updateAAD((v + "|" + app + "|" + Json.str(m, "edition", "")).getBytes(StandardCharsets.UTF_8));
-            Map<String, Object> body = Json.parseObject(new String(c.doFinal(ct), StandardCharsets.UTF_8));
+            String plain = new String(c.doFinal(ct), StandardCharsets.UTF_8);
+            Map<String, Object> body = Json.parseObject(plain);
+            if (v == LEGACY_VERSION) {
+                // the pair record is this app's own file, so it is rewritten with the work factor on the way out
+                try {
+                    writePayload(f, "pair", plain.trim());
+                } catch (Exception ignored) {
+                    // a record that cannot be rewritten is still a record that was read
+                }
+            }
             String id = Json.str(body, "id", "");
             // R-12: the record carries both apps, so the pair this answers with carries them too. An empty array here
             // made a linked pair look like a pair with nothing in it.
@@ -232,13 +271,14 @@ public final class EcosystemLink {
         byte[] nonce = new byte[12];
         new SecureRandom().nextBytes(salt);
         new SecureRandom().nextBytes(nonce);
+        int iters = iterations();
         Cipher c = Cipher.getInstance("AES/GCM/NoPadding");
-        c.init(Cipher.ENCRYPT_MODE, new SecretKeySpec(hkdf(code, salt, INFO + app), "AES"),
+        c.init(Cipher.ENCRYPT_MODE, new SecretKeySpec(keyFor(code, app, salt, iters), "AES"),
                 new GCMParameterSpec(128, nonce));
         String aad = VERSION + "|" + app + "|" + "pair";
         c.updateAAD(aad.getBytes(StandardCharsets.UTF_8));
         byte[] ct = c.doFinal(payload.getBytes(StandardCharsets.UTF_8));
-        writeAtomically(file, "{\"v\":" + VERSION + ",\"app\":" + Json.quote(app) + ",\"edition\":\"pair\",\"alg\":\"AES-256-GCM\",\"kdf\":\"HKDF-SHA256\",\"salt\":\""
+        writeAtomically(file, "{\"v\":" + VERSION + ",\"app\":" + Json.quote(app) + ",\"edition\":\"pair\",\"alg\":\"AES-256-GCM\",\"kdf\":\"" + KDF + "\",\"iters\":" + iters + ",\"salt\":\""
                 + Base64.getEncoder().encodeToString(salt) + "\",\"nonce\":\""
                 + Base64.getEncoder().encodeToString(nonce) + "\",\"ct\":\""
                 + Base64.getEncoder().encodeToString(ct) + "\"}\n");
@@ -290,13 +330,14 @@ public final class EcosystemLink {
             String payload = "{\"code\":\"" + Base64.getEncoder().encodeToString(code)
                     + "\",\"written_at\":\"" + java.time.OffsetDateTime.now() + "\"}";
             String aad = VERSION + "|" + app + "|" + edition;
+            int iters = iterations();
             Cipher c = Cipher.getInstance("AES/GCM/NoPadding");
-            c.init(Cipher.ENCRYPT_MODE, new SecretKeySpec(hkdf(code, salt, INFO + app), "AES"),
+            c.init(Cipher.ENCRYPT_MODE, new SecretKeySpec(keyFor(code, app, salt, iters), "AES"),
                     new GCMParameterSpec(128, nonce));
             c.updateAAD(aad.getBytes(StandardCharsets.UTF_8));
             byte[] ct = c.doFinal(payload.getBytes(StandardCharsets.UTF_8));
             String line = "{\"v\":" + VERSION + ",\"app\":" + Json.quote(app) + ",\"edition\":" + Json.quote(edition)
-                    + ",\"alg\":\"AES-256-GCM\",\"kdf\":\"HKDF-SHA256\",\"salt\":\""
+                    + ",\"alg\":\"AES-256-GCM\",\"kdf\":\"" + KDF + "\",\"iters\":" + iters + ",\"salt\":\""
                     + Base64.getEncoder().encodeToString(salt) + "\",\"nonce\":\""
                     + Base64.getEncoder().encodeToString(nonce) + "\",\"ct\":\""
                     + Base64.getEncoder().encodeToString(ct) + "\"}";
@@ -317,13 +358,15 @@ public final class EcosystemLink {
             int v = (int) Json.dbl(m, "v", 0);
             String app = Json.str(m, "app", "");
             String edition = Json.str(m, "edition", "");
-            if (v != VERSION) return new Peer(app, edition, false, "unknown version " + v);
+            // R-10: a file written before the work factor is still opened, with the construction it was written with,
+            // so upgrading this build never locks an install out of the peers it was already linked to.
+            if (v != VERSION && v != LEGACY_VERSION) return new Peer(app, edition, false, "unknown version " + v);
             if (app.isBlank()) return new Peer(app, edition, false, "no app name");
             byte[] salt = Base64.getDecoder().decode(Json.str(m, "salt", ""));
             byte[] nonce = Base64.getDecoder().decode(Json.str(m, "nonce", ""));
             byte[] ct = Base64.getDecoder().decode(Json.str(m, "ct", ""));
             Cipher c = Cipher.getInstance("AES/GCM/NoPadding");
-            c.init(Cipher.DECRYPT_MODE, new SecretKeySpec(hkdf(code, salt, INFO + app), "AES"),
+            c.init(Cipher.DECRYPT_MODE, new SecretKeySpec(keyIn(m, code, app, salt, v), "AES"),
                     new GCMParameterSpec(128, nonce));
             c.updateAAD((v + "|" + app + "|" + edition).getBytes(StandardCharsets.UTF_8));
             byte[] plain = c.doFinal(ct);
@@ -334,6 +377,77 @@ public final class EcosystemLink {
             return new Peer("", "", false, "the codes do not match");
         } catch (Exception e) {
             return new Peer("", "", false, "unreadable: " + e.getClass().getSimpleName());
+        }
+    }
+
+    /**
+     * The stretch count for new files. A test may lower it with -Ddsx.ecosystemKdfIters so a suite that writes many
+     * files stays quick; a shipped build sets nothing and gets {@link #ITERATIONS}.
+     */
+    public static int iterations() {
+        String p = System.getProperty("dsx.ecosystemKdfIters", "");
+        if (!p.isBlank()) {
+            try {
+                int v = Integer.parseInt(p.trim());
+                if (v >= 1_000) return v;
+            } catch (NumberFormatException ignored) {
+                // fall through to the shipped count
+            }
+        }
+        return ITERATIONS;
+    }
+
+    /**
+     * What is wrong with the code this build carries, in the words the page shows. Empty when there is nothing to say.
+     *
+     * <p>R-10: the format can only be as strong as the code. A code shorter than {@link #MIN_CODE_BYTES} is reported
+     * rather than refused, because refusing it would stop an install that already carries one from linking at all.
+     */
+    public static String codeProblem() {
+        byte[] c = code();
+        if (c == null) return "";
+        if (c.length < MIN_CODE_BYTES) {
+            return "the linking code is " + c.length + " bytes; " + MIN_CODE_BYTES
+                    + " are needed for the work factor to protect it, so this install should be issued a longer one";
+        }
+        return "";
+    }
+
+    /** The key a file was written with, from the file's own version: stretched now, one HKDF pass before. */
+    private static byte[] keyIn(Map<String, Object> m, byte[] code, String app, byte[] salt, int version)
+            throws Exception {
+        if (version == LEGACY_VERSION) return hkdf(code, salt, INFO + app);
+        int iters = (int) Json.dbl(m, "iters", ITERATIONS);
+        if (iters < 1_000) iters = ITERATIONS;
+        return keyFor(code, app, salt, iters);
+    }
+
+    /** The key for one file: the code stretched with that file's own salt and the app's info, once per salt. */
+    static byte[] keyFor(byte[] code, String app, byte[] salt, int iters) throws Exception {
+        // the code is part of the key: a cached entry for one code must never answer for another, or a wrong code
+        // would open a file this process had already opened with the right one
+        String cacheKey = app + "|" + iters + "|" + Base64.getEncoder().encodeToString(salt) + "|"
+                + Base64.getEncoder().encodeToString(
+                        java.security.MessageDigest.getInstance("SHA-256").digest(code));
+        byte[] hit = KEYS.get(cacheKey);
+        if (hit != null) return hit;
+        byte[] key = derive(code, salt, iters, INFO + app);
+        KEYS.put(cacheKey, key);
+        return key;
+    }
+
+    /** PBKDF2-HMAC-SHA256 over the code, with the app's info folded into the salt so one file's key is not another's. */
+    static byte[] derive(byte[] code, byte[] salt, int iters, String info) throws Exception {
+        byte[] infoBytes = info.getBytes(StandardCharsets.UTF_8);
+        byte[] salted = new byte[salt.length + infoBytes.length];
+        System.arraycopy(salt, 0, salted, 0, salt.length);
+        System.arraycopy(infoBytes, 0, salted, salt.length, infoBytes.length);
+        char[] password = new String(code, StandardCharsets.ISO_8859_1).toCharArray();
+        PBEKeySpec spec = new PBEKeySpec(password, salted, iters, 256);
+        try {
+            return SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256").generateSecret(spec).getEncoded();
+        } finally {
+            spec.clearPassword();
         }
     }
 

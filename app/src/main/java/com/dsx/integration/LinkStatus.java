@@ -16,6 +16,27 @@ public final class LinkStatus {
 
     private LinkStatus() { }
 
+    /**
+     * What is wrong with the linking code this build carries, in words the page can show, or empty when nothing is.
+     *
+     * <p>R-10: an edition cut without the linker, or a linker that fails, has nothing to report, which is the same
+     * answer as a good code - the page says nothing either way.
+     */
+    public static String codeProblem() {
+        return codeProblem(LINKER);
+    }
+
+    /** The same question for a named linker. */
+    public static String codeProblem(String linkerClassName) {
+        try {
+            Class<?> linker = Class.forName(linkerClassName);
+            Object problem = linker.getMethod("codeProblem").invoke(null);
+            return problem instanceof String text ? text : "";
+        } catch (ReflectiveOperationException | RuntimeException absent) {
+            return "";
+        }
+    }
+
     /** Whether this build is linked, using the linker every edition may carry. */
     public static boolean linked(String app, String edition, String version) {
         return linked(LINKER, app, edition, version);

@@ -35,14 +35,25 @@ Write your own. Read the others'. Never write into another app's folder.
 One line of UTF-8 JSON, and these values are not negotiable:
 
 ```
-{"v":1,"app":"<your app name>","edition":"<your edition>","alg":"AES-256-GCM","kdf":"HKDF-SHA256","salt":"<b64 16>","nonce":"<b64 12>","ct":"<b64>"}
+{"v":2,"app":"<your app name>","edition":"<your edition>","alg":"AES-256-GCM","kdf":"PBKDF2-HMAC-SHA256","iters":200000,"salt":"<b64 16>","nonce":"<b64 12>","ct":"<b64>"}
 ```
 
-- Key: HKDF-SHA256, IKM = the 32 code bytes, salt = the file's `salt`, info = `ryxo-link-v1:` + **the app name in
-  the file you are reading**, never your own. 32-byte output. This is the one place a linking bug hides: derive
-  with your own name and no two different apps can ever link, while a test that pairs an app with itself still
-  passes. The app name and the edition are the writer's, read from the header, and the edition is not a gate:
-  any two apps carrying the code link, whatever their editions.
+- Key: PBKDF2-HMAC-SHA256 over the code bytes, 200000 iterations, 256-bit output, with the app's info folded into
+  the salt: the password is the code bytes read one byte per char (ISO-8859-1), the PBKDF2 salt is the file's
+  16-byte `salt` followed by the ASCII bytes of `ryxo-link-v1:` + **the app name in the file you are reading**,
+  never your own. This is the one place a linking bug hides: derive with your own name and no two different apps
+  can ever link, while a test that pairs an app with itself still passes. The app name and the edition are the
+  writer's, read from the header, and the edition is not a gate: any two apps carrying the code link, whatever
+  their editions.
+- `iters` is read from the file, so a file written with a different count still opens. A reader that finds no
+  `iters` and `v` 1 is reading a file from before this format: it opens that one with HKDF-SHA256 exactly as
+  section 3 read before this change (IKM = the code bytes, salt = the file's `salt`, info = `ryxo-link-v1:` + the
+  app name), and it writes every new file as `v` 2. An install that upgrades must keep reading `v` 1, or the peers
+  it was already linked to disappear.
+- The reason for the stretch: with one HKDF pass, one entry file was an offline oracle at one tag check per guess.
+  At 200000 iterations a guess costs a real derivation instead of a hash, so a short code is a slow attack rather
+  than a free one. It does not make a short code safe, which is why the code itself has a floor: a build refuses to
+  bake a code shorter than 16 bytes, and a build that finds a shorter one links as before and reports it.
 - Cipher: AES-256-GCM, 128-bit tag, the file's `nonce`.
 - Associated data: `v|app|edition` with the values from the envelope, ASCII, pipes between.
 - Payload before encryption: `{"code":"<b64 32>","written_at":"<ISO-8601 offset date time>"}`.
@@ -54,7 +65,7 @@ raises a pair's state and never grants control.
 ## 4. Behaviour
 
 - Write at start and when the Link view opens. Read the peers at the same moments.
-- Linked means: the file exists, `v` is 1, `app` is a known app, and the AEAD check passes.
+- Linked means: the file exists, `v` is 1 or 2, `app` is a known app, and the AEAD check passes.
 - Codes differ: the tag fails. Treat as no peer, one log line, leave the file alone, show nothing to the person.
 - Missing file: no peer, no message. Absence is the default state.
 - Never print the code, never show it, never log it.
