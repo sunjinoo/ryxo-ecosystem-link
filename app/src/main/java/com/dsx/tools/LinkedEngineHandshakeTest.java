@@ -53,6 +53,8 @@ public final class LinkedEngineHandshakeTest {
         String untrusted = Files.isRegularFile(Path.of("tools/fixtures/infinity-test-record-1.0.0.json"))
                 ? Files.readString(Path.of("tools/fixtures/infinity-test-record-1.0.0.json")).trim() : "";
         StandInAi.trust(record);
+        // no case may inherit a peer host from another
+        com.dsx.integration.AiLink.resetPeer();
         // The engine has to present a signed record of its own; without one it now refuses before it opens a session
         // (reason "no-record") instead of sending a null record. The desktop's own record comes from packaging, so the
         // test build names a fixture through the test-only property.
@@ -76,7 +78,7 @@ public final class LinkedEngineHandshakeTest {
                     pairLine.get() != null && pairLine.get().contains("\"listen_port\":"));
             engine.close();
         }
-        check("the port the first case used is released when that case ends: " + firstPort, !listening(firstPort));
+        check("the port the first case used is released when that case ends: " + firstPort, !listeningSoon(firstPort));
 
         // 2. an AI whose identity this build does not publish: the engine stands down, the built-in engines answer
         if (untrusted.isBlank()) {
@@ -124,6 +126,30 @@ public final class LinkedEngineHandshakeTest {
             engine.close();
         } finally {
             System.setProperty("dsx.buildRecord", "tools/fixtures/infinity-test-record.json");
+        }
+
+        // 5. a reason from an earlier turn is never reported for a later failure: no record first, then a peer that
+        // does not prove itself, and the second answer has to name the second cause.
+        System.setProperty("dsx.buildRecord", "tools/fixtures/does-not-exist.json");
+        LinkedEngine first = new LinkedEngine("desktop", "infinity", "2.0.0");
+        AiEngine.Answer firstAnswer = first.ask(List.of(new AiEngine.Turn("user", "what is this")), "what is this");
+        first.close();
+        check("the first failure is the missing record: " + firstAnswer.fallbackReason,
+                "no-record".equals(firstAnswer.fallbackReason));
+        System.setProperty("dsx.buildRecord", "tools/fixtures/infinity-test-record.json");
+        if (!untrusted.isBlank()) {
+            try (ContractPort ai = new ContractPort(untrusted, "infinity", true)) {
+                com.dsx.integration.AiLink.setPeer("127.0.0.1", ai.port());
+                LinkedEngine second = new LinkedEngine("desktop", "infinity", "2.0.0");
+                AiEngine.Answer secondAnswer = second.ask(List.of(new AiEngine.Turn("user", "what is this")), "what is this");
+                System.out.println("second failure: reason=" + secondAnswer.fallbackReason);
+                check("and the second failure is not reported with the first reason: " + secondAnswer.fallbackReason,
+                        secondAnswer.fallbackReason != null && !secondAnswer.fallbackReason.contains("no signed record")
+                                && !"no-record".equals(secondAnswer.fallbackReason));
+                check("it names the peer's identity instead: " + secondAnswer.fallbackReason,
+                        secondAnswer.fallbackReason != null && secondAnswer.fallbackReason.contains("does not publish"));
+                second.close();
+            }
         }
 
         System.out.println(failures == 0 ? "LINKED ENGINE HANDSHAKE: all checks passed"

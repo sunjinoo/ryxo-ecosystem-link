@@ -104,6 +104,9 @@ public final class LinkedEngine implements AiEngine, AutoCloseable {
     }
 
     private void open() throws Exception {
+        // every handshake starts with nothing refused: a reason left over from the previous turn would be reported for
+        // a failure that had a different cause, and the person would read the wrong sentence.
+        refusal = "";
         sessionType = Class.forName(SESSION_CLASS);
         // Session.open(edition, recordJson, sessionToken). This used to pass the desktop id, the edition and the
         // version, which filled every slot with the wrong value: the pair line then carried edition "desktop", a record

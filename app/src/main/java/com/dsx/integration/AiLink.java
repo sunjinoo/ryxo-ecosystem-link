@@ -118,6 +118,9 @@ public final class AiLink {
             b.append(",\"session\":").append(quote(sessionToken));
         }
         if (listenPort > 0) b.append(",\"listen_port\":").append(listenPort);
+        // The data root this desktop keeps its profile in. Two apps started on different roots cannot see each other's
+        // pair record, and without this the failure reads as an ordinary pairing refusal instead of one sentence.
+        b.append(",\"root\":").append(quote(String.valueOf(com.dsx.core.AppPaths.root())));
         b.append('}');
         return b.toString();
     }
@@ -318,6 +321,9 @@ public final class AiLink {
         }
         if (host.isBlank()) throw new IllegalArgumentException("the peer address names no host: " + text);
         int port = PORT;
+        if (text.endsWith(":") || text.endsWith("]:")) {
+            throw new IllegalArgumentException("the peer address ends with a colon and names no port: " + text);
+        }
         if (!portText.isBlank()) {
             try {
                 port = Integer.parseInt(portText);
@@ -327,6 +333,12 @@ public final class AiLink {
         }
         if (port < 1 || port > 65535) throw new IllegalArgumentException("the peer port is outside 1-65535: " + port);
         setPeer(host, port);
+    }
+
+    /** Back to the loopback default. For tests, so a case that passes its own port cannot reach a stale peer host. */
+    public static void resetPeer() {
+        peerHost = HOST;
+        peerPort = PORT;
     }
 
     /** Points the contract at a host and port of the caller's choosing, for a stand-in on a real install. */

@@ -45,6 +45,13 @@ public final class AiPeerFlagTest {
         check("a port outside the range is refused", true, refuses(spec, "127.0.0.1:70000"));
         check("an unbracketed IPv6 address is refused", true, refuses(spec, "::1:9999"));
         check("an empty address is refused", true, refuses(spec, "  "));
+        check("an address ending with a colon and no port is refused", true, refuses(spec, "127.0.0.1:"));
+        check("and the same for a bracketed address", true, refuses(spec, "[::1]:"));
+
+        // the reset a test needs, so a case that passes its own port cannot reach a host an earlier case left behind
+        link.getMethod("resetPeer").invoke(null);
+        check("resetPeer returns the host to loopback", "127.0.0.1", link.getMethod("peerHost").invoke(null));
+        check("and the port to the default", 47211, link.getMethod("peerPort").invoke(null));
 
         Class<?> paths = Class.forName("com.dsx.core.AppPaths");
         Path root = Paths.get("/tmp/ryxo-profile-flag-proof").toAbsolutePath();

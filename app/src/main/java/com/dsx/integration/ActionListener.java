@@ -223,6 +223,14 @@ public final class ActionListener implements AutoCloseable {
         if (sessionToken == null || sessionToken.isBlank() || !sameToken(sessionToken, token)) {
             return "that session is not the one this desktop paired with";
         }
+        // Two apps on different data roots cannot see each other's pair record, so say which roots differ rather than
+        // letting it read as an ordinary refusal. An AI build that does not name a root is not refused for it.
+        String theirRoot = Json.str(m, "root", "");
+        String ourRoot = String.valueOf(com.dsx.core.AppPaths.root());
+        if (!theirRoot.isBlank() && !theirRoot.equals(ourRoot)) {
+            return "the AI app keeps its profile in " + theirRoot + " and this desktop keeps its own in " + ourRoot
+                    + ", so start both with the same --profile-dir";
+        }
         String fingerprint = Json.str(m, "fingerprint", "");
         if (fingerprint.isBlank()) return "the pair line carried no fingerprint";
         if (!fingerprint.matches("[0-9a-f]{64}")) return "the fingerprint was not a SHA-256 hex value";
