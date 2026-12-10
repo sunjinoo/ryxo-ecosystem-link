@@ -38,7 +38,7 @@ for dir in renders video-wallpapers cursors sounds skins; do
     cp -a "assets/$dir" "$APP/assets/"
 done
 mkdir -p "$APP/assets/wallpapers/4K wallpapers"
-cp assets/wallpapers-4k/*.jpg "$APP/assets/4K wallpapers/"
+cp assets/wallpapers-4k/*.jpg "$APP/assets/wallpapers/4K wallpapers/"
 cp "$MODEL" "$APP/ai/engine/"
 cp -a "$AI_RUNTIME"/llama-cli "$AI_RUNTIME"/lib*.so* "$APP/ai/engine/bin/"
 for f in "$AI_RUNTIME"/LICENSE*; do [[ ! -f "$f" ]] || cp "$f" "$APP/ai/engine/bin/"; done
