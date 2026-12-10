@@ -542,7 +542,7 @@ Keep	Behalten
 Keep the base	Behalten Sie die Basis
 Keep the dock above other windows	Das Dock über anderen Fenstern halten
 Keep the widgets above other windows	Die Widgets über anderen Fenstern halten
-Keep this skin	Behalten Sie diese Haut
+Keep this skin	Skin behalten
 Kernel / build	Kernel / Build
 Kind	Art
 Knowledge: {0}	Wissen: {0}
@@ -710,7 +710,7 @@ No screens	Keine Bildschirme
 No session	Keine Sitzung
 No session with RYXO AI.	Keine Sitzung mit RYXO AI.
 No signature	Keine Signatur
-No skin	Keine Haut
+No skin	Kein Skin
 No standard folders were found in your home directory.	In Ihrem Home-Verzeichnis wurden keine Standardordner gefunden.
 No star catalogue is included in this build, so no sky map is drawn.	In diesem Build ist kein Sternenkatalog enthalten, daher wird keine Himmelskarte gezeichnet.
 No tasks yet.	Noch keine Aufgaben.
@@ -1010,7 +1010,7 @@ Sampling interval: 	Abtastintervall:
 Save a copy of this profile	Speichern Sie eine Kopie dieses Profils
 Save and apply	Speichern und bewerben
 Save as profile	Als Profil speichern
-Save as theme	Als Thema speichern
+Save as theme	Theme sichern
 Save combination	Kombination speichern
 Save in my studio library	In meiner Studio-Bibliothek speichern
 Save layout	Layout speichern
@@ -1254,7 +1254,7 @@ Untitled theme	Unbenanntes Thema
 Up	Übergeordnet
 Update	Aktualisieren
 Uptime	Betriebszeit
-Use for this theme	Für dieses Theme verwenden
+Use for this theme	Theme übernehmen
 Use id|name|native name.	Verwenden Sie id|name|native name.
 Use the theme's own background	Das eigene Hintergrundbild des Themas verwenden
 Use this theme	Dieses Thema verwenden
