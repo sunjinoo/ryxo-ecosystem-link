@@ -54,8 +54,6 @@ public final class Settings {
         set("gaming.whitelist", new ArrayList<Object>());
         set("gaming.profiles", new LinkedHashMap<String, Object>());
         set("automation.rules", new ArrayList<Object>());
-        set("plugins.enabled", new ArrayList<Object>());
-        set("plugins.approved", new ArrayList<Object>());
         return m;
     }
 

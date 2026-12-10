@@ -29,7 +29,7 @@ public final class I18nProbe {
     private static final String[] VIEWS = {
             "dashboard", "themes", "themestudio", "skins", "chrome", "files", "studio", "iconstudio",
             "desktop", "widgetstudio", "integration", "assistant", "monitors", "gaming", "automation",
-            "clipboard", "startx", "launcher", "profiles", "plugins", "recovery", "modforge",
+            "clipboard", "startx", "launcher", "profiles", "recovery", "modforge",
             "components", "system", "settings", "about"
     };
 

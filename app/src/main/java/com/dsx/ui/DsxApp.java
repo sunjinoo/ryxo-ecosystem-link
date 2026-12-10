@@ -409,8 +409,6 @@ public final class DsxApp extends Application {
 
         if (com.dsx.i18n.I18n.fallbackNote() != null) ctx.notice(com.dsx.i18n.I18n.fallbackNote());
 
-        ctx.plugins.scan();
-        ctx.plugins.loadEnabled();
 
         shell = new Shell(ctx, stage);
         if ("collapsed".equals(forcedNav)) shell.setNavCollapsed(true);

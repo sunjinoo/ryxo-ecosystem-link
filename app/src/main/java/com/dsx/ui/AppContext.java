@@ -6,7 +6,6 @@ import com.dsx.theme.ThemeEngine;
 import com.dsx.widgets.WidgetHost;
 import com.dsx.gaming.GamingMode;
 import com.dsx.automation.AutomationEngine;
-import com.dsx.plugins.PluginManager;
 import com.dsx.tools.ClipboardStore;
 import com.dsx.tools.ClipboardWatcher;
 import com.dsx.appskin.AppSkinEngine;
@@ -22,7 +21,6 @@ public final class AppContext {
     public final WidgetHost widgets;
     public final GamingMode gaming;
     public final AutomationEngine automation;
-    public final PluginManager plugins;
     public final ClipboardStore clipboard;
     /** One reader of the desktop's music player, shared by the desktop and by Lisa's music actions. */
     public final com.dsx.desktop.MediaSession media = new com.dsx.desktop.MediaSession();
@@ -42,7 +40,6 @@ public final class AppContext {
         this.widgets = new WidgetHost(this);
         this.gaming = new GamingMode(settings, notifications);
         this.automation = new AutomationEngine(settings, themeEngine, widgets, this.gaming, this.notifications);
-        this.plugins = new PluginManager(settings, metrics, notifications);
         this.clipboard = ClipboardStore.open();
         this.appSkins = new AppSkinEngine();
         this.clipboardWatcher = new ClipboardWatcher(this.clipboard);

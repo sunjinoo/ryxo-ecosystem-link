@@ -70,7 +70,6 @@ public final class I18n {
         m.put("nav.profiles", "Profiles");
         m.put("nav.integration", "Integration Manager");
         m.put("page.integration.title", "Integration Manager");
-        m.put("nav.plugins", "Plugins");
         m.put("nav.assistant", "AI Assistant");
         m.put("nav.clipboard", "Clipboard Center");
         m.put("nav.launcher", "Launcher");
@@ -105,7 +104,6 @@ public final class I18n {
         m.put("page.launcher.title", "Launcher");
         m.put("page.startx.title", "Start X");
         m.put("page.profiles.title", "Profiles");
-        m.put("page.plugins.title", "Plugins");
         m.put("page.assistant.title", "AI assistant");
         m.put("page.system.title", "System information");
         m.put("page.settings.title", "Settings");
@@ -142,7 +140,6 @@ public final class I18n {
         m.put("nav.profiles", "الملفات الجاهزة");
         m.put("nav.integration", "مدير التكامل");
         m.put("page.integration.title", "مدير التكامل");
-        m.put("nav.plugins", "الإضافات");
         m.put("nav.assistant", "المساعد الذكي");
         m.put("nav.clipboard", "مركز الحافظة");
         m.put("nav.launcher", "المشغّل");
@@ -176,7 +173,6 @@ public final class I18n {
         m.put("page.clipboard.title", "مركز الحافظة");
         m.put("page.launcher.title", "المشغّل");
         m.put("page.startx.title", "ستارت إكس");
-        m.put("page.plugins.title", "الإضافات");
         m.put("page.assistant.title", "المساعد الذكي");
         m.put("page.system.title", "معلومات النظام");
         m.put("page.settings.title", "الإعدادات");
@@ -269,7 +265,6 @@ public final class I18n {
         m.put("page.monitors.title", "Écrans");
         m.put("nav.gaming", "Mode jeu");
         m.put("nav.automation", "Automatisation");
-        m.put("nav.plugins", "Extensions");
         m.put("nav.assistant", "Assistant IA");
         m.put("nav.systeminfo", "Infos système");
         m.put("nav.settings", "Réglages");
@@ -297,7 +292,6 @@ public final class I18n {
         m.put("page.gaming.title", "Mode jeu");
         m.put("page.widgetstudio.title", "Studio de widgets");
         m.put("page.automation.title", "Automatisation et profils");
-        m.put("page.plugins.title", "Extensions");
         m.put("page.assistant.title", "Assistant IA");
         m.put("page.system.title", "Informations système");
         m.put("page.settings.title", "Réglages");
@@ -341,7 +335,6 @@ public final class I18n {
         m.put("page.monitors.title", "Bildschirme");
         m.put("nav.gaming", "Spielmodus");
         m.put("nav.automation", "Automatisierung");
-        m.put("nav.plugins", "Erweiterungen");
         m.put("nav.assistant", "KI-Assistent");
         m.put("nav.systeminfo", "Systeminfo");
         m.put("nav.settings", "Einstellungen");
@@ -369,7 +362,6 @@ public final class I18n {
         m.put("page.gaming.title", "Spielmodus");
         m.put("page.widgetstudio.title", "Widget-Studio");
         m.put("page.automation.title", "Automatisierung und Profile");
-        m.put("page.plugins.title", "Erweiterungen");
         m.put("page.assistant.title", "KI-Assistent");
         m.put("page.system.title", "Systeminformationen");
         m.put("page.settings.title", "Einstellungen");
@@ -413,7 +405,6 @@ public final class I18n {
         m.put("page.monitors.title", "Pantallas");
         m.put("nav.gaming", "Modo juego");
         m.put("nav.automation", "Automatización");
-        m.put("nav.plugins", "Extensiones");
         m.put("nav.assistant", "Asistente IA");
         m.put("nav.systeminfo", "Info del sistema");
         m.put("nav.settings", "Ajustes");
@@ -441,7 +432,6 @@ public final class I18n {
         m.put("page.gaming.title", "Modo juego");
         m.put("page.widgetstudio.title", "Estudio de widgets");
         m.put("page.automation.title", "Automatización y perfiles");
-        m.put("page.plugins.title", "Extensiones");
         m.put("page.assistant.title", "Asistente IA");
         m.put("page.system.title", "Información del sistema");
         m.put("page.settings.title", "Ajustes");
@@ -493,7 +483,6 @@ public final class I18n {
         m.put("nav.profiles", "Perfis");
         m.put("nav.integration", "Gerenciador de integração");
         m.put("page.integration.title", "Gerenciador de integração");
-        m.put("nav.plugins", "Complementos");
         m.put("nav.assistant", "Assistente de IA");
         m.put("nav.clipboard", "Central de transferência");
         m.put("nav.launcher", "Lançador");
@@ -526,7 +515,6 @@ public final class I18n {
         m.put("page.launcher.title", "Lançador");
         m.put("page.startx.title", "Start X");
         m.put("page.profiles.title", "Perfis");
-        m.put("page.plugins.title", "Complementos");
         m.put("page.assistant.title", "Assistente de IA");
         m.put("page.system.title", "Informações do sistema");
         m.put("page.settings.title", "Configurações");
@@ -566,7 +554,6 @@ public final class I18n {
         m.put("nav.profiles", "配置文件");
         m.put("nav.integration", "集成管理器");
         m.put("page.integration.title", "集成管理器");
-        m.put("nav.plugins", "插件");
         m.put("nav.assistant", "AI 助手");
         m.put("nav.systeminfo", "系统信息");
         m.put("nav.settings", "设置");
@@ -592,7 +579,6 @@ public final class I18n {
         m.put("page.widgetstudio.title", "小部件工作室");
         m.put("page.automation.title", "自动化与配置文件");
         m.put("page.profiles.title", "配置文件");
-        m.put("page.plugins.title", "插件");
         m.put("page.assistant.title", "AI 助手");
         m.put("page.clipboard.title", "剪贴板中心");
         m.put("page.launcher.title", "启动器");

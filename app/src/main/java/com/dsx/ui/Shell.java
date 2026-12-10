@@ -93,7 +93,6 @@ public final class Shell extends BorderPane {
         registerOptional("com.dsx.ui.views.StartXView");
         registerOptional("com.dsx.ui.views.LauncherView");
         registerOptional("com.dsx.ui.views.ProfilesView");
-        registerOptional("com.dsx.ui.views.PluginsView");
         registerOptional("com.dsx.ui.views.RecoveryView");
         registerOptional("com.dsx.ui.views.ModForgeView");
         registerOptional("com.dsx.ui.views.ComponentsView");
@@ -391,7 +390,6 @@ public final class Shell extends BorderPane {
         navItem("launcher", "\u2318", "nav.launcher");
         navItem("profiles", "\u25C9", "nav.profiles");
         navItem("integration", "\u21C4", "nav.integration");
-        navItem("plugins", "\u2B22", "nav.plugins");
         navItem("recovery", "\u21BA", "nav.recovery");
         navItem("modforge", "\u2692", "nav.modforge");
         navItem("components", "\u25A4", "nav.components");

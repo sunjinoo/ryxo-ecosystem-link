@@ -208,11 +208,6 @@
       "capability": "core-app"
     },
     {
-      "id": "plugins",
-      "class": "PluginsView",
-      "capability": "core-app"
-    },
-    {
       "id": "recovery",
       "class": "RecoveryView",
       "capability": "core-app"

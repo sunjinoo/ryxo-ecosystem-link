@@ -172,7 +172,6 @@ public final class PlatformInfo {
         put("widgets.overlay", Support.FULLY_SUPPORTED, "always-on-top overlay windows, all platforms");
         put("gaming.profiles", Support.FULLY_SUPPORTED, "in-app, all platforms");
         put("automation.engine", Support.FULLY_SUPPORTED, "in-app, all platforms");
-        put("plugins", Support.FULLY_SUPPORTED, "in-app, all platforms");
         // the system layer: what the product actually changes, and what it can put back
         put("system.journal", Support.FULLY_SUPPORTED, "app-owned state journal with restore, all platforms");
         put("tray.lifecycle", Support.FULLY_SUPPORTED, "AWT SystemTray; closing the window keeps system changes, quitting restores them");
