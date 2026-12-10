@@ -47,7 +47,26 @@ public final class DesktopLayerTest {
         String settingsView = read("app/src/main/java/com/dsx/ui/views/SettingsView.java");
 
         failures += check("a change with the layer closed rebuilds nothing",
-                app.contains("if (app.layerStage == null || !app.layerStage.isShowing()) return;"));
+                app.contains("if (!com.dsx.desktop.windows.DesktopLayerWindow.up()) {")
+                        && app.contains("if (!com.dsx.desktop.windows.DesktopLayerWindow.up()) return;"));
+        // The layer's liveness is its surface, not its background stage: the background hides itself on every Windows
+        // start, so asking it said "nothing is showing" every time and each desktop change opened a new dock window.
+        failures += check("the layer is asked whether a surface is up, not whether the background stage is showing",
+                !app.contains("layerStage == null || !app.layerStage.isShowing()")
+                        && app.contains("DesktopLayerWindow.up()"));
+        String layerWindow = read("app/src/main/java/com/dsx/desktop/windows/DesktopLayerWindow.java");
+        // The leak: a desktop change used to build a new dock window over the one that was up and leave the old one
+        // drawing the previous theme underneath it.
+        failures += check("a second layer is never built while a surface is up, and a leftover surface is closed",
+                layerWindow.contains("public static boolean up()")
+                        && layerWindow.contains("if (up()) {")
+                        && layerWindow.contains("closeSurfaces("));
+        failures += check("the switch turning off closes the surface windows, not only the background stage",
+                layerWindow.contains("public static void closeAll()")
+                        && app.contains("DesktopLayerWindow.closeAll()"));
+        // A theme can change the height of the dock band, and the fit used to be the 400 ms tick's job alone.
+        failures += check("the theme change fits the surface in the same frame",
+                layerWindow.contains("fitNow();") && layerWindow.contains("public static boolean fitNow()"));
         failures += check("a change never turns the layer on or stores a choice",
                 !app.contains("settings.set(\"ui.desktopLayer\""));
         failures += check("only the settings switch writes the choice",

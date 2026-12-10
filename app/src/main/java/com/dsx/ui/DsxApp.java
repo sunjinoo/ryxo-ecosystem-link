@@ -548,7 +548,7 @@ public final class DsxApp extends Application {
                 stage.hide();
                 Log.info("window hide switch: the main window is hidden, the app is still running as pid "
                         + ProcessHandle.current().pid() + ", desktop layer "
-                        + (layerStage != null && layerStage.isShowing() ? "up" : "not up"));
+                        + (com.dsx.desktop.windows.DesktopLayerWindow.up() ? "up" : "not up"));
             });
             hideSwitch.play();
         }
@@ -1019,7 +1019,7 @@ public final class DsxApp extends Application {
             // on shows the theme's background: it used to be set only where someone re-picked the theme, so a start that
             // never opened those pages announced the wallpaper and changed nothing.
             applyThemeWallpaper(ctx, desktopThemeKey(ctx));
-            if (layerStage != null && layerStage.isShowing()) return;
+            if (com.dsx.desktop.windows.DesktopLayerWindow.up()) return;
             layerStage = com.dsx.desktop.windows.DesktopLayerWindow.open(ctx, shell);
             if (layerStage != null) Log.info("desktop layer: window opened");
             else Log.info("desktop layer: not started, another instance owns it");
@@ -1035,6 +1035,9 @@ public final class DsxApp extends Application {
                 layerStage.close();
                 layerStage = null;
             }
+            // The surfaces are the layer's windows now: closing the background stage alone left the dock and the widget
+            // surface on the screen with the switch turned off, because the attach path returns before closing them.
+            com.dsx.desktop.windows.DesktopLayerWindow.closeAll();
             com.dsx.desktop.windows.DesktopLayerWindow.releasePidFile();
             Log.info("desktop layer: closed");
         } catch (Throwable t) {
@@ -1061,8 +1064,12 @@ public final class DsxApp extends Application {
                 Log.info("desktop layer: the switch is off, so a desktop change rebuilds nothing");
                 return;
             }
-            if (app.layerStage == null || !app.layerStage.isShowing()) {
-                Log.info("desktop layer: the switch is on and nothing is showing, so the layer is opened now");
+            // The question is whether a surface is on the screen, not whether the background stage is showing: on
+            // Windows the background hides itself as soon as the start finishes (the theme background is the real
+            // wallpaper now), so asking it answered "nothing is showing" on every run and every desktop change opened
+            // a whole new layer instead of re-theming the one that was up.
+            if (!com.dsx.desktop.windows.DesktopLayerWindow.up()) {
+                Log.info("desktop layer: the switch is on and no surface is showing, so the layer is opened now");
                 app.openLayer();
                 return;
             }
@@ -1110,7 +1117,7 @@ public final class DsxApp extends Application {
         DsxApp app = current;
         if (app == null) return;
         Platform.runLater(() -> {
-            if (app.layerStage == null || !app.layerStage.isShowing()) return;
+            if (!com.dsx.desktop.windows.DesktopLayerWindow.up()) return;
             // The theme is given to the layer that is already up. Closing it and opening a new one used to detach the
             // background from Explorer and then fail to find its own new window, which left the desktop with no layer
             // at all - and a theme change that also writes a wallpaper takes exactly this path.

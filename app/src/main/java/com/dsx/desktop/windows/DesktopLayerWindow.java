@@ -41,7 +41,100 @@ public final class DesktopLayerWindow {
      */
     private static final java.util.List<DesktopExperience> LIVE = new java.util.concurrent.CopyOnWriteArrayList<>();
 
+    /**
+     * The windows this layer put on the screen, so its liveness can be answered by a surface instead of by the
+     * background.
+     *
+     * <p>The background stage is not the layer any more: it no longer reparents into Explorer and hides itself the
+     * moment the start finishes (see {@link #open}), while the dock and widget surface stays up. Asking the background
+     * whether the layer is up therefore answered "no" on every Windows run, so every desktop change opened a whole new
+     * layer, built a second dock window and left the first one behind. The surfaces are what is on the screen, so they
+     * are what is asked.
+     */
+    private static final java.util.List<Surface> LIVE_SURFACES = new java.util.concurrent.CopyOnWriteArrayList<>();
+
     private DesktopLayerWindow() {
+    }
+
+    /**
+     * Whether any surface of this layer is on the screen. This is the question a desktop change has to ask: if one is,
+     * the theme is given to it; if none is, the layer is opened.
+     */
+    public static boolean up() {
+        for (Surface s : LIVE_SURFACES) {
+            try {
+                if (s.stage != null && s.stage.isShowing()) return true;
+            } catch (Throwable t) {
+                Log.warn("desktop layer: a surface could not be asked whether it is showing: " + Log.describe(t));
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Closes every surface of this layer and forgets them, for the switch being turned off and for shutdown. The
+     * background stage's own close does not do this: on the attach path it returns before closing the surfaces, which is
+     * how the dock could outlive the switch.
+     */
+    public static void closeAll() {
+        int closed = closeSurfaces("closed with the layer");
+        LIVE.clear();
+        if (closed > 0) Log.info("desktop layer: " + closed + " surface window(s) closed, so no dock or widget window"
+                + " outlives the layer");
+    }
+
+    /**
+     * Closes the surface windows this process made and forgets them. Called before a new layer is built, so a session
+     * cannot accumulate dock windows: before this, every desktop change made a new one and left the old one drawing the
+     * previous theme underneath it.
+     */
+    private static int closeSurfaces(String why) {
+        int closed = 0;
+        for (Surface s : LIVE_SURFACES) {
+            try {
+                if (s.stage != null) {
+                    s.stage.close();
+                    closed++;
+                }
+            } catch (Throwable t) {
+                Log.warn("desktop layer: a surface window could not be closed (" + why + "): " + Log.describe(t));
+            }
+        }
+        LIVE_SURFACES.clear();
+        return closed;
+    }
+
+    /**
+     * Fits the live surfaces to the display now, in this frame.
+     *
+     * <p>The only fit used to be the 400 ms tick, so a theme change left the dock surface at the previous theme's size
+     * until the next tick - a full-second window after the click in the measured run. A theme can change the height of
+     * the dock band, so the fit is run once immediately after the theme is applied instead of being waited for.
+     */
+    public static boolean fitNow() {
+        DesktopGeometry.Frame now;
+        try {
+            now = DesktopGeometry.frame(displays());
+        } catch (Throwable t) {
+            Log.warn("desktop layer: the display could not be measured for an immediate fit: " + Log.describe(t));
+            return false;
+        }
+        if (now == null) return false;
+        int fitted = 0;
+        for (Surface s : LIVE_SURFACES) {
+            try {
+                if (s.stage == null || !s.stage.isShowing()) continue;
+                s.resizeScene(now);
+                s.fitToDockAndWidgets(now);
+                fitted++;
+            } catch (Throwable t) {
+                Log.warn("desktop layer: a surface could not be fitted straight after the theme change: "
+                        + Log.describe(t));
+            }
+        }
+        if (fitted > 0) Log.info("desktop layer: " + fitted + " surface(s) fitted to the display in the same frame as"
+                + " the theme change, so the dock is not left at the previous theme's size");
+        return fitted > 0;
     }
 
     /**
@@ -73,6 +166,8 @@ public final class DesktopLayerWindow {
         }
         Log.info("desktop layer: theme " + (spec == null ? "none" : spec.key() + " (" + spec.nameEn + ")")
                 + " applied to the running layer in place, " + done + " surface(s); no window was closed");
+        // The new theme can carry a different dock band height, and the fit used to be the 400 ms tick's job alone.
+        fitNow();
         return true;
     }
 
@@ -107,6 +202,18 @@ public final class DesktopLayerWindow {
             Log.warn("desktop layer: a layer window already exists, so no second one is made");
             return null;
         }
+        // A surface on the screen is the layer, so a second one is not built on top of it. The old guard looked for the
+        // background window, which is hidden on every Windows start, so it never fired and each desktop change built
+        // another dock window over the one that was already there.
+        if (up()) {
+            Log.info("desktop layer: a surface is already on the screen, so no second layer is made");
+            return null;
+        }
+        // Nothing of this process is on the screen, so anything still in the surface list is a window left over from an
+        // earlier layer. It is closed here, so a session cannot accumulate dock windows.
+        int stale = closeSurfaces("left over from an earlier layer");
+        if (stale > 0) Log.info("desktop layer: " + stale + " surface window(s) left over from an earlier layer were"
+                + " closed before this one, so a session cannot accumulate dock windows");
         Stage stage = new Stage(StageStyle.UNDECORATED);
         stage.setTitle(TITLE);
         LIVE.clear();
@@ -138,6 +245,8 @@ public final class DesktopLayerWindow {
         // the widget composition and the dock.
         Surface dockSurface = overlaySurface(ctx, shell, bounds, DesktopExperience.Surface.OVERLAY_ONLY, DOCK_TITLE);
         Surface widgetSurface = dockSurface;
+        LIVE_SURFACES.add(dockSurface);
+        if (widgetSurface != dockSurface) LIVE_SURFACES.add(widgetSurface);
         // The background instance keeps only its half.
         experience.setSurface(DesktopExperience.Surface.BACKGROUND_ONLY);
         Log.info("desktop layer: one surface carries the dock and the widgets on Windows, and it is "
