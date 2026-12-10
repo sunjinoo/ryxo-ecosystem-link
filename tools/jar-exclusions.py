@@ -15,10 +15,11 @@ com/dsx/support that is not on the list of what may ship.
 import glob
 import os
 import struct
+import tempfile
 import sys
 import zipfile
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ROOT = os.environ.get("RYXO_ROOT") or os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PACKAGE = "com/dsx/tools/"
 SUPPORT = "com/dsx/support/"
 # What com/dsx/support may contain. Anything else there is either a test that was moved by accident or a new class
@@ -246,7 +247,9 @@ def stray_entry_points(jar):
     return sorted(out), unreadable
 
 
-def check(jar, expect_test=False):
+def problems_for(jar, expect_test=False):
+    """Every reason this jar must not ship, and the numbers behind them. One function so the self test and the build
+    ask exactly the same question."""
     problems = []
     with zipfile.ZipFile(jar) as z:
         names = [normalise(n) for n in z.namelist() if not is_directory(n)]
@@ -281,8 +284,13 @@ def check(jar, expect_test=False):
         problems.append("the jar was built with the test flag true: it trusts extra publisher keys")
     elif expect_test and not flag:
         problems.append("this was built as a test jar and the flag is false, so the suites would not see their doors")
+    return problems, {"tools": len(tools), "strays": len(strays), "unreadable": len(unreadable), "flag": flag}
+
+
+def check(jar, expect_test=False):
+    problems, info = problems_for(jar, expect_test)
     print("jar %s: %d classes from %s, %d stray entry points (%d known probes), %d unreadable, test flag %s"
-          % (jar, len(tools), PACKAGE, len(strays), len(KNOWN_PROBES), len(unreadable), flag))
+          % (jar, info["tools"], PACKAGE, info["strays"], len(KNOWN_PROBES), info["unreadable"], info["flag"]))
     if problems:
         print("\n".join(problems))
         return 1
@@ -290,51 +298,64 @@ def check(jar, expect_test=False):
 
 
 def self_test():
-    """A jar with directory entries is clean; a jar with a stray main() is not. Run by the build on every build."""
-    import io
-    import tempfile
-    ok = True
+    """One jar per arm of the check, each violating exactly that arm, each refused for that reason.
+
+    The gate has five arms and they have all been broken at some point. A self test that exercises one of them says
+    nothing about the other four, and a jar that trips the wrong arm is not proof that the right one works, so each
+    case asserts the reason as well as the exit code.
+    """
     flags = os.path.join(ROOT, "build", "classes", "com", "dsx", "core", "BuildFlags.class")
     support = os.path.join(ROOT, "build", "classes", "com", "dsx", "support", "ClipboardStore.class")
     if not (os.path.isfile(flags) and os.path.isfile(support)):
-        # inside a build that has just compiled, a missing build/classes means the self test cannot run, and a check
-        # that cannot run is not a pass
         print("SELF TEST FAILED: build/classes is not there, so the gate cannot be tested")
         return 1
-    # a class that can be started, taken from the build tree, to be planted under a name the allow list does not know
     planted = None
     for candidate in sorted(glob.glob(os.path.join(ROOT, "build", "test-classes", "com", "dsx", "tools", "*.class"))):
         with open(candidate, "rb") as f:
             if has_main(f.read()):
-                planted = candidate
+                planted = open(candidate, "rb").read()
                 break
     if planted is None:
         print("SELF TEST FAILED: no compiled class with a main() to plant, so the detector cannot be tested")
         return 1
+    flag_bytes = open(flags, "rb").read()
+    support_bytes = open(support, "rb").read()
+    base = [("com/dsx/core/BuildFlags.class", flag_bytes)]
+    dirs = [("com/", b""), ("com/dsx/", b""), ("com/dsx/support/", b""), ("com/dsx/core/", b"")]
+
+    # each case: name, extra entries, expected exit, a phrase the refusal must contain
+    cases = [
+        ("clean jar with directory entries", dirs + [("com/dsx/support/ClipboardStore.class", support_bytes)], 0, ""),
+        ("a class from com/dsx/tools", [("com/dsx/tools/EditionTest.class", planted)], 1, PACKAGE),
+        ("a class in com/dsx/support that is not on the ship list",
+         [("com/dsx/support/Evil.class", planted)], 1, "not on the ship list"),
+        ("a class the checker cannot read", [("com/dsx/Broken.class", b"\xca\xfe\xba\xbe\x00\x00")], 1,
+         "could not read"),
+        ("a manifest that starts a class",
+         [("META-INF/MANIFEST.MF", b"Manifest-Version: 1.0\nPremain-Class: com.dsx.Evil\n")], 1, "manifest"),
+        ("a folded manifest line",
+         [("META-INF/MANIFEST.MF", b"Manifest-Version: 1.0\nLauncher-Agent-Class: com.dsx.\n Evil\n")], 1,
+         "manifest"),
+        ("a program that can be started", [("com/dsx/Evil.class", planted)], 1, "must not ship"),
+    ]
+    ok = True
     with tempfile.TemporaryDirectory() as tmp:
-        clean = os.path.join(tmp, "clean.jar")
-        with zipfile.ZipFile(clean, "w") as z:
-            # the directory entries a cutter's jar carries, which are not classes
-            for d in ("com/", "com/dsx/", "com/dsx/support/", "com/dsx/core/"):
-                z.writestr(d, b"")
-            z.writestr("com/dsx/support/ClipboardStore.class", open(support, "rb").read())
-            z.writestr("com/dsx/core/BuildFlags.class", open(flags, "rb").read())
-        # the flag is not what this self test is about; it asserts the directory and allowlist reading
-        if check(clean, expect_test=bool(test_flag(clean))) != 0:
-            print("SELF TEST FAILED: a jar whose only support entries are directories and the two allowed classes")
-            ok = False
-        # the negative case: a jar with a stray main() outside the allow list must be refused. A gate that stops
-        # detecting is the failure this project already had twice, and a self test that only checks a clean jar
-        # cannot see it.
-        stray = os.path.join(tmp, "stray.jar")
-        with zipfile.ZipFile(stray, "w") as z:
-            z.writestr("com/dsx/core/BuildFlags.class", open(flags, "rb").read())
-            z.writestr("com/dsx/Evil.class", open(planted, "rb").read())
-        if check(stray, expect_test=bool(test_flag(stray))) != 1:
-            print("SELF TEST FAILED: a jar carrying a class that can be started was not refused")
-            ok = False
-    print("self test: directory entries are not classes, and a stray program is refused"
-          if ok else "self test failed")
+        for index, (name, entries, want, phrase) in enumerate(cases):
+            jar = os.path.join(tmp, "case%d.jar" % index)
+            with zipfile.ZipFile(jar, "w") as z:
+                for entry, data in base + entries:
+                    z.writestr(entry, data)
+            problems, info = problems_for(jar, expect_test=bool(test_flag(jar)))
+            got = 1 if problems else 0
+            if got != want:
+                print("SELF TEST FAILED: %s -> exit %d, wanted %d" % (name, got, want))
+                ok = False
+            elif want == 1 and phrase not in "\n".join(problems):
+                print("SELF TEST FAILED: %s was refused for the wrong reason: %s" % (name, problems))
+                ok = False
+            else:
+                print("self test: %-46s exit %d%s" % (name, got, "" if want == 0 else " (%s)" % phrase))
+    print("self test: every arm of the gate refuses its own case" if ok else "self test failed")
     return 0 if ok else 1
 
 
