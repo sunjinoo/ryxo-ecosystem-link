@@ -1021,7 +1021,7 @@ STORAGE	ALMACENAMIENTO
 SUN	SOL
 SURFACE	SUPERFICIE
 SYSTEM HEALTH	ESTADO DEL SISTEMA
-Safe mode (starts with reduced effects and no plugins)	Modo seguro (se inicia con efectos reducidos y sin complementos)
+Safe mode (shows a warning at startup)	Modo seguro (muestra un aviso al iniciar)
 Same as the body font	Igual que la tipografía del cuerpo
 Sampling interval: 	Intervalo de muestreo: 
 Save a copy of this profile	Guardar una copia de este perfil

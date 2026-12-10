@@ -1004,7 +1004,7 @@ STORAGE	贮存
 SUN	太阳
 SURFACE	表面
 SYSTEM HEALTH	系统健康状况
-Safe mode (starts with reduced effects and no plugins)	安全模式（以降低效果且无插件启动）
+Safe mode (shows a warning at startup)	安全模式（启动时显示提示）
 Same as the body font	与正文字体相同
 Sampling interval: 	采样间隔：
 Save a copy of this profile	保存此配置文件的副本

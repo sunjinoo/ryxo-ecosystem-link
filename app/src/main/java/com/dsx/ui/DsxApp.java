@@ -296,7 +296,7 @@ public final class DsxApp extends Application {
                 && settings.getBool("app.firstRunDone", false)
                 && com.dsx.core.Log.takeCrashMarker();
         if (crashedLastTime) {
-            Log.warn("previous run did not exit cleanly - starting in safe mode (effects reduced, plugins off)");
+            Log.warn("previous run did not exit cleanly - starting in safe mode (effects reduced)");
             settings.set("ui.safeMode", true);
             settings.set("ui.reduceEffects", true);
             // What turned it on, so a later start can turn it off again. A switch the person flipped is theirs and is
@@ -603,7 +603,7 @@ public final class DsxApp extends Application {
         ctx.notifications.success("Application started", "Running on " + PlatformInfo.describe());
 
         if (settings.getBool("ui.safeMode", false)) {
-            ctx.notifications.warn("Safe mode is on", "The previous session ended unexpectedly. Effects are reduced and plugins stay off until you turn safe mode off in Settings.");
+            ctx.notifications.warn("Safe mode is on", "This warning shows at every start until you turn safe mode off in Settings. After a crash, effects start reduced as well.");
         }
 
         Log.info("window shown, theme=" + t.id);

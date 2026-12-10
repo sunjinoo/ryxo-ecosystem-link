@@ -1004,7 +1004,7 @@ STORAGE	LAGERUNG
 SUN	SONNE
 SURFACE	FLÄCHE
 SYSTEM HEALTH	SYSTEMGESUNDHEIT
-Safe mode (starts with reduced effects and no plugins)	Abgesicherter Modus (startet mit reduzierten Effekten und ohne Plugins)
+Safe mode (shows a warning at startup)	Abgesicherter Modus (zeigt beim Start einen Hinweis)
 Same as the body font	Wie die Schrift des Fließtexts
 Sampling interval: 	Abtastintervall:
 Save a copy of this profile	Speichern Sie eine Kopie dieses Profils

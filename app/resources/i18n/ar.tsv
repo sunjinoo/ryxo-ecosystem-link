@@ -1079,7 +1079,7 @@ STORAGE	التخزين
 SUN	الشمس
 SURFACE	السطح
 SYSTEM HEALTH	صحة النظام
-Safe mode (starts with reduced effects and no plugins)	الوضع الآمن (يبدأ بمؤثرات مخفّضة وبدون إضافات)
+Safe mode (shows a warning at startup)	الوضع الآمن (يُظهر تنبيهاً عند بدء التشغيل)
 Same as the body font	مثل خط المتن
 Sampling interval: 	فاصل القياس: 
 Save a copy of this profile	احفظ نسخة من هذا الملف

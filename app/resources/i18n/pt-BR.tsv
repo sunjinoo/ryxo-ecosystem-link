@@ -1004,7 +1004,7 @@ STORAGE	ARMAZENAR
 SUN	SOL
 SURFACE	SUPERFÍCIE
 SYSTEM HEALTH	SAÚDE DO SISTEMA
-Safe mode (starts with reduced effects and no plugins)	Modo de segurança (começa com efeitos reduzidos e sem plugins)
+Safe mode (shows a warning at startup)	Modo de segurança (mostra um aviso ao iniciar)
 Same as the body font	Igual à fonte do texto
 Sampling interval: 	Intervalo de amostragem:
 Save a copy of this profile	Salve uma cópia deste perfil

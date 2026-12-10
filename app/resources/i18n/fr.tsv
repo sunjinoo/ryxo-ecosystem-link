@@ -1004,7 +1004,7 @@ STORAGE	STOCKAGE
 SUN	SOLEIL
 SURFACE	SURFACE
 SYSTEM HEALTH	SANTÉ DU SYSTÈME
-Safe mode (starts with reduced effects and no plugins)	Mode sans échec (démarre avec des effets réduits et aucun plugin)
+Safe mode (shows a warning at startup)	Mode sans échec (affiche un avertissement au démarrage)
 Same as the body font	Comme la police du texte
 Sampling interval: 	Intervalle d'échantillonnage :
 Save a copy of this profile	Enregistrer une copie de ce profil

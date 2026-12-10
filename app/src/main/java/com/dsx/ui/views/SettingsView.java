@@ -83,6 +83,9 @@ public final class SettingsView implements View {
         });
         for (I18n.Lang l : I18n.shippable()) if (l.code.equals(I18n.code())) box.getSelectionModel().select(l);
         box.setPrefWidth(220);
+        // Found by name rather than by whichever language it happens to show, so a screen reader or an automated
+        // run can reach the picker on this page.
+        box.setAccessibleText(I18n.tr("settings.language"));
         javafx.scene.control.Label hint = new javafx.scene.control.Label(I18n.tr("settings.language.hint"));
         hint.getStyleClass().add("metric-note");
         hint.setWrapText(true);
@@ -320,7 +323,7 @@ public final class SettingsView implements View {
             shell.refreshThemeChips(ctx.themeEngine.current());
         });
 
-        CheckBox safe = new CheckBox(T.t("Safe mode (starts with reduced effects and no plugins)"));
+        CheckBox safe = new CheckBox(T.t("Safe mode (shows a warning at startup)"));
         safe.setSelected(ctx.settings.getBool("ui.safeMode", false));
         safe.setOnAction(e -> {
             ctx.settings.set("ui.safeMode", safe.isSelected());
