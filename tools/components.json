@@ -28,7 +28,6 @@
    ],
    "kind": "installer",
    "platform": "linux",
-   "file": "dist/ryxo-1.0.0-lite-linux-x64.zip",
    "requires": [
     "desktop.core"
    ],
@@ -46,7 +45,6 @@
    ],
    "kind": "installer",
    "platform": "linux",
-   "file": "dist/ryxo-1.0.0-max-linux-x64.zip",
    "requires": [
     "desktop.core"
    ],
@@ -64,7 +62,6 @@
    ],
    "kind": "installer",
    "platform": "linux",
-   "file": "dist/ryxo-1.0.0-infinity-linux-x64.zip",
    "requires": [
     "desktop.core"
    ],
