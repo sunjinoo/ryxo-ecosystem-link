@@ -418,7 +418,11 @@ public final class DsxApp extends Application {
 
         // R-03: an action the AI asks for is confirmed by a person before it runs, whatever page is open - the
         // assistant's own listener asks here too, not only the integration page.
-        com.dsx.integration.ActionListener.setConfirmer(com.dsx.ui.views.IntegrationView::confirmInbound);
+        // The class is reached by name and only in an edition that carries the integration, so the editions cut
+        // without the link never load it: the branch is whether the capability is here, not a swallowed error.
+        if (com.dsx.integration.EditionMatrix.desktopCarriesIntegration(com.dsx.core.AppPaths.edition())) {
+            installInboundConfirmer();
+        }
         shell = new Shell(ctx, stage);
         if ("collapsed".equals(forcedNav)) shell.setNavCollapsed(true);
         else if (forcedNav != null) shell.show(forcedNav);
@@ -945,6 +949,28 @@ public final class DsxApp extends Application {
             } catch (Exception | LinkageError ignored) {
                 // the editions without the link have nothing to point at
             }
+        }
+    }
+
+    /**
+     * R-03: installs the person's confirmation for an action the AI asks for. Reached by name because the listener is
+     * cut from the editions without the link; the caller checks the capability first, so this never runs there.
+     */
+    private static void installInboundConfirmer() {
+        try {
+            Class<?> listener = Class.forName("com.dsx.integration.ActionListener");
+            Class<?> confirmerType = Class.forName("com.dsx.integration.ActionListener$Confirmer");
+            Object confirmer = java.lang.reflect.Proxy.newProxyInstance(DsxApp.class.getClassLoader(),
+                    new Class<?>[]{confirmerType}, (proxy, method, args) -> {
+                        if (args == null || args.length != 1 || args[0] == null) return Boolean.FALSE;
+                        // the page is a cut class too, so it is reached by name for the same reason
+                        Class<?> page = Class.forName("com.dsx.ui.views.IntegrationView");
+                        java.lang.reflect.Method ask = page.getMethod("confirmInbound", args[0].getClass());
+                        return ask.invoke(null, args[0]);
+                    });
+            listener.getMethod("setConfirmer", confirmerType).invoke(null, confirmer);
+        } catch (Exception | LinkageError e) {
+            Log.warn("the confirmation for an inbound action could not be installed: " + Log.describe(e));
         }
     }
 

@@ -295,6 +295,7 @@ public final class AiAction {
         if (held != null) return held;
         List<Target> out = new ArrayList<>();
         if (!linux() || !has("gtk-launch")) {
+            if (linux()) com.dsx.core.Log.info("open-app: gtk-launch is not on PATH, so this desktop publishes no application targets");
             cachedApps = out;
             return out;
         }

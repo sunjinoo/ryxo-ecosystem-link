@@ -246,7 +246,10 @@
       "AiLink",
       "ActionListener",
       "AiAction",
-      "BuildRecord"
+      "BuildRecord",
+      "PairingSession",
+      "PeerHandshake",
+      "SelfCheck"
     ],
     "theme-studio": [
       "ThemeStudioView"

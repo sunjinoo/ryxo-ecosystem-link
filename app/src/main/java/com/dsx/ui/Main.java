@@ -20,8 +20,20 @@ public final class Main {
     public static void main(String[] args) {
         for (String arg : args) {
             if ("--self-check".equals(arg)) {
-                // No window, no properties: the trust chain printed one fact per line and an exit code.
-                System.exit(com.dsx.integration.SelfCheck.run(System.out));
+                // No window, no properties: the trust chain printed one fact per line and an exit code. The checker is
+                // cut from the editions without the link, so it is reached by name and only where the capability is;
+                // an edition without it says so and fails, rather than loading a class it does not carry.
+                if (!com.dsx.integration.EditionMatrix.desktopCarriesIntegration(com.dsx.core.AppPaths.edition())) {
+                    System.out.println("ryxo-check: this edition carries no trust chain to check");
+                    System.exit(2);
+                }
+                try {
+                    Class<?> check = Class.forName("com.dsx.integration.SelfCheck");
+                    System.exit((Integer) check.getMethod("run", java.io.PrintStream.class).invoke(null, System.out));
+                } catch (Exception | LinkageError e) {
+                    System.out.println("ryxo-check: the checker could not run: " + e);
+                    System.exit(2);
+                }
             }
         }
         Thread.setDefaultUncaughtExceptionHandler((t, e) -> writeStartupFailure("uncaught in thread " + t.getName(), e));
