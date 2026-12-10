@@ -223,14 +223,6 @@ public final class ActionListener implements AutoCloseable {
         if (sessionToken == null || sessionToken.isBlank() || !sameToken(sessionToken, token)) {
             return "that session is not the one this desktop paired with";
         }
-        // Two apps on different data roots cannot see each other's pair record, so say which roots differ rather than
-        // letting it read as an ordinary refusal. An AI build that does not name a root is not refused for it.
-        String theirRoot = Json.str(m, "root", "");
-        String ourRoot = String.valueOf(com.dsx.core.AppPaths.root());
-        if (!theirRoot.isBlank() && !theirRoot.equals(ourRoot)) {
-            return "the AI app keeps its profile in " + theirRoot + " and this desktop keeps its own in " + ourRoot
-                    + ", so start both with the same --profile-dir";
-        }
         String fingerprint = Json.str(m, "fingerprint", "");
         if (fingerprint.isBlank()) return "the pair line carried no fingerprint";
         if (!fingerprint.matches("[0-9a-f]{64}")) return "the fingerprint was not a SHA-256 hex value";
@@ -246,6 +238,18 @@ public final class ActionListener implements AutoCloseable {
         String pinned = PeerHandshake.pinnedFingerprint();
         if (pinned.isBlank() || !pinned.equals(fingerprint)) {
             return "the AI app's key is not the one pinned on this desktop";
+        }
+        // Only after the identity is proved and pinned is the data root compared, and only as a hash: two apps on
+        // different roots cannot see each other's pair record. Saying it here keeps this desktop's folder out of an
+        // answer to a peer that has not proved anything, and names neither path - the person knows both.
+        String theirRoot = Json.str(m, "root_hash", "");
+        java.nio.file.Path ours = com.dsx.core.AppPaths.portableRoot();
+        if (!theirRoot.isBlank() && ours != null) {
+            String ourHash = AiLink.rootHash(ours);
+            if (!ourHash.isBlank() && !ourHash.equals(theirRoot)) {
+                return "the AI app and this desktop keep their profiles in different folders, so start both with"
+                        + " the same --profile-dir";
+            }
         }
         return "";
     }

@@ -483,8 +483,10 @@ public final class AiAction {
      * this build carries no record rather than being invented.
      */
     public static String buildTag() {
-        String version = System.getProperty("dsx.version", "");
-        if (version.isBlank()) version = appVersion();
+        // The build's own constant first: an audit line is evidence of which build ran, so a launch flag must not be
+        // able to name another one. The property is read only by a build that carries no version at all.
+        String version = appVersion();
+        if (version.isBlank()) version = System.getProperty("dsx.version", "");
         if (version.isBlank()) version = "unknown";
         String commit = "unrecorded";
         String jarPrefix = "nojar";
@@ -519,6 +521,16 @@ public final class AiAction {
      * is not in every edition, and an audit line that says "unknown" names no build at all.
      */
     public static String appVersion() {
+        // DsxApp.VERSION first: that is the value the record check compares the AI's record against, so the audit tag
+        // and the gate can never name two different versions for the same build. Reached by name because the ui class
+        // carries JavaFX and this engine is also used on paths with no window.
+        try {
+            Object v = Class.forName("com.dsx.ui.DsxApp").getMethod("version").invoke(null);
+            String version = v == null ? "" : String.valueOf(v).trim();
+            if (!version.isBlank()) return version;
+        } catch (Exception | LinkageError ignored) {
+            // fall through to the packaged constant
+        }
         try {
             Object v = Class.forName("com.dsx.pkg.BundleInstaller").getField("APP_VERSION").get(null);
             return v == null ? "" : String.valueOf(v).trim();
@@ -574,6 +586,8 @@ public final class AiAction {
             }
         }
         for (String dir : path.split(java.io.File.pathSeparator)) {
+            // Windows writes an entry with spaces in quotes; the quotes are not part of the folder name.
+            if (dir.length() > 1 && dir.startsWith("\"") && dir.endsWith("\"")) dir = dir.substring(1, dir.length() - 1);
             if (dir.isBlank()) continue;
             for (String name : names) {
                 try {

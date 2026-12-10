@@ -253,7 +253,17 @@ public final class ActionListenerTest {
         if (!Files.isRegularFile(older)) {
             check("N-1 the 1.0.0 fixture record is present", false);
         } else if (target.isEmpty()) {
-            System.out.println("NOTE  no library game on this machine, so the N-1 version case cannot run");
+            // The end-to-end case needs a published target, and open-game is the only action with one, so on a machine
+            // with no game library it cannot run. The check itself is still exercised here: the record's version is
+            // compared with this build's version, not with the copy inside the record.
+            com.dsx.integration.BuildRecord older1 = com.dsx.integration.BuildRecord.of(Files.readString(older).trim());
+            String own = com.dsx.ui.DsxApp.version();
+            com.dsx.integration.AiAction.Reason r = com.dsx.integration.AiAction.validateReason("infinity", own,
+                    older1, com.dsx.integration.AiAction.MEDIA_NEXT, "", true);
+            System.out.println("N-1 unit: " + r.english());
+            check("N-1 a signed record for another version is refused against this build's version: " + r.english(),
+                    r.english().contains("The signed record is for version")
+                            && r.english().contains(older1.version) && r.english().contains(own));
         } else {
             try (ActionListener stale = ActionListener.start("infinity", Files.readString(older).trim(), token, audit)) {
                 String refused = call(stale.port(), goodPair, control);

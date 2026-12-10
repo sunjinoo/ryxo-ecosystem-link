@@ -118,11 +118,34 @@ public final class AiLink {
             b.append(",\"session\":").append(quote(sessionToken));
         }
         if (listenPort > 0) b.append(",\"listen_port\":").append(listenPort);
-        // The data root this desktop keeps its profile in. Two apps started on different roots cannot see each other's
-        // pair record, and without this the failure reads as an ordinary pairing refusal instead of one sentence.
-        b.append(",\"root\":").append(quote(String.valueOf(com.dsx.core.AppPaths.root())));
+        // The data root this desktop keeps its profile in, as a hash. Two apps started on different roots cannot see
+        // each other's pair record, and without this the failure reads as an ordinary pairing refusal. A hash and not
+        // the path: the pair line goes out before the peer has proved anything, and the person who needs the sentence
+        // already knows both folders. Nothing here creates a directory: only a stated root is named, never root().
+        java.nio.file.Path stated = com.dsx.core.AppPaths.portableRoot();
+        if (stated != null) {
+            b.append(",\"root_hash\":").append(quote(rootHash(stated)));
+        }
         b.append('}');
         return b.toString();
+    }
+
+    /** One stable name for a data root: normalised, case-folded on Windows, then hashed. Never the path itself. */
+    public static String rootHash(java.nio.file.Path root) {
+        if (root == null) return "";
+        String text = root.toAbsolutePath().normalize().toString();
+        if (System.getProperty("os.name", "").toLowerCase(java.util.Locale.ROOT).contains("win")) {
+            text = text.toLowerCase(java.util.Locale.ROOT);
+        }
+        try {
+            byte[] digest = java.security.MessageDigest.getInstance("SHA-256")
+                    .digest(text.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            StringBuilder b = new StringBuilder();
+            for (byte x : digest) b.append(String.format("%02x", x));
+            return b.toString();
+        } catch (Exception e) {
+            return "";
+        }
     }
 
     public static String quote(String value) {

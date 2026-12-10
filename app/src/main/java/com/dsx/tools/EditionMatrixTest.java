@@ -8,6 +8,14 @@ public final class EditionMatrixTest {
     private static int failed = 0;
 
     public static void main(String[] a) {
+        // N-5: the two-argument decide() answered with actionsPublished=true, so any caller left on it got a yes it
+        // had no evidence for. It is gone, and this is what keeps it gone.
+        try {
+            com.dsx.integration.EditionMatrix.class.getMethod("decide", String.class, String.class);
+            check("decide/2 is gone", false);
+        } catch (NoSuchMethodException gone) {
+            check("decide/2 is gone", true);
+        }
         check("desktop Lite carries no integration",
                 !EditionMatrix.desktopCarriesIntegration("lite"));
         check("desktop Max carries no integration",

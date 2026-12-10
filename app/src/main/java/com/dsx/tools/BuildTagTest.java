@@ -22,10 +22,21 @@ public final class BuildTagTest {
         check("the tag ends with the build's own version, not unknown: " + tag, true,
                 tag.endsWith("/" + version) && !tag.contains("unknown"));
 
+        // A launch flag must not be able to name another build in an audit line.
         System.setProperty("dsx.version", "9.9.9");
         String stated = AiAction.buildTag();
-        check("a stated version is used as given: " + stated, true, stated.endsWith("/9.9.9"));
+        check("a stated version does not override the build's own: " + stated, true,
+                stated.endsWith("/" + version) && !stated.contains("9.9.9"));
         System.clearProperty("dsx.version");
+
+        // Two spellings of the same folder are the same root, and two folders are not.
+        java.nio.file.Path root = java.nio.file.Paths.get("/tmp/proof");
+        String a = com.dsx.integration.AiLink.rootHash(root);
+        String b = com.dsx.integration.AiLink.rootHash(java.nio.file.Paths.get("/tmp/proof/../proof"));
+        String c = com.dsx.integration.AiLink.rootHash(java.nio.file.Paths.get("/tmp/other"));
+        check("the same folder spelled two ways hashes the same", true, !a.isBlank() && a.equals(b));
+        check("a different folder hashes differently", true, !a.equals(c));
+        check("and the hash is not the path", true, !a.contains("tmp"));
 
         Method has = AiAction.class.getDeclaredMethod("has", String.class);
         has.setAccessible(true);
