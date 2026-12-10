@@ -30,6 +30,8 @@ public final class AppContext {
     public final AppSkinEngine appSkins;
     public final com.dsx.gaming.SessionWatcher sessionWatcher;
     public final com.dsx.overlay.MonitorOverlay overlay;
+    /** The hardware monitor: one sampler for every page, the overlay and the widgets. */
+    public final com.dsx.hwmon.HardwareMonitor hwmon;
     public final com.dsx.gaming.RestartSupport.Self restartSelf;
 
     public AppContext(Settings settings) {
@@ -54,7 +56,13 @@ public final class AppContext {
         });
         this.sessionWatcher.start();
         this.overlay = new com.dsx.overlay.MonitorOverlay(settings);
+        this.hwmon = new com.dsx.hwmon.HardwareMonitor(settings);
         this.restartSelf = com.dsx.gaming.RestartSupport.registerSelf();
+        // a game's own overlay profile is applied when its session starts, from the one place that knows both
+        this.gaming.onGameStart(game -> {
+            com.dsx.hwmon.GameMonitorProfile profile = this.hwmon.profileFor(game);
+            if (profile != null) this.overlay.applyProfile(profile, javafx.stage.Screen.getPrimary());
+        });
     }
 
     /** Things the app had to change on the way in, shown once at the top of the window. */

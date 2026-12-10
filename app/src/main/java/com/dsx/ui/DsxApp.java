@@ -595,6 +595,7 @@ public final class DsxApp extends Application {
         startPlaybackWatch();
 
         ctx.metrics.start(settings.getInt("metrics.intervalMs", 1000));
+        ctx.hwmon.start(settings.getInt("metrics.hwIntervalMs", 1000));
         ctx.widgets.openAll();
         javafx.animation.Timeline automationTick = new javafx.animation.Timeline(
                 new javafx.animation.KeyFrame(javafx.util.Duration.seconds(15), e -> ctx.automation.tick()));
@@ -1219,6 +1220,7 @@ public final class DsxApp extends Application {
         try {
             Log.info("shutting down");
             ctx.metrics.stop();
+            ctx.hwmon.stop();
             ctx.widgets.closeAll();
             closeLayer();
             // A plain close gives the taskbar back. The watchdog covers the close that never runs.

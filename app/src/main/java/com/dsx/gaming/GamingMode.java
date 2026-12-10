@@ -45,6 +45,7 @@ public final class GamingMode {
     private String activeGame = "";
     private final Map<Integer, Integer> priorityBefore = new LinkedHashMap<>();
     private final List<String> lastAggressive = new ArrayList<>();
+    private final List<Consumer<String>> gameStart = new java.util.concurrent.CopyOnWriteArrayList<>();
 
     public GamingMode(Settings settings, Notifications notifications) {
         this.settings = settings;
@@ -52,6 +53,9 @@ public final class GamingMode {
     }
 
     public void onChange(Consumer<Boolean> c) { listeners.add(c); }
+
+    /** Called with the game's name when a session starts, so the overlay can take that game's own profile. */
+    public void onGameStart(Consumer<String> c) { gameStart.add(c); }
 
     public boolean active() { return active; }
 
@@ -74,6 +78,11 @@ public final class GamingMode {
         notifications.success("Gaming mode on", reason + (activeGame.isBlank() ? "" : " - " + activeGame));
         for (Consumer<Boolean> c : listeners) {
             try { c.accept(true); } catch (Exception ignored) { }
+        }
+        // the monitoring overlay takes this game's own profile here, before the aggressive pass changes anything,
+        // so what the player sees over the game is what that game's profile asked for
+        for (Consumer<String> c : gameStart) {
+            try { c.accept(activeGame); } catch (Exception ignored) { }
         }
         if (settings.getBool("gaming.aggressive", true)) {
             AggressiveReport rep = startAggressive(activeGame, gamePid, whitelist(),

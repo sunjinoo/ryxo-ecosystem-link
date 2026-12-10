@@ -84,6 +84,9 @@ public final class Shell extends BorderPane {
                 + " at startup; the built-in engines answer either way");
         registerOptional("com.dsx.ui.views.AssistantView");
         registerOptional("com.dsx.ui.views.MonitorsView");
+        // Hardware monitoring is in every edition: Lite, Max and Infinity all carry it, so it is registered rather
+        // than looked up, and no edition can cut it out of the package without failing this line at build time.
+        register(new com.dsx.ui.views.HardwareView(ctx, this));
         registerOptional("com.dsx.ui.views.GamingView");
         registerOptional("com.dsx.ui.views.AutomationView");
         registerOptional("com.dsx.ui.views.ClipboardView");

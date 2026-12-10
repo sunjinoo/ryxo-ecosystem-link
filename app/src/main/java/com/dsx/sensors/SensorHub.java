@@ -3,6 +3,9 @@ package com.dsx.sensors;
 import com.dsx.i18n.T;
 
 import com.dsx.core.Log;
+import com.dsx.hwmon.LinuxGpuProvider;
+import com.dsx.hwmon.WindowsCpuProvider;
+import com.dsx.hwmon.WindowsGpuProvider;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -13,9 +16,9 @@ import java.util.Map;
  * The one place the rest of the product asks for a hardware number.
  *
  * <p>Every metric in {@link Metric#catalogue()} comes back as either a measured value that names the file or the
- * library call behind it, or a plain statement that this machine does not expose it and why. Pages and the overlay
- * read from here and never from a library directly, so a new sensor source is a new {@link SensorProvider} and
- * nothing else changes.
+ * library call behind it, a statement that this machine cannot provide it at all, or a statement that it is not
+ * available at this moment. Pages and the overlay read from here and never from a library directly, so a new sensor
+ * source is a new {@link SensorProvider} and nothing else changes.
  */
 public final class SensorHub {
 
@@ -44,7 +47,12 @@ public final class SensorHub {
         List<SensorProvider> p = new ArrayList<>();
         p.add(new OshiProvider());
         p.add(new HwmonProvider());
+        p.add(new LinuxGpuProvider());
         p.add(new NvmlProvider());
+        p.add(new WindowsGpuProvider());
+        p.add(new WindowsCpuProvider());
+        // Optional extras: another program on the machine may already be reading sensors, and if the user has it
+        // running these answer from it. None of them is required, and each says so when it is not there.
         p.add(new LibreHardwareMonitorProvider());
         p.add(new MangoHudProvider());
         p.add(new PresentMonProvider());
@@ -68,9 +76,13 @@ public final class SensorHub {
         return out;
     }
 
-    /** Every metric in the catalogue, measured or explicitly not, in catalogue order, then any extra per-core rows. */
+    /**
+     * Every metric in the catalogue, measured or explicitly not, in catalogue order, then any extra rows a provider
+     * added such as one per processor core.
+     */
     public List<Reading> read() {
-        Map<String, Reading> got = new LinkedHashMap<>();
+        Map<String, Reading> measured = new LinkedHashMap<>();
+        Map<String, Reading> declaredAbsent = new LinkedHashMap<>();
         List<String> absentReasons = new ArrayList<>();
         for (SensorProvider p : providers) {
             try {
@@ -80,7 +92,8 @@ public final class SensorHub {
                 }
                 for (Reading r : p.read()) {
                     if (r == null) continue;
-                    if (r.measured) got.putIfAbsent(r.metric, r);
+                    if (r.measured) measured.putIfAbsent(r.metric, r);
+                    else declaredAbsent.putIfAbsent(r.metric, r);
                 }
             } catch (Exception e) {
                 absentReasons.add(p.id() + ": " + e.getMessage());
@@ -89,11 +102,15 @@ public final class SensorHub {
         }
         List<Reading> out = new ArrayList<>();
         for (Metric m : Metric.catalogue()) {
-            Reading r = got.get(m.id);
-            out.add(r != null ? r : Reading.missing(m.id, m.unit, reasonFor(m, absentReasons)));
+            Reading r = measured.get(m.id);
+            if (r == null) r = declaredAbsent.get(m.id);
+            out.add(r != null ? r : absent(m, absentReasons));
         }
-        for (Map.Entry<String, Reading> e : got.entrySet()) {
+        for (Map.Entry<String, Reading> e : measured.entrySet()) {
             if (Metric.byId(e.getKey()) == null) out.add(e.getValue());
+        }
+        for (Map.Entry<String, Reading> e : declaredAbsent.entrySet()) {
+            if (Metric.byId(e.getKey()) == null && !measured.containsKey(e.getKey())) out.add(e.getValue());
         }
         return out;
     }
@@ -101,26 +118,42 @@ public final class SensorHub {
     /** Which sources could have answered a metric of this group, so the reason names the ones that were tried. */
     private static List<String> candidatesFor(Metric.Group group) {
         switch (group) {
-            case GPU: return List.of("nvml", "librehardwaremonitor", "hwmon");
-            case FRAME: return List.of("mangohud", "presentmon");
+            case GPU: return List.of("nvml", "windows-gpu-counters", "linux-drm", "librehardwaremonitor", "hwmon");
+            case FRAME: return List.of("presentmon", "mangohud");
+            case CPU: return List.of("oshi", "windows-cpu-counters", "hwmon", "librehardwaremonitor");
             default: return List.of("oshi", "hwmon", "librehardwaremonitor");
         }
     }
 
-    private static String reasonFor(Metric m, List<String> absentReasons) {
+    /**
+     * What to say about a metric no source produced. When none of the sources that could answer it is present on
+     * this machine, the metric cannot be provided here at all and is reported that way; when they are present but
+     * had nothing this time, it is reported as not available now. The two lead a user to different places.
+     */
+    private static Reading absent(Metric m, List<String> absentReasons) {
         List<String> wanted = candidatesFor(m.group);
+        List<String> reasons = new ArrayList<>();
+        int present = 0;
         for (String id : wanted) {
+            boolean wasAbsent = false;
             for (String reason : absentReasons) {
-                if (reason.startsWith(id + ":")) return reason.substring(id.length() + 1).trim();
+                if (reason.startsWith(id + ":")) {
+                    reasons.add(reason.substring(id.length() + 1).trim());
+                    wasAbsent = true;
+                    break;
+                }
             }
+            if (!wasAbsent) present++;
         }
-        return "no sensor source on this machine exposes it";
+        String joined = reasons.isEmpty() ? "no sensor source on this machine exposes it" : String.join("; ", reasons);
+        if (present == 0) return Reading.unsupported(m.id, m.unit, joined);
+        return Reading.missing(m.id, m.unit, "the sources that can report this are present but gave no figure for it in this sample: " + joined);
     }
 
     /** One reading by id, or a not-measured answer naming the metric when the id is not in the catalogue. */
     public Reading get(String metricId) {
         for (Reading r : read()) if (r.metric.equals(metricId)) return r;
-        Metric m = Metric.byId(metricId);
+        Metric m = Metric.describe(metricId);
         return Reading.missing(metricId, m == null ? "" : m.unit, "this build has no metric called " + metricId);
     }
 }

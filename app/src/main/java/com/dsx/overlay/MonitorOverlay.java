@@ -98,7 +98,10 @@ public final class MonitorOverlay {
 
     private static double clamp(double v, double lo, double hi) { return Math.max(lo, Math.min(hi, v)); }
 
+    private SensorHub lastHub;
+
     public void show(Stage owner, SensorHub hub) {
+        lastHub = hub;
         if (visible()) { stage.toFront(); return; }
         double size = 13 * scale();
         shown.clear();
@@ -151,6 +154,60 @@ public final class MonitorOverlay {
     }
 
     /** Puts the strip back where it starts, for a user who dragged it somewhere they cannot find. */
+    /**
+     * Applies one game's own overlay profile: which rows, where, how big and how opaque.
+     *
+     * <p>The profile speaks in metric ids and the strip speaks in rows, so the two are mapped here, in one place, and
+     * a metric the strip has no row for is dropped rather than shown as a row that does not exist. A corner anchor is
+     * resolved against the screen the game is on when the profile names one, so the strip lands inside the picture
+     * instead of on a second monitor.
+     */
+    public void applyProfile(com.dsx.hwmon.GameMonitorProfile profile, javafx.stage.Screen screen) {
+        if (profile == null) return;
+        java.util.List<String> rows = new java.util.ArrayList<>();
+        for (String metric : profile.metrics) rows.add(rowFor(metric));
+        java.util.List<String> kept = new java.util.ArrayList<>();
+        for (Row r : ROWS) if (rows.contains(r.id) && !kept.contains(r.id)) kept.add(r.id);
+        if (!kept.isEmpty()) setRows(kept);
+        setScale(profile.scale);
+        setOpacity(profile.opacity);
+
+        javafx.geometry.Rectangle2D bounds = screen == null ? null : screen.getVisualBounds();
+        double width = bounds == null ? 0 : bounds.getWidth();
+        double height = bounds == null ? 0 : bounds.getHeight();
+        double margin = Math.max(0, Math.max(profile.offsetX, profile.offsetY));
+        double x = settings.getDouble("overlay.x", 40);
+        double y = settings.getDouble("overlay.y", 40);
+        switch (profile.anchor) {
+            case TOP_LEFT -> { x = margin; y = margin; }
+            case TOP_RIGHT -> { x = Math.max(0, width - 240 - margin); y = margin; }
+            case BOTTOM_LEFT -> { x = margin; y = Math.max(0, height - 180 - margin); }
+            case BOTTOM_RIGHT -> { x = Math.max(0, width - 240 - margin); y = Math.max(0, height - 180 - margin); }
+            case CUSTOM -> { x = profile.offsetX; y = profile.offsetY; }
+        }
+        settings.set("overlay.x", x);
+        settings.set("overlay.y", y);
+        settings.save();
+        if (visible()) {
+            javafx.stage.Stage owner = stage.getOwner() instanceof javafx.stage.Stage s2 ? s2 : null;
+            hide();
+            if (owner != null) show(owner, lastHub);
+        }
+    }
+
+    /** The strip row a metric belongs to, or the metric id itself when the strip has no row for it. */
+    static String rowFor(String metricId) {
+        if (metricId == null) return "";
+        if (metricId.startsWith("fps.") || metricId.startsWith("frametime.")) return "fps";
+        if (metricId.startsWith("cpu.temp")) return "temp";
+        if (metricId.startsWith("cpu.fan")) return "fan";
+        if (metricId.startsWith("cpu.")) return "cpu";
+        if (metricId.startsWith("ram.")) return "ram";
+        if (metricId.startsWith("net.")) return "net";
+        if (metricId.startsWith("gpu.")) return "gpu";
+        return metricId;
+    }
+
     public void resetPosition() {
         settings.set("overlay.x", 40.0);
         settings.set("overlay.y", 40.0);
@@ -222,3 +279,4 @@ public final class MonitorOverlay {
         if (stage != null) { stage.hide(); stage = null; }
     }
 }
+

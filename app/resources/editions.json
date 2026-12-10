@@ -15,7 +15,8 @@
         "Every page and every editor",
         "300 desktop themes and 20 skins",
         "Icon Studio and Mod Forge",
-        "Widget studio, window effects and the AI integration manager"
+        "Widget studio, window effects and the AI integration manager",
+        "Independent hardware monitoring and gaming performance: GPU, processor, memory and storage readings with their sources, frame rate and frame time, history, alerts and per-game overlay profiles"
       ],
       "limit": "The theme and skin packs still ship inside the application package; splitting them into a separate download is not done yet. The 300 themes include 25 deep ones (animated backgrounds, Arabic backgrounds, backgrounds that reshape the window edges and backgrounds that change the application from the inside), all registered and rendering in the build. Multi-monitor is there in Infinity and has never been tested on a machine with two displays.",
       "includes": [
@@ -26,6 +27,7 @@
         "languages",
         "other",
         "gaming",
+        "hardware-monitor",
         "icon-studio",
         "widget-studio",
         "desktop-bridge",
