@@ -498,6 +498,11 @@ public final class ThemesView implements View {
      * One entry's own page, shown inside the application rather than in a dialog window: the skin applied at
      * size, every value it sets, and the description generated from those values. Back returns to the grid.
      */
+    /** One click on a card opens its detail; the press is consumed here so the card's Button cannot re-handle it. */
+    private void openThemeDetail(Theme th) {
+        openDetail(th);
+    }
+
     void openDetail(Theme th) {
         com.dsx.ui.components.ThemePreview big = new com.dsx.ui.components.ThemePreview(th, 940, 340);
         big.drawOnce();
@@ -718,16 +723,24 @@ public final class ThemesView implements View {
         c.setBody(box);
         c.headerRight(badge);
 
-        // one click anywhere on the card opens that theme's detail; a click on the card's own buttons is
-        // left to them, so Apply and Edit still act instead of navigating
+        // One click anywhere on the card opens that theme's detail. Only the card's own action buttons are left
+        // to themselves, so Apply and Edit still act instead of navigating. The test is by identity, not by type:
+        // the card is itself drawn inside a Button, so refusing every click that passes through a ButtonBase
+        // refused every click on the card as well, which is exactly what the Windows run measured.
+        final javafx.scene.Node[] ownActions = {apply, edit};
         c.setCursor(javafx.scene.Cursor.HAND);
         c.setOnMouseClicked(e -> {
             javafx.scene.Node n = e.getTarget() instanceof javafx.scene.Node ? (javafx.scene.Node) e.getTarget() : null;
             while (n != null && n != c) {
-                if (n instanceof javafx.scene.control.ButtonBase) return;
+                for (javafx.scene.Node own : ownActions) {
+                    if (n == own) return;
+                }
                 n = n.getParent();
             }
-            openDetail(th);
+            // consumed here so the card's own Button cannot run its action on the same press and redraw the grid
+            // over the detail that just opened
+            e.consume();
+            openThemeDetail(th);
         });
         return c;
     }
