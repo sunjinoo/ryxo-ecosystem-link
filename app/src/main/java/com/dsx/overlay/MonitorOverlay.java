@@ -266,13 +266,13 @@ public final class MonitorOverlay {
     }
 
     /**
-     * Sets label text only for a line whose text changed. A line too wide for the strip is broken at spaces, so its
-     * reason is read whole on two or three short lines instead of stopping mid-word inside an unclosed bracket.
+     * Sets label text only for a line whose text changed. The strip carries a reason a person reads at a glance; the
+     * full source-by-source reason is on the Hardware page. A line still too wide is broken at spaces rather than cut.
      */
     private void draw(List<Reading> readings) {
         StringBuilder all = new StringBuilder();
         for (int i = 0; i < shown.size() && i < labels.size(); i++) {
-            String text = OverlayFields.line(shown.get(i), readings);
+            String text = OverlayFields.stripLine(shown.get(i), readings);
             all.append(text).append('\n');
             String drawn = String.join("\n", OverlayFields.wrap(text, OverlayFields.LINE_CHARS));
             if (!drawn.equals(labels.get(i).getText())) labels.get(i).setText(drawn);

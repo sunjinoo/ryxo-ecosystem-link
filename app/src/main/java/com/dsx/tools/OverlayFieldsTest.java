@@ -65,12 +65,29 @@ public final class OverlayFieldsTest {
         failures += check("a field with no reading at all still prints a reason",
                 none.startsWith("GPU power  UNAVAILABLE (") && none.endsWith(")"));
 
+        // ---- the strip carries a reason read at a glance; the page carries the whole one
+        String strip = OverlayFields.stripLine(OverlayFields.byId("gpu.temp"), List.of(absent));
+        failures += check("the strip line fits the strip", strip.length() <= OverlayFields.LINE_CHARS);
+        failures += check("the strip line names the state", strip.contains("NOT SUPPORTED"));
+        failures += check("the strip line carries the field's short reason",
+                strip.contains("no graphics driver interface"));
+        failures += check("the strip line does not carry the whole multi-source reason",
+                !strip.contains(LONG_REASON) && !strip.contains("nvml.dll"));
+        failures += check("the whole reason is still what the page asks for", line.contains(LONG_REASON));
+        String stripShort = OverlayFields.stripLine(OverlayFields.byId("gpu.temp"), List.of(shortAbsent));
+        failures += check("a reason short enough to fit is shown on the strip as it is",
+                stripShort.equals(shortLine));
+        failures += check("the strip never invents an ellipsis", !strip.contains("..."));
+
         // ---- a measured value is still the label and the figure, with no state word
         Reading measured = Reading.measured("fps.current", 60, "fps", "presentmon msBetweenPresents");
         String measuredLine = OverlayFields.line(OverlayFields.byId("fps"), List.of(measured));
         failures += check("a measured field prints its figure", measuredLine.startsWith("FPS  ") && measuredLine.contains("60"));
         failures += check("a measured field does not claim a state", !measuredLine.contains("NOT SUPPORTED")
                 && !measuredLine.contains("UNAVAILABLE"));
+        String stripMeasured = OverlayFields.stripLine(OverlayFields.byId("fps"), List.of(measured));
+        failures += check("a measured field reads the same on the strip and the page",
+                stripMeasured.equals(measuredLine));
 
         System.out.println(failures == 0 ? "ALL PASS" : failures + " FAILED");
         System.exit(failures == 0 ? 0 : 1);

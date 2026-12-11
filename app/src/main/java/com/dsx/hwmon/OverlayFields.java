@@ -1,5 +1,6 @@
 package com.dsx.hwmon;
 
+import com.dsx.i18n.T;
 import com.dsx.sensors.Reading;
 
 import java.util.ArrayList;
@@ -140,6 +141,48 @@ public final class OverlayFields {
         }
         if (found == null) return label(f) + "  UNAVAILABLE (no reading was returned)";
         return label(f) + "  " + found.stateLabel() + " (" + found.reason.trim() + ")";
+    }
+
+    /**
+     * The text of one strip line: the same as {@link #line(Field, List)} when it fits, and otherwise the field's short
+     * reason.
+     *
+     * <p>An overlay is read at a glance over a running game, so it carries a reason a person takes in at once; the
+     * page carries the whole explanation, in as many lines as it needs, from {@code line()} and {@link #wrap}. A
+     * reason short enough to fit is never replaced by the short one: the strip shows the real reason whenever it can,
+     * and only moves to the summary when the real one would not fit. Nothing is ever cut mid-word here.
+     */
+    public static String stripLine(Field f, List<Reading> readings) {
+        String full = line(f, readings);
+        if (full.length() <= LINE_CHARS) return full;
+        Reading found = firstAbsent(f, readings);
+        if (found == null) return full;
+        return label(f) + "  " + found.stateLabel() + " (" + shortReason(f) + ")";
+    }
+
+    /** The reading that made a field absent, so the strip can name its state; null when the field is measured. */
+    private static Reading firstAbsent(Field f, List<Reading> readings) {
+        for (String metric : f.metrics) {
+            for (Reading r : readings) {
+                if (r.metric.equals(metric) && !r.measured) return r;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * One-glance summary of why a field has no figure, per field. It is a summary and not the evidence: the page's
+     * Every metric table carries the source-by-source reasons this stands for.
+     */
+    private static String shortReason(Field f) {
+        switch (f.id) {
+            case "fps": case "fps.low1": case "frametime": return T.t("no frame counter");
+            case "cpu.load": return T.t("no processor counter");
+            case "cpu.temp": return T.t("no temperature sensor");
+            case "ram": return T.t("no memory counter");
+            case "net": return T.t("no network counter");
+            default: return T.t("no graphics driver interface");
+        }
     }
 
     /**

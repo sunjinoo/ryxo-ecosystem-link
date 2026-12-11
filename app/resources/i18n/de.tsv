@@ -1733,3 +1733,9 @@ Refresh every	Aktualisieren alle
 ms	ms
 This page could not draw the latest sample ({0}). The readings below are the last ones it managed to show.	Diese Seite konnte den letzten Messwert nicht zeichnen ({0}). Die Werte unten sind die letzten, die sie anzeigen konnte.
 What the overlay shows and how often it refreshes. A field with no source on this machine draws its reason instead of a zero.	Was das Overlay zeigt und wie oft es aktualisiert wird. Ein Feld ohne Quelle auf diesem Rechner zeigt seinen Grund statt einer Null.
+no frame counter	kein Bildzähler
+no processor counter	kein Prozessorzähler
+no temperature sensor	kein Temperatursensor
+no memory counter	kein Speicherzähler
+no network counter	kein Netzwerkzähler
+no graphics driver interface	keine Grafiktreiber-Schnittstelle

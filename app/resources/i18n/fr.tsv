@@ -1733,3 +1733,9 @@ Refresh every	Actualiser toutes les
 ms	ms
 This page could not draw the latest sample ({0}). The readings below are the last ones it managed to show.	Cette page n'a pas pu dessiner le dernier relevé ({0}). Les relevés ci-dessous sont les derniers qu'elle a pu afficher.
 What the overlay shows and how often it refreshes. A field with no source on this machine draws its reason instead of a zero.	Ce que la superposition affiche et à quelle fréquence elle s'actualise. Un champ sans source sur cette machine affiche sa raison au lieu d'un zéro.
+no frame counter	aucun compteur d'images
+no processor counter	aucun compteur de processeur
+no temperature sensor	aucun capteur de température
+no memory counter	aucun compteur de mémoire
+no network counter	aucun compteur réseau
+no graphics driver interface	aucune interface de pilote graphique
