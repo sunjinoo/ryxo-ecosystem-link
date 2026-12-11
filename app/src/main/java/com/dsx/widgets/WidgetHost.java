@@ -303,6 +303,10 @@ public final class WidgetHost {
     private void place(Widget w) {
         Stage s = stages.get(w.id);
         if (s == null) return;
+        // A record written by an older build or edited by hand reaches the stage through here, so the size is
+        // clamped at the last point before it becomes a window rather than only where it was read.
+        w.w = LayoutImport.size(w.w, 200);
+        w.h = LayoutImport.size(w.h, 120);
         double[] fixed = clampToScreens(w.x, w.y, w.w, w.h, screenBounds());
         w.x = fixed[0];
         w.y = fixed[1];
@@ -321,12 +325,16 @@ public final class WidgetHost {
         for (Widget w : live) {
             double[] r = rects.get(w.id);
             if (r == null) continue;
-            double[] fixed = clampToScreens(r[0], r[1], r[2], r[3], screens);
-            if (w.x != fixed[0] || w.y != fixed[1] || w.w != r[2] || w.h != r[3]) moved++;
+            // The size goes through the same rule the importer uses: this used to clamp the position and assign w and
+            // h straight from the rectangle, so a number a hand-edited layout could carry sized a real window.
+            double width = LayoutImport.size(r[2], w.w);
+            double height = LayoutImport.size(r[3], w.h);
+            double[] fixed = clampToScreens(r[0], r[1], width, height, screens);
+            if (w.x != fixed[0] || w.y != fixed[1] || w.w != width || w.h != height) moved++;
             w.x = fixed[0];
             w.y = fixed[1];
-            w.w = r[2];
-            w.h = r[3];
+            w.w = width;
+            w.h = height;
         }
         return moved;
     }

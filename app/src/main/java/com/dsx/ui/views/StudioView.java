@@ -419,24 +419,31 @@ public final class StudioView implements View {
         return Json.write(list);
     }
 
+    /**
+     * Puts a layout on the canvas. One reader for both directions: an imported file and this page's own snapshot go
+     * through {@link com.dsx.widgets.LayoutImport}, so a file that cannot be used is refused with its reason instead
+     * of being half-read, and no size from a file reaches a window unchecked.
+     */
     private void restore(String json) {
         loading = true;
         try {
+            com.dsx.widgets.LayoutImport.Result read = com.dsx.widgets.LayoutImport.read(json);
+            if (read.refused()) {
+                Log.warn("a layout was not used: " + read.refusal);
+                return;
+            }
             elements.clear();
-            for (Object o : Json.parseArray(json)) {
-                @SuppressWarnings("unchecked") Map<String, Object> m = (Map<String, Object>) o;
+            for (com.dsx.widgets.LayoutImport.Entry from : read.entries) {
                 El e = new El();
-                e.id = Json.str(m, "id", e.id);
-                e.kind = Json.str(m, "kind", "panel");
-                e.label = Json.str(m, "label", "Panel");
-                e.x = Json.dbl(m, "x", 40);
-                e.y = Json.dbl(m, "y", 40);
-                e.w = Json.dbl(m, "w", 200);
-                e.h = Json.dbl(m, "h", 120);
+                e.id = from.id;
+                e.kind = from.kind;
+                e.label = from.label;
+                e.x = from.x;
+                e.y = from.y;
+                e.w = from.w;
+                e.h = from.h;
                 elements.add(e);
             }
-        } catch (Exception ex) {
-            Log.warn("could not read a layout snapshot: " + Log.describe(ex));
         } finally {
             loading = false;
         }
@@ -656,11 +663,15 @@ public final class StudioView implements View {
         if (f == null) return;
         try {
             String json = Files.readString(f.toPath(), StandardCharsets.UTF_8);
-            int n = countEntries(json);
-            if (n == 0) {
-                ctx.notifications.error(T.t("Import refused"), T.t("The file holds no layout entries, so the canvas was left as it was."));
+            // The file is read once, by the reader that will be used, so the count that lets it through and the
+            // entries that are put on the canvas can never disagree about the same text.
+            com.dsx.widgets.LayoutImport.Result read = com.dsx.widgets.LayoutImport.read(json);
+            if (read.refused()) {
+                ctx.notifications.error(T.t("Import refused"),
+                        T.fmt("The layout was left as it was: {0}.", read.refusal));
                 return;
             }
+            int n = read.entries.size();
             pushUndo();
             restore(json);
             persist();

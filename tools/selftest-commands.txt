@@ -102,3 +102,4 @@ python3 tools/setup-lint-check.py
 "$JH/bin/java" -cp "$CP" com.dsx.tools.WidgetWordingTest "$@"
 python3 tools/widget-window-name-check.py
 "$JH/bin/java" -cp "$CP" com.dsx.tools.ThemeWidgetsTest "$@"
+"$JH/bin/java" -cp "$CP" com.dsx.tools.LayoutImportTest "$@"
