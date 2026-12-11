@@ -299,7 +299,7 @@ public final class DsxApp extends Application {
                 }
             }
         }
-        if (forcedSkin == null) forcedSkin = System.getProperty("dsx.skin", null);
+        if (forcedSkin == null) forcedSkin = com.dsx.core.BuildFlags.testProperty("dsx.skin", null);
         if (forcedTheme == null) forcedTheme = System.getProperty("dsx.theme", null);
 
         if (forcedTheme != null) {

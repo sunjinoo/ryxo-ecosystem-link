@@ -62,7 +62,7 @@ rc=$?
 for name in dsx.deskTheme dsx.desktopTheme dsx.capture dsx.captureFill dsx.captureScale dsx.captureExperience \
             dsx.captureElements dsx.architect dsx.detail dsx.preview dsx.sweepJpg dsx.deskCapture dsx.startMenuCapture \
             dsx.captureSurfaces dsx.captureLayer dsx.presentation dsx.pickVideoWallpaper dsx.autoApplyVideo \
-            dsx.pickWallpaper dsx.pickThemeRender dsx.debug.css dsx.debug.bounds dsx.debug.rects; do
+            dsx.pickWallpaper dsx.pickThemeRender dsx.debug.css dsx.debug.bounds dsx.debug.rects dsx.skin; do
   if grep -rn "System.getProperty(\"$name\"" app/src/main/java --include=*.java | grep -v '/com/dsx/tools/' | grep -q .; then
     echo "FAIL $name is read with System.getProperty in product code, so a shipped build reads it"
     rc=1

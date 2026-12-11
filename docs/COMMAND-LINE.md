@@ -50,11 +50,14 @@ the widgets are up, with no click anywhere. This is the form a capture run uses 
 - A key this build does not carry writes nothing, changes nothing and puts an error line in the log naming the key.
 - It is a desktop theme only. It never changes the application's skin.
 
-## `--skin=<id>` and `-Ddsx.skin=<id>`
+## `--skin=<id>`
 
 Opens the app with an application skin chosen, for the 20 application skins (`ryxo-nexus`, `msi-overdrive`,
 `arctic-minimal`, ...) or any theme-engine interface theme by its own id (`arctic-white`, ...). It changes the RYXO
 interface only: no wallpaper, no dock, no widgets. An id this build does not carry is reported and changes nothing.
+
+The JVM form, `-Ddsx.skin=<id>`, does the same in a test build only: a shipped build ignores it, so a stray `-D` or a
+`JAVA_TOOL_OPTIONS` cannot change what a buyer sees. The command-line form above is the supported route.
 
 ## `-Ddsx.detail=<key>` (test build only)
 
