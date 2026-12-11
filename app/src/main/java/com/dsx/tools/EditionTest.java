@@ -97,6 +97,16 @@ public final class EditionTest {
                 + (missing.isEmpty() ? "" : " (missing: " + missing + ")"), missing.isEmpty());
         failures += check("the Components page is not named by editions.json", !named.contains("ComponentsView"));
 
+        // Existing in the tree is not the same as reachable. A page the manifest declares that the shell never registers
+        // is a page nobody can open, which is the same defect as a page that does not exist, one step later.
+        String shellSource = Files.readString(Path.of("app/src/main/java/com/dsx/ui/Shell.java"));
+        List<String> unreachable = new java.util.ArrayList<>();
+        for (String cls : named) {
+            if (!shellSource.contains(cls + "(") && !shellSource.contains(cls + "\"")) unreachable.add(cls);
+        }
+        failures += check("every page editions.json declares is registered by the shell"
+                + (unreachable.isEmpty() ? "" : " (never registered: " + unreachable + ")"), unreachable.isEmpty());
+
         // the exported catalogue the site will read
         Path out = Files.createTempDirectory("ryxo-export").resolve("catalogue.json");
         ExportCatalogue.main(new String[]{out.toString()});
