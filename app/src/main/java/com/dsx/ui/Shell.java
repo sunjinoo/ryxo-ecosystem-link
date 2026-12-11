@@ -31,11 +31,14 @@ public final class Shell extends BorderPane {
      * window with room still shows the whole column without a scrollbar.
      */
     private final ScrollPane railScroll = new ScrollPane();
-    /** The same navigation, laid out along the bottom edge when a skin asks for the taskbar there. */
+    /** The same navigation, laid out along an edge when a skin asks for a bar there. */
     /** Wraps to a second row when a narrow window cannot hold every label; a bar that cuts its own labels is worse than a tall one. */
-    private final javafx.scene.layout.FlowPane bottomBar = new javafx.scene.layout.FlowPane(6, 6);
+    private final javafx.scene.layout.FlowPane navBar = new javafx.scene.layout.FlowPane(6, 6);
+    /** The top bar, plus the navigation bar under it when a skin asks for the navigation along the top edge. */
+    private final javafx.scene.layout.VBox topSlot = new javafx.scene.layout.VBox();
     private final java.util.Map<ToggleButton, Integer> railPositions = new java.util.LinkedHashMap<>();
-    private boolean taskbarBottom;
+    /** Where the navigation sits: 0 the side rail, 1 a bar along the top edge, 2 a bar along the bottom edge. */
+    private int navPosition;
     private final ToggleGroup group = new ToggleGroup();
     private final Label themeChip = new Label();
     private final Label osChip = new Label();
@@ -102,7 +105,8 @@ public final class Shell extends BorderPane {
         register(new AboutView(ctx));
 
         setLeft(wrapRail(buildRail()));
-        setTop(buildTopBar());
+        topSlot.getChildren().add(buildTopBar());
+        setTop(topSlot);
         centerBox = new VBox();
         centerBox.getChildren().add(content);
         VBox.setVgrow(content, Priority.ALWAYS);
@@ -113,16 +117,11 @@ public final class Shell extends BorderPane {
 
         I18n.onChange(l -> { relabel(); applyLanguageDirection(); });
 
-        // the taskbar can sit along the bottom of the window; a skin decides that, not a setting buried elsewhere
-        ctx.themeEngine.addListener(t -> javafx.application.Platform.runLater(
-                () -> applyTaskbarPosition(ctx.themeEngine.taskbarAtBottom())));
-        applyTaskbarPosition(ctx.themeEngine.taskbarAtBottom());
-        // the layout axis: a skin that asks for the rail along the top gets the navigation as a bar
-        ctx.appSkins.addListener(sk -> javafx.application.Platform.runLater(() -> applyTaskbarPosition(
-                sk.layoutForm == com.dsx.appskin.AppSkin.LayoutForm.RAIL_TOP)));
-        if (ctx.appSkins.current() != null) {
-            applyTaskbarPosition(ctx.appSkins.current().layoutForm == com.dsx.appskin.AppSkin.LayoutForm.RAIL_TOP);
-        }
+        // the navigation can sit in the side rail, along the top edge or along the bottom edge; a skin's own form
+        // decides that, and a theme's taskbar part decides it for the skins that do not ask for a bar themselves
+        ctx.themeEngine.addListener(t -> javafx.application.Platform.runLater(this::applyNavPositionForCurrent));
+        ctx.appSkins.addListener(sk -> javafx.application.Platform.runLater(this::applyNavPositionForCurrent));
+        applyNavPositionForCurrent();
 
         String saved = ctx.settings.getString("ui.startView", "dashboard");
         String start = startOverride != null ? startOverride : saved;
@@ -189,40 +188,51 @@ public final class Shell extends BorderPane {
         return box;
     }
 
-    /**
-     * Moves the navigation between the side rail and a bar along the bottom edge. The same buttons, the same
-     * selection; only where they sit changes. The brand and the section headings stay with the rail, so nothing
-     * is invented to fill the bar.
-     */
+    /** Kept for the theme's own taskbar part: true puts the navigation in the bar along the bottom edge. */
     public void applyTaskbarPosition(boolean bottom) {
-        if (bottom == taskbarBottom) return;
-        taskbarBottom = bottom;
-        if (bottom) {
-            bottomBar.getChildren().clear();
-            if (!bottomBar.getStyleClass().contains("taskbar-bottom")) bottomBar.getStyleClass().add("taskbar-bottom");
-            bottomBar.setPadding(new Insets(6, 10, 6, 10));
-            bottomBar.setAlignment(javafx.geometry.Pos.CENTER_LEFT);
-            bottomBar.setPrefWrapLength(600);
-            railPositions.clear();
-            for (ToggleButton b : navButtons) {
-                int idx = rail.getChildren().indexOf(b);
-                if (idx >= 0) {
-                    railPositions.put(b, idx);
-                    rail.getChildren().remove(idx);
-                }
-                b.getStyleClass().add("nav-btn-bottom");
-                // in the rail each button stretches to the rail's width; in a bar that would squeeze every
-                // label down to an ellipsis, so the bar gives each button exactly the width its text needs
-                b.setMinWidth(Region.USE_PREF_SIZE);
-                b.setMaxWidth(Region.USE_PREF_SIZE);
-                bottomBar.getChildren().add(b);
-            }
-            setLeft(null);
-            setBottom(bottomBar);
+        applyNavPosition(bottom ? 2 : 0);
+    }
+
+    /**
+     * Where the current skin and theme want the navigation. A skin that names a bar gets that bar: RAIL_TOP is the top
+     * edge and BAR_BOTTOM the bottom edge. Every other skin keeps the side rail, which is the default, and the theme's
+     * own taskbar part still moves it to the bottom for them. RAIL_TOP used to mean the bottom bar, which is how two
+     * skins that paint a right-hand rail ended up drawing their navigation along the bottom edge.
+     */
+    private void applyNavPositionForCurrent() {
+        com.dsx.appskin.AppSkin sk = ctx.appSkins.current();
+        com.dsx.appskin.AppSkin.LayoutForm form = sk == null ? null : sk.layoutForm;
+        if (form == com.dsx.appskin.AppSkin.LayoutForm.RAIL_TOP) {
+            applyNavPosition(1);
+        } else if (form == com.dsx.appskin.AppSkin.LayoutForm.BAR_BOTTOM) {
+            applyNavPosition(2);
         } else {
+            applyNavPosition(ctx.themeEngine.taskbarAtBottom() ? 2 : 0);
+        }
+    }
+
+    /**
+     * Moves the navigation between the side rail and a bar along the top or the bottom edge. The same buttons, the same
+     * selection; only where they sit changes. The brand and the section headings stay with the rail, so nothing is
+     * invented to fill a bar.
+     */
+    public void applyNavPosition(int where) {
+        if (where == navPosition) return;
+        navPosition = where;
+        // take every button out of wherever it sits now, remembering its place in the rail
+        railPositions.clear();
+        for (ToggleButton b : navButtons) {
+            int idx = rail.getChildren().indexOf(b);
+            if (idx >= 0) {
+                railPositions.put(b, idx);
+                rail.getChildren().remove(idx);
+            }
+        }
+        navBar.getChildren().clear();
+        if (where == 0) {
+            topSlot.getChildren().remove(navBar);
             setBottom(null);
             for (ToggleButton b : navButtons) {
-                bottomBar.getChildren().remove(b);
                 b.getStyleClass().remove("nav-btn-bottom");
                 b.setMaxWidth(Double.MAX_VALUE);
                 Integer idx = railPositions.get(b);
@@ -230,8 +240,29 @@ public final class Shell extends BorderPane {
                 else rail.getChildren().add(idx, b);
             }
             railPositions.clear();
-            bottomBar.getChildren().clear();
             setLeft(railScroll);
+            return;
+        }
+        navBar.getStyleClass().removeAll("taskbar-top", "taskbar-bottom");
+        navBar.getStyleClass().add(where == 1 ? "taskbar-top" : "taskbar-bottom");
+        navBar.setPadding(new Insets(6, 10, 6, 10));
+        navBar.setAlignment(javafx.geometry.Pos.CENTER_LEFT);
+        navBar.setPrefWrapLength(600);
+        for (ToggleButton b : navButtons) {
+            if (!b.getStyleClass().contains("nav-btn-bottom")) b.getStyleClass().add("nav-btn-bottom");
+            // in the rail each button stretches to the rail's width; in a bar that would squeeze every label down to
+            // an ellipsis, so the bar gives each button exactly the width its text needs
+            b.setMinWidth(Region.USE_PREF_SIZE);
+            b.setMaxWidth(Region.USE_PREF_SIZE);
+            navBar.getChildren().add(b);
+        }
+        setLeft(null);
+        if (where == 1) {
+            setBottom(null);
+            if (!topSlot.getChildren().contains(navBar)) topSlot.getChildren().add(navBar);
+        } else {
+            topSlot.getChildren().remove(navBar);
+            setBottom(navBar);
         }
     }
 
@@ -325,7 +356,7 @@ public final class Shell extends BorderPane {
         return railScroll;
     }
 
-    public boolean taskbarAtBottom() { return taskbarBottom; }
+    public boolean taskbarAtBottom() { return navPosition == 2; }
 
     public AppContext context() { return ctx; }
 
@@ -435,7 +466,7 @@ public final class Shell extends BorderPane {
      * selected rail item, and everything else keeps the order JavaFX gives it. Called from the scene filter in DsxApp.
      */
     public boolean railTab(boolean shift, javafx.scene.Node focusOwner) {
-        if (taskbarBottom) return false;
+        if (navPosition != 0) return false;
         boolean inRail = focusOwner != null && isInside(railScroll, focusOwner);
         if (!shift) {
             if (!inRail) return false;
@@ -481,7 +512,7 @@ public final class Shell extends BorderPane {
      * only movement came from JavaFX scrolling a focused button into view.
      */
     public void revealActive() {
-        if (taskbarBottom) return;
+        if (navPosition != 0) return;
         ToggleButton target = null;
         for (ToggleButton b : navButtons) {
             if (currentViewId != null && currentViewId.equals(b.getUserData())) { target = b; break; }
@@ -543,7 +574,7 @@ public final class Shell extends BorderPane {
      * the only path that worked.
      */
     public boolean railWheelFallback(double deltaY, double sceneX, double sceneY, javafx.event.EventTarget target) {
-        if (taskbarBottom || deltaY == 0) return false;
+        if (navPosition != 0 || deltaY == 0) return false;
         if (target instanceof javafx.scene.Node n && isInside(railScroll, n)) return false;
         javafx.geometry.Bounds b = railScroll.localToScene(railScroll.getBoundsInLocal());
         if (!b.contains(sceneX, sceneY)) return false;
@@ -581,7 +612,7 @@ public final class Shell extends BorderPane {
             // own and say nothing about the slot: a line reading "paneWidth=228 leftOfShellIsPane=true" was true while
             // the navigation was drawn along the bottom edge, which is how an evidence run recorded the wrong picture.
             javafx.scene.Node holder = navButtons.isEmpty() ? null : navButtons.get(0).getParent();
-            String slot = holder == bottomBar ? "bottom"
+            String slot = holder == navBar ? (navPosition == 1 ? "top" : "bottom")
                     : holder == rail ? (getLeft() == railScroll ? "left" : "detached-from-left")
                     : holder == null ? "no-navigation" : "elsewhere:" + holder.getClass().getSimpleName();
             javafx.geometry.Bounds paneScene = railScroll.localToScene(railScroll.getBoundsInLocal());

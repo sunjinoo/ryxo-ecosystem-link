@@ -229,7 +229,7 @@ public final class DashboardView implements View {
             case SINGLE_COLUMN -> 1;
             case TWO_COLUMN -> 2;
             case FLOATING_PANELS -> 3;
-            case RAIL_TOP -> w >= 1000 ? 3 : (w >= 700 ? 2 : 1);
+            case RAIL_TOP, BAR_BOTTOM -> w >= 1000 ? 3 : (w >= 700 ? 2 : 1);
         };
         if (w < 640) cols = 1;
         double cw = Math.floor((w - 14.0 * (cols - 1)) / cols);

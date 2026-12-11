@@ -114,7 +114,7 @@ public final class AppSkins {
                         + ".topbar { -fx-background-color: rgba(9,11,16,0.82); }\n"
                         + ".hero { -fx-background-color: rgba(18,23,34,0.55); }\n"
                         + ".nav-rail { -fx-background-color: rgba(12,16,22,0.9); -fx-border-color: transparent rgba(143,123,255,0.16) transparent transparent; }\n")
-                                .forms(AppSkin.CardForm.CIRCLE_CLUSTER, AppSkin.MetricForm.RADIAL_GAUGE, AppSkin.ControlForm.SQUARE_BEVEL, AppSkin.TypeForm.DISPLAY_HEAVY, AppSkin.LayoutForm.RAIL_TOP)
+                                .forms(AppSkin.CardForm.CIRCLE_CLUSTER, AppSkin.MetricForm.RADIAL_GAUGE, AppSkin.ControlForm.SQUARE_BEVEL, AppSkin.TypeForm.DISPLAY_HEAVY, AppSkin.LayoutForm.TWO_COLUMN)
 .build();
     }
 
@@ -211,7 +211,7 @@ public final class AppSkins {
                 .extra(".dsx-card, .card { -fx-padding: 12; -fx-border-color: rgba(58,68,80,0.9); }\n"
                         + ".metric-note, .card-subtitle { -fx-font-size: 10.5px; }\n"
                         + ".table-row-cell { -fx-cell-size: 26px; }\n")
-                                .forms(AppSkin.CardForm.PILL, AppSkin.MetricForm.BAR, AppSkin.ControlForm.SQUARE_BEVEL, AppSkin.TypeForm.EDITORIAL, AppSkin.LayoutForm.RAIL_TOP)
+                                .forms(AppSkin.CardForm.PILL, AppSkin.MetricForm.BAR, AppSkin.ControlForm.SQUARE_BEVEL, AppSkin.TypeForm.EDITORIAL, AppSkin.LayoutForm.TWO_COLUMN)
 .build();
     }
 
@@ -310,7 +310,7 @@ public final class AppSkins {
                 .extra(".dsx-card, .card, .hero { -fx-effect: none; -fx-border-width: 1; }\n"
                         + ".chip, .ghost-button, .button, .badge { -fx-background-radius: 0; -fx-border-radius: 0; }\n"
                         + ".section-title { -fx-text-transform: none; }\n")
-                .forms(AppSkin.CardForm.ROUNDED, AppSkin.MetricForm.TICKER, AppSkin.ControlForm.SQUARE_BEVEL, AppSkin.TypeForm.STANDARD, AppSkin.LayoutForm.RAIL_TOP)
+                .forms(AppSkin.CardForm.ROUNDED, AppSkin.MetricForm.TICKER, AppSkin.ControlForm.SQUARE_BEVEL, AppSkin.TypeForm.STANDARD, AppSkin.LayoutForm.BAR_BOTTOM)
 .build();
     }
 
@@ -405,7 +405,7 @@ public final class AppSkins {
                 .extra(".topbar { -fx-background-color: linear-gradient(to bottom, #2a2f35, #1a1d21); }\n"
                         + ".dsx-card, .card { -fx-border-width: 1; -fx-border-color: #3a4048; -fx-background-color: linear-gradient(to bottom, #22262c, #1c2025); }\n"
                         + ".nav-rail { -fx-background-color: linear-gradient(to bottom, #1d2126, #15171a); }\n")
-                                .forms(AppSkin.CardForm.SHEET, AppSkin.MetricForm.RADIAL_GAUGE, AppSkin.ControlForm.SQUARE_BEVEL, AppSkin.TypeForm.TECHNICAL, AppSkin.LayoutForm.RAIL_TOP)
+                                .forms(AppSkin.CardForm.SHEET, AppSkin.MetricForm.RADIAL_GAUGE, AppSkin.ControlForm.SQUARE_BEVEL, AppSkin.TypeForm.TECHNICAL, AppSkin.LayoutForm.BAR_BOTTOM)
 .build();
     }
 
@@ -495,7 +495,7 @@ public final class AppSkins {
                 .extra(".section-title, .card-title { -fx-font-family: \"DejaVu Serif\"; }\n"
                         + ".dsx-card, .card { -fx-border-width: 1; -fx-border-color: -dsx-border; }\n"
                         + ".nav-btn:selected { -fx-background-color: -dsx-surface-alt; -fx-border-color: -dsx-text; }\n")
-                                .forms(AppSkin.CardForm.FRAMED, AppSkin.MetricForm.BAR, AppSkin.ControlForm.SQUARE_BEVEL, AppSkin.TypeForm.COMPACT_UI, AppSkin.LayoutForm.RAIL_TOP)
+                                .forms(AppSkin.CardForm.FRAMED, AppSkin.MetricForm.BAR, AppSkin.ControlForm.SQUARE_BEVEL, AppSkin.TypeForm.COMPACT_UI, AppSkin.LayoutForm.BAR_BOTTOM)
 .build();
     }
 

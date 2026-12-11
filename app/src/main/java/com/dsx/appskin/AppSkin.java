@@ -47,7 +47,7 @@ public final class AppSkin {
 
     public enum TypeForm { STANDARD, COMPACT_UI, EDITORIAL, TECHNICAL, DISPLAY_HEAVY }
 
-    public enum LayoutForm { SINGLE_COLUMN, TWO_COLUMN, RAIL_TOP, FLOATING_PANELS }
+    public enum LayoutForm { SINGLE_COLUMN, TWO_COLUMN, RAIL_TOP, BAR_BOTTOM, FLOATING_PANELS }
 
     public final String id;
     public final int number;

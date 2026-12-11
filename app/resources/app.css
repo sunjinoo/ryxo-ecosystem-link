@@ -261,6 +261,17 @@
     -fx-padding: 6 12 6 12;
 }
 
+/* the same navigation along the top edge, for a skin whose form is RAIL_TOP */
+.taskbar-top {
+    -fx-background-color: -dsx-surface-alt;
+    -fx-border-color: -dsx-border;
+    -fx-border-width: 0 0 1 0;
+}
+.taskbar-top .nav-btn {
+    -fx-background-radius: 6;
+    -fx-padding: 6 12 6 12;
+}
+
 /* folder tiles on the desktop page: the surface the folders part restyles */
 .folder-tile {
     -fx-background-color: -dsx-glass;
