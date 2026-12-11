@@ -193,11 +193,17 @@ def has_main(data):
     return False
 
 
-# Two probes still sit in the shipping tree because they reach package-private helpers where they are (MediaTest parses
-# MPRIS through MediaSession, LayerProbe reads DesktopLayer's geometry). Moving them needs those helpers made public,
-# which widens a package for a probe. They are named here so they cannot be forgotten and so the count is printed on
-# every build; anything else with a main() fails the build.
-KNOWN_PROBES = {"com/dsx/desktop/MediaTest", "com/dsx/desktop/windows/LayerProbe"}
+# One probe still sits in the shipping tree because it reaches package-private helpers where it is: LayerProbe reads
+# DesktopLayer's geometry. Moving it needs that helper made public, which widens a package for a probe. It is named
+# here so it cannot be forgotten and so the count is printed on every build; anything else with a main() fails.
+KNOWN_PROBES = {"com/dsx/desktop/windows/LayerProbe"}
+
+# Classes that live in a product package and still must not ship. MediaTest reads MediaSession's package-private MPRIS
+# parse, so it cannot move to com/dsx/tools without widening that package for a probe; build.sh takes it out of the
+# classes folder instead, the way it takes out com/dsx/tools. The rule is enforced here, on the artifact, by name -
+# not by "has a main()", because a test program without one is still a test program, and because the arm that catches
+# a startable class would otherwise be the only thing standing between a buyer and this file.
+MUST_NOT_SHIP = {"com/dsx/desktop/MediaTest"}
 
 
 def stray_entry_points(jar):
@@ -328,6 +334,12 @@ def problems_for(jar, expect_test=False):
         if simple not in SUPPORT_ALLOWED:
             problems.append("class in %s that is not on the ship list: %s" % (SUPPORT, n))
             break
+    named = sorted(stem for stem in {n[:-6] for n in names if n.endswith(".class")}
+                   for base in MUST_NOT_SHIP
+                   if stem == base or stem.startswith(base + "$"))
+    if named:
+        problems.append("a test program that must not ship is in the jar: %d\n%s"
+                        % (len(named), "\n".join(named[:20])))
     strays, unreadable = stray_entry_points(jar)
     if strays:
         problems.append("programs that can be started and must not ship: %d\n%s"
@@ -410,6 +422,9 @@ def self_test():
          [("com/dsx/support/Evil.class", planted)], [], 1, "class in " + SUPPORT + " that is not on the ship list", False),
         ("a class the checker cannot read", [("com/dsx/Broken.class", b"\xca\xfe\xba\xbe\x00\x00")], [], 1,
          "classes the checker could not read", False),
+        # planted WITHOUT a main(): if this case is caught by the startable-program arm instead, the name arm is dead
+        ("a test program that must not ship", [("com/dsx/desktop/MediaTest.class", support_bytes)], [], 1,
+         ("a test program that must not ship", "MediaTest"), False),
         ("a manifest that starts a class",
          [("META-INF/MANIFEST.MF", b"Manifest-Version: 1.0\nPremain-Class: com.dsx.Evil\n")], [], 1,
          ("programs that can be started", "Premain-Class"), False),

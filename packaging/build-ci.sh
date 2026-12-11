@@ -112,6 +112,12 @@ cp -r app/resources/* build/classes/
 mkdir -p build/classes/META-INF
 # The same gate the normal build runs: the tests and probes are compiled here so the self tests can run, and none of
 # them may reach the jar.
+if [ -d build/classes/com/dsx/desktop ]; then
+  # MediaTest is a test program that lives in a product package; it must not reach a buyer's jar either.
+  mkdir -p build/test-classes/com/dsx/desktop
+  cp build/classes/com/dsx/desktop/MediaTest*.class build/test-classes/com/dsx/desktop/ 2>/dev/null || true
+  rm -f build/classes/com/dsx/desktop/MediaTest*.class
+fi
 if [ -d build/classes/com/dsx/tools ]; then
   rm -rf build/classes/com/dsx/tools
 fi

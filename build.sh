@@ -116,6 +116,19 @@ if [ -d build/classes/com/dsx/tools ]; then
   rm -rf build/classes/com/dsx/tools
   echo "left out of the jar: $removed class files; com/dsx/tools does not ship"
 fi
+# MediaTest is a self test in a product package. It cannot move to com/dsx/tools yet - it reads MediaSession's
+# package-private MPRIS parse, and moving it would mean widening that package for a probe - so it is taken out here,
+# by name, and tools/jar-exclusions.py refuses a jar that carries it. A buyer's package must not contain a program
+# that, with DSX_MEDIA_LIVE set, presses the play button of a real player on their session bus.
+if [ -d build/classes/com/dsx/desktop ]; then
+  media=$(find build/classes/com/dsx/desktop -maxdepth 1 -name 'MediaTest*.class' | wc -l)
+  if [ "$media" -gt 0 ]; then
+    mkdir -p build/test-classes/com/dsx/desktop
+    cp build/classes/com/dsx/desktop/MediaTest*.class build/test-classes/com/dsx/desktop/
+    rm -f build/classes/com/dsx/desktop/MediaTest*.class
+    echo "left out of the jar: $media MediaTest class files; a test program is not a product class"
+  fi
+fi
 if [ -n "${EXCLUDE:-}" ]; then
   # An edition leaves pages out of the package itself: the class files are removed before the jar is made.
   for pat in $EXCLUDE; do
