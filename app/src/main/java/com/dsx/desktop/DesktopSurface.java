@@ -137,7 +137,7 @@ public final class DesktopSurface extends StackPane {
         tick.play();
         tickClock();
 
-        if (System.getProperty("dsx.lock") != null) Platform.runLater(this::lock);
+        if (com.dsx.core.BuildFlags.testProperty("dsx.lock", null) != null) Platform.runLater(this::lock);
 
         ctx.metrics.addListener(s -> Platform.runLater(() -> render(s)));
         Snapshot latest = ctx.metrics.latest();

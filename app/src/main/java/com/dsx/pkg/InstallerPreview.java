@@ -39,7 +39,7 @@ public final class InstallerPreview {
         double delay = Double.parseDouble(arg(args, "--delay", "2.2"));
 
         // preview only: an extra publisher key so a locally made package can be opened for its parts list
-        String devTrust = System.getProperty("dsx.pkg.devTrustFile");
+        String devTrust = com.dsx.core.BuildFlags.testProperty("dsx.pkg.devTrustFile", null);
         if (devTrust != null && !devTrust.isBlank()) {
             try {
                 String b64 = java.nio.file.Files.readString(Path.of(devTrust)).trim();
@@ -58,7 +58,7 @@ public final class InstallerPreview {
             } catch (NumberFormatException ignored) { }
         }
 
-        String keyFile = System.getProperty("dsx.pkg.keyFile");
+        String keyFile = com.dsx.core.BuildFlags.testProperty("dsx.pkg.keyFile", null);
         if (keyFile != null && !keyFile.isBlank()) InstallerWindow.packageKey(Path.of(keyFile));
 
         Parent root = InstallerWindow.build(folder, target, step);

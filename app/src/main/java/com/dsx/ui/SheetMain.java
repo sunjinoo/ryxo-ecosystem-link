@@ -44,9 +44,9 @@ public final class SheetMain {
                     if (components == "component".equals(t.scope)) pool.add(t);
                 }
                 List<Theme> picks = new ArrayList<>();
-                String palettes = System.getProperty("dsx.sheetPalettes");
-                String perArch = System.getProperty("dsx.sheetArchetypes");
-                String only = System.getProperty("dsx.sheetArchOnly");
+                String palettes = com.dsx.core.BuildFlags.testProperty("dsx.sheetPalettes", null);
+                String perArch = com.dsx.core.BuildFlags.testProperty("dsx.sheetArchetypes", null);
+                String only = com.dsx.core.BuildFlags.testProperty("dsx.sheetArchOnly", null);
                 if (only != null) {
                     int want = Integer.parseInt(only);
                     for (Theme t : pool) {
@@ -72,8 +72,8 @@ public final class SheetMain {
                         if (idx < pool.size()) picks.add(pool.get(idx));
                         i++;
                     }
-                } else if (System.getProperty("dsx.sheetStep") != null) {
-                    int step = Integer.parseInt(System.getProperty("dsx.sheetStep"));
+                } else if (com.dsx.core.BuildFlags.testProperty("dsx.sheetStep", null) != null) {
+                    int step = Integer.parseInt(com.dsx.core.BuildFlags.testProperty("dsx.sheetStep", null));
                     for (int i = 0; i < count && i * step < pool.size(); i++) picks.add(pool.get(i * step));
                 } else {
                     // consecutive entries: exactly what a visitor sees when they scroll the grid

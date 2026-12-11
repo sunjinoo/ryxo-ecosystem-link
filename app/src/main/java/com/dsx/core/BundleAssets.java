@@ -26,7 +26,7 @@ public final class BundleAssets {
 
     /** The assets folder of this installation, or null when there is none. */
     public static Path root() {
-        String override = System.getProperty("dsx.bundleAssets", "");
+        String override = com.dsx.core.BuildFlags.testProperty("dsx.bundleAssets", "");
         if (!override.isBlank()) {
             Path p = Paths.get(override);
             return Files.isDirectory(p) ? p : null;

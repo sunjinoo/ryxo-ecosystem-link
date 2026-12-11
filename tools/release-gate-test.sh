@@ -62,7 +62,10 @@ rc=$?
 for name in dsx.deskTheme dsx.desktopTheme dsx.capture dsx.captureFill dsx.captureScale dsx.captureExperience \
             dsx.captureElements dsx.architect dsx.detail dsx.preview dsx.sweepJpg dsx.deskCapture dsx.startMenuCapture \
             dsx.captureSurfaces dsx.captureLayer dsx.presentation dsx.pickVideoWallpaper dsx.autoApplyVideo \
-            dsx.pickWallpaper dsx.pickThemeRender dsx.debug.css dsx.debug.bounds dsx.debug.rects dsx.skin; do
+            dsx.pickWallpaper dsx.pickThemeRender dsx.debug.css dsx.debug.bounds dsx.debug.rects dsx.skin \
+            dsx.theme dsx.lang dsx.filesStart dsx.dialog dsx.sheetPalettes dsx.sheetArchetypes dsx.sheetArchOnly \
+            dsx.sheetStep dsx.bundleAssets dsx.launchCommand dsx.playbackTest dsx.launcherDirs dsx.lock dsx.aiRoot \
+            dsx.pkg.devTrustFile dsx.pkg.keyFile; do
   if grep -rn "System.getProperty(\"$name\"" app/src/main/java --include=*.java | grep -v '/com/dsx/tools/' | grep -q .; then
     echo "FAIL $name is read with System.getProperty in product code, so a shipped build reads it"
     rc=1
@@ -70,6 +73,31 @@ for name in dsx.deskTheme dsx.desktopTheme dsx.capture dsx.captureFill dsx.captu
     echo "PASS $name is read only through BuildFlags.testProperty"
   fi
 done
+
+# The invariant, so a seventeenth property cannot appear: no product code outside BuildFlags may read a dsx.* system
+# property at all. A name added tomorrow fails here before anyone remembers to add it to the list above, which is what
+# makes the list a fact about the code rather than a list of names somebody maintained.
+stray=$(grep -rn 'System\.getProperty("dsx\.' app/src/main/java --include=*.java | grep -v '/com/dsx/tools/' || true)
+if [ -n "$stray" ]; then
+  echo "FAIL  product code outside BuildFlags reads a dsx.* system property, so a shipped build reads it from outside:"
+  printf '%s\n' "$stray"
+  rc=1
+else
+  echo "PASS  no product code outside BuildFlags reads a dsx.* system property"
+fi
+
+# The CI build compiles the same product, so it must compile the same BuildFlags. Its copy used to be hand-written and
+# would have gone stale the moment the class gained a method - which is what happened tonight, when the class gained
+# setOwn and ownProperty and the CI build would have failed on a method that was not there. The class now comes out of
+# build.sh itself, and this arm compares the two blocks so a second hand-written copy cannot creep back.
+want=$(sed -n '/cat > build\/gen\/com\/dsx\/core\/BuildFlags.java <<FLAGS/,/^FLAGS$/p' build.sh | sed '1d;$d')
+got=$(sed -n '/cat > build\/gen\/com\/dsx\/core\/BuildFlags.java <<FLAGS/,/^FLAGS$/p' packaging/build-ci.sh | sed '1d;$d')
+if [ -n "$want" ] && [ "$want" = "$got" ]; then
+  echo "PASS  packaging/build-ci.sh generates the same BuildFlags as build.sh, character for character"
+else
+  echo "FAIL  packaging/build-ci.sh generates a different BuildFlags from build.sh, so one of them will not compile"
+  rc=1
+fi
 
 # The trust anchor itself: dsx.trustedKeysFile may name extra publisher keys and certificate fingerprints, so a shipped
 # build must not read it. It is read in PublisherKeys inside a harnessPresent() guard, and that guard is the compiled

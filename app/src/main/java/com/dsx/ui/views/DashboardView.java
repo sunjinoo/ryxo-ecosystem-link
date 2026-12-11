@@ -112,7 +112,7 @@ public final class DashboardView implements View {
 
     @Override
     public void onShow() {
-        if ("dashboard-cards".equals(System.getProperty("dsx.dialog", ""))) {
+        if ("dashboard-cards".equals(com.dsx.core.BuildFlags.testProperty("dsx.dialog", ""))) {
             javafx.application.Platform.runLater(this::openCustomise);
         }
         if (!built) build();

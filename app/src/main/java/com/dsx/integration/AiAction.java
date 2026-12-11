@@ -490,7 +490,7 @@ public final class AiAction {
         // The build's own constant first: an audit line is evidence of which build ran, so a launch flag must not be
         // able to name another one. The property is read only by a build that carries no version at all.
         String version = appVersion();
-        if (version.isBlank()) version = System.getProperty("dsx.version", "");
+        if (version.isBlank()) version = com.dsx.core.BuildFlags.ownProperty("dsx.version", "");
         if (version.isBlank()) version = "unknown";
         String commit = "unrecorded";
         String jarPrefix = "nojar";

@@ -350,7 +350,7 @@ public final class DesktopView implements View {
 
         // A developer switch for captures, read only in a test build: a stray -D must not replace the theme the person
         // chose, which is the same silent replacement the migration work removed from the other path.
-        String wanted = com.dsx.core.BuildFlags.testProperty("dsx.deskTheme",
+        String wanted = com.dsx.core.BuildFlags.ownProperty("dsx.deskTheme",
                 ctx.settings.getString("desktop.experience.theme", ""));
         int index = 0;
         for (int i = 0; i < themes.size(); i++) if (themes.get(i).key().equals(wanted) || String.valueOf(themes.get(i).number).equals(wanted)) index = i;

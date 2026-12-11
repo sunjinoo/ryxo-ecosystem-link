@@ -37,6 +37,28 @@ public final class BuildFlags {
         return TEST_BUILD ? System.getProperty(name, fallback) : fallback;
     }
 
+    /**
+     * Values the app sets on itself, such as the build's own version and the desktop theme a command line chose. They
+     * live here rather than in a system property so that nothing outside the app can set them: a stray -D or a
+     * JAVA_TOOL_OPTIONS can reach a system property, and it cannot reach this map.
+     */
+    private static final java.util.Map<String, String> OWN = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /** Records a value the app owns. Called only by the app, never by anything that could be told what to say. */
+    public static void setOwn(String name, String value) {
+        if (value == null) OWN.remove(name); else OWN.put(name, value);
+    }
+
+    /**
+     * A value the app set on itself, or the test property when a test build was given one, so a capture run can still
+     * aim the same switch from its command line. A shipped build never reads the property, only what it set itself.
+     */
+    public static String ownProperty(String name, String fallback) {
+        String own = OWN.get(name);
+        if (own != null) return own;
+        return testProperty(name, fallback);
+    }
+
     private BuildFlags() {
     }
 }

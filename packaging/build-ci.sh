@@ -50,6 +50,8 @@ find app/src/main/java -name '*.java' > "$WORK/sources.txt"
 # default: a CI build is a shipped build, so the flag is false unless DSX_TEST_BUILD=1 asks for a test jar.
 mkdir -p build/gen/com/dsx/core
 if [ "${DSX_TEST_BUILD:-}" = "1" ]; then test_flag=true; else test_flag=false; fi
+# The class comes out of build.sh itself, so this build and build.sh cannot disagree about what it contains:
+# the test-flag read, and the map of values the app sets on itself that nothing outside can reach.
 cat > build/gen/com/dsx/core/BuildFlags.java <<FLAGS
 package com.dsx.core;
 
@@ -60,6 +62,28 @@ public final class BuildFlags {
     /** Reads a test-only system property. A shipped build has TEST_BUILD false and never reads one. */
     public static String testProperty(String name, String fallback) {
         return TEST_BUILD ? System.getProperty(name, fallback) : fallback;
+    }
+
+    /**
+     * Values the app sets on itself, such as the build's own version and the desktop theme a command line chose. They
+     * live here rather than in a system property so that nothing outside the app can set them: a stray -D or a
+     * JAVA_TOOL_OPTIONS can reach a system property, and it cannot reach this map.
+     */
+    private static final java.util.Map<String, String> OWN = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /** Records a value the app owns. Called only by the app, never by anything that could be told what to say. */
+    public static void setOwn(String name, String value) {
+        if (value == null) OWN.remove(name); else OWN.put(name, value);
+    }
+
+    /**
+     * A value the app set on itself, or the test property when a test build was given one, so a capture run can still
+     * aim the same switch from its command line. A shipped build never reads the property, only what it set itself.
+     */
+    public static String ownProperty(String name, String fallback) {
+        String own = OWN.get(name);
+        if (own != null) return own;
+        return testProperty(name, fallback);
     }
 
     private BuildFlags() {

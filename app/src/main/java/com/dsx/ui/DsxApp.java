@@ -89,9 +89,7 @@ public final class DsxApp extends Application {
         }
         // The build's own version, stated once so every reader of dsx.version names the same build. An audit line that
         // says "unknown" cannot be matched against anything.
-        if (System.getProperty("dsx.version", "").isBlank()) {
-            System.setProperty("dsx.version", VERSION);
-        }
+        com.dsx.core.BuildFlags.setOwn("dsx.version", VERSION);
         // --data has to be read before anything opens the data directory: AppPaths caches its root on first use, and
         // init() asks for the log folder, so parsing the arguments inside start() was too late and --data was
         // silently ignored, which is also why a capture session kept reading the profile of every earlier session.
@@ -158,7 +156,7 @@ public final class DsxApp extends Application {
         settings.load();
         settings.set("desktop.experience.theme", spec.key());
         settings.save();
-        System.setProperty("dsx.deskTheme", spec.key());
+        com.dsx.core.BuildFlags.setOwn("dsx.deskTheme", spec.key());
         Log.info("--desktop-theme " + spec.key() + " (" + spec.nameEn + "): recorded as the desktop theme, so the"
                 + " wallpaper and the layer use it from this start");
     }
@@ -233,8 +231,8 @@ public final class DsxApp extends Application {
         for (String a : getParameters().getRaw()) {
             if (a.startsWith("--view=")) forcedView = a.substring(7);
             if (a.startsWith("--theme=")) forcedTheme = a.substring(8);
-            if (a.startsWith("--desk-theme=")) System.setProperty("dsx.deskTheme", a.substring(13));
-            if (a.startsWith("--desk-capture=")) System.setProperty("dsx.deskCapture", a.substring(15));
+            if (a.startsWith("--desk-theme=")) com.dsx.core.BuildFlags.setOwn("dsx.deskTheme", a.substring(13));
+            if (a.startsWith("--desk-capture=")) com.dsx.core.BuildFlags.setOwn("dsx.deskCapture", a.substring(15));
             if (a.startsWith("--lang=")) forcedLang = a.substring(7);
             if (a.startsWith("--skin=")) forcedSkin = a.substring(7);
             if (a.startsWith("--nav=")) forcedNav = a.substring(6);
@@ -291,7 +289,7 @@ public final class DsxApp extends Application {
             if (want.matches("\\d")) want = "0" + want;
             for (com.dsx.desktop.DesktopThemeSpec t : com.dsx.desktop.DesktopThemes.ALL) {
                 if (t.key().equals(want) || String.valueOf(t.number).equals(want)) {
-                    System.setProperty("dsx.deskTheme", t.key());
+                    com.dsx.core.BuildFlags.setOwn("dsx.deskTheme", t.key());
                     if (forcedView == null) forcedView = "desktop";
                     Log.info("-Ddsx.detail=" + detailWanted + " names desktop theme " + t.key() + " (" + t.nameEn
                             + "), so the Desktop page opens on it");
@@ -300,7 +298,7 @@ public final class DsxApp extends Application {
             }
         }
         if (forcedSkin == null) forcedSkin = com.dsx.core.BuildFlags.testProperty("dsx.skin", null);
-        if (forcedTheme == null) forcedTheme = System.getProperty("dsx.theme", null);
+        if (forcedTheme == null) forcedTheme = com.dsx.core.BuildFlags.testProperty("dsx.theme", null);
 
         if (forcedTheme != null) {
             settings.set("ui.theme", forcedTheme);
@@ -308,7 +306,7 @@ public final class DsxApp extends Application {
             settings.set("ui.themeChosen", true);
         }
         if (forcedLang != null) I18n.set(forcedLang);
-        else if (System.getProperty("dsx.lang") != null) I18n.set(System.getProperty("dsx.lang"));
+        else if (com.dsx.core.BuildFlags.testProperty("dsx.lang", null) != null) I18n.set(com.dsx.core.BuildFlags.testProperty("dsx.lang", null));
         else I18n.set(settings.getString("ui.language", "en"));
 
         // Read before the flag below is written: this is the only moment that knows whether this is the first start.

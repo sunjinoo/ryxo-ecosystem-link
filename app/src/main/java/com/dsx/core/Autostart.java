@@ -55,7 +55,7 @@ public final class Autostart {
      * desktop appears.
      */
     public static String launchCommand(String extraFlags) {
-        String explicit = System.getProperty("dsx.launchCommand");
+        String explicit = com.dsx.core.BuildFlags.testProperty("dsx.launchCommand", null);
         if (explicit != null && !explicit.isBlank()) {
             return extraFlags == null || extraFlags.isBlank() ? explicit : explicit + " " + extraFlags.trim();
         }

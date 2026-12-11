@@ -18,7 +18,7 @@ public final class AiPaths {
 
     /** The {@code ai} folder of this installation, or null when this copy carries none. */
     public static Path root() {
-        String override = System.getProperty("dsx.aiRoot", "");
+        String override = com.dsx.core.BuildFlags.testProperty("dsx.aiRoot", "");
         if (!override.isBlank()) {
             Path p = Paths.get(override);
             return Files.isDirectory(p) ? p : null;

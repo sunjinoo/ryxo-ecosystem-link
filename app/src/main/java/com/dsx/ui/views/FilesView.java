@@ -70,7 +70,7 @@ public final class FilesView implements View {
     public void onShow() {
         if (!built) build();
         if (current == null) {
-            String start = System.getProperty("dsx.filesStart", "");
+            String start = com.dsx.core.BuildFlags.testProperty("dsx.filesStart", "");
             go(start.isBlank() ? Path.of(System.getProperty("user.home", ".")) : Path.of(start));
         }
         else refresh();

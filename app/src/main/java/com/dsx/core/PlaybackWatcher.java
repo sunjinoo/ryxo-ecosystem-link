@@ -69,7 +69,7 @@ public final class PlaybackWatcher {
     }
 
     private void loop() {
-        boolean testMode = "1".equals(System.getProperty("dsx.playbackTest", ""));
+        boolean testMode = "1".equals(com.dsx.core.BuildFlags.testProperty("dsx.playbackTest", ""));
         int tick = 0;
         while (running) {
             try {
