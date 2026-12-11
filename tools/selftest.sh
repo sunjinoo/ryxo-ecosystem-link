@@ -36,6 +36,17 @@ while [ "$#" -gt 0 ]; do
     *) FILTERS+=("$1"); shift ;;
   esac
 done
+# --no-build trusts what is in build/, and a build that failed leaves the classes from the last one that worked: the
+# suite then reports a green run against code that no longer compiles. Refuse rather than measure stale classes.
+if [ "$BUILD" = "0" ] && [ -f build/ryxo.jar ]; then
+  newer=$(find app/src/main/java app/resources -newer build/ryxo.jar -type f 2>/dev/null | head -3)
+  if [ -n "$newer" ]; then
+    echo "REFUSED  build/ryxo.jar is older than the tree, so --no-build would measure stale classes:"
+    printf '  %s\n' $newer
+    echo "  run ./build.sh (DSX_TEST_BUILD=1) first, or drop --no-build"
+    exit 3
+  fi
+fi
 if [ "$BUILD" = "1" ] || [ ! -f build/ryxo.jar ] || [ ! -d build/test-classes ]; then
   echo "building the test tree: DSX_TEST_BUILD=1 ./build.sh"
   if ! DSX_TEST_BUILD=1 ./build.sh > build/selftest-build.log 2>&1; then
