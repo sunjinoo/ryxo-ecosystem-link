@@ -43,6 +43,9 @@ public final class BlockImageCopyTest {
         failures += check("the JPEG capture calls the block copy", between(body, "testProperty(\"dsx.sweepJpg\"", "Files.deleteIfExists(png)")
                 .contains("toBufferedImage("));
         failures += check("no per-pixel copy is left in the capture path", !body.contains("pr.getArgb("));
+        String jpgBranch = between(body, "testProperty(\"dsx.sweepJpg\"", "Files.deleteIfExists(png)");
+        failures += check("a render lands under its real name only after it is written",
+                jpgBranch.contains(".jpg.part") && jpgBranch.contains("Files.move("));
 
         System.out.println(failures == 0 ? "ALL PASS" : failures + " FAILED");
         if (failures != 0) System.exit(1);

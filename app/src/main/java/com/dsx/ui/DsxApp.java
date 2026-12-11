@@ -1484,7 +1484,12 @@ public final class DsxApp extends Application {
                     if (com.dsx.core.BuildFlags.testProperty("dsx.sweepJpg", null) != null) {
                         java.awt.image.BufferedImage bi = toBufferedImage(img, java.awt.image.BufferedImage.TYPE_INT_RGB);
                         java.nio.file.Path jpg = Paths.get(sweepDir, "theme-" + spec.number + ".jpg");
-                        ImageIO.write(bi, "jpg", jpg.toFile());
+                        // Written under a name the capture does not read, then renamed into place. A capture killed
+                        // while writing used to leave a truncated theme-N.jpg that every later resume counted as done,
+                        // so a short file could ship as a finished render.
+                        java.nio.file.Path part = Paths.get(sweepDir, "theme-" + spec.number + ".jpg.part");
+                        ImageIO.write(bi, "jpg", part.toFile());
+                        Files.move(part, jpg, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
                         Files.deleteIfExists(png);
                     }
                     System.out.println("SWEEP " + spec.number + " " + png.toAbsolutePath());
