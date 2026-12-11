@@ -49,6 +49,7 @@ public final class ReferencePeer {
         String host = "127.0.0.1";
         String session = "";
         String fingerprint = "";
+        String profileDir = "";
         String action = "";
         String target = "";
         String pubkeyOut = "";
@@ -61,6 +62,7 @@ public final class ReferencePeer {
                 case "--version": version = args[++i]; break;
                 case "--session": session = args[++i]; break;
                 case "--fingerprint": fingerprint = args[++i]; break;
+                case "--profile-dir": profileDir = args[++i]; break;
                 case "--action": action = args[++i]; break;
                 case "--target": target = args[++i]; break;
                 case "--pubkey-out": pubkeyOut = args[++i]; break;
@@ -68,7 +70,7 @@ public final class ReferencePeer {
             }
         }
         if ("drive".equals(command)) {
-            drive(host, Integer.parseInt(port), session, fingerprint, action, target);
+            drive(host, Integer.parseInt(port), session, fingerprint, action, target, profileDir);
             return;
         }
         serve(Integer.parseInt(port), pubkeyOut);
@@ -197,7 +199,8 @@ public final class ReferencePeer {
 
     // ---------------------------------------------------------------- the AI as a client of the desktop
 
-    private static void drive(String host, int port, String session, String fingerprint, String action, String target)
+    private static void drive(String host, int port, String session, String fingerprint, String action, String target,
+                              String profileDir)
             throws Exception {
         try (Socket socket = new Socket()) {
             socket.connect(new java.net.InetSocketAddress(InetAddress.getByName(host), port), 4000);
@@ -205,7 +208,8 @@ public final class ReferencePeer {
             Writer out = new OutputStreamWriter(socket.getOutputStream(), StandardCharsets.UTF_8);
             BufferedReader in = new BufferedReader(new InputStreamReader(socket.getInputStream(), StandardCharsets.UTF_8));
             out.write("{\"kind\":\"pair\",\"product\":\"RYXO AI\",\"edition\":" + quote(edition)
-                    + ",\"session\":" + quote(session) + ",\"fingerprint\":" + quote(fingerprint) + "}\n");
+                    + ",\"session\":" + quote(session) + ",\"fingerprint\":" + quote(fingerprint)
+                    + ",\"root_hash\":" + quote(rootHash(profileDir)) + "}\n");
             out.write("{\"kind\":\"control\",\"id\":\"ref-1\",\"action\":" + quote(action)
                     + ",\"target\":" + quote(target) + "}\n");
             out.flush();
@@ -215,6 +219,24 @@ public final class ReferencePeer {
     }
 
     // ---------------------------------------------------------------- small helpers, written by hand
+
+    /**
+     * The document's root_hash: SHA-256 of the profile folder, normalised and case-folded on Windows, so the folder
+     * itself never travels. The AI app sends it on the pair line; a desktop that keeps its profile elsewhere answers
+     * with the "same --profile-dir" sentence instead of an ordinary pairing refusal.
+     */
+    private static String rootHash(String profileDir) throws Exception {
+        String text = Path.of(profileDir == null || profileDir.isBlank() ? "." : profileDir)
+                .toAbsolutePath().normalize().toString();
+        if (System.getProperty("os.name", "").toLowerCase(java.util.Locale.ROOT).contains("win")) {
+            text = text.toLowerCase(java.util.Locale.ROOT);
+        }
+        StringBuilder b = new StringBuilder();
+        for (byte x : MessageDigest.getInstance("SHA-256").digest(text.getBytes(StandardCharsets.UTF_8))) {
+            b.append(String.format("%02x", x));
+        }
+        return b.toString();
+    }
 
     private static String field(String line, String name) {
         String needle = "\"" + name + "\":\"";

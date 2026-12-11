@@ -253,6 +253,23 @@ public final class ActionListenerTest {
             check("a target this desktop did not publish is refused: " + badTarget,
                     badTarget != null && badTarget.contains("\"ok\":false"));
 
+            // The inbound half of root_hash: the AI app sends the hash of the folder its profile lives in, and a
+            // desktop keeping its profile somewhere else answers with the sentence that says so, rather than an
+            // ordinary pairing refusal. Both cases go over the real socket, so the field is measured on the wire.
+            String otherRoot = call(l.port(),
+                    goodPair.substring(0, goodPair.length() - 1) + ",\"root_hash\":\"" + "b".repeat(64) + "\"}",
+                    control);
+            System.out.println("another data root -> " + otherRoot);
+            check("a pair line naming another data root is refused, and the refusal names --profile-dir: " + otherRoot,
+                    otherRoot != null && otherRoot.contains("\"ok\":false")
+                            && otherRoot.contains("--profile-dir"));
+            String ourRoot = call(l.port(),
+                    goodPair.substring(0, goodPair.length() - 1) + ",\"root_hash\":\""
+                            + com.dsx.integration.AiLink.rootHash(com.dsx.core.AppPaths.rootPath()) + "\"}",
+                    control);
+            check("a pair line naming this desktop's own root is not refused over the root: " + ourRoot,
+                    ourRoot != null && !ourRoot.contains("different folders"));
+
             String legacyField = call(l.port(), goodPair.replace("\"session\":", "\"nonce\":"), control);
             check("a pair that names the token \"nonce\" is still paired, not refused over a field name: "
                     + legacyField, legacyField != null && !legacyField.contains("not the one this desktop paired with"));

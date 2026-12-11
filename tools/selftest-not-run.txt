@@ -1,6 +1,6 @@
 # Tests and tools that are not in tools/selftest-commands.txt, with the reason each one cannot run there.
 # The runner prints every line as NOT RUN, so an absent test is a stated fact and not a hole.
-com.dsx.tools.ActionRoundTripTest	needs a live RYXO AI app listening on a port; with none it refuses with Connection refused before its first check
+com.dsx.tools.ActionRoundTripTest	needs a live RYXO AI app: tools/action-roundtrip.sh starts one from an AI build outside this repo; bare, it prints two PASS lines (media-next is published, an id outside the published set is refused) and then dies opening the session, so the round trip it exists to measure is not run
 com.dsx.tools.CloseToTrayTest	a manual probe: prints the stage state and asserts nothing, so its exit code says nothing
 com.dsx.tools.IconApplyTest	a manual probe: lists desktop entries and their override state and asserts nothing
 com.dsx.tools.ContractCompatTest	run by tools/contract-tests.sh, which compiles the reference peer alone first; bare, it has no peer to talk to
