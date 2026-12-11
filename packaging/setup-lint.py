@@ -57,17 +57,26 @@ BUILTIN = {
 
 assigned = set(re.findall(r'set\s+"?([A-Za-z_][A-Za-z0-9_]*)', text))
 
-# A script may load another file it sits beside - the installation modes do, from a table generated out of
-# app/resources/install-modes.json. The variables that file sets are set, so the guard follows the include instead of
-# being told to ignore those names: a variable that no file sets is still refused, which is the point of the check.
-import os as _os
-for include in re.findall(r'call\s+"%~dp0([^"%]+)"', text):
-    beside = _os.path.join(_os.path.dirname(_os.path.abspath(path)), include)
-    if _os.path.isfile(beside):
-        assigned |= set(re.findall(r'set\s+"?([A-Za-z_][A-Za-z0-9_]*)',
-                                   open(beside, encoding="utf-8", errors="ignore").read()))
-
 problems = []
+
+# --- the files this one calls beside itself ----------------------------------
+# Setup.cmd calls the generated mode table as a separate file, and that table is what gives QUIET_MODE, the MODE_*
+# labels and the GROUP_*_PATH names their values. A lint that read only this file would call every one of them unset
+# and refuse a correct package, so a `call "%~dp0NAME.cmd"` is read as well, and a call to a file that is not beside
+# the package is itself a refusal: that package exits 2 on the buyer's machine before it installs anything.
+import os
+HERE = os.path.dirname(os.path.abspath(path))
+for number, line in enumerate(lines, 1):
+    if line.strip().startswith("rem"):
+        continue
+    for match in re.finditer(r'call\s+"%~dp0([^"%]+\.cmd)"', line, re.I):
+        include = os.path.join(HERE, match.group(1))
+        if not os.path.isfile(include):
+            problems.append("line %d: calls %s beside it, and that file is not in the package"
+                            % (number, match.group(1)))
+            continue
+        with open(include, encoding="utf-8", errors="replace") as handle:
+            assigned |= set(re.findall(r'set\s+"?([A-Za-z_][A-Za-z0-9_]*)', handle.read()))
 
 # --- 1. used but never set ---------------------------------------------------
 for number, line in enumerate(lines, 1):
@@ -79,6 +88,208 @@ for number, line in enumerate(lines, 1):
             name = match.group(1)
             if name not in assigned and name not in BUILTIN:
                 problems.append("line %d: %s reads %s, which is never set" % (number, label, name))
+
+# --- 1b. a file the installer hands to a program, read before anything writes it ------
+# Step 3 hands xcopy an /EXCLUDE file. On 11 December that file was not there when xcopy ran: "Can't read file:
+# C:\Users\RUNNER~1\AppData\Local\Temp\ryxo-exclude.txt", and the install stopped at 3/8 with exit 5. The writer
+# existed, in a subroutine, and the reader came first in the file. A call makes that correct, so the rule is about
+# reachability rather than line order: a path the installer passes to a program that will read it must be written
+# earlier in the run, either by a redirect or by a call to a label whose body writes it.
+# Two narrowings keep this from firing on correct code. A read guarded on the same line by `if exist` is the right
+# shape and is skipped: the pid file the uninstall reads is written by the application, not by this installer. And the
+# `<` form is only judged for temp-backed paths, which are the ones this file is responsible for creating.
+label_span = {}
+order = [(number, re.match(r"^\s*:([A-Za-z0-9_]+)", line).group(1).lower())
+         for number, line in enumerate(lines, 1) if re.match(r"^\s*:([A-Za-z0-9_]+)", line)]
+for index, (start_at, name) in enumerate(order):
+    end_at = order[index + 1][0] - 1 if index + 1 < len(order) else len(lines)
+    label_span.setdefault(name, (start_at, end_at))
+
+TEMP_BASES = ("%TEMP%", "%TMP%", "%USERPROFILE%", "%LOCALAPPDATA%")
+TEMP_SET = re.compile(r'set\s+"?([A-Za-z_][A-Za-z0-9_]*)=(.*?)"?\s*$')
+temp_vars = {}
+for number, line in enumerate(lines, 1):
+    match = TEMP_SET.search(line)
+    if match and any(base.lower() in match.group(2).lower() for base in TEMP_BASES):
+        temp_vars[match.group(1)] = match.group(2).strip()
+
+
+def writes_var(var, first, last):
+    pattern = re.compile(r'>\s*"?%' + re.escape(var) + r'%', re.I)
+    return any(pattern.search(lines[i - 1]) for i in range(first, last + 1))
+
+
+FILE_SWITCH = re.compile(r'/EXCLUDE:\s*"?%([A-Za-z_][A-Za-z0-9_]*)%|<\s*"?%([A-Za-z_][A-Za-z0-9_]*)%', re.I)
+for number, line in enumerate(lines, 1):
+    stripped = line.strip()
+    if stripped.startswith("rem") or not stripped:
+        continue
+    if re.search(r"\bif\s+(?:not\s+)?exist\b", stripped, re.I):
+        continue
+    for match in FILE_SWITCH.finditer(line):
+        var = match.group(1) or match.group(2)
+        if match.group(2) and var not in temp_vars:
+            continue
+        ok = writes_var(var, 1, number - 1)
+        if not ok:
+            for call_number, call_line in enumerate(lines[:number - 1], 1):
+                if call_line.strip().startswith("rem"):
+                    continue
+                called = re.search(r"\bcall\s+:([A-Za-z0-9_]+)", call_line, re.I)
+                if called and called.group(1).lower() in label_span:
+                    span_start, span_end = label_span[called.group(1).lower()]
+                    if writes_var(var, span_start, span_end):
+                        ok = True
+                        break
+        if not ok:
+            problems.append(
+                "line %d: hands %%%s%% to a program that reads it, and nothing before this line writes that file: "
+                "no redirect into it and no call to a label that writes it" % (number, var))
+
+# --- 1c. one temporary path, one form ---------------------------------------
+# The same file built two ways is a defect that works on one machine and fails on another, because %TEMP% and
+# %USERPROFILE%\AppData\Local\Temp are the same folder only sometimes. A temp file the installer names must have
+# exactly one base in this file. Only names with an extension count: the staging and install folders are built under
+# %TEMP% on purpose, and a folder is not a file.
+bases_by_name = {}
+for number, line in enumerate(lines, 1):
+    match = TEMP_SET.search(line)
+    if not match:
+        continue
+    value = match.group(2).strip()
+    base = next((b for b in TEMP_BASES if b.lower() in value.lower()), None)
+    if not base:
+        continue
+    leaf = re.split(r"[\\/]", value.rstrip("\\"))[-1].lower()
+    if "." not in leaf:
+        continue
+    bases_by_name.setdefault(leaf, {}).setdefault(base.upper(), []).append(number)
+for leaf, bases in sorted(bases_by_name.items()):
+    if len(bases) > 1:
+        problems.append("the temp file %s is built with %d different bases (%s); one file, one form"
+                        % (leaf, len(bases), ", ".join(sorted(bases))))
+
+# --- 1g. a removal depends on nothing in the package ------------------------
+# A removal used to refuse because the mode table was loaded for every invocation and a removal has no use for it: the
+# uninstall stopped for a file it never reads. A person who wants the program gone should be blocked by nothing except
+# the files that are there. So the uninstall section may not test for a file the package carries, and the removal must
+# be dispatched before the mode table is loaded.
+UNINSTALL_START = None
+for number, line in enumerate(lines, 1):
+    if re.match(r"^\s*:uninstall\s*$", line):
+        UNINSTALL_START = number
+        break
+if UNINSTALL_START is not None:
+    PACKAGE_FILES = re.compile(
+        r"install-modes\.cmd|build-record\.(?:json|txt)|lib\\ryxo\.jar|runtime\\(?:bin|lib)\\", re.I)
+    for number in range(UNINSTALL_START, len(lines) + 1):
+        stripped = lines[number - 1].strip()
+        if stripped.startswith("rem") or not stripped:
+            continue
+        if PACKAGE_FILES.search(stripped) and re.search(r"\bif\s+(?:not\s+)?exist\b", stripped, re.I):
+            problems.append(
+                "line %d: the uninstall tests for a file the package carries (%s); a removal may not depend on "
+                "anything but the files that are there" % (number, stripped[:60]))
+else:
+    print("   no :uninstall label in this file, so the removal checks do not apply")
+
+DISPATCH = None
+for number, line in enumerate(lines, 1):
+    if re.match(r"^\s*:dispatch\s*$", line):
+        DISPATCH = number
+        break
+if DISPATCH is not None:
+    load_at = next((n for n in range(DISPATCH, len(lines) + 1)
+                    if re.search(r"^\s*call\s+:load_modes\b", lines[n - 1], re.I)), None)
+    removal_at = next((n for n in range(DISPATCH, len(lines) + 1)
+                       if re.search(r"goto\s+:uninstall\b", lines[n - 1], re.I)), None)
+    if removal_at is None:
+        print("   could not follow the removal: no goto :uninstall after :dispatch, so I do not know when a removal is "
+              "dispatched - this is a statement about my check, not about the file")
+    elif load_at is None:
+        print("   removal dispatched at line %d; the mode table is not loaded on the dispatch path at all" % removal_at)
+    elif removal_at < load_at:
+        print("   removal dispatched at line %d, before the mode table is loaded at line %d" % (removal_at, load_at))
+    else:
+        problems.append(
+            "line %d: the mode table is loaded at line %d before the removal is dispatched at line %d, so a removal "
+            "still depends on a file it has no use for" % (load_at, load_at, removal_at))
+
+# --- 1f. the prune keeps what the mode carries ------------------------------
+# The prune compares the mode's group list with and without this group: a chosen group leaves the list different, an
+# unchosen one leaves it identical. The cut that shipped on 11 December had the comparison the other way round, so a
+# Complete install announced that it was leaving out renders, wallpapers, cursors, sounds and skins - the groups
+# Complete carries - and would have installed 203 files of 897 while reporting success. The subroutine was reachable
+# and correct-looking; only the polarity was wrong. So the polarity is checked here, both arms of it: a chosen group
+# must fall through to the removal and an unchosen one must leave, and the fall-through must actually remove.
+PRUNE_COND = re.compile(
+    r'^\s*if\s+(not\s+)?"!CHOSEN:,%PGID%,=!"\s*==\s*"!CHOSEN!"\s+goto\s+:([A-Za-z0-9_]+)', re.I)
+for number, line in enumerate(lines, 1):
+    stripped = line.strip()
+    if stripped.startswith("rem") or not stripped:
+        continue
+    match = PRUNE_COND.match(line)
+    if not match:
+        continue
+    negated = bool(match.group(1))
+    target = match.group(2).lower()
+    body_end = len(lines)
+    for ahead in range(number, len(lines)):
+        if re.match(r"^\s*:([A-Za-z0-9_]+)", lines[ahead]):
+            body_end = ahead
+            break
+    body = "\n".join(lines[number:body_end])
+    removes = re.search(r"rd\s+/s\s+/q\s+\"%STAGE_DIR%\\%PPATH%\"", body, re.I)
+    if not negated:
+        problems.append(
+            "line %d: the prune is inverted - the jump is taken when the group list is unchanged, so an unchosen group "
+            "is kept and a chosen group is removed. A Complete install would remove exactly what Complete carries. "
+            "The jump belongs on `if not`" % number)
+    elif not removes:
+        problems.append(
+            "line %d: the prune's jump is on the right side, but the path it falls through to does not remove "
+            "%STAGE_DIR%\\%PPATH%, so the group is neither kept deliberately nor removed" % number)
+    else:
+        print("   prune polarity ok at line %d: chosen group falls through to removal, unchosen leaves for :%s"
+              % (number, target))
+
+# --- 1e. a call that falls into the label it calls ---------------------------
+# `call :prune_groups` with `:prune_groups` on the next line is not a call followed by a label: it is the call, then
+# the subroutine running a second time as ordinary flow, and its `exit /b 0` ending the batch file where it stands. On
+# the 11 December build that shape ended the installer after step 3, with a successful copy and nothing installed,
+# printing success. It is the same family as a failure label after a conditional goto, and it is refused the same way:
+# by the shape, not by one line. A label that is only ever called needs a `goto` between it and the call above it.
+for number, line in enumerate(lines, 1):
+    stripped = line.strip()
+    if stripped.startswith("rem") or not stripped:
+        continue
+    for match in re.finditer(r"\bcall\s+:([A-Za-z0-9_]+)", stripped, re.I):
+        label = match.group(1).lower()
+        for ahead in range(number, len(lines)):
+            candidate = lines[ahead].strip()
+            if not candidate or candidate.startswith("rem"):
+                continue
+            found = re.match(r"^:([A-Za-z0-9_]+)", candidate)
+            if found and found.group(1).lower() == label:
+                problems.append(
+                    "line %d: calls :%s and :%s is the very next code line, so the subroutine runs a second time as "
+                    "ordinary flow and its exit /b ends the batch file there; put a goto between the call and the label"
+                    % (number, label, label))
+            break
+
+# --- 1d. no exclude file comes back -----------------------------------------
+# Three Windows runs failed on one exclude file: xcopy could not read it, twice at 3/8 and once with 0 files copied.
+# The copy now carries everything and the mode removes what it does not carry, so the exclude path has no reason to
+# exist. A package that reintroduces it should not leave the cut, and the check reads code, not comments: the two
+# remaining mentions in this file are the note explaining why the path is gone.
+for number, line in enumerate(lines, 1):
+    stripped = line.strip()
+    if stripped.startswith("rem") or not stripped:
+        continue
+    if re.search(r"/EXCLUDE|ryxo-exclude|EXCLUDE_FILE", stripped, re.I):
+        problems.append("line %d: an exclude file is back in the copy step (%s); the copy carries everything and the "
+                        "mode prunes, so nothing may hand xcopy a file to read"
+                        % (number, stripped[:60]))
 
 # --- 2. counting from a directory listing -----------------------------------
 COUNTING = re.compile(r"find\s+/c|find\s+/v|dir\s+/s\b.*?/b|dir\s+/b\b.*?/s", re.I)
