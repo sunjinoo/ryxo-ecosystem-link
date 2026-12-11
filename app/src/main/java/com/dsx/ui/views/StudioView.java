@@ -67,8 +67,7 @@ public final class StudioView implements View {
     private final ToggleButton snap = new ToggleButton(T.t("Snap to 8 px grid"));
 
     private final List<El> elements = new ArrayList<>();
-    private final Deque<String> undo = new ArrayDeque<>();
-    private final Deque<String> redo = new ArrayDeque<>();
+    private final com.dsx.widgets.LayoutHistory history = new com.dsx.widgets.LayoutHistory();
     private String selectedId;
     private boolean built;
     private boolean loading;
@@ -425,13 +424,17 @@ public final class StudioView implements View {
      * of being half-read, and no size from a file reaches a window unchecked.
      */
     private void restore(String json) {
+        restore(com.dsx.widgets.LayoutImport.read(json));
+    }
+
+    /** The same, from a reading the caller already has: one parse decides for the canvas and for the message. */
+    private void restore(com.dsx.widgets.LayoutImport.Result read) {
+        if (read.refused()) {
+            Log.warn("a layout was not used: " + read.refusal);
+            return;
+        }
         loading = true;
         try {
-            com.dsx.widgets.LayoutImport.Result read = com.dsx.widgets.LayoutImport.read(json);
-            if (read.refused()) {
-                Log.warn("a layout was not used: " + read.refusal);
-                return;
-            }
             elements.clear();
             for (com.dsx.widgets.LayoutImport.Entry from : read.entries) {
                 El e = new El();
@@ -452,25 +455,43 @@ public final class StudioView implements View {
 
     private void pushUndo() {
         if (loading) return;
-        undo.push(snapshot());
-        if (undo.size() > 60) undo.removeLast();
-        redo.clear();
+        history.push(snapshot());
     }
 
+    /**
+     * Undo and redo read the snapshot before they consume it. Popping first threw a snapshot away that restore() then
+     * refused, so the history shifted by one and the screen did not change: an undo that did nothing, reported as done.
+     */
     private void doUndo() {
-        if (undo.isEmpty()) return;
-        redo.push(snapshot());
-        restore(undo.pop());
+        String next = history.undo(snapshot());
+        if (next == null) {
+            if (history.canUndo()) reportRefusedStep(next);
+            return;
+        }
+        restore(next);
         persist();
         applyAll();
     }
 
     private void doRedo() {
-        if (redo.isEmpty()) return;
-        undo.push(snapshot());
-        restore(redo.pop());
+        String next = history.redo(snapshot());
+        if (next == null) {
+            if (history.canRedo()) reportRefusedStep(next);
+            return;
+        }
+        restore(next);
         persist();
         applyAll();
+    }
+
+    /**
+     * A step the history declined: the snapshot could not be used, so nothing was consumed and the screen is as it was.
+     * Saying so is the whole point - the old path popped first and the person saw nothing change and no reason.
+     */
+    private void reportRefusedStep(String unused) {
+        String top = history.topProblem();
+        ctx.notifications.error(T.t("Could not load"),
+                T.fmt("The layout was left as it was: {0}.", top));
     }
 
     // ---- persistence
@@ -614,12 +635,17 @@ public final class StudioView implements View {
     private void loadSaved(Path f) {
         try {
             String json = Files.readString(f, StandardCharsets.UTF_8);
-            if (countEntries(json) == 0) {
-                ctx.notifications.error(T.t("Not loaded"), f.getFileName() + " " + T.t("holds no layout entries."));
+            // One reader for the check and for the canvas. It used to count entries with the strict parser and then
+            // restore through the lenient one, so a saved layout that restore refuses still reported "Layout loaded"
+            // while the canvas was unchanged.
+            com.dsx.widgets.LayoutImport.Result read = com.dsx.widgets.LayoutImport.read(json);
+            if (read.refused()) {
+                ctx.notifications.error(T.t("Not loaded"),
+                        T.fmt("The layout was left as it was: {0}.", read.refusal));
                 return;
             }
             pushUndo();
-            restore(json);
+            restore(read);
             persist();
             applyAll();
             ctx.notifications.success(T.t("Layout loaded"), f.getFileName().toString());
@@ -724,14 +750,14 @@ public final class StudioView implements View {
     private void refreshHistory() {
         if (historyRows == null) return;
         historyRows.getChildren().clear();
-        if (undo.isEmpty()) {
+        if (!history.canUndo()) {
             Label l = new Label(T.t("No changes yet in this session."));
             l.getStyleClass().add("metric-note");
             historyRows.getChildren().add(l);
             return;
         }
         int step = 1;
-        for (String snap : undo) {
+        for (String snap : history.undoSnapshots()) {
             int panels = countEntries(snap);
             HBox row = new HBox(8);
             row.setAlignment(Pos.CENTER_LEFT);
@@ -749,7 +775,7 @@ public final class StudioView implements View {
     }
 
     private void restoreHistory(int stepsBack) {
-        for (int i = 0; i < stepsBack && !undo.isEmpty(); i++) doUndo();
+        for (int i = 0; i < stepsBack && history.canUndo(); i++) doUndo();
         refreshHistory();
     }
 }

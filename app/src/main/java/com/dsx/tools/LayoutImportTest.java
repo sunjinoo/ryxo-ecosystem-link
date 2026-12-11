@@ -131,6 +131,30 @@ public final class LayoutImportTest {
         check("a good record is left exactly as it is", fine.w == 320 && fine.h == 180,
                 "w=" + fine.w + " h=" + fine.h);
 
+        // The history rule: a step is taken only when the snapshot it names can be used, so a refusal leaves the
+        // history where it was. Undo and redo used to pop first and restore second, which consumed the step and left
+        // the screen unchanged while the page said the undo had happened.
+        com.dsx.widgets.LayoutHistory history = new com.dsx.widgets.LayoutHistory();
+        history.push(good);
+        history.push("{\"id\":\"a\",\"x\":10,\"y\":10,\"w\":-5,\"h\":120}");
+        check("the history holds both steps", history.undoDepth() == 2, "depth=" + history.undoDepth());
+        check("a step whose snapshot cannot be used is declined", history.undo("current") == null, "a step was taken");
+        check("and nothing is consumed by the refusal", history.undoDepth() == 2,
+                "depth=" + history.undoDepth());
+        check("and the reason is available to show", !history.topProblem().isBlank(), history.topProblem());
+
+        String second = "[{\"id\":\"c\",\"kind\":\"clock\",\"x\":10,\"y\":10,\"w\":200,\"h\":120}]";
+        String third = "[{\"id\":\"d\",\"kind\":\"clock\",\"x\":60,\"y\":60,\"w\":260,\"h\":140}]";
+        com.dsx.widgets.LayoutHistory sound = new com.dsx.widgets.LayoutHistory();
+        sound.push(good);
+        sound.push(second);
+        String back = sound.undo(third);
+        check("a usable step is taken and the current state becomes the redo path",
+                second.equals(back) && sound.redoDepth() == 1 && sound.undoDepth() == 1,
+                "back=" + (back == null ? "null" : "yes") + " undo=" + sound.undoDepth() + " redo=" + sound.redoDepth());
+        String forward = sound.redo(good);
+        check("and redo returns the state it came from", third.equals(forward), String.valueOf(forward));
+
         System.out.println();
         if (failed > 0) {
             System.out.println("LAYOUT IMPORT: " + failed + " check(s) failed");
