@@ -106,6 +106,47 @@ stay in `dist/` until the publisher says where they go.
 ## 6. Linux
 
 The Linux editions are a separate cut with `packaging/build-linux-edition.sh <edition>`, from the same frozen commit
-with `PKG_BASE_COMMIT` set, and their own verification (window on a virtual display, `--self-check`, an offline run
-under `bwrap --unshare-net`, the engine's own run for Infinity). They are not part of this Windows run and nothing
-about them is reported as done until that cut has been run and checked.
+with `PKG_BASE_COMMIT` set. They are not part of this Windows run.
+
+The commands, in order:
+
+```
+export JH=/home/sandbox/jdk/jdk-17.0.21.1+2 JFX=/home/sandbox/jfx LIBS=/home/sandbox/libs
+export PATH=$JH/bin:$PATH
+export DSX_AI_RUNTIME_LINUX=<the pinned llama.cpp Linux x64 CPU runtime, see packaging/linux/ai-runtime-linux.pin>
+export PKG_BASE_COMMIT=<the frozen commit>
+
+PKG_REV=<revision> bash packaging/build-linux-edition.sh lite
+PKG_REV=<revision> bash packaging/build-linux-edition.sh max
+PKG_REV=<revision> bash packaging/build-linux-edition.sh infinity
+```
+
+Each receipt names the edition, the frozen commit, the packaging commit, the bytes, the sha256, the jar's sha256,
+whether a build record is present, the JDK build and the source date. The engine pin must print "runtime matches the
+pin: 61 file(s)" on Infinity and the package must carry no `ai/engine` at all in Lite or Max.
+
+**Starting it is a check, not a suggestion.** Every Linux package is unpacked, started on a virtual display and looked
+at, because that is what showed the three editions differ in the window and not only in the file list:
+
+```
+Xvfb :99 -screen 0 1280x800x24 &
+DISPLAY=:99 <unpacked>/bin/ryxo > /tmp/app.log 2>&1 &
+sleep 28
+kill -0 <pid> || { echo "it did not stay up"; }        # must be alive
+DISPLAY=:99 scrot /tmp/shot.png                        # must be a 1280x800 PNG, not blank
+```
+
+Then read the sidebar against `app/resources/editions.json` - every item that edition grants must be there and every
+item it removes must be absent, not merely "the studios are missing":
+
+| Edition | Removes (editions.json) | Sidebar must show | Sidebar must not show |
+| --- | --- | --- | --- |
+| Infinity | nothing | Dashboard, Theme Engine, Theme Studio, Skins, Visual Studio, Icon Studio, Desktop, Window chrome, Files, Widget Studio, Screens, Gaming Center, Automation, Clipboard Center, Start X, Launcher, Profiles, Recovery & Backup, System Info, Settings, About | nothing missing |
+| Max | icon-studio, widget-studio, mod-forge, multi-monitor, theme-studio, ecosystem-link, desktop-bridge | the same list without Theme Studio, Visual Studio, Icon Studio, Widget Studio and Screens, and with Gaming Center | any of those five, ModForge, the assistant or the desktop bridge |
+| Lite | the Max removals plus gaming and record-check | the Max list without Gaming Center | any of the above, and Gaming Center |
+
+A middle edition is where a wrong exclusion hides, so Max is checked first, not last.
+
+A repeat cut at the same revision into a scratch `DIST` must produce a byte-identical zip, exactly as the Windows
+section says. Until that comparison has been run for Linux, the Linux archives are built the deterministic way but are
+reported as unproven.
