@@ -242,11 +242,11 @@ cp packaging/windows/launch-hidden.vbs "$work/bin/launch-hidden.vbs"
 # reaches: IntegrationView tries the working folder, lib/ and the root; PeerHandshake tries the settings folder, lib/
 # and the root; AiAction reads the root.
 #
-# Lite carries no record at all. Its jar has no BuildRecord class, so nothing in a Lite install can read one and a
-# record would be an unchecked claim in a file. Its absence is checked below rather than assumed, and a Lite cut does
-# not need a key.
-if [ "$EDITION" = "lite" ]; then
-  echo "   lite: no build record; the tree is checked for one below"
+# Lite carries the record too. The publisher cancelled the earlier Lite exception on 11 December: a Lite install cannot
+# read the record itself, because its jar carries no BuildRecord class, but the record is signed at the cut, checked
+# against the jar it names, and can be verified by anyone holding the pinned key.
+if false; then
+  :
 else
   KEY="${RYXO_RELEASE_KEY:-$HOME/.ryxo-release/desktop-release-ed25519.key}"
   CERT="${RYXO_RELEASE_CERT:-$HOME/.ryxo-release/desktop-release-ed25519.der}"
