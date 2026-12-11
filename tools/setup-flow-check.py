@@ -52,8 +52,18 @@ def jump(line):
     return m.group(1) if m else None
 
 
-def walk(hash_rc, rec_rc, start="install_2"):
-    """Follow the file from a label and say where the run ends: ('install',) or ('exit', code) or ('label', name)."""
+def walk(hash_rc, rec_rc, start="install_2", engine_rc=0, engine_file=True):
+    """Follow the file from a label and say where the run ends: ('install',) or ('exit', code) or ('label', name).
+
+    Three answers decide where the run goes - the jar check, the record check and the engine check - and all three are
+    resolved here. ENGINE_RC used to be missing from this walk, so the engine branches at Setup.cmd:60-61 were walked
+    through as if the engine check had passed: the answers were right by luck, because no line under those branches
+    decided where step 2 ends.
+
+    A line carrying goto or if that this walk cannot parse is now an 'unparsed' answer rather than a no-op. Skipping
+    what it does not understand is how a batch file passes a bad package: a goto added under an `if exist` later would
+    have been invisible to every case here while it silently moved the run past the checks.
+    """
     if start not in labels:
         return ("missing", start)
     i = labels[start][0] + 1
@@ -94,19 +104,30 @@ def walk(hash_rc, rec_rc, start="install_2"):
             m = re.search(r"exit /b\s+(\d+)", low)
             return ("exit", int(m.group(1)) if m else 0)
         target = None
+        understood = False   # the line is a branch this walk knows, whether or not its condition holds
         m = re.match(r'if\s+not\s+"%(\w+)%"=="([^"]*)"\s+goto\s+:(\w+)', line, re.I)
         if m:
-            if str({"HASH_RC": hash_rc, "REC_RC": rec_rc}.get(m.group(1), "")) != m.group(2):
+            understood = True
+            if str({"HASH_RC": hash_rc, "REC_RC": rec_rc, "ENGINE_RC": engine_rc}.get(m.group(1), "")) != m.group(2):
                 target = m.group(3)
         else:
             m = re.match(r'if\s+"%(\w+)%"=="([^"]*)"\s+goto\s+:(\w+)', line, re.I)
             if m:
-                if str({"HASH_RC": hash_rc, "REC_RC": rec_rc}.get(m.group(1), "")) == m.group(2):
+                understood = True
+                if str({"HASH_RC": hash_rc, "REC_RC": rec_rc, "ENGINE_RC": engine_rc}.get(m.group(1), "")) == m.group(2):
                     target = m.group(3)
             else:
                 m = re.match(r"if\s+not\s+defined\s+(\w+)\s+goto\s+:(\w+)", line, re.I)
-                if m and m.group(1) == "ENGINE_FILE":
+                if m:
+                    understood = True
+                # `if not defined ENGINE_FILE goto ...` is the Lite path: an edition that carries no engine skips
+                # the engine check entirely. Treating it as always taken walked every Max and Infinity case down the
+                # Lite path, which is why the engine branches looked unreachable.
+                if m and m.group(1) == "ENGINE_FILE" and not engine_file:
                     target = m.group(2)
+        if not understood and (re.search(r"\bgoto\b", low) or low.startswith("if ")):
+            # a branch this walk does not understand is a hole in the walk, not a line to step over
+            return ("unparsed", raw.strip())
         if target:
             if target not in labels:
                 return ("missing", target)
@@ -120,17 +141,38 @@ def walk(hash_rc, rec_rc, start="install_2"):
 
 # The cases. A match installs; a mismatch, a missing tool and an unknown result each stop, with their own code.
 cases = [
-    ("a jar that matches continues into the install", (0, 0), ("install",)),
-    ("a matching jar with no usable record stops at the record failure", (0, 1), ("exit", 9)),
-    ("a jar that does not match stops as a mismatch", (1, 0), ("exit", 3)),
-    ("a checksum that could not be made stops as a missing tool", (3, 0), ("exit", 4)),
-    ("a result that is none of the three does not continue", (9, 0), ("exit", 7)),
+    ("a jar that matches continues into the install", (0, 0, 0), ("install",)),
+    ("a matching jar with no usable record stops at the record failure", (0, 1, 0), ("exit", 9)),
+    ("a jar that does not match stops as a mismatch", (1, 0, 0), ("exit", 3)),
+    ("a checksum that could not be made stops as a missing tool", (3, 0, 0), ("exit", 4)),
+    ("a result that is none of the three does not continue", (9, 0, 0), ("exit", 7)),
+    # The engine check is a third answer, and it decides where the run goes at :465 and :466. Without ENGINE_RC in the
+    # walk these two cases were walked through as if the engine had matched.
+    ("an engine that does not match stops as an engine failure", (0, 0, 1), ("exit", 3)),
+    ("an engine whose checksum could not be made stops as a missing tool", (0, 0, 3), ("exit", 4)),
+    # An edition with no engine carries ENGINE_FILE empty and skips the check, which must reach the install.
+    ("an edition with no engine skips the engine check and installs", (0, 0, 0, False), ("install",)),
 ]
-for what, (hrc, rrc), want in cases:
-    got = walk(hrc, rrc)
+for what, case, want in cases:
+    hrc, rrc, erc = case[0], case[1], case[2]
+    engine_file = case[3] if len(case) > 3 else True
+    got = walk(hrc, rrc, engine_rc=erc, engine_file=engine_file)
     ok = got[0] == want[0] and (want[0] == "install" or got[1:] == want[1:])
-    check(what + " (jar check result %d, record result %d)" % (hrc, rrc), ok,
-          "ended at %s, wanted %s" % (got, want))
+    check(what + " (jar %d, record %d, engine %d%s)" % (hrc, rrc, erc, "" if engine_file else ", no engine"),
+          ok, "ended at %s, wanted %s" % (got, want))
+
+# And the walk must refuse a branch it does not understand rather than step over it. One line is planted in a copy of
+# the file at the first line after :install_2 - an `if exist ... goto` in the shape a later edit would plausibly add -
+# and the walk has to answer 'unparsed' with that line. The file itself is not modified: the planted line replaces one
+# line in memory, then the original is put back.
+_original = lines[labels["install_2"][0] + 1]
+try:
+    lines[labels["install_2"][0] + 1] = 'if exist "%SRC%stale.txt" goto :install_3'
+    got = walk(0, 0, engine_rc=0)
+finally:
+    lines[labels["install_2"][0] + 1] = _original
+check("a branch the walk cannot parse fails the walk instead of being skipped",
+      got[0] == "unparsed" and "stale.txt" in got[1], "ended at %s" % (got,))
 
 # No failure label may sit inside the block that runs between the branches and the continuation: that is the shape
 # that made a matching jar exit 9.

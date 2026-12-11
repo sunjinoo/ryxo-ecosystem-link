@@ -33,6 +33,16 @@ public final class PublishedCacheTest {
     }
 
     public static void main(String[] a) throws Exception {
+        // The two properties this test depends on are test-build doors: BuildFlags.testProperty returns its fallback
+        // in a release build, so dsx.home would be ignored and the walk would run against the real data root and the
+        // real launcher index. A test that can touch a user's own data because the flag is missing is a loaded gun in
+        // a suite, so it refuses to run at all outside a test build, and says which sentence it needs.
+        if (!com.dsx.core.BuildFlags.TEST_BUILD) {
+            System.out.println("PUBLISHED CACHE: refused, this is not a test build. It needs the test flag so that "
+                    + "dsx.home and dsx.cacheRefreshMs are read; in a release build they are ignored and the walk "
+                    + "would run against the real data root and the real launcher index.");
+            System.exit(1);
+        }
         Path dir = Files.createTempDirectory("ryxo-cache");
         System.setProperty("dsx.home", dir.toString());
 
