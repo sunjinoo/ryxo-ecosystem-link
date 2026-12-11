@@ -68,6 +68,24 @@ for name in dsx.deskTheme dsx.desktopTheme; do
   fi
 done
 
+# The trust anchor itself: dsx.trustedKeysFile may name extra publisher keys and certificate fingerprints, so a shipped
+# build must not read it. It is read in PublisherKeys inside a harnessPresent() guard, and that guard is the compiled
+# test flag and nothing else.
+if grep -q 'System.getProperty("dsx.trustedKeysFile"\|System.getProperty(EXTRA_PROPERTY' app/src/main/java/com/dsx/pkg/PublisherKeys.java \
+   && grep -q 'harnessPresent()' app/src/main/java/com/dsx/pkg/PublisherKeys.java \
+   && grep -A8 'private static boolean harnessPresent' app/src/main/java/com/dsx/pkg/PublisherKeys.java | grep -q 'return com.dsx.core.BuildFlags.TEST_BUILD;'; then
+  echo "PASS  dsx.trustedKeysFile is read only behind harnessPresent(), which is BuildFlags.TEST_BUILD"
+else
+  echo "FAIL  dsx.trustedKeysFile is not behind the compiled test flag, so a shipped build could trust a key named from outside"
+  rc=1
+fi
+if grep -rln 'dsx.trustedKeysFile' app/src/main/java --include=*.java | grep -v 'com/dsx/pkg/PublisherKeys.java' | grep -v '/com/dsx/tools/' | grep -q .; then
+  echo "FAIL  dsx.trustedKeysFile is read somewhere other than PublisherKeys"
+  rc=1
+else
+  echo "PASS  dsx.trustedKeysFile is named only in PublisherKeys outside the test tools"
+fi
+
 # The method body, read from the class this test compiled: no call to System.getProperty survives the release flag.
 body=$("$JH/bin/javap" -p -c -cp "$work/classes" com.dsx.core.BuildFlags | sed -n '/testProperty/,/^$/p')
 if printf '%s' "$body" | grep -q 'getProperty'; then

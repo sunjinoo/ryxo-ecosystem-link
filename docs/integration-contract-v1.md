@@ -262,3 +262,12 @@ match the product's behaviour silently.
 **How the test-flag gate is proven.** The five properties that can name a record, a link code, the shared folder, the KDF stretch count or the working-directory record candidate are read only through `BuildFlags.testProperty`, and in a release build that method returns the fallback without ever calling `System.getProperty`. The property name strings do stay in the callers' constant pools even in a release jar, so "the string is absent from the jar" proves nothing; the method body does, and tools/release-gate-test.sh checks it against BuildFlags generated from build.sh with the flag false.
 
 The supported way to start on a named desktop theme is the command-line argument `--desktop-theme=<key>`. The system property `-Ddsx.desktopTheme` and `-Ddsx.deskTheme` are developer switches read only in a test build: a theme a person chose must not be replaceable by an environment variable.
+
+**ecosystem-code.txt is not a secret.** The link code identifies this product's ecosystem link and is mixed into the key
+material the pair record is encrypted with. It ships inside every package that carries the link (as the
+`/ecosystem-code.txt` resource, copied at build time from the file the packaging step names), and a copy sits in the
+data root at `ecosystem-code.txt` with mode 0600. Because it travels in the package, treating it as a credential would
+be theatre: anyone with the installer has it. What protects the pair record is the signed build record and the pinned
+key, not the confidentiality of this value. It must not be described as a password, rotated as one, or kept out of the
+repository as though its exposure were a breach; what matters is that every build of an edition carries the same one,
+because two apps with different codes cannot read each other's records.
