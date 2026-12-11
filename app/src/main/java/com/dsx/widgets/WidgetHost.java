@@ -308,7 +308,34 @@ public final class WidgetHost {
         if (w == null) return null;
         w.w = LayoutImport.size(w.w, 200);
         w.h = LayoutImport.size(w.h, 120);
+        // A window cannot be larger than the screen it opens on. 4000x4000 on a 1440x900 screen is a window whose edges
+        // a person cannot reach: the size is clamped to the bounds of the screen the widget lands on, here, where
+        // prepare already sits. The position stays clampToScreens' job.
+        java.awt.Rectangle screen = screenFor(w.x, w.y);
+        if (screen != null) {
+            w.w = Math.min(w.w, screen.width);
+            w.h = Math.min(w.h, screen.height);
+        }
         return w;
+    }
+
+    /**
+     * The bounds of the screen a widget at this position belongs to, in the same units the sizes use. Null when there
+     * is no screen to ask - a headless run - in which case the size is left as the layout clamp left it rather than
+     * guessed at.
+     */
+    static java.awt.Rectangle screenFor(double x, double y) {
+        try {
+            List<Rectangle2D> screens = screenBounds();
+            if (screens.isEmpty()) return null;
+            Rectangle2D pick = screens.get(0);
+            for (Rectangle2D r : screens) {
+                if (x >= r.getMinX() && x <= r.getMaxX() && y >= r.getMinY() && y <= r.getMaxY()) { pick = r; break; }
+            }
+            return new java.awt.Rectangle((int) Math.floor(pick.getWidth()), (int) Math.floor(pick.getHeight()));
+        } catch (Throwable noToolkit) {
+            return null;
+        }
     }
 
     /** Puts one open window where its record says, without touching the records or saving them. */
