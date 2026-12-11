@@ -1,5 +1,7 @@
 package com.dsx.explorer;
 
+import com.dsx.i18n.T;
+
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -141,28 +143,45 @@ public final class Explorer {
 
     public Path current() { return position < 0 ? null : history.get(position); }
 
-    /** Renames an entry. Refuses rather than overwriting an existing name. */
+    /**
+     * Renames an entry on disk. Refuses rather than overwriting an existing name, and refuses a name that cannot be one:
+     * an empty name, a name carrying a folder separator (which would move the file somewhere else rather than rename it),
+     * and "." or ".." which name a folder rather than an entry in it.
+     */
     public String rename(Path from, String newName) {
+        if (newName == null || newName.isBlank()) return T.t("Type a name to rename it to.");
+        String name = newName.trim();
+        if (name.equals(".") || name.equals("..")) return T.t("That is not a name a file can have.");
+        if (name.indexOf('/') >= 0 || name.indexOf('\\') >= 0) {
+            return T.t("A name cannot contain a folder separator; the file stays in this folder.");
+        }
+        if (from == null || from.getFileName() == null) return T.t("There is nothing here to rename.");
+        if (name.equals(from.getFileName().toString())) return "";
         try {
-            Path target = from.resolveSibling(newName);
-            if (Files.exists(target)) return "There is already something called " + newName + " in that folder.";
+            Path target = from.resolveSibling(name);
+            if (Files.exists(target)) return T.fmt("There is already something called {0} in that folder.", name);
             Files.move(from, target);
             return "";
         } catch (Exception e) {
-            return "That could not be renamed: " + e.getMessage();
+            return T.fmt("That could not be renamed: {0}", String.valueOf(e.getMessage()));
         }
     }
 
     /** Deletes an entry. A folder must be empty, so nothing disappears with its contents by accident. */
     public String delete(Path p) {
+        if (p == null) return T.t("There is nothing here to delete.");
         try {
-            if (Files.isDirectory(p) && Files.list(p).findAny().isPresent()) {
-                return "That folder is not empty, so it was not deleted.";
+            if (Files.isDirectory(p)) {
+                boolean holdsSomething;
+                try (java.util.stream.Stream<Path> inside = Files.list(p)) {
+                    holdsSomething = inside.findAny().isPresent();
+                }
+                if (holdsSomething) return T.t("That folder is not empty, so it was not deleted.");
             }
             Files.delete(p);
             return "";
         } catch (Exception e) {
-            return "That could not be deleted: " + e.getMessage();
+            return T.fmt("That could not be deleted: {0}", String.valueOf(e.getMessage()));
         }
     }
 

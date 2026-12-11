@@ -32,6 +32,7 @@ A light identity the colour of late afternoon: warm off-white ground, amber acce
 A light identity with a cool sky ground, a teal accent and a violet second light, translucent panels, medium-large radii and soft glow. The one that feels like morning.	Uma identidade clara com fundo de céu frio, destaque verde-azulado e uma segunda luz violeta, painéis translúcidos, raios médios e brilho suave. A que tem cara de manhã.
 A light working identity in mint and deep green: white surfaces on a pale green ground, a leaf-green accent with a teal second light, medium radii and steady motion.	Uma identidade clara de trabalho em menta e verde profundo: superfícies brancas sobre fundo verde pálido, um destaque verde-folha com uma segunda luz verde-azulada, raios médios e movimento constante.
 A monochromatic workspace where type, spacing, contrast and layout do the work. Black, white and a small ladder of greys, serif headings against a sans body, and cards that differ by structure and weight rather than by a bright accent. It ships with a dark variant, and it is the identity that depends most on alignment, so it is the strictest test of the layout grid.	Uma área de trabalho monocromática onde tipografia, espaçamento, contraste e layout fazem o trabalho. Preto, branco e uma pequena escala de cinzas, títulos com serifa contra um corpo sem serifa, e cartões que se diferenciam por estrutura e peso em vez de um destaque vivo. Vem com uma variante escura, e é a identidade que mais depende do alinhamento, então é o teste mais rigoroso da grade de layout.
+A name cannot contain a folder separator; the file stays in this folder.	Um nome não pode conter um separador de pastas; o arquivo fica nesta pasta.
 A panel shows live content as soon as a widget of that kind is bound to it on the Desktop page.	Um painel mostra conteúdo ao vivo assim que um widget desse tipo é vinculado a ele na página Desktop.
 A persona is the name it answers to, the voice it uses and the language it speaks. They live in personas.json in the app's folder: add as many as you like, and add a language, without rebuilding anything.	Persona é o nome ao qual ela responde, a voz que usa e a linguagem que fala. Eles ficam em personas.json na pasta do app: adicione quantos quiser e adicione um idioma, sem reconstruir nada.
 A persona needs a name.	Uma persona precisa de um nome.
@@ -274,14 +275,27 @@ Connect first: these stay disabled until RYXO AI grants a session, because an ac
 Connect this desktop to RYXO AI on the same machine. The desktop asks; the AI app answers with what it will allow, and nothing is sent until you press the button.	Conecte este desktop ao RYXO AI na mesma máquina. O desktop pergunta; o aplicativo de IA responde com o que vai permitir, e nada é enviado até você apertar o botão.
 Connect to RYXO AI	Conectar ao RYXO AI
 Connected for this session	Conectado para esta sessão
+Delete {0}?	Excluir {0}?
+Deleted {0}	{0} excluído
 Full integration not shown	Integração completa não mostrada
 Forget the pinned AI identity	Esquecer a identidade de IA fixada
+It is removed from the disk, not just from this list.	Ele é removido do disco, não apenas desta lista.
+Renamed to {0}	Renomeado para {0}
+That could not be deleted: {0}	Não foi possível excluir: {0}
+That could not be renamed: {0}	Não foi possível renomear: {0}
+That folder is not empty, so it was not deleted.	Essa pasta não está vazia, então não foi excluída.
+That is not a name a file can have.	Esse não é um nome que um arquivo possa ter.
+That is the folder you are looking at, so it was not deleted.	Essa é a pasta que você está vendo, então não foi excluída.
 The pinned AI identity is cleared. The next pairing will pin the key it finds.	A identidade de IA fixada foi apagada. O próximo emparelhamento fixará a chave que encontrar.
 Nothing was pinned, so there was nothing to clear.	Nada estava fixado, então não havia nada a apagar.
 No AI identity is pinned yet. The first AI app that proves a signed identity will be pinned here, and every later pairing is checked against it.	Nenhuma identidade de IA foi fixada ainda. O primeiro app de IA que provar uma identidade assinada será fixado aqui, e cada emparelhamento posterior será verificado contra ela.
 Pinned AI identity	Identidade de IA fixada
 From	De
 Key	Chave
+There is already something called {0} in that folder.	Já existe algo chamado {0} nessa pasta.
+There is nothing here to delete.	Não há nada aqui para excluir.
+There is nothing here to rename.	Não há nada aqui para renomear.
+Type a name to rename it to.	Digite um nome para renomear.
 none	nenhuma
 published RYXO build	build RYXO publicado
 not a published build	não é um build publicado

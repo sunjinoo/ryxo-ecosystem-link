@@ -32,6 +32,7 @@ A light identity the colour of late afternoon: warm off-white ground, amber acce
 A light identity with a cool sky ground, a teal accent and a violet second light, translucent panels, medium-large radii and soft glow. The one that feels like morning.	一个冷色天空底的浅色身份，青绿强调配一道紫罗兰副光，半透明面板，中大圆角，柔和光晕。最有早晨感觉的那一个。
 A light working identity in mint and deep green: white surfaces on a pale green ground, a leaf-green accent with a teal second light, medium radii and steady motion.	一个薄荷与深绿的浅色工作身份：淡绿底上的白色表面，叶绿强调配一道青绿副光，中等圆角，稳定的运动。
 A monochromatic workspace where type, spacing, contrast and layout do the work. Black, white and a small ladder of greys, serif headings against a sans body, and cards that differ by structure and weight rather than by a bright accent. It ships with a dark variant, and it is the identity that depends most on alignment, so it is the strictest test of the layout grid.	一个单色的工作区，由字体、间距、对比和版式来做功。黑、白和一小段灰阶，衬线标题配无衬线正文，卡片靠结构和分量而不是靠鲜亮强调来区分。它附带一个深色变体，也是最依赖对齐的身份，所以是对版式网格最严格的考验。
+A name cannot contain a folder separator; the file stays in this folder.	名称不能包含文件夹分隔符；文件会留在当前文件夹。
 A panel shows live content as soon as a widget of that kind is bound to it on the Desktop page.	一旦桌面页面上绑定了此类小部件，面板就会显示实时内容。
 A persona is the name it answers to, the voice it uses and the language it speaks. They live in personas.json in the app's folder: add as many as you like, and add a language, without rebuilding anything.	角色是它所回应的名字、它使用的声音和它所说的语言。它们位于应用程序文件夹中的 personas.json 中：添加任意数量的内容，并添加语言，无需重建任何内容。
 A persona needs a name.	角色需要一个名字。
@@ -274,14 +275,27 @@ Connect first: these stay disabled until RYXO AI grants a session, because an ac
 Connect this desktop to RYXO AI on the same machine. The desktop asks; the AI app answers with what it will allow, and nothing is sent until you press the button.	将本桌面连接到同一台机器上的 RYXO AI。桌面发问；AI 应用回答它允许什么，在你按下按钮之前不会发送任何内容。
 Connect to RYXO AI	连接到 RYXO AI
 Connected for this session	本次会话已连接
+Delete {0}?	删除 {0}？
+Deleted {0}	已删除 {0}
 Full integration not shown	未显示完整集成
 Forget the pinned AI identity	忘记已固定的 AI 身份
+It is removed from the disk, not just from this list.	它会从磁盘上删除，而不只是从这个列表中消失。
+Renamed to {0}	已重命名为 {0}
+That could not be deleted: {0}	无法删除：{0}
+That could not be renamed: {0}	无法重命名：{0}
+That folder is not empty, so it was not deleted.	该文件夹不是空的，因此没有删除。
+That is not a name a file can have.	这不是文件可以使用的名称。
+That is the folder you are looking at, so it was not deleted.	这是你正在查看的文件夹，因此没有删除。
 The pinned AI identity is cleared. The next pairing will pin the key it finds.	已清除固定的 AI 身份。下次配对将固定它找到的密钥。
 Nothing was pinned, so there was nothing to clear.	没有任何固定项，因此没有需要清除的内容。
 No AI identity is pinned yet. The first AI app that proves a signed identity will be pinned here, and every later pairing is checked against it.	尚未固定任何 AI 身份。第一个证明其签名身份的 AI 应用将在此被固定，之后的每次配对都会与之核对。
 Pinned AI identity	已固定的 AI 身份
 From	来自
 Key	密钥
+There is already something called {0} in that folder.	那个文件夹里已经有名为 {0} 的项目。
+There is nothing here to delete.	这里没有可删除的项目。
+There is nothing here to rename.	这里没有可重命名的项目。
+Type a name to rename it to.	输入要改成的新名称。
 none	无
 published RYXO build	已发布的 RYXO 构建
 not a published build	不是已发布的构建

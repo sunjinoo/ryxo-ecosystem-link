@@ -32,6 +32,7 @@ A light identity the colour of late afternoon: warm off-white ground, amber acce
 A light identity with a cool sky ground, a teal accent and a violet second light, translucent panels, medium-large radii and soft glow. The one that feels like morning.	Une identité claire avec un fond de ciel froid, un accent bleu canard et une seconde lumière violette, des panneaux translucides, des rayons moyens et un halo doux. Celle qui a le goût du matin.
 A light working identity in mint and deep green: white surfaces on a pale green ground, a leaf-green accent with a teal second light, medium radii and steady motion.	Une identité claire de travail en menthe et vert profond : surfaces blanches sur un fond vert pâle, un accent vert feuille avec une seconde lumière bleu canard, des rayons moyens et un mouvement régulier.
 A monochromatic workspace where type, spacing, contrast and layout do the work. Black, white and a small ladder of greys, serif headings against a sans body, and cards that differ by structure and weight rather than by a bright accent. It ships with a dark variant, and it is the identity that depends most on alignment, so it is the strictest test of the layout grid.	Un espace de travail monochrome où la typographie, l'espacement, le contraste et la mise en page font le travail. Noir, blanc et une petite échelle de gris, titres à empattements sur un corps sans, et des cartes qui se distinguent par la structure et le poids plutôt que par un accent vif. Elle est livrée avec une variante sombre, et c'est l'identité qui dépend le plus de l'alignement : c'est donc le test le plus strict de la grille de mise en page.
+A name cannot contain a folder separator; the file stays in this folder.	Un nom ne peut pas contenir de séparateur de dossier ; le fichier reste dans ce dossier.
 A panel shows live content as soon as a widget of that kind is bound to it on the Desktop page.	Un panneau affiche le contenu en direct dès qu'un widget de ce type y est lié sur la page Bureau.
 A persona is the name it answers to, the voice it uses and the language it speaks. They live in personas.json in the app's folder: add as many as you like, and add a language, without rebuilding anything.	Un personnage est le nom auquel il répond, la voix qu’il utilise et la langue qu’il parle. Ils vivent dans personas.json dans le dossier de l'application : ajoutez-en autant que vous le souhaitez, et ajoutez une langue, sans rien reconstruire.
 A persona needs a name.	Un personnage a besoin d'un nom.
@@ -274,14 +275,27 @@ Connect first: these stay disabled until RYXO AI grants a session, because an ac
 Connect this desktop to RYXO AI on the same machine. The desktop asks; the AI app answers with what it will allow, and nothing is sent until you press the button.	Connecte ce bureau à RYXO AI sur la même machine. Le bureau demande ; l'application d'IA répond avec ce qu'elle autorisera, et rien n'est envoyé avant que tu appuies sur le bouton.
 Connect to RYXO AI	Se connecter à RYXO AI
 Connected for this session	Connecté pour cette session
+Delete {0}?	Supprimer {0} ?
+Deleted {0}	{0} supprimé
 Full integration not shown	Intégration complète non affichée
 Forget the pinned AI identity	Oublier l'identité d'IA épinglée
+It is removed from the disk, not just from this list.	Il est retiré du disque, pas seulement de cette liste.
+Renamed to {0}	Renommé en {0}
+That could not be deleted: {0}	Impossible de supprimer : {0}
+That could not be renamed: {0}	Impossible de renommer : {0}
+That folder is not empty, so it was not deleted.	Ce dossier n'est pas vide, il n'a donc pas été supprimé.
+That is not a name a file can have.	Ce n'est pas un nom qu'un fichier peut porter.
+That is the folder you are looking at, so it was not deleted.	C'est le dossier que vous regardez, il n'a donc pas été supprimé.
 The pinned AI identity is cleared. The next pairing will pin the key it finds.	L'identité d'IA épinglée est effacée. Le prochain appairage épinglera la clé qu'il trouve.
 Nothing was pinned, so there was nothing to clear.	Rien n'était épinglé, il n'y avait donc rien à effacer.
 No AI identity is pinned yet. The first AI app that proves a signed identity will be pinned here, and every later pairing is checked against it.	Aucune identité d'IA n'est encore épinglée. La première app d'IA qui prouve une identité signée sera épinglée ici, et chaque appairage ultérieur sera vérifié par rapport à elle.
 Pinned AI identity	Identité d'IA épinglée
 From	De
 Key	Clé
+There is already something called {0} in that folder.	Il y a déjà quelque chose qui s'appelle {0} dans ce dossier.
+There is nothing here to delete.	Il n'y a rien à supprimer ici.
+There is nothing here to rename.	Il n'y a rien à renommer ici.
+Type a name to rename it to.	Saisissez un nom vers lequel le renommer.
 none	aucune
 published RYXO build	build RYXO publié
 not a published build	build non publié

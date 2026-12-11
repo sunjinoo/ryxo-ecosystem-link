@@ -207,7 +207,24 @@ public final class FilesView implements View {
         Label when = new Label(WHEN.format(Instant.ofEpochMilli(e.modified).atZone(ZoneId.systemDefault())));
         when.getStyleClass().add("file-modified");
 
-        box.getChildren().addAll(glyph, text, size, when);
+        Button renameButton = new Button(T.t("Rename"));
+        renameButton.getStyleClass().add("file-action");
+        renameButton.setOnAction(ev -> askRename(e));
+        Button deleteButton = new Button(T.t("Delete"));
+        deleteButton.getStyleClass().add("file-action");
+        deleteButton.setOnAction(ev -> askDelete(e));
+        // The row opens on a double click, so a click that lands on one of these must not also count as one.
+        for (Button b : new Button[] {renameButton, deleteButton}) {
+            b.addEventFilter(javafx.scene.input.MouseEvent.MOUSE_CLICKED, javafx.event.Event::consume);
+        }
+        // The row is already full of a name, a size and a date, so a narrow window squeezes these two below the width
+        // their words need and the label is clipped. They keep their own width and the name column gives way.
+        renameButton.setMinWidth(Region.USE_PREF_SIZE);
+        deleteButton.setMinWidth(Region.USE_PREF_SIZE);
+        HBox actions = new HBox(6, renameButton, deleteButton);
+        actions.setAlignment(Pos.CENTER_RIGHT);
+
+        box.getChildren().addAll(glyph, text, size, when, actions);
         box.setOnMouseClicked(ev -> {
             if (ev.getClickCount() >= 2) {
                 if (e.directory) go(e.path);
@@ -228,6 +245,69 @@ public final class FilesView implements View {
         } catch (Exception ex) {
             ctx.notifications.warn(T.t("Files"), com.dsx.core.Log.describe(ex));
         }
+    }
+
+    /** Asks for a new name and renames the entry on disk. A cancelled dialog changes nothing. */
+    private void askRename(Explorer.Entry e) {
+        TextInputDialog dialog = new TextInputDialog(e.name);
+        dialog.setTitle(T.t("Rename"));
+        dialog.setHeaderText(T.t("Rename"));
+        dialog.setContentText(T.t("Name"));
+        Optional<String> answer = dialog.showAndWait();
+        FileActions.RenameAsk ask = FileActions.readRenameAnswer(e.name, answer);
+        if (ask == FileActions.RenameAsk.CANCELLED || ask == FileActions.RenameAsk.UNCHANGED) return;
+        renameEntry(e.path, answer.get().trim());
+    }
+
+    /** Confirms, then deletes the entry from the disk. A dismissed dialog changes nothing. */
+    private void askDelete(Explorer.Entry e) {
+        Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
+        alert.setTitle(T.t("Delete"));
+        alert.setHeaderText(T.fmt("Delete {0}?", e.name));
+        alert.setContentText(T.t("It is removed from the disk, not just from this list."));
+        if (!FileActions.deleteConfirmed(alert.showAndWait())) return;
+        deleteEntry(e.path);
+    }
+
+    /**
+     * Renames the entry at {@code p} on disk and redraws the list from the disk. Returns the reason it was refused, or
+     * an empty string when the name really changed.
+     */
+    public String renameEntry(Path p, String newName) {
+        String problem = explorer.rename(p, newName);
+        if (problem != null && !problem.isBlank()) {
+            ctx.notifications.warn(T.t("Rename"), problem);
+            return problem;
+        }
+        Path target = p.resolveSibling(newName.trim());
+        if (p.equals(current)) {
+            // The folder being looked at was renamed, so the page follows it rather than showing a path that is gone.
+            explorer.visit(target);
+            current = target;
+        }
+        refresh();
+        ctx.notifications.success(T.t("Rename"), T.fmt("Renamed to {0}", newName.trim()));
+        return "";
+    }
+
+    /**
+     * Deletes the entry at {@code p} from the disk and redraws the list from the disk. Returns the reason it was
+     * refused, or an empty string when the entry is really gone.
+     */
+    public String deleteEntry(Path p) {
+        if (p != null && p.equals(current)) {
+            String refusal = T.t("That is the folder you are looking at, so it was not deleted.");
+            ctx.notifications.warn(T.t("Delete"), refusal);
+            return refusal;
+        }
+        String problem = explorer.delete(p);
+        if (problem != null && !problem.isBlank()) {
+            ctx.notifications.warn(T.t("Delete"), problem);
+            return problem;
+        }
+        refresh();
+        ctx.notifications.success(T.t("Delete"), T.fmt("Deleted {0}", p == null ? "" : p.getFileName().toString()));
+        return "";
     }
 
     private void createFolder() {

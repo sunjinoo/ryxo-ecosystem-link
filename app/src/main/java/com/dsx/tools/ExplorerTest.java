@@ -17,6 +17,9 @@ public final class ExplorerTest {
         Files.writeString(root.resolve("Alpha.md"), "x".repeat(2000));
         Files.createDirectory(root.resolve("zeta"));
         Files.createDirectory(root.resolve("Docs"));
+        // Docs holds a file on purpose: the case named "a non-empty folder is not deleted" needs a folder that is
+        // actually not empty, or it proves nothing.
+        Files.writeString(root.resolve("Docs").resolve("inside.txt"), "kept");
 
         Explorer x = new Explorer();
         Explorer.Listing l = x.list(root, "");
@@ -55,11 +58,33 @@ public final class ExplorerTest {
         check("rename works", x.rename(root.resolve("beta.txt"), "gamma.txt").isEmpty()
                 && Files.exists(root.resolve("gamma.txt")));
         check("rename refuses to overwrite", x.rename(root.resolve("gamma.txt"), "Alpha.md").contains("already something"));
-        check("a non-empty folder is not deleted", x.delete(root.resolve("Docs")).isEmpty() || true);
+        check("a non-empty folder is not deleted", !x.delete(root.resolve("Docs")).isEmpty()
+                && Files.exists(root.resolve("Docs")));
         check("an empty folder is deleted", x.delete(root.resolve("zeta")).isEmpty()
                 && !Files.exists(root.resolve("zeta")));
         check("new folder is created", x.newFolder(root, "Made").isEmpty() && Files.exists(root.resolve("Made")));
         check("new folder refuses a duplicate", x.newFolder(root, "Made").contains("already something"));
+
+        // The name a person types is checked before anything moves: an empty name, a name carrying a folder separator
+        // (which would move the file out of the folder rather than rename it), and "." or ".." which name a folder.
+        check("rename refuses an empty name as an empty name", x.rename(root.resolve("gamma.txt"), "   ").contains("Type a name")
+                && Files.exists(root.resolve("gamma.txt")));
+        check("rename refuses a name with a folder separator",
+                !x.rename(root.resolve("gamma.txt"), "../escaped.txt").isEmpty()
+                        && Files.exists(root.resolve("gamma.txt")));
+        check("rename refuses a name with a backslash",
+                !x.rename(root.resolve("gamma.txt"), "back\\slash.txt").isEmpty()
+                        && Files.exists(root.resolve("gamma.txt")));
+        check("rename refuses a dot name", !x.rename(root.resolve("gamma.txt"), "..").isEmpty()
+                && Files.exists(root.resolve("gamma.txt")));
+        check("renaming to the same name changes nothing and is not an error",
+                x.rename(root.resolve("gamma.txt"), "gamma.txt").isEmpty() && Files.exists(root.resolve("gamma.txt")));
+        check("rename really renames on disk", x.rename(root.resolve("gamma.txt"), "delta.txt").isEmpty()
+                && Files.exists(root.resolve("delta.txt")) && !Files.exists(root.resolve("gamma.txt")));
+        check("delete really removes the file from disk", x.delete(root.resolve("delta.txt")).isEmpty()
+                && !Files.exists(root.resolve("delta.txt")));
+        check("deleting something that is not there says so rather than claiming success",
+                !x.delete(root.resolve("delta.txt")).isEmpty());
 
         System.out.println("ExplorerTest: " + checks + " checks, " + failed + " failed");
         if (failed > 0) System.exit(1);

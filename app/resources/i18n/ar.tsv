@@ -38,6 +38,7 @@ A light identity the colour of late afternoon: warm off-white ground, amber acce
 A light identity with a cool sky ground, a teal accent and a violet second light, translucent panels, medium-large radii and soft glow. The one that feels like morning.	هوية فاتحة بأرضية سماء باردة، ولون تمييز أخضر مزرق، وضوء ثانٍ بنفسجي، ولوحات شبه شفافة، وأنصاف أقطار متوسطة إلى كبيرة، وتوهّج ناعم. الهوية التي تشبه الصباح.
 A light working identity in mint and deep green: white surfaces on a pale green ground, a leaf-green accent with a teal second light, medium radii and steady motion.	هوية عمل فاتحة بالنعناع والأخضر العميق: أسطح بيضاء على أرضية خضراء باهتة، ولون تمييز أخضر ورقي مع ضوء ثانٍ أخضر مزرق، وأنصاف أقطار متوسطة، وحركة ثابتة.
 A monochromatic workspace where type, spacing, contrast and layout do the work. Black, white and a small ladder of greys, serif headings against a sans body, and cards that differ by structure and weight rather than by a bright accent. It ships with a dark variant, and it is the identity that depends most on alignment, so it is the strictest test of the layout grid.	مساحة عمل أحادية اللون يقوم فيها الخط والتباعد والتباين والتخطيط بالعمل. أسود وأبيض وسلّم صغير من الرمادي، وعناوين بخط مذيّل مقابل متن بلا زخرفة، وبطاقات تختلف بالبنية والوزن لا بلون تمييز ساطع. تأتي بنسخة داكنة، وهي الهوية الأكثر اعتماداً على المحاذاة، فهي أصعب اختبار لشبكة التخطيط.
+A name cannot contain a folder separator; the file stays in this folder.	لا يمكن أن يحتوي الاسم على فاصل مجلد؛ الملف يبقى في هذا المجلد.
 A panel shows live content as soon as a widget of that kind is bound to it on the Desktop page.	تُظهر اللوحة محتوى حياً بمجرد ربط ويدجت من هذا النوع بها من صفحة سطح المكتب.
 A persona is the name it answers to, the voice it uses and the language it speaks. They live in personas.json in the app's folder: add as many as you like, and add a language, without rebuilding anything.	الشخصية هي الاسم الذي تُنادى به والصوت الذي تستخدمه واللغة التي تتحدثها. وهي محفوظة في ملف personas.json داخل مجلد التطبيق: أضف ما تشاء منها، وأضف لغة، دون إعادة بناء أي شيء.
 A persona needs a name.	الشخصية تحتاج اسماً.
@@ -297,14 +298,27 @@ Connect first: these stay disabled until RYXO AI grants a session, because an ac
 Connect this desktop to RYXO AI on the same machine. The desktop asks; the AI app answers with what it will allow, and nothing is sent until you press the button.	اربط سطح المكتب هذا بـ RYXO AI على الجهاز نفسه. سطح المكتب يسأل، وتطبيق الذكاء الاصطناعي يجيب بما يسمح به، ولا يُرسل شيء حتى تضغط الزر.
 Connect to RYXO AI	الاتصال بـ RYXO AI
 Connected for this session	متصل لهذه الجلسة
+Delete {0}?	أتحذف {0}؟
+Deleted {0}	حُذف {0}
 Full integration not shown	التكامل الكامل غير معروض
 Forget the pinned AI identity	انسَ هوية الذكاء الاصطناعي المثبَّتة
+It is removed from the disk, not just from this list.	سيُزال من القرص، وليس من هذه القائمة فقط.
+Renamed to {0}	أُعيدت التسمية إلى {0}
+That could not be deleted: {0}	تعذّر الحذف: {0}
+That could not be renamed: {0}	تعذّرت إعادة التسمية: {0}
+That folder is not empty, so it was not deleted.	ذلك المجلد ليس فارغًا، لذا لم يُحذف.
+That is not a name a file can have.	هذا ليس اسمًا يمكن أن يكون لملف.
+That is the folder you are looking at, so it was not deleted.	هذا هو المجلد الذي تنظر إليه، لذا لم يُحذف.
 The pinned AI identity is cleared. The next pairing will pin the key it finds.	تم مسح هوية الذكاء الاصطناعي المثبَّتة. الاقتران التالي سيثبّت المفتاح الذي يجده.
 Nothing was pinned, so there was nothing to clear.	لم يكن هناك شيء مثبَّت، فلا شيء لمسحه.
 No AI identity is pinned yet. The first AI app that proves a signed identity will be pinned here, and every later pairing is checked against it.	لم تُثبَّت أي هوية ذكاء اصطناعي بعد. أول تطبيق ذكاء اصطناعي يثبت هويته الموقَّعة سيُثبَّت هنا، وكل اقتران لاحق يُفحص مقابله.
 Pinned AI identity	هوية الذكاء الاصطناعي المثبَّتة
 From	من
 Key	المفتاح
+There is already something called {0} in that folder.	يوجد بالفعل شيء باسم {0} في ذلك المجلد.
+There is nothing here to delete.	لا يوجد شيء هنا لحذفه.
+There is nothing here to rename.	لا يوجد شيء هنا لإعادة تسميته.
+Type a name to rename it to.	اكتب اسمًا لإعادة التسمية إليه.
 none	لا شيء
 published RYXO build	بناء RYXO منشور
 not a published build	ليس بناءً منشورًا

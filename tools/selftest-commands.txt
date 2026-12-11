@@ -21,6 +21,7 @@
 "$JH/bin/java" -cp "$CP" com.dsx.tools.DesktopArchitectTest "$@"
 "$JH/bin/java" -cp "$CP" com.dsx.tools.LaunchHandshakeTest "$@"
 "$JH/bin/java" -cp "$CP" com.dsx.tools.ExplorerTest "$@"
+"$JH/bin/java" -cp "$CP" com.dsx.tools.FilesActionsTest "$@"
 "$JH/bin/java" -cp "$CP" com.dsx.desktop.MediaTest "$@"
 "$JH/bin/java" -cp "$CP" com.dsx.tools.WidgetMenuTest "$@"
 "$JH/bin/java" -cp "$CP" com.dsx.tools.ElementThemeTest "$@"
