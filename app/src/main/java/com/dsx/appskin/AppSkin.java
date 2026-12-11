@@ -65,6 +65,9 @@ public final class AppSkin {
     /** Length of the content fade when a page opens, in milliseconds. 0 means the page appears at once. */
     public final int motionMs;
     public final String extraCss;
+    /** Extra rules that apply only in the night mode. A skin whose extra CSS paints a surface has to say what that
+     * surface is in each mode, or the night mode inherits the light one's paint and its light ink lands on it. */
+    public final String extraDarkCss;
 
     /**
      * The structural half of a skin: how its cards are built, how the selected navigation item is marked, how a
@@ -96,6 +99,7 @@ public final class AppSkin {
         this.cardForm = b.cardForm; this.metricForm = b.metricForm;
         this.controlForm = b.controlForm; this.typeForm = b.typeForm; this.layoutForm = b.layoutForm;
         this.extraCss = b.extraCss == null ? "" : b.extraCss;
+        this.extraDarkCss = b.extraDarkCss == null ? "" : b.extraDarkCss;
         this.visualIdentity = b.visualIdentity; this.appearanceModes = b.appearanceModes;
         this.requiredAssets = b.requiredAssets; this.optionalAssets = b.optionalAssets;
         this.dependencies = b.dependencies; this.compatibility = b.compatibility;
@@ -342,6 +346,7 @@ public final class AppSkin {
                 .append(soft(p.border)).append("; }\n");
         b.append(structure(p, dark, heading));
         b.append(extraCss);
+        if (dark) b.append(extraDarkCss);
         // the control axis: what a button is, not what colour it is
         switch (controlForm == null ? ControlForm.PILL : controlForm) {
             case CIRCLE_ICON -> b.append(".button { -fx-background-radius: 999; -fx-padding: 7 14 7 14; }\n");
@@ -509,6 +514,7 @@ public final class AppSkin {
         private int motionMs = 160;
         private String cardStyle = "outline", navStyle = "pill", headerStyle = "plain", heroStyle = "plain";
         private String extraCss = "";
+        private String extraDarkCss = "";
         private CardForm cardForm = CardForm.ROUNDED;
         private MetricForm metricForm = MetricForm.BAR;
         private ControlForm controlForm = ControlForm.PILL;
@@ -544,6 +550,9 @@ public final class AppSkin {
             cardStyle = card; navStyle = nav; headerStyle = header; heroStyle = hero; return this;
         }
         public Builder extra(String css) { extraCss = css; return this; }
+
+        /** Rules for the night mode only, appended after extra(): the surfaces that differ from the light mode's. */
+        public Builder extraDark(String css) { extraDarkCss = css; return this; }
 
         /** The five structural axes: card form, metric form, control form, type form, layout form. */
         public Builder forms(CardForm card, MetricForm metric, ControlForm control, TypeForm type, LayoutForm layout) {

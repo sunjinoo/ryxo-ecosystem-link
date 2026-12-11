@@ -238,6 +238,12 @@ public final class AppSkins {
                         + ".nav-btn:selected { -fx-background-color: linear-gradient(to right, #8B5CF6, #A855F7); -fx-border-width: 0; }\n"
                         + ".nav-btn:selected .label, .nav-btn:selected .nav-icon { -fx-text-fill: #FFFFFF; }\n"
                         + ".section-title { -fx-font-size: 30px; }\n")
+                // The light rail above is the approved light identity and is left exactly as it was. In the night mode
+                // the same rule was painting that light rail under the night palette's light ink, which measured 1.10:1
+                // on the app's own name and the nav group labels. The night mode now has its own rail.
+                .extraDark(".nav-rail { -fx-background-color: #1B1230; }\n"
+                        + ".page-surface { -fx-background-color: linear-gradient(to bottom right, #1B1230, #150E22 55%, #221739); }\n"
+                        + ".hero { -fx-background-color: linear-gradient(to right, #221739, #1B1230); }\n")
                                 .forms(AppSkin.CardForm.CIRCLE_CLUSTER, AppSkin.MetricForm.RING, AppSkin.ControlForm.TEXT_UNDERLINE, AppSkin.TypeForm.DISPLAY_HEAVY, AppSkin.LayoutForm.TWO_COLUMN)
 .build();
     }
