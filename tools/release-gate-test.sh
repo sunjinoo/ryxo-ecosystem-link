@@ -106,13 +106,15 @@ awk -v f="$allowed_file" -v n="$allowed_name" -v tools="/com/dsx/tools/" \
         if (index($0, tools) > 0) next
         if (index($0, f ":") == 1 && index($0, n) > 0) next
         rest = $0
-        allowed = 0
+        allowed = 1
         while ((at = index(rest, needle)) > 0) {
             rest = substr(rest, at + length(needle))
             arg = rest
             sub(/[),].*$/, "", arg)
             gsub(/^[ \t]+|[ \t]+$/, "", arg)
-            if (arg ~ allowed_re) allowed = 1
+            # every argument on the line has to be allowed: one allowed key must not buy an exemption for the call
+            # beside it, which is how a line reading os.name and a hidden name came back clean
+            if (arg !~ allowed_re) allowed = 0
         }
         if (!allowed) print $0
     }' "$scan" > "$work/getproperty.stray"
@@ -121,6 +123,11 @@ if [ "$scan_status" -gt 1 ] || [ "$awk_status" -ne 0 ]; then
   echo "FAIL  the scan for System.getProperty did not run (grep exit $scan_status, awk exit $awk_status), so it says"
   echo "      nothing about the tree:"
   head -5 "$work/getproperty.err"
+  rc=1
+elif [ ! -s "$scan" ] || [ "$(wc -l < "$scan" | tr -d ' ')" -eq 0 ]; then
+  # Nothing to check is red, not green: a scan that read no call at all has not measured the tree, and a tree this size
+  # always has the JVM's own reads in it.
+  echo "FAIL  the scan found no System.getProperty call anywhere under $product_dir, so it says nothing about the tree"
   rc=1
 elif [ -s "$work/getproperty.stray" ]; then
   echo "FAIL  product code outside BuildFlags calls System.getProperty for something that is not a JVM key, so a"
