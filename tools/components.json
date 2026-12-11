@@ -19,60 +19,43 @@
    "optional": false
   },
   {
-   "id": "desktop.installer.linux.lite",
-   "name": "RYXO Desktop Lite (Linux x64)",
-   "description": "Self-contained package carrying its own Java runtime. Unpack the zip and run ryxo/bin/ryxo.",
+   "id": "desktop.installer.windows.lite",
+   "name": "RYXO Desktop Lite (Windows x64)",
+   "description": "Self-contained package carrying its own Java runtime and the Windows JavaFX modules. Unpack the zip and run Setup.cmd.",
    "licence": "LicenseRef-Proprietary",
    "editions": [
     "lite"
    ],
    "kind": "installer",
-   "platform": "linux",
+   "platform": "windows",
    "requires": [
     "desktop.core"
    ],
    "available": false,
    "optional": false,
-   "availability_note": "No package has been cut for this build yet. The installers are cut from the commit, opened once on the platform they target, and their checksums published with them before this link goes live."
+   "availability_note": "Cut from the release commit, not published: the Windows packages are cut, checked and their checksums published with them before this link goes live, and there is no file to download yet."
   },
   {
-   "id": "desktop.installer.linux.max",
-   "name": "RYXO Desktop Max (Linux x64)",
-   "description": "Self-contained package carrying its own Java runtime. Unpack the zip and run ryxo/bin/ryxo.",
+   "id": "desktop.installer.windows.max",
+   "name": "RYXO Desktop Max (Windows x64)",
+   "description": "Self-contained package carrying its own Java runtime and the Windows JavaFX modules. Unpack the zip and run Setup.cmd.",
    "licence": "LicenseRef-Proprietary",
    "editions": [
     "max"
    ],
    "kind": "installer",
-   "platform": "linux",
+   "platform": "windows",
    "requires": [
     "desktop.core"
    ],
    "available": false,
    "optional": false,
-   "availability_note": "No package has been cut for this build yet. The installers are cut from the commit, opened once on the platform they target, and their checksums published with them before this link goes live."
+   "availability_note": "Cut from the release commit, not published: the Windows packages are cut, checked and their checksums published with them before this link goes live, and there is no file to download yet."
   },
   {
-   "id": "desktop.installer.linux.infinity",
-   "name": "RYXO Desktop Infinity (Linux x64)",
-   "description": "Self-contained package carrying its own Java runtime. Unpack the zip and run ryxo/bin/ryxo.",
-   "licence": "LicenseRef-Proprietary",
-   "editions": [
-    "infinity"
-   ],
-   "kind": "installer",
-   "platform": "linux",
-   "requires": [
-    "desktop.core"
-   ],
-   "available": false,
-   "optional": false,
-   "availability_note": "No package has been cut for this build yet. The installers are cut from the commit, opened once on the platform they target, and their checksums published with them before this link goes live."
-  },
-  {
-   "id": "desktop.installer.windows",
-   "name": "RYXO Desktop installer (Windows)",
-   "description": "Windows installer built from Windows jmods.",
+   "id": "desktop.installer.windows.infinity",
+   "name": "RYXO Desktop Infinity (Windows x64)",
+   "description": "Self-contained package carrying its own Java runtime and the Windows JavaFX modules. Unpack the zip and run Setup.cmd.",
    "licence": "LicenseRef-Proprietary",
    "editions": [
     "infinity"
@@ -83,8 +66,25 @@
     "desktop.core"
    ],
    "available": false,
-   "availability_note": "not available in this release",
-   "optional": false
+   "optional": false,
+   "availability_note": "Cut from the release commit, not published: the Windows packages are cut, checked and their checksums published with them before this link goes live, and there is no file to download yet."
+  },
+  {
+   "id": "desktop.installer.linux.infinity",
+   "name": "RYXO Desktop (Linux x64)",
+   "description": "The full feature set in one package: it carries its own Java runtime, the AI engine and its model. Unpack the zip and run bin/ryxo from the folder inside it.",
+   "licence": "LicenseRef-Proprietary",
+   "editions": [
+    "infinity"
+   ],
+   "kind": "installer",
+   "platform": "linux",
+   "requires": [
+    "desktop.core"
+   ],
+   "available": false,
+   "optional": false,
+   "availability_note": "Cut from the release commit, not published: the Linux package is unpacked and started once before its checksum is published with it, and there is no file to download yet."
   }
  ]
 }
