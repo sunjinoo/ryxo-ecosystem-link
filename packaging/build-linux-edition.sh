@@ -98,7 +98,7 @@ if [ "$EDITION" = infinity ]; then
   # package is supposed to carry.
   STAGE=/tmp/engine-stage-$EDITION
   rm -rf "$STAGE"; mkdir -p "$STAGE"; cp -aL "$ENGINE_DIR"/. "$STAGE"/
-  ( cd "$STAGE" && find . -type f | LC_ALL=C sort ) > /tmp/engine-files-$EDITION.txt
+  ( cd "$STAGE" && find . -type f | sed 's|^\./||' | LC_ALL=C sort ) > /tmp/engine-files-$EDITION.txt
   grep -v '^#' "$PIN" | awk 'NF>=2 {print $2}' | sed 's|^\./||' | LC_ALL=C sort > /tmp/engine-pinned-$EDITION.txt
   if ! diff -u /tmp/engine-pinned-$EDITION.txt /tmp/engine-files-$EDITION.txt > /tmp/engine-diff-$EDITION.txt; then
     cat /tmp/engine-diff-$EDITION.txt >&2
