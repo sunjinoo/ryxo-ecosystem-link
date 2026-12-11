@@ -299,14 +299,25 @@ public final class WidgetHost {
         for (Widget w : widgets) if (p.place.contains(w.id)) place(w);
     }
 
+    /**
+     * The record made usable before a window is built or moved from it. One call at the top of {@link #open} and one
+     * in {@link #place}, so the two paths that turn a stored number into a window size cannot disagree, and so the
+     * rule can be driven by a test without a display.
+     */
+    public static Widget prepare(Widget w) {
+        if (w == null) return null;
+        w.w = LayoutImport.size(w.w, 200);
+        w.h = LayoutImport.size(w.h, 120);
+        return w;
+    }
+
     /** Puts one open window where its record says, without touching the records or saving them. */
     private void place(Widget w) {
         Stage s = stages.get(w.id);
         if (s == null) return;
         // A record written by an older build or edited by hand reaches the stage through here, so the size is
         // clamped at the last point before it becomes a window rather than only where it was read.
-        w.w = LayoutImport.size(w.w, 200);
-        w.h = LayoutImport.size(w.h, 120);
+        prepare(w);
         double[] fixed = clampToScreens(w.x, w.y, w.w, w.h, screenBounds());
         w.x = fixed[0];
         w.y = fixed[1];
@@ -409,6 +420,11 @@ public final class WidgetHost {
 
     private void open(Widget w) {
         if (stages.containsKey(w.id)) return;
+        // Before anything reads the record's geometry: the Scene below is built from w.w and w.h, and the record may
+        // have been written by an older build or edited by hand. open() is the path every widget takes on a fresh
+        // start - reconcile() only calls place() for stages that are already open - so a clamp that lived only in
+        // place() never ran for the window that was created at 1e9 or NaN.
+        prepare(w);
         if (!w.kind.functional) {
             ctx.notifications.warn(w.kind.label + " unavailable",
                     w.kind.description);
@@ -537,7 +553,10 @@ public final class WidgetHost {
         s.setHeight(w.h);
         s.show();
         stages.put(w.id, s);
-        Log.info("widget opened: " + w.kind.label + " at " + (int) w.x + "," + (int) w.y);
+        // The size is on the line as well: a log that names where a window opened but not how big it is cannot show
+        // that the record it was built from was usable, which is the thing this path had wrong.
+        Log.info("widget opened: " + w.kind.label + " at " + (int) w.x + "," + (int) w.y
+                + " size " + (int) w.w + "x" + (int) w.h);
         render(ctx.metrics.latest());
         renderClock();
     }

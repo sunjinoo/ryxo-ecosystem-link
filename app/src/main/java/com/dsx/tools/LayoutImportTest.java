@@ -98,6 +98,39 @@ public final class LayoutImportTest {
         check("a NaN width leaves the record with a usable size",
                 !Double.isNaN(w.w) && w.w >= LayoutImport.MIN_SIZE, "w=" + w.w);
 
+        // The path every widget takes on a fresh start: reconcile() opens what has no stage and only calls place()
+        // for stages that already exist, so open() is where an unclamped record used to become a window.
+        Widget huge = new Widget();
+        huge.id = "huge";
+        huge.kind = WidgetKind.CLOCK;
+        huge.x = 10;
+        huge.y = 10;
+        huge.w = 1.0E9;
+        huge.h = 1.0E9;
+        WidgetHost.prepare(huge);
+        check("a record opened from a fresh start carries a usable size: [w=" + huge.w + " h=" + huge.h + "]",
+                huge.w == LayoutImport.MAX_SIZE && huge.h == LayoutImport.MAX_SIZE, "w=" + huge.w + " h=" + huge.h);
+
+        Widget broken = new Widget();
+        broken.id = "broken";
+        broken.kind = WidgetKind.CLOCK;
+        broken.w = Double.NaN;
+        broken.h = -4;
+        WidgetHost.prepare(broken);
+        check("a record with a NaN or negative size is made usable before a window is built: [w=" + broken.w
+                        + " h=" + broken.h + "]",
+                !Double.isNaN(broken.w) && broken.w >= LayoutImport.MIN_SIZE
+                        && broken.h >= LayoutImport.MIN_SIZE, "w=" + broken.w + " h=" + broken.h);
+
+        Widget fine = new Widget();
+        fine.id = "fine";
+        fine.kind = WidgetKind.CLOCK;
+        fine.w = 320;
+        fine.h = 180;
+        WidgetHost.prepare(fine);
+        check("a good record is left exactly as it is", fine.w == 320 && fine.h == 180,
+                "w=" + fine.w + " h=" + fine.h);
+
         System.out.println();
         if (failed > 0) {
             System.out.println("LAYOUT IMPORT: " + failed + " check(s) failed");
