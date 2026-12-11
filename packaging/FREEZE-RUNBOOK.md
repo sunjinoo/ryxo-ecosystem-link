@@ -1,0 +1,111 @@
+# Freeze runbook: the Windows three-edition cut
+
+This is the run that turns a frozen commit into the three packages that are published. It is written to be run, not
+read: every command is the command, and every check has a stop condition. Nothing here uploads anything.
+
+## 0. What must be true before the first cut
+
+- **The frozen commit and the revision.** `PKG_BASE_COMMIT` is the frozen commit (the code), `HEAD` is the packaging
+  commit that carries the cutter (its parent must be the frozen commit, and everything between the two must be under
+  `packaging/`; the cutter refuses otherwise). `PKG_REV` is the revision the publisher names. Both are typed by the
+  person running this, never guessed from a branch head.
+- **One JDK build for both roles.** `JH` and `WIN_JDK` must carry the same `IMPLEMENTOR_VERSION`. The cutter refuses
+  a mismatch; `DSX_ALLOW_JDK_MISMATCH=1` exists only for a diagnostic cut and stamps `NOT REPRODUCIBLE` into the
+  receipt.
+- **The pinned inputs are on disk and unmodified.** The release key and certificate in `$HOME/.ryxo-release`, the
+  linking code in `$HOME/.ryxo-release/ecosystem-code.txt` (Max and Infinity), the model at
+  `assets/ai-engines/qwen2.5-0.5b-instruct-q5_k_m.gguf` (Infinity), the engine runtime under
+  `$HOME/.ryxo-release/ai-bin/bin` (Infinity), and PresentMon in `$HOME/.ryxo-release/presentmon`. Every one of them
+  is checked by hash during the cut; a missing or changed file stops the cut.
+- **A clean tree at the packaging commit.** `git status --porcelain` empty.
+
+## 1. The commands, in order
+
+Run each edition on its own, in this order: Lite, then Max, then Infinity. Each cut rebuilds the jar, so they cannot
+run at the same time.
+
+```
+cd /home/sandbox/ryxo
+git fetch origin && git checkout <packaging commit>
+export JH=/home/sandbox/jdk/jdk-17.0.21.1+2
+export WIN_JDK=/home/sandbox/winjdk/jdk-17.0.21.1+2
+export JFX=/home/sandbox/jfx
+export LIBS=/home/sandbox/libs
+export PATH=$JH/bin:$PATH
+
+PKG_REV=<revision> bash packaging/build-windows-edition.sh lite
+PKG_REV=<revision> bash packaging/build-windows-edition.sh max
+PKG_REV=<revision> bash packaging/build-windows-edition.sh infinity
+```
+
+The cutter prints one receipt at the end of each run and writes two files into `dist/`:
+`ryxo-2.0.0-<edition>.<revision>-windows-x64.zip` and its `.txt` receipt. `dist/SHA256SUMS.txt` is updated with the
+new zip and every live zip still present in `dist/`.
+
+## 2. What is checked during each cut, and what stops it
+
+The cutter does all of this itself; the runbook lists it so the log can be read rather than trusted.
+
+| Check | Stop condition |
+| --- | --- |
+| `JH` and `WIN_JDK` are one build | different `IMPLEMENTOR_VERSION` |
+| The jar's `edition.txt` equals the edition being cut | anything else |
+| The jar's `AppVersion.class` carries the version in `app/version.txt` | anything else |
+| `tools/jar-exclusions.py --check` on the jar this cut made | any forbidden class or a true test flag |
+| `com.dsx.tools.EditionTest` | non-zero exit |
+| Max/Infinity: the signed record verifies against the fingerprint `PublisherKeys.java` pins | record absent, wrong fields, wrong key, bad signature |
+| Lite: no record in the tree | a record present |
+| Infinity: the model matches the size and SHA-256 in `docs/AI-ENGINES.md`; the runtime folder matches its pin | any difference |
+| PresentMon: `PresentMon.exe`, `LICENSE.txt`, `THIRD_PARTY.txt` match `packaging/windows/presentmon.pin` | any difference |
+| The staged tree is complete (runtime image, JavaFX incl. media, the five pinned jars) | a missing file |
+| `Setup.cmd` is stamped from the jar actually in the package | a placeholder left in it |
+
+## 3. Checks after each cut
+
+Run these on the finished zip, not on the staging tree:
+
+```
+z=dist/ryxo-2.0.0-<edition>.<revision>-windows-x64.zip
+unzip -Z1 "$z" | grep -E '^(Setup\.cmd|lib/PresentMon\.exe|lib/LICENSE-PresentMon\.txt|lib/THIRD-PARTY-PresentMon\.txt)$'
+unzip -p "$z" lib/PresentMon.exe | sha256sum          # must equal the pin
+unzip -p "$z" THIRD-PARTY-NOTICES.txt | grep -c 'PresentMon 2.6.1'
+unzip -p "$z" lib/ryxo.jar > /tmp/jar && python3 tools/jar-exclusions.py --check /tmp/jar
+python3 tools/check-edition-record.py --jar /tmp/jar --edition <edition> [--record <extracted build-record.json>]
+python3 tools/setup-flow-check.py <extracted Setup.cmd>     # 28 PASS / 0 FAIL
+sha256sum "$z"; cat "dist/ryxo-2.0.0-<edition>.<revision>-windows-x64.txt"
+```
+
+The receipt's first line names the zip, its bytes, its sha256, the commit and the time. Its second line names the JDK
+build, the source date and the jar's sha256. If the second line reads `NOT REPRODUCIBLE`, the cut is diagnostic only
+and must not be published.
+
+## 4. The determinism check
+
+Before the three packages are accepted as the frozen set, cut Lite a second time at the same revision into a scratch
+folder and compare:
+
+```
+DIST=/tmp/freeze-repeat PKG_REV=<revision> bash packaging/build-windows-edition.sh lite
+cmp /tmp/freeze-repeat/ryxo-2.0.0-lite.<revision>-windows-x64.zip \
+    dist/ryxo-2.0.0-lite.<revision>-windows-x64.zip && echo identical
+```
+
+The two must be byte identical. If they are not, the cut is not reproducible and the run stops: the difference is
+reported by entry, not smoothed over. (This is how the last four-byte DOS-minute difference in `META-INF/` was found.)
+
+## 5. What the run produces, and what it must never do
+
+Reported per edition: file name, byte size, sha256, the jar's sha256, whether the signed record is present and
+verifies, the receipt lines, and the result of each gate above. Sizes are reported as measured; Lite and Max have no
+size minimum (the publisher relaxed them), Infinity is held to 800 MB.
+
+Never in this run: an upload, a release, a tag, an asset change, a repository visibility change, a push to `main`, a
+change to the `windows` workflow, or a change to billing. The private transport release is not touched. The packages
+stay in `dist/` until the publisher says where they go.
+
+## 6. Linux
+
+The Linux editions are a separate cut with `packaging/build-linux-edition.sh <edition>`, from the same frozen commit
+with `PKG_BASE_COMMIT` set, and their own verification (window on a virtual display, `--self-check`, an offline run
+under `bwrap --unshare-net`, the engine's own run for Infinity). They are not part of this Windows run and nothing
+about them is reported as done until that cut has been run and checked.

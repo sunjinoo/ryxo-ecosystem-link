@@ -63,6 +63,9 @@ if [ "$JH_ID" != "$WIN_ID" ]; then
   echo "refusing to cut: JH is $JH_ID and WIN_JDK is $WIN_ID, and a package built by two JDK builds cannot be reproduced" >&2
   [ "${DSX_ALLOW_JDK_MISMATCH:-}" = "1" ] || exit 1
   echo "   WARNING: carrying on with two different JDKs because DSX_ALLOW_JDK_MISMATCH=1; this cut is NOT reproducible" >&2
+  # The warning goes into the receipt as well: a cut that could not be reproduced must not be able to look as if it
+  # could once the terminal has scrolled away.
+  JDK_MISMATCH=1
 fi
 # The one timestamp a rebuild can agree on is the commit's own time.
 EPOCH=$(git show -s --format=%ct "$COMMIT" 2>/dev/null || true)
@@ -183,6 +186,10 @@ while read -r want bytes name; do
     || { echo "refusing to cut: $name is $size bytes sha256 $got, and $PM_PIN pins $bytes bytes sha256 $want" >&2; exit 1; }
 done < "$PM_PIN"
 cp "$PM_DIR/PresentMon.exe" "$work/lib/PresentMon.exe"
+# MIT asks for the notice to travel with the binary. It travels twice: in THIRD-PARTY-NOTICES.txt with the rest, and
+# here beside the program, which is where someone redistributing this folder would look for it.
+cp "$PM_DIR/LICENSE.txt" "$work/lib/LICENSE-PresentMon.txt"
+cp "$PM_DIR/THIRD_PARTY.txt" "$work/lib/THIRD-PARTY-PresentMon.txt"
 python3 - "$work/THIRD-PARTY-NOTICES.txt" "$PM_DIR" <<'PYPM'
 import sys
 notices, d = sys.argv[1], sys.argv[2]
@@ -504,7 +511,11 @@ size=$(stat -c %s "$out")
 sha=$(sha256sum "$out" | awk '{print $1}')
 {
   echo "$NAME.zip  $size bytes  sha256 $sha  commit $COMMIT  $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-  echo "jdk $JH_ID (JH and WIN_JDK)  source date $EPOCH  jar sha256 $(sha256sum "$work/lib/ryxo.jar" | awk '{print $1}')"
+  if [ "${JDK_MISMATCH:-0}" = "1" ]; then
+    echo "NOT REPRODUCIBLE: cut with two JDK builds (JH $JH_ID, WIN_JDK $WIN_ID) under DSX_ALLOW_JDK_MISMATCH=1"
+  else
+    echo "jdk $JH_ID (JH and WIN_JDK)  source date $EPOCH  jar sha256 $(sha256sum "$work/lib/ryxo.jar" | awk '{print $1}')"
+  fi
 } | tee "$DIST/$NAME.txt"
 # The checksum file carries this version and no other. It used to keep every name it had ever written, so it
 # listed files from earlier cuts that nobody could download, and the download page would have carried those
