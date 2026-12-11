@@ -59,6 +59,25 @@ assigned = set(re.findall(r'set\s+"?([A-Za-z_][A-Za-z0-9_]*)', text))
 
 problems = []
 
+# --- the files this one calls beside itself ----------------------------------
+# Setup.cmd calls the generated mode table as a separate file, and that table is what gives QUIET_MODE, the MODE_*
+# labels and the GROUP_*_PATH names their values. A lint that read only this file would call every one of them unset
+# and refuse a correct package, so a `call "%~dp0NAME.cmd"` is read as well, and a call to a file that is not beside
+# the package is itself a refusal: that package exits 2 on the buyer's machine before it installs anything.
+import os
+HERE = os.path.dirname(os.path.abspath(path))
+for number, line in enumerate(lines, 1):
+    if line.strip().startswith("rem"):
+        continue
+    for match in re.finditer(r'call\s+"%~dp0([^"%]+\.cmd)"', line, re.I):
+        include = os.path.join(HERE, match.group(1))
+        if not os.path.isfile(include):
+            problems.append("line %d: calls %s beside it, and that file is not in the package"
+                            % (number, match.group(1)))
+            continue
+        with open(include, encoding="utf-8", errors="replace") as handle:
+            assigned |= set(re.findall(r'set\s+"?([A-Za-z_][A-Za-z0-9_]*)', handle.read()))
+
 # --- 1. used but never set ---------------------------------------------------
 for number, line in enumerate(lines, 1):
     if line.strip().startswith("rem"):

@@ -243,6 +243,10 @@ python3 tools/readme-edition.py "$work/README.txt" $EDITION "$PKG_VERSION"
 cp packaging/windows/ryxo.bat "$work/bin/ryxo.bat"
 cp packaging/windows/Ryxo.cmd "$work/Ryxo.cmd"
 cp packaging/windows/launch-hidden.vbs "$work/bin/launch-hidden.vbs"
+# The mode table Setup.cmd calls before it offers a menu. It is generated from install-modes.json by
+# tools/gen-install-modes.py, and the Setup refuses to run without it: a package that lost it exits 2 on the
+# buyer's machine before it installs anything, so it is copied here and required below.
+cp packaging/windows/install-modes.cmd "$work/install-modes.cmd"
 
 # --- the signed build record ------------------------------------------------
 # Max and Infinity carry the record: it is the identity the AI side checks before it will pair, and it has to sit where
@@ -487,7 +491,7 @@ if ! python3 packaging/setup-lint.py "$work/Setup.cmd"; then
   exit 1
 fi
 
-for f in "$work/bin/ryxo.bat" "$work/bin/launch-hidden.vbs" "$work/Ryxo.cmd" "$work/README.txt" "$work/Setup.cmd"; do
+for f in "$work/bin/ryxo.bat" "$work/bin/launch-hidden.vbs" "$work/Ryxo.cmd" "$work/README.txt" "$work/Setup.cmd" "$work/install-modes.cmd"; do
   python3 - "$f" <<'PY'
 import sys
 p = sys.argv[1]
@@ -497,7 +501,7 @@ PY
 done
 
 # The tree must carry everything the app needs to reach a window; a missing piece is a failed cut, not a package.
-for need in bin/ryxo.bat bin/launch-hidden.vbs Ryxo.cmd Setup.cmd runtime/bin/java.exe runtime/bin/javaw.exe runtime/bin/server/jvm.dll \
+for need in bin/ryxo.bat bin/launch-hidden.vbs Ryxo.cmd Setup.cmd install-modes.cmd runtime/bin/java.exe runtime/bin/javaw.exe runtime/bin/server/jvm.dll \
     runtime/lib/modules lib/ryxo.jar lib/javafx-base-17.0.13-win.jar lib/javafx-graphics-17.0.13-win.jar \
     lib/javafx-controls-17.0.13-win.jar lib/javafx-media-17.0.13-win.jar lib/oshi-core-6.6.5.jar \
     lib/sqlite-jdbc-3.46.1.3.jar lib/slf4j-api-2.0.13.jar lib/jna-5.15.0.jar lib/jna-platform-5.15.0.jar \
