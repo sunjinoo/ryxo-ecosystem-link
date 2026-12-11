@@ -304,3 +304,16 @@ proof harness in `sunjinoo/ryxo-windows-verification-harness` completed a 67-ste
 ones are not. So the `windows` workflow failures here are not code failures, and this check is unvalidated by a run
 until one completes in this repository. What to do about it - pay for private-repo minutes, or make this repository
 public - is the publisher's decision, and billing is not something this runbook touches.
+
+## 11. Reading GitHub: the API is the authority, a fetched page is a cache
+
+Twice on 11 December a page-fetching tool returned a copy that no longer existed. The `dsx-downloads` root came back
+as a "staging" page listing Linux artifacts only, while the live page was the build-69 one; and the `v2.0.0` release
+page came back with its previous body, the build-1 text with 96,265,807 bytes, minutes after the body had been
+replaced - the API and a direct HTTP fetch of the same URL both showed the new text.
+
+So: **for anything on GitHub, the API is the authority.** A claim about what a release page, a release body, an asset
+list or a workflow run says comes from `api.github.com`, or it is labelled as a cached read and carries no weight. The
+same applies to a release's assets: their names, sizes and `digest` fields are read from the API, never from a rendered
+page. A reviewer who reports a defect from a fetched page may be reporting something that was already fixed, and a
+report that cannot say which of the two it read is not evidence either way.
