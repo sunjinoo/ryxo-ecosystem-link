@@ -1,0 +1,29 @@
+# Tests and tools that are not in tools/selftest-commands.txt, with the reason each one cannot run there.
+# The runner prints every line as NOT RUN, so an absent test is a stated fact and not a hole.
+com.dsx.tools.ActionRoundTripTest	needs a live RYXO AI app listening on a port; with none it refuses with Connection refused before its first check
+com.dsx.tools.CloseToTrayTest	a manual probe: prints the stage state and asserts nothing, so its exit code says nothing
+com.dsx.tools.IconApplyTest	a manual probe: lists desktop entries and their override state and asserts nothing
+com.dsx.tools.ContractCompatTest	run by tools/contract-tests.sh, which compiles the reference peer alone first; bare, it has no peer to talk to
+com.dsx.tools.AiAssistantProbe	a probe: prints what the assistant would answer and asserts nothing
+com.dsx.tools.AiModelProbe	a probe: prints the model routing decision and asserts nothing
+com.dsx.tools.IntegrationProbe	a probe: prints the link state it finds and asserts nothing
+com.dsx.tools.I18nProbe	a probe: opens the interface to read its strings and asserts nothing
+com.dsx.tools.ThemeAfterSkinProbe	a probe: needs the JavaFX toolkit started for it, and asserts nothing
+com.dsx.tools.AssistantShot	writes a screenshot; a person has to look at it
+com.dsx.tools.ClockShapesShot	writes a screenshot; a person has to look at it
+com.dsx.tools.ClockSpreadShot	writes a screenshot; a person has to look at it
+com.dsx.tools.GamesDialogShot	writes a screenshot; a person has to look at it
+com.dsx.tools.OverlayShot	writes a screenshot; a person has to look at it
+com.dsx.tools.SettingsShot	writes a screenshot; a person has to look at it
+com.dsx.tools.InstallModesReport	writes a report file and asserts nothing
+com.dsx.tools.ThemeContrastReport	writes a contrast table and asserts nothing
+com.dsx.tools.ThemeDump	dumps the theme catalogue and asserts nothing
+com.dsx.tools.ScreenInfo	prints display information and never exits on its own
+com.dsx.tools.ExportCatalogue	an export tool: writes a catalogue for a release, asserts nothing
+com.dsx.tools.ExportTheme	an export tool: needs a theme id and an output path
+com.dsx.tools.MakeIcon	a build tool: writes icon.ico
+com.dsx.tools.MakePackage	a build tool: needs a manifest, a files folder and keys
+com.dsx.tools.SignCatalogue	a key tool: keygen, sign and check, run by hand
+com.dsx.tools.SkinManifest	a tool: prints a skin manifest
+com.dsx.tools.StandInAi	a helper: other tests start it as their peer
+com.dsx.tools.DesktopPeer	a helper: stands in for the AI app in hand runs

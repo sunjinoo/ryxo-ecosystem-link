@@ -111,8 +111,19 @@ while IFS= read -r line; do
     grep -E '^(FAIL|  FAIL|refus|Error|Exception)' "$log" | head -6 | sed 's/^/       /'
   fi
 done < tools/selftest-commands.txt
+# Everything the tree carries that this list cannot run is named here with its reason. A test that is silently absent
+# from a list reads as a test that does not exist, and the difference between "not run" and "not listed" is the
+# difference between a fact and a hole.
+notrun=0
+if [ -f tools/selftest-not-run.txt ]; then
+  while IFS=$'\t' read -r cls reason; do
+    case "$cls" in ''|'#'*) continue;; esac
+    notrun=$((notrun+1))
+    echo "NOT RUN $cls: $reason"
+  done < tools/selftest-not-run.txt
+fi
 echo
-echo "selftest: $pass ok, $fail failed, $skip skipped, classpath=$CP"
+echo "selftest: $pass ok, $fail failed, $skip skipped, $notrun not run (reasons above), classpath=$CP"
 echo "selftest: every command ran with its own empty HOME and XDG directories, removed afterwards"
 if [ "$fail" != "0" ]; then
   echo "failed commands:$failed_lines"
