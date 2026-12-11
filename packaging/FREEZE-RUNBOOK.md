@@ -271,13 +271,16 @@ that has never existed on the host, and now it resolves the newest published Lit
 release, unpacks it, runs `Setup.cmd /install /quiet`, and keeps the shortcut, uninstall-entry, window and screenshot
 checks. Its first printed line names the artifact shape it tested.
 
-**It has not executed once.** Every run of that workflow, and every run of the `windows` workflow, has been refused
-before the first step since 2026-12-11T05:43Z, with this annotation on the job:
+**It has not executed once, and the reason is this repository, not the account.** Every job in this private
+repository is refused before its first step, with this annotation:
 
 > The job was not started because recent account payments have failed or your spending limit needs to be increased.
 > Please check the 'Billing & plans' section in your settings.
 
-So the repointed check is unvalidated by a run, and the `windows` workflow failures in that window are not code
-failures. Until a run completes, this check proves nothing and no report may cite it as coverage. Resolving it is the
-publisher's decision - paying GitHub, or making the repository public - and billing is not something this runbook
-touches.
+Measured on 11 December: the last 100 runs of this repository are 96 failures and 4 skipped, with no success at all,
+and the failures reach back past 2026-12-10T23:43Z. The same account's public repositories run normally - the Windows
+proof harness in `sunjinoo/ryxo-windows-verification-harness` completed a 67-step job on a GitHub-hosted runner at
+2026-12-11T06:10:49Z, the same second a run in this repository was refused. Private repositories are metered; public
+ones are not. So the `windows` workflow failures here are not code failures, and this check is unvalidated by a run
+until one completes in this repository. What to do about it - pay for private-repo minutes, or make this repository
+public - is the publisher's decision, and billing is not something this runbook touches.

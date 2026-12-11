@@ -7,10 +7,12 @@ name: windows-install-check
 # version of this job downloaded a RyxoSetup.exe that never existed on the host, so it could never pass and it
 # looked like coverage. The line it prints first says which artifact and which shape it tested.
 #
-# It has never executed. Every run of this workflow, and every run of the windows workflow, has been refused before
-# the first step since 2026-12-11T05:43Z: "The job was not started because recent account payments have failed or
-# your spending limit needs to be increased." So the repoint below is unvalidated by a run. It is not a check that
-# passes, and no report may cite it as coverage until a run actually completes.
+# It has never executed. Every run of it in this repository has been refused before the first step, with the
+# annotation "The job was not started because recent account payments have failed or your spending limit needs to be
+# increased." This repository is private, so its Actions minutes are metered; the public repositories on the same
+# account run normally (the Windows proof harness completed a 67-step job at 2026-12-11T06:10:49Z, the same second a
+# run here was refused). So the repoint below is unvalidated by a run. It is not a check that passes, and no report
+# may cite it as coverage until a run here actually completes.
 #
 # Scope of what this job proves, and nothing beyond it: the package runs on a hosted Windows Server runner
 # with no GPU, under software rendering, and the files, shortcuts, registry entry, app window, screenshot and
