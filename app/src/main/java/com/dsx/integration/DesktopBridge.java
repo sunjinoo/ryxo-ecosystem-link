@@ -104,13 +104,39 @@ public final class DesktopBridge {
     }
 
     /** The commit this build names, when a record beside it names one. Informational: nothing refuses on it. */
+    /**
+     * The commit this build names, read from the record file itself.
+     *
+     * <p>Not through {@link BuildRecord}: that class is cut from Lite, and this one ships in every edition, so calling
+     * it here would be the very defect the exclusion test exists for - a class that is always present reaching for one
+     * an edition does not carry. The record is one line of JSON and the field is named in the contract, so it is read
+     * as JSON and nothing else.
+     */
     public static String commit() {
-        try {
-            BuildRecord record = BuildRecord.forEdition(edition(), BuildRecord.defaultCandidates());
-            return record == null || record.sourceCommit == null ? "" : record.sourceCommit;
-        } catch (Throwable ignored) {
-            return "";
+        for (Path candidate : recordCandidates()) {
+            if (!Files.isRegularFile(candidate)) continue;
+            try {
+                Map<String, Object> record =
+                        Json.parseObject(new String(Files.readAllBytes(candidate), StandardCharsets.UTF_8));
+                Object commit = record == null ? null : record.get("source_commit");
+                if (commit != null) return String.valueOf(commit);
+            } catch (Exception unreadable) {
+                continue;
+            }
         }
+        return "";
+    }
+
+    /** Where the record can be: beside the running jar, in the data folder, and in the working folder. */
+    private static List<Path> recordCandidates() {
+        List<Path> out = new ArrayList<>();
+        Path running = runningFolder();
+        if (running != null) out.add(running.resolve("build-record.json"));
+        out.add(dataDir().resolve("build-record.json"));
+        out.add(Path.of("build-record.json"));
+        out.add(dataDir().getParent() == null ? dataDir().resolve("build-record.json")
+                : dataDir().getParent().resolve("build-record.json"));
+        return out;
     }
 
     /** What reading the other side's file found. Three failures that must not be shown as one. */
@@ -233,11 +259,17 @@ public final class DesktopBridge {
         return out;
     }
 
+    /**
+     * The folder this build is running from. Read from the class's own code source rather than from a helper class
+     * that only some editions ship, for the same reason the record is read as JSON.
+     */
     private static Path runningFolder() {
         try {
-            Path jar = SelfCheck.runningJar();
-            return jar == null ? null : jar.toAbsolutePath().getParent();
-        } catch (Throwable noJar) {
+            java.security.CodeSource source = DesktopBridge.class.getProtectionDomain().getCodeSource();
+            if (source == null) return null;
+            Path location = Path.of(source.getLocation().toURI());
+            return Files.isDirectory(location) ? location : location.getParent();
+        } catch (Exception noLocation) {
             return null;
         }
     }
