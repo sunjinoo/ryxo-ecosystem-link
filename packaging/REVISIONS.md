@@ -18,6 +18,8 @@ when a cut is made, so that a package found later can be traced to what produced
 | 98 | Windows Lite | `eb1c6e0` with packaging commit `a0e8138` | `/tmp/gatetest/` only, never in `dist/` | test of the new `PKG_BASE_COMMIT` gate; sha256 `5ed6b16c8e422431dd8c0eaed31d63e5688e606ec9809cbcc77aa9184185a0ae`, 169,820,714 bytes |
 | 99 | Windows Lite | `a0e8138` (no `PKG_BASE_COMMIT`) | `/tmp/gatetest2/` only, never in `dist/` | test that a plain cut still works; sha256 `998eeae02a16a0b179430257698c231c1608e5b77d046c29e0de35502f64b8b5`, 169,820,714 bytes |
 
+| 100 | Windows Lite/Max/Infinity and Linux Infinity | `feb9ee8` (packaging commit follows the merge with the release cutters) | published on `v2.0.0-100` | the release build: edition render sets, Lite 1080p / Max 2K / Infinity 4K |
+
 A rev-98 or rev-99 receipt found later names `eb1c6e0` (98) or `a0e8138` (99) and lives nowhere but a scratch
 directory: those are tests of the cutter, not packages. If a receipt for either turns up in `dist/` or on a host,
 something is wrong and the package must not be shipped.

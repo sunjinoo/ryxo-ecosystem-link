@@ -39,9 +39,12 @@ MODULES=java.base,java.desktop,java.logging,java.net.http,java.management,java.s
 "$JH/bin/jlink" --add-modules "$MODULES" --strip-debug --no-header-files --no-man-pages --compress=2 --output "$APP/runtime"
 cp build/ryxo.jar "$LIBS"/*.jar "$JFX"/javafx-{base,graphics,controls,media}-17.0.13-linux.jar "$APP/lib/"
 cp THIRD-PARTY-NOTICES.txt "$APP/"
-for dir in renders video-wallpapers cursors sounds skins; do
+for dir in video-wallpapers cursors sounds skins; do
     cp -a "assets/$dir" "$APP/assets/"
 done
+# Renders are edition-appropriate. This script cuts Infinity, which carries the 4K set; render-set.py refuses rather
+# than letting the 1080p set stand in for it.
+python3 tools/render-set.py --edition "${EDITION:-infinity}" --root "$ROOT" --stage "$APP/assets/renders" || exit 1
 mkdir -p "$APP/assets/wallpapers/4K wallpapers"
 cp assets/wallpapers-4k/*.jpg "$APP/assets/wallpapers/4K wallpapers/"
 cp "$MODEL" "$APP/ai/engine/"

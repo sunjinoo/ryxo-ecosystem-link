@@ -281,8 +281,9 @@ fi
 # Every asset a page reads through BundleAssets ships in the layout the app reads it from: assets/renders/theme-N.jpg,
 # assets/wallpapers/<group>/<file>, assets/video-wallpapers/<clip>.mp4 beside its poster. An asset that exists in the
 # repository and has a surface ships, so no page opens onto an empty shelf.
-mkdir -p "$top/assets/renders"
-cp assets/renders/*.jpg "$top/assets/renders/"
+# The renders are edition-appropriate, the same way the Windows cutter stages them: this package is Infinity, so it
+# carries the 4K set, and tools/render-set.py refuses rather than letting the 1080p set stand in for it.
+python3 tools/render-set.py --edition "$EDITION" --root "$ROOT" --stage "$top/assets/renders" || exit 1
 if [ -d assets/wallpapers-4k ]; then
   mkdir -p "$top/assets/wallpapers/4K wallpapers"
   cp assets/wallpapers-4k/*.jpg "$top/assets/wallpapers/4K wallpapers/"
