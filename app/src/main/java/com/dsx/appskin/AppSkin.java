@@ -1,5 +1,6 @@
 package com.dsx.appskin;
 
+import com.dsx.theme.Theme;
 import javafx.scene.text.Font;
 
 import java.nio.charset.StandardCharsets;
@@ -28,7 +29,11 @@ public final class AppSkin {
                        String text, String textDim, String accent, String accent2,
                        String success, String warn, String danger) {
             this.bg = bg; this.bgAlt = bgAlt; this.surface = surface; this.surfaceAlt = surfaceAlt;
-            this.border = border; this.text = text; this.textDim = textDim;
+            this.border = border; this.text = text;
+            // The dimmed ink is the one colour every skin paints secondary text with, and the one that sat just
+            // under the floor on the light palettes. It is held to the floor here, against all four surfaces, so a
+            // new skin cannot ship the same defect by picking a dim colour that looks right in the editor.
+            this.textDim = floorInk(textDim, DIM_FLOOR, bg, bgAlt, surface, surfaceAlt);
             this.accent = accent; this.accent2 = accent2;
             this.success = success; this.warn = warn; this.danger = danger;
         }
@@ -477,6 +482,51 @@ public final class AppSkin {
     }
 
     private static String num(double v) { return String.valueOf(Math.round(v * 100.0) / 100.0); }
+
+    /**
+     * The floor a dimmed ink is held to. WCAG asks for 4.5:1 for body text; a rendered glyph cluster measures a little
+     * lighter than its declared colour once it is anti-aliased against the ground, so the declared value is kept a
+     * step above the floor rather than resting on it. The measured sweep is the authority on whether the step is
+     * enough; this constant is what the stylesheet is built from.
+     */
+    public static final double DIM_FLOOR = 5.0;
+
+    /**
+     * The same ink, moved toward black or white until it clears {@code floor} against every ground it is used on.
+     * A ground that cannot be read is skipped rather than treated as a pass.
+     */
+    static String floorInk(String ink, double floor, String... grounds) {
+        if (ink == null || ink.length() != 7 || ink.charAt(0) != '#') return ink;
+        String out = ink;
+        for (String g : grounds) {
+            if (g == null || g.length() != 7 || g.charAt(0) != '#') continue;
+            out = against(out, g, floor);
+        }
+        return out;
+    }
+
+    private static String against(String ink, String ground, double floor) {
+        if (Theme.contrast(ink, ground) >= floor) return ink;
+        // A light ground pushes the ink down, a dark one pushes it up. Read from the ground's own contrast against
+        // black and white, which is the same comparison luminance would make without exposing another class's maths.
+        boolean towardBlack = Theme.contrast(ground, "#000000") > Theme.contrast(ground, "#ffffff");
+        for (int i = 1; i <= 100; i++) {
+            String candidate = mix(ink, towardBlack ? "#000000" : "#ffffff", i / 100.0);
+            if (Theme.contrast(candidate, ground) >= floor) return candidate;
+        }
+        return towardBlack ? "#000000" : "#ffffff";
+    }
+
+    private static String mix(String a, String b, double t) {
+        StringBuilder sb = new StringBuilder(7).append('#');
+        for (int i = 1; i <= 5; i += 2) {
+            int ca = Integer.parseInt(a.substring(i, i + 2), 16);
+            int cb = Integer.parseInt(b.substring(i, i + 2), 16);
+            int v = (int) Math.round(ca + (cb - ca) * t);
+            sb.append(String.format("%02x", Math.max(0, Math.min(255, v))));
+        }
+        return sb.toString();
+    }
 
     static String alpha(String hex, double a) {
         String h = hex.startsWith("#") ? hex.substring(1) : hex;
