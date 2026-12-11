@@ -280,10 +280,16 @@ Connect to RYXO AI	Conectar con RYXO AI
 Connected for this session	Conectado para esta sesión
 Delete {0}?	¿Eliminar {0}?
 Deleted {0}	{0} eliminado
+Downloads at once	Descargas a la vez
+Every processor	Todos los procesadores
 Full integration not shown	Integración completa no mostrada
 Forget the pinned AI identity	Olvidar la identidad de IA fijada
 It is removed from the disk, not just from this list.	Se quita del disco, no solo de esta lista.
+Memory for a model	Memoria para un modelo
+No limit	Sin límite
+RESOURCE LIMITS	LÍMITES DE RECURSOS
 Renamed to {0}	Renombrado a {0}
+Set these in Settings.	Estos se ajustan en Ajustes.
 That could not be deleted: {0}	No se pudo eliminar: {0}
 That could not be renamed: {0}	No se pudo renombrar: {0}
 That folder is not empty, so it was not deleted.	Esa carpeta no está vacía, así que no se eliminó.
@@ -298,6 +304,8 @@ Key	Clave
 There is already something called {0} in that folder.	Ya hay algo llamado {0} en esa carpeta.
 There is nothing here to delete.	Aquí no hay nada que eliminar.
 There is nothing here to rename.	Aquí no hay nada que renombrar.
+These are the limits the heavy parts obey: the memory a model may take, how many downloads may run at once, and how many threads a model may use. The System page shows what this machine actually gives.	Estos son los límites que respetan las partes pesadas: la memoria que puede tomar un modelo, cuántas descargas pueden ejecutarse a la vez y cuántos hilos puede usar un modelo. La página Sistema muestra lo que esta máquina da de verdad.
+Threads for a model	Hilos para un modelo
 Type a name to rename it to.	Escribe un nombre al que renombrarlo.
 none	ninguna
 published RYXO build	compilación RYXO publicada

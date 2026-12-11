@@ -277,10 +277,16 @@ Connect to RYXO AI	连接到 RYXO AI
 Connected for this session	本次会话已连接
 Delete {0}?	删除 {0}？
 Deleted {0}	已删除 {0}
+Downloads at once	同时下载数
+Every processor	全部处理器
 Full integration not shown	未显示完整集成
 Forget the pinned AI identity	忘记已固定的 AI 身份
 It is removed from the disk, not just from this list.	它会从磁盘上删除，而不只是从这个列表中消失。
+Memory for a model	模型可用内存
+No limit	不设上限
+RESOURCE LIMITS	资源上限
 Renamed to {0}	已重命名为 {0}
+Set these in Settings.	这些在设置中调整。
 That could not be deleted: {0}	无法删除：{0}
 That could not be renamed: {0}	无法重命名：{0}
 That folder is not empty, so it was not deleted.	该文件夹不是空的，因此没有删除。
@@ -295,6 +301,8 @@ Key	密钥
 There is already something called {0} in that folder.	那个文件夹里已经有名为 {0} 的项目。
 There is nothing here to delete.	这里没有可删除的项目。
 There is nothing here to rename.	这里没有可重命名的项目。
+These are the limits the heavy parts obey: the memory a model may take, how many downloads may run at once, and how many threads a model may use. The System page shows what this machine actually gives.	这些是重型部件遵守的上限：一个模型可以占用的内存、可以同时进行的下载数量，以及一个模型可以使用的线程数。系统页面显示这台机器实际提供多少。
+Threads for a model	模型可用线程数
 Type a name to rename it to.	输入要改成的新名称。
 none	无
 published RYXO build	已发布的 RYXO 构建

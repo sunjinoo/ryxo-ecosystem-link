@@ -70,7 +70,7 @@ public final class SettingsView implements View {
 
         content.getChildren().addAll(titles, languageCard());
         if (shell.pageIds().contains("assistant")) content.getChildren().add(assistantCard());
-        content.getChildren().addAll(startupCard(), performanceCard(), windowEffectsCard());
+        content.getChildren().addAll(startupCard(), performanceCard(), resourceLimitsCard(), windowEffectsCard());
         // capture mode: the storage card prints this machine's folders, which are not the reader's
         if (!com.dsx.core.PlatformInfo.PRESENT_AS_WINDOWS) content.getChildren().add(storageCard());
         content.getChildren().addAll(restoreCard(), dangerCard());
@@ -497,6 +497,98 @@ public final class SettingsView implements View {
         VBox box = new VBox(10, effects, safe, new Separator(), skinLabel, skins, intervalLabel, interval);
         c.setBody(box);
         return c;
+    }
+
+    /**
+     * The three resource limits, set here and obeyed by the parts that spend them.
+     *
+     * <p>The keys are the ones the limits have always used, so a value saved before this card existed is read back
+     * into the control rather than reset: the memory, download and thread limits are the same settings, moved to the
+     * page a person looks at. A saved value that is not one of the offered steps is added to the list rather than
+     * quietly snapped to the nearest one.
+     */
+    private Card resourceLimitsCard() {
+        Card c = new Card(T.t("RESOURCE LIMITS")).withAccentBar();
+        com.dsx.system.ResourceLimits limits = new com.dsx.system.ResourceLimits(ctx.settings);
+
+        Label note = new Label(T.t("These are the limits the heavy parts obey: the memory a model may take, how many "
+                + "downloads may run at once, and how many threads a model may use. The System page shows what this "
+                + "machine actually gives."));
+        note.setWrapText(true);
+        note.getStyleClass().add("metric-note");
+
+        ComboBox<Integer> memory = new ComboBox<>();
+        memory.setId("limit-memory");
+        memory.getItems().addAll(0, 2048, 4096, 6144, 8192, 12288, 16384, 32768);
+        keepSavedValue(memory, limits.memoryMb());
+        memory.setConverter(new javafx.util.StringConverter<>() {
+            @Override public String toString(Integer mb) {
+                if (mb == null) return "";
+                if (mb == 0) return T.t("No limit");
+                return mb % 1024 == 0 ? (mb / 1024) + " GB" : mb + " MB";
+            }
+            @Override public Integer fromString(String s) { return 0; }
+        });
+        memory.setValue(limits.memoryMb());
+        memory.setMaxWidth(Double.MAX_VALUE);
+        memory.setOnAction(e -> {
+            Integer chosen = memory.getValue();
+            if (chosen != null) limits.setMemoryMb(chosen);
+        });
+
+        ComboBox<Integer> downloads = new ComboBox<>();
+        downloads.setId("limit-downloads");
+        downloads.getItems().addAll(1, 2, 3, 4, 5, 6, 7, 8);
+        keepSavedValue(downloads, limits.downloads());
+        downloads.setValue(limits.downloads());
+        downloads.setMaxWidth(Double.MAX_VALUE);
+        downloads.setOnAction(e -> {
+            Integer chosen = downloads.getValue();
+            if (chosen != null) limits.setDownloads(chosen);
+        });
+
+        ComboBox<Integer> threads = new ComboBox<>();
+        threads.setId("limit-threads");
+        threads.getItems().addAll(0, 2, 4, 6, 8, 12, 16, 32);
+        keepSavedValue(threads, limits.threads());
+        threads.setConverter(new javafx.util.StringConverter<>() {
+            @Override public String toString(Integer n) { return n == null ? "" : (n == 0 ? T.t("Every processor") : String.valueOf(n)); }
+            @Override public Integer fromString(String s) { return 0; }
+        });
+        threads.setValue(limits.threads());
+        threads.setMaxWidth(Double.MAX_VALUE);
+        threads.setOnAction(e -> {
+            Integer chosen = threads.getValue();
+            if (chosen != null) limits.setThreads(chosen);
+        });
+
+        GridPane grid = new GridPane();
+        grid.setHgap(14);
+        grid.setVgap(8);
+        Label mLabel = new Label(T.t("Memory for a model"));
+        Label dLabel = new Label(T.t("Downloads at once"));
+        Label tLabel = new Label(T.t("Threads for a model"));
+        for (Label l : new Label[] {mLabel, dLabel, tLabel}) l.getStyleClass().add("metric-note");
+        grid.add(mLabel, 0, 0);
+        grid.add(memory, 1, 0);
+        grid.add(dLabel, 0, 1);
+        grid.add(downloads, 1, 1);
+        grid.add(tLabel, 0, 2);
+        grid.add(threads, 1, 2);
+        GridPane.setHgrow(memory, Priority.ALWAYS);
+        GridPane.setHgrow(downloads, Priority.ALWAYS);
+        GridPane.setHgrow(threads, Priority.ALWAYS);
+
+        c.setBody(new VBox(10, note, grid));
+        return c;
+    }
+
+    /** A saved value that is not one of the offered steps is offered as it is, so nothing resets on being opened. */
+    private static void keepSavedValue(ComboBox<Integer> box, int saved) {
+        if (!box.getItems().contains(saved)) {
+            box.getItems().add(saved);
+            box.getItems().sort(java.util.Comparator.naturalOrder());
+        }
     }
 
     private Card storageCard() {

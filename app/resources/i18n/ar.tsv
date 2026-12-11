@@ -300,10 +300,16 @@ Connect to RYXO AI	الاتصال بـ RYXO AI
 Connected for this session	متصل لهذه الجلسة
 Delete {0}?	أتحذف {0}؟
 Deleted {0}	حُذف {0}
+Downloads at once	التنزيلات في وقت واحد
+Every processor	كل المعالجات
 Full integration not shown	التكامل الكامل غير معروض
 Forget the pinned AI identity	انسَ هوية الذكاء الاصطناعي المثبَّتة
 It is removed from the disk, not just from this list.	سيُزال من القرص، وليس من هذه القائمة فقط.
+Memory for a model	الذاكرة لنموذج
+No limit	بلا حد
+RESOURCE LIMITS	حدود الموارد
 Renamed to {0}	أُعيدت التسمية إلى {0}
+Set these in Settings.	تُضبط هذه في الإعدادات.
 That could not be deleted: {0}	تعذّر الحذف: {0}
 That could not be renamed: {0}	تعذّرت إعادة التسمية: {0}
 That folder is not empty, so it was not deleted.	ذلك المجلد ليس فارغًا، لذا لم يُحذف.
@@ -318,6 +324,8 @@ Key	المفتاح
 There is already something called {0} in that folder.	يوجد بالفعل شيء باسم {0} في ذلك المجلد.
 There is nothing here to delete.	لا يوجد شيء هنا لحذفه.
 There is nothing here to rename.	لا يوجد شيء هنا لإعادة تسميته.
+These are the limits the heavy parts obey: the memory a model may take, how many downloads may run at once, and how many threads a model may use. The System page shows what this machine actually gives.	هذه هي الحدود التي تلتزم بها الأجزاء الثقيلة: الذاكرة التي قد يأخذها نموذج، وكم تنزيلًا قد يعمل في وقت واحد، وكم خيطًا قد يستخدمه نموذج. وتعرض صفحة النظام ما تمنحه هذه الآلة فعليًا.
+Threads for a model	الخيوط لنموذج
 Type a name to rename it to.	اكتب اسمًا لإعادة التسمية إليه.
 none	لا شيء
 published RYXO build	بناء RYXO منشور
