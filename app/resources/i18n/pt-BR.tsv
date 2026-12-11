@@ -1761,3 +1761,6 @@ Windows did not start PresentMon as administrator ({0}). The capture is still re
 no program named in a game profile is running, so there is nothing to capture	nenhum programa nomeado em um perfil de jogo está em execução, então não há nada a capturar
 running a capture as administrator is a Windows step	executar uma captura como administrador é um passo do Windows
 this build has no frame source to start	esta compilação não tem fonte de quadros para iniciar
+# studio: removing a panel is a record change
+Removed {0} from the desktop.	{0} foi removido da área de trabalho.
+Cleared {0} panel(s) from the desktop.	{0} painel(éis) removido(s) da área de trabalho.

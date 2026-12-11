@@ -111,3 +111,4 @@ python3 tools/widget-window-name-check.py
 python3 tools/capture-colour-check.py
 "$JH/bin/java" -cp "$CP" com.dsx.tools.PresentMonStateTest "$@"
 "$JH/bin/java" -cp "$CP" com.dsx.tools.FrameCaptureTest "$@"
+"$JH/bin/java" -cp "$CP" com.dsx.tools.StudioRemoveTest "$@"

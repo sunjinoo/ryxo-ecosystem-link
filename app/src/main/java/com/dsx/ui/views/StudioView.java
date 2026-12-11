@@ -154,7 +154,7 @@ public final class StudioView implements View {
         redoBtn.setOnAction(e -> doRedo());
         Button clear = new Button(T.t("Clear"));
         clear.getStyleClass().add("danger-button");
-        clear.setOnAction(e -> { pushUndo(); elements.clear(); selectedId = null; render(); });
+        clear.setOnAction(e -> clearWidgets());
         Button apply = new Button(T.t("Apply to the desktop"));
         apply.getStyleClass().add("primary-button");
         apply.setOnAction(e -> { say(applyAll()); render(); });
@@ -288,10 +288,46 @@ public final class StudioView implements View {
 
     private void removeSelected() {
         if (selectedId == null) return;
+        removeWidget(selectedId);
+    }
+
+    /**
+     * Removes one panel for real: the record goes through WidgetHost, which closes its window and saves, and the canvas
+     * is rebuilt from what is left.
+     *
+     * <p>Dropping the entry from the canvas alone is what made a removed panel come back: the canvas is a picture of
+     * the widget records, so the next rebuild from them put it straight back.
+     */
+    public void removeWidget(String id) {
+        if (id == null) return;
+        Widget gone = null;
+        for (Widget w : ctx.widgets.widgets()) if (w.id.equals(id)) { gone = w; break; }
+        if (gone == null) {
+            // an entry the records do not have: drop it from the picture and rebuild, rather than show a panel that is
+            // not on the desktop
+            selectedId = null;
+            syncFromWidgets();
+            render();
+            return;
+        }
         pushUndo();
-        elements.removeIf(e -> e.id.equals(selectedId));
+        String label = T.t(gone.kind.label);
+        // remove() closes the window, drops the record and saves; its change notice rebuilds this canvas.
+        ctx.widgets.remove(gone);
         selectedId = null;
+        say(T.fmt("Removed {0} from the desktop.", label));
+    }
+
+    /** Removes every panel, through the same path one panel goes through. */
+    public void clearWidgets() {
+        List<Widget> all = new ArrayList<>(ctx.widgets.widgets());
+        if (all.isEmpty()) return;
+        pushUndo();
+        for (Widget w : all) ctx.widgets.remove(w);
+        selectedId = null;
+        syncFromWidgets();
         render();
+        say(T.fmt("Cleared {0} panel(s) from the desktop.", String.valueOf(all.size())));
     }
 
     private void reorder(int dir) {
@@ -471,6 +507,10 @@ public final class StudioView implements View {
         restore(next);
         persist();
         applyAll();
+        // The layout that came back may name a panel the records no longer have, since a removal is a record change.
+        // Rebuilding from the records keeps the picture equal to the desktop instead of showing a panel that is gone.
+        syncFromWidgets();
+        render();
     }
 
     private void doRedo() {
@@ -482,6 +522,10 @@ public final class StudioView implements View {
         restore(next);
         persist();
         applyAll();
+        // The layout that came back may name a panel the records no longer have, since a removal is a record change.
+        // Rebuilding from the records keeps the picture equal to the desktop instead of showing a panel that is gone.
+        syncFromWidgets();
+        render();
     }
 
     /**
