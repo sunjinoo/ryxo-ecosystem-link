@@ -87,6 +87,17 @@ def main():
     if pruned("application", {"engine": ""}) != []:
         problems.append("a group with no folder known removes something, and the staging root is not a group")
 
+    # 3b. the polarity of the comparison in the file itself, not only in the replay above. The cut that shipped had
+    # it inverted: it removed every group the mode DID carry, so Complete installed a fifth of the package and said
+    # success. The replay cannot catch that - it models the intent - so the line is read here.
+    text_lines = [l.strip() for l in lines]
+    inverted = [l for l in text_lines if re.match(r'if "!CHOSEN:,', l) and l.endswith('goto :prune_done')]
+    correct = [l for l in text_lines if re.match(r'if not "!CHOSEN:,', l) and l.endswith('goto :prune_done')]
+    if inverted:
+        problems.append("the prune removes a group that IS chosen: " + inverted[0][:80])
+    if not correct:
+        problems.append("the prune has no 'if not chosen, keep it' line, so nothing proves which way round it is")
+
     # 4. the shipped shape must fail the first two arms
     shipped = "xcopy \"%SRC%*\" \"%STAGE_DIR%\" /E /I /H /Y /EXCLUDE:\"%EXCLUDE_FILE%\""
     if not re.search(r"/EXCLUDE", shipped, re.I):

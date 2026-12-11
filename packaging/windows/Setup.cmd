@@ -684,8 +684,11 @@ exit /b 0
 
 :prune_one
 set "PGID=%~1"
-rem Not chosen? Then !CHOSEN:,%PGID%,! still equals CHOSEN. No pipe, no findstr, nothing to mis-parse.
-if "!CHOSEN:,%PGID%,=!"=="!CHOSEN!" goto :prune_done
+rem Chosen? Then removing ,group, from the list leaves it different, and this group stays. Not chosen leaves it
+rem identical, and only then is the folder removed. The comparison was the other way round in the cut that shipped:
+rem a Complete install announced that it was leaving out renders, wallpapers, cursors, sounds and skins - the exact
+rem groups Complete carries - and would have installed 203 files of 897 and reported success.
+if not "!CHOSEN:,%PGID%,=!"=="!CHOSEN!" goto :prune_done
 set "PGVAR=!PGID:-=_!"
 set "PPATH="
 for /f "tokens=1,* delims==" %%P in ('set GROUP_!PGVAR!_PATH 2^>nul') do set "PPATH=%%Q"
