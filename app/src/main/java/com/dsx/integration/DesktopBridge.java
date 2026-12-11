@@ -309,6 +309,22 @@ public final class DesktopBridge {
         return out;
     }
 
+    /**
+     * One line naming the files in a folder, with the count in front: what the page shows and what the case checks.
+     *
+     * <p>Pure text, so the sentence a person reads can be asserted without a screen. The page puts this exact string
+     * on a label, which is why the case is about the wording and not about the widget.
+     */
+    public static String listLine(String label, List<Path> files, String empty) {
+        StringBuilder b = new StringBuilder(label).append(" (").append(files.size()).append("): ");
+        if (files.isEmpty()) return b.append(empty).toString();
+        for (int i = 0; i < files.size(); i++) {
+            if (i > 0) b.append(", ");
+            b.append(files.get(i).getFileName());
+        }
+        return b.toString();
+    }
+
     /** One honest line for the log: what this side published and what it found on the other side. */
     public static String stateLine() {
         if (!Files.isRegularFile(linkFile())) {

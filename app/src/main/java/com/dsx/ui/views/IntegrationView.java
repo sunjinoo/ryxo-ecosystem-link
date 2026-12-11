@@ -155,6 +155,14 @@ public final class IntegrationView implements View {
         Label paths = new Label();
         paths.setWrapText(true);
         paths.getStyleClass().add("metric-note");
+        // What arrived and what is offered, by name. A file that is on the disk and not on this list is a file the
+        // person cannot see, and "the file is there but nothing shows it" is not a link anyone can check.
+        Label inboxList = new Label();
+        inboxList.setWrapText(true);
+        inboxList.getStyleClass().add("metric-note");
+        Label outboxList = new Label();
+        outboxList.setWrapText(true);
+        outboxList.getStyleClass().add("metric-note");
         // One link button, and it finds the other app by itself. The owner was explicit: a picker as the primary
         // control is what makes a link feel broken, so the picker only appears when the search comes back with
         // nothing, beside the sentence that says RYXO AI was not found on this machine.
@@ -166,6 +174,7 @@ public final class IntegrationView implements View {
             DesktopBridge.Other found = DesktopBridge.link();
             state.setText(found.text());
             paths.setText(DesktopBridge.outbox() + "  |  " + DesktopBridge.inbox());
+            listFiles(inboxList, outboxList);
             boolean absent = found.state == DesktopBridge.State.ABSENT;
             pickFolder.setVisible(absent);
             pickFolder.setManaged(absent);
@@ -175,6 +184,7 @@ public final class IntegrationView implements View {
             DesktopBridge.Other found = DesktopBridge.readOther();
             state.setText(found.text());
             paths.setText(DesktopBridge.outbox() + "  |  " + DesktopBridge.inbox());
+            listFiles(inboxList, outboxList);
         });
         // Publish on open: a file that only appears when a button is pressed is a file the other side cannot rely on.
         try {
@@ -184,9 +194,16 @@ public final class IntegrationView implements View {
         }
         state.setText(DesktopBridge.stateLine());
         paths.setText(DesktopBridge.outbox() + "  |  " + DesktopBridge.inbox());
-        VBox box = new VBox(8, state, paths, new HBox(8, linkNow, pickFolder));
+        listFiles(inboxList, outboxList);
+        VBox box = new VBox(8, state, paths, inboxList, outboxList, new HBox(8, linkNow, pickFolder));
         card.setBody(box);
         return card;
+    }
+
+    /** Fills the two lists by name, with the count in front, or says plainly that the folder is empty. */
+    private void listFiles(Label inboxList, Label outboxList) {
+        inboxList.setText(DesktopBridge.listLine(T.t("From RYXO AI"), DesktopBridge.inboxFiles(), T.t("nothing yet")));
+        outboxList.setText(DesktopBridge.listLine(T.t("From this desktop"), DesktopBridge.outboxFiles(), T.t("nothing yet")));
     }
 
     private void refresh() {

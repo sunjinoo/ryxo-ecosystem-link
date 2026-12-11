@@ -146,6 +146,17 @@ public final class DesktopBridgeTest {
         check("the state line names both counts", DesktopBridge.stateLine().contains("outbox 1 file(s)")
                 || DesktopBridge.stateLine().contains("not installed"));
 
+        // The sentence the page shows, asserted as text: a file on the disk that the list does not name is a file the
+        // person cannot see, and that is the thing the joint Windows test is meant to end with.
+        String inboxLine = DesktopBridge.listLine("From RYXO AI", DesktopBridge.inboxFiles(), "nothing yet");
+        check("the inbox list names the file that arrived", inboxLine.contains("answer.txt"));
+        check("the inbox list counts it", inboxLine.contains("(1)"));
+        String outboxLine = DesktopBridge.listLine("From this desktop", DesktopBridge.outboxFiles(), "nothing yet");
+        check("the outbox list names what this side offers", outboxLine.contains("document.txt"));
+        String emptyLine = DesktopBridge.listLine("From RYXO AI", java.util.List.of(), "nothing yet");
+        check("an empty folder says so rather than showing a bare count", emptyLine.contains("nothing yet")
+                && emptyLine.contains("(0)"));
+
         System.out.println();
         System.out.println("DesktopBridgeTest: " + checks + " checks, " + failures + " failed");
         System.exit(failures == 0 ? 0 : 1);
