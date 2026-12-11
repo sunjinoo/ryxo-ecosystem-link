@@ -50,6 +50,20 @@ public final class PresentMonCsv {
         return v.isEmpty() ? null : v;
     }
 
+    /** The process id PresentMon reports for a row, or 0 when the row does not carry one. */
+    public static long processId(String header, String row) {
+        if (header == null || row == null) return 0;
+        Integer at = column(columns(header), "ProcessID");
+        if (at == null) return 0;
+        String[] parts = row.split(",");
+        if (at >= parts.length) return 0;
+        try {
+            return Long.parseLong(parts[at].trim());
+        } catch (NumberFormatException e) {
+            return 0;
+        }
+    }
+
     /**
      * One column's index, matched case-insensitively: PresentMon 1.x writes "msBetweenPresents" and 2.x writes
      * "MsBetweenPresents", and a reader tied to one spelling reads nothing at all from the other.

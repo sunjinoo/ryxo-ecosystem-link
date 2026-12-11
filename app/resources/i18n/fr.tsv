@@ -1740,3 +1740,4 @@ no memory counter	aucun compteur de mémoire
 no network counter	aucun compteur réseau
 no graphics driver interface	aucune interface de pilote graphique
 Card {0}: {1}	Carte {0} : {1}
+no graphics API reading	aucune lecture d'API graphique

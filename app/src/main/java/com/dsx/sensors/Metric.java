@@ -61,6 +61,7 @@ public final class Metric {
         m.add(new Metric("fps.low1", "1% low", "fps", Group.FRAME));
         m.add(new Metric("frametime.average", "Average frame time", "ms", Group.FRAME));
         m.add(new Metric("frametime.p99", "99th percentile frame time", "ms", Group.FRAME));
+        m.add(new Metric("gfx.api", "Graphics API", "", Group.FRAME));
         return m;
     }
 

@@ -44,6 +44,7 @@ public final class OverlayFields {
             new Field("fps", "FPS", "fps.current"),
             new Field("fps.low1", "1% low", "fps.low1"),
             new Field("frametime", "Frame time", "frametime.average"),
+            new Field("gfx.api", "API", "gfx.api"),
             new Field("cpu.load", "CPU", "cpu.load.total"),
             new Field("cpu.temp", "CPU temp", "cpu.temp"),
             new Field("gpu.load", "GPU", "gpu.load"),
@@ -177,6 +178,7 @@ public final class OverlayFields {
     private static String shortReason(Field f) {
         switch (f.id) {
             case "fps": case "fps.low1": case "frametime": return T.t("no frame counter");
+            case "gfx.api": return T.t("no graphics API reading");
             case "cpu.load": return T.t("no processor counter");
             case "cpu.temp": return T.t("no temperature sensor");
             case "ram": return T.t("no memory counter");

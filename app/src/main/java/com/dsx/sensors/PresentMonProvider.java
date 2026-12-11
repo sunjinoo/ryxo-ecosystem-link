@@ -27,6 +27,9 @@ public final class PresentMonProvider implements SensorProvider {
     private Process capture;
     private String captureProcess = "";
     private String lastFailure = "";
+    /** The runtime and process id of the newest frame row, so gfx.api can name the API that presented it. */
+    private volatile String lastRuntime;
+    private volatile long lastProcessId;
 
     @Override public String id() { return "presentmon"; }
 
@@ -85,6 +88,8 @@ public final class PresentMonProvider implements SensorProvider {
             capture = pb.start();
             captureProcess = processName;
             stats.reset();
+            lastRuntime = null;
+            lastProcessId = 0;
             String headerLine = null;
             BufferedReader r = new BufferedReader(new InputStreamReader(capture.getInputStream(), StandardCharsets.UTF_8));
             Thread t = new Thread(() -> {
@@ -96,6 +101,10 @@ public final class PresentMonProvider implements SensorProvider {
                         if (header == null) continue;
                         Double ms = PresentMonCsv.frameIntervalMs(header, line);
                         if (ms != null) stats.frame(ms);
+                        String runtime = PresentMonCsv.presentRuntime(header, line);
+                        if (runtime != null) lastRuntime = runtime;
+                        long pid = PresentMonCsv.processId(header, line);
+                        if (pid > 0) lastProcessId = pid;
                     }
                 } catch (Exception e) {
                     lastFailure = T.fmt("the frame capture ended: {0}", String.valueOf(e.getMessage()));
@@ -123,9 +132,26 @@ public final class PresentMonProvider implements SensorProvider {
 
     public String captureProcess() { return captureProcess; }
 
+    /**
+     * The graphics API the captured process presents through, from PresentMon's own runtime column and refined by the
+     * modules that process has loaded. A frame rate with no rows has no API either, and the hub then reports the
+     * absence with its reason rather than this provider inventing one.
+     */
+    private Reading gfxApi() {
+        String fromPresentMon = GfxApi.fromPresentRuntime(lastRuntime);
+        java.util.Set<String> modules = lastProcessId > 0
+                ? WindowsProcessModules.loadedModules(lastProcessId) : java.util.Set.of();
+        String fromModules = GfxApi.fromModules(modules);
+        String value = GfxApi.reconcile(fromPresentMon, fromModules);
+        if (value == null) return null;
+        return Reading.measuredText("gfx.api", value, GfxApi.source(fromPresentMon, fromModules));
+    }
+
     @Override public List<Reading> read() {
         List<Reading> out = new ArrayList<>();
         if (!capturing() || stats.sampleCount() == 0) return out;
+        Reading api = gfxApi();
+        if (api != null) out.add(api);
         String src = "presentmon msBetweenPresents";
         out.add(Reading.measured("fps.current", stats.currentFps(), "fps", src));
         out.add(Reading.measured("fps.average", stats.averageFps(), "fps", src));

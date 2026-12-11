@@ -1902,3 +1902,4 @@ no memory counter	لا عدّاد للذاكرة
 no network counter	لا عدّاد للشبكة
 no graphics driver interface	لا واجهة تعريف رسوميات
 Card {0}: {1}	بطاقة {0}: {1}
+no graphics API reading	لا قراءة لواجهة الرسوميات
