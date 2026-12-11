@@ -43,7 +43,6 @@ A panel shows live content as soon as a widget of that kind is bound to it on th
 A persona is the name it answers to, the voice it uses and the language it speaks. They live in personas.json in the app's folder: add as many as you like, and add a language, without rebuilding anything.	الشخصية هي الاسم الذي تُنادى به والصوت الذي تستخدمه واللغة التي تتحدثها. وهي محفوظة في ملف personas.json داخل مجلد التطبيق: أضف ما تشاء منها، وأضف لغة، دون إعادة بناء أي شيء.
 A persona needs a name.	الشخصية تحتاج اسماً.
 A playful light identity: lilac ground, white cards with fat corners and a violet drop edge, a pink second accent, heavy friendly headings and springy motion.	هوية فاتحة مرحة: أرضية ليلكية، وبطاقات بيضاء بزوايا عريضة وحافة سفلية بنفسجية، ولون تمييز ثانٍ وردي، وعناوين ثقيلة ودودة، وحركة نابضة.
-A plugin is a folder with plugin.json and its jars. Nothing executes until you have seen what it asks for and approved it.	الإضافة مجلد يحتوي plugin.json وملفات jar الخاصة بها. لا شيء يُنفَّذ قبل أن ترى ما تطلبه وتوافق عليه.
 A professional technical identity for people who live in settings, diagnostics and system tools. Graphite grey surfaces, restrained amber and blue highlights, compact spacing, smaller type and precise rules. Tables, configuration panels and monitoring readouts are the surfaces it treats best: density without crowding.	هوية تقنية احترافية لمن يقضون وقتهم في الإعدادات والتشخيص وأدوات النظام. أسطح رمادية غرافيتية، ولمعات كهرمانية وزرقاء هادئة، وتباعد مضغوط، وخط أصغر، وقواعد دقيقة. الجداول ولوحات الإعداد وقراءات المراقبة هي أفضل ما تعالجه: كثافة بلا ازدحام.
 A profile is a JSON file in the application's data folder. Export copies it somewhere else; import adds a copy under a new id so it cannot overwrite an existing profile.	الملف الجاهز ملف JSON داخل مجلد بيانات التطبيق. التصدير ينسخه إلى مكان آخر، والاستيراد يضيف نسخة بمعرّف جديد حتى لا يستبدل ملفًا موجودًا.
 A profile remembers the whole desktop: the theme, the widgets and where they sit, 	الملف الجاهز بيحفظ سطح المكتب كله: الثيم، والودجات، وأماكنها، 
@@ -130,8 +129,6 @@ Apply wallpaper	تطبيق الخلفية
 Apply {0}	تطبيق {0}
 Applying goes through the operating system's own wallpaper mechanism.	التطبيق يمر عبر آلية خلفية سطح المكتب في نظام التشغيل نفسه.
 Applying parts is not saved as a theme on its own. Save the theme to keep the combination; the record then names the base it stands on and which theme gave each part.	تطبيق الأجزاء لا يُحفظ كثيم بذاته. احفظ الثيم لتحتفظ بالتركيبة، وحينها يذكر السجل الأساس الذي تقوم عليه والثيم الذي أعطى كل جزء.
-Approve plugin	اعتماد الإضافة
-Approving allows this code to run inside Ryxo. Only approve plugins you trust.	الاعتماد يسمح لهذه الشيفرة بالعمل داخل Ryxo. لا تعتمد إلا الإضافات التي تثق بها.
 Architecture	المعمارية
 Arguments	الوسائط
 Arguments (optional)	الوسائط (اختياري)
@@ -140,8 +137,6 @@ Arrange overlay panels on a canvas, snap them to a grid, reorder layers, undo, a
 Arrange the widgets that sit on the desktop, snap them to a grid, reorder layers, undo, and save the layout as JSON. Every panel on this canvas is a widget that is really on the desktop: moving it here moves it there, and it stays there after a restart. This does not rearrange the application's own pages.	رتّب الويدجت الموجودة على سطح المكتب، وثبّتها على شبكة، وأعد ترتيب الطبقات، وتراجع، واحفظ التخطيط بصيغة JSON. كل لوحة في هذه المساحة ويدجت موجودة فعلاً على سطح المكتب: تحريكها هنا يحرّكها هناك، وتبقى هناك بعد إعادة التشغيل. هذا لا يعيد ترتيب صفحات التطبيق نفسه.
 Ask	اسأل
 Ask RYXO AI	اسأل RYXO AI
-Ask about themes, the current counters, plugins, rules or widgets, or tell her what to do in RYXO...	اسأل عن الثيمات أو العدادات الحالية أو الإضافات أو القواعد أو الودجات، أو أخبرها بما تفعله في ريكسو...
-Ask about themes, the current counters, plugins, rules, widgets, or connecting a model...	اسأل عن الثيمات أو العدّادات الحالية أو الإضافات أو القواعد أو الويدجت أو ربط نموذج...
 Ask me in Arabic or English. For free-form answers, connect RYXO AI from the Integration Manager.	اسألني بالعربي أو الإنجليزي. لو عايز إجابات حرة، اربط RYXO AI من مدير التكامل.
 Ask something first.	اسأل شيئاً أولاً.
 Ask {0} to close? Unsaved work in it may be lost.	أتطلب من {0} الإغلاق؟ قد يضيع عمل غير محفوظ فيه.
@@ -237,7 +232,6 @@ Cannot speak	مش قادر أتكلم
 Captured views	اللقطات الموجودة
 Card padding	حشوة البطاقات
 Card treatment	معالجة البطاقات
-Catalogue	الكتالوج
 Change desktop wallpaper	تغيير خلفية سطح المكتب
 Changes every part of the interface.	يغيّر كل أجزاء الواجهة.
 Changes the {0} only; every other part keeps the current theme.	يغيّر {0} فقط، وكل جزء آخر يبقى على السمة الحالية.
@@ -286,7 +280,6 @@ Cold blue steel with icy edge light. Lightly rounded corners at 8 px, a hairline
 Cold blue steel with icy edge light. Rounded corners at 20 px, no border and a deep 30 px shadow, plain sans type and pill chips, over a diagonal gradient.	فولاذ أزرق بارد بضوء جليدي على الحواف. زوايا مستديرة عند 20 بكسل، وبلا حد، وظل عميق 30 بكسل، وخط بلا زخرفة وشرائح كبسولية، فوق تدرّج مائل.
 Colours	الألوان
 Compatibility	التوافق
-Component	عناصر
 Compose what sits on the desktop: which widgets are there, how big they are and where they sit. Every change here is a change to the widget itself, not to a copy.	نسّق ما يستقر على سطح المكتب: أي ويدجت هناك، وما حجمها، وأين تستقر. كل تغيير هنا تغيير في الويدجت نفسه، لا في نسخة منه.
 Composition applied	تم تطبيق التوليفة
 Composition recorded on this theme: 	التركيبة المسجلة على هذا الثيم: 
@@ -417,7 +410,6 @@ Done	تم
 Done.	تم.
 Download	تنزيل
 Download 	تنزيل 
-Download a component	نزّل مكوّناً
 Download and install	نزّل وثبّت
 Download cancelled; nothing was fetched.	أُلغي التنزيل؛ لم يُنزَّل شيء.
 Download the voice model	نزّل نموذج الصوت
@@ -575,7 +567,6 @@ INFINITY EDITION	إصدار إنفينيتي
 INSTALLED	مثبّت
 INSTALLED AND VERIFIED	مثبّت ومُتحقَّق منه
 INSTALLED PACKAGES	الحزم المثبّتة
-INSTALLED PLUGINS	الإضافات المثبَّتة
 Icon Shapes	أشكال الأيقونات
 Icon Studio	استوديو الأيقونات
 Icon applied	طُبّق الأيقون
@@ -757,8 +748,6 @@ No application shortcuts found on this system.	لم تُوجد اختصارات 
 No application shortcuts were found on this machine.	لم يتم العثور على أي اختصارات تطبيقات على هذا الجهاز.
 No applications were found on this machine.	مفيش تطبيقات ظاهرة على الجهاز ده.
 No capture from the running application yet	لا توجد لقطة من التطبيق قيد التشغيل بعد
-No catalogue is installed yet. Packages can still be added by hand, and they stay third party.	لا كتالوج مثبّت بعد. يمكن إضافة الحزم يدوياً، وتبقى حينها من طرف ثالث.
-No catalogue yet	لا فهرس بعد
 No changes yet in this session.	لا تغييرات بعد في هذه الجلسة.
 No closable applications found.	لا توجد تطبيقات قابلة للإغلاق.
 No desktop theme is implemented in this build.	لا ثيم سطح مكتب منفّذ في هذا البناء.
@@ -783,10 +772,8 @@ No packages installed.	لا توجد حزم مثبّتة.
 No panels yet. Add one from the left.	لا توجد لوحات بعد. أضف لوحة من قائمة اللوحات.
 No part applied	لم يُطبَّق أي جزء
 No place is set, so there is no weather to show. Set one in settings.	لم يُحدَّد مكان، فلا يوجد طقس لعرضه. حدّد مكاناً من الإعدادات.
-No plugins installed. Drop a plugin folder into {0} and press Rescan.	مفيش إضافات متسطّبة. حط مجلد إضافة جوه {0} واضغط إعادة فحص.
 No profiles yet. Set the desktop the way you want it, then save it here.	لا توجد ملفات جاهزة بعد. اضبط سطح المكتب كما تريد ثم احفظه هنا.
 No publisher key installed	لا مفتاح ناشر مثبَّت
-No publisher public key is installed, so no catalogue can be verified. Nothing is official until the key is in place.	لا مفتاح عام للناشر مثبّت، فلا يمكن التحقق من أي كتالوج. لا شيء رسمي حتى يوجد المفتاح.
 No restore points yet.	لا توجد نقاط استعادة بعد.
 No rules yet. A rule is a trigger plus the settings it changes.	لا توجد قواعد بعد. القاعدة هي مُشغِّل مع الإعدادات التي يغيّرها.
 No saved item matches that search.	مفيش عنصر محفوظ مطابق للبحث ده.
@@ -872,7 +859,6 @@ Notification area: not available on this desktop ({0}), so the window always clo
 Now playing	يُشغَّل الآن
 Now playing and the audio visualiser read the media session your desktop exposes. 	اللي شغال دلوقتي والموجة الصوتية بيقروا جلسة الوسائط اللي سطح المكتب بيوفّرها. 
 Now playing and the audio visualiser read the media session your desktop exposes. This desktop exposes none, so they stay quiet rather than showing invented track data.	الآن يُشغَّل ومحلّل الصوت يقرآن جلسة الوسائط التي يوفرها سطح المكتب. سطح المكتب هذا لا يوفر أي جلسة، لذلك يبقيان صامتين بدل عرض بيانات ملفّقة.
-OFFICIAL CATALOGUE	الكتالوج الرسمي
 ON THE DESKTOP	على سطح المكتب
 ON-SCREEN OVERLAY	الطبقة العائمة على الشاشة
 OPERATING SYSTEM	نظام التشغيل
@@ -890,7 +876,6 @@ Open apps	التطبيقات المفتوحة
 Open data folder	فتح مجلد البيانات
 Open icon folder	افتح مجلد الأيقونات
 Open log folder	فتح مجلد السجلات
-Open plugins folder	فتح مجلد الإضافات
 Open theme engine	فتح محرك الثيمات
 Open-source components	مكوّنات مفتوحة المصدر
 Opened	فُتح
@@ -955,10 +940,6 @@ Play the player on this machine	تشغيل المشغّل على هذا الجه
 Play this theme's sounds	تشغيل أصوات هذا الثيم
 Playing from the package:	يُشغَّل من الحزمة:
 Playing.	شغّلت.
-Plugin approved	اعتُمدت الإضافة
-Plugin not loaded	الإضافة لم تُحمَّل
-Plugin panel failed: 	فشل لوحة الإضافة: 
-Plugins	الإضافات
 PresentMon could not be started: {0}	تعذّر تشغيل PresentMon: {0}
 PresentMon was not found beside the application or on the path, so frame rate is not measured	لم يُعثر على PresentMon بجانب التطبيق ولا في المسار، لذلك لا يُقاس معدل الإطارات
 Preview	معاينة
@@ -1245,7 +1226,6 @@ The AI app did not answer	تطبيق الذكاء الاصطناعي مردّش
 The AI's voice was written here	صوت الذكاء الاصطناعي اتكتب هنا
 The RYXO apps that carry the same linking code recognise each other here. This desktop writes its own entry and reads the other apps' entries; nothing is written into another app's folder.	تطبيقات RYXO التي تحمل شيفرة الربط نفسها تتعرف على بعضها هنا. سطح المكتب هذا يكتب مدخله ويقرأ مدخلات التطبيقات الأخرى، ولا يُكتب شيء داخل مجلد تطبيق آخر.
 The backup failed	فشلت النسخة الاحتياطية
-The catalogue carries no signature. Its packages are treated as third party until it is signed.	الكتالوج بلا توقيع. حزمه تُعامَل كطرف ثالث حتى يُوقَّع.
 The command engine carries out commands: open a page, change a theme, control the player, launch an application. The model answers free-form questions. Both work with no network.	محرك الأوامر بينفذ أوامر: افتح صفحة، غيّر ثيم، تحكم في المشغل، شغّل تطبيق. الموديل بيرد على الأسئلة الحرة. الاتنين بيشتغلوا بدون نت.
 The conversation is empty.	المحادثة فارغة.
 The current state is copied to a new backup before anything is replaced.	تُنسخ الحالة الحالية إلى نسخة جديدة قبل استبدال أي شيء.
@@ -1253,7 +1233,6 @@ The data folder could not be read	تعذّرت قراءة مجلد البيان�
 The desktop already matches this layout.	سطح المكتب مطابق لهذا التخطيط بالفعل.
 The download failed	فشل التنزيل
 The engine could not be installed: 	لا يمكن تثبيت المحرك:
-The entries do not match the signature. Do not install from this catalogue; it has been edited after signing.	المدخلات لا تطابق التوقيع. لا تثبّت من هذا الكتالوج؛ لقد عُدّل بعد توقيعه.
 The exported .ico would be	ملف .ico المصدَّر سيكون
 The file holds no layout entries, so the canvas was left as it was.	الملف لا يحوي مدخلات تخطيط، فتُركت اللوحة كما هي.
 The files come from the two repositories listed above, are checked against the publisher's 	الملفات تأتي من المستودعين المذكورين أعلاه، وتُفحص مقابل 
@@ -1266,7 +1245,6 @@ The interface keeps its skin ({0}). No desktop theme was recorded before, so the
 The interface now uses its own skin ({0}). Your desktop theme is unchanged.	الواجهة الآن تستخدم سكينها الخاص ({0}). ثيم سطح مكتبك لم يتغير.
 The item is back on the clipboard.	العنصر رجع للحافظة.
 The key is written to ai.key in this app's data folder, readable by your user account only. It is never logged, never shown back in this page, and never sent anywhere except the endpoint above. Leave it empty to keep using the preset assistant.	المفتاح بيتكتب في ai.key جوه مجلد بيانات التطبيق، ومقروء لحسابك إنت بس. مش بيتسجل في السجل، ومش بيظهر تاني في الصفحة دي، ومش بيتبعت لحتة غير نقطة الخدمة اللي فوق. سيبه فاضي عشان تفضل على المساعد الجاهز.
-The key that opens installed components is kept on this machine with owner-only 	المفتاح الذي يفتح المكوّنات المثبّتة محفوظ على هذا الجهاز بصلاحية المالك فقط 
 The last answer is on the clipboard.	آخر إجابة في الحافظة.
 The link	الربط
 The link to RYXO AI failed.	الاتصال بـ RYXO AI فشل.
@@ -1317,7 +1295,6 @@ This build carries no bundled wallpapers, so this section shows nothing rather t
 This build carries no theme renders, so this gallery shows nothing rather than a placeholder.	هذه النسخة لا تحمل صور عرض للثيمات، فالمعرض لا يعرض شيئاً بدل عنصر نائب.
 This changes your desktop wallpaper to:	هذا يغيّر خلفية سطح مكتبك إلى:
 This chat answers on this machine. Nothing is sent anywhere unless you link RYXO AI.	الشات ده بيرد من الجهاز نفسه. مفيش حاجة بتتبعت لأي مكان إلا لو ربطت RYXO AI.
-This component has no download source in this build yet.	هذا المكوّن بلا مصدر تنزيل في هذا البناء بعد.
 This conversation is no longer pinned.	لم تعد هذه المحادثة مثبّتة.
 This conversation is pinned and stays at the top of the list.	هذه المحادثة مثبّتة وتبقى في أعلى القائمة.
 This conversation is written to disk on this machine and comes back when you reopen the app. Nothing is sent anywhere at all.	هذه المحادثة تُكتب على قرص هذا الجهاز وتعود عند إعادة فتح التطبيق. لا يُرسل شيء إلى أي مكان على الإطلاق.

@@ -37,7 +37,6 @@ A panel shows live content as soon as a widget of that kind is bound to it on th
 A persona is the name it answers to, the voice it uses and the language it speaks. They live in personas.json in the app's folder: add as many as you like, and add a language, without rebuilding anything.	角色是它所回应的名字、它使用的声音和它所说的语言。它们位于应用程序文件夹中的 personas.json 中：添加任意数量的内容，并添加语言，无需重建任何内容。
 A persona needs a name.	角色需要一个名字。
 A playful light identity: lilac ground, white cards with fat corners and a violet drop edge, a pink second accent, heavy friendly headings and springy motion.	一个俏皮的浅色身份：丁香底色，白色卡片配厚圆角和紫罗兰投影边，粉色第二强调，厚重友好的标题和弹性的运动。
-A plugin is a folder with plugin.json and its jars. Nothing executes until you have seen what it asks for and approved it.	插件是一个包含plugin.json 及其jar 的文件夹。在您看到它的要求并批准它之前，什么都不会执行。
 A professional technical identity for people who live in settings, diagnostics and system tools. Graphite grey surfaces, restrained amber and blue highlights, compact spacing, smaller type and precise rules. Tables, configuration panels and monitoring readouts are the surfaces it treats best: density without crowding.	面向长期泡在设置、诊断和系统工具里的人的专业技术身份。石墨灰表面，克制的琥珀与蓝色高光，紧凑间距，更小的字号和精确的分隔线。表格、配置面板和监控读数是它处理得最好的表面：密集而不拥挤。
 A profile is a JSON file in the application's data folder. Export copies it somewhere else; import adds a copy under a new id so it cannot overwrite an existing profile.	配置文件是应用程序数据文件夹中的 JSON 文件。导出将其复制到其他地方； import 在新 ID 下添加一个副本，因此它无法覆盖现有配置文件。
 A profile remembers the whole desktop: the theme, the widgets and where they sit, 	配置文件会记住整个桌面：主题、小部件以及它们所在的位置，
@@ -120,8 +119,6 @@ Apply wallpaper	应用壁纸
 Apply {0}	申请{0}
 Applying goes through the operating system's own wallpaper mechanism.	应用通过操作系统自带的壁纸机制完成。
 Applying parts is not saved as a theme on its own. Save the theme to keep the combination; the record then names the base it stands on and which theme gave each part.	只应用部分不会被单独保存为主题。要保留这个组合，请保存主题；记录会注明它基于哪个基础主题，以及每个部分来自哪个主题。
-Approve plugin	批准插件
-Approving allows this code to run inside Ryxo. Only approve plugins you trust.	批准后此代码可以在 Ryxo 内运行。只批准你信任的插件。
 Architecture	建筑学
 Arguments	论点
 Arguments (optional)	参数（可选）
@@ -129,7 +126,6 @@ Arrange overlay panels on a canvas, snap them to a grid, reorder layers, undo, a
 Arrange the widgets that sit on the desktop, snap them to a grid, reorder layers, undo, and save the layout as JSON. Every panel on this canvas is a widget that is really on the desktop: moving it here moves it there, and it stays there after a restart. This does not rearrange the application's own pages.	整理桌面上的小组件，让它们吸附到网格、调整图层顺序、撤销，并把布局保存为 JSON。这张画布上的每个面板都是真正位于桌面上的小组件：在这里移动它就等于在桌面上移动它，重启后仍在原处。这不会重排应用自身的页面。
 Ask	询问
 Ask RYXO AI	询问 RYXO AI
-Ask about themes, the current counters, plugins, rules or widgets, or tell her what to do in RYXO...	询问主题、当前计数器、插件、规则或小部件，或者告诉她在 RYXO 中做什么...
 Ask me in Arabic or English. For free-form answers, connect RYXO AI from the Integration Manager.	可以用阿拉伯语或英语提问。需要自由回答，请在集成管理器中连接 RYXO AI。
 Ask something first.	有事先问一下。
 Ask {0} to close? Unsaved work in it may be lost.	要求{0}关闭？其中未保存的工作可能会丢失。
@@ -221,7 +217,6 @@ Cannot speak	不能说话
 Captured views	捕获的视图
 Card padding	卡片内边距
 Card treatment	卡片处理
-Catalogue	目录
 Change desktop wallpaper	更改桌面壁纸
 Check	查看
 Check now	立即查看
@@ -391,7 +386,6 @@ Done	完毕
 Done.	已完成。
 Download	下载
 Download 	下载
-Download a component	下载组件
 Download and install	下载并安装
 Download cancelled; nothing was fetched.	下载已取消；什么也没取出来。
 Download the voice model	下载语音模型
@@ -539,7 +533,6 @@ IN USE	使用中
 INFINITY EDITION	无限版
 INSTALLED AND VERIFIED	安装并验证
 INSTALLED PACKAGES	已安装的软件包
-INSTALLED PLUGINS	安装的插件
 Icon Studio	图标工作室
 Icon applied	应用图标
 Icon exported	导出图标
@@ -708,8 +701,6 @@ No application shortcuts found on this system.	在此系统上找不到应用程
 No application shortcuts were found on this machine.	在此计算机上未找到应用程序快捷方式。
 No applications were found on this machine.	在这台机器上没有找到任何应​​用程序。
 No capture from the running application yet	尚未从正在运行的应用程序捕获
-No catalogue is installed yet. Packages can still be added by hand, and they stay third party.	尚未安装目录。软件包仍然可以手动添加，并且它们仍然是第三方的。
-No catalogue yet	还没有目录
 No changes yet in this session.	本次会议还没有任何变化。
 No closable applications found.	未找到可关闭的应用程序。
 No desktop theme is implemented in this build.	此版本中未实现任何桌面主题。
@@ -731,10 +722,8 @@ No package files in this folder. Choose the folder that holds them.	该文件夹
 No packages installed.	没有安装任何软件包。
 No panels yet. Add one from the left.	还没有面板。从左边添加一个。
 No part applied	未应用任何部分
-No plugins installed. Drop a plugin folder into {0} and press Rescan.	没有安装插件。将插件文件夹放入{0}并按重新扫描。
 No profiles yet. Set the desktop the way you want it, then save it here.	还没有个人资料。按照您想要的方式设置桌面，然后将其保存在此处。
 No publisher key installed	未安装发布者密钥
-No publisher public key is installed, so no catalogue can be verified. Nothing is official until the key is in place.	未安装发布者公钥，因此无法验证目录。在钥匙就位之前，一切都不是正式的。
 No restore points yet.	还没有恢复点。
 No rules yet. A rule is a trigger plus the settings it changes.	还没有规则。规则是一个触发器加上它更改的设置。
 No saved item matches that search.	没有已保存的项目与该搜索匹配。
@@ -812,7 +801,6 @@ Nothing was removed.	没有移除任何内容。
 Now playing	正在播放
 Now playing and the audio visualiser read the media session your desktop exposes. 	现在正在播放，音频可视化器会读取您的桌面公开的媒体会话。
 Now playing and the audio visualiser read the media session your desktop exposes. This desktop exposes none, so they stay quiet rather than showing invented track data.	"正在播放"和音频可视化器读取你桌面提供的媒体会话。此桌面没有提供任何会话，所以它们保持安静，而不是显示编造的曲目数据。
-OFFICIAL CATALOGUE	官方目录
 ON THE DESKTOP	在桌面上
 ON-SCREEN OVERLAY	屏幕浮层
 OPERATING SYSTEM	操作系统
@@ -830,7 +818,6 @@ Open apps	打开的应用
 Open data folder	打开数据文件夹
 Open icon folder	打开图标文件夹
 Open log folder	打开日志文件夹
-Open plugins folder	打开插件文件夹
 Open theme engine	打开主题引擎
 Open-source components	开源组件
 Opened	已打开
@@ -892,10 +879,6 @@ Play the player on this machine	播放这台机器上的播放器
 Play this theme's sounds	播放此主题的声音
 Playing from the package:	正在从包中播放：
 Playing.	正在播放。
-Plugin approved	插件已批准
-Plugin not loaded	插件未加载
-Plugin panel failed: 	插件面板失败：
-Plugins	插件
 PresentMon could not be started: {0}	无法启动 PresentMon：{0}
 PresentMon was not found beside the application or on the path, so frame rate is not measured	在应用旁边和路径中都没有找到 PresentMon，因此不测量帧率
 Preview	预览
@@ -1160,7 +1143,6 @@ The AI app did not answer	AI 应用没有回应
 The AI's voice was written here	AI 的语音已写在这里
 The RYXO apps that carry the same linking code recognise each other here. This desktop writes its own entry and reads the other apps' entries; nothing is written into another app's folder.	携带相同连接码的 RYXO 应用会在此互相识别。本桌面写入自己的条目并读取其他应用的条目；不会写入任何其他应用的文件夹。
 The backup failed	备份失败
-The catalogue carries no signature. Its packages are treated as third party until it is signed.	该目录没有签名。在签名之前，其软件包将被视为第三方。
 The command engine carries out commands: open a page, change a theme, control the player, launch an application. The model answers free-form questions. Both work with no network.	命令引擎执行命令：打开页面、切换主题、控制播放器、启动应用。模型回答自由问题。两者都无需网络。
 The conversation is empty.	谈话内容一片空白。
 The current state is copied to a new backup before anything is replaced.	在替换任何内容之前，当前状态将复制到新备份。
@@ -1168,7 +1150,6 @@ The data folder could not be read	无法读取数据文件夹
 The desktop already matches this layout.	桌面已符合此布局。
 The download failed	下载失败
 The engine could not be installed: 	无法安装引擎：
-The entries do not match the signature. Do not install from this catalogue; it has been edited after signing.	条目与签名不匹配。不要从此目录安装；签字后已编辑。
 The exported .ico would be	导出的 .ico 将是
 The file holds no layout entries, so the canvas was left as it was.	该文件不包含布局条目，因此画布保持原样。
 The files come from the two repositories listed above, are checked against the publisher's 	这些文件来自上面列出的两个存储库，并根据发布者的文件进行检查
@@ -1179,7 +1160,6 @@ The frame, the title bar and the corner geometry RYXO draws around its own windo
 The interface keeps its skin ({0}). No desktop theme was recorded before, so the desktop keeps its default.	界面保持其皮肤（{0}）。之前没有录制桌面主题，所以桌面保持默认。
 The interface now uses its own skin ({0}). Your desktop theme is unchanged.	该界面现在使用自己的皮肤（{0}）。您的桌面主题未更改。
 The item is back on the clipboard.	该项目又回到剪贴板上。
-The key that opens installed components is kept on this machine with owner-only 	打开已安装组件的密钥仅保留在该计算机上
 The last answer is on the clipboard.	最后的答案在剪贴板上。
 The link	连接
 The link to RYXO AI failed.	与 RYXO AI 的连接失败。
@@ -1228,7 +1208,6 @@ This build carries no bundled wallpapers, so this section shows nothing rather t
 This build carries no theme renders, so this gallery shows nothing rather than a placeholder.	此版本不带主题渲染，因此此画廊不显示任何内容，而不是显示占位符。
 This changes your desktop wallpaper to:	这会把你的桌面壁纸更改为：
 This chat answers on this machine. Nothing is sent anywhere unless you link RYXO AI.	此聊天在本机作答。除非你连接 RYXO AI，否则不会发送到任何地方。
-This component has no download source in this build yet.	该组件在此版本中还没有下载源。
 This conversation is no longer pinned.	此对话不再固定。
 This conversation is pinned and stays at the top of the list.	此对话已固定并位于列表顶部。
 This conversation is written to disk on this machine and comes back when you reopen the app. Nothing is sent anywhere at all.	此对话将写入此计算机上的磁盘，并在您重新打开应用程序时返回。根本没有任何东西被发送到任何地方。

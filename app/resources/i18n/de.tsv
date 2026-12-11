@@ -37,7 +37,6 @@ A panel shows live content as soon as a widget of that kind is bound to it on th
 A persona is the name it answers to, the voice it uses and the language it speaks. They live in personas.json in the app's folder: add as many as you like, and add a language, without rebuilding anything.	Eine Persona ist der Name, auf den sie antwortet, die Stimme, die sie verwendet, und die Sprache, die sie spricht. Sie befinden sich in personas.json im Ordner der App: Fügen Sie so viele hinzu, wie Sie möchten, und fügen Sie eine Sprache hinzu, ohne etwas neu zu erstellen.
 A persona needs a name.	Eine Persona braucht einen Namen.
 A playful light identity: lilac ground, white cards with fat corners and a violet drop edge, a pink second accent, heavy friendly headings and springy motion.	Eine verspielte helle Identität: Fliedergrund, weiße Karten mit dicken Ecken und violetter Schattenkante, ein rosa zweiter Akzent, schwere freundliche Überschriften und federnde Bewegung.
-A plugin is a folder with plugin.json and its jars. Nothing executes until you have seen what it asks for and approved it.	Ein Plugin ist ein Ordner mit der Datei „plugin.json“ und seinen JAR-Dateien. Nichts wird ausgeführt, bis Sie gesehen haben, worum es geht, und es genehmigt haben.
 A professional technical identity for people who live in settings, diagnostics and system tools. Graphite grey surfaces, restrained amber and blue highlights, compact spacing, smaller type and precise rules. Tables, configuration panels and monitoring readouts are the surfaces it treats best: density without crowding.	Eine professionelle technische Identität für Menschen, die in Einstellungen, Diagnose und Systemwerkzeugen leben. Graphitgraue Flächen, zurückhaltende bernsteinfarbene und blaue Akzente, kompakte Abstände, kleinere Schrift und präzise Linien. Tabellen, Konfigurationspanels und Überwachungswerte behandelt sie am besten: Dichte ohne Gedränge.
 A profile is a JSON file in the application's data folder. Export copies it somewhere else; import adds a copy under a new id so it cannot overwrite an existing profile.	Ein Profil ist eine JSON-Datei im Datenordner der Anwendung. Export kopiert es woanders hin; Der Import fügt eine Kopie unter einer neuen ID hinzu, sodass ein vorhandenes Profil nicht überschrieben werden kann.
 A profile remembers the whole desktop: the theme, the widgets and where they sit, 	Ein Profil merkt sich den gesamten Desktop: das Thema, die Widgets und wo sie sich befinden.
@@ -120,8 +119,6 @@ Apply wallpaper	Tapete anbringen
 Apply {0}	Anwenden: {0}
 Applying goes through the operating system's own wallpaper mechanism.	Das Anwenden läuft über den eigenen Mechanismus des Betriebssystems für Hintergrundbilder.
 Applying parts is not saved as a theme on its own. Save the theme to keep the combination; the record then names the base it stands on and which theme gave each part.	Teile anzuwenden wird nicht als eigenes Thema gespeichert. Speichern Sie das Thema, um die Kombination zu behalten; der Eintrag nennt dann das Basisthema und welches Thema welchen Teil geliefert hat.
-Approve plugin	Plugin freigeben
-Approving allows this code to run inside Ryxo. Only approve plugins you trust.	Eine Freigabe erlaubt diesem Code, in Ryxo zu laufen. Geben Sie nur Plugins frei, denen Sie vertrauen.
 Architecture	Architektur
 Arguments	Argumente
 Arguments (optional)	Argumente (optional)
@@ -129,7 +126,6 @@ Arrange overlay panels on a canvas, snap them to a grid, reorder layers, undo, a
 Arrange the widgets that sit on the desktop, snap them to a grid, reorder layers, undo, and save the layout as JSON. Every panel on this canvas is a widget that is really on the desktop: moving it here moves it there, and it stays there after a restart. This does not rearrange the application's own pages.	Ordne die Widgets auf dem Desktop, raste sie am Raster ein, ändere die Ebenenreihenfolge, mache Schritte rückgängig und speichere das Layout als JSON. Jedes Panel auf dieser Fläche ist ein Widget, das wirklich auf dem Desktop liegt: es hier zu verschieben verschiebt es dort, und es bleibt nach einem Neustart dort. Die eigenen Seiten der Anwendung werden dabei nicht umsortiert.
 Ask	Fragen
 Ask RYXO AI	RYXO AI fragen
-Ask about themes, the current counters, plugins, rules or widgets, or tell her what to do in RYXO...	Fragen Sie nach Themen, den aktuellen Zählern, Plugins, Regeln oder Widgets oder sagen Sie ihr, was sie in RYXO tun soll...
 Ask me in Arabic or English. For free-form answers, connect RYXO AI from the Integration Manager.	Frag mich auf Arabisch oder Englisch. Für freie Antworten verbinde RYXO AI im Integration Manager.
 Ask something first.	Fragen Sie zuerst etwas.
 Ask {0} to close? Unsaved work in it may be lost.	{0} bitten, zu schließen? Nicht gespeicherte Arbeiten darin gehen möglicherweise verloren.
@@ -221,7 +217,6 @@ Cannot speak	Kann nicht sprechen
 Captured views	Erfasste Ansichten
 Card padding	Innenabstand der Karte
 Card treatment	Kartenbehandlung
-Catalogue	Katalog
 Change desktop wallpaper	Desktop-Hintergrundbild ändern
 Check	Überprüfen
 Check now	Jetzt prüfen
@@ -391,7 +386,6 @@ Done	Erledigt
 Done.	Erledigt.
 Download	Herunterladen
 Download 	Herunterladen
-Download a component	Laden Sie eine Komponente herunter
 Download and install	Herunterladen und installieren
 Download cancelled; nothing was fetched.	Download abgebrochen; es wurde nichts abgeholt.
 Download the voice model	Laden Sie das Sprachmodell herunter
@@ -539,7 +533,6 @@ IN USE	IN GEBRAUCH
 INFINITY EDITION	INFINITY EDITION
 INSTALLED AND VERIFIED	INSTALLIERT UND GEPRÜFT
 INSTALLED PACKAGES	INSTALLIERTE PAKETE
-INSTALLED PLUGINS	INSTALLIERTE PLUGINS
 Icon Studio	Icon Studio
 Icon applied	Symbol angewendet
 Icon exported	Symbol exportiert
@@ -708,8 +701,6 @@ No application shortcuts found on this system.	Auf diesem System wurden keine An
 No application shortcuts were found on this machine.	Auf diesem Computer wurden keine Anwendungsverknüpfungen gefunden.
 No applications were found on this machine.	Auf diesem Computer wurden keine Anwendungen gefunden.
 No capture from the running application yet	Noch keine Erfassung aus der laufenden Anwendung
-No catalogue is installed yet. Packages can still be added by hand, and they stay third party.	Es ist noch kein Katalog installiert. Pakete können weiterhin manuell hinzugefügt werden und bleiben von Drittanbietern erhalten.
-No catalogue yet	Noch kein Katalog
 No changes yet in this session.	In dieser Sitzung gibt es noch keine Änderungen.
 No closable applications found.	Keine schließbaren Anwendungen gefunden.
 No desktop theme is implemented in this build.	In diesem Build ist kein Desktop-Thema implementiert.
@@ -731,10 +722,8 @@ No package files in this folder. Choose the folder that holds them.	In diesem Or
 No packages installed.	Keine Pakete installiert.
 No panels yet. Add one from the left.	Noch keine Panels. Fügen Sie eine von links hinzu.
 No part applied	Kein Teil übernommen
-No plugins installed. Drop a plugin folder into {0} and press Rescan.	Keine Plugins installiert. Legen Sie einen Plugin-Ordner in {0} ab und klicken Sie auf „Erneut scannen“.
 No profiles yet. Set the desktop the way you want it, then save it here.	Noch keine Profile. Stellen Sie den Desktop nach Ihren Wünschen ein und speichern Sie ihn dann hier.
 No publisher key installed	Kein Herausgeberschlüssel installiert
-No publisher public key is installed, so no catalogue can be verified. Nothing is official until the key is in place.	Es ist kein öffentlicher Schlüssel des Herausgebers installiert, daher kann kein Katalog überprüft werden. Nichts ist offiziell, bis der Schlüssel vorhanden ist.
 No restore points yet.	Noch keine Wiederherstellungspunkte.
 No rules yet. A rule is a trigger plus the settings it changes.	Noch keine Regeln. Eine Regel ist ein Auslöser und die Einstellungen, die er ändert.
 No saved item matches that search.	Kein gespeicherter Artikel entspricht dieser Suche.
@@ -812,7 +801,6 @@ Nothing was removed.	Nichts wurde entfernt.
 Now playing	Läuft gerade
 Now playing and the audio visualiser read the media session your desktop exposes. 	Jetzt läuft die Wiedergabe ab und der Audiovisualisierer liest die Mediensitzung vor, die Ihr Desktop anzeigt.
 Now playing and the audio visualiser read the media session your desktop exposes. This desktop exposes none, so they stay quiet rather than showing invented track data.	"Now playing" und der Audio-Visualizer lesen die Mediensitzung, die Ihr Desktop bereitstellt. Dieser Desktop stellt keine bereit, deshalb bleiben sie still, statt erfundene Titeldaten zu zeigen.
-OFFICIAL CATALOGUE	OFFIZIELLER KATALOG
 ON THE DESKTOP	AUF DEM DESKTOP
 ON-SCREEN OVERLAY	BILDSCHIRM-OVERLAY
 OPERATING SYSTEM	BETRIEBSSYSTEM
@@ -830,7 +818,6 @@ Open apps	Offene Programme
 Open data folder	Datenordner öffnen
 Open icon folder	Symbolordner öffnen
 Open log folder	Log-Ordner öffnen
-Open plugins folder	Öffnen Sie den Plugins-Ordner
 Open theme engine	Öffnen Sie die Thema-Engine
 Open-source components	Open-Source-Komponenten
 Opened	Geöffnet
@@ -892,10 +879,6 @@ Play the player on this machine	Den Player auf diesem Rechner abspielen
 Play this theme's sounds	Die Töne dieses Themas abspielen
 Playing from the package:	Wird aus dem Paket abgespielt:
 Playing.	Wiedergabe läuft.
-Plugin approved	Plugin freigegeben
-Plugin not loaded	Plugin nicht geladen
-Plugin panel failed: 	Plugin-Panel fehlgeschlagen:
-Plugins	Plugins
 PresentMon could not be started: {0}	PresentMon konnte nicht gestartet werden: {0}
 PresentMon was not found beside the application or on the path, so frame rate is not measured	PresentMon wurde weder neben der Anwendung noch im Suchpfad gefunden, deshalb wird die Bildrate nicht gemessen
 Preview	Vorschau
@@ -1160,7 +1143,6 @@ The AI app did not answer	Die KI-App hat nicht geantwortet
 The AI's voice was written here	Die Stimme der KI wurde hier geschrieben
 The RYXO apps that carry the same linking code recognise each other here. This desktop writes its own entry and reads the other apps' entries; nothing is written into another app's folder.	Die RYXO-Apps mit demselben Verknüpfungscode erkennen sich hier gegenseitig. Dieser Desktop schreibt seinen eigenen Eintrag und liest die Einträge der anderen Apps; in den Ordner einer anderen App wird nichts geschrieben.
 The backup failed	Die Sicherung ist fehlgeschlagen
-The catalogue carries no signature. Its packages are treated as third party until it is signed.	Der Katalog trägt keine Signatur. Seine Pakete werden bis zur Unterzeichnung als Drittanbieter behandelt.
 The command engine carries out commands: open a page, change a theme, control the player, launch an application. The model answers free-form questions. Both work with no network.	Die Befehls-Engine führt Befehle aus: eine Seite öffnen, ein Thema wechseln, den Player steuern, eine Anwendung starten. Das Modell beantwortet freie Fragen. Beide arbeiten ohne Netzwerk.
 The conversation is empty.	Das Gespräch ist leer.
 The current state is copied to a new backup before anything is replaced.	Der aktuelle Zustand wird in ein neues Backup kopiert, bevor etwas ersetzt wird.
@@ -1168,7 +1150,6 @@ The data folder could not be read	Der Datenordner konnte nicht gelesen werden
 The desktop already matches this layout.	Der Desktop entspricht bereits diesem Layout.
 The download failed	Der Download ist fehlgeschlagen
 The engine could not be installed: 	Der Motor konnte nicht eingebaut werden:
-The entries do not match the signature. Do not install from this catalogue; it has been edited after signing.	Die Einträge stimmen nicht mit der Signatur überein. Installieren Sie nicht aus diesem Katalog; Es wurde nach der Unterzeichnung bearbeitet.
 The exported .ico would be	Die exportierte .ico-Datei wäre
 The file holds no layout entries, so the canvas was left as it was.	Die Datei enthält keine Layouteinträge, daher wurde die Leinwand so belassen, wie sie war.
 The files come from the two repositories listed above, are checked against the publisher's 	Die Dateien stammen aus den beiden oben aufgeführten Repositories und werden mit denen des Herausgebers abgeglichen
@@ -1179,7 +1160,6 @@ The frame, the title bar and the corner geometry RYXO draws around its own windo
 The interface keeps its skin ({0}). No desktop theme was recorded before, so the desktop keeps its default.	Die Schnittstelle behält ihre Skin ({0}). Zuvor wurde kein Desktop-Thema aufgezeichnet, daher behält der Desktop seine Standardeinstellung bei.
 The interface now uses its own skin ({0}). Your desktop theme is unchanged.	Die Schnittstelle verwendet jetzt einen eigenen Skin ({0}). Ihr Desktop-Thema bleibt unverändert.
 The item is back on the clipboard.	Das Element befindet sich wieder in der Zwischenablage.
-The key that opens installed components is kept on this machine with owner-only 	Der Schlüssel, der die installierten Komponenten öffnet, wird nur für den Besitzer auf diesem Computer aufbewahrt
 The last answer is on the clipboard.	Die letzte Antwort befindet sich in der Zwischenablage.
 The link	Die Verbindung
 The link to RYXO AI failed.	Die Verbindung zu RYXO AI ist fehlgeschlagen.
@@ -1228,7 +1208,6 @@ This build carries no bundled wallpapers, so this section shows nothing rather t
 This build carries no theme renders, so this gallery shows nothing rather than a placeholder.	Dieses Build enthält keine Themendarstellungen, deshalb zeigt diese Galerie nichts statt eines Platzhalters.
 This changes your desktop wallpaper to:	Dies ändert Ihr Desktop-Hintergrundbild in:
 This chat answers on this machine. Nothing is sent anywhere unless you link RYXO AI.	Dieser Chat antwortet auf diesem Rechner. Nichts wird gesendet, solange RYXO AI nicht verbunden ist.
-This component has no download source in this build yet.	Für diese Komponente gibt es in diesem Build noch keine Download-Quelle.
 This conversation is no longer pinned.	Diese Konversation ist nicht mehr angepinnt.
 This conversation is pinned and stays at the top of the list.	Diese Konversation wird angeheftet und bleibt oben in der Liste.
 This conversation is written to disk on this machine and comes back when you reopen the app. Nothing is sent anywhere at all.	Diese Konversation wird auf die Festplatte dieses Computers geschrieben und kommt zurück, wenn Sie die App erneut öffnen. Es wird überhaupt nichts verschickt.
