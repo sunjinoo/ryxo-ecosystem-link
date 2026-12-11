@@ -153,6 +153,38 @@ public final class WidgetHost {
         return w;
     }
 
+    /** Whether a widget's window is open right now. */
+    public boolean isOpen(String id) { return id != null && stages.containsKey(id); }
+
+    /**
+     * Makes the records and the open windows match this list, for a layout that came back.
+     *
+     * <p>A widget the list no longer has closes its window and loses its record; a widget the list has back gets its
+     * record and its window. Removal and restore therefore go through the same two paths the desktop already uses -
+     * close and forget, or add and open - and the store is saved once at the end, so nothing is held that was never
+     * written.
+     */
+    public void restoreRecords(List<Widget> wanted) {
+        java.util.Set<String> keep = new java.util.LinkedHashSet<>();
+        for (Widget w : wanted) if (w != null && w.id != null) keep.add(w.id);
+        for (Widget w : new ArrayList<>(widgets)) {
+            if (keep.contains(w.id)) continue;
+            Stage s = stages.remove(w.id);
+            if (s != null) s.close();
+            forget(w.id);
+            widgets.remove(w);
+        }
+        for (Widget w : wanted) {
+            if (w == null || w.id == null || w.id.isBlank()) continue;
+            boolean have = false;
+            for (Widget x : widgets) if (x.id.equals(w.id)) { have = true; break; }
+            if (have) continue;
+            widgets.add(w);
+            if (w.visible) open(w);
+        }
+        save();
+    }
+
     public void remove(Widget w) {
         Stage s = stages.remove(w.id);
         if (s != null) s.close();

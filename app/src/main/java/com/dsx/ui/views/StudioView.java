@@ -498,34 +498,60 @@ public final class StudioView implements View {
      * Undo and redo read the snapshot before they consume it. Popping first threw a snapshot away that restore() then
      * refused, so the history shifted by one and the screen did not change: an undo that did nothing, reported as done.
      */
-    private void doUndo() {
+    /**
+     * Steps back one layout. A layout is the whole set of panels, so a removal is undone here by putting the panel's
+     * record and its window back, through the same paths the desktop itself uses - nothing is restored by a second
+     * mechanism that could drift from them.
+     */
+    public void doUndo() {
         String next = history.undo(snapshot());
         if (next == null) {
             if (history.canUndo()) reportRefusedStep(next);
             return;
         }
-        restore(next);
-        persist();
-        applyAll();
-        // The layout that came back may name a panel the records no longer have, since a removal is a record change.
-        // Rebuilding from the records keeps the picture equal to the desktop instead of showing a panel that is gone.
-        syncFromWidgets();
-        render();
+        stepTo(next);
     }
 
-    private void doRedo() {
+    /** Steps forward one layout, so a removal is redone as a removal: window and record together. */
+    public void doRedo() {
         String next = history.redo(snapshot());
         if (next == null) {
             if (history.canRedo()) reportRefusedStep(next);
             return;
         }
-        restore(next);
+        stepTo(next);
+    }
+
+    private void stepTo(String layout) {
+        restore(layout);
         persist();
+        // A layout that came back may name a panel whose record was removed, or have lost one whose record is still
+        // there. Both go through the desktop's own add and remove paths, so the records, the windows and the canvas
+        // agree after every step.
+        ctx.widgets.restoreRecords(widgetsFromElements());
         applyAll();
-        // The layout that came back may name a panel the records no longer have, since a removal is a record change.
-        // Rebuilding from the records keeps the picture equal to the desktop instead of showing a panel that is gone.
         syncFromWidgets();
         render();
+    }
+
+    /** The widget records this canvas describes, for a layout that came back. */
+    private List<Widget> widgetsFromElements() {
+        List<Widget> out = new ArrayList<>();
+        for (El e : elements) {
+            WidgetKind kind;
+            try {
+                kind = WidgetKind.valueOf(e.kind);
+            } catch (Exception unknown) {
+                Log.warn("a layout names a panel this build does not have: " + e.kind);
+                continue;
+            }
+            Widget w = new Widget();
+            w.id = e.id;
+            w.kind = kind;
+            w.x = e.x; w.y = e.y; w.w = e.w; w.h = e.h;
+            out.add(w);
+        }
+        return out;
     }
 
     /**
