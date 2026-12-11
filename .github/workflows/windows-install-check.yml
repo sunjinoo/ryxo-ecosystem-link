@@ -1,6 +1,11 @@
 name: windows-install-check
 
-# Free hosted Windows check of the published RyxoSetup.exe.
+# Free hosted Windows check of the newest published Lite package.
+#
+# The artifact shape this job tests, and the only one: the zip package, unpacked, its Setup.cmd run with
+# /install /quiet. It does not test a single-file installer executable, and none is published - an earlier
+# version of this job downloaded a RyxoSetup.exe that never existed on the host, so it could never pass and it
+# looked like coverage. The line it prints first says which artifact and which shape it tested.
 #
 # Scope of what this job proves, and nothing beyond it: the package runs on a hosted Windows Server runner
 # with no GPU, under software rendering, and the files, shortcuts, registry entry, app window, screenshot and
@@ -30,23 +35,38 @@ jobs:
           (Get-CimInstance Win32_OperatingSystem | Select-Object Caption, Version, BuildNumber | Format-List | Out-String)
           "GPU adapters:"; (Get-CimInstance Win32_VideoController | Select-Object Name, DriverVersion | Format-Table | Out-String)
 
-      - name: Download the published setup file
+      - name: Download the newest published Lite package
         shell: pwsh
         run: |
-          $url = 'https://dsx-downloads.surge.sh/RyxoSetup.exe'
+          $repo = 'sunjinoo/ryxo-downloads'
+          $tag  = 'v2.0.0'
+          "artifact shape: zip package, unpacked, Setup.cmd run with /install /quiet (not a single-file exe)"
+          $rel = Invoke-RestMethod -Uri "https://api.github.com/repos/$repo/releases/tags/$tag" `
+                   -Headers @{ 'User-Agent' = 'ryxo-install-check'; 'Accept' = 'application/vnd.github+json' }
+          $assets = @($rel.assets | Where-Object { $_.name -match '^ryxo-2\.0\.0-lite\.(\d+)-windows-x64\.zip$' })
+          if ($assets.Count -eq 0) { throw "no Lite package asset on $repo $tag" }
+          $pick = $assets |
+                  Sort-Object { [int]([regex]::Match($_.name, '\.(\d+)-windows-x64\.zip$').Groups[1].Value) } |
+                  Select-Object -Last 1
+          "picked: $($pick.name)  $($pick.size) bytes  from $repo $tag"
           New-Item -ItemType Directory -Force -Path "$env:RUNNER_TEMP\dl" | Out-Null
-          Invoke-WebRequest -Uri $url -OutFile "$env:RUNNER_TEMP\dl\RyxoSetup.exe" -UseBasicParsing
-          $f = Get-Item "$env:RUNNER_TEMP\dl\RyxoSetup.exe"
-          "downloaded $($f.Length) bytes"
+          Invoke-WebRequest -Uri $pick.browser_download_url -OutFile "$env:RUNNER_TEMP\dl\pkg.zip" -UseBasicParsing
+          $f = Get-Item "$env:RUNNER_TEMP\dl\pkg.zip"
+          if ($f.Length -ne $pick.size) { throw "downloaded $($f.Length) bytes, the release says $($pick.size)" }
           "sha256 " + (Get-FileHash $f.FullName -Algorithm SHA256).Hash.ToLower()
-          if ($f.Length -lt 1000000) { throw "setup file is smaller than expected" }
 
-      - name: Run the setup file and record its exit code
+      - name: Unpack the package and run its Setup.cmd
         shell: pwsh
         run: |
-          $p = Start-Process -FilePath "$env:RUNNER_TEMP\dl\RyxoSetup.exe" -PassThru -Wait
+          $pkg = "$env:RUNNER_TEMP\pkg"
+          Expand-Archive -Path "$env:RUNNER_TEMP\dl\pkg.zip" -DestinationPath $pkg -Force
+          $setup = Get-ChildItem $pkg -Recurse -Filter 'Setup.cmd' | Select-Object -First 1
+          if (-not $setup) { throw "the package carries no Setup.cmd" }
+          "running $($setup.FullName) /install /quiet"
+          # /install /quiet is the documented unattended route: no menu, no key wait, and an exit code per outcome
+          $p = Start-Process -FilePath 'cmd.exe' -ArgumentList "/c `"`"$($setup.FullName)`" /install /quiet`"" -PassThru -Wait
           "exit code: $($p.ExitCode)"
-          # the defect this job exists to catch: an SFX with no RunProgram only unpacks
+          if ($p.ExitCode -ne 0) { throw "Setup.cmd exited $($p.ExitCode); 2 means the folder is not a complete package, 3 that the jar is not the file the Setup was cut with, 9 that the build record is missing or names another jar" }
           $app = Join-Path $env:LOCALAPPDATA 'Ryxo'
           if (-not (Test-Path $app)) {
             throw "nothing was installed under %LOCALAPPDATA%\Ryxo - the package unpacked instead of installing"
@@ -132,6 +152,10 @@ jobs:
             else { Start-Process -FilePath 'cmd.exe' -ArgumentList "/c $cmd" -Wait }
           } elseif (Test-Path (Join-Path $app 'uninstall.cmd')) {
             Start-Process -FilePath 'cmd.exe' -ArgumentList "/c `"$(Join-Path $app 'uninstall.cmd')`"" -Wait
+          } elseif (Get-ChildItem "$env:RUNNER_TEMP\pkg" -Recurse -Filter 'Setup.cmd' -ErrorAction SilentlyContinue) {
+            $s2 = Get-ChildItem "$env:RUNNER_TEMP\pkg" -Recurse -Filter 'Setup.cmd' | Select-Object -First 1
+            $p2 = Start-Process -FilePath 'cmd.exe' -ArgumentList "/c `"`"$($s2.FullName)`" /uninstall /quiet`"" -PassThru -Wait
+            "uninstalled with $($s2.FullName) /uninstall /quiet, exit $($p2.ExitCode)"
           } else {
             "no uninstall route found"
           }
@@ -151,7 +175,8 @@ jobs:
           @"
           Scope of this run, exactly:
           - hosted GitHub Windows Server runner, no GPU, software rendering
-          - the published RyxoSetup.exe as downloaded from the host
+          - the newest published Lite package zip from the public download repo, unpacked and installed with Setup.cmd /install /quiet
+          - not a single-file installer exe: none is published, and none is tested here
           - a pass covers only these checks in this session
           - it is not Windows 10 or 11 on real hardware, and nothing here is reported as that
           "@ | Write-Output
