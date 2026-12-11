@@ -71,7 +71,7 @@ public final class SensorHub {
                 ok = false;
                 reason = T.fmt("the source failed to start: {0}", e.getMessage());
             }
-            out.add(new ProviderStatus(p.id(), T.t(p.describe()), ok, T.tIfPresent(reason)));
+            out.add(new ProviderStatus(p.id(), T.t(p.describe()), ok, T.t(reason)));
         }
         return out;
     }
@@ -81,10 +81,64 @@ public final class SensorHub {
      * added such as one per processor core.
      */
     public List<Reading> read() {
+        return readFrom(providers, null);
+    }
+
+    /** The metric groups each known source can answer. A source not listed here is never skipped. */
+    private static List<Metric.Group> groupsOf(String providerId) {
+        switch (providerId) {
+            case "oshi": return List.of(Metric.Group.CPU, Metric.Group.MEMORY, Metric.Group.STORAGE, Metric.Group.NETWORK);
+            case "hwmon": return List.of(Metric.Group.CPU, Metric.Group.GPU, Metric.Group.STORAGE);
+            case "nvml": case "windows-gpu-counters": case "linux-drm": return List.of(Metric.Group.GPU);
+            case "windows-cpu-counters": return List.of(Metric.Group.CPU);
+            case "mangohud": case "presentmon": return List.of(Metric.Group.FRAME);
+            default: return null;
+        }
+    }
+
+    /**
+     * Only the metrics asked for. A source whose groups hold none of them is not called at all, which is the point:
+     * an overlay that draws FPS does not read the disks. The answer has exactly the requested ids, each measured or
+     * explicitly absent, in the order asked.
+     */
+    public List<Reading> readOnly(java.util.Collection<String> metricIds) {
+        java.util.Set<Metric.Group> needed = new java.util.HashSet<>();
+        java.util.Set<String> ids = new java.util.LinkedHashSet<>(metricIds);
+        for (String id : ids) {
+            Metric m = Metric.describe(id);
+            if (m == null) continue;
+            needed.add(m.group);
+        }
+        List<SensorProvider> used = new ArrayList<>();
+        for (SensorProvider p : providers) {
+            List<Metric.Group> g = groupsOf(p.id());
+            boolean skip = g != null && java.util.Collections.disjoint(g, needed);
+            if (!skip) used.add(p);
+        }
+        return readFrom(used, ids);
+    }
+
+    private List<Reading> readFrom(List<SensorProvider> from, java.util.Set<String> only) {
+        List<Reading> all = readAll(from);
+        if (only == null) return all;
+        List<Reading> out = new ArrayList<>();
+        for (String id : only) {
+            Reading hit = null;
+            for (Reading r : all) if (r.metric.equals(id)) { hit = r; break; }
+            if (hit == null) {
+                Metric m = Metric.describe(id);
+                hit = Reading.missing(id, m == null ? "" : m.unit, "this build has no metric called " + id);
+            }
+            out.add(hit);
+        }
+        return out;
+    }
+
+    private List<Reading> readAll(List<SensorProvider> from) {
         Map<String, Reading> measured = new LinkedHashMap<>();
         Map<String, Reading> declaredAbsent = new LinkedHashMap<>();
         List<String> absentReasons = new ArrayList<>();
-        for (SensorProvider p : providers) {
+        for (SensorProvider p : from) {
             try {
                 if (!p.available()) {
                     absentReasons.add(p.id() + ": " + p.unavailableReason());

@@ -2,6 +2,7 @@ package com.dsx.overlay;
 
 import com.dsx.core.Log;
 import com.dsx.core.Settings;
+import com.dsx.hwmon.OverlayFields;
 import com.dsx.i18n.T;
 import com.dsx.sensors.Reading;
 import com.dsx.sensors.SensorHub;
@@ -31,26 +32,30 @@ import java.util.List;
  */
 public final class MonitorOverlay {
 
-    /** One row of the strip: an id the settings name, a short label, and the readings behind it. */
-    public static final class Row {
-        public final String id;
-        public final String label;
-        Row(String id, String label) { this.id = id; this.label = label; }
-    }
+    /** The fields the user can tick, from {@link OverlayFields}. */
+    public static final List<OverlayFields.Field> FIELDS = OverlayFields.ALL;
 
-    /** Every row the strip can show, in the order it shows them. A row not chosen is simply not drawn. */
-    public static final List<Row> ROWS = List.of(
-            new Row("cpu", "CPU"), new Row("ram", "RAM"), new Row("net", "NET"),
-            new Row("temp", "TEMP"), new Row("fan", "FAN"), new Row("gpu", "GPU"), new Row("fps", "FPS"));
-
-    public static final String DEFAULT_ROWS = "cpu,ram,net,temp,fan,gpu,fps";
+    public static final String DEFAULT_ROWS = "fps,cpu.load,gpu.load";
 
     private final Settings settings;
     private Stage stage;
     private Timeline tick;
     private VBox box;
-    private final List<Row> shown = new ArrayList<>();
+    private final List<OverlayFields.Field> shown = new ArrayList<>();
     private final List<Label> labels = new ArrayList<>();
+    private final java.util.concurrent.ExecutorService worker = java.util.concurrent.Executors.newSingleThreadExecutor(r -> {
+        Thread t = new Thread(r, "ryxo-overlay-sensors");
+        t.setDaemon(true);
+        return t;
+    });
+    private final java.util.concurrent.atomic.AtomicBoolean reading = new java.util.concurrent.atomic.AtomicBoolean(false);
+    private final java.util.concurrent.atomic.AtomicLong readNanosTotal = new java.util.concurrent.atomic.AtomicLong();
+    private final java.util.concurrent.atomic.AtomicLong drawNanosTotal = new java.util.concurrent.atomic.AtomicLong();
+    private final java.util.concurrent.atomic.AtomicLong refreshes = new java.util.concurrent.atomic.AtomicLong();
+    /** The worst single read and draw, so the page can state a worst case and not only an average. */
+    private final java.util.concurrent.atomic.AtomicLong readNanosMax = new java.util.concurrent.atomic.AtomicLong();
+    private final java.util.concurrent.atomic.AtomicLong drawNanosMax = new java.util.concurrent.atomic.AtomicLong();
+    private String lastText = "";
 
     public MonitorOverlay(Settings settings) {
         this.settings = settings;
@@ -58,18 +63,46 @@ public final class MonitorOverlay {
 
     public boolean visible() { return stage != null && stage.isShowing(); }
 
-    /** The rows the user chose, in strip order, with an unknown name dropped rather than guessed at. */
-    public List<Row> chosenRows() {
-        List<String> wanted = Arrays.asList(settings.getString("overlay.rows", DEFAULT_ROWS).split(","));
-        List<Row> out = new ArrayList<>();
-        for (Row r : ROWS) if (wanted.contains(r.id)) out.add(r);
-        return out.isEmpty() ? ROWS : out;
+    /** The fields the user chose, in strip order. Old saved names are mapped; nothing valid saved means the default. */
+    public List<OverlayFields.Field> chosenFields() {
+        List<OverlayFields.Field> out = OverlayFields.parse(settings.getString("overlay.rows", DEFAULT_ROWS));
+        return out.isEmpty() ? OverlayFields.defaults() : out;
     }
 
+    /** Saves the chosen field ids. A showing overlay is rebuilt, not hidden. */
     public void setRows(List<String> ids) {
         settings.set("overlay.rows", String.join(",", ids));
         settings.save();
-        if (visible()) { hide(); }
+        rebuildIfVisible();
+    }
+
+    /** Milliseconds between refreshes, 500 to 5000, default 1000. */
+    public int intervalMs() { return (int) clamp(settings.getDouble("overlay.interval", 1000), 500, 5000); }
+
+    public void setIntervalMs(int ms) {
+        settings.set("overlay.interval", clamp(ms, 500, 5000));
+        settings.save();
+        rebuildIfVisible();
+    }
+
+    /** What the overlay itself costs, measured by the overlay: the average time per read and per draw. */
+    public String selfCost() {
+        long n = refreshes.get();
+        if (n == 0) return "overlay self-cost: no refresh has run yet";
+        return String.format(java.util.Locale.ROOT,
+                "overlay self-cost: %d refreshes, sensor read %.2f ms avg / %.2f ms worst (off the UI thread), "
+                + "draw %.3f ms avg / %.3f ms worst (UI thread), interval %d ms, %d field(s)",
+                n, readNanosTotal.get() / 1e6 / n, readNanosMax.get() / 1e6,
+                drawNanosTotal.get() / 1e6 / n, drawNanosMax.get() / 1e6, intervalMs(), shown.size());
+    }
+
+    private void rebuildIfVisible() {
+        if (!visible()) return;
+        javafx.stage.Window w = stage.getOwner();
+        Stage owner = w instanceof Stage s ? s : null;
+        SensorHub hub = lastHub;
+        hide();
+        if (owner != null && hub != null) show(owner, hub);
     }
 
     public double scale() { return clamp(settings.getDouble("overlay.scale", 1.0), 0.7, 2.0); }
@@ -77,7 +110,7 @@ public final class MonitorOverlay {
     public void setScale(double s) {
         settings.set("overlay.scale", clamp(s, 0.7, 2.0));
         settings.save();
-        if (visible()) { hide(); }
+        rebuildIfVisible();
     }
 
     public double opacity() { return clamp(settings.getDouble("overlay.opacity", 0.9), 0.25, 1.0); }
@@ -105,13 +138,13 @@ public final class MonitorOverlay {
         if (visible()) { stage.toFront(); return; }
         double size = 13 * scale();
         shown.clear();
-        shown.addAll(chosenRows());
+        shown.addAll(chosenFields());
         labels.clear();
         List<Label> nodes = new ArrayList<>();
-        for (Row r : shown) {
-            Label l = new Label(r.label + "  -");
-            l.setStyle("-fx-text-fill: " + (r.id.equals("fps") ? "#9aa6c4" : "#e8ecf8") + "; -fx-font-size: "
-                    + String.format(java.util.Locale.ROOT, "%.1f", r.id.equals("fps") ? size - 2 : size)
+        for (OverlayFields.Field f : shown) {
+            Label l = new Label(f.label + "  -");
+            l.setStyle("-fx-text-fill: #e8ecf8; -fx-font-size: "
+                    + String.format(java.util.Locale.ROOT, "%.1f", size)
                     + "px; -fx-font-family: 'Segoe UI', system-ui;");
             labels.add(l);
             nodes.add(l);
@@ -147,7 +180,7 @@ public final class MonitorOverlay {
         box.setMouseTransparent(locked());
         stage.show();
 
-        tick = new Timeline(new KeyFrame(Duration.millis(1500), e -> refresh(hub)));
+        tick = new Timeline(new KeyFrame(Duration.millis(intervalMs()), e -> refresh(hub)));
         tick.setCycleCount(Timeline.INDEFINITE);
         tick.play();
         refresh(hub);
@@ -164,10 +197,12 @@ public final class MonitorOverlay {
      */
     public void applyProfile(com.dsx.hwmon.GameMonitorProfile profile, javafx.stage.Screen screen) {
         if (profile == null) return;
-        java.util.List<String> rows = new java.util.ArrayList<>();
-        for (String metric : profile.metrics) rows.add(rowFor(metric));
         java.util.List<String> kept = new java.util.ArrayList<>();
-        for (Row r : ROWS) if (rows.contains(r.id) && !kept.contains(r.id)) kept.add(r.id);
+        for (OverlayFields.Field f : OverlayFields.ALL) {
+            for (String metric : profile.metrics) {
+                if (f.metrics.contains(metric) && !kept.contains(f.id)) kept.add(f.id);
+            }
+        }
         if (!kept.isEmpty()) setRows(kept);
         setScale(profile.scale);
         setOpacity(profile.opacity);
@@ -195,19 +230,6 @@ public final class MonitorOverlay {
         }
     }
 
-    /** The strip row a metric belongs to, or the metric id itself when the strip has no row for it. */
-    static String rowFor(String metricId) {
-        if (metricId == null) return "";
-        if (metricId.startsWith("fps.") || metricId.startsWith("frametime.")) return "fps";
-        if (metricId.startsWith("cpu.temp")) return "temp";
-        if (metricId.startsWith("cpu.fan")) return "fan";
-        if (metricId.startsWith("cpu.")) return "cpu";
-        if (metricId.startsWith("ram.")) return "ram";
-        if (metricId.startsWith("net.")) return "net";
-        if (metricId.startsWith("gpu.")) return "gpu";
-        return metricId;
-    }
-
     public void resetPosition() {
         settings.set("overlay.x", 40.0);
         settings.set("overlay.y", 40.0);
@@ -216,66 +238,50 @@ public final class MonitorOverlay {
     }
 
     private void refresh(SensorHub hub) {
-        Thread t = new Thread(() -> {
+        if (!reading.compareAndSet(false, true)) return; // a read is still running: skip, never pile up
+        final List<String> wanted = OverlayFields.metricsFor(shown);
+        worker.execute(() -> {
             List<Reading> readings;
+            long t0 = System.nanoTime();
             try {
-                readings = hub.read();
+                readings = hub.readOnly(wanted);
             } catch (Exception e) {
                 Log.warn("overlay could not read the sensors: " + e.getMessage());
+                reading.set(false);
                 return;
             }
-            Platform.runLater(() -> draw(readings));
-        }, "ryxo-overlay-sensors");
-        t.setDaemon(true);
-        t.start();
+            long readNanos = System.nanoTime() - t0;
+            readNanosTotal.addAndGet(readNanos);
+            readNanosMax.accumulateAndGet(readNanos, Math::max);
+            Platform.runLater(() -> {
+                long d0 = System.nanoTime();
+                draw(readings);
+                long drawNanos = System.nanoTime() - d0;
+                drawNanosTotal.addAndGet(drawNanos);
+                drawNanosMax.accumulateAndGet(drawNanos, Math::max);
+                refreshes.incrementAndGet();
+                reading.set(false);
+            });
+        });
     }
 
+    /** Sets label text only for a line whose text changed. */
     private void draw(List<Reading> readings) {
+        StringBuilder all = new StringBuilder();
         for (int i = 0; i < shown.size() && i < labels.size(); i++) {
-            labels.get(i).setText(text(shown.get(i).id, readings));
+            String text = OverlayFields.line(shown.get(i), readings);
+            all.append(text).append('\n');
+            if (!text.equals(labels.get(i).getText())) labels.get(i).setText(text);
         }
+        lastText = all.toString();
     }
 
-    private String text(String rowId, List<Reading> readings) {
-        switch (rowId) {
-            case "cpu": return "CPU  " + value(readings, "cpu.load.total");
-            case "ram": {
-                Reading used = find(readings, "ram.used");
-                Reading total = find(readings, "ram.total");
-                if (used != null && used.measured && total != null && total.measured) {
-                    return "RAM  " + used.display() + " / " + total.display();
-                }
-                return "RAM  " + T.t("not available");
-            }
-            case "net": {
-                Reading rx = find(readings, "net.rx");
-                Reading tx = find(readings, "net.tx");
-                if (rx != null && rx.measured && tx != null && tx.measured) {
-                    return "NET  " + rx.display() + " / " + tx.display();
-                }
-                return "NET  " + T.t("not available");
-            }
-            case "temp": return "TEMP  " + value(readings, "cpu.temp");
-            case "fan": return "FAN  " + value(readings, "cpu.fan");
-            case "gpu": return "GPU  " + value(readings, "gpu.load");
-            case "fps": return "FPS  " + value(readings, "fps.current");
-            default: return rowId + "  " + T.t("not available");
-        }
-    }
-
-    private static String value(List<Reading> readings, String id) {
-        Reading r = find(readings, id);
-        if (r == null || !r.measured) return T.t("not available");
-        return r.display();
-    }
-
-    private static Reading find(List<Reading> readings, String id) {
-        for (Reading r : readings) if (r.metric.equals(id)) return r;
-        return null;
-    }
+    /** The lines currently on the strip, for tests and the evidence output. */
+    public String currentText() { return lastText; }
 
     public void hide() {
         if (tick != null) { tick.stop(); tick = null; }
+        reading.set(false);
         if (stage != null) { stage.hide(); stage = null; }
     }
 }

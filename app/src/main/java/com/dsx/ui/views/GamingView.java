@@ -508,13 +508,13 @@ public final class GamingView implements View {
 
         VBox rows = new VBox(6);
         List<String> chosen = new ArrayList<>();
-        for (com.dsx.overlay.MonitorOverlay.Row r : com.dsx.overlay.MonitorOverlay.ROWS) {
+        for (com.dsx.hwmon.OverlayFields.Field r : com.dsx.hwmon.OverlayFields.ALL) {
             CheckBox cb = new CheckBox(r.label);
-            cb.setSelected(ctx.overlay.chosenRows().stream().anyMatch(x -> x.id.equals(r.id)));
+            cb.setSelected(ctx.overlay.chosenFields().stream().anyMatch(x -> x.id.equals(r.id)));
             cb.selectedProperty().addListener((o, was, is) -> {
                 List<String> ids = new ArrayList<>();
-                for (com.dsx.overlay.MonitorOverlay.Row x : com.dsx.overlay.MonitorOverlay.ROWS) {
-                    if (x.id.equals(r.id) ? is : ctx.overlay.chosenRows().stream().anyMatch(y -> y.id.equals(x.id))) {
+                for (com.dsx.hwmon.OverlayFields.Field x : com.dsx.hwmon.OverlayFields.ALL) {
+                    if (x.id.equals(r.id) ? is : ctx.overlay.chosenFields().stream().anyMatch(y -> y.id.equals(x.id))) {
                         ids.add(x.id);
                     }
                 }

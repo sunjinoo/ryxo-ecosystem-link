@@ -55,6 +55,8 @@ public final class HardwareView implements View {
     private final Map<String, VBox> bars = new LinkedHashMap<>();
     private final Label summary = new Label();
     private final Label overhead = new Label();
+    /** What the overlay itself costs: refresh count, average and worst build time, and its own frame time. */
+    private final Label overlayCost = new Label();
     private final GridPane table = new GridPane();
     private final GridPane session = new GridPane();
     private Consumer<HardwareMonitor.Sample> listener;
@@ -111,6 +113,7 @@ public final class HardwareView implements View {
         content.getChildren().add(sessionCard());
         content.getChildren().add(alertsCard());
         content.getChildren().add(profilesCard());
+        content.getChildren().add(overlayCard());
         content.getChildren().add(overheadCard());
     }
 
@@ -416,9 +419,90 @@ public final class HardwareView implements View {
         card.subtitle(T.t("Measured, not estimated: the sampler's own time per sample, the app's processor use and the memory it holds."));
         overhead.getStyleClass().add("metric-note");
         overhead.setWrapText(true);
-        VBox box = new VBox(6, overhead);
+        overlayCost.getStyleClass().add("metric-note");
+        overlayCost.setWrapText(true);
+        VBox box = new VBox(6, overhead, overlayCost);
         card.setBody(box);
         return card;
+    }
+
+    // ---- the overlay's own settings --------------------------------------------------------------------------
+
+    /**
+     * What the overlay draws and how often. The fields come from OverlayFields, which is also what the overlay itself
+     * reads, so the page cannot offer a field the strip does not know. A choice that would leave the strip empty is
+     * refused here rather than saved: an overlay with no lines is a window that shows nothing.
+     */
+    private Card overlayCard() {
+        Card card = new Card(T.t("On-screen overlay")).withAccentBar();
+        card.subtitle(T.t("What the overlay shows and how often it refreshes. A field with no source on this machine draws its reason instead of a zero."));
+        VBox box = new VBox(10);
+
+        javafx.scene.layout.FlowPane fields = new javafx.scene.layout.FlowPane(14, 6);
+        for (com.dsx.hwmon.OverlayFields.Field f : com.dsx.hwmon.OverlayFields.ALL) {
+            CheckBox cb = new CheckBox(T.t(f.label));
+            cb.setSelected(ctx.overlay.chosenFields().stream().anyMatch(x -> x.id.equals(f.id)));
+            cb.selectedProperty().addListener((o, was, is) -> {
+                List<String> ids = new ArrayList<>();
+                for (com.dsx.hwmon.OverlayFields.Field x : com.dsx.hwmon.OverlayFields.ALL) {
+                    boolean on = x.id.equals(f.id) ? is
+                            : ctx.overlay.chosenFields().stream().anyMatch(y -> y.id.equals(x.id));
+                    if (on) ids.add(x.id);
+                }
+                if (ids.isEmpty()) {
+                    cb.setSelected(true);
+                    return;
+                }
+                ctx.overlay.setRows(ids);
+                refreshOverlayCost();
+            });
+            fields.getChildren().add(cb);
+        }
+        box.getChildren().add(fields);
+
+        javafx.scene.layout.HBox line = new javafx.scene.layout.HBox(10);
+        line.setAlignment(Pos.CENTER_LEFT);
+        javafx.scene.control.ComboBox<String> preset = new javafx.scene.control.ComboBox<>();
+        preset.getItems().addAll(new ArrayList<>(com.dsx.hwmon.OverlayFields.PRESETS.keySet()));
+        preset.setPromptText(T.t("Preset"));
+        preset.setOnAction(e -> {
+            String name = preset.getValue();
+            if (name == null) return;
+            List<String> ids = com.dsx.hwmon.OverlayFields.PRESETS.get(name);
+            if (ids == null || ids.isEmpty()) return;
+            ctx.overlay.setRows(new ArrayList<>(ids));
+            for (javafx.scene.Node n : fields.getChildren()) {
+                if (!(n instanceof CheckBox cb)) continue;
+                cb.setSelected(ids.contains(idOf(cb)));
+            }
+            refreshOverlayCost();
+        });
+        javafx.scene.control.ComboBox<Integer> interval = new javafx.scene.control.ComboBox<>();
+        interval.getItems().addAll(250, 500, 1000, 2000, 5000);
+        interval.setValue(ctx.overlay.intervalMs());
+        interval.valueProperty().addListener((o, was, is) -> {
+            if (is != null) {
+                ctx.overlay.setIntervalMs(is);
+                refreshOverlayCost();
+            }
+        });
+        line.getChildren().addAll(new Label(T.t("Preset")), preset, new Label(T.t("Refresh every")), interval, new Label(T.t("ms")));
+        box.getChildren().add(line);
+
+        card.setBody(box);
+        return card;
+    }
+
+    /** The field a checkbox stands for, read back from the label it shows, so the preset can tick the right boxes. */
+    private static String idOf(CheckBox cb) {
+        for (com.dsx.hwmon.OverlayFields.Field f : com.dsx.hwmon.OverlayFields.ALL) {
+            if (T.t(f.label).equals(cb.getText())) return f.id;
+        }
+        return "";
+    }
+
+    private void refreshOverlayCost() {
+        overlayCost.setText(ctx.overlay.selfCost());
     }
 
     private static String readingState(Reading reading) {
@@ -477,6 +561,7 @@ public final class HardwareView implements View {
         drawTable(s.readings);
         drawSession();
 
+        refreshOverlayCost();
         HardwareMonitor.Overhead o = ctx.hwmon.overhead();
         String cpu = o.appCpuPercent < 0 ? T.t("not reported by this runtime") : String.format(Locale.ROOT, "%.1f%%", o.appCpuPercent);
         overhead.setText(T.fmt("Sampling every {0} ms costs about {1} ms of one core, which is {2} of the time between samples. The app is using {3} of the processor and {4} MB of memory. {5} of {6} sensor sources are answering.",
