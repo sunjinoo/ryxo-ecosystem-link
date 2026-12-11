@@ -486,7 +486,7 @@ Glyph colour	字形颜色
 Good answer	好答案
 Graphics	图形
 Graphics card	显卡
-Graphics card through NVML, the library the NVIDIA driver installs	显卡通过 NVML，也就是 NVIDIA 驱动安装的库
+Graphics card through NVML, the library the graphics driver installs	显卡信息通过 NVML 读取，这是显卡驱动安装的库
 Graphics clocks, fan and utilisation	图形时钟、风扇和利用率
 Graphics usage: not available - {0}	显卡占用：不可用 - {0}
 Graphics usage: not measured - the platform reports the card and its memory, not its load.	图形使用情况：未测量 - 平台报告卡及其内存，而不是其负载。
@@ -1390,7 +1390,7 @@ local sidereal time	本地恒星时
 matching by process name on this platform	在此平台上按进程名匹配
 monospaced body, sans headings, no shadow	等宽正文，无衬线标题，无阴影
 neon frame	霓虹边框
-no NVIDIA driver library is installed on this machine (looked for nvml.dll and libnvidia-ml.so)	此机器上没有安装 NVIDIA 驱动库（已查找 nvml.dll 和 libnvidia-ml.so）
+this build reads the graphics card through NVML, the library the graphics driver installs, and it is not present here (looked for nvml.dll and libnvidia-ml.so)	此版本通过 NVML 读取显卡，这是显卡驱动安装的库，但本机没有这个库（已查找 nvml.dll 和 libnvidia-ml.so）
 no cap	无上限
 no frame counter on this machine	此机器上没有帧计数器
 no game launched from RYXO is writing a frame log ({0} does not exist), and MangoHud is {1}, so nothing here can count a game's frames	没有从 RYXO 启动的游戏正在写入帧日志（{0} 不存在），且 MangoHud {1}，所以这里无法统计游戏的帧数

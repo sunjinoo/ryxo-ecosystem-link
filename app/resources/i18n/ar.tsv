@@ -519,7 +519,7 @@ Glyph colour	لون الرمز
 Good answer	إجابة جيدة
 Graphics	الرسوميات
 Graphics card	كرت الرسوميات
-Graphics card through NVML, the library the NVIDIA driver installs	كرت الرسوميات عبر NVML، المكتبة التي يثبّتها تعريف NVIDIA
+Graphics card through NVML, the library the graphics driver installs	كرت الرسوميات عبر NVML، المكتبة التي يثبّتها تعريف الرسوميات
 Graphics clocks, fan and utilisation	ترددات كرت الرسوميات ومروحته ونسبة استخدامه
 Graphics usage: not available - {0}	استخدام الرسوميات: غير متاح - ⁨{0}⁩
 Graphics usage: not measured - the platform reports the card and its memory, not its load.	استخدام الرسوميات: غير مقيس - المنصة تُبلّغ عن الكرت وذاكرته، لا عن حمله.
@@ -1512,7 +1512,7 @@ muted studio green, editorial calm	أخضر استوديو خافت، هدوء �
 naval steel, disciplined blue	فولاذ بحري، أزرق منضبط
 needs a separate renderer process	يحتاج عملية عرض منفصلة
 neon frame	إطار نيون
-no NVIDIA driver library is installed on this machine (looked for nvml.dll and libnvidia-ml.so)	مكتبة تعريف NVIDIA غير مثبّتة على هذا الجهاز (بحثنا عن nvml.dll وlibnvidia-ml.so)
+this build reads the graphics card through NVML, the library the graphics driver installs, and it is not present here (looked for nvml.dll and libnvidia-ml.so)	هذا الإصدار يقرأ كرت الرسوميات عبر NVML، المكتبة التي يثبّتها تعريف الرسوميات، وهي غير موجودة على هذا الجهاز (بحثنا عن nvml.dll وlibnvidia-ml.so)
 no cap	بلا حد
 no frame counter on this machine	لا عدّاد إطارات في هذا الجهاز
 no game launched from RYXO is writing a frame log ({0} does not exist), and MangoHud is {1}, so nothing here can count a game's frames	لا لعبة شُغّلت من RYXO تكتب سجل إطارات ({0} غير موجود)، وMangoHud {1}، لذلك لا شيء هنا يستطيع عدّ إطارات اللعبة

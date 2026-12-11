@@ -194,8 +194,7 @@ public final class Sensors {
         } catch (Exception e) {
             if (!nvidiaAbsent) {
                 nvidiaAbsent = true;
-                Log.info("no NVIDIA GPU on this machine: nvidia-smi is not available, so graphics readings come from "
-                        + "what the operating system publishes");
+                Log.info("nvidia-smi did not answer, so graphics readings come from what the operating system publishes");
             }
         }
         return out;
@@ -206,6 +205,6 @@ public final class Sensors {
     /** Why there is no vendor graphics reading, phrased for the page. */
     public static String graphicsReason() {
         if (!readNvidiaClocks().isEmpty()) return "";
-        return "No NVIDIA interface answered. On a machine without nvidia-smi, graphics clocks, fan and utilisation are not exposed to the app by the operating system.";
+        return "This build reads graphics clocks, fan and utilisation through nvidia-smi, the tool the graphics driver installs, and it did not answer. The operating system does not publish those figures on its own.";
     }
 }

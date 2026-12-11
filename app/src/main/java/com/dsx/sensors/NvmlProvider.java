@@ -56,7 +56,7 @@ public final class NvmlProvider implements SensorProvider {
 
     @Override public String id() { return "nvml"; }
 
-    @Override public String describe() { return "Graphics card through NVML, the library the NVIDIA driver installs"; }
+    @Override public String describe() { return "Graphics card through NVML, the library the graphics driver installs"; }
 
     private synchronized void probe() {
         if (probed) return;
@@ -71,7 +71,7 @@ public final class NvmlProvider implements SensorProvider {
                 int[] count = new int[1];
                 if (lib.nvmlDeviceGetCount_v2(count) != 0 || count[0] <= 0) {
                     lib.nvmlShutdown();
-                    loadFailure = "NVML initialised but reports no NVIDIA device on this machine";
+                    loadFailure = "NVML initialised but reports no device on this machine";
                     continue;
                 }
                 Pointer[] dev = new Pointer[1];
@@ -85,7 +85,7 @@ public final class NvmlProvider implements SensorProvider {
                 loadFailure = "";
                 return;
             } catch (Throwable t) {
-                loadFailure = T.t("no NVIDIA driver library is installed on this machine (looked for nvml.dll and libnvidia-ml.so)");
+                loadFailure = T.t("this build reads the graphics card through NVML, the library the graphics driver installs, and it is not present here (looked for nvml.dll and libnvidia-ml.so)");
             }
         }
     }
@@ -97,7 +97,7 @@ public final class NvmlProvider implements SensorProvider {
 
     @Override public String unavailableReason() {
         probe();
-        return loadFailure.isEmpty() ? "NVML is not available" : loadFailure;
+        return loadFailure.isEmpty() ? "NVML is not available on this machine" : loadFailure;
     }
 
     @Override public List<Reading> read() {

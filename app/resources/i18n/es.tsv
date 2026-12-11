@@ -491,7 +491,7 @@ Glyph colour	Color de glifo
 Good answer	buena respuesta
 Graphics	Gráficos
 Graphics card	Tarjeta gráfica
-Graphics card through NVML, the library the NVIDIA driver installs	Tarjeta gráfica mediante NVML, la biblioteca que instala el controlador de NVIDIA
+Graphics card through NVML, the library the graphics driver installs	Tarjeta gráfica mediante NVML, la biblioteca que instala el controlador gráfico
 Graphics clocks, fan and utilisation	Relojes gráficos, ventilador y utilización.
 Graphics usage: not available - {0}	Uso de gráficos: no disponible - {0}
 Graphics usage: not measured - the platform reports the card and its memory, not its load.	Uso de gráficos: no medido: la plataforma informa la tarjeta y su memoria, no su carga.
@@ -1413,7 +1413,7 @@ local sidereal time	hora sidérea local
 matching by process name on this platform	emparejando por nombre de proceso en esta plataforma
 monospaced body, sans headings, no shadow	cuerpo monoespaciado, títulos sans, sin sombra
 neon frame	marco de neón
-no NVIDIA driver library is installed on this machine (looked for nvml.dll and libnvidia-ml.so)	no hay ninguna biblioteca de controladores NVIDIA instalada en esta máquina (se buscó nvml.dll y libnvidia-ml.so)
+this build reads the graphics card through NVML, the library the graphics driver installs, and it is not present here (looked for nvml.dll and libnvidia-ml.so)	esta versión lee la tarjeta gráfica mediante NVML, la biblioteca que instala el controlador gráfico, y no está presente en esta máquina (se buscó nvml.dll y libnvidia-ml.so)
 no cap	sin límite
 no frame counter on this machine	ningún contador de fotogramas en esta máquina
 no game launched from RYXO is writing a frame log ({0} does not exist), and MangoHud is {1}, so nothing here can count a game's frames	ningún juego lanzado desde RYXO escribe un registro de fotogramas ({0} no existe), y MangoHud {1}, así que nada aquí puede contar los fotogramas de un juego
