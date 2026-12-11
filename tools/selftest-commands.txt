@@ -125,3 +125,4 @@ python3 tools/check-record-printer.py
 python3 tools/check-engine-line.py
 python3 tools/check-install-copy.py
 python3 tools/check-batch-structure.py
+"$JH/bin/java" -Ddsx.home="${TMPDIR:-/tmp}/ryxo-bridge-$$" -cp "$CP" com.dsx.tools.DesktopBridgeTest "$@"

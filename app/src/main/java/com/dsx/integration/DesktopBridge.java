@@ -1,0 +1,288 @@
+package com.dsx.integration;
+
+import com.dsx.core.AppPaths;
+import com.dsx.core.AppVersion;
+import com.dsx.core.Json;
+
+import java.nio.charset.StandardCharsets;
+import java.nio.file.AtomicMoveNotSupportedException;
+import java.nio.file.DirectoryStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * The link file: where this desktop says, in a documented shape, where its data is and which two folders it shares.
+ *
+ * <p>Until now the link between the two apps was a capability name in the edition matrix and a refusal message. The AI
+ * side declared that it carried a desktop bridge, this side declared that it could reach one, and nothing on either
+ * disk said where. This writes the missing half: {@code ryxo-link.json} at the root of this app's data folder, in the
+ * shape both products agreed, plus the two folders it names. No sockets, no service, no registry, no environment
+ * variable - a file a person can read and a path that is the truth even after the install moves.
+ *
+ * <p>What it does not do: it grants nothing. {@link EcosystemLink} decides membership and the signed record decides
+ * identity. This file only says where the files are.
+ *
+ * <p>The three states are kept apart on purpose, because they are three different facts and only one of them is
+ * knowable from an absence: no file means the other app is not installed here; a file that will not parse means it is
+ * here and unreadable; a {@code linkSchema} above this build's means it is newer than this build.
+ */
+public final class DesktopBridge {
+
+    /** The agreed file name, at the root of each app's own data folder. */
+    public static final String FILE_NAME = "ryxo-link.json";
+    /** The schema this build writes and the highest it reads. */
+    public static final int SCHEMA = 1;
+    /** What this side calls itself in the file, and how a reader tells its own file from the other side's. */
+    public static final String PRODUCT = "RYXO Desktop";
+
+    private DesktopBridge() {
+    }
+
+    public static Path dataDir() {
+        return AppPaths.root();
+    }
+
+    /** Files this side offers to the other one. */
+    public static Path outbox() {
+        return dataDir().resolve("shared").resolve("outbox");
+    }
+
+    /** Files the other side leaves for this one. */
+    public static Path inbox() {
+        return dataDir().resolve("shared").resolve("inbox");
+    }
+
+    public static Path linkFile() {
+        return dataDir().resolve(FILE_NAME);
+    }
+
+    /**
+     * Writes this side's link file, creating both folders first.
+     *
+     * <p>Atomic: written under a temporary name and moved into place, so a reader sees the previous file or this one
+     * and never half of either. The other side may be reading while this side writes, which is the whole reason.
+     */
+    public static Path write() throws Exception {
+        Files.createDirectories(outbox());
+        Files.createDirectories(inbox());
+        Map<String, Object> shared = new LinkedHashMap<>();
+        shared.put("outbox", outbox().toAbsolutePath().toString());
+        shared.put("inbox", inbox().toAbsolutePath().toString());
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("linkSchema", SCHEMA);
+        body.put("product", PRODUCT);
+        body.put("edition", edition());
+        body.put("version", AppVersion.VERSION);
+        body.put("sourceCommit", commit());
+        body.put("dataDir", dataDir().toAbsolutePath().toString());
+        body.put("shared", shared);
+        body.put("writtenAt", Instant.now().truncatedTo(ChronoUnit.SECONDS).toString());
+        Path target = linkFile();
+        Path temp = target.resolveSibling(FILE_NAME + ".tmp");
+        Files.write(temp, Json.write(body).getBytes(StandardCharsets.UTF_8));
+        try {
+            Files.move(temp, target, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+        } catch (AtomicMoveNotSupportedException notAtomic) {
+            Files.move(temp, target, StandardCopyOption.REPLACE_EXISTING);
+        }
+        return target;
+    }
+
+    public static String edition() {
+        try {
+            return com.dsx.components.Editions.activeId();
+        } catch (Throwable ignored) {
+            return "";
+        }
+    }
+
+    /** The commit this build names, when a record beside it names one. Informational: nothing refuses on it. */
+    public static String commit() {
+        try {
+            BuildRecord record = BuildRecord.forEdition(edition(), BuildRecord.defaultCandidates());
+            return record == null || record.sourceCommit == null ? "" : record.sourceCommit;
+        } catch (Throwable ignored) {
+            return "";
+        }
+    }
+
+    /** What reading the other side's file found. Three failures that must not be shown as one. */
+    public enum State { ABSENT, UNREADABLE, NEWER, PRESENT }
+
+    /** One reading of the other side's file, with the path it was read from so the screen can show the truth. */
+    public static final class Other {
+        public final State state;
+        public final Path path;
+        public final Map<String, Object> body;
+
+        Other(State state, Path path, Map<String, Object> body) {
+            this.state = state;
+            this.path = path;
+            this.body = body;
+        }
+
+        public String text() {
+            switch (state) {
+                case ABSENT:
+                    return "RYXO AI is not installed here: no " + FILE_NAME + " in " + path;
+                case UNREADABLE:
+                    return "RYXO AI's link file is at " + path + " and cannot be read";
+                case NEWER:
+                    return "RYXO AI's link file at " + path + " is newer than this build (linkSchema "
+                            + body.get("linkSchema") + ", this build reads " + SCHEMA + ")";
+                default:
+                    return "linked to " + body.get("product") + " " + body.get("version") + " at " + body.get("dataDir");
+            }
+        }
+    }
+
+    /**
+     * Reads the other side's file.
+     *
+     * <p>Both apps write into their own data folder, so the other side's folder has to be found rather than assumed.
+     * A folder the person pointed at wins; otherwise the places another RYXO app keeps its data on this platform are
+     * tried in order, and the first file that names a different product is the one. A file naming this product is this
+     * side's own and is skipped, so a reader can never mistake its own outbox for the other app's.
+     */
+    public static Other readOther() {
+        List<Path> candidates = searchOrder();
+        Path last = candidates.isEmpty() ? dataDir().resolve(FILE_NAME) : candidates.get(0);
+        for (Path candidate : candidates) {
+            last = candidate;
+            if (!Files.isRegularFile(candidate)) continue;
+            Map<String, Object> body;
+            try {
+                body = Json.parseObject(new String(Files.readAllBytes(candidate), StandardCharsets.UTF_8));
+            } catch (Exception unreadable) {
+                return new Other(State.UNREADABLE, candidate, new LinkedHashMap<>());
+            }
+            if (body == null || body.isEmpty()) return new Other(State.UNREADABLE, candidate, new LinkedHashMap<>());
+            if (PRODUCT.equals(body.get("product"))) continue;   // this side's own file
+            Object schema = body.get("linkSchema");
+            int seen = schema instanceof Number ? ((Number) schema).intValue() : -1;
+            if (seen < 0) return new Other(State.UNREADABLE, candidate, body);
+            if (seen > SCHEMA) return new Other(State.NEWER, candidate, body);
+            return new Other(State.PRESENT, candidate, body);
+        }
+        return new Other(State.ABSENT, last, new LinkedHashMap<>());
+    }
+
+    /** The folder a person pointed this build at, when they did. The page sets it; nothing else does. */
+    private static volatile Path peerFolder;
+
+    public static void setPeerFolder(Path folder) {
+        peerFolder = folder != null && Files.isDirectory(folder) ? folder : null;
+    }
+
+    public static Path peerFolder() {
+        return peerFolder;
+    }
+
+    private static Path chosenFolder() {
+        return peerFolder;
+    }
+
+    /**
+     * Every place the other app's file can be, in the order a link tries them.
+     *
+     * <p>The owner asked for one link button that finds the other app by itself, so this list is the whole of "by
+     * itself": the other app's data root beside ours, the same folder the running app is in, then the platform's own
+     * application data folders, both the roaming and the local one, and then the home config folder elsewhere. A
+     * folder a person pointed at is tried first when there is one - it is an answer they gave, and an answer beats a
+     * guess.
+     */
+    public static List<Path> searchOrder() {
+        List<Path> out = new ArrayList<>();
+        Path chosen = chosenFolder();
+        if (chosen != null) out.add(chosen.resolve(FILE_NAME));
+        String os = System.getProperty("os.name", "").toLowerCase();
+        String appData = System.getenv("APPDATA");
+        String local = System.getenv("LOCALAPPDATA");
+        String home = System.getProperty("user.home", "");
+        String[] names = {"Ryxo AI", "RyxoAI", "RYXO AI", "ryxo-ai", "Ryxo-AI"};
+        // 1. the other app's data root beside this one: %APPDATA%\Ryxo AI\ and its own data subfolder.
+        for (String name : names) {
+            if (appData != null) {
+                out.add(Path.of(appData, name, FILE_NAME));
+                out.add(Path.of(appData, name, "data", FILE_NAME));
+            }
+        }
+        // 2. the folder the running app is in, and the one beside it - a portable copy keeps its data there.
+        Path running = runningFolder();
+        if (running != null) {
+            out.add(running.resolve(FILE_NAME));
+            out.add(running.resolve("data").resolve(FILE_NAME));
+            Path beside = running.getParent();
+            if (beside != null) out.add(beside.resolve(FILE_NAME));
+        }
+        // 3. the platform's application data, roaming then local, and the home config folder off Windows.
+        for (String name : names) {
+            if (local != null) out.add(Path.of(local, name, FILE_NAME));
+            if (os.contains("mac")) out.add(Path.of(home, "Library", "Application Support", name, FILE_NAME));
+            if (!os.contains("win") && !os.contains("mac")) {
+                out.add(Path.of(home, ".config", name.toLowerCase().replace(" ", "-"), FILE_NAME));
+            }
+        }
+        return out;
+    }
+
+    private static Path runningFolder() {
+        try {
+            Path jar = SelfCheck.runningJar();
+            return jar == null ? null : jar.toAbsolutePath().getParent();
+        } catch (Throwable noJar) {
+            return null;
+        }
+    }
+
+    /**
+     * The link button: publish this side's file, then find the other side's without asking the person to choose a
+     * folder. A picker is offered by the page only when this comes back ABSENT.
+     */
+    public static Other link() {
+        try {
+            write();
+        } catch (Exception notWritten) {
+            // The state line reports the file as not written; the search still runs, so a half of the link works.
+        }
+        return readOther();
+    }
+
+    /** Files this side offers to the other one. */
+    public static List<Path> outboxFiles() {
+        return files(outbox());
+    }
+
+    /** Files the other side left for this one. */
+    public static List<Path> inboxFiles() {
+        return files(inbox());
+    }
+
+    private static List<Path> files(Path dir) {
+        List<Path> out = new ArrayList<>();
+        if (!Files.isDirectory(dir)) return out;
+        try (DirectoryStream<Path> stream = Files.newDirectoryStream(dir)) {
+            for (Path p : stream) if (Files.isRegularFile(p)) out.add(p);
+        } catch (Exception ignored) {
+            return out;
+        }
+        out.sort((a, b) -> a.getFileName().toString().compareToIgnoreCase(b.getFileName().toString()));
+        return out;
+    }
+
+    /** One honest line for the log: what this side published and what it found on the other side. */
+    public static String stateLine() {
+        if (!Files.isRegularFile(linkFile())) {
+            return "link file not written: this desktop has not published where its data is";
+        }
+        return "link file " + linkFile() + "; " + readOther().text()
+                + "; outbox " + outboxFiles().size() + " file(s), inbox " + inboxFiles().size() + " file(s)";
+    }
+}

@@ -4,6 +4,7 @@ import com.dsx.i18n.T;
 import com.dsx.integration.AiAction;
 import com.dsx.integration.AiLink;
 import com.dsx.integration.BuildRecord;
+import com.dsx.integration.DesktopBridge;
 import com.dsx.integration.EcosystemLink;
 import com.dsx.ui.AppContext;
 import com.dsx.ui.Shell;
@@ -137,7 +138,55 @@ public final class IntegrationView implements View {
         VBox linkCard = new VBox(8, linkTitle, linkBody, peers, pick);
         linkCard.getStyleClass().add("card");
         refreshLink();
-        content.getChildren().addAll(new VBox(2, t, sub), link, linkCard, actionsCard(), what, history);
+        content.getChildren().addAll(new VBox(2, t, sub), link, linkCard, linkFileCard(), actionsCard(), what, history);
+    }
+
+    /**
+     * The link file: where this desktop says where its data is, and what it found on the other side.
+     *
+     * <p>Three different sentences for three different facts - not installed, found but unreadable, newer than this
+     * build - because a single "not linked" would be true in one of them and a lie in the other two.
+     */
+    private Node linkFileCard() {
+        Card card = new Card(T.t("LINK FILE")).withAccentBar();
+        Label state = new Label();
+        state.setWrapText(true);
+        state.getStyleClass().add("metric-note");
+        Label paths = new Label();
+        paths.setWrapText(true);
+        paths.getStyleClass().add("metric-note");
+        // One link button, and it finds the other app by itself. The owner was explicit: a picker as the primary
+        // control is what makes a link feel broken, so the picker only appears when the search comes back with
+        // nothing, beside the sentence that says RYXO AI was not found on this machine.
+        Button linkNow = new Button(T.t("Link to RYXO AI"));
+        Button pickFolder = new Button(T.t("Choose the other app's folder"));
+        pickFolder.setVisible(false);
+        pickFolder.setManaged(false);
+        linkNow.setOnAction(e -> {
+            DesktopBridge.Other found = DesktopBridge.link();
+            state.setText(found.text());
+            paths.setText(DesktopBridge.outbox() + "  |  " + DesktopBridge.inbox());
+            boolean absent = found.state == DesktopBridge.State.ABSENT;
+            pickFolder.setVisible(absent);
+            pickFolder.setManaged(absent);
+        });
+        pickFolder.setOnAction(e -> {
+            choosePeer();
+            DesktopBridge.Other found = DesktopBridge.readOther();
+            state.setText(found.text());
+            paths.setText(DesktopBridge.outbox() + "  |  " + DesktopBridge.inbox());
+        });
+        // Publish on open: a file that only appears when a button is pressed is a file the other side cannot rely on.
+        try {
+            DesktopBridge.write();
+        } catch (Exception ignored) {
+            // The state line below says it was not written, which is the honest answer.
+        }
+        state.setText(DesktopBridge.stateLine());
+        paths.setText(DesktopBridge.outbox() + "  |  " + DesktopBridge.inbox());
+        VBox box = new VBox(8, state, paths, new HBox(8, linkNow, pickFolder));
+        card.setBody(box);
+        return card;
     }
 
     private void refresh() {

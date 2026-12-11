@@ -1930,3 +1930,7 @@ Detect automatically	يكتشف تلقائيًا
 # linux frame capture: the four states
 The frame log directory {0} could not be read, so a log MangoHud writes there cannot be counted. Check that this account may read it.	تعذّرت قراءة مجلد سجلات الإطارات {0}، لذا لا يمكن عدّ السجل الذي يكتبه MangoHud هناك. تأكد من أن هذا الحساب يستطيع قراءته.
 A game is writing a frame log ({0}) and it holds no frames yet, so there is nothing to count. A log MangoHud has just opened starts empty.	لعبة تكتب سجل إطارات ({0}) ولا يحتوي على أي إطار بعد، لذا لا يوجد ما يُعد. السجل الذي يفتحه MangoHud للتو يبدأ فارغًا.
+LINK FILE	ملف الربط
+Publish where my data is	انشر مكان بياناتي
+Read the other app's file again	اقرأ ملف التطبيق الآخر مرة أخرى
+The link file could not be written	لم يتم كتابة ملف الربط

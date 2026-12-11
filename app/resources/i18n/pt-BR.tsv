@@ -1772,3 +1772,7 @@ Detect automatically	Detectar automaticamente
 # linux frame capture: the four states
 The frame log directory {0} could not be read, so a log MangoHud writes there cannot be counted. Check that this account may read it.	Não foi possível ler a pasta de logs de quadros {0}, então um log que o MangoHud escreva ali não pode ser contado. Verifique se esta conta pode lê-la.
 A game is writing a frame log ({0}) and it holds no frames yet, so there is nothing to count. A log MangoHud has just opened starts empty.	Um jogo está escrevendo um log de quadros ({0}) e ele ainda não tem quadros, então não há nada a contar. Um log que o MangoHud acabou de abrir começa vazio.
+LINK FILE	ARQUIVO DE VÍNCULO
+Publish where my data is	Publicar onde meus dados estão
+Read the other app's file again	Ler o arquivo do outro aplicativo novamente
+The link file could not be written	Não foi possível gravar o arquivo de vínculo

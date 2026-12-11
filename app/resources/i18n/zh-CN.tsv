@@ -1770,3 +1770,7 @@ Detect automatically	自动检测
 # linux frame capture: the four states
 The frame log directory {0} could not be read, so a log MangoHud writes there cannot be counted. Check that this account may read it.	无法读取帧日志目录 {0}，因此无法统计 MangoHud 写在那里的日志。请确认此账户有权读取它。
 A game is writing a frame log ({0}) and it holds no frames yet, so there is nothing to count. A log MangoHud has just opened starts empty.	游戏正在写入帧日志（{0}），但其中还没有任何帧，因此没有可统计的内容。MangoHud 刚打开的日志是空的。
+LINK FILE	链接文件
+Publish where my data is	发布我的数据位置
+Read the other app's file again	重新读取另一个应用的文件
+The link file could not be written	无法写入链接文件
