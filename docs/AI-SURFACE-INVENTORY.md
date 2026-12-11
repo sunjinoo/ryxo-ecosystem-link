@@ -55,9 +55,9 @@ against it before the code is gone. Generated from the source tree, not written 
 - **NamaaSpeechEngine** (com.dsx.voice.tts.NamaaSpeechEngine.java, 312 lines). * Lisa speaking through NAMAA-Egyptian-TTS, locally
   Used by: VoiceEnginePanel, TtsTest, TtsEngines.
 - **TtsComponent** (com.dsx.voice.tts.TtsComponent.java, 41 lines). * One file a speech model needs, with the size and checksum the publisher declares for it, and which repository it * comes from - a fine-tune and its base are two sources, and a manifest that blurs them would misreport a
-  Used by: ComponentsView, VoiceEnginePanel, TtsModelManifest, NamaaModelManager.
+  Used by: VoiceEnginePanel, TtsModelManifest, NamaaModelManager.
 - **TtsEngines** (com.dsx.voice.tts.TtsEngines.java, 22 lines). Chooses Lisa's speaking engine: NAMAA when it is installed and can start, the operating system voice otherwise.
   Used by: VoiceEnginePanel, VoiceService.
 - **TtsModelManifest** (com.dsx.voice.tts.TtsModelManifest.java, 135 lines). * Everything a person is owed before a speech model is downloaded: what it is, how big it is, what it needs, who * made it, and under which licence
-  Used by: ComponentsView, VoiceEnginePanel, AssistantView, TtsTest, TtsEngines, NamaaModelManager.
+  Used by: VoiceEnginePanel, AssistantView, TtsTest, TtsEngines, NamaaModelManager.
 

@@ -116,8 +116,9 @@ Measured against the code and the packages, not against the marketing:
 - **Skin preview captures.** The product ships 20 application skins. Three have a capture (`site/assets/`); 17 have
   none, and the catalogue wants seven views each, so 119 of 140 captures do not exist.
 - **The AI engines are downloaded, not shipped.** `docs/AI-ENGINES.md` names three models with published sizes and
-  hashes, and the Components page fetches one at run time. Infinity's AI surface therefore does not work offline on a
-  fresh machine, which is the one thing the publisher's requirement says every edition must do.
+  hashes. The in-app Components page that used to fetch them was removed in `2d1628f`; the engines are in no package,
+  so Infinity's AI surface does not work offline on a fresh machine, which is the one thing the publisher's
+  requirement says every edition must do.
 - **Multi-monitor is implemented and unverified**, not missing. The Screens page ships in Infinity only.
 - **Nothing else is missing.** Every theme, render, skin, sound, cursor and page the product shows is in the package,
   and the 4K wallpapers are already in all three editions (14 files, 7,680 by 4,320, 12,740,411 bytes). Three

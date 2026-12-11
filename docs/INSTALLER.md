@@ -359,8 +359,9 @@ Nothing is padded to close the gap. What is missing is content that does not exi
 - **Animated wallpapers.** Three clips exist (21.7 MB) and ship in Max and Infinity. There is one more 4K motion clip
   in the repository that no page reads.
 - **The AI engines.** The small, medium and large engines are 0.5 GB to 8 GB, recorded in
-  `packaging/components/engines.json` with sizes and checksums, and they are downloaded from the internet by the app's
-  own Components page. They are in no package, so the assistant does not work offline in any edition.
+  `packaging/components/engines.json` with sizes and checksums. They are in no package, so the assistant does not work
+  offline in any edition. The in-app Components page that used to fetch them was removed from every edition in
+  `2d1628f`, so nothing in the shipped build downloads them.
 
 ## Not tested
 

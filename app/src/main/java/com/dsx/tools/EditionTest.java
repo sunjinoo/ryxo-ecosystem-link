@@ -77,6 +77,26 @@ public final class EditionTest {
                 Editions.capabilities("lite").contains("themes")
                         && !Editions.removed("lite").contains("themes"));
 
+        // Every page editions.json names has to exist. The Components page was removed from the app in 2d1628f and its
+        // entry stayed behind, so the file still named a class nobody could ship; a page cannot leave the product and
+        // survive in the manifest that decides what the cuts carry.
+        Map<String, Object> manifest = Json.parseObject(Files.readString(Path.of("app/resources/editions.json")));
+        List<String> named = new java.util.ArrayList<>();
+        List<String> missing = new java.util.ArrayList<>();
+        for (Object o : Json.list(manifest, "pages")) {
+            @SuppressWarnings("unchecked") Map<String, Object> m = (Map<String, Object>) o;
+            String cls = Json.str(m, "class", "");
+            named.add(cls);
+            boolean found = false;
+            try (java.util.stream.Stream<Path> walk = Files.walk(Path.of("app/src/main/java"))) {
+                found = walk.anyMatch(f -> f.getFileName().toString().equals(cls + ".java"));
+            }
+            if (!found) missing.add(cls);
+        }
+        failures += check("editions.json names " + named.size() + " pages and every one of them exists in the tree"
+                + (missing.isEmpty() ? "" : " (missing: " + missing + ")"), missing.isEmpty());
+        failures += check("the Components page is not named by editions.json", !named.contains("ComponentsView"));
+
         // the exported catalogue the site will read
         Path out = Files.createTempDirectory("ryxo-export").resolve("catalogue.json");
         ExportCatalogue.main(new String[]{out.toString()});

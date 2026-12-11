@@ -39,7 +39,7 @@ site rather than left out. Counts are from the code today, not from the plan.
 - Works with no key: a preset assistant that answers from the app's own real capabilities and live counters, in English and Arabic.
 - Bring your own key for a real model over an OpenAI-compatible endpoint; the key is stored with owner-only permissions and never logged.
 - Answers arrive whole, and conversations last for the session only. The page says both.
-- Lisa's Egyptian voice and her hearing are optional components installed from the Components page, each checked against the publisher's own SHA-256 before it is kept.
+- Lisa's Egyptian voice and her hearing are optional components, each checked against the publisher's own SHA-256 before it is kept. The page that installed them is gone from every edition; About states the application's own size and licence, and THIRD-PARTY-NOTICES.txt in the installation folder carries the attributions.
 
 ## Tools
 - Launcher: every application this machine already has, read from the system's own shortcuts. Nothing downloaded, nothing bundled.

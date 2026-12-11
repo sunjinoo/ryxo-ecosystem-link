@@ -223,11 +223,6 @@
    "capability": "mod-forge"
   },
   {
-   "id": "components",
-   "class": "ComponentsView",
-   "capability": "core-app"
-  },
-  {
    "id": "system",
    "class": "SystemView",
    "capability": "core-app"
