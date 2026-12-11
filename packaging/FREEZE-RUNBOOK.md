@@ -14,7 +14,8 @@ read: every command is the command, and every check has a stop condition. Nothin
 - **A revision is never reused and never deleted to get past a refusal.** The cutters refuse a revision whose zip is
   already in `dist/` ("was already cut; an existing revision is never overwritten"). If a cut dies after writing the
   zip but before its receipt, pick the next revision; deleting the zip to reuse the number destroys the record that a
-  cut was made at all.
+  cut was made at all. `packaging/REVISIONS.md` lists every revision used so far and what became of it, including the
+  ones spent on tests, so a package found later can be traced instead of guessed.
 - **One JDK build for both roles.** `JH` and `WIN_JDK` must carry the same `IMPLEMENTOR_VERSION`. The cutter refuses
   a mismatch; `DSX_ALLOW_JDK_MISMATCH=1` exists only for a diagnostic cut and stamps `NOT REPRODUCIBLE` into the
   receipt.
