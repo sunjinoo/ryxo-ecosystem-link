@@ -50,7 +50,9 @@ def build_body(repo, tag, release, build, stale_sums_build=None):
     assets = {a["name"]: a for a in release["assets"]}
     sums = "SHA256SUMS-2.0.0-%d.txt" % build
     packages = [("ryxo-2.0.0-%s.%d-windows-x64.zip" % (ed, build), WHAT[ed]) for ed in ("lite", "max", "infinity")]
-    packages.append(("ryxo-2.0.0-infinity.%d-linux-x64.zip" % build, LINUX_WHAT))
+    # The Linux package carries no edition segment in its name: it is the full set, and the receipt names the edition
+    # the jar carries.
+    packages.append(("ryxo-2.0.0.%d-linux-x64.zip" % build, LINUX_WHAT))
     missing = [n for n, _ in packages if n not in assets]
     if missing:
         raise SystemExit("the release does not carry %s; refusing to describe a file that is not there"
