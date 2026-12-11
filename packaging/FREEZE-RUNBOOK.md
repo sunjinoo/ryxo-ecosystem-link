@@ -258,8 +258,19 @@ the archives, a replacement count that does not match the archive count, an old 
 prints a byte count belonging to no archive of this run, or a page with one cell holding more than one byte count -
 each one stops the step, all of them are reported together, and the run does not upload.
 
-The last two exist because of `site/index.html` in this repository, which is **not** an input to this step and must not
-become one. Its Linux row prints 88,471,091 bytes for a package that is 868,416,022 - wrong by an order of magnitude -
+Two more, about content rather than numbers, because a rewrite that drops an instruction is the silent regression this
+whole step exists to prevent:
+
+- the Linux page must still carry the launcher instruction - the file is checked for `bin/ryxo` and
+  `chmod +x bin/ryxo`, not for any particular wording, since the wording may change and the instruction may not;
+- the root download page must still link the Linux page (`desktop/download/linux.html`), or the instruction exists
+  where nobody arrives.
+
+Both are refusals, not warnings. If either fires at the freeze, the fix is to deploy the page content first, not to
+rewrite around it.
+
+The two before those exist because of `site/index.html` in this repository, which is **not** an input to this step and
+must not become one. Its Linux row prints 88,471,091 bytes for a package that is 868,416,022 - wrong by an order of magnitude -
 and its Windows cell holds three byte counts stacked with no edition attached to any of them, so no rewrite can make it
 say which number belongs to which file. A page like that is rebuilt, not rewritten, and the script refuses it rather
 than writing correct numbers into a structure that cannot carry them.

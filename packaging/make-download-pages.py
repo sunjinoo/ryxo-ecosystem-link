@@ -136,6 +136,30 @@ def structure_problems(path, text, arts, old_sizes):
     return problems
 
 
+LINUX_MARKERS = ("bin/ryxo", "chmod +x bin/ryxo")
+
+
+def content_problems(path, text):
+    """What must still be on a page after the rewrite, beyond names, sizes and the build number.
+
+    A rewrite that quietly drops the only instruction a Linux visitor has is a silent regression, and it is the kind
+    that survives review because the numbers all look right. So the pages that carry instructions are held to their
+    content, not to their wording: the Linux page must still say how to start the package, and the root download page
+    must still reach the Linux page. Any wording may change; these may not go missing.
+    """
+    problems = []
+    base = os.path.basename(path).lower()
+    if base.startswith("linux"):
+        for marker in LINUX_MARKERS:
+            if marker not in text:
+                problems.append("%s no longer carries the launcher instruction: %r is missing. A rewrite must not "
+                                "drop the only instruction Linux users have" % (path, marker))
+    if base == "download.html" and "desktop/download/linux.html" not in text:
+        problems.append("%s no longer links the Linux download page (desktop/download/linux.html), so the "
+                        "instruction it carries cannot be reached from here" % path)
+    return problems
+
+
 def old_names(name, from_build, from_build_linux):
     """Every shape the previous build could have named this artifact by.
 
@@ -256,7 +280,9 @@ def main():
         print("  %-46s %14s  %s" % (a["name"], commas(a["size"]), a["sha256"]))
     problems = []
     for page in args.page:
-        problems += structure_problems(page, open(page, encoding="utf-8").read(), arts, [o for o, _ in sizes])
+        text = open(page, encoding="utf-8").read()
+        problems += structure_problems(page, text, arts, [o for o, _ in sizes])
+        problems += content_problems(page, text)
     if problems:
         raise SystemExit("refusing before any page is written:\n  " + "\n  ".join(problems))
 
