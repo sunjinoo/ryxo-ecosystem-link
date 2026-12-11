@@ -163,10 +163,12 @@ public final class LauncherView implements View {
         HBox.setHgrow(text, Priority.ALWAYS);
 
         Button star = new Button(favourite ? T.t("Unpin") : T.t("Favourite"));
+        star.setMinWidth(javafx.scene.layout.Region.USE_PREF_SIZE);
         star.getStyleClass().add("ghost-button");
         star.setOnAction(a -> toggleFavourite(e));
 
         Button open = new Button(T.t("Launch"));
+        open.setMinWidth(javafx.scene.layout.Region.USE_PREF_SIZE);
         open.getStyleClass().add("ghost-button");
         open.setOnAction(a -> {
             String problem = LauncherIndex.launch(e);

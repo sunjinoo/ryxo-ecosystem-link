@@ -398,6 +398,7 @@ public final class HardwareView implements View {
         Slider scale = new Slider(0.7, 2.0, 1.0);
         Slider opacity = new Slider(0.25, 1.0, 0.9);
         Button create = new Button(T.t("Create profile"));
+        create.setMinWidth(Region.USE_PREF_SIZE);
         create.setOnAction(e -> {
             String name = exe.getText() == null ? "" : exe.getText().trim();
             if (name.isEmpty()) {

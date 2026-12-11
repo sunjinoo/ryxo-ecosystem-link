@@ -1764,3 +1764,7 @@ this build has no frame source to start	esta compilação não tem fonte de quad
 # studio: removing a panel is a record change
 Removed {0} from the desktop.	{0} foi removido da área de trabalho.
 Cleared {0} panel(s) from the desktop.	{0} painel(éis) removido(s) da área de trabalho.
+# short control labels, the explanation beside them
+Checks every 4 seconds while this page is open.	Verifica a cada 4 segundos enquanto esta página estiver aberta.
+Forget identity	Esquecer a identidade
+Detect automatically	Detectar automaticamente

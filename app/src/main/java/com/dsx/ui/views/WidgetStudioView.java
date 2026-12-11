@@ -169,6 +169,7 @@ public final class WidgetStudioView implements View {
         pick.setValue(WidgetKind.CLOCK);
         Button add = new Button(T.t("Add"));
         add.getStyleClass().add("primary-button");
+        add.setMinWidth(javafx.scene.layout.Region.USE_PREF_SIZE);
         add.setOnAction(e -> {
             say(studio.add(pick.getValue()));
             refresh();

@@ -141,7 +141,10 @@ public final class GamingView implements View {
             manual.setSelected(ctx.gaming.active());
         });
 
-        CheckBox auto = new CheckBox(T.t("Detect automatically (checks every 4 seconds while this page is open)"));
+        // A control the person reads at a glance carries a short label; how often it checks is a note beside it, not
+        // part of the label. The full sentence in the label was drawn clipped, and a clipped label is unreadable.
+        CheckBox auto = new CheckBox(T.t("Detect automatically"));
+        auto.setMinWidth(javafx.scene.layout.Region.USE_PREF_SIZE);
         auto.setSelected(ctx.settings.getBool("gaming.autoDetect", false));
         auto.setOnAction(e -> {
             ctx.settings.set("gaming.autoDetect", auto.isSelected());
@@ -162,7 +165,10 @@ public final class GamingView implements View {
 
         VBox left = new VBox(6, modeLabel, detectionLabel);
         HBox.setHgrow(left, Priority.ALWAYS);
-        VBox right = new VBox(8, manual, refresh, auto);
+        Label autoNote = new Label(T.t("Checks every 4 seconds while this page is open."));
+        autoNote.getStyleClass().add("metric-note");
+        autoNote.setWrapText(true);
+        VBox right = new VBox(8, manual, refresh, auto, autoNote);
         right.setAlignment(Pos.TOP_RIGHT);
         HBox top = new HBox(18, left, right);
         top.setAlignment(Pos.TOP_LEFT);

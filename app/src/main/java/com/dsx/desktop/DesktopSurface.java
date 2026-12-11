@@ -208,6 +208,7 @@ public final class DesktopSurface extends StackPane {
         lockClock.getStyleClass().add("lock-clock");
         lockDate.getStyleClass().add("lock-date");
         Button unlock = new Button(T.t("Unlock"));
+        unlock.setMinWidth(javafx.scene.layout.Region.USE_PREF_SIZE);
         unlock.getStyleClass().add("lock-button");
         unlock.setOnAction(e -> unlock());
         VBox box = new VBox(8, lockClock, lockDate, unlock);

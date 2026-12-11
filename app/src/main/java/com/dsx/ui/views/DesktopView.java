@@ -239,6 +239,7 @@ public final class DesktopView implements View {
         for (String id : PALETTE_IDS) palette.getItems().add(T.t(id));
         palette.getSelectionModel().select(2);
         javafx.scene.control.CheckBox night = new javafx.scene.control.CheckBox(T.t("Mostly used at night"));
+        night.setMinWidth(javafx.scene.layout.Region.USE_PREF_SIZE);
 
         javafx.scene.layout.HBox row = new javafx.scene.layout.HBox(10,
                 new Label(T.t("Mostly for")), purpose,
@@ -599,7 +600,8 @@ public final class DesktopView implements View {
                 + "Desktop themes restyle it; every number on it is read from this machine."));
         note.getStyleClass().add("section-sub");
         note.setWrapText(true);
-        javafx.scene.layout.HBox actions = new javafx.scene.layout.HBox(8, lock, unlock);
+        lock.setMinWidth(javafx.scene.layout.Region.USE_PREF_SIZE);
+        javafx.scene.layout.FlowPane actions = new javafx.scene.layout.FlowPane(8, 8, lock, unlock);
         javafx.scene.layout.VBox body = new javafx.scene.layout.VBox(10, holder, note, actions);
         card.setBody(body);
         return card;

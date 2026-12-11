@@ -1785,3 +1785,7 @@ this build has no frame source to start	esta compilación no tiene ninguna fuent
 # studio: removing a panel is a record change
 Removed {0} from the desktop.	Se quitó {0} del escritorio.
 Cleared {0} panel(s) from the desktop.	Se quitaron {0} panel(es) del escritorio.
+# short control labels, the explanation beside them
+Checks every 4 seconds while this page is open.	Comprueba cada 4 segundos mientras esta página está abierta.
+Forget identity	Olvidar la identidad
+Detect automatically	Detectar automáticamente

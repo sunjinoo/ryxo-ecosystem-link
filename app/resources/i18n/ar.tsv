@@ -1924,3 +1924,7 @@ this build has no frame source to start	لا يوجد مصدر إطارات في
 # studio: removing a panel is a record change
 Removed {0} from the desktop.	أُزيل {0} من سطح المكتب.
 Cleared {0} panel(s) from the desktop.	أُزيلت {0} لوحة من سطح المكتب.
+# short control labels, the explanation beside them
+Checks every 4 seconds while this page is open.	يتحقق كل 4 ثوانٍ ما دامت هذه الصفحة مفتوحة.
+Forget identity	انسَ الهوية
+Detect automatically	يكتشف تلقائيًا

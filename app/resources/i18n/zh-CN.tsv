@@ -1762,3 +1762,7 @@ this build has no frame source to start	此版本没有可启动的帧来源
 # studio: removing a panel is a record change
 Removed {0} from the desktop.	已从桌面移除 {0}。
 Cleared {0} panel(s) from the desktop.	已从桌面清除 {0} 个面板。
+# short control labels, the explanation beside them
+Checks every 4 seconds while this page is open.	此页面打开期间每 4 秒检查一次。
+Forget identity	忘记该身份
+Detect automatically	自动检测

@@ -318,6 +318,7 @@ public final class DashboardView implements View {
 
         Card notes = new Card(T.t("NOTIFICATIONS")).withAccentBar();
         Button clear = new Button(T.t("Mark read"));
+        clear.setMinWidth(javafx.scene.layout.Region.USE_PREF_SIZE);
         clear.getStyleClass().add("ghost-button");
         clear.setOnAction(e -> { ctx.notifications.markAllRead(); renderNotes(); });
         notes.headerRight(clear);

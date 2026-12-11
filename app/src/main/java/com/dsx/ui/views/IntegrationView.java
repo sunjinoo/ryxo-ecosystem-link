@@ -51,7 +51,8 @@ public final class IntegrationView implements View {
     private final Label peers = new Label();
     /** What this desktop has pinned for the AI app's key, in the person's words, and the way to clear it. */
     private final Label pinState = new Label();
-    private final Button forgetPin = new Button(T.t("Forget the pinned AI identity"));
+    // Short enough to be read whole: the sentence beside it says what the pin is and what forgetting it does.
+    private final Button forgetPin = new Button(T.t("Forget identity"));
     private boolean built;
 
     public IntegrationView(AppContext ctx, Shell shell) {
@@ -105,6 +106,7 @@ public final class IntegrationView implements View {
         pinState.getStyleClass().add("metric-note");
         pinState.setWrapText(true);
         forgetPin.getStyleClass().add("ghost-button");
+        forgetPin.setMinWidth(javafx.scene.layout.Region.USE_PREF_SIZE);
         forgetPin.setOnAction(e -> {
             boolean cleared = com.dsx.integration.PeerHandshake.clearPin();
             refreshPin();

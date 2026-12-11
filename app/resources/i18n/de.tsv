@@ -1762,3 +1762,7 @@ this build has no frame source to start	dieser Build hat keine Frame-Quelle zum 
 # studio: removing a panel is a record change
 Removed {0} from the desktop.	{0} wurde vom Desktop entfernt.
 Cleared {0} panel(s) from the desktop.	{0} Panel(s) vom Desktop entfernt.
+# short control labels, the explanation beside them
+Checks every 4 seconds while this page is open.	Prüft alle 4 Sekunden, solange diese Seite offen ist.
+Forget identity	Identität vergessen
+Detect automatically	Automatisch erkennen

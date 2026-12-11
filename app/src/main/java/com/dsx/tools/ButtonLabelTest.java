@@ -34,45 +34,56 @@ public final class ButtonLabelTest {
     public static void main(String[] args) throws Exception {
         Path tmp = Files.createTempDirectory("button-labels");
         List<String> short_ = new ArrayList<>();
+        List<String> scaled_ = new ArrayList<>();
         CountDownLatch done = new CountDownLatch(1);
         Platform.startup(() -> {
             try {
                 AppContext ctx = new AppContext(new Settings(tmp.resolve("settings.json")));
                 Stage stage = new Stage();
+                // The shell is the window: measuring the pages inside it is the only way to see every one of them,
+                // because a page's root is put into the shell's own scene when it is shown and cannot be re-rooted
+                // anywhere else. A page left outside this is a hole in the sweep, not a page with nothing wrong.
                 Shell shell = new Shell(ctx, stage);
+                Scene scene = new Scene(shell, NARROW_W, NARROW_H);
+                java.net.URL css = ButtonLabelTest.class.getResource("/app.css");
+                if (css != null) {
+                    ctx.themeEngine.setAppCss(css.toExternalForm());
+                    scene.getStylesheets().add(css.toExternalForm());
+                }
+                ctx.themeEngine.register(scene);
+                stage.setScene(scene);
+                stage.show();
                 int pages = 0, buttons = 0;
-                for (View v : shell.pages()) {
+                for (String id : shell.pageIds()) {
                     try {
-                        v.onShow();
-                        Parent root = (Parent) v.node();
-                        Scene scene = new Scene(root, NARROW_W, NARROW_H);
-                        java.net.URL css = ButtonLabelTest.class.getResource("/app.css");
-                        if (css != null) {
-                            ctx.themeEngine.setAppCss(css.toExternalForm());
-                            scene.getStylesheets().add(css.toExternalForm());
-                        }
-                        ctx.themeEngine.register(scene);
-                        stage.setScene(scene);
-                        root.applyCss();
-                        root.layout();
+                        shell.show(id);
+                        shell.applyCss();
+                        shell.layout();
                         pages++;
-                        for (Node n : all(root)) {
+                        for (Node n : all(shell)) {
                             if (!(n instanceof ButtonBase b)) continue;
                             String text = b.getText();
-                            if (text == null || text.isBlank()) continue;
+                            if (text == null || text.isBlank() || !b.isVisible()) continue;
                             buttons++;
                             double want = b.prefWidth(-1);
+                            // A control inside a scaled preview of a surface is drawn smaller with everything around
+                            // it; its label is scaled, not elided. Counting it would be a false positive, so it is
+                            // reported separately and never as a pass.
+                            if (scaled(b)) { scaled_.add(id + ": \"" + text + "\""); continue; }
                             if (b.getWidth() > 0 && b.getWidth() + 0.5 < want) {
-                                short_.add(v.id() + ": \"" + text + "\" drawn " + Math.round(b.getWidth())
+                                short_.add(id + ": \"" + text + "\" drawn " + Math.round(b.getWidth())
                                         + " px wide, needs " + Math.round(want));
                             }
                         }
                     } catch (Throwable t) {
-                        short_.add(v.id() + ": the page could not be built: " + t);
+                        short_.add(id + ": the page could not be shown: " + t);
                     }
                 }
-                System.out.println("pages built: " + pages + ", buttons measured: " + buttons);
+                System.out.println("pages measured: " + pages + " of " + shell.pageIds().size()
+                        + ", buttons measured: " + buttons);
                 for (String s : short_) System.out.println("SHORT " + s);
+                if (!scaled_.isEmpty()) System.out.println("SCALED (not counted): " + scaled_.size() + " control(s), e.g. "
+                        + scaled_.get(0));
                 System.out.println(short_.isEmpty() ? "ALL PASS" : short_.size() + " FAILED");
             } catch (Throwable t) {
                 t.printStackTrace();
@@ -82,6 +93,14 @@ public final class ButtonLabelTest {
         done.await(180, java.util.concurrent.TimeUnit.SECONDS);
         Platform.exit();
         System.exit(short_.isEmpty() ? 0 : 1);
+    }
+
+    /** True when the node or an ancestor is drawn at a scale other than 1. */
+    private static boolean scaled(Node n) {
+        for (Node c = n; c != null; c = c.getParent()) {
+            if (Math.abs(c.getScaleX() - 1) > 0.001 || Math.abs(c.getScaleY() - 1) > 0.001) return true;
+        }
+        return false;
     }
 
     private static List<Node> all(Node root) {

@@ -87,6 +87,7 @@ public final class ThemeStudioView implements View {
     private Card startCard() {
         Card c = new Card(T.t("START")).withAccentBar();
         Button blank = new Button(T.t("New theme from nothing"));
+        blank.setMinWidth(javafx.scene.layout.Region.USE_PREF_SIZE);
         blank.setOnAction(e -> {
             originId = "scratch";
             originName = T.t("nothing");
@@ -97,6 +98,7 @@ public final class ThemeStudioView implements View {
             ctx.notifications.info(T.t("New theme"), T.t("A blank theme is open. Every field below starts at its default."));
         });
         Button fromCurrent = new Button(T.t("Start from the active theme"));
+        fromCurrent.setMinWidth(javafx.scene.layout.Region.USE_PREF_SIZE);
         fromCurrent.setOnAction(e -> {
             originId = ctx.themeEngine.current().id;
             originName = ctx.themeEngine.current().name;
