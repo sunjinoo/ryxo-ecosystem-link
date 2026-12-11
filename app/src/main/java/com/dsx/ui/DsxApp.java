@@ -213,6 +213,31 @@ public final class DsxApp extends Application {
         Log.init(AppPaths.logs());
         Log.info("Ryxo " + VERSION + " (" + BUILD + ") starting on " + PlatformInfo.describe());
         logBuildIdentity();
+        publishLinkFile();
+    }
+
+    /**
+     * Writes this app's link file on every start, before any button is pressed.
+     *
+     * <p>The owner described the link as: each edition leaves a small file in its own folder, and the link button looks
+     * for the other one. That only works if the file is already there when the other app looks, so the file is written
+     * here, at startup, and the button in the Integration Manager only searches and shows the state. Written on a
+     * button press alone, a person who installed both apps and pressed link in the other one was told this app was not
+     * installed, which was false.
+     *
+     * <p>Reflective for the same reason as the line above: the bridge class ships in every edition today, but a build
+     * that cuts it must still start. A failure here is logged and never stops the application.
+     */
+    private static void publishLinkFile() {
+        try {
+            Class<?> bridge = Class.forName("com.dsx.integration.DesktopBridge");
+            bridge.getMethod("write").invoke(null);
+            Log.info(String.valueOf(bridge.getMethod("stateLine").invoke(null)));
+        } catch (ClassNotFoundException | NoClassDefFoundError notInThisEdition) {
+            Log.info("link file: not written, the bridge is not part of this edition");
+        } catch (Throwable failed) {
+            Log.info("link file: not written, " + Log.describe(failed));
+        }
     }
 
     /**
