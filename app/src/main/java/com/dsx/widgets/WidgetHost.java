@@ -183,6 +183,9 @@ public final class WidgetHost {
             if (w.visible) open(w);
         }
         save();
+        // Add and remove both tell the listeners; a restore that did not would leave the Widget Studio page in another
+        // tab showing a panel that is gone, or missing one that is back, until something else happened to change.
+        fireChanged();
     }
 
     public void remove(Widget w) {
