@@ -51,7 +51,9 @@
     -fx-background-color: transparent;
     -fx-text-fill: -dsx-text-dim;
     -fx-alignment: CENTER_LEFT;
-    -fx-padding: 10 12 10 12;
+    /* Tighter than it was: two columns of rows have to fit a 1080p window, and padding is what sets a row's height -
+       a prefHeight small enough to help takes the label with it. */
+    -fx-padding: 6 10 6 10;
     -fx-background-radius: 10px; -fx-border-radius: 10px;
     -fx-border-color: transparent; -fx-border-width: 1;
     -fx-cursor: hand;
@@ -65,7 +67,8 @@
     -fx-font-weight: bold;
     -fx-border-color: -dsx-accent;
 }
-.nav-icon { -fx-text-fill: -dsx-accent; -fx-font-size: 13px; }
+.nav-icon { -fx-text-fill: -dsx-accent; -fx-font-size: 12px; }
+.nav-grid { -fx-hgap: 6; -fx-vgap: 4; }
 .nav-section {
     -fx-font-size: 9px; -fx-text-fill: -dsx-text-dim;
     -fx-padding: 16 6 5 10; -fx-font-weight: bold;

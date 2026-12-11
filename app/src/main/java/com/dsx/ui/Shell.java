@@ -47,6 +47,8 @@ public final class Shell extends BorderPane {
     private final java.util.List<Label> sectionLabels = new java.util.ArrayList<>();
     private String currentViewId = "dashboard";
     private boolean navCollapsed;
+    /** The grid the current section's items go into, created by section() and replaced by the next one. */
+    private javafx.scene.layout.TilePane navSection;
     private Label brandName, brandSub;
 
     private String startOverride;
@@ -442,12 +444,29 @@ public final class Shell extends BorderPane {
         return rail;
     }
 
+    /**
+     * A section heading, and the two-column grid its items go into.
+     *
+     * <p>One full-height column of rows does not fit a 1080p screen at the default window size: on the real window the
+     * last six items sat below the bottom edge, Settings and About among them, so a person could not open them at all.
+     * Two columns of tighter rows fit. The height is not forced with prefHeight on the buttons - the theme's padding is
+     * taller than any height small enough to help, and a prefHeight small enough to matter makes every label vanish -
+     * so the padding is what changes, in the stylesheet, and the grid is what holds the rows.
+     */
     private void section(String key) {
         Label l = new Label(I18n.tr(key));
         l.setUserData(key);
         sectionLabels.add(l);
         l.getStyleClass().add("nav-section");
         rail.getChildren().add(l);
+        javafx.scene.layout.TilePane grid = new javafx.scene.layout.TilePane();
+        grid.setPrefColumns(2);
+        grid.setHgap(6);
+        grid.setVgap(4);
+        grid.setMaxWidth(Double.MAX_VALUE);
+        grid.getStyleClass().add("nav-grid");
+        navSection = grid;
+        rail.getChildren().add(grid);
     }
 
     /** Whether the node holding the keyboard sits inside the rail. */
@@ -688,7 +707,10 @@ public final class Shell extends BorderPane {
         b.getProperties().put("key", key);
         b.setOnAction(e -> { b.setSelected(true); show(id); });
         navButtons.add(b);
-        rail.getChildren().add(b);
+        // Into the section's grid when there is one. Never by moving nodes out of getChildren() while iterating it:
+        // reparenting mutates that list, and a loop over it then drops every other button.
+        if (navSection != null) navSection.getChildren().add(b);
+        else rail.getChildren().add(b);
     }
 
     private HBox buildTopBar() {
