@@ -273,6 +273,10 @@ public final class Theme {
         b.append("  -dsx-accent-2: ").append(accent2).append(";\n");
         b.append("  -dsx-accent-soft: ").append(accentSoft).append(";\n");
         b.append("  -dsx-accent-glow: ").append(accentGlow).append(";\n");
+        // What is written on top of the accent. .primary-button used to hardcode white, which on Graphite Pro's amber
+        // (#ff9f43) measured 1.8:1 on a shipped package: the label was close to unreadable. The ink is chosen from the
+        // accent's own luminance instead, so a light accent gets dark text and a dark accent gets white.
+        b.append("  -dsx-on-accent: ").append(onAccent(accent, accent2)).append(";\n");
         b.append("  -dsx-success: ").append(success).append(";\n");
         b.append("  -dsx-warn: ").append(warn).append(";\n");
         b.append("  -dsx-danger: ").append(danger).append(";\n");
@@ -370,6 +374,36 @@ public final class Theme {
     }
 
     /** Hex plus alpha as a CSS rgba() the JavaFX parser accepts. */
+    /** The relative luminance of a #rrggbb colour, as WCAG defines it. */
+    static double luminance(String hex) {
+        String h = hex == null ? "" : hex.trim().replace("#", "");
+        if (h.length() < 6) return 0;
+        double[] c = new double[3];
+        for (int i = 0; i < 3; i++) {
+            double v = Integer.parseInt(h.substring(i * 2, i * 2 + 2), 16) / 255.0;
+            c[i] = v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+        }
+        return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+    }
+
+    /** The contrast ratio between two #rrggbb colours, from 1:1 to 21:1. */
+    public static double contrast(String a, String b) {
+        double la = luminance(a), lb = luminance(b);
+        double hi = Math.max(la, lb), lo = Math.min(la, lb);
+        return (hi + 0.05) / (lo + 0.05);
+    }
+
+    /**
+     * White or a near-black ink, whichever reads better across the whole fill the label sits on. The button fills
+     * with a gradient from the accent to the second accent, so one ink has to carry both ends: the choice is made on
+     * the worse of the two, not on the accent alone.
+     */
+    public static String onAccent(String accent, String accent2) {
+        double white = Math.min(contrast("#ffffff", accent), contrast("#ffffff", accent2));
+        double ink = Math.min(contrast("#0b0e12", accent), contrast("#0b0e12", accent2));
+        return white >= ink ? "#ffffff" : "#0b0e12";
+    }
+
     private static String rgba(String hex, double alpha) {
         try {
             String h = hex.replace("#", "");

@@ -114,7 +114,8 @@
 .button:pressed { -fx-background-color: -dsx-glass-strong; }
 .primary-button {
     -fx-background-color: linear-gradient(to right, -dsx-accent, -dsx-accent-2);
-    -fx-text-fill: #ffffff;
+    /* the theme publishes this from the accent's luminance: white on amber measured 1.8:1 */
+    -fx-text-fill: -dsx-on-accent;
     -fx-font-weight: bold;
     -fx-border-color: transparent;
     -fx-effect: dropshadow(gaussian, -dsx-accent-glow, 18, 0.25, 0, 2);
