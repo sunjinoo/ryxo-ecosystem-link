@@ -34,7 +34,8 @@ site rather than left out. Counts are from the code today, not from the plan.
 - Every rule is shown as a plain sentence before you save it.
 - Trigger types the build does not support are listed as unsupported rather than half-wired.
 
-## Lisa, the assistant
+## Lisa, the assistant (Infinity only)
+- The assistant, and the command engine behind it, are in the Infinity edition. Max and Lite ship without the assistant page, the RYXO AI link and the Integration Manager, so nothing in this section applies to them.
 - Works with no key: a preset assistant that answers from the app's own real capabilities and live counters, in English and Arabic.
 - Bring your own key for a real model over an OpenAI-compatible endpoint; the key is stored with owner-only permissions and never logged.
 - Answers arrive whole, and conversations last for the session only. The page says both.

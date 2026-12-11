@@ -7,7 +7,8 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * The command engine that is always there: no network, no account, no key, no model.
+ * The command engine the assistant falls back to: no network, no account, no key, no model. The assistant page and
+ * this engine ship with the Infinity edition only; Max and Lite remove the page, so nothing here runs there.
  *
  * <p>It reads a question as one of a small set of intents and carries that intent out on this machine: open a page,
  * change a theme, control the player, turn gaming mode on or off, launch an installed application. It is not a

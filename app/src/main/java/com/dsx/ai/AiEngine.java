@@ -6,7 +6,9 @@ import java.util.List;
  * One thing that can answer in the assistant page.
  *
  * <p>Three of them exist and the page always says which one answered: the local model this build carries (Infinity
- * only), the command engine that is in every edition and needs nothing, and RYXO AI when the two apps are linked.
+ * only), the command engine that needs nothing and ships with that same edition, and RYXO AI when the two apps are
+ * linked. The assistant is Infinity only - the Max and Lite editions remove the page and everything behind it - so
+ * the command engine is not in every edition either.
  * They share this shape so the page cannot tell them apart by accident, and so a failing engine is a fallback with a
  * reason rather than an error in front of the person using the app.
  */
@@ -48,7 +50,7 @@ public interface AiEngine {
 
     /** The local model this build carries. Infinity only, because only Infinity ships the model. */
     String BUILTIN_MODEL = "builtin-model";
-    /** The command engine: no model, no network, no account, in every edition. */
+    /** The command engine: no model, no network, no account, and it ships wherever the assistant does. */
     String BUILTIN_COMMAND = "builtin-command";
     /** The RYXO AI application, over the integration protocol. */
     String RYXO_AI = "ryxo-ai";

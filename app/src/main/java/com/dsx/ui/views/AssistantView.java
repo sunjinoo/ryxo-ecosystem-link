@@ -29,7 +29,9 @@ import java.util.List;
  * The Assistant page: one chat that always answers, and a badge that names the engine that answered it.
  *
  * <p>Three engines can answer and the page never blurs them. The small model shipped in Infinity, the command engine
- * that is in every edition and needs nothing, and RYXO AI when the two apps are linked. Each answer carries the name
+ * that needs nothing, and RYXO AI when the two apps are linked. All three are Infinity only: this page's capability is
+ * the ecosystem link, and the Max and Lite editions remove it, so there is no edition where the page exists without
+ * the command engine behind it. Each answer carries the name
  * of the engine that produced it, and when the answer came from a lower tier the reason is printed with it, so nobody
  * has to guess why the chat sounds different from one turn to the next.
  *

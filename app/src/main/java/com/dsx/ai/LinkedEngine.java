@@ -15,7 +15,7 @@ import java.util.Map;
  * of the user.
  *
  * <p>The protocol classes are reached by name, never imported. Lite and Max are cut without them, and a class that
- * ships in every edition may not reference one an edition does not carry: that direct reference is a
+ * ships in more than one edition may not reference one an edition does not carry: that direct reference is a
  * NoClassDefFoundError the moment the class loads, which is how those two editions used to die before a window opened.
  * The shape reached here is the one the protocol actually has: {@code Session.open(edition, recordJson, sessionToken)},
  * {@code ask(String)} returning the reply map, {@code close()}, and the public {@code answer} field with its
@@ -218,7 +218,7 @@ public final class LinkedEngine implements AiEngine, AutoCloseable {
 
     /**
      * The signed record this build may present, or null when there is nothing honest to send. Reached by name for the
-     * same reason the session is: the record class is cut from Lite and Max, and this engine ships in every edition.
+     * same reason the session is: the record class is cut from Lite and Max, and this engine ships with Infinity.
      * {@code -Ddsx.buildRecord} names a record explicitly, and a test build reads it; a shipped build ignores the
      * property, so no local process can point this at a record of its own.
      */
