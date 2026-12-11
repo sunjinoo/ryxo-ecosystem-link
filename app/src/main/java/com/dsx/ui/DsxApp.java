@@ -124,7 +124,8 @@ public final class DsxApp extends Application {
     }
 
     /**
-     * A desktop theme named on the command line, as {@code --desktop-theme=<key>} or {@code -Ddsx.desktopTheme=<key>}.
+     * A desktop theme named on the command line, as {@code --desktop-theme=<key>}. The property
+     * {@code -Ddsx.desktopTheme=<key>} is a developer switch read only in a test build, never in a shipped one.
      *
      * <p>The key is the theme's two-digit number or the plain number in its own name: 09, 9, 104. It is written where
      * the layer and the wallpaper both read it, so the start that follows puts that theme's own background on the
@@ -132,7 +133,9 @@ public final class DsxApp extends Application {
      * nothing, changes nothing, logs an error naming the key, and the app starts on the theme it already had.
      */
     static void chooseDesktopThemeFromCommandLine(String[] args) {
-        String wanted = System.getProperty("dsx.desktopTheme", null);
+        // The property is a developer switch and is read only in a test build; the command-line argument is the one
+        // supported route, because a theme a person chose must not be replaceable by an environment variable.
+        String wanted = com.dsx.core.BuildFlags.testProperty("dsx.desktopTheme", null);
         if (args != null) {
             for (String a : args) {
                 if (a.startsWith("--desktop-theme=")) wanted = a.substring("--desktop-theme=".length());

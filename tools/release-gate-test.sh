@@ -56,6 +56,18 @@ JAVA
   -cp "$work/classes" Gate
 rc=$?
 
+# A property that is gated at the call site is gated for the same reason: the flag has to be what decides, not a raw
+# System.getProperty a launcher or an environment can feed. Each name here is one a shipped build must not read, and the
+# only place it may appear is BuildFlags.testProperty(...).
+for name in dsx.deskTheme dsx.desktopTheme; do
+  if grep -rn "System.getProperty(\"$name\"" app/src/main/java --include=*.java | grep -v '/com/dsx/tools/' | grep -q .; then
+    echo "FAIL $name is read with System.getProperty in product code, so a shipped build reads it"
+    rc=1
+  else
+    echo "PASS $name is read only through BuildFlags.testProperty"
+  fi
+done
+
 # The method body, read from the class this test compiled: no call to System.getProperty survives the release flag.
 body=$("$JH/bin/javap" -p -c -cp "$work/classes" com.dsx.core.BuildFlags | sed -n '/testProperty/,/^$/p')
 if printf '%s' "$body" | grep -q 'getProperty'; then
