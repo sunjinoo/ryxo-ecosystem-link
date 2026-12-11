@@ -26,7 +26,17 @@ REV=${PKG_REV:?Set PKG_REV to the release build revision}
 
 APP_VERSION=$(tr -d '\r\n' < app/version.txt)
 [ -n "$APP_VERSION" ] || { echo "refusing to cut: app/version.txt names no version" >&2; exit 1; }
-PKG_VERSION="$APP_VERSION-$EDITION.$REV"
+# The artifact name carries no edition when it is the full set: the user chose one Linux package and a name with no
+# suffix, and the owner suppressed the suffix on 2026-12-11. This is a naming override for this artifact, not a
+# no-edition mode: the edition is still a required argument, still decides what the cut carries through editions.json,
+# and is still recorded as itself in the receipt. Lite and Max keep their edition in the name, because a package with
+# no suffix that is not the full set is the one thing this name must never be mistaken for.
+case "$EDITION" in
+  infinity) PKG_VERSION="$APP_VERSION.$REV"
+            SUFFIX_NOTE="suppressed on the user's instruction (2026-12-11); this package is the full feature set (edition $EDITION) and the name carries no edition segment, so the missing word is not a missing edition" ;;
+  *)        PKG_VERSION="$APP_VERSION-$EDITION.$REV"
+            SUFFIX_NOTE="carried; the edition is in the name" ;;
+esac
 VERSION=${APP_VERSION%%-*}
 # Two commits, named separately, because the code and the cutter are not the same thing: PKG_BASE_COMMIT is the frozen
 # commit the code is cut from, and HEAD is the packaging commit that carries this script and the engine pin. The
@@ -328,23 +338,28 @@ if [ -n "$MODEL" ]; then
   EDITION_BLURB="every page and every editor, the AI engine and its model, and the full theme and skin set."
   ENGINE_BLURB="The AI engine is llama.cpp (MIT) and the model is Qwen2.5 0.5B Instruct (Apache 2.0); both licences are in ai/engine/bin/."
   GCC_BLURB="The GCC runtime it needs (libgomp.so.1) is included in ai/engine/bin/."
+  # The full set is the one Linux package, and its name carries no edition, so the README says what it is rather than
+  # naming an edition that is not in the file name. The receipt names the edition the jar carries.
+  EDITION_LINE="This package is the full feature set: $EDITION_BLURB"
 elif [ "$EDITION" = max ]; then
   EDITION_BLURB="everything Lite has, plus gaming mode and its pages."
   ENGINE_BLURB="This edition carries no AI engine and no model."
   GCC_BLURB=""
+  EDITION_LINE="This is the $EDNAME edition: $EDITION_BLURB"
 else
   EDITION_BLURB="the desktop, its editors and its pages."
   ENGINE_BLURB="This edition carries no AI engine and no model."
   GCC_BLURB=""
+  EDITION_LINE="This is the $EDNAME edition: $EDITION_BLURB"
 fi
 cat > "$top/README.txt" <<README
-RYXO $VERSION $EDNAME for Linux x64, build $PKG_VERSION
+RYXO $VERSION for Linux x64, build $PKG_VERSION
 Source commit: $COMMIT
 
 Extract this folder and run ./bin/ryxo. The Java runtime and the modules it needs are inside this
 folder. Nothing is downloaded at any point, before, during or after the first start.
 
-This is the $EDNAME edition: $EDITION_BLURB
+$EDITION_LINE
 
 Requirements on the machine: a Linux x64 desktop with OpenSSL 3 (libssl.so.3 and libcrypto.so.3),
 which current distributions ship. OpenSSL is not bundled: it is a system library with its own
@@ -361,7 +376,8 @@ BYTES=$(stat -c %s "$work/$NAME.zip")
 JARSUM=$(sha256sum "$top/lib/ryxo.jar" | cut -d' ' -f1)
 RECORD=$( [ -f "$top/build-record.json" ] && echo present || echo absent )
 {
-  printf '%s\nedition %s\ncommit %s\n' "$NAME.zip" "$EDITION" "$COMMIT"
+  printf '%s\nedition %s\n' "$NAME.zip" "$EDITION"
+  printf 'edition in the name: %s\ncommit %s\n' "$SUFFIX_NOTE" "$COMMIT"
   [ "$HEAD_COMMIT" = "$COMMIT" ] || printf 'packaging commit %s\n' "$HEAD_COMMIT"
   printf '%s bytes\nsha256 %s\njar sha256 %s\nbuild record %s\n' "$BYTES" "$SUM" "$JARSUM" "$RECORD"
   printf 'jdk %s (compile and runtime)  source date %s\n' "$JDK_ID" "$EPOCH"

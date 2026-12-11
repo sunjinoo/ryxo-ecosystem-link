@@ -105,8 +105,9 @@ stay in `dist/` until the publisher says where they go.
 
 ## 6. Linux
 
-The Linux editions are a separate cut with `packaging/build-linux-edition.sh <edition>`, from the same frozen commit
-with `PKG_BASE_COMMIT` set. They are not part of this Windows run.
+Linux ships one package, the full feature set. It is a separate cut with
+`packaging/build-linux-edition.sh infinity`, from the same frozen commit with `PKG_BASE_COMMIT` set. It is not part of
+this Windows run.
 
 The commands, in order:
 
@@ -116,14 +117,18 @@ export PATH=$JH/bin:$PATH
 export DSX_AI_RUNTIME_LINUX=<the pinned llama.cpp Linux x64 CPU runtime, see packaging/linux/ai-runtime-linux.pin>
 export PKG_BASE_COMMIT=<the frozen commit>
 
-PKG_REV=<revision> bash packaging/build-linux-edition.sh lite
-PKG_REV=<revision> bash packaging/build-linux-edition.sh max
 PKG_REV=<revision> bash packaging/build-linux-edition.sh infinity
 ```
 
-Each receipt names the edition, the frozen commit, the packaging commit, the bytes, the sha256, the jar's sha256,
-whether a build record is present, the JDK build and the source date. The engine pin must print "runtime matches the
-pin: 61 file(s)" on Infinity and the package must carry no `ai/engine` at all in Lite or Max.
+The edition argument stays required: the cutter refuses to build something it cannot identify. The full set's name
+carries no edition segment on the user's instruction - `ryxo-2.0.0.<revision>-linux-x64.zip` and the folder
+`ryxo-2.0.0.<revision>-linux-x64/` - and the receipt says so in a line of its own, naming the edition the jar carries
+(`infinity`), so the missing word is never read as a missing edition. Lite and Max keep their edition in the name.
+
+The receipt names the edition, whether the suffix was suppressed, the frozen commit, the packaging commit, the bytes,
+the sha256, the jar's sha256, whether a build record is present, the JDK build and the source date. The engine pin must
+print "runtime matches the pin: 61 file(s)" on the full set and the package must carry no `ai/engine` at all in Lite or
+Max.
 
 **Starting it is a check, not a suggestion.** Every Linux package is unpacked, started on a virtual display and looked
 at, because that is what showed the three editions differ in the window and not only in the file list:
