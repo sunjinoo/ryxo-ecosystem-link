@@ -80,8 +80,32 @@ if [ "$MISSING" != "0" ]; then
   exit 1
 fi
 
+# One virtual display for the whole run, not one per command.
+#
+# xvfb-run -a per command leaked its server: a suite that exits through System.exit does not always let xvfb-run's
+# trap run, and a full sweep left 50 Xvfb processes behind. That is a harness fault, and it also made a shard's exit
+# code unreadable - the caller reaped the leftovers and reported a failure for a run whose every command passed.
+# The display is started once here and killed on the way out, whatever the reason for leaving.
 RUNNER=""
-if [ -z "${DISPLAY:-}" ] && command -v xvfb-run >/dev/null 2>&1; then
+XVFB_PID=""
+if [ -z "${DISPLAY:-}" ] && command -v Xvfb >/dev/null 2>&1; then
+  for d in 99 98 97 96 95 94 93 92 91 90; do
+    if [ ! -e "/tmp/.X${d}-lock" ]; then
+      Xvfb ":$d" -screen 0 1400x900x24 -nolisten tcp >/dev/null 2>&1 &
+      XVFB_PID=$!
+      sleep 1
+      if kill -0 "$XVFB_PID" 2>/dev/null; then
+        export DISPLAY=":$d"
+        break
+      fi
+      XVFB_PID=""
+    fi
+  done
+fi
+if [ -n "$XVFB_PID" ]; then
+  cleanup_display() { kill "$XVFB_PID" 2>/dev/null; wait "$XVFB_PID" 2>/dev/null; }
+  trap cleanup_display EXIT INT TERM
+elif [ -z "${DISPLAY:-}" ] && command -v xvfb-run >/dev/null 2>&1; then
   RUNNER="xvfb-run -a"
 fi
 mkdir -p build/selftest-logs
