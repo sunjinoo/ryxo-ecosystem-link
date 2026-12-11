@@ -125,6 +125,47 @@ public final class SafeModeTest {
                     !afterClean.getBool("ui.safeMode", true));
         }
 
+        // The upgrade path he will actually take: a settings file written by a build that had one source, so a
+        // crash-set reduction carries no source of its own and the crash is recorded in safeModeSource. The clean run
+        // after it has to clear the reduction, and a crash must not adopt it as the person's.
+        if (apply != null) {
+            Path legacyPath = Files.createTempDirectory("safe-mode-legacy").resolve("settings.json");
+            com.dsx.core.Settings legacy = new com.dsx.core.Settings(legacyPath);
+            legacy.set("ui.safeMode", true);
+            legacy.set("ui.reduceEffects", true);
+            legacy.set("ui.safeModeSource", "crash");
+            legacy.save();
+            String legacySource = reload(legacyPath).getString("ui.reduceEffectsSource", "");
+            check("the old file carries no per-switch source at all: [" + legacySource + "]", legacySource.isBlank());
+            com.dsx.core.Settings cleanAfterLegacy = reload(legacyPath);
+            apply.invoke(null, cleanAfterLegacy, false);
+            cleanAfterLegacy.save();
+            com.dsx.core.Settings legacyClean = reload(legacyPath);
+            check("a clean run clears a crash-set reduction written before the second source existed: [reduceEffects="
+                            + legacyClean.getBool("ui.reduceEffects", true) + "]",
+                    !legacyClean.getBool("ui.reduceEffects", true));
+            check("and clears the safe mode that came with it: [safeMode="
+                            + legacyClean.getBool("ui.safeMode", true) + "]",
+                    !legacyClean.getBool("ui.safeMode", true));
+
+            Path legacyCrashPath = Files.createTempDirectory("safe-mode-legacy-crash").resolve("settings.json");
+            com.dsx.core.Settings legacyCrash = new com.dsx.core.Settings(legacyCrashPath);
+            legacyCrash.set("ui.safeMode", true);
+            legacyCrash.set("ui.reduceEffects", true);
+            legacyCrash.set("ui.safeModeSource", "crash");
+            legacyCrash.save();
+            com.dsx.core.Settings crashAgain = reload(legacyCrashPath);
+            apply.invoke(null, crashAgain, true);
+            crashAgain.save();
+            com.dsx.core.Settings afterSecondCrash = reload(legacyCrashPath);
+            check("a second crash does not adopt the old crash's reduction as the person's: [source="
+                            + afterSecondCrash.getString("ui.reduceEffectsSource", "<none>") + "]",
+                    "crash".equals(afterSecondCrash.getString("ui.reduceEffectsSource", "")));
+            check("and the evidence that it came from a crash is still there: [safeModeSource="
+                            + afterSecondCrash.getString("ui.safeModeSource", "<none>") + "]",
+                    "crash".equals(afterSecondCrash.getString("ui.safeModeSource", "")));
+        }
+
         // 2. The window's own shadow and opacity come under the same reduction.
         Method shadows = method("com.dsx.desktop.WindowEffects", "shadowsAllowed", boolean.class, boolean.class);
         check("the window shadow and opacity are gated by the reduction (WindowEffects.shadowsAllowed exists)",

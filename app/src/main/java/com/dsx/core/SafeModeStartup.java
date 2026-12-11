@@ -20,7 +20,7 @@ public final class SafeModeStartup {
         // after it cleared it. Each source now says who set its own switch.
         if (crashedLastTime) {
             boolean personSafeMode = "person".equals(safeSource);
-            boolean personReduce = reduceIsTheirs(settings, reduceSource);
+            boolean personReduce = reduceIsTheirs(settings, reduceSource, safeSource);
             if (personSafeMode && personReduce) {
                 // Their setting stands as they left it. Saying nothing here would be a guess; saying it twice is noise.
                 Log.info("safe mode: the previous run did not exit cleanly, and the reduction stays as the person set it");
@@ -43,7 +43,10 @@ public final class SafeModeStartup {
                 settings.set("ui.safeModeSource", "");
                 cleared = true;
             }
-            if ("crash".equals(reduceSource)) {
+            // The same test as the crash path, on the same pair of values: a build that had no per-switch source
+            // recorded the crash in safeModeSource only, and the reduction it turned on has to be cleared with it.
+            if ("crash".equals(reduceSource) || (reduceSource.isBlank() && "crash".equals(safeSource)
+                    && settings.getBool("ui.reduceEffects", false))) {
                 settings.set("ui.reduceEffects", false);
                 settings.set("ui.reduceEffectsSource", "");
                 cleared = true;
@@ -57,12 +60,15 @@ public final class SafeModeStartup {
     /**
      * Whether the effects reduction belongs to the person rather than to a crash.
      *
-     * <p>A crash always marks what it set, so a reduction that is on with no source was set before this source existed
-     * or by a switch that did not record one. Either way it is somebody's choice, not a crash's, and the next crash
-     * must not claim it and the next clean run must not clear it.
+     * <p>Where the reduction has no source of its own it was set by a build that had only one source, and that build
+     * wrote a crash into {@code ui.safeModeSource}. So the safe-mode source decides: a crash there means the reduction
+     * came with the crash, and anything else means it is somebody's own choice. Reading the reduction as the person's
+     * whenever it is on and unmarked adopts a crash-set reduction permanently - every later crash would leave it and
+     * every clean run would leave it, and the only switch that could clear it is one the person never touched.
      */
-    private static boolean reduceIsTheirs(Settings settings, String reduceSource) {
+    private static boolean reduceIsTheirs(Settings settings, String reduceSource, String safeSource) {
         if ("person".equals(reduceSource)) return true;
-        return reduceSource.isBlank() && settings.getBool("ui.reduceEffects", false);
+        if (!reduceSource.isBlank()) return false;                 // marked by a crash
+        return !"crash".equals(safeSource) && settings.getBool("ui.reduceEffects", false);
     }
 }
