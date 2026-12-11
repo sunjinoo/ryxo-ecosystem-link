@@ -57,16 +57,6 @@ BUILTIN = {
 
 assigned = set(re.findall(r'set\s+"?([A-Za-z_][A-Za-z0-9_]*)', text))
 
-# A script may load another file it sits beside - the installation modes do, from a table generated out of
-# app/resources/install-modes.json. The variables that file sets are set, so the guard follows the include instead of
-# being told to ignore those names: a variable that no file sets is still refused, which is the point of the check.
-import os as _os
-for include in re.findall(r'call\s+"%~dp0([^"%]+)"', text):
-    beside = _os.path.join(_os.path.dirname(_os.path.abspath(path)), include)
-    if _os.path.isfile(beside):
-        assigned |= set(re.findall(r'set\s+"?([A-Za-z_][A-Za-z0-9_]*)',
-                                   open(beside, encoding="utf-8", errors="ignore").read()))
-
 problems = []
 
 # --- 1. used but never set ---------------------------------------------------
