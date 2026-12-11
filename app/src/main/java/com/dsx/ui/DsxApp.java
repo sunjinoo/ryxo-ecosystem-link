@@ -231,6 +231,11 @@ public final class DsxApp extends Application {
     private static void publishLinkFile() {
         try {
             Class<?> bridge = Class.forName("com.dsx.integration.DesktopBridge");
+            Object part = bridge.getMethod("partOfThisEdition").invoke(null);
+            if (!Boolean.TRUE.equals(part)) {
+                Log.info("link file: not written, the desktop bridge is not part of this edition");
+                return;
+            }
             bridge.getMethod("write").invoke(null);
             Log.info(String.valueOf(bridge.getMethod("stateLine").invoke(null)));
         } catch (ClassNotFoundException | NoClassDefFoundError notInThisEdition) {

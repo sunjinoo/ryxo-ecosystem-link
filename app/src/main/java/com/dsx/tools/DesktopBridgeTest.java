@@ -157,6 +157,24 @@ public final class DesktopBridgeTest {
         check("an empty folder says so rather than showing a bare count", emptyLine.contains("nothing yet")
                 && emptyLine.contains("(0)"));
 
+        // The bridge is Infinity-only: editions.json removes "desktop-bridge" from Lite and Max. A build that wrote the
+        // file anyway would be announcing a capability its edition does not carry.
+        String master = com.dsx.components.Editions.activeId();
+        com.dsx.components.Editions.setActive("lite");
+        boolean refusedInLite;
+        try {
+            DesktopBridge.write();
+            refusedInLite = false;
+        } catch (IllegalStateException expected) {
+            refusedInLite = true;
+        } catch (Exception other) {
+            refusedInLite = false;
+        }
+        check("the Lite edition refuses to write a link file", refusedInLite);
+        check("and the edition is reported as not carrying the bridge", !DesktopBridge.partOfThisEdition());
+        com.dsx.components.Editions.setActive(master);
+        check("the master build does carry the bridge", DesktopBridge.partOfThisEdition());
+
         System.out.println();
         System.out.println("DesktopBridgeTest: " + checks + " checks, " + failures + " failed");
         System.exit(failures == 0 ? 0 : 1);

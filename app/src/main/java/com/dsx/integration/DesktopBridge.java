@@ -70,6 +70,12 @@ public final class DesktopBridge {
      * and never half of either. The other side may be reading while this side writes, which is the whole reason.
      */
     public static Path write() throws Exception {
+        if (!partOfThisEdition()) {
+            // Lite and Max are cut without the bridge: editions.json removes "desktop-bridge" from both. Writing the
+            // file anyway would be this build announcing a capability its edition does not carry - the exact defect
+            // the exclusion test exists for - so nothing is written and the caller says why.
+            throw new IllegalStateException("the desktop bridge is not part of the " + edition() + " edition");
+        }
         Files.createDirectories(outbox());
         Files.createDirectories(inbox());
         Map<String, Object> shared = new LinkedHashMap<>();
@@ -93,6 +99,16 @@ public final class DesktopBridge {
             Files.move(temp, target, StandardCopyOption.REPLACE_EXISTING);
         }
         return target;
+    }
+
+    /** Whether this edition carries the bridge at all. Only Infinity does; Lite and Max remove it. */
+    public static boolean partOfThisEdition() {
+        try {
+            java.util.Set<String> caps = com.dsx.components.Editions.capabilities(edition());
+            return caps != null && caps.contains("desktop-bridge");
+        } catch (Throwable ignored) {
+            return false;
+        }
     }
 
     public static String edition() {
