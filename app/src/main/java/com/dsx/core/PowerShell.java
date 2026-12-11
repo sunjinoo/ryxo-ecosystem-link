@@ -34,7 +34,15 @@ public final class PowerShell {
             if (usable.test(f)) return f.getAbsolutePath();
         }
         if (path != null) {
-            for (String dir : path.split(File.pathSeparator)) {
+            for (String entry : path.split(File.pathSeparator)) {
+                // Windows allows a PATH entry to be wrapped in double quotes - an installer does it for any folder
+                // with a space in its name - and the quoted form is not a folder name: new File("\"C:\\Program
+                // Files\\...\"") never resolves, so a machine whose only powershell.exe sat in a quoted entry read
+                // as having none. A trailing space from a hand-edited PATH is the same failure, so both are stripped.
+                String dir = entry.trim();
+                if (dir.length() > 1 && dir.startsWith("\"") && dir.endsWith("\"")) {
+                    dir = dir.substring(1, dir.length() - 1).trim();
+                }
                 if (dir.isBlank()) continue;
                 File f = new File(dir, "powershell.exe");
                 if (usable.test(f)) return f.getAbsolutePath();

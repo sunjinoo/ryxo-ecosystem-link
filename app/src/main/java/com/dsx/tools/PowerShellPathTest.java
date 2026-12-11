@@ -30,6 +30,15 @@ public final class PowerShellPathTest {
         String none = PowerShell.resolve("/nonexistent-root", bare.toString(), File::isFile);
         failures += check("a file named powershell without .exe is not PowerShell", none == null);
 
+        // A PATH entry wrapped in double quotes, which is how an installer writes a folder with a space in its name,
+        // and an entry with a trailing space from a hand-edited PATH: both are the folder, not a different one.
+        String quoted = PowerShell.resolve("/nonexistent-root", "\"" + onPath + "\"", File::isFile);
+        failures += check("a quoted PATH entry is the folder it names",
+                quoted != null && quoted.equals(onPath.resolve("powershell.exe").toString()));
+        String spaced = PowerShell.resolve("/nonexistent-root", onPath + " ", File::isFile);
+        failures += check("a PATH entry with a trailing space still resolves",
+                spaced != null && spaced.equals(onPath.resolve("powershell.exe").toString()));
+
         String nothing = PowerShell.resolve(null, null, File::isFile);
         failures += check("no system root and no PATH means none", nothing == null);
 
