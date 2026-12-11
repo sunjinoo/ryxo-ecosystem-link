@@ -1,0 +1,69 @@
+{
+ "_note": "What each installation mode carries. One table, read by the installer's generated include and by the application, so a mode cannot mean one thing in the window and another on the command line. A file belongs to the group whose path it sits under; a file under no group's path belongs to the application, which every mode carries.",
+ "default_mode": "complete",
+ "quiet_mode": "complete",
+ "modes": [
+  {
+   "id": "minimal",
+   "label": "Minimal",
+   "promise": "The application and its runtime only. The smallest tree that runs.",
+   "groups": ["application"]
+  },
+  {
+   "id": "complete",
+   "label": "Complete",
+   "promise": "Everything this package carries.",
+   "groups": ["application", "renders", "wallpapers", "video-wallpapers", "cursors", "sounds", "skins", "engine"]
+  },
+  {
+   "id": "custom",
+   "label": "Custom",
+   "promise": "Choose the groups; each one is offered with its measured size.",
+   "groups": ["application", "renders", "wallpapers", "video-wallpapers", "cursors", "sounds", "skins", "engine"],
+   "choosable": true
+  }
+ ],
+ "groups": [
+  {
+   "id": "application",
+   "path": "",
+   "label": "Application and runtime",
+   "required": true
+  },
+  {
+   "id": "renders",
+   "path": "assets/renders",
+   "label": "Theme renders"
+  },
+  {
+   "id": "wallpapers",
+   "path": "assets/wallpapers",
+   "label": "Wallpapers"
+  },
+  {
+   "id": "video-wallpapers",
+   "path": "assets/video-wallpapers",
+   "label": "Animated wallpapers"
+  },
+  {
+   "id": "cursors",
+   "path": "assets/cursors",
+   "label": "Cursors"
+  },
+  {
+   "id": "sounds",
+   "path": "assets/sounds",
+   "label": "Sounds"
+  },
+  {
+   "id": "skins",
+   "path": "assets/skins",
+   "label": "Skin previews"
+  },
+  {
+   "id": "engine",
+   "path": "ai/engine",
+   "label": "AI engine (the offline assistant)"
+  }
+ ]
+}
