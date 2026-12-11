@@ -84,6 +84,7 @@ public final class SensorHub {
         return readFrom(providers, null);
     }
 
+
     /** The metric groups each known source can answer. A source not listed here is never skipped. */
     private static List<Metric.Group> groupsOf(String providerId) {
         switch (providerId) {
@@ -119,7 +120,7 @@ public final class SensorHub {
     }
 
     private List<Reading> readFrom(List<SensorProvider> from, java.util.Set<String> only) {
-        List<Reading> all = readAll(from);
+        List<Reading> all = readAll(from, only);
         if (only == null) return all;
         List<Reading> out = new ArrayList<>();
         for (String id : only) {
@@ -134,7 +135,7 @@ public final class SensorHub {
         return out;
     }
 
-    private List<Reading> readAll(List<SensorProvider> from) {
+    private List<Reading> readAll(List<SensorProvider> from, java.util.Set<String> only) {
         Map<String, Reading> measured = new LinkedHashMap<>();
         Map<String, Reading> declaredAbsent = new LinkedHashMap<>();
         List<String> absentReasons = new ArrayList<>();
@@ -144,7 +145,7 @@ public final class SensorHub {
                     absentReasons.add(p.id() + ": " + p.unavailableReason());
                     continue;
                 }
-                for (Reading r : p.read()) {
+                for (Reading r : only == null ? p.read() : p.read(only)) {
                     if (r == null) continue;
                     if (r.measured) measured.putIfAbsent(r.metric, r);
                     else declaredAbsent.putIfAbsent(r.metric, r);

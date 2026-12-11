@@ -38,9 +38,39 @@ public final class OshiProvider implements SensorProvider {
     @Override public String unavailableReason() { return ""; }
 
     @Override public List<Reading> read() {
+        return readGroups(java.util.EnumSet.allOf(Metric.Group.class));
+    }
+
+    /**
+     * Reads only the groups the asked-for metrics belong to. The overlay draws CPU usage a thousand times an hour and
+     * asks for nothing else, and enumerating the file stores and every network interface for it cost more than the
+     * processor sample it wanted: on this machine the whole read was 10.9 ms warm, and the processor ticks alone are
+     * a fraction of that.
+     */
+    @Override public List<Reading> read(java.util.Collection<String> only) {
+        java.util.EnumSet<Metric.Group> wanted = java.util.EnumSet.noneOf(Metric.Group.class);
+        for (String id : only) {
+            Metric m = Metric.describe(id);
+            if (m != null) wanted.add(m.group);
+        }
+        return readGroups(wanted);
+    }
+
+    private List<Reading> readGroups(java.util.EnumSet<Metric.Group> wanted) {
         List<Reading> out = new ArrayList<>();
         String src = "oshi " + System.getProperty("os.name");
 
+        boolean wantCpu = wanted.contains(Metric.Group.CPU);
+        boolean wantMemory = wanted.contains(Metric.Group.MEMORY);
+        boolean wantStorage = wanted.contains(Metric.Group.STORAGE);
+        boolean wantNetwork = wanted.contains(Metric.Group.NETWORK);
+        if (!wantCpu && !wantMemory && !wantStorage && !wantNetwork) return out;
+
+        if (!wantCpu) {
+            // nothing asked about the processor: leave the previous ticks where they are, so the next processor
+            // sample is a rate over the time that really passed rather than over a window this read pretended to see
+            return readMemoryAndIo(out, src, wantMemory, wantStorage, wantNetwork);
+        }
         out.add(Reading.measuredText("cpu.name", cpu.getProcessorIdentifier().getName().trim(), src + " processor identifier"));
         out.add(Reading.measured("cpu.cores", cpu.getLogicalProcessorCount(), "", src + " logical processor count"));
 
@@ -61,24 +91,37 @@ public final class OshiProvider implements SensorProvider {
         prevTicks = ticks;
         prevCore = core;
 
-        long total = mem.getTotal();
-        long avail = mem.getAvailable();
-        long used = total - avail;
-        out.add(Reading.measured("ram.total", total, "B", src + " memory total"));
-        out.add(Reading.measured("ram.available", avail, "B", src + " memory available"));
-        out.add(Reading.measured("ram.used", used, "B", src + " memory total minus available"));
-        if (total > 0) out.add(Reading.measured("ram.percent", used * 100.0 / total, "%", src + " memory total minus available"));
+        return readMemoryAndIo(out, src, wantMemory, wantStorage, wantNetwork);
+    }
 
-        long diskTotal = 0, diskFree = 0;
-        for (OSFileStore fs : os.getFileSystem().getFileStores()) {
-            diskTotal += fs.getTotalSpace();
-            diskFree += fs.getUsableSpace();
-        }
-        if (diskTotal > 0) {
-            out.add(Reading.measured("disk.total", diskTotal, "B", src + " file store total"));
-            out.add(Reading.measured("disk.free", diskFree, "B", src + " file store usable"));
+    private List<Reading> readMemoryAndIo(List<Reading> out, String src, boolean wantMemory, boolean wantStorage,
+                                          boolean wantNetwork) {
+        if (!wantMemory && !wantStorage && !wantNetwork) return out;
+        if (wantMemory) {
+            long total = mem.getTotal();
+            long avail = mem.getAvailable();
+            long used = total - avail;
+            out.add(Reading.measured("ram.total", total, "B", src + " memory total"));
+            out.add(Reading.measured("ram.available", avail, "B", src + " memory available"));
+            out.add(Reading.measured("ram.used", used, "B", src + " memory total minus available"));
+            if (total > 0) {
+                out.add(Reading.measured("ram.percent", used * 100.0 / total, "%", src + " memory total minus available"));
+            }
         }
 
+        if (wantStorage) {
+            long diskTotal = 0, diskFree = 0;
+            for (OSFileStore fs : os.getFileSystem().getFileStores()) {
+                diskTotal += fs.getTotalSpace();
+                diskFree += fs.getUsableSpace();
+            }
+            if (diskTotal > 0) {
+                out.add(Reading.measured("disk.total", diskTotal, "B", src + " file store total"));
+                out.add(Reading.measured("disk.free", diskFree, "B", src + " file store usable"));
+            }
+        }
+
+        if (!wantNetwork) return out;
         long now = System.currentTimeMillis();
         long rx = 0, tx = 0;
         for (var ni : si.getHardware().getNetworkIFs()) {

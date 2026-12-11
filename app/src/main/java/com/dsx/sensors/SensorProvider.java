@@ -23,4 +23,15 @@ public interface SensorProvider {
 
     /** The readings this provider can produce now. Empty when it is not available. */
     List<Reading> read();
+
+    /**
+     * The readings this provider can produce now for the metrics named, and no work spent on the rest.
+     *
+     * <p>The default reads everything, which is always correct and sometimes wasteful: a source that enumerates the
+     * disks to answer a question about the processor costs milliseconds the caller never asked to pay. A provider
+     * that can tell which metrics it was asked for overrides this and skips the rest. The answer may be a subset of
+     * the requested ids; the caller reports a requested metric this provider did not produce as not measured, so a
+     * narrowing mistake cannot turn into an invented figure.
+     */
+    default List<Reading> read(java.util.Collection<String> only) { return read(); }
 }

@@ -108,6 +108,26 @@ public final class SensorHubTest {
         failures += check("the rest of the catalogue is still answered when one source fails",
                 mixedRead.size() >= Metric.catalogue().size());
 
+        // ---- a narrow request reaches the source as a narrow request, so a source can skip work nobody asked for
+        final List<java.util.Collection<String>> narrowed = new ArrayList<>();
+        SensorProvider spy = new SensorProvider() {
+            @Override public String id() { return "spy"; }
+            @Override public String describe() { return "a source that records what it was asked for"; }
+            @Override public boolean available() { return true; }
+            @Override public String unavailableReason() { return ""; }
+            @Override public List<Reading> read() {
+                return List.of(Reading.measured("cpu.load.total", 12, "%", "spy"));
+            }
+            @Override public List<Reading> read(java.util.Collection<String> only) {
+                narrowed.add(new ArrayList<>(only));
+                return read();
+            }
+        };
+        new SensorHub(List.of(spy)).readOnly(List.of("cpu.load.total"));
+        failures += check("a request for one metric reaches the source as one metric, so it can skip the rest",
+                narrowed.size() == 1 && narrowed.get(0).contains("cpu.load.total")
+                        && narrowed.get(0).size() == 1);
+
         System.out.println(failures == 0 ? "ALL PASS" : failures + " FAILED");
         System.exit(failures == 0 ? 0 : 1);
     }
