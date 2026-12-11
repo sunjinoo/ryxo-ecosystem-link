@@ -1719,3 +1719,11 @@ this machine did not accept the change.	dieser Rechner hat die Änderung nicht a
 {0} takes the mouse again.	{0} nimmt wieder die Maus an.
 {0} widget, {1} showing: {2}.	{0} Widget, {1} sichtbar: {2}.
 {0} widgets, {1} showing: {2}.	{0} Widgets, {1} sichtbar: {2}.
+Nothing hidden: no widget was chosen.	Nichts ausgeblendet: kein Widget gewählt.
+{0} is hidden on this theme. It can be brought back from the Widget Studio.	{0} ist auf diesem Theme ausgeblendet. Es lässt sich im Widget-Studio zurückholen.
+Nothing to bring back: no widget is hidden on this theme.	Nichts zurückzuholen: auf diesem Theme ist kein Widget ausgeblendet.
+Brought back the one widget hidden on this theme.	Das eine auf diesem Theme ausgeblendete Widget ist zurück.
+Brought back all {0} widgets hidden on this theme.	Alle {0} auf diesem Theme ausgeblendeten Widgets sind zurück.
+No theme widget is hidden	Kein Theme-Widget ist ausgeblendet
+Bring back the hidden theme widget	Das ausgeblendete Theme-Widget zurückholen
+Bring back the {0} hidden theme widgets	Die {0} ausgeblendeten Theme-Widgets zurückholen

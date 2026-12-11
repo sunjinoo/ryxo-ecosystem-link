@@ -115,7 +115,25 @@ public final class WidgetStudioView implements View {
             say(T.t("Asked the desktop to show every widget."));
             refresh();
         });
-        HBox actions = new HBox(8, tidy, showAll);
+        // The way back for a themed widget: hiding one from its own menu takes the card and the only control that
+        // could bring it back, so the nearest place to it is this header. It reads the same rule the desktop's menu
+        // writes, for the theme the desktop is actually on.
+        com.dsx.desktop.DesktopThemeSpec theme = com.dsx.desktop.DesktopThemes.specFor(
+                ctx.settings.getString("desktop.experience.theme", ""));
+        int hiddenThemeWidgets = com.dsx.widgets.ThemeWidgets.count(ctx.settings, theme);
+        Button bringBack = new Button(hiddenThemeWidgets == 0
+                ? T.t("No theme widget is hidden")
+                : hiddenThemeWidgets == 1
+                        ? T.t("Bring back the hidden theme widget")
+                        : T.fmt("Bring back the {0} hidden theme widgets", hiddenThemeWidgets));
+        bringBack.getStyleClass().add("ghost-button");
+        bringBack.setDisable(hiddenThemeWidgets == 0);
+        bringBack.setOnAction(e -> {
+            say(com.dsx.widgets.ThemeWidgets.restoreAll(ctx.settings, theme));
+            com.dsx.ui.DsxApp.refreshDesktopLayer();
+            refresh();
+        });
+        HBox actions = new HBox(8, tidy, showAll, bringBack);
         actions.setAlignment(Pos.CENTER_LEFT);
         c.setBody(new VBox(10, summary, actions, report));
         return c;

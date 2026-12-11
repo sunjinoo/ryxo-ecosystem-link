@@ -1742,3 +1742,11 @@ this machine did not accept the change.	este equipo no aceptó el cambio.
 {0} takes the mouse again.	{0} vuelve a tomar el ratón.
 {0} widget, {1} showing: {2}.	{0} widget, {1} visible: {2}.
 {0} widgets, {1} showing: {2}.	{0} widgets, {1} visibles: {2}.
+Nothing hidden: no widget was chosen.	No se ocultó nada: no se eligió ningún widget.
+{0} is hidden on this theme. It can be brought back from the Widget Studio.	{0} está oculto en este tema. Se puede recuperar desde el Estudio de widgets.
+Nothing to bring back: no widget is hidden on this theme.	No hay nada que recuperar: no hay ningún widget oculto en este tema.
+Brought back the one widget hidden on this theme.	Se recuperó el único widget oculto en este tema.
+Brought back all {0} widgets hidden on this theme.	Se recuperaron los {0} widgets ocultos en este tema.
+No theme widget is hidden	No hay ningún widget de tema oculto
+Bring back the hidden theme widget	Recuperar el widget de tema oculto
+Bring back the {0} hidden theme widgets	Recuperar los {0} widgets de tema ocultos

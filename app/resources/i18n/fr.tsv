@@ -1719,3 +1719,11 @@ this machine did not accept the change.	cette machine n’a pas accepté le chan
 {0} takes the mouse again.	{0} reprend la souris.
 {0} widget, {1} showing: {2}.	{0} widget, {1} affiché : {2}.
 {0} widgets, {1} showing: {2}.	{0} widgets, {1} affichés : {2}.
+Nothing hidden: no widget was chosen.	Rien n’a été masqué : aucun widget choisi.
+{0} is hidden on this theme. It can be brought back from the Widget Studio.	{0} est masqué sur ce thème. Il peut être rétabli depuis le Studio de widgets.
+Nothing to bring back: no widget is hidden on this theme.	Rien à rétablir : aucun widget n’est masqué sur ce thème.
+Brought back the one widget hidden on this theme.	Le seul widget masqué sur ce thème a été rétabli.
+Brought back all {0} widgets hidden on this theme.	Les {0} widgets masqués sur ce thème ont été rétablis.
+No theme widget is hidden	Aucun widget de thème n’est masqué
+Bring back the hidden theme widget	Rétablir le widget de thème masqué
+Bring back the {0} hidden theme widgets	Rétablir les {0} widgets de thème masqués

@@ -299,7 +299,7 @@ public final class DesktopExperience extends StackPane {
 
     /** Where this widget's own state lives: per theme, so the same widget can sit elsewhere in another theme. */
     private String widgetKey(DesktopThemeSpec.Widget w) {
-        return "desktop.widget." + (spec == null ? 0 : spec.number) + "." + w.name();
+        return com.dsx.widgets.ThemeWidgets.key(spec == null ? 0 : spec.number, w);
     }
 
     /**
@@ -390,11 +390,12 @@ public final class DesktopExperience extends StackPane {
         menu.getStyleClass().add("widget-menu");
         javafx.scene.control.MenuItem hide = new javafx.scene.control.MenuItem(T.t("Hide this widget"));
         hide.setOnAction(a -> {
-            ctx.settings.set(key + ".hidden", "true");
-            ctx.settings.save();
+            // The rule lives in ThemeWidgets, which is also where the Widget Studio's way back reads from: the
+            // message used to promise the widget stayed in the Studio, and the Studio could not see it at all.
+            String said = com.dsx.widgets.ThemeWidgets.hide(ctx.settings, spec, w);
             if (node.getParent() instanceof javafx.scene.layout.Pane parent) parent.getChildren().remove(node);
             com.dsx.core.Log.info("desktop widget " + w + " hidden on theme " + (spec == null ? 0 : spec.number)
-                    + "; it stays in the Widget Studio");
+                    + ": " + said);
         });
         javafx.scene.control.MenuItem through = new javafx.scene.control.MenuItem(com.dsx.i18n.T.t("Let clicks pass through"));
         boolean canPass = ClickThrough.supported();

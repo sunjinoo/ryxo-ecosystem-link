@@ -1719,3 +1719,11 @@ this machine did not accept the change.	这台机器没有接受该更改。
 {0} takes the mouse again.	{0}重新接收鼠标。
 {0} widget, {1} showing: {2}.	{0} 个小组件，{1} 个在显示：{2}。
 {0} widgets, {1} showing: {2}.	{0} 个小组件，{1} 个在显示：{2}。
+Nothing hidden: no widget was chosen.	没有隐藏：未选择小组件。
+{0} is hidden on this theme. It can be brought back from the Widget Studio.	{0}已在此主题上隐藏。可以从小组件工作室恢复。
+Nothing to bring back: no widget is hidden on this theme.	没有可恢复的：此主题上没有隐藏的小组件。
+Brought back the one widget hidden on this theme.	已恢复此主题上隐藏的那个小组件。
+Brought back all {0} widgets hidden on this theme.	已恢复此主题上隐藏的 {0} 个小组件。
+No theme widget is hidden	没有隐藏的主题小组件
+Bring back the hidden theme widget	恢复隐藏的主题小组件
+Bring back the {0} hidden theme widgets	恢复 {0} 个隐藏的主题小组件
