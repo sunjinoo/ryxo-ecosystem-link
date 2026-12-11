@@ -190,7 +190,11 @@ public final class SkinLibraryView implements View {
             refresh();
         });
 
-        HBox actions = new HBox(6, apply, previewBtn, keep, revert);
+        // A row that wraps rather than squeezes. The card is narrow in some skins, and an HBox with no minimums gave
+        // the buttons less width than their labels need: Midnight Terminal drew "A..." and "Pre..." - a button whose
+        // own name cannot be read. A minimum at each button's preferred width plus a wrapping container means the row
+        // moves to a second line instead of eliding, whatever the skin and whatever the language.
+        FlowPane actions = new FlowPane(6, 6, apply, previewBtn, keep, revert);
         if (s.hasVariant()) {
             // the four skins that carry both palettes expose the choice here; a skin without a light palette
             // shows no control rather than a control that would do nothing
@@ -201,6 +205,9 @@ public final class SkinLibraryView implements View {
             darkMode.getStyleClass().add("ghost-button");
             darkMode.setOnAction(e -> { applyMode(s, true); refresh(); });
             actions.getChildren().addAll(new Label(T.t("Variant")), lightMode, darkMode);
+        }
+        for (Node n : actions.getChildren()) {
+            if (n instanceof javafx.scene.control.ButtonBase bb) bb.setMinWidth(Region.USE_PREF_SIZE);
         }
         actions.setAlignment(Pos.CENTER_LEFT);
 
