@@ -188,6 +188,28 @@ if last_shift:
     label_at = [(number, m.group(1).lower())
                 for number, line in enumerate(lines, 1)
                 for m in [re.match(r"^\s*:([A-Za-z0-9_]+)", line)] if m]
+    # A called label's arguments belong to it and to the labels it jumps to: a subroutine split into sections with
+    # internal gotos still reads its own %1..%9 in the later sections, which is not a read of this file's command
+    # line. The set grows to a fixed point because those sections can jump to further sections.
+    owner_of = {}
+    for index, (at, name) in enumerate(label_at):
+        owner_of[name] = name
+    grown = True
+    while grown:
+        grown = False
+        for number, line in enumerate(lines, 1):
+            match = re.search(r"\bgoto\s+:([A-Za-z0-9_]+)", line, re.I)
+            if not match:
+                continue
+            owner = None
+            for at, name in label_at:
+                if at >= number:
+                    break
+                owner = name
+            target = match.group(1).lower()
+            if owner in called and target not in called and target in owner_of:
+                called.add(target)
+                grown = True
 
     def enclosing(number):
         name = None

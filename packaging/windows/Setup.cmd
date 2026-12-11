@@ -19,10 +19,11 @@ rem  wrong rather than "it is thinking". Exit codes: 0 done, 1 bad usage or the
 rem  wrong edition, 2 this folder is not a complete package, 3 the jar is not the
 rem  file this Setup was cut with, 4 the checksum tool did not run, 5 the copy
 rem  failed, 6 the files could not be moved into place or the uninstaller could
-rem  not make its working copy, 8 some files could not be removed, 9 the build record
+rem  not make its working copy, 7 the checksum returned a result this Setup does
+rem  not recognise, 8 some files could not be removed, 9 the build record
 rem  is missing or does not name the jar in this folder. An uninstall
 rem  that finds nothing to remove exits 0: the end state is the one the buyer
-rem  asked for, so it is not a failure. 7 used to mean that case and is unused.
+rem  asked for, so it is not a failure.
 rem
 rem  Every run also writes %TEMP%\ryxo-setup.log: one line per step, with the
 rem  values it used, and the path is printed at the end. A console scrolls and a
@@ -268,9 +269,10 @@ exit /b 0
 
 rem :check_record <root>
 rem The build record the app presents at the handshake, checked for completeness rather than for trust: it has to
-rem name the jar this Setup has just verified, and in an edition that carries one it has to be there at all. A record
+rem name the jar that is in this folder, and in an edition that carries one it has to be there at all. A record
 rem naming a different jar is a package put together from two different builds, and the app would present an identity
-rem that contradicts the files beside it. 0 fine, 1 missing when required or naming another jar.
+rem that contradicts the files beside it. 0 fine, 1 missing when required or naming another jar. It compares against
+rem FILE_SHA, the hash of the jar on the disk, which :hash_matches reads out of certutil.
 :check_record
 set "REC_RC=0"
 if not exist "%~1build-record.json" goto :check_record_absent
@@ -282,7 +284,13 @@ if "!REC_TAIL!"=="!REC_LINE!" goto :check_record_bad
 rem after the marker comes the colon and the opening quote, three characters, then the 64 hex digits
 set "REC_TAIL=!REC_TAIL:~3!"
 set "REC_SHA=!REC_TAIL:~0,64!"
-if /i not "!REC_SHA!"=="%JAR_SHA%" goto :check_record_bad
+rem The comparison is against the hash of the jar that is in this folder, read out of certutil a moment ago, not
+rem against the value this Setup was cut with. The mismatch check owns "is this the jar we cut"; this one owns "does
+rem the record name the jar that is here". Comparing the record with JAR_SHA answered neither question: a record
+rem naming the file on disk was refused because it was not JAR_SHA, and a record naming JAR_SHA was accepted without
+rem anything looking at the jar on the disk at all.
+if not defined FILE_SHA set "FILE_SHA=%JAR_SHA%"
+if /i not "!REC_SHA!"=="%FILE_SHA%" goto :check_record_bad
 goto :check_record_done
 :check_record_absent
 if "%RECORD_REQUIRED%"=="1" set "REC_RC=1"
@@ -291,6 +299,20 @@ goto :check_record_done
 set "REC_RC=1"
 :check_record_done
 exit /b %REC_RC%
+
+rem :clean_stage
+rem Removes the partial copy step 3 made and sets STAGE_NOTE to what happened to it, so every refusal from step 3 on
+rem can say it in one line. Before this, three of those refusals deleted the folder without saying so and three left
+rem it in place without saying so, and the runner could not tell which had happened from the outside: it found
+rem Ryxo-staging created by a refused install and had no way to know whether it was still there.
+:clean_stage
+set "STAGE_NOTE="
+if not defined STAGE_DIR exit /b 0
+if not exist "%STAGE_DIR%\" exit /b 0
+rd /s /q "%STAGE_DIR%" >nul 2>&1
+set "STAGE_NOTE=the partial copy in [%STAGE_DIR%] was removed"
+if exist "%STAGE_DIR%\" set "STAGE_NOTE=the partial copy is still at [%STAGE_DIR%] and can be deleted by hand"
+exit /b 0
 
 rem :engine_matches <file>
 rem 0 the engine is the file this Setup was cut with, at the recorded size. 1 it is not. 3 it could not be checked.
@@ -328,21 +350,30 @@ rem 0 the file is that file. 1 the file is a different file. 3 the check could n
 rem The three are kept apart because they send a buyer to three different places: a damaged download, a missing
 rem Windows tool, and nothing wrong at all.
 :hash_matches
-if /i "%~2"=="PENDING" exit /b 0
+rem %1 the file, %2 the checksum it has to have. 0 it does, 1 it does not, 3 it could not be checked.
+rem
+rem The value read out of certutil is kept in FILE_SHA when it matches, because that is the hash of the file that is
+rem actually on this disk. :check_record compares the build record against FILE_SHA rather than against the value this
+rem Setup was cut with, so the record check is about the file that is here and the mismatch check is about whether
+rem that file is the one this Setup was cut with. Neither one stands in for the other any more.
+if /i not "%~2"=="PENDING" goto :hash_matches_run
+set "FILE_SHA=PENDING"
+exit /b 0
+:hash_matches_run
 if not exist "%SystemRoot%\System32\certutil.exe" exit /b 3
 certutil -hashfile "%~1" SHA256 >"%TEMP%\ryxo-hash.txt" 2>&1
 if errorlevel 1 exit /b 3
 rem The hash is on the line under the file name. Some images print it as one run of hex digits and some print it in
-rem groups of two, so the second test takes the spaces out before comparing.
-findstr /i /c:"%~2" "%TEMP%\ryxo-hash.txt" >nul
-if not errorlevel 1 goto :hash_ok
+rem groups of two, so the spaces come out before the comparison. The value is read out either way: the earlier
+rem version searched certutil's output for the expected string and stopped there, so nothing in this file ever knew
+rem the hash of the file that was on the disk.
 set "GOT="
 for /f "usebackq skip=1 tokens=* delims=" %%h in ("%TEMP%\ryxo-hash.txt") do if not defined GOT set "GOT=%%h"
 set "GOT=%GOT: =%"
-if /i "%GOT%"=="%~2" goto :hash_ok
-exit /b 1
-:hash_ok
 del /q "%TEMP%\ryxo-hash.txt" 2>nul
+if not defined GOT exit /b 3
+if /i not "%GOT%"=="%~2" exit /b 1
+set "FILE_SHA=%GOT%"
 exit /b 0
 
 rem ---------------------------------------------------------------------------
@@ -408,8 +439,10 @@ set "HASH_RC=%ERRORLEVEL%"
 call :log "      result: [%HASH_RC%] (0 match, 1 different file, 3 could not be checked)"
 if "%HASH_RC%"=="3" goto :fail_no_tool
 if "%HASH_RC%"=="1" goto :fail_mismatch
-rem A result that is none of the three is not a pass either: it continues only on the value that means the jar matched.
-if not "%HASH_RC%"=="0" goto :fail_no_tool
+rem A result that is none of the three is not a pass either, and it is not the missing-tool failure either: it gets
+rem its own label and says what it got, so a person reading the line is told what happened rather than a story about
+rem certutil that may not be true.
+if not "%HASH_RC%"=="0" goto :fail_hash_unknown
 goto :hash_matched
 
 rem The one path that continues into the install. It is a label of its own, reached only by the goto above, so every
@@ -555,10 +588,14 @@ endlocal
 exit /b 4
 
 :fail_no_tool_4
+call :clean_stage
 echo   %C_ERR%step 4/8 failed: the checksum of the copy could not be made.%C_OFF%
 echo   %C_DIM%The copy itself finished. This Setup checks it with certutil.exe, which every supported Windows has in%C_OFF%
 echo   %C_DIM%System32, and it did not run here. Check that this exists, then run this Setup again:%C_OFF%
 echo   %C_DIM%%SystemRoot%\System32\certutil.exe%C_OFF%
+echo   %C_DIM%Nothing was installed; an existing installation is untouched.%C_OFF%
+if defined STAGE_NOTE echo   %C_DIM%%STAGE_NOTE%%C_OFF%
+if defined STAGE_NOTE call :log "      %STAGE_NOTE%"
 call :log "FAILED step 4/8: the checksum of the copy could not be made, certutil.exe did not run"
 call :say_log
 endlocal
@@ -566,9 +603,11 @@ exit /b 4
 
 :fail_record
 echo   %C_ERR%step 2/8 failed: the build record in this folder does not name the jar it ships.%C_OFF%
-echo   %C_DIM%The record is the identity the app presents when it pairs, and it names a different jar from the one this Setup verified.%C_OFF%
+echo   %C_DIM%the record names %REC_SHA%%C_OFF%
+echo   %C_DIM%the jar here is %FILE_SHA%%C_OFF%
+echo   %C_DIM%The record is the identity the app presents when it pairs, and it names a different jar from the one that is in this folder.%C_OFF%
 echo   %C_DIM%Extract the zip again and run this Setup from there. Nothing was installed; an existing installation is untouched.%C_OFF%
-call :log "FAILED step 2/8: build-record.json in [%SRC%] is missing or does not name [%JAR_SHA%]"
+call :log "FAILED step 2/8: build-record.json in [%SRC%] names [%REC_SHA%] and the jar there is [%FILE_SHA%], or the record is missing"
 call :say_log
 endlocal
 exit /b 9
@@ -582,6 +621,15 @@ call :say_log
 endlocal
 exit /b 3
 
+:fail_hash_unknown
+echo   %C_ERR%step 2/8 failed: the checksum of lib\ryxo.jar gave a result this Setup does not recognise.%C_OFF%
+echo   %C_DIM%the check returned [%HASH_RC%]; it answers 0 for a match, 1 for a different file and 3 for one it could not make%C_OFF%
+echo   %C_DIM%Nothing was installed; an existing installation is untouched.%C_OFF%
+call :log "FAILED step 2/8: the checksum returned [%HASH_RC%], which is not 0, 1 or 3"
+call :say_log
+endlocal
+exit /b 7
+
 :fail_engine_program
 echo   %C_ERR%step 2/8 failed: a file of the program that runs the model is not the file this Setup was cut with.%C_OFF%
 echo   %C_DIM%the file that does not match: %RT_CUR%%C_OFF%
@@ -593,9 +641,13 @@ endlocal
 exit /b 3
 
 :fail_engine_program_staged
+call :clean_stage
 echo   %C_ERR%step 4/8 failed: a file of the program that runs the model, as it landed in the copy, is not the file this Setup was cut with.%C_OFF%
 echo   %C_DIM%the file that does not match: %RT_CUR%%C_OFF%
 echo   %C_DIM%The copy was made but a file in it is not the one this Setup carries. There is usually no room left on the disk.%C_OFF%
+echo   %C_DIM%Nothing was installed; an existing installation is untouched.%C_OFF%
+if defined STAGE_NOTE echo   %C_DIM%%STAGE_NOTE%%C_OFF%
+if defined STAGE_NOTE call :log "      %STAGE_NOTE%"
 call :log "FAILED step 4/8: runtime program file [%STAGE_DIR%%RT_CUR%] is not the file this Setup was cut with"
 call :say_log
 endlocal
@@ -611,50 +663,65 @@ endlocal
 exit /b 3
 
 :fail_engine_staged
+call :clean_stage
 echo   %C_ERR%step 4/8 failed: the engine that landed in the copy is not the file this Setup was cut with.%C_OFF%
 echo   %C_DIM%expected %ENGINE_SHA% for %ENGINE_FILE%%C_OFF%
+echo   %C_DIM%step 2 cleared the engine in the folder you ran this Setup from, so the copy is the one that differs.%C_OFF%
+echo   %C_DIM%Nothing was installed; an existing installation is untouched.%C_OFF%
+if defined STAGE_NOTE echo   %C_DIM%%STAGE_NOTE%%C_OFF%
+if defined STAGE_NOTE call :log "      %STAGE_NOTE%"
 call :log "FAILED step 4/8: engine in [%STAGE_DIR%] is not [%ENGINE_SHA%]"
 call :say_log
 endlocal
 exit /b 3
 
 :fail_no_dest
+call :clean_stage
 echo   %C_ERR%step 3/8 failed: a folder name this Setup needs was empty, so nothing was copied.%C_OFF%
 echo   %C_DIM%source      : [%SRC%]%C_OFF%
 echo   %C_DIM%destination : [%STAGE_DIR%]%C_OFF%
 echo   %C_DIM%That is this machine's user profile being unusual rather than a damaged download.%C_OFF%
+if defined STAGE_NOTE echo   %C_DIM%%STAGE_NOTE%%C_OFF%
+if defined STAGE_NOTE call :log "      %STAGE_NOTE%"
 call :log "FAILED step 3/8: a folder name was empty, source [%SRC%], destination [%STAGE_DIR%]"
 call :say_log
 endlocal
 exit /b 5
 
 :fail_copy
-if exist "%STAGE_DIR%" rd /s /q "%STAGE_DIR%"
+call :clean_stage
 echo   %C_ERR%step 3/8 failed: the copy did not finish.%C_OFF%
 echo   %C_DIM%xcopy returned [%XCOPY_RC%]: 0 is success, 1 no files found, 2 stopped, 4 it could not start, 5 a write failed.%C_OFF%
 echo   %C_DIM%source      : [%SRC%]%C_OFF%
 echo   %C_DIM%destination : [%STAGE_DIR%]%C_OFF%
 echo   %C_DIM%Nothing was installed; an existing installation is untouched.%C_OFF%
+if defined STAGE_NOTE echo   %C_DIM%%STAGE_NOTE%%C_OFF%
+if defined STAGE_NOTE call :log "      %STAGE_NOTE%"
 call :log "FAILED step 3/8: xcopy exit code [%XCOPY_RC%], source [%SRC%], destination [%STAGE_DIR%]"
 call :say_log
 endlocal
 exit /b 5
 
 :fail_staged
-if exist "%STAGE_DIR%" rd /s /q "%STAGE_DIR%"
+call :clean_stage
 echo   %C_ERR%step 4/8 failed: the copy finished, but the jar inside it is not the file this Setup was cut with.%C_OFF%
 echo   %C_DIM%expected %JAR_SHA%%C_OFF%
+echo   %C_DIM%step 2 cleared lib\ryxo.jar in the folder you ran this Setup from, so the jar that differs is the one in the copy.%C_OFF%
 echo   %C_DIM%xcopy reported success, so the copy ran: a different jar means the disk or the download is damaged.%C_OFF%
 echo   %C_DIM%Nothing was installed; an existing installation is untouched.%C_OFF%
+if defined STAGE_NOTE echo   %C_DIM%%STAGE_NOTE%%C_OFF%
+if defined STAGE_NOTE call :log "      %STAGE_NOTE%"
 call :log "FAILED step 4/8: the jar in [%STAGE_DIR%] is not [%JAR_SHA%], xcopy exit code was [%XCOPY_RC%]"
 call :say_log
 endlocal
 exit /b 5
 
 :fail_promote
-if exist "%STAGE_DIR%" rd /s /q "%STAGE_DIR%"
+call :clean_stage
 echo   %C_ERR%step 5/8 failed: the files could not be moved into place.%C_OFF%
 echo   %C_DIM%The previous installation was put back. Close %APPNAME% if it is running, then try again.%C_OFF%
+if defined STAGE_NOTE echo   %C_DIM%%STAGE_NOTE%%C_OFF%
+if defined STAGE_NOTE call :log "      %STAGE_NOTE%"
 call :log "FAILED step 5/8: could not move [%STAGE_DIR%] into [%INSTALL_DIR%]"
 call :say_log
 endlocal

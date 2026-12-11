@@ -62,6 +62,22 @@ judgement: 0 is success, and a failure names the code it got. If the copy fails,
     xcopy returned [5]: 0 is success, 1 no files found, 2 stopped, 4 it could not start, 5 a write failed.
     source      : [D:\<where the zip was extracted>\]
     destination : [C:\Users\<name>\AppData\Local\Ryxo-staging]
+    the partial copy in [C:\Users\<name>\AppData\Local\Ryxo-staging] was removed
+
+Every refusal from step 3 on removes the partial copy and says what it did with it, on its own line: either that the
+folder was removed or, when it could not be, that it is still there and can be deleted by hand. Before this, three of
+those refusals deleted the folder without saying so and three left it in place without saying so, and a refusal that
+left 130 MB of a failed install in the profile with no line about it is the kind of thing a person finds weeks later.
+
+Each refusal names the step and the check that refused it. That is not decoration: on the 2.0.0 package a jar that
+matched printed a build-record failure at step 2, and a jar that did not match walked to step 4 and was refused there
+with a message about the copy, so the two lines a buyer read named the wrong check both times. Step 2's record check
+now compares the record against the hash of the jar that is in the folder, read out of `certutil` on that file, and the
+jar check compares that same hash against the value this Setup was cut with. Two questions, two answers: "is this the
+jar we cut" and "does the record name the jar that is here". The 2.0.0 code compared the record with the stamped value
+and nothing with the jar on the disk, so a record naming the file beside it was refused and a record naming the stamped
+value was accepted whatever the jar was. A checksum result that is none of 0, 1 or 3 gets its own line and exit code 7
+rather than being reported as a missing `certutil`.
 
 ## The log
 
@@ -85,7 +101,8 @@ now names the folder the launcher sits in.
 - Checks that the folder is a complete package: `Ryxo.cmd`, `lib\ryxo.jar`, `runtime\bin\java.exe`,
   `runtime\bin\javaw.exe`, `runtime\lib\modules` and `bin\launch-hidden.vbs` must all be there.
 - Checks that `lib\ryxo.jar` is the file this package was cut with, by comparing its SHA-256 with the value stamped
-  into `Setup.cmd` when the zip was built. A folder that lost or damaged a file in transit is refused, not installed.
+  into `Setup.cmd` when the zip was built, and that `build-record.json` names that jar - the one on the disk, not the
+  stamped value - so the identity the app presents matches the files beside it. A folder that lost or damaged a file in transit is refused, not installed.
   The comparison is made with `certutil -hashfile`, a plain program in `System32`, and the Start menu shortcut is made
   by `wscript.exe`, Windows' own script host. Neither is a PowerShell cmdlet or a module, so a caller's environment
   (`PSModulePath`, execution policy, a stripped `PATH`) cannot change the answer. An earlier version used

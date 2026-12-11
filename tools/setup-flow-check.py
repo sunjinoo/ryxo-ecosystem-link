@@ -38,6 +38,15 @@ for i, line in enumerate(lines):
         labels.setdefault(m.group(1), []).append(i)
 
 
+def block(name):
+    """The lines of a label's block: its label up to the next label or the end of the file."""
+    start = labels[name][0]
+    end = start + 1
+    while end < len(lines) and not re.match(r"^:[A-Za-z0-9_]+\s*$", lines[end].strip()):
+        end += 1
+    return lines[start:end]
+
+
 def jump(line):
     m = re.search(r"goto\s+:([A-Za-z0-9_]+)", line, re.I)
     return m.group(1) if m else None
@@ -115,7 +124,7 @@ cases = [
     ("a matching jar with no usable record stops at the record failure", (0, 1), ("exit", 9)),
     ("a jar that does not match stops as a mismatch", (1, 0), ("exit", 3)),
     ("a checksum that could not be made stops as a missing tool", (3, 0), ("exit", 4)),
-    ("a result that is none of the three does not continue", (9, 0), ("exit", 4)),
+    ("a result that is none of the three does not continue", (9, 0), ("exit", 7)),
 ]
 for what, (hrc, rrc), want in cases:
     got = walk(hrc, rrc)
@@ -154,6 +163,36 @@ for name in ("fail_record", "fail_mismatch", "fail_no_tool"):
 record_line = next((i for i, l in enumerate(lines)
                     if re.search(r'if\s+"%REC_RC%"=="1"\s+goto\s+:fail_record', l, re.I)), None)
 check("the record check names the record failure", record_line is not None)
+
+# The record check has to be about the jar that is in the folder, and the mismatch check about whether that jar is the
+# one this Setup was cut with. Two different questions: the record was compared with JAR_SHA, which answered neither.
+record = block("check_record")
+check("the record is compared with the hash of the jar on the disk",
+      any(re.search(r'!REC_SHA!"=="%FILE_SHA%"', line, re.I) for line in record)
+      and not any("JAR_SHA" in line and "REC_SHA" in line for line in record),
+      "the record is compared with something else")
+
+# The checksum routine is split into sections by its own gotos, so its region runs to the next subroutine.
+hashfn = lines[labels["hash_matches"][0]:labels.get("log_start", [len(lines)])[0]]
+check("the hash of the file on the disk is read out and kept",
+      any(re.search(r'set "FILE_SHA=%GOT%"', line) for line in hashfn),
+      "nothing keeps the value certutil printed")
+check("the checksum is read rather than searched for",
+      not any(re.search(r"findstr", line, re.I) for line in hashfn),
+      "the expected string is still searched for in certutil's output, so the value on the disk is never read")
+
+# Every refusal from step 3 on has to clean the partial copy and say what it did with it: the runner found
+# Ryxo-staging created by a refused install and could not tell from the outside whether it was still there.
+start = labels.get("install_4", [None])[0]
+end = labels.get("install_6", [len(lines)])[0]
+targets = {m.group(1) for i in range(start, end) for m in [re.search(r"(?:goto|call)\s+:(fail\w+)", lines[i], re.I)] if m}
+check("step 3 and step 4 have failure labels to send a refusal to", bool(targets), "none found")
+for name in sorted(targets):
+    body = block(name)
+    check(":%s removes the partial copy and says so" % name,
+          any(re.search(r"call\s+:clean_stage", line, re.I) for line in body)
+          and any("STAGE_NOTE" in line for line in body),
+          "it does not call :clean_stage, or never prints STAGE_NOTE")
 
 print()
 if failed:
