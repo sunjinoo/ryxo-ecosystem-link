@@ -50,6 +50,21 @@ public final class FrameStatsTest {
                 PresentMonCsv.frameIntervalMs(header, "game,1234,0,0") == null);
         failures += check("the header line is recognised as a header",
                 PresentMonCsv.isHeader(header) && !PresentMonCsv.isHeader("game,1234,16.7,16.8"));
+
+        // ---- a PresentMon 2.x capture, which is what the pinned 2.6.1 writes: capitalised columns, PresentRuntime
+        String v2 = "Application,ProcessID,SwapChainAddress,PresentRuntime,SyncInterval,PresentFlags,AllowsTearing,"
+                + "PresentMode,FrameType,CPUStartTime,MsCPUBusy,MsCPUWait,MsBetweenPresents,MsBetweenDisplayChange";
+        String v2row = "game.exe,4242,0x7ff6, DXGI,1,0,1,Hardware: Independent Flip,Application,0.000,1.500,2.000,"
+                + "8.333,8.400";
+        failures += check("a 2.6.1 header is recognised as a header", PresentMonCsv.isHeader(v2));
+        failures += check("a frame interval is read out of a 2.6.1 row",
+                eq(PresentMonCsv.frameIntervalMs(v2, v2row), 8.333));
+        failures += check("a 2.6.1 row names the graphics runtime it presented through",
+                "DXGI".equals(PresentMonCsv.presentRuntime(v2, v2row)));
+        failures += check("a 1.x row names its runtime through the older column name",
+                "D3D9".equals(PresentMonCsv.presentRuntime("Application,Runtime,msBetweenPresents", "game,D3D9,16.7")));
+        failures += check("a row with no runtime column gives no runtime rather than a guess",
+                PresentMonCsv.presentRuntime(header, "game,1234,16.700,16.800") == null);
     }
 
     private static void onePercentLow() {
