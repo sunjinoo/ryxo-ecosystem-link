@@ -57,17 +57,26 @@ BUILTIN = {
 
 assigned = set(re.findall(r'set\s+"?([A-Za-z_][A-Za-z0-9_]*)', text))
 
-# A script may load another file it sits beside - the installation modes do, from a table generated out of
-# app/resources/install-modes.json. The variables that file sets are set, so the guard follows the include instead of
-# being told to ignore those names: a variable that no file sets is still refused, which is the point of the check.
-import os as _os
-for include in re.findall(r'call\s+"%~dp0([^"%]+)"', text):
-    beside = _os.path.join(_os.path.dirname(_os.path.abspath(path)), include)
-    if _os.path.isfile(beside):
-        assigned |= set(re.findall(r'set\s+"?([A-Za-z_][A-Za-z0-9_]*)',
-                                   open(beside, encoding="utf-8", errors="ignore").read()))
-
 problems = []
+
+# --- the files this one calls beside itself ----------------------------------
+# Setup.cmd calls the generated mode table as a separate file, and that table is what gives QUIET_MODE, the MODE_*
+# labels and the GROUP_*_PATH names their values. A lint that read only this file would call every one of them unset
+# and refuse a correct package, so a `call "%~dp0NAME.cmd"` is read as well, and a call to a file that is not beside
+# the package is itself a refusal: that package exits 2 on the buyer's machine before it installs anything.
+import os
+HERE = os.path.dirname(os.path.abspath(path))
+for number, line in enumerate(lines, 1):
+    if line.strip().startswith("rem"):
+        continue
+    for match in re.finditer(r'call\s+"%~dp0([^"%]+\.cmd)"', line, re.I):
+        include = os.path.join(HERE, match.group(1))
+        if not os.path.isfile(include):
+            problems.append("line %d: calls %s beside it, and that file is not in the package"
+                            % (number, match.group(1)))
+            continue
+        with open(include, encoding="utf-8", errors="replace") as handle:
+            assigned |= set(re.findall(r'set\s+"?([A-Za-z_][A-Za-z0-9_]*)', handle.read()))
 
 # --- 1. used but never set ---------------------------------------------------
 for number, line in enumerate(lines, 1):
@@ -79,6 +88,100 @@ for number, line in enumerate(lines, 1):
             name = match.group(1)
             if name not in assigned and name not in BUILTIN:
                 problems.append("line %d: %s reads %s, which is never set" % (number, label, name))
+
+# --- 1b. a file the installer hands to a program, read before anything writes it ------
+# Step 3 hands xcopy an /EXCLUDE file. On 11 December that file was not there when xcopy ran: "Can't read file:
+# C:\Users\RUNNER~1\AppData\Local\Temp\ryxo-exclude.txt", and the install stopped at 3/8 with exit 5. The writer
+# existed, in a subroutine, and the reader came first in the file. A call makes that correct, so the rule is about
+# reachability rather than line order: a path the installer passes to a program that will read it must be written
+# earlier in the run, either by a redirect or by a call to a label whose body writes it.
+# Two narrowings keep this from firing on correct code. A read guarded on the same line by `if exist` is the right
+# shape and is skipped: the pid file the uninstall reads is written by the application, not by this installer. And the
+# `<` form is only judged for temp-backed paths, which are the ones this file is responsible for creating.
+label_span = {}
+order = [(number, re.match(r"^\s*:([A-Za-z0-9_]+)", line).group(1).lower())
+         for number, line in enumerate(lines, 1) if re.match(r"^\s*:([A-Za-z0-9_]+)", line)]
+for index, (start_at, name) in enumerate(order):
+    end_at = order[index + 1][0] - 1 if index + 1 < len(order) else len(lines)
+    label_span.setdefault(name, (start_at, end_at))
+
+TEMP_BASES = ("%TEMP%", "%TMP%", "%USERPROFILE%", "%LOCALAPPDATA%")
+TEMP_SET = re.compile(r'set\s+"?([A-Za-z_][A-Za-z0-9_]*)=(.*?)"?\s*$')
+temp_vars = {}
+for number, line in enumerate(lines, 1):
+    match = TEMP_SET.search(line)
+    if match and any(base.lower() in match.group(2).lower() for base in TEMP_BASES):
+        temp_vars[match.group(1)] = match.group(2).strip()
+
+
+def writes_var(var, first, last):
+    pattern = re.compile(r'>\s*"?%' + re.escape(var) + r'%', re.I)
+    return any(pattern.search(lines[i - 1]) for i in range(first, last + 1))
+
+
+FILE_SWITCH = re.compile(r'/EXCLUDE:\s*"?%([A-Za-z_][A-Za-z0-9_]*)%|<\s*"?%([A-Za-z_][A-Za-z0-9_]*)%', re.I)
+for number, line in enumerate(lines, 1):
+    stripped = line.strip()
+    if stripped.startswith("rem") or not stripped:
+        continue
+    if re.search(r"\bif\s+(?:not\s+)?exist\b", stripped, re.I):
+        continue
+    for match in FILE_SWITCH.finditer(line):
+        var = match.group(1) or match.group(2)
+        if match.group(2) and var not in temp_vars:
+            continue
+        ok = writes_var(var, 1, number - 1)
+        if not ok:
+            for call_number, call_line in enumerate(lines[:number - 1], 1):
+                if call_line.strip().startswith("rem"):
+                    continue
+                called = re.search(r"\bcall\s+:([A-Za-z0-9_]+)", call_line, re.I)
+                if called and called.group(1).lower() in label_span:
+                    span_start, span_end = label_span[called.group(1).lower()]
+                    if writes_var(var, span_start, span_end):
+                        ok = True
+                        break
+        if not ok:
+            problems.append(
+                "line %d: hands %%%s%% to a program that reads it, and nothing before this line writes that file: "
+                "no redirect into it and no call to a label that writes it" % (number, var))
+
+# --- 1c. one temporary path, one form ---------------------------------------
+# The same file built two ways is a defect that works on one machine and fails on another, because %TEMP% and
+# %USERPROFILE%\AppData\Local\Temp are the same folder only sometimes. A temp file the installer names must have
+# exactly one base in this file. Only names with an extension count: the staging and install folders are built under
+# %TEMP% on purpose, and a folder is not a file.
+bases_by_name = {}
+for number, line in enumerate(lines, 1):
+    match = TEMP_SET.search(line)
+    if not match:
+        continue
+    value = match.group(2).strip()
+    base = next((b for b in TEMP_BASES if b.lower() in value.lower()), None)
+    if not base:
+        continue
+    leaf = re.split(r"[\\/]", value.rstrip("\\"))[-1].lower()
+    if "." not in leaf:
+        continue
+    bases_by_name.setdefault(leaf, {}).setdefault(base.upper(), []).append(number)
+for leaf, bases in sorted(bases_by_name.items()):
+    if len(bases) > 1:
+        problems.append("the temp file %s is built with %d different bases (%s); one file, one form"
+                        % (leaf, len(bases), ", ".join(sorted(bases))))
+
+# --- 1d. no exclude file comes back -----------------------------------------
+# Three Windows runs failed on one exclude file: xcopy could not read it, twice at 3/8 and once with 0 files copied.
+# The copy now carries everything and the mode removes what it does not carry, so the exclude path has no reason to
+# exist. A package that reintroduces it should not leave the cut, and the check reads code, not comments: the two
+# remaining mentions in this file are the note explaining why the path is gone.
+for number, line in enumerate(lines, 1):
+    stripped = line.strip()
+    if stripped.startswith("rem") or not stripped:
+        continue
+    if re.search(r"/EXCLUDE|ryxo-exclude|EXCLUDE_FILE", stripped, re.I):
+        problems.append("line %d: an exclude file is back in the copy step (%s); the copy carries everything and the "
+                        "mode prunes, so nothing may hand xcopy a file to read"
+                        % (number, stripped[:60]))
 
 # --- 2. counting from a directory listing -----------------------------------
 COUNTING = re.compile(r"find\s+/c|find\s+/v|dir\s+/s\b.*?/b|dir\s+/b\b.*?/s", re.I)
