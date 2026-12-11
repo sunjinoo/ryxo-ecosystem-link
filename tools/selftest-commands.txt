@@ -105,4 +105,5 @@ python3 tools/widget-window-name-check.py
 "$JH/bin/java" -cp "$CP" com.dsx.tools.LayoutImportTest "$@"
 "$JH/bin/java" -cp "$CP" com.dsx.tools.HardwarePageThreadTest "$@"
 "$JH/bin/java" -cp "$CP" com.dsx.tools.AccentInkTest "$@"
+"$JH/bin/java" -cp "$CP" com.dsx.tools.OverlayFieldsTest "$@"
 python3 tools/capture-colour-check.py

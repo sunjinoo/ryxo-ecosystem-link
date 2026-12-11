@@ -265,13 +265,17 @@ public final class MonitorOverlay {
         });
     }
 
-    /** Sets label text only for a line whose text changed. */
+    /**
+     * Sets label text only for a line whose text changed. A line too wide for the strip is broken at spaces, so its
+     * reason is read whole on two or three short lines instead of stopping mid-word inside an unclosed bracket.
+     */
     private void draw(List<Reading> readings) {
         StringBuilder all = new StringBuilder();
         for (int i = 0; i < shown.size() && i < labels.size(); i++) {
             String text = OverlayFields.line(shown.get(i), readings);
             all.append(text).append('\n');
-            if (!text.equals(labels.get(i).getText())) labels.get(i).setText(text);
+            String drawn = String.join("\n", OverlayFields.wrap(text, OverlayFields.LINE_CHARS));
+            if (!drawn.equals(labels.get(i).getText())) labels.get(i).setText(drawn);
         }
         lastText = all.toString();
     }

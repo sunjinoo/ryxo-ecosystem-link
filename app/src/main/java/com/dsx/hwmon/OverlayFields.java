@@ -116,7 +116,19 @@ public final class OverlayFields {
         return out;
     }
 
-    /** The text of one line. Measured: label and figure. Otherwise: label, the state word and the reason. */
+    /**
+     * The widest a strip line gets, in characters. This is the width the strip already had when it cut reasons at 60
+     * characters, so a long reason now wraps inside the same strip instead of making it wider than the user sees.
+     */
+    public static final int LINE_CHARS = 60;
+
+    /**
+     * The text of one line, whole. Measured: label and figure. Otherwise: label, the state word and the full reason.
+     *
+     * <p>Nothing is cut here. A reason that stopped at 60 characters and an ellipsis read as a broken sentence inside
+     * an unclosed bracket, which is worse than a long line: the reader cannot tell what the machine said. The strip
+     * wraps this text with {@link #wrap(String, int)} instead.
+     */
     public static String line(Field f, List<Reading> readings) {
         Reading found = null;
         for (String metric : f.metrics) {
@@ -127,7 +139,34 @@ public final class OverlayFields {
             }
         }
         if (found == null) return label(f) + "  UNAVAILABLE (no reading was returned)";
-        return label(f) + "  " + found.stateLabel() + " (" + shorten(found.reason) + ")";
+        return label(f) + "  " + found.stateLabel() + " (" + found.reason.trim() + ")";
+    }
+
+    /**
+     * Breaks one line into the lines the strip draws, at spaces, inside the width the strip already has.
+     *
+     * <p>A word is never split and no ellipsis is ever added, so rejoining the result with single spaces gives the
+     * line back exactly. A single word wider than the limit keeps its own line rather than being cut: it is the only
+     * case where a drawn line is wider than the limit, and it is a real word the user can read.
+     */
+    public static List<String> wrap(String text, int maxChars) {
+        List<String> out = new ArrayList<>();
+        if (text == null || text.isBlank()) return out;
+        int limit = Math.max(1, maxChars);
+        StringBuilder cur = new StringBuilder();
+        for (String word : text.trim().split("\\s+")) {
+            if (cur.length() == 0) {
+                cur.append(word);
+            } else if (cur.length() + 1 + word.length() <= limit) {
+                cur.append(' ').append(word);
+            } else {
+                out.add(cur.toString());
+                cur.setLength(0);
+                cur.append(word);
+            }
+        }
+        if (cur.length() > 0) out.add(cur.toString());
+        return out;
     }
 
     private static String label(Field f) { return f.label; }
@@ -147,9 +186,4 @@ public final class OverlayFields {
         return r.display();
     }
 
-    private static String shorten(String reason) {
-        if (reason == null) return "";
-        String s = reason.trim();
-        return s.length() <= 60 ? s : s.substring(0, 57) + "...";
-    }
 }
