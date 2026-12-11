@@ -622,6 +622,23 @@ if [ "$EDITION" = "lite" ]; then
     echo "   lite: $cls is not in the jar and no class in it references it"
   done
   rm -rf "$JARX"
+else
+  # The other side of the same check. An edition that carries the link must carry both halves of it in the jar: the
+  # bridge that writes and reads ryxo-link.json, and the view that shows what arrived. Proving the classes are there
+  # is the only thing a cut can prove; whether the card draws is the runner's question.
+  JARX=/tmp/ryxo-jar-check
+  rm -rf "$JARX"; mkdir -p "$JARX"
+  (cd "$JARX" && unzip -q "$work/lib/ryxo.jar")
+  for cls in com/dsx/integration/DesktopBridge com/dsx/ui/views/IntegrationView com/dsx/integration/BuildRecord com/dsx/integration/SelfCheck; do
+    if [ -f "$JARX/$cls.class" ]; then
+      echo "   $EDITION carries $cls"
+    else
+      echo "refusing to cut: $EDITION carries the link but $cls is not in the jar" >&2
+      rm -rf "$JARX"
+      exit 1
+    fi
+  done
+  rm -rf "$JARX"
 fi
 
 out="$DIST/$NAME.zip"
