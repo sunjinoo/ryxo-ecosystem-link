@@ -128,9 +128,13 @@ public final class TextContrastTest {
                                     measured++;
                                     if (r.ratio < worst) { worst = r.ratio; worstAt = id + ": \"" + cut(text) + "\" " + r.ink + " on " + r.ground; }
                                     if (r.ratio + 0.005 < floor) {
-                                        below.add(String.format(Locale.ROOT, "%s %s: \"%s\" %.2f:1 (floor %.1f) ink %s on ground %s%s",
+                                        // The node and its parent are printed with the row: when a reading says light ink on
+                                        // a light ground, which node it was and what it sits in is the next question.
+                                        below.add(String.format(Locale.ROOT, "%s %s: \"%s\" %.2f:1 (floor %.1f) ink %s on ground %s%s [%s in %s]",
                                                 where, id, cut(text), r.ratio, floor, r.ink, r.ground,
-                                                r.fontPx >= 18 ? " large" : ""));
+                                                r.fontPx >= 18 ? " large" : "",
+                                                n.getClass().getSimpleName(),
+                                                n.getParent() == null ? "-" : n.getParent().getClass().getSimpleName()));
                                     }
                                 }
                             } catch (Throwable t) {
@@ -182,7 +186,7 @@ public final class TextContrastTest {
 
     /** Reads the ink and the ground out of the node's own pixels. Null when the box holds too little to measure. */
     private static Result measure(PixelReader px, Node n, WritableImage img) {
-        Bounds b = n.localToScene(n.getBoundsInLocal());
+        Bounds b = glyphBox(n);
         int x0 = (int) Math.max(0, Math.floor(b.getMinX()));
         int y0 = (int) Math.max(0, Math.floor(b.getMinY()));
         int x1 = (int) Math.min(img.getWidth(), Math.ceil(b.getMaxX()));
@@ -215,6 +219,30 @@ public final class TextContrastTest {
         Font f = n instanceof Labeled l ? l.getFont() : n instanceof Text t ? t.getFont() : null;
         r.fontPx = f == null ? 0 : f.getSize();
         return r;
+    }
+
+    /**
+     * The box the glyphs are in, not the box the control occupies.
+     *
+     * <p>A Label in a VBox fills the column, so its own bounds can run past the panel it is drawn on and into whatever
+     * is beside it: the median of that box is the neighbour's colour and the reading is a light-on-light 1.1:1 that
+     * describes the layout, not the theme. A Labeled draws its words in a LabeledText child, and that child's bounds are
+     * the words. When there is one, that is what gets measured, clipped to the control so a scrolled or clipped label
+     * cannot report a region it is not drawn in.
+     */
+    private static Bounds glyphBox(Node n) {
+        Bounds own = n.localToScene(n.getBoundsInLocal());
+        if (!(n instanceof Labeled) || !(n instanceof Parent p)) return own;
+        for (Node c : p.getChildrenUnmodifiable()) {
+            if (c instanceof Text t && t.getText() != null && !t.getText().isBlank() && t.isVisible()) {
+                Bounds tb = t.localToScene(t.getBoundsInLocal());
+                if (tb.getWidth() < 1 || tb.getHeight() < 1) continue;
+                double x0 = Math.max(own.getMinX(), tb.getMinX()), y0 = Math.max(own.getMinY(), tb.getMinY());
+                double x1 = Math.min(own.getMaxX(), tb.getMaxX()), y1 = Math.min(own.getMaxY(), tb.getMaxY());
+                if (x1 - x0 >= 2 && y1 - y0 >= 2) return new javafx.geometry.BoundingBox(x0, y0, x1 - x0, y1 - y0);
+            }
+        }
+        return own;
     }
 
     private static double channel(int c) {
