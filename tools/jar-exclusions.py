@@ -36,6 +36,10 @@ ENTRY_POINTS = {
     "com/dsx/core/TrayService",
     "com/dsx/desktop/taskbar/TaskbarWatchdog",
     "com/dsx/pkg/InstallerPreview",
+    # The console installer. Stage 4 made the install-mode choice a feature, and its console half is started from the
+    # packaged jar by the install scripts, so it is a product entry point and is declared here rather than left to be
+    # caught as a stray on every build. The graphical half is InstallerPreview, above.
+    "com/dsx/pkg/InstallModesTool",
     "com/dsx/theme/SkinPackMain",
 }
 
