@@ -56,6 +56,10 @@ def jar_version(jar, javap):
     return m.group(1), None
 
 
+def rec_edition_of(rec):
+    return str(rec.get("edition", "") or "").strip()
+
+
 def check(jar, edition, record, javap, require_verifier=False):
     if not os.path.isfile(jar):
         return fail("the jar to check is not there: " + jar)
@@ -104,6 +108,22 @@ def check(jar, edition, record, javap, require_verifier=False):
     rec_edition = str(rec.get("edition", "") or "").strip()
     if rec_edition and rec_edition != edition:
         return fail("the build record says edition %s and this is the %s package" % (rec_edition, edition))
+    # The installer prints build-record.txt rather than parsing the JSON, so the text file has to say the same thing.
+    # A text file that drifts from the record is a second claim about the same build, which is the defect this whole
+    # check exists to prevent - so it is compared here, field by field, at the cut.
+    txt = os.path.splitext(record)[0] + ".txt"
+    if os.path.isfile(txt):
+        printed = {}
+        with open(txt, encoding="utf-8") as f:
+            for line in f:
+                name, _, value = line.strip().partition(": ")
+                if name.startswith("build "):
+                    printed[name[6:]] = value
+        for field, want in (("source_commit", str(rec.get("source_commit", "") or "").strip()),
+                            ("edition", rec_edition_of(rec)), ("version", rec_version)):
+            if printed.get(field, "") != want:
+                return fail("the printed record at %s says %s is %r and the signed record says %r"
+                            % (txt, field, printed.get(field, ""), want))
     rec_jar = str(rec.get("jar_sha256", "") or "").strip()
     if rec_jar:
         with open(jar, "rb") as f:

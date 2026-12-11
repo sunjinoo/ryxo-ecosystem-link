@@ -48,7 +48,20 @@ rm -f "$TMP"
 mkdir -p "$(dirname "$OUT")"
 printf '{"product":"RYXO Desktop","edition":"%s","version":"%s","source_commit":"%s","jar_sha256":"%s","publicKey":"%s","signature":"%s"}\n' \
     "$EDITION" "$VERSION" "$COMMIT" "$JAR_SHA" "$PUB" "$SIG" > "$OUT"
+# The lines a person should read, written here from the same values that were just signed, beside the JSON. The
+# installer prints this file with `type` instead of parsing JSON in batch: two attempts at that parsing shipped a
+# printer that printed nothing, once on a record split across lines and once on a field search that expanded to
+# nothing. A generated text file cannot disagree with the record it sits beside, and check-edition-record.py proves
+# that it does not, field by field, at the cut.
+OUT_TXT="${OUT%.json}.txt"
+{
+  printf 'build source_commit: %s\n' "$COMMIT"
+  printf 'build edition: %s\n' "$EDITION"
+  printf 'build version: %s\n' "$VERSION"
+  printf 'build jar_sha256: %s\n' "$JAR_SHA"
+} > "$OUT_TXT"
 echo "record: $OUT"
+echo "  printed by the installer from $OUT_TXT"
 echo "  edition $EDITION  version $VERSION  commit $COMMIT"
 echo "  jar_sha256 $JAR_SHA"
 echo "  signature $ALG"

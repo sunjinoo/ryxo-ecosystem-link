@@ -394,11 +394,13 @@ rm -f "$out"
 # The artifact is the thing that ships, so the artifact is what is checked: a record that sat in the tree and did not
 # make it into the zip is the same defect as one that was never signed. This arm is why the Lite package could not be
 # published without a record again - it refuses the zip, not the tree.
-unzip -l "$out" | grep -q ' build-record.json$' || {
-  echo "refusing to publish: $NAME.zip carries no build-record.json" >&2
-  rm -f "$out"
-  exit 1
-}
+for rec_file in build-record.json build-record.txt; do
+  unzip -l "$out" | grep -q " $rec_file$" || {
+    echo "refusing to publish: $NAME.zip carries no $rec_file" >&2
+    rm -f "$out"
+    exit 1
+  }
+done
 size=$(stat -c %s "$out")
 sha=$(sha256sum "$out" | awk '{print $1}')
 echo "$NAME.zip  $size bytes  sha256 $sha  commit $COMMIT  $(date -u +%Y-%m-%dT%H:%M:%SZ)" | tee "$DIST/$NAME.txt"

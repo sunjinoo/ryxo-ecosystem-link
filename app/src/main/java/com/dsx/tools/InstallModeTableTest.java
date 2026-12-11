@@ -123,9 +123,19 @@ public final class InstallModeTableTest {
         // The printer's shape changed on 2026-12-11 (build 96 shipped a printer that printed no build line at all),
         // so this asks for the call site and for the commit by name in the printer, not for the field loop that used
         // to spell the three fields in one list. tools/check-record-printer.py replays the algorithm itself.
+        // The printer now prints build-record.txt, which the cut writes from the values it signs, instead of parsing
+        // the JSON in batch. Two versions of that parser shipped printing nothing at all, so this asks for the call
+        // site, for the file it prints, and for the commit line to exist in the script that writes that file.
+        String recordWriter = Files.readString(Path.of("tools/make-build-record.sh"));
         check("the installer's check option prints the record rather than only validating it",
-                setup.contains("call :print_record \"%SRC%\"") && setup.contains(":print_record_field")
-                        && setup.contains("==\"source_commit\"") && setup.contains("build        source_commit:"));
+                setup.contains("call :print_record \"%SRC%\"")
+                        && setup.contains("type \"%~1build-record.txt\"")
+                        && recordWriter.contains("build source_commit:"));
+        // And the scripted install takes its mode from the table: /install used to reach step 3 with nothing chosen.
+        check("/install takes the default mode from the table before it installs",
+                setup.contains("if /i \"%MODE%\"==\"install\" call :mode_from %DEFAULT_MODE%")
+                        && setup.indexOf("call \"%~dp0install-modes.cmd\"")
+                        < setup.indexOf("call :mode_from %DEFAULT_MODE%"));
 
         java.util.regex.Matcher sizes = java.util.regex.Pattern
                 .compile("[0-9]+\\.[0-9]+ ?(MB|GB)").matcher(setup);

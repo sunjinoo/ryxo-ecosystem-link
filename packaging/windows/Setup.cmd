@@ -194,6 +194,10 @@ goto :menu
 
 :dispatch
 if /i "%MODE%"=="help" goto :usage
+rem /install means "install with the defaults", so the default mode is taken from the table the include at the top of
+rem this file defines - before this line runs, which is checked in the case that reads the include's position. Without
+rem it, /install reached step 3 with nothing chosen and refused to copy anything.
+if /i "%MODE%"=="install" call :mode_from %DEFAULT_MODE%
 if /i "%MODE%"=="install" goto :install
 if /i "%MODE%"=="uninstall" goto :uninstall
 if /i "%MODE%"=="check" goto :check_only
@@ -396,41 +400,17 @@ rem ===========================================================================
 rem What build this folder is, read out of the package's own signed record so a person can see it without trusting a
 rem website and without unpacking the jar. The record is written at cut time by tools/make-build-record.sh and carries
 rem the full source commit, the edition, the version and the jar's hash; this prints it, it does not judge it.
+rem The record is printed from build-record.txt, which the cut writes from the same values it signs into
+rem build-record.json. This block used to parse the JSON in batch: it shipped once reading one line of a multi-line
+rem file and printing nothing, and once searching a field with a substitution inside the wrong expansion and printing
+rem nothing again, while the record was there and sound both times. Batch string surgery on JSON is the defect, so the
+rem parser is gone: the cut writes the lines a person should read, and this prints them.
 :print_record
-if not exist "%~1build-record.json" goto :print_record_none
-rem Every line, joined: the record is one line today and a printer that reads only the first line of a pretty-printed
-rem one prints nothing at all and still looks like it worked. That is how this printer shipped on build 96 with the
-rem source commit missing: the field search was written as a substitution inside the wrong expansion, so every field
-rem came out empty and /check printed no build line at all.
-set "PR_ALL="
-for /f "usebackq delims=" %%a in ("%~1build-record.json") do set "PR_ALL=!PR_ALL!%%a"
-if not defined PR_ALL goto :print_record_unreadable
-rem Flat and unquoted: { and } and the quotes go, and each comma-separated field becomes name:value. The values are
-rem plain - edition, version, a 40-hex commit, a 64-hex jar hash, base64 key and signature - so no value carries a
-rem comma or a colon that would split it.
-set "PR_CSV=!PR_ALL:{=!"
-set "PR_CSV=!PR_CSV:}=!"
-set "PR_CSV=!PR_CSV:"=!"
-set "PR_FOUND="
-for /f "delims=," %%P in ("!PR_CSV!") do call :print_record_field "%%P"
-if not defined PR_FOUND goto :print_record_unreadable
+if not exist "%~1build-record.txt" goto :print_record_none
+type "%~1build-record.txt"
 goto :print_record_done
-:print_record_field
-for /f "tokens=1,* delims=:" %%x in ("%~1") do (
-  set "PR_NAME=%%x"
-  set "PR_VALUE=%%y"
-)
-rem The value goes into a variable first: %%y%C_OFF% reads to the lint as %y%, a variable nothing sets. Each echo also
-rem sits inside its own if, because "if cond set X=1 & echo ..." runs the echo whatever the condition said.
-if /i "!PR_NAME!"=="source_commit" ( set "PR_FOUND=1" & echo   %C_DIM%build        source_commit: !PR_VALUE!%C_OFF% )
-if /i "!PR_NAME!"=="edition" ( set "PR_FOUND=1" & echo   %C_DIM%build        edition: !PR_VALUE!%C_OFF% )
-if /i "!PR_NAME!"=="version" ( set "PR_FOUND=1" & echo   %C_DIM%build        version: !PR_VALUE!%C_OFF% )
-exit /b 0
 :print_record_none
 echo   %C_WARN%build record  this package carries none, so the build it came from is not named in it%C_OFF%
-goto :print_record_done
-:print_record_unreadable
-echo   %C_WARN%build record  this package carries one and its fields could not be read, so the build it came from is not named%C_OFF%
 :print_record_done
 exit /b 0
 
@@ -658,8 +638,9 @@ rem is intact, that check passes; if a file is missing or damaged, it fails, and
 rem arithmetic. A silent minute is still covered: xcopy names each file as it copies it.
 if not defined STAGE_DIR goto :fail_no_dest
 if not defined SRC goto :fail_no_dest
-rem A copy without a mode is a copy nobody asked for. Every path into this step sets MODE_GROUPS first - the menu, the
-rem quiet path, and the custom list - so an empty one means the step was reached by a route that does not exist.
+rem A copy without a mode is a copy nobody asked for. Every route into this step sets MODE_GROUPS first: the menu, the
+rem quiet path, the custom list, and /install through the default taken at the dispatch. An empty one here means the
+rem step was reached by a route that does not exist, and it refuses rather than copying something nobody asked for.
 if not defined MODE_GROUPS goto :fail_no_mode
 call :build_exclude
 echo   [3/8] copying the package to %STAGE_DIR%
@@ -1147,10 +1128,12 @@ for %%f in ("lib\ryxo.jar") do if exist "!SRC!%%~f" echo   %C_DIM%application  l
 set "CHECK_RC=0"
 call :hash_matches "%SRC%lib\ryxo.jar" "%JAR_SHA%"
 if errorlevel 3 (set "CHECK_RC=4" & echo   %C_WARN%checksum     could not be checked: certutil.exe did not run%C_OFF%) else (if errorlevel 1 (set "CHECK_RC=3" & echo   %C_ERR%checksum     does not match the value this Setup was cut with%C_OFF%) else (echo   %C_DIM%checksum     matches the value this Setup was cut with%C_OFF%))
-rem The guard is a guard only if control leaves through it. Without this goto, an edition that ships no engine fell
+rem Two ways into the engine block, and both are closed. Without the first, an edition that ships no engine fell
 rem straight into :check_engine with ENGINE_FILE empty, "%SRC%%ENGINE_FILE%" collapsed to the package folder, which
-rem exists, and the check reported the folder's own 4096 bytes against an empty expected size and exited 3. A person
-rem running /check on a sound Lite download was told "does not match" and would read that as a corrupt download.
+rem exists, and the check reported the folder's own 4096 bytes against an empty expected size and exited 3. Without
+rem the second, control fell out of the record print into the same label a second time, so a fixed Lite printed
+rem "none in this edition" and then measured the folder anyway. A label that is entered by falling out of the line
+rem above it is not a subroutine, it is a hole.
 if not defined ENGINE_FILE goto :check_no_engine
 call :check_engine
 goto :check_record_line
@@ -1158,6 +1141,7 @@ goto :check_record_line
 echo   %C_DIM%engine       none in this edition%C_OFF%
 :check_record_line
 call :print_record "%SRC%"
+goto :check_machine
 
 rem No file or asset count is printed here. That was a directory listing fed to a counter, the same construct that
 rem judged a good copy a bad one at step 3 three times over, and a number nothing tests is not information.

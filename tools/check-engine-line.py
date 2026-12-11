@@ -66,6 +66,14 @@ def main():
             problems.append("nothing sends an edition with no engine away from :check_engine, so it is measured anyway")
         if not any(re.match(r'\s*goto :', l) for l in after):
             problems.append("the call has no goto after it, so control falls into the :check_engine label")
+        # The second hole: the record print sits immediately above the same label, so without a goto after it the
+        # engine block runs a second time - which is what a fixed Lite printed on the runner: "none in this edition"
+        # followed by an empty path, 4096 bytes and "does not match".
+        pr = [i for i, l in enumerate(lines) if re.match(r'\s*call :print_record ', l)]
+        if not pr:
+            problems.append("the script never prints the record")
+        elif not any(re.match(r'\s*goto :', l) for l in lines[pr[0] + 1:pr[0] + 3]):
+            problems.append("the record print has no goto after it, so control falls into whatever label follows")
         if not any("none in this edition" in l for l in lines):
             problems.append("an edition with no engine prints nothing about it, so the reader cannot tell none from missing")
 

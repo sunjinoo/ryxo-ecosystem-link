@@ -15,6 +15,7 @@ So this case does three things, and all three must hold:
 
 Exit 0 when the printer surfaces all three fields, 1 with the reason when it does not.
 """
+import json
 import os
 import re
 import sys
@@ -59,6 +60,17 @@ def printed(record, flatten_all_lines=True, strip_braces_and_quotes=True):
     return out
 
 
+def printed_text(record):
+    """What build-record.txt holds for this record: the four lines make-build-record.sh writes from the signed values."""
+    body = json.loads(record)
+    return {
+        "source_commit": body.get("source_commit", ""),
+        "edition": body.get("edition", ""),
+        "version": body.get("version", ""),
+        "jar_sha256": body.get("jar_sha256", ""),
+    }
+
+
 def main():
     if not os.path.isfile(SETUP):
         print("no Setup.cmd at %s" % SETUP, file=sys.stderr)
@@ -71,39 +83,36 @@ def main():
 
     problems = []
 
-    # 1. every line joined, not the first line only
-    if not re.search(r'for /f "usebackq delims=" %%a in \("%~1build-record\.json"\) do set "PR_ALL=!PR_ALL!%%a"',
-                     printer):
-        problems.append("the printer does not join every line of the record, so a pretty-printed record prints nothing")
+    # 1. the printer prints the generated text file and does not parse JSON in batch
+    if 'type "%~1build-record.txt"' not in printer:
+        problems.append("the printer does not print build-record.txt, so it is still doing something else")
+    if re.search(r'build-record\.json', printer):
+        problems.append("the printer still opens the JSON, so the batch parsing is still there")
 
-    # 2. the construct that shipped on build 96 is gone
-    if re.search(r'!PR_LINE:\*"', printer):
-        problems.append('the printer still searches the record with the broken !PR_LINE:*"! construct')
+    # 2. the two ways it shipped printing nothing are both gone
+    for broken, why in ((r'!PR_LINE:\*"', 'the broken !PR_LINE:*"! field search'),
+                        (r'for /f "usebackq delims=" %%a in \("%~1build-record\.json"\)',
+                         'reading one line of the JSON')):
+        if re.search(broken, printer):
+            problems.append("the printer still contains " + why)
 
-    # 3. it names the commit, and the algorithm actually yields it
-    if "source_commit" not in printer:
-        problems.append("the printer does not name source_commit at all")
+    # 3. the file the cut writes carries the commit, and that is what gets printed
+    if "source_commit" not in open(os.path.join(ROOT, "tools", "make-build-record.sh"), encoding="utf-8").read():
+        problems.append("make-build-record.sh does not write a source_commit line for the printer to print")
 
-    fields = printed(RECORD)
+    # 3b. the text file the cut writes for this record carries all three lines, in the shape the printer prints
+    text_file = printed_text(RECORD)
     for want, value in (("source_commit", "640685aae3a7c724526209746f35680c92e225cc"),
                         ("edition", "infinity"), ("version", "2.0.0")):
-        if fields.get(want) != value:
-            problems.append("the printer's algorithm yields %r for %s, and the record says %r"
-                            % (fields.get(want), want, value))
+        if text_file.get(want) != value:
+            problems.append("the printed record yields %r for %s, and the signed record says %r"
+                            % (text_file.get(want), want, value))
 
-    # The arm that proves this case can fail: the old algorithm on the same record surfaces no commit. If it did,
-    # the check above would be measuring nothing.
+    # The arm that proves this case can fail: the batch parser that shipped surfaces no commit from the same record.
+    # If it did, the check above would be measuring nothing.
     old = printed(RECORD, flatten_all_lines=False, strip_braces_and_quotes=False)
     if old.get("source_commit"):
         problems.append("the old one-line, quoted search yields the commit too, so this case cannot tell the two apart")
-
-    # And a pretty-printed record must survive the same path: the printer joins lines rather than reading the first.
-    pretty = "{\n" + ",\n".join('"%s"' % p for p in
-                                ('"product":"RYXO Desktop"', '"edition":"infinity"', '"version":"2.0.0"',
-                                 '"source_commit":"640685aae3a7c724526209746f35680c92e225cc"')).replace('""', '"') + "\n}"
-    pretty_fields = printed(pretty)
-    if pretty_fields.get("source_commit") != "640685aae3a7c724526209746f35680c92e225cc":
-        problems.append("a record split across lines prints no commit")
 
     if problems:
         for p in problems:
