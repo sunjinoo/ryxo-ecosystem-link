@@ -28,7 +28,7 @@ fail() { echo "FAIL $*"; exit 1; }
 python3 - "$PKG" "$WORK" <<'PY' || exit 1
 import json, os, shutil, sys
 pkg, work = sys.argv[1], sys.argv[2]
-table = json.load(open("packaging/install-modes.json", encoding="utf-8"))
+table = json.load(open("app/resources/install-modes.json", encoding="utf-8"))
 minimal = next(m for m in table["modes"] if m["id"] == "minimal")
 carried = set(minimal["groups"])
 skipped = [g["path"] for g in table["groups"] if g["path"] and g["id"] not in carried]

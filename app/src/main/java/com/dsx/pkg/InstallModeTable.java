@@ -104,6 +104,15 @@ public final class InstallModeTable {
         return new InstallModeTable(Json.parseObject(Files.readString(file)));
     }
 
+    /** Reads the table the application and the installer both ship with, from inside the jar. */
+    public static InstallModeTable bundled() throws Exception {
+        try (var in = InstallModeTable.class.getResourceAsStream("/install-modes.json")) {
+            if (in == null) throw new IllegalStateException("install-modes.json is not in this build");
+            return new InstallModeTable(Json.parseObject(new String(in.readAllBytes(),
+                    java.nio.charset.StandardCharsets.UTF_8)));
+        }
+    }
+
     public List<Mode> modes() { return modes; }
     public List<Group> groups() { return groups; }
     public String defaultMode() { return defaultMode; }

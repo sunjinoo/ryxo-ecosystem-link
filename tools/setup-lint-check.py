@@ -46,11 +46,17 @@ def block(name):
 
 
 def run_lint(text):
-    with tempfile.NamedTemporaryFile("w", suffix=".cmd", delete=False, encoding="utf-8") as handle:
-        handle.write(text)
-        path = handle.name
-    result = subprocess.run([sys.executable, str(LINT), path], capture_output=True, text=True)
-    Path(path).unlink()
+    # The real file loads a file it sits beside (the installation modes), and the lint follows that include. A temp
+    # copy with no sibling would look like a package missing its table, so the include travels with every fixture: the
+    # lint is being checked, not the staging.
+    with tempfile.TemporaryDirectory() as tmp:
+        path = Path(tmp) / "Setup.cmd"
+        path.write_text(text, encoding="utf-8")
+        beside = Path(tmp) / "install-modes.cmd"
+        source = SETUP.parent / "install-modes.cmd"
+        if source.is_file():
+            beside.write_text(source.read_text(encoding="utf-8"), encoding="utf-8")
+        result = subprocess.run([sys.executable, str(LINT), str(path)], capture_output=True, text=True)
     return result.returncode, result.stderr
 
 

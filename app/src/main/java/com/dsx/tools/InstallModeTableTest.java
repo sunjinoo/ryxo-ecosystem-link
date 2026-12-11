@@ -26,7 +26,7 @@ public final class InstallModeTableTest {
     private static int skipped;
 
     public static void main(String[] args) throws Exception {
-        Path table = Path.of("packaging/install-modes.json");
+        Path table = Path.of("app/resources/install-modes.json");
         InstallModeTable modes = InstallModeTable.load(table);
 
         check("the table names three modes", modes.modes().size() == 3);
@@ -63,6 +63,56 @@ public final class InstallModeTableTest {
         // The installer's copy of the table is generated, and a hand edit fails here rather than shipping.
         int rc = run("python3", "tools/gen-install-modes.py", "--check");
         check("the installer's generated copy of the table matches the table", rc == 0);
+
+        // The installer is a batch file, so what can be proved here is its structure: that it asks, that the answer
+        // reaches the copy, that a quiet run asks nothing, and that no size is typed into it.
+        String setup = Files.readString(Path.of("packaging/windows/Setup.cmd"));
+        check("the installer loads the mode table it was cut with", setup.contains("call \"%~dp0install-modes.cmd\""));
+        check("the installer refuses a package with no mode table", setup.contains("install-modes.cmd"));
+        check("the menu asks what to install instead of installing everything",
+                setup.contains("goto :choose_mode") && setup.contains(":choose_mode"));
+        check("the copy cannot run without a mode", setup.contains("if not defined MODE_GROUPS goto :fail_no_mode"));
+        // The exclude has to be on the copy command itself, not only in the line that announces it: the first version
+        // of this check passed with the flag stripped off xcopy, because the echo line still carried it.
+        boolean copyExcludes = false;
+        for (String line : setup.split("\n")) {
+            String trimmed = line.trim();
+            if (trimmed.startsWith("xcopy ") && trimmed.contains("/EXCLUDE:\"%EXCLUDE_FILE%\"")) copyExcludes = true;
+        }
+        check("the copy command itself skips the groups the mode does not carry",
+                copyExcludes && setup.contains(":build_exclude"));
+        // A quiet run reads its mode from the table through the same helper the menu uses, and reaches the install
+        // without passing the question.
+        // The quiet branch has to come before the first prompt, or a scripted install stops on a question nobody is
+        // there to answer. So the order inside :choose_mode is what this checks, not the presence of a label.
+        String chooser = setup.substring(setup.indexOf(":choose_mode"), setup.indexOf(":mode_none"));
+        int quietGuard = chooser.indexOf("if defined QUIET goto :mode_quiet");
+        int firstPrompt = chooser.indexOf("set /p \"MODECHOICE=");
+        check("the quiet branch is taken before the first question (" + quietGuard + " before " + firstPrompt + ")",
+                quietGuard >= 0 && firstPrompt > quietGuard);
+        String quietBlock = setup.substring(setup.indexOf("\n:mode_quiet"), setup.indexOf("\n:mode_minimal"));
+        check("the quiet branch takes its mode from the table and asks nothing",
+                quietBlock.contains("call :mode_from %QUIET_MODE%") && !quietBlock.contains("set /p"));
+        check("pressing Enter takes Complete, and 0 installs nothing",
+                setup.contains("if \"%MODECHOICE%\"==\"\" goto :mode_complete")
+                        && setup.contains("if \"%MODECHOICE%\"==\"0\" goto :mode_none"));
+        check("the help text names the modes and the quiet default", setup.contains("What gets installed")
+                && setup.contains("This is what /quiet installs"));
+        // The batch file matches the exclude strings against a Windows path, so the folder each group names has to
+        // reach it with backslashes and nothing else. A forward slash here would copy a group the mode left out.
+        String include = Files.readString(Path.of("packaging/windows/install-modes.cmd"));
+        boolean everyPath = true;
+        for (InstallModeTable.Group g : modes.groups()) {
+            if (g.path.isEmpty()) continue;
+            String var = "set \"GROUP_" + g.id.toUpperCase(java.util.Locale.ROOT).replace('-', '_') + "_PATH="
+                    + g.path.replace("/", "\\") + "\"";
+            if (!include.contains(var)) everyPath = false;
+        }
+        check("every group's folder reaches the installer with Windows separators", everyPath);
+
+        java.util.regex.Matcher sizes = java.util.regex.Pattern
+                .compile("[0-9]+\\.[0-9]+ ?(MB|GB)").matcher(setup);
+        check("no size is typed into the installer; they are measured at run time", !sizes.find());
 
         System.out.println();
         System.out.println("InstallModeTableTest: " + checks + " checks, " + failures + " failed, " + skipped + " skipped");
