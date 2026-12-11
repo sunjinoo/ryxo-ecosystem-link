@@ -310,7 +310,7 @@ public final class AppSkins {
                 .extra(".dsx-card, .card, .hero { -fx-effect: none; -fx-border-width: 1; }\n"
                         + ".chip, .ghost-button, .button, .badge { -fx-background-radius: 0; -fx-border-radius: 0; }\n"
                         + ".section-title { -fx-text-transform: none; }\n")
-                .forms(AppSkin.CardForm.ROUNDED, AppSkin.MetricForm.TICKER, AppSkin.ControlForm.SQUARE_BEVEL, AppSkin.TypeForm.STANDARD, AppSkin.LayoutForm.BAR_BOTTOM)
+                .forms(AppSkin.CardForm.ROUNDED, AppSkin.MetricForm.TICKER, AppSkin.ControlForm.SQUARE_BEVEL, AppSkin.TypeForm.STANDARD, AppSkin.LayoutForm.SINGLE_COLUMN)
 .build();
     }
 
