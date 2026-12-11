@@ -115,38 +115,37 @@ cp packaging/windows/launch-hidden.vbs "$work/bin/launch-hidden.vbs"
 # reaches: IntegrationView tries the working folder, lib/ and the root; PeerHandshake tries the settings folder, lib/
 # and the root; AiAction reads the root.
 #
-# Lite carries no record at all. Its jar has no BuildRecord class, so nothing in a Lite install can read one and a
-# record would be an unchecked claim in a file. Its absence is checked below rather than assumed, and a Lite cut does
-# not need a key.
-if [ "$EDITION" = "lite" ]; then
-  echo "   lite: no build record; the tree is checked for one below"
-else
-  KEY="${RYXO_RELEASE_KEY:-$HOME/.ryxo-release/desktop-release-ed25519.key}"
-  CERT="${RYXO_RELEASE_CERT:-$HOME/.ryxo-release/desktop-release-ed25519.der}"
-  for f in "$KEY" "$CERT"; do
-    [ -f "$f" ] || {
-      echo "refusing to cut $EDITION: no release key or certificate at $f, and a package without a build record cannot present an identity" >&2
-      exit 1
-    }
-  done
-  OUT="$work/build-record.json" bash tools/make-build-record.sh "$work/lib/ryxo.jar" "$EDITION" "$VERSION" "$COMMIT" "$KEY" "$CERT"
-  echo "   build record signed into the package root, edition $EDITION, commit $COMMIT"
-  # A record that does not verify against the key this build pins is not a package: it looks signed and the AI side
-  # refuses it, which is worse than a cut that never happened. The pin is read out of the build's own source, so the
-  # check is against the constant that ships, never against a fingerprint this script was told to expect. Both pin
-  # forms count: a bare SubjectPublicKeyInfo in OFFICIAL, and a certificate fingerprint in OFFICIAL_CERT_FINGERPRINTS.
-  REC_JAR_SHA=$(sha256sum "$work/lib/ryxo.jar" | awk '{print $1}')
-  REC_KEYS=$(find app/src -name PublisherKeys.java | head -1)
-  REC_CHECK=$(mktemp)
-  cat > "$REC_CHECK" <<'PYVER'
+# Every Windows edition carries the record, Lite included. Lite used to be the exception: its jar has no BuildRecord
+# class, so nothing in a Lite install could read one and the record was left out. The owner overruled that at 00:21 on
+# 2026-12-11 - "a build record in every Windows package, Lite included" - and the earlier Lite decision is cancelled.
+# Lite's jar still has no reader (that cut stands), so its record is checked against the jar here, at the cut, and by
+# whoever reads the package; it is not an unchecked claim, because the check below is what puts it there or refuses.
+KEY="${RYXO_RELEASE_KEY:-$HOME/.ryxo-release/desktop-release-ed25519.key}"
+CERT="${RYXO_RELEASE_CERT:-$HOME/.ryxo-release/desktop-release-ed25519.der}"
+for f in "$KEY" "$CERT"; do
+  [ -f "$f" ] || {
+    echo "refusing to cut $EDITION: no release key or certificate at $f, and a package without a build record cannot present an identity" >&2
+    exit 1
+  }
+done
+OUT="$work/build-record.json" bash tools/make-build-record.sh "$work/lib/ryxo.jar" "$EDITION" "$VERSION" "$COMMIT" "$KEY" "$CERT"
+echo "   build record signed into the package root, edition $EDITION, commit $COMMIT"
+# A record that does not verify against the key this build pins is not a package: it looks signed and the AI side
+# refuses it, which is worse than a cut that never happened. The pin is read out of the build's own source, so the
+# check is against the constant that ships, never against a fingerprint this script was told to expect. Both pin
+# forms count: a bare SubjectPublicKeyInfo in OFFICIAL, and a certificate fingerprint in OFFICIAL_CERT_FINGERPRINTS.
+REC_JAR_SHA=$(sha256sum "$work/lib/ryxo.jar" | awk '{print $1}')
+REC_KEYS=$(find app/src -name PublisherKeys.java | head -1)
+REC_CHECK=$(mktemp)
+cat > "$REC_CHECK" <<'PYVER'
 import base64, hashlib, json, os, re, subprocess, sys, tempfile
 
 rec, keys_src, edition, version, commit, jar_sha = sys.argv[1:7]
 
 
 def die(msg):
-    print("refusing to cut: " + msg, file=sys.stderr)
-    sys.exit(1)
+  print("refusing to cut: " + msg, file=sys.stderr)
+  sys.exit(1)
 
 
 source = open(keys_src).read()
@@ -155,55 +154,54 @@ official = re.findall(r'"([A-Za-z0-9+/=]{20,})"', m.group(1)) if m else []
 m = re.search(r'OFFICIAL_CERT_FINGERPRINTS\s*=\s*\{(.*?)\};', source, re.S)
 certs = [x.lower() for x in re.findall(r'"([0-9a-fA-F]{64})"', m.group(1))] if m else []
 if not official and not certs:
-    die("PublisherKeys.java pins no publisher key and no certificate fingerprint, so a record this cut signs cannot"
-        " be checked by the app that ships with it")
+  die("PublisherKeys.java pins no publisher key and no certificate fingerprint, so a record this cut signs cannot"
+      " be checked by the app that ships with it")
 pinned_keys = {hashlib.sha256(base64.b64decode(k)).hexdigest(): k for k in official}
 
 r = json.loads(open(rec).read())
 for field, want in (("edition", edition), ("version", version), ("source_commit", commit), ("jar_sha256", jar_sha)):
-    if r.get(field) != want:
-        die("the record's %s is %r, and this cut is %r" % (field, r.get(field), want))
+  if r.get(field) != want:
+      die("the record's %s is %r, and this cut is %r" % (field, r.get(field), want))
 der = base64.b64decode(r["publicKey"])
 sig = base64.b64decode(r["signature"])
 body = ('{"product":"%s","edition":"%s","version":"%s","source_commit":"%s","jar_sha256":"%s"}'
-        % (r["product"], r["edition"], r["version"], r["source_commit"], r["jar_sha256"])).encode()
+      % (r["product"], r["edition"], r["version"], r["source_commit"], r["jar_sha256"])).encode()
 d = tempfile.mkdtemp()
 for name, data in (("body", body), ("sig", sig), ("der", der)):
-    open(os.path.join(d, name), "wb").write(data)
+  open(os.path.join(d, name), "wb").write(data)
 
 # The key inside whatever the record carried, as DER: a certificate's public key, or the DER itself when it is already
 # a SubjectPublicKeyInfo.
 is_cert = subprocess.run(["openssl", "x509", "-inform", "DER", "-in", os.path.join(d, "der"), "-noout"],
-                         capture_output=True).returncode == 0
+                       capture_output=True).returncode == 0
 if is_cert:
-    subprocess.run("openssl x509 -inform DER -in %s/der -pubkey -noout 2>/dev/null | openssl pkey -pubin -outform DER -out %s/spki"
-                   % (d, d), shell=True, check=True)
+  subprocess.run("openssl x509 -inform DER -in %s/der -pubkey -noout 2>/dev/null | openssl pkey -pubin -outform DER -out %s/spki"
+                 % (d, d), shell=True, check=True)
 else:
-    open(os.path.join(d, "spki"), "wb").write(der)
+  open(os.path.join(d, "spki"), "wb").write(der)
 spki = open(os.path.join(d, "spki"), "rb").read()
 record_fp = hashlib.sha256(der).hexdigest()
 key_fp = hashlib.sha256(spki).hexdigest()
 if record_fp not in certs and key_fp not in pinned_keys:
-    die("the record's identity is not one this build pins: record %s, key %s, pinned keys %s, pinned certificates %s"
-        % (record_fp, key_fp, list(pinned_keys), certs))
+  die("the record's identity is not one this build pins: record %s, key %s, pinned keys %s, pinned certificates %s"
+      % (record_fp, key_fp, list(pinned_keys), certs))
 
 subprocess.run(["openssl", "pkey", "-pubin", "-inform", "DER", "-in", os.path.join(d, "spki"),
-                "-pubout", "-out", os.path.join(d, "pub.pem")], check=True, capture_output=True)
+              "-pubout", "-out", os.path.join(d, "pub.pem")], check=True, capture_output=True)
 v = subprocess.run(["openssl", "pkeyutl", "-verify", "-rawin", "-pubin", "-inkey", os.path.join(d, "pub.pem"),
-                    "-in", os.path.join(d, "body"), "-sigfile", os.path.join(d, "sig")], capture_output=True)
+                  "-in", os.path.join(d, "body"), "-sigfile", os.path.join(d, "sig")], capture_output=True)
 if v.returncode != 0:
-    v = subprocess.run(["openssl", "dgst", "-sha256", "-verify", os.path.join(d, "pub.pem"),
-                        "-signature", os.path.join(d, "sig"), os.path.join(d, "body")], capture_output=True)
+  v = subprocess.run(["openssl", "dgst", "-sha256", "-verify", os.path.join(d, "pub.pem"),
+                      "-signature", os.path.join(d, "sig"), os.path.join(d, "body")], capture_output=True)
 if v.returncode != 0:
-    die("the signature on the record does not verify with the key it carries: " + v.stderr.decode().strip())
+  die("the signature on the record does not verify with the key it carries: " + v.stderr.decode().strip())
 print("   record verifies: key fingerprint %s pinned in this build, record fingerprint %s, source_commit %s"
-      % (key_fp, record_fp, r["source_commit"]))
+    % (key_fp, record_fp, r["source_commit"]))
 PYVER
-  python3 "$REC_CHECK" "$work/build-record.json" "$REC_KEYS" "$EDITION" "$VERSION" "$COMMIT" "$REC_JAR_SHA" || {
-    echo "refusing to cut $EDITION: the signed build record does not verify against the fingerprint this build pins" >&2
-    exit 1
-  }
-fi
+python3 "$REC_CHECK" "$work/build-record.json" "$REC_KEYS" "$EDITION" "$VERSION" "$COMMIT" "$REC_JAR_SHA" || {
+  echo "refusing to cut $EDITION: the signed build record does not verify against the fingerprint this build pins" >&2
+  exit 1
+}
 
 # --- the whole product, inside the one file ---------------------------------
 # Every asset a page reads through BundleAssets ships in the package, in the layout the app reads it from:
@@ -369,19 +367,16 @@ for need in bin/ryxo.bat bin/launch-hidden.vbs Ryxo.cmd Setup.cmd runtime/bin/ja
     assets/renders/theme-1.jpg assets/renders/theme-300.jpg; do
   [ -f "$work/$need" ] || { echo "refusing to package: $need is missing from the tree" >&2; exit 1; }
 done
-# The record is present exactly where it is meant to be: in Max and Infinity, and nowhere in Lite.
-if [ "$EDITION" = "lite" ]; then
-  [ ! -e "$work/build-record.json" ] || {
-    echo "refusing to package: a Lite package carries no build record, and one is in the tree at build-record.json" >&2
-    exit 1
-  }
-else
-  [ -f "$work/build-record.json" ] || { echo "refusing to package: the signed build record is missing from the tree" >&2; exit 1; }
-fi
+# The record is present in every Windows edition. There is no edition that skips it and no edition that refuses it,
+# because the rule is about the product, not about one cut: every Windows package carries one.
+[ -f "$work/build-record.json" ] || { echo "refusing to package: the signed build record is missing from the tree" >&2; exit 1; }
 # A record only means something where the package can check it: the classes that read it must be in the jar it ships
 # beside, and its version must be the version the jar was built as. Max used to ship the record with the verifier cut.
+# Lite's jar carries no BuildRecord class (that cut stands), so the record is checked against the jar rather than by
+# the app; Max and Infinity must still carry the classes that read it.
 if [ "$EDITION" = "lite" ]; then
-  python3 tools/check-edition-record.py --jar "$work/lib/ryxo.jar" --edition "$EDITION" || exit 1
+  python3 tools/check-edition-record.py --jar "$work/lib/ryxo.jar" --edition "$EDITION" \
+    --record "$work/build-record.json" || exit 1
 else
   python3 tools/check-edition-record.py --jar "$work/lib/ryxo.jar" --edition "$EDITION" --require-verifier \
     --record "$work/build-record.json" || exit 1
@@ -396,6 +391,14 @@ echo "   tree complete: runtime image, JavaFX incl. media, JNA and platform 5.15
 out="$DIST/$NAME.zip"
 rm -f "$out"
 (cd "$work" && zip -qr "$out" .)
+# The artifact is the thing that ships, so the artifact is what is checked: a record that sat in the tree and did not
+# make it into the zip is the same defect as one that was never signed. This arm is why the Lite package could not be
+# published without a record again - it refuses the zip, not the tree.
+unzip -l "$out" | grep -q ' build-record.json$' || {
+  echo "refusing to publish: $NAME.zip carries no build-record.json" >&2
+  rm -f "$out"
+  exit 1
+}
 size=$(stat -c %s "$out")
 sha=$(sha256sum "$out" | awk '{print $1}')
 echo "$NAME.zip  $size bytes  sha256 $sha  commit $COMMIT  $(date -u +%Y-%m-%dT%H:%M:%SZ)" | tee "$DIST/$NAME.txt"
