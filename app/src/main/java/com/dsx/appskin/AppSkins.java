@@ -444,9 +444,9 @@ public final class AppSkins {
                 .type(13, 23).shape(4, 0.2, 16).motion(130)
                 .structure("stripe-left", "block", "rule", "bordered")
                 .dark(AppSkin.palette("#0d0709", "#130a0d", "#1a0e12", "#22131a", "#3d1f28",
-                        "#f7ecee", "#b99aa1", "#e01f3d", "#ff6b81", "#3ddc84", "#ffb020", "#ff5f5f"))
-                .extra(".section-title { -fx-font-family: \"DejaVu Serif\"; -fx-border-color: transparent transparent #e01f3d transparent; -fx-border-width: 0 0 2 0; -fx-padding: 0 0 5 0; }\n"
-                        + ".nav-btn:selected { -fx-background-color: #e01f3d; -fx-text-fill: #14080a; }\n"
+                        "#f7ecee", "#b99aa1", "#ee2242", "#ff6b81", "#3ddc84", "#ffb020", "#ff5f5f"))
+                .extra(".section-title { -fx-font-family: \"DejaVu Serif\"; -fx-border-color: transparent transparent #ee2242 transparent; -fx-border-width: 0 0 2 0; -fx-padding: 0 0 5 0; }\n"
+                        + ".nav-btn:selected { -fx-background-color: #ee2242; -fx-text-fill: #14080a; }\n"
                         + ".nav-btn:selected .nav-icon { -fx-text-fill: #14080a; }\n")
                                 .forms(AppSkin.CardForm.PILL, AppSkin.MetricForm.TICKER, AppSkin.ControlForm.CIRCLE_ICON, AppSkin.TypeForm.EDITORIAL, AppSkin.LayoutForm.SINGLE_COLUMN)
 .build();
