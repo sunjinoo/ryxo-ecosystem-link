@@ -633,7 +633,7 @@ else
   # Desktop without a person pressing anything here first. A jar that carries the bridge and the view but nothing
   # outside the integration package that calls it has the classes and not the behaviour, so the caller is required
   # too, and named in the cut log.
-  callers=$(grep -rl --include='*.class' -F 'com/dsx/integration/DesktopBridge' "$JARX" | sed "s|$JARX/||" | grep -v '^com/dsx/integration/' | head -5 || true)
+  callers=$(grep -rlE --include='*.class' 'com/dsx/integration/DesktopBridge|com\.dsx\.integration\.DesktopBridge' "$JARX" | sed "s|$JARX/||" | grep -v '^com/dsx/integration/' | head -5 || true)
   if [ -z "$callers" ]; then
     echo "refusing to cut: $EDITION carries the bridge but no class outside com/dsx/integration calls it, so nothing writes the link file at startup" >&2
     rm -rf "$JARX"
