@@ -1,7 +1,6 @@
 package com.dsx.ai;
 
 import com.dsx.core.Log;
-import com.dsx.integration.LinkStatus;
 
 import java.util.List;
 import java.util.Map;
@@ -46,12 +45,43 @@ public final class LinkedEngine implements AiEngine, AutoCloseable {
         return RYXO_AI;
     }
 
+    /** The class that answers "is this desktop linked", reached by name for the reason in the header. */
+    private static final String LINK_STATUS = "com.dsx.integration.LinkStatus";
+
     @Override
     public String readiness() {
+        Boolean linked = linkStatusLinked();
+        if (linked == null) return "link-unavailable";
+        return linked ? "" : "not-linked";
+    }
+
+    /**
+     * Linked, or null when this edition does not carry the class that answers.
+     *
+     * <p>This was a direct call. It was true - LinkStatus ships in every edition today, because no capability list
+     * removes it - but it was true by accident: the moment the class is added to a cut, this file stops loading in
+     * that edition, and an assistant that cannot load is a page that dies before it is drawn. Reached by name, the
+     * class being absent is a reason the page reports, not a crash.
+     */
+    private Boolean linkStatusLinked() {
         try {
-            return LinkStatus.linked(desktopId, edition, version) ? "" : "not-linked";
-        } catch (RuntimeException | LinkageError e) {
-            return "link-unavailable";
+            Class<?> status = Class.forName(LINK_STATUS);
+            Object answer = status.getMethod("linked", String.class, String.class, String.class)
+                    .invoke(null, desktopId, edition, version);
+            return answer instanceof Boolean b ? b : Boolean.FALSE;
+        } catch (Throwable unavailable) {
+            return null;
+        }
+    }
+
+    /** The state name the page may show, or empty when this edition has no class to map it. */
+    private static String linkState(String state) {
+        try {
+            Class<?> status = Class.forName(LINK_STATUS);
+            Object answer = status.getMethod("stateFor", String.class).invoke(null, state);
+            return answer == null ? "" : String.valueOf(answer);
+        } catch (Throwable unavailable) {
+            return "";
         }
     }
 
@@ -68,7 +98,7 @@ public final class LinkedEngine implements AiEngine, AutoCloseable {
             }
             // the state this engine reports is the state the page is allowed to show: a desktop that cannot ask the
             // person to confirm an action does not pass "full" on to a tray tooltip or a status line either
-            String state = LinkStatus.stateFor(answerState());
+            String state = linkState(answerState());
             if (!answerOk()) {
                 return new Answer(null, RYXO_AI, state.isBlank() ? "refused" : state, false);
             }
