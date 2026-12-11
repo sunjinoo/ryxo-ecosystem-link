@@ -364,3 +364,23 @@ After any replacement, check the served file, not the upload response: a HEAD on
 `content-length`, and the API asset's `digest` against `sha256sum` of the local file. Then regenerate everything that
 quotes the package - its `.txt` receipt, the sums file, the release body and the page's size line - because each of
 those carries the old hash and none of them fails loudly when it is stale.
+
+## 14. The order that would have caught it
+
+On 11 December two packages were cut, uploaded to the real release and announced, and then failed their install on a
+real Windows machine at step 3/8: "no installation mode was chosen, so nothing was copied". The cause was one switch.
+`/install` used to mean "install with the defaults"; the new installer routes it to the same step as the menu and that
+step refuses to copy without a mode, so every scripted install stopped there. Static checks could not see it: the
+include was present, the lint was green, the jars matched entry for entry. Only running it could.
+
+So the order is fixed, and it is not a preference:
+
+1. cut, and write the receipt;
+2. upload the zips and receipts to a `verification-fixture-<rev>` prerelease, marked as a testing artifact, never to
+   the real release;
+3. install both packages on a real Windows machine from those URLs, and record what each one did;
+4. only a green install promotes the same bytes, by delete-then-upload, to the real names;
+5. then the sums, the receipts, the body and the page size lines, in that order, each verified against the served file.
+
+A package that has not been installed has not been tested, whatever the lint says. The upload is not the end of the
+build; it is the last thing that happens.
