@@ -20,6 +20,8 @@ when a cut is made, so that a package found later can be traced to what produced
 
 | 100 | Windows Lite/Max/Infinity and Linux Infinity | `feb9ee8` (packaging commit follows the merge with the release cutters) | published on `v2.0.0-100` | the release build: edition render sets, Lite 1080p / Max 2K / Infinity 4K |
 
+| 101 | all four packages, one full pass | `5cc9bad5` with packaging commit `887fe00c` | `/home/sandbox/w101/dist/`, never published, deleted 12 Dec | pipeline timing rehearsal before build 100: Lite 32s, Max 37s, Infinity 56s, Linux 62s; Infinity repeat cut byte identical |
+| 102 | Windows Lite/Max/Infinity and Linux Infinity | `d7a895e6` (packaging commit `0fd6af26`) | published on `v2.0.0-102` | the twenty-layouts build |
 A rev-98 or rev-99 receipt found later names `eb1c6e0` (98) or `a0e8138` (99) and lives nowhere but a scratch
 directory: those are tests of the cutter, not packages. If a receipt for either turns up in `dist/` or on a host,
 something is wrong and the package must not be shipped.
