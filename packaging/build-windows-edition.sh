@@ -523,6 +523,17 @@ if [ "$EDITION" = "infinity" ]; then
 fi
 echo "   tree complete: runtime image, JavaFX incl. media, JNA and platform 5.15.0, oshi, sqlite, slf4j"
 
+# The asset copy above rebuilds the tree, so the record is signed into the finished tree immediately before the zip:
+# signing earlier put it in a tree that the copy then replaced, which is how a package shipped without one.
+KEY="${RYXO_RELEASE_KEY:-$HOME/.ryxo-release/desktop-release-ed25519.key}"
+CERT="${RYXO_RELEASE_CERT:-$HOME/.ryxo-release/desktop-release-ed25519.der}"
+for f in "$KEY" "$CERT"; do
+  [ -f "$f" ] || { echo "refusing to cut $EDITION: no release key or certificate at $f" >&2; exit 1; }
+done
+OUT="$work/build-record.json" bash tools/make-build-record.sh "$work/lib/ryxo.jar" "$EDITION" "$VERSION" "$COMMIT" "$KEY" "$CERT" >/dev/null
+[ -f "$work/build-record.json" ] || { echo "refusing to package: the record could not be written into the finished tree" >&2; exit 1; }
+echo "   build record signed into the finished tree, edition $EDITION"
+
 out="$DIST/$NAME.zip"
 rm -f "$out"
 # The same fixed mtime on every file, so the archive bytes depend on the files and not on when the cut ran.
