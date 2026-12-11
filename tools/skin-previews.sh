@@ -1,4 +1,11 @@
 #!/bin/bash
+
+# The capture switches this script passes are developer switches, read only in a test build: a shipped build ignores
+# them on purpose. Build one here rather than writing an empty capture.
+if [ ! -f build/test-build.flag ]; then
+  echo "building a test build first: the capture switches are only read there" >&2
+  DSX_TEST_BUILD=1 ./build.sh >/dev/null 2>&1 || { echo "the test build failed" >&2; exit 1; }
+fi
 # Genuine per-skin captures: one 1280x800 JPEG per application skin, rendered by the real application with that skin
 # applied, from a fresh data folder so one skin cannot inherit another's state.
 # -Ddsx.captureNoEdition leaves the edition name out of the rail: one capture is shown in every edition, so a picture

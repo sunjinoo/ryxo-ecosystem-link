@@ -309,7 +309,7 @@ public final class DesktopLayerWindow {
             Screen.getScreens().removeListener(screens);
         });
 
-        String surfaceShots = System.getProperty("dsx.captureSurfaces", "");
+        String surfaceShots = com.dsx.core.BuildFlags.testProperty("dsx.captureSurfaces", "");
         if (!surfaceShots.isBlank()) {
             javafx.animation.PauseTransition wait = new javafx.animation.PauseTransition(javafx.util.Duration.seconds(7));
             wait.setOnFinished(e -> {
@@ -318,7 +318,7 @@ public final class DesktopLayerWindow {
             wait.play();
         }
 
-        String shot = System.getProperty("dsx.captureLayer", "");
+        String shot = com.dsx.core.BuildFlags.testProperty("dsx.captureLayer", "");
         if (!shot.isBlank()) {
             javafx.animation.PauseTransition wait = new javafx.animation.PauseTransition(javafx.util.Duration.seconds(8));
             wait.setOnFinished(e -> {

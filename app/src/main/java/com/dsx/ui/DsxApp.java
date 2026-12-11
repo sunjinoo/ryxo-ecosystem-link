@@ -285,7 +285,7 @@ public final class DsxApp extends Application {
         // The same key through -Ddsx.detail=<key> opens the Desktop page on that theme instead of the skin's detail page,
         // which is what it used to do for every value: the skin catalogue and the desktop catalogue are different, and a
         // desktop theme key has no skin to open.
-        String detailWanted = System.getProperty("dsx.detail", "");
+        String detailWanted = com.dsx.core.BuildFlags.testProperty("dsx.detail", "");
         if (!detailWanted.isBlank()) {
             String want = detailWanted.trim();
             if (want.matches("\\d")) want = "0" + want;
@@ -431,7 +431,7 @@ public final class DsxApp extends Application {
         else if (forcedNav != null) shell.show(forcedNav);
         if (forcedView != null) { shell.setStartOverride(forcedView); shell.show(forcedView); }
         javafx.scene.Parent rootNode = shell;
-        String deskCapture = System.getProperty("dsx.deskCapture");
+        String deskCapture = com.dsx.core.BuildFlags.testProperty("dsx.deskCapture", null);
         if (deskCapture != null && !deskCapture.isBlank()) {
             com.dsx.desktop.DesktopThemeSpec spec = null;
             for (com.dsx.desktop.DesktopThemeSpec t : com.dsx.desktop.DesktopThemes.ALL) {
@@ -985,7 +985,7 @@ public final class DsxApp extends Application {
     /** Test and documentation helper: writes the real rendered window to a PNG without any external capture tool. */
     private void maybeSnapshot(Scene scene) {
         if (snapshotPath == null) return;
-        final boolean debugCss = System.getProperty("dsx.debug.css") != null;
+        final boolean debugCss = com.dsx.core.BuildFlags.testProperty("dsx.debug.css", null) != null;
         PauseTransition wait = new PauseTransition(Duration.seconds(snapshotDelay));
         wait.setOnFinished(e -> {
             if (debugCss) {
@@ -999,7 +999,7 @@ public final class DsxApp extends Application {
                     params.setTransform(new javafx.scene.transform.Scale(snapshotScale, snapshotScale));
                 }
                 WritableImage img = new WritableImage((int) Math.round(windowWidth * snapshotScale), (int) Math.round(windowHeight * snapshotScale));
-                if (System.getProperty("dsx.debug.bounds") != null) dumpBounds(scene.getRoot());
+                if (com.dsx.core.BuildFlags.testProperty("dsx.debug.bounds", null) != null) dumpBounds(scene.getRoot());
                 scene.getRoot().snapshot(params, img);
                 Path out = Paths.get(snapshotPath);
                 if (out.getParent() != null) Files.createDirectories(out.getParent());
@@ -1420,7 +1420,7 @@ public final class DsxApp extends Application {
                     writePng(img, png);
                     // The theme gallery reads renders/theme-N.jpg, so a render set can be produced in one process
                     // instead of one application start per theme.
-                    if (System.getProperty("dsx.sweepJpg") != null) {
+                    if (com.dsx.core.BuildFlags.testProperty("dsx.sweepJpg", null) != null) {
                         java.awt.image.BufferedImage bi = new java.awt.image.BufferedImage(
                                 (int) img.getWidth(), (int) img.getHeight(),
                                 java.awt.image.BufferedImage.TYPE_INT_RGB);
@@ -1461,7 +1461,7 @@ public final class DsxApp extends Application {
                     || cls.contains("nav");
             boolean outside = b.getMaxY() > win.getMaxY() + 0.5 || b.getMaxX() > win.getMaxX() + 0.5
                     || b.getMinY() < win.getMinY() - 0.5 || b.getMinX() < win.getMinX() - 0.5;
-            String rects = System.getProperty("dsx.debug.rects");
+            String rects = com.dsx.core.BuildFlags.testProperty("dsx.debug.rects", null);
             // Once, not once per node: this used to run inside the walk, so one snapshot wrote 519 copies of the
             // same twelve widgets and the measurement walked every duplicate.
             if (rects != null && first) { writeRects(root, rects, false); first = false; }

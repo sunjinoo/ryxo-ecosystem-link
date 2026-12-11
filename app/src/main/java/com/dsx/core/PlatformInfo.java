@@ -110,9 +110,9 @@ public final class PlatformInfo {
      * changes, and no version number is invented for it.
      */
     /** True while the app is capturing its own scene for a screenshot: machine-specific rows are left out. */
-    public static final boolean CAPTURE = "1".equals(System.getProperty("dsx.capture", ""));
+    public static final boolean CAPTURE = "1".equals(com.dsx.core.BuildFlags.testProperty("dsx.capture", ""));
 
-    public static final boolean PRESENT_AS_WINDOWS = "windows".equalsIgnoreCase(System.getProperty("dsx.presentation", ""));
+    public static final boolean PRESENT_AS_WINDOWS = "windows".equalsIgnoreCase(com.dsx.core.BuildFlags.testProperty("dsx.presentation", ""));
 
     public static final boolean WINDOWS = OS_NAME.toLowerCase().contains("win") || PRESENT_AS_WINDOWS;
     public static final boolean LINUX = OS_NAME.toLowerCase().contains("linux");

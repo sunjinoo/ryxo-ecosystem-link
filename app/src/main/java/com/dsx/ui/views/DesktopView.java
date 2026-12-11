@@ -192,7 +192,7 @@ public final class DesktopView implements View {
             try {
                 // the elements are drawn for a dark desktop: give the capture the desktop's own fill, not transparency
                 javafx.scene.SnapshotParameters params = new javafx.scene.SnapshotParameters();
-                String fill = System.getProperty("dsx.captureFill", "#0B1220");
+                String fill = com.dsx.core.BuildFlags.testProperty("dsx.captureFill", "#0B1220");
                 try {
                     params.setFill(javafx.scene.paint.Color.web(fill));
                 } catch (Exception ignored) {
@@ -201,7 +201,7 @@ public final class DesktopView implements View {
                 // -Ddsx.captureScale=2 renders the element again at twice its size, so the site shows crisp text
                 // rather than a small bitmap stretched by the browser.
                 double scale = 1;
-                try { scale = Double.parseDouble(System.getProperty("dsx.captureScale", "1")); } catch (Exception ignored) { }
+                try { scale = Double.parseDouble(com.dsx.core.BuildFlags.testProperty("dsx.captureScale", "1")); } catch (Exception ignored) { }
                 if (scale > 1) params.setTransform(new javafx.scene.transform.Scale(scale, scale));
                 javafx.scene.image.WritableImage img = node.snapshot(params, null);
                 int w = (int) Math.round(img.getWidth());
@@ -294,7 +294,7 @@ public final class DesktopView implements View {
         card.setBody(new VBox(10, statement, row, actions, result, reasons));
 
         // capture hook: -Ddsx.architect=purpose,density,palette,night designs once so a snapshot shows a real plan
-        String auto = System.getProperty("dsx.architect", "");
+        String auto = com.dsx.core.BuildFlags.testProperty("dsx.architect", "");
         if (!auto.isBlank()) {
             String[] f = auto.split(",");
             if (f.length >= 3) {
@@ -318,10 +318,10 @@ public final class DesktopView implements View {
         experience = new com.dsx.desktop.DesktopExperience(ctx, shell);
         javafx.scene.layout.StackPane holder = new javafx.scene.layout.StackPane(experience);
         // capture hook: -Ddsx.captureExperience=<file.png> writes this desktop node as it is rendered
-        String capturePath = System.getProperty("dsx.captureExperience", "");
+        String capturePath = com.dsx.core.BuildFlags.testProperty("dsx.captureExperience", "");
         if (!capturePath.isBlank()) captureNodeLater(holder, capturePath);
         // -Ddsx.captureElements=<dir> writes the real elements the site gallery shows, each named for the page
-        String elementDir = System.getProperty("dsx.captureElements", "");
+        String elementDir = com.dsx.core.BuildFlags.testProperty("dsx.captureElements", "");
         if (!elementDir.isBlank()) {
             captureNodeLater(experience.dockNode(), elementDir + "/desk-dock.png");
             captureNodeLater(experience.clockNode(), elementDir + "/desk-clock.png");
@@ -566,7 +566,7 @@ public final class DesktopView implements View {
         com.dsx.display.MonitorUniverse.Monitor screenHere = com.dsx.display.ScreenTheme.monitorFor(
                 com.dsx.core.AppPaths.root().resolve("monitors.conf"), 0, 0,
                 com.dsx.display.ScreenTheme::toolkitScreens);
-        String elementDir2 = System.getProperty("dsx.captureElements", "");
+        String elementDir2 = com.dsx.core.BuildFlags.testProperty("dsx.captureElements", "");
         if (!elementDir2.isBlank()) {
             captureNodeLater(surface.taskbarNode(), elementDir2 + "/desk-taskbar.png");
             captureNodeLater(surface, elementDir2 + "/desk-desktop-surface.png");

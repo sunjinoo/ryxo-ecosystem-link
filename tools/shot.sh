@@ -1,4 +1,11 @@
 #!/usr/bin/env bash
+
+# The capture switches this script passes are developer switches, read only in a test build: a shipped build ignores
+# them on purpose. Build one here rather than writing an empty capture.
+if [ ! -f build/test-build.flag ]; then
+  echo "building a test build first: the capture switches are only read there" >&2
+  DSX_TEST_BUILD=1 ./build.sh >/dev/null 2>&1 || { echo "the test build failed" >&2; exit 1; }
+fi
 # Runs the app on a virtual display and screenshots it. Usage: tools/shot.sh out.png [seconds]
 set -u
 OUT="${1:-/tmp/shot.png}"; WAIT="${2:-8}"; shift 2 2>/dev/null || true; EXTRA=("$@")

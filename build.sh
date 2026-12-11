@@ -114,4 +114,7 @@ if [ "$test_flag" = "true" ]; then
 else
   python3 tools/jar-exclusions.py --check build/ryxo.jar
 fi
+# The capture scripts read developer switches that only a test build honours, so the tree records which kind of jar is
+# in build/: a script that needs the switches builds a test one rather than writing a silent empty capture.
+if [ "$test_flag" = "true" ]; then touch build/test-build.flag; else rm -f build/test-build.flag; fi
 echo "built build/ryxo.jar"

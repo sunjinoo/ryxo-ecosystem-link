@@ -101,8 +101,8 @@ public final class DesktopSurface extends StackPane {
         buildTaskbar();
         // a capture run opens the Start menu on its own, because a popup is its own window and a click cannot be
         // scripted into a snapshot of the main window
-        if (System.getProperty("dsx.startMenuCapture") != null) {
-            Log.info("start menu capture armed: " + System.getProperty("dsx.startMenuCapture"));
+        if (com.dsx.core.BuildFlags.testProperty("dsx.startMenuCapture", null) != null) {
+            Log.info("start menu capture armed: " + com.dsx.core.BuildFlags.testProperty("dsx.startMenuCapture", null));
             captureOpen = new Timeline(new KeyFrame(Duration.seconds(3), e -> {
                 if (startButton != null) startButton.fire();
             }));
@@ -110,8 +110,8 @@ public final class DesktopSurface extends StackPane {
             // the menu is its own window, so the proof is a snapshot of the menu itself, taken after it is open
             captureGrab = new Timeline(new KeyFrame(Duration.seconds(6), e -> {
                 if (startMenu != null) {
-                    boolean ok = startMenu.captureTo(java.nio.file.Path.of(System.getProperty("dsx.startMenuCapture")));
-                    Log.info("start menu capture " + (ok ? "written to " : "failed for ") + System.getProperty("dsx.startMenuCapture"));
+                    boolean ok = startMenu.captureTo(java.nio.file.Path.of(com.dsx.core.BuildFlags.testProperty("dsx.startMenuCapture", null)));
+                    Log.info("start menu capture " + (ok ? "written to " : "failed for ") + com.dsx.core.BuildFlags.testProperty("dsx.startMenuCapture", null));
                 }
             }));
             captureGrab.play();

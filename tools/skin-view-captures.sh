@@ -1,4 +1,11 @@
 #!/bin/bash
+
+# The capture switches this script passes are developer switches, read only in a test build: a shipped build ignores
+# them on purpose. Build one here rather than writing an empty capture.
+if [ ! -f build/test-build.flag ]; then
+  echo "building a test build first: the capture switches are only read there" >&2
+  DSX_TEST_BUILD=1 ./build.sh >/dev/null 2>&1 || { echo "the test build failed" >&2; exit 1; }
+fi
 # Captures the twenty built-in skins the Application Skin Library page lists, seven views each, as the jar resources
 # that page already reads: app/resources/previews/<id>-<view>.jpg and a line "<id> <view>" in manifest.txt.
 # Usage: tools/skin-view-captures.sh [FIRST] [LAST]   (skins, 1-based, in the page's order)

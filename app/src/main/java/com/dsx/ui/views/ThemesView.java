@@ -69,7 +69,7 @@ public final class ThemesView implements View {
         if (!built) build();
         refreshGallery();
         refreshPackages();
-        String want = System.getProperty("dsx.detail", "");
+        String want = com.dsx.core.BuildFlags.testProperty("dsx.detail", "");
         if (!want.isEmpty()) {
             for (Theme th : Themes.all()) if (th.id.equals(want)) {
                 try { openDetail(th); } catch (RuntimeException ex) { Log.error("detail page failed", ex); }
@@ -285,15 +285,15 @@ public final class ThemesView implements View {
             videos++;
         }
 
-        if (!System.getProperty("dsx.pickVideoWallpaper", "").isBlank() && !videoStrip.getChildren().isEmpty()) {
+        if (!com.dsx.core.BuildFlags.testProperty("dsx.pickVideoWallpaper", "").isBlank() && !videoStrip.getChildren().isEmpty()) {
             ((Button) videoStrip.getChildren().get(0)).fire();
         }
-        if (!System.getProperty("dsx.autoApplyVideo", "").isBlank()) {
+        if (!com.dsx.core.BuildFlags.testProperty("dsx.autoApplyVideo", "").isBlank()) {
             javafx.application.Platform.runLater(apply::fire);
         }
         card.headerRight(new Label(shown + " " + T.t("bundled") + (videos > 0 ? " · " + videos + " " + T.t("video") : "")));
         // Capture hook: selecting a wallpaper without a pointer, so the read path can be photographed.
-        String pick = System.getProperty("dsx.pickWallpaper", "");
+        String pick = com.dsx.core.BuildFlags.testProperty("dsx.pickWallpaper", "");
         if (!pick.isBlank()) {
             int idx = Integer.parseInt(pick.trim());
             if (idx >= 0 && idx < strip.getChildren().size()) ((Button) strip.getChildren().get(idx)).fire();
@@ -423,7 +423,7 @@ public final class ThemesView implements View {
             applyChosen.accept(t);
         });
 
-        String pickIdx = System.getProperty("dsx.pickThemeRender", "");
+        String pickIdx = com.dsx.core.BuildFlags.testProperty("dsx.pickThemeRender", "");
         if (!pickIdx.isBlank()) {
             int idx = Integer.parseInt(pickIdx.trim());
             if (idx >= 0 && idx < strip.getChildren().size()) ((Button) strip.getChildren().get(idx)).fire();

@@ -23,7 +23,7 @@ import javafx.scene.paint.Stop;
 public final class ThemePreview extends Canvas {
 
     /** Chip rendering stays available behind a switch so the cost of the two can be measured side by side. */
-    public static final boolean CHIPS = "chips".equalsIgnoreCase(System.getProperty("dsx.preview", ""));
+    public static final boolean CHIPS = "chips".equalsIgnoreCase(com.dsx.core.BuildFlags.testProperty("dsx.preview", ""));
 
     private static final double DESIGN_W = 244;
     private static final double DESIGN_H = 104;

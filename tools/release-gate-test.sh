@@ -59,7 +59,10 @@ rc=$?
 # A property that is gated at the call site is gated for the same reason: the flag has to be what decides, not a raw
 # System.getProperty a launcher or an environment can feed. Each name here is one a shipped build must not read, and the
 # only place it may appear is BuildFlags.testProperty(...).
-for name in dsx.deskTheme dsx.desktopTheme; do
+for name in dsx.deskTheme dsx.desktopTheme dsx.capture dsx.captureFill dsx.captureScale dsx.captureExperience \
+            dsx.captureElements dsx.architect dsx.detail dsx.preview dsx.sweepJpg dsx.deskCapture dsx.startMenuCapture \
+            dsx.captureSurfaces dsx.captureLayer dsx.presentation dsx.pickVideoWallpaper dsx.autoApplyVideo \
+            dsx.pickWallpaper dsx.pickThemeRender dsx.debug.css dsx.debug.bounds dsx.debug.rects; do
   if grep -rn "System.getProperty(\"$name\"" app/src/main/java --include=*.java | grep -v '/com/dsx/tools/' | grep -q .; then
     echo "FAIL $name is read with System.getProperty in product code, so a shipped build reads it"
     rc=1

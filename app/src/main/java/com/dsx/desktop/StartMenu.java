@@ -57,7 +57,7 @@ public final class StartMenu {
         this.navigate = navigate == null ? v -> { } : navigate;
         this.lockAction = lockAction == null ? () -> { } : lockAction;
         // a capture run keeps the menu open: with no window manager under Xvfb the popup loses focus at once
-        popup.setAutoHide(System.getProperty("dsx.startMenuCapture") == null);
+        popup.setAutoHide(com.dsx.core.BuildFlags.testProperty("dsx.startMenuCapture", null) == null);
         popup.setHideOnEscape(true);
         popup.setAutoFix(true);
     }

@@ -1,3 +1,10 @@
+
+# The capture switches this script passes are developer switches, read only in a test build: a shipped build ignores
+# them on purpose. Build one here rather than writing an empty capture.
+if [ ! -f build/test-build.flag ]; then
+  echo "building a test build first: the capture switches are only read there" >&2
+  DSX_TEST_BUILD=1 ./build.sh >/dev/null 2>&1 || { echo "the test build failed" >&2; exit 1; }
+fi
 set -u
 # Renders every desktop theme to a PNG for the review gallery.
 # usage: capture-themes.sh <display-number> <out-dir> <theme numbers...>
