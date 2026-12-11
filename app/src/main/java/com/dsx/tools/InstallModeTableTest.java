@@ -144,10 +144,18 @@ public final class InstallModeTableTest {
                         && setup.contains("type \"%~1build-record.txt\"")
                         && recordWriter.contains("build source_commit:"));
         // And the scripted install takes its mode from the table: /install used to reach step 3 with nothing chosen.
+        // The table is loaded by :load_modes at run time, so the ordering that matters is inside the dispatch: the
+        // load comes before the line that reads DEFAULT_MODE out of it. The include itself lives in :load_modes.
+        int dispatchAt = setup.indexOf(":dispatch");
+        int loadAt = setup.indexOf("call :load_modes", dispatchAt);
+        int defaultAt = setup.indexOf("call :mode_from %DEFAULT_MODE%", dispatchAt);
         check("/install takes the default mode from the table before it installs",
                 setup.contains("if /i \"%MODE%\"==\"install\" call :mode_from %DEFAULT_MODE%")
-                        && setup.indexOf("call \"%~dp0install-modes.cmd\"")
-                        < setup.indexOf("call :mode_from %DEFAULT_MODE%"));
+                        && loadAt > 0 && defaultAt > loadAt
+                        && setup.contains("call \"%~dp0install-modes.cmd\""));
+        // And a removal is dispatched before the table is loaded at all, because a removal needs nothing from it.
+        int uninstAt = setup.indexOf("if /i \"%MODE%\"==\"uninstall\" goto :uninstall", dispatchAt);
+        check("a removal is dispatched before the mode table is loaded", uninstAt > 0 && uninstAt < loadAt);
 
         java.util.regex.Matcher sizes = java.util.regex.Pattern
                 .compile("[0-9]+\\.[0-9]+ ?(MB|GB)").matcher(setup);

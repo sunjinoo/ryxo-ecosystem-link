@@ -98,6 +98,27 @@ def main():
     if not correct:
         problems.append("the prune has no 'if not chosen, keep it' line, so nothing proves which way round it is")
 
+    # 3c. a removal depends on nothing in the package. The mode table is loaded by :load_modes for an install and for
+    # the menu, and never for a removal: the installed Setup re-executes a copy of itself from %TEMP%, where no
+    # install-modes.cmd sits beside it, and the old top-level guard refused every uninstall with exit 2.
+    before_parse = text[:text.index("\n:parse\n")] if "\n:parse\n" in text else text
+    if "install-modes.cmd" in before_parse:
+        problems.append("the mode table is loaded before the switches are parsed, so a removal needs it too")
+    if re.search(r"if not exist .*\n?.*exit /b 2", before_parse):
+        problems.append("something refuses to run before the switches are parsed, so a removal can be blocked by it")
+    uninst_at = text.find("\n:uninstall\n")
+    if uninst_at < 0:
+        problems.append("there is no :uninstall section")
+    elif "install-modes.cmd" in text[uninst_at:]:
+        problems.append("the removal path names install-modes.cmd, so a removal can be blocked by a missing mode table")
+    disp_at = text.find("\n:dispatch\n")
+    if disp_at >= 0:
+        seg = text[disp_at:disp_at + 900]
+        if seg.find('=="uninstall" goto :uninstall') < 0 or seg.find("call :load_modes") < 0:
+            problems.append("the dispatch does not send a removal past the mode table")
+        elif seg.find('=="uninstall" goto :uninstall') > seg.find("call :load_modes"):
+            problems.append("the dispatch loads the mode table before it dispatches a removal")
+
     # 4. the shipped shape must fail the first two arms
     shipped = "xcopy \"%SRC%*\" \"%STAGE_DIR%\" /E /I /H /Y /EXCLUDE:\"%EXCLUDE_FILE%\""
     if not re.search(r"/EXCLUDE", shipped, re.I):
