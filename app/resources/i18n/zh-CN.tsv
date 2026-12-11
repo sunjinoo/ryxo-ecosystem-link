@@ -1739,3 +1739,4 @@ no temperature sensor	没有温度传感器
 no memory counter	没有内存计数器
 no network counter	没有网络计数器
 no graphics driver interface	没有显卡驱动接口
+Card {0}: {1}	卡片 {0}：{1}

@@ -1739,3 +1739,4 @@ no temperature sensor	aucun capteur de température
 no memory counter	aucun compteur de mémoire
 no network counter	aucun compteur réseau
 no graphics driver interface	aucune interface de pilote graphique
+Card {0}: {1}	Carte {0} : {1}

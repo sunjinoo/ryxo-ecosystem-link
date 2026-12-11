@@ -117,6 +117,13 @@ public final class SkinLibraryView implements View {
 
         Label number = new Label(String.format("%02d", s.number));
         number.getStyleClass().add("eyebrow");
+        // The card's identity lives on the node that carries it, and it does not depend on the skin's paint: the id is
+        // stable for a harness to find, and the accessible name says which card this is instead of leaving a screen
+        // reader with the bare digits "01". Applying a skin only swaps the stylesheet, so the node and this name
+        // survive it; anything that reads the accessibility tree finds the same card by the same name afterwards.
+        number.setId("skin-card-number-" + s.number);
+        number.setAccessibleRole(javafx.scene.AccessibleRole.TEXT);
+        number.setAccessibleText(T.fmt("Card {0}: {1}", String.format("%02d", s.number), s.name));
         Label name = new Label(s.name);
         name.getStyleClass().add("card-title");
         name.setStyle("-fx-font-size: 15px;");
