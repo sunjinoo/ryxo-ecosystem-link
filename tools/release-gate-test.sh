@@ -1,0 +1,66 @@
+#!/usr/bin/env bash
+# Proves the trust anchor cannot be moved from outside a shipped build.
+#
+# Five properties can name a record, a link code, the shared folder, the KDF stretch count and the working-directory
+# record candidate: dsx.buildRecord, dsx.ecosystemCode, dsx.sharedDir, dsx.ecosystemKdfIters, dsx.recordCwd. All five are
+# read only through BuildFlags.testProperty, and in a release build that method must return the fallback without ever
+# calling System.getProperty. This builds BuildFlags exactly as build.sh writes it, with TEST_BUILD false, and asks it for
+# each property with the property set: every answer must be the fallback.
+#
+# The property name strings stay in the callers' constant pools even in a release jar, so "the string is absent from the
+# jar" is not a valid proof of anything. The method body is, and that is what this checks.
+set -u
+ROOT=$(cd "$(dirname "$0")/.." && pwd)
+cd "$ROOT"
+JH="${JH:-$(ls -d "$HOME"/jdk/* 2>/dev/null | sort -V | tail -1)}"
+[ -x "$JH/bin/javac" ] || { echo "no JDK at $JH"; exit 2; }
+
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+mkdir -p "$work/src/com/dsx/core" "$work/classes"
+
+# The template comes out of build.sh itself, so this test cannot drift from the build it is about.
+sed -n '/cat > build\/gen\/com\/dsx\/core\/BuildFlags.java/,/^FLAGS$/p' build.sh \
+  | sed '1d;$d' | sed 's/\$test_flag/false/' > "$work/src/com/dsx/core/BuildFlags.java"
+grep -q 'TEST_BUILD = false' "$work/src/com/dsx/core/BuildFlags.java" || {
+  echo "FAIL the release flag was not written into the generated BuildFlags"; exit 1; }
+
+cat > "$work/src/Gate.java" <<'JAVA'
+public final class Gate {
+    public static void main(String[] a) {
+        String[] names = {"dsx.buildRecord", "dsx.ecosystemCode", "dsx.sharedDir",
+                          "dsx.ecosystemKdfIters", "dsx.recordCwd"};
+        int bad = 0;
+        for (String n : names) {
+            String got = com.dsx.core.BuildFlags.testProperty(n, "");
+            boolean ok = got.isEmpty();
+            if (!ok) bad++;
+            System.out.println((ok ? "PASS  " : "FAIL  ") + "a release build ignores -D" + n
+                    + (ok ? "" : " (got \"" + got + "\")"));
+        }
+        // and the flag itself is the constant false, not a runtime read
+        if (com.dsx.core.BuildFlags.TEST_BUILD) { bad++; System.out.println("FAIL  TEST_BUILD is true in a release build"); }
+        else System.out.println("PASS  TEST_BUILD is false in the jar this test built");
+        System.out.println(bad == 0 ? "RELEASE GATE: all checks passed" : "RELEASE GATE: " + bad + " check(s) failed");
+        System.exit(bad == 0 ? 0 : 1);
+    }
+}
+JAVA
+
+"$JH/bin/javac" --release 17 -d "$work/classes" "$work/src/com/dsx/core/BuildFlags.java" "$work/src/Gate.java" || {
+  echo "FAIL the release BuildFlags did not compile"; exit 1; }
+
+# The five properties are set on the command line, exactly as a launcher script or a stray environment would.
+"$JH/bin/java" -Ddsx.buildRecord=/tmp/hostile-record.json -Ddsx.ecosystemCode=aG9zdGlsZQ== \
+  -Ddsx.sharedDir=/tmp/hostile-shared -Ddsx.ecosystemKdfIters=1 -Ddsx.recordCwd=1 \
+  -cp "$work/classes" Gate
+rc=$?
+
+# The method body, read from the class this test compiled: no call to System.getProperty survives the release flag.
+body=$("$JH/bin/javap" -p -c -cp "$work/classes" com.dsx.core.BuildFlags | sed -n '/testProperty/,/^$/p')
+if printf '%s' "$body" | grep -q 'getProperty'; then
+  echo "FAIL BuildFlags.testProperty still calls System.getProperty in a release build"; rc=1
+else
+  echo "PASS BuildFlags.testProperty returns the fallback and never calls System.getProperty in a release build"
+fi
+exit $rc

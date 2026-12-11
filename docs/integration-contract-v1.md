@@ -258,3 +258,5 @@ control line. It is compiled and driven by `tools/contract-tests.sh`, which runs
 
 If the peer needs to change to make a case pass, the document is wrong or the product is; the peer is never adjusted to
 match the product's behaviour silently.
+
+**How the test-flag gate is proven.** The five properties that can name a record, a link code, the shared folder, the KDF stretch count or the working-directory record candidate are read only through `BuildFlags.testProperty`, and in a release build that method returns the fallback without ever calling `System.getProperty`. The property name strings do stay in the callers' constant pools even in a release jar, so "the string is absent from the jar" proves nothing; the method body does, and tools/release-gate-test.sh checks it against BuildFlags generated from build.sh with the flag false.

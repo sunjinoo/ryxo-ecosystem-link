@@ -90,3 +90,4 @@ python3 tools/i18n-coverage.py --strict
 "$JH/bin/java" -cp "$CP" com.dsx.tools.ThemeVaultTest "$@"
 "$JH/bin/java" -cp "$CP" com.dsx.tools.TrustChainTest "$@"
 "$JH/bin/java" -cp "$CP" com.dsx.tools.WindowTest "$@"
+bash tools/release-gate-test.sh
