@@ -22,7 +22,25 @@ JH="${JH:-$HOME/jdk/jdk-17.0.21.1+2}"
 WIN_JDK="${WIN_JDK:-/downloads/winjdk/jdk-17.0.13+11}"
 JFX="${JFX:-$HOME/jfx}"
 LIBS="${LIBS:-$HOME/libs}"
-COMMIT=$(git rev-parse HEAD 2>/dev/null || echo unknown)
+# Two commits, named separately, the same way the Linux cutter names them: PKG_BASE_COMMIT is the frozen commit the
+# code is cut from, and HEAD is the packaging commit that carries this script. Unset, a cut is simply HEAD, which is
+# what a plain cut from a working tree is. Set, the cut refuses unless the only thing between the two commits is under
+# packaging/: a packaging commit that also carried a code change would make the receipt's frozen commit untrue, and the
+# receipt is the only thing that says what was built. Both SHAs are printed, because a reader needs the pair.
+HEAD_COMMIT=$(git rev-parse HEAD 2>/dev/null || echo unknown)
+COMMIT=${PKG_BASE_COMMIT:-$HEAD_COMMIT}
+if [ "$COMMIT" != "$HEAD_COMMIT" ]; then
+  git cat-file -e "$COMMIT^{commit}" 2>/dev/null \
+    || { echo "refusing to cut: PKG_BASE_COMMIT $COMMIT is not a commit in this clone" >&2; exit 1; }
+  git merge-base --is-ancestor "$COMMIT" "$HEAD_COMMIT" \
+    || { echo "refusing to cut: PKG_BASE_COMMIT $COMMIT is not an ancestor of HEAD ($HEAD_COMMIT)" >&2; exit 1; }
+  TOUCHED=$(git diff --name-only "$COMMIT".."$HEAD_COMMIT")
+  if printf '%s\n' "$TOUCHED" | grep -qv '^packaging/'; then
+    echo "refusing to cut: $COMMIT..$HEAD_COMMIT changes files outside packaging/:" >&2
+    printf '%s\n' "$TOUCHED" | grep -v '^packaging/' >&2
+    exit 1
+  fi
+fi
 DIST="${DIST:-$ROOT/dist}"
 # dist/ is gitignored, so a clean clone has none. Without this the cut runs the compile, the edition test, the
 # runtime image and the stamped Setup and then fails on its last line, with nowhere to write the zip.
@@ -511,6 +529,7 @@ size=$(stat -c %s "$out")
 sha=$(sha256sum "$out" | awk '{print $1}')
 {
   echo "$NAME.zip  $size bytes  sha256 $sha  commit $COMMIT  $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+  [ "$HEAD_COMMIT" = "$COMMIT" ] || echo "packaging commit $HEAD_COMMIT"
   if [ "${JDK_MISMATCH:-0}" = "1" ]; then
     echo "NOT REPRODUCIBLE: cut with two JDK builds (JH $JH_ID, WIN_JDK $WIN_ID) under DSX_ALLOW_JDK_MISMATCH=1"
   else

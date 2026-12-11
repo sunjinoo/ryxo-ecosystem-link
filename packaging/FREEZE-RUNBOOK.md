@@ -1,14 +1,20 @@
-# Freeze runbook: the Windows three-edition cut
+# Freeze runbook: the four-package cut
 
-This is the run that turns a frozen commit into the three packages that are published. It is written to be run, not
+This is the run that turns a frozen commit into the four packages that are published: three Windows editions and
+one Linux package. It is written to be run, not
 read: every command is the command, and every check has a stop condition. Nothing here uploads anything.
 
 ## 0. What must be true before the first cut
 
 - **The frozen commit and the revision.** `PKG_BASE_COMMIT` is the frozen commit (the code), `HEAD` is the packaging
-  commit that carries the cutter (its parent must be the frozen commit, and everything between the two must be under
-  `packaging/`; the cutter refuses otherwise). `PKG_REV` is the revision the publisher names. Both are typed by the
-  person running this, never guessed from a branch head.
+  commit that carries the cutter. Both cutters take it: everything between the two commits must be under `packaging/`
+  or the cut refuses, and both SHAs are printed, because a receipt that names only one of them does not say what was
+  built. Unset, a cut is simply `HEAD`. `PKG_REV` is the revision the publisher names. Both are typed by the person
+  running this, never guessed from a branch head.
+- **A revision is never reused and never deleted to get past a refusal.** The cutters refuse a revision whose zip is
+  already in `dist/` ("was already cut; an existing revision is never overwritten"). If a cut dies after writing the
+  zip but before its receipt, pick the next revision; deleting the zip to reuse the number destroys the record that a
+  cut was made at all.
 - **One JDK build for both roles.** `JH` and `WIN_JDK` must carry the same `IMPLEMENTOR_VERSION`. The cutter refuses
   a mismatch; `DSX_ALLOW_JDK_MISMATCH=1` exists only for a diagnostic cut and stamps `NOT REPRODUCIBLE` into the
   receipt.
@@ -32,6 +38,7 @@ export WIN_JDK=/home/sandbox/winjdk/jdk-17.0.21.1+2
 export JFX=/home/sandbox/jfx
 export LIBS=/home/sandbox/libs
 export PATH=$JH/bin:$PATH
+export PKG_BASE_COMMIT=<the frozen commit>
 
 PKG_REV=<revision> bash packaging/build-windows-edition.sh lite
 PKG_REV=<revision> bash packaging/build-windows-edition.sh max
@@ -39,7 +46,8 @@ PKG_REV=<revision> bash packaging/build-windows-edition.sh infinity
 ```
 
 The cutter prints one receipt at the end of each run and writes two files into `dist/`:
-`ryxo-2.0.0-<edition>.<revision>-windows-x64.zip` and its `.txt` receipt. `dist/SHA256SUMS.txt` is updated with the
+`ryxo-2.0.0-<edition>.<revision>-windows-x64.zip` and its `.txt` receipt. The receipt's first line names the frozen
+commit and the second names the packaging commit whenever they differ. `dist/SHA256SUMS.txt` is updated with the
 new zip and every live zip still present in `dist/`.
 
 ## 2. What is checked during each cut, and what stops it
@@ -93,12 +101,78 @@ cmp /tmp/freeze-repeat/ryxo-2.0.0-lite.<revision>-windows-x64.zip \
 The two must be byte identical. If they are not, the cut is not reproducible and the run stops: the difference is
 reported by entry, not smoothed over. (This is how the last four-byte DOS-minute difference in `META-INF/` was found.)
 
-## 5. The sums file the page links to
+## 5. What the run produces, and what it must never do
+
+Reported per edition: file name, byte size, sha256, the jar's sha256, whether the signed record is present and
+verifies, the receipt lines, and the result of each gate above. Sizes are reported as measured, and nothing in the
+cutter enforces a minimum: Lite and Max have none (the publisher relaxed them) and Infinity is reported against the
+rev-93 reference of 861,492,119 bytes. A smaller Infinity is a finding to report, not a cut that stops.
+
+Never in this run: an upload, a release, a tag, an asset change, a repository visibility change, a push to `main`, a
+change to the `windows` workflow, or a change to billing. The private transport release is not touched. The packages
+stay in `dist/` until the publisher says where they go.
+
+## 6. Linux
+
+Linux ships one package: the full feature set, under a name with no edition segment. It is a separate cut with
+`packaging/build-linux-edition.sh infinity`, from the same frozen commit with `PKG_BASE_COMMIT` set. It is not part of
+the Windows run.
+
+```
+export JH=/home/sandbox/jdk/jdk-17.0.21.1+2 JFX=/home/sandbox/jfx LIBS=/home/sandbox/libs
+export PATH=$JH/bin:$PATH
+export PKG_BASE_COMMIT=<the frozen commit>
+export DSX_AI_RUNTIME_LINUX=<the unpacked llama.cpp b13132 Linux x64 CPU runtime>
+
+PKG_REV=<revision> bash packaging/build-linux-edition.sh infinity
+```
+
+**The engine runtime.** The pin is `packaging/linux/ai-runtime-linux.pin`, one sha256 per file, and the cut refuses a
+runtime that does not match it. The files come from llama.cpp `b13132`, `llama-b13132-bin-ubuntu-x64.tar.gz`,
+23,861,853 bytes, sha256 `881768c96a88784bfd9e90e68855612ab3929a03c2e58c80b5492fa396588529`: unpack that tar and point
+`DSX_AI_RUNTIME_LINUX` at the unpacked folder. The copy used on 11 December was `/tmp/llama-x/llama-b13132`, which does
+not survive a restart of this machine - if the cut stops with "Point DSX_AI_RUNTIME_LINUX at the pinned llama.cpp Linux
+x64 CPU runtime", unpack the tar again instead of hunting for it.
+
+The edition argument stays required: the cutter refuses to build something it cannot identify. The full set's name
+carries no edition segment on the user's instruction - `ryxo-2.0.0.<revision>-linux-x64.zip` and the folder
+`ryxo-2.0.0.<revision>-linux-x64/` - and the receipt says so in a line of its own, naming the edition the jar carries
+(`infinity`), so the missing word is never read as a missing edition. A Linux Lite or Max cut keeps its edition in the
+name; neither is part of this release.
+
+The receipt names the edition, whether the suffix was suppressed, the frozen commit, the packaging commit, the bytes,
+the sha256, the jar's sha256, whether a build record is present, the JDK build and the source date. The engine pin must
+print "runtime matches the pin: 61 file(s)"; a Lite or Max Linux package would carry no `ai/engine` at all.
+
+**Starting it is a check, not a suggestion.** The package is unpacked, started on a virtual display and looked at:
+
+```
+Xvfb :99 -screen 0 1280x800x24 &
+DISPLAY=:99 <unpacked>/bin/ryxo > /tmp/app.log 2>&1 &
+sleep 28
+kill -0 <pid> || { echo "it did not stay up"; }        # must be alive
+DISPLAY=:99 scrot /tmp/shot.png                        # must be a 1280x800 PNG, not blank
+```
+
+Then read the sidebar against `app/resources/editions.json`: the full set removes nothing, so every page and editor
+that file grants must be there and nothing may be missing. Measured at rev 97: Dashboard, Theme Engine, Theme Studio,
+Skins, Visual Studio, Icon Studio, Desktop, Window chrome, Files, Widget Studio, Screens, Gaming Center, Automation,
+Clipboard Center, Start X, Launcher, Profiles, Recovery & Backup, System Info, Settings, About.
+
+**Determinism is proven, not assumed.** A repeat cut at the same revision into a scratch `DIST` must produce a
+byte-identical zip, exactly as the Windows section says. Measured on 11 December at `eb1c6e0`: the rev-95 full-set cut
+repeated into a scratch `DIST` was byte identical,
+`b6ef3391640b8ec7234dc83e3924cd3125a40d28e9ebe98091e948ed3d8280ca`, 886,406,220 bytes; and the rev-97 naming cut
+rebuilt the same jar (`cd990de438d2f30672859418dbfc363c1582f6460b95bb2b4bf9ca6f55256b84`) with 990 of its 991 entries
+byte-identical to rev 95, the only differences being the README and the folder name.
+
+## 7. The sums file the page links to
 
 `dist/SHA256SUMS.txt` is the working file: it keeps a line for every zip still in `dist/`, including the earlier cuts
 kept as evidence. That is right for the machine and wrong for a visitor, because most of those files are never
 uploaded. So the run writes a second file, `dist/publish/SHA256SUMS.txt`, holding exactly the four artifacts this
-release publishes, one line each:
+release publishes, one line each. Run it after section 6, because it names the Linux archive that cut
+produces:
 
 ```
 packaging/make-publish-sums.sh \
@@ -112,68 +186,3 @@ Every line comes from the receipt the cut wrote and is then checked against the 
 disagrees with its archive, or a missing receipt, stops the run instead of producing a typed hash. This is the file
 the download page's sha256 link points at, uploaded under the name `SHA256SUMS.txt`. Nothing is deleted from `dist/`:
 the earlier zips are the evidence that those cuts were made and reproduced.
-
-## 6. What the run produces, and what it must never do
-
-Reported per edition: file name, byte size, sha256, the jar's sha256, whether the signed record is present and
-verifies, the receipt lines, and the result of each gate above. Sizes are reported as measured; Lite and Max have no
-size minimum (the publisher relaxed them), Infinity is held to 800 MB.
-
-Never in this run: an upload, a release, a tag, an asset change, a repository visibility change, a push to `main`, a
-change to the `windows` workflow, or a change to billing. The private transport release is not touched. The packages
-stay in `dist/` until the publisher says where they go.
-
-## 7. Linux
-
-Linux ships one package, the full feature set. It is a separate cut with
-`packaging/build-linux-edition.sh infinity`, from the same frozen commit with `PKG_BASE_COMMIT` set. It is not part of
-this Windows run.
-
-The commands, in order:
-
-```
-export JH=/home/sandbox/jdk/jdk-17.0.21.1+2 JFX=/home/sandbox/jfx LIBS=/home/sandbox/libs
-export PATH=$JH/bin:$PATH
-export DSX_AI_RUNTIME_LINUX=<the pinned llama.cpp Linux x64 CPU runtime, see packaging/linux/ai-runtime-linux.pin>
-export PKG_BASE_COMMIT=<the frozen commit>
-
-PKG_REV=<revision> bash packaging/build-linux-edition.sh infinity
-```
-
-The edition argument stays required: the cutter refuses to build something it cannot identify. The full set's name
-carries no edition segment on the user's instruction - `ryxo-2.0.0.<revision>-linux-x64.zip` and the folder
-`ryxo-2.0.0.<revision>-linux-x64/` - and the receipt says so in a line of its own, naming the edition the jar carries
-(`infinity`), so the missing word is never read as a missing edition. Lite and Max keep their edition in the name.
-
-The receipt names the edition, whether the suffix was suppressed, the frozen commit, the packaging commit, the bytes,
-the sha256, the jar's sha256, whether a build record is present, the JDK build and the source date. The Linux cutter
-also writes its own line into `dist/SHA256SUMS.txt`, from the sha256 of the archive it just made rather than a typed
-value, so the sums file the download page points at covers every package in `dist/` and not only the Windows ones. The engine pin must
-print "runtime matches the pin: 61 file(s)" on the full set and the package must carry no `ai/engine` at all in Lite or
-Max.
-
-**Starting it is a check, not a suggestion.** Every Linux package is unpacked, started on a virtual display and looked
-at, because that is what showed the three editions differ in the window and not only in the file list:
-
-```
-Xvfb :99 -screen 0 1280x800x24 &
-DISPLAY=:99 <unpacked>/bin/ryxo > /tmp/app.log 2>&1 &
-sleep 28
-kill -0 <pid> || { echo "it did not stay up"; }        # must be alive
-DISPLAY=:99 scrot /tmp/shot.png                        # must be a 1280x800 PNG, not blank
-```
-
-Then read the sidebar against `app/resources/editions.json` - every item that edition grants must be there and every
-item it removes must be absent, not merely "the studios are missing":
-
-| Edition | Removes (editions.json) | Sidebar must show | Sidebar must not show |
-| --- | --- | --- | --- |
-| Infinity | nothing | Dashboard, Theme Engine, Theme Studio, Skins, Visual Studio, Icon Studio, Desktop, Window chrome, Files, Widget Studio, Screens, Gaming Center, Automation, Clipboard Center, Start X, Launcher, Profiles, Recovery & Backup, System Info, Settings, About | nothing missing |
-| Max | icon-studio, widget-studio, mod-forge, multi-monitor, theme-studio, ecosystem-link, desktop-bridge | the same list without Theme Studio, Visual Studio, Icon Studio, Widget Studio and Screens, and with Gaming Center | any of those five, ModForge, the assistant or the desktop bridge |
-| Lite | the Max removals plus gaming and record-check | the Max list without Gaming Center | any of the above, and Gaming Center |
-
-A middle edition is where a wrong exclusion hides, so Max is checked first, not last.
-
-A repeat cut at the same revision into a scratch `DIST` must produce a byte-identical zip, exactly as the Windows
-section says. Until that comparison has been run for Linux, the Linux archives are built the deterministic way but are
-reported as unproven.
