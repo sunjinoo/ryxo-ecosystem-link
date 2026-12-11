@@ -12,6 +12,7 @@ Usage:
 Exit 0 when the cut is honest, 1 with a loud reason when it is not.
 """
 import argparse
+import hashlib
 import json
 import os
 import re
@@ -74,13 +75,16 @@ def check(jar, edition, record, javap, require_verifier=False):
 
     if not os.path.isfile(record):
         return fail("a record was expected at %s and it is not there" % record)
-    if edition == "lite":
-        return fail("lite ships no build record, and one is in the tree at " + record)
 
-    missing = [c for c in REQUIRED if c not in names]
-    if missing:
-        return fail("the %s package ships a build record and the jar carries no %s to check it"
-                    % (edition, ", ".join(missing)))
+    # Every Windows edition carries the record, Lite included: the owner overruled the earlier Lite decision at 00:21
+    # on 2026-12-11. Lite's jar still carries no BuildRecord class, and that cut stands, so for Lite the record is
+    # checked against the jar it ships beside - edition, version and jar hash - rather than read by the app. Max and
+    # Infinity must still carry the classes that read it.
+    if edition != "lite":
+        missing = [c for c in REQUIRED if c not in names]
+        if missing:
+            return fail("the %s package ships a build record and the jar carries no %s to check it"
+                        % (edition, ", ".join(missing)))
 
     try:
         with open(record, encoding="utf-8") as f:
@@ -97,6 +101,16 @@ def check(jar, edition, record, javap, require_verifier=False):
     if rec_version != jar_v:
         return fail("the build record says version %s and the jar it ships beside says %s"
                     % (rec_version, jar_v))
+    rec_edition = str(rec.get("edition", "") or "").strip()
+    if rec_edition and rec_edition != edition:
+        return fail("the build record says edition %s and this is the %s package" % (rec_edition, edition))
+    rec_jar = str(rec.get("jar_sha256", "") or "").strip()
+    if rec_jar:
+        with open(jar, "rb") as f:
+            actual = hashlib.sha256(f.read()).hexdigest()
+        if rec_jar != actual:
+            return fail("the build record's jar_sha256 is %s and the jar it ships beside is %s"
+                        % (rec_jar, actual))
     return 0
 
 
@@ -118,6 +132,14 @@ def self_test():
         json.dump({"version": jar_v, "edition": "max"}, f)
     with open(bad, "w", encoding="utf-8") as f:
         json.dump({"version": jar_v + "-other", "edition": "max"}, f)
+    # Lite carries a record as of the owner's 00:21 order, so its arms are about a record that is there and wrong,
+    # not about a record that must be absent.
+    lite_good = os.path.join(tmp, "lite-good.json")
+    bad_edition = os.path.join(tmp, "lite-bad-edition.json")
+    with open(lite_good, "w", encoding="utf-8") as f:
+        json.dump({"version": jar_v, "edition": "lite"}, f)
+    with open(bad_edition, "w", encoding="utf-8") as f:
+        json.dump({"version": jar_v, "edition": "max"}, f)
     stripped = os.path.join(tmp, "stripped.jar")
     with zipfile.ZipFile(jar) as src, zipfile.ZipFile(stripped, "w", zipfile.ZIP_DEFLATED) as dst:
         for item in src.infolist():
@@ -129,7 +151,8 @@ def self_test():
         ("a record whose version agrees with the jar is accepted", jar, "max", good, 0),
         ("a record whose version disagrees with the jar is refused", jar, "max", bad, 1),
         ("a record shipped without the classes to check it is refused", stripped, "max", good, 1),
-        ("lite shipping a record is refused", jar, "lite", good, 1),
+        ("a lite record that agrees with the jar is accepted", jar, "lite", lite_good, 0),
+        ("a lite record naming the wrong edition is refused", jar, "lite", bad_edition, 1),
         ("an edition that ships no record is accepted", stripped, "max", None, 0),
         ("an edition that must validate and carries no verifier is refused", stripped, "max", None, 1, True),
     ]
