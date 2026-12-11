@@ -1838,3 +1838,46 @@ Full integration needs RYXO Desktop Infinity with RYXO AI Max or Infinity, and a
 This build publishes no machine action right now. Nothing here has an application launcher, a game in your library, or a player interface this build can drive, so there is nothing for RYXO AI to allow, and the pairing does not claim machine control.	هذه النسخة لا تنشر أي إجراء على الجهاز الآن. لا يوجد هنا مشغّل تطبيقات، ولا لعبة في مكتبتك، ولا واجهة مشغّل يستطيع هذا البناء تشغيلها، لذلك لا يوجد ما يسمح به RYXO AI، والاقتران لا يدّعي التحكم في الجهاز.
 Size and licence	الحجم والترخيص
 The RYXO application is {0}, licensed {1}.	تطبيق ريكسو حجمه {0}، ورخصته {1}.
+
+# The widget studio and the widget menu answer in sentences built at run time; the parts that vary are
+# {0}, {1}... so each sentence stays one translatable unit instead of a prefix plus a name plus a full stop.
+Nothing added: no kind was chosen.	لم يُضَف شيء: لم يُختر نوع.
+Nothing added: {0} cannot exist in this build. {1}	لم يُضَف شيء: {0} لا يمكن أن يوجد في هذه النسخة. {1}
+Added {0} at {1},{2}.	أُضيف {0} عند {1},{2}.
+Nothing resized: no widget was chosen.	لم يُغيَّر حجم شيء: لم تُختر أداة.
+Size set to {0} x {1}.	الحجم صار {0} x {1}.
+Size set to {0} x {1} (asked for {2} x {3}; the range is {4} x {5} to {6} x {7}).	الحجم صار {0} x {1} (المطلوب {2} x {3}؛ والمدى من {4} x {5} إلى {6} x {7}).
+Nothing duplicated: no widget was chosen.	لم تُنسَخ أداة: لم تُختر أداة.
+Copied {0} to a second widget.	نُسخت {0} إلى أداة ثانية.
+Nothing removed: no widget was chosen.	لم يُحذف شيء: لم تُختر أداة.
+Nothing removed: that widget is not on the desktop.	لم يُحذف شيء: هذه الأداة ليست على سطح المكتب.
+Removed {0}.	حُذفت {0}.
+Nothing changed: no widget was chosen.	لم يتغيّر شيء: لم تُختر أداة.
+{0} shown.	{0} ظاهرة الآن.
+{0} hidden.	{0} مخفية الآن.
+Nothing resized: no kind was chosen.	لم يُغيَّر حجم شيء: لم يُختر نوع.
+Nothing resized: there is no {0} on the desktop.	لم يُغيَّر حجم شيء: لا توجد {0} على سطح المكتب.
+Resized {0} {1} to {2} x {3}.	غُيِّر حجم {0} {1} إلى {2} x {3}.
+Resized {0} {1} widgets to {2} x {3}.	غُيِّر حجم {0} أداة من نوع {1} إلى {2} x {3}.
+Nothing to tidy: no widget is showing.	لا شيء لترتيبه: لا توجد أداة ظاهرة.
+Placed {0} of {1}: the screen is not wide enough for another column at {2} px.	وُضع {0} من {1}: الشاشة ليست عريضة بما يكفي لعمود آخر عند {2} بكسل.
+Placed {0} of {1}: the screen is not wide enough for another column.	وُضع {0} من {1}: الشاشة ليست عريضة بما يكفي لعمود آخر.
+Tidied 1 widget against the right edge of {0} x {1} at {2},{3}.	رُتّبت أداة واحدة على الحافة اليمنى لشاشة {0} x {1} عند {2},{3}.
+Tidied {0} widgets against the right edge of {1} x {2} at {3},{4}.	رُتّبت {0} أدوات على الحافة اليمنى لشاشة {1} x {2} عند {3},{4}.
+No widgets on the desktop yet.	لا توجد أدوات على سطح المكتب بعد.
+{0} widget, {1} showing: {2}.	{0} أداة، {1} ظاهرة: {2}.
+{0} widgets, {1} showing: {2}.	{0} أدوات، {1} ظاهرة: {2}.
+Pinned {0}.	ثُبِّتت {0}.
+Unpinned {0}.	أُلغي تثبيت {0}.
+{0} still takes the mouse: {1}	{0} لا تزال تستقبل النقر: {1}
+this machine did not accept the change.	هذا الجهاز لم يقبل التغيير.
+{0} now passes clicks through to what is underneath it.	{0} تمرّر النقر الآن إلى ما تحتها.
+{0} takes the mouse again.	{0} تستقبل النقر مرة أخرى.
+Nothing closed: no widget was chosen.	لم يُغلق شيء: لم تُختر أداة.
+{0} closed. It stays in the Widget Studio, switched off.	أُغلقت {0}. وتبقى في استوديو الأدوات، مغلقة.
+Asked the desktop to show every widget.	طُلب من سطح المكتب إظهار كل الأدوات.
+Hide this widget	إخفاء هذه الأداة
+Keep widgets above ordinary windows	إبقاء الأدوات فوق النوافذ العادية
+Put this widget back where it started	إعادة هذه الأداة إلى مكانها الأول
+not available	غير متاح
+Passing clicks through needs the platform's own window styles, which this build only sets on Windows.	تمرير النقر يحتاج أنماط النوافذ الخاصة بالنظام، وهذه النسخة تضبطها على ويندوز فقط.

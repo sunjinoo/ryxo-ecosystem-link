@@ -1,6 +1,7 @@
 package com.dsx.widgets;
 
 
+import com.dsx.i18n.T;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -45,9 +46,9 @@ public final class WidgetStudio {
 
     /** Adds one widget of a kind, if that kind can exist in this build. */
     public String add(WidgetKind kind) {
-        if (kind == null) return "Nothing added: no kind was chosen.";
+        if (kind == null) return T.t("Nothing added: no kind was chosen.");
         if (!kind.functional) {
-            return "Nothing added: " + kind.label + " cannot exist in this build. " + kind.description;
+            return T.fmt("Nothing added: {0} cannot exist in this build. {1}", kind.label, kind.description);
         }
         Widget w = new Widget();
         w.id = nextId(kind);
@@ -59,27 +60,26 @@ public final class WidgetStudio {
         w.visible = true;
         store.widgets().add(w);
         store.save();
-        return "Added " + kind.label + " at " + num(w.x) + "," + num(w.y) + ".";
+        return T.fmt("Added {0} at {1},{2}.", kind.label, num(w.x), num(w.y));
     }
 
     /** Sets a widget's size, clamped to what can actually be drawn, and says when it clamped. */
     public String resize(Widget w, double width, double height) {
-        if (w == null) return "Nothing resized: no widget was chosen.";
+        if (w == null) return T.t("Nothing resized: no widget was chosen.");
         double askedW = width, askedH = height;
         w.w = clamp(width, MIN_W, MAX_W);
         w.h = clamp(height, MIN_H, MAX_H);
         store.save();
         boolean clamped = w.w != askedW || w.h != askedH;
-        return "Size set to " + num(w.w) + " x " + num(w.h)
-                + (clamped ? " (asked for " + num(askedW) + " x " + num(askedH)
-                        + "; the range is " + num(MIN_W) + " x " + num(MIN_H)
-                        + " to " + num(MAX_W) + " x " + num(MAX_H) + ")" : "")
-                + ".";
+        if (!clamped) return T.fmt("Size set to {0} x {1}.", num(w.w), num(w.h));
+        return T.fmt("Size set to {0} x {1} (asked for {2} x {3}; the range is {4} x {5} to {6} x {7}).",
+                num(w.w), num(w.h), num(askedW), num(askedH),
+                num(MIN_W), num(MIN_H), num(MAX_W), num(MAX_H));
     }
 
     /** Copies a widget, offset so the copy is visible beside it. */
     public String duplicate(Widget w) {
-        if (w == null) return "Nothing duplicated: no widget was chosen.";
+        if (w == null) return T.t("Nothing duplicated: no widget was chosen.");
         Widget copy = new Widget();
         copy.id = nextId(w.kind);
         copy.kind = w.kind;
@@ -91,36 +91,37 @@ public final class WidgetStudio {
         copy.text = w.text;
         store.widgets().add(copy);
         store.save();
-        return "Copied " + w.kind.label + " to a second widget.";
+        return T.fmt("Copied {0} to a second widget.", w.kind.label);
     }
 
     public String remove(Widget w) {
-        if (w == null) return "Nothing removed: no widget was chosen.";
+        if (w == null) return T.t("Nothing removed: no widget was chosen.");
         boolean gone = store.widgets().remove(w);
-        if (!gone) return "Nothing removed: that widget is not on the desktop.";
+        if (!gone) return T.t("Nothing removed: that widget is not on the desktop.");
         store.save();
-        return "Removed " + w.kind.label + ".";
+        return T.fmt("Removed {0}.", w.kind.label);
     }
 
     public String setVisible(Widget w, boolean visible) {
-        if (w == null) return "Nothing changed: no widget was chosen.";
+        if (w == null) return T.t("Nothing changed: no widget was chosen.");
         w.visible = visible;
         store.save();
-        return w.kind.label + (visible ? " shown." : " hidden.");
+        return visible ? T.fmt("{0} shown.", w.kind.label) : T.fmt("{0} hidden.", w.kind.label);
     }
 
     /** The same size for every widget of one kind. */
     public String applySize(WidgetKind kind, double width, double height) {
-        if (kind == null) return "Nothing resized: no kind was chosen.";
+        if (kind == null) return T.t("Nothing resized: no kind was chosen.");
         double w2 = clamp(width, MIN_W, MAX_W);
         double h2 = clamp(height, MIN_H, MAX_H);
         int n = 0;
         for (Widget w : store.widgets()) {
             if (w.kind == kind) { w.w = w2; w.h = h2; n++; }
         }
-        if (n == 0) return "Nothing resized: there is no " + kind.label + " on the desktop.";
+        if (n == 0) return T.fmt("Nothing resized: there is no {0} on the desktop.", kind.label);
         store.save();
-        return "Resized " + n + " " + kind.label + (n == 1 ? "" : " widgets") + " to " + num(w2) + " x " + num(h2) + ".";
+        return n == 1 ? T.fmt("Resized {0} {1} to {2} x {3}.", n, kind.label, num(w2), num(h2))
+                : T.fmt("Resized {0} {1} widgets to {2} x {3}.", n, kind.label, num(w2), num(h2));
     }
 
     /**
@@ -131,7 +132,7 @@ public final class WidgetStudio {
     public String tidy() {
         List<Widget> visible = new ArrayList<>();
         for (Widget w : store.widgets()) if (w.visible) visible.add(w);
-        if (visible.isEmpty()) return "Nothing to tidy: no widget is showing.";
+        if (visible.isEmpty()) return T.t("Nothing to tidy: no widget is showing.");
         double screenRight = screen.x() + screen.width();
         double screenBottom = screen.y() + screen.height();
         double columnX = screenRight - MARGIN;
@@ -139,15 +140,15 @@ public final class WidgetStudio {
         int placed = 0;
         for (Widget w : visible) {
             if (columnX - w.w < screen.x()) {
-                return "Placed " + placed + " of " + visible.size()
-                        + ": the screen is not wide enough for another column at " + num(screen.width()) + " px.";
+                return T.fmt("Placed {0} of {1}: the screen is not wide enough for another column at {2} px.",
+                        placed, visible.size(), num(screen.width()));
             }
             if (y + w.h > screenBottom - MARGIN) {
                 columnX -= (w.w + GAP);
                 y = screen.y() + MARGIN;
                 if (columnX - w.w < screen.x()) {
-                    return "Placed " + placed + " of " + visible.size()
-                            + ": the screen is not wide enough for another column.";
+                    return T.fmt("Placed {0} of {1}: the screen is not wide enough for another column.",
+                            placed, visible.size());
                 }
             }
             w.x = columnX - w.w;
@@ -156,14 +157,17 @@ public final class WidgetStudio {
             placed++;
         }
         store.save();
-        return "Tidied " + placed + " widget" + (placed == 1 ? "" : "s") + " against the right edge of "
-                + num(screen.width()) + " x " + num(screen.height()) + " at " + num(screen.x()) + "," + num(screen.y()) + ".";
+        return placed == 1
+                ? T.fmt("Tidied 1 widget against the right edge of {0} x {1} at {2},{3}.",
+                        num(screen.width()), num(screen.height()), num(screen.x()), num(screen.y()))
+                : T.fmt("Tidied {0} widgets against the right edge of {1} x {2} at {3},{4}.",
+                        placed, num(screen.width()), num(screen.height()), num(screen.x()), num(screen.y()));
     }
 
     /** One plain sentence about what is on the desktop, for the top of the page. */
     public String summary() {
         List<Widget> all = store.widgets();
-        if (all.isEmpty()) return "No widgets on the desktop yet.";
+        if (all.isEmpty()) return T.t("No widgets on the desktop yet.");
         int showing = 0;
         StringBuilder kinds = new StringBuilder();
         for (Widget w : all) {
@@ -173,7 +177,9 @@ public final class WidgetStudio {
                 kinds.append(w.kind.label);
             }
         }
-        return all.size() + (all.size() == 1 ? " widget" : " widgets") + ", " + showing + " showing: " + kinds + ".";
+        return all.size() == 1
+                ? T.fmt("{0} widget, {1} showing: {2}.", all.size(), showing, kinds)
+                : T.fmt("{0} widgets, {1} showing: {2}.", all.size(), showing, kinds);
     }
 
     private String nextId(WidgetKind kind) {

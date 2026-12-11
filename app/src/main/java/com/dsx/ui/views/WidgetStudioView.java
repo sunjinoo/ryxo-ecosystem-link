@@ -106,13 +106,13 @@ public final class WidgetStudioView implements View {
         tidy.setOnAction(e -> {
             say(studio.tidy());
             refresh();
-            ctx.widgets.openAll();
+            ctx.widgets.reconcile();
         });
         Button showAll = new Button(T.t("Show them"));
         showAll.getStyleClass().add("ghost-button");
         showAll.setOnAction(e -> {
-            ctx.widgets.openAll();
-            say("Asked the desktop to show every widget.");
+            ctx.widgets.reconcile();
+            say(T.t("Asked the desktop to show every widget."));
             refresh();
         });
         HBox actions = new HBox(8, tidy, showAll);
@@ -154,7 +154,7 @@ public final class WidgetStudioView implements View {
         add.setOnAction(e -> {
             say(studio.add(pick.getValue()));
             refresh();
-            ctx.widgets.openAll();
+            ctx.widgets.reconcile();
         });
 
         HBox row = new HBox(8, pick, add);
@@ -195,7 +195,7 @@ public final class WidgetStudioView implements View {
         apply.setOnAction(e -> {
             say(studio.resize(w, width.getValue(), height.getValue()));
             refresh();
-            ctx.widgets.openAll();
+            ctx.widgets.reconcile();
         });
 
         CheckBox shown = new CheckBox(T.t("Showing"));
@@ -203,7 +203,7 @@ public final class WidgetStudioView implements View {
         shown.setOnAction(e -> {
             say(studio.setVisible(w, shown.isSelected()));
             refresh();
-            if (shown.isSelected()) ctx.widgets.openAll(); else ctx.widgets.closeAll();
+            ctx.widgets.reconcile();
         });
 
         Button copy = new Button(T.t("Duplicate"));
@@ -211,7 +211,7 @@ public final class WidgetStudioView implements View {
         copy.setOnAction(e -> {
             say(studio.duplicate(w));
             refresh();
-            ctx.widgets.openAll();
+            ctx.widgets.reconcile();
         });
 
         Button remove = new Button(T.t("Remove"));
@@ -219,7 +219,7 @@ public final class WidgetStudioView implements View {
         remove.setOnAction(e -> {
             say(studio.remove(w));
             refresh();
-            ctx.widgets.openAll();
+            ctx.widgets.reconcile();
         });
 
         // Pin and pass-through live here as well as on the widget's own menu: a widget that ignores the mouse cannot

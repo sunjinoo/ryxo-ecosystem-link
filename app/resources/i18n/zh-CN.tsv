@@ -1679,3 +1679,43 @@ Full integration needs RYXO Desktop Infinity with RYXO AI Max or Infinity, and a
 This build publishes no machine action right now. Nothing here has an application launcher, a game in your library, or a player interface this build can drive, so there is nothing for RYXO AI to allow, and the pairing does not claim machine control.	此版本目前不发布任何机器操作。这里没有应用启动器、没有你游戏库中的游戏，也没有此版本可以驱动的播放器界面，因此 RYXO AI 没有任何可允许的内容，配对也不会声称拥有机器控制。
 Size and licence	大小与许可证
 The RYXO application is {0}, licensed {1}.	RYXO 应用程序大小为 {0}，许可证为 {1}。
+Added {0} at {1},{2}.	已在 {1},{2} 添加{0}。
+Asked the desktop to show every widget.	已请求桌面显示所有小组件。
+Copied {0} to a second widget.	已将{0}复制为第二个小组件。
+Hide this widget	隐藏此小组件
+Keep widgets above ordinary windows	让小组件保持在普通窗口之上
+No widgets on the desktop yet.	桌面上还没有小组件。
+Nothing added: no kind was chosen.	没有添加：未选择类型。
+Nothing added: {0} cannot exist in this build. {1}	没有添加：此版本无法提供{0}。{1}
+Nothing changed: no widget was chosen.	没有任何更改：未选择小组件。
+Nothing closed: no widget was chosen.	没有关闭：未选择小组件。
+Nothing duplicated: no widget was chosen.	没有复制：未选择小组件。
+Nothing removed: no widget was chosen.	没有移除：未选择小组件。
+Nothing removed: that widget is not on the desktop.	没有移除：该小组件不在桌面上。
+Nothing resized: no kind was chosen.	没有调整大小：未选择类型。
+Nothing resized: no widget was chosen.	没有调整大小：未选择小组件。
+Nothing resized: there is no {0} on the desktop.	没有调整大小：桌面上没有{0}。
+Nothing to tidy: no widget is showing.	没有需要整理的：没有小组件在显示。
+Passing clicks through needs the platform's own window styles, which this build only sets on Windows.	让点击穿透需要平台自身的窗口样式，此版本仅在 Windows 上设置该样式。
+Pinned {0}.	已固定{0}。
+Placed {0} of {1}: the screen is not wide enough for another column at {2} px.	已放置 {1} 个中的 {0} 个：屏幕在 {2} px 宽度下放不下另一列。
+Placed {0} of {1}: the screen is not wide enough for another column.	已放置 {1} 个中的 {0} 个：屏幕放不下另一列。
+Put this widget back where it started	将此小组件放回原处
+Removed {0}.	已移除{0}。
+Resized {0} {1} to {2} x {3}.	已将 {1} 调整为 {2} x {3}。
+Resized {0} {1} widgets to {2} x {3}.	已将 {0} 个{1}调整为 {2} x {3}。
+Size set to {0} x {1} (asked for {2} x {3}; the range is {4} x {5} to {6} x {7}).	大小已设为 {0} x {1}（要求 {2} x {3}；范围为 {4} x {5} 至 {6} x {7}）。
+Size set to {0} x {1}.	大小已设为 {0} x {1}。
+Tidied 1 widget against the right edge of {0} x {1} at {2},{3}.	已将 1 个小组件整理到 {0} x {1} 的右边缘，位置 {2},{3}。
+Tidied {0} widgets against the right edge of {1} x {2} at {3},{4}.	已将 {0} 个小组件整理到 {1} x {2} 的右边缘，位置 {3},{4}。
+Unpinned {0}.	已取消固定{0}。
+not available	不可用
+this machine did not accept the change.	这台机器没有接受该更改。
+{0} closed. It stays in the Widget Studio, switched off.	{0}已关闭。它仍留在小组件工作室中，处于关闭状态。
+{0} hidden.	{0}已隐藏。
+{0} now passes clicks through to what is underneath it.	{0}现在会把点击传递给下面的内容。
+{0} shown.	{0}已显示。
+{0} still takes the mouse: {1}	{0}仍然接收鼠标：{1}
+{0} takes the mouse again.	{0}重新接收鼠标。
+{0} widget, {1} showing: {2}.	{0} 个小组件，{1} 个在显示：{2}。
+{0} widgets, {1} showing: {2}.	{0} 个小组件，{1} 个在显示：{2}。

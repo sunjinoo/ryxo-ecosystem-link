@@ -70,6 +70,17 @@ public final class WidgetHost {
 
     public List<Widget> widgets() { return widgets; }
 
+    /**
+     * The window title of a widget: the kind and the widget's own id, so two clocks are two windows to the platform
+     * and not one. Pass-through is applied to a window by its title, and a title shared by every widget of a kind meant
+     * the platform could be handed the wrong window - or, if another program had a window of that name, that program.
+     */
+    public static String windowTitle(Widget w) {
+        String kind = T.t(w.kind == null ? "Widget" : w.kind.label);
+        String id = w.id == null || w.id.isBlank() ? "" : " " + w.id;
+        return "Ryxo " + kind + id;
+    }
+
     /** Pins or unpins a widget and its window with it. Answers in words, like every other widget action. */
     public String setPinned(Widget w, boolean pinned) {
         String said = WidgetMenu.setPinned(w, pinned);
@@ -85,7 +96,7 @@ public final class WidgetHost {
      */
     public String setPassThrough(Widget w, boolean through) {
         Stage s = stages.get(w.id);
-        String title = s == null ? "Ryxo " + w.kind.label : s.getTitle();
+        String title = s == null ? windowTitle(w) : s.getTitle();
         boolean applied = com.dsx.desktop.ClickThrough.apply(title, through);
         String said = WidgetMenu.setPassThrough(w, through, applied, com.dsx.desktop.ClickThrough.why());
         save();
@@ -229,27 +240,76 @@ public final class WidgetHost {
      * widget, so the change is on screen at once rather than after a restart.
      */
     public void reseat() {
-        for (Widget w : widgets) {
-            Stage s = stages.get(w.id);
-            if (s == null) continue;
-            double[] fixed = clampToScreens(w.x, w.y, w.w, w.h, screenBounds());
-            w.x = fixed[0];
-            w.y = fixed[1];
-            s.setX(w.x);
-            s.setY(w.y);
-            s.setWidth(w.w);
-            s.setHeight(w.h);
-        }
+        for (Widget w : widgets) place(w);
         save();
     }
 
     public void toggle(Widget w) {
         w.visible = !w.visible;
         save();
-        if (w.visible) open(w); else {
-            Stage s = stages.remove(w.id);
-            if (s != null) s.close();
+        reconcile();
+    }
+
+    /**
+     * What should happen to the open windows once the records have changed: which stages to close, which to open and
+     * which to move. Pure and free of JavaFX, so the rule is checked headlessly by WidgetReconcileTest, and the host
+     * only carries it out.
+     *
+     * <p>This is the step the desktop was missing. Every record change used to end in {@code openAll()}, which opens
+     * the visible widgets and never closes or moves anything, so a widget that was hidden or removed kept its window,
+     * and a widget that was resized or tidied kept its old geometry until the next start. Two of those - the
+     * right-click Close and the studio's Showing checkbox - also took a path of their own, one that closed every
+     * window on the desktop.
+     */
+    public static final class Plan {
+        /** Stages to close: the record is gone, or it says the widget is not showing. */
+        public final List<String> close = new ArrayList<>();
+        /** Visible records with no stage: widgets that should be on the desktop and are not. */
+        public final List<String> open = new ArrayList<>();
+        /** Open stages whose record may have moved or resized: windows to put where the record says. */
+        public final List<String> place = new ArrayList<>();
+    }
+
+    public static Plan plan(List<Widget> records, java.util.Collection<String> openIds) {
+        Plan p = new Plan();
+        Map<String, Widget> byId = new LinkedHashMap<>();
+        for (Widget w : records) if (w.id != null) byId.put(w.id, w);
+        for (String id : openIds) {
+            Widget w = byId.get(id);
+            if (w == null || !w.visible) p.close.add(id);
+            else p.place.add(id);
         }
+        for (Widget w : records) {
+            if (w.visible && w.id != null && w.kind != null && w.kind.functional && !openIds.contains(w.id)) {
+                p.open.add(w.id);
+            }
+        }
+        return p;
+    }
+
+    /** Makes the open windows match the records: closes what is hidden or gone, opens what is missing, moves the rest. */
+    public void reconcile() {
+        Plan p = plan(widgets, stages.keySet());
+        for (String id : p.close) {
+            Stage s = stages.remove(id);
+            if (s != null) s.close();
+            forget(id);
+        }
+        for (Widget w : widgets) if (p.open.contains(w.id)) open(w);
+        for (Widget w : widgets) if (p.place.contains(w.id)) place(w);
+    }
+
+    /** Puts one open window where its record says, without touching the records or saving them. */
+    private void place(Widget w) {
+        Stage s = stages.get(w.id);
+        if (s == null) return;
+        double[] fixed = clampToScreens(w.x, w.y, w.w, w.h, screenBounds());
+        w.x = fixed[0];
+        w.y = fixed[1];
+        s.setX(w.x);
+        s.setY(w.y);
+        s.setWidth(w.w);
+        s.setHeight(w.h);
     }
 
     /**
@@ -335,6 +395,7 @@ public final class WidgetHost {
             Screen.getScreens().addListener((javafx.collections.ListChangeListener<Screen>) change -> reflowToScreens());
         }
         for (Widget w : widgets) if (w.visible) open(w);
+        reconcile();
         fireChanged();
     }
 
@@ -348,7 +409,7 @@ public final class WidgetHost {
         Stage s = new Stage(StageStyle.TRANSPARENT);
         s.initOwner(null);
         s.setAlwaysOnTop(w.pinned);
-        s.setTitle("Ryxo " + T.t(w.kind.label));
+        s.setTitle(windowTitle(w));
 
         VBox box = new VBox(4);
         box.setPadding(new Insets(12, 14, 12, 14));
@@ -414,7 +475,7 @@ public final class WidgetHost {
         // pass-through widget is the only case where it cannot be reached from the widget - the studio covers that.
         javafx.scene.control.ContextMenu menu = new javafx.scene.control.ContextMenu();
         javafx.scene.control.MenuItem close = new javafx.scene.control.MenuItem("Close");
-        close.setOnAction(e -> { WidgetMenu.close(w); save(); openAll(); });
+        close.setOnAction(e -> { WidgetMenu.close(w); save(); reconcile(); });
         javafx.scene.control.CheckMenuItem pin = new javafx.scene.control.CheckMenuItem("Pin on top");
         pin.setSelected(w.pinned);
         pin.setOnAction(e -> { WidgetMenu.setPinned(w, pin.isSelected()); s.setAlwaysOnTop(w.pinned); save(); });

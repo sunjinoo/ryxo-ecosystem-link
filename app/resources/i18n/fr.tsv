@@ -1679,3 +1679,43 @@ Full integration needs RYXO Desktop Infinity with RYXO AI Max or Infinity, and a
 This build publishes no machine action right now. Nothing here has an application launcher, a game in your library, or a player interface this build can drive, so there is nothing for RYXO AI to allow, and the pairing does not claim machine control.	Cette version ne publie aucune action sur la machine pour le moment. Il n'y a ici ni lanceur d'applications, ni jeu dans votre bibliothèque, ni interface de lecteur que cette version puisse piloter : il n'y a donc rien que RYXO AI puisse autoriser, et l'appairage ne revendique pas le contrôle de la machine.
 Size and licence	Taille et licence
 The RYXO application is {0}, licensed {1}.	L'application RYXO occupe {0} et est sous licence {1}.
+Added {0} at {1},{2}.	{0} ajouté en {1},{2}.
+Asked the desktop to show every widget.	Le bureau a été prié d’afficher tous les widgets.
+Copied {0} to a second widget.	{0} copié vers un second widget.
+Hide this widget	Masquer ce widget
+Keep widgets above ordinary windows	Garder les widgets au-dessus des fenêtres ordinaires
+No widgets on the desktop yet.	Pas encore de widgets sur le bureau.
+Nothing added: no kind was chosen.	Rien n’a été ajouté : aucun type choisi.
+Nothing added: {0} cannot exist in this build. {1}	Rien n’a été ajouté : {0} ne peut pas exister dans cette version. {1}
+Nothing changed: no widget was chosen.	Rien n’a changé : aucun widget choisi.
+Nothing closed: no widget was chosen.	Rien n’a été fermé : aucun widget choisi.
+Nothing duplicated: no widget was chosen.	Rien n’a été copié : aucun widget choisi.
+Nothing removed: no widget was chosen.	Rien n’a été retiré : aucun widget choisi.
+Nothing removed: that widget is not on the desktop.	Rien n’a été retiré : ce widget n’est pas sur le bureau.
+Nothing resized: no kind was chosen.	Aucune taille changée : aucun type choisi.
+Nothing resized: no widget was chosen.	Aucune taille changée : aucun widget choisi.
+Nothing resized: there is no {0} on the desktop.	Aucune taille changée : il n’y a pas de {0} sur le bureau.
+Nothing to tidy: no widget is showing.	Rien à ranger : aucun widget affiché.
+Passing clicks through needs the platform's own window styles, which this build only sets on Windows.	Laisser passer les clics demande les styles de fenêtre propres à la plateforme, que cette version n’applique que sous Windows.
+Pinned {0}.	{0} épinglé.
+Placed {0} of {1}: the screen is not wide enough for another column at {2} px.	{0} sur {1} placés : l’écran n’est pas assez large pour une autre colonne à {2} px.
+Placed {0} of {1}: the screen is not wide enough for another column.	{0} sur {1} placés : l’écran n’est pas assez large pour une autre colonne.
+Put this widget back where it started	Remettre ce widget là où il était
+Removed {0}.	{0} retiré.
+Resized {0} {1} to {2} x {3}.	{0} {1} réglé à {2} x {3}.
+Resized {0} {1} widgets to {2} x {3}.	{0} widgets {1} réglés à {2} x {3}.
+Size set to {0} x {1} (asked for {2} x {3}; the range is {4} x {5} to {6} x {7}).	Taille réglée à {0} x {1} (demandé {2} x {3} ; la plage va de {4} x {5} à {6} x {7}).
+Size set to {0} x {1}.	Taille réglée à {0} x {1}.
+Tidied 1 widget against the right edge of {0} x {1} at {2},{3}.	1 widget rangé contre le bord droit de {0} x {1} en {2},{3}.
+Tidied {0} widgets against the right edge of {1} x {2} at {3},{4}.	{0} widgets rangés contre le bord droit de {1} x {2} en {3},{4}.
+Unpinned {0}.	{0} désépinglé.
+not available	non disponible
+this machine did not accept the change.	cette machine n’a pas accepté le changement.
+{0} closed. It stays in the Widget Studio, switched off.	{0} fermé. Il reste dans le Studio de widgets, éteint.
+{0} hidden.	{0} masqué.
+{0} now passes clicks through to what is underneath it.	{0} laisse maintenant passer les clics vers ce qui est dessous.
+{0} shown.	{0} affiché.
+{0} still takes the mouse: {1}	{0} prend encore la souris : {1}
+{0} takes the mouse again.	{0} reprend la souris.
+{0} widget, {1} showing: {2}.	{0} widget, {1} affiché : {2}.
+{0} widgets, {1} showing: {2}.	{0} widgets, {1} affichés : {2}.

@@ -367,11 +367,28 @@ public final class DesktopExperience extends StackPane {
         });
     }
 
+    /**
+     * The title of the window that holds this node. Pass-through finds a window by its title, so a title taken from a
+     * constant instead of from the window itself names nothing and the platform call fails silently.
+     */
+    private static String surfaceTitleOf(Node node) {
+        try {
+            if (node != null && node.getScene() != null
+                    && node.getScene().getWindow() instanceof javafx.stage.Stage stage
+                    && stage.getTitle() != null && !stage.getTitle().isBlank()) {
+                return stage.getTitle();
+            }
+        } catch (RuntimeException notYetInAWindow) {
+            // A node added to the scene later still has to answer with the surface it will live in.
+        }
+        return com.dsx.desktop.windows.DesktopLayerWindow.surfaceTitle();
+    }
+
     /** The menu a widget shows when it is right-clicked on the desktop. */
     private void widgetMenu(Node node, DesktopThemeSpec.Widget w, String key) {
         javafx.scene.control.ContextMenu menu = new javafx.scene.control.ContextMenu();
         menu.getStyleClass().add("widget-menu");
-        javafx.scene.control.MenuItem hide = new javafx.scene.control.MenuItem("Hide this widget");
+        javafx.scene.control.MenuItem hide = new javafx.scene.control.MenuItem(T.t("Hide this widget"));
         hide.setOnAction(a -> {
             ctx.settings.set(key + ".hidden", "true");
             ctx.settings.save();
@@ -385,15 +402,21 @@ public final class DesktopExperience extends StackPane {
         if (!canPass) through.setText(com.dsx.i18n.T.t("Let clicks pass through (this machine cannot)"));
         through.setOnAction(a -> {
             boolean on = !"true".equals(ctx.settings.getString("desktop.widgets.clickThrough", "false"));
-            boolean done = ClickThrough.apply("RYXO Desktop Widgets", on);
+            // The window this has to act on is the one holding the widget, and it is not called "RYXO Desktop
+            // Widgets": the dock and the themed widgets are drawn by one surface titled DOCK_TITLE, so the old
+            // literal named a window that does not exist, FindWindow returned null, and pass-through could never be
+            // applied from here. Ask the node's own window, and fall back to the surface's title.
+            String target = surfaceTitleOf(node);
+            boolean done = ClickThrough.apply(target, on);
             if (done) {
                 ctx.settings.set("desktop.widgets.clickThrough", on ? "true" : "false");
                 ctx.settings.save();
             }
-            com.dsx.core.Log.info("desktop widgets click-through " + (on ? "on" : "off") + ": "
+            com.dsx.core.Log.info("desktop widgets click-through " + (on ? "on" : "off") + " for window \""
+                    + target + "\": "
                     + (done ? "applied to the widget surface" : "not applied, " + ClickThrough.why()));
         });
-        javafx.scene.control.MenuItem above = new javafx.scene.control.MenuItem("Keep widgets above ordinary windows");
+        javafx.scene.control.MenuItem above = new javafx.scene.control.MenuItem(T.t("Keep widgets above ordinary windows"));
         above.setOnAction(a -> {
             boolean on = !"true".equals(ctx.settings.getString("desktop.widgets.aboveWindows", "false"));
             ctx.settings.set("desktop.widgets.aboveWindows", on ? "true" : "false");
@@ -402,7 +425,7 @@ public final class DesktopExperience extends StackPane {
             com.dsx.core.Log.info("desktop widgets above ordinary windows: " + (on ? "on" : "off")
                     + ", applied to the widget surface");
         });
-        javafx.scene.control.MenuItem home = new javafx.scene.control.MenuItem("Put this widget back where it started");
+        javafx.scene.control.MenuItem home = new javafx.scene.control.MenuItem(T.t("Put this widget back where it started"));
         home.setOnAction(a -> {
             if (node instanceof javafx.scene.layout.Region r) {
                 r.setTranslateX(0);

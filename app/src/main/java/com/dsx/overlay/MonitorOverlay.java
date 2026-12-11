@@ -245,7 +245,7 @@ public final class MonitorOverlay {
                 if (used != null && used.measured && total != null && total.measured) {
                     return "RAM  " + used.display() + " / " + total.display();
                 }
-                return "RAM  not available";
+                return "RAM  " + T.t("not available");
             }
             case "net": {
                 Reading rx = find(readings, "net.rx");
@@ -253,19 +253,19 @@ public final class MonitorOverlay {
                 if (rx != null && rx.measured && tx != null && tx.measured) {
                     return "NET  " + rx.display() + " / " + tx.display();
                 }
-                return "NET  not available";
+                return "NET  " + T.t("not available");
             }
             case "temp": return "TEMP  " + value(readings, "cpu.temp");
             case "fan": return "FAN  " + value(readings, "cpu.fan");
             case "gpu": return "GPU  " + value(readings, "gpu.load");
             case "fps": return "FPS  " + value(readings, "fps.current");
-            default: return rowId + "  not available";
+            default: return rowId + "  " + T.t("not available");
         }
     }
 
     private static String value(List<Reading> readings, String id) {
         Reading r = find(readings, id);
-        if (r == null || !r.measured) return "not available";
+        if (r == null || !r.measured) return T.t("not available");
         return r.display();
     }
 

@@ -19,7 +19,7 @@ public final class ClickThrough {
     /** Why it is not available, for the places that have to say so. */
     public static String why() {
         if (supported()) return "";
-        return "Passing clicks through needs the platform's own window styles, which this build only sets on Windows.";
+        return com.dsx.i18n.T.t("Passing clicks through needs the platform's own window styles, which this build only sets on Windows.");
     }
 
     /**

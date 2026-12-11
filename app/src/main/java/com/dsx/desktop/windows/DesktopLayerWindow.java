@@ -33,7 +33,13 @@ public final class DesktopLayerWindow {
 
     /** The dock and widget surface is a second window, found by this title when its level is set on Windows. */
     private static final String DOCK_TITLE = "RYXO Desktop Dock";
-    private static final String WIDGET_TITLE = "RYXO Desktop Widgets";
+
+    /**
+     * The title of the window the dock and the themed widgets are drawn in. Anything that has to act on that window
+     * from outside - pass-through, which finds it by title - asks here instead of spelling the name itself, because
+     * the two surfaces are one window and a second spelling is how "RYXO Desktop Widgets" came to name nothing.
+     */
+    public static String surfaceTitle() { return DOCK_TITLE; }
 
     /**
      * The experiences this process has running: the background, the dock surface and the widget surface. A theme change

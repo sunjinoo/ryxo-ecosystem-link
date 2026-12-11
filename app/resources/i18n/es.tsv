@@ -1702,3 +1702,43 @@ Full integration needs RYXO Desktop Infinity with RYXO AI Max or Infinity, and a
 This build publishes no machine action right now. Nothing here has an application launcher, a game in your library, or a player interface this build can drive, so there is nothing for RYXO AI to allow, and the pairing does not claim machine control.	Esta compilación no publica ahora ninguna acción del equipo. Aquí no hay ningún lanzador de aplicaciones, ningún juego en tu biblioteca ni ninguna interfaz de reproductor que esta compilación pueda manejar, así que no hay nada que RYXO AI pueda permitir, y el emparejamiento no reclama control del equipo.
 Size and licence	Tamaño y licencia
 The RYXO application is {0}, licensed {1}.	La aplicación RYXO ocupa {0} y tiene la licencia {1}.
+Added {0} at {1},{2}.	{0} añadido en {1},{2}.
+Asked the desktop to show every widget.	Se pidió al escritorio que mostrara todos los widgets.
+Copied {0} to a second widget.	{0} copiado a un segundo widget.
+Hide this widget	Ocultar este widget
+Keep widgets above ordinary windows	Mantener los widgets por encima de las ventanas normales
+No widgets on the desktop yet.	Todavía no hay widgets en el escritorio.
+Nothing added: no kind was chosen.	No se añadió nada: no se eligió ningún tipo.
+Nothing added: {0} cannot exist in this build. {1}	No se añadió nada: {0} no puede existir en esta versión. {1}
+Nothing changed: no widget was chosen.	No cambió nada: no se eligió ningún widget.
+Nothing closed: no widget was chosen.	No se cerró nada: no se eligió ningún widget.
+Nothing duplicated: no widget was chosen.	No se copió nada: no se eligió ningún widget.
+Nothing removed: no widget was chosen.	No se quitó nada: no se eligió ningún widget.
+Nothing removed: that widget is not on the desktop.	No se quitó nada: ese widget no está en el escritorio.
+Nothing resized: no kind was chosen.	No se cambió ningún tamaño: no se eligió ningún tipo.
+Nothing resized: no widget was chosen.	No se cambió ningún tamaño: no se eligió ningún widget.
+Nothing resized: there is no {0} on the desktop.	No se cambió ningún tamaño: no hay ningún {0} en el escritorio.
+Nothing to tidy: no widget is showing.	No hay nada que ordenar: no se muestra ningún widget.
+Passing clicks through needs the platform's own window styles, which this build only sets on Windows.	Dejar pasar los clics necesita los estilos de ventana propios de la plataforma, que esta versión solo aplica en Windows.
+Pinned {0}.	{0} fijado.
+Placed {0} of {1}: the screen is not wide enough for another column at {2} px.	Colocados {0} de {1}: la pantalla no es lo bastante ancha para otra columna con {2} px.
+Placed {0} of {1}: the screen is not wide enough for another column.	Colocados {0} de {1}: la pantalla no es lo bastante ancha para otra columna.
+Put this widget back where it started	Devolver este widget a donde estaba
+Removed {0}.	{0} quitado.
+Resized {0} {1} to {2} x {3}.	{0} {1} cambiado a {2} x {3}.
+Resized {0} {1} widgets to {2} x {3}.	{0} widgets {1} cambiados a {2} x {3}.
+Size set to {0} x {1} (asked for {2} x {3}; the range is {4} x {5} to {6} x {7}).	Tamaño puesto en {0} x {1} (se pidió {2} x {3}; el rango va de {4} x {5} a {6} x {7}).
+Size set to {0} x {1}.	Tamaño puesto en {0} x {1}.
+Tidied 1 widget against the right edge of {0} x {1} at {2},{3}.	1 widget ordenado contra el borde derecho de {0} x {1} en {2},{3}.
+Tidied {0} widgets against the right edge of {1} x {2} at {3},{4}.	{0} widgets ordenados contra el borde derecho de {1} x {2} en {3},{4}.
+Unpinned {0}.	{0} desfijado.
+not available	no disponible
+this machine did not accept the change.	este equipo no aceptó el cambio.
+{0} closed. It stays in the Widget Studio, switched off.	{0} cerrado. Sigue en el Estudio de widgets, apagado.
+{0} hidden.	{0} oculto.
+{0} now passes clicks through to what is underneath it.	{0} ahora deja pasar los clics a lo que hay debajo.
+{0} shown.	{0} mostrado.
+{0} still takes the mouse: {1}	{0} sigue tomando el ratón: {1}
+{0} takes the mouse again.	{0} vuelve a tomar el ratón.
+{0} widget, {1} showing: {2}.	{0} widget, {1} visible: {2}.
+{0} widgets, {1} showing: {2}.	{0} widgets, {1} visibles: {2}.
