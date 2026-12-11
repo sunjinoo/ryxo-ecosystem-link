@@ -61,17 +61,36 @@ for e in lite max infinity; do
 done
 run env PKG_REV="$REV" bash packaging/build-linux-edition.sh infinity || die "the Linux cut failed"
 
-# ---- 2. the repeat cuts, compared byte for byte -------------------------------------------------------------
-for e in lite max infinity; do
-  run env DIST="$OUT/repeat-$e" PKG_REV="$REV" bash packaging/build-windows-edition.sh "$e" || die "the $e repeat cut failed"
-  run cmp "$OUT/repeat-$e/ryxo-2.0.0-$e.$REV-windows-x64.zip" "dist/ryxo-2.0.0-$e.$REV-windows-x64.zip" \
-    || die "$e is not reproducible: the two cuts differ"
-  [ "$DRY" = "1" ] || say "   $e repeat cut is byte identical"
+# ---- 2. the repeat cuts, compared byte for byte, in priority order -------------------------------------------
+# Priority, set by the publisher on 11 December: Infinity Windows, then Linux, then Max, then Lite - the flagship
+# first, then the two packages nobody has ever reproduced. A package that is not repeat-cut is never claimed as
+# reproducible anywhere; REPEAT_SKIP names the ones to leave out when the clock is short, and the run records them.
+REPEAT_ORDER=${REPEAT_ORDER:-"infinity linux max lite"}
+REPEAT_SKIP=${REPEAT_SKIP:-}
+SKIPPED=""
+REPEATED=""
+for item in $REPEAT_ORDER; do
+  case " $REPEAT_SKIP " in *" $item "*) SKIPPED="$SKIPPED $item"; continue ;; esac
+  REPEATED="$REPEATED $item"
+  case "$item" in
+    infinity) zip="ryxo-2.0.0-infinity.$REV-windows-x64.zip"; cutter="bash packaging/build-windows-edition.sh infinity" ;;
+    max)      zip="ryxo-2.0.0-max.$REV-windows-x64.zip";      cutter="bash packaging/build-windows-edition.sh max" ;;
+    lite)     zip="ryxo-2.0.0-lite.$REV-windows-x64.zip";     cutter="bash packaging/build-windows-edition.sh lite" ;;
+    linux)    zip="ryxo-2.0.0.$REV-linux-x64.zip";            cutter="bash packaging/build-linux-edition.sh infinity" ;;
+    *) die "unknown repeat target $item" ;;
+  esac
+  say "== repeat cut: $item"
+  run env DIST="$OUT/repeat-$item" PKG_REV="$REV" $cutter || die "the $item repeat cut failed"
+  run cmp "$OUT/repeat-$item/$zip" "dist/$zip" || die "$item is not reproducible: the two cuts differ"
+  [ "$DRY" = "1" ] || say "   $item repeat cut is byte identical"
 done
-run env DIST="$OUT/repeat-linux" PKG_REV="$REV" bash packaging/build-linux-edition.sh infinity || die "the Linux repeat cut failed"
-run cmp "$OUT/repeat-linux/ryxo-2.0.0.$REV-linux-x64.zip" "dist/ryxo-2.0.0.$REV-linux-x64.zip" \
-  || die "Linux is not reproducible: the two cuts differ"
-[ "$DRY" = "1" ] || say "   Linux repeat cut is byte identical"
+if [ -n "$SKIPPED" ]; then
+  say "== NOT repeat-cut:${SKIPPED} - determinism is not claimed for these"
+else
+  say "== all four packages were repeat-cut and are byte identical"
+fi
+[ "$DRY" = "1" ] || printf 'repeat-cut:%s\nnot repeat-cut:%s\n' \
+  "$(echo $REPEATED | tr ' ' ',')" "$(echo ${SKIPPED:-none} | tr ' ' ',')" >> "$OUT/hashes.txt"
 
 # ---- 3. the publication sums --------------------------------------------------------------------------------
 run env DIST=dist OUT="$OUT/SHA256SUMS.txt" packaging/make-publish-sums.sh \
@@ -80,6 +99,10 @@ run env DIST=dist OUT="$OUT/SHA256SUMS.txt" packaging/make-publish-sums.sh \
   || die "the publication sums file could not be written"
 
 # ---- 4. the manifest, generated at the frozen commit and checked by the commit it names ---------------------
+if [ "$DRY" != "1" ]; then
+  BUILD_JAR_SHA=$(sha256sum build/ryxo.jar 2>/dev/null | cut -d' ' -f1)
+  say "== build/ryxo.jar at manifest time: ${BUILD_JAR_SHA:-absent}"
+fi
 run git checkout -q "$BASE" || die "could not check out the frozen commit $BASE"
 run python3 tools/build-manifest.py --out "$OUT/manifest.json" || die "the manifest could not be generated"
 if [ "$DRY" != "1" ]; then
@@ -107,6 +130,8 @@ if [ "$DRY" != "1" ]; then
       printf '%s\n' "$zip"
       printf '  package %s bytes  sha256 %s\n' "$(stat -c%s "dist/$zip")" "$(sha256sum "dist/$zip" | cut -d' ' -f1)"
       printf '  jar     %s bytes  sha256 %s\n' "$(stat -c%s "$OUT/jars/${zip%.zip}--ryxo.jar")" "$(sha256sum "$OUT/jars/${zip%.zip}--ryxo.jar" | cut -d' ' -f1)"
+      jsha=$(sha256sum "$OUT/jars/${zip%.zip}--ryxo.jar" | cut -d' ' -f1)
+      [ "$jsha" = "${BUILD_JAR_SHA:-none}" ] && printf '  this is the jar the manifest describes as desktop.core\n'
     } | tee -a "$OUT/hashes.txt"
   done
   cp "$OUT/SHA256SUMS.txt" "$OUT/SHA256SUMS-publish.txt" 2>/dev/null

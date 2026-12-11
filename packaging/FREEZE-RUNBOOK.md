@@ -102,6 +102,12 @@ cmp /tmp/freeze-repeat/ryxo-2.0.0-lite.<revision>-windows-x64.zip \
 The two must be byte identical. If they are not, the cut is not reproducible and the run stops: the difference is
 reported by entry, not smoothed over. (This is how the last four-byte DOS-minute difference in `META-INF/` was found.)
 
+**Priority when the clock is short, set by the publisher on 11 December:** Infinity Windows, then Linux, then Max,
+then Lite - the flagship first, then the two packages nobody has ever reproduced. `REPEAT_SKIP="max lite"` leaves the
+named ones out and the run writes `repeat-cut:` and `not repeat-cut:` lines into `hashes.txt`. **Determinism is never
+claimed for a package that was not repeat-cut**, and a report that does it anyway is wrong even if the numbers are
+right.
+
 ## 5. What the run produces, and what it must never do
 
 Reported per edition: file name, byte size, sha256, the jar's sha256, whether the signed record is present and
