@@ -87,6 +87,14 @@ for what, text, (want_rc, want_dup, want_fall) in cases:
           "exit %d, duplicated label %s, fall-through %s, stderr: %s"
           % (rc, dup, fall, err.strip().replace("\n", " | ") or "(empty)"))
 
+# The sixth check refuses a %0 or %~f0 read after the switch loop. It exempts reads inside a label reached with
+# `call :name`, and a label such read reaches by its own gotos, so this is here to prove that exemption did not turn
+# the check off for the main flow: the .19 Setup's uninstall read `%~f0` after the loop and copied the last switch.
+rc, err = run_lint(insert_after(lambda line: line.strip() == ":install_1", ["echo   %~f0"]))
+check("a %~f0 read after the switch loop is still refused",
+      rc == 1 and "after the switch loop" in err,
+      "exit %d, stderr: %s" % (rc, err.strip().replace("\n", " | ") or "(empty)"))
+
 print()
 if failed:
     print("SETUP LINT: %d case(s) failed" % failed)
