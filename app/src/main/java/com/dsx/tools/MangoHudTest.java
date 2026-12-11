@@ -28,6 +28,15 @@ public final class MangoHudTest {
     }
 
     public static void main(String[] args) throws Exception {
+        // The log directory is reached through a test-build door: BuildFlags.testProperty returns its fallback in a
+        // release build, so ryxo.fps.dir is ignored and the reader would look in the real data directory instead of at
+        // this test's synthetic log. Run against a release jar, that read as nine failures of the product when it was
+        // nine checks that could not run. It skips, with the reason, and is not counted as a pass.
+        if (!com.dsx.core.BuildFlags.TEST_BUILD) {
+            System.out.println("SKIP  MANGOHUD: not a test build, so ryxo.fps.dir is not read and the reader would "
+                    + "look in the real frame-log directory instead of this test's synthetic log. Nothing was read.");
+            return;
+        }
         Path dir = Files.createTempDirectory("ryxo-fps");
         System.setProperty("ryxo.fps.dir", dir.toString());
 
@@ -35,7 +44,15 @@ public final class MangoHudTest {
         failures += check("with no log there is no frame rate", !empty.available());
         failures += check("the reason names the directory it looked in: " + empty.unavailableReason(),
                 empty.unavailableReason().contains(dir.toString()));
-        failures += check("an unavailable provider reports nothing at all", empty.read().isEmpty());
+        // An absent capture explains every frame metric instead of reporting nothing: an empty list is a blank row on
+        // the page, and the person reading it learns nothing about why there is no figure.
+        List<Reading> absent = empty.read();
+        failures += check("an unavailable provider claims no frame at all",
+                absent.size() == 4 && absent.stream().noneMatch(r -> r.measured));
+        failures += check("and each absent frame metric carries the sentence for the state it is in",
+                absent.stream().allMatch(r -> r.reason != null && r.reason.length() > 20));
+        failures += check("with no log the state is NOT STARTED",
+                empty.state() == MangoHudProvider.CaptureState.NOT_STARTED);
 
         // A log in MangoHud's own shape: 185 frames at 16.667 ms then the last 15 at 33.333 ms.
         StringBuilder sb = new StringBuilder("fps,frametime,cpu_load,gpu_load\n");
@@ -44,8 +61,23 @@ public final class MangoHudTest {
         Path log = dir.resolve("game-1.csv");
         Files.writeString(log, sb.toString(), StandardCharsets.UTF_8);
 
+        // A log MangoHud has just opened holds no frames yet: its own state, not "nothing is running".
+        Path justOpened = dir.resolve("just-opened.csv");
+        Files.writeString(justOpened, "fps,frametime\n", StandardCharsets.UTF_8);
+        MangoHudProvider opening = new MangoHudProvider();
+        failures += check("a log with no frames yet is RUNNING WITH NO FRAMES",
+                opening.state() == MangoHudProvider.CaptureState.RUNNING_NO_FRAMES);
+        failures += check("and its sentence says the log is empty, not that nothing is running: " + opening.stateSentence(),
+                opening.stateSentence().contains("no frames yet"));
+        failures += check("its readings are absent and carry that sentence, never a zero",
+                opening.read().stream().noneMatch(r -> r.measured)
+                        && opening.read().stream().allMatch(r -> opening.stateSentence().equals(r.reason)));
+        Files.deleteIfExists(justOpened);
+
         MangoHudProvider live = new MangoHudProvider();
         failures += check("a log written just now counts as a game writing frames", live.available());
+        failures += check("a log with frames is READING, and then there is nothing left to explain",
+                live.state() == MangoHudProvider.CaptureState.READING && live.stateSentence().isEmpty());
         Map<String, Reading> by = new HashMap<>();
         for (Reading r : live.read()) by.put(r.metric, r);
         failures += check("four frame readings come out of the log", by.size() == 4);

@@ -97,6 +97,46 @@ public final class MangoHudProvider implements SensorProvider {
         return System.currentTimeMillis() - newestAt <= LIVE_WINDOW_MS ? newest : null;
     }
 
+    /** The four things the Linux frame capture can be doing, the same four the Windows one has. */
+    public enum CaptureState { NOT_STARTED, REFUSED, RUNNING_NO_FRAMES, READING }
+
+    /**
+     * Which of the four it is in right now. A missing MangoHud and a log that is being written but has no frames yet
+     * are different states with different sentences, because they call for different things from the person reading.
+     */
+    public CaptureState state() {
+        if (!PlatformInfo.LINUX) return CaptureState.NOT_STARTED;
+        Path dir = directory();
+        if (!Files.isDirectory(dir)) return CaptureState.NOT_STARTED;
+        try (DirectoryStream<Path> stream = Files.newDirectoryStream(dir, "*.csv")) {
+            for (Path ignored : stream) { }   // reading it is the point: an unreadable directory throws below
+        } catch (Exception e) {
+            return CaptureState.REFUSED;
+        }
+        Path log = newestLiveLog();
+        if (log == null) return CaptureState.NOT_STARTED;
+        return tailFrameTimes(log).size() >= 2 ? CaptureState.READING : CaptureState.RUNNING_NO_FRAMES;
+    }
+
+    /** What is happening, in one sentence a person can act on. Empty only while frames are being read. */
+    public String stateSentence() {
+        Path dir = directory();
+        switch (state()) {
+            case READING:
+                return "";
+            case REFUSED:
+                return T.fmt("The frame log directory {0} could not be read, so a log MangoHud writes there cannot be "
+                        + "counted. Check that this account may read it.", dir.toString());
+            case RUNNING_NO_FRAMES:
+                Path log = newestLiveLog();
+                return T.fmt("A game is writing a frame log ({0}) and it holds no frames yet, so there is nothing to "
+                        + "count. A log MangoHud has just opened starts empty.",
+                        log == null ? dir.toString() : log.getFileName().toString());
+            default:
+                return unavailableReason();
+        }
+    }
+
     @Override public boolean available() { return newestLiveLog() != null; }
 
     @Override public String unavailableReason() {
@@ -165,8 +205,21 @@ public final class MangoHudProvider implements SensorProvider {
         return sum / values.size();
     }
 
+    /** The metrics this provider answers, so an absent capture reports each of them with the same sentence. */
+    private static final String[] FRAME_METRICS = {"fps.current", "fps.average", "frametime.average", "fps.low1"};
+
     @Override public List<Reading> read() {
         List<Reading> out = new ArrayList<>();
+        if (state() != CaptureState.READING) {
+            // Never an empty list: an absent frame rate is a fact with a reason, and a blank row on the page says
+            // nothing about why the figure is missing.
+            String why = stateSentence();
+            for (String id : FRAME_METRICS) {
+                Metric m = Metric.describe(id);
+                out.add(Reading.missing(id, m == null ? "" : m.unit, why));
+            }
+            return out;
+        }
         Path log = newestLiveLog();
         if (log == null) return out;
         List<Double> frames = tailFrameTimes(log);

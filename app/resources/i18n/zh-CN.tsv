@@ -1766,3 +1766,6 @@ Cleared {0} panel(s) from the desktop.	已从桌面清除 {0} 个面板。
 Checks every 4 seconds while this page is open.	此页面打开期间每 4 秒检查一次。
 Forget identity	忘记该身份
 Detect automatically	自动检测
+# linux frame capture: the four states
+The frame log directory {0} could not be read, so a log MangoHud writes there cannot be counted. Check that this account may read it.	无法读取帧日志目录 {0}，因此无法统计 MangoHud 写在那里的日志。请确认此账户有权读取它。
+A game is writing a frame log ({0}) and it holds no frames yet, so there is nothing to count. A log MangoHud has just opened starts empty.	游戏正在写入帧日志（{0}），但其中还没有任何帧，因此没有可统计的内容。MangoHud 刚打开的日志是空的。

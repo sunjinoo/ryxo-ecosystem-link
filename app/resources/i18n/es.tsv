@@ -1789,3 +1789,6 @@ Cleared {0} panel(s) from the desktop.	Se quitaron {0} panel(es) del escritorio.
 Checks every 4 seconds while this page is open.	Comprueba cada 4 segundos mientras esta página está abierta.
 Forget identity	Olvidar la identidad
 Detect automatically	Detectar automáticamente
+# linux frame capture: the four states
+The frame log directory {0} could not be read, so a log MangoHud writes there cannot be counted. Check that this account may read it.	No se pudo leer el directorio de registros de fotogramas {0}, así que no se puede contar un registro que MangoHud escriba allí. Comprueba que esta cuenta pueda leerlo.
+A game is writing a frame log ({0}) and it holds no frames yet, so there is nothing to count. A log MangoHud has just opened starts empty.	Un juego está escribiendo un registro de fotogramas ({0}) y aún no contiene fotogramas, así que no hay nada que contar. Un registro que MangoHud acaba de abrir empieza vacío.
