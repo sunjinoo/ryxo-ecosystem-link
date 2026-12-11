@@ -18,7 +18,7 @@ import re
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-DOC = ROOT / "docs" / "COMMAND-LINE.md"
+DOC = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "docs" / "COMMAND-LINE.md"
 SRC = ROOT / "app" / "src" / "main" / "java" / "com" / "dsx"
 
 failures = []
@@ -69,9 +69,10 @@ check(bool(named), "the flags a message names were found to check: " + ", ".join
 for f in sorted(named):
     check(documented(f), "the document lists " + f + ", which " + ", ".join(named[f]) + " names to a person")
 
-# Arm 3: no documented -D switch that a shipped build ignores.
-gated = set(re.findall(r'testProperty\("dsx\.([A-Za-z0-9]+)"', "".join(
-    p.read_text(encoding="utf-8") for p in SRC.rglob("*.java") if "tools" not in p.parts)))
+# Arm 3: every -D switch the document names is read somewhere, and the ones a shipped build ignores say so.
+product = "".join(p.read_text(encoding="utf-8") for p in SRC.rglob("*.java") if "tools" not in p.parts)
+gated = set(re.findall(r'testProperty\("dsx\.([A-Za-z0-9]+)"', product))
+read_anywhere = set(gated) | set(re.findall(r'getProperty\("dsx\.([A-Za-z0-9]+)"', product))
 doc_props = {}
 for heading, body in by_heading.items():
     for prop in re.findall(r"-Ddsx\.([A-Za-z0-9]+)", heading + "\n" + body):
@@ -79,6 +80,9 @@ for heading, body in by_heading.items():
         if place not in doc_props.setdefault(prop, []):
             doc_props[prop].append(place)
 for prop, places in sorted(doc_props.items()):
+    # A switch the document promises and the code never reads is worse than an undocumented one: a person sets it,
+    # nothing happens, and the silence reads as "it worked". A deleted switch has to take its line out of the document.
+    check(prop in read_anywhere, "the document's -Ddsx." + prop + " is read by the product, not only documented")
     if prop not in gated:
         check(True, "the document's -Ddsx." + prop + " is read in a shipped build")
         continue

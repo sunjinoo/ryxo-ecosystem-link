@@ -74,16 +74,29 @@ for name in dsx.deskTheme dsx.desktopTheme dsx.capture dsx.captureFill dsx.captu
   fi
 done
 
-# The invariant, so a seventeenth property cannot appear: no product code outside BuildFlags may read a dsx.* system
-# property at all. A name added tomorrow fails here before anyone remembers to add it to the list above, which is what
-# makes the list a fact about the code rather than a list of names somebody maintained.
-stray=$(grep -rn 'System\.getProperty("dsx\.' app/src/main/java --include=*.java | grep -v '/com/dsx/tools/' || true)
+# The invariant, so a seventeenth property cannot appear: no product code outside BuildFlags may call
+# System.getProperty at all, whatever name it is asked for. Looking for the quoted name was not enough - a constant
+# indirection, System.getProperty(NAME), walked straight past it - so this looks for the call itself and allowlists the
+# one legitimate line by name. The allowlist is one file and one constant, it has to be really there, and a second
+# entry is a deliberate act rather than an accident.
+allowed_file='app/src/main/java/com/dsx/pkg/PublisherKeys.java'
+allowed_name='System.getProperty(EXTRA_PROPERTY'
+if [ "$(grep -c -F "$allowed_name" "$allowed_file")" != "1" ]; then
+  echo "FAIL  the allowlist names $allowed_name in $allowed_file and that line is not there exactly once, so the"
+  echo "      exemption is invisible: either the line moved or a second one appeared"
+  rc=1
+else
+  echo "PASS  the one allowed read is named: $allowed_file, $allowed_name, behind harnessPresent()"
+fi
+stray=$(grep -rn 'System\.getProperty(' app/src/main/java --include=*.java \
+        | grep -v '/com/dsx/tools/' \
+        | grep -v -E "^${allowed_file}:[0-9]+:.*${allowed_name//(/\(}" || true)
 if [ -n "$stray" ]; then
-  echo "FAIL  product code outside BuildFlags reads a dsx.* system property, so a shipped build reads it from outside:"
+  echo "FAIL  product code outside BuildFlags calls System.getProperty, so a shipped build can be told a value from outside:"
   printf '%s\n' "$stray"
   rc=1
 else
-  echo "PASS  no product code outside BuildFlags reads a dsx.* system property"
+  echo "PASS  no product code outside BuildFlags calls System.getProperty, whatever name it is asked for"
 fi
 
 # The CI build compiles the same product, so it must compile the same BuildFlags. Its copy used to be hand-written and
@@ -117,11 +130,44 @@ else
   echo "PASS  dsx.trustedKeysFile is named only in PublisherKeys outside the test tools"
 fi
 
-# The method body, read from the class this test compiled: no call to System.getProperty survives the release flag.
-body=$("$JH/bin/javap" -p -c -cp "$work/classes" com.dsx.core.BuildFlags | sed -n '/testProperty/,/^$/p')
-if printf '%s' "$body" | grep -q 'getProperty'; then
-  echo "FAIL BuildFlags.testProperty still calls System.getProperty in a release build"; rc=1
+# The compiled body, over the whole class rather than one method: product code now calls ownProperty and setOwn too, and
+# a getProperty anywhere in this class is the same hole whichever method holds it. A reading of nothing is not a pass:
+# javap printing no body means the class was not there to read.
+body=$("$JH/bin/javap" -p -c -cp "$work/classes" com.dsx.core.BuildFlags 2>&1)
+if ! printf '%s' "$body" | grep -q 'class com.dsx.core.BuildFlags'; then
+  echo "FAIL  the compiled BuildFlags could not be read, so the body was never measured:"
+  printf '%s\n' "$body" | head -5
+  rc=1
 else
-  echo "PASS BuildFlags.testProperty returns the fallback and never calls System.getProperty in a release build"
+  refs=$(printf '%s' "$body" | grep -c 'getProperty')
+  if [ "$refs" -ne 0 ]; then
+    echo "FAIL  the compiled release BuildFlags names getProperty $refs time(s); no method in it may reach a system"
+    echo "      property in a shipped build"
+    rc=1
+  else
+    echo "PASS  no method in the compiled release BuildFlags names getProperty: testProperty, ownProperty and setOwn"
+    echo "      are all constants and map reads in a shipped build"
+  fi
+fi
+
+# And the arm above only means something if it can go red. The same class is built here with the test flag true, in
+# this work directory and never in the repository, and the arm has to find the call in it.
+mkdir -p "$work/testsrc/com/dsx/core" "$work/testclasses"
+sed -n '/cat > build\/gen\/com\/dsx\/core\/BuildFlags.java/,/^FLAGS$/p' build.sh \
+  | sed '1d;$d' | sed 's/\$test_flag/true/' > "$work/testsrc/com/dsx/core/BuildFlags.java"
+if ! grep -q 'TEST_BUILD = true' "$work/testsrc/com/dsx/core/BuildFlags.java"; then
+  echo "FAIL  the test-flag-true BuildFlags was not written, so the arm's own failure was never measured"; rc=1
+elif ! "$JH/bin/javac" --release 17 -d "$work/testclasses" "$work/testsrc/com/dsx/core/BuildFlags.java" 2>"$work/testjavac.log"; then
+  echo "FAIL  the test-flag-true BuildFlags did not compile:"; head -5 "$work/testjavac.log"; rc=1
+else
+  testrefs=$("$JH/bin/javap" -p -c -cp "$work/testclasses" com.dsx.core.BuildFlags | grep -c 'getProperty')
+  if [ "$testrefs" -ge 1 ]; then
+    echo "PASS  the body arm can fail: a test-flag-true BuildFlags names getProperty $testrefs time(s), so a reading"
+    echo "      of zero in the release build is a measurement and not an empty file"
+  else
+    echo "FAIL  the body arm cannot fail: even a test-flag-true BuildFlags shows no getProperty, so the zero above"
+    echo "      proves nothing"
+    rc=1
+  fi
 fi
 exit $rc

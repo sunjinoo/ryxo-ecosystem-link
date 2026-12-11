@@ -36,9 +36,16 @@ def base(version):
     return version.split("-", 1)[0]
 
 
+def edition(version):
+    """The edition a cut names, or None: 2.0.0-infinity.1 -> infinity. The part the base version throws away."""
+    m = re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+-([a-z]+)\.([0-9]+)", version)
+    return m.group(1) if m else None
+
+
 def main(argv):
     quiet = "--quiet" in argv
     want = authority()
+    authority_text = want
     bad = 0
     for rel, pattern in ARTIFACTS:
         path = ROOT / rel
@@ -61,6 +68,39 @@ def main(argv):
             bad += 1
         elif not quiet:
             print("ok    %s: %s (product version %s)" % (rel, found, want))
+    # The base version is not the whole story: 2.0.0-lite.9 and 2.0.0-infinity.1 are two different cuts of the same
+    # product, and comparing only 2.0.0 lets one artifact name the wrong edition and pass. We ship three editions, so
+    # the edition is exactly the part that has to agree: with the authority when it names one, and with each other
+    # when it does not.
+    want_edition = edition(authority_text)
+    seen = {}
+    for rel, pattern in ARTIFACTS:
+        path = ROOT / rel
+        if not path.is_file():
+            continue
+        found = None
+        for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
+            m = re.match(pattern, line)
+            if m:
+                found = m.group(1)
+                break
+        if found is None:
+            continue
+        ed = edition(found)
+        if ed is None:
+            continue
+        seen.setdefault(ed, []).append(rel)
+        if want_edition is not None and ed != want_edition:
+            print("FAIL  %s names the %s edition and the authority names %s: two cuts of one product"
+                  % (rel, ed, want_edition))
+            bad += 1
+    if want_edition is None and len(seen) > 1:
+        detail = "; ".join("%s: %s" % (ed, ", ".join(files)) for ed, files in sorted(seen.items()))
+        print("FAIL  the artifacts name different editions of the same product version (%s)" % detail)
+        bad += 1
+    elif want_edition is None and seen and not quiet:
+        print("ok    every artifact that names an edition names the same one: %s" % ", ".join(sorted(seen)))
+
     if bad == 0:
         print("VERSION CHECK: every shipped string agrees with AppVersion.VERSION %s" % want)
         return 0
