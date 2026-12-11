@@ -271,3 +271,30 @@ be theatre: anyone with the installer has it. What protects the pair record is t
 key, not the confidentiality of this value. It must not be described as a password, rotated as one, or kept out of the
 repository as though its exposure were a breach; what matters is that every build of an edition carries the same one,
 because two apps with different codes cannot read each other's records.
+
+## Reconciled against the Phase 2 survey (11 December 2026)
+
+The survey `ryxo-ai-vs-desktop-contract-2026-12-11-1de96531.md` describes this link as the code defined it. Each claim
+below was checked against the code at the time of writing. Where the code won, the survey line is the one that is wrong;
+where the code changed, the change is named; where neither side could settle it, it is in Unknown with what would.
+
+| Survey claim | What the code says | Outcome |
+| --- | --- | --- |
+| `root_hash` is "only sent when the desktop was started with a stated root" | `AiLink.pairRequest` sends it always, and hashes `AppPaths.rootPath()` - the data root the pair record is written under - resolved to its real path | Survey line is stale. Code changed on 11 Dec (a1d12b6): it used to hash `portableRoot()` and send nothing on a default root, so a default desktop and a profile-dir AI could never be told apart |
+| "The contract document the code cites does not exist" | This file exists, cites the same sections the code cites, and is a DRAFT | True when written; now wrong. This file is the document |
+| One port carries two protocols: raw JSON lines and the HTTP hello/accept exchange, both on 47211 | `AiLink.PORT = 47211` (AiLink:29); `PeerHandshake` posts to `http://127.0.0.1:<port>/integration/v1/hello` on the same number (PeerHandshake:109) | Verified, and it is a fact an implementer must know, so it is stated in section 1 |
+| `MAX_LINE` 8192 | `AiLink:33`, enforced on send at `AiLink:212-213` | Verified |
+| The second trusted-key form (certificate fingerprint) is honoured only when `BuildFlags.TEST_BUILD` and `-Ddsx.trustedKeysFile` are both set | `PublisherKeys:52` guards the read on `harnessPresent()`, and `harnessPresent()` returns `BuildFlags.TEST_BUILD` (PublisherKeys:119-126) | Verified, and now covered by `tools/release-gate-test.sh` (command 93) |
+| The desktop's linked-AI tier never runs because `EcosystemLink.peerFile("ryxo-ai")` reads `~/.local/share/ryxo-ai/link/ecosystem.link`, which the AI never writes | `EcosystemLink:88-98` reads exactly that path, and nothing in this repository writes it | Verified. This is a Phase 2 gap, not a defect here: the desktop half is waiting for a file the AI has to produce |
+| `AiAction.publishedHere()` publishes nothing on Windows, so machine control is withheld there (R-02) | `AiAction:585` has a Windows branch, and the published set is computed per platform | UNKNOWN. No Windows machine here, and a claim about Windows measured on Linux would be a guess. Settling it needs one run on Windows reading `AiAction.publishedHere()` and the page's own line |
+
+### Unknown, with what would settle each
+
+- Whether the pin in `PublisherKeys.OFFICIAL` is the key the cutter signs with. Neither the key nor the certificate is in
+  this repository. Settled by signing a throwaway record with the release key and checking `publisherTrusted` accepts it
+  (the throwaway-key fixture delivered 11 Dec proves the refusal path, not the acceptance path).
+- Whether the AI's edition vocabulary matches at runtime. `EditionMatrix` lowercases before comparing, and no test runs
+  the pair across the two products. Settled by one pairing between a real AI build and this desktop.
+- Whether anything already binds 47211 on a real install. Settled by one run on a machine with the AI installed,
+  reading the bind failure rather than assuming it.
+- The AI's Windows engine story. Not recorded in anything read here. Settled by the AI side's own inventory.
