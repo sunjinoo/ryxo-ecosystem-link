@@ -592,6 +592,7 @@ public final class DesktopView implements View {
         lock.setOnAction(e -> surface.lock());
         javafx.scene.control.Button unlock = new javafx.scene.control.Button(T.t("Unlock"));
         unlock.getStyleClass().add("ghost-button");
+        unlock.setMinWidth(javafx.scene.layout.Region.USE_PREF_SIZE);
         unlock.setOnAction(e -> surface.unlock());
         javafx.scene.control.Label note = new javafx.scene.control.Label(T.t(
                 "The wallpaper, icons, widgets, taskbar and lock screen above are the desktop surface. "

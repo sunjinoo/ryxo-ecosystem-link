@@ -130,6 +130,8 @@ public final class ThemesView implements View {
         countLabel.getStyleClass().add("metric-note");
         Button more = new Button(T.t("Show more"));
         more.getStyleClass().add("ghost-button");
+        // Never drawn narrower than its own label: a button reading "Show..." is a button nobody can use.
+        more.setMinWidth(javafx.scene.layout.Region.USE_PREF_SIZE);
         more.setOnAction(e -> { limit += 48; refreshGallery(); });
         HBox filterRow = new HBox(8, scopeBox, targetBox, search);
         filterRow.setAlignment(Pos.CENTER_LEFT);

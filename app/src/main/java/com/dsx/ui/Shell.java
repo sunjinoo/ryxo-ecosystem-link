@@ -152,6 +152,9 @@ public final class Shell extends BorderPane {
         if (v != null) register(v);
     }
 
+    /** Every page this shell holds, so a check can walk the real pages instead of a list of names kept elsewhere. */
+    public java.util.Collection<View> pages() { return views.values(); }
+
     private void register(View v) {
         String cap = PAGE_CAPABILITY.get(v.id());
         if (cap != null && !com.dsx.components.Editions.has(cap)) return;

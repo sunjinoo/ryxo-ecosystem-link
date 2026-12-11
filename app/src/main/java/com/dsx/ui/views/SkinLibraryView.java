@@ -81,6 +81,7 @@ public final class SkinLibraryView implements View {
 
         Button reset = new Button(T.t("Reset to default"));
         reset.getStyleClass().add("ghost-button");
+        reset.setMinWidth(Region.USE_PREF_SIZE);
         reset.setOnAction(e -> {
             AppSkin d = AppSkins.defaultSkin();
             applyAndSave(d);

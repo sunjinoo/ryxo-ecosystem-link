@@ -136,6 +136,7 @@ public final class ChromeView implements View {
         } else {
             Button use = new Button(T.t("Use for this theme"));
             use.getStyleClass().add("ghost-button");
+            use.setMinWidth(javafx.scene.layout.Region.USE_PREF_SIZE);
             use.setOnAction(e -> {
                 if (ChromeFamilies.assign(ctx.settings, themeId, f.id)) refresh();
             });
