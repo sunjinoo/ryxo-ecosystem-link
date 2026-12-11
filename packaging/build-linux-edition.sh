@@ -383,5 +383,24 @@ RECORD=$( [ -f "$top/build-record.json" ] && echo present || echo absent )
   printf 'jdk %s (compile and runtime)  source date %s\n' "$JDK_ID" "$EPOCH"
 } > "$work/$NAME.txt"
 mv -n "$work/$NAME.zip" "$work/$NAME.txt" "$DIST/"
+
+# The sums file is the one list a visitor is told to check, so it has to name every package in dist/, not only the
+# Windows ones: this cutter writes its own line, from the sha256 of the bytes it just moved into dist/ - the same
+# number the receipt above carries, never a typed one. Existing lines are kept only while the file they name is still
+# there, and this archive never gets a second line.
+SUMS="$DIST/SHA256SUMS.txt"
+: > "$SUMS.new"
+if [ -f "$SUMS" ]; then
+  while IFS= read -r line; do
+    f=$(printf '%s\n' "$line" | awk '{print $2}')
+    if [ -z "$f" ]; then continue; fi
+    if [ "$f" = "$NAME.zip" ]; then continue; fi
+    if [ ! -f "$DIST/$f" ]; then continue; fi
+    printf '%s\n' "$line" >> "$SUMS.new"
+  done < "$SUMS"
+fi
+printf '%s  %s\n' "$SUM" "$NAME.zip" >> "$SUMS.new"
+mv "$SUMS.new" "$SUMS"
+echo "   sums: $(grep -c . "$SUMS") line(s) in $SUMS"
 cat "$DIST/$NAME.txt"
 echo "Linux package cut. It has not been run by this script: run it and check it before shipping."

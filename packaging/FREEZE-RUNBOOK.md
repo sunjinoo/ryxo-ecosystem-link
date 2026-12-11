@@ -126,7 +126,9 @@ carries no edition segment on the user's instruction - `ryxo-2.0.0.<revision>-li
 (`infinity`), so the missing word is never read as a missing edition. Lite and Max keep their edition in the name.
 
 The receipt names the edition, whether the suffix was suppressed, the frozen commit, the packaging commit, the bytes,
-the sha256, the jar's sha256, whether a build record is present, the JDK build and the source date. The engine pin must
+the sha256, the jar's sha256, whether a build record is present, the JDK build and the source date. The Linux cutter
+also writes its own line into `dist/SHA256SUMS.txt`, from the sha256 of the archive it just made rather than a typed
+value, so the sums file the download page points at covers every package in `dist/` and not only the Windows ones. The engine pin must
 print "runtime matches the pin: 61 file(s)" on the full set and the package must carry no `ai/engine` at all in Lite or
 Max.
 
