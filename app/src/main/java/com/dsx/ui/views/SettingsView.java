@@ -428,6 +428,9 @@ public final class SettingsView implements View {
     public static void writeEffectsFlags(com.dsx.core.Settings settings, boolean safeModeOn, boolean reduce) {
         settings.set("ui.reduceEffects", reduce);
         settings.set("ui.safeModeSource", safeModeOn ? "person" : "");
+        // Each switch records its own source. Marking only the safe-mode one left a person who ticked "Reduce visual
+        // effects" alone with nothing recorded, so the next crash claimed their choice and the clean run cleared it.
+        settings.set("ui.reduceEffectsSource", reduce ? "person" : "");
     }
 
     private Card performanceCard() {

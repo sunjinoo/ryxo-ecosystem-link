@@ -20,6 +20,13 @@ public final class SafeModeTest {
         if (!ok) failures++;
     }
 
+    /** A fresh Settings over the same file, loaded from disk: the file is what a restart reads, not this object. */
+    private static com.dsx.core.Settings reload(Path file) {
+        com.dsx.core.Settings s = new com.dsx.core.Settings(file);
+        s.load();
+        return s;
+    }
+
     private static Method method(String owner, String name, Class<?>... types) {
         try {
             Method m = Class.forName(owner).getDeclaredMethod(name, types);
@@ -41,8 +48,9 @@ public final class SafeModeTest {
             // the check below reports it
         }
         check("the startup crash decision has a class of its own (SafeModeStartup)", startup != null);
+        java.lang.reflect.Method apply = null;
         if (startup != null) {
-            java.lang.reflect.Method apply = startup.getMethod("apply", com.dsx.core.Settings.class, boolean.class);
+            apply = startup.getMethod("apply", com.dsx.core.Settings.class, boolean.class);
             com.dsx.core.Settings mine = new com.dsx.core.Settings(startupDir.resolve("mine.json"));
             mine.set("ui.safeMode", true);
             mine.set("ui.reduceEffects", true);
@@ -83,6 +91,38 @@ public final class SafeModeTest {
                     "person".equals(settings.getString("ui.safeModeSource", "")));
             write.invoke(null, settings, false, false);
             check("unticking it turns the reduction off again", !settings.getBool("ui.reduceEffects", true));
+            check("and leaves no source behind that would claim it later: ["
+                    + settings.getString("ui.reduceEffectsSource", "x") + "]",
+                    "".equals(settings.getString("ui.reduceEffectsSource", "x")));
+        }
+
+        // The other switch. A person who ticks only "Reduce visual effects" is in the same case the crash guard was
+        // written for, and it was open: no source was recorded for that switch, so the next crash claimed it and the
+        // clean run after it cleared their choice. Each step below saves and reloads through a fresh Settings, so what
+        // is proved is the file and not the object in memory.
+        if (write != null && apply != null) {
+            Path path = Files.createTempDirectory("safe-mode-reduce-only").resolve("settings.json");
+            com.dsx.core.Settings person = new com.dsx.core.Settings(path);
+            write.invoke(null, person, false, true);       // the reduce switch alone, as a person would tick it
+            person.save();
+            com.dsx.core.Settings afterCrash = reload(path);
+            apply.invoke(null, afterCrash, true);          // the run before this one crashed
+            afterCrash.save();
+            com.dsx.core.Settings readBack = reload(path);
+            check("a reduce-only choice survives the crash: [" + readBack.getBool("ui.reduceEffects", false) + "]",
+                    readBack.getBool("ui.reduceEffects", false));
+            check("and the crash still turned safe mode on for that person: [safeMode="
+                            + readBack.getBool("ui.safeMode", false) + " source="
+                            + readBack.getString("ui.safeModeSource", "") + "]",
+                    readBack.getBool("ui.safeMode", false) && "crash".equals(readBack.getString("ui.safeModeSource", "")));
+            apply.invoke(null, readBack, false);           // the next run exits cleanly
+            readBack.save();
+            com.dsx.core.Settings afterClean = reload(path);
+            check("a clean run does not clear a reduce-only choice: [" + afterClean.getBool("ui.reduceEffects", false) + "]",
+                    afterClean.getBool("ui.reduceEffects", false));
+            check("and does clear the safe mode the crash turned on: [safeMode="
+                            + afterClean.getBool("ui.safeMode", true) + "]",
+                    !afterClean.getBool("ui.safeMode", true));
         }
 
         // 2. The window's own shadow and opacity come under the same reduction.
