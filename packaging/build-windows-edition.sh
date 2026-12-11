@@ -462,7 +462,7 @@ if ! git show "$COMMIT:packaging/windows/Setup.cmd" | cmp -s - packaging/windows
   fi
   echo "   Setup.cmd differs from $COMMIT by a declared change: $PKG_SETUP_PATCHED"
 fi
-echo "   Setup.cmd sha256 $(sha256sum packaging/windows/Setup.cmd | awk '{print $1}')"
+echo "   Setup.cmd source sha256 $(sha256sum packaging/windows/Setup.cmd | awk '{print $1}')"
 sed -e "s|__EDITION__|$EDNAME|g" -e "s|__VERSION__|$APP_VERSION|g" \
     -e "s|__BUILD__|$PKG_VERSION|g" -e "s|__JAR_SHA__|$JAR_SHA|g" \
     -e "s|__RECORD_REQUIRED__|$RECORD_REQUIRED|g" \
@@ -577,6 +577,10 @@ sha=$(sha256sum "$out" | awk '{print $1}')
   else
     echo "jdk $JH_ID (JH and WIN_JDK)  source date $EPOCH  jar sha256 $(sha256sum "$work/lib/ryxo.jar" | awk '{print $1}')"
   fi
+  # Which installer this package carries, in the artifact rather than in a report: the stamped Setup.cmd and the mode
+  # table it reads. Two copies of the installer drifted once and the package shipped the wrong one, and this line is
+  # what makes that answerable from the file itself.
+  echo "setup sha256 $(sha256sum "$work/Setup.cmd" | awk '{print $1}')  install-modes.cmd sha256 $(sha256sum "$work/install-modes.cmd" | awk '{print $1}')"
 } | tee "$DIST/$NAME.txt"
 # The checksum file carries this version and no other. It used to keep every name it had ever written, so it
 # listed files from earlier cuts that nobody could download, and the download page would have carried those
