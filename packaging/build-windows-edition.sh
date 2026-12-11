@@ -541,11 +541,13 @@ find "$work" -exec touch -h -d "@$EPOCH" {} +
 (cd "$work" && zip -qr "$out" .)
 # The artifact is what ships, so the artifact is what is checked: a record that sat in the tree and did not make it
 # into the zip is the same defect as one that was never signed. This refuses the zip, not the tree.
-unzip -l "$out" | grep -q ' build-record.json$' || {
+unzip -l "$out" > /tmp/ryxo-zip-list.txt 2>/dev/null || { echo "refusing to publish: $NAME.zip cannot be listed" >&2; rm -f "$out"; exit 1; }
+grep -q ' build-record.json$' /tmp/ryxo-zip-list.txt || {
   echo "refusing to publish: $NAME.zip carries no build-record.json" >&2
   rm -f "$out"
   exit 1
 }
+rm -f /tmp/ryxo-zip-list.txt
 size=$(stat -c %s "$out")
 sha=$(sha256sum "$out" | awk '{print $1}')
 {
