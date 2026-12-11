@@ -34,19 +34,18 @@ public final class SkinLayoutContradictionTest {
         }
         // Measured on a shipped Lite package by the Windows runner: skin 11 drew its navigation as a bar along the
         // bottom edge, box 268,884 to 1493,916, a row of 10 items at one y, while its stylesheet paints neither a
-        // bottom bar nor a rail. The form asked for a bar the skin never designed. The owner's answer is the side
-        // rail, so this case holds that one skin to it. A skin that really wants a bottom bar has to paint one, which
-        // titanium-edge does, and its form stays.
+        // bottom bar nor a rail. Skin 19 was the same shape. The owner's answer is the side rail, so a skin that asks
+        // for the bottom bar has to paint one; titanium-edge does, and its form stays.
         for (AppSkin s : AppSkins.all()) {
-            if (!"midnight-terminal".equals(s.id)) continue;
-            if (s.layoutForm == AppSkin.LayoutForm.BAR_BOTTOM) {
-                System.out.println("FAIL  midnight-terminal declares BAR_BOTTOM, so the navigation is drawn along the"
-                        + " bottom edge although the skin paints no bottom bar: the runner measured it on a shipped"
-                        + " package and the owner's answer is the side rail");
-                failed++;
-            } else {
-                System.out.println("PASS  midnight-terminal draws the side rail, as measured against the shipped defect");
+            if (s.layoutForm != AppSkin.LayoutForm.BAR_BOTTOM) continue;
+            String css = s.extraCss == null ? "" : s.extraCss.toLowerCase();
+            if (css.contains("bottom") || css.contains("taskbar")) {
+                System.out.println("PASS  " + s.id + " asks for the bottom bar and paints one");
+                continue;
             }
+            System.out.println("FAIL  " + s.id + " declares BAR_BOTTOM but its stylesheet paints no bottom bar, so the"
+                    + " navigation is drawn in a slot the skin never designed; the owner's answer is the side rail");
+            failed++;
         }
         if (contradictions == 0) {
             System.out.println("PASS  no skin asks for a layout its own CSS contradicts");

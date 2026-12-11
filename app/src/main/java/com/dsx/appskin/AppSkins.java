@@ -495,7 +495,7 @@ public final class AppSkins {
                 .extra(".section-title, .card-title { -fx-font-family: \"DejaVu Serif\"; }\n"
                         + ".dsx-card, .card { -fx-border-width: 1; -fx-border-color: -dsx-border; }\n"
                         + ".nav-btn:selected { -fx-background-color: -dsx-surface-alt; -fx-border-color: -dsx-text; }\n")
-                                .forms(AppSkin.CardForm.FRAMED, AppSkin.MetricForm.BAR, AppSkin.ControlForm.SQUARE_BEVEL, AppSkin.TypeForm.COMPACT_UI, AppSkin.LayoutForm.BAR_BOTTOM)
+                                .forms(AppSkin.CardForm.FRAMED, AppSkin.MetricForm.BAR, AppSkin.ControlForm.SQUARE_BEVEL, AppSkin.TypeForm.COMPACT_UI, AppSkin.LayoutForm.SINGLE_COLUMN)
 .build();
     }
 
