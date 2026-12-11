@@ -119,6 +119,9 @@ public final class HardwareView implements View {
         content.getChildren().add(overlayCard());
         content.getChildren().add(captureCard());
         content.getChildren().add(overheadCard());
+        // The card says what the capture is doing before the first sample arrives, so it is never a blank row waiting
+        // for the sampler.
+        refreshCapture();
     }
 
     // ---- live tiles -----------------------------------------------------------------------------------------

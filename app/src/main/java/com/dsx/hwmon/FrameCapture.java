@@ -110,13 +110,14 @@ public final class FrameCapture {
 
     /** What is being captured right now, in one sentence, for the page to print. */
     public String describe() {
-        PresentMonProvider pm = presentMon();
-        if (pm == null) {
-            return PlatformInfo.WINDOWS
-                    ? T.t("No frame source is available in this build, so frame rate cannot be measured.")
-                    : T.t("Frame rate is measured through PresentMon, which exists on Windows only, so nothing is "
+        // The platform first: a Linux machine has no capture to describe whatever the build carries, and a sentence
+        // about game profiles there would describe something that can never happen.
+        if (!PlatformInfo.WINDOWS) {
+            return T.t("Frame rate is measured through PresentMon, which exists on Windows only, so nothing is "
                     + "captured on this machine.");
         }
+        PresentMonProvider pm = presentMon();
+        if (pm == null) return T.t("No frame source is available in this build, so frame rate cannot be measured.");
         if (pm.state() == PresentMonProvider.CaptureState.READING) {
             return T.fmt("Capturing frames for {0}{1}.", pm.captureProcess(),
                     pm.elevated() ? T.t(" with administrator rights") : "");
