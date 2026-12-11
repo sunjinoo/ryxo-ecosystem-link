@@ -79,7 +79,7 @@ public final class HardwareView implements View {
             built = true;
         }
         if (listener == null) {
-            listener = this::apply;
+            listener = this::sampleArrived;
             ctx.hwmon.addListener(listener);
         }
         HardwareMonitor.Sample s = ctx.hwmon.latest();
@@ -423,6 +423,35 @@ public final class HardwareView implements View {
 
     private static String readingState(Reading reading) {
         return reading.state == Reading.State.UNSUPPORTED ? T.t("NOT SUPPORTED") : T.t("Unavailable");
+    }
+
+    /**
+     * A sample reaches the page through here, never straight into the labels. The monitor takes its samples on its own
+     * daemon thread, so applying one directly threw IllegalStateException on every tick and the page kept its dashes
+     * while the failure was logged as a warning - a page that looked normal and showed nothing.
+     *
+     * <p>A failure is not swallowed: the summary says the page could not draw the sample and names the reason, so the
+     * screen stops claiming readings it does not have.
+     */
+    public static void deliver(java.util.function.Consumer<HardwareMonitor.Sample> target, HardwareMonitor.Sample s,
+                        java.util.function.Consumer<Throwable> onFailure) {
+        Runnable work = () -> {
+            try {
+                target.accept(s);
+            } catch (Throwable e) {
+                onFailure.accept(e);
+            }
+        };
+        if (javafx.application.Platform.isFxApplicationThread()) work.run();
+        else javafx.application.Platform.runLater(work);
+    }
+
+    private void sampleArrived(HardwareMonitor.Sample s) {
+        deliver(this::apply, s, e -> {
+            com.dsx.core.Log.warn("the hardware page could not draw a sample: " + com.dsx.core.Log.describe(e));
+            summary.setText(T.fmt("This page could not draw the latest sample ({0}). The readings below are the last ones it managed to show.",
+                    com.dsx.core.Log.describe(e)));
+        });
     }
 
     // ---- one sample into the page ----------------------------------------------------------------------------
