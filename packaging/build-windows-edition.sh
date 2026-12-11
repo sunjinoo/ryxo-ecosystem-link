@@ -496,19 +496,14 @@ for need in bin/ryxo.bat bin/launch-hidden.vbs Ryxo.cmd Setup.cmd runtime/bin/ja
     assets/renders/theme-1.jpg assets/renders/theme-300.jpg; do
   [ -f "$work/$need" ] || { echo "refusing to package: $need is missing from the tree" >&2; exit 1; }
 done
-# The record is present exactly where it is meant to be: in Max and Infinity, and nowhere in Lite.
-if [ "$EDITION" = "lite" ]; then
-  [ ! -e "$work/build-record.json" ] || {
-    echo "refusing to package: a Lite package carries no build record, and one is in the tree at build-record.json" >&2
-    exit 1
-  }
-else
-  [ -f "$work/build-record.json" ] || { echo "refusing to package: the signed build record is missing from the tree" >&2; exit 1; }
-fi
+# The record is present in every Windows edition, Lite included. The publisher cancelled the earlier Lite exception on
+# 11 December: there is no edition that skips the record and no edition that refuses one.
+[ -f "$work/build-record.json" ] || { echo "refusing to package: the signed build record is missing from the tree" >&2; exit 1; }
 # A record only means something where the package can check it: the classes that read it must be in the jar it ships
 # beside, and its version must be the version the jar was built as. Max used to ship the record with the verifier cut.
 if [ "$EDITION" = "lite" ]; then
-  python3 tools/check-edition-record.py --jar "$work/lib/ryxo.jar" --edition "$EDITION" || exit 1
+  python3 tools/check-edition-record.py --jar "$work/lib/ryxo.jar" --edition "$EDITION" \
+    --record "$work/build-record.json" || exit 1
 else
   python3 tools/check-edition-record.py --jar "$work/lib/ryxo.jar" --edition "$EDITION" --require-verifier \
     --record "$work/build-record.json" || exit 1
@@ -525,6 +520,13 @@ rm -f "$out"
 # The same fixed mtime on every file, so the archive bytes depend on the files and not on when the cut ran.
 find "$work" -exec touch -h -d "@$EPOCH" {} +
 (cd "$work" && zip -qr "$out" .)
+# The artifact is what ships, so the artifact is what is checked: a record that sat in the tree and did not make it
+# into the zip is the same defect as one that was never signed. This refuses the zip, not the tree.
+unzip -l "$out" | grep -q ' build-record.json$' || {
+  echo "refusing to publish: $NAME.zip carries no build-record.json" >&2
+  rm -f "$out"
+  exit 1
+}
 size=$(stat -c %s "$out")
 sha=$(sha256sum "$out" | awk '{print $1}')
 {
