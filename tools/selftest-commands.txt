@@ -123,3 +123,4 @@ python3 tools/capture-colour-check.py
 "$JH/bin/java" -cp "$CP" com.dsx.tools.SkinDimInkTest "$@"
 python3 tools/check-record-printer.py
 python3 tools/check-engine-line.py
+python3 tools/check-install-copy.py

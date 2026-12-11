@@ -642,7 +642,6 @@ rem A copy without a mode is a copy nobody asked for. Every route into this step
 rem quiet path, the custom list, and /install through the default taken at the dispatch. An empty one here means the
 rem step was reached by a route that does not exist, and it refuses rather than copying something nobody asked for.
 if not defined MODE_GROUPS goto :fail_no_mode
-call :build_exclude
 echo   [3/8] copying the package to %STAGE_DIR%
 echo   %C_DIM%      mode        : %MODE_NAME% (%MODE_GROUPS%)%C_OFF%
 echo   %C_DIM%      this takes a moment; a line appears for every file copied%C_OFF%
@@ -655,27 +654,45 @@ mkdir "%STAGE_DIR%" 2>nul
 if not exist "%STAGE_DIR%\" goto :fail_no_dest
 echo   %C_DIM%      source      : [%SRC%]%C_OFF%
 echo   %C_DIM%      destination : [%STAGE_DIR%]%C_OFF%
-echo   %C_DIM%      running     : xcopy "%SRC%*" "%STAGE_DIR%" /E /I /H /Y /EXCLUDE:"%EXCLUDE_FILE%"%C_OFF%
-xcopy "%SRC%*" "%STAGE_DIR%" /E /I /H /Y /EXCLUDE:"%EXCLUDE_FILE%"
+echo   %C_DIM%      running     : xcopy "%SRC%*" "%STAGE_DIR%" /E /I /H /Y%C_OFF%
+xcopy "%SRC%*" "%STAGE_DIR%" /E /I /H /Y
 set "XCOPY_RC=%ERRORLEVEL%"
 call :log "      xcopy exit code: [%XCOPY_RC%]"
 if not "%XCOPY_RC%"=="0" goto :fail_copy
+rem The mode decides what stays, and it decides it after the copy, by removing the folders this mode does not carry.
+rem It used to decide it during the copy through an exclude file in %TEMP%, and on a real Windows run xcopy could not
+rem read that file at all: "Can't read file ... ryxo-exclude.txt", 0 File(s) copied, exit 5. A file written by one
+rem process and read by another, in a folder neither of them owns, is a dependency this step does not need. The copy
+rem is local and the source is already on the disk, so copying everything and removing what was not asked for costs
+rem nothing and can be seen afterwards in the staging folder.
+call :prune_groups
 
 rem ===========================================================================
-rem The groups this mode does not carry, one folder per line, in the form xcopy's /EXCLUDE matches: a substring of the
-rem path. The application group has no path of its own, so it is what is left once these are skipped.
-:build_exclude
-set "EXCLUDE_FILE=%TEMP%\ryxo-exclude.txt"
-break > "%EXCLUDE_FILE%"
+rem The groups this mode does not carry, removed from the staging copy one at a time. Each folder comes from the table
+rem the package was cut with, and a group with no folder of its own removes nothing rather than removing the root.
+:prune_groups
 set "CHOSEN=,!MODE_GROUPS!,"
-for %%G in (renders wallpapers video-wallpapers cursors sounds skins engine) do (
-  set "GID=%%G"
-  set "GVAR=!GID:-=_!"
-  set "GPATH="
-  for /f "tokens=1,* delims==" %%P in ('set GROUP_!GVAR!_PATH 2^>nul') do set "GPATH=%%Q"
-  echo !CHOSEN! | findstr /c:",%%G," >nul || echo !GPATH!\>>"%EXCLUDE_FILE%"
-)
-call :log "      left out    : %EXCLUDE_FILE% lists every folder this mode does not carry"
+set "PRUNED="
+for %%G in (renders wallpapers video-wallpapers cursors sounds skins engine) do call :prune_one "%%G"
+call :log "      left out    : [%PRUNED%]"
+exit /b 0
+
+:prune_one
+set "PGID=%~1"
+rem Not chosen? Then !CHOSEN:,%PGID%,! still equals CHOSEN. No pipe, no findstr, nothing to mis-parse.
+if "!CHOSEN:,%PGID%,=!"=="!CHOSEN!" goto :prune_done
+set "PGVAR=!PGID:-=_!"
+set "PPATH="
+for /f "tokens=1,* delims==" %%P in ('set GROUP_!PGVAR!_PATH 2^>nul') do set "PPATH=%%Q"
+if not defined PPATH echo   %C_WARN%      %PGID% is not carried and no folder is known for it, so nothing was removed%C_OFF%
+if not defined PPATH goto :prune_done
+if not exist "%STAGE_DIR%\%PPATH%\" goto :prune_done
+echo   %C_DIM%      leaving out %PGID%: %PPATH%%C_OFF%
+rd /s /q "%STAGE_DIR%\%PPATH%" 2>nul
+if exist "%STAGE_DIR%\%PPATH%\" echo   %C_ERR%      %PPATH% could not be removed, so this install carries more than the mode asked for%C_OFF%
+if exist "%STAGE_DIR%\%PPATH%\" set "PRUNED=!PRUNED! %PGID%-failed"
+if not exist "%STAGE_DIR%\%PPATH%\" set "PRUNED=!PRUNED! %PGID%"
+:prune_done
 exit /b 0
 
 :fail_no_mode

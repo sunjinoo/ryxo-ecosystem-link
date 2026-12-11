@@ -72,15 +72,27 @@ public final class InstallModeTableTest {
         check("the menu asks what to install instead of installing everything",
                 setup.contains("goto :choose_mode") && setup.contains(":choose_mode"));
         check("the copy cannot run without a mode", setup.contains("if not defined MODE_GROUPS goto :fail_no_mode"));
-        // The exclude has to be on the copy command itself, not only in the line that announces it: the first version
-        // of this check passed with the flag stripped off xcopy, because the echo line still carried it.
+        // The mode now decides what stays after the copy, by removing the folders it does not carry. The exclude file
+        // is gone: on a real Windows run xcopy could not read it and copied nothing. So the copy must carry no
+        // exclude flag, and the prune must come after the copy rather than before it.
         boolean copyExcludes = false;
-        for (String line : setup.split("\n")) {
-            String trimmed = line.trim();
-            if (trimmed.startsWith("xcopy ") && trimmed.contains("/EXCLUDE:\"%EXCLUDE_FILE%\"")) copyExcludes = true;
+        int copyAt = -1;
+        String[] setupLines = setup.split("\n");
+        for (int i = 0; i < setupLines.length; i++) {
+            String trimmed = setupLines[i].trim();
+            if (trimmed.startsWith("xcopy ")) {
+                if (trimmed.contains("/EXCLUDE")) copyExcludes = true;
+                copyAt = i;
+            }
         }
-        check("the copy command itself skips the groups the mode does not carry",
-                copyExcludes && setup.contains(":build_exclude"));
+        int pruneCallAt = setupLines.length;
+        for (int i = 0; i < setupLines.length; i++) {
+            if (setupLines[i].trim().equals("call :prune_groups")) pruneCallAt = i;
+        }
+        check("the copy command carries no exclude file, and the mode is applied to the copy afterwards",
+                !copyExcludes && copyAt > 0 && pruneCallAt > copyAt && setup.contains(":prune_one"));
+        check("a group with no folder of its own removes nothing rather than the whole copy",
+                setup.contains("if not defined PPATH goto :prune_done"));
         // A quiet run reads its mode from the table through the same helper the menu uses, and reaches the install
         // without passing the question.
         // The quiet branch has to come before the first prompt, or a scripted install stops on a question nobody is
