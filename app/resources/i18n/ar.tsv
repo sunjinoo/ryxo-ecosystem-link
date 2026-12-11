@@ -1890,3 +1890,8 @@ No theme widget is hidden	لا توجد أداة ثيم مخفية
 Bring back the hidden theme widget	أرجِع أداة الثيم المخفية
 Bring back the {0} hidden theme widgets	أرجِع أدوات الثيم المخفية، وعددها {0}
 The layout was left as it was: {0}.	التنسيق تُرك كما كان: {0}.
+Preset	إعداد مسبق
+Refresh every	التحديث كل
+ms	مللي ثانية
+This page could not draw the latest sample ({0}). The readings below are the last ones it managed to show.	تعذر على هذه الصفحة رسم أحدث قراءة ({0}). القراءات أدناه هي آخر ما تمكنت من عرضه.
+What the overlay shows and how often it refreshes. A field with no source on this machine draws its reason instead of a zero.	ما يعرضه التراكب وكم مرة يتحدث. الحقل الذي لا يوجد له مصدر على هذا الجهاز يعرض سببه بدل صفر.

@@ -1728,3 +1728,8 @@ No theme widget is hidden	没有隐藏的主题小组件
 Bring back the hidden theme widget	恢复隐藏的主题小组件
 Bring back the {0} hidden theme widgets	恢复 {0} 个隐藏的主题小组件
 The layout was left as it was: {0}.	布局保持原样：{0}。
+Preset	预设
+Refresh every	刷新间隔
+ms	毫秒
+This page could not draw the latest sample ({0}). The readings below are the last ones it managed to show.	此页面无法绘制最新读数（{0}）。下面的读数是它最后能够显示的数据。
+What the overlay shows and how often it refreshes. A field with no source on this machine draws its reason instead of a zero.	叠加显示的内容以及刷新频率。本机没有来源的字段会显示原因而不是零。

@@ -1728,3 +1728,8 @@ No theme widget is hidden	Kein Theme-Widget ist ausgeblendet
 Bring back the hidden theme widget	Das ausgeblendete Theme-Widget zurückholen
 Bring back the {0} hidden theme widgets	Die {0} ausgeblendeten Theme-Widgets zurückholen
 The layout was left as it was: {0}.	Das Layout wurde so gelassen, wie es war: {0}.
+Preset	Voreinstellung
+Refresh every	Aktualisieren alle
+ms	ms
+This page could not draw the latest sample ({0}). The readings below are the last ones it managed to show.	Diese Seite konnte den letzten Messwert nicht zeichnen ({0}). Die Werte unten sind die letzten, die sie anzeigen konnte.
+What the overlay shows and how often it refreshes. A field with no source on this machine draws its reason instead of a zero.	Was das Overlay zeigt und wie oft es aktualisiert wird. Ein Feld ohne Quelle auf diesem Rechner zeigt seinen Grund statt einer Null.

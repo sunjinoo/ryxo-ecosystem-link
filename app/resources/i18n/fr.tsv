@@ -1728,3 +1728,8 @@ No theme widget is hidden	Aucun widget de thème n’est masqué
 Bring back the hidden theme widget	Rétablir le widget de thème masqué
 Bring back the {0} hidden theme widgets	Rétablir les {0} widgets de thème masqués
 The layout was left as it was: {0}.	La disposition a été laissée telle quelle : {0}.
+Preset	Préréglage
+Refresh every	Actualiser toutes les
+ms	ms
+This page could not draw the latest sample ({0}). The readings below are the last ones it managed to show.	Cette page n'a pas pu dessiner le dernier relevé ({0}). Les relevés ci-dessous sont les derniers qu'elle a pu afficher.
+What the overlay shows and how often it refreshes. A field with no source on this machine draws its reason instead of a zero.	Ce que la superposition affiche et à quelle fréquence elle s'actualise. Un champ sans source sur cette machine affiche sa raison au lieu d'un zéro.
