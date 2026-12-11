@@ -263,3 +263,21 @@ and none should be put on it. What the release carries is the four archives, `SH
 file under the plain name `SHA256SUMS.txt` so the obvious URL is never stale, and the release body rewritten for this
 build: the body is the first thing a visitor reads on the release page, and it is where the previous build's byte
 counts came from.
+
+## 10. The hosted install check has never run
+
+`.github/workflows/windows-install-check.yml` was repointed on 11 December: it used to download a `RyxoSetup.exe`
+that has never existed on the host, and now it resolves the newest published Lite package from the public download
+release, unpacks it, runs `Setup.cmd /install /quiet`, and keeps the shortcut, uninstall-entry, window and screenshot
+checks. Its first printed line names the artifact shape it tested.
+
+**It has not executed once.** Every run of that workflow, and every run of the `windows` workflow, has been refused
+before the first step since 2026-12-11T05:43Z, with this annotation on the job:
+
+> The job was not started because recent account payments have failed or your spending limit needs to be increased.
+> Please check the 'Billing & plans' section in your settings.
+
+So the repointed check is unvalidated by a run, and the `windows` workflow failures in that window are not code
+failures. Until a run completes, this check proves nothing and no report may cite it as coverage. Resolving it is the
+publisher's decision - paying GitHub, or making the repository public - and billing is not something this runbook
+touches.

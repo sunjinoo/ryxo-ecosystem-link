@@ -90,6 +90,10 @@ def artifacts(sums, dist):
                          % sorted(editions))
     if len(lin) != 1:
         raise SystemExit("expected exactly one Linux archive in the sums file, found %d" % len(lin))
+    if re.search(r"-(lite|max|infinity)\.\d+-linux-x64\.zip$", lin[0]["name"]):
+        raise SystemExit("%s still carries its edition in the name; this release publishes the Linux package "
+                         "without one, and a page that links it under the old name is a 404 with a correct "
+                         "byte count beside it" % lin[0]["name"])
     return found
 
 
@@ -152,6 +156,17 @@ def patch(path, arts, args):
         for old in old_names(a["name"], args.from_build, args.from_build_linux):
             if old in text:
                 raise SystemExit("%s: %s survived the rewrite" % (path, old))
+    # Its own stop condition, not a side effect of the size check: the Linux package used to be named with its
+    # edition and is not any more, so an edition-bearing name left on the page is a dead link even when the byte
+    # count beside it is right.
+    linux = [a for a in arts if a["name"].endswith("-linux-x64.zip")]
+    if linux:
+        stem = re.sub(r"\.\d+-linux-x64\.zip$", "", linux[0]["name"])
+        for ed in WINDOWS:
+            dead = "%s-%s.%s-linux-x64.zip" % (stem, ed, args.from_build_linux)
+            if dead in text:
+                raise SystemExit("%s: the retired edition-bearing Linux name %s survived the rewrite; the "
+                                 "package is published as %s" % (path, dead, linux[0]["name"]))
     if re.search(r"(?i)\bbuild %s\b" % re.escape(args.from_build), text):
         raise SystemExit("%s: 'build %s' survived the rewrite" % (path, args.from_build))
     for old_size, _ in args.replace_size:
