@@ -142,6 +142,7 @@ public final class AppSkins {
                         + ".section-title { -fx-font-size: 20px; }\n"
                         + ".nav-btn:selected { -fx-background-color: #EAF3FF; -fx-border-width: 0 0 0 3; -fx-border-color: #2E7CF6; -fx-background-radius: 0; -fx-border-radius: 0; }\n")
                 .extraDark(".page-surface { -fx-background-color: #101C26; }\n"
+                        + ".nav-btn:selected { -fx-background-color: #1B2E3C; -fx-border-color: #4E9BFF; }\n"
                         + ".dsx-card, .card { -fx-border-color: #2A4356; }\n"
                         + ".hero { -fx-background-color: #152430; -fx-border-color: #2A4356; }\n"
                         + ".topbar { -fx-background-color: #152430; }\n"
@@ -197,7 +198,8 @@ public final class AppSkins {
                 .extraDark(".page-surface { -fx-background-color: linear-gradient(to bottom right, #0C1822, #081018 55%, #10212E); }\n"
                         + ".dsx-card, .card { -fx-background-color: #10212E; -fx-border-color: #1F3C51; }\n"
                         + ".hero { -fx-background-color: linear-gradient(to right, #10212E, #0C1822); }\n"
-                        + ".nav-rail { -fx-background-color: linear-gradient(to bottom, #0C1822, #10212E); }")
+                        + ".nav-rail { -fx-background-color: linear-gradient(to bottom, #0C1822, #10212E); }\n"
+                        + ".button { -fx-background-color: #152A3A; -fx-text-fill: #E6F3FB; -fx-border-color: #1F3C51; }\n")
                                 .forms(AppSkin.CardForm.ROUNDED, AppSkin.MetricForm.FIGURE_DELTA, AppSkin.ControlForm.PILL, AppSkin.TypeForm.STANDARD, AppSkin.LayoutForm.FLOATING_PANELS)
 .build();
     }
