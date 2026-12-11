@@ -124,3 +124,4 @@ python3 tools/capture-colour-check.py
 python3 tools/check-record-printer.py
 python3 tools/check-engine-line.py
 python3 tools/check-install-copy.py
+python3 tools/check-batch-structure.py

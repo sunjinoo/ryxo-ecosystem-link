@@ -303,9 +303,16 @@ fi
 # the jar's checksum, so a folder that lost or damaged a file is refused instead of installed. Setup.cmd makes no
 # network call of any kind, and a literal placeholder left in it is a failed cut.
 case "$EDITION" in lite) EDNAME=Lite ;; max) EDNAME=Max ;; *) EDNAME=Infinity ;; esac
-# What the Setup requires of the record: Max and Infinity carry one and must find it naming their jar; Lite carries
-# none, and its Setup skips the check rather than demanding a file that is not there.
-case "$EDITION" in lite) RECORD_REQUIRED=0 ;; *) RECORD_REQUIRED=1 ;; esac
+# Every Windows edition carries a record and its Setup requires one that names the jar beside it. Lite used to be the
+# exception; the owner cancelled that at 00:21 on 2026-12-11.
+RECORD_REQUIRED=1
+# The stamped Setup is a batch file whose subroutines sit among the code that runs. Five defects of one family shipped
+# in it tonight - a guard that did not leave, a call whose label followed it, a print that fell into the next block -
+# so the cut refuses to stamp a script in which any called label can be reached by falling out of the line above it.
+python3 tools/check-batch-structure.py || {
+  echo "refusing to cut: Setup.cmd has a label reachable by falling out of the line above it" >&2
+  exit 1
+}
 JAR_SHA=$(sha256sum build/ryxo.jar | awk '{print $1}')
 sed -e "s|__EDITION__|$EDNAME|g" -e "s|__VERSION__|$APP_VERSION|g" \
     -e "s|__BUILD__|$PKG_VERSION|g" -e "s|__JAR_SHA__|$JAR_SHA|g" \

@@ -666,6 +666,11 @@ rem process and read by another, in a folder neither of them owns, is a dependen
 rem is local and the source is already on the disk, so copying everything and removing what was not asked for costs
 rem nothing and can be seen afterwards in the staging folder.
 call :prune_groups
+rem Control has to leave here. The prune is a subroutine whose body sits a few lines below, so without this goto a
+rem successful copy returned from the call, fell into :prune_groups, ran the loop a second time and then hit
+rem `exit /b 0` - the batch file ended after step 3 with the package in staging, nothing installed, and success on the
+rem screen. That is worse than a failed copy, because it reports green.
+goto :install_5
 
 rem ===========================================================================
 rem The groups this mode does not carry, removed from the staging copy one at a time. Each folder comes from the table
