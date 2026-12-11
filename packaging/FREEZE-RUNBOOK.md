@@ -93,7 +93,27 @@ cmp /tmp/freeze-repeat/ryxo-2.0.0-lite.<revision>-windows-x64.zip \
 The two must be byte identical. If they are not, the cut is not reproducible and the run stops: the difference is
 reported by entry, not smoothed over. (This is how the last four-byte DOS-minute difference in `META-INF/` was found.)
 
-## 5. What the run produces, and what it must never do
+## 5. The sums file the page links to
+
+`dist/SHA256SUMS.txt` is the working file: it keeps a line for every zip still in `dist/`, including the earlier cuts
+kept as evidence. That is right for the machine and wrong for a visitor, because most of those files are never
+uploaded. So the run writes a second file, `dist/publish/SHA256SUMS.txt`, holding exactly the four artifacts this
+release publishes, one line each:
+
+```
+packaging/make-publish-sums.sh \
+  ryxo-2.0.0-lite.<rev>-windows-x64.zip \
+  ryxo-2.0.0-max.<rev>-windows-x64.zip \
+  ryxo-2.0.0-infinity.<rev>-windows-x64.zip \
+  ryxo-2.0.0.<rev>-linux-x64.zip
+```
+
+Every line comes from the receipt the cut wrote and is then checked against the bytes on disk; a receipt that
+disagrees with its archive, or a missing receipt, stops the run instead of producing a typed hash. This is the file
+the download page's sha256 link points at, uploaded under the name `SHA256SUMS.txt`. Nothing is deleted from `dist/`:
+the earlier zips are the evidence that those cuts were made and reproduced.
+
+## 6. What the run produces, and what it must never do
 
 Reported per edition: file name, byte size, sha256, the jar's sha256, whether the signed record is present and
 verifies, the receipt lines, and the result of each gate above. Sizes are reported as measured; Lite and Max have no
@@ -103,7 +123,7 @@ Never in this run: an upload, a release, a tag, an asset change, a repository vi
 change to the `windows` workflow, or a change to billing. The private transport release is not touched. The packages
 stay in `dist/` until the publisher says where they go.
 
-## 6. Linux
+## 7. Linux
 
 Linux ships one package, the full feature set. It is a separate cut with
 `packaging/build-linux-edition.sh infinity`, from the same frozen commit with `PKG_BASE_COMMIT` set. It is not part of
