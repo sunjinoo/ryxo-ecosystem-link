@@ -97,3 +97,7 @@ python3 tools/docs-check.py
 "$JH/bin/java" -cp "$CP" com.dsx.tools.PublishedCacheTest "$@"
 python3 tools/setup-flow-check.py
 python3 tools/setup-lint-check.py
+"$JH/bin/java" -cp "$CP" com.dsx.tools.WidgetReconcileTest "$@"
+"$JH/bin/java" -cp "$CP" com.dsx.tools.BuildIdentityLineTest "$@"
+"$JH/bin/java" -cp "$CP" com.dsx.tools.WidgetWordingTest "$@"
+python3 tools/widget-window-name-check.py
