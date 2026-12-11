@@ -55,16 +55,10 @@ public final class DockClickTest {
         check("the tray icon and the second launch both use it: " + callSites + " call sites", callSites >= 2);
         check("no path raises the window by hand any more", !app.contains("stage.toFront();\n                        stage.requestFocus();"));
 
-        // Two surfaces at the same level: the dock goes on top, so the dock band is the dock's.
-        check("the widget surface is ordered under the dock when both sit at the same level",
-                LayerPlacement.orderWidgetsUnderDock(Level.ABOVE_WINDOWS, Level.ABOVE_WINDOWS)
-                        && LayerPlacement.orderWidgetsUnderDock(Level.DESKTOP, Level.DESKTOP));
-        check("a topmost widget surface is never pushed under a desktop-level dock",
-                !LayerPlacement.orderWidgetsUnderDock(Level.DESKTOP, Level.ABOVE_WINDOWS));
-        // The layer does not call the rule above with two levels any more, because it has only one level to give: it
-        // computes one level for the dock and the widget surface together and applies it to both. So the check is the
-        // guarantee the layer now makes - one computed level, and the same value reaching both surfaces - rather than a
-        // call with argument names that no longer exist. LayerPlacement.orderWidgetsUnderDock is left unused by this.
+        // Two surfaces, one level: the layer computes one level for the dock and the widget surface together and applies
+        // it to both, so the dock band is the dock's and a topmost widget surface cannot be pushed under a desktop-level
+        // dock. That guarantee is checked here by behaviour - one computed level, the same value reaching both surfaces -
+        // which is why LayerPlacement.orderWidgetsUnderDock, which only the test called, is gone.
         check("the layer derives the dock and widget levels from one computed level",
                 layer.contains("LayerPlacement.levelFor(")
                         && layer.contains("DesktopLayer.placeSurface(dock, level == LayerPlacement.Level.ABOVE_WINDOWS)"));
