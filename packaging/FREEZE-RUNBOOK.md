@@ -323,3 +323,18 @@ list or a workflow run says comes from `api.github.com`, or it is labelled as a 
 same applies to a release's assets: their names, sizes and `digest` fields are read from the API, never from a rendered
 page. A reviewer who reports a defect from a fetched page may be reporting something that was already fixed, and a
 report that cannot say which of the two it read is not evidence either way.
+
+## 12. Two checks that lied, and why
+
+Both were found on 11 December while re-cutting Lite, and both are worth a line because neither is guessable from the
+symptom.
+
+**A record signed into a tree that is then rebuilt never reaches the package.** The Windows cutter signed
+`build-record.json` into the staging tree early, and the asset copy that runs afterwards rebuilds that tree, so the
+record was gone by the time the zip was made. The zip is now signed immediately before it is written, and the zip
+itself is listed and checked for `build-record.json`, so a record that does not ship fails the cut.
+
+**`unzip -l "$zip" | grep -q` fails a correct package under `set -o pipefail`.** `grep -q` exits at the first match,
+`unzip` is still writing, the write gets SIGPIPE, and with `pipefail` the pipeline reports failure - so the check
+said "carries no build-record.json" about a zip that carried one. Any listing check now writes to a file first and
+greps the file: `unzip -l "$out" > /tmp/list.txt || refuse`, then `grep -q ... /tmp/list.txt`.
