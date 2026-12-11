@@ -11,7 +11,9 @@ import java.nio.file.Path;
  * Start-with-the-system, done per OS with the mechanism that OS actually reads. The mechanism itself
  * lives in the platform adapter:
  *
- *   Windows  a .cmd in %APPDATA%\Microsoft\Windows\Start Menu\Programs\Startup (the Startup folder the shell runs)
+ *   Windows  a value under HKCU\Software\Microsoft\Windows\CurrentVersion\Run (the per-user Run key), and the old
+ *            Startup-folder .cmd is deleted when one is found, so switching start-with-the-system off really switches it
+ *            off: a file in the Startup folder would start the app again whatever the key said
  *   Linux    a freedesktop autostart entry in $XDG_CONFIG_HOME/autostart (GNOME, KDE, XFCE, Cinnamon all read it)
  *   macOS    a LaunchAgent plist in ~/Library/LaunchAgents loaded with launchctl
  *
@@ -35,7 +37,14 @@ public final class Autostart {
      */
     private static PlatformAdapter adapter = Platforms.current();
 
-    static void useAdapterForTest(PlatformAdapter a) { adapter = a; }
+    /**
+     * Swaps the adapter for a stand-in, for the tests only. A shipped build refuses: the adapter is chosen from the real
+     * operating system and nothing outside this class may point it somewhere else.
+     */
+    public static void useAdapterForTest(PlatformAdapter a) {
+        if (!BuildFlags.TEST_BUILD) throw new IllegalStateException("the autostart adapter can only be swapped in a test build");
+        adapter = a;
+    }
 
     private Autostart() { }
 
