@@ -169,6 +169,44 @@ for leaf, bases in sorted(bases_by_name.items()):
         problems.append("the temp file %s is built with %d different bases (%s); one file, one form"
                         % (leaf, len(bases), ", ".join(sorted(bases))))
 
+# --- 1f. the prune keeps what the mode carries ------------------------------
+# The prune compares the mode's group list with and without this group: a chosen group leaves the list different, an
+# unchosen one leaves it identical. The cut that shipped on 11 December had the comparison the other way round, so a
+# Complete install announced that it was leaving out renders, wallpapers, cursors, sounds and skins - the groups
+# Complete carries - and would have installed 203 files of 897 while reporting success. The subroutine was reachable
+# and correct-looking; only the polarity was wrong. So the polarity is checked here, both arms of it: a chosen group
+# must fall through to the removal and an unchosen one must leave, and the fall-through must actually remove.
+PRUNE_COND = re.compile(
+    r'^\s*if\s+(not\s+)?"!CHOSEN:,%PGID%,=!"\s*==\s*"!CHOSEN!"\s+goto\s+:([A-Za-z0-9_]+)', re.I)
+for number, line in enumerate(lines, 1):
+    stripped = line.strip()
+    if stripped.startswith("rem") or not stripped:
+        continue
+    match = PRUNE_COND.match(line)
+    if not match:
+        continue
+    negated = bool(match.group(1))
+    target = match.group(2).lower()
+    body_end = len(lines)
+    for ahead in range(number, len(lines)):
+        if re.match(r"^\s*:([A-Za-z0-9_]+)", lines[ahead]):
+            body_end = ahead
+            break
+    body = "\n".join(lines[number:body_end])
+    removes = re.search(r"rd\s+/s\s+/q\s+\"%STAGE_DIR%\\%PPATH%\"", body, re.I)
+    if not negated:
+        problems.append(
+            "line %d: the prune is inverted - the jump is taken when the group list is unchanged, so an unchosen group "
+            "is kept and a chosen group is removed. A Complete install would remove exactly what Complete carries. "
+            "The jump belongs on `if not`" % number)
+    elif not removes:
+        problems.append(
+            "line %d: the prune's jump is on the right side, but the path it falls through to does not remove "
+            "%STAGE_DIR%\\%PPATH%, so the group is neither kept deliberately nor removed" % number)
+    else:
+        print("   prune polarity ok at line %d: chosen group falls through to removal, unchosen leaves for :%s"
+              % (number, target))
+
 # --- 1e. a call that falls into the label it calls ---------------------------
 # `call :prune_groups` with `:prune_groups` on the next line is not a call followed by a label: it is the call, then
 # the subroutine running a second time as ordinary flow, and its `exit /b 0` ending the batch file where it stands. On
