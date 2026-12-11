@@ -169,6 +169,30 @@ for leaf, bases in sorted(bases_by_name.items()):
         problems.append("the temp file %s is built with %d different bases (%s); one file, one form"
                         % (leaf, len(bases), ", ".join(sorted(bases))))
 
+# --- 1e. a call that falls into the label it calls ---------------------------
+# `call :prune_groups` with `:prune_groups` on the next line is not a call followed by a label: it is the call, then
+# the subroutine running a second time as ordinary flow, and its `exit /b 0` ending the batch file where it stands. On
+# the 11 December build that shape ended the installer after step 3, with a successful copy and nothing installed,
+# printing success. It is the same family as a failure label after a conditional goto, and it is refused the same way:
+# by the shape, not by one line. A label that is only ever called needs a `goto` between it and the call above it.
+for number, line in enumerate(lines, 1):
+    stripped = line.strip()
+    if stripped.startswith("rem") or not stripped:
+        continue
+    for match in re.finditer(r"\bcall\s+:([A-Za-z0-9_]+)", stripped, re.I):
+        label = match.group(1).lower()
+        for ahead in range(number, len(lines)):
+            candidate = lines[ahead].strip()
+            if not candidate or candidate.startswith("rem"):
+                continue
+            found = re.match(r"^:([A-Za-z0-9_]+)", candidate)
+            if found and found.group(1).lower() == label:
+                problems.append(
+                    "line %d: calls :%s and :%s is the very next code line, so the subroutine runs a second time as "
+                    "ordinary flow and its exit /b ends the batch file there; put a goto between the call and the label"
+                    % (number, label, label))
+            break
+
 # --- 1d. no exclude file comes back -----------------------------------------
 # Three Windows runs failed on one exclude file: xcopy could not read it, twice at 3/8 and once with 0 files copied.
 # The copy now carries everything and the mode removes what it does not carry, so the exclude path has no reason to
