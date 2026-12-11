@@ -171,13 +171,49 @@ public final class BuildIdentityLineTest {
                 noJar.contains("could not be read, so the record was not compared"), noJar);
         check("a refusal names the places it searched",
                 signatureBroken.contains("searched=[/") && absent.contains("searched=[/"), signatureBroken);
-        check("and says whether this is the record the app sends",
-                accepted.contains("sent=[yes]") && signatureBroken.contains("sent=[no]"), accepted);
+        check("and says whether this is the record the app would send",
+                accepted.contains("would_send=[yes]") && signatureBroken.contains("would_send=[no]"), accepted);
+
+        // A file that cannot be read is not a signature that failed: a lock, a permission or a replaced file sends the
+        // reader to the wrong fault if the line says "the signature did not verify".
+        Path locked = work.resolve("locked.json");
+        Files.writeString(locked, good);
+        Set<java.nio.file.attribute.PosixFilePermission> none = java.util.EnumSet.noneOf(
+                java.nio.file.attribute.PosixFilePermission.class);
+        Files.setPosixFilePermissions(locked, none);
+        String cannotRead;
+        try {
+            cannotRead = BuildIdentity.line(BuildIdentity.gather(new Path[]{locked}, "max", JAR));
+        } finally {
+            Files.setPosixFilePermissions(locked, java.util.EnumSet.of(
+                    java.nio.file.attribute.PosixFilePermission.OWNER_READ,
+                    java.nio.file.attribute.PosixFilePermission.OWNER_WRITE));
+        }
+        System.out.println("  record file cannot be read: " + cannotRead);
+        check("an unreadable record says the file could not be read",
+                cannotRead.contains("the file could not be read"), cannotRead);
+        check("and does not blame the signature for it",
+                !cannotRead.contains("the signature did not verify"), cannotRead);
+        check("and the signature field says it was not read, not that it failed",
+                cannotRead.contains("signature=[not read]") && !cannotRead.contains("signature=[failed]"), cannotRead);
+        check("and does not complain about a jar field it never got to",
+                !cannotRead.contains("the record names jar"), cannotRead);
+
+        // A correctly signed record that names another product is not this application's identity.
+        Path foreignProduct = work.resolve("foreign-product.json");
+        Files.writeString(foreignProduct, record(keys, "max", "2.0.0", JAR, "OtherApp"));
+        String otherProduct = BuildIdentity.line(BuildIdentity.gather(new Path[]{foreignProduct}, "max", JAR));
+        System.out.println("  a record for another product: " + otherProduct);
+        check("a signed record for another product is refused",
+                otherProduct.contains("outcome=[refused]"), otherProduct);
+        check("and says whose record it is",
+                otherProduct.contains("the record is for OtherApp, not RYXO Desktop"), otherProduct);
+        check("and is not the record the app would send", otherProduct.contains("would_send=[no]"), otherProduct);
 
         // and the whole point: the readings are not the same line
         Set<String> distinct = new LinkedHashSet<>(List.of(absent, accepted, jarChanged, signatureBroken,
-                editionWrong, untrusted, editedJar));
-        check("seven states give seven different lines", distinct.size() == 7,
+                editionWrong, untrusted, editedJar, cannotRead, otherProduct));
+        check("nine states give nine different lines", distinct.size() == 9,
                 distinct.size() + " distinct lines");
         boolean singleLine = true;
         for (String s : distinct) if (s.indexOf('\n') >= 0 || s.indexOf('\r') >= 0) singleLine = false;
@@ -215,13 +251,19 @@ public final class BuildIdentityLineTest {
 
     /** A record signed the way the writer signs one, with a key generated for this run. */
     private static String record(KeyPair keys, String edition, String version, String jarSha) throws Exception {
+        return record(keys, edition, version, jarSha, "RYXO Desktop");
+    }
+
+    /** The same, for a product that is not this one: the signature is good, the identity is somebody else's. */
+    private static String record(KeyPair keys, String edition, String version, String jarSha, String product)
+            throws Exception {
         String commit = "f91ee7a4c1d2b3e4f5061728394a5b6c7d8e9f01";
-        String body = BuildRecord.signedBody("RYXO Desktop", edition, version, commit, jarSha);
+        String body = BuildRecord.signedBody(product, edition, version, commit, jarSha);
         Signature signer = Signature.getInstance("Ed25519");
         signer.initSign(keys.getPrivate());
         signer.update(body.getBytes(StandardCharsets.UTF_8));
         String signature = Base64.getEncoder().encodeToString(signer.sign());
-        return "{\"product\":\"RYXO Desktop\",\"edition\":\"" + edition + "\",\"version\":\"" + version
+        return "{\"product\":\"" + product + "\",\"edition\":\"" + edition + "\",\"version\":\"" + version
                 + "\",\"source_commit\":\"" + commit + "\",\"jar_sha256\":\"" + jarSha
                 + "\",\"publicKey\":\"" + Base64.getEncoder().encodeToString(keys.getPublic().getEncoded())
                 + "\",\"signature\":\"" + signature + "\"}";

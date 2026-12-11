@@ -439,22 +439,16 @@ public final class IntegrationView implements View {
         return b.toString().trim();
     }
 
-    /** The signed build record for this running edition, looked for beside the jar and in the working folder. */
+    /**
+     * The signed build record for this running edition, from the one candidate list.
+     *
+     * <p>This page kept its own list, with the working folder first: a build-record.json in whatever folder the process
+     * happened to start from outranked the one shipped with the build, for the record this page actually sends. Every
+     * other reader - PeerHandshake, LinkedEngine, the startup line - already used BuildRecord.defaultCandidates(), so
+     * the page could send one record while the log described another. The order lives in one place now.
+     */
     private static BuildRecord record(String edition) {
-        java.nio.file.Path jarDir = null;
-        try {
-            java.net.URL loc = IntegrationView.class.getProtectionDomain().getCodeSource().getLocation();
-            if (loc != null) {
-                java.nio.file.Path p = java.nio.file.Paths.get(loc.toURI());
-                jarDir = java.nio.file.Files.isDirectory(p) ? p : p.getParent();
-            }
-        } catch (Exception ignored) {
-            // no code source: the working folder is still tried
-        }
-        return BuildRecord.forEdition(edition,
-                java.nio.file.Paths.get("build-record.json"),
-                jarDir == null ? null : jarDir.resolve("build-record.json"),
-                jarDir == null || jarDir.getParent() == null ? null : jarDir.getParent().resolve("build-record.json"));
+        return BuildRecord.forEdition(edition, BuildRecord.defaultCandidates());
     }
 
     /** Says what is pinned, in the person's words, and hides the clear button when nothing is. */

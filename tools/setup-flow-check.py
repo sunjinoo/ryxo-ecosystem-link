@@ -151,7 +151,9 @@ cases = [
     ("an engine that does not match stops as an engine failure", (0, 0, 1), ("exit", 3)),
     ("an engine whose checksum could not be made stops as a missing tool", (0, 0, 3), ("exit", 4)),
     # An edition with no engine carries ENGINE_FILE empty and skips the check, which must reach the install.
-    ("an edition with no engine skips the engine check and installs", (0, 0, 0, False), ("install",)),
+    # engine 1, not engine 0: with engine 0 the case installs whether or not the Lite skip at :460 exists, so deleting
+    # that line left every case green. This one follows the skip: no engine file means the engine result is never read.
+    ("an edition with no engine skips the engine check and installs", (0, 0, 1, False), ("install",)),
 ]
 for what, case, want in cases:
     hrc, rrc, erc = case[0], case[1], case[2]
@@ -160,6 +162,24 @@ for what, case, want in cases:
     ok = got[0] == want[0] and (want[0] == "install" or got[1:] == want[1:])
     check(what + " (jar %d, record %d, engine %d%s)" % (hrc, rrc, erc, "" if engine_file else ", no engine"),
           ok, "ended at %s, wanted %s" % (got, want))
+
+# And the Lite skip the no-engine case follows has to be the thing that case is sensitive to: delete that line in a
+# copy of the file and the same case must stop instead of installing. Without this the case can be green for a reason
+# that has nothing to do with the skip - with engine 0 it installs either way.
+_lite_start = labels["install_2"][0]
+_lite_end = labels.get("install_3", [len(lines)])[0]
+_skip_at = next((i for i in range(_lite_start, _lite_end)
+                 if re.match(r"^if not defined ENGINE_FILE goto", lines[i].strip(), re.I)), None)
+check("the no-engine skip is present in step 2", _skip_at is not None)
+if _skip_at is not None:
+    _skip_line = lines[_skip_at]
+    try:
+        del lines[_skip_at]
+        got = walk(0, 0, engine_rc=1, engine_file=False)
+    finally:
+        lines.insert(_skip_at, _skip_line)
+    check("with the no-engine skip deleted, the no-engine case stops instead of installing",
+          got[0] == "exit", "ended at %s, so that case does not follow the skip" % (got,))
 
 # And the walk must refuse a branch it does not understand rather than step over it. One line is planted in a copy of
 # the file at the first line after :install_2 - an `if exist ... goto` in the shape a later edit would plausibly add -

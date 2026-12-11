@@ -45,6 +45,8 @@ public final class BuildIdentity {
         public String runningEdition = "";
         public String diskJar = "";
         public boolean signatureVerified;
+        /** The file could not be read at all, so the signature was never checked. */
+        public boolean recordUnreadable;
         public String fingerprint = "";
         public boolean keyReadable;
         public boolean trusted;
@@ -98,7 +100,8 @@ public final class BuildIdentity {
         // The record the app would send: the first that verifies and is for this edition. Same rule, same order.
         Candidate chosen = null;
         for (Candidate c : seen) {
-            if (c.verified && c.edition.equalsIgnoreCase(f.runningEdition)) { chosen = c; break; }
+            boolean rightProduct = c.product.isBlank() || BuildRecord.PRODUCT.equalsIgnoreCase(c.product);
+            if (c.verified && rightProduct && c.edition.equalsIgnoreCase(f.runningEdition)) { chosen = c; break; }
             f.rejected.add(c.path + ": " + c.whyNotSent(f.runningEdition));
         }
         Candidate shown = chosen != null ? chosen : seen.get(0);
@@ -109,6 +112,7 @@ public final class BuildIdentity {
         f.recordCommit = shown.commit;
         f.recordJar = shown.jar;
         f.signatureVerified = shown.verified;
+        f.recordUnreadable = shown.unreadable;
         f.keyReadable = shown.keyReadable;
         f.trusted = shown.trusted;
         f.fingerprint = shown.fingerprint;
@@ -123,6 +127,9 @@ public final class BuildIdentity {
         // happen, and "accepted" may only rest on checks that did.
         if (f.diskJar.isBlank()) {
             f.problems.add("the jar on this disk could not be read, so the record was not compared against it");
+        } else if (f.recordUnreadable) {
+            // An unreadable file has no jar field to compare: the reason already says it could not be read, and a
+            // comparison against a field that was never read would read as a mismatch.
         } else if (f.recordJar.isBlank()) {
             f.problems.add("the record names no jar, so it cannot be compared with the one on this disk");
         } else if (!f.recordJar.equalsIgnoreCase(f.diskJar)) {
@@ -134,13 +141,19 @@ public final class BuildIdentity {
     /** One candidate file, read and judged on its own. Never throws: an unreadable file is a candidate with a reason. */
     private static final class Candidate {
         final Path path;
-        String edition = "", version = "", commit = "", jar = "", fingerprint = "", problem = "";
-        boolean verified, keyReadable, trusted;
+        String product = "", edition = "", version = "", commit = "", jar = "", fingerprint = "", problem = "";
+        boolean verified, keyReadable, trusted, unreadable;
 
         Candidate(Path path) { this.path = path; }
 
         /** The one reason this record may not be sent for this edition, in the order the checks run. */
         String whyNotSent(String runningEdition) {
+            // A file that could not be read is not a signature failure: reporting a permission or lock problem as
+            // "the signature did not verify" sends the reader looking for the wrong fault.
+            if (unreadable) return "the file could not be read: " + problem;
+            if (!product.isBlank() && !BuildRecord.PRODUCT.equalsIgnoreCase(product)) {
+                return "the record is for " + product + ", not " + BuildRecord.PRODUCT;
+            }
             if (!verified) return "the signature did not verify: " + (problem.isBlank()
                     ? "the record carries no signature this build can check" : problem);
             if (!problem.isBlank()) return problem;
@@ -153,8 +166,17 @@ public final class BuildIdentity {
         /** Everything wrong with it, once it is the record this build would send. */
         List<String> problems(String runningEdition) {
             List<String> out = new ArrayList<>();
+            // An unreadable file is reported as an unreadable file: a lock or a permission problem is not a signature
+            // that failed, and saying it is sends the reader to the wrong place.
+            if (unreadable) {
+                out.add("the file could not be read: " + problem);
+                return out;
+            }
             if (!verified) out.add("the signature did not verify: " + (problem.isBlank()
                     ? "the record carries no signature this build can check" : problem));
+            if (!product.isBlank() && !BuildRecord.PRODUCT.equalsIgnoreCase(product)) {
+                out.add("the record is for " + product + ", not " + BuildRecord.PRODUCT);
+            }
             if (!edition.isBlank() && !edition.equalsIgnoreCase(runningEdition)) {
                 out.add("the record is for " + edition + ", and this is " + runningEdition);
             }
@@ -169,13 +191,15 @@ public final class BuildIdentity {
         String text;
         try {
             text = Files.readString(path, StandardCharsets.UTF_8).trim();
-        } catch (Exception unreadable) {
-            c.problem = "the file could not be read: " + unreadable.getMessage();
+        } catch (Exception cannotRead) {
+            c.unreadable = true;
+            c.problem = cannotRead.getMessage() == null ? cannotRead.toString() : cannotRead.getMessage();
             return c;
         }
         BuildRecord r = BuildRecord.of(text);
         // What the file claims, read straight from its own JSON: a signature the verifier cannot parse leaves
         // BuildRecord's fields blank, and a line that blanked them could not name the jar the record is about.
+        c.product = firstNonBlank(r.product, claim(text, "product"));
         c.edition = firstNonBlank(r.edition, claim(text, "edition"));
         c.version = firstNonBlank(r.version, claim(text, "version"));
         c.commit = firstNonBlank(r.sourceCommit, claim(text, "source_commit"));
@@ -228,14 +252,18 @@ public final class BuildIdentity {
         b.append(" searched=[").append(String.join(" | ", f.searched)).append("]");
         if (f.present) {
             b.append(" path=[").append(f.path).append("]");
-            b.append(" sent=[").append(f.chosen ? "yes" : "no").append("]");
+            // "would_send", not "sent": this is written at startup, before anything is sent, and "sent=[yes]" on a
+            // Windows machine reads as "the record was transmitted".
+            b.append(" would_send=[").append(f.chosen ? "yes" : "no").append("]");
             b.append(" edition=[").append(f.recordEdition).append("]");
             b.append(" running_edition=[").append(f.runningEdition).append("]");
             b.append(" version=[").append(f.recordVersion).append("]");
             b.append(" commit=[").append(f.recordCommit).append("]");
             b.append(" record_jar=[").append(f.recordJar).append("]");
             b.append(" disk_jar=[").append(f.diskJar).append("]");
-            b.append(" signature=[").append(f.signatureVerified ? "verified" : "failed").append("]");
+            // "not read" is its own answer: an unreadable file was never checked, and "failed" would say it was.
+            b.append(" signature=[").append(f.recordUnreadable ? "not read"
+                    : f.signatureVerified ? "verified" : "failed").append("]");
             b.append(" key=[").append(f.fingerprint).append("]");
             b.append(" trusted=[").append(f.keyReadable ? String.valueOf(f.trusted) : "unknown").append("]");
         }

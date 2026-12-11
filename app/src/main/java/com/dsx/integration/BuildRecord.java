@@ -146,6 +146,9 @@ public final class BuildRecord {
         return "";
     }
 
+    /** The product a record must name to be this application's. */
+    public static final String PRODUCT = "RYXO Desktop";
+
     /**
      * The record that may be sent for this running edition, or null when there is nothing honest to send.
      *
@@ -163,6 +166,16 @@ public final class BuildRecord {
                 BuildRecord r = of(Files.readString(p, StandardCharsets.UTF_8).trim());
                 if (!r.verified) {
                     if (problem == null) problem = r;           // reported, never sent
+                    continue;
+                }
+                // A record that verifies is not yet this application's record: the product is the one field that says
+                // whose identity it is, and without this a correctly signed record for another product would be sent.
+                if (!r.product.isBlank() && !PRODUCT.equalsIgnoreCase(r.product)) {
+                    if (problem == null) {
+                        problem = new BuildRecord(r.json, r.product, r.edition, r.version, r.sourceCommit,
+                                r.jarSha256, r.fingerprintSha256, false,
+                                "the record is for " + r.product + ", not " + PRODUCT);
+                    }
                     continue;
                 }
                 if (!r.edition.equalsIgnoreCase(runningEdition)) {
