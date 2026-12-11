@@ -33,6 +33,7 @@ public final class ContractCompatTest {
 
     public static void main(String[] args) throws Exception {
         if (args.length > 0) peerClasses = args[0];
+        rootHashCrossCheck();
 
         // ---- the message surface: one session, one question per line, the id echoed back ----
         try (Peer peer = Peer.start("happy")) {
@@ -155,6 +156,28 @@ public final class ContractCompatTest {
         Files.writeString(file, keys.toString());
         System.setProperty("dsx.trustedKeysFile", file.toString());
         PublisherKeys.reload();
+    }
+
+    /**
+     * The same stated profile folder, hashed by each side's own code.
+     *
+     * <p>ActionListenerTest builds its expected value by calling the desktop's own rootHash on the desktop's own root,
+     * which proves the comparison works and cannot prove an independent implementation agrees. This runs the reference
+     * peer - written from the document alone - with a --profile-dir and compares its answer with the desktop's for the
+     * same folder. If the two ever disagree, a person obeying the refusal sentence would be refused again.
+     */
+    private static void rootHashCrossCheck() throws Exception {
+        java.nio.file.Path stated = java.nio.file.Files.createTempDirectory("ryxo-root-cross");
+        java.nio.file.Path profile = stated.resolve("data");
+        java.nio.file.Files.createDirectories(profile);
+        String javaBin = java.nio.file.Path.of(System.getProperty("java.home"), "bin", "java").toString();
+        Process p = new ProcessBuilder(javaBin, "-cp", peerClasses, "ReferencePeer", "root-hash",
+                "--profile-dir", stated.toString()).redirectErrorStream(true).start();
+        String peerValue = new String(p.getInputStream().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8).trim();
+        p.waitFor();
+        String desktop = com.dsx.integration.AiLink.rootHash(profile);
+        check("the reference peer and the desktop hash the same stated profile folder the same way", desktop, peerValue);
+        System.out.println("root_hash cross-check: stated=" + stated + " peer=" + peerValue + " desktop=" + desktop);
     }
 
     private static void check(String what, Object want, Object got) {

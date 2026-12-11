@@ -69,6 +69,12 @@ public final class ReferencePeer {
                 default: throw new IllegalArgumentException("unknown argument " + args[i]);
             }
         }
+        if ("root-hash".equals(command)) {
+            // Print the value this peer would put on its pair line for a stated profile directory, so the contract case
+            // can compare an independent implementation with the desktop's.
+            System.out.println(rootHash(profileDir));
+            return;
+        }
         if ("drive".equals(command)) {
             drive(host, Integer.parseInt(port), session, fingerprint, action, target, profileDir);
             return;
@@ -226,7 +232,12 @@ public final class ReferencePeer {
      * with the "same --profile-dir" sentence instead of an ordinary pairing refusal.
      */
     private static String rootHash(String profileDir) throws Exception {
-        Path dir = Path.of(profileDir == null || profileDir.isBlank() ? defaultProfile() : profileDir);
+        // The document's rule, adopted from the desktop: a stated root names a PARENT whose data folder is the profile,
+        // so --profile-dir=/x means the profile is /x/data. The peer and the desktop hash the same folder for the same
+        // flag, which is what makes the comparison mean anything.
+        Path dir = profileDir == null || profileDir.isBlank()
+                ? Path.of(defaultProfile())
+                : Path.of(profileDir).resolve("data");
         String text;
         try {
             text = dir.toRealPath().toString();          // the real folder: a symlinked home is one folder, not two
