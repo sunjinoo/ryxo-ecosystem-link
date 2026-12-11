@@ -29,7 +29,10 @@ DIST="$ROOT/dist"
 mkdir -p "$DIST"
 # The revision in the file name is not a version: every cut gets a name of its own, so a download can always be
 # traced back to the cut that made it and two cuts never share a link. PKG_REV is the only thing that changes.
-PKG_REV="${PKG_REV:-1}"
+# The default is the build this tree is frozen at, so a cut made without PKG_REV in the environment still names the
+# build it came from instead of falling back to 1. It is a marker, not a version: app/version.txt is unchanged, and a
+# cut that passes PKG_REV in the environment still overrides this.
+PKG_REV="${PKG_REV:-96}"
 # The version is read, never typed here. com/dsx/core/AppVersion.VERSION is the one place this build's version is
 # written down: the window, the installer name, the build record and the audit tag all read it. A cut carrying its own
 # literal could name a package one version while the record inside it said another, which is exactly the drift this
