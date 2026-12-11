@@ -54,6 +54,17 @@ public final class Shell extends BorderPane {
     private String startOverride;
     private VBox centerBox;
 
+    /** The arrangement the window is wearing. Arrangement only: colours stay with the skin. */
+    private Layout layout = Layout.standard();
+    /** The second page pane, the four grid cells and the inspector column. Built by applyLayout, filled by refreshPanes. */
+    private final StackPane secondPane = new StackPane();
+    private final java.util.List<StackPane> gridCells = new java.util.ArrayList<>();
+    private VBox inspector;
+    /** Pages that have already been told they are on screen in a pane, so a pane does not re-run a page's refresh. */
+    private final java.util.Set<String> paneShown = new java.util.HashSet<>();
+    private MenuButton layoutMenu;
+    private Button navToggle;
+
     public void setStartOverride(String v) { this.startOverride = v; }
 
     public Shell(AppContext ctx, Stage stage) {
@@ -136,6 +147,8 @@ public final class Shell extends BorderPane {
         }
         show(start);
         refreshNotices();
+        setLayout(Layout.byId(com.dsx.core.BuildFlags.ownProperty("dsx.layout",
+                ctx.settings.getString("ui.layout", Layout.standard().id()))));
         javafx.application.Platform.runLater(this::applyLanguageDirection);
     }
 
@@ -169,7 +182,10 @@ public final class Shell extends BorderPane {
 
     private void refreshNotices() {
         centerBox.getChildren().removeIf(n -> n.getStyleClass().contains("notice-bar"));
-        if (!ctx.notices.isEmpty()) centerBox.getChildren().add(0, buildNoticeBar());
+        if (inspector != null) inspector.getChildren().removeIf(n -> n.getStyleClass().contains("notice-bar"));
+        if (ctx.notices.isEmpty()) return;
+        if (inspector != null) inspector.getChildren().add(2, buildNoticeBar());
+        else centerBox.getChildren().add(0, buildNoticeBar());
     }
 
     /** One line per thing the app had to change on the way in, dismissible. */
@@ -234,9 +250,11 @@ public final class Shell extends BorderPane {
             }
         }
         navBar.getChildren().clear();
-        if (where == 0) {
+        if (where == 0 || where == 3) {
             topSlot.getChildren().remove(navBar);
             setBottom(null);
+            setLeft(null);
+            setRight(null);
             for (ToggleButton b : navButtons) {
                 b.getStyleClass().remove("nav-btn-bottom");
                 b.setMaxWidth(Double.MAX_VALUE);
@@ -245,7 +263,18 @@ public final class Shell extends BorderPane {
                 else rail.getChildren().add(idx, b);
             }
             railPositions.clear();
-            setLeft(railScroll);
+            if (where == 3) setRight(railScroll); else setLeft(railScroll);
+            return;
+        }
+        if (where == 4) {
+            // the navigation is not on screen; its buttons stay in the rail, which is simply not attached, so every
+            // other arrangement can take them back without rebuilding one
+            topSlot.getChildren().remove(navBar);
+            setBottom(null);
+            setLeft(null);
+            setRight(null);
+            for (ToggleButton b : navButtons) if (!rail.getChildren().contains(b)) rail.getChildren().add(b);
+            railPositions.clear();
             return;
         }
         navBar.getStyleClass().removeAll("taskbar-top", "taskbar-bottom");
@@ -744,7 +773,9 @@ public final class Shell extends BorderPane {
         palette.getStyleClass().add("ghost-button");
         palette.setOnAction(e -> show("themes"));
 
-        bar.getChildren().addAll(title, spacer, osChip, themeChip, effectsChip, palette);
+        this.layoutMenu = buildLayoutMenu();
+        this.navToggle = buildNavToggle();
+        bar.getChildren().addAll(navToggle, title, spacer, osChip, themeChip, effectsChip, layoutMenu, palette);
         // the bar lays its own children out left-to-right and the order is reversed for Arabic instead.
         // Relying on the mirrored orientation put the title past the window edge.
         bar.setNodeOrientation(javafx.geometry.NodeOrientation.LEFT_TO_RIGHT);
@@ -767,10 +798,10 @@ public final class Shell extends BorderPane {
             // the mirrored shell hands the bar a little more width than the window has, which put the title
             // past the right edge; the extra padding keeps it inside
             topBar.setStyle("-fx-padding: 13 44 13 44;");
-            topBar.getChildren().setAll(paletteButton, effectsChip, themeChip, osChip, topSpacer, titleLabel);
+            topBar.getChildren().setAll(paletteButton, layoutMenu, effectsChip, themeChip, osChip, topSpacer, titleLabel, navToggle);
         } else {
             topBar.setStyle("");
-            topBar.getChildren().setAll(titleLabel, topSpacer, osChip, themeChip, effectsChip, paletteButton);
+            topBar.getChildren().setAll(navToggle, titleLabel, topSpacer, osChip, themeChip, effectsChip, layoutMenu, paletteButton);
         }
     }
 
@@ -812,6 +843,7 @@ public final class Shell extends BorderPane {
             if (n instanceof ToggleButton && shown.equals(n.getUserData())) ((ToggleButton) n).setSelected(true);
         }
         currentViewId = shown;
+        refreshPanes();
         revealActive();
         Label top = (Label) lookup("#topTitle");
         if (top != null) top.setText(I18n.tr("page." + shown + ".title"));
@@ -827,6 +859,9 @@ public final class Shell extends BorderPane {
         navCollapsed = v;
         rail.setPrefWidth(v ? 64 : 228);
         rail.setMinWidth(v ? 64 : 228);
+        railScroll.setPrefWidth(v ? 64 : 228);
+        railScroll.setMinWidth(v ? 64 : 228);
+        railScroll.setMaxWidth(v ? 64 : 228);
         for (Label l : sectionLabels) { l.setVisible(!v); l.setManaged(!v); }
         if (brandName != null) { brandName.setVisible(!v); brandName.setManaged(!v); }
         if (brandSub != null) { brandSub.setVisible(!v); brandSub.setManaged(!v); }
@@ -841,6 +876,229 @@ public final class Shell extends BorderPane {
     }
 
     public boolean navCollapsed() { return navCollapsed; }
+
+
+    // ------------------------------------------------------------------ layouts
+
+    /** The arrangement the window is wearing right now. */
+    public Layout currentLayout() { return layout; }
+
+    /**
+     * Puts the window into one of the twenty arrangements. Nothing is rebuilt and no page is re-created: the same
+     * navigation buttons, the same page nodes and the same skin are rearranged around each other.
+     */
+    public void setLayout(Layout l) {
+        layout = l == null ? Layout.standard() : l;
+        ctx.settings.set("ui.layout", layout.id());
+        applyLayout();
+    }
+
+    /** Applies the current layout to the three regions it owns: the navigation, the title bar and the centre. */
+    private void applyLayout() {
+        switch (layout.nav()) {
+            case SKIN -> applyNavPositionForCurrent();
+            case LEFT -> applyNavPosition(0);
+            case TOP -> applyNavPosition(1);
+            case BOTTOM -> applyNavPosition(2);
+            case RIGHT -> applyNavPosition(3);
+            case HIDDEN -> applyNavPosition(4);
+        }
+        setNavCollapsed(layout.icons());
+        boolean noBar = layout.chrome() == Layout.Chrome.NONE;
+        boolean compact = layout.chrome() == Layout.Chrome.COMPACT;
+        topSlot.setVisible(!noBar);
+        topSlot.setManaged(!noBar);
+        for (Node n : new Node[]{osChip, themeChip, effectsChip, paletteButton}) {
+            n.setVisible(!compact);
+            n.setManaged(!compact);
+        }
+        if (navToggle != null) {
+            navToggle.setVisible(layout.nav() == Layout.Nav.HIDDEN);
+            navToggle.setManaged(layout.nav() == Layout.Nav.HIDDEN);
+        }
+        centerBox.setPadding(layout.narrow() ? new Insets(0, 150, 0, 150) : Insets.EMPTY);
+        setCenter(buildCenter());
+        refreshNotices();
+        refreshPanes();
+    }
+
+    /**
+     * The centre region for this layout. The page node is detached from whatever held it and put where the layout
+     * wants it; the same node, never a copy, so a page keeps its state when the arrangement changes under it.
+     */
+    private Pane buildCenter() {
+        if (centerBox.getChildren().contains(content)) centerBox.getChildren().remove(content);
+        secondPane.getChildren().clear();
+        gridCells.clear();
+        inspector = null;
+        switch (layout.panes()) {
+            case SINGLE -> {
+                if (!centerBox.getChildren().contains(content)) centerBox.getChildren().add(content);
+                VBox.setVgrow(content, Priority.ALWAYS);
+                if (layout.nav() == Layout.Nav.HIDDEN && layout.chrome() == Layout.Chrome.NONE) {
+                    // nothing but the page and one small button, which is the whole point of this arrangement
+                    StackPane floating = new StackPane(centerBox, navToggle);
+                    StackPane.setAlignment(navToggle, Pos.BOTTOM_LEFT);
+                    StackPane.setMargin(navToggle, new Insets(0, 0, 18, 18));
+                    return floating;
+                }
+                return centerBox;
+            }
+            case SIDE_SECOND, SIDE_SECOND_LEFT -> {
+                HBox row = new HBox();
+                row.getStyleClass().add("layout-split");
+                secondPane.getStyleClass().add("layout-second");
+                secondPane.setMinWidth(340);
+                secondPane.setPrefWidth(430);
+                secondPane.setMaxWidth(560);
+                if (layout.panes() == Layout.Panes.SIDE_SECOND_LEFT) row.getChildren().addAll(secondPane, content);
+                else row.getChildren().addAll(content, secondPane);
+                HBox.setHgrow(content, Priority.ALWAYS);
+                return row;
+            }
+            case SPLIT_SECOND, SHELF_SECOND -> {
+                VBox col = new VBox();
+                col.getStyleClass().add("layout-stack");
+                secondPane.getStyleClass().add("layout-second");
+                VBox.setVgrow(content, Priority.ALWAYS);
+                if (layout.panes() == Layout.Panes.SHELF_SECOND) {
+                    secondPane.setMinHeight(210);
+                    secondPane.setPrefHeight(240);
+                }
+                col.getChildren().addAll(content, new Separator(), secondPane);
+                return col;
+            }
+            case GRID_FOUR -> {
+                GridPane grid = new GridPane();
+                grid.getStyleClass().add("layout-grid");
+                grid.setHgap(10);
+                grid.setVgap(10);
+                for (int i = 0; i < 2; i++) {
+                    ColumnConstraints cc = new ColumnConstraints();
+                    cc.setPercentWidth(50);
+                    grid.getColumnConstraints().add(cc);
+                    RowConstraints rc = new RowConstraints();
+                    rc.setPercentHeight(50);
+                    grid.getRowConstraints().add(rc);
+                }
+                for (int i = 0; i < 4; i++) {
+                    StackPane cell = new StackPane();
+                    cell.getStyleClass().add("layout-cell");
+                    GridPane.setHgrow(cell, Priority.ALWAYS);
+                    GridPane.setVgrow(cell, Priority.ALWAYS);
+                    grid.add(cell, i % 2, i / 2);
+                    gridCells.add(cell);
+                }
+                gridCells.get(0).getChildren().add(content);
+                return grid;
+            }
+            case INSPECTOR_RIGHT, INSPECTOR_LEFT -> {
+                HBox row = new HBox();
+                row.getStyleClass().add("layout-split");
+                inspector = buildInspector();
+                if (layout.panes() == Layout.Panes.INSPECTOR_LEFT) row.getChildren().addAll(inspector, content);
+                else row.getChildren().addAll(content, inspector);
+                HBox.setHgrow(content, Priority.ALWAYS);
+                return row;
+            }
+            default -> { return centerBox; }
+        }
+    }
+
+    /** Fills the second pane, the grid cells or the inspector for the page that is open now. */
+    private void refreshPanes() {
+        switch (layout.panes()) {
+            case SINGLE, INSPECTOR_RIGHT, INSPECTOR_LEFT -> { }
+            case GRID_FOUR -> {
+                java.util.List<String> pool = new java.util.ArrayList<>(Layout.SECOND_PAGES);
+                pool.remove(currentViewId);
+                for (int i = 1; i < gridCells.size(); i++) {
+                    StackPane cell = gridCells.get(i);
+                    cell.getChildren().clear();
+                    String id = pool.isEmpty() ? null : pool.remove(0);
+                    if (id != null && views.containsKey(id)) cell.getChildren().add(paneNode(id));
+                }
+            }
+            default -> showSecond(layout.secondFor(currentViewId));
+        }
+    }
+
+    /** A second page beside the open one. Never the open page itself: one node cannot be in two places. */
+    private void showSecond(String id) {
+        secondPane.getChildren().clear();
+        boolean show = id != null && !id.equals(currentViewId) && views.containsKey(id);
+        secondPane.setVisible(show);
+        secondPane.setManaged(show);
+        if (!show) return;
+        secondPane.getChildren().add(paneNode(id));
+    }
+
+    /**
+     * A page shown in a pane rather than as the open page. Pages build themselves on first show, so a pane tells the
+     * page it is on screen the first time it carries it - once, not on every navigation, or the pane would re-run
+     * every page's refresh each time the window changes arrangement.
+     */
+    private Node paneNode(String id) {
+        if (paneShown.add(id)) views.get(id).onShow();
+        Node n = views.get(id).node();
+        SkinText.paint(n, ctx.appSkins.current(), ctx.appSkins.darkMode());
+        return n;
+    }
+
+    /** The column the workbench arrangements carry: what this build is, what theme is on, and anything it had to say. */
+    private VBox buildInspector() {
+        VBox col = new VBox(10);
+        col.getStyleClass().add("layout-inspector");
+        col.setMinWidth(280);
+        col.setPrefWidth(320);
+        col.setMaxWidth(420);
+        col.setPadding(new Insets(16));
+        Label sub = new Label(T.t("Layout"));
+        sub.getStyleClass().add("section-sub");
+        Label name = new Label(layout.name());
+        name.getStyleClass().add("section-title");
+        name.setWrapText(true);
+        Label os = new Label(PlatformInfo.osDisplay());
+        os.getStyleClass().add("chip");
+        Label theme = new Label(ctx.themeEngine.current().name);
+        theme.getStyleClass().add("chip");
+        Label build = new Label("RYXO " + DsxApp.version() + "  " + com.dsx.components.Editions.activeId());
+        build.getStyleClass().add("metric-note");
+        col.getChildren().addAll(sub, name, os, theme, build);
+        return col;
+    }
+
+    /** The twenty arrangements, by name, in the title bar. */
+    private MenuButton buildLayoutMenu() {
+        MenuButton m = new MenuButton(T.t("Layout"));
+        m.getStyleClass().add("ghost-button");
+        m.setId("btn-layout");
+        for (Layout l : Layout.ALL) {
+            MenuItem mi = new MenuItem(l.name());
+            mi.setOnAction(e -> setLayout(l));
+            m.getItems().add(mi);
+        }
+        return m;
+    }
+
+    /** The one control an arrangement with no navigation on screen keeps, so no page becomes unreachable. */
+    private Button buildNavToggle() {
+        Button b = new Button("\u2630");
+        b.getStyleClass().add("ghost-button");
+        b.setId("btn-navigation");
+        b.setOnAction(e -> openNavMenu(b));
+        return b;
+    }
+
+    private void openNavMenu(Node anchor) {
+        ContextMenu m = new ContextMenu();
+        for (View v : views.values()) {
+            MenuItem mi = new MenuItem(v.title());
+            mi.setOnAction(e -> show(v.id()));
+            m.getItems().add(mi);
+        }
+        m.show(anchor, javafx.geometry.Side.BOTTOM, 0, 0);
+    }
 
     private void relabel() {
         if (!navCollapsed) for (ToggleButton b : navButtons) b.setText(I18n.tr(String.valueOf(b.getProperties().get("key"))));

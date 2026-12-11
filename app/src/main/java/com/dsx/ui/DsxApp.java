@@ -289,6 +289,7 @@ public final class DsxApp extends Application {
             if (a.startsWith("--lang=")) forcedLang = a.substring(7);
             if (a.startsWith("--skin=")) forcedSkin = a.substring(7);
             if (a.startsWith("--nav=")) forcedNav = a.substring(6);
+            if (a.startsWith("--layout=")) com.dsx.core.BuildFlags.setOwn("dsx.layout", a.substring(9));
             if (a.startsWith("--install-package=")) forcedPackage = a.substring(18);
             applyRootFlag(a);
             if (a.startsWith("--snapshot=")) snapshotPath = a.substring(11);
