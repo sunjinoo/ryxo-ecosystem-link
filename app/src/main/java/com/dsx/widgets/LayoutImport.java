@@ -51,6 +51,17 @@ public final class LayoutImport {
     /**
      * Reads a layout file. A refusal names the entry and the value, because "the file is invalid" leaves a person with
      * nothing to fix.
+     *
+     * <p>A size outside [MIN_SIZE, MAX_SIZE] is refused here rather than clamped. This is the import and saved-layout
+     * path, where the number came from a file somebody wrote or an older build produced: silently turning 4000 into
+     * 200 would import a layout the file does not describe and report success for it. The refusal names the entry and
+     * the number so the file can be fixed.
+     *
+     * <p>That is deliberately not what {@link #size(double, double)} does, and the two are not made to agree. {@code
+     * size} clamps, because it sits where a window is actually built or placed, and there the choice is a window
+     * within bounds or no window at all. Refusing there would take a page away from a person over a number they never
+     * typed. So: strict where a file is read, clamped where a window is made. Do not "fix" one to match the other;
+     * the difference is the decision.
      */
     public static Result read(String json) {
         Result out = new Result();
@@ -128,6 +139,10 @@ public final class LayoutImport {
      * A window size that can be used, from any number that reaches one. This is the last line of defence: every caller
      * that turns a stored or imported number into a window size goes through it, so a record written by an older build
      * or edited by hand cannot size a window past the screen.
+     *
+     * <p>It clamps; {@link #read(String)} refuses. That split is intentional and is explained on {@code read}: a file
+     * is held to what it says, a window is always produced. A caller that needs to report a bad number rather than
+     * absorb it reads the file through {@code read} instead of passing the number here.
      */
     public static double size(double v, double fallback) {
         if (Double.isNaN(v) || Double.isInfinite(v)) return fallback;
