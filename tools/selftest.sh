@@ -39,7 +39,10 @@ done
 # --no-build trusts what is in build/, and a build that failed leaves the classes from the last one that worked: the
 # suite then reports a green run against code that no longer compiles. Refuse rather than measure stale classes.
 if [ "$BUILD" = "0" ] && [ -f build/ryxo.jar ]; then
-  newer=$(find app/src/main/java app/resources -newer build/ryxo.jar -type f 2>/dev/null | head -3)
+  # app/resources/i18n/coverage.txt is written by the i18n coverage check itself, so it is newer than the jar after every
+  # run and would make the next run refuse. It is generated, not source.
+  newer=$(find app/src/main/java app/resources -newer build/ryxo.jar -type f 2>/dev/null \
+            | grep -v 'app/resources/i18n/coverage.txt' | head -3)
   if [ -n "$newer" ]; then
     echo "REFUSED  build/ryxo.jar is older than the tree, so --no-build would measure stale classes:"
     printf '  %s\n' $newer
