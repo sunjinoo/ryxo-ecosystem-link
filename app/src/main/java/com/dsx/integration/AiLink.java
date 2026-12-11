@@ -133,10 +133,23 @@ public final class AiLink {
         return b.toString();
     }
 
-    /** One stable name for a data root: normalised, case-folded on Windows, then hashed. Never the path itself. */
+    /**
+     * One stable name for a data root: the real path when it exists, normalised when it does not, case-folded on
+     * Windows, then hashed. Never the path itself.
+     *
+     * <p>The real path matters: normalize() is lexical, so /tmp/x and /private/tmp/x on macOS, or a home folder
+     * reached through a symlink, are the same folder and hashed differently. That told a person their profiles were in
+     * different folders when they were in the same one, and sent them to change a setting that was already right. The
+     * rule is the same on both sides of the link and in the reference peer.
+     */
     public static String rootHash(java.nio.file.Path root) {
         if (root == null) return "";
-        String text = root.toAbsolutePath().normalize().toString();
+        String text;
+        try {
+            text = root.toRealPath().toString();
+        } catch (Exception notThere) {
+            text = root.toAbsolutePath().normalize().toString();
+        }
         if (System.getProperty("os.name", "").toLowerCase(java.util.Locale.ROOT).contains("win")) {
             text = text.toLowerCase(java.util.Locale.ROOT);
         }

@@ -226,8 +226,13 @@ public final class ReferencePeer {
      * with the "same --profile-dir" sentence instead of an ordinary pairing refusal.
      */
     private static String rootHash(String profileDir) throws Exception {
-        String text = Path.of(profileDir == null || profileDir.isBlank() ? "." : profileDir)
-                .toAbsolutePath().normalize().toString();
+        Path dir = Path.of(profileDir == null || profileDir.isBlank() ? defaultProfile() : profileDir);
+        String text;
+        try {
+            text = dir.toRealPath().toString();          // the real folder: a symlinked home is one folder, not two
+        } catch (Exception notThere) {
+            text = dir.toAbsolutePath().normalize().toString();
+        }
         if (System.getProperty("os.name", "").toLowerCase(java.util.Locale.ROOT).contains("win")) {
             text = text.toLowerCase(java.util.Locale.ROOT);
         }
@@ -236,6 +241,23 @@ public final class ReferencePeer {
             b.append(String.format("%02x", x));
         }
         return b.toString();
+    }
+
+    /**
+     * The profile folder this peer keeps its own record in when it is told nothing: the same platform default the
+     * document gives the desktop, so a bare peer and a desktop on its default root agree instead of always differing.
+     */
+    private static String defaultProfile() {
+        String os = System.getProperty("os.name", "").toLowerCase(java.util.Locale.ROOT);
+        if (os.contains("win")) {
+            String appData = System.getenv("APPDATA");
+            return Path.of(appData == null ? System.getProperty("user.home") : appData, "Ryxo").toString();
+        }
+        if (os.contains("mac")) {
+            return Path.of(System.getProperty("user.home"), "Library", "Application Support", "Ryxo").toString();
+        }
+        String xdg = System.getenv("XDG_CONFIG_HOME");
+        return Path.of(xdg == null ? System.getProperty("user.home") + "/.config" : xdg, "ryxo").toString();
     }
 
     private static String field(String line, String name) {

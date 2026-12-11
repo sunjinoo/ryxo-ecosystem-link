@@ -37,6 +37,13 @@ public final class BuildTagTest {
         check("the same folder spelled two ways hashes the same", true, !a.isBlank() && a.equals(b));
         check("a different folder hashes differently", true, !a.equals(c));
         check("and the hash is not the path", true, !a.contains("tmp"));
+        // A symlinked route to the same folder is the same folder: lexical normalize() said otherwise, and a person
+        // whose home is a symlink was told their profiles were in different folders when they were in one.
+        java.nio.file.Path real = java.nio.file.Files.createTempDirectory("ryxo-real-root");
+        java.nio.file.Path link = java.nio.file.Files.createSymbolicLink(
+                real.getParent().resolve(real.getFileName() + "-link"), real);
+        check("a folder reached through a symlink hashes as the folder itself", true,
+                com.dsx.integration.AiLink.rootHash(link).equals(com.dsx.integration.AiLink.rootHash(real)));
 
         // The pair line states the root the pair record is written under, not the --data folder as typed and not
         // nothing at all: a desktop on its default root and an AI app started with a profile directory could not be
