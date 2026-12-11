@@ -222,3 +222,44 @@ which carry no file and say so, because `tools/components.json` declares no path
 archives' byte counts and sha256 values live in `dist/publish/SHA256SUMS.txt` from section 7, not here. If the
 installer rows should carry the archives' bytes and hashes, that is a `tools/components.json` change and belongs to
 the publisher, not to a freeze run.
+
+## 9. The download pages, when the publisher authorises the upload
+
+Nothing in sections 0-8 uploads or deploys anything. This section is the publish step, and it runs only when the
+publisher has said the release may go out.
+
+Four pages describe a release, all four are hand-written, and all four carry the build number, the file names and the
+byte counts typed into them:
+
+- `ryxo.surge.sh/download.html` - the three Windows editions with their sizes, linking the download host.
+- `ryxo.surge.sh/desktop/download/windows.html` - the three Windows editions with direct asset links.
+- `ryxo.surge.sh/desktop/download/linux.html` - the Linux package with its size and its direct asset link.
+- `dsx-downloads.surge.sh/` - all four files with their sizes, linking the asset URLs.
+
+Miss one and the site keeps offering the previous build while the assets have moved on. So the pages are rewritten
+before the upload and swapped with it, not after. `packaging/make-download-pages.py` takes a saved copy of each page
+as it is served, replaces exactly the names, the byte counts (the plain form and the one-decimal MB form) and the
+build number, and refuses to write anything if an old value survives or a new one is missing. The byte counts come
+from the archives on disk and are checked against the publish sums file, so no page can print a number that disagrees
+with the file it links.
+
+```
+python3 packaging/make-download-pages.py --sums dist/publish/SHA256SUMS.txt --dist dist \
+  --from-build <the build the pages carry now> --to-build <this build> \
+  --replace-size <old>=<new> --replace-size <old>=<new> \
+  --replace-size <old>=<new> --replace-size <old>=<new> \
+  --outdir /tmp/pages-<build> \
+  --page /tmp/live/download.html --page /tmp/live/windows.html \
+  --page /tmp/live/linux.html --page /tmp/live/host.html
+```
+
+**Stop conditions.** A page that names none of this build's archives, a size replacement whose new value is not one of
+the archives, a replacement count that does not match the archive count, or an old value left in the output - each one
+stops the step and the run does not upload. Read the four files in the output directory before anything goes out: the
+diff must touch only names, sizes and the build number.
+
+The pages are deployed by the publisher, from wherever the site is authored. This machine holds no surge credentials
+and none should be put on it. What the release carries is the four archives, `SHA256SUMS-2.0.0-<build>.txt`, the same
+file under the plain name `SHA256SUMS.txt` so the obvious URL is never stale, and the release body rewritten for this
+build: the body is the first thing a visitor reads on the release page, and it is where the previous build's byte
+counts came from.

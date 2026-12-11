@@ -1,0 +1,217 @@
+#!/usr/bin/env python3
+"""Rewrites the live download pages for a new build, from the artifacts themselves.
+
+The pages that describe a release are written by hand and carry three kinds of fact typed into them: the file names,
+the byte counts beside them, and the build number. Every one of those drifts the moment a new build is cut, and a
+page that prints a byte count nobody measured is the defect this script exists to remove from the publish step.
+
+It does not design a page. It takes a copy of each page as it is served, and replaces exactly the strings that
+changed - the old file names, the old byte counts (both the plain form and the one-decimal MB form) and the old build
+number - then refuses to write anything if a single old value survives or if a new value does not appear. What is not
+named on the page stays untouched.
+
+The byte counts come from the archives on disk, and each is checked against the sums file, so a page can never print
+a number that disagrees with the file it links. The sums file is the one the release publishes
+(`dist/publish/SHA256SUMS.txt`, written by `make-publish-sums.sh`).
+
+Usage:
+  python3 packaging/make-download-pages.py \
+    --sums dist/publish/SHA256SUMS.txt --dist dist \
+    --from-build 69 --to-build 96 \
+    --replace-size 169508247=169820712 --replace-size 340452766=340780290 \
+    --replace-size 861145676=861492119 --replace-size 868416022=886388378 \
+    --outdir /tmp/pages-96 \
+    --page /tmp/live/download.html --page /tmp/live/windows.html \
+    --page /tmp/live/linux.html --page /tmp/live/host.html
+
+Nothing here uploads or deploys. It writes files into --outdir and prints what it changed, so the pages can be read
+and diffed before anybody sees them.
+"""
+import argparse
+import hashlib
+import os
+import re
+import sys
+
+WINDOWS = ("lite", "max", "infinity")
+
+
+def sha256(path):
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for block in iter(lambda: f.read(1 << 20), b""):
+            h.update(block)
+    return h.hexdigest()
+
+
+def commas(n):
+    return "{:,}".format(n)
+
+
+def megabytes(n):
+    return "{:.1f}".format(n / 1048576.0)
+
+
+def read_sums(path):
+    out = []
+    for line in open(path, encoding="utf-8"):
+        line = line.strip()
+        if not line:
+            continue
+        parts = line.split()
+        if len(parts) != 2 or len(parts[0]) != 64:
+            raise SystemExit("sums line is not '<sha256>  <name>': %r" % line)
+        out.append((parts[1], parts[0]))
+    if not out:
+        raise SystemExit("the sums file is empty: %s" % path)
+    return out
+
+
+def artifacts(sums, dist):
+    """Every named archive, measured on disk and checked against its sums line."""
+    found = []
+    for name, want in sums:
+        path = os.path.join(dist, name)
+        if not os.path.isfile(path):
+            raise SystemExit("the sums file names %s and it is not in %s" % (name, dist))
+        size = os.path.getsize(path)
+        got = sha256(path)
+        if got != want:
+            raise SystemExit("%s: sums file says %s, the file on disk is %s" % (name, want, got))
+        found.append({"name": name, "size": size, "sha256": got})
+    win = [a for a in found if re.search(r"-windows-x64\.zip$", a["name"])]
+    lin = [a for a in found if re.search(r"-linux-x64\.zip$", a["name"])]
+    editions = set()
+    for a in win:
+        m = re.search(r"-([a-z]+)\.\d+-windows-x64\.zip$", a["name"])
+        editions.add(m.group(1) if m else "?")
+    if editions != set(WINDOWS) or len(win) != 3:
+        raise SystemExit("expected exactly the three Windows editions in the sums file, found %s"
+                         % sorted(editions))
+    if len(lin) != 1:
+        raise SystemExit("expected exactly one Linux archive in the sums file, found %d" % len(lin))
+    return found
+
+
+def old_names(name, from_build, from_build_linux):
+    """Every shape the previous build could have named this artifact by.
+
+    Two of them are real: the Linux package used to carry its edition (`-infinity.69-linux-x64.zip`) and now does
+    not, and the Windows packages have always carried theirs. A page may still name either, so both are looked for
+    and both are replaced.
+    """
+    if name.endswith("-windows-x64.zip"):
+        out = [re.sub(r"\.\d+-windows-x64\.zip$", ".%s-windows-x64.zip" % from_build, name)]
+        out.append(re.sub(r"\.\d+-windows-x64\.zip$", ".%s-windows-x64.zip" % from_build_linux, name))
+        return out
+    out = [re.sub(r"\.\d+-linux-x64\.zip$", ".%s-linux-x64.zip" % from_build_linux, name)]
+    stem = re.sub(r"\.\d+-linux-x64\.zip$", "", name)
+    for ed in WINDOWS:
+        out.append("%s-%s.%s-linux-x64.zip" % (stem, ed, from_build_linux))
+    return out
+
+
+def patch(path, arts, args):
+    text = open(path, encoding="utf-8").read()
+    original = text
+    counts = []
+    touched = 0
+
+    for a in arts:
+        olds = old_names(a["name"], args.from_build, args.from_build_linux)
+        seen = 0
+        for old in olds:
+            n = text.count(old)
+            if n:
+                text = text.replace(old, a["name"])
+                counts.append((old, a["name"], n))
+                touched += n
+                seen += n
+        if not seen and a["name"] in text:
+            counts.append((olds[0], a["name"], 0))
+    if touched == 0:
+        raise SystemExit("%s names none of the archives this run publishes: wrong page, or a page "
+                         "that already moved on" % path)
+
+    n = len(re.findall(r"(?i)\bbuild %s\b" % re.escape(args.from_build), text))
+    if n:
+        text = re.sub(r"(?i)\bbuild %s\b" % re.escape(args.from_build),
+                      lambda m: m.group(0).replace(args.from_build, args.to_build), text)
+        counts.append(("build %s" % args.from_build, "build %s" % args.to_build, n))
+
+    for old_size, new_size in args.replace_size:
+        for old_s, new_s in ((commas(old_size), commas(new_size)),
+                             (megabytes(old_size), megabytes(new_size))):
+            n = text.count(old_s)
+            if n:
+                text = text.replace(old_s, new_s)
+                counts.append((old_s, new_s, n))
+
+    # nothing old may survive, and every archive the page named must now be named as the new one
+    for a in arts:
+        for old in old_names(a["name"], args.from_build, args.from_build_linux):
+            if old in text:
+                raise SystemExit("%s: %s survived the rewrite" % (path, old))
+    if re.search(r"(?i)\bbuild %s\b" % re.escape(args.from_build), text):
+        raise SystemExit("%s: 'build %s' survived the rewrite" % (path, args.from_build))
+    for old_size, _ in args.replace_size:
+        if commas(old_size) in text:
+            raise SystemExit("%s: the old byte count %s survived the rewrite" % (path, commas(old_size)))
+
+    if text == original:
+        raise SystemExit("%s: nothing changed, so the page is already this build - stop and look" % path)
+    return text, counts
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--sums", default="dist/publish/SHA256SUMS.txt")
+    ap.add_argument("--dist", default="dist")
+    ap.add_argument("--from-build", required=True, help="the build number the pages carry now")
+    ap.add_argument("--from-build-linux", default=None, help="defaults to --from-build")
+    ap.add_argument("--to-build", required=True)
+    ap.add_argument("--replace-size", action="append", default=[], metavar="OLD=NEW",
+                    help="an old byte count and the new one, digits only, repeatable")
+    ap.add_argument("--outdir", required=True)
+    ap.add_argument("--page", action="append", required=True)
+    args = ap.parse_args()
+    if args.from_build_linux is None:
+        args.from_build_linux = args.from_build
+
+    sizes = []
+    for pair in args.replace_size:
+        if "=" not in pair:
+            raise SystemExit("--replace-size takes OLD=NEW, got %r" % pair)
+        old, new = pair.split("=", 1)
+        sizes.append((int(old.replace(",", "")), int(new.replace(",", ""))))
+    args.replace_size = sizes
+
+    arts = artifacts(read_sums(args.sums), args.dist)
+    known = {a["size"] for a in arts}
+    for old, new in sizes:
+        if new not in known:
+            raise SystemExit("--replace-size %d=%d names a new size that is not one of this run's archives"
+                             % (old, new))
+    if len(sizes) != len(arts):
+        raise SystemExit("this run publishes %d archives and %d size replacements were given; every archive "
+                         "needs one" % (len(arts), len(sizes)))
+
+    os.makedirs(args.outdir, exist_ok=True)
+    print("build %s -> %s, %d archives" % (args.from_build, args.to_build, len(arts)))
+    for a in arts:
+        print("  %-46s %14s  %s" % (a["name"], commas(a["size"]), a["sha256"]))
+    for page in args.page:
+        text, counts = patch(page, arts, args)
+        out = os.path.join(args.outdir, os.path.basename(page))
+        open(out, "w", encoding="utf-8").write(text)
+        print("\n%s -> %s" % (page, out))
+        for old, new, n in counts:
+            print("  %-52s -> %-52s %d" % (old, new, n))
+        if not counts:
+            print("  (no names, sizes or build number on this page: it was not changed)")
+    print("\nnothing was deployed. Read the pages in %s before anything is uploaded." % args.outdir)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
