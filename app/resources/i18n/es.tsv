@@ -1764,3 +1764,21 @@ no network counter	sin contador de red
 no graphics driver interface	sin interfaz de controlador gráfico
 Card {0}: {1}	Tarjeta {0}: {1}
 no graphics API reading	sin lectura de la API gráfica
+# frame capture: the four states, the sentence for each, and the one way out of a refusal
+ with administrator rights	 con derechos de administrador
+Capturing frames for {0}{1}.	Capturando fotogramas de {0}{1}.
+Frame capture	Captura de fotogramas
+Frame rate is measured by watching the program a game profile names, however it was started. This says what is being captured right now and why.	La tasa de fotogramas se mide observando el programa que nombra un perfil de juego, se haya iniciado como se haya iniciado. Esto dice qué se está capturando ahora mismo y por qué.
+Frame rate is measured through PresentMon, which exists on Windows only, so nothing is captured on this machine.	La tasa de fotogramas se mide con PresentMon, que solo existe en Windows, así que en esta máquina no se captura nada.
+No frame capture is running. Frame rate is measured for a program named in a game profile, and none of them is running.	No hay ninguna captura de fotogramas en marcha. La tasa de fotogramas se mide para un programa nombrado en un perfil de juego, y ninguno está en ejecución.
+No frame source is available in this build, so frame rate cannot be measured.	En esta compilación no hay ninguna fuente de fotogramas, así que no se puede medir la tasa de fotogramas.
+PresentMon could not be started as administrator: {0}	No se pudo iniciar PresentMon como administrador: {0}
+PresentMon is running for {0} and has reported no frames yet. A program presenting through Vulkan or OpenGL produces no rows at all, because PresentMon traces Direct3D only; otherwise it has not presented a frame since the capture started.	PresentMon se está ejecutando para {0} y todavía no ha informado de ningún fotograma. Un programa que presenta mediante Vulkan u OpenGL no genera ninguna fila, porque PresentMon solo traza Direct3D; de lo contrario, no ha presentado un fotograma desde que empezó la captura.
+PresentMon said: {0}	PresentMon dijo: {0}
+PresentMon started and stopped before it reported a frame. It needs a system trace session, and Windows refuses that without privilege: run RYXO as administrator now, or join the Performance Log Users group once and sign in again.	PresentMon se inició y se detuvo antes de informar de un fotograma. Necesita una sesión de seguimiento del sistema, y Windows la rechaza sin privilegios: ejecuta RYXO como administrador ahora, o únete una vez al grupo Performance Log Users y vuelve a iniciar sesión.
+Retry as administrator	Reintentar como administrador
+This build has no frame capture, so frame rate is not measured.	Esta compilación no tiene captura de fotogramas, así que no se mide la tasa de fotogramas.
+Windows did not start PresentMon as administrator ({0}). The capture is still refused; the other way out is to join the Performance Log Users group once and sign in again.	Windows no inició PresentMon como administrador ({0}). La captura sigue rechazada; la otra salida es unirte una vez al grupo Performance Log Users y volver a iniciar sesión.
+no program named in a game profile is running, so there is nothing to capture	no hay ningún programa nombrado en un perfil de juego en ejecución, así que no hay nada que capturar
+running a capture as administrator is a Windows step	ejecutar una captura como administrador es un paso de Windows
+this build has no frame source to start	esta compilación no tiene ninguna fuente de fotogramas que iniciar

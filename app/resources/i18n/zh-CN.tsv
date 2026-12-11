@@ -1741,3 +1741,21 @@ no network counter	没有网络计数器
 no graphics driver interface	没有显卡驱动接口
 Card {0}: {1}	卡片 {0}：{1}
 no graphics API reading	没有图形 API 读数
+# frame capture: the four states, the sentence for each, and the one way out of a refusal
+ with administrator rights	 以管理员权限
+Capturing frames for {0}{1}.	正在采集 {0}{1} 的帧。
+Frame capture	帧采集
+Frame rate is measured by watching the program a game profile names, however it was started. This says what is being captured right now and why.	帧率通过监视游戏配置中指定的程序来测量，无论它如何启动。这里说明当前正在采集什么以及为什么。
+Frame rate is measured through PresentMon, which exists on Windows only, so nothing is captured on this machine.	帧率通过 PresentMon 测量，它仅存在于 Windows，因此这台机器上不采集任何内容。
+No frame capture is running. Frame rate is measured for a program named in a game profile, and none of them is running.	没有正在运行的帧采集。帧率针对游戏配置中指定的程序测量，而这些程序都没有在运行。
+No frame source is available in this build, so frame rate cannot be measured.	此版本中没有可用的帧来源，因此无法测量帧率。
+PresentMon could not be started as administrator: {0}	无法以管理员身份启动 PresentMon：{0}
+PresentMon is running for {0} and has reported no frames yet. A program presenting through Vulkan or OpenGL produces no rows at all, because PresentMon traces Direct3D only; otherwise it has not presented a frame since the capture started.	PresentMon 正在为 {0} 运行，尚未报告任何帧。通过 Vulkan 或 OpenGL 呈现的程序完全不会产生行，因为 PresentMon 只跟踪 Direct3D；否则就是自采集开始以来它还没有呈现过帧。
+PresentMon said: {0}	PresentMon 报告：{0}
+PresentMon started and stopped before it reported a frame. It needs a system trace session, and Windows refuses that without privilege: run RYXO as administrator now, or join the Performance Log Users group once and sign in again.	PresentMon 启动后在报告任何帧之前就结束了。它需要系统跟踪会话，而 Windows 在没有权限时会拒绝：现在以管理员身份运行 RYXO，或者加入一次 Performance Log Users 组后重新登录。
+Retry as administrator	以管理员身份重试
+This build has no frame capture, so frame rate is not measured.	此版本没有帧采集，因此不测量帧率。
+Windows did not start PresentMon as administrator ({0}). The capture is still refused; the other way out is to join the Performance Log Users group once and sign in again.	Windows 未能以管理员身份启动 PresentMon（{0}）。采集仍被拒绝；另一条路是加入一次 Performance Log Users 组后重新登录。
+no program named in a game profile is running, so there is nothing to capture	游戏配置中指定的程序都没有在运行，因此没有可采集的内容
+running a capture as administrator is a Windows step	以管理员身份运行采集是 Windows 上的步骤
+this build has no frame source to start	此版本没有可启动的帧来源

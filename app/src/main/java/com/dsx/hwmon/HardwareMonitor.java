@@ -105,6 +105,7 @@ public final class HardwareMonitor {
     private volatile long sampleMicros;
     private volatile double appCpu;
     private volatile int samples;
+    private final FrameCapture frameCapture;
     private final long startedAt = System.currentTimeMillis();
     private final java.lang.management.OperatingSystemMXBean osBean =
             java.lang.management.ManagementFactory.getOperatingSystemMXBean();
@@ -118,6 +119,7 @@ public final class HardwareMonitor {
         this.hub = hub;
         this.store = store;
         this.store.load();
+        this.frameCapture = new FrameCapture(hub, store);
         alerts.setRules(store.alerts());
         alerts.addListener(f -> Log.user("alert: " + f.message()));
     }
@@ -127,6 +129,9 @@ public final class HardwareMonitor {
     public AlertEngine alerts() { return alerts; }
 
     public SensorHub hub() { return hub; }
+
+    /** The frame-capture coordinator: it starts a capture for the game the person is playing, and says what it sees. */
+    public FrameCapture frameCapture() { return frameCapture; }
 
     public long startedAt() { return startedAt; }
 
@@ -193,6 +198,12 @@ public final class HardwareMonitor {
 
     /** Takes one sample now, on the calling thread. Used by the sampler and by the self test. */
     public Sample sampleOnce() {
+        // The capture follows the game, so it is checked here rather than on a timer of its own: one loop owns the
+        // hardware, and a second one would be a second place to keep the interval in step. Every fifth sample is often
+        // enough for a process list, and keeps the per-sample cost where it was.
+        if (frameCapture != null && samples % 5 == 0) {
+            try { frameCapture.tick(); } catch (Throwable t) { Log.warn("frame capture check failed: " + t.getMessage()); }
+        }
         long t0 = System.nanoTime();
         List<Reading> readings;
         try {

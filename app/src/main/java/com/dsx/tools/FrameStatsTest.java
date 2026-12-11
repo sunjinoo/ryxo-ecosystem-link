@@ -111,14 +111,22 @@ public final class FrameStatsTest {
         failures += check("PresentMon is not reported as available on this machine", !p.available());
         String reason = p.unavailableReason();
         failures += check("the reason names what is missing: " + reason, reason != null && reason.length() > 20);
-        failures += check("with no capture running it claims no frame at all", p.read().isEmpty());
+        // A capture that is not reading frames now reports each frame metric as absent WITH the sentence for the state
+        // it is in, rather than reporting nothing at all: a blank row and a row that explains itself are different
+        // things on the page, and only the second one tells the person what to do.
+        List<Reading> none = p.read();
+        failures += check("with no capture running it claims no frame at all",
+                none.size() == 5 && none.stream().noneMatch(r -> r.measured));
+        failures += check("and each absent frame metric carries a sentence, not an empty reason",
+                none.stream().allMatch(r -> r.reason != null && r.reason.length() > 20));
         failures += check("no capture is running before one is started", !p.capturing());
         String start = p.start("game.exe");
         failures += check("starting a capture without PresentMon returns the reason instead of pretending: " + start,
                 !start.isBlank() && start.length() > 20 && !p.capturing());
         p.stop();
         List<Reading> after = p.read();
-        failures += check("stopping leaves no reading behind", after.isEmpty());
+        failures += check("stopping leaves no frame reading behind, only the reason it is absent",
+                after.size() == 5 && after.stream().noneMatch(r -> r.measured));
 
         // ---- the reason the page shows must name the source that is missing, not say the build has none
         Reading fps = com.dsx.sensors.SensorHub.standard().get("fps.current");

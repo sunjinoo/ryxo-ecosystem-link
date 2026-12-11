@@ -59,6 +59,15 @@ public final class SensorHub {
         return new SensorHub(p);
     }
 
+    /**
+     * The PresentMon provider on a machine that has one, so a caller can start and stop a capture. Null when this build
+     * or this platform has no frame source, and every caller treats that as "nothing to capture" rather than a fault.
+     */
+    public PresentMonProvider presentMon() {
+        for (SensorProvider p : providers) if (p instanceof PresentMonProvider pm) return pm;
+        return null;
+    }
+
     public List<ProviderStatus> providers() {
         List<ProviderStatus> out = new ArrayList<>();
         for (SensorProvider p : providers) {

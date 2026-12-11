@@ -57,6 +57,9 @@ public final class HardwareView implements View {
     private final Label overhead = new Label();
     /** What the overlay itself costs: refresh count, average and worst build time, and its own frame time. */
     private final Label overlayCost = new Label();
+    /** What the frame capture is doing right now, in one sentence, and the one way out of a refused capture. */
+    private final Label capture = new Label();
+    private final Button retryCapture = new Button(T.t("Retry as administrator"));
     private final GridPane table = new GridPane();
     private final GridPane session = new GridPane();
     private Consumer<HardwareMonitor.Sample> listener;
@@ -114,6 +117,7 @@ public final class HardwareView implements View {
         content.getChildren().add(alertsCard());
         content.getChildren().add(profilesCard());
         content.getChildren().add(overlayCard());
+        content.getChildren().add(captureCard());
         content.getChildren().add(overheadCard());
     }
 
@@ -414,6 +418,49 @@ public final class HardwareView implements View {
 
     // ---- what the monitor costs ------------------------------------------------------------------------------
 
+    // ---- the frame capture ------------------------------------------------------------------------------------
+
+    /**
+     * What is being captured right now, and why it is not, in the words of the state the capture is actually in. The
+     * four states are kept apart here because they mean four different things to the person reading: nothing started,
+     * Windows refused the trace session, running but no frames from this program, and reading frames.
+     *
+     * <p>The retry button exists only for a refusal, and only on Windows, because that is the one state where pressing
+     * something helps. It is the one place this app asks for privilege, and it asks by the person's hand.
+     */
+    private Card captureCard() {
+        Card card = new Card(T.t("Frame capture")).withAccentBar();
+        card.subtitle(T.t("Frame rate is measured by watching the program a game profile names, however it was started. This says what is being captured right now and why."));
+        capture.getStyleClass().add("metric-note");
+        capture.setWrapText(true);
+        retryCapture.setVisible(false);
+        retryCapture.setManaged(false);
+        retryCapture.setOnAction(e -> {
+            com.dsx.hwmon.FrameCapture fc = ctx.hwmon.frameCapture();
+            if (fc == null) return;
+            String why = fc.retryAsAdministrator();
+            refreshCapture();
+            if (!why.isEmpty()) capture.setText(why);
+        });
+        VBox box = new VBox(8, capture, retryCapture);
+        card.setBody(box);
+        return card;
+    }
+
+    private void refreshCapture() {
+        com.dsx.hwmon.FrameCapture fc = ctx.hwmon.frameCapture();
+        if (fc == null) {
+            capture.setText(T.t("This build has no frame capture, so frame rate is not measured."));
+            retryCapture.setVisible(false);
+            retryCapture.setManaged(false);
+            return;
+        }
+        capture.setText(fc.describe());
+        boolean can = fc.canRetryAsAdministrator();
+        retryCapture.setVisible(can);
+        retryCapture.setManaged(can);
+    }
+
     private Card overheadCard() {
         Card card = new Card(T.t("What monitoring costs")).withAccentBar();
         card.subtitle(T.t("Measured, not estimated: the sampler's own time per sample, the app's processor use and the memory it holds."));
@@ -562,6 +609,7 @@ public final class HardwareView implements View {
         drawSession();
 
         refreshOverlayCost();
+        refreshCapture();
         HardwareMonitor.Overhead o = ctx.hwmon.overhead();
         String cpu = o.appCpuPercent < 0 ? T.t("not reported by this runtime") : String.format(Locale.ROOT, "%.1f%%", o.appCpuPercent);
         overhead.setText(T.fmt("Sampling every {0} ms costs about {1} ms of one core, which is {2} of the time between samples. The app is using {3} of the processor and {4} MB of memory. {5} of {6} sensor sources are answering.",
