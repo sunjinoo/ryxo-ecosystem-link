@@ -163,17 +163,28 @@ public final class DesktopBridge {
         public final State state;
         public final Path path;
         public final Map<String, Object> body;
+        /** How many places were tried. A sentence that names one path reads as though it were the only one tried. */
+        public final int searched;
 
         Other(State state, Path path, Map<String, Object> body) {
+            this(state, path, body, 0);
+        }
+
+        Other(State state, Path path, Map<String, Object> body, int searched) {
             this.state = state;
             this.path = path;
             this.body = body;
+            this.searched = searched;
         }
 
         public String text() {
             switch (state) {
                 case ABSENT:
-                    return "RYXO AI is not installed here: no " + FILE_NAME + " in " + path;
+                    // What was searched, not only the last place tried. The first version named one path - the last
+                    // one - and read as though that were the only place looked, which sent a person hunting a folder
+                    // that was never the whole story.
+                    return "RYXO AI is not installed here: no " + FILE_NAME + " in " + searched
+                            + " place(s) searched, the last being " + path;
                 case UNREADABLE:
                     return "RYXO AI's link file is at " + path + " and cannot be read";
                 case NEWER:
@@ -213,7 +224,7 @@ public final class DesktopBridge {
             if (seen > SCHEMA) return new Other(State.NEWER, candidate, body);
             return new Other(State.PRESENT, candidate, body);
         }
-        return new Other(State.ABSENT, last, new LinkedHashMap<>());
+        return new Other(State.ABSENT, last, new LinkedHashMap<>(), candidates.size());
     }
 
     /** The folder a person pointed this build at, when they did. The page sets it; nothing else does. */
@@ -248,7 +259,13 @@ public final class DesktopBridge {
         String appData = System.getenv("APPDATA");
         String local = System.getenv("LOCALAPPDATA");
         String home = System.getProperty("user.home", "");
-        String[] names = {"Ryxo AI", "RyxoAI", "RYXO AI", "ryxo-ai", "Ryxo-AI"};
+        // Every spelling another RYXO app plausibly uses, and every folder on Windows a per-user app puts its data
+        // in. A link that fails because two installers spelled one folder differently is not something a person can
+        // diagnose, and it is exactly what happened: Desktop wrote %APPDATA%\Ryxo and the AI side's own root was
+        // under %LOCALAPPDATA%, so a list that tried one and not the other said "not installed" on a machine where
+        // both apps were running.
+        String[] names = {"Ryxo AI", "RYXO AI", "RyxoAI", "Ryxo-AI", "Ryxo_AI", "ryxo-ai", "ryxoai", "Ryxo",
+                "RYXO", "ryxo"};
         // 1. the other app's data root beside this one: %APPDATA%\Ryxo AI\ and its own data subfolder.
         for (String name : names) {
             if (appData != null) {
@@ -266,7 +283,10 @@ public final class DesktopBridge {
         }
         // 3. the platform's application data, roaming then local, and the home config folder off Windows.
         for (String name : names) {
-            if (local != null) out.add(Path.of(local, name, FILE_NAME));
+            if (local != null) {
+                out.add(Path.of(local, name, FILE_NAME));
+                out.add(Path.of(local, name, "data", FILE_NAME));
+            }
             if (os.contains("mac")) out.add(Path.of(home, "Library", "Application Support", name, FILE_NAME));
             if (!os.contains("win") && !os.contains("mac")) {
                 out.add(Path.of(home, ".config", name.toLowerCase().replace(" ", "-"), FILE_NAME));
