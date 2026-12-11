@@ -52,6 +52,44 @@ def megabytes(n):
     return "{:.1f}".format(n / 1048576.0)
 
 
+# A megabyte figure on these pages is a rounded copy of the byte count beside it, and it has gone stale twice with the
+# same number: Infinity printed 821.2, which is build 68's size, next to 861,527,910 bytes, which is 821.6. The old
+# script only replaced the figure it expected to find, so a figure that had already drifted was left alone and shipped.
+# From here the figure is derived from the byte count in the same paragraph, and a page whose two numbers disagree is
+# refused rather than written.
+MB_RE = re.compile(r"(\d+\.\d+)(?=(?:\s|<[^>]*>)*MB\b)")
+PARA_END = re.compile(r"(?<=</p>)")
+
+
+def rewrite_megabytes(text, size):
+    """Sets every MB figure in a paragraph that carries this byte count to that byte count's own value."""
+    want = megabytes(size)
+    changed = 0
+    paras = PARA_END.split(text)
+    for index, para in enumerate(paras):
+        if commas(size) not in para:
+            continue
+        for match in MB_RE.finditer(para):
+            if match.group(1) != want:
+                changed += 1
+        paras[index] = MB_RE.sub(want, para)
+    return "".join(paras), changed
+
+
+def megabytes_disagree(text, sizes):
+    """Every place a byte count and an MB figure sit together and say different things."""
+    bad = []
+    paras = PARA_END.split(text)
+    for size in sizes:
+        want = megabytes(size)
+        for para in paras:
+            if commas(size) in para:
+                for match in MB_RE.finditer(para):
+                    if match.group(1) != want:
+                        bad.append((commas(size), match.group(1), want))
+    return bad
+
+
 def read_sums(path):
     out = []
     for line in open(path, encoding="utf-8"):
@@ -184,10 +222,13 @@ def patch(path, arts, args):
     counts = []
     touched = 0
 
+    named = 0
     for a in arts:
         olds = old_names(a["name"], args.from_build, args.from_build_linux)
         seen = 0
         for old in olds:
+            if old == a["name"]:
+                continue
             n = text.count(old)
             if n:
                 text = text.replace(old, a["name"])
@@ -196,7 +237,8 @@ def patch(path, arts, args):
                 seen += n
         if not seen and a["name"] in text:
             counts.append((olds[0], a["name"], 0))
-    if touched == 0:
+            named += 1
+    if touched + named == 0:
         raise SystemExit("%s names none of the archives this run publishes: wrong page, or a page "
                          "that already moved on" % path)
 
@@ -207,16 +249,20 @@ def patch(path, arts, args):
         counts.append(("build %s" % args.from_build, "build %s" % args.to_build, n))
 
     for old_size, new_size in args.replace_size:
-        for old_s, new_s in ((commas(old_size), commas(new_size)),
-                             (megabytes(old_size), megabytes(new_size))):
-            n = text.count(old_s)
-            if n:
-                text = text.replace(old_s, new_s)
-                counts.append((old_s, new_s, n))
+        n = text.count(commas(old_size))
+        if n:
+            text = text.replace(commas(old_size), commas(new_size))
+            counts.append((commas(old_size), commas(new_size), n))
+    for _, new_size in args.replace_size:
+        text, mb_changed = rewrite_megabytes(text, new_size)
+        if mb_changed:
+            counts.append(("MB figure beside %s" % commas(new_size), megabytes(new_size), mb_changed))
 
     # nothing old may survive, and every archive the page named must now be named as the new one
     for a in arts:
         for old in old_names(a["name"], args.from_build, args.from_build_linux):
+            if old == a["name"]:
+                continue
             if old in text:
                 raise SystemExit("%s: %s survived the rewrite" % (path, old))
     # Its own stop condition, not a side effect of the size check: the Linux package used to be named with its
@@ -230,8 +276,13 @@ def patch(path, arts, args):
             if dead in text:
                 raise SystemExit("%s: the retired edition-bearing Linux name %s survived the rewrite; the "
                                  "package is published as %s" % (path, dead, linux[0]["name"]))
-    if re.search(r"(?i)\bbuild %s\b" % re.escape(args.from_build), text):
+    if args.from_build != args.to_build and re.search(r"(?i)\bbuild %s\b" % re.escape(args.from_build), text):
         raise SystemExit("%s: 'build %s' survived the rewrite" % (path, args.from_build))
+    # A page that disagrees with itself is refused: the MB figure beside a byte count is that byte count, rounded.
+    bad = megabytes_disagree(text, [a["size"] for a in arts])
+    if bad:
+        raise SystemExit("%s: an MB figure disagrees with the byte count beside it: %s"
+                         % (path, "; ".join("%s bytes prints %s MB, not %s MB" % b for b in bad)))
     for old_size, _ in args.replace_size:
         if commas(old_size) in text:
             raise SystemExit("%s: the old byte count %s survived the rewrite" % (path, commas(old_size)))
