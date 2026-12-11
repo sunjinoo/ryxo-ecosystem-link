@@ -384,3 +384,24 @@ So the order is fixed, and it is not a preference:
 
 A package that has not been installed has not been tested, whatever the lint says. The upload is not the end of the
 build; it is the last thing that happens.
+
+## 15. Count the payload, and check which way the prune goes
+
+An exit code said the installer had succeeded on a package that installed nothing, and the same exit code said it had
+succeeded on one that removed the very groups the chosen mode carried. Both were green. What caught them was arithmetic
+on the package, and one static question about polarity.
+
+**Count the payload before the install, and give the runner the number.** The package knows what a complete install
+looks like: every file in the zip. On build 96 that is 897 files for Lite and 931 for Max, of which 203 are the
+application, runtime and libraries, and the rest are the groups. So a Complete install must land 897 / 931 plus whatever
+the installer writes itself, and a Minimal install must land 203 / 203. A count that comes back 203 on a Complete
+install is the prune inverted; a count that comes back 0 is the copy never running. Neither needs a log to read.
+
+**Check the polarity, not just the reachability.** The prune compares the mode's group list with and without a group:
+chosen leaves the list different, unchosen leaves it identical. The jump belongs on `if not`, so a chosen group falls
+through to the removal and an unchosen one leaves. The shipped build had it the other way round and removed exactly
+what Complete carries, while the subroutine was reachable, labelled and looked right. A check that only proves the
+subroutine can be reached passes that. `setup-lint.py` now judges both arms and refuses the inverted one.
+
+The general shape, worth keeping: a check that proves a step *runs* is weaker than a check that proves what it *does*.
+Where the second is possible, do the second.
