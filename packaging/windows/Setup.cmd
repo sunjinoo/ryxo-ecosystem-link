@@ -398,22 +398,37 @@ rem website and without unpacking the jar. The record is written at cut time by 
 rem the full source commit, the edition, the version and the jar's hash; this prints it, it does not judge it.
 :print_record
 if not exist "%~1build-record.json" goto :print_record_none
-set "PR_LINE="
-for /f "usebackq delims=" %%a in ("%~1build-record.json") do set "PR_LINE=%%a"
-if not defined PR_LINE goto :print_record_none
-for %%F in (source_commit edition version) do call :print_record_field "%%F"
+rem Every line, joined: the record is one line today and a printer that reads only the first line of a pretty-printed
+rem one prints nothing at all and still looks like it worked. That is how this printer shipped on build 96 with the
+rem source commit missing: the field search was written as a substitution inside the wrong expansion, so every field
+rem came out empty and /check printed no build line at all.
+set "PR_ALL="
+for /f "usebackq delims=" %%a in ("%~1build-record.json") do set "PR_ALL=!PR_ALL!%%a"
+if not defined PR_ALL goto :print_record_unreadable
+rem Flat and unquoted: { and } and the quotes go, and each comma-separated field becomes name:value. The values are
+rem plain - edition, version, a 40-hex commit, a 64-hex jar hash, base64 key and signature - so no value carries a
+rem comma or a colon that would split it.
+set "PR_CSV=!PR_ALL:{=!"
+set "PR_CSV=!PR_CSV:}=!"
+set "PR_CSV=!PR_CSV:"=!"
+set "PR_FOUND="
+for /f "delims=," %%P in ("!PR_CSV!") do call :print_record_field "%%P"
+if not defined PR_FOUND goto :print_record_unreadable
 goto :print_record_done
 :print_record_field
-set "PR_FIELD=%~1"
-set "PR_TAIL=!PR_LINE:*"!PR_FIELD!"=!"
-if "!PR_TAIL!"=="!PR_LINE!" exit /b 0
-set "PR_TAIL=!PR_TAIL:~2!"
-rem the value goes into a variable first: %%v%C_OFF% reads to the lint as %v%, a variable nothing sets
-for /f "tokens=1 delims=^\"" %%v in ("!PR_TAIL!") do set "PR_VALUE=%%v"
-echo   %C_DIM%build        %~1: !PR_VALUE!%C_OFF%
+for /f "tokens=1,* delims=:" %%x in ("%~1") do (
+  rem Each echo sits inside its own if: "if cond set X=1 & echo ..." runs the echo whatever the condition said, which
+  rem would print every field three times over and read as if it worked.
+  if /i "%%x"=="source_commit" ( set "PR_FOUND=1" & echo   %C_DIM%build        source_commit: %%y%C_OFF% )
+  if /i "%%x"=="edition" ( set "PR_FOUND=1" & echo   %C_DIM%build        edition: %%y%C_OFF% )
+  if /i "%%x"=="version" ( set "PR_FOUND=1" & echo   %C_DIM%build        version: %%y%C_OFF% )
+)
 exit /b 0
 :print_record_none
 echo   %C_WARN%build record  this package carries none, so the build it came from is not named in it%C_OFF%
+goto :print_record_done
+:print_record_unreadable
+echo   %C_WARN%build record  this package carries one and its fields could not be read, so the build it came from is not named%C_OFF%
 :print_record_done
 exit /b 0
 

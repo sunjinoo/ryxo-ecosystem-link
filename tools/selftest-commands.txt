@@ -121,3 +121,4 @@ python3 tools/capture-colour-check.py
 "$JH/bin/java" -cp "$CP" com.dsx.tools.SkinInkTest "$@"
 "$JH/bin/java" -cp "$CP" com.dsx.tools.ButtonLabelTest "$@"
 "$JH/bin/java" -cp "$CP" com.dsx.tools.SkinDimInkTest "$@"
+python3 tools/check-record-printer.py
