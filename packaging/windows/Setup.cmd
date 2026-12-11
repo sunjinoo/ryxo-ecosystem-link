@@ -417,12 +417,14 @@ if not defined PR_FOUND goto :print_record_unreadable
 goto :print_record_done
 :print_record_field
 for /f "tokens=1,* delims=:" %%x in ("%~1") do (
-  rem Each echo sits inside its own if: "if cond set X=1 & echo ..." runs the echo whatever the condition said, which
-  rem would print every field three times over and read as if it worked.
-  if /i "%%x"=="source_commit" ( set "PR_FOUND=1" & echo   %C_DIM%build        source_commit: %%y%C_OFF% )
-  if /i "%%x"=="edition" ( set "PR_FOUND=1" & echo   %C_DIM%build        edition: %%y%C_OFF% )
-  if /i "%%x"=="version" ( set "PR_FOUND=1" & echo   %C_DIM%build        version: %%y%C_OFF% )
+  set "PR_NAME=%%x"
+  set "PR_VALUE=%%y"
 )
+rem The value goes into a variable first: %%y%C_OFF% reads to the lint as %y%, a variable nothing sets. Each echo also
+rem sits inside its own if, because "if cond set X=1 & echo ..." runs the echo whatever the condition said.
+if /i "!PR_NAME!"=="source_commit" ( set "PR_FOUND=1" & echo   %C_DIM%build        source_commit: !PR_VALUE!%C_OFF% )
+if /i "!PR_NAME!"=="edition" ( set "PR_FOUND=1" & echo   %C_DIM%build        edition: !PR_VALUE!%C_OFF% )
+if /i "!PR_NAME!"=="version" ( set "PR_FOUND=1" & echo   %C_DIM%build        version: !PR_VALUE!%C_OFF% )
 exit /b 0
 :print_record_none
 echo   %C_WARN%build record  this package carries none, so the build it came from is not named in it%C_OFF%
@@ -1145,7 +1147,16 @@ for %%f in ("lib\ryxo.jar") do if exist "!SRC!%%~f" echo   %C_DIM%application  l
 set "CHECK_RC=0"
 call :hash_matches "%SRC%lib\ryxo.jar" "%JAR_SHA%"
 if errorlevel 3 (set "CHECK_RC=4" & echo   %C_WARN%checksum     could not be checked: certutil.exe did not run%C_OFF%) else (if errorlevel 1 (set "CHECK_RC=3" & echo   %C_ERR%checksum     does not match the value this Setup was cut with%C_OFF%) else (echo   %C_DIM%checksum     matches the value this Setup was cut with%C_OFF%))
-if defined ENGINE_FILE call :check_engine
+rem The guard is a guard only if control leaves through it. Without this goto, an edition that ships no engine fell
+rem straight into :check_engine with ENGINE_FILE empty, "%SRC%%ENGINE_FILE%" collapsed to the package folder, which
+rem exists, and the check reported the folder's own 4096 bytes against an empty expected size and exited 3. A person
+rem running /check on a sound Lite download was told "does not match" and would read that as a corrupt download.
+if not defined ENGINE_FILE goto :check_no_engine
+call :check_engine
+goto :check_record_line
+:check_no_engine
+echo   %C_DIM%engine       none in this edition%C_OFF%
+:check_record_line
 call :print_record "%SRC%"
 
 rem No file or asset count is printed here. That was a directory listing fed to a counter, the same construct that

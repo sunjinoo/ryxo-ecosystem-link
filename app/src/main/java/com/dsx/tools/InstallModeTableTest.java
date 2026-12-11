@@ -120,9 +120,12 @@ public final class InstallModeTableTest {
                 packagingScript.contains("for field, want in"));
         // The call site matters, not the label: the first version of this check passed with the call removed, because
         // the label and the fields it reads were still in the file.
+        // The printer's shape changed on 2026-12-11 (build 96 shipped a printer that printed no build line at all),
+        // so this asks for the call site and for the commit by name in the printer, not for the field loop that used
+        // to spell the three fields in one list. tools/check-record-printer.py replays the algorithm itself.
         check("the installer's check option prints the record rather than only validating it",
                 setup.contains("call :print_record \"%SRC%\"") && setup.contains(":print_record_field")
-                        && setup.contains("source_commit edition version"));
+                        && setup.contains("==\"source_commit\"") && setup.contains("build        source_commit:"));
 
         java.util.regex.Matcher sizes = java.util.regex.Pattern
                 .compile("[0-9]+\\.[0-9]+ ?(MB|GB)").matcher(setup);
