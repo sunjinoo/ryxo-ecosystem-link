@@ -92,3 +92,4 @@ python3 tools/i18n-coverage.py --strict
 "$JH/bin/java" -cp "$CP" com.dsx.tools.WindowTest "$@"
 bash tools/release-gate-test.sh
 "$JH/bin/java" -cp "$CP" com.dsx.tools.SkinLayoutContradictionTest "$@"
+python3 tools/version-check.py
