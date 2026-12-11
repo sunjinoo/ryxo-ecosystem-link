@@ -71,7 +71,7 @@ if [ -z "${DISPLAY:-}" ] && command -v xvfb-run >/dev/null 2>&1; then
   RUNNER="xvfb-run -a"
 fi
 mkdir -p build/selftest-logs
-pass=0; fail=0; skip=0; failed_lines=""
+pass=0; fail=0; skip=0; failed_lines=""; skipped_lines=""; partial_lines=""
 n=0
 while IFS= read -r line; do
   case "$line" in ''|'#'*) continue;; esac
@@ -104,7 +104,23 @@ while IFS= read -r line; do
   rm -rf "$iso"
   took=$(( $(date +%s) - start ))
   if [ "$rc" = "0" ]; then
-    pass=$((pass+1)); echo "ok   ${took}s  $line"
+    # A command that answers SKIP did nothing. Counting it as ok makes a test that ran nothing look like a test that
+    # passed, which is the failure this suite has paid for most: PublishedCacheTest refuses to run outside a test build
+    # and says so in those words, and its exit code is 0 either way.
+    # Skipped means it did nothing: a SKIP marker with no PASS line beside it. A command that ran its checks and then
+    # skipped a part of itself (MediaTest without DSX_MEDIA_LIVE) is ok, and is named as partly skipped so the number
+    # is not quietly flattered in either direction.
+    if grep -qE '^SKIP  ' "$log" && ! grep -qE '^PASS  ' "$log"; then
+      skip=$((skip+1)); echo "SKIP ${took}s  $line"
+      skipped_lines="$skipped_lines
+  $line  (log: $log)"
+    elif grep -qE '^SKIP  ' "$log"; then
+      pass=$((pass+1)); echo "ok*  ${took}s  $line  (partly skipped: $(grep -cE '^SKIP  ' "$log") line(s))"
+      partial_lines="$partial_lines
+  $line  (log: $log)"
+    else
+      pass=$((pass+1)); echo "ok   ${took}s  $line"
+    fi
   else
     fail=$((fail+1)); echo "FAIL rc=$rc ${took}s  $line"; failed_lines="$failed_lines
   $line  (log: $log)"
@@ -125,6 +141,12 @@ fi
 echo
 echo "selftest: $pass ok, $fail failed, $skip skipped, $notrun not run (reasons above), classpath=$CP"
 echo "selftest: every command ran with its own empty HOME and XDG directories, removed afterwards"
+if [ -n "$partial_lines" ]; then
+  echo "commands that ran and skipped part of themselves, counted as ok:$partial_lines"
+fi
+if [ -n "$skipped_lines" ]; then
+  echo "skipped commands, which did nothing and are not counted as ok:$skipped_lines"
+fi
 if [ "$fail" != "0" ]; then
   echo "failed commands:$failed_lines"
   exit 1
