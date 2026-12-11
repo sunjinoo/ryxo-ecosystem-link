@@ -1124,16 +1124,22 @@ public final class DsxApp extends Application {
     }
 
     private static void writePng(WritableImage img, Path out) throws Exception {
+        ImageIO.write(toBufferedImage(img, BufferedImage.TYPE_INT_ARGB), "png", out.toFile());
+    }
+
+    /**
+     * Copies a JavaFX image into an AWT image for ImageIO, a row of pixels at a time rather than a pixel at a time.
+     * Both loops produce the same picture; the per-pixel one cost about seven seconds on a 4K frame on one core,
+     * and a 300-theme capture pays that 300 times per resolution. Public so a test can compare the two.
+     */
+    public static BufferedImage toBufferedImage(WritableImage img, int awtType) {
         int w = (int) img.getWidth();
         int h = (int) img.getHeight();
-        BufferedImage bi = new BufferedImage(w, h, BufferedImage.TYPE_INT_ARGB);
-        PixelReader pr = img.getPixelReader();
-        for (int y = 0; y < h; y++) {
-            for (int x = 0; x < w; x++) {
-                bi.setRGB(x, y, pr.getArgb(x, y));
-            }
-        }
-        ImageIO.write(bi, "png", out.toFile());
+        BufferedImage bi = new BufferedImage(w, h, awtType);
+        int[] px = new int[w * h];
+        img.getPixelReader().getPixels(0, 0, w, h, javafx.scene.image.PixelFormat.getIntArgbInstance(), px, 0, w);
+        bi.setRGB(0, 0, w, h, px, 0, w);
+        return bi;
     }
 
     /** Opens the desktop layer if it is not already up. The log says what actually happened. */
@@ -1476,12 +1482,7 @@ public final class DsxApp extends Application {
                     // The theme gallery reads renders/theme-N.jpg, so a render set can be produced in one process
                     // instead of one application start per theme.
                     if (com.dsx.core.BuildFlags.testProperty("dsx.sweepJpg", null) != null) {
-                        java.awt.image.BufferedImage bi = new java.awt.image.BufferedImage(
-                                (int) img.getWidth(), (int) img.getHeight(),
-                                java.awt.image.BufferedImage.TYPE_INT_RGB);
-                        PixelReader pr = img.getPixelReader();
-                        for (int y = 0; y < bi.getHeight(); y++)
-                            for (int x = 0; x < bi.getWidth(); x++) bi.setRGB(x, y, pr.getArgb(x, y));
+                        java.awt.image.BufferedImage bi = toBufferedImage(img, java.awt.image.BufferedImage.TYPE_INT_RGB);
                         java.nio.file.Path jpg = Paths.get(sweepDir, "theme-" + spec.number + ".jpg");
                         ImageIO.write(bi, "jpg", jpg.toFile());
                         Files.deleteIfExists(png);

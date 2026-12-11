@@ -127,3 +127,4 @@ python3 tools/check-install-copy.py
 python3 tools/check-batch-structure.py
 "$JH/bin/java" -Ddsx.home="${TMPDIR:-/tmp}/ryxo-bridge-$$" -cp "$CP" com.dsx.tools.DesktopBridgeTest "$@"
 "$JH/bin/java" -cp "$CP" com.dsx.tools.NavReachTest "$@"
+"$JH/bin/java" -cp "$CP" com.dsx.tools.BlockImageCopyTest "$@"
