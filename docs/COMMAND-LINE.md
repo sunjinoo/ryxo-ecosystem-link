@@ -1,9 +1,12 @@
 # Command line
 
 Everything RYXO does with the desktop background can be done from a command line, without a window, so a buyer can
-script it and a measurement can read the registry with nothing of ours running. These two commands are the documented
-ones. The rest of the flags in the launcher (`--snapshot=`, `--view=`, `--sweep-*`, `--exit-after-snapshot`) are capture
-and test hooks, not a supported surface.
+script it and a measurement can read the registry with nothing of ours running.
+
+The supported surface is what `RYXO --help` prints (`--profile-dir`, `--data`, `--ai-peer`, `--help`) together with the
+theme and background commands in this document (`--apply-theme`, `--desktop-theme`, `--skin`, `--restore-wallpaper`).
+The rest of the flags in the launcher (`--snapshot=`, `--view=`, `--sweep-*`, `--exit-after-snapshot`) are capture and
+test hooks, not a supported surface, and a developer switch written as `-Ddsx.<name>` is read only in a test build.
 
 ## How a command reaches the app
 
@@ -40,7 +43,8 @@ Opens the app with a desktop theme chosen, so the theme's own wallpaper is on th
 the widgets are up, with no click anywhere. This is the form a capture run uses for the 300 desktop themes.
 
 - `<key>` is the theme's two-digit number or the number in its own name: `--desktop-theme=09`, `--desktop-theme=9`,
-  `--desktop-theme=104`. `-Ddsx.desktopTheme=9` does the same from the JVM's own options.
+  `--desktop-theme=104`. The JVM form, `-Ddsx.desktopTheme=9`, does the same in a test build only: a shipped build
+  ignores it and opens on the recorded theme.
 - It writes the same setting the Desktop page writes, `desktop.experience.theme`, and saves it, so the choice survives
   closing and reopening the app.
 - A key this build does not carry writes nothing, changes nothing and puts an error line in the log naming the key.
@@ -52,11 +56,35 @@ Opens the app with an application skin chosen, for the 20 application skins (`ry
 `arctic-minimal`, ...) or any theme-engine interface theme by its own id (`arctic-white`, ...). It changes the RYXO
 interface only: no wallpaper, no dock, no widgets. An id this build does not carry is reported and changes nothing.
 
-## `-Ddsx.detail=<key>`
+## `-Ddsx.detail=<key>` (test build only)
 
-Opens one entry's own page at start. A desktop theme key (two digits or the plain number) opens the Desktop page with
+A developer switch: a shipped build ignores it, and this is the one place it is written down so a capture run can find
+it. In a test build it opens one entry's own page at start. A desktop theme key (two digits or the plain number) opens the Desktop page with
 that theme selected; an interface theme or skin id opens that skin's detail page in the Theme Engine. It used to accept
 only a skin id, so a desktop theme key resolved to nothing.
+
+## `--profile-dir=DIR`
+
+Keeps this run's settings, logs, vault, AI pin and ecosystem pair record in one folder, instead of the per-user folder
+the app would use. It names a parent, not the profile itself: `--profile-dir=D:\ryxo-test` keeps the profile in
+`D:\ryxo-test\data`, and the same rule holds on every platform. Both apps have to be started with the same value to see
+each other, which is what the link's own refusal says when they do not: two apps on different folders cannot read each
+other's pair record. It changes only where this run keeps its files, never what the app trusts.
+
+## `--data=DIR`
+
+Keeps this run's whole profile in `DIR` itself, with no `data` folder under it: the portable form, for a run from a USB
+stick. It is the same statement as `--profile-dir` under the other name, so a script picks one and not both.
+
+## `--ai-peer=HOST[:PORT]`
+
+Aims the RYXO AI contract at that address instead of `127.0.0.1:47211`. It changes where the app looks, not what it
+trusts: the peer still has to prove the identity pinned on this desktop before anything is accepted. A value the app
+cannot parse is logged and the default address is used.
+
+## `--help`
+
+Prints the flag list above and exits `0`.
 
 ## `--restore-wallpaper`
 
