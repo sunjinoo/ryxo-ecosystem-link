@@ -1,0 +1,9 @@
+# PresentMon 2.6.1, x64, from https://github.com/GameTechDev/PresentMon/releases/tag/v2.6.1
+# MIT licence, Copyright (C) 2017-2024 Intel Corporation. THIRD_PARTY.txt lists what its own build carries.
+# The frame-time reader the Hardware page starts, placed at <install>\lib\PresentMon.exe where PresentMonProvider
+# looks for it. Every file is checked against this list before a cut copies it, so a package can only carry the build
+# this list names, and a cut whose copy differs stops instead of shipping something else under that name.
+# sha256  bytes  file
+809c339627136cb618b1c702a330045614d90bed42a9a4c74f0d817d8142845a  980320  PresentMon.exe
+4c949341b1893c8c6ad82f7fb4eedf622cd1fd9c22a9af8f19b2dac19d1947b6  1067    LICENSE.txt
+e039937f1a2fc2eb8f24a25b4229551a5a8056026d2da878507e20269eb56267  6471    THIRD_PARTY.txt

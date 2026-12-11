@@ -23,7 +23,7 @@ WIN_JDK="${WIN_JDK:-/downloads/winjdk/jdk-17.0.13+11}"
 JFX="${JFX:-$HOME/jfx}"
 LIBS="${LIBS:-$HOME/libs}"
 COMMIT=$(git rev-parse HEAD 2>/dev/null || echo unknown)
-DIST="$ROOT/dist"
+DIST="${DIST:-$ROOT/dist}"
 # dist/ is gitignored, so a clean clone has none. Without this the cut runs the compile, the edition test, the
 # runtime image and the stamped Setup and then fails on its last line, with nowhere to write the zip.
 mkdir -p "$DIST"
@@ -46,7 +46,29 @@ if [ ! -d "$WIN_JDK/jmods" ]; then
   exit 2
 fi
 
-echo "== cutting $EDITION for windows"
+# --- the two JDKs must be one build -----------------------------------------
+# The class files come from JH's javac and the runtime image from WIN_JDK's jlink, and a cut where those two are
+# different builds cannot be reproduced by anyone: measured at eb1c6e0, a 17.0.13 javac against a 17.0.21.1 jlink put
+# 62 different class files and 94 different runtime files into the same package. The identity is read from each JDK's
+# own release file, never typed here, and a mismatch stops the cut unless DSX_ALLOW_JDK_MISMATCH=1 asks for it with
+# the warning attached.
+# The Windows JDK's release file uses CRLF, so the carriage return is stripped before the two are compared; a
+# trailing \r made two identical builds compare unequal.
+jdk_id() { sed -n 's/^IMPLEMENTOR_VERSION="\(.*\)"/\1/p' "$1/release" 2>/dev/null | tr -d '\r' | head -1; }
+JH_ID=$(jdk_id "$JH")
+WIN_ID=$(jdk_id "$WIN_JDK")
+[ -n "$JH_ID" ] && [ -n "$WIN_ID" ] \
+  || { echo "refusing to cut: cannot read IMPLEMENTOR_VERSION from $JH/release or $WIN_JDK/release" >&2; exit 1; }
+if [ "$JH_ID" != "$WIN_ID" ]; then
+  echo "refusing to cut: JH is $JH_ID and WIN_JDK is $WIN_ID, and a package built by two JDK builds cannot be reproduced" >&2
+  [ "${DSX_ALLOW_JDK_MISMATCH:-}" = "1" ] || exit 1
+  echo "   WARNING: carrying on with two different JDKs because DSX_ALLOW_JDK_MISMATCH=1; this cut is NOT reproducible" >&2
+fi
+# The one timestamp a rebuild can agree on is the commit's own time.
+EPOCH=$(git show -s --format=%ct "$COMMIT" 2>/dev/null || true)
+[ -n "$EPOCH" ] || { echo "refusing to cut: cannot read the commit time of $COMMIT" >&2; exit 1; }
+
+echo "== cutting $EDITION for windows ($JH_ID, source date $EPOCH)"
 # What this edition is cut without comes from editions.json, through the one generator, never from a hand-written
 # list here: a page the matrix grants is carried, and a page it does not grant is not.
 EXCLUDES=$(python3 "$ROOT/tools/edition-excludes.py" --edition "$EDITION")
@@ -62,6 +84,47 @@ case "$EDITION" in
      export ECOSYSTEM_CODE_FILE="$CODE_FILE" ;;
 esac
 FX_PLATFORM=win EDITION="$EDITION" EXCLUDE="$EXCLUDES" ./build.sh
+
+# --- one jar per commit, not one jar per cut --------------------------------
+# jar stamps every entry with the file's mtime, so the same sources made a different jar on every cut and the receipt's
+# sha256 named the cut instead of the source. Every mtime in the tree is set to the commit's own time and the jar is
+# made again from the same tree with the same command build.sh used, so two cuts of one commit produce one jar.
+find build/classes -exec touch -h -d "@$EPOCH" {} +
+"$JH/bin/jar" --create --file build/ryxo.jar --main-class com.dsx.ui.Main -C build/classes .
+# Two entries are written by jar itself rather than copied from the tree - META-INF/ and META-INF/MANIFEST.MF - and
+# they carry the time the archive was made, which is the last thing that made two cuts of one commit differ (measured:
+# exactly four bytes, the DOS minute field of those two entries, local and central). Every entry's DOS time is set to
+# the commit's time here, so the jar is a function of its contents and nothing else.
+python3 - build/ryxo.jar "$EPOCH" <<'PYJARSTAMP'
+import struct, sys, time
+
+path, epoch = sys.argv[1], int(sys.argv[2])
+t = time.localtime(epoch)
+dos_time = (t.tm_hour << 11) | (t.tm_min << 5) | (t.tm_sec // 2)
+dos_date = ((t.tm_year - 1980) << 9) | (t.tm_mon << 5) | t.tm_mday
+data = bytearray(open(path, "rb").read())
+local = central = 0
+i = 0
+while True:
+    i = data.find(b"PK\x03\x04", i)
+    if i < 0:
+        break
+    struct.pack_into("<HH", data, i + 10, dos_time, dos_date)
+    csize = struct.unpack_from("<I", data, i + 18)[0]
+    nlen, elen = struct.unpack_from("<HH", data, i + 26)
+    i += 30 + nlen + elen + csize
+    local += 1
+i = 0
+while True:
+    i = data.find(b"PK\x01\x02", i)
+    if i < 0:
+        break
+    struct.pack_into("<HH", data, i + 12, dos_time, dos_date)
+    i += 46
+    central += 1
+open(path, "wb").write(data)
+print("   jar entry times set to the commit's time: %d local, %d central" % (local, central))
+PYJARSTAMP
 
 baked=$(unzip -p build/ryxo.jar edition.txt 2>/dev/null || true)
 if [ "$baked" != "$EDITION" ]; then
@@ -99,6 +162,48 @@ cp "$LIBS"/*.jar "$work/lib/"
 cp "$JFX"/javafx-base-17.0.13-win.jar "$JFX"/javafx-graphics-17.0.13-win.jar \
    "$JFX"/javafx-controls-17.0.13-win.jar "$JFX"/javafx-media-17.0.13-win.jar "$work/lib/"
 cp THIRD-PARTY-NOTICES.txt "$work/"
+
+# --- PresentMon -------------------------------------------------------------
+# The frame-time reader the Hardware page starts, at <install>\lib\PresentMon.exe, which is the one folder
+# PresentMonProvider looks in (the jar's own directory). It is not in the repository, so the pinned copy is kept
+# beside the release key and every file of it is checked against packaging/windows/presentmon.pin before it is copied:
+# a cut cannot ship a different build of it under that name. All three editions carry it, because frame rate is not a
+# Lite-only feature, and its licence and third-party notice go into the package's notices rather than a folder of
+# their own.
+PM_DIR="${DSX_PRESENTMON_DIR:-$HOME/.ryxo-release/presentmon}"
+PM_PIN="$ROOT/packaging/windows/presentmon.pin"
+[ -f "$PM_PIN" ] || { echo "refusing to cut: no PresentMon pin at $PM_PIN" >&2; exit 1; }
+while read -r want bytes name; do
+  case "$want" in ''|\#*) continue ;; esac
+  f="$PM_DIR/$name"
+  [ -f "$f" ] || { echo "refusing to cut: no $name in $PM_DIR" >&2; exit 1; }
+  got=$(sha256sum "$f" | awk '{print $1}')
+  size=$(stat -c %s "$f")
+  [ "$got" = "$want" ] && [ "$size" = "$bytes" ] \
+    || { echo "refusing to cut: $name is $size bytes sha256 $got, and $PM_PIN pins $bytes bytes sha256 $want" >&2; exit 1; }
+done < "$PM_PIN"
+cp "$PM_DIR/PresentMon.exe" "$work/lib/PresentMon.exe"
+python3 - "$work/THIRD-PARTY-NOTICES.txt" "$PM_DIR" <<'PYPM'
+import sys
+notices, d = sys.argv[1], sys.argv[2]
+lic = open(d + "/LICENSE.txt", encoding="utf-8", errors="replace").read().rstrip("\n")
+third = open(d + "/THIRD_PARTY.txt", encoding="utf-8", errors="replace").read().rstrip("\n")
+t = open(notices, encoding="utf-8", errors="replace").read()
+marker = "--- End of notices ---"
+section = ("PresentMon 2.6.1 (the frame-time reader the Hardware page starts, lib/PresentMon.exe) is distributed\n"
+           "under the MIT License. Copyright (C) 2017-2024 Intel Corporation. Source and terms:\n"
+           "https://github.com/GameTechDev/PresentMon/tree/v2.6.1\n\n"
+           "--- PresentMon LICENSE.txt ---\n" + lic + "\n\n"
+           "--- PresentMon THIRD_PARTY.txt ---\n" + third + "\n\n")
+if marker in t:
+    head, tail = t.split(marker, 1)
+    t = head + section + marker + tail
+else:
+    t = t + "\n" + section
+open(notices, "w", encoding="utf-8").write(t)
+print("   notices: PresentMon 2.6.1 licence and third-party text added, %d bytes in THIRD-PARTY-NOTICES.txt" % len(t))
+PYPM
+echo "   PresentMon 2.6.1 at lib/PresentMon.exe, $(stat -c %s "$work/lib/PresentMon.exe") bytes, sha256 $(sha256sum "$work/lib/PresentMon.exe" | awk '{print $1}')"
 cp "${ICO:-$ROOT/assets/brand/dsx.ico}" "$work/ryxo.ico"
 cp packaging/windows/README.txt "$work/README.txt"
 python3 tools/readme-edition.py "$work/README.txt" $EDITION "$PKG_VERSION"
@@ -392,10 +497,15 @@ echo "   tree complete: runtime image, JavaFX incl. media, JNA and platform 5.15
 
 out="$DIST/$NAME.zip"
 rm -f "$out"
+# The same fixed mtime on every file, so the archive bytes depend on the files and not on when the cut ran.
+find "$work" -exec touch -h -d "@$EPOCH" {} +
 (cd "$work" && zip -qr "$out" .)
 size=$(stat -c %s "$out")
 sha=$(sha256sum "$out" | awk '{print $1}')
-echo "$NAME.zip  $size bytes  sha256 $sha  commit $COMMIT  $(date -u +%Y-%m-%dT%H:%M:%SZ)" | tee "$DIST/$NAME.txt"
+{
+  echo "$NAME.zip  $size bytes  sha256 $sha  commit $COMMIT  $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+  echo "jdk $JH_ID (JH and WIN_JDK)  source date $EPOCH  jar sha256 $(sha256sum "$work/lib/ryxo.jar" | awk '{print $1}')"
+} | tee "$DIST/$NAME.txt"
 # The checksum file carries this version and no other. It used to keep every name it had ever written, so it
 # listed files from earlier cuts that nobody could download, and the download page would have carried those
 # names and those checksums as if they were real.
