@@ -194,6 +194,10 @@ goto :menu
 
 :dispatch
 if /i "%MODE%"=="help" goto :usage
+rem /install means what it always meant: install with the table's default mode, not "install with a mode nobody
+rem chose". Every switch path lands here, and step 3 refuses a copy with no mode, so the default is named here
+rem rather than left to the menu a scripted run never sees.
+if /i "%MODE%"=="install" call :mode_from %DEFAULT_MODE%
 if /i "%MODE%"=="install" goto :install
 if /i "%MODE%"=="uninstall" goto :uninstall
 if /i "%MODE%"=="check" goto :check_only
