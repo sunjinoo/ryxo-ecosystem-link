@@ -129,6 +129,13 @@ public final class AppSkin {
         Palette p = palette(darkMode);
         boolean dark = (p == this.dark);
         String font = pick(fontStack), heading = pick(headingStack), mono = pick(monoStack);
+        // Text drawn in the accent or in a status colour keeps that colour's hue; where it could not be read on the
+        // surface behind it, only its lightness moves. Fills, borders, gradients and glows keep the colour itself.
+        String accentInk = ink(p.accent, p.surface, p.bgAlt);
+        String accentBadgeInk = ink(p.accent, blend(p.accent, 0.16, p.surfaceAlt));
+        String successInk = ink(p.success, p.surface, p.bgAlt);
+        String warnInk = ink(p.warn, p.surface, p.bgAlt);
+        String successBadgeInk = ink(p.success, blend(p.success, 0.16, p.surfaceAlt));
         StringBuilder b = new StringBuilder(4096);
         b.append("/* application skin: ").append(id).append(" - ").append(name).append(" */\n");
         b.append(".root {\n");
@@ -157,6 +164,12 @@ public final class AppSkin {
         b.append("  -dsx-success: ").append(p.success).append(";\n");
         b.append("  -dsx-warn: ").append(p.warn).append(";\n");
         b.append("  -dsx-danger: ").append(p.danger).append(";\n");
+        // text colours derived from the skin's own colours, readable on the surfaces they are drawn on
+        b.append("  -dsx-accent-ink: ").append(accentInk).append(";\n");
+        b.append("  -dsx-accent-badge-ink: ").append(accentBadgeInk).append(";\n");
+        b.append("  -dsx-success-ink: ").append(successInk).append(";\n");
+        b.append("  -dsx-warn-ink: ").append(warnInk).append(";\n");
+        b.append("  -dsx-success-badge-ink: ").append(successBadgeInk).append(";\n");
         b.append("  -dsx-danger-soft: ").append(alpha(p.danger, 0.45)).append(";\n");
         // the hero panel belongs to the skin too, and its text keeps the skin's own contrast
         b.append("  -dsx-hero-a: ").append(p.surface).append(";\n");
@@ -196,7 +209,7 @@ public final class AppSkin {
         b.append(".nav-btn:selected { -fx-background-color: ").append(alpha(p.accent, 0.16))
                 .append("; -fx-border-color: ").append(p.accent).append("; -fx-text-fill: ")
                 .append(p.text).append("; }\n");
-        b.append(".nav-icon { -fx-text-fill: ").append(p.accent).append("; }\n");
+        b.append(".nav-icon { -fx-text-fill: -dsx-accent-ink; }\n");
         b.append(".nav-btn:focused { -fx-border-color: ").append(alpha(p.accent, 0.7)).append("; }\n");
 
         // ---- page headers
@@ -206,7 +219,7 @@ public final class AppSkin {
                 .append(p.text).append("; }\n");
         b.append(".section-sub, .metric-note, .card-subtitle, .card-desc { -fx-text-fill: ")
                 .append(p.textDim).append("; }\n");
-        b.append(".eyebrow { -fx-text-fill: ").append(p.accent).append("; }\n");
+        b.append(".eyebrow, .accent { -fx-text-fill: -dsx-accent-ink; }\n");
 
         // ---- cards, panels, hero
         b.append(".dsx-card, .card { -fx-background-color: ").append(p.surface)
@@ -222,7 +235,7 @@ public final class AppSkin {
         b.append(".panel-inset { -fx-background-color: ").append(p.bgAlt).append("; -fx-background-radius: ")
                 .append(num(radius)).append("px; }\n");
         b.append(".dsx-card .metric-value, .card .metric-value, .metric-value { -fx-font-family: \"").append(heading).append("\"; -fx-font-size: ")
-                .append(num(fontSize * 2.3)).append("px; -fx-text-fill: ").append(p.accent).append("; }\n");
+                .append(num(fontSize * 2.3)).append("px; -fx-text-fill: -dsx-accent-ink; }\n");
         b.append(".metric-small { -fx-text-fill: ").append(p.text).append("; }\n");
         b.append(".dsx-accent-bar { -fx-background-color: linear-gradient(to right, ").append(p.accent)
                 .append(", ").append(p.accent2).append("); }\n");
@@ -318,9 +331,9 @@ public final class AppSkin {
         b.append(".notice-text { -fx-text-fill: ").append(p.text).append("; }\n");
         b.append(".badge { -fx-background-radius: ").append(num(Math.min(radius, 999))).append("; }\n");
         b.append(".badge-info { -fx-background-color: ").append(alpha(p.accent, 0.16))
-                .append("; -fx-text-fill: ").append(p.accent).append("; }\n");
+                .append("; -fx-text-fill: -dsx-accent-badge-ink; }\n");
         b.append(".badge-ok { -fx-background-color: ").append(alpha(p.success, 0.16))
-                .append("; -fx-text-fill: ").append(p.success).append("; }\n");
+                .append("; -fx-text-fill: -dsx-success-badge-ink; }\n");
         b.append(".badge-warn { -fx-background-color: ").append(alpha(p.warn, 0.9))
                 .append("; -fx-text-fill: ").append(dark ? "#1a1205" : "#241a02").append("; }\n");
         b.append(".badge-bad { -fx-background-color: ").append(alpha(p.danger, 0.9))
@@ -339,6 +352,8 @@ public final class AppSkin {
         b.append(".progress-indicator .indicator { -fx-progress-color: ").append(p.accent).append("; }\n");
         b.append(".empty-state, .empty-title { -fx-text-fill: ").append(p.textDim).append("; }\n");
         b.append(".error-state, .error-text { -fx-text-fill: ").append(p.danger).append("; }\n");
+        b.append(".ok { -fx-text-fill: -dsx-success-ink; }\n");
+        b.append(".warn { -fx-text-fill: -dsx-warn-ink; }\n");
 
         // ---- Lisa and the search interface
         b.append(".assistant-bubble { -fx-background-color: ").append(p.surfaceAlt)
@@ -545,6 +560,135 @@ public final class AppSkin {
         int b = Integer.parseInt(h.substring(4, 6), 16);
         return "rgba(" + r + "," + g + "," + b + ",0.55)";
     }
+
+    // ------------------------------------------------- readable text on a surface
+
+    /** #rrggbb as three 0-255 channels, or null when the value is not a plain six-digit hex colour. */
+    private static double[] rgb(String hex) {
+        if (hex == null) return null;
+        String h = hex.startsWith("#") ? hex.substring(1) : hex;
+        if (h.length() != 6) return null;
+        try {
+            return new double[]{Integer.parseInt(h.substring(0, 2), 16),
+                    Integer.parseInt(h.substring(2, 4), 16),
+                    Integer.parseInt(h.substring(4, 6), 16)};
+        } catch (NumberFormatException e) {
+            return null;
+        }
+    }
+
+    private static double channel(double v) {
+        double x = v / 255.0;
+        return x <= 0.04045 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4);
+    }
+
+    private static double luminance(double[] c) {
+        return 0.2126 * channel(c[0]) + 0.7152 * channel(c[1]) + 0.0722 * channel(c[2]);
+    }
+
+    /** WCAG 2.x contrast ratio between two colours, 1.0 to 21.0. */
+    static double contrast(double[] a, double[] b) {
+        double la = luminance(a), lb = luminance(b);
+        return la > lb ? (la + 0.05) / (lb + 0.05) : (lb + 0.05) / (la + 0.05);
+    }
+
+    private static double[] toHsl(double[] c) {
+        double r = c[0] / 255, g = c[1] / 255, b = c[2] / 255;
+        double max = Math.max(r, Math.max(g, b)), min = Math.min(r, Math.min(g, b));
+        double l = (max + min) / 2, h = 0, sat = 0;
+        if (max != min) {
+            double d = max - min;
+            sat = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+            if (max == r) h = (g - b) / d + (g < b ? 6 : 0);
+            else if (max == g) h = (b - r) / d + 2;
+            else h = (r - g) / d + 4;
+            h /= 6;
+        }
+        return new double[]{h, sat, l};
+    }
+
+    private static double[] fromHsl(double h, double sat, double l) {
+        double r, g, b;
+        if (sat == 0) {
+            r = g = b = l;
+        } else {
+            double q = l < 0.5 ? l * (1 + sat) : l + sat - l * sat;
+            double p = 2 * l - q;
+            r = hueToRgb(p, q, h + 1.0 / 3);
+            g = hueToRgb(p, q, h);
+            b = hueToRgb(p, q, h - 1.0 / 3);
+        }
+        return new double[]{r * 255, g * 255, b * 255};
+    }
+
+    private static double hueToRgb(double p, double q, double t) {
+        if (t < 0) t += 1;
+        if (t > 1) t -= 1;
+        if (t < 1.0 / 6) return p + (q - p) * 6 * t;
+        if (t < 0.5) return q;
+        if (t < 2.0 / 3) return p + (q - p) * (2.0 / 3 - t) * 6;
+        return p;
+    }
+
+    /** #rrggbb from three channels, built by hand so no locale can change the digits. */
+    private static String hexOf(double[] c) {
+        StringBuilder b = new StringBuilder("#");
+        for (double v : c) {
+            int i = (int) Math.round(v);
+            if (i < 0) i = 0;
+            if (i > 255) i = 255;
+            String h = Integer.toHexString(i);
+            if (h.length() < 2) b.append('0');
+            b.append(h);
+        }
+        return b.toString();
+    }
+
+    /** One colour laid over another at an opacity, the way the stylesheet's rgba() rules stack. */
+    static String blend(String fg, double a, String bg) {
+        double[] f = rgb(fg), b = rgb(bg);
+        if (f == null || b == null) return bg;
+        return hexOf(new double[]{f[0] * a + b[0] * (1 - a), f[1] * a + b[1] * (1 - a), f[2] * a + b[2] * (1 - a)});
+    }
+
+    /**
+     * The same colour, readable on the surfaces it is drawn on.
+     *
+     * A colour that already reaches 3:1 against every surface it sits on is returned untouched, so a skin whose
+     * text is fine keeps exactly the value its author set. Below that, the hue and the saturation are kept and only
+     * the lightness moves - the shorter way, and only as far as it takes to reach 4.5:1 (4.6 is the internal target
+     * so that rounding to 8-bit hex cannot land back under it). The skin's accent, its surfaces, its fills, borders,
+     * gradients and glows are never touched: this exists for text a person could not read, not to restyle the skin.
+     */
+    static String ink(String colour, String... surfaces) {
+        double[] c = rgb(colour);
+        if (c == null || surfaces.length == 0) return colour;
+        double[][] backs = new double[surfaces.length][];
+        for (int i = 0; i < surfaces.length; i++) {
+            backs[i] = rgb(surfaces[i]);
+            if (backs[i] == null) return colour;
+        }
+        boolean readable = true;
+        for (double[] b : backs) if (contrast(c, b) < 3.0) readable = false;
+        if (readable) return colour;
+        double[] hsl = toHsl(c);
+        String best = null;
+        double bestStep = 2.0;
+        for (int dir = -1; dir <= 1; dir += 2) {
+            for (double l = hsl[2] + dir * 0.002; l >= 0.0 && l <= 1.0; l += dir * 0.002) {
+                double[] cand = fromHsl(hsl[0], hsl[1], l);
+                boolean ok = true;
+                for (double[] b : backs) if (contrast(cand, b) < 4.6) ok = false;
+                if (ok) {
+                    double step = Math.abs(l - hsl[2]);
+                    if (step < bestStep) { bestStep = step; best = hexOf(cand); }
+                    break;
+                }
+            }
+        }
+        return best == null ? colour : best;
+    }
+
 
     // ---------------------------------------------------------------- builder
 
