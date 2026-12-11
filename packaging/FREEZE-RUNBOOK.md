@@ -338,3 +338,29 @@ itself is listed and checked for `build-record.json`, so a record that does not 
 `unzip` is still writing, the write gets SIGPIPE, and with `pipefail` the pipeline reports failure - so the check
 said "carries no build-record.json" about a zip that carried one. Any listing check now writes to a file first and
 greps the file: `unzip -l "$out" > /tmp/list.txt || refuse`, then `grep -q ... /tmp/list.txt`.
+
+## 13. Replacing an asset, and the transport that failed
+
+A published package sometimes has to be replaced under the same name. Three things about that are not obvious, and all
+three cost time on the night of 11 December 2026.
+
+**The order is delete, then upload, and the window between them is a dead link.** GitHub returns 422 `already_exists`
+for an upload whose name is already on the release, and the existing asset is untouched by that attempt, so the old
+file has to go first. The delete returns 204 and the asset is gone immediately; the URL the page links returns 404
+until the upload returns 201. On 11 December the two zip links were dead for four minutes because the upload failed
+after the delete had succeeded. If an upload fails there, say so at once with the exact times rather than retrying
+blind: the alternative to a missing asset is a wrong one, and only the second is silent.
+
+**Uploads go to `uploads.github.com`, never `api.github.com`.** A POST to `api.github.com/repos/OWNER/REPO/releases/ID/assets?name=NAME`
+answers `404 Not Found`, which reads like a missing release or a bad token and is neither. The listing, the delete and
+the PATCH all live on `api.github.com`; only the bytes go to the uploads host.
+
+**A large body over HTTP/2 dies with curl exit 92.** Uploading the 170 MB and 341 MB packages with curl's default
+negotiation ended in an HTTP/2 stream error after the server had accepted the request, so the exit code was 92 and the
+asset was simply not there. `--http1.1` and `-H "Expect:"` make the same upload work first time. Both are in
+`upload-release-assets.sh` now; a hand-written curl without them is how this recurs.
+
+After any replacement, check the served file, not the upload response: a HEAD on the download URL for its
+`content-length`, and the API asset's `digest` against `sha256sum` of the local file. Then regenerate everything that
+quotes the package - its `.txt` receipt, the sums file, the release body and the page's size line - because each of
+those carries the old hash and none of them fails loudly when it is stale.

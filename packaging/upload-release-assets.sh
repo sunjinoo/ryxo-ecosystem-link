@@ -46,7 +46,7 @@ upload() { # path, name
   size=$(stat -c%s "$path"); sha=$(sha256sum "$path" | cut -d' ' -f1)
   say "== uploading $name ($size bytes, sha256 $sha)"
   if [ "$DRY" = "1" ]; then say "   would POST $path to $UP?name=$name"; return 0; fi
-  api -X POST -H "Content-Type: application/octet-stream" --data-binary @"$path" "$UP?name=$name" > /tmp/upload-$name.json
+  api --http1.1 -H "Expect:" -X POST -H "Content-Type: application/octet-stream" --data-binary @"$path" "$UP?name=$name" > /tmp/upload-$name.json
   got_size=$(python3 -c "import json;print(json.load(open('/tmp/upload-$name.json'))['size'])" 2>/dev/null)
   got_sha=$(python3 -c "import json;print(json.load(open('/tmp/upload-$name.json')).get('digest','').split(':')[-1])" 2>/dev/null)
   url=$(python3 -c "import json;print(json.load(open('/tmp/upload-$name.json')).get('browser_download_url',''))" 2>/dev/null)
