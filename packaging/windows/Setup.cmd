@@ -392,6 +392,31 @@ rem name the jar that is in this folder, and in an edition that carries one it h
 rem naming a different jar is a package put together from two different builds, and the app would present an identity
 rem that contradicts the files beside it. 0 fine, 1 missing when required or naming another jar. It compares against
 rem FILE_SHA, the hash of the jar on the disk, which :hash_matches reads out of certutil.
+rem ===========================================================================
+rem What build this folder is, read out of the package's own signed record so a person can see it without trusting a
+rem website and without unpacking the jar. The record is written at cut time by tools/make-build-record.sh and carries
+rem the full source commit, the edition, the version and the jar's hash; this prints it, it does not judge it.
+:print_record
+if not exist "%~1build-record.json" goto :print_record_none
+set "PR_LINE="
+for /f "usebackq delims=" %%a in ("%~1build-record.json") do set "PR_LINE=%%a"
+if not defined PR_LINE goto :print_record_none
+for %%F in (source_commit edition version) do call :print_record_field "%%F"
+goto :print_record_done
+:print_record_field
+set "PR_FIELD=%~1"
+set "PR_TAIL=!PR_LINE:*"!PR_FIELD!"=!"
+if "!PR_TAIL!"=="!PR_LINE!" exit /b 0
+set "PR_TAIL=!PR_TAIL:~2!"
+rem the value goes into a variable first: %%v%C_OFF% reads to the lint as %v%, a variable nothing sets
+for /f "tokens=1 delims=^\"" %%v in ("!PR_TAIL!") do set "PR_VALUE=%%v"
+echo   %C_DIM%build        %~1: !PR_VALUE!%C_OFF%
+exit /b 0
+:print_record_none
+echo   %C_WARN%build record  this package carries none, so the build it came from is not named in it%C_OFF%
+:print_record_done
+exit /b 0
+
 :check_record
 set "REC_RC=0"
 if not exist "%~1build-record.json" goto :check_record_absent
@@ -1106,6 +1131,7 @@ set "CHECK_RC=0"
 call :hash_matches "%SRC%lib\ryxo.jar" "%JAR_SHA%"
 if errorlevel 3 (set "CHECK_RC=4" & echo   %C_WARN%checksum     could not be checked: certutil.exe did not run%C_OFF%) else (if errorlevel 1 (set "CHECK_RC=3" & echo   %C_ERR%checksum     does not match the value this Setup was cut with%C_OFF%) else (echo   %C_DIM%checksum     matches the value this Setup was cut with%C_OFF%))
 if defined ENGINE_FILE call :check_engine
+call :print_record "%SRC%"
 
 rem No file or asset count is printed here. That was a directory listing fed to a counter, the same construct that
 rem judged a good copy a bad one at step 3 three times over, and a number nothing tests is not information.

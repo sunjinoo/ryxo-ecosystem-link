@@ -110,6 +110,20 @@ public final class InstallModeTableTest {
         }
         check("every group's folder reaches the installer with Windows separators", everyPath);
 
+        // The package's own build record: written at cut time, and readable by a person without unpacking the jar.
+        // 96 ships it because the packaging script has done this since 59748f3, which landed after build 69 was cut -
+        // which is why the 69 packages carry none and a reader must not conclude the machinery is missing.
+        String packagingScript = Files.readString(Path.of("packaging/build-windows-edition.sh"));
+        check("the packaging script writes the record at cut time, from the tree",
+                packagingScript.contains("make-build-record.sh") && packagingScript.contains("source_commit"));
+        check("the packaging script checks the record it wrote against the edition, version, commit and jar",
+                packagingScript.contains("for field, want in"));
+        // The call site matters, not the label: the first version of this check passed with the call removed, because
+        // the label and the fields it reads were still in the file.
+        check("the installer's check option prints the record rather than only validating it",
+                setup.contains("call :print_record \"%SRC%\"") && setup.contains(":print_record_field")
+                        && setup.contains("source_commit edition version"));
+
         java.util.regex.Matcher sizes = java.util.regex.Pattern
                 .compile("[0-9]+\\.[0-9]+ ?(MB|GB)").matcher(setup);
         check("no size is typed into the installer; they are measured at run time", !sizes.find());
