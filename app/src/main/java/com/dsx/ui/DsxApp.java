@@ -725,9 +725,14 @@ public final class DsxApp extends Application {
      * leaving the buyer with nothing on screen and nothing in the tray.
      */
     private void handleCloseRequest(javafx.stage.WindowEvent e, Stage stage) {
-        boolean wantKeep = !exitAfterSnapshot && ctx != null && ctx.settings.getBool("ui.closeToTray", true);
+        // The conditions live in CloseDecision so they can be checked without a live tray; the bodies below are the
+        // ones this method has always had.
+        boolean closeToTrayOn = ctx != null && ctx.settings.getBool("ui.closeToTray", true);
+        CloseDecision.Outcome outcome = CloseDecision.decide(closeToTrayOn, exitAfterSnapshot, trayActive(), trayState,
+                layerStage != null && layerStage.isShowing());
+        boolean wantKeep = !exitAfterSnapshot && ctx != null && closeToTrayOn;
         boolean trayComing = trayActive() || "installing".equals(trayState);
-        if (wantKeep && trayComing) {
+        if (outcome == CloseDecision.Outcome.HIDE && wantKeep && trayComing) {
             e.consume();
             long t0 = System.nanoTime();
             stage.hide();
@@ -762,8 +767,7 @@ public final class DsxApp extends Application {
                 shutdown();
                 javafx.application.Platform.exit();
             }
-        } else if (layerStage != null && layerStage.isShowing() && ctx != null
-                && ctx.settings.getBool("ui.closeToTray", true) && !trayActive()) {
+        } else if (outcome == CloseDecision.Outcome.REFUSE_LAYER_NO_TRAY) {
             // The desktop layer is up and there is no notification area to bring the window back from. Quitting here took
             // the whole desktop with it: the layer closed, the dock and the cards went, and the wallpaper stayed. The
             // window therefore stays open and says why, which is recoverable; a desktop with no layer is not.
