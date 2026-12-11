@@ -147,6 +147,33 @@ public final class BuildIdentityLineTest {
                 editedJar.contains("signature=[failed]") && editedJar.contains("record_jar=[" + OTHER_JAR + "]")
                         && editedJar.contains("disk_jar=[" + JAR + "]"), editedJar);
 
+        // A corrupt record beside the jar must not hide a good one in the app's folder: the pairing path scans past it,
+        // so the line has to describe the record the app actually sends and name the one it passed over.
+        Path beside = work.resolve("beside").resolve("build-record.json");
+        Files.createDirectories(beside.getParent());
+        Files.writeString(beside, "{ this is not a record");
+        Path appFolder = work.resolve("app-folder").resolve("build-record.json");
+        Files.createDirectories(appFolder.getParent());
+        Files.writeString(appFolder, good);
+        String twoPlaces = BuildIdentity.line(BuildIdentity.gather(new Path[]{beside, appFolder}, "max", JAR));
+        System.out.println("  corrupt beside, good in the app folder: " + twoPlaces);
+        check("a corrupt record beside the jar does not hide a good one in the app folder",
+                twoPlaces.contains("outcome=[accepted]") && twoPlaces.contains("path=[" + appFolder + "]"),
+                twoPlaces);
+        check("and the line names the record it passed over, with its reason",
+                twoPlaces.contains("rejected=[") && twoPlaces.contains(beside.toString()), twoPlaces);
+
+        // The comparison against the running jar must not drop out silently: no jar read, no "accepted".
+        String noJar = BuildIdentity.line(BuildIdentity.gather(new Path[]{shipped}, "max", ""));
+        System.out.println("  running jar unreadable: " + noJar);
+        check("an unreadable running jar is never accepted", !noJar.contains("outcome=[accepted]"), noJar);
+        check("and the line says the comparison did not run",
+                noJar.contains("could not be read, so the record was not compared"), noJar);
+        check("a refusal names the places it searched",
+                signatureBroken.contains("searched=[/") && absent.contains("searched=[/"), signatureBroken);
+        check("and says whether this is the record the app sends",
+                accepted.contains("sent=[yes]") && signatureBroken.contains("sent=[no]"), accepted);
+
         // and the whole point: the readings are not the same line
         Set<String> distinct = new LinkedHashSet<>(List.of(absent, accepted, jarChanged, signatureBroken,
                 editionWrong, untrusted, editedJar));
