@@ -44,9 +44,7 @@ for dir in video-wallpapers cursors sounds skins; do
 done
 # Renders are edition-appropriate. This script cuts Infinity, which carries the 4K set; render-set.py refuses rather
 # than letting the 1080p set stand in for it.
-RENDERS=$(python3 tools/render-set.py --edition "${EDITION:-infinity}" --root "$ROOT") || exit 1
-mkdir -p "$APP/assets/renders"
-cp "$RENDERS"/*.jpg "$APP/assets/renders/"
+python3 tools/render-set.py --edition "${EDITION:-infinity}" --root "$ROOT" --stage "$APP/assets/renders" || exit 1
 mkdir -p "$APP/assets/wallpapers/4K wallpapers"
 cp assets/wallpapers-4k/*.jpg "$APP/assets/wallpapers/4K wallpapers/"
 cp "$MODEL" "$APP/ai/engine/"

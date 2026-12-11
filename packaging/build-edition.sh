@@ -93,11 +93,7 @@ if [ "${RYXO_SKIP_ASSETS:-0}" != "1" ] && [ -d assets/wallpapers ]; then
   # The theme renders are edition-appropriate: Lite 1080p, Max 2K, Infinity 4K. The set is chosen by
   # tools/render-set.py, which refuses when the edition's own set is missing or short rather than falling back to the
   # 1080p one - a fallback would ship Max and Infinity with renders that are not theirs and still look finished.
-  RENDERS=$(python3 tools/render-set.py --edition "$EDITION" --root "$ROOT") || exit 1
-  if [ -d "$RENDERS" ]; then
-    mkdir -p "$work/ryxo/assets/renders"
-    cp "$RENDERS"/*.jpg "$work/ryxo/assets/renders/" 2>/dev/null || true
-  fi
+  python3 tools/render-set.py --edition "$EDITION" --root "$ROOT" --stage "$work/ryxo/assets/renders" || exit 1
   # Video wallpapers are the animated desktop, so the editions that carry them ship the clips inside the same file.
   case "$EDITION" in
     lite) ;;

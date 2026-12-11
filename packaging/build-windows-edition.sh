@@ -210,9 +210,7 @@ python3 "$REC_CHECK" "$work/build-record.json" "$REC_KEYS" "$EDITION" "$VERSION"
 # nothing in it - so an asset that exists in the repo and has a surface ships.
 # The renders are edition-appropriate: Lite 1080p, Max 2K, Infinity 4K, chosen by tools/render-set.py, which refuses
 # when the edition's own set is missing or short instead of falling back to the 1080p one.
-RENDERS=$(python3 tools/render-set.py --edition "$EDITION" --root "$ROOT") || exit 1
-mkdir -p "$work/assets/renders"
-cp "$RENDERS"/*.jpg "$work/assets/renders/"
+python3 tools/render-set.py --edition "$EDITION" --root "$ROOT" --stage "$work/assets/renders" || exit 1
 if [ -d assets/wallpapers-4k ]; then
   mkdir -p "$work/assets/wallpapers/4K wallpapers"
   cp assets/wallpapers-4k/*.jpg "$work/assets/wallpapers/4K wallpapers/"

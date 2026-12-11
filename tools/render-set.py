@@ -35,11 +35,24 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--edition", required=True)
     ap.add_argument("--root", default=".")
+    ap.add_argument("--stage", metavar="DIR", help="copy the chosen set's renders into DIR and say how many landed")
     a = ap.parse_args()
     chosen, why = choose(pathlib.Path(a.root), a.edition)
     if why:
         raise SystemExit("render-set: " + why)
-    print(chosen)
+    if a.stage:
+        import shutil
+        dest = pathlib.Path(a.stage)
+        dest.mkdir(parents=True, exist_ok=True)
+        files = sorted(chosen.glob("theme-*.jpg"))
+        for f in files:
+            shutil.copy2(f, dest / f.name)
+        landed = len([p for p in dest.glob("theme-*.jpg") if p.stat().st_size > 0])
+        if landed != len(files):
+            raise SystemExit("render-set: staged %d of %d renders into %s" % (landed, len(files), dest))
+        print("%s -> %s (%d renders)" % (chosen, dest, landed))
+    else:
+        print(chosen)
 
 
 if __name__ == "__main__":
