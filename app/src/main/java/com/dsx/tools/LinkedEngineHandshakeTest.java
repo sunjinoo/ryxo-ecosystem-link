@@ -50,8 +50,8 @@ public final class LinkedEngineHandshakeTest {
         EcosystemLink.sync("desktop", "infinity", "2.0.0");
 
         String record = Files.readString(Path.of("tools/fixtures/infinity-test-record.json")).trim();
-        String untrusted = Files.isRegularFile(Path.of("tools/fixtures/infinity-test-record-1.0.0.json"))
-                ? Files.readString(Path.of("tools/fixtures/infinity-test-record-1.0.0.json")).trim() : "";
+        String untrusted = Files.isRegularFile(Path.of("tools/fixtures/infinity-test-record-untrusted.json"))
+                ? Files.readString(Path.of("tools/fixtures/infinity-test-record-untrusted.json")).trim() : "";
         StandInAi.trust(record);
         // no case may inherit a peer host from another
         com.dsx.integration.AiLink.resetPeer();

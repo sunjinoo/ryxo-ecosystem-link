@@ -29,8 +29,14 @@ public final class BundleAssetsTest {
         check("a jar resource still opens when the bundle lacks it",
                 BundleAssets.open("app.css") != null);
 
+        // "No folder" has to mean a folder that is not there. Clearing the property made this ask the code source
+        // folder instead, and a checkout has assets/ beside build/, so root() found one and the case failed on a
+        // correct fallback. The override names a path that does not exist, which is the state a package with a
+        // missing asset set is actually in.
+        System.setProperty("dsx.bundleAssets", dir.resolve("not-there").toString());
+        check("with no folder the app falls back to the jar",
+                BundleAssets.root() == null && BundleAssets.open("app.css") != null);
         System.clearProperty("dsx.bundleAssets");
-        check("with no folder the app falls back to the jar", BundleAssets.root() == null && BundleAssets.open("app.css") != null);
 
         if (failed > 0) {
             System.out.println(failed + " FAILED");

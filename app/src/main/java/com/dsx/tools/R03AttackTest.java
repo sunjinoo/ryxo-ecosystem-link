@@ -134,8 +134,8 @@ public final class R03AttackTest {
         // 4. The stronger attacker: one that answers the hello exchange too, with a record it signed itself. This is
         // the first-contact hole - before the publisher check, the first process to answer was pinned whatever key it
         // carried, and then looked proved for ever.
-        String selfSigned = Files.isRegularFile(Path.of("tools/fixtures/infinity-test-record-1.0.0.json"))
-                ? Files.readString(Path.of("tools/fixtures/infinity-test-record-1.0.0.json")).trim() : "";
+        String selfSigned = Files.isRegularFile(Path.of("tools/fixtures/infinity-test-record-untrusted.json"))
+                ? Files.readString(Path.of("tools/fixtures/infinity-test-record-untrusted.json")).trim() : "";
         if (selfSigned.isBlank()) {
             check("the second fixture record is present, for the self-signed attacker", false);
         } else {

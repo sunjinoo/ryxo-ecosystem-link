@@ -92,7 +92,10 @@ public final class PeerHandshakeTest {
 
         // R-03: an impostor that answers hello with a record it signed itself is refused, and is never pinned. This is
         // the first-contact hole: before this check, the first process to answer was pinned whatever key it carried.
-        Path untrustedFixture = Path.of("tools/fixtures/infinity-test-record-1.0.0.json");
+        // The fixture claims the version this build is, so the gate this case is about - the key - is the one it
+        // reaches. It used to claim 1.0.0 and was stopped at the version gate two gates earlier, which left the key
+        // check unmeasured while the test still passed its "refused" half.
+        Path untrustedFixture = Path.of("tools/fixtures/infinity-test-record-untrusted.json");
         if (Files.isRegularFile(untrustedFixture)) {
             PeerHandshake.clearPin();
             try (StandInAi selfSigned = new StandInAi(Files.readString(untrustedFixture).trim(), "infinity", true)) {
@@ -106,7 +109,24 @@ public final class PeerHandshakeTest {
             }
             PeerHandshake.run(port, "infinity", token);
         } else {
-            check("the 1.0.0 fixture record is present, for the self-signed case", false);
+            check("the untrusted-key fixture record is present, for the self-signed case", false);
+        }
+
+        // A peer built for another version is refused for that reason, and says so: the gate is not weakened to let a
+        // fixture through, the fixture that measures the key gate simply no longer trips this one.
+        Path oldVersion = Path.of("tools/fixtures/infinity-test-record-1.0.0.json");
+        if (Files.isRegularFile(oldVersion)) {
+            PeerHandshake.clearPin();
+            try (StandInAi older = new StandInAi(Files.readString(oldVersion).trim(), "infinity", true)) {
+                PeerHandshake.Result refused = PeerHandshake.run(older.port(), "infinity", token);
+                System.out.println("other-version identity -> " + refused.reason);
+                check("a peer built for another version is refused, and the refusal names the version: "
+                        + refused.reason, !refused.ok && refused.reason.contains("names version")
+                                && PeerHandshake.pinnedFingerprint().isBlank());
+            }
+            PeerHandshake.run(port, "infinity", token);
+        } else {
+            check("the 1.0.0 fixture record is present, for the version gate case", false);
         }
 
         // the pin is written only after the accept half passes
