@@ -96,6 +96,7 @@ public final class I18n {
         m.put("page.studio.title", "Visual studio");
         m.put("page.desktop.title", "Desktop customisation");
         m.put("page.gaming.title", "Gaming Center");
+        m.put("page.hardware.title", "Hardware");
         m.put("page.widgetstudio.title", "Widget Studio");
         m.put("page.automation.title", "Automation and profiles");
         m.put("page.clipboard.title", "Clipboard center");
@@ -164,6 +165,7 @@ public final class I18n {
         m.put("page.studio.title", "الاستوديو المرئي");
         m.put("page.desktop.title", "تخصيص سطح المكتب");
         m.put("page.gaming.title", "مركز الألعاب");
+        m.put("page.hardware.title", "الأجهزة");
         m.put("page.widgetstudio.title", "استوديو الودجات");
         m.put("page.automation.title", "الأتمتة والملفات الجاهزة");
         m.put("page.clipboard.title", "مركز الحافظة");
@@ -284,6 +286,7 @@ public final class I18n {
         m.put("page.studio.title", "Studio visuel");
         m.put("page.desktop.title", "Personnalisation du bureau");
         m.put("page.gaming.title", "Mode jeu");
+        m.put("page.hardware.title", "Matériel");
         m.put("page.widgetstudio.title", "Studio de widgets");
         m.put("page.automation.title", "Automatisation et profils");
         m.put("page.assistant.title", "Assistant IA");
@@ -352,6 +355,7 @@ public final class I18n {
         m.put("page.studio.title", "Visuelles Studio");
         m.put("page.desktop.title", "Schreibtisch anpassen");
         m.put("page.gaming.title", "Spielmodus");
+        m.put("page.hardware.title", "Hardware");
         m.put("page.widgetstudio.title", "Widget-Studio");
         m.put("page.automation.title", "Automatisierung und Profile");
         m.put("page.assistant.title", "KI-Assistent");
@@ -420,6 +424,7 @@ public final class I18n {
         m.put("page.studio.title", "Estudio visual");
         m.put("page.desktop.title", "Personalización del escritorio");
         m.put("page.gaming.title", "Modo juego");
+        m.put("page.hardware.title", "Hardware");
         m.put("page.widgetstudio.title", "Estudio de widgets");
         m.put("page.automation.title", "Automatización y perfiles");
         m.put("page.assistant.title", "Asistente IA");
@@ -497,6 +502,7 @@ public final class I18n {
         m.put("page.studio.title", "Estúdio visual");
         m.put("page.desktop.title", "Personalização da área de trabalho");
         m.put("page.gaming.title", "Modo jogo");
+        m.put("page.hardware.title", "Hardware");
         m.put("page.widgetstudio.title", "Estúdio de widgets");
         m.put("page.automation.title", "Automação e perfis");
         m.put("page.clipboard.title", "Central de transferência");
@@ -562,6 +568,7 @@ public final class I18n {
         m.put("page.studio.title", "视觉工作室");
         m.put("page.desktop.title", "桌面自定义");
         m.put("page.gaming.title", "游戏模式");
+        m.put("page.hardware.title", "硬件");
         m.put("page.widgetstudio.title", "小部件工作室");
         m.put("page.automation.title", "自动化与配置文件");
         m.put("page.profiles.title", "配置文件");
