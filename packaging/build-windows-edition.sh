@@ -34,13 +34,11 @@ PKG_REV="${PKG_REV:-1}"
 # written down: the window, the installer name, the build record and the audit tag all read it. A cut carrying its own
 # literal could name a package one version while the record inside it said another, which is exactly the drift this
 # removes.
-APP_VERSION=$(sed -n 's/.*String VERSION *= *"\([^"]*\)".*/\1/p' app/src/main/java/com/dsx/core/AppVersion.java | head -1)
-[ -n "$APP_VERSION" ] || { echo "refusing to cut: no AppVersion.VERSION in app/src/main/java/com/dsx/core/AppVersion.java" >&2; exit 1; }
+APP_VERSION=$(tr -d '\n' < app/version.txt)
+[ -n "$APP_VERSION" ] || { echo "refusing to cut: app/version.txt names no version" >&2; exit 1; }
 PKG_VERSION="$APP_VERSION-$EDITION.$PKG_REV"
-# the version the build record carries is that same constant, and the file the rest of the tree reads must agree
-FULL_VERSION=$(tr -d '\n' < app/version.txt)
-VERSION=${FULL_VERSION%%-*}
-[ "$VERSION" = "$APP_VERSION" ] || { echo "refusing to cut: app/version.txt says $VERSION and AppVersion.VERSION says $APP_VERSION" >&2; exit 1; }
+# The record carries the same version, and the jar check below proves the generated AppVersion.class agrees with it.
+VERSION=${APP_VERSION%%-*}
 NAME="ryxo-$PKG_VERSION-windows-x64"
 
 if [ ! -d "$WIN_JDK/jmods" ]; then
