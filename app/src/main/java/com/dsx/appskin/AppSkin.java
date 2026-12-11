@@ -140,6 +140,11 @@ public final class AppSkin {
         b.append("  -dsx-metric: ").append(p.accent).append(";\n");
         b.append("  -dsx-accent-soft: ").append(alpha(p.accent, 0.45)).append(";\n");
         b.append("  -dsx-accent-glow: ").append(alpha(p.accent, glow)).append(";\n");
+        // What is written on top of the accent, published by the skin as well as by the theme. The application's own
+        // .primary-button reads -dsx-on-accent, and a skin that does not publish it leaves that declaration
+        // unresolvable: the label then falls back to the ordinary button ink, which on Graphite Pro's amber measured
+        // 1.8:1 on a shipped package. Chosen from the accent's luminance across both ends of the fill, like the theme.
+        b.append("  -dsx-on-accent: ").append(onAccentInk(p)).append(";\n");
         b.append("  -dsx-success: ").append(p.success).append(";\n");
         b.append("  -dsx-warn: ").append(p.warn).append(";\n");
         b.append("  -dsx-danger: ").append(p.danger).append(";\n");
@@ -222,7 +227,7 @@ public final class AppSkin {
                 .append("; -fx-text-fill: ").append(p.text).append("; }\n");
         b.append(".button:pressed { -fx-background-color: ").append(alpha(p.surfaceAlt, 0.7)).append("; }\n");
         b.append(".primary-button { -fx-background-color: ").append(p.accent).append("; -fx-text-fill: ")
-                .append(dark ? "#08101c" : "#ffffff").append("; -fx-border-color: transparent; }\n");
+                .append(onAccentInk(p)).append("; -fx-border-color: transparent; }\n");
         b.append(".ghost-button { -fx-background-color: transparent; -fx-border-color: ").append(p.border)
                 .append("; -fx-text-fill: ").append(p.text).append("; -fx-background-radius: ")
                 .append(num(radius)).append("px; }\n");
@@ -363,9 +368,18 @@ public final class AppSkin {
         return b.toString();
     }
 
+    /**
+     * The ink this skin writes on its accent: white or a near-black, whichever reads better across the whole fill the
+     * label sits on. One decision per skin, used by the variable, the button rule and the selected nav item alike, so
+     * the three cannot disagree.
+     */
+    private static String onAccentInk(Palette p) {
+        return com.dsx.theme.Theme.onAccent(p.accent, p.accent2);
+    }
+
     /** The rules that give this skin its own construction, as opposed to its colours. */
     private String structure(Palette p, boolean dark, String heading) {
-        String onAccent = dark ? "#08101c" : "#ffffff";
+        String onAccent = onAccentInk(p);
         StringBuilder b = new StringBuilder(1024);
         switch (cardStyle) {
             case "flat" -> b.append(".dsx-card, .card { -fx-border-width: 0; -fx-effect: none; }\n");
