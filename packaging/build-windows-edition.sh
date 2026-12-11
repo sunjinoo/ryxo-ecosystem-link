@@ -448,6 +448,21 @@ case "$EDITION" in lite) EDNAME=Lite ;; max) EDNAME=Max ;; *) EDNAME=Infinity ;;
 # none, and its Setup skips the check rather than demanding a file that is not there.
 case "$EDITION" in lite) RECORD_REQUIRED=0 ;; *) RECORD_REQUIRED=1 ;; esac
 JAR_SHA=$(sha256sum build/ryxo.jar | awk '{print $1}')
+# One installer, one source. Two copies of this file have already drifted once, and the package shipped the copy that
+# was missing the mode include while the other copy was being fixed. A cut that stamps a Setup.cmd differing from the
+# frozen commit refuses unless PKG_SETUP_PATCHED names the change it carries, so a divergence is a decision in the
+# receipt rather than an accident in the tree.
+if ! git show "$COMMIT:packaging/windows/Setup.cmd" | cmp -s - packaging/windows/Setup.cmd; then
+  if [ -z "${PKG_SETUP_PATCHED:-}" ]; then
+    echo "refusing to cut: packaging/windows/Setup.cmd differs from $COMMIT, and PKG_SETUP_PATCHED is not set." >&2
+    echo "  Either cut from the commit that carries the change, or set PKG_SETUP_PATCHED to the reason it differs." >&2
+    echo "  The file differs by:" >&2
+    git diff "$COMMIT" -- packaging/windows/Setup.cmd | sed -n '1,40p' | sed 's/^/    /' >&2
+    exit 1
+  fi
+  echo "   Setup.cmd differs from $COMMIT by a declared change: $PKG_SETUP_PATCHED"
+fi
+echo "   Setup.cmd sha256 $(sha256sum packaging/windows/Setup.cmd | awk '{print $1}')"
 sed -e "s|__EDITION__|$EDNAME|g" -e "s|__VERSION__|$APP_VERSION|g" \
     -e "s|__BUILD__|$PKG_VERSION|g" -e "s|__JAR_SHA__|$JAR_SHA|g" \
     -e "s|__RECORD_REQUIRED__|$RECORD_REQUIRED|g" \
