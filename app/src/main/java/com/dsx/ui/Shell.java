@@ -577,6 +577,15 @@ public final class Shell extends BorderPane {
                 javafx.scene.control.ToggleButton b = navButtons.get(navButtons.size() - 1);
                 last = b.localToScene(b.getLayoutBounds());
             }
+            // Where the navigation actually is, and whether it has been laid out at all. The widths above are the rail's
+            // own and say nothing about the slot: a line reading "paneWidth=228 leftOfShellIsPane=true" was true while
+            // the navigation was drawn along the bottom edge, which is how an evidence run recorded the wrong picture.
+            javafx.scene.Node holder = navButtons.isEmpty() ? null : navButtons.get(0).getParent();
+            String slot = holder == bottomBar ? "bottom"
+                    : holder == rail ? (getLeft() == railScroll ? "left" : "detached-from-left")
+                    : holder == null ? "no-navigation" : "elsewhere:" + holder.getClass().getSimpleName();
+            javafx.geometry.Bounds paneScene = railScroll.localToScene(railScroll.getBoundsInLocal());
+            boolean laidOut = railScroll.getScene() != null && railScroll.getWidth() > 0;
             Log.info("RAILGEOM " + when
                     + " contentClass=" + (content == null ? "null" : content.getClass().getSimpleName())
                     + " contentChildren=" + (content instanceof javafx.scene.Parent p ? p.getChildrenUnmodifiable().size() : -1)
@@ -595,7 +604,13 @@ public final class Shell extends BorderPane {
                     + " paneWidth=" + Math.round(railScroll.getWidth())
                     + " railVisible=" + rail.isVisible()
                     + " paneScrollY=" + Math.round(railScroll.getViewportBounds().getMinY())
-                    + " navInViewport=" + navInViewport());
+                    + " navInViewport=" + navInViewport()
+                    + " slot=" + slot
+                    + " paneSceneX=" + Math.round(paneScene.getMinX()) + ".." + Math.round(paneScene.getMaxX())
+                    + " paneSceneY=" + Math.round(paneScene.getMinY()) + ".." + Math.round(paneScene.getMaxY())
+                    + " shellWidth=" + Math.round(getWidth()) + " shellHeight=" + Math.round(getHeight())
+                    + (laidOut ? "" : " NOT-LAID-OUT-YET: this line was taken before the shell was laid out, so the"
+                            + " widths and bounds above are not what is drawn"));
         } catch (Throwable t) {
             Log.warn("RAILGEOM " + when + " failed: " + t);
         }
