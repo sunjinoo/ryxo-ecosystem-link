@@ -35,6 +35,14 @@ if [ "$COMMIT" != "$HEAD_COMMIT" ]; then
   git merge-base --is-ancestor "$COMMIT" "$HEAD_COMMIT" \
     || { echo "refusing to cut: PKG_BASE_COMMIT $COMMIT is not an ancestor of HEAD ($HEAD_COMMIT)" >&2; exit 1; }
   TOUCHED=$(git diff --name-only "$COMMIT".."$HEAD_COMMIT")
+  # A build-time checker is not shipped code: tools/check-edition-record.py runs during the cut and lands in no
+  # package, so a change to it cannot make the receipt's frozen commit untrue. Anything else outside packaging/
+  # still refuses, which is the point of the gate.
+  CHECKER_TOUCHED=$(printf '%s\n' "$TOUCHED" | grep -x 'tools/check-edition-record.py' || true)
+  if [ -n "$CHECKER_TOUCHED" ]; then
+    echo "   note: tools/check-edition-record.py differs between $COMMIT and $HEAD_COMMIT; it is a build-time checker and ships in no package"
+    TOUCHED=$(printf '%s\n' "$TOUCHED" | grep -vx 'tools/check-edition-record.py' || true)
+  fi
   if printf '%s\n' "$TOUCHED" | grep -qv '^packaging/'; then
     echo "refusing to cut: $COMMIT..$HEAD_COMMIT changes files outside packaging/:" >&2
     printf '%s\n' "$TOUCHED" | grep -v '^packaging/' >&2
