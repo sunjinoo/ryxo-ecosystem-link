@@ -375,7 +375,17 @@ public final class AppSkin {
                     + " -fx-border-color: ").append(p.border).append("; }\n");
             case TEXT_UNDERLINE -> b.append(".button { -fx-background-color: transparent; -fx-background-radius: 0;"
                     + " -fx-border-width: 0 0 1 0; -fx-border-color: ").append(p.accent)
-                    .append("; -fx-padding: 4 2 4 2; }\n");
+                    .append("; -fx-padding: 4 2 4 2; }\n")
+                    // The underline is this skin's control shape, but a control that carries a surface or a frame
+                    // keeps it: Apply, Preview, Keep and Revert must still read as buttons, not as lines of text.
+                    // These rules follow the .button rule above because it would otherwise flatten them.
+                    .append(".primary-button { -fx-background-color: ").append(p.accent)
+                    .append("; -fx-text-fill: ").append(onAccentInk(p))
+                    .append("; -fx-border-width: 0; -fx-padding: 7 14 7 14; }\n")
+                    .append(".ghost-button { -fx-background-color: transparent; -fx-border-width: 1; -fx-border-color: ")
+                    .append(p.border).append("; -fx-padding: 7 14 7 14; }\n")
+                    .append(".danger-button { -fx-border-width: 1; -fx-border-color: ")
+                    .append(alpha(p.danger, 0.45)).append("; -fx-padding: 7 14 7 14; }\n");
         }
         // the type axis: which face and scale the interface speaks in
         switch (typeForm == null ? TypeForm.STANDARD : typeForm) {
