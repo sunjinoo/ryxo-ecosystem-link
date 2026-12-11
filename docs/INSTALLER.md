@@ -142,6 +142,14 @@ The checksum step can fail in two ways that need different words, and it used to
 `%LOCALAPPDATA%\Ryxo`, that is `C:\Users\<name>\AppData\Local\Ryxo`. Per user, no administrator rights. Settings, logs
 and the wallpaper backup live beside it in `%APPDATA%\Ryxo` and survive an uninstall.
 
+**Installing one edition over another replaces the installation folder; it never merges into it.** The promote step
+moves the previous installation aside, moves the new tree into place, and then deletes the one it moved aside, so an
+edition that carries fewer files leaves none of the larger edition's files behind. That is what makes Lite over Max and
+Infinity over Lite come out clean in both directions, and it is why the per-edition settings in `%APPDATA%\Ryxo` are
+untouched: they are outside the folder that is replaced. `InstallOverTest` pins both halves - the leftover count after
+a smaller tree is installed over a larger one, and the settings file read back unchanged - and it fails if the promote
+step is changed into a copy-over or stops deleting the previous tree.
+
 ## The Start menu entry
 
 The entry is named **Ryxo**: `%APPDATA%\Microsoft\Windows\Start Menu\Programs\Ryxo.lnk`, pointing at

@@ -23,6 +23,7 @@
 "$JH/bin/java" -cp "$CP" com.dsx.tools.FilesActionsTest "$@"
 "$JH/bin/java" -cp "$CP" com.dsx.tools.LimitsSettingsTest "$@"
 "$JH/bin/java" -cp "$CP" com.dsx.tools.InstallModeTableTest "$@"
+"$JH/bin/java" -cp "$CP" com.dsx.tools.InstallOverTest "$@"
 "$JH/bin/java" -cp "$CP" com.dsx.tools.InstallModesTest "$@"
 "$JH/bin/java" -cp "$CP" com.dsx.desktop.MediaTest "$@"
 "$JH/bin/java" -cp "$CP" com.dsx.tools.WidgetMenuTest "$@"
