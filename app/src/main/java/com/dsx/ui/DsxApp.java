@@ -212,6 +212,29 @@ public final class DsxApp extends Application {
         Path root = AppPaths.root();
         Log.init(AppPaths.logs());
         Log.info("Ryxo " + VERSION + " (" + BUILD + ") starting on " + PlatformInfo.describe());
+        logBuildIdentity();
+    }
+
+    /**
+     * One line every start that states what this build can say about its own signed record, and why.
+     *
+     * <p>Reflective on purpose: Lite is cut without the record-check classes, and a shipped build that named them
+     * directly would fail to start there. In that edition the line says the check is not part of it, which is true,
+     * rather than throwing or staying silent. Nothing here changes what the application does about a bad record: the
+     * decision is the owner's, and this only makes the outcome readable in the log on a real machine.
+     */
+    private static void logBuildIdentity() {
+        String line;
+        try {
+            Class<?> identity = Class.forName("com.dsx.integration.BuildIdentity");
+            line = String.valueOf(identity.getMethod("startupLine").invoke(null));
+        } catch (ClassNotFoundException | NoClassDefFoundError notInThisEdition) {
+            line = "build record: present=false outcome=[refused] reason=[the record check is not part of this edition]";
+        } catch (Throwable broken) {
+            line = "build record: present=false outcome=[refused] reason=[the record check could not run: "
+                    + Log.describe(broken) + "]";
+        }
+        Log.info(line);
     }
 
     @Override

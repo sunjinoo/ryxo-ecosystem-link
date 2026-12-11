@@ -257,7 +257,8 @@
   ],
   "record-check": [
    "BuildRecord",
-   "SelfCheck"
+   "SelfCheck",
+   "BuildIdentity"
   ]
  }
 }
