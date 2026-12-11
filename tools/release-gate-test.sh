@@ -65,7 +65,7 @@ for name in dsx.deskTheme dsx.desktopTheme dsx.capture dsx.captureFill dsx.captu
             dsx.pickWallpaper dsx.pickThemeRender dsx.debug.css dsx.debug.bounds dsx.debug.rects dsx.skin \
             dsx.theme dsx.lang dsx.filesStart dsx.dialog dsx.sheetPalettes dsx.sheetArchetypes dsx.sheetArchOnly \
             dsx.sheetStep dsx.bundleAssets dsx.launchCommand dsx.playbackTest dsx.launcherDirs dsx.lock dsx.aiRoot \
-            dsx.pkg.devTrustFile dsx.pkg.keyFile dsx.cacheRefreshMs; do
+            dsx.pkg.devTrustFile dsx.pkg.keyFile dsx.cacheRefreshMs ryxo.fps.dir; do
   if grep -rn "System.getProperty(\"$name\"" app/src/main/java --include=*.java | grep -v '/com/dsx/tools/' | grep -q .; then
     echo "FAIL $name is read with System.getProperty in product code, so a shipped build reads it"
     rc=1
@@ -81,6 +81,7 @@ done
 # entry is a deliberate act rather than an accident.
 allowed_file='app/src/main/java/com/dsx/pkg/PublisherKeys.java'
 allowed_name='System.getProperty(EXTRA_PROPERTY'
+product_dir="${PRODUCT_DIR:-app/src/main/java}"
 if [ "$(grep -c -F "$allowed_name" "$allowed_file")" != "1" ]; then
   echo "FAIL  the allowlist names $allowed_name in $allowed_file and that line is not there exactly once, so the"
   echo "      exemption is invisible: either the line moved or a second one appeared"
@@ -88,15 +89,47 @@ if [ "$(grep -c -F "$allowed_name" "$allowed_file")" != "1" ]; then
 else
   echo "PASS  the one allowed read is named: $allowed_file, $allowed_name, behind harnessPresent()"
 fi
-stray=$(grep -rn 'System\.getProperty(' app/src/main/java --include=*.java \
-        | grep -v '/com/dsx/tools/' \
-        | grep -v -E "^${allowed_file}:[0-9]+:.*${allowed_name//(/\(}" || true)
-if [ -n "$stray" ]; then
-  echo "FAIL  product code outside BuildFlags calls System.getProperty, so a shipped build can be told a value from outside:"
-  printf '%s\n' "$stray"
+# The scan is a plain substring match in awk, not a regular expression assembled from a variable: a pattern with an
+# unbalanced bracket in it makes grep exit 2 and print nothing, and a pipeline ending in "|| true" then reads as clean.
+# The exit status is kept here and anything above "no matches" is a red arm, so a broken scan cannot pass for a tree.
+scan="$work/getproperty.txt"
+grep -rn 'System\.getProperty(' "$product_dir" --include=*.java > "$scan" 2>"$work/getproperty.err"
+scan_status=$?
+# The scan is substring matching in awk, not a regular expression assembled from a variable: a pattern with an
+# unbalanced bracket in it makes grep exit 2, print nothing, and a pipeline ending in "|| true" then reads as clean.
+# What is allowed is visible and short - the JVM's own keys, which say what machine this is rather than what the product
+# should do, and the one PublisherKeys line. Anything else, including a constant that hides a name, is a failure.
+awk -v f="$allowed_file" -v n="$allowed_name" -v tools="/com/dsx/tools/" \
+    -v needle="System.getProperty(" \
+    -v allowed_re='^"(os[.]name|os[.]version|os[.]arch|user[.]home|user[.]dir|java[.]home|java[.]class[.]path|java[.]version|java[.]vendor|file[.]encoding|line[.]separator|path[.]separator)"$' '
+    {
+        if (index($0, tools) > 0) next
+        if (index($0, f ":") == 1 && index($0, n) > 0) next
+        rest = $0
+        allowed = 0
+        while ((at = index(rest, needle)) > 0) {
+            rest = substr(rest, at + length(needle))
+            arg = rest
+            sub(/[),].*$/, "", arg)
+            gsub(/^[ \t]+|[ \t]+$/, "", arg)
+            if (arg ~ allowed_re) allowed = 1
+        }
+        if (!allowed) print $0
+    }' "$scan" > "$work/getproperty.stray"
+awk_status=$?
+if [ "$scan_status" -gt 1 ] || [ "$awk_status" -ne 0 ]; then
+  echo "FAIL  the scan for System.getProperty did not run (grep exit $scan_status, awk exit $awk_status), so it says"
+  echo "      nothing about the tree:"
+  head -5 "$work/getproperty.err"
+  rc=1
+elif [ -s "$work/getproperty.stray" ]; then
+  echo "FAIL  product code outside BuildFlags calls System.getProperty for something that is not a JVM key, so a"
+  echo "      shipped build can be told a value from outside:"
+  head -20 "$work/getproperty.stray"
   rc=1
 else
-  echo "PASS  no product code outside BuildFlags calls System.getProperty, whatever name it is asked for"
+  echo "PASS  no product code outside BuildFlags calls System.getProperty except for the JVM's own keys"
+  echo "      ($(wc -l < "$scan" | tr -d ' ') call(s) found, none outside the allowlist)"
 fi
 
 # The CI build compiles the same product, so it must compile the same BuildFlags. Its copy used to be hand-written and

@@ -40,7 +40,7 @@ public final class MangoHudProvider implements SensorProvider {
 
     /** Where frame logs live: a property for tests, otherwise the user's own data directory. */
     public static Path directory() {
-        String override = System.getProperty("ryxo.fps.dir", "");
+        String override = com.dsx.core.BuildFlags.testProperty("ryxo.fps.dir", "");
         if (!override.isBlank()) return Path.of(override);
         return Path.of(System.getProperty("user.home", "."), ".local", "share", "ryxo", "fps");
     }

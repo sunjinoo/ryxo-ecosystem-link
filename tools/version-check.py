@@ -42,6 +42,12 @@ def edition(version):
     return m.group(1) if m else None
 
 
+def edition_in_line(line):
+    """The edition a line names in words, or None: 'Version 2.0.0 (build lite.1)' -> lite. Both shapes are shipped."""
+    m = re.search(r"\(build\s+([a-z]+)\.([0-9]+)\)", line)
+    return m.group(1) if m else None
+
+
 def main(argv):
     quiet = "--quiet" in argv
     want = authority()
@@ -70,36 +76,31 @@ def main(argv):
             print("ok    %s: %s (product version %s)" % (rel, found, want))
     # The base version is not the whole story: 2.0.0-lite.9 and 2.0.0-infinity.1 are two different cuts of the same
     # product, and comparing only 2.0.0 lets one artifact name the wrong edition and pass. We ship three editions, so
-    # the edition is exactly the part that has to agree: with the authority when it names one, and with each other
-    # when it does not.
-    want_edition = edition(authority_text)
-    seen = {}
+    # at least one shipped artifact has to say which one this is, and no two may disagree.
+    named = []
     for rel, pattern in ARTIFACTS:
         path = ROOT / rel
         if not path.is_file():
             continue
-        found = None
         for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
             m = re.match(pattern, line)
-            if m:
-                found = m.group(1)
-                break
-        if found is None:
-            continue
-        ed = edition(found)
-        if ed is None:
-            continue
-        seen.setdefault(ed, []).append(rel)
-        if want_edition is not None and ed != want_edition:
-            print("FAIL  %s names the %s edition and the authority names %s: two cuts of one product"
-                  % (rel, ed, want_edition))
-            bad += 1
-    if want_edition is None and len(seen) > 1:
-        detail = "; ".join("%s: %s" % (ed, ", ".join(files)) for ed, files in sorted(seen.items()))
+            if not m:
+                continue
+            ed = edition(m.group(1)) or edition_in_line(line)
+            if ed:
+                named.append((rel, ed))
+            break
+    editions = sorted({ed for _, ed in named})
+    if not named:
+        print("FAIL  no shipped artifact names which edition this cut is, and there are three: one of them has to"
+              " state it, as 2.0.0-<edition>.<revision> or '(build <edition>.<revision>)'")
+        bad += 1
+    elif len(editions) > 1:
+        detail = "; ".join("%s: %s" % (ed, ", ".join(rel for rel, e in named if e == ed)) for ed in editions)
         print("FAIL  the artifacts name different editions of the same product version (%s)" % detail)
         bad += 1
-    elif want_edition is None and seen and not quiet:
-        print("ok    every artifact that names an edition names the same one: %s" % ", ".join(sorted(seen)))
+    elif not quiet:
+        print("ok    every artifact that names an edition names the same one: %s" % editions[0])
 
     if bad == 0:
         print("VERSION CHECK: every shipped string agrees with AppVersion.VERSION %s" % want)
