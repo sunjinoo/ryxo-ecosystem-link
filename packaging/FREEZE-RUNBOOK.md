@@ -254,9 +254,18 @@ python3 packaging/make-download-pages.py --sums dist/publish/SHA256SUMS.txt --di
 ```
 
 **Stop conditions.** A page that names none of this build's archives, a size replacement whose new value is not one of
-the archives, a replacement count that does not match the archive count, or an old value left in the output - each one
-stops the step and the run does not upload. Read the four files in the output directory before anything goes out: the
-diff must touch only names, sizes and the build number.
+the archives, a replacement count that does not match the archive count, an old value left in the output, a page that
+prints a byte count belonging to no archive of this run, or a page with one cell holding more than one byte count -
+each one stops the step, all of them are reported together, and the run does not upload.
+
+The last two exist because of `site/index.html` in this repository, which is **not** an input to this step and must not
+become one. Its Linux row prints 88,471,091 bytes for a package that is 868,416,022 - wrong by an order of magnitude -
+and its Windows cell holds three byte counts stacked with no edition attached to any of them, so no rewrite can make it
+say which number belongs to which file. A page like that is rebuilt, not rewritten, and the script refuses it rather
+than writing correct numbers into a structure that cannot carry them.
+
+Read the four files in the output directory before anything goes out: the diff must touch only names, sizes and the
+build number.
 
 The pages are deployed by the publisher, from wherever the site is authored. This machine holds no surge credentials
 and none should be put on it. What the release carries is the four archives, `SHA256SUMS-2.0.0-<build>.txt`, the same

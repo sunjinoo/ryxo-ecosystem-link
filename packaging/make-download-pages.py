@@ -97,6 +97,45 @@ def artifacts(sums, dist):
     return found
 
 
+BYTE_RE = re.compile(r"\b\d{1,3}(?:,\d{3}){2,}\b")
+CELL_RE = re.compile(r"<td\b[^>]*>(.*?)</td>", re.S | re.I)
+
+
+COLOUR_RE = re.compile(r"rgba?\([^)]*\)", re.I)
+
+
+def byte_numbers(text):
+    """Byte counts as these pages write them: thousands-separated, at least a million.
+
+    CSS colours are stripped first, because `rgba(47,110,240,.35)` reads exactly like a byte count and once did -
+    a false positive in this check is worse than a missed one, since it teaches the reader to ignore it.
+    """
+    return BYTE_RE.findall(COLOUR_RE.sub("", text))
+
+
+def structure_problems(path, text, arts, old_sizes):
+    """Why this page cannot carry this build's numbers, before anything is rewritten.
+
+    Two ways a page lies about a byte count even when every digit is real: a number that belongs to no archive of
+    this run, and a cell that holds several numbers with nothing saying which edition each belongs to. The second is
+    the worse one - a page can be rewritten to hold the right numbers and still not say which file they describe -
+    so it is refused rather than repaired.
+    """
+    problems = []
+    allowed = {commas(a["size"]) for a in arts} | {commas(n) for n in old_sizes}
+    for number in sorted(set(byte_numbers(text))):
+        if number not in allowed:
+            problems.append("%s prints %s bytes, which is none of this run's archives and none of the values being "
+                            "replaced" % (path, number))
+    for cell in CELL_RE.finditer(text):
+        numbers = byte_numbers(cell.group(1))
+        if len(numbers) > 1:
+            problems.append("%s has one cell holding %d byte counts with no edition attached to any of them (%s); "
+                            "that page needs rebuilding, not rewriting"
+                            % (path, len(numbers), ", ".join(numbers)))
+    return problems
+
+
 def old_names(name, from_build, from_build_linux):
     """Every shape the previous build could have named this artifact by.
 
@@ -215,6 +254,12 @@ def main():
     print("build %s -> %s, %d archives" % (args.from_build, args.to_build, len(arts)))
     for a in arts:
         print("  %-46s %14s  %s" % (a["name"], commas(a["size"]), a["sha256"]))
+    problems = []
+    for page in args.page:
+        problems += structure_problems(page, open(page, encoding="utf-8").read(), arts, [o for o, _ in sizes])
+    if problems:
+        raise SystemExit("refusing before any page is written:\n  " + "\n  ".join(problems))
+
     for page in args.page:
         text, counts = patch(page, arts, args)
         out = os.path.join(args.outdir, os.path.basename(page))
