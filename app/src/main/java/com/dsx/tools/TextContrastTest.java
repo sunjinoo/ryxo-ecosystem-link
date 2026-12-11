@@ -50,6 +50,10 @@ public final class TextContrastTest {
     private static int measured = 0;
     private static int noGlyphs = 0;
     private static int disabled = 0;
+    /** Below this many measured nodes a skin's sweep did not really run: a killed run and a clean skin must not look
+     * the same, and an empty log has already been mistaken for a clean sweep once. */
+    private static final int MIN_NODES_PER_SKIN = 1200;
+    private static final List<String> incomplete = new ArrayList<>();
     private static String onlySkin;
     private static boolean asJson;
 
@@ -91,7 +95,7 @@ public final class TextContrastTest {
         });
         done.await(900, TimeUnit.SECONDS);
         Platform.exit();
-        System.exit(below.isEmpty() ? 0 : 1);
+        System.exit(below.isEmpty() && incomplete.isEmpty() ? 0 : 1);
     }
 
     private static void sweep(AppContext ctx, Shell shell, Scene scene) {
@@ -105,6 +109,7 @@ public final class TextContrastTest {
                         if (!ctx.appSkins.apply(s, dark)) { below.add(where + ": the skin could not be applied"); continue; }
                         double worst = 99;
                         String worstAt = "";
+                        int nodesBefore = measured, rowsBefore = below.size();
                         for (String id : shell.pageIds()) {
                             try {
                                 shell.show(id);
@@ -141,16 +146,23 @@ public final class TextContrastTest {
                                 below.add(where + " " + id + ": the page could not be shown: " + t);
                             }
                         }
-                        perSkin.add(String.format(Locale.ROOT, "%s\t%.2f\t%s", where, worst, worstAt));
+                        int skinNodes = measured - nodesBefore, skinRows = below.size() - rowsBefore;
+                        if (skinNodes < MIN_NODES_PER_SKIN) {
+                            incomplete.add(String.format(Locale.ROOT, "%s: only %d text nodes measured, below the %d a "
+                                    + "real sweep of this skin produces - INCOMPLETE, not clean", where, skinNodes, MIN_NODES_PER_SKIN));
+                        }
+                        perSkin.add(String.format(Locale.ROOT, "%s	nodes=%d	rows=%d	worst=%.2f	%s",
+                                where, skinNodes, skinRows, worst, worstAt));
                     }
                 }
                 // A sweep that measured nothing is not a clean sweep: it is a hole, and it says so.
-                if (skins == 0) below.add("no skin matched the filter, so nothing was measured");
-                if (measured == 0) below.add("no text node was measured, so nothing was checked");
+                if (skins == 0) incomplete.add("no skin matched the filter, so nothing was measured");
+                if (measured == 0) incomplete.add("no text node was measured, so nothing was checked");
                 System.out.println("skins measured: " + skins + ", text nodes measured: " + measured
                         + ", boxes with no glyph pixels (not counted): " + noGlyphs
                         + ", disabled text (not counted): " + disabled);
                 for (String line : perSkin) System.out.println("SKIN " + line);
+                for (String line : incomplete) System.out.println("INCOMPLETE " + line);
                 for (String line : below) System.out.println("BELOW " + line);
                 if (!scaled.isEmpty()) {
                     System.out.println("SCALED (not counted): " + scaled.size() + " node(s), e.g. " + scaled.get(0));
@@ -158,7 +170,14 @@ public final class TextContrastTest {
                 if (asJson) {
                     System.out.println("{\"measured\":" + measured + ",\"below\":" + below.size() + "}");
                 }
-                System.out.println(below.isEmpty() ? "ALL PASS" : below.size() + " BELOW FLOOR");
+                if (!incomplete.isEmpty()) {
+                    // Never both: a run that did not measure a skin is not a pass, whatever the rows it did measure say.
+                    System.out.println("INCOMPLETE - " + incomplete.size() + " skin(s) were not measured, so this sweep "
+                            + "is not a pass; " + below.size() + " rows below the floor of " + measured + " measured");
+                } else {
+                    System.out.println(below.isEmpty() ? "ALL PASS of " + measured + " measured"
+                            : below.size() + " BELOW FLOOR of " + measured + " measured");
+                }
     }
 
     /** Waits on the FX thread while pulses keep running, so an animation that is mid-flight can finish. */
