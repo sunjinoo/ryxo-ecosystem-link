@@ -198,20 +198,86 @@ public final class AiAction {
     }
 
     private static volatile List<String> cachedPublished;
+    /** When the held answer was worked out, or 0 when there is none. An answer without its age reads as current. */
+    private static volatile long publishedAt;
+    private static volatile Thread background;
+    /** How often the answer is re-walked off the request path when nothing says otherwise. */
+    private static final long REFRESH_EVERY_MS = 60_000L;
 
     /**
      * The published set as of the last refresh: what the inbound gate asks on each connection, so accepting a line does
-     * not scan the launcher index and read the settings file every time. Refreshed when a pairing starts.
+     * not scan the launcher index and read the settings file every time. Refreshed when a pairing starts and by the
+     * background refresh, which re-walks the filesystem rather than re-deriving from the cached targets.
      */
     public static List<String> publishedCached() {
         List<String> held = cachedPublished;
         return held != null ? held : refreshPublished();
     }
 
-    /** Works the published set out again and keeps it until the next refresh. */
+    /** When the held answer was worked out, in epoch milliseconds, or 0 when nothing has been worked out yet. */
+    public static long publishedCachedAt() {
+        return publishedAt;
+    }
+
+    /** How old the held answer is in milliseconds, or -1 when there is none: the number a reader states, not guesses. */
+    public static long publishedAgeMs() {
+        long at = publishedAt;
+        return at == 0 ? -1 : Math.max(0, System.currentTimeMillis() - at);
+    }
+
+    /**
+     * True when there is no answer yet, or the one held is older than the caller is willing to rely on. A reader that
+     * cannot refresh says how old its answer is instead of presenting it as current.
+     */
+    public static boolean publishedIsStale(long maxAgeMs) {
+        long age = publishedAgeMs();
+        return age < 0 || age > maxAgeMs;
+    }
+
+    /**
+     * The background refresh: one daemon that re-walks the filesystem and the library on an interval, so the answer the
+     * inbound gate uses is fresh without a pairing having to happen first, and a connection never pays for the walk.
+     * Starting it twice does nothing; a walk that throws leaves the last answer in place with its age still readable.
+     */
+    public static synchronized void startBackgroundRefresh() {
+        if (background != null) return;
+        final long every;
+        try {
+            every = Long.parseLong(com.dsx.core.BuildFlags.testProperty("dsx.cacheRefreshMs", "" + REFRESH_EVERY_MS));
+        } catch (NumberFormatException e) {
+            return;
+        }
+        if (every <= 0) return;
+        Thread t = new Thread(() -> {
+            for (;;) {
+                try {
+                    Thread.sleep(every);
+                } catch (InterruptedException stop) {
+                    return;
+                }
+                try {
+                    refreshAllPublished();
+                } catch (RuntimeException | LinkageError failed) {
+                    // the answer and its age stay as they were, so the next reader can say how old it is
+                }
+            }
+        }, "ryxo-published-refresh");
+        t.setDaemon(true);
+        background = t;
+        t.start();
+    }
+
+    /** Re-walks the targets as well as the ids, which is the only refresh that really re-reads the filesystem. */
+    public static synchronized List<String> refreshAllPublished() {
+        refreshTargets();
+        return refreshPublished();
+    }
+
+    /** Works the published set out again and keeps it, stamped with the moment it was worked out. */
     public static List<String> refreshPublished() {
         List<String> fresh = java.util.Collections.unmodifiableList(new ArrayList<>(computePublished()));
         cachedPublished = fresh;
+        publishedAt = System.currentTimeMillis();
         return fresh;
     }
 

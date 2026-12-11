@@ -65,7 +65,7 @@ for name in dsx.deskTheme dsx.desktopTheme dsx.capture dsx.captureFill dsx.captu
             dsx.pickWallpaper dsx.pickThemeRender dsx.debug.css dsx.debug.bounds dsx.debug.rects dsx.skin \
             dsx.theme dsx.lang dsx.filesStart dsx.dialog dsx.sheetPalettes dsx.sheetArchetypes dsx.sheetArchOnly \
             dsx.sheetStep dsx.bundleAssets dsx.launchCommand dsx.playbackTest dsx.launcherDirs dsx.lock dsx.aiRoot \
-            dsx.pkg.devTrustFile dsx.pkg.keyFile; do
+            dsx.pkg.devTrustFile dsx.pkg.keyFile dsx.cacheRefreshMs; do
   if grep -rn "System.getProperty(\"$name\"" app/src/main/java --include=*.java | grep -v '/com/dsx/tools/' | grep -q .; then
     echo "FAIL $name is read with System.getProperty in product code, so a shipped build reads it"
     rc=1

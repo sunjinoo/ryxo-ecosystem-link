@@ -141,6 +141,9 @@ public final class ActionListener implements AutoCloseable {
         try {
             // one refresh per pairing: the gate answers from this for every connection the pairing accepts
             AiAction.refreshPublished();
+            // and a background walk after it, so the answer does not age silently between pairings; it lives here
+            // rather than in the shell because the published set exists only where the gate does
+            AiAction.startBackgroundRefresh();
             ServerSocket socket = new ServerSocket();
             socket.bind(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0));
             socket.setSoTimeout(READ_TIMEOUT_MS);
