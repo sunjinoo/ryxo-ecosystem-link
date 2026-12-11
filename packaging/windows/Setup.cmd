@@ -408,16 +408,15 @@ set "HASH_RC=%ERRORLEVEL%"
 call :log "      result: [%HASH_RC%] (0 match, 1 different file, 3 could not be checked)"
 if "%HASH_RC%"=="3" goto :fail_no_tool
 if "%HASH_RC%"=="1" goto :fail_mismatch
-:fail_record
-echo   %C_ERR%step 2/8 failed: the build record in this folder does not name the jar it ships.%C_OFF%
-echo   %C_DIM%The record is the identity the app presents when it pairs, and it names a different jar from the one this Setup verified.%C_OFF%
-echo   %C_DIM%Extract the zip again and run this Setup from there. Nothing was installed; an existing installation is untouched.%C_OFF%
-call :log "FAILED step 2/8: build-record.json in [%SRC%] is missing or does not name [%JAR_SHA%]"
-call :say_log
-endlocal
-exit /b 9
+rem A result that is none of the three is not a pass either: it continues only on the value that means the jar matched.
+if not "%HASH_RC%"=="0" goto :fail_no_tool
+goto :hash_matched
 
-:fail_mismatch
+rem The one path that continues into the install. It is a label of its own, reached only by the goto above, so every
+rem failure is somewhere else in the file and nothing can be reached by falling through a conditional. This block used
+rem to sit between the branches and a failure label, which refused a jar that matched and let a jar that did not match
+rem walk on as if it were fine.
+:hash_matched
 call :log "      the jar in this folder is the one this Setup was cut with"
 call :check_record "%SRC%"
 set "REC_RC=%ERRORLEVEL%"
@@ -564,6 +563,15 @@ call :log "FAILED step 4/8: the checksum of the copy could not be made, certutil
 call :say_log
 endlocal
 exit /b 4
+
+:fail_record
+echo   %C_ERR%step 2/8 failed: the build record in this folder does not name the jar it ships.%C_OFF%
+echo   %C_DIM%The record is the identity the app presents when it pairs, and it names a different jar from the one this Setup verified.%C_OFF%
+echo   %C_DIM%Extract the zip again and run this Setup from there. Nothing was installed; an existing installation is untouched.%C_OFF%
+call :log "FAILED step 2/8: build-record.json in [%SRC%] is missing or does not name [%JAR_SHA%]"
+call :say_log
+endlocal
+exit /b 9
 
 :fail_mismatch
 echo   %C_ERR%step 2/8 failed: lib\ryxo.jar in this folder is not the file this Setup was cut with.%C_OFF%

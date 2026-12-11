@@ -1,6 +1,6 @@
 """Cut-time guards for a stamped Setup.cmd.
 
-Five checks, each one the durable form of a defect that actually shipped:
+Nine checks, each one the durable form of a defect that actually shipped:
 
 1. A variable used but never set. The .7 Setup printed its destination correctly
    and handed an empty one to the copy, because one line read %STAGE_DIR% and the
@@ -22,6 +22,22 @@ Five checks, each one the durable form of a defect that actually shipped:
    later in the file, so no entry point into the uninstall could run at all.
    The shape is refused unless an earlier line gives the variable a value, which is
    what makes the same shape safe elsewhere in the script.
+6. An argument read after the switch loop has shifted it. `shift` moves %0 with the
+   rest, so a %~f0 read after the loop is the last switch, not the batch file.
+7. A line after the re-execution handoff. cmd reads ahead, and the removal may have
+   deleted the file by the time that line is read.
+8. A label defined twice. cmd jumps to the first one, so the second is dead: at
+   2a5ae0c a second :fail_mismatch was added above the real one, and a jar that did
+   not match landed on a label that logged a match and installed it.
+9. A failure label that sits immediately after a conditional goto. That is the
+   fall-through shape: when the condition is false the run arrives at the failure
+   label, which is how a jar that matched printed a build-record failure and exited
+   9 on every machine. A failure label has to be reached by its own goto or call,
+   never by a conditional that did not fire.
+
+The last two are about control flow rather than text, and a lint that only checks that
+goto targets exist is what let the 2.0.0 package through. They refuse the shape, not a
+particular line, so the same mistake cannot be reintroduced by a different edit.
 
 Usage: python3 setup-lint.py <stamped Setup.cmd>
 Exit 0 clean, 1 with the reasons on stderr.
@@ -236,6 +252,44 @@ else:
             "line %d: comes after the re-execution handoff on line %d; cmd reads ahead and the removal may have deleted "
             "this file by then, which is exit code 1 and two stderr lines on the Add or remove entry point. Nothing may "
             "follow the handoff" % (number, handoff))
+
+# --- 8. a label defined twice -------------------------------------------------
+# cmd resolves `goto :name` to the first definition and nothing warns about the second, so the second block is dead
+# code that looks live. At 2a5ae0c a second :fail_mismatch was inserted above the real one, and the real one - the
+# block that refuses a substituted jar with exit 3 - could never run.
+label_at = {}
+for number, line in enumerate(lines, 1):
+    match = re.match(r"^\s*:([A-Za-z0-9_]+)", line)
+    if match:
+        label_at.setdefault(match.group(1).lower(), []).append(number)
+for name, where in sorted(label_at.items()):
+    if len(where) > 1:
+        problems.append(
+            "lines %s: the label :%s is defined %d times; cmd jumps to the first one, so the rest can never run"
+            % (", ".join(str(one) for one in where), name, len(where)))
+
+# --- 9. a failure label reached by falling through a conditional ----------------
+# The failure labels are not named for nothing: each one prints a failure, writes it to the log and exits with its own
+# code. When one sits directly after a conditional goto, the condition being false arrives at the failure label. That is
+# the 2.0.0 install: rc 0 had no branch of its own, fell into :fail_record, printed "the build record in this folder
+# does not name the jar it ships" about a folder whose record was fine, and exited 9 on every Windows machine.
+FAILURE_NAME = re.compile(r"fail|error|abort|refus|deny", re.I)
+CONDITIONAL_JUMP = re.compile(r"^\s*if\b.*\bgoto\b", re.I)
+for number, line in enumerate(lines, 1):
+    match = re.match(r"^\s*:([A-Za-z0-9_]+)", line)
+    if not match or not FAILURE_NAME.search(match.group(1)):
+        continue
+    before = number - 1
+    while before >= 1:
+        probe = lines[before - 1].strip()
+        if probe and not probe.lower().startswith("rem"):
+            break
+        before -= 1
+    if before >= 1 and CONDITIONAL_JUMP.match(lines[before - 1]):
+        problems.append(
+            "line %d: the failure label :%s sits immediately after a conditional goto on line %d, so a condition that "
+            "does not fire falls into it. Send every outcome to its own label and let the failure be reached only by "
+            "its own goto or call" % (number, match.group(1), before))
 
 if problems:
     for problem in problems:

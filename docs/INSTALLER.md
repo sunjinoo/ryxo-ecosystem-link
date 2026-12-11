@@ -254,10 +254,11 @@ launchers, and then bundles every asset a page reads, in the layout the app read
 
 It then stamps `Setup.cmd` with the edition name, the version, this cut's own package name and the SHA-256 of the jar it
 just built, converts the launchers and the Setup to Windows line endings, and refuses to package if a placeholder is
-left unstamped, a required file is missing, the Setup mentions PowerShell or a cmdlet, or one of six checks in
+left unstamped, a required file is missing, the Setup mentions PowerShell or a cmdlet, or one of nine checks in
 `packaging/setup-lint.py` fails: a variable used but never set, a count taken from a directory listing, a value read in
-the same block that sets it, a `goto`/`call` naming a label that does not exist, a value read on the line that tests whether it exists, or a
-`%0`, `%~f0`, `%*` or `%1`..`%9` read after the switch loop has shifted the argument list.
+the same block that sets it, a `goto`/`call` naming a label that does not exist, a value read on the line that tests whether it exists, a
+`%0`, `%~f0`, `%*` or `%1`..`%9` read after the switch loop has shifted the argument list, a line after the
+re-execution handoff, a label defined twice, or a failure label that sits immediately after a conditional `goto`.
 
 The first of those exists because of a real defect: the `.7` Setup printed its destination correctly and then handed an
 empty one to the copy, because the line above read `%STAGE_DIR%` and the copy line read `%STAGE%`, which nothing sets.
@@ -290,9 +291,30 @@ the command line is saved the same way as `ARGS`. The check refuses a `%0`, `%~f
 last `shift` - reads inside a label reached with `call :name` are that label's own arguments and are left alone - and
 it refuses the shipped `.19` Setup at all twelve sites, including the one that broke it.
 
+The eighth and ninth checks are the two that would have stopped the 2.0.0 package, and they are the reason the first
+seven were not enough: every one of them reads the text, and this defect was in the control flow. At 2a5ae0c the
+build-record check was inserted into the top of the success path, which did two things. It put a `:fail_record` block
+directly after the branches on the jar's checksum, so a jar that matched - the result with no branch of its own - fell
+into it, printed `step 2/8 failed: the build record in this folder does not name the jar it ships` about a folder whose
+record was fine, and exited 9 on every Windows machine. And it added a second `:fail_mismatch` label above the real one,
+and cmd resolves a label to its first definition: a jar that did not match jumped to a label that logged "the jar in
+this folder is the one this Setup was cut with", ran the record check, passed it and installed the substituted jar. The
+installer's integrity check failed open. The check that a `goto` names a label that exists cannot see either, because
+both labels exist.
+
+The eighth check refuses a label defined twice anywhere in the file. The ninth refuses a failure label that sits
+immediately after a conditional `goto`, which is the fall-through shape: the condition not firing is what arrives at
+the label. The success continuation is now a label of its own, `:hash_matched`, reached only by its own `goto`, and each
+outcome of the checksum has its own branch - 0 continues, 1 goes to the mismatch block and exits 3, 3 goes to the
+missing-tool block and exits 4, and any other value is treated as a failure rather than a pass. Both checks are proven
+their own way: `tools/setup-lint-check.py` builds the shipped shape back into the current file, once as it shipped and
+once as each half of it alone, and requires both refusals to fire on the defect and neither on the fixed file, and
+`tools/setup-flow-check.py` walks the batch file's labels for every result of the checksum and the record check and
+reports where the run ends. The control flow itself can only be proven on Windows, which is what the runner does.
+
 The first three checks were written inside the PowerShell branch of this build until the `.10` cut, which means they
 only ran when PowerShell had already been found. That is how the `.7` Setup used `%STAGE%` and was packaged anyway. All
-six now run on every cut, before the zip is made.
+nine now run on every cut, before the zip is made.
 
 ## Sizes, against what was asked for
 

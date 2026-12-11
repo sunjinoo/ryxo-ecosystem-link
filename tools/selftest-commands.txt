@@ -95,3 +95,5 @@ bash tools/release-gate-test.sh
 python3 tools/version-check.py
 python3 tools/docs-check.py
 "$JH/bin/java" -cp "$CP" com.dsx.tools.PublishedCacheTest "$@"
+python3 tools/setup-flow-check.py
+python3 tools/setup-lint-check.py
