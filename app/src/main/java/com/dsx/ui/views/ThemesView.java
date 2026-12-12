@@ -189,6 +189,18 @@ public final class ThemesView implements View {
         preview.setPreserveRatio(true);
         preview.setSmooth(true);
         preview.setVisible(false);
+        // Occupies the preview's place when the file cannot be decoded, so the page says why instead of showing a gap.
+        StackPane missing = new StackPane();
+        missing.setPrefSize(700, 394);
+        missing.setMaxSize(700, 394);
+        missing.setStyle("-fx-background-color: -dsx-bg-alt; -fx-border-color: -dsx-border-soft; -fx-border-width: 1;"
+                + " -fx-background-radius: 10; -fx-border-radius: 10;");
+        Label missingText = new Label(T.t("This file could not be decoded, so there is no preview."));
+        missingText.setWrapText(true);
+        missingText.getStyleClass().add("metric-note");
+        missing.getChildren().add(missingText);
+        missing.setVisible(false);
+        missing.setManaged(false);
 
         Label source = new Label(T.t("Choose a wallpaper to see it."));
         source.getStyleClass().add("metric-note");
@@ -237,12 +249,36 @@ public final class ThemesView implements View {
                 videoHolder.setVisible(false);
                 videoHolder.setManaged(false);
                 chosenVideo.set(null);
-                Image full = new Image(bundled.toUri().toString());
+                // The pane is 700 x 394. Decoding a 7680 x 4320 wallpaper at its own size handed the renderer a
+                // texture it could not allocate, so the pane drew a placeholder and nothing replaced it. A file bigger
+                // than the pane is decoded at twice the pane's size instead; a smaller one loads at its own size so
+                // nothing is upscaled. Either way the ImageView keeps the file's aspect, and the caption reports the
+                // file's real pixel size, read from its header without decoding the pixels.
+                int[] own = imageSize(bundled);
+                boolean overPane = own == null || own[0] > 1400 || own[1] > 788;
+                Image full = overPane
+                        ? new Image(bundled.toUri().toString(), 1400, 788, true, true, false)
+                        : new Image(bundled.toUri().toString());
+                if (full.isError()) {
+                    preview.setImage(null);
+                    preview.setVisible(false);
+                    missing.setVisible(true);
+                    missing.setManaged(true);
+                    chosen.set(null);
+                    apply.setDisable(true);
+                    source.setText(T.t("This file could not be decoded, so there is no preview.") + " " + bundled
+                            + "  (" + megabytes(bundled) + ")");
+                    return;
+                }
                 preview.setImage(full);
                 preview.setVisible(true);
+                missing.setVisible(false);
+                missing.setManaged(false);
                 chosen.set(bundled);
                 source.setText(T.t("Reading from the package:") + " " + bundled + "  ("
-                        + (int) full.getWidth() + " x " + (int) full.getHeight() + ", " + megabytes(bundled) + ")");
+                        + (own != null ? own[0] + " x " + own[1]
+                        : (int) full.getWidth() + " x " + (int) full.getHeight())
+                        + ", " + megabytes(bundled) + ")");
                 apply.setDisable(!WallpaperService.supported());
             });
             strip.getChildren().add(pick);
@@ -276,6 +312,8 @@ public final class ThemesView implements View {
                 videoHolder.setVisible(true);
                 videoHolder.setManaged(true);
                 preview.setVisible(false);
+                missing.setVisible(false);
+                missing.setManaged(false);
                 playing[0] = player;
                 chosenVideo.set(clip);
                 chosen.set(null);
@@ -334,7 +372,7 @@ public final class ThemesView implements View {
             });
         });
 
-        box.getChildren().addAll(sub, strip, preview, videoHolder);
+        box.getChildren().addAll(sub, strip, preview, missing, videoHolder);
         if (videos > 0) {
             Label videoTitle = new Label(T.t("Animated wallpapers: 4K clips that play on the desktop"));
             videoTitle.getStyleClass().add("metric-note");
@@ -434,6 +472,26 @@ public final class ThemesView implements View {
         box.getChildren().addAll(sub, strip, preview, where, new HBox(10, use));
         card.setBody(box);
         return card;
+    }
+
+    /**
+     * A file's own pixel size, read from its header rather than by decoding it: a 7680 x 4320 wallpaper is not worth
+     * decoding twice to print two numbers, and a file whose header cannot be read is a file that cannot be shown.
+     */
+    private static int[] imageSize(Path file) {
+        try (javax.imageio.stream.ImageInputStream in = javax.imageio.ImageIO.createImageInputStream(file.toFile())) {
+            java.util.Iterator<javax.imageio.ImageReader> readers = javax.imageio.ImageIO.getImageReaders(in);
+            if (!readers.hasNext()) return null;
+            javax.imageio.ImageReader r = readers.next();
+            try {
+                r.setInput(in);
+                return new int[]{r.getWidth(0), r.getHeight(0)};
+            } finally {
+                r.dispose();
+            }
+        } catch (Exception e) {
+            return null;
+        }
     }
 
     /** The 4K file of a wallpaper folder, or the largest file it holds when the set has no 4K copy. */
