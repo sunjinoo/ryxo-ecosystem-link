@@ -29,9 +29,11 @@ WHAT = {
     "lite": "The desktop and its surface: themes and skins, wallpapers, the launcher and Start menu, automation, "
             "clipboard history, profiles and recovery.",
     "max": "Everything in Lite, plus gaming mode and its pages.",
-    "infinity": "Everything in Max, plus Studio, Mod Forge and Icon Studio.",
+    "infinity": "Everything in Max, plus the studio pages: Theme Studio, Visual Studio, Icon Studio, Widget Studio and "
+                "Mod Forge, and the link between the desktop and RYXO AI.",
 }
-LINUX_WHAT = ("The Infinity edition for Linux x64: everything in Max, plus Studio, Mod Forge and Icon Studio. "
+LINUX_WHAT = ("The Infinity edition for Linux x64. Everything in Max, plus the studio pages: Theme Studio, Visual "
+              "Studio, Icon Studio, Widget Studio and Mod Forge, and the link between the desktop and RYXO AI. "
               "Unpack the folder, keep it together, and run `bin/ryxo` from inside it. Java is included, so there "
               "is nothing to install.")
 
