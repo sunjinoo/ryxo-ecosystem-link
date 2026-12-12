@@ -189,6 +189,18 @@ public final class ThemesView implements View {
         preview.setPreserveRatio(true);
         preview.setSmooth(true);
         preview.setVisible(false);
+        // Occupies the preview's place when the file cannot be decoded, so the page says why instead of showing a gap.
+        StackPane missing = new StackPane();
+        missing.setPrefSize(700, 394);
+        missing.setMaxSize(700, 394);
+        missing.setStyle("-fx-background-color: -dsx-bg-alt; -fx-border-color: -dsx-border-soft; -fx-border-width: 1;"
+                + " -fx-background-radius: 10; -fx-border-radius: 10;");
+        Label missingText = new Label(T.t("This file could not be decoded, so there is no preview."));
+        missingText.setWrapText(true);
+        missingText.getStyleClass().add("metric-note");
+        missing.getChildren().add(missingText);
+        missing.setVisible(false);
+        missing.setManaged(false);
 
         Label source = new Label(T.t("Choose a wallpaper to see it."));
         source.getStyleClass().add("metric-note");
@@ -237,12 +249,39 @@ public final class ThemesView implements View {
                 videoHolder.setVisible(false);
                 videoHolder.setManaged(false);
                 chosenVideo.set(null);
-                Image full = new Image(bundled.toUri().toString());
+                // The pane is 700 x 394. Decoding a 7680 x 4320 wallpaper at its own size hands the renderer a
+                // texture it cannot allocate, and the pane draws nothing where the image should be. A file bigger
+                // than the pane is decoded at twice the pane's size instead; a smaller one loads at its own size.
+                // The ImageView keeps the file's aspect. Nothing here may throw: the image, the caption and the
+                // selection are set whatever the header reader can or cannot say.
+                // The file is named on the page before anything is decoded: the caption must exist even if the image
+                // below cannot be shown.
+                source.setText(T.t("Reading from the package:") + " " + bundled + "  (" + megabytes(bundled) + ")");
+                int[] own = imageSize(bundled);
+                boolean overPane = own == null || own[0] > 1400 || own[1] > 788;
+                Image full = overPane
+                        ? new Image(bundled.toUri().toString(), 1400, 788, true, true, false)
+                        : new Image(bundled.toUri().toString());
+                if (full.isError()) {
+                    preview.setImage(null);
+                    preview.setVisible(false);
+                    missing.setVisible(true);
+                    missing.setManaged(true);
+                    chosen.set(null);
+                    apply.setDisable(true);
+                    source.setText(T.t("This file could not be decoded, so there is no preview.") + " " + bundled
+                            + "  (" + megabytes(bundled) + ")");
+                    return;
+                }
                 preview.setImage(full);
                 preview.setVisible(true);
+                missing.setVisible(false);
+                missing.setManaged(false);
                 chosen.set(bundled);
                 source.setText(T.t("Reading from the package:") + " " + bundled + "  ("
-                        + (int) full.getWidth() + " x " + (int) full.getHeight() + ", " + megabytes(bundled) + ")");
+                        + (own != null ? own[0] + " x " + own[1]
+                        : (int) full.getWidth() + " x " + (int) full.getHeight())
+                        + ", " + megabytes(bundled) + ")");
                 apply.setDisable(!WallpaperService.supported());
             });
             strip.getChildren().add(pick);
@@ -276,6 +315,8 @@ public final class ThemesView implements View {
                 videoHolder.setVisible(true);
                 videoHolder.setManaged(true);
                 preview.setVisible(false);
+                missing.setVisible(false);
+                missing.setManaged(false);
                 playing[0] = player;
                 chosenVideo.set(clip);
                 chosen.set(null);
@@ -334,7 +375,7 @@ public final class ThemesView implements View {
             });
         });
 
-        box.getChildren().addAll(sub, strip, preview, videoHolder);
+        box.getChildren().addAll(sub, strip, preview, missing, videoHolder);
         if (videos > 0) {
             Label videoTitle = new Label(T.t("Animated wallpapers: 4K clips that play on the desktop"));
             videoTitle.getStyleClass().add("metric-note");
@@ -434,6 +475,59 @@ public final class ThemesView implements View {
         box.getChildren().addAll(sub, strip, preview, where, new HBox(10, use));
         card.setBody(box);
         return card;
+    }
+
+    /**
+     * A file's own pixel size, read from its header bytes. Deliberately not ImageIO: the packaged app runs on a cut
+     * runtime image, and a preview must not depend on which image plugins that image happens to carry. A JPEG's frame
+     * header and a PNG's IHDR carry the size, and anything else answers null, which the caller turns into the decoded
+     * image's own size. Nothing in here can throw: an unreadable file is a null answer, not a broken page.
+     */
+    private static int[] imageSize(Path file) {
+        try (java.io.InputStream in = Files.newInputStream(file)) {
+            byte[] head = in.readNBytes(24);
+            if (head.length >= 24 && (head[0] & 0xFF) == 0x89 && head[1] == 0x50 && head[2] == 0x4E && head[3] == 0x47) {
+                return new int[]{be32(head, 16), be32(head, 20)};
+            }
+            if (head.length >= 2 && (head[0] & 0xFF) == 0xFF && (head[1] & 0xFF) == 0xD8) {
+                java.io.DataInputStream d = new java.io.DataInputStream(in);
+                while (true) {
+                    int b = d.read();
+                    if (b < 0) return null;
+                    if (b != 0xFF) continue;
+                    int marker = d.read();
+                    while (marker == 0xFF) marker = d.read();
+                    if (marker < 0) return null;
+                    if (marker == 0xD8 || marker == 0x01 || (marker >= 0xD0 && marker <= 0xD7)) continue;
+                    int length = d.readUnsignedShort();
+                    boolean frame = marker >= 0xC0 && marker <= 0xCF
+                            && marker != 0xC4 && marker != 0xC8 && marker != 0xCC;
+                    if (frame) {
+                        d.readUnsignedByte();
+                        int h = d.readUnsignedShort();
+                        int w = d.readUnsignedShort();
+                        return w > 0 && h > 0 ? new int[]{w, h} : null;
+                    }
+                    int remaining = length - 2;
+                    while (remaining > 0) {
+                        long skipped = d.skip(remaining);
+                        if (skipped <= 0) {
+                            if (d.read() < 0) return null;
+                            remaining--;
+                        } else {
+                            remaining -= (int) skipped;
+                        }
+                    }
+                }
+            }
+            return null;
+        } catch (Throwable t) {
+            return null;
+        }
+    }
+
+    private static int be32(byte[] b, int at) {
+        return ((b[at] & 0xFF) << 24) | ((b[at + 1] & 0xFF) << 16) | ((b[at + 2] & 0xFF) << 8) | (b[at + 3] & 0xFF);
     }
 
     /** The 4K file of a wallpaper folder, or the largest file it holds when the set has no 4K copy. */
