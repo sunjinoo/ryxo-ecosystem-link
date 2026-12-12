@@ -22,6 +22,8 @@ when a cut is made, so that a package found later can be traced to what produced
 
 | 101 | all four packages, one full pass | `5cc9bad5` with packaging commit `887fe00c` | `/home/sandbox/w101/dist/`, never published, deleted 12 Dec | pipeline timing rehearsal before build 100: Lite 32s, Max 37s, Infinity 56s, Linux 62s; Infinity repeat cut byte identical |
 | 102 | Windows Lite/Max/Infinity and Linux Infinity | `d7a895e6` (packaging commit `0fd6af26`) | published on `v2.0.0-102` | the twenty-layouts build |
+| 103 | Windows Lite and Max only, cut before the publisher held the run | `700a1053` with packaging commit `920fc808` | `dist/` on the cutting machine, never published, dead | superseded before Infinity and Linux were cut; the number is spent |
+| 104 | Windows Lite/Max/Infinity and Linux Infinity | `700a1053` (packaging commit `920fc808`) | published on `v2.0.0-104` | the wallpaper-preview fix |
 A rev-98 or rev-99 receipt found later names `eb1c6e0` (98) or `a0e8138` (99) and lives nowhere but a scratch
 directory: those are tests of the cutter, not packages. If a receipt for either turns up in `dist/` or on a host,
 something is wrong and the package must not be shipped.
