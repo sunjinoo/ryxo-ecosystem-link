@@ -6,6 +6,7 @@ import java.io.ByteArrayInputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.security.MessageDigest;
 import java.security.PublicKey;
 import java.security.Signature;
@@ -116,6 +117,28 @@ public final class BuildRecord {
             }
         }
         return null;
+    }
+
+    /**
+     * The record that may be sent for the edition that is running, looked for beside the jar this class came from and
+     * in the working folder. This is the one place that knows where a record lives, so the pages that send one cannot
+     * drift apart: the Integration Manager and the assistant both ask here.
+     */
+    public static BuildRecord besideJar(String runningEdition) {
+        Path jarDir = null;
+        try {
+            java.net.URL loc = BuildRecord.class.getProtectionDomain().getCodeSource().getLocation();
+            if (loc != null) {
+                Path p = Paths.get(loc.toURI());
+                jarDir = Files.isDirectory(p) ? p : p.getParent();
+            }
+        } catch (Exception ignored) {
+            // no code source: the working folder is still tried
+        }
+        return forEdition(runningEdition,
+                Paths.get("build-record.json"),
+                jarDir == null ? null : jarDir.resolve("build-record.json"),
+                jarDir == null || jarDir.getParent() == null ? null : jarDir.getParent().resolve("build-record.json"));
     }
 
     /** The record JSON to send, or null when nothing may be sent. */

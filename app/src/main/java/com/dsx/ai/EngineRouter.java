@@ -47,6 +47,8 @@ public final class EngineRouter {
     private final String desktopId;
     private final String edition;
     private final String version;
+    /** The signed record this desktop may present to RYXO AI, or null when there is nothing honest to send. */
+    private final String recordJson;
     private final Settings settings;
     private final BuiltinEngine command;
     private final LocalModelEngine model;
@@ -61,10 +63,19 @@ public final class EngineRouter {
         this(settings, actions, desktopId, edition, version, new LocalModelEngine());
     }
 
+    /**
+     * The same router carrying the signed record the assistant's page found for this build, so a question offered to
+     * RYXO AI arrives with the same record the Integration Manager sends rather than with an edition name in its place.
+     */
+    public EngineRouter(Settings settings, DesktopActions actions, String desktopId, String edition, String version,
+                        String recordJson) {
+        this(settings, actions, desktopId, edition, version, new LocalModelEngine(), null, recordJson);
+    }
+
     /** The same router with the model engine handed in, which is how a test shows each fallback without moving files. */
     public EngineRouter(Settings settings, DesktopActions actions, String desktopId, String edition, String version,
                         LocalModelEngine model) {
-        this(settings, actions, desktopId, edition, version, model, null);
+        this(settings, actions, desktopId, edition, version, model, null, null);
     }
 
     /**
@@ -73,6 +84,12 @@ public final class EngineRouter {
      */
     public EngineRouter(Settings settings, DesktopActions actions, String desktopId, String edition, String version,
                         LocalModelEngine model, AiEngine linkEngine) {
+        this(settings, actions, desktopId, edition, version, model, linkEngine, null);
+    }
+
+    /** The full router: the model and the link tier handed in, and the record this desktop may present. */
+    public EngineRouter(Settings settings, DesktopActions actions, String desktopId, String edition, String version,
+                        LocalModelEngine model, AiEngine linkEngine, String recordJson) {
         this.settings = settings;
         this.command = new BuiltinEngine(actions);
         this.model = model;
@@ -80,6 +97,7 @@ public final class EngineRouter {
         this.desktopId = desktopId == null ? "" : desktopId;
         this.edition = edition == null ? "" : edition;
         this.version = version == null ? "" : version;
+        this.recordJson = recordJson;
         this.linkedEdition = edition == null ? "" : edition;
         this.answeredBy = model.present() ? AiEngine.BUILTIN_MODEL : AiEngine.BUILTIN_COMMAND;
     }
@@ -108,7 +126,7 @@ public final class EngineRouter {
     private AiEngine linkEngine() {
         if (linkEngine == null && !linkClassAbsent) {
             try {
-                linked = new LinkedEngine(desktopId, edition, version);
+                linked = new LinkedEngine(desktopId, edition, version, recordJson);
                 linkEngine = linked;
             } catch (LinkageError | RuntimeException e) {
                 linkClassAbsent = true;

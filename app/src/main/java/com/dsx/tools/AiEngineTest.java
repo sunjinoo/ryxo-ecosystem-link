@@ -35,6 +35,7 @@ public final class AiEngineTest {
             routerTiers(tmp);
             linkDisconnect(tmp);
             linkTier(tmp);
+            linkWire(tmp);
             modelStates(tmp);
             pathsOverride(tmp);
         } finally {
@@ -284,6 +285,135 @@ public final class AiEngineTest {
         check("the runtime sits beside the weights",
                 ai.resolve("engine").resolve("bin").equals(AiPaths.runtimeProgram().getParent()));
         System.clearProperty("dsx.aiRoot");
+    }
+
+    /**
+     * The wire itself: a listener on loopback that speaks the protocol, and the assistant's link tier talking to it.
+     *
+     * <p>This is the check that would have caught the two defects a stub engine cannot see: a pair line whose edition
+     * field carried the desktop id and whose record field carried a bare word, and an answer the reader threw away
+     * because it arrived under the protocol document's key rather than the one the code looked for.
+     */
+    private static void linkWire(Path tmp) throws Exception {
+        byte[] code = new byte[32];
+        for (int i = 0; i < code.length; i++) code[i] = (byte) (i * 7 + 3);
+        Path shared = tmp.resolve("wire-shared");
+        System.setProperty("dsx.sharedDir", shared.toString());
+        System.setProperty("dsx.ecosystemCode", java.util.Base64.getEncoder().encodeToString(code));
+        try {
+            check("link gate: no peer entry means not linked",
+                    !com.dsx.integration.EcosystemLink.sync("desktop", "infinity", "1.0.0").linked);
+            com.dsx.integration.EcosystemLink.writeTo(shared.resolve("link").resolve("ryxo-ai.link"),
+                    "ryxo-ai", "infinity");
+            check("link gate: a peer entry under the same code links",
+                    com.dsx.integration.EcosystemLink.sync("desktop", "infinity", "1.0.0").linked);
+
+            String record = "{\"product\":\"RYXO Desktop\",\"edition\":\"infinity\",\"version\":\"1.0.0\","
+                    + "\"source_commit\":\"03034ca\",\"jar_sha256\":\"ab\",\"publicKey\":\"Y2VydA==\","
+                    + "\"signature\":\"c2ln\"}";
+
+            Wire withRecord = wireAsk(record, "answer");
+            check("the pair line is one JSON object", isObject(withRecord.pair));
+            check("the pair line says RYXO Desktop", "RYXO Desktop".equals(str(withRecord.pair, "product")));
+            check("the pair line carries the running edition",
+                    "infinity".equals(str(withRecord.pair, "edition")));
+            check("the pair line carries the signed record as an object",
+                    objectAt(withRecord.pair, "record"));
+            check("the pair line carries a fresh nonce, not the version",
+                    !str(withRecord.pair, "nonce").isBlank() && !"1.0.0".equals(str(withRecord.pair, "nonce")));
+            check("the pair line asks for control", "control".equals(str(withRecord.pair, "scope")));
+            check("an answer under the code's own key is shown",
+                    withRecord.answer.ok() && "4".equals(withRecord.answer.text)
+                            && AiEngine.RYXO_AI.equals(withRecord.answer.engineId));
+
+            Wire contract = wireAsk(record, "text");
+            check("an answer under the document's key is shown too",
+                    contract.answer.ok() && "4".equals(contract.answer.text)
+                            && AiEngine.RYXO_AI.equals(contract.answer.engineId));
+
+            Wire noKey = wireAsk(record, null);
+            check("an answer with neither key steps down instead of claiming one",
+                    !noKey.answer.ok() && "empty-answer".equals(noKey.answer.fallbackReason));
+
+            Wire noRecord = wireAsk(null, "answer");
+            check("with no record the pair line is still JSON", isObject(noRecord.pair));
+            check("with no record the record field is left out",
+                    str(noRecord.pair, "record").isEmpty() && !noRecord.pair.contains("\"record\":"));
+        } finally {
+            System.clearProperty("dsx.sharedDir");
+            System.clearProperty("dsx.ecosystemCode");
+        }
+    }
+
+    /** One pairing and one question against a listener that answers like the AI app. */
+    private static Wire wireAsk(String record, String replyKey) throws Exception {
+        Wire w = new Wire();
+        try (java.net.ServerSocket server =
+                     new java.net.ServerSocket(0, 1, java.net.InetAddress.getLoopbackAddress())) {
+            com.dsx.ai.LinkedEngine.port = server.getLocalPort();
+            Thread t = new Thread(() -> {
+                try (java.net.Socket c = server.accept()) {
+                    java.io.BufferedReader in = new java.io.BufferedReader(new java.io.InputStreamReader(
+                            c.getInputStream(), java.nio.charset.StandardCharsets.UTF_8));
+                    java.io.Writer out = new java.io.OutputStreamWriter(
+                            c.getOutputStream(), java.nio.charset.StandardCharsets.UTF_8);
+                    w.pair = in.readLine();
+                    out.write("{\"v\":1,\"ok\":true,\"product\":\"RYXO AI\",\"edition\":\"infinity\","
+                            + "\"state\":\"full\",\"control\":true,\"voice\":false,\"reason\":\"both-infinity\","
+                            + "\"audit\":\"wire\",\"extra\":\"ignored\"}\n");
+                    out.flush();
+                    w.ask = in.readLine();
+                    String id = w.ask == null ? "" : w.ask.replaceAll(".*\"id\":\"([^\"]+)\".*", "$1");
+                    String field = replyKey == null ? "" : ",\"" + replyKey + "\":\"4\"";
+                    out.write("{\"v\":1,\"ok\":true,\"kind\":\"answer\",\"id\":\"" + id + "\"" + field + "}\n");
+                    out.flush();
+                } catch (Exception ignored) {
+                    // what arrived is asserted after the run
+                }
+            }, "ai-wire");
+            t.setDaemon(true);
+            t.start();
+            try (com.dsx.ai.LinkedEngine e = new com.dsx.ai.LinkedEngine("desktop", "infinity", "1.0.0", record)) {
+                w.answer = e.ask(List.of(), "what is 2+2");
+            }
+            t.join(5000);
+        } finally {
+            com.dsx.ai.LinkedEngine.port = 47211;
+        }
+        return w;
+    }
+
+    private static boolean isObject(String line) {
+        try {
+            com.dsx.core.Json.parseObjectStrict(line);
+            return true;
+        } catch (RuntimeException e) {
+            return false;
+        }
+    }
+
+    private static String str(String line, String key) {
+        try {
+            Object v = com.dsx.core.Json.parseObjectStrict(line).get(key);
+            return v == null ? "" : String.valueOf(v).trim();
+        } catch (RuntimeException e) {
+            return "";
+        }
+    }
+
+    private static boolean objectAt(String line, String key) {
+        try {
+            return com.dsx.core.Json.parseObjectStrict(line).get(key) instanceof java.util.Map;
+        } catch (RuntimeException e) {
+            return false;
+        }
+    }
+
+    /** What one trip over the wire produced. */
+    private static final class Wire {
+        String pair = "";
+        String ask = "";
+        AiEngine.Answer answer;
     }
 
     private static void check(String what, boolean ok) {

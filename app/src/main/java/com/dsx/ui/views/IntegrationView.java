@@ -296,20 +296,7 @@ public final class IntegrationView implements View {
 
     /** The signed build record for this running edition, looked for beside the jar and in the working folder. */
     private static BuildRecord record(String edition) {
-        java.nio.file.Path jarDir = null;
-        try {
-            java.net.URL loc = IntegrationView.class.getProtectionDomain().getCodeSource().getLocation();
-            if (loc != null) {
-                java.nio.file.Path p = java.nio.file.Paths.get(loc.toURI());
-                jarDir = java.nio.file.Files.isDirectory(p) ? p : p.getParent();
-            }
-        } catch (Exception ignored) {
-            // no code source: the working folder is still tried
-        }
-        return BuildRecord.forEdition(edition,
-                java.nio.file.Paths.get("build-record.json"),
-                jarDir == null ? null : jarDir.resolve("build-record.json"),
-                jarDir == null || jarDir.getParent() == null ? null : jarDir.getParent().resolve("build-record.json"));
+        return BuildRecord.besideJar(edition);
     }
 
     /** What the shared link directory says right now, in the person's words rather than the code's. */

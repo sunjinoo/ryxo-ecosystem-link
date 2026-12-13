@@ -66,8 +66,12 @@ public final class AssistantView implements View {
 
     private EngineRouter router() {
         if (router == null) {
+            String edition = com.dsx.components.Editions.activeId();
+            // The signed record the Integration Manager sends, so a question offered to RYXO AI arrives with the same
+            // record rather than with the desktop id in the edition field.
+            com.dsx.integration.BuildRecord record = com.dsx.integration.BuildRecord.besideJar(edition);
             router = new EngineRouter(ctx.settings, new DesktopActionsImpl(ctx, shell),
-                    "desktop", com.dsx.components.Editions.activeId(), com.dsx.ui.DsxApp.version());
+                    "desktop", edition, com.dsx.ui.DsxApp.version(), record == null ? null : record.toSend());
         }
         return router;
     }
