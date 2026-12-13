@@ -322,6 +322,11 @@ public final class AiEngineTest {
             check("the pair line carries a fresh nonce, not the version",
                     !str(withRecord.pair, "nonce").isBlank() && !"1.0.0".equals(str(withRecord.pair, "nonce")));
             check("the pair line asks for control", "control".equals(str(withRecord.pair, "scope")));
+            // The token is HMAC-SHA256("ryxo-pair-v1", the 32 code bytes) as hex. This literal is computed outside the
+            // code under test, so the two apps can agree on a number rather than on a description.
+            String expectedToken = "e4b476245b962f83520ffc1d2f736af7720458386c39b9eee3e3db27b367fccc";
+            check("the pair line carries the code's token", expectedToken.equals(str(withRecord.pair, "token")));
+            check("the ask line carries the same token", expectedToken.equals(str(withRecord.ask, "token")));
             check("an answer under the code's own key is shown",
                     withRecord.answer.ok() && "4".equals(withRecord.answer.text)
                             && AiEngine.RYXO_AI.equals(withRecord.answer.engineId));
