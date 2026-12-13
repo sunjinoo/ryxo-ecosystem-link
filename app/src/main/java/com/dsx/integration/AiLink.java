@@ -26,6 +26,13 @@ public final class AiLink {
     public static final int PORT = 47211;
     /** The contract's line limit: a longer line is refused as malformed by the AI side, so it is never sent. */
     public static final int MAX_LINE = 8192;
+    /**
+     * How long one answer may take once the pair is granted. A model answering its first question after a cold start
+     * can take far longer than a local round trip, and a person who asked a question would rather wait than lose it.
+     * Only the answer reads use this: the pair and the control lines keep the short read, because an app that has not
+     * answered a pair in ten seconds is not going to.
+     */
+    public static final int ANSWER_TIMEOUT = 120000;
 
     private AiLink() {
     }
@@ -385,9 +392,17 @@ public final class AiLink {
             }
             out.write(line + "\n");
             out.flush();
-            String reply = in.readLine();
-            if (reply == null) throw new IOException("the AI app closed the connection without answering");
-            return reply;
+            // The answer is the one read that waits on work rather than on a handshake, so it gets its own timeout and
+            // the socket goes back to the short one afterwards for anything else this session sends.
+            int previous = socket.getSoTimeout();
+            try {
+                socket.setSoTimeout(ANSWER_TIMEOUT);
+                String reply = in.readLine();
+                if (reply == null) throw new IOException("the AI app closed the connection without answering");
+                return reply;
+            } finally {
+                try { socket.setSoTimeout(previous); } catch (IOException ignored) { }
+            }
         }
 
         @Override

@@ -335,6 +335,13 @@ public final class AiEngineTest {
             check("an answer with neither key steps down instead of claiming one",
                     !noKey.answer.ok() && "empty-answer".equals(noKey.answer.fallbackReason));
 
+            long slowStart = System.currentTimeMillis();
+            Wire slow = wireAsk(record, "answer", 11000);
+            long slowMs = System.currentTimeMillis() - slowStart;
+            System.out.println("  ..   a slow answer took " + slowMs + " ms");
+            check("an answer slower than the old ten second read is still shown",
+                    slow.answer.ok() && "4".equals(slow.answer.text));
+
             Wire noRecord = wireAsk(null, "answer");
             check("with no record the pair line is still JSON", isObject(noRecord.pair));
             check("with no record the record field is left out",
@@ -347,6 +354,11 @@ public final class AiEngineTest {
 
     /** One pairing and one question against a listener that answers like the AI app. */
     private static Wire wireAsk(String record, String replyKey) throws Exception {
+        return wireAsk(record, replyKey, 0);
+    }
+
+    /** The same, with the answer held back by the given number of milliseconds, as a cold model would. */
+    private static Wire wireAsk(String record, String replyKey, int answerDelayMs) throws Exception {
         Wire w = new Wire();
         try (java.net.ServerSocket server =
                      new java.net.ServerSocket(0, 1, java.net.InetAddress.getLoopbackAddress())) {
@@ -363,6 +375,7 @@ public final class AiEngineTest {
                             + "\"audit\":\"wire\",\"extra\":\"ignored\"}\n");
                     out.flush();
                     w.ask = in.readLine();
+                    if (answerDelayMs > 0) Thread.sleep(answerDelayMs);
                     String id = w.ask == null ? "" : w.ask.replaceAll(".*\"id\":\"([^\"]+)\".*", "$1");
                     String field = replyKey == null ? "" : ",\"" + replyKey + "\":\"4\"";
                     out.write("{\"v\":1,\"ok\":true,\"kind\":\"answer\",\"id\":\"" + id + "\"" + field + "}\n");
