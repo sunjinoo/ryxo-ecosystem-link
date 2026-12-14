@@ -59,6 +59,9 @@ public final class AiLinkFixesTest {
         check("T-8 the answer read waits two minutes: " + AiLink.ANSWER_TIMEOUT, AiLink.ANSWER_TIMEOUT == 120000);
         slowAnswerStillShown(recordJson);
 
+        // H-1..H-2: an accepted pair is the identity proof, and a refused pair still stands the tier down.
+        tokenProofWithoutHello(recordJson, root);
+
         // R-09: the fingerprint presented is the one the record stores.
         if (recordJson == null) {
             System.out.println("NOTE  no fixture record, so the fingerprint and record checks cannot run");
@@ -270,6 +273,90 @@ public final class AiLinkFixesTest {
         System.out.println("  ..   the held-back answer came back in " + took + " ms" + (failure.isEmpty() ? "" : " " + failure));
         check("T-9 an answer slower than the old ten second read is still shown" + (failure.isEmpty() ? "" : " (" + failure + ")"),
                 failure.isEmpty() && "4".equals(String.valueOf(reply.get("text"))));
+    }
+
+    /**
+     * The rule that lets a correctly paired AI answer without a hello: the pair token is the proof, and the hello is only
+     * for a peer this build has no token to check.
+     *
+     * <p>Both directions are here because one without the other is not a test: a stand-in that accepts the pair and
+     * answers nothing over HTTP must let the question through (H-1), and a stand-in that refuses the pair must still
+     * stand the tier down (H-2). The stand-in is a line listener on a port with no HTTP server behind it, which is
+     * exactly what the AI app is.
+     */
+    private static void tokenProofWithoutHello(String recordJson, Path root) throws Exception {
+        byte[] code = new byte[32];
+        for (int i = 0; i < code.length; i++) code[i] = (byte) (i * 7 + 3);
+        Path shared = root.resolve("pair-shared");
+        System.setProperty("dsx.sharedDir", shared.toString());
+        System.setProperty("dsx.ecosystemCode", java.util.Base64.getEncoder().encodeToString(code));
+        System.setProperty("dsx.buildRecord", "tools/fixtures/infinity-test-record.json");
+        try {
+            EcosystemLink.writeTo(shared.resolve("link").resolve("ryxo-ai.link"), "ryxo-ai", "infinity");
+
+            // H-1: accepted pair, no HTTP listener on the port, so the hello can only time out.
+            String pairAccept = "{\"v\":1,\"ok\":true,\"state\":\"assisted\",\"product\":\"RYXO AI\","
+                    + "\"edition\":\"infinity\",\"reason\":\"\"}";
+            String answered = askThroughStandIn(recordJson, pairAccept);
+            check("H-1 a pair the AI accepted lets the question through with no hello answer: " + answered,
+                    answered.startsWith("ok") && answered.contains("4"));
+
+            // H-2: the same stand-in refusing the pair must still stand the tier down.
+            String pairRefuse = "{\"v\":1,\"ok\":false,\"state\":\"off\",\"reason\":\"bad-token\"}";
+            String refused = askThroughStandIn(recordJson, pairRefuse);
+            check("H-2 a refused pair still stands the linked tier down: " + refused, refused.startsWith("down"));
+        } finally {
+            System.clearProperty("dsx.sharedDir");
+            System.clearProperty("dsx.ecosystemCode");
+            System.clearProperty("dsx.buildRecord");
+            AiLink.resetPeer();
+        }
+    }
+
+    /**
+     * One question through the linked engine against a stand-in that answers the pair line and then the ask line, and
+     * nothing else: there is no HTTP server on that port. Returns "ok <text>" or "down <reason>".
+     */
+    private static String askThroughStandIn(String recordJson, String pairReply) throws Exception {
+        ServerSocket server = new ServerSocket(0, 1, InetAddress.getLoopbackAddress());
+        Thread stand = new Thread(() -> {
+            try (Socket s = server.accept()) {
+                BufferedReader in = new BufferedReader(
+                        new InputStreamReader(s.getInputStream(), StandardCharsets.UTF_8));
+                java.io.Writer out = new java.io.OutputStreamWriter(s.getOutputStream(), StandardCharsets.UTF_8);
+                if (in.readLine() == null) return;
+                out.write(pairReply + "\n");
+                out.flush();
+                if (!pairReply.contains("\"ok\":true")) return;
+                String ask = in.readLine();
+                if (ask == null) return;
+                java.util.regex.Matcher id = java.util.regex.Pattern.compile("\"id\":\"([^\"]+)\"").matcher(ask);
+                out.write("{\"v\":1,\"ok\":true,\"kind\":\"answer\",\"id\":\""
+                        + (id.find() ? id.group(1) : "") + "\",\"answer\":\"4\"}\n");
+                out.flush();
+            } catch (Exception ignored) {
+                // a closed session is the failure the checks report
+            }
+        }, "ryxo-pair-stand-in");
+        stand.setDaemon(true);
+        stand.start();
+        AiLink.setPeer("127.0.0.1", server.getLocalPort());
+        String out;
+        try {
+            Object engine = Class.forName("com.dsx.ai.LinkedEngine")
+                    .getConstructor(String.class, String.class, String.class)
+                    .newInstance("desktop", "infinity", "2.0.0");
+            Object answer = engine.getClass().getMethod("ask", java.util.List.class, String.class)
+                    .invoke(engine, null, "what is a theme");
+            boolean ok = Boolean.TRUE.equals(answer.getClass().getMethod("ok").invoke(answer));
+            String text = String.valueOf(answer.getClass().getField("text").get(answer));
+            Object reason = answer.getClass().getField("fallbackReason").get(answer);
+            out = ok ? ("ok " + text) : ("down " + (reason == null ? "" : reason));
+        } finally {
+            stand.join(4000);
+            server.close();
+        }
+        return out;
     }
 
     /** Every sentence the integration can return must have a row in each of the six tables. */

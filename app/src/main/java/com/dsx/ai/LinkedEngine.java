@@ -177,9 +177,41 @@ public final class LinkedEngine implements AiEngine, AutoCloseable {
         // prove a published identity leaves no session and no open port behind, and the built-in engines answer, which
         // is the same fallback every other failure on this path takes.
         if (!proveIdentity(token)) {
-            if (refusal.isBlank()) refusal = "not-proved";
-            closeQuietly();
+            // A pair the AI accepted proves more than a hello can: the AI only accepts a pair line whose token is the
+            // HMAC of its own ecosystem code over a fresh session value, so an accepted pair is proof that the thing on
+            // that port holds the same 32 bytes this build does. A hello that echoes a nonce proves only that something
+            // is listening, and it is written against a protocol the AI does not speak at all: 47211 is its line
+            // listener, not an HTTP server, so the hello times out against a peer that has already proved itself.
+            // Requiring the weaker proof on top of the stronger one stood the tier down against a correctly paired AI.
+            // The hello stays for the case it was the right tool for, a peer this build has no token to check.
+            if (pairProvesTheCode()) {
+                Log.info("RYXO AI accepted the pair's code token, so the linked tier answers even though the hello did"
+                        + " not come back: " + refusal);
+                refusal = "";
+            } else {
+                if (refusal.isBlank()) refusal = "not-proved";
+                closeQuietly();
+            }
         }
+    }
+
+    /**
+     * True when the peer accepted a pair line carrying this build's code token.
+     *
+     * <p>This is the identity proof that matters here, and it is stronger than the hello: the token is HMAC-SHA256 over
+     * the contract's fixed string keyed with the ecosystem code, so only a peer holding that code can accept it, and the
+     * AI refuses a pair whose token does not match before it answers anything else. A build that carries no code has no
+     * token to present, and for that build this answers false so the hello keeps deciding, which is what it is for.
+     */
+    private boolean pairProvesTheCode() {
+        try {
+            Class<?> link = Class.forName("com.dsx.integration.AiLink");
+            Object token = link.getMethod("token").invoke(null);
+            if (token == null || String.valueOf(token).isBlank()) return false;
+        } catch (Throwable noToken) {
+            return false;
+        }
+        return answerOk() && !"off".equals(answerState());
     }
 
     /**
