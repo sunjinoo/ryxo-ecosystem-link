@@ -59,11 +59,6 @@ public final class AiLinkFixesTest {
         check("T-8 the answer read waits two minutes: " + AiLink.ANSWER_TIMEOUT, AiLink.ANSWER_TIMEOUT == 120000);
         slowAnswerStillShown(recordJson);
 
-        // H-1..H-2: an accepted pair is the identity proof, and a refused pair still stands the tier down.
-        tokenProofWithoutHello(recordJson, root);
-
-        // H-3: an ask that dies at the transport is re-paired once and asked again, which is the morning case.
-        retryAfterTransportFailure(recordJson, root);
 
         // R-09: the fingerprint presented is the one the record stores.
         if (recordJson == null) {
@@ -144,6 +139,11 @@ public final class AiLinkFixesTest {
 
         // R-04: the assistant's linked engine sends the handshake the protocol actually takes.
         handshake(recordJson, root);
+
+        // H-1..H-3 run last: they drive the real engine, which opens an inbound listener per handshake, and the
+        // handshake check above needs the contract port free to bind its own stand-in.
+        tokenProofWithoutHello(recordJson, root);
+        retryAfterTransportFailure(recordJson, root);
 
         System.out.println(failures == 0 ? "AI LINK FIXES: all checks passed"
                 : "AI LINK FIXES: " + failures + " check(s) failed");
