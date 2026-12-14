@@ -144,6 +144,7 @@ public final class AiLinkFixesTest {
         // handshake check above needs the contract port free to bind its own stand-in.
         tokenProofWithoutHello(recordJson, root);
         retryAfterTransportFailure(recordJson, root);
+        retryWhenNothingListens(recordJson, root);
 
         System.out.println(failures == 0 ? "AI LINK FIXES: all checks passed"
                 : "AI LINK FIXES: " + failures + " check(s) failed");
@@ -438,6 +439,75 @@ public final class AiLinkFixesTest {
             AiLink.resetPeer();
         }
         check("H-3 an ask that dies at the transport is re-paired and asked again: " + out, out.startsWith("ok") && out.contains("4"));
+    }
+
+    /**
+     * The morning case as it actually arrives: the AI was reopened and, for a moment, nothing is listening on its port.
+     * The Desktop's pair then fails with ConnectException: Connection refused, which is what harness run 49299962338
+     * recorded. One settle and one retry must let the question through.
+     */
+    private static void retryWhenNothingListens(String recordJson, Path root) throws Exception {
+        byte[] code = new byte[32];
+        for (int i = 0; i < code.length; i++) code[i] = (byte) (i * 7 + 3);
+        Path shared = root.resolve("listen-shared");
+        System.setProperty("dsx.sharedDir", shared.toString());
+        System.setProperty("dsx.ecosystemCode", java.util.Base64.getEncoder().encodeToString(code));
+        System.setProperty("dsx.buildRecord", "tools/fixtures/infinity-test-record.json");
+        EcosystemLink.writeTo(shared.resolve("link").resolve("ryxo-ai.link"), "ryxo-ai", "infinity");
+        int port;
+        try (ServerSocket reserved = new ServerSocket(0, 2, InetAddress.getLoopbackAddress())) {
+            port = reserved.getLocalPort();
+        }
+        // nothing listens on that port yet, so the engine's first connect is refused; the stand-in comes up after it
+        Thread stand = new Thread(() -> {
+            try {
+                Thread.sleep(800);
+                try (ServerSocket server = new ServerSocket(port, 2, InetAddress.getLoopbackAddress())) {
+                    try (Socket s = server.accept()) {
+                        BufferedReader in = new BufferedReader(
+                                new InputStreamReader(s.getInputStream(), StandardCharsets.UTF_8));
+                        java.io.Writer out = new java.io.OutputStreamWriter(s.getOutputStream(), StandardCharsets.UTF_8);
+                        String line = in.readLine();
+                        if (line != null && line.startsWith("{\"v\":1,\"kind\":\"pair\"")) {
+                            out.write("{\"v\":1,\"ok\":true,\"state\":\"full\",\"product\":\"RYXO AI\",\"edition\":\"infinity\",\"reason\":\"\"}\n");
+                            out.flush();
+                            String ask = in.readLine();
+                            if (ask != null) {
+                                java.util.regex.Matcher id = java.util.regex.Pattern.compile("\"id\":\"([^\"]+)\"").matcher(ask);
+                                out.write("{\"v\":1,\"ok\":true,\"kind\":\"answer\",\"id\":\""
+                                        + (id.find() ? id.group(1) : "") + "\",\"answer\":\"4\"}\n");
+                                out.flush();
+                            }
+                        }
+                    }
+                }
+            } catch (Exception ignored) {
+                // the retry is what this case is about; a stand-in that never came up shows as a failure below
+            }
+        }, "ryxo-listen-stand-in");
+        stand.setDaemon(true);
+        stand.start();
+        AiLink.setPeer("127.0.0.1", port);
+        String out;
+        try {
+            Object engine = Class.forName("com.dsx.ai.LinkedEngine")
+                    .getConstructor(String.class, String.class, String.class)
+                    .newInstance("desktop", "infinity", "2.0.0");
+            Object answer = engine.getClass().getMethod("ask", java.util.List.class, String.class)
+                    .invoke(engine, null, "what is a theme");
+            boolean ok = Boolean.TRUE.equals(answer.getClass().getMethod("ok").invoke(answer));
+            String text = String.valueOf(answer.getClass().getField("text").get(answer));
+            Object reason = answer.getClass().getField("fallbackReason").get(answer);
+            out = ok ? ("ok " + text) : ("down " + (reason == null ? "" : reason));
+        } finally {
+            stand.join(4000);
+            System.clearProperty("dsx.sharedDir");
+            System.clearProperty("dsx.ecosystemCode");
+            System.clearProperty("dsx.buildRecord");
+            AiLink.resetPeer();
+        }
+        check("H-4 a pair that is refused because nothing is listening yet is retried and answers: " + out,
+                out.startsWith("ok") && out.contains("4"));
     }
 
     /** Every sentence the integration can return must have a row in each of the six tables. */

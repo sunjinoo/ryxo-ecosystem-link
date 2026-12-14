@@ -92,7 +92,16 @@ public final class LinkedEngine implements AiEngine, AutoCloseable {
         try {
             // One session per question: the linked app may have closed or restarted since the last turn, and a
             // socket that outlived it would answer nothing. A fresh handshake costs a local round trip.
-            open();
+            try {
+                open();
+            } catch (Exception transport) {
+                // open() can be the thing that fails: the AI has just been restarted and nothing is listening on its
+                // port for a moment, which arrives as ConnectException: Connection refused. One settle and one retry,
+                // because a person reopening the AI in the morning should not be told the link is broken.
+                Log.warn("the pair did not complete, so the link tries once more: " + Log.chain(transport));
+                try { Thread.sleep(1500); } catch (InterruptedException ignored) { }
+                open();
+            }
             if (session == null) {
                 return new Answer(null, RYXO_AI, refusal.isBlank() ? "no-session" : refusal, false);
             }
