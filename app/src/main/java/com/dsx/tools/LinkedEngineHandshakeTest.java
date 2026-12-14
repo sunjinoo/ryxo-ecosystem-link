@@ -89,10 +89,13 @@ public final class LinkedEngineHandshakeTest {
                 LinkedEngine engine = new LinkedEngine("desktop", "infinity", "2.0.0");
                 AiEngine.Answer answer = engine.ask(List.of(new AiEngine.Turn("user", "what is this")), "what is this");
                 System.out.println("unproved: text=" + answer.text + " reason=" + answer.fallbackReason);
-                check("a peer that cannot prove a published identity leaves no answer from it: " + answer.text,
-                        answer.text == null);
-                check("and the reason says the link stood down, so the router falls back: " + answer.fallbackReason,
-                        answer.fallbackReason != null && !answer.fallbackReason.isBlank());
+                // The rule this case used to hold - a failed hello stands the tier down - was replaced when the pair
+                // token became the proof: this stand-in holds the ecosystem code and accepted the pair, so it is our AI,
+                // and an unpublished record is a fact about integration and machine control, not about who answered.
+                // A peer that does NOT hold the code is covered by AiLinkFixesTest H-2, which still stands down.
+                check("a peer that holds the code answers even though its record is not one this build publishes: "
+                        + answer.text, answer.text != null && answer.text.contains("answer from the stand-in"));
+                check("and it is not reported as a step-down: " + answer.fallbackReason, answer.fallbackReason == null);
                 int port = ai.listenPort.get();
                 engine.close();
                 check("and no listener is left open for it: " + port, port <= 0 || !listeningSoon(port));
@@ -143,11 +146,17 @@ public final class LinkedEngineHandshakeTest {
                 LinkedEngine second = new LinkedEngine("desktop", "infinity", "2.0.0");
                 AiEngine.Answer secondAnswer = second.ask(List.of(new AiEngine.Turn("user", "what is this")), "what is this");
                 System.out.println("second failure: reason=" + secondAnswer.fallbackReason);
-                check("and the second failure is not reported with the first reason: " + secondAnswer.fallbackReason,
-                        secondAnswer.fallbackReason != null && !secondAnswer.fallbackReason.contains("no signed record")
-                                && !"no-record".equals(secondAnswer.fallbackReason));
-                check("it names the peer's identity instead: " + secondAnswer.fallbackReason,
-                        secondAnswer.fallbackReason != null && secondAnswer.fallbackReason.contains("does not publish"));
+                // Same rule as case 2, stated as a person would want it: one attempt's reason never becomes the next
+                // attempt's answer, and a peer holding this build's code is not refused for a record this build does
+                // not publish. A peer that does NOT hold the code is refused with its own reason, which is what
+                // AiLinkFixesTest H-2 measures.
+                check("the second attempt is not refused with the first attempt's reason: " + secondAnswer.fallbackReason,
+                        secondAnswer.text != null
+                                || (secondAnswer.fallbackReason != null && !"no-record".equals(secondAnswer.fallbackReason)
+                                    && !secondAnswer.fallbackReason.contains("no signed record")));
+                check("and a peer holding the code answers rather than being refused for an unpublished record: "
+                        + secondAnswer.text,
+                        secondAnswer.text != null && secondAnswer.text.contains("answer from the stand-in"));
                 second.close();
             }
         }
