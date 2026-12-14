@@ -311,6 +311,10 @@ ones are not. So the `windows` workflow failures here are not code failures, and
 until one completes in this repository. What to do about it - pay for private-repo minutes, or make this repository
 public - is the publisher's decision, and billing is not something this runbook touches.
 
+`sunjinoo/ryxo-windows-verification-build`, which holds the 9-10 December test packages, is private as of
+14 December 2026: a harness run that needs one of those packages has to authenticate with a token, because an
+anonymous download URL for it returns 404.
+
 ## 11. Reading GitHub: the API is the authority, a fetched page is a cache
 
 Twice on 11 December a page-fetching tool returned a copy that no longer existed. The `dsx-downloads` root came back
