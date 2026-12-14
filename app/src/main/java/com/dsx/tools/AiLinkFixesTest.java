@@ -62,6 +62,9 @@ public final class AiLinkFixesTest {
         // H-1..H-2: an accepted pair is the identity proof, and a refused pair still stands the tier down.
         tokenProofWithoutHello(recordJson, root);
 
+        // H-3: an ask that dies at the transport is re-paired once and asked again, which is the morning case.
+        retryAfterTransportFailure(recordJson, root);
+
         // R-09: the fingerprint presented is the one the record stores.
         if (recordJson == null) {
             System.out.println("NOTE  no fixture record, so the fingerprint and record checks cannot run");
@@ -357,6 +360,84 @@ public final class AiLinkFixesTest {
             server.close();
         }
         return out;
+    }
+
+    /**
+     * The morning case: the AI was closed overnight, is open again, and the session the desktop held died with the old
+     * process. The first ask must not reach the person as a step-down: the engine re-pairs once and asks again. The
+     * stand-in accepts the first connection, answers the pair, and closes on the ask without a reply; on the second
+     * connection it behaves like the AI.
+     */
+    private static void retryAfterTransportFailure(String recordJson, Path root) throws Exception {
+        byte[] code = new byte[32];
+        for (int i = 0; i < code.length; i++) code[i] = (byte) (i * 7 + 3);
+        Path shared = root.resolve("retry-shared");
+        System.setProperty("dsx.sharedDir", shared.toString());
+        System.setProperty("dsx.ecosystemCode", java.util.Base64.getEncoder().encodeToString(code));
+        System.setProperty("dsx.buildRecord", "tools/fixtures/infinity-test-record.json");
+        EcosystemLink.writeTo(shared.resolve("link").resolve("ryxo-ai.link"), "ryxo-ai", "infinity");
+        String pairAccept = "{\"v\":1,\"ok\":true,\"state\":\"full\",\"product\":\"RYXO AI\",\"edition\":\"infinity\",\"reason\":\"\"}";
+        ServerSocket server = new ServerSocket(0, 2, InetAddress.getLoopbackAddress());
+        Thread stand = new Thread(() -> {
+            int conn = 0;
+            int asks = 0;
+            // The engine runs the hello on every open, and the hello is an HTTP GET that this stand-in answers nothing
+            // to: only a line that starts as the pair line is the protocol. Everything else is closed unanswered, which
+            // is what the real AI's line listener does with an HTTP request.
+            while (conn < 8) {
+                try (Socket s = server.accept()) {
+                    conn++;
+                    BufferedReader in = new BufferedReader(
+                            new InputStreamReader(s.getInputStream(), StandardCharsets.UTF_8));
+                    java.io.Writer out = new java.io.OutputStreamWriter(s.getOutputStream(), StandardCharsets.UTF_8);
+                    String line = in.readLine();
+                    if (line == null) continue;
+                    if (!line.startsWith("{\"v\":1,\"kind\":\"pair\"")) {
+                        System.out.println("  ..   stand-in connection " + conn + " was not the pair line, closed unanswered: "
+                                + line.substring(0, Math.min(40, line.length())));
+                        continue;
+                    }
+                    out.write(pairAccept + "\n");
+                    out.flush();
+                    String ask = in.readLine();
+                    if (ask == null) continue;
+                    asks++;
+                    if (asks == 1) {
+                        System.out.println("  ..   the stand-in closed on the first ask, as an AI that restarted would");
+                        continue;   // no reply, the socket closes: a transport failure
+                    }
+                    java.util.regex.Matcher id = java.util.regex.Pattern.compile("\"id\":\"([^\"]+)\"").matcher(ask);
+                    out.write("{\"v\":1,\"ok\":true,\"kind\":\"answer\",\"id\":\""
+                            + (id.find() ? id.group(1) : "") + "\",\"answer\":\"4\"}\n");
+                    out.flush();
+                } catch (Exception ignored) {
+                    // a closed connection is what this stand-in is for
+                }
+            }
+        }, "ryxo-retry-stand-in");
+        stand.setDaemon(true);
+        stand.start();
+        AiLink.setPeer("127.0.0.1", server.getLocalPort());
+        String out;
+        try {
+            Object engine = Class.forName("com.dsx.ai.LinkedEngine")
+                    .getConstructor(String.class, String.class, String.class)
+                    .newInstance("desktop", "infinity", "2.0.0");
+            Object answer = engine.getClass().getMethod("ask", java.util.List.class, String.class)
+                    .invoke(engine, null, "what is a theme");
+            boolean ok = Boolean.TRUE.equals(answer.getClass().getMethod("ok").invoke(answer));
+            String text = String.valueOf(answer.getClass().getField("text").get(answer));
+            Object reason = answer.getClass().getField("fallbackReason").get(answer);
+            out = ok ? ("ok " + text) : ("down " + (reason == null ? "" : reason));
+        } finally {
+            stand.join(6000);
+            server.close();
+            System.clearProperty("dsx.sharedDir");
+            System.clearProperty("dsx.ecosystemCode");
+            System.clearProperty("dsx.buildRecord");
+            AiLink.resetPeer();
+        }
+        check("H-3 an ask that dies at the transport is re-paired and asked again: " + out, out.startsWith("ok") && out.contains("4"));
     }
 
     /** Every sentence the integration can return must have a row in each of the six tables. */

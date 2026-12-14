@@ -104,14 +104,26 @@ public final class LinkedEngine implements AiEngine, AutoCloseable {
             }
             Object reply;
             try {
-                reply = sessionType.getMethod("ask", String.class).invoke(session, question);
-            } catch (java.lang.reflect.InvocationTargetException wrapped) {
-                // the contract refuses with its own reason (a reply that carries the wrong id, a closed socket, a line
-                // that is not JSON). Reaching the person as "error" hides the one sentence that says what to fix.
-                Throwable cause = wrapped.getCause() == null ? wrapped : wrapped.getCause();
-                String said = cause.getMessage() == null ? "" : cause.getMessage().trim();
-                Log.warn("RYXO AI refused the question; the built-in engine will: " + Log.describe(cause));
-                return new Answer(null, RYXO_AI, said.isBlank() ? "refused" : "refused: " + said, false);
+                reply = askOnSession(question);
+            } catch (Exception first) {
+                // The morning case: the AI was closed overnight and is open again, and the session this desktop was
+                // holding died with the old process. One re-pair and one retry, because a pair is a local round trip and
+                // the token is already in hand; a person should not have to notice and press anything. If the retry
+                // fails too, the built-in engine answers as before, and the log carries the real cause chain rather than
+                // the name of the wrapper that carried it.
+                Log.warn("the ask did not complete, so the link re-pairs once and asks again: " + Log.chain(first));
+                closeQuietly();
+                try {
+                    open();
+                    if (session == null || !answerOk()) {
+                        return new Answer(null, RYXO_AI, refusal.isBlank() ? "refused" : refusal, false);
+                    }
+                    reply = askOnSession(question);
+                } catch (Exception second) {
+                    Log.warn("the ask did not complete after the re-pair either: " + Log.chain(second));
+                    String said = second.getMessage() == null ? "" : second.getMessage().trim();
+                    return new Answer(null, RYXO_AI, said.isBlank() ? "refused" : "refused: " + said, false);
+                }
             }
             if (!(reply instanceof Map<?, ?> map)) return new Answer(null, RYXO_AI, "no-reply", false);
             String text = str(map.get("answer"));
@@ -128,10 +140,21 @@ public final class LinkedEngine implements AiEngine, AutoCloseable {
         } catch (ClassNotFoundException absent) {
             return new Answer(null, RYXO_AI, "link-unavailable", false);
         } catch (Exception e) {
-            Log.warn("RYXO AI did not answer; the built-in engine will: " + Log.describe(e));
+            Log.warn("RYXO AI did not answer; the built-in engine will: " + Log.chain(e));
             return new Answer(null, RYXO_AI, "error", false);
         } finally {
             closeQuietly();
+        }
+    }
+
+    /** One question on the open session, with the reflective wrapper taken off so the cause that surfaces is the real one. */
+    private Object askOnSession(String question) throws Exception {
+        try {
+            return sessionType.getMethod("ask", String.class).invoke(session, question);
+        } catch (java.lang.reflect.InvocationTargetException wrapped) {
+            Throwable cause = wrapped.getCause() == null ? wrapped : wrapped.getCause();
+            if (cause instanceof Exception real) throw real;
+            throw wrapped;
         }
     }
 

@@ -115,6 +115,28 @@ public final class Log {
         } catch (Exception ignored) { }
     }
 
+    /**
+     * Every link of a cause chain on one line: "A: msg &lt;- B: msg &lt;- C: msg".
+     *
+     * <p>describe() names only the exception that arrived, and an exception thrown through reflection arrives as
+     * InvocationTargetException at NativeMethodAccessorImpl.invoke0, which says nothing about what actually failed. A log
+     * line that stops at the wrapper is a shrug: this walks the chain so the real cause is in the log.
+     */
+    public static String chain(Throwable t) {
+        if (t == null) return "unknown";
+        StringBuilder b = new StringBuilder();
+        Throwable c = t;
+        int guard = 0;
+        while (c != null && guard < 12) {
+            if (b.length() > 0) b.append(" <- ");
+            b.append(c.getClass().getSimpleName());
+            if (c.getMessage() != null && !c.getMessage().isBlank()) b.append(": ").append(c.getMessage().trim());
+            c = c.getCause() == c ? null : c.getCause();
+            guard++;
+        }
+        return b.toString();
+    }
+
     public static String describe(Throwable t) {
         if (t == null) return "unknown";
         StringBuilder b = new StringBuilder(t.getClass().getSimpleName());
