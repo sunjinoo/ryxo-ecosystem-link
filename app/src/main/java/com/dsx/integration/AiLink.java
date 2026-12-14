@@ -31,6 +31,11 @@ public final class AiLink {
     private static volatile int peerPort = PORT;
     /** The contract's line limit: a longer line is refused as malformed by the AI side, so it is never sent. */
     public static final int MAX_LINE = 8192;
+    /**
+     * The fixed string the pair token is derived from. Both apps carry the same 32-byte ecosystem code, so HMAC-SHA256
+     * over these exact bytes keyed with that code gives the same hex string on both sides without a new secret.
+     */
+    public static final String TOKEN_INFO = "ryxo-pair-v1";
 
     private AiLink() {
     }
@@ -101,6 +106,26 @@ public final class AiLink {
         return pairRequest(edition, recordJson, scope, sessionToken, -1);
     }
 
+    /**
+     * The pair token: HMAC-SHA256 over {@link #TOKEN_INFO}, keyed with the ecosystem code both apps carry, as lowercase
+     * hex. Empty when this build carries no code, because a token nobody can check is worse than none, and the pair
+     * line leaves the field out in that case.
+     */
+    public static String token() {
+        byte[] code = EcosystemLink.code();
+        if (code == null || code.length == 0) return "";
+        try {
+            javax.crypto.Mac mac = javax.crypto.Mac.getInstance("HmacSHA256");
+            mac.init(new javax.crypto.spec.SecretKeySpec(code, "HmacSHA256"));
+            byte[] out = mac.doFinal(TOKEN_INFO.getBytes(StandardCharsets.UTF_8));
+            StringBuilder b = new StringBuilder(out.length * 2);
+            for (byte x : out) b.append(String.format("%02x", x));
+            return b.toString();
+        } catch (Exception e) {
+            return "";
+        }
+    }
+
     /** The pair line, carrying listen_port when this desktop is listening for the AI's own commands. */
     public static String pairRequest(String edition, String recordJson, String scope, String sessionToken,
                                      int listenPort) {
@@ -117,6 +142,10 @@ public final class AiLink {
         if (sessionToken != null && !sessionToken.isBlank()) {
             b.append(",\"session\":").append(quote(sessionToken));
         }
+        // The token that proves this build carries the ecosystem code. A build with no code leaves the field out rather
+        // than sending a token nobody can check, and the AI refuses what it cannot check.
+        String token = token();
+        if (!token.isEmpty()) b.append(",\"token\":").append(quote(token));
         if (listenPort > 0) b.append(",\"listen_port\":").append(listenPort);
         // The data root this desktop keeps its profile in, as a hash. Two apps started on different roots cannot see
         // each other's pair record, and without this the failure reads as an ordinary pairing refusal. A hash and not
@@ -474,7 +503,9 @@ public final class AiLink {
         /** One question, one answer. A reply whose id is not the one sent is refused rather than shown. */
         public java.util.Map<String, Object> ask(String text) throws IOException {
             String id = "ask-" + nonce();
+            String token = AiLink.token();
             String line = "{\"v\":1,\"kind\":\"ask\",\"id\":" + quote(id) + ",\"text\":" + quote(text == null ? "" : text)
+                    + (token.isEmpty() ? "" : ",\"token\":" + quote(token))
                     + commonFields(edition, fingerprint) + "}";
             return matched(id, exchange(line));
         }

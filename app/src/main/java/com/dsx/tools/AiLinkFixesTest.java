@@ -52,6 +52,9 @@ public final class AiLinkFixesTest {
         check("R-02 the pair line carries the session token as \"session\"", pair.contains("\"session\":\"tok-1234\""));
         check("R-02 and no longer writes it as \"nonce\"", !pair.contains("\"nonce\""));
 
+        // T-1..T-7: the token both apps derive from the ecosystem code, on the pair line and on every ask.
+        tokenOnEveryLine(recordJson);
+
         // R-09: the fingerprint presented is the one the record stores.
         if (recordJson == null) {
             System.out.println("NOTE  no fixture record, so the fingerprint and record checks cannot run");
@@ -135,6 +138,87 @@ public final class AiLinkFixesTest {
         System.out.println(failures == 0 ? "AI LINK FIXES: all checks passed"
                 : "AI LINK FIXES: " + failures + " check(s) failed");
         if (failures > 0) System.exit(1);
+    }
+
+    /**
+     * The token the AI checks before it will pair or answer: HMAC-SHA256 over "ryxo-pair-v1", keyed with the 32-byte
+     * ecosystem code, as lowercase hex. The expected value is a literal worked out outside the code under test, so this
+     * fails if the derivation, the field name, or the field's presence changes. The pair line and the ask line are read
+     * off a real socket rather than built by the test, because the field the AI reads is the one that goes out.
+     */
+    private static void tokenOnEveryLine(String recordJson) throws Exception {
+        byte[] code = new byte[32];
+        for (int i = 0; i < code.length; i++) code[i] = (byte) (i * 7 + 3);
+        String expected = "e4b476245b962f83520ffc1d2f736af7720458386c39b9eee3e3db27b367fccc";
+        System.setProperty("dsx.ecosystemCode", java.util.Base64.getEncoder().encodeToString(code));
+        String pairLine = "";
+        String askLine = "";
+        try {
+            ServerSocket server = new ServerSocket(0, 1, InetAddress.getLoopbackAddress());
+            AtomicReference<String> gotPair = new AtomicReference<>("");
+            AtomicReference<String> gotAsk = new AtomicReference<>("");
+            Thread stand = new Thread(() -> {
+                try (Socket s = server.accept()) {
+                    BufferedReader in = new BufferedReader(
+                            new InputStreamReader(s.getInputStream(), StandardCharsets.UTF_8));
+                    java.io.Writer out = new java.io.OutputStreamWriter(s.getOutputStream(), StandardCharsets.UTF_8);
+                    String first = in.readLine();
+                    if (first == null) return;
+                    gotPair.set(first);
+                    out.write("{\"v\":1,\"ok\":true,\"state\":\"full\",\"product\":\"RYXO AI\","
+                            + "\"edition\":\"infinity\",\"reason\":\"\"}\n");
+                    out.flush();
+                    String second = in.readLine();
+                    if (second == null) return;
+                    gotAsk.set(second);
+                    java.util.regex.Matcher id =
+                            java.util.regex.Pattern.compile("\"id\":\"([^\"]+)\"").matcher(second);
+                    out.write("{\"v\":1,\"ok\":true,\"kind\":\"answer\",\"id\":\""
+                            + (id.find() ? id.group(1) : "") + "\",\"text\":\"4\"}\n");
+                    out.flush();
+                } catch (Exception ignored) {
+                    // the session closing early is the shape of the failure this check is about, not an error here
+                }
+            }, "ryxo-token-stand-in");
+            stand.setDaemon(true);
+            stand.start();
+            try (AiLink.Session session =
+                         AiLink.Session.open(server.getLocalPort(), "infinity", recordJson, "tok-1234")) {
+                session.ask("what is a theme");
+            }
+            stand.join(4000);
+            server.close();
+            pairLine = gotPair.get();
+            askLine = gotAsk.get();
+        } finally {
+            System.clearProperty("dsx.ecosystemCode");
+        }
+        check("T-1 the pair line carries the code's token: " + pairLine,
+                pairLine.contains("\"token\":\"" + expected + "\""));
+        check("T-2 the ask line carries the same token: " + askLine,
+                askLine.contains("\"token\":\"" + expected + "\""));
+        check("T-3 the pair line still carries the session token and the edition it always did",
+                pairLine.contains("\"session\":\"tok-1234\"") && pairLine.contains("\"edition\":\"infinity\""));
+
+        // A build with no code leaves the field out rather than sending a token nobody can check.
+        String noCode = AiLink.pairRequest("infinity", recordJson, "control", "tok-1234");
+        check("T-4 a build with no ecosystem code sends no token at all", !noCode.contains("\"token\""));
+        check("T-5 and the token function is empty, not a default", AiLink.token().isEmpty());
+
+        // One byte of the code changed must change the token, which is what makes it a proof of the code.
+        byte[] other = code.clone();
+        other[0] ^= 0x01;
+        System.setProperty("dsx.ecosystemCode", java.util.Base64.getEncoder().encodeToString(other));
+        try {
+            String otherToken = AiLink.token();
+            check("T-6 a different code gives a different token, still 64 hex: " + otherToken,
+                    !expected.equals(otherToken) && otherToken.matches("[0-9a-f]{64}"));
+            check("T-7 and the pair line carries that one instead",
+                    AiLink.pairRequest("infinity", recordJson, "control", "tok-1234")
+                            .contains("\"token\":\"" + otherToken + "\""));
+        } finally {
+            System.clearProperty("dsx.ecosystemCode");
+        }
     }
 
     /** Every sentence the integration can return must have a row in each of the six tables. */
