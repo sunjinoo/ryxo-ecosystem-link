@@ -55,6 +55,10 @@ public final class AiLinkFixesTest {
         // T-1..T-7: the token both apps derive from the ecosystem code, on the pair line and on every ask.
         tokenOnEveryLine(recordJson);
 
+        // T-8..T-9: the answer read waits two minutes, not the ten seconds a cold local model exceeds.
+        check("T-8 the answer read waits two minutes: " + AiLink.ANSWER_TIMEOUT, AiLink.ANSWER_TIMEOUT == 120000);
+        slowAnswerStillShown(recordJson);
+
         // R-09: the fingerprint presented is the one the record stores.
         if (recordJson == null) {
             System.out.println("NOTE  no fixture record, so the fingerprint and record checks cannot run");
@@ -219,6 +223,53 @@ public final class AiLinkFixesTest {
         } finally {
             System.clearProperty("dsx.ecosystemCode");
         }
+    }
+
+    /**
+     * An answer held back for eleven seconds must still arrive: that is longer than the ten-second read the pair uses,
+     * and it is the shape of a local model answering its first question after a cold start. If the answer read is put
+     * back to the short timeout this check fails, which is the point of it.
+     */
+    private static void slowAnswerStillShown(String recordJson) throws Exception {
+        ServerSocket server = new ServerSocket(0, 1, InetAddress.getLoopbackAddress());
+        Thread stand = new Thread(() -> {
+            try (Socket s = server.accept()) {
+                BufferedReader in = new BufferedReader(
+                        new InputStreamReader(s.getInputStream(), StandardCharsets.UTF_8));
+                java.io.Writer out = new java.io.OutputStreamWriter(s.getOutputStream(), StandardCharsets.UTF_8);
+                if (in.readLine() == null) return;
+                out.write("{\"v\":1,\"ok\":true,\"state\":\"full\",\"product\":\"RYXO AI\","
+                        + "\"edition\":\"infinity\",\"reason\":\"\"}\n");
+                out.flush();
+                String ask = in.readLine();
+                if (ask == null) return;
+                java.util.regex.Matcher id =
+                        java.util.regex.Pattern.compile("\"id\":\"([^\"]+)\"").matcher(ask);
+                Thread.sleep(11000);
+                out.write("{\"v\":1,\"ok\":true,\"kind\":\"answer\",\"id\":\""
+                        + (id.find() ? id.group(1) : "") + "\",\"text\":\"4\"}\n");
+                out.flush();
+            } catch (Exception ignored) {
+                // a timeout here is the failure the check below reports
+            }
+        }, "ryxo-slow-stand-in");
+        stand.setDaemon(true);
+        stand.start();
+        long start = System.currentTimeMillis();
+        java.util.Map<String, Object> reply = java.util.Map.of();
+        String failure = "";
+        try (AiLink.Session session =
+                     AiLink.Session.open(server.getLocalPort(), "infinity", recordJson, "tok-1234")) {
+            reply = session.ask("what is a theme");
+        } catch (Exception e) {
+            failure = e.getClass().getSimpleName() + ": " + e.getMessage();
+        }
+        long took = System.currentTimeMillis() - start;
+        stand.join(2000);
+        server.close();
+        System.out.println("  ..   the held-back answer came back in " + took + " ms" + (failure.isEmpty() ? "" : " " + failure));
+        check("T-9 an answer slower than the old ten second read is still shown" + (failure.isEmpty() ? "" : " (" + failure + ")"),
+                failure.isEmpty() && "4".equals(String.valueOf(reply.get("text"))));
     }
 
     /** Every sentence the integration can return must have a row in each of the six tables. */
