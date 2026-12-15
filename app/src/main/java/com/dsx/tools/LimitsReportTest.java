@@ -55,8 +55,10 @@ public final class LimitsReportTest {
                 LimitsReport.enforcementNote().contains("thread cap") && LimitsReport.enforcementNote().contains("runs on"));
         check("the note no longer claims the download cap is consulted",
                 !LimitsReport.enforcementNote().contains("the one the app consults"));
-        check("the note says the memory and download caps are not consulted",
-                LimitsReport.enforcementNote().contains("nothing in this build consults"));
+        check("the note says the memory cap is a limit on the model's process",
+                LimitsReport.enforcementNote().contains("limit on that program's process"));
+        check("the note says nothing consults the download cap",
+                LimitsReport.enforcementNote().contains("Nothing in this build consults the parallel-download cap"));
         eq("human megabytes", "2048 MB", LimitsReport.humanMb(heap));
 
         System.out.println(failures == 0

@@ -296,7 +296,7 @@ Key	Schlüssel
 There is already something called {0} in that folder.	In diesem Ordner gibt es bereits etwas namens {0}.
 There is nothing here to delete.	Hier gibt es nichts zu löschen.
 There is nothing here to rename.	Hier gibt es nichts umzubenennen.
-These are the limits the heavy parts obey: the memory a model may take, how many downloads may run at once, and how many threads a model may use. Each one is shown beside what this machine actually gives.	Das sind die Grenzen, die die schweren Teile einhalten: der Speicher, den ein Modell nehmen darf, wie viele Downloads gleichzeitig laufen dürfen und wie viele Threads ein Modell nutzen darf. Jede davon steht neben dem, was dieser Rechner tatsächlich liefert.
+Two of these are obeyed: the number of threads the model runs on, and, on Linux, the memory its process is held to. The download limit is recorded here and nothing in this build obeys it. Each one is shown beside what this machine actually gives.	Zwei dieser Grenzen werden eingehalten: die Anzahl der Threads, mit denen das Modell läuft, und unter Linux der Speicher, auf den sein Prozess begrenzt ist. Die Download-Grenze wird hier nur erfasst, und nichts in diesem Build hält sie ein. Jede davon steht neben dem, was dieser Rechner tatsächlich liefert.
 Threads for a model	Threads für ein Modell
 Type a name to rename it to.	Geben Sie einen Namen ein, auf den umbenannt werden soll.
 none	keiner
@@ -1781,6 +1781,6 @@ nothing yet	noch nichts
 Layout	Layout
 This file could not be decoded, so there is no preview.	Diese Datei konnte nicht dekodiert werden, daher gibt es keine Vorschau.
 The limits are set in Settings, beside what this machine gives.	Die Grenzen werden in den Einstellungen gesetzt, neben dem, was dieser Rechner liefert.
-The thread cap is passed to the program that runs the model, so the model runs on that many threads. The memory and parallel-download caps are recorded and shown here; nothing in this build consults them yet.	Die Thread-Grenze wird an das Programm übergeben, das das Modell ausführt, sodass das Modell mit genau so vielen Threads läuft. Die Speicher- und Paralleldownload-Grenzen werden hier erfasst und angezeigt; nichts in diesem Build fragt sie bisher ab.
+The thread cap is passed to the program that runs the model, so the model runs on that many threads. The memory cap is a limit on that program's process on Linux. Nothing in this build consults the parallel-download cap.	Die Thread-Grenze wird an das Programm übergeben, das das Modell ausführt, sodass das Modell mit genau so vielen Threads läuft. Die Speichergrenze gilt für den Prozess dieses Programms unter Linux. Nichts in diesem Build fragt die Paralleldownload-Grenze ab.
 A limit under {0} MB cannot work: the model file alone is {1} MB and the program needs room beside it. A smaller number is raised to {0} MB.	Eine Grenze unter {0} MB kann nicht funktionieren: allein die Modelldatei belegt {1} MB, und das Programm braucht daneben Platz. Ein kleinerer Wert wird auf {0} MB angehoben.
 This limit is applied to the model's own process on Linux; on Windows the model runs without it.	Diese Grenze gilt für den Prozess des Modells selbst unter Linux; unter Windows läuft das Modell ohne sie.

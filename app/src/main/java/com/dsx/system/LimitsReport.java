@@ -78,8 +78,8 @@ public final class LimitsReport {
      */
     public static String enforcementNote() {
         return "The thread cap is passed to the program that runs the model, so the model runs on that many threads. "
-                + "The memory and parallel-download caps are recorded and shown here; nothing in this build consults "
-                + "them yet.";
+                + "The memory cap is a limit on that program's process on Linux. Nothing in this build consults the "
+                + "parallel-download cap.";
     }
 
     public static String humanMb(long bytes) {

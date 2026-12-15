@@ -511,9 +511,9 @@ public final class SettingsView implements View {
         Card c = new Card(T.t("RESOURCE LIMITS")).withAccentBar();
         com.dsx.system.ResourceLimits limits = new com.dsx.system.ResourceLimits(ctx.settings);
 
-        Label note = new Label(T.t("These are the limits the heavy parts obey: the memory a model may take, how many "
-                + "downloads may run at once, and how many threads a model may use. Each one is shown beside what this "
-                + "machine actually gives."));
+        Label note = new Label(T.t("Two of these are obeyed: the number of threads the model runs on, and, on Linux, "
+                + "the memory its process is held to. The download limit is recorded here and nothing in this build "
+                + "obeys it. Each one is shown beside what this machine actually gives."));
         note.setWrapText(true);
         note.getStyleClass().add("metric-note");
 

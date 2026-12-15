@@ -296,7 +296,7 @@ Key	Clé
 There is already something called {0} in that folder.	Il y a déjà quelque chose qui s'appelle {0} dans ce dossier.
 There is nothing here to delete.	Il n'y a rien à supprimer ici.
 There is nothing here to rename.	Il n'y a rien à renommer ici.
-These are the limits the heavy parts obey: the memory a model may take, how many downloads may run at once, and how many threads a model may use. Each one is shown beside what this machine actually gives.	Voici les limites que respectent les parties lourdes : la mémoire qu'un modèle peut prendre, combien de téléchargements peuvent tourner à la fois et combien de fils un modèle peut utiliser. Chacune est affichée à côté de ce que cette machine donne réellement.
+Two of these are obeyed: the number of threads the model runs on, and, on Linux, the memory its process is held to. The download limit is recorded here and nothing in this build obeys it. Each one is shown beside what this machine actually gives.	Deux de ces limites sont respectées : le nombre de fils avec lequel le modèle s'exécute et, sous Linux, la mémoire à laquelle son processus est tenu. La limite de téléchargements est seulement enregistrée ici et rien dans cette compilation ne la respecte. Chacune est affichée à côté de ce que cette machine donne réellement.
 Threads for a model	Threads pour un modèle
 Type a name to rename it to.	Saisissez un nom vers lequel le renommer.
 none	aucune
@@ -1781,6 +1781,6 @@ nothing yet	rien pour l'instant
 Layout	Disposition
 This file could not be decoded, so there is no preview.	Ce fichier n'a pas pu être décodé, il n'y a donc pas d'aperçu.
 The limits are set in Settings, beside what this machine gives.	Les limites se règlent dans Réglages, à côté de ce que donne cette machine.
-The thread cap is passed to the program that runs the model, so the model runs on that many threads. The memory and parallel-download caps are recorded and shown here; nothing in this build consults them yet.	La limite de fils est transmise au programme qui exécute le modèle, si bien le modèle s'exécute avec ce nombre de fils. Les limites de mémoire et de téléchargements parallèles sont enregistrées et affichées ici ; rien dans cette compilation ne les consulte encore.
+The thread cap is passed to the program that runs the model, so the model runs on that many threads. The memory cap is a limit on that program's process on Linux. Nothing in this build consults the parallel-download cap.	La limite de fils est transmise au programme qui exécute le modèle, si bien le modèle s'exécute avec ce nombre de fils. La limite de mémoire s'applique au processus de ce programme sous Linux. Rien dans cette compilation ne consulte la limite de téléchargements parallèles.
 A limit under {0} MB cannot work: the model file alone is {1} MB and the program needs room beside it. A smaller number is raised to {0} MB.	Une limite inférieure à {0} Mo ne peut pas fonctionner : le fichier du modèle occupe déjà {1} Mo et le programme a besoin de place à côté. Un nombre plus petit est relevé à {0} Mo.
 This limit is applied to the model's own process on Linux; on Windows the model runs without it.	Cette limite s'applique au processus du modèle lui-même sous Linux ; sous Windows, le modèle s'exécute sans elle.

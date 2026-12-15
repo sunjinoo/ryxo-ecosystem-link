@@ -298,7 +298,7 @@ Key	Clave
 There is already something called {0} in that folder.	Ya hay algo llamado {0} en esa carpeta.
 There is nothing here to delete.	Aquí no hay nada que eliminar.
 There is nothing here to rename.	Aquí no hay nada que renombrar.
-These are the limits the heavy parts obey: the memory a model may take, how many downloads may run at once, and how many threads a model may use. Each one is shown beside what this machine actually gives.	Estos son los límites que obedecen las partes pesadas: la memoria que puede tomar un modelo, cuántas descargas pueden ejecutarse a la vez y cuántos hilos puede usar un modelo. Cada uno se muestra junto a lo que esta máquina da en realidad.
+Two of these are obeyed: the number of threads the model runs on, and, on Linux, the memory its process is held to. The download limit is recorded here and nothing in this build obeys it. Each one is shown beside what this machine actually gives.	Se obedecen dos de estos límites: el número de hilos con el que se ejecuta el modelo y, en Linux, la memoria a la que se limita su proceso. El límite de descargas solo queda registrado aquí y nada en esta compilación lo obedece. Cada uno se muestra junto a lo que esta máquina da en realidad.
 Threads for a model	Hilos para un modelo
 Type a name to rename it to.	Escribe un nombre al que renombrarlo.
 none	ninguna
@@ -1803,6 +1803,6 @@ nothing yet	nada todavía
 Layout	Disposición
 This file could not be decoded, so there is no preview.	No se pudo decodificar este archivo, así que no hay vista previa.
 The limits are set in Settings, beside what this machine gives.	Los límites se ajustan en Ajustes, junto a lo que da esta máquina.
-The thread cap is passed to the program that runs the model, so the model runs on that many threads. The memory and parallel-download caps are recorded and shown here; nothing in this build consults them yet.	El límite de hilos se pasa al programa que ejecuta el modelo, así que el modelo se ejecuta con ese número de hilos. Los límites de memoria y de descargas en paralelo se registran y se muestran aquí; nada en esta compilación los consulta todavía.
+The thread cap is passed to the program that runs the model, so the model runs on that many threads. The memory cap is a limit on that program's process on Linux. Nothing in this build consults the parallel-download cap.	El límite de hilos se pasa al programa que ejecuta el modelo, así que el modelo se ejecuta con ese número de hilos. El límite de memoria es un límite sobre el proceso de ese programa en Linux. Nada en esta compilación consulta el límite de descargas en paralelo.
 A limit under {0} MB cannot work: the model file alone is {1} MB and the program needs room beside it. A smaller number is raised to {0} MB.	Un límite por debajo de {0} MB no puede funcionar: el archivo del modelo solo ya ocupa {1} MB y el programa necesita espacio a su lado. Un número menor se eleva a {0} MB.
 This limit is applied to the model's own process on Linux; on Windows the model runs without it.	Este límite se aplica al propio proceso del modelo en Linux; en Windows el modelo se ejecuta sin él.

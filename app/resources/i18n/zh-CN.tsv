@@ -296,7 +296,7 @@ Key	密钥
 There is already something called {0} in that folder.	那个文件夹里已经有名为 {0} 的项目。
 There is nothing here to delete.	这里没有可删除的项目。
 There is nothing here to rename.	这里没有可重命名的项目。
-These are the limits the heavy parts obey: the memory a model may take, how many downloads may run at once, and how many threads a model may use. Each one is shown beside what this machine actually gives.	这些是重型部件遵守的限制：模型可以占用的内存、可同时运行的下载数量，以及模型可使用的线程数。每一项旁边都显示这台机器实际提供的能力。
+Two of these are obeyed: the number of threads the model runs on, and, on Linux, the memory its process is held to. The download limit is recorded here and nothing in this build obeys it. Each one is shown beside what this machine actually gives.	其中两项会被遵守：模型运行的线程数，以及在 Linux 上其进程所受的内存限制。下载上限仅在此记录，本构建中没有任何部分遵守它。每一项旁边都显示这台机器实际提供的能力。
 Threads for a model	模型可用线程数
 Type a name to rename it to.	输入要改成的新名称。
 none	无
@@ -1781,6 +1781,6 @@ nothing yet	暂无
 Layout	布局
 This file could not be decoded, so there is no preview.	无法解码此文件，因此没有预览。
 The limits are set in Settings, beside what this machine gives.	这些限制在“设置”中设定，旁边显示这台机器实际提供的能力。
-The thread cap is passed to the program that runs the model, so the model runs on that many threads. The memory and parallel-download caps are recorded and shown here; nothing in this build consults them yet.	线程上限会传给运行模型的程序，因此模型按该线程数运行。内存上限和并行下载上限仅在此记录并显示；本构建中尚无任何部分查询它们。
+The thread cap is passed to the program that runs the model, so the model runs on that many threads. The memory cap is a limit on that program's process on Linux. Nothing in this build consults the parallel-download cap.	线程上限会传给运行模型的程序，因此模型按该线程数运行。内存上限在 Linux 上限制该程序的进程。本构建中没有任何部分查询并行下载上限。
 A limit under {0} MB cannot work: the model file alone is {1} MB and the program needs room beside it. A smaller number is raised to {0} MB.	低于 {0} MB 的限制无法工作：仅模型文件就占 {1} MB，程序还需要旁边的空间。更小的数字会被提高到 {0} MB。
 This limit is applied to the model's own process on Linux; on Windows the model runs without it.	此限制在 Linux 上应用于模型自身的进程；在 Windows 上模型不受此限制运行。

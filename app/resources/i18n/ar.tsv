@@ -317,7 +317,7 @@ Key	المفتاح
 There is already something called {0} in that folder.	يوجد بالفعل شيء باسم {0} في ذلك المجلد.
 There is nothing here to delete.	لا يوجد شيء هنا لحذفه.
 There is nothing here to rename.	لا يوجد شيء هنا لإعادة تسميته.
-These are the limits the heavy parts obey: the memory a model may take, how many downloads may run at once, and how many threads a model may use. Each one is shown beside what this machine actually gives.	هذه هي الحدود التي تلتزم بها الأجزاء الثقيلة: الذاكرة التي قد يأخذها نموذج، وكم تنزيلًا قد يعمل في وقت واحد، وكم خيطًا قد يستخدمه نموذج. ويُعرض كل حد منها إلى جانبه ما تمنحه هذه الآلة فعليًا.
+Two of these are obeyed: the number of threads the model runs on, and, on Linux, the memory its process is held to. The download limit is recorded here and nothing in this build obeys it. Each one is shown beside what this machine actually gives.	يُلتزم باثنين من هذه الحدود: عدد الخيوط التي يعمل عليها النموذج، وفي لينكس الذاكرة التي تُلزَم بها عمليته. أما حد التنزيلات فمُسجَّل هنا ولا يلتزم به شيء في هذا البناء. ويُعرض كل حد منها إلى جانبه ما تمنحه هذه الآلة فعليًا.
 Threads for a model	الخيوط لنموذج
 Type a name to rename it to.	اكتب اسمًا لإعادة التسمية إليه.
 none	لا شيء
@@ -1941,6 +1941,6 @@ nothing yet	لا شيء بعد
 Layout	التخطيط
 This file could not be decoded, so there is no preview.	تعذّر فك ترميز هذا الملف، لذلك لا توجد معاينة.
 The limits are set in Settings, beside what this machine gives.	تُضبط الحدود في الإعدادات، إلى جانب ما تمنحه هذه الآلة.
-The thread cap is passed to the program that runs the model, so the model runs on that many threads. The memory and parallel-download caps are recorded and shown here; nothing in this build consults them yet.	يُمرَّر حد الخيوط إلى البرنامج الذي يشغّل النموذج، فيعمل النموذج على هذا العدد من الخيوط. أما حدا الذاكرة والتنزيلات المتوازية فمُسجَّلان ومعروضان هنا؛ ولا يتحقق منهما شيء في هذا البناء بعد.
+The thread cap is passed to the program that runs the model, so the model runs on that many threads. The memory cap is a limit on that program's process on Linux. Nothing in this build consults the parallel-download cap.	يُمرَّر حد الخيوط إلى البرنامج الذي يشغّل النموذج، فيعمل النموذج على هذا العدد من الخيوط. وحد الذاكرة قيدٌ على عملية ذلك البرنامج في لينكس. ولا يتحقق شيء في هذا البناء من حد التنزيلات المتوازية.
 A limit under {0} MB cannot work: the model file alone is {1} MB and the program needs room beside it. A smaller number is raised to {0} MB.	لا يمكن أن يعمل حد أقل من {0} ميجابايت: ملف النموذج وحده {1} ميجابايت ويحتاج البرنامج مساحة إلى جانبه. وأي رقم أصغر يُرفع إلى {0} ميجابايت.
 This limit is applied to the model's own process on Linux; on Windows the model runs without it.	يُطبَّق هذا الحد على عملية النموذج نفسها في لينكس؛ أما في ويندوز فيعمل النموذج من دونه.
