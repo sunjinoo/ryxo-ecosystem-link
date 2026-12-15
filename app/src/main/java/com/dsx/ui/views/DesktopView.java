@@ -438,13 +438,11 @@ public final class DesktopView implements View {
             if (chosen) com.dsx.ui.DsxApp.refreshDesktop();
         });
 
-        javafx.scene.control.Label note = new javafx.scene.control.Label(T.t(
+        javafx.scene.Node note = com.dsx.ui.WrappedText.of(T.t(
                 "This is the desktop theme itself, not the application skin: its wallpaper, clock, widgets, dock and "
                 + "media player. The clock reads the system time, the calendar real dates, the meters the same sampler "
                 + "as the dashboard, the player the media session this machine exposes, and the visualizer a real "
-                + "recording of the output."));
-        note.getStyleClass().add("section-sub");
-        note.setWrapText(true);
+                + "recording of the output."), 60, 5, "section-sub");
         javafx.scene.layout.VBox body = new javafx.scene.layout.VBox(10, picker, dwarfRow, holder, note);
         card.setBody(body);
         return card;

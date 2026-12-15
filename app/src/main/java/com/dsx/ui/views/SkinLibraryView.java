@@ -110,17 +110,11 @@ public final class SkinLibraryView implements View {
     }
 
 
-    private static javafx.scene.Node wrapped(String text, int perLine, int lines, String styleClass) {
-        if (com.dsx.i18n.I18n.rtl()) {
-            javafx.scene.text.Text broken = new javafx.scene.text.Text(com.dsx.theme.SkinText.fit(text, perLine, lines));
-            broken.getStyleClass().add(styleClass);
-            broken.setTextAlignment(javafx.scene.text.TextAlignment.RIGHT);
-            return broken;
-        }
-        Label label = new Label(text);
-        label.getStyleClass().add(styleClass);
-        label.setWrapText(true);
-        return label;
+    private static String viewName(String id) {
+        java.util.Map<String, String> table = com.dsx.i18n.I18n.active().strings;
+        String name = table.get("nav." + id);
+        if (name == null) name = table.get("page." + id + ".title");
+        return name == null ? id : name;
     }
 
     private static final double CARD_TEXT_W = 322;
@@ -149,9 +143,9 @@ public final class SkinLibraryView implements View {
         HBox titleRow = new HBox(8, number, name, spacer(), arabic);
         titleRow.setAlignment(Pos.CENTER_LEFT);
 
-        javafx.scene.Node tagline = wrapped(T.t(s.tagline), 44, 2, "metric-note");
+        javafx.scene.Node tagline = com.dsx.ui.WrappedText.of(T.t(s.tagline), 44, 2, "metric-note");
 
-        javafx.scene.Node description = wrapped(T.t(s.description), 44, 5, "card-desc");
+        javafx.scene.Node description = com.dsx.ui.WrappedText.of(T.t(s.description), 44, 5, "card-desc");
 
         VBox meta = new VBox(3,
                 row(T.t("Appearance modes"), T.t(s.appearanceModes)),
@@ -170,9 +164,10 @@ public final class SkinLibraryView implements View {
                 chip(T.t("Tested here"), !captures.isEmpty()),
                 chip(T.t("Tested on Windows"), false));
 
-        javafx.scene.Node preview = wrapped(captures.isEmpty()
+        javafx.scene.Node preview = com.dsx.ui.WrappedText.of(captures.isEmpty()
                 ? T.t("No capture from the running application yet")
-                : T.t("Captured views") + ": " + String.join(", ", captures), 44, 3, "metric-note");
+                : T.t("Captured views") + ": " + captures.stream().map(SkinLibraryView::viewName)
+                        .collect(java.util.stream.Collectors.joining(", ")), 44, 3, "metric-note");
 
         Button apply = new Button(T.t("Apply"));
         apply.getStyleClass().add("primary-button");
