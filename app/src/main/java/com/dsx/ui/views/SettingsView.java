@@ -576,6 +576,14 @@ public final class SettingsView implements View {
         floor.getStyleClass().add("metric-note");
         floor.setWrapText(true);
 
+        // Where the cap is real and where it is not. The limit is a Linux mechanism; the Windows equivalent is not
+        // wired, and an unflattering true sentence beats a flattering one this build cannot back.
+        Label platform = new Label(T.t("This limit is applied to the model's own process on Linux; on Windows the "
+                + "model runs without it."));
+        platform.setId("limit-memory-platform");
+        platform.getStyleClass().add("metric-note");
+        platform.setWrapText(true);
+
         GridPane grid = new GridPane();
         grid.setHgap(14);
         grid.setVgap(8);
@@ -593,7 +601,7 @@ public final class SettingsView implements View {
         GridPane.setHgrow(downloads, Priority.ALWAYS);
         GridPane.setHgrow(threads, Priority.ALWAYS);
 
-        c.setBody(new VBox(10, note, grid, floor, new Separator(), LimitsTable.of(limits)));
+        c.setBody(new VBox(10, note, grid, floor, platform, new Separator(), LimitsTable.of(limits)));
         return c;
     }
 
