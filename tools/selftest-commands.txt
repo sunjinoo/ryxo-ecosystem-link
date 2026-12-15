@@ -130,3 +130,4 @@ python3 tools/check-batch-structure.py
 "$JH/bin/java" -cp "$CP" com.dsx.tools.BlockImageCopyTest "$@"
 python3 tools/check-render-staging.py
 python3 tools/check-edition-renders.py --package assets/renders-4k --edition infinity
+"$JH/bin/java" -cp "$CP" com.dsx.tools.SkinCardWidthTest "$@"

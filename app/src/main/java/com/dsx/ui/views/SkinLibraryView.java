@@ -109,6 +109,22 @@ public final class SkinLibraryView implements View {
         }
     }
 
+
+    private static javafx.scene.Node wrapped(String text, int perLine, int lines, String styleClass) {
+        if (com.dsx.i18n.I18n.rtl()) {
+            javafx.scene.text.Text broken = new javafx.scene.text.Text(com.dsx.theme.SkinText.fit(text, perLine, lines));
+            broken.getStyleClass().add(styleClass);
+            broken.setTextAlignment(javafx.scene.text.TextAlignment.RIGHT);
+            return broken;
+        }
+        Label label = new Label(text);
+        label.getStyleClass().add(styleClass);
+        label.setWrapText(true);
+        return label;
+    }
+
+    private static final double CARD_TEXT_W = 322;
+
     private VBox card(AppSkin s) {
         VBox box = new VBox(8);
         box.getStyleClass().add("dsx-card");
@@ -133,14 +149,9 @@ public final class SkinLibraryView implements View {
         HBox titleRow = new HBox(8, number, name, spacer(), arabic);
         titleRow.setAlignment(Pos.CENTER_LEFT);
 
-        Label tagline = new Label(T.t(s.tagline));
-        tagline.getStyleClass().add("metric-note");
-        tagline.setWrapText(true);
+        javafx.scene.Node tagline = wrapped(T.t(s.tagline), 44, 2, "metric-note");
 
-        Label description = new Label(T.t(s.description));
-        description.getStyleClass().add("card-desc");
-        description.setWrapText(true);
-        description.setMaxHeight(96);
+        javafx.scene.Node description = wrapped(T.t(s.description), 44, 5, "card-desc");
 
         VBox meta = new VBox(3,
                 row(T.t("Appearance modes"), T.t(s.appearanceModes)),
@@ -159,11 +170,9 @@ public final class SkinLibraryView implements View {
                 chip(T.t("Tested here"), !captures.isEmpty()),
                 chip(T.t("Tested on Windows"), false));
 
-        Label preview = new Label(captures.isEmpty()
+        javafx.scene.Node preview = wrapped(captures.isEmpty()
                 ? T.t("No capture from the running application yet")
-                : T.t("Captured views") + ": " + String.join(", ", captures));
-        preview.getStyleClass().add("metric-note");
-        preview.setWrapText(true);
+                : T.t("Captured views") + ": " + String.join(", ", captures), 44, 3, "metric-note");
 
         Button apply = new Button(T.t("Apply"));
         apply.getStyleClass().add("primary-button");
