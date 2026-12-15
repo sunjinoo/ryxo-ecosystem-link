@@ -168,7 +168,63 @@ public final class FilesActionsTest {
         check("the file that could not be deleted is still there", Files.exists(readOnly.resolve("stuck.txt")));
         check("the person is told the delete failed", recentSays(ctx, "could not be deleted"));
 
+
+        // A name longer than the filesystem allows: the refusal arrives and the file keeps the name it had.
+        String longName = "n".repeat(300) + ".txt";
+        problem = view.renameEntry(root.resolve("b.txt"), longName);
+        check("a name longer than the filesystem allows is refused", !problem.isEmpty());
+        check("nothing was created under the over-long name", !Files.exists(root.resolve(longName)));
+        check("the file it was asked to rename still has its own name",
+                "two".equals(Files.readString(root.resolve("b.txt"))));
+
+        // Reopening: a page built fresh after the delete reads the folder from the disk, not from what the old page had.
+        System.setProperty("dsx.filesStart", root.toString());
+        Path gone = Files.writeString(root.resolve("gone.txt"), "x");
+        view.onShow();
+        check("the file about to be deleted is on the page", names(view).contains("gone.txt"));
+        problem = view.deleteEntry(gone);
+        FilesView reopened = new FilesView(ctx, shell);
+        reopened.onShow();
+        check("a page opened after the delete does not show the file", !names(reopened).contains("gone.txt"));
+        check("and the folder on disk no longer holds it", !freshListing(root).contains("gone.txt"));
+
+        // The same two actions on the Arabic interface: the controls are there, their words are Arabic, and the reason
+        // a refusal gives is Arabic too, not an English sentence on an Arabic page.
+        com.dsx.i18n.I18n.set("ar");
+        FilesView arabic = new FilesView(ctx, shell);
+        javafx.scene.Scene scene = new javafx.scene.Scene(new javafx.scene.layout.StackPane(arabic.node()), 1280, 720);
+        java.net.URL css = FilesActionsTest.class.getResource("/app.css");
+        if (css != null) scene.getStylesheets().add(css.toExternalForm());
+        Stage arabicStage = new Stage();
+        arabicStage.setScene(scene);
+        arabicStage.show();
+        arabic.onShow();
+        scene.getRoot().applyCss();
+        scene.getRoot().layout();
+        String arRename = com.dsx.i18n.T.t("Rename");
+        String arDelete = com.dsx.i18n.T.t("Delete");
+        check("the Arabic page carries the Rename control", rowButtons(arabic, arRename) >= 3);
+        check("the Arabic page carries the Delete control", rowButtons(arabic, arDelete) >= 3);
+        check("those words are Arabic, not the English ones",
+                !arRename.equals("Rename") && !arDelete.equals("Delete"));
+        check("neither row control is squeezed below the width its word needs", !clipped(arabic));
+        problem = arabic.renameEntry(root.resolve("b.txt"), "   ");
+        check("a refusal on the Arabic page is in Arabic", !problem.isEmpty()
+                && problem.equals(com.dsx.i18n.T.t("Type a name to rename it to.")));
+        check("the file is still there after the Arabic refusal", "two".equals(Files.readString(root.resolve("b.txt"))));
+        arabicStage.close();
+        com.dsx.i18n.I18n.set("en");
+
         Files.setPosixFilePermissions(readOnly, PosixFilePermissions.fromString("rwxr-xr-x"));
+    }
+
+    /** True when a row control is laid out narrower than the words it carries need. */
+    private static boolean clipped(FilesView view) {
+        for (Button b : buttons(view.node())) {
+            if (b.getText() == null || b.getText().isBlank()) continue;
+            if (b.getWidth() > 0 && b.getWidth() + 0.5 < b.prefWidth(-1)) return true;
+        }
+        return false;
     }
 
     /** The names the page is currently showing. */
