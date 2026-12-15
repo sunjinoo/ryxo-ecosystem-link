@@ -112,6 +112,92 @@ public final class WidgetStudioTest {
         failures += check("on a screen too small for the widgets, the report says how many it placed: " + narrowTidy,
                 narrowTidy.contains("Placed") && narrowTidy.contains("of 2"));
 
+        // The paths above all fit one column of one screen that starts at 0,0, so three rules the studio relies on
+        // were never run: the second column, a monitor that is not at the origin, and what the studio says when a page
+        // calls it with nothing chosen. Each check below fails if the rule behind it is taken out.
+        Store many = new Store();
+        WidgetStudio tall = new WidgetStudio(many, new Fixed(1920, 1080));
+        for (int i = 0; i < 7; i++) tall.add(WidgetKind.CLOCK);
+        String twoColumns = tall.tidy();
+        boolean onScreen = true;
+        for (Widget w : many.list) {
+            if (w.x < 0 || w.y < 0 || w.x + w.w > 1920 || w.y + w.h > 1080) onScreen = false;
+        }
+        failures += check("seven widgets on one 1920x1080 screen all stay on it: " + twoColumns, onScreen);
+        failures += check("the seventh opens a second column to the left of the first: " + many.list.get(6).x,
+                many.list.get(6).x < many.list.get(0).x && many.list.get(6).y == WidgetStudio.MARGIN);
+        failures += check("both columns are reported, not just the last one: " + twoColumns,
+                twoColumns.contains("Tidied 7 widgets"));
+
+        Store secondMonitor = new Store();
+        WidgetStudio right = new WidgetStudio(secondMonitor, new WidgetStudio.Screen() {
+            @Override public double x() { return 1920; }
+            @Override public double y() { return 0; }
+            @Override public double width() { return 1920; }
+            @Override public double height() { return 1080; }
+        });
+        right.add(WidgetKind.CPU);
+        right.add(WidgetKind.NOTES);
+        String onRight = right.tidy();
+        boolean stayedOnSecond = true;
+        for (Widget w : secondMonitor.list) {
+            if (w.x < 1920 || w.x + w.w > 3840 || w.y < 0 || w.y + w.h > 1080) stayedOnSecond = false;
+        }
+        failures += check("tidying on a second monitor keeps every widget on that monitor: " + onRight,
+                stayedOnSecond);
+        failures += check("the tidy report names that monitor's own origin: " + onRight, onRight.contains("at 1920,0"));
+
+        String noKind = studio.add(null);
+        failures += check("adding with no kind chosen is refused: " + noKind, noKind.startsWith("Nothing added"));
+        String noWidgetResize = studio.resize(null, 300, 200);
+        failures += check("resizing with no widget chosen is refused: " + noWidgetResize,
+                noWidgetResize.startsWith("Nothing resized"));
+        String noWidgetCopy = studio.duplicate(null);
+        failures += check("duplicating with no widget chosen is refused: " + noWidgetCopy,
+                noWidgetCopy.startsWith("Nothing duplicated"));
+        String noWidgetRemove = studio.remove(null);
+        failures += check("removing with no widget chosen is refused: " + noWidgetRemove,
+                noWidgetRemove.startsWith("Nothing removed"));
+        String noWidgetShow = studio.setVisible(null, true);
+        failures += check("showing with no widget chosen is refused: " + noWidgetShow,
+                noWidgetShow.startsWith("Nothing changed"));
+        String noKindSize = studio.applySize(null, 300, 200);
+        failures += check("resizing by no kind is refused: " + noKindSize, noKindSize.startsWith("Nothing resized"));
+        String absentKind = studio.applySize(WidgetKind.STORAGE, 300, 200);
+        failures += check("resizing by a kind that is not on the desktop says so: " + absentKind,
+                absentKind.startsWith("Nothing resized") && absentKind.contains("no Storage monitor"));
+
+        // a size that is not a number must not reach a widget: a NaN width would draw nothing and save nothing usable
+        Widget sizedNaN = store.list.get(0);
+        studio.resize(sizedNaN, Double.NaN, Double.POSITIVE_INFINITY);
+        failures += check("a size that is not a number is clamped to the smallest that can be drawn: "
+                        + sizedNaN.w + " x " + sizedNaN.h,
+                sizedNaN.w == WidgetStudio.MIN_W && sizedNaN.h == WidgetStudio.MIN_H);
+
+        Store empty = new Store();
+        WidgetStudio none = new WidgetStudio(empty, new Fixed(1920, 1080));
+        failures += check("an empty desktop says it is empty: " + none.summary(),
+                none.summary().startsWith("No widgets on the desktop"));
+        failures += check("tidying an empty desktop says there is nothing to tidy: " + none.tidy(),
+                none.tidy().startsWith("Nothing to tidy"));
+        none.add(WidgetKind.CLOCK);
+        none.setVisible(empty.list.get(0), false);
+        failures += check("a desktop whose widgets are all hidden has nothing to tidy: " + none.tidy(),
+                none.tidy().startsWith("Nothing to tidy: no widget is showing"));
+
+        // ids are the desktop's only handle on a widget, so a removed widget's id may be used again but never shared
+        Store reuse = new Store();
+        WidgetStudio ids = new WidgetStudio(reuse, new Fixed(1920, 1080));
+        ids.add(WidgetKind.CLOCK);
+        String firstId = reuse.list.get(0).id;
+        ids.remove(reuse.list.get(0));
+        ids.add(WidgetKind.CLOCK);
+        failures += check("the id a removed widget had is free again: " + reuse.list.get(0).id,
+                reuse.list.get(0).id.equals(firstId));
+        ids.add(WidgetKind.CLOCK);
+        failures += check("two widgets on the desktop never share an id: " + reuse.list.get(1).id,
+                !reuse.list.get(0).id.equals(reuse.list.get(1).id));
+
         System.out.println(failures == 0 ? "ALL PASS" : failures + " FAILED");
         System.exit(failures == 0 ? 0 : 1);
     }
