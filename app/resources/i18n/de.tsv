@@ -296,7 +296,7 @@ Key	Schlüssel
 There is already something called {0} in that folder.	In diesem Ordner gibt es bereits etwas namens {0}.
 There is nothing here to delete.	Hier gibt es nichts zu löschen.
 There is nothing here to rename.	Hier gibt es nichts umzubenennen.
-These are the limits the heavy parts obey: the memory a model may take, how many downloads may run at once, and how many threads a model may use. The System page shows what this machine actually gives.	Diese Grenzen halten die schweren Teile ein: der Speicher, den ein Modell nehmen darf, wie viele Downloads gleichzeitig laufen dürfen und wie viele Threads ein Modell nutzen darf. Die Systemseite zeigt, was dieser Rechner tatsächlich hergibt.
+These are the limits the heavy parts obey: the memory a model may take, how many downloads may run at once, and how many threads a model may use. Each one is shown beside what this machine actually gives.	Das sind die Grenzen, die die schweren Teile einhalten: der Speicher, den ein Modell nehmen darf, wie viele Downloads gleichzeitig laufen dürfen und wie viele Threads ein Modell nutzen darf. Jede davon steht neben dem, was dieser Rechner tatsächlich liefert.
 Threads for a model	Threads für ein Modell
 Type a name to rename it to.	Geben Sie einen Namen ein, auf den umbenannt werden soll.
 none	keiner
@@ -1780,3 +1780,5 @@ From this desktop	Von diesem Desktop
 nothing yet	noch nichts
 Layout	Layout
 This file could not be decoded, so there is no preview.	Diese Datei konnte nicht dekodiert werden, daher gibt es keine Vorschau.
+The limits are set in Settings, beside what this machine gives.	Die Grenzen werden in den Einstellungen gesetzt, neben dem, was dieser Rechner liefert.
+The thread cap is passed to the program that runs the model, so the model runs on that many threads. The memory and parallel-download caps are recorded and shown here; nothing in this build consults them yet.	Die Thread-Grenze wird an das Programm übergeben, das das Modell ausführt, sodass das Modell mit genau so vielen Threads läuft. Die Speicher- und Paralleldownload-Grenzen werden hier erfasst und angezeigt; nichts in diesem Build fragt sie bisher ab.

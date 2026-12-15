@@ -296,7 +296,7 @@ Key	Chave
 There is already something called {0} in that folder.	Já existe algo chamado {0} nessa pasta.
 There is nothing here to delete.	Não há nada aqui para excluir.
 There is nothing here to rename.	Não há nada aqui para renomear.
-These are the limits the heavy parts obey: the memory a model may take, how many downloads may run at once, and how many threads a model may use. The System page shows what this machine actually gives.	Estes são os limites que as partes pesadas obedecem: a memória que um modelo pode usar, quantos downloads podem rodar ao mesmo tempo e quantas threads um modelo pode usar. A página Sistema mostra o que esta máquina realmente oferece.
+These are the limits the heavy parts obey: the memory a model may take, how many downloads may run at once, and how many threads a model may use. Each one is shown beside what this machine actually gives.	Estes são os limites que as partes pesadas obedecem: a memória que um modelo pode tomar, quantos downloads podem rodar ao mesmo tempo e quantas threads um modelo pode usar. Cada um aparece ao lado do que esta máquina realmente oferece.
 Threads for a model	Threads para um modelo
 Type a name to rename it to.	Digite um nome para renomear.
 none	nenhuma
@@ -1782,3 +1782,5 @@ From this desktop	Deste desktop
 nothing yet	nada ainda
 Layout	Layout
 This file could not be decoded, so there is no preview.	Não foi possível decodificar este arquivo, então não há pré-visualização.
+The limits are set in Settings, beside what this machine gives.	Os limites são definidos em Configurações, ao lado do que esta máquina oferece.
+The thread cap is passed to the program that runs the model, so the model runs on that many threads. The memory and parallel-download caps are recorded and shown here; nothing in this build consults them yet.	O limite de threads é passado ao programa que executa o modelo, então o modelo roda com esse número de threads. Os limites de memória e de downloads paralelos são registrados e mostrados aqui; nada nesta compilação os consulta ainda.

@@ -58,7 +58,8 @@ public final class EngineRouter {
     private volatile String linkedEdition = "";
 
     public EngineRouter(Settings settings, DesktopActions actions, String desktopId, String edition, String version) {
-        this(settings, actions, desktopId, edition, version, new LocalModelEngine());
+        this(settings, actions, desktopId, edition, version, new LocalModelEngine().withThreadCap(
+                () -> new com.dsx.system.ResourceLimits(settings).threadsForModel()));
     }
 
     /** The same router with the model engine handed in, which is how a test shows each fallback without moving files. */
@@ -82,6 +83,11 @@ public final class EngineRouter {
         this.version = version == null ? "" : version;
         this.linkedEdition = edition == null ? "" : edition;
         this.answeredBy = model.present() ? AiEngine.BUILTIN_MODEL : AiEngine.BUILTIN_COMMAND;
+    }
+
+    /** The built-in model engine, exposed so a test can check the thread cap it was handed. */
+    public LocalModelEngine builtinModel() {
+        return model;
     }
 
     public String mode() {

@@ -131,11 +131,24 @@ public final class LimitsSettingsTest {
                 limits.threadsForModel() == Math.min(Runtime.getRuntime().availableProcessors(), 8));
         check("the download allowance obeys the saved limit", limits.downloadsAllowed(8) == 6);
 
-        // The System page reports what the machine gives and sets nothing.
+        // The configured-versus-measured table sits beside the controls that set them.
+        check("the Settings page shows what this machine gives, beside the controls",
+                labelTexts(view.node()).contains(com.dsx.i18n.T.t("This machine")));
+        check("the Settings page shows the column of values the person set",
+                labelTexts(view.node()).contains(com.dsx.i18n.T.t("You set")));
+        check("the saved memory figure appears in that table",
+                labelTexts(view.node()).contains("3072 MB"));
+
+        // The System page reports what the machine gives, sets nothing, and carries no second copy of the table.
         SystemView system = new SystemView(ctx);
         system.onShow();
         List<Node> editable = editableControls(system.node());
         check("the System page carries no control that changes a limit: " + editable.size() + " found", editable.isEmpty());
+        List<String> systemText = labelTexts(system.node());
+        check("the System page no longer carries the configured-versus-measured table",
+                !systemText.contains(com.dsx.i18n.T.t("You set")));
+        check("the System page sends the reader to the page that sets them",
+                systemText.contains(com.dsx.i18n.T.t("The limits are set in Settings, beside what this machine gives.")));
     }
 
     /** The control with this id, found by walking the page: lookup() does not reach a scroll pane's content. */
@@ -163,6 +176,16 @@ public final class LimitsSettingsTest {
         }
         if (node instanceof javafx.scene.control.ScrollPane sp && sp.getContent() != null) out.addAll(editableControls(sp.getContent()));
         if (node instanceof Parent p) for (Node child : p.getChildrenUnmodifiable()) out.addAll(editableControls(child));
+        return out;
+    }
+
+    /** Every label's text on a page, so a check can ask whether a table or a pointer is there. */
+    private static List<String> labelTexts(Node node) {
+        List<String> out = new ArrayList<>();
+        if (node instanceof javafx.scene.control.Labeled l && l.getText() != null) out.add(l.getText());
+        // The pages put their cards in a scroll pane, whose content is not one of its children.
+        if (node instanceof javafx.scene.control.ScrollPane sp && sp.getContent() != null) out.addAll(labelTexts(sp.getContent()));
+        if (node instanceof javafx.scene.Parent p) for (Node c : p.getChildrenUnmodifiable()) out.addAll(labelTexts(c));
         return out;
     }
 

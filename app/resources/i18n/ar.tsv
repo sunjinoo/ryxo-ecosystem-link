@@ -317,7 +317,7 @@ Key	المفتاح
 There is already something called {0} in that folder.	يوجد بالفعل شيء باسم {0} في ذلك المجلد.
 There is nothing here to delete.	لا يوجد شيء هنا لحذفه.
 There is nothing here to rename.	لا يوجد شيء هنا لإعادة تسميته.
-These are the limits the heavy parts obey: the memory a model may take, how many downloads may run at once, and how many threads a model may use. The System page shows what this machine actually gives.	هذه هي الحدود التي تلتزم بها الأجزاء الثقيلة: الذاكرة التي قد يأخذها نموذج، وكم تنزيلًا قد يعمل في وقت واحد، وكم خيطًا قد يستخدمه نموذج. وتعرض صفحة النظام ما تمنحه هذه الآلة فعليًا.
+These are the limits the heavy parts obey: the memory a model may take, how many downloads may run at once, and how many threads a model may use. Each one is shown beside what this machine actually gives.	هذه هي الحدود التي تلتزم بها الأجزاء الثقيلة: الذاكرة التي قد يأخذها نموذج، وكم تنزيلًا قد يعمل في وقت واحد، وكم خيطًا قد يستخدمه نموذج. ويُعرض كل حد منها إلى جانبه ما تمنحه هذه الآلة فعليًا.
 Threads for a model	الخيوط لنموذج
 Type a name to rename it to.	اكتب اسمًا لإعادة التسمية إليه.
 none	لا شيء
@@ -1940,3 +1940,5 @@ From this desktop	من هذا التطبيق
 nothing yet	لا شيء بعد
 Layout	التخطيط
 This file could not be decoded, so there is no preview.	تعذّر فك ترميز هذا الملف، لذلك لا توجد معاينة.
+The limits are set in Settings, beside what this machine gives.	تُضبط الحدود في الإعدادات، إلى جانب ما تمنحه هذه الآلة.
+The thread cap is passed to the program that runs the model, so the model runs on that many threads. The memory and parallel-download caps are recorded and shown here; nothing in this build consults them yet.	يُمرَّر حد الخيوط إلى البرنامج الذي يشغّل النموذج، فيعمل النموذج على هذا العدد من الخيوط. أما حدا الذاكرة والتنزيلات المتوازية فمُسجَّلان ومعروضان هنا؛ ولا يتحقق منهما شيء في هذا البناء بعد.

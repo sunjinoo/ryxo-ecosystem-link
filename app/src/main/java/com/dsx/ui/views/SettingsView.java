@@ -512,7 +512,7 @@ public final class SettingsView implements View {
         com.dsx.system.ResourceLimits limits = new com.dsx.system.ResourceLimits(ctx.settings);
 
         Label note = new Label(T.t("These are the limits the heavy parts obey: the memory a model may take, how many "
-                + "downloads may run at once, and how many threads a model may use. The System page shows what this "
+                + "downloads may run at once, and how many threads a model may use. Each one is shown beside what this "
                 + "machine actually gives."));
         note.setWrapText(true);
         note.getStyleClass().add("metric-note");
@@ -579,7 +579,7 @@ public final class SettingsView implements View {
         GridPane.setHgrow(downloads, Priority.ALWAYS);
         GridPane.setHgrow(threads, Priority.ALWAYS);
 
-        c.setBody(new VBox(10, note, grid));
+        c.setBody(new VBox(10, note, grid, new Separator(), LimitsTable.of(limits)));
         return c;
     }
 

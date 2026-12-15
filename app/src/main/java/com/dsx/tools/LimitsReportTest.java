@@ -49,8 +49,14 @@ public final class LimitsReportTest {
 
         eq("one processor reads singular", "1 processor", LimitsReport.rows(0, 0, 1, heap, 1).get(1).measured);
         eq("one download reads singular", "1 at a time", LimitsReport.rows(0, 0, 1, heap, 8).get(2).configured);
-        check("the note says the caps are not enforced", LimitsReport.enforcementNote().contains("does not enforce"));
-        check("the note says which cap is consulted", LimitsReport.enforcementNote().contains("download cap"));
+        // The note used to claim the download cap was the one the app consulted. Nothing consulted it, so the note
+        // now names the cap that is kept and says plainly that the other two are not consulted by anything yet.
+        check("the note names the thread cap as the one that is kept",
+                LimitsReport.enforcementNote().contains("thread cap") && LimitsReport.enforcementNote().contains("runs on"));
+        check("the note no longer claims the download cap is consulted",
+                !LimitsReport.enforcementNote().contains("the one the app consults"));
+        check("the note says the memory and download caps are not consulted",
+                LimitsReport.enforcementNote().contains("nothing in this build consults"));
         eq("human megabytes", "2048 MB", LimitsReport.humanMb(heap));
 
         System.out.println(failures == 0

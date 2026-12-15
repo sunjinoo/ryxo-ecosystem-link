@@ -223,47 +223,16 @@ public final class SystemView implements View {
 
     private static String gb(long bytes) { return String.format(Locale.ROOT, "%.2f GB", bytes / (1024.0 * 1024 * 1024)); }
 
-    /** Configured limits beside what this machine reports, so a cap is never shown as if it were being honoured. */
+    /**
+     * Where the limits are, and nothing else: the table itself lives on the page where they are set, so these figures
+     * exist in one place and the two pages cannot drift apart. A person who looks here is sent there, not stranded.
+     */
     private Card limitsCard() {
-        Card card = new Card(T.t("Limits: what you set, what this machine gives")).withAccentBar();
-        com.dsx.system.ResourceLimits limits = new com.dsx.system.ResourceLimits(ctx.settings);
-        java.util.List<com.dsx.system.LimitsReport.Row> rows = com.dsx.system.LimitsReport.rows(limits);
-        javafx.scene.layout.GridPane grid = new javafx.scene.layout.GridPane();
-        grid.setHgap(18);
-        grid.setVgap(6);
-        String[] head = {"Setting", "You set", "This machine", "What that means"};
-        for (int c = 0; c < head.length; c++) {
-            Label h = new Label(T.t(head[c]));
-            h.getStyleClass().add("metric-note");
-            grid.add(h, c, 0);
-        }
-        int r = 1;
-        for (com.dsx.system.LimitsReport.Row row : rows) {
-            Label name = new Label(T.t(row.label));
-            Label set = new Label(T.tIfPresent(row.configured));
-            set.getStyleClass().add("metric-note");
-            Label measured = new Label(row.measured);
-            measured.getStyleClass().add("metric-note");
-            Label verdict = new Label(T.t(row.verdict));
-            verdict.getStyleClass().add("metric-note");
-            verdict.setWrapText(true);
-            verdict.setMaxWidth(420);
-            grid.add(name, 0, r);
-            grid.add(set, 1, r);
-            grid.add(measured, 2, r);
-            grid.add(verdict, 3, r);
-            r++;
-        }
-        Label enforcement = new Label(T.t(com.dsx.system.LimitsReport.enforcementNote()));
-        enforcement.getStyleClass().add("metric-note");
-        enforcement.setWrapText(true);
-        Label where = new Label(T.t("Set these in Settings."));
+        Card card = new Card(T.t("RESOURCE LIMITS")).withAccentBar();
+        Label where = new Label(T.t("The limits are set in Settings, beside what this machine gives."));
         where.getStyleClass().add("metric-note");
-        Label note = new Label(T.t("A value this build cannot measure says so instead of showing a number from "
-                + "somewhere else."));
-        note.getStyleClass().add("metric-note");
-        note.setWrapText(true);
-        card.setBody(new VBox(10, grid, enforcement, where, note));
+        where.setWrapText(true);
+        card.setBody(new VBox(8, where));
         return card;
     }
 

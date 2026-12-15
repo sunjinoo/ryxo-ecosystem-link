@@ -296,7 +296,7 @@ Key	Clé
 There is already something called {0} in that folder.	Il y a déjà quelque chose qui s'appelle {0} dans ce dossier.
 There is nothing here to delete.	Il n'y a rien à supprimer ici.
 There is nothing here to rename.	Il n'y a rien à renommer ici.
-These are the limits the heavy parts obey: the memory a model may take, how many downloads may run at once, and how many threads a model may use. The System page shows what this machine actually gives.	Ce sont les limites que respectent les parties lourdes : la mémoire qu'un modèle peut prendre, combien de téléchargements peuvent tourner en même temps et combien de threads un modèle peut utiliser. La page Système montre ce que cette machine donne réellement.
+These are the limits the heavy parts obey: the memory a model may take, how many downloads may run at once, and how many threads a model may use. Each one is shown beside what this machine actually gives.	Voici les limites que respectent les parties lourdes : la mémoire qu'un modèle peut prendre, combien de téléchargements peuvent tourner à la fois et combien de fils un modèle peut utiliser. Chacune est affichée à côté de ce que cette machine donne réellement.
 Threads for a model	Threads pour un modèle
 Type a name to rename it to.	Saisissez un nom vers lequel le renommer.
 none	aucune
@@ -1780,3 +1780,5 @@ From this desktop	De ce bureau
 nothing yet	rien pour l'instant
 Layout	Disposition
 This file could not be decoded, so there is no preview.	Ce fichier n'a pas pu être décodé, il n'y a donc pas d'aperçu.
+The limits are set in Settings, beside what this machine gives.	Les limites se règlent dans Réglages, à côté de ce que donne cette machine.
+The thread cap is passed to the program that runs the model, so the model runs on that many threads. The memory and parallel-download caps are recorded and shown here; nothing in this build consults them yet.	La limite de fils est transmise au programme qui exécute le modèle, si bien le modèle s'exécute avec ce nombre de fils. Les limites de mémoire et de téléchargements parallèles sont enregistrées et affichées ici ; rien dans cette compilation ne les consulte encore.

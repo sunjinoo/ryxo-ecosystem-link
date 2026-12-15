@@ -37,6 +37,8 @@ public class LocalModelEngine implements AiEngine {
 
     private final Path model;
     private final Path runtime;
+    /** Where the thread cap comes from: the person's setting when there is one, the built-in guess otherwise. */
+    private java.util.function.IntSupplier threadCap;
     private volatile String degraded;   // null while healthy: "slow", "load-failed"
 
     public LocalModelEngine() {
@@ -47,6 +49,15 @@ public class LocalModelEngine implements AiEngine {
     public LocalModelEngine(Path model, Path runtime) {
         this.model = model;
         this.runtime = runtime;
+    }
+
+    /**
+     * Takes the thread cap from the settings page rather than from this class's own guess, so the number the person
+     * set is the number the model runs on. Returns this, so the router can read as one line.
+     */
+    public LocalModelEngine withThreadCap(java.util.function.IntSupplier cap) {
+        this.threadCap = cap;
+        return this;
     }
 
     @Override
@@ -118,31 +129,40 @@ public class LocalModelEngine implements AiEngine {
         String reason = "";
     }
 
+    /**
+     * The exact command line the model is started with. Extracted so a test can run the same line against a stand-in
+     * runtime and read the child's own thread count from the operating system, which is evidence, where a log line
+     * that says "-t 4" is only a record of intent.
+     */
+    public static List<String> command(Path runtime, Path model, String prompt, int threads, boolean optionalFlags) {
+        List<String> cmd = new ArrayList<>();
+        cmd.add(runtime.toString());
+        cmd.add("-m");
+        cmd.add(model.toString());
+        cmd.add("-p");
+        cmd.add(prompt);
+        cmd.add("-n");
+        cmd.add("220");
+        cmd.add("-c");
+        cmd.add("2048");
+        cmd.add("-t");
+        cmd.add(String.valueOf(threads));
+        cmd.add("--temp");
+        cmd.add("0.4");
+        if (optionalFlags) {
+            cmd.add("-st");
+            cmd.add("--no-display-prompt");
+            cmd.add("--no-warmup");
+            cmd.add("-ngl");
+            cmd.add("0");
+        }
+        return cmd;
+    }
+
     private Run run(String prompt, boolean optionalFlags) {
         Process process = null;
         try {
-            List<String> cmd = new ArrayList<>();
-            cmd.add(runtime.toString());
-            cmd.add("-m");
-            cmd.add(model.toString());
-            cmd.add("-p");
-            cmd.add(prompt);
-            cmd.add("-n");
-            cmd.add("220");
-            cmd.add("-c");
-            cmd.add("2048");
-            cmd.add("-t");
-            cmd.add(String.valueOf(threads()));
-            cmd.add("--temp");
-            cmd.add("0.4");
-            if (optionalFlags) {
-                cmd.add("-st");
-                cmd.add("--no-display-prompt");
-                cmd.add("--no-warmup");
-                cmd.add("-ngl");
-                cmd.add("0");
-            }
-            ProcessBuilder pb = new ProcessBuilder(cmd);
+            ProcessBuilder pb = new ProcessBuilder(command(runtime, model, prompt, threads(), optionalFlags));
             pb.redirectErrorStream(true);
             if (!PlatformInfo.WINDOWS && runtime.getParent() != null) {
                 pb.environment().put("LD_LIBRARY_PATH", runtime.getParent().toString());
@@ -262,8 +282,22 @@ public class LocalModelEngine implements AiEngine {
         return b.toString();
     }
 
-    private static int threads() {
-        int cores = Runtime.getRuntime().availableProcessors();
-        return Math.max(1, Math.min(4, cores - 1));
+    /**
+     * The threads the model is told to use: the saved cap when one is set, and the built-in guess when the setting is
+     * automatic. Never more than the processors this machine has, because asking for more only queues the work.
+     */
+    public int threads() {
+        int wanted = threadCap == null ? 0 : threadCap.getAsInt();
+        return threadsFor(wanted, Runtime.getRuntime().availableProcessors());
+    }
+
+    /**
+     * The threads to ask the model for, from the saved cap and the processors this machine has. Zero means automatic:
+     * the app's own conservative guess, which leaves a processor for everything else. Never more than the processors
+     * the machine has, because asking for more only queues the work.
+     */
+    public static int threadsFor(int wanted, int cores) {
+        if (wanted <= 0) return Math.max(1, Math.min(4, cores - 1));
+        return Math.max(1, Math.min(wanted, cores));
     }
 }

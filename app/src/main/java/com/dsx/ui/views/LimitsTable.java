@@ -1,0 +1,60 @@
+package com.dsx.ui.views;
+
+import com.dsx.i18n.T;
+import com.dsx.system.LimitsReport;
+import com.dsx.system.ResourceLimits;
+import javafx.scene.Node;
+import javafx.scene.control.Label;
+import javafx.scene.layout.GridPane;
+import javafx.scene.layout.VBox;
+
+/**
+ * Each limit beside what this machine actually gives, built in one place.
+ *
+ * <p>It lives on the page where the limits are set, because a person who sets a number is the one who needs to know
+ * whether the machine can honour it. The System page points here rather than repeating the table, so there is one
+ * copy of these figures and no way for the two pages to disagree.
+ */
+public final class LimitsTable {
+
+    private LimitsTable() { }
+
+    /** The table, its enforcement note, and the line about values this build cannot measure. */
+    public static Node of(ResourceLimits limits) {
+        java.util.List<LimitsReport.Row> rows = LimitsReport.rows(limits);
+        GridPane grid = new GridPane();
+        grid.setHgap(18);
+        grid.setVgap(6);
+        String[] head = {"Setting", "You set", "This machine", "What that means"};
+        for (int c = 0; c < head.length; c++) {
+            Label h = new Label(T.t(head[c]));
+            h.getStyleClass().add("metric-note");
+            grid.add(h, c, 0);
+        }
+        int r = 1;
+        for (LimitsReport.Row row : rows) {
+            Label name = new Label(T.t(row.label));
+            Label set = new Label(T.tIfPresent(row.configured));
+            set.getStyleClass().add("metric-note");
+            Label measured = new Label(row.measured);
+            measured.getStyleClass().add("metric-note");
+            Label verdict = new Label(T.t(row.verdict));
+            verdict.getStyleClass().add("metric-note");
+            verdict.setWrapText(true);
+            verdict.setMaxWidth(420);
+            grid.add(name, 0, r);
+            grid.add(set, 1, r);
+            grid.add(measured, 2, r);
+            grid.add(verdict, 3, r);
+            r++;
+        }
+        Label enforcement = new Label(T.t(LimitsReport.enforcementNote()));
+        enforcement.getStyleClass().add("metric-note");
+        enforcement.setWrapText(true);
+        Label note = new Label(T.t("A value this build cannot measure says so instead of showing a number from "
+                + "somewhere else."));
+        note.getStyleClass().add("metric-note");
+        note.setWrapText(true);
+        return new VBox(10, grid, enforcement, note);
+    }
+}
