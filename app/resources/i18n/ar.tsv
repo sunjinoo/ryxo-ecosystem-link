@@ -1942,3 +1942,4 @@ Layout	التخطيط
 This file could not be decoded, so there is no preview.	تعذّر فك ترميز هذا الملف، لذلك لا توجد معاينة.
 The limits are set in Settings, beside what this machine gives.	تُضبط الحدود في الإعدادات، إلى جانب ما تمنحه هذه الآلة.
 The thread cap is passed to the program that runs the model, so the model runs on that many threads. The memory and parallel-download caps are recorded and shown here; nothing in this build consults them yet.	يُمرَّر حد الخيوط إلى البرنامج الذي يشغّل النموذج، فيعمل النموذج على هذا العدد من الخيوط. أما حدا الذاكرة والتنزيلات المتوازية فمُسجَّلان ومعروضان هنا؛ ولا يتحقق منهما شيء في هذا البناء بعد.
+A limit under {0} MB cannot work: the model file alone is {1} MB and the program needs room beside it. A smaller number is raised to {0} MB.	لا يمكن أن يعمل حد أقل من {0} ميجابايت: ملف النموذج وحده {1} ميجابايت ويحتاج البرنامج مساحة إلى جانبه. وأي رقم أصغر يُرفع إلى {0} ميجابايت.

@@ -1782,3 +1782,4 @@ Layout	布局
 This file could not be decoded, so there is no preview.	无法解码此文件，因此没有预览。
 The limits are set in Settings, beside what this machine gives.	这些限制在“设置”中设定，旁边显示这台机器实际提供的能力。
 The thread cap is passed to the program that runs the model, so the model runs on that many threads. The memory and parallel-download caps are recorded and shown here; nothing in this build consults them yet.	线程上限会传给运行模型的程序，因此模型按该线程数运行。内存上限和并行下载上限仅在此记录并显示；本构建中尚无任何部分查询它们。
+A limit under {0} MB cannot work: the model file alone is {1} MB and the program needs room beside it. A smaller number is raised to {0} MB.	低于 {0} MB 的限制无法工作：仅模型文件就占 {1} MB，程序还需要旁边的空间。更小的数字会被提高到 {0} MB。

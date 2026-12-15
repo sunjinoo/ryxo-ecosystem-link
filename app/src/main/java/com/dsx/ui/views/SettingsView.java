@@ -520,6 +520,11 @@ public final class SettingsView implements View {
         ComboBox<Integer> memory = new ComboBox<>();
         memory.setId("limit-memory");
         memory.getItems().addAll(0, 2048, 4096, 6144, 8192, 12288, 16384, 32768);
+        // A saved number under the floor is raised once, in the file as well as on the page, so nothing keeps a value
+        // that could only make the model fail to load.
+        if (ctx.settings.getInt(com.dsx.system.ResourceLimits.MEMORY, 0) != limits.memoryMb()) {
+            limits.setMemoryMb(limits.memoryMb());
+        }
         keepSavedValue(memory, limits.memoryMb());
         memory.setConverter(new javafx.util.StringConverter<>() {
             @Override public String toString(Integer mb) {
@@ -562,6 +567,15 @@ public final class SettingsView implements View {
             if (chosen != null) limits.setThreads(chosen);
         });
 
+        // The floor, in words a person can act on: the model cannot load under it, so the control cannot hold it.
+        Label floor = new Label(T.fmt("A limit under {0} MB cannot work: the model file alone is {1} MB and the program "
+                + "needs room beside it. A smaller number is raised to {0} MB.",
+                com.dsx.system.ResourceLimits.MEMORY_FLOOR_MB,
+                (int) (com.dsx.ai.LocalModelEngine.MODEL_BYTES / (1024L * 1024L))));
+        floor.setId("limit-memory-floor");
+        floor.getStyleClass().add("metric-note");
+        floor.setWrapText(true);
+
         GridPane grid = new GridPane();
         grid.setHgap(14);
         grid.setVgap(8);
@@ -579,7 +593,7 @@ public final class SettingsView implements View {
         GridPane.setHgrow(downloads, Priority.ALWAYS);
         GridPane.setHgrow(threads, Priority.ALWAYS);
 
-        c.setBody(new VBox(10, note, grid, new Separator(), LimitsTable.of(limits)));
+        c.setBody(new VBox(10, note, grid, floor, new Separator(), LimitsTable.of(limits)));
         return c;
     }
 

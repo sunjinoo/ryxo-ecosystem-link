@@ -58,8 +58,9 @@ public final class EngineRouter {
     private volatile String linkedEdition = "";
 
     public EngineRouter(Settings settings, DesktopActions actions, String desktopId, String edition, String version) {
-        this(settings, actions, desktopId, edition, version, new LocalModelEngine().withThreadCap(
-                () -> new com.dsx.system.ResourceLimits(settings).threadsForModel()));
+        this(settings, actions, desktopId, edition, version, new LocalModelEngine()
+                .withThreadCap(() -> new com.dsx.system.ResourceLimits(settings).threadsForModel())
+                .withMemoryCap(() -> new com.dsx.system.ResourceLimits(settings).memoryMb()));
     }
 
     /** The same router with the model engine handed in, which is how a test shows each fallback without moving files. */

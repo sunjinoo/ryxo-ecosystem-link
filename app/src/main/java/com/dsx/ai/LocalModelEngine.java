@@ -39,6 +39,8 @@ public class LocalModelEngine implements AiEngine {
     private final Path runtime;
     /** Where the thread cap comes from: the person's setting when there is one, the built-in guess otherwise. */
     private java.util.function.IntSupplier threadCap;
+    /** Where the memory cap comes from, in MB: 0 means the operating system decides, as it did before. */
+    private java.util.function.IntSupplier memoryCapMb;
     private volatile String degraded;   // null while healthy: "slow", "load-failed"
 
     public LocalModelEngine() {
@@ -57,6 +59,17 @@ public class LocalModelEngine implements AiEngine {
      */
     public LocalModelEngine withThreadCap(java.util.function.IntSupplier cap) {
         this.threadCap = cap;
+        return this;
+    }
+
+    /** The memory cap this engine will start the model under, in MB, or -1 when none was handed in. */
+    public int memoryCapMb() {
+        return memoryCapMb == null ? -1 : memoryCapMb.getAsInt();
+    }
+
+    /** Runs the model under the saved memory cap, in MB. Zero leaves the operating system to decide. */
+    public LocalModelEngine withMemoryCap(java.util.function.IntSupplier mb) {
+        this.memoryCapMb = mb;
         return this;
     }
 
@@ -134,6 +147,31 @@ public class LocalModelEngine implements AiEngine {
      * runtime and read the child's own thread count from the operating system, which is evidence, where a log line
      * that says "-t 4" is only a record of intent.
      */
+    /**
+     * The same command, started under a hard address-space limit when one is set.
+     *
+     * <p>On Linux the child is started through {@code prlimit}, so the kernel refuses the allocation rather than the
+     * app asking politely: the limit is a property of the process, visible in {@code /proc/<pid>/limits}, not a number
+     * this app keeps. On Windows a job object is the equivalent and is not wired yet, so the cap is not applied there
+     * and the page says so.
+     */
+    public static List<String> withMemoryLimit(List<String> cmd, int memoryMb) {
+        if (memoryMb <= 0 || PlatformInfo.WINDOWS) return cmd;
+        Path prlimit = Path.of("/usr/bin/prlimit");
+        if (!Files.isExecutable(prlimit)) prlimit = Path.of("/bin/prlimit");
+        if (!Files.isExecutable(prlimit)) {
+            // A cap that cannot be applied must not look applied: say so where the log is read.
+            Log.warn("the memory cap is set but no limiter was found, so the model runs without it");
+            return cmd;
+        }
+        List<String> out = new ArrayList<>();
+        out.add(prlimit.toString());
+        out.add("--as=" + (memoryMb * 1024L * 1024L));
+        out.add("--");
+        out.addAll(cmd);
+        return out;
+    }
+
     public static List<String> command(Path runtime, Path model, String prompt, int threads, boolean optionalFlags) {
         List<String> cmd = new ArrayList<>();
         cmd.add(runtime.toString());
@@ -162,7 +200,8 @@ public class LocalModelEngine implements AiEngine {
     private Run run(String prompt, boolean optionalFlags) {
         Process process = null;
         try {
-            ProcessBuilder pb = new ProcessBuilder(command(runtime, model, prompt, threads(), optionalFlags));
+            List<String> startLine = command(runtime, model, prompt, threads(), optionalFlags);
+            ProcessBuilder pb = new ProcessBuilder(withMemoryLimit(startLine, memoryCapMb == null ? 0 : memoryCapMb.getAsInt()));
             pb.redirectErrorStream(true);
             if (!PlatformInfo.WINDOWS && runtime.getParent() != null) {
                 pb.environment().put("LD_LIBRARY_PATH", runtime.getParent().toString());
