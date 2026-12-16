@@ -141,7 +141,7 @@ def dynamic_call_sites():
         if os.sep + "tools" + os.sep in path or path.endswith(os.path.join("i18n", "I18n.java")):
             continue
         text = open(path, encoding="utf-8").read()
-        for m in re.finditer(r"T\.t\(", text):
+        for m in re.finditer(r"T\.(?:t|fmt)\(", text):
             start = m.end()
             depth, i = 1, start
             while i < len(text) and depth:

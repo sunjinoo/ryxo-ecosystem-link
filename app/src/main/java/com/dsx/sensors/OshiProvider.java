@@ -58,7 +58,7 @@ public final class OshiProvider implements SensorProvider {
 
     private List<Reading> readGroups(java.util.EnumSet<Metric.Group> wanted) {
         List<Reading> out = new ArrayList<>();
-        String src = "oshi " + System.getProperty("os.name");
+        String src = describe();
 
         boolean wantCpu = wanted.contains(Metric.Group.CPU);
         boolean wantMemory = wanted.contains(Metric.Group.MEMORY);

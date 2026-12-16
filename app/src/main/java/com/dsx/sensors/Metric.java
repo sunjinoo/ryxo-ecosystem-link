@@ -1,5 +1,7 @@
 package com.dsx.sensors;
 
+import com.dsx.i18n.T;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -79,7 +81,9 @@ public final class Metric {
         if (fixed != null) return fixed;
         if (id != null && id.startsWith("cpu.load.core.")) {
             String tail = id.substring("cpu.load.core.".length());
-            return new Metric(id, "CPU core " + (tail.isEmpty() ? "?" : tail) + " usage", "%", Group.CPU);
+            // One row, "Core {0} usage", with the index substituted at render: a label assembled from an index has no
+            // key, which is why this row was English in all six languages.
+            return new Metric(id, T.fmt("Core {0} usage", tail.isEmpty() ? "?" : tail), "%", Group.CPU);
         }
         return null;
     }
