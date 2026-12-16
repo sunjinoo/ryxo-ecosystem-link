@@ -209,9 +209,10 @@ public final class SensorHub {
             }
             if (!wasAbsent) present++;
         }
-        String joined = reasons.isEmpty() ? "no sensor source on this machine exposes it" : String.join("; ", reasons);
-        if (present == 0) return Reading.unsupported(m.id, m.unit, joined);
-        return Reading.missing(m.id, m.unit, "the sources that can report this are present but gave no figure for it in this sample: " + joined);
+        String joined = reasons.isEmpty() ? Cause.NO_SENSOR : String.join("; ", reasons);
+        if (present == 0) return Reading.unsupported(m.id, m.unit, reasons.isEmpty() ? Cause.NO_SENSOR : reasons.get(0));
+        // The card says one cause a person can act on; the list of sources that answered with nothing goes to the log.
+        return Reading.missing(m.id, m.unit, Cause.of(Cause.NO_READING, joined));
     }
 
     /** One reading by id, or a not-measured answer naming the metric when the id is not in the catalogue. */

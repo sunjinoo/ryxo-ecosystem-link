@@ -28,20 +28,25 @@ public final class AudioSpectrum {
     private volatile boolean probed;
 
     public String mechanism() {
-        if (os.contains("linux")) return "system output monitor (PulseAudio/PipeWire)";
-        return "no playback capture on this system";
+        if (os.contains("linux")) return "PulseAudio/PipeWire";
+        return com.dsx.sensors.Cause.of(com.dsx.sensors.Cause.NOTHING_RUNNING,
+                "no playback capture on this system");
     }
 
     /** Empty when playback data can be read on this machine. */
     public String reason() {
         if (os.contains("win")) {
-            return "Reading the playback stream needs a Windows audio capture interface this build does not include.";
+            return com.dsx.sensors.Cause.of(com.dsx.sensors.Cause.NOT_IN_VERSION,
+                    "Reading the playback stream needs a Windows audio capture interface this build does not include.");
         }
         if (os.contains("mac")) {
-            return "Reading the playback stream needs a loopback device this build does not include.";
+            return com.dsx.sensors.Cause.of(com.dsx.sensors.Cause.NOT_IN_VERSION,
+                    "Reading the playback stream needs a loopback device this build does not include.");
         }
-        if (!os.contains("linux")) return "This system cannot supply playback data to the visualizer.";
-        if (!has("parec")) return "parec is not installed, so the visualizer has no playback data to read.";
+        if (!os.contains("linux")) return com.dsx.sensors.Cause.of(com.dsx.sensors.Cause.UNKNOWN,
+                "This system cannot supply playback data to the visualizer.");
+        if (!has("parec")) return com.dsx.sensors.Cause.of(com.dsx.sensors.Cause.TOOL_MISSING,
+                "parec is not installed, so the visualizer has no playback data to read.");
         if (!probed) read();
         return failure;
     }

@@ -105,10 +105,11 @@ public final class MediaSession {
     public boolean available() { return snapshot().available; }
 
     public String mechanism() {
-        if (os.contains("linux")) return "MPRIS over D-Bus";
-        if (os.contains("win")) return "system media transport controls";
-        if (os.contains("mac")) return "the player's AppleScript interface";
-        return "no media interface on this system";
+        if (os.contains("linux")) return "MPRIS";
+        if (os.contains("win")) return "system media controls";
+        if (os.contains("mac")) return "AppleScript";
+        return com.dsx.sensors.Cause.of(com.dsx.sensors.Cause.NOTHING_RUNNING,
+                "no media interface on this system");
     }
 
     /** Reads the live state of whichever supported player is running. */

@@ -45,7 +45,7 @@ public final class PresentMonProvider implements SensorProvider {
 
     @Override public String id() { return "presentmon"; }
 
-    @Override public String describe() { return "Frame rate and frame times from PresentMon, if it is installed"; }
+    @Override public String describe() { return "PresentMon"; }
 
     /** Where a PresentMon executable would be looked for: beside the application, then on the path. */
     public static List<Path> searchPaths() {
@@ -360,7 +360,7 @@ public final class PresentMonProvider implements SensorProvider {
         out.add(Reading.measured("fps.average", stats.averageFps(), "fps", src));
         out.add(Reading.measured("frametime.average", stats.averageFrameTimeMs(), "ms", src));
         if (stats.sampleCount() >= 20) {
-            out.add(Reading.measured("fps.low1", stats.low1PercentFps(), "fps", src + ", slowest 1% of " + stats.sampleCount() + " frames"));
+            out.add(Reading.measured("fps.low1", stats.low1PercentFps(), "fps", src));
         }
         return out;
     }

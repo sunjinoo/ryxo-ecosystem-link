@@ -35,7 +35,7 @@ public final class MangoHudProvider implements SensorProvider {
     @Override public String id() { return "mangohud"; }
 
     @Override public String describe() {
-        return "Frame rate, frame times and 1% low from the MangoHud log a game writes while it runs";
+        return "MangoHud";
     }
 
     /** Where frame logs live: a property for tests, otherwise the user's own data directory. */
@@ -240,7 +240,7 @@ public final class MangoHudProvider implements SensorProvider {
         out.add(Reading.measured("frametime.average", averageMs, "ms", src));
         if (frames.size() >= 20) {
             out.add(Reading.measured("fps.low1", 1000.0 / lowMs, "fps",
-                    src + ", slowest 1% of those frames"));
+                    src));
         }
         return out;
     }

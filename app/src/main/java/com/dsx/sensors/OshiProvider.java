@@ -30,7 +30,7 @@ public final class OshiProvider implements SensorProvider {
     @Override public String id() { return "oshi"; }
 
     @Override public String describe() {
-        return "Processor, memory, storage and network counters through OSHI";
+        return "OSHI";
     }
 
     @Override public boolean available() { return true; }
@@ -71,18 +71,18 @@ public final class OshiProvider implements SensorProvider {
             // sample is a rate over the time that really passed rather than over a window this read pretended to see
             return readMemoryAndIo(out, src, wantMemory, wantStorage, wantNetwork);
         }
-        out.add(Reading.measuredText("cpu.name", cpu.getProcessorIdentifier().getName().trim(), src + " processor identifier"));
-        out.add(Reading.measured("cpu.cores", cpu.getLogicalProcessorCount(), "", src + " logical processor count"));
+        out.add(Reading.measuredText("cpu.name", cpu.getProcessorIdentifier().getName().trim(), src));
+        out.add(Reading.measured("cpu.cores", cpu.getLogicalProcessorCount(), "", src));
 
         long[] ticks = cpu.getSystemCpuLoadTicks();
         long[][] core = cpu.getProcessorCpuLoadTicks();
         if (prevTicks != null && prevTicks.length == ticks.length) {
             out.add(Reading.measured("cpu.load.total", cpu.getSystemCpuLoadBetweenTicks(prevTicks) * 100.0, "%",
-                    src + " processor ticks"));
+                    src));
             if (prevCore != null && prevCore.length == core.length) {
                 double[] per = cpu.getProcessorCpuLoadBetweenTicks(prevCore);
                 for (int i = 0; i < per.length; i++) {
-                    out.add(Reading.measured("cpu.load.core." + i, per[i] * 100.0, "%", src + " processor ticks, core " + i));
+                    out.add(Reading.measured("cpu.load.core." + i, per[i] * 100.0, "%", src));
                 }
             }
         } else {
@@ -101,11 +101,11 @@ public final class OshiProvider implements SensorProvider {
             long total = mem.getTotal();
             long avail = mem.getAvailable();
             long used = total - avail;
-            out.add(Reading.measured("ram.total", total, "B", src + " memory total"));
-            out.add(Reading.measured("ram.available", avail, "B", src + " memory available"));
-            out.add(Reading.measured("ram.used", used, "B", src + " memory total minus available"));
+            out.add(Reading.measured("ram.total", total, "B", src));
+            out.add(Reading.measured("ram.available", avail, "B", src));
+            out.add(Reading.measured("ram.used", used, "B", src));
             if (total > 0) {
-                out.add(Reading.measured("ram.percent", used * 100.0 / total, "%", src + " memory total minus available"));
+                out.add(Reading.measured("ram.percent", used * 100.0 / total, "%", src));
             }
         }
 
@@ -116,8 +116,8 @@ public final class OshiProvider implements SensorProvider {
                 diskFree += fs.getUsableSpace();
             }
             if (diskTotal > 0) {
-                out.add(Reading.measured("disk.total", diskTotal, "B", src + " file store total"));
-                out.add(Reading.measured("disk.free", diskFree, "B", src + " file store usable"));
+                out.add(Reading.measured("disk.total", diskTotal, "B", src));
+                out.add(Reading.measured("disk.free", diskFree, "B", src));
             }
         }
 
@@ -131,8 +131,8 @@ public final class OshiProvider implements SensorProvider {
         }
         if (prevNetAt > 0 && now > prevNetAt) {
             double secs = (now - prevNetAt) / 1000.0;
-            out.add(Reading.measured("net.rx", Math.max(0, rx - prevRx) / secs, "B/s", src + " network interface counters"));
-            out.add(Reading.measured("net.tx", Math.max(0, tx - prevTx) / secs, "B/s", src + " network interface counters"));
+            out.add(Reading.measured("net.rx", Math.max(0, rx - prevRx) / secs, "B/s", src));
+            out.add(Reading.measured("net.tx", Math.max(0, tx - prevTx) / secs, "B/s", src));
         } else {
             out.add(Reading.missing("net.rx", "B/s", "the network counters need two samples, so the first one has no rate yet"));
             out.add(Reading.missing("net.tx", "B/s", "the network counters need two samples, so the first one has no rate yet"));

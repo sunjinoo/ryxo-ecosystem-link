@@ -56,7 +56,7 @@ public final class NvmlProvider implements SensorProvider {
 
     @Override public String id() { return "nvml"; }
 
-    @Override public String describe() { return "Graphics card through NVML, the library the graphics driver installs"; }
+    @Override public String describe() { return "NVML"; }
 
     private synchronized void probe() {
         if (probed) return;
@@ -109,50 +109,50 @@ public final class NvmlProvider implements SensorProvider {
         try {
             byte[] name = new byte[96];
             if (nvml.nvmlDeviceGetName(device, name, name.length) == 0) {
-                out.add(Reading.measuredText("gpu.name", new String(name, StandardCharsets.UTF_8).trim(), src + "nvmlDeviceGetName"));
+                out.add(Reading.measuredText("gpu.name", new String(name, StandardCharsets.UTF_8).trim(), src));
             }
         } catch (Throwable ignored) { }
 
         try {
             Utilization u = new Utilization();
             if (nvml.nvmlDeviceGetUtilizationRates(device, u) == 0) {
-                out.add(Reading.measured("gpu.load", u.gpu, "%", src + "nvmlDeviceGetUtilizationRates"));
+                out.add(Reading.measured("gpu.load", u.gpu, "%", src));
             }
         } catch (Throwable ignored) { }
 
         try {
             Memory m = new Memory();
             if (nvml.nvmlDeviceGetMemoryInfo(device, m) == 0) {
-                out.add(Reading.measured("gpu.mem.total", m.total, "B", src + "nvmlDeviceGetMemoryInfo"));
-                out.add(Reading.measured("gpu.mem.used", m.used, "B", src + "nvmlDeviceGetMemoryInfo"));
+                out.add(Reading.measured("gpu.mem.total", m.total, "B", src));
+                out.add(Reading.measured("gpu.mem.used", m.used, "B", src));
             }
         } catch (Throwable ignored) { }
 
         try {
             int[] t = new int[1];
             if (nvml.nvmlDeviceGetTemperature(device, 0, t) == 0) {
-                out.add(Reading.measured("gpu.temp", t[0], "C", src + "nvmlDeviceGetTemperature"));
+                out.add(Reading.measured("gpu.temp", t[0], "C", src));
             }
         } catch (Throwable ignored) { }
 
         try {
             int[] c = new int[1];
             if (nvml.nvmlDeviceGetClockInfo(device, 0, c) == 0) {
-                out.add(Reading.measured("gpu.clock", c[0], "MHz", src + "nvmlDeviceGetClockInfo"));
+                out.add(Reading.measured("gpu.clock", c[0], "MHz", src));
             }
         } catch (Throwable ignored) { }
 
         try {
             int[] w = new int[1];
             if (nvml.nvmlDeviceGetPowerUsage(device, w) == 0) {
-                out.add(Reading.measured("gpu.power", w[0] / 1000.0, "W", src + "nvmlDeviceGetPowerUsage"));
+                out.add(Reading.measured("gpu.power", w[0] / 1000.0, "W", src));
             }
         } catch (Throwable ignored) { }
 
         try {
             int[] f = new int[1];
             if (nvml.nvmlDeviceGetFanSpeed(device, f) == 0) {
-                out.add(Reading.measured("gpu.fan", f[0], "%", src + "nvmlDeviceGetFanSpeed"));
+                out.add(Reading.measured("gpu.fan", f[0], "%", src));
             }
         } catch (Throwable ignored) { }
 

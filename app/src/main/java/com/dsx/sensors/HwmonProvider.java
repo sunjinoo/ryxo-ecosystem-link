@@ -19,7 +19,7 @@ public final class HwmonProvider implements SensorProvider {
 
     @Override public String id() { return "hwmon"; }
 
-    @Override public String describe() { return "Temperatures, fans and power from /sys/class/hwmon"; }
+    @Override public String describe() { return "hwmon"; }
 
     @Override public boolean available() {
         return java.nio.file.Files.isDirectory(ROOT);

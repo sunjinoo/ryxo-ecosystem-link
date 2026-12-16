@@ -40,7 +40,7 @@ public final class WindowsGpuProvider implements SensorProvider {
     @Override public String id() { return "windows-gpu-counters"; }
 
     @Override public String describe() {
-        return "Graphics usage and video memory from the Windows GPU performance counters";
+        return "Windows performance counters";
     }
 
     @Override public boolean available() {
@@ -55,7 +55,8 @@ public final class WindowsGpuProvider implements SensorProvider {
     }
 
     @Override public String unavailableReason() {
-        if (!PlatformInfo.WINDOWS) return "the GPU performance counters are a Windows interface";
+        if (!PlatformInfo.WINDOWS) return com.dsx.sensors.Cause.of(com.dsx.sensors.Cause.WINDOWS_ONLY,
+                "the GPU performance counters are a Windows interface");
         if (!problem.isEmpty()) return problem;
         String why = util.open();
         return why.isEmpty() ? "" : why;

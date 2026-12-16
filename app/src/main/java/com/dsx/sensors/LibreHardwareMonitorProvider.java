@@ -31,7 +31,7 @@ public final class LibreHardwareMonitorProvider implements SensorProvider {
     @Override public String id() { return "librehardwaremonitor"; }
 
     @Override public String describe() {
-        return "Temperatures, fans and power that LibreHardwareMonitor publishes over WMI, when it is running";
+        return "LibreHardwareMonitor";
     }
 
     private static boolean onWindows() {

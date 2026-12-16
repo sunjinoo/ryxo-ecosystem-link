@@ -1978,3 +1978,40 @@ Launch a game from your library	Ein Spiel aus Ihrer Bibliothek starten
 Open a link this desktop publishes	Einen Link öffnen, den dieser Desktop veröffentlicht
 Open a file you published to this desktop	Eine Datei öffnen, die Sie für diesen Desktop veröffentlicht haben
 The player running on this machine	Der Player, der auf diesem Rechner läuft
+This machine has no sensor for it	Dieses Gerät hat keinen Sensor dafür
+The driver does not report it	Der Treiber meldet ihn nicht
+Only Windows reports this	Nur Windows meldet das
+Only Linux reports this	Nur Linux meldet das
+The source answered but gave no reading	Die Quelle hat geantwortet, aber keinen Wert geliefert
+The tool this needs is not installed	Das dafür nötige Werkzeug ist nicht installiert
+Not available in this version	In dieser Version nicht verfügbar
+Nothing is playing or running	Es läuft nichts
+No source could report this	Keine Quelle konnte das melden
+Windows performance counters	Windows-Leistungsindikatoren
+kernel graphics counters	Grafikindikatoren des Kernels
+system media controls	System-Mediensteuerung
+Processor	Prozessor
+Logical processors	Logische Prozessoren
+CPU clock	CPU-Takt
+CPU package power	CPU-Paketleistung
+CPU fan	CPU-Lüfter
+Memory total	Arbeitsspeicher gesamt
+Memory used	Arbeitsspeicher belegt
+Memory available	Arbeitsspeicher verfügbar
+Graphics driver	Grafiktreiber
+VRAM total	VRAM gesamt
+GPU clock	GPU-Takt
+GPU memory clock	GPU-Speichertakt
+GPU power	GPU-Leistung
+GPU fan	GPU-Lüfter
+Storage total	Speicher gesamt
+Storage free	Speicher frei
+Storage read	Speicher lesen
+Storage write	Speicher schreiben
+Network in	Netzwerk eingehend
+Network out	Netzwerk ausgehend
+Average frame rate	Durchschnittliche Bildrate
+1% low	1%-Tief
+Average frame time	Durchschnittliche Bildzeit
+99th percentile frame time	99.-Perzentil-Bildzeit
+Graphics API	Grafik-API

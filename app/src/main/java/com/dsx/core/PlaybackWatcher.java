@@ -50,8 +50,10 @@ public final class PlaybackWatcher {
                     ? "Playback is watched through the session bus, with no window open."
                     : "Playback watching needs the session bus tool dbus-send, which this system does not have.";
         }
-        if (PlatformInfo.WINDOWS) return "Playback watching on Windows is not implemented in this build.";
-        return "Playback watching is not available on this platform.";
+        if (PlatformInfo.WINDOWS) return com.dsx.sensors.Cause.of(com.dsx.sensors.Cause.NOT_IN_VERSION,
+                "Playback watching on Windows is not implemented in this build.");
+        return com.dsx.sensors.Cause.of(com.dsx.sensors.Cause.UNKNOWN,
+                "Playback watching is not available on this platform.");
     }
 
     public void start() {

@@ -37,7 +37,7 @@ public final class WindowsCpuProvider implements SensorProvider {
     @Override public String id() { return "windows-cpu-counters"; }
 
     @Override public String describe() {
-        return "Processor clock and thermal zone temperature from the Windows performance counters";
+        return "Windows performance counters";
     }
 
     @Override public boolean available() {
@@ -52,7 +52,8 @@ public final class WindowsCpuProvider implements SensorProvider {
     }
 
     @Override public String unavailableReason() {
-        if (!PlatformInfo.WINDOWS) return "the processor performance counters are a Windows interface";
+        if (!PlatformInfo.WINDOWS) return com.dsx.sensors.Cause.of(com.dsx.sensors.Cause.WINDOWS_ONLY,
+                "the processor performance counters are a Windows interface");
         if (!problem.isEmpty()) return problem;
         String why = performance.open();
         return why.isEmpty() ? "" : why;

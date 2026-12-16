@@ -237,7 +237,7 @@ public final class HardwareView implements View {
             Metric m = Metric.describe(r.metric);
             Label name = new Label(m == null ? r.metric : T.t(m.label));
             Label value = new Label(r.measured ? r.display() : readingState(r));
-            Label why = new Label(r.measured ? r.source : r.reason);
+            Label why = new Label(T.t(r.measured ? r.source : r.reason));
             why.setWrapText(true);
             why.getStyleClass().add("metric-note");
             if (!r.measured) value.setStyle("-fx-text-fill: #f4a261;");

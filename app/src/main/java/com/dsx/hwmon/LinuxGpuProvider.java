@@ -29,7 +29,7 @@ public final class LinuxGpuProvider implements SensorProvider {
     @Override public String id() { return "linux-drm"; }
 
     @Override public String describe() {
-        return "Graphics usage, video memory and clocks from the kernel's graphics driver counters";
+        return "kernel graphics counters";
     }
 
     @Override public boolean available() {
@@ -37,7 +37,8 @@ public final class LinuxGpuProvider implements SensorProvider {
     }
 
     @Override public String unavailableReason() {
-        if (!PlatformInfo.LINUX) return "the kernel graphics counters exist on Linux only";
+        if (!PlatformInfo.LINUX) return com.dsx.sensors.Cause.of(com.dsx.sensors.Cause.LINUX_ONLY,
+                "the kernel graphics counters exist on Linux only");
         return DRM + " does not exist on this system";
     }
 

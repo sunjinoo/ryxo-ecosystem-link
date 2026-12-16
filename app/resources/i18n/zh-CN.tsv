@@ -1983,3 +1983,40 @@ Launch a game from your library	从你的游戏库启动游戏
 Open a link this desktop publishes	打开此桌面发布的链接
 Open a file you published to this desktop	打开你发布到此桌面的文件
 The player running on this machine	在本机运行的播放器
+This machine has no sensor for it	本机没有对应的传感器
+The driver does not report it	驱动未报告该项
+Only Windows reports this	仅 Windows 报告此项
+Only Linux reports this	仅 Linux 报告此项
+The source answered but gave no reading	来源有响应，但没有给出读数
+The tool this needs is not installed	所需的工具未安装
+Not available in this version	此版本中不可用
+Nothing is playing or running	当前没有正在播放或运行的内容
+No source could report this	没有来源能够报告此项
+Windows performance counters	Windows 性能计数器
+kernel graphics counters	内核图形计数器
+system media controls	系统媒体控制
+Processor	处理器
+Logical processors	逻辑处理器
+CPU clock	CPU 频率
+CPU package power	CPU 封装功耗
+CPU fan	CPU 风扇
+Memory total	内存总量
+Memory used	已用内存
+Memory available	可用内存
+Graphics driver	显卡驱动
+VRAM total	VRAM 总量
+GPU clock	GPU 频率
+GPU memory clock	GPU 显存频率
+GPU power	GPU 功耗
+GPU fan	GPU 风扇
+Storage total	存储总量
+Storage free	存储可用
+Storage read	存储读取
+Storage write	存储写入
+Network in	网络接收
+Network out	网络发送
+Average frame rate	平均帧率
+1% low	1% 最低帧
+Average frame time	平均帧时间
+99th percentile frame time	第 99 百分位帧时间
+Graphics API	图形 API
