@@ -89,11 +89,11 @@ Adapter not reported by this desktop	المهايئ غير مبلَّغ عنه �
 Add	إضافة
 Add a language as id|name|native name, for example fr|French|Francais	أضف لغة بالشكل معرّف|الاسم|الاسم الأصلي، مثال fr|French|Francais
 Add a task	أضف مهمة
-Add a wake phrase, for example: hey lisa	ضيف جملة تنبيه، مثال: hey lisa
+Add a wake phrase, for example: hey lisa	أضف جملة تنبيه، مثال: hey lisa
 Add chosen	إضافة المحدَّد
 Add language	أضف لغة
 Add persona	أضف شخصية
-Add phrase	ضيف جملة
+Add phrase	أضف جملة
 Add to library	أضف إلى المكتبة
 Added	أُضيف
 Added {0} to the desktop.	أُضيف {0} إلى سطح المكتب.
@@ -850,7 +850,7 @@ Nothing to install: no package files were found in the chosen folder.	لا شي�
 Nothing to rate	لا شيء لتقييمه
 Nothing to regenerate	لا شيء لإعادة توليده
 Nothing to remember	لا شيء لتذكّره
-Nothing to report.	لا شيء لعرضه.
+Nothing to report.	لا شيء للإبلاغ عنه.
 Nothing was recognised, so no command was run.	مفيش حاجة اتفهمت، فمفيش أمر اتنفذ.
 Nothing was removed	لم يُزل شيء
 Nothing was removed.	لم يُزل شيء.
@@ -919,7 +919,7 @@ Physical cores	الأنوية الفيزيائية
 Physical modules	الوحدات الفيزيائية
 Pick a backup first.	اختر نسخة احتياطية أولاً.
 Pick a package first.	اختر حزمة أولاً.
-Pick a panel on the canvas or in the layer list first.	اختر لوحة على اللوحة أو في قائمة الطبقات أولاً.
+Pick a panel on the canvas or in the layer list first.	اختر لوحة على المساحة أو في قائمة الطبقات أولاً.
 Pick a picture for the background, or a video to play behind your icons. The file is copied into RYXO's own folder, so it keeps working if you move or delete the original.	اختر صورة للخلفية، أو فيديو يعمل خلف أيقوناتك. الملف يُنسخ إلى مجلد RYXO الخاص، فيبقى يعمل إن نقلت الأصل أو حذفته.
 Pick a theme first	اختر ثيماً أولاً
 Pick a widget on the canvas or in the layer list first.	اختر ودجة على المساحة أو في قائمة الطبقات أولاً.
@@ -1116,10 +1116,10 @@ Screen	الشاشة
 Screen settings could not be saved: 	تعذّر حفظ إعدادات الشاشات: 
 Screens	الشاشات
 Search	بحث
-Search applications	دوّر على تطبيق
-Search by name or identity	ابحث بالاسم أو الطابع
+Search applications	ابحث عن تطبيق
+Search by name or identity	ابحث بالاسم أو الهوية
 Search by name or key	ابحث بالاسم أو المفتاح
-Search the history	دوّر في السجل
+Search the history	ابحث في السجل
 Search what it remembers	ابحث في المحفوظ
 Send	إرسال
 Sensor directory could not be read: {0}	تعذّرت قراءة مجلد الحساسات: {0}
@@ -1334,8 +1334,8 @@ Twenty complete interface identities. A skin changes how RYXO looks and never wh
 Type	الخطوط
 Type a name	اكتب اسمًا
 Type a question	اكتب سؤالك
-Type a question first.	اكتب سؤال الأول.
-Type a question for RYXO AI	اكتب سؤال لـ RYXO AI
+Type a question first.	اكتب سؤالاً أولاً.
+Type a question for RYXO AI	اكتب سؤالاً لـ RYXO AI
 Type to search applications	اكتب للبحث عن التطبيقات
 UPTIME	مدة التشغيل
 USE A PICTURE OR A VIDEO FROM THIS DEVICE	استخدم صورة أو فيديو من هذا الجهاز
@@ -1702,10 +1702,10 @@ Memory in use	الذاكرة المستخدمة
 Metric	القياس
 Name the game	اسم اللعبة
 No alerts are set.	لم تُضبط تنبيهات.
-No game has its own profile yet. The overlay uses the global settings.	يستخدم العرض إعدادات عامة حتى تضيف ملفًا خاصًا بلعبة.
+No game has its own profile yet. The overlay uses the global settings.	لا ملف خاص بأي لعبة بعد. يستخدم التراكب الإعدادات العامة.
 Nothing measured yet.	لم تُسجّل قراءات بعد.
 Per core	لكل نواة
-Per-game overlay profiles	ملفات العرض لكل لعبة
+Per-game overlay profiles	ملفات التراكب لكل لعبة
 Sampling every {0} ms costs about {1} ms of one core, which is {2} of the time between samples. The app is using {3} of the processor and {4} MB of memory. {5} of {6} sensor sources are answering.	أخذ عينة كل {0} مللي ثانية يستغرق نحو {1} مللي ثانية من نواة واحدة، أي {2} من الفاصل بين العينات. يستخدم التطبيق {3} من المعالج و{4} ميغابايت من الذاكرة. يستجيب {5} من أصل {6} مصادر.
 Source or reason	المصدر أو السبب
 That threshold is not a number	الحد المدخل ليس رقمًا
@@ -1846,7 +1846,7 @@ Added {0} at {1},{2}.	أُضيف {0} عند {1},{2}.
 Nothing resized: no widget was chosen.	لم يُغيَّر حجم شيء: لم تُختر ودجة.
 Size set to {0} x {1}.	الحجم صار {0} x {1}.
 Size set to {0} x {1} (asked for {2} x {3}; the range is {4} x {5} to {6} x {7}).	الحجم صار {0} x {1} (المطلوب {2} x {3}؛ والمدى من {4} x {5} إلى {6} x {7}).
-Nothing duplicated: no widget was chosen.	لم تُنسَخ ودجة: لم تُختر ودجة.
+Nothing duplicated: no widget was chosen.	لم يُنسَخ شيء: لم تُختر ودجة.
 Copied {0} to a second widget.	نُسخت {0} إلى ودجة ثانية.
 Nothing removed: no widget was chosen.	لم يُحذف شيء: لم تُختر ودجة.
 Nothing removed: that widget is not on the desktop.	لم يُحذف شيء: هذه الودجة ليست على سطح المكتب.
