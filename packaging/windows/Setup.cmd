@@ -300,19 +300,66 @@ rem code reading the table this Setup was cut with. A number written into a batc
 :choose_mode
 if defined QUIET goto :mode_quiet
 set "MODES_OUT=%TEMP%\ryxo-modes.txt"
-"%SRC%runtime\bin\java.exe" -cp "%SRC%lib\ryxo.jar" com.dsx.pkg.InstallModesTool "%SRC%" > "%MODES_OUT%" 2>nul
+set "MODES_ERR=%TEMP%\ryxo-modes-err.txt"
+del /q "%MODES_OUT%" "%MODES_ERR%" >nul 2>&1
+"%SRC%runtime\bin\java.exe" -cp "%SRC%lib\ryxo.jar" com.dsx.pkg.InstallModesTool "%SRC%" > "%MODES_OUT%" 2> "%MODES_ERR%"
+set "MODES_RC=%ERRORLEVEL%"
+rem The exit code goes into the install log, and so does the first line the tool said on its way out - whenever it said
+rem anything, not only when it failed. This call's stderr used to go to nul, so a tool that died while measuring the
+rem folder left three "unknown"s on the screen and nothing anywhere else, and a run could not say why. It matters just
+rem as much when the tool succeeds: a run that could not measure a locked file still prints its sizes, and the warning
+rem that says so is the only record that the numbers are short. Two lines when something was skipped, one when nothing
+rem was, and never a silent drop.
+call :log "      mode sizes: the measuring tool exited [%MODES_RC%]"
+if exist "%MODES_ERR%" (
+  set "MODES_FIRST="
+  for /f "usebackq delims=" %%L in ("%MODES_ERR%") do if not defined MODES_FIRST set "MODES_FIRST=%%L"
+  if defined MODES_FIRST call :log "      mode sizes: the tool said [!MODES_FIRST!]"
+)
+rem Three facts about the file this menu reads, in the log, because the question they answer - did the redirect land,
+rem and did the pattern match - is one nobody can answer from a screenshot of a menu with no sizes on it. A file of
+rem zero bytes means findstr was never the problem; a non-empty file with no match means the pattern or the shape is.
+set "MODES_BYTES=absent"
+for %%F in ("%MODES_OUT%") do if exist "%%~fF" set "MODES_BYTES=%%~zF"
+call :log "      mode sizes: [%MODES_OUT%] is [%MODES_BYTES%] bytes"
 set "SIZE_MINIMAL="
 set "SIZE_COMPLETE="
-for /f "tokens=6,7" %%A in ('findstr /b "mode minimal" "%MODES_OUT%" 2^>nul') do set "SIZE_MINIMAL=%%A %%B"
-for /f "tokens=6,7" %%A in ('findstr /b "mode complete" "%MODES_OUT%" 2^>nul') do set "SIZE_COMPLETE=%%A %%B"
-if not defined SIZE_MINIMAL set "SIZE_MINIMAL=unknown"
-if not defined SIZE_COMPLETE set "SIZE_COMPLETE=unknown"
+set "MATCH_MINIMAL=0"
+set "MATCH_COMPLETE=0"
+for /f "tokens=6,7" %%A in ('findstr /b "mode minimal" "%MODES_OUT%" 2^>nul') do (
+  set "SIZE_MINIMAL=%%A %%B"
+  set /a MATCH_MINIMAL+=1
+)
+for /f "tokens=6,7" %%A in ('findstr /b "mode complete" "%MODES_OUT%" 2^>nul') do (
+  set "SIZE_COMPLETE=%%A %%B"
+  set /a MATCH_COMPLETE+=1
+)
+call :log "      mode sizes: findstr matched [%MATCH_MINIMAL%] minimal line(s) and [%MATCH_COMPLETE%] complete line(s)"
+if not defined SIZE_MINIMAL if not defined SIZE_COMPLETE (
+  set "MODES_LINE1="
+  for /f "usebackq delims=" %%L in ("%MODES_OUT%") do if not defined MODES_LINE1 set "MODES_LINE1=%%L"
+  if defined MODES_LINE1 call :log "      mode sizes: the first line of the file is [!MODES_LINE1!]"
+)
+rem The sixth and seventh fields of that line are "human=124.3" and "MB", so the label comes off here: what the menu
+rem prints is a number and a unit and nothing else.
+if defined SIZE_MINIMAL set "SIZE_MINIMAL=%SIZE_MINIMAL:human=%"
+if defined SIZE_COMPLETE set "SIZE_COMPLETE=%SIZE_COMPLETE:human=%"
+rem A size that could not be measured prints no parenthetical at all - not the word unknown, and not a range made of
+rem two unknowns. A person choosing between these modes is helped by a size and confused by a word; the log carries
+rem the failure. The padding each line used to carry is inside the parenthetical, so an unmeasured line ends where its
+rem description ends and no gap is left behind.
+set "PAREN_MINIMAL="
+set "PAREN_COMPLETE="
+set "PAREN_CUSTOM="
+if defined SIZE_MINIMAL set "PAREN_MINIMAL=        (%SIZE_MINIMAL%)"
+if defined SIZE_COMPLETE set "PAREN_COMPLETE=            (%SIZE_COMPLETE%)"
+if defined SIZE_MINIMAL if defined SIZE_COMPLETE set "PAREN_CUSTOM=       (%SIZE_MINIMAL% to %SIZE_COMPLETE%)"
 echo.
 echo   %C_BOLD%What should this install?%C_OFF%
 echo.
-echo     %C_ACC%1%C_OFF%  Minimal   the application and its runtime only        %C_DIM%(%SIZE_MINIMAL%)%C_OFF%
-echo     %C_ACC%2%C_OFF%  Complete  everything this package carries            %C_DIM%(%SIZE_COMPLETE%)%C_OFF%  %C_OK%[default]%C_OFF%
-echo     %C_ACC%3%C_OFF%  Custom    choose the parts, each with its size       %C_DIM%(%SIZE_MINIMAL% to %SIZE_COMPLETE%)%C_OFF%
+echo     %C_ACC%1%C_OFF%  Minimal   the application and its runtime only%C_DIM%%PAREN_MINIMAL%%C_OFF%
+echo     %C_ACC%2%C_OFF%  Complete  everything this package carries%C_DIM%%PAREN_COMPLETE%%C_OFF%  %C_OK%[default]%C_OFF%
+echo     %C_ACC%3%C_OFF%  Custom    choose the parts, each with its size%C_DIM%%PAREN_CUSTOM%%C_OFF%
 echo     %C_ACC%0%C_OFF%  Back, and install nothing
 echo.
 echo   %C_DIM%Press Enter for Complete. A quiet install (/quiet) takes Complete and asks nothing.%C_OFF%
@@ -380,10 +427,13 @@ for /f "tokens=1,* delims==" %%A in ('set GROUP_!GVAR!_ 2^>nul') do (
   if /i "%%A"=="GROUP_!GVAR!_PATH" set "GPATH=%%B"
   if /i "%%A"=="GROUP_!GVAR!_LABEL" set "GLABEL=%%B"
 )
-set "GSIZE=unknown"
+set "GSIZE="
 for /f "tokens=4,5" %%A in ('findstr /b "group %GID% " "%MODES_OUT%" 2^>nul') do set "GSIZE=%%A %%B"
+if defined GSIZE set "GSIZE=%GSIZE:human=%"
+set "GPAREN="
+if defined GSIZE set "GPAREN= (%GSIZE%)"
 set "GANS="
-set /p "GANS=  %GLABEL% %C_DIM%(%GSIZE%)%C_OFF%  [y/N]: "
+set /p "GANS=  %GLABEL%%C_DIM%%GPAREN%%C_OFF%  [y/N]: "
 if /i "%GANS%"=="y" set "MODE_GROUPS=%MODE_GROUPS%,%GID%"
 exit /b 0
 
@@ -1100,17 +1150,18 @@ if not exist "%PROMOTE_ROOT%" goto :promote_place
 if %PROMOTE_TRY% LSS 3 goto :promote_retry
 rem The sentence says what a person can act on: the folder is in use by a program running from it, not a file that is
 rem open, because an open file never stopped a folder being renamed and telling someone to close a file they cannot see
-rem helps nobody. The folder is named, and the exit code is its own value (10, which nothing else in this file returns;
-rem 8 belongs to the uninstall path's "the folder is still there")
-rem so a script can tell this refusal from a copy that failed. This text is waiting on the installer translation pass: it is the only new user-visible sentence in
+rem helps nobody. The folder is named. No instruction is printed here and no exit code reaches the screen: :fail_promote
+rem runs immediately after this on the same path, because `if errorlevel 1 goto :fail_promote` is true for 10, and it
+rem carries the one instruction that always works. The code 10 - which nothing else in this file returns; 8 belongs to
+rem the uninstall path's "the folder is still there" - is in the log line below and in the exit status, where a script
+rem reads it. This text is waiting on the installer translation pass: it is the only new user-visible sentence in
 rem this change and it stays English on purpose: measured on the Windows runner, this console draws Arabic glyphs but
 rem does not join them or order them right to left, so a translated line here would read backwards letter by letter.
 rem The console is a technical log in English; anything a person has to read and act on belongs in the GUI, which
 rem carries six languages properly.
 echo   %C_ERR%      RYXO could not be updated: the folder is in use by a program running from it.%C_OFF%
 echo   %C_DIM%      Folder: %PROMOTE_ROOT%%C_OFF%
-echo   %C_DIM%      Close RYXO and anything it started, then run this Setup again.%C_OFF%
-echo   %C_DIM%      Nothing was installed, and the copy you already have keeps working. (exit code 10)%C_OFF%
+echo   %C_DIM%      Nothing was installed, and the copy you already have keeps working.%C_OFF%
 call :log "      promote refused after %PROMOTE_TRY% attempts: [%PROMOTE_ROOT%] is still in place; exit code 10"
 if exist "%PROMOTE_ROOT%.old" move "%PROMOTE_ROOT%.old" "%PROMOTE_ROOT%" >nul 2>&1
 exit /b 10
