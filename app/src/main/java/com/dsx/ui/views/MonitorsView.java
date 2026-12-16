@@ -143,9 +143,16 @@ public final class MonitorsView implements View {
         content.getChildren().addAll(head, summary, actions, report);
 
         Card statement = new Card(T.t("What this page does and does not change")).withAccentBar();
-        Label words = new Label(MonitorUniverse.wallpaperStatement(PlatformInfo.describe()));
-        words.setWrapText(true);
+        Label words = new Label();
         words.getStyleClass().add("metric-note");
+        String sentence = MonitorUniverse.wallpaperStatement(PlatformInfo.describe());
+        if (com.dsx.i18n.I18n.rtl()) {
+            com.dsx.ui.WrappedText.fitInto(words, sentence, 95, 3);
+            words.setLineSpacing(4);
+        } else {
+            words.setText(sentence);
+            words.setWrapText(true);
+        }
         statement.setBody(words);
         content.getChildren().add(statement);
 
