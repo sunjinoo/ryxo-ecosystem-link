@@ -204,26 +204,16 @@ public final class LinkedEngine implements AiEngine, AutoCloseable {
         Object s = sessionType.getMethod("open", int.class, String.class, String.class, String.class, int.class)
                 .invoke(null, contractPort(), edition, record, token, listenPort);
         session = s;
-        // R-03: the listener this engine just opened only accepts a peer that proved itself through the hello/accept
-        // exchange, so the engine runs that exchange now, with the same token the listener holds. A peer that cannot
-        // prove a published identity leaves no session and no open port behind, and the built-in engines answer, which
-        // is the same fallback every other failure on this path takes.
-        if (!proveIdentity(token)) {
-            // A pair the AI accepted proves more than a hello can: the AI only accepts a pair line whose token is the
-            // HMAC of its own ecosystem code over a fresh session value, so an accepted pair is proof that the thing on
-            // that port holds the same 32 bytes this build does. A hello that echoes a nonce proves only that something
-            // is listening, and it is written against a protocol the AI does not speak at all: 47211 is its line
-            // listener, not an HTTP server, so the hello times out against a peer that has already proved itself.
-            // Requiring the weaker proof on top of the stronger one stood the tier down against a correctly paired AI.
-            // The hello stays for the case it was the right tool for, a peer this build has no token to check.
-            if (pairProvesTheCode()) {
-                Log.info("RYXO AI accepted the pair's code token, so the linked tier answers even though the hello did"
-                        + " not come back: " + refusal);
-                refusal = "";
-            } else {
-                if (refusal.isBlank()) refusal = "not-proved";
-                closeQuietly();
-            }
+        // The pair reply is the proof when this build carries the code: the AI accepts a pair line only when its token
+        // is the HMAC of the ecosystem code over this session, so an accepted pair is proof that the peer holds the
+        // same 32 bytes this build does. The hello is the weaker proof, and the AI app cannot give it at all: 47211 is
+        // its line listener, not an HTTP server, so the hello can only time out. Asking it anyway cost three seconds on
+        // every ask, wrote "a line arrived that was not JSON" into the AI's own log on every ask, and logged a
+        // stand-down warning here that the very next line contradicted. It is therefore asked only when there is no
+        // token to check, which is the case the exchange was written for: a build that carries no code.
+        if (!pairProvesTheCode() && !proveIdentity(token)) {
+            if (refusal.isBlank()) refusal = "not-proved";
+            closeQuietly();
         }
     }
 
