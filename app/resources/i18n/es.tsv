@@ -2051,3 +2051,5 @@ This build reads graphics clocks, fan and utilisation through nvidia-smi, the to
 size measured when the package is built	el tamaño se mide al construir el paquete
 the cost of this wallpaper has not been measured yet	el coste de este fondo aún no se ha medido
 The taskbar feature did not answer.	La función de barra de tareas no respondió.
+Game executable path	Ruta del ejecutable del juego
+Theme name	Nombre del tema
