@@ -40,8 +40,49 @@ public final class AccessibleNames {
         if (root == null) return;
         java.util.Map<Parent, java.util.Set<String>> taken = new java.util.IdentityHashMap<>();
         name(root, taken);
+        // Second pass, for grids: pair a heading with the input in the same row and the next column, using the grid's
+        // own coordinates. Counting labels against inputs is not enough - a GridPane's children are in insertion
+        // order, not visual order, so mapping by position gave two controls the same name. Coordinates are the
+        // layout's own answer to "which cell is this".
+        mapGrids(root);
     }
 
+    private static void mapGrids(Node root) {
+        if (root instanceof javafx.scene.layout.GridPane grid) {
+            java.util.Map<Integer, java.util.List<Node>> byRow = new java.util.TreeMap<>();
+            for (Node ch : grid.getChildrenUnmodifiable()) {
+                Integer row = javafx.scene.layout.GridPane.getRowIndex(ch);
+                byRow.computeIfAbsent(row == null ? 0 : row, k -> new java.util.ArrayList<>()).add(ch);
+            }
+            for (java.util.List<Node> row : byRow.values()) {
+                row.sort(java.util.Comparator.comparingInt(ch -> {
+                    Integer col = javafx.scene.layout.GridPane.getColumnIndex(ch);
+                    return col == null ? 0 : col;
+                }));
+                String heading = null;
+                for (Node ch : row) {
+                    if (ch instanceof Labeled l && !blank(l.getText())) {
+                        String text = l.getText().trim();
+                        heading = (text.length() > 40 || text.endsWith(".")) ? null : text;
+                    } else if (ch instanceof Control c && isInput(c)) {
+                        if (heading != null && blank(c.getAccessibleText())) {
+                            c.setAccessibleText(heading);
+                            nameEditor(c, heading);
+                        }
+                        heading = null;   // one heading names one input, the next in the row
+                    }
+                }
+            }
+        }
+        if (root instanceof Parent p) for (Node child : p.getChildrenUnmodifiable()) mapGrids(child);
+    }
+
+    private static boolean isInput(Control c) {
+        return c instanceof ComboBox || c instanceof TextField || c instanceof Slider
+                || c instanceof Spinner || c instanceof ChoiceBox || c instanceof ColorPicker;
+    }
+
+    /** The walk: name what can be named from what is already on the page, and leave the rest alone. */
     private static void name(Node root, java.util.Map<Parent, java.util.Set<String>> taken) {
         if (root == null) return;
         if (root instanceof Control c && isInput(c) && blank(c.getAccessibleText())) {
@@ -68,7 +109,7 @@ public final class AccessibleNames {
     }
 
     private static void nameEditor(Node control, String name) {
-        if (!(control instanceof javafx.scene.control.ComboBox<?>) && !(control instanceof Spinner)) return;
+        if (!(control instanceof ComboBox<?>) && !(control instanceof Spinner)) return;
         if (!(control instanceof Parent p)) return;
         for (Node child : p.getChildrenUnmodifiable()) {
             if (child instanceof TextField tf && blank(tf.getAccessibleText())) tf.setAccessibleText(name);
@@ -78,11 +119,6 @@ public final class AccessibleNames {
             c.getProperties().put(EDITOR_HOOKED, Boolean.TRUE);
             c.skinProperty().addListener((o, was, is) -> nameEditor(control, name));
         }
-    }
-
-    private static boolean isInput(Control c) {
-        return c instanceof ComboBox || c instanceof TextField || c instanceof Slider
-                || c instanceof Spinner || c instanceof ChoiceBox || c instanceof ColorPicker;
     }
 
     /**
