@@ -803,7 +803,7 @@ if not defined INTERACTIVE goto :end_ok
 echo.
 choice /c YN /m "  Start it now"
 if errorlevel 2 goto :menu
-start "" "%INSTALL_DIR%\Ryxo.cmd"
+start "" "%INSTALL_DIR%\Ryxo.cmd" < nul
 goto :end_ok
 
 rem ---------------------------------------------------------------------------
@@ -1382,9 +1382,9 @@ rem removal did what it was asked to do and this returns 0 whatever the copy sai
 rem survives when something is still there, which is the one case worth reporting to Add or remove programs. The folder
 rem is asked for as "path\.", not as a path ending in a backslash.
 if defined QUIET goto :uninstall_handoff_quiet
-start /b /wait "" "%UNINST_COPY%" /uninstall /from-copy & set "UNINST_RC=!ERRORLEVEL!" & if not exist "%INSTALL_DIR%\." set "UNINST_RC=0" & echo   %C_DIM%      the removal exited [!UNINST_RC!]%C_OFF% & exit /b !UNINST_RC!
+start /b /wait "" "%UNINST_COPY%" /uninstall /from-copy < nul & set "UNINST_RC=!ERRORLEVEL!" & if not exist "%INSTALL_DIR%\." set "UNINST_RC=0" & echo   %C_DIM%      the removal exited [!UNINST_RC!]%C_OFF% & exit /b !UNINST_RC!
 :uninstall_handoff_quiet
-start /b /wait "" "%UNINST_COPY%" /uninstall /quiet /from-copy & set "UNINST_RC=!ERRORLEVEL!" & if not exist "%INSTALL_DIR%\." set "UNINST_RC=0" & echo   %C_DIM%      the removal exited [!UNINST_RC!]%C_OFF% & exit /b !UNINST_RC!
+start /b /wait "" "%UNINST_COPY%" /uninstall /quiet /from-copy < nul & set "UNINST_RC=!ERRORLEVEL!" & if not exist "%INSTALL_DIR%\." set "UNINST_RC=0" & echo   %C_DIM%      the removal exited [!UNINST_RC!]%C_OFF% & exit /b !UNINST_RC!
 
 :uninstall_from_copy
 set "SELF_COPY=1"
@@ -1544,12 +1544,12 @@ endlocal & exit /b %BYE_RC%
 :bye_delete
 echo   %C_DIM%      the working copy removes itself in a moment%C_OFF%
 call :log "      the working copy removes itself from a detached command"
-start "" /b cmd /c "ping -n 3 127.0.0.1 >nul & del /q "%UNINST_COPY%" >nul 2>&1"
+start "" /b cmd /c "ping -n 3 127.0.0.1 >nul & del /q "%UNINST_COPY%" >nul 2>&1" < nul
 rem The copy this removal was launched from is the other file that used to survive: %TEMP%\ryxo-uninstall-launcher.cmd.
 rem It is a full copy of this file, so a removal that left it behind left 51,903 bytes of the installer in the user's
 rem TEMP folder on every path the runner tried. It is deleted from outside too, and later than the working copy, because
 rem it is the process waiting for this one and it is still running while this line executes.
-if defined REEXEC_COPY start "" /b cmd /c "ping -n 6 127.0.0.1 >nul & del /q "%REEXEC_COPY%" >nul 2>&1"
+if defined REEXEC_COPY start "" /b cmd /c "ping -n 6 127.0.0.1 >nul & del /q "%REEXEC_COPY%" >nul 2>&1" < nul
 endlocal & exit /b %BYE_RC%
 
 rem ===========================================================================
@@ -1557,7 +1557,13 @@ rem The re-execution handoff, and the last line of this file. It is reached by a
 rem has been written and checked. /launched marks the copy so it does the removal instead of handing off again, and the
 rem quiet switch is built here rather than in two separate blocks so that there is one handoff line and it is the last
 rem one. Nothing may be added below it: a line here would have to be read from a file the removal may have deleted.
+rem
+rem Every launch in this file that hands work to another process now takes its input from nul. Measured on the Windows
+rem runner: with the output in a pipe the removal returned in 7.7 s, and with the output redirected to a file it never
+rem returned - killed at 600 s - with its console sitting at a command prompt. A child inherits the parent's input, so
+rem with a pipe it reads end of file and finishes, and with a file or a console keyboard it waits for a person who is not
+rem there. An install or a removal nobody is watching must not be able to wait for input, so none of them can reach it.
 :uninstall_handoff_end
 set "QSW="
 if defined QUIET set "QSW=/quiet "
-start /b /wait "" "%REEXEC_COPY%" /uninstall !QSW!/launched & set "LAUNCH_RC=!ERRORLEVEL!" & exit /b !LAUNCH_RC!
+start /b /wait "" "%REEXEC_COPY%" /uninstall !QSW!/launched < nul & set "LAUNCH_RC=!ERRORLEVEL!" & exit /b !LAUNCH_RC!
