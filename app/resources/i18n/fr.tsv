@@ -1838,3 +1838,128 @@ Visualizer colour	Couleur du visualiseur
 Entry type	Type d'entrée
 Alert direction	Sens de l'alerte
 Alert threshold	Seuil de l'alerte
+ VRAM - load not exposed by the driver	 VRAM : la charge n'est pas exposée par le pilote
+A profile sets the speaking rate and pitch handed to the system voice. Nothing is recorded and nothing is uploaded.	Un profil fixe la vitesse et la hauteur transmises à la voix du système. Rien n'est enregistré et rien n'est envoyé.
+API KEY	CLÉ D'API
+Adapter not reported by this desktop	Adaptateur non signalé par ce bureau
+All skins	Tous les skins
+Arrange overlay panels on a canvas, snap them to a grid, reorder layers, undo, and export the layout as JSON. This edits widget layouts for the desktop; it does not rearrange the application's own pages.	Disposez les panneaux sur un canevas, alignez-les sur une grille, réordonnez les calques, annulez et exportez la disposition en JSON. Cela modifie les dispositions de widgets du bureau ; cela ne réordonne pas les pages de l'application elle-même.
+BUILT-IN	INTÉGRÉ
+BUILT-IN THEME	THÈME INTÉGRÉ
+Background listening is optional and off by default. With the switch on, the microphone is used only to look for these phrases; the audio is transcribed on this machine and the clip is deleted straight away.	L'écoute en arrière-plan est facultative et désactivée par défaut. Une fois l'interrupteur activé, le micro ne sert qu'à chercher ces phrases ; l'audio est transcrit sur cette machine et le clip est supprimé aussitôt.
+CUSTOM THEME	THÈME PERSONNALISÉ
+Changes every part of the interface.	Modifie toutes les parties de l'interface.
+Changes the {0} only; every other part keeps the current theme.	Modifie seulement {0} ; toutes les autres parties gardent le thème actuel.
+Close to tray: not available on this desktop	Fermer dans la zone de notification : non disponible sur ce bureau
+Composition applied	Composition appliquée
+Composition saved	Composition enregistrée
+Conversation history stays in memory for this session only; it is not written to disk.	L'historique de la conversation reste en mémoire pour cette session seulement ; il n'est pas écrit sur le disque.
+Custom	Personnalisé
+Design help for this app. Answers come either from a model endpoint you configure with your own key, or from the preset assistant built into this copy - the badge always says which.	Aide à la conception pour cette application. Les réponses viennent soit d'un point d'accès de modèle que vous configurez avec votre propre clé, soit de l'assistant prédéfini intégré à cette copie ; le badge dit toujours lequel.
+ENDPOINT	POINT D'ACCÈS
+Effects on	Effets activés
+Effects reduced	Effets réduits
+Every element	Tous les éléments
+Every file is checked against the publisher's checksum before anything is installed, and the files are stored encrypted beside the app.	Chaque fichier est vérifié contre la somme de contrôle de l'éditeur avant toute installation, et les fichiers sont stockés chiffrés à côté de l'application.
+Fully supported	Entièrement pris en charge
+Give the composition a name so you can find it in your list.	Donnez un nom à la composition pour la retrouver dans votre liste.
+HKCU DWM and Personalize registry values; Explorer restart needed for the taskbar.	Valeurs de registre dans HKCU DWM et Personalize ; un redémarrage d'Explorer est nécessaire pour la barre des tâches.
+IN THIS BUILD	DANS CETTE COMPILATION
+INSTALLED	INSTALLÉ
+Java desktop application (JavaFX). Not a native Windows binary; see the compatibility matrix.	Application de bureau Java (JavaFX). Ce n'est pas un binaire Windows natif ; voir la matrice de compatibilité.
+Java home	Chemin de Java
+Java runtime	Environnement d'exécution Java
+LaunchAgent	LaunchAgent
+Linux: desktop integration is limited to what the desktop environment exposes	Linux : l'intégration au bureau se limite à ce que l'environnement de bureau expose
+Lisa answers with the language model installed on this machine. The badge above the conversation always names the engine that is answering, and the actions card lists what she can do inside RYXO.	Lisa répond avec le modèle de langage installé sur cette machine. Le badge au-dessus de la conversation nomme toujours le moteur qui répond, et la carte des actions liste ce qu'elle peut faire dans RYXO.
+Lisa controls this application, not the operating system. RYXO performs these itself; none of them is a shell command. For music, Lisa tells the desktop music player what to do; that is the player's own media controls, not control of the operating system. A sensitive action shows its exact arguments and waits for your yes, and a refusal is reported as a refusal.	Lisa pilote cette application, pas le système d'exploitation. RYXO exécute ces actions lui-même ; aucune n'est une commande shell. Pour la musique, Lisa dit au lecteur de musique du bureau quoi faire ; ce sont les commandes du lecteur lui-même, pas le contrôle du système d'exploitation. Une action sensible affiche ses arguments exacts et attend votre oui, et un refus est signalé comme un refus.
+MODEL	MODÈLE
+MODEL CONNECTION	CONNEXION AU MODÈLE
+NOT PACKAGED YET	PAS ENCORE EMPAQUETÉ
+NOT SUPPORTED ON THIS PLATFORM	NON PRIS EN CHARGE SUR CETTE PLATEFORME
+Name needed	Nom requis
+No fan sensor is exposed to the app on this machine.	Aucun capteur de ventilateur n'est exposé à l'application sur cette machine.
+No graphics adapter reported by the OS. GPU load is not available on this machine.	Le système d'exploitation ne signale aucun adaptateur graphique. La charge du GPU n'est pas disponible sur cette machine.
+No place is set, so there is no weather to show. Set one in settings.	Aucun lieu n'est défini, donc il n'y a pas de météo à afficher. Définissez-en un dans les réglages.
+No sensor responded on this machine, so no value is shown rather than a guess.	Aucun capteur n'a répondu sur cette machine, donc aucune valeur n'est affichée plutôt qu'une estimation.
+Not detected	Non détecté
+Not exposed by any portable API; this build does not invent it	Exposé par aucune API portable ; cette compilation ne l'invente pas
+Not reported by the operating system on this machine	Non signalé par le système d'exploitation sur cette machine
+Nothing is playing. Start a track in Spotify or Music and it appears here.	Rien ne joue. Lancez une piste dans Spotify ou Musique et elle apparaît ici.
+Notification area: available on this desktop. Close-to-tray takes effect from the next window close.	Zone de notification : disponible sur ce bureau. Fermer dans la zone de notification prend effet à la prochaine fermeture de la fenêtre.
+Notification area: not available on this desktop ({0}), so the window always closes normally. On Windows the window closes to the notification area and the tray menu reopens or quits it.	Zone de notification : non disponible sur ce bureau ({0}), donc la fenêtre se ferme toujours normalement. Sous Windows, la fenêtre se ferme dans la zone de notification et le menu de la zone la rouvre ou la quitte.
+Panels are layout placeholders. A panel becomes live when a widget of that kind is bound to it on the Desktop page.	Les panneaux sont des emplacements de disposition. Un panneau devient actif quand un widget de ce type lui est lié sur la page Bureau.
+Partially Supported	Partiellement pris en charge
+Pick from running applications. Closing is graceful and always asks first. System, security, driver, audio, input and accessibility processes are refused, and anti-cheat is never touched.	Choisissez parmi les applications en cours. La fermeture est propre et demande toujours confirmation. Les processus système, de sécurité, de pilote, audio, d'entrée et d'accessibilité sont refusés, et l'anti-triche n'est jamais touché.
+Python was not found on this machine, so the engine cannot start even once the model is here. Install Python 3.10 or newer, or set DSX_PYTHON.	Python est introuvable sur cette machine, donc le moteur ne peut pas démarrer même une fois le modèle présent. Installez Python 3.10 ou plus récent, ou définissez DSX_PYTHON.
+RYXO installs small and grows on request. Each part below says what it is responsible for, 	RYXO s'installe petit et grandit à la demande. Chaque partie ci-dessous dit de quoi elle est responsable, 
+RYXO installs small and grows on request. Each part below says what it is responsible for, how big it is, what it is licensed under, and whether it is on this machine. Anything not installed stays visible here as an option with the way to get it, and its files are stored encrypted beside the app.	RYXO s'installe petit et grandit à la demande. Chaque partie ci-dessous dit de quoi elle est responsable, sa taille, sa licence et si elle est présente sur cette machine. Ce qui n'est pas installé reste visible ici comme une option avec la façon de l'obtenir, et ses fichiers sont stockés chiffrés à côté de l'application.
+Read from the operating system through OSHI. Anything the OS does not expose is marked unavailable.	Lues depuis le système d'exploitation via OSHI. Tout ce que le système n'expose pas est marqué comme indisponible.
+Read from the operating system. Anything the OS does not expose is marked unavailable.	Lu depuis le système d'exploitation. Tout ce que le système n'expose pas est marqué comme indisponible.
+Real counters sampled from this machine every {0}s via OSHI	Compteurs réels échantillonnés sur cette machine toutes les {0} s via OSHI
+Remove key	Supprimer la clé
+Reopens previously closed applications only if you ask it to; anything it cannot restore is reported.	Rouvre les applications fermées seulement si vous le demandez ; tout ce qu'il ne peut pas restaurer est signalé.
+Reported by OSHI	Selon OSHI
+Rounded corners, shadow and window opacity are applied by the app itself. Blurring what is behind the window is not possible from JavaFX, so the file records it as unavailable rather than pretending.	Les coins arrondis, l'ombre et l'opacité de la fenêtre sont appliqués par l'application elle-même. Flouter ce qui est derrière la fenêtre n'est pas possible depuis JavaFX, donc le fichier l'enregistre comme indisponible plutôt que de le simuler.
+SIGTERM, deny-list enforced	SIGTERM, liste de refus appliquée
+Save key	Enregistrer la clé
+Single-part change applied	Changement d'une partie appliqué
+Startup folder entry	Entrée dans le dossier de démarrage
+Stored in ai.key with owner-only permissions	Stockée dans ai.key avec des droits réservés au propriétaire
+Supported	Pris en charge
+System state changes	Changements d'état du système
+THEME EDITOR	ÉDITEUR DE THÈMES
+THEME LIBRARY	BIBLIOTHÈQUE DE THÈMES
+Test connection	Tester la connexion
+That is not one of RYXO's own actions, so nothing was run. I control this application, not the operating system.	Ce n'est pas une des actions propres de RYXO, donc rien n'a été exécuté. Je pilote cette application, pas le système d'exploitation.
+The files come from the two repositories listed above, are checked against the publisher's checksums, and are kept in the app's own models folder. Nothing else is downloaded.	Les fichiers viennent des deux dépôts indiqués plus haut, sont vérifiés contre les sommes de contrôle de l'éditeur et conservés dans le dossier de modèles de l'application. Rien d'autre n'est téléchargé.
+The key is written to ai.key in this app's data folder, readable by your user account only. It is never logged, never shown back in this page, and never sent anywhere except the endpoint above. Leave it empty to keep using the preset assistant.	La clé est écrite dans ai.key dans le dossier de données de cette application, lisible par votre seul compte. Elle n'est jamais journalisée, jamais réaffichée dans cette page et jamais envoyée ailleurs qu'au point d'accès ci-dessus. Laissez-la vide pour continuer avec l'assistant prédéfini.
+There is no endpoint, no key and no network path: the model file is on this machine and every answer is computed here.	Il n'y a ni point d'accès, ni clé, ni chemin réseau : le fichier du modèle est sur cette machine et chaque réponse est calculée ici.
+This application has no {0} surface yet, so this change cannot be applied here.	Cette application n'a pas encore de surface {0}, donc ce changement ne peut pas s'appliquer ici.
+This is the desktop theme itself, not the application skin: its wallpaper, clock, widgets, dock and media player. The clock reads the system time, the calendar real dates, the meters the same sampler as the dashboard, the player the media session this machine exposes, and the visualizer a real recording of the output. Anything the system does not supply is shown as unavailable.	C'est le thème de bureau lui-même, pas le skin de l'application : son fond, son horloge, ses widgets, son dock et son lecteur. L'horloge lit l'heure du système, le calendrier de vraies dates, les compteurs le même échantillonneur que le tableau de bord, le lecteur la session multimédia que cette machine expose, et le visualiseur un vrai enregistrement de la sortie. Tout ce que le système ne fournit pas est affiché comme indisponible.
+This platform exposes no CPU temperature sensor to user programs.	Cette plateforme n'expose aucun capteur de température du processeur aux programmes utilisateur.
+Unavailable on this machine	Indisponible sur cette machine
+Unsupported	Non pris en charge
+VRAM not reported - load not exposed by the driver	VRAM non signalée : le pilote n'expose pas la charge
+VRAM not reported / unknown	VRAM non signalée / inconnue
+WHAT THE PRESET CAN ANSWER	CE QUE LE PRÉDÉFINI PEUT RÉPONDRE
+Windows 10 only; Windows 11 ignores most of it	Windows 10 seulement ; Windows 11 ignore l'essentiel
+Windows 8+ IDesktopWallpaper COM interface	Interface COM IDesktopWallpaper de Windows 8 ou ultérieur
+Windows blocks third-party Start menu replacement without shell patching; deliberately not attempted	Windows empêche le remplacement du menu Démarrer par un tiers sans modifier le shell ; volontairement non tenté
+borderless always-on-top host, optionally parented to WorkerW.	hôte sans bordure et toujours au premier plan, éventuellement rattaché à WorkerW.
+clock	horloge
+depends on firmware exposing it through WMI	dépend du firmware qui l'expose via WMI
+graceful close only, deny-list enforced	fermeture propre seulement, liste de refus appliquée
+installed but not running	installé mais pas en cours d'exécution
+lock-screen	écran de verrouillage
+more threads than processors: the work will queue	plus de fils que de processeurs : le travail fera la queue
+needs a separate renderer process	nécessite un processus de rendu séparé
+no sensor source on this machine exposes it	aucune source de capteurs sur cette machine ne l'expose
+not available as a trigger; no rule can fire on it	non disponible comme déclencheur ; aucune règle ne peut s'en servir
+not available on this platform	non disponible sur cette plateforme
+not implemented - no rule fires on it, and it is listed here rather than offered in the editor	non implémenté : aucune règle ne s'en sert, et il est indiqué ici plutôt que proposé dans l'éditeur
+one processor	un processeur
+open-apps	applications ouvertes
+part changed	une partie a changé
+parts changed	plusieurs parties ont changé
+read-only on Windows 11	lecture seule sous Windows 11
+requires shell extension registration	nécessite l'enregistrement d'une extension du shell
+scheduled by the app	planifiée par l'application
+showing {0} of {1} matching skins, {2} in the library	affichage de {0} sur {1} skins correspondants, {2} dans la bibliothèque
+taskbar	barre des tâches
+the Windows desktop wallpaper call, SPI_SETDESKWALLPAPER	l'appel au fond d'écran de Windows, SPI_SETDESKWALLPAPER
+the Windows foreground-window call compared against the monitor rectangle	l'appel à la fenêtre au premier plan de Windows comparé au rectangle du moniteur
+the Windows window-attribute call, attributes 20/34/35/36. Windows exposes no getter, so restore resets to the system default.	l'appel aux attributs de fenêtre de Windows, attributs 20/34/35/36. Windows n'expose pas de lecture, donc restaurer revient à la valeur par défaut du système.
+the cap is larger than the heap this runtime will use, so it never bites	le plafond est plus grand que le tas que cet environnement utilisera, donc il ne mord jamais
+this desktop exposes no public API for it	ce bureau n'expose aucune API publique pour cela
+unknown	inconnu
+unsupported on this platform	non pris en charge sur cette plateforme
+user	utilisateur
+wake word "{0}" - {1} voice - {2}	mot d'activation "{0}" - voix {1} - {2}
+window-frame	cadre de fenêtre
+within the heap this runtime will use	dans le tas que cet environnement utilisera
+within the processors this machine has	dans les processeurs de cette machine
+{0} preference	{0} préférence
+{0} preferences	{0} préférences
+{0} rule	{0} règle
+{0} rules	{0} règles
