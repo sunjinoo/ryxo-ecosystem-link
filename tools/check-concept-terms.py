@@ -8,6 +8,11 @@ lines above it, and both checks were green.
 
 So this holds a short list of concepts, the word each language uses for it, and the words that mean the concept
 was translated a second way. A row whose English source names a concept must not contain a rival word for it.
+
+The rival list tests absence, and a row can pass it by saying nothing at all - paraphrasing around the word
+entirely. So every row whose English source names a concept must also contain that language's word for it.
+Presence is a containment test rather than a count, which is why it is the instrument that works in Chinese:
+no word boundaries are needed to find 主题 inside 桌面主题.
 The list is deliberately small and each entry is a decision, not a thesaurus.
 
 Run: python3 tools/check-concept-terms.py
@@ -22,9 +27,22 @@ I18N = os.path.join(ROOT, "app/resources/i18n")
 
 # Rows where the rival word is right: a verb that happens to share the noun's characters, or a word that means
 # something else in this sentence. Each entry is a reason, so the next reader can judge it rather than trust it.
+# Rival and canonical matching is case-insensitive on purpose: German said THEMA in seven all-caps rows and
+# Spanish said diseño in four lowercase ones, and both slipped past a check that compared the words as written.
 ALLOWED = {
     ("zh-CN", "The wallpaper, icons, widgets, taskbar and lock screen above are the desktop surface. Desktop themes restyle it; every number on it is read from this machine."):
         "the 设计 here is the verb restyle, not the noun for a theme",
+}
+
+# The form that must be PRESENT in the row. A language may inflect it (الثيمات, themes, thèmes), so these are
+# stems: anything containing the stem counts.
+PRESENT = {
+    "theme": {
+        "ar": ["ثيم"], "de": ["theme"], "es": ["tema"], "fr": ["thème"], "pt-BR": ["tema"], "zh-CN": ["主题"],
+    },
+    "skin": {
+        "ar": ["سكين"], "de": ["skin"], "es": ["skin"], "fr": ["skin"], "pt-BR": ["skin"], "zh-CN": ["皮肤"],
+    },
 }
 
 CONCEPTS = {
@@ -120,9 +138,13 @@ def main():
                 if (code, key) in ALLOWED:
                     continue
                 for rival in rivals:
-                    if rival in value:
+                    if rival.lower() in value.lower():
                         faults += 1
                         print("%-6s %-6s %s: %r" % (code, concept, rival, key[:80]))
+                needles = PRESENT.get(concept, {}).get(code, [])
+                if needles and not any(n.lower() in value.lower() for n in needles):
+                    faults += 1
+                    print("%-6s %-6s missing %s: %r" % (code, concept, "/".join(needles), key[:80]))
         print("%-6s %d rows about a concept checked" % (code, checked))
     for code, entries in java_maps().items():
         if code not in ("ar", "de", "es", "fr", "pt", "zh"):
@@ -136,12 +158,16 @@ def main():
                     continue
                 checked += 1
                 for rival in per_language[code][1]:
-                    if rival in value:
+                    if rival.lower() in value.lower():
                         faults += 1
                         print("%-6s %-6s %s: %r (Java map)" % (code, concept, rival, key))
+                needles = PRESENT.get(concept, {}).get(code, [])
+                if needles and not any(n.lower() in value.lower() for n in needles):
+                    faults += 1
+                    print("%-6s %-6s missing %s: %r (Java map)" % (code, concept, "/".join(needles), key))
         print("%-6s %d dotted keys about a concept checked (Java map)" % (code, checked))
     if faults:
-        print("\nFAIL: %d rows call a concept something other than the word this language uses for it" % faults)
+        print("\nFAIL: %d rows either call a concept something else or never name it at all" % faults)
         return 1
     print("\nOK: every row about a concept uses that language's word for it")
     return 0
