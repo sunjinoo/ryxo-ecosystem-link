@@ -56,7 +56,7 @@ A widget window opened. Drag it where you want it.	Ein Widget-Fenster wurde geö
 ACCENT	AKZENT
 ACTIONS LISA CAN TAKE	MASSNAHMEN, DIE LISA ERGREIFEN KANN
 ACTIVE	AKTIV
-ACTIVE THEME	AKTIVES THEMA
+ACTIVE THEME	AKTIVES THEME
 ADD A WIDGET	WIDGET HINZUFÜGEN
 ADD PANEL	PANEL HINZUFÜGEN
 AI assistant	KI-Assistent
@@ -65,7 +65,7 @@ ANSWERS	ANTWORTEN
 APPLICATIONS	ANWENDUNGEN
 APPLICATIONS TO CLOSE WHEN A GAME STARTS	ANWENDUNGEN, DIE BEI SPIELBEGINN GESCHLOSSEN WERDEN
 APPLY TO AN APPLICATION	BEWERBEN SIE SICH AUF EINE BEWERBUNG
-APPLY: THE WHOLE THEME, OR ONLY SOME PARTS	ANWENDEN: DAS GANZE THEMA ODER NUR EINIGE TEILE
+APPLY: THE WHOLE THEME, OR ONLY SOME PARTS	ANWENDEN: DAS GANZE THEME ODER NUR EINIGE TEILE
 APPROVED	FREIGEGEBEN
 ARGUMENTS	ARGUMENTE
 ASSISTANT PERSONAS AND LANGUAGES	ASSISTENTENPERSONEN UND SPRACHEN
@@ -120,7 +120,7 @@ Apply to the whole app	Auf die ganze App anwenden
 Apply wallpaper	Tapete anbringen
 Apply {0}	Anwenden: {0}
 Applying goes through the operating system's own wallpaper mechanism.	Das Anwenden läuft über den eigenen Mechanismus des Betriebssystems für Hintergrundbilder.
-Applying parts is not saved as a theme on its own. Save the theme to keep the combination; the record then names the base it stands on and which theme gave each part.	Teile anzuwenden wird nicht als eigenes Theme gespeichert. Speichern Sie das Theme, um die Kombination zu behalten; der Eintrag nennt dann das Basisthema und welches Theme welchen Teil geliefert hat.
+Applying parts is not saved as a theme on its own. Save the theme to keep the combination; the record then names the base it stands on and which theme gave each part.	Teile anzuwenden wird nicht als eigenes Theme gespeichert. Speichern Sie das Theme, um die Kombination zu behalten; der Eintrag nennt dann das Basis-Theme und welches Theme welchen Teil geliefert hat.
 Architecture	Architektur
 Arguments	Argumente
 Arguments (optional)	Argumente (optional)
@@ -142,7 +142,7 @@ Available	Verfügbar
 BACKGROUND	HINTERGRUND
 BACKUP	BACKUP
 BACKUPS	BACKUPS
-BASE THEME	GRUNDTHEMA
+BASE THEME	GRUND-THEME
 BORDER	RAHMEN
 BUILD INFORMATION	BUILDING-INFORMATIONEN
 BUILT MODS	GEBAUTE MODS
@@ -339,7 +339,7 @@ DESCRIPTION	BESCHREIBUNG
 DESIGN	DESIGN
 DESKTOP EXPERIENCE	DESKTOP-ERFAHRUNG
 DESKTOP SURFACE	DESKTOP-OBERFLÄCHE
-DESKTOP THEME	DESKTOP-THEMA
+DESKTOP THEME	DESKTOP-THEME
 DESKTOP THEME GALLERY	DESKTOP-THEME-GALERIE
 DESKTOP WIDGETS	DESKTOP-WIDGETS
 DEVELOPER NOTES	HINWEISE FÜR ENTWICKLER
@@ -1114,7 +1114,7 @@ TASKS	AUFGABEN
 TEMPERATURE	TEMPERATUR
 TEMPLATE	VORLAGE
 TEXT	TEXT
-THEME	THEMA
+THEME	THEME
 THIRD-PARTY NOTICES	HINWEISE DRITTER
 TRIGGERS THIS BUILD SUPPORTS	Löst aus, dass dieser Build unterstützt wird
 TYPE	TYPOGRAFIE
@@ -1868,8 +1868,8 @@ API KEY	API-SCHLÜSSEL
 Adapter not reported by this desktop	Adapter wird von diesem Desktop nicht gemeldet
 All skins	Alle Skins
 BUILT-IN	EINGEBAUT
-BUILT-IN THEME	EINGEBAUTES THEMA
-CUSTOM THEME	EIGENES THEMA
+BUILT-IN THEME	EINGEBAUTES THEME
+CUSTOM THEME	EIGENES THEME
 Changes every part of the interface.	Ändert jeden Teil der Oberfläche.
 Close to tray: not available on this desktop	In den Infobereich schließen: auf diesem Desktop nicht verfügbar
 Composition applied	Zusammenstellung angewendet

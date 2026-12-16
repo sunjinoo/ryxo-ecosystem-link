@@ -30,6 +30,14 @@ I18N = os.path.join(ROOT, "app/resources/i18n")
 # Rival and canonical matching is case-insensitive on purpose: German said THEMA in seven all-caps rows and
 # Spanish said diseño in four lowercase ones, and both slipped past a check that compared the words as written.
 ALLOWED = {
+    ("es", "A backup holds this app's own data: settings, profiles, theme choices and widget layouts. "):
+        "diseños here is the widget layouts the English names in the same breath, not a second word for a theme",
+    ("es", "A backup holds this app's own data: settings, profiles, theme choices and widget layouts. Your model key is left out on purpose, so a backup can be moved or shared without handing over a credential. A restore copies the current state to a new backup first, so it can be undone."):
+        "diseños here is the widget layouts, as in the row above",
+    ("es", "Each screen keeps its own wallpaper, layout and theme."):
+        "diseño here is the layout the English names, so the row says fondo, diseño y tema - three things, not two",
+    ("es", "Ryxo draws its own desktop on every screen, so each screen can carry a different wallpaper, layout and theme. The operating system's own wallpaper on {0} is a separate setting and Ryxo does not change it."):
+        "diseño is the layout again, in the same list as fondo and tema",
     ("zh-CN", "The wallpaper, icons, widgets, taskbar and lock screen above are the desktop surface. Desktop themes restyle it; every number on it is read from this machine."):
         "the 设计 here is the verb restyle, not the noun for a theme",
 }

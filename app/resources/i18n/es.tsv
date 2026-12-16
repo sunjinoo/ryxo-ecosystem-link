@@ -177,8 +177,8 @@ Brings back the applications it closed when the game ends or the machine wakes: 
 Browse	Navegar
 Brushed titanium: metallic greys, silver highlights, strong structure.	Titanio cepillado: grises metálicos, brillos de plata, estructura firme.
 Build	Compilación
-Build a modification from components this copy really has: a desktop theme, a skin, an accent and a set of widgets. 	Cree una modificación a partir de los componentes que realmente tiene esta copia: un tema de escritorio, un aspecto, un acento y un conjunto de widgets.
-Build a modification from components this copy really has: a desktop theme, a skin, an accent and a set of widgets. A built mod is a .ryxomod package holding a description, not a program - it changes nothing on your system by itself.	Crea una modificación con componentes que esta copia tiene de verdad: un tema de escritorio, un aspecto, un acento y un conjunto de widgets. Una mod creada es un paquete .ryxomod con una descripción, no un programa: por sí misma no cambia nada de tu sistema.
+Build a modification from components this copy really has: a desktop theme, a skin, an accent and a set of widgets. 	Cree una modificación a partir de los componentes que realmente tiene esta copia: un tema de escritorio, un skin, un acento y un conjunto de widgets.
+Build a modification from components this copy really has: a desktop theme, a skin, an accent and a set of widgets. A built mod is a .ryxomod package holding a description, not a program - it changes nothing on your system by itself.	Crea una modificación con componentes que esta copia tiene de verdad: un tema de escritorio, un skin, un acento y un conjunto de widgets. Una mod creada es un paquete .ryxomod con una descripción, no un programa: por sí misma no cambia nada de tu sistema.
 Build record not sent	Registro de compilación no enviado
 Build the package	Construye el paquete
 Build verified	Compilación verificada
@@ -1179,7 +1179,7 @@ The folders and files on this machine, in the running theme's own list. Nothing 
 The frame, the title bar and the corner geometry RYXO draws around its own windows. Every theme wears one; pick another and it applies to the theme that is running.	El marco, la barra de título y la geometría de las esquinas que RYXO dibuja alrededor de sus propias ventanas. Cada tema lleva uno; elige otro y se aplica al tema activo.
 The frame, the title bar and the corner geometry RYXO draws around its own windows. Every theme wears one; pick another and it applies to the theme that is running. Other applications keep their own frames: this applies to Ryxo's windows only.	El marco, la barra de título y la geometría de las esquinas que RYXO dibuja alrededor de sus propias ventanas. Cada tema lleva uno; elige otro y se aplica al tema que está en marcha. Las demás aplicaciones conservan sus marcos: esto solo afecta a las ventanas de Ryxo.
 The interface keeps its skin ({0}). No desktop theme was recorded before, so the desktop keeps its default.	La interfaz mantiene su skin ({0}). No se registró ningún tema de escritorio antes, por lo que el escritorio mantiene su valor predeterminado.
-The interface now uses its own skin ({0}). Your desktop theme is unchanged.	La interfaz ahora usa su propia máscara ({0}). El tema de su escritorio no ha cambiado.
+The interface now uses its own skin ({0}). Your desktop theme is unchanged.	La interfaz ahora usa su propio skin ({0}). El tema de su escritorio no ha cambiado.
 The item is back on the clipboard.	El elemento vuelve a estar en el portapapeles.
 The last answer is on the clipboard.	La última respuesta está en el portapapeles.
 The link	El enlace
@@ -1353,7 +1353,7 @@ You set	Lo que pusiste
 Your current wallpaper is replaced. RYXO does not back up the previous image; the operating system keeps its own history.	Tu fondo actual se sustituye. RYXO no guarda una copia de la imagen anterior; el sistema operativo mantiene su propio historial.
 Your desktop theme is recorded as {0}; the interface keeps its skin ({1}).	El tema de su escritorio se registra como {0}; la interfaz mantiene su skin ({1}).
 Your desktop theme stays {0}, and the interface now uses its own skin ({1}). The two are separate from now on.	El tema de su escritorio permanece {0} y la interfaz ahora usa su propio skin ({1}). Los dos están separados a partir de ahora.
-Your desktop theme was {0}, which this build no longer carries, so the desktop shows {1}. The interface now uses its own skin ({2}).	Tu tema de escritorio era {0}, que esta versión ya no incluye, así que el escritorio muestra {1}. La interfaz ahora usa su propia apariencia ({2}).
+Your desktop theme was {0}, which this build no longer carries, so the desktop shows {1}. The interface now uses its own skin ({2}).	Tu tema de escritorio era {0}, que esta versión ya no incluye, así que el escritorio muestra {1}. La interfaz ahora usa su propio skin ({2}).
 Your name	Su nombre
 Your name for it	Tu nombre para este tema
 Your own files	Tus propios archivos

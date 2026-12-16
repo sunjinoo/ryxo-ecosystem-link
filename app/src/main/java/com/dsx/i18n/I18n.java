@@ -124,7 +124,7 @@ public final class I18n {
         m.put("nav.dashboard", "لوحة النظام");
         m.put("nav.themes", "محرك الثيمات");
         m.put("nav.skins", "السكينات");
-        m.put("page.skins.title", "مكتبة الأسطح");
+        m.put("page.skins.title", "مكتبة السكينات");
         m.put("nav.studio", "الاستوديو المرئي");
         m.put("nav.iconstudio", "استوديو الأيقونات");
         m.put("page.iconstudio.title", "استوديو الأيقونات");

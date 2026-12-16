@@ -105,7 +105,7 @@ Added	أُضيف
 Added {0} to the desktop.	أُضيف {0} إلى سطح المكتب.
 Adding a panel puts that widget on the desktop, not on a drawing of one.	إضافة لوحة تضع تلك الودجة على سطح المكتب، لا على رسم لها.
 All applications	كل التطبيقات
-All skins	كل الثيمات
+All skins	كل السكينات
 An advanced technical identity for people who read logs. Near-black surfaces, monospaced type throughout, green and cyan indicators, hairline rules and square corners. Diagnostic output, code and system information get the best treatment here. It stays a normal graphical application: navigation, buttons and dialogs keep their usual shapes.	هوية تقنية متقدمة لمن يقرأون السجلات. أسطح تقارب السود، وخط ثابت العرض في كل مكان، ومؤشرات خضراء وسماوية، وخطوط فاصلة رفيعة، وزوايا مربعة. مخرجات التشخيص والشيفرة ومعلومات النظام هي أفضل ما يُعرض هنا. ويبقى تطبيقاً رسومياً عادياً: التنقل والأزرار والحوارات تحتفظ بأشكالها المعتادة.
 An industrial identity built on brushed titanium and precision hardware. Metallic grey surfaces, dark graphite structure, restrained silver highlights and firm dividers. Panels carry precise borders and a controlled top highlight instead of texture noise, so the interface reads as machined rather than busy.	هوية صناعية مبنية على تيتانيوم مصنفر وعتاد دقيق. أسطح رمادية معدنية، وبنية غرافيتية داكنة، ولمعات فضية هادئة، وفواصل ثابتة. تحمل اللوحات حدوداً مضبوطة ولمعة علوية محسوبة بدل ضجيج الملمس، فتُقرأ الواجهة كقطعة مشغولة لا كسطح مزدحم.
 An interface drawn like an engineering drawing. Deep blueprint blue, a fine grid across the workspace, precise thin rules, rectangular structure and monospaced labels for technical values. Navigation and cards read as blocks on a drawing sheet, and the grid is kept faint so it never competes with the content.	واجهة مرسومة كمخطط هندسي. أزرق مخططات عميق، وشبكة دقيقة عبر مساحة العمل، وخطوط فاصلة رفيعة مضبوطة، وبنية مستطيلة، وتسميات ثابتة العرض للقيم التقنية. يُقرأ التنقل والبطاقات ككتل على ورقة رسم، والشبكة تبقى باهتة حتى لا تنافس المحتوى.
@@ -114,10 +114,10 @@ An upgrade keeps	الترقية تحتفظ بـ
 Animated wallpapers: 4K clips that play on the desktop	خلفيات متحركة: مقاطع 4K تعمل على سطح المكتب
 Answered by	أجاب عنه
 Appearance modes	أوضاع المظهر
-Application Skin Library	مكتبة أسطح التطبيق
+Application Skin Library	مكتبة سكينات التطبيق
 Application launched	تشغيل تطبيق
-Application skin	سطح التطبيق
-Application skin changed	تم تغيير سطح التطبيق
+Application skin	سكين التطبيق
+Application skin changed	تم تغيير سكين التطبيق
 Application type	نوع التطبيق
 Applied	مطبَّق
 Applied the {0} theme.	طُبِّق ثيم {0}.
@@ -163,7 +163,7 @@ BUILD INFORMATION	معلومات البناء
 BUILT MODS	التعديلات المبنية
 BUILT-IN	مدمج
 BUILT-IN PROFILES	ملفات جاهزة مدمجة
-BUILT-IN THEME	سمة مدمجة
+BUILT-IN THEME	ثيم مدمج
 BUNDLED WALLPAPERS	خلفيات مرفقة
 Back	رجوع
 Back to this theme's own frame	العودة إلى إطار الثيم نفسه
@@ -229,7 +229,7 @@ CPU: {0}	المعالج: ⁨{0}⁩
 CPU: {0} of {1} logical processors	المعالج: ⁨{0}⁩ من ⁨{1}⁩ معالجاً منطقياً
 CPU: {0}% of {1} logical processors	المعالج: {0}% من {1} معالج منطقي
 CUSTOM	خاصة
-CUSTOM THEME	سمة خاصة
+CUSTOM THEME	ثيم خاص
 Calendar	تقويم
 Calm	هادئ
 Cancel	إلغاء
@@ -507,7 +507,7 @@ Fresh mint: clean white, green accents, calm and open.	نعناع منعش: أب
 Front	المقدمة
 Full integration	تكامل كامل
 Full integration needs RYXO Desktop Infinity with RYXO AI Infinity, and a signed build record whose key the AI side has pinned in its own build. Without both, the most this pair can be given is a session. This build connects and reads the AI app's answer; it does not yet send machine actions, so there is nothing here for a session to carry out. If the AI app is not running, or its switch for this desktop is off, the answer says so in its own words.	التكامل الكامل يحتاج RYXO Desktop Infinity مع RYXO AI Infinity، وسجل بناء موقّعاً مفتاحه مثبَّت في بناء الجانب الذكي. وبدون الاثنين، أقصى ما يُمنح لهذا الزوج جلسة. هذه النسخة تتصل وتقرأ جواب تطبيق الذكاء الاصطناعي، لكنها لا ترسل أوامر للجهاز بعد، فلا شيء هنا لتنفّذه الجلسة. وإن لم يكن تطبيق الذكاء الاصطناعي يعمل، أو كان مفتاحه لهذا السطح مغلقاً، يقول الجواب ذلك بكلماته.
-Full themes	السمات الكاملة
+Full themes	الثيمات الكاملة
 Fullscreen application	تطبيق بملء الشاشة
 Fullscreen application detected: {0} - {1}	تطبيق بملء الشاشة: {0} - {1}
 Fully supported	مدعوم بالكامل
@@ -704,7 +704,7 @@ Model: the program that runs it is missing from this installation, so the comman
 Model: the small model shipped with this build is in place.	النموذج: النموذج الصغير المرافق لهذه النسخة موجود.
 Model: {0}, {1} MB, {2}.	النموذج: {0}، {1} ميغابايت، {2}.
 Modified	آخر تعديل
-Monospaced terminal skin with square chips and a lit grid backdrop.	ثيم طرفية بخط ثابت العرض، وشرائح مربعة، وخلفية شبكية مضيئة.
+Monospaced terminal skin with square chips and a lit grid backdrop.	سكين طرفية بخط ثابت العرض، وشرائح مربعة، وخلفية شبكية مضيئة.
 Mostly for	في الأغلب لـ
 Mostly used at night	يُستخدم ليلاً في الأغلب
 Motion on	الحركة مفعّلة
@@ -906,7 +906,7 @@ Page size	حجم الصفحة
 Pale sky with a violet aurora: airy, luminous, gentle.	سماء شاحبة بشفق بنفسجي: خفيفة ومضيئة ولطيفة.
 Panels and window surfaces	اللوحات وأسطح النوافذ
 Panels are layout placeholders. A panel becomes live when a widget of that kind is bound to it on the Desktop page.	اللوحات عناصر تخطيط مؤقتة. تصبح اللوحة حيّة عندما يُربَط بها ودجة من النوع نفسه في صفحة سطح المكتب.
-Paper-white outline skin: hairline borders instead of fills, generous air.	ثيم ورقي أبيض بخطوط رفيعة بدل التعبئات، ومساحات واسعة.
+Paper-white outline skin: hairline borders instead of fills, generous air.	سكين ورقي أبيض بخطوط رفيعة بدل التعبئات، ومساحات واسعة.
 Parallel downloads	التنزيلات المتوازية
 Part taken	أُخذ الجزء
 Partially Supported	مدعوم جزئياً
@@ -950,7 +950,7 @@ PresentMon could not be started: {0}	تعذّر تشغيل PresentMon: {0}
 PresentMon was not found beside the application or on the path, so frame rate is not measured	لم يُعثر على PresentMon بجانب التطبيق ولا في المسار، لذلك لا يُقاس معدل الإطارات
 Preview	معاينة
 Preview failed	فشلت المعاينة
-Previewing a skin	معاينة سطح
+Previewing a skin	معاينة سكين
 Previewing {0} - not saved	معاينة {0} - غير محفوظة
 Previous track.	المقطع السابق.
 Privileges: lowering a process's nice value needs root or the CAP_SYS_NICE capability. Without it the app says so and leaves the priority alone; granting the capability, or running elevated, makes it apply. Closing applications needs no elevation. Dropping the operating system's page cache needs root and is never attempted.	الصلاحيات: خفض قيمة nice لعملية يحتاج جذراً أو قدرة CAP_SYS_NICE. بدونها يقول التطبيق ذلك ويترك الأولوية كما هي؛ ومنح القدرة أو التشغيل بصلاحيات عليا يجعله يُطبَّق. إغلاق البرامج لا يحتاج صلاحيات عليا. إسقاط ذاكرة الصفحات للنظام يحتاج جذراً ولا يُحاول أبداً.
@@ -1197,7 +1197,7 @@ TASKS	المهام
 TEMPERATURE	الحرارة
 TEMPLATE	القالب
 TEXT	النص
-THEME	سمة
+THEME	الثيم
 THEME EDITOR	محرر الثيمات
 THEME LIBRARY	مكتبة الثيمات
 THIRD-PARTY NOTICES	إشعارات الأطراف الثالثة
@@ -1375,7 +1375,7 @@ Verify files	تحقّق من الملفات
 Version	الإصدار
 Version 	الإصدار 
 Version {0} (build {1})	الإصدار {0} (رقم البناء {1})
-Very round glass bubbles over a violet glow. The softest skin in the set.	فقاعات زجاجية دائرية جداً على توهج بنفسجي. أنعم ثيم في المجموعة.
+Very round glass bubbles over a violet glow. The softest skin in the set.	فقاعات زجاجية دائرية جداً على توهج بنفسجي. أنعم سكين في المجموعة.
 Video	فيديو
 Video wallpaper set	ضُبطت خلفية الفيديو
 Visual studio	الاستوديو المرئي
@@ -1744,8 +1744,8 @@ Applications restored	أُعيدت التطبيقات
 Applies the next time the application starts.	يُطبَّق عند بدء التطبيق في المرة القادمة.
 Automatic wallpaper rotation is off.	التدوير التلقائي للخلفيات متوقف.
 Back from sleep	العودة من السكون
-Built-in theme	سمة مدمجة
-Built-in themes cannot be deleted.	لا يمكن حذف السمات المدمجة.
+Built-in theme	ثيم مدمج
+Built-in themes cannot be deleted.	لا يمكن حذف الثيمات المدمجة.
 Cannot open folder	تعذّر فتح المجلد
 Cannot read folder	تعذّرت قراءة المجلد
 Choose a folder of wallpapers first.	اختر مجلد خلفيات أولًا.
@@ -1787,8 +1787,8 @@ Ryxo is in the notification area. Open it from the tray icon, or quit from its m
 Safe mode is on	الوضع الآمن مفعّل
 Setting saved	حُفظ الإعداد
 Settings reset	أُعيد ضبط الإعدادات
-Skin applied	طُبّق المظهر
-Skin applied on playback	طُبّق المظهر أثناء التشغيل
+Skin applied	طُبّق السكين
+Skin applied on playback	طُبّق السكين أثناء التشغيل
 Something failed	حدث خطأ ما
 Start with system not changed	لم يُغيَّر بدء التشغيل مع النظام
 Start with system updated	حُدّث بدء التشغيل مع النظام
