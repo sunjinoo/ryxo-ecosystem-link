@@ -1861,8 +1861,8 @@ Resized {0} {1} widgets to {2} x {3}.	غُيِّر حجم {0} ودجة من نو
 Nothing to tidy: no widget is showing.	لا شيء لترتيبه: لا توجد ودجة ظاهرة.
 Placed {0} of {1}: the screen is not wide enough for another column at {2} px.	وُضع {0} من {1}: الشاشة ليست عريضة بما يكفي لعمود آخر عند {2} بكسل.
 Placed {0} of {1}: the screen is not wide enough for another column.	وُضع {0} من {1}: الشاشة ليست عريضة بما يكفي لعمود آخر.
-Tidied 1 widget against the right edge of {0} x {1} at {2},{3}.	رُتّبت ودجة واحدة على حافة شاشة {0} × {1} عند {2},{3}.
-Tidied {0} widgets against the right edge of {1} x {2} at {3},{4}.	رُتّبت {0} ودجات على حافة شاشة {1} × {2} عند {3},{4}.
+Tidied 1 widget against the right edge of {0} x {1} at {2},{3}.	رُتّبت ودجة واحدة على الحافة اليمنى لشاشة {0} × {1} عند {2},{3}.
+Tidied {0} widgets against the right edge of {1} x {2} at {3},{4}.	رُتّبت {0} ودجات على الحافة اليمنى لشاشة {1} × {2} عند {3},{4}.
 No widgets on the desktop yet.	لا توجد ودجات على سطح المكتب بعد.
 {0} widget, {1} showing: {2}.	{0} ودجة، {1} ظاهرة: {2}.
 {0} widgets, {1} showing: {2}.	{0} ودجات، {1} ظاهرة: {2}.
