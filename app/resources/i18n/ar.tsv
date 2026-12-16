@@ -114,7 +114,7 @@ Application skin	سطح التطبيق
 Application skin changed	تم تغيير سطح التطبيق
 Application type	نوع التطبيق
 Applied	مطبَّق
-Applied the {0} theme.	طبقت ثيم {0}.
+Applied the {0} theme.	طُبِّق ثيم {0}.
 Applied to 	طُبِّق على 
 Apply	تطبيق
 Apply only the ticked parts	تطبيق الأجزاء المؤشَّرة فقط
@@ -234,7 +234,7 @@ Card padding	حشوة البطاقات
 Card treatment	معالجة البطاقات
 Change desktop wallpaper	تغيير خلفية سطح المكتب
 Changes every part of the interface.	يغيّر كل أجزاء الواجهة.
-Changes the {0} only; every other part keeps the current theme.	يغيّر {0} فقط، وكل جزء آخر يبقى على الثيم الحالية.
+Changes the {0} only; every other part keeps the current theme.	يغيّر {0} فقط، وكل جزء آخر يبقى على الثيم الحالي.
 Check	فحص
 Check now	فحص الآن
 Check the selected package	افحص الحزمة المحددة
@@ -556,7 +556,7 @@ Hide the Windows taskbar while Ryxo is running	إخفاء شريط مهام وي
 I am the built-in command engine: no network, no account and no model. I carry out commands on this machine.	أنا محرك الأوامر المدمج: مفيش نت، مفيش حساب، ومفيش نموذج. بنفذ الأوامر على الجهاز ده.
 I could not answer that on this machine.	مقدرتش أرد على ده على الجهاز ده.
 I could not do that on this machine.	مقدرتش أعمل ده على الجهاز ده.
-I could not open {0}: {1}	مقدرتش أفتح {0}: {1}
+I could not open {0}: {1}	تعذّر فتح {0}: {1}
 I did not catch that. I am a command engine, not a language model, so I only carry out what I know.	مفهمتش الطلب ده. أنا محرك أوامر مش نموذج لغوي، فنفذت اللي أعرفه بس.
 I do not pick themes by name yet, so I opened the Themes page for you.	لسه مش بختار الثيمات بالاسم، ففتحتلك صفحة الثيمات.
 ID	المعرّف
@@ -654,7 +654,7 @@ Lisa controls this application, not the operating system. RYXO performs these it
 Lisa controls this application, not the operating system. RYXO performs these itself; none of them is a shell command. For music, Lisa tells the desktop music player what to do; that is the player's own media controls, not control of the operating system. A sensitive action shows its exact arguments and waits for your yes, and a refusal is reported as a refusal.	ليسا تتحكم في هذا التطبيق، لا في نظام التشغيل. ريكسو ينفّذ هذه بنفسه؛ ولا واحد منها أمر طرفية. وفي الموسيقى تخبر ليسا مشغّل الموسيقى على سطح المكتب بما يفعل؛ فتلك أدوات الوسائط الخاصة بالمشغّل، لا تحكّم في نظام التشغيل. والفعل الحسّاس يعرض وسائطه بدقة وينتظر موافقتك، والرفض يُبلَّغ عنه كرفض.
 Listen once	اسمع مرة واحدة
 Listening failed	الاستماع فشل
-Listening for: {0}	بيسمع على: {0}
+Listening for: {0}	يستمع إلى: {0}
 Listening is not available	الاستماع غير متاح
 Live CPU load and per-core bars	حمل المعالج الحالي وأشرطة لكل نواة
 Load	تحميل
@@ -684,7 +684,7 @@ Memory	الذاكرة
 Memory and thread caps are recorded and shown here; this build does not enforce them on its own work. The parallel download cap is the one the app consults.	حدود الذاكرة والخيوط تُسجَّل وتُعرض هنا؛ هذه النسخة لا تفرضها على عملها. حد التنزيلات المتوازية هو الذي يستشيره التطبيق.
 Memory cap	حد الذاكرة
 Memory monitor	مراقب الذاكرة
-Memory: not available - {0}	الذاكرة: غير متاح - ⁨{0}⁩
+Memory: not available - {0}	الذاكرة: غير متاحة - ⁨{0}⁩
 Memory: {0} GB in use of {1} GB	الذاكرة: {0} غيغابايت مستخدمة من {1} غيغابايت
 Memory: {0} in use of {1}	الذاكرة: ⁨{0}⁩ مستخدمة من ⁨{1}⁩
 Minimise	صغّر
@@ -722,7 +722,7 @@ Name needed	الاسم مطلوب
 Name this combination	اسمِّ هذه التركيبة
 Needs audio capture from the output device, which this build does not implement	يحتاج التقاط الصوت من جهاز الخروج، وهذه النسخة لا يطبّقه
 Network monitor	مراقب الشبكة
-Network: not available - {0}	الشبكة: غير متاح - ⁨{0}⁩
+Network: not available - {0}	الشبكة: غير متاحة - ⁨{0}⁩
 Network: {0} KB/s down, {1} KB/s up	الشبكة: {0} كيلوبايت/ث نزولاً، {1} كيلوبايت/ث صعوداً
 Network: {0} down, {1} up	الشبكة: ⁨{0}⁩ تنزيل، ⁨{1}⁩ رفع
 Neutral	محايد
@@ -1210,7 +1210,7 @@ Tested here	مختبر هنا
 Tested on Windows	مختبر على ويندوز
 Text	النص
 Text copied while the app is open is kept here, newest first, and stays after a restart. Pinned items are never dropped.	يُحفظ هنا أي نص تنسخه ما دام التطبيق مفتوحاً، الأحدث أولاً، ويبقى بعد إعادة التشغيل. والعناصر المثبَّتة لا تُحذف أبداً.
-Text size: {0}x	حجم النص: {0}x
+Text size: {0}x	حجم النص: {0}×
 Text, dimmed	النص، خافت
 That application did not start	لم يبدأ هذا التطبيق
 That file could not be used	تعذّر استخدام ذلك الملف
@@ -1267,7 +1267,7 @@ The saved desktop theme ({0}) is not in this build, so the default is in use.	ث
 The saved interface skin ({0}) is not in this build, so the default skin is in use.	السكين المحفوظ للواجهة ({0}) غير موجود في هذه النسخة، لذلك يُستخدم السكين الافتراضي.
 The saved language ({0}) is not in this build, so English is in use.	اللغة المحفوظة ({0}) غير موجودة في هذه النسخة، لذلك تُستخدم الإنجليزية.
 The saved page ({0}) is not in this build, so the dashboard is open.	الصفحة المحفوظة ({0}) غير موجودة في هذه النسخة، لذلك تُفتح لوحة النظام.
-The saved skin ({0}) is not in this build, so the default skin is in use.	السمة المحفوظة ({0}) غير موجودة في هذه النسخة، لذلك تُستخدم السمة الافتراضية.
+The saved skin ({0}) is not in this build, so the default skin is in use.	السكين المحفوظ ({0}) غير موجود في هذه النسخة، لذلك يُستخدم السكين الافتراضي.
 The sensor directories exist but expose no temperature, fan, voltage, power or PWM inputs on this machine.	مجلدات الحساسات موجودة لكنها لا تعرض على هذا الجهاز أي مدخلات حرارة أو مروحة أو فولتية أو قدرة أو PWM.
 The skin the last arrangement was built on ({0}) is not in this build.	السكين الذي بُنيت عليه آخر تركيبة ({0}) غير موجود في هذه النسخة.
 The strip floats over windowed and borderless games. An exclusive-fullscreen game owns the display, and no ordinary window can appear over it. Locked means it is click-through: the game receives every click and the strip cannot be moved by accident.	الشريط يطفو فوق الألعاب ذات النافذة والألعاب بلا إطار. لعبة ملء الشاشة الحصرية تملك العرض، ولا يمكن لأي نافذة عادية أن تظهر فوقها. «مقفل» يعني أن النقر يمر عبرها: اللعبة تستقبل كل نقرة، ولا يمكن تحريك الشريط بالخطأ.
@@ -1313,7 +1313,7 @@ This platform has no desktop integration in this build	هذه المنصة بل�
 This profile has problems	ملف التعريف هذا به مشاكل
 This rule will: 	هذه القاعدة سوف: 
 This system does not publish sensor values under /sys/class/hwmon; on Windows the readings come from the vendor tool below.	هذا النظام لا ينشر قيم الحساسات تحت /sys/class/hwmon؛ وعلى ويندوز تأتي القراءات من أداة الشركة المصنّعة أدناه.
-This theme uses {0}.	هذه الثيم تستخدم {0}.
+This theme uses {0}.	هذا الثيم يستخدم {0}.
 This will run	سيُنفَّذ هذا
 Thread cap	حد الخيوط
 Tick the games you want in the library. Each line names the launcher and the file it came from.	أشّر على الألعاب التي تريدها في المكتبة. كل سطر يذكر المشغّل والملف الذي جاءت منه.
@@ -1352,7 +1352,7 @@ Untitled theme	ثيم بلا اسم
 Up	أعلى
 Update	تحديث
 Uptime	مدة التشغيل
-Use for this theme	استخدمه لهذه الثيم
+Use for this theme	استخدمه لهذا الثيم
 Use id|name|native name.	استخدم معرّف|الاسم|الاسم الأصلي.
 Use the theme's own background	استخدام خلفية الثيم نفسها
 Use this theme	استخدام هذا الثيم
@@ -1540,7 +1540,7 @@ now come from	تأتي الآن من
 of	من
 of your own files stay, whatever you choose here	من ملفاتك الخاصة تبقى، مهما اخترت هنا
 one processor	معالج واحد
-only the {0}; every other part keeps the current theme	{0} فقط، وكل جزء آخر يبقى على الثيم الحالية
+only the {0}; every other part keeps the current theme	{0} فقط، وكل جزء آخر يبقى على الثيم الحالي
 open {0}	افتح {0}
 open-apps	التطبيقات المفتوحة
 outline sheet	صحيفة خطية
@@ -1577,7 +1577,7 @@ settings, profiles, downloaded themes and skins, optional resources and your own
 shape	الشكل
 showing the first {0} of {1} skins matching these filters, {2} skins in this build	عرض أول {0} من {1} سكيناً مطابقة لهذه المرشّحات، و{2} سكيناً في هذه النسخة
 showing {0} of {1} matching entries, {2} in the library	عرض {0} من {1} عنصراً مطابقاً، و{2} في المكتبة
-showing {0} of {1} matching skins, {2} in the library	عرض {0} من {1} ثيماً مطابقاً، و{2} في المكتبة
+showing {0} of {1} matching skins, {2} in the library	عرض {0} من {1} سكيناً مطابقاً، و{2} في المكتبة
 size not readable	الحجم غير مقروء
 sizes	الأحجام
 soft pill	كبسولة ناعمة
@@ -1629,7 +1629,7 @@ within the processors this machine has	داخل المعالجات التي يم
 {0} C	⁨{0}⁩ مئوية
 {0} GB free	⁨{0}⁩ غيغابايت متاحة
 {0} MB	{0} ميغابايت
-{0} MB free is needed, the model is kept in its own folder	مطلوب {0} ميغابايت حرة، والنموذج محفوظ في مجلده الخاص
+{0} MB free is needed, the model is kept in its own folder	مطلوب {0} ميغابايت من المساحة الحرة، والنموذج محفوظ في مجلده الخاص
 {0} MB of RAM or more	{0} ميغابايت من الذاكرة أو أكثر
 {0} added	تمت إضافة {0}
 {0} added to the library.	أُضيف {0} إلى المكتبة.
@@ -1637,16 +1637,16 @@ within the processors this machine has	داخل المعالجات التي يم
 {0} applications, {1} in favourites	{0} تطبيق، و{1} في المفضلة
 {0} applications, {1} shown	{0} تطبيقًا، المعروض {1}
 {0} at a time	{0} في المرة
-{0} d ago	من {0} يوم
+{0} d ago	قبل {0} يوم
 {0} does not exist on this system	{0} غير موجود على هذا النظام
 {0} does not exist on this system, so no temperatures, fan speeds or voltages are exposed to the app.	{0} غير موجود على هذا النظام، لذلك لا تُعرض للتطبيق درجات حرارة ولا سرعات مراوح ولا فولتيات.
 {0} down	تنزيل {0}
 {0} fps	⁨{0}⁩ إطار/ث
-{0} h ago	من {0} ساعة
+{0} h ago	قبل {0} ساعة
 {0} hours	{0} ساعة
 {0} items	{0} عنصر
 {0} items, {1} pinned, {2} seen since launch	{0} عنصر، {1} مثبّت، و{2} ظهر من بداية التشغيل
-{0} min ago	من {0} دقيقة
+{0} min ago	قبل {0} دقيقة
 {0} of {1}	⁨{0}⁩ من ⁨{1}⁩
 {0} of {1} parts chosen	اختير {0} من {1} أجزاء
 {0} preference	{0} تفضيل
@@ -1666,7 +1666,7 @@ within the processors this machine has	داخل المعالجات التي يم
 {0} words a minute	{0} كلمة في الدقيقة
 {0}% used on {1}	المستخدم {0} بالمئة على {1}
 {0}% used, {1} GB free	المستخدم {0} بالمئة، والمتاح {1} جيجابايت
-{0}, applied to the {1} only. Rest of the interface keeps the current skin.	{0}، مطبَّق على {1} فقط. وباقي الواجهة يحتفظ بالثيم الحالي.
+{0}, applied to the {1} only. Rest of the interface keeps the current skin.	{0}، مطبَّق على {1} فقط. وباقي الواجهة يحتفظ بالسكين الحالي.
 {0}, cut as {1}: {2}. Changes the whole interface.	{0}، بهيئة {1}: {2}. تغيير كامل للواجهة.
 {0}/{1} interface keys and {2} content strings in {3}, {4} missing	{0}/{1} مفتاح واجهة و{2} نص محتوى في {3}، والمفقود {4}
 {0}: not available - no source for it in this build	⁨{0}⁩: غير متاح - لا مصدر له في هذه النسخة
@@ -1844,8 +1844,8 @@ Nothing added: no kind was chosen.	لم يُضَف شيء: لم يُختر نو�
 Nothing added: {0} cannot exist in this build. {1}	لم يُضَف شيء: {0} لا يمكن أن يوجد في هذه النسخة. {1}
 Added {0} at {1},{2}.	أُضيف {0} عند {1},{2}.
 Nothing resized: no widget was chosen.	لم يُغيَّر حجم شيء: لم تُختر ودجة.
-Size set to {0} x {1}.	الحجم صار {0} x {1}.
-Size set to {0} x {1} (asked for {2} x {3}; the range is {4} x {5} to {6} x {7}).	الحجم صار {0} x {1} (المطلوب {2} x {3}؛ والمدى من {4} x {5} إلى {6} x {7}).
+Size set to {0} x {1}.	الحجم صار {0} × {1}.
+Size set to {0} x {1} (asked for {2} x {3}; the range is {4} x {5} to {6} x {7}).	الحجم صار {0} × {1} (المطلوب {2} × {3}؛ والمدى من {4} × {5} إلى {6} × {7}).
 Nothing duplicated: no widget was chosen.	لم يُنسَخ شيء: لم تُختر ودجة.
 Copied {0} to a second widget.	نُسخت {0} إلى ودجة ثانية.
 Nothing removed: no widget was chosen.	لم يُحذف شيء: لم تُختر ودجة.
@@ -1861,8 +1861,8 @@ Resized {0} {1} widgets to {2} x {3}.	غُيِّر حجم {0} ودجة من نو
 Nothing to tidy: no widget is showing.	لا شيء لترتيبه: لا توجد ودجة ظاهرة.
 Placed {0} of {1}: the screen is not wide enough for another column at {2} px.	وُضع {0} من {1}: الشاشة ليست عريضة بما يكفي لعمود آخر عند {2} بكسل.
 Placed {0} of {1}: the screen is not wide enough for another column.	وُضع {0} من {1}: الشاشة ليست عريضة بما يكفي لعمود آخر.
-Tidied 1 widget against the right edge of {0} x {1} at {2},{3}.	رُتّبت ودجة واحدة على الحافة اليمنى لشاشة {0} x {1} عند {2},{3}.
-Tidied {0} widgets against the right edge of {1} x {2} at {3},{4}.	رُتّبت {0} ودجات على الحافة اليمنى لشاشة {1} x {2} عند {3},{4}.
+Tidied 1 widget against the right edge of {0} x {1} at {2},{3}.	رُتّبت ودجة واحدة على حافة شاشة {0} × {1} عند {2},{3}.
+Tidied {0} widgets against the right edge of {1} x {2} at {3},{4}.	رُتّبت {0} ودجات على حافة شاشة {1} × {2} عند {3},{4}.
 No widgets on the desktop yet.	لا توجد ودجات على سطح المكتب بعد.
 {0} widget, {1} showing: {2}.	{0} ودجة، {1} ظاهرة: {2}.
 {0} widgets, {1} showing: {2}.	{0} ودجات، {1} ظاهرة: {2}.
