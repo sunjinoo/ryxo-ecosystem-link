@@ -417,7 +417,7 @@ public final class InstallerWindow {
             BundleInstaller.Report report = BundleInstaller.installSelected(
                     from, root, BundleInstaller.APP_VERSION, trust, keys, new java.util.LinkedHashSet<>(chosen));
             String text = T.fmt(report.installed.size() == 1 ? "{0} part installed" : "{0} parts installed", report.installed.size());
-            if (!report.failed.isEmpty()) text += T.fmt("; {0} refused: {1}", report.failed.size(), String.join(", ", report.failed));
+            if (!report.failed.isEmpty()) text += T.fmt("; {0} refused: {1}", report.failed.size(), String.join(T.listSep(), report.failed));
             status.setText(text + T.t(". Anything left unticked was not written."));
         });
 

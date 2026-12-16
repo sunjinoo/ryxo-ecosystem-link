@@ -1,5 +1,7 @@
 package com.dsx.profiles;
 
+import com.dsx.i18n.T;
+
 import com.dsx.automation.Rule;
 import com.dsx.core.Log;
 import com.dsx.core.Profile;
@@ -32,7 +34,7 @@ public final class ProfileEngine {
         public final List<String> failed = new ArrayList<>();
         public boolean ok() { return failed.isEmpty(); }
         public String summary() {
-            String s = done.isEmpty() ? "Nothing was changed." : "Changed: " + String.join(", ", done) + ".";
+            String s = done.isEmpty() ? "Nothing was changed." : "Changed: " + String.join(T.listSep(), done) + ".";
             if (!failed.isEmpty()) s += " Not changed: " + String.join("; ", failed) + ".";
             return s;
         }

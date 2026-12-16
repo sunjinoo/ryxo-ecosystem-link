@@ -630,7 +630,7 @@ public final class GamingView implements View {
                     }
                 }
                 for (java.util.Map.Entry<String, java.util.List<String>> group : unreadable.entrySet()) {
-                    String labels = String.join(", ", group.getValue());
+                    String labels = String.join(T.listSep(), group.getValue());
                     Label line = new Label(group.getKey().isEmpty()
                             ? T.fmt("Not readable on this machine: {0}.", labels)
                             : T.fmt("Not readable on this machine: {0} - {1}", labels, group.getKey()));
@@ -654,7 +654,7 @@ public final class GamingView implements View {
                     sourceBox.getChildren().add(line);
                 }
                 for (java.util.Map.Entry<String, java.util.List<String>> group : absentProviders.entrySet()) {
-                    String ids = String.join(", ", group.getValue());
+                    String ids = String.join(T.listSep(), group.getValue());
                     Label line = new Label(group.getKey().isEmpty()
                             ? T.fmt("Not available on this machine: {0}.", ids)
                             : T.fmt("Not available on this machine: {0} - {1}", ids, group.getKey()));
@@ -723,7 +723,7 @@ public final class GamingView implements View {
             }
             if (pick.getItems().isEmpty()) pick.setVisible(false);
             if (pick.getItems().size() <= 1) pick.setManaged(pick.isVisible());
-            Label where = new Label(String.join(", ", c.evidence));
+            Label where = new Label(String.join(T.listSep(), c.evidence));
             where.getStyleClass().add("metric-note");
             boxes.add(cb);
             pickers.add(pick);

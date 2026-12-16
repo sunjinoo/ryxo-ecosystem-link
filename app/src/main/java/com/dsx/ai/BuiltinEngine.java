@@ -1,5 +1,7 @@
 package com.dsx.ai;
 
+import com.dsx.i18n.T;
+
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -233,7 +235,7 @@ public final class BuiltinEngine implements AiEngine {
             if (actions.pages().contains(p.id)) can.add(EngineText.fmt("open {0}", "open {0}", name(p)));
         }
         int shown = Math.min(can.size(), 10);
-        String list = String.join(", ", can.subList(0, shown));
+        String list = String.join(T.listSep(), can.subList(0, shown));
         String head = EngineText.t("I am the built-in command engine: no network, no account and no model. I carry out commands on this machine.",
                 "I am the built-in command engine: no network, no account and no model. I carry out commands on this machine.");
         String tail = EngineText.t("Ask me in Arabic or English. For free-form answers, connect RYXO AI from the Integration Manager.",

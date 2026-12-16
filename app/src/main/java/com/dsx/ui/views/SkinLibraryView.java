@@ -171,7 +171,7 @@ public final class SkinLibraryView implements View {
         javafx.scene.Node preview = com.dsx.ui.WrappedText.of(captures.isEmpty()
                 ? T.t("No capture from the running application yet")
                 : T.t("Captured views") + ": " + captures.stream().map(SkinLibraryView::viewName)
-                        .collect(java.util.stream.Collectors.joining(", ")), 44, 3, "metric-note");
+                        .collect(java.util.stream.Collectors.joining(T.listSep())), 44, 3, "metric-note");
 
         Button apply = new Button(T.t("Apply"));
         apply.getStyleClass().add("primary-button");

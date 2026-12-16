@@ -1,5 +1,7 @@
 package com.dsx.modforge;
 
+import com.dsx.i18n.T;
+
 import com.dsx.appskin.AppSkin;
 import com.dsx.appskin.AppSkins;
 import com.dsx.core.AppPaths;
@@ -124,7 +126,7 @@ public final class ModPackage {
             b.append("- Skin: ").append(p.skinId).append(s == null ? "" : " " + s.name).append('\n');
         }
         if (p.accent != null && !p.accent.isBlank()) b.append("- Accent colour: ").append(p.accent).append('\n');
-        if (!p.widgets.isEmpty()) b.append("- Widgets: ").append(String.join(", ", p.widgets)).append('\n');
+        if (!p.widgets.isEmpty()) b.append("- Widgets: ").append(String.join(T.listSep(), p.widgets)).append('\n');
         b.append("\nThis package contains no programs and changes nothing outside RYXO's own settings.\n");
         return b.toString();
     }

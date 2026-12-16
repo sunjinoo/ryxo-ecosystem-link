@@ -70,6 +70,15 @@ public final class T {
         return v;
     }
 
+    /**
+     * The separator between items in a list. Punctuation is not the same in every language - a comma sits low and to
+     * the left in Latin text and low and to the right in Arabic - so the separator is a table entry like any other
+     * string, and a list built in code reads it instead of hard-coding a Latin comma into an Arabic sentence.
+     */
+    public static String listSep() {
+        return t(", ");
+    }
+
     /** Translate known keys; leave already formatted diagnostics intact. */
     public static String tIfPresent(String text) {
         return has(text) ? t(text) : text;

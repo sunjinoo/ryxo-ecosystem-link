@@ -2,9 +2,9 @@
 # map in I18n.java has every English key translated and the table has at least 781
 # content rows. Source strings with no table translation fall back to English.
 offered: en, ar, de, es, fr, pt-BR, zh-CN
-offered: ar (1935/781 content rows, 0 source strings fall back, 0 map keys missing)
-offered: de (1783/781 content rows, 0 source strings fall back, 0 map keys missing)
-offered: es (1805/781 content rows, 0 source strings fall back, 0 map keys missing)
-offered: fr (1783/781 content rows, 0 source strings fall back, 0 map keys missing)
-offered: pt-BR (1785/781 content rows, 0 source strings fall back, 0 map keys missing)
-offered: zh-CN (1783/781 content rows, 0 source strings fall back, 0 map keys missing)
+offered: ar (1936/781 content rows, 0 source strings fall back, 0 map keys missing)
+offered: de (1784/781 content rows, 0 source strings fall back, 0 map keys missing)
+offered: es (1806/781 content rows, 0 source strings fall back, 0 map keys missing)
+offered: fr (1784/781 content rows, 0 source strings fall back, 0 map keys missing)
+offered: pt-BR (1786/781 content rows, 0 source strings fall back, 0 map keys missing)
+offered: zh-CN (1784/781 content rows, 0 source strings fall back, 0 map keys missing)

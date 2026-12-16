@@ -1,5 +1,7 @@
 package com.dsx.pkg;
 
+import com.dsx.i18n.T;
+
 import com.dsx.core.Log;
 
 import java.io.IOException;
@@ -49,10 +51,10 @@ public final class BundleInstaller {
 
         public String summary() {
             StringBuilder b = new StringBuilder();
-            b.append(installed.isEmpty() ? "Nothing new was installed." : "Installed: " + String.join(", ", installed) + ".");
-            if (!alreadyThere.isEmpty()) b.append(" Already there: ").append(String.join(", ", alreadyThere)).append('.');
+            b.append(installed.isEmpty() ? "Nothing new was installed." : "Installed: " + String.join(T.listSep(), installed) + ".");
+            if (!alreadyThere.isEmpty()) b.append(" Already there: ").append(String.join(T.listSep(), alreadyThere)).append('.');
             if (!missing.isEmpty()) b.append(" Not in the folder yet, and can be added later: ")
-                    .append(String.join(", ", missing)).append('.');
+                    .append(String.join(T.listSep(), missing)).append('.');
             if (!failed.isEmpty()) b.append(" Failed: ").append(String.join("; ", failed)).append('.');
             return b.toString();
         }
