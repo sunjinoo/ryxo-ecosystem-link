@@ -58,6 +58,11 @@ public final class InputNameCensusTest {
         Path tmp = Files.createTempDirectory("input-names");
         List<String> unnamed = new ArrayList<>();
         List<String> duplicates = new ArrayList<>();
+        // The Windows half: a name a screen reader on that platform cannot reach is not a name. Every input that has
+        // one has to point at a label node, because that pointer is the only thing the Windows bridge reads for a
+        // text field, a text area and a combo box, and it is the fallback for everything else.
+        List<String> unwired = new ArrayList<>();
+        int[] wired = new int[2];   // inputs with a name, inputs whose name a label carries
         java.util.Map<String, Integer> names = new java.util.HashMap<>();
         java.util.Map<String, String> byId = new java.util.HashMap<>();
         List<String> wrongCount = new ArrayList<>();
@@ -133,6 +138,20 @@ public final class InputNameCensusTest {
                                 if (near.contains("label=")) groups[0]++;
                                 else if (!near.isEmpty()) groups[1]++;
                                 else groups[2]++;
+                            } else {
+                                wired[0]++;
+                                javafx.scene.control.Label naming = com.dsx.ui.AccessibleNames.namingLabel(c);
+                                if (naming == null) {
+                                    unwired.add(id + " " + n.getClass().getSimpleName()
+                                            + (c.getId() == null ? "" : " #" + c.getId())
+                                            + " is called \"" + text + "\" and no label node carries it");
+                                } else if (!text.trim().equals(naming.getText() == null ? "" : naming.getText().trim())) {
+                                    unwired.add(id + " " + n.getClass().getSimpleName()
+                                            + (c.getId() == null ? "" : " #" + c.getId())
+                                            + " is called \"" + text + "\" and its label says \"" + naming.getText() + "\"");
+                                } else {
+                                    wired[1]++;
+                                }
                             }
                         }
                     } catch (Throwable t) {
@@ -168,6 +187,9 @@ public final class InputNameCensusTest {
                         + totals[1] + " with no accessible name");
                 System.out.println("split: " + groups[0] + " have a visible label beside them, "
                         + groups[1] + " have prompt text only, " + groups[2] + " have nothing near them");
+                System.out.println("windows: " + wired[0] + " inputs have a name, " + wired[1]
+                        + " of them are read off a label node");
+                for (String w : unwired) System.out.println("  not on a label: " + w);
                 for (String dup : duplicates) System.out.println("  same name: " + dup);
                 for (String w : wrongCount) System.out.println("  count differs: " + w);
                 for (String s : unnamed) System.out.println("  unnamed: " + s);
@@ -197,7 +219,12 @@ public final class InputNameCensusTest {
             System.out.println("InputNameCensusTest: " + totals[1] + " of " + totals[0] + " inputs are nameless");
             System.exit(1);
         }
-        System.out.println("InputNameCensusTest: ok, every input on every page has a name");
+        if (!unwired.isEmpty()) {
+            System.out.println("InputNameCensusTest: " + unwired.size()
+                    + " named input(s) have no label node behind the name, so a Windows screen reader says nothing");
+            System.exit(1);
+        }
+        System.out.println("InputNameCensusTest: ok, every input on every page has a name, and every name sits on a label node");
         System.exit(0);
     }
 
