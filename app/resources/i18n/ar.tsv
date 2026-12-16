@@ -1495,7 +1495,7 @@ it plays on the desktop from now on.	تعمل على سطح المكتب من ا
 jade PCB traces on black	مسارات يشم على سواد
 just now	الآن
 key	مفتاح
-layered glass surfaces on a diagonal wash	أسطح زجاجية متعددة الطبقات على غسل قطري
+layered glass surfaces on a diagonal wash	أسطح زجاجية متعددة الطبقات على مسحة قطرية
 library green, quiet and papery	أخضر مكتبي هادئ بملمس ورقي
 lifted glass	زجاج مرتفع
 lit	مضيء
@@ -1666,8 +1666,8 @@ within the processors this machine has	داخل المعالجات التي يم
 {0} words a minute	{0} كلمة في الدقيقة
 {0}% used on {1}	المستخدم {0} بالمئة على {1}
 {0}% used, {1} GB free	المستخدم {0} بالمئة، والمتاح {1} جيجابايت
-{0}, applied to the {1} only. Rest of the interface keeps the current skin.	{0}، مطبَّقة على {1} فقط. وباقي الواجهة يحتفظ بالثيم الحالي.
-{0}, cut as {1}: {2}. Changes the whole interface.	{0}، مقطوعة على {1}: {2}. تُغيّر الواجهة بالكامل.
+{0}, applied to the {1} only. Rest of the interface keeps the current skin.	{0}، مطبَّق على {1} فقط. وباقي الواجهة يحتفظ بالثيم الحالي.
+{0}, cut as {1}: {2}. Changes the whole interface.	{0}، بهيئة {1}: {2}. تغيير كامل للواجهة.
 {0}/{1} interface keys and {2} content strings in {3}, {4} missing	{0}/{1} مفتاح واجهة و{2} نص محتوى في {3}، والمفقود {4}
 {0}: not available - no source for it in this build	⁨{0}⁩: غير متاح - لا مصدر له في هذه النسخة
 {0}: not available - {1}	⁨{0}⁩: غير متاح - ⁨{1}⁩
