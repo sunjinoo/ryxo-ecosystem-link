@@ -1,3 +1,5 @@
+# Brand names - RYXO, Lisa and the edition names (Infinity, Lite, Max) - stay in Latin script in every
+# language. They are names, not words: the Arabic About line reads "إصدار Infinity" for that reason.
   -  add it by hand, this build will not guess a file	  -  von Hand hinzufügen; dieses Build errät keine Datei
   - active: 	- aktiv:
  - free placement	 - freie Platzierung
@@ -453,7 +455,7 @@ File lists	Dateilisten
 File name	Dateiname
 Files	Dateien
 Find applications	Anwendungen finden
-Fit	Fit
+Fit	Einpassen
 Flat graphite slabs, square corners, no shadow at all. Nothing decorative.	Flache Graphitplatten, eckige Kanten, gar kein Schatten. Nichts Dekoratives.
 Folder	Ordner
 Folder of wallpapers	Ordner mit Hintergrundbildern
@@ -469,7 +471,7 @@ Frame rate, frame times and 1% low from the MangoHud log a game writes while it 
 Frame rate: not measured - reading a game's frame rate needs to hook its renderer, which this build does not do.	Bildrate: nicht gemessen – das Lesen der Bildrate eines Spiels muss seinen Renderer einbinden, was bei diesem Build nicht möglich ist.
 Frame rate: not measured - this app does not hook a game's renderer.	Bildrate: nicht gemessen – diese App bindet den Renderer eines Spiels nicht ein.
 Fresh mint: clean white, green accents, calm and open.	Frische Minze: klares Weiß, grüne Akzente, ruhig und offen.
-Front	Front
+Front	Nach vorn
 Full integration	Vollständige Integration
 Full integration needs RYXO Desktop Infinity with RYXO AI Infinity, and a signed build record whose key the AI side has pinned in its own build. Without both, the most this pair can be given is a session. This build connects and reads the AI app's answer; it does not yet send machine actions, so there is nothing here for a session to carry out. If the AI app is not running, or its switch for this desktop is off, the answer says so in its own words.	Vollständige Integration braucht RYXO Desktop Infinity mit RYXO AI Infinity und einen signierten Build-Eintrag, dessen Schlüssel die KI-Seite in ihrem eigenen Build hinterlegt hat. Ohne beides ist das Höchste, was diesem Paar gegeben werden kann, eine Sitzung. Dieses Build verbindet sich und liest die Antwort der KI-App; es sendet noch keine Rechneraktionen, also gibt es hier nichts, was eine Sitzung ausführen könnte. Läuft die KI-App nicht oder ist ihr Schalter für diesen Desktop aus, sagt die Antwort das in eigenen Worten.
 Full themes	Vollständige Themen
@@ -1385,7 +1387,7 @@ key	Schlüssel
 layered glass surfaces on a diagonal wash	geschichtete Glasflächen auf einem diagonalen Verlauf
 library green, quiet and papery	Bibliotheksgrün, ruhig und papierartig
 lifted glass	erhobenes Glas
-lit	lit
+lit	beleuchtet
 lit borders over a two-point mesh backdrop	beleuchtete Ränder über einem zweipunktigen Farbverlauf
 local sidereal time	lokale Sternzeit
 matching by process name on this platform	Abgleich über den Prozessnamen auf dieser Plattform

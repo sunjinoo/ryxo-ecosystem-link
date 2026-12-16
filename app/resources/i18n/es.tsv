@@ -1,3 +1,5 @@
+# Brand names - RYXO, Lisa and the edition names (Infinity, Lite, Max) - stay in Latin script in every
+# language. They are names, not words: the Arabic About line reads "إصدار Infinity" for that reason.
   -  add it by hand, this build will not guess a file	  -  añádelo a mano, esta compilación no adivina un archivo
   - active: 	- activo:
  - free placement	 - colocación libre
@@ -555,7 +557,7 @@ Import theme	Importar tema
 Imported	Importado
 In use	En uso
 Indigo depth with a violet accent.	Profundidad añil con un acento violeta.
-Infinity Edition  ·  installer	Infinity Edición · instalador
+Infinity Edition  ·  installer	Infinity Edition  ·  instalador
 Inner ring	anillo interior
 Install	Instalar
 Install a local recogniser and the switch will work.	Instala un reconocedor local y el interruptor funcionará.

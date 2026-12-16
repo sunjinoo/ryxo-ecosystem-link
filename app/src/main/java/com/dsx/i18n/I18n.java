@@ -635,6 +635,7 @@ public final class I18n {
     public static boolean rtl() { return active().rtl; }
 
     public static void set(String code) {
+        code = canonical(code);
         if (!LANGS.containsKey(code)) {
             Log.warn("saved language '" + code + "' is not available in this build; using English");
             fallbackNote = T.fmt("The saved language ({0}) is not in this build, so English is in use.", code);
@@ -647,6 +648,24 @@ public final class I18n {
         for (Consumer<Lang> l : listeners) {
             try { l.accept(active()); } catch (Exception e) { Log.error("language listener failed", e); }
         }
+    }
+
+    /**
+     * The canonical form of a language key, or the key as given when nothing matches.
+     *
+     * <p>The table keys are exact - "pt-BR", "zh-CN" - and a caller that hands over "pt-br" or " pt-BR " used to miss
+     * and land on English. Nothing in the interface writes those forms, but --lang= does not go through the settings
+     * file, so a command line could. Matching is case-insensitive after trimming and the canonical key is what gets
+     * stored; a key that still matches nothing is returned unchanged, so the caller keeps reporting it by name.
+     */
+    private static String canonical(String code) {
+        if (code == null) return "en";
+        String trimmed = code.trim();
+        if (LANGS.containsKey(trimmed)) return trimmed;
+        for (String key : LANGS.keySet()) {
+            if (key.equalsIgnoreCase(trimmed)) return key;
+        }
+        return trimmed;
     }
 
     public static void onChange(Consumer<Lang> listener) { listeners.add(listener); }

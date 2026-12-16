@@ -1,3 +1,5 @@
+# Brand names - RYXO, Lisa and the edition names (Infinity, Lite, Max) - stay in Latin script in every
+# language. They are names, not words: the Arabic About line reads "إصدار Infinity" for that reason.
   -  add it by hand, this build will not guess a file	  -  请手动添加，此版本不会猜测文件
   - active: 	- 积极的：
  - free placement	 - 自由摆放
@@ -530,7 +532,7 @@ I do not pick themes by name yet, so I opened the Themes page for you.	我还不
 ID	ID
 IMPORT AND EXPORT	进出口
 IN USE	使用中
-INFINITY EDITION	无限版
+INFINITY EDITION	INFINITY 版
 INSTALLED AND VERIFIED	安装并验证
 INSTALLED PACKAGES	已安装的软件包
 Icon Studio	图标工作室
@@ -551,7 +553,7 @@ Import theme	导入主题
 Imported	已导入
 In use	使用中
 Indigo depth with a violet accent.	靛蓝的深度，配一抹紫罗兰。
-Infinity Edition  ·  installer	Infinity版·安装程序
+Infinity Edition  ·  installer	INFINITY EDITION  ·  安装程序
 Inner ring	内圈
 Install	安装
 Install a local recogniser and the switch will work.	安装本地识别器，开关就可以工作了。
