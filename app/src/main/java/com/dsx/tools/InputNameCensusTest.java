@@ -92,9 +92,11 @@ public final class InputNameCensusTest {
                                 unnamed.add(id + " " + n.getClass().getSimpleName()
                                         + (c.getId() == null ? "" : " #" + c.getId())
                                         + " | " + (near.isEmpty() ? "NOTHING NEAR IT" : near));
-                                if (near.isEmpty()) groups[2]++;
-                                else if (near.startsWith("prompt=")) groups[1]++;
-                                else groups[0]++;
+                                // a prompt does not stop a label from being there too: group by the label first,
+                                // because a label is a name and a placeholder is not
+                                if (near.contains("label=")) groups[0]++;
+                                else if (!near.isEmpty()) groups[1]++;
+                                else groups[2]++;
                             }
                         }
                     } catch (Throwable t) {
