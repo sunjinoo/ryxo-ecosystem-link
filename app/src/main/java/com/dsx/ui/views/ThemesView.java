@@ -903,6 +903,8 @@ public final class ThemesView implements View {
         composeBase.getItems().addAll(Themes.builtIn().stream().map(x -> x.id).toList());
         composeBase.getSelectionModel().select("stealth-black");
         composeBase.setConverter(idConverter());
+        // the placeholder is a sentence, not a name; the field is named for what it holds
+        composeName.setId("a11y-theme-name");
         composeName.setPromptText(T.t("Your name for it"));
         composeCount.getStyleClass().add("metric-note");
         partPicks.clear();
