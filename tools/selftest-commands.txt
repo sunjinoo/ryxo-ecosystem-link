@@ -138,3 +138,5 @@ bash tools/check-launcher-classpath.sh
 "$JH/bin/java" -cp "$CP" com.dsx.tools.ScrollArrowNameTest "$@"
 "$JH/bin/java" -cp "$CP" com.dsx.tools.InputNameCensusTest "$@"
 bash tools/check-page-ids.sh
+python3 tools/check-key-coverage.py
+python3 tools/check-key-coverage.py --self-test
