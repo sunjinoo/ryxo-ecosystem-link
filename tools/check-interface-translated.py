@@ -21,6 +21,9 @@ LANGUAGES = ["ar", "de", "es", "fr", "pt-BR", "zh-CN"]
 
 # Strings that are the same in every language, with the reason they are allowed to be.
 ALLOWED = {
+    # A word that is the same in the language it is translated into is not an untranslated row. Performance is the
+    # French word for performance, and it stays as it is on the French Automation page.
+    "Performance": "the same word in French",
     # symbols and separators
     "-": "a dash", "--": "a double dash", "—": "an em dash", "·": "a middle dot",
     "{0}: {1}": "a label and a value with no words of its own",

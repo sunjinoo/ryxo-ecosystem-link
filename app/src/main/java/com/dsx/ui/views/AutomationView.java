@@ -37,6 +37,8 @@ public final class AutomationView implements View {
     }
 
     private static final String[][] PROFILES = {
+            // Keys, not text: the name and the description are resolved through the table where the card is drawn,
+            // so a Portuguese page does not show "Battery Saving" above a button that says Aplicar.
             {"Gaming", "Reduced effects, quiet notifications"},
             {"Work", "Stealth theme, effects on"},
             {"Study", "Minimal theme, quiet notifications"},
@@ -90,9 +92,9 @@ public final class AutomationView implements View {
         FlowPane pane = new FlowPane(10, 10);
         for (String[] p : PROFILES) {
             VBox box = new VBox(4);
-            Label name = new Label(p[0]);
+            Label name = new Label(T.t(p[0]));
             name.getStyleClass().add("metric-small");
-            Label desc = new Label(p[1]);
+            Label desc = new Label(T.t(p[1]));
             desc.getStyleClass().add("metric-note");
             desc.setWrapText(true);
             desc.setMaxWidth(210);
