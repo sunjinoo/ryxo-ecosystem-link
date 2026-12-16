@@ -350,7 +350,7 @@ public final class I18n {
         m.put("settings.language.hint", "Gilt sofort für die gesamte Oberfläche. Arabisch stellt das Layout auf rechts nach links um.");
         m.put("page.dashboard.title", "Systemübersicht");
         m.put("page.themes.title", "Themen-Engine");
-        m.put("page.themestudio.title", "Theme-Studio");
+        m.put("page.themestudio.title", "Themen-Studio");
         m.put("nav.themestudio", "Themen-Studio");
         m.put("page.studio.title", "Visuelles Studio");
         m.put("page.desktop.title", "Schreibtisch anpassen");
