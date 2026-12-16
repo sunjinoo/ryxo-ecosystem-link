@@ -1061,16 +1061,73 @@ goto :menu
 rem ---------------------------------------------------------------------------
 :promote
 rem %1 staging, %2 install folder. The previous installation is kept until the new one is in place.
-if exist "%~2" (
-  if exist "%~2.old" rd /s /q "%~2.old"
-  move "%~2" "%~2.old" >nul 2>&1
-)
+rem
+rem The move-aside is checked, and that check is the whole of this routine. It used to be a bare move whose result was
+rem never read: when a file in the folder was open, the folder stayed where it was, the next move then put the staging
+rem tree INSIDE it, and a directory move into an existing directory succeeds. The install printed Installed over a root
+rem holding two trees - 945 files became 1889 - and nothing above noticed, because the exit code was zero.
+if not exist "%~2" goto :promote_place
+if exist "%~2.old" rd /s /q "%~2.old"
+move "%~2" "%~2.old" >nul 2>&1
+if not exist "%~2" goto :promote_place
+rem Still there: something holds a file open in it. Stop what runs from inside the folder and try again, a few times,
+rem because a process that is exiting keeps its handles for a moment.
+call :stop_in_root
+set "PROMOTE_TRY=0"
+:promote_retry
+set /a PROMOTE_TRY+=1
+ping -n 2 127.0.0.1 >nul
+move "%~2" "%~2.old" >nul 2>&1
+if not exist "%~2" goto :promote_place
+if %PROMOTE_TRY% LSS 3 goto :promote_retry
+rem The sentence says what a person can act on: the folder is in use by a program running from it, not a file that is
+rem open, because an open file never stopped a folder being renamed and telling someone to close a file they cannot see
+rem helps nobody. The folder is named, and the exit code is its own value (8, which nothing else in this file returns)
+rem so a script can tell this refusal from a copy that failed. This text is waiting on the installer translation pass: it is the only new user-visible sentence in
+rem this change and it must not ship as an English-only literal once that pass has a home for it.
+echo   %C_ERR%      RYXO could not be updated: the folder is in use by a program running from it.%C_OFF%
+echo   %C_DIM%      Folder: %~2%C_OFF%
+echo   %C_DIM%      Close RYXO and anything it started, then run this Setup again.%C_OFF%
+echo   %C_DIM%      Nothing was installed, and the copy you already have keeps working. (exit code 8)%C_OFF%
+call :log "      promote refused after %PROMOTE_TRY% attempts: [%~2] is still in place; exit code 8"
+if exist "%~2.old" move "%~2.old" "%~2" >nul 2>&1
+exit /b 8
+:promote_place
 move "%~1" "%~2" >nul 2>&1
 if errorlevel 1 (
   if exist "%~2.old" move "%~2.old" "%~2" >nul 2>&1
   exit /b 1
 )
 if exist "%~2.old" rd /s /q "%~2.old"
+rem The result is proved, not assumed: the launcher at the top of the folder, and no staging tree left inside it. This
+rem assertion is the one that would have caught the nested promote in the run that produced 1889.
+if not exist "%~2\Ryxo.cmd" (
+  call :log "      promote produced no Ryxo.cmd at the top of [%~2]"
+  exit /b 1
+)
+for %%S in ("%~1") do set "PROMOTE_LEAF=%%~nxS"
+if exist "%~2\%PROMOTE_LEAF%\" (
+  call :log "      promote left a nested [%PROMOTE_LEAF%] inside [%~2]"
+  exit /b 1
+)
+exit /b 0
+
+:stop_in_root
+rem Anything whose executable lives inside the folder being replaced holds a file there while it runs, and the app
+rem starts helpers from inside its own folder. They are found by path rather than by name, because the name changes
+rem with every helper the app gains and PresentMon.exe is only today's example. The app and its launcher are stopped
+rem first by :stop_running, since those are the ones a person can see.
+call :stop_running
+set "RYXO_ROOT=%INSTALL_DIR%"
+set "INROOT_PS=%TEMP%\ryxo-in-root.ps1"
+> "%INROOT_PS%" echo $r = ($env:RYXO_ROOT).ToLower()
+>> "%INROOT_PS%" echo Get-CimInstance Win32_Process ^| Where-Object { $_.ExecutablePath -and $_.ExecutablePath.ToLower().StartsWith($r) } ^| ForEach-Object { $_.ProcessId }
+for /f "usebackq delims=" %%P in (`powershell -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "%INROOT_PS%" 2^>nul`) do (
+  echo   %C_DIM%      stopping process %%P, which runs from inside %INSTALL_DIR%%C_OFF%
+  call :log "      stopping process %%P: its executable is inside [%INSTALL_DIR%]"
+  taskkill /f /pid %%P >nul 2>&1
+)
+del /q "%INROOT_PS%" >nul 2>&1
 exit /b 0
 
 :stop_running
