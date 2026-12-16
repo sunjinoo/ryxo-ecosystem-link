@@ -68,7 +68,15 @@ public final class I18nProbe {
                     scene.getRoot().layout();
                     List<String> problems = clipReport(scene.getRoot(), w);
                     clipped += problems.size();
-                    System.out.println("PAGE " + id + " clipped=" + problems.size());
+                    // Two different things were being added together. A label whose text needs more room than its box
+                    // is a real defect in any direction. A node whose mirrored coordinates land past the window edge
+                    // is not evidence of anything in a right-to-left layout: the same card that paints inside the
+                    // window measures at 1303 px there, which is why the Settings page looked broken by this count and
+                    // is plainly fine in a capture. They are counted and printed apart.
+                    long textFit = problems.stream().filter(p -> p.startsWith("Label") || p.startsWith("Text")
+                            || p.startsWith("TextFlow")).count();
+                    System.out.println("PAGE " + id + " textfit=" + textFit + " geometry="
+                            + (problems.size() - textFit));
                     for (String p : problems) System.out.println("   " + p);
                     List<String> wide = new ArrayList<>();
                     widest(scene.getRoot(), wide);
