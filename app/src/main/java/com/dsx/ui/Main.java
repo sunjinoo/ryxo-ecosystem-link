@@ -28,8 +28,31 @@ public final class Main {
      * during startup left no window, no process and no trace anywhere. This writes the failure to a fixed path that
      * does not depend on the application's own logging having started, then lets the process fail as it would have.
      */
+    private static void listPages() {
+        javafx.application.Platform.startup(() -> {
+            int code = 0;
+            try {
+                com.dsx.core.Settings settings = new com.dsx.core.Settings(com.dsx.core.AppPaths.root().resolve("settings.json"));
+                Shell shell = new Shell(new AppContext(settings), new javafx.stage.Stage());
+                for (String id : shell.pageIds()) System.out.println("page " + id);
+            } catch (Throwable t) {
+                System.out.println("ryxo-pages: could not build the shell: " + t);
+                code = 1;
+            }
+            javafx.application.Platform.exit();
+            System.exit(code);
+        });
+    }
+
     public static void main(String[] args) {
         for (String arg : args) {
+            if ("--list-pages".equals(arg)) {
+                // The page ids this build carries, one per line, in the order the shell registers them. A checker that
+                // finds a page by its translated label breaks the day a label changes - and the labels changed today -
+                // so the ids are printed here, where nothing is translated.
+                listPages();
+                return;
+            }
             if ("--self-check".equals(arg)) {
                 // No window, no properties: the trust chain printed one fact per line and an exit code.
                 //
