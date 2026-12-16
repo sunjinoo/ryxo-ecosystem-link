@@ -98,10 +98,10 @@ An upgrade keeps	Une mise à jour conserve
 Animated wallpapers: 4K clips that play on the desktop	Fonds animés : des clips 4K qui jouent sur le bureau
 Answered by	Répondu par
 Appearance modes	Modes d'apparence
-Application Skin Library	Bibliothèque d'apparences d'applications
+Application Skin Library	Bibliothèque de skins d'applications
 Application launched	Application lancée
-Application skin	Peau d'application
-Application skin changed	L'habillage de l'application a été modifié
+Application skin	Skin d'application
+Application skin changed	Le skin de l'application a été modifié
 Application type	Type de demande
 Applied	Appliqué
 Applied the {0} theme.	J'ai appliqué le thème {0}.
@@ -175,7 +175,7 @@ Browse	Parcourir
 Brushed titanium: metallic greys, silver highlights, strong structure.	Titane brossé : gris métalliques, reflets d'argent, structure solide.
 Build	Construire
 Build a modification from components this copy really has: a desktop theme, a skin, an accent and a set of widgets. 	Construisez une modification à partir des composants que cette copie possède réellement : un thème de bureau, un skin, un accent et un ensemble de widgets.
-Build a modification from components this copy really has: a desktop theme, a skin, an accent and a set of widgets. A built mod is a .ryxomod package holding a description, not a program - it changes nothing on your system by itself.	Compose une modification avec des éléments que cette copie possède vraiment : un thème de bureau, un habillage, un accent et un jeu de widgets. Une mod construite est un paquet .ryxomod contenant une description, pas un programme : elle ne change rien à ton système par elle-même.
+Build a modification from components this copy really has: a desktop theme, a skin, an accent and a set of widgets. A built mod is a .ryxomod package holding a description, not a program - it changes nothing on your system by itself.	Compose une modification avec des éléments que cette copie possède vraiment : un thème de bureau, un skin, un accent et un jeu de widgets. Une mod construite est un paquet .ryxomod contenant une description, pas un programme : elle ne change rien à ton système par elle-même.
 Build record not sent	Fiche de compilation non envoyée
 Build the package	Construire le package
 Build verified	Construction vérifiée
@@ -732,7 +732,7 @@ No screens	Aucun écran
 No session	Aucune séance
 No session with RYXO AI.	Aucune session avec RYXO AI.
 No signature	Aucune signature
-No skin	Pas de peau
+No skin	Pas de skin
 No standard folders were found in your home directory.	Aucun dossier standard n'a été trouvé dans votre répertoire personnel.
 No star catalogue is included in this build, so no sky map is drawn.	Aucun catalogue d'étoiles n'est inclus dans cette version, donc aucune carte du ciel n'est dessinée.
 No tasks yet.	Aucune tâche pour l'instant.
@@ -1008,7 +1008,7 @@ SENSORS AND DISPLAYS	CAPTEURS ET AFFICHEURS
 SENSORS ON THIS MACHINE	CAPTEURS SUR CETTE MACHINE
 SHAPE, DEPTH AND DENSITY	FORME, PROFONDEUR ET DENSITÉ
 SIGTERM graceful close, deny-list enforced	fermeture propre par SIGTERM, liste de blocage appliquée
-SKIN	PEAU
+SKIN	SKIN
 SKY	CIEL
 START	DÉMARRER
 START WITH	COMMENCER PAR
@@ -1214,7 +1214,7 @@ This conversation is written to disk on this machine and comes back when you reo
 This desktop does not offer a way to open a file from here.	Ce bureau n'offre aucun moyen d'ouvrir un fichier d'ici.
 This edition does not carry the model.	Cette édition n'inclut pas le modèle.
 This folder is empty.	Ce dossier est vide.
-This is the desktop theme itself, not the application skin: its wallpaper, clock, widgets, dock and media player. The clock reads the system time, the calendar real dates, the meters the same sampler as the dashboard, the player the media session this machine exposes, and the visualizer a real recording of the output.	C'est le thème de bureau lui-même, pas l'habillage de l'application : son fond, son horloge, ses widgets, son dock et son lecteur multimédia. L'horloge lit l'heure du système, le calendrier de vraies dates, les jauges le même échantillonneur que le tableau de bord, le lecteur la session multimédia exposée par cette machine, et le visualiseur un véritable enregistrement de la sortie.
+This is the desktop theme itself, not the application skin: its wallpaper, clock, widgets, dock and media player. The clock reads the system time, the calendar real dates, the meters the same sampler as the dashboard, the player the media session this machine exposes, and the visualizer a real recording of the output.	C'est le thème de bureau lui-même, pas le skin de l'application : son fond, son horloge, ses widgets, son dock et son lecteur multimédia. L'horloge lit l'heure du système, le calendrier de vraies dates, les jauges le même échantillonneur que le tableau de bord, le lecteur la session multimédia exposée par cette machine, et le visualiseur un véritable enregistrement de la sortie.
 This machine	Cette machine
 This machine did not report any display, so there is nothing to set up here.	Cette machine n'a signalé aucun écran, il n'y a donc rien à configurer ici.
 This machine has no supported way for an application to set the desktop wallpaper, so applying is unavailable here. Browsing is unaffected.	Cette machine n'offre aucun moyen pris en charge pour qu'une application définisse le fond d'écran du bureau, l'application est donc indisponible ici. Le parcours n'est pas affecté.
@@ -1327,7 +1327,7 @@ You are talking to the built-in command engine. RYXO AI%s is connected and can t
 You did not confirm, so nothing ran.	Tu n'as pas confirmé, rien ne s'est donc exécuté.
 You set	Ce que tu as mis
 Your current wallpaper is replaced. RYXO does not back up the previous image; the operating system keeps its own history.	Ton fond actuel est remplacé. RYXO ne sauvegarde pas l'image précédente ; le système garde son propre historique.
-Your desktop theme is recorded as {0}; the interface keeps its skin ({1}).	Votre thème de bureau est enregistré sous la forme {0} ; l'interface garde son habillage ({1}).
+Your desktop theme is recorded as {0}; the interface keeps its skin ({1}).	Votre thème de bureau est enregistré sous la forme {0} ; l'interface garde son skin ({1}).
 Your desktop theme stays {0}, and the interface now uses its own skin ({1}). The two are separate from now on.	Le thème de votre bureau reste {0} et l'interface utilise désormais son propre skin ({1}). Les deux sont désormais séparés.
 Your desktop theme was {0}, which this build no longer carries, so the desktop shows {1}. The interface now uses its own skin ({2}).	Votre thème de bureau était {0}, que cette version ne fournit plus, le bureau affiche donc {1}. L'interface utilise désormais son propre skin ({2}).
 Your name	Votre nom
@@ -1439,9 +1439,9 @@ screens	écrans
 serif headings with generous margins	titres à empattements avec des marges généreuses
 set up	configuré
 settings kept	réglages conservés
-settings, profiles, downloaded themes and skins, optional resources and your own files	réglages, profils, thèmes et habillages téléchargés, ressources optionnelles et tes propres fichiers
+settings, profiles, downloaded themes and skins, optional resources and your own files	réglages, profils, thèmes et skins téléchargés, ressources optionnelles et tes propres fichiers
 shape	forme
-showing the first {0} of {1} skins matching these filters, {2} skins in this build	affichage des {0} premiers habillages sur {1} correspondant à ces filtres, {2} habillages dans cette compilation
+showing the first {0} of {1} skins matching these filters, {2} skins in this build	affichage des {0} premiers skins sur {1} correspondant à ces filtres, {2} skins dans cette compilation
 showing {0} of {1} matching entries, {2} in the library	affichant {0} sur {1} entrées correspondantes, {2} dans la bibliothèque
 size not readable	taille non lisible
 sizes	tailles
@@ -1623,8 +1623,8 @@ Ryxo is in the notification area. Open it from the tray icon, or quit from its m
 Safe mode is on	Le mode sans échec est activé
 Setting saved	Réglage enregistré
 Settings reset	Réglages réinitialisés
-Skin applied	Habillage appliqué
-Skin applied on playback	Habillage appliqué à la lecture
+Skin applied	Skin appliqué
+Skin applied on playback	Skin appliqué à la lecture
 Something failed	Quelque chose a échoué
 Start with system not changed	Le démarrage avec le système n’a pas changé
 Start with system updated	Démarrage avec le système mis à jour

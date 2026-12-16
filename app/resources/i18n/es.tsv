@@ -742,7 +742,7 @@ No sensor responded on this machine, so no value is shown rather than a guess.	N
 No session	Sin sesión
 No session with RYXO AI.	No hay sesión con RYXO AI.
 No signature	Sin firma
-No skin	sin piel
+No skin	sin skin
 No standard folders were found in your home directory.	No se encontró ninguna carpeta estándar en tu carpeta personal.
 No star catalogue is included in this build, so no sky map is drawn.	No se incluye ningún catálogo de estrellas en esta construcción, por lo que no se dibuja ningún mapa del cielo.
 No tasks yet.	Aún no hay tareas.
@@ -1024,7 +1024,7 @@ SENSORS AND DISPLAYS	SENSORES Y PANTALLAS
 SENSORS ON THIS MACHINE	SENSORES EN ESTA MÁQUINA
 SHAPE, DEPTH AND DENSITY	FORMA, PROFUNDIDAD Y DENSIDAD
 SIGTERM graceful close, deny-list enforced	cierre ordenado con SIGTERM, con lista de bloqueo aplicada
-SKIN	PIEL
+SKIN	SKIN
 SKY	CIELO
 START	INICIO
 START WITH	EMPIEZA CON
@@ -1176,7 +1176,7 @@ The flagship command center: deep navy, violet and cyan, calm depth.	El centro d
 The folders and files on this machine, in the running theme's own list. Nothing is shown that is not on disk.	Las carpetas y archivos de esta máquina, en la lista del tema activo. No se muestra nada que no esté en el disco.
 The frame, the title bar and the corner geometry RYXO draws around its own windows. Every theme wears one; pick another and it applies to the theme that is running.	El marco, la barra de título y la geometría de las esquinas que RYXO dibuja alrededor de sus propias ventanas. Cada tema lleva uno; elige otro y se aplica al tema activo.
 The frame, the title bar and the corner geometry RYXO draws around its own windows. Every theme wears one; pick another and it applies to the theme that is running. Other applications keep their own frames: this applies to Ryxo's windows only.	El marco, la barra de título y la geometría de las esquinas que RYXO dibuja alrededor de sus propias ventanas. Cada tema lleva uno; elige otro y se aplica al tema que está en marcha. Las demás aplicaciones conservan sus marcos: esto solo afecta a las ventanas de Ryxo.
-The interface keeps its skin ({0}). No desktop theme was recorded before, so the desktop keeps its default.	La interfaz mantiene su apariencia ({0}). No se registró ningún tema de escritorio antes, por lo que el escritorio mantiene su valor predeterminado.
+The interface keeps its skin ({0}). No desktop theme was recorded before, so the desktop keeps its default.	La interfaz mantiene su skin ({0}). No se registró ningún tema de escritorio antes, por lo que el escritorio mantiene su valor predeterminado.
 The interface now uses its own skin ({0}). Your desktop theme is unchanged.	La interfaz ahora usa su propia máscara ({0}). El tema de su escritorio no ha cambiado.
 The item is back on the clipboard.	El elemento vuelve a estar en el portapapeles.
 The last answer is on the clipboard.	La última respuesta está en el portapapeles.
@@ -1233,7 +1233,7 @@ This conversation is written to disk on this machine and comes back when you reo
 This desktop does not offer a way to open a file from here.	Este escritorio no ofrece una forma de abrir un archivo desde aquí.
 This edition does not carry the model.	Esta edición no incluye el modelo.
 This folder is empty.	Esta carpeta está vacía.
-This is the desktop theme itself, not the application skin: its wallpaper, clock, widgets, dock and media player. The clock reads the system time, the calendar real dates, the meters the same sampler as the dashboard, the player the media session this machine exposes, and the visualizer a real recording of the output.	Este es el tema de escritorio en sí, no el aspecto de la aplicación: su fondo, su reloj, sus widgets, su dock y su reproductor multimedia. El reloj lee la hora del sistema, el calendario fechas reales, los medidores el mismo muestreador que el panel, el reproductor la sesión multimedia que expone esta máquina y el visualizador una grabación real de la salida.
+This is the desktop theme itself, not the application skin: its wallpaper, clock, widgets, dock and media player. The clock reads the system time, the calendar real dates, the meters the same sampler as the dashboard, the player the media session this machine exposes, and the visualizer a real recording of the output.	Este es el tema de escritorio en sí, no el skin de la aplicación: su fondo, su reloj, sus widgets, su dock y su reproductor multimedia. El reloj lee la hora del sistema, el calendario fechas reales, los medidores el mismo muestreador que el panel, el reproductor la sesión multimedia que expone esta máquina y el visualizador una grabación real de la salida.
 This machine	Esta máquina
 This machine did not report any display, so there is nothing to set up here.	Esta máquina no informó de ninguna pantalla, así que no hay nada que configurar aquí.
 This machine has no supported way for an application to set the desktop wallpaper, so applying is unavailable here. Browsing is unaffected.	Esta máquina no tiene una forma admitida de que una aplicación establezca el fondo del escritorio, así que aplicar no está disponible aquí. Explorar no se ve afectado.
@@ -1349,8 +1349,8 @@ You are talking to the built-in command engine. RYXO AI%s is connected and can t
 You did not confirm, so nothing ran.	No confirmaste, así que no se ejecutó nada.
 You set	Lo que pusiste
 Your current wallpaper is replaced. RYXO does not back up the previous image; the operating system keeps its own history.	Tu fondo actual se sustituye. RYXO no guarda una copia de la imagen anterior; el sistema operativo mantiene su propio historial.
-Your desktop theme is recorded as {0}; the interface keeps its skin ({1}).	El tema de su escritorio se registra como {0}; la interfaz mantiene su piel ({1}).
-Your desktop theme stays {0}, and the interface now uses its own skin ({1}). The two are separate from now on.	El tema de su escritorio permanece {0} y la interfaz ahora usa su propio aspecto ({1}). Los dos están separados a partir de ahora.
+Your desktop theme is recorded as {0}; the interface keeps its skin ({1}).	El tema de su escritorio se registra como {0}; la interfaz mantiene su skin ({1}).
+Your desktop theme stays {0}, and the interface now uses its own skin ({1}). The two are separate from now on.	El tema de su escritorio permanece {0} y la interfaz ahora usa su propio skin ({1}). Los dos están separados a partir de ahora.
 Your desktop theme was {0}, which this build no longer carries, so the desktop shows {1}. The interface now uses its own skin ({2}).	Tu tema de escritorio era {0}, que esta versión ya no incluye, así que el escritorio muestra {1}. La interfaz ahora usa su propia apariencia ({2}).
 Your name	Su nombre
 Your name for it	Tu nombre para este tema
@@ -1461,9 +1461,9 @@ screens	pantallas
 serif headings with generous margins	títulos con serif y márgenes generosos
 set up	configurado
 settings kept	ajustes conservados
-settings, profiles, downloaded themes and skins, optional resources and your own files	ajustes, perfiles, temas y aspectos descargados, recursos opcionales y tus propios archivos
+settings, profiles, downloaded themes and skins, optional resources and your own files	ajustes, perfiles, temas y skins descargados, recursos opcionales y tus propios archivos
 shape	forma
-showing the first {0} of {1} skins matching these filters, {2} skins in this build	mostrando los primeros {0} de {1} aspectos que coinciden con estos filtros, {2} aspectos en esta compilación
+showing the first {0} of {1} skins matching these filters, {2} skins in this build	mostrando los primeros {0} de {1} skins que coinciden con estos filtros, {2} skins en esta compilación
 showing {0} of {1} matching entries, {2} in the library	mostrando {0} de {1} entradas coincidentes, {2} en la biblioteca
 size not readable	tamaño no legible
 sizes	tamaños
@@ -1645,8 +1645,8 @@ Ryxo is in the notification area. Open it from the tray icon, or quit from its m
 Safe mode is on	El modo seguro está activado
 Setting saved	Ajuste guardado
 Settings reset	Ajustes restablecidos
-Skin applied	Aspecto aplicado
-Skin applied on playback	Aspecto aplicado al reproducir
+Skin applied	Skin aplicado
+Skin applied on playback	Skin aplicado al reproducir
 Something failed	Algo falló
 Start with system not changed	El inicio con el sistema no cambió
 Start with system updated	Inicio con el sistema actualizado

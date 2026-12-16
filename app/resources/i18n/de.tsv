@@ -100,7 +100,7 @@ Answered by	Geantwortet von
 Appearance modes	Erscheinungsmodi
 Application Skin Library	Anwendungs-Skin-Bibliothek
 Application launched	Anwendung gestartet
-Application skin	Anwendungshaut
+Application skin	Anwendungsskin
 Application skin changed	Anwendungs-Skin geändert
 Application type	Anwendungstyp
 Applied	Angewendet
@@ -147,7 +147,7 @@ BUILT MODS	GEBAUTE MODS
 BUILT-IN PROFILES	EINGEBAUTE PROFILE
 BUNDLED WALLPAPERS	MITGELIEFERTE HINTERGRUNDBILDER
 Back	Zurück
-Back to this theme's own frame	Zurück zum eigenen Rahmen des Themen
+Back to this theme's own frame	Zurück zum eigenen Rahmen des Themas
 Background	Hintergrund
 Background listening is optional and off by default. With the switch on, 	Das Abhören im Hintergrund ist optional und standardmäßig deaktiviert. Wenn der Schalter eingeschaltet ist,
 Background reset	Hintergrund zurückgesetzt
@@ -818,7 +818,7 @@ Open apps	Offene Programme
 Open data folder	Datenordner öffnen
 Open icon folder	Symbolordner öffnen
 Open log folder	Log-Ordner öffnen
-Open theme engine	Öffnen Sie die Thema-Engine
+Open theme engine	Öffnen Sie die Themen-Engine
 Open-source components	Open-Source-Komponenten
 Opened	Geöffnet
 Opened {0}.	{0} geöffnet.
@@ -1008,7 +1008,7 @@ SENSORS AND DISPLAYS	SENSOREN UND ANZEIGEN
 SENSORS ON THIS MACHINE	SENSOREN AUF DIESEM RECHNER
 SHAPE, DEPTH AND DENSITY	FORM, TIEFE UND DICHTE
 SIGTERM graceful close, deny-list enforced	sanftes Schließen per SIGTERM, Sperrliste wird erzwungen
-SKIN	HAUT
+SKIN	SKIN
 SKY	HIMMEL
 START	START
 START WITH	Beginnen Sie mit
@@ -1154,7 +1154,7 @@ The exported .ico would be	Die exportierte .ico-Datei wäre
 The file holds no layout entries, so the canvas was left as it was.	Die Datei enthält keine Layouteinträge, daher wurde die Leinwand so belassen, wie sie war.
 The files come from the two repositories listed above, are checked against the publisher's 	Die Dateien stammen aus den beiden oben aufgeführten Repositories und werden mit denen des Herausgebers abgeglichen
 The flagship command center: deep navy, violet and cyan, calm depth.	Das Flaggschiff-Kommandozentrum: tiefes Marineblau, Violett und Cyan, ruhige Tiefe.
-The folders and files on this machine, in the running theme's own list. Nothing is shown that is not on disk.	Die Ordner und Dateien dieser Maschine, in der Liste des laufenden Themen. Nichts wird angezeigt, was nicht auf dem Datenträger liegt.
+The folders and files on this machine, in the running theme's own list. Nothing is shown that is not on disk.	Die Ordner und Dateien dieser Maschine, in der Liste des laufenden Themas. Nichts wird angezeigt, was nicht auf dem Datenträger liegt.
 The frame, the title bar and the corner geometry RYXO draws around its own windows. Every theme wears one; pick another and it applies to the theme that is running.	Der Rahmen, die Titelleiste und die Eckenform, die RYXO um seine eigenen Fenster zeichnet. Jedes Thema trägt einen; wählen Sie einen anderen, gilt er für das laufende Thema.
 The frame, the title bar and the corner geometry RYXO draws around its own windows. Every theme wears one; pick another and it applies to the theme that is running. Other applications keep their own frames: this applies to Ryxo's windows only.	Der Rahmen, die Titelleiste und die Eckengeometrie, die RYXO um seine eigenen Fenster zeichnet. Jedes Thema trägt einen; wähle einen anderen, und er gilt für das Thema, das gerade läuft. Andere Anwendungen behalten ihre eigenen Rahmen: das gilt nur für die Fenster von Ryxo.
 The interface keeps its skin ({0}). No desktop theme was recorded before, so the desktop keeps its default.	Die Schnittstelle behält ihre Skin ({0}). Zuvor wurde kein Desktop-Thema aufgezeichnet, daher behält der Desktop seine Standardeinstellung bei.
@@ -1195,7 +1195,7 @@ The wallpaper, icons, widgets, taskbar and lock screen above are the desktop sur
 The whole theme changes every part at once. Applying only the ticked parts changes those and leaves everything else exactly as it is on screen now, so a theme can give one part and another theme the rest.	Das ganze Thema ändert jeden Teil auf einmal. Nur die angehakten Teile anzuwenden ändert diese und lässt alles andere genau so, wie es jetzt auf dem Bildschirm ist, sodass ein Thema einen Teil liefern kann und ein anderes den Rest.
 The window tool answered but listed no windows.	Das Fenstertool antwortete, listete jedoch keine Fenster auf.
 Theme	Thema
-Theme engine	Thema-Engine
+Theme engine	Themen-Engine
 Themes	Themen
 Themes saved in the studio	Im Studio gespeicherte Themen
 There is no answer to keep yet.	Es gibt noch keine Antwort, die man behalten könnte.
@@ -1580,8 +1580,8 @@ Applications restored	Anwendungen wiederhergestellt
 Applies the next time the application starts.	Gilt beim nächsten Start der App.
 Automatic wallpaper rotation is off.	Die automatische Hintergrundrotation ist aus.
 Back from sleep	Zurück aus dem Ruhezustand
-Built-in theme	Integriertes Design
-Built-in themes cannot be deleted.	Integrierte Designs lassen sich nicht löschen.
+Built-in theme	Integriertes Thema
+Built-in themes cannot be deleted.	Integrierte Themen lassen sich nicht löschen.
 Cannot open folder	Ordner lässt sich nicht öffnen
 Cannot read folder	Ordner lässt sich nicht lesen
 Choose a folder of wallpapers first.	Wählen Sie zuerst einen Ordner mit Hintergründen.
@@ -1617,7 +1617,7 @@ Restore point created	Wiederherstellungspunkt erstellt
 Restore point failed	Wiederherstellungspunkt fehlgeschlagen
 Rotation started	Rotation gestartet
 Rotation stopped	Rotation gestoppt
-Rule could not change the theme	Die Regel konnte das Design nicht ändern
+Rule could not change the theme	Die Regel konnte das Thema nicht ändern
 Rule saved	Regel gespeichert
 Ryxo is in the notification area. Open it from the tray icon, or quit from its menu.	Ryxo ist im Infobereich. Öffnen Sie es über das Symbol oder beenden Sie es über das Menü.
 Safe mode is on	Abgesicherter Modus ist an
@@ -1637,12 +1637,12 @@ The layer is on. It starts with the app and with Windows.	Die Ebene ist an. Sie 
 The profile file could not be written.	Die Profildatei konnte nicht geschrieben werden.
 The taskbar is hidden. A separate watchdog process puts it back if Ryxo stops or stops answering.	Die Taskleiste ist ausgeblendet. Ein eigener Wachprozess stellt sie zurück, wenn Ryxo endet oder nicht mehr antwortet.
 The window stays open	Das Fenster bleibt offen
-Theme applied	Design angewendet
-Theme deleted	Design gelöscht
-Theme exported	Design exportiert
-Theme imported	Design importiert
-Theme not in this build	Design nicht in dieser Version
-Theme saved	Design gespeichert
+Theme applied	Thema angewendet
+Theme deleted	Thema gelöscht
+Theme exported	Thema exportiert
+Theme imported	Thema importiert
+Theme not in this build	Thema nicht in dieser Version
+Theme saved	Thema gespeichert
 This warning shows at every start until you turn safe mode off in Settings. After a crash, effects start reduced as well.	Diese Warnung erscheint bei jedem Start, bis Sie den abgesicherten Modus in den Einstellungen ausschalten. Nach einem Absturz starten auch die Effekte reduziert.
 clear	klar
 mostly clear	überwiegend klar
@@ -1721,13 +1721,13 @@ this machine did not accept the change.	dieser Rechner hat die Änderung nicht a
 {0} widget, {1} showing: {2}.	{0} Widget, {1} sichtbar: {2}.
 {0} widgets, {1} showing: {2}.	{0} Widgets, {1} sichtbar: {2}.
 Nothing hidden: no widget was chosen.	Nichts ausgeblendet: kein Widget gewählt.
-{0} is hidden on this theme. It can be brought back from the Widget Studio.	{0} ist auf diesem Theme ausgeblendet. Es lässt sich im Widget-Studio zurückholen.
-Nothing to bring back: no widget is hidden on this theme.	Nichts zurückzuholen: auf diesem Theme ist kein Widget ausgeblendet.
-Brought back the one widget hidden on this theme.	Das eine auf diesem Theme ausgeblendete Widget ist zurück.
-Brought back all {0} widgets hidden on this theme.	Alle {0} auf diesem Theme ausgeblendeten Widgets sind zurück.
-No theme widget is hidden	Kein Theme-Widget ist ausgeblendet
-Bring back the hidden theme widget	Das ausgeblendete Theme-Widget zurückholen
-Bring back the {0} hidden theme widgets	Die {0} ausgeblendeten Theme-Widgets zurückholen
+{0} is hidden on this theme. It can be brought back from the Widget Studio.	{0} ist auf diesem Thema ausgeblendet. Es lässt sich im Widget-Studio zurückholen.
+Nothing to bring back: no widget is hidden on this theme.	Nichts zurückzuholen: auf diesem Thema ist kein Widget ausgeblendet.
+Brought back the one widget hidden on this theme.	Das eine auf diesem Thema ausgeblendete Widget ist zurück.
+Brought back all {0} widgets hidden on this theme.	Alle {0} auf diesem Thema ausgeblendeten Widgets sind zurück.
+No theme widget is hidden	Kein Themen-Widget ist ausgeblendet
+Bring back the hidden theme widget	Das ausgeblendete Themen-Widget zurückholen
+Bring back the {0} hidden theme widgets	Die {0} ausgeblendeten Themen-Widgets zurückholen
 The layout was left as it was: {0}.	Das Layout wurde so gelassen, wie es war: {0}.
 Preset	Voreinstellung
 Refresh every	Aktualisieren alle
@@ -1784,7 +1784,7 @@ The limits are set in Settings, beside what this machine gives.	Die Grenzen werd
 The thread cap is passed to the program that runs the model, so the model runs on that many threads. The memory cap is a limit on that program's process on Linux. Nothing in this build consults the parallel-download cap.	Die Thread-Grenze wird an das Programm übergeben, das das Modell ausführt, sodass das Modell mit genau so vielen Threads läuft. Die Speichergrenze gilt für den Prozess dieses Programms unter Linux. Nichts in diesem Build fragt die Paralleldownload-Grenze ab.
 A limit under {0} MB cannot work: the model file alone is {1} MB and the program needs room beside it. A smaller number is raised to {0} MB.	Eine Grenze unter {0} MB kann nicht funktionieren: allein die Modelldatei belegt {1} MB, und das Programm braucht daneben Platz. Ein kleinerer Wert wird auf {0} MB angehoben.
 This limit is applied to the model's own process on Linux; on Windows the model runs without it.	Diese Grenze gilt für den Prozess des Modells selbst unter Linux; unter Windows läuft das Modell ohne sie.
-Ryxo draws its own desktop on every screen, so each screen can carry a different wallpaper, layout and theme. The operating system's own wallpaper on {0} is a separate setting and Ryxo does not change it.	Ryxo zeichnet seinen eigenen Desktop auf jedem Bildschirm, sodass jeder Bildschirm ein anderes Hintergrundbild, Layout und Theme tragen kann. Das Hintergrundbild des Betriebssystems selbst unter {0} ist eine eigene Einstellung, und Ryxo ändert es nicht.
+Ryxo draws its own desktop on every screen, so each screen can carry a different wallpaper, layout and theme. The operating system's own wallpaper on {0} is a separate setting and Ryxo does not change it.	Ryxo zeichnet seinen eigenen Desktop auf jedem Bildschirm, sodass jeder Bildschirm ein anderes Hintergrundbild, Layout und Thema tragen kann. Das Hintergrundbild des Betriebssystems selbst unter {0} ist eine eigene Einstellung, und Ryxo ändert es nicht.
 , 	, 
 Scroll up	Nach oben scrollen
 Scroll down	Nach unten scrollen
