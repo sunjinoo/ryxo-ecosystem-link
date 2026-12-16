@@ -1829,7 +1829,7 @@ Rounded corners, shadow and window opacity are applied by the app itself. Blurri
 That is not one of RYXO's own actions, so nothing was run. I control this application, not the operating system.	Das ist keine eigene Aktion von RYXO, daher wurde nichts ausgeführt. Ich steuere diese Anwendung, nicht das Betriebssystem.
 The files come from the two repositories listed above, are checked against the publisher's checksums, and are kept in the app's own models folder. Nothing else is downloaded.	Die Dateien stammen aus den beiden oben genannten Repositories, werden gegen die Prüfsummen des Herausgebers geprüft und im eigenen Modelle-Ordner der Anwendung abgelegt. Sonst wird nichts heruntergeladen.
 The key is written to ai.key in this app's data folder, readable by your user account only. It is never logged, never shown back in this page, and never sent anywhere except the endpoint above. Leave it empty to keep using the preset assistant.	Der Schlüssel wird in ai.key im Datenordner dieser Anwendung geschrieben und ist nur für Ihr Benutzerkonto lesbar. Er wird nie protokolliert, nie auf dieser Seite zurückgezeigt und nirgendwohin gesendet außer an den oben genannten Endpunkt. Lassen Sie das Feld leer, um weiter den voreingestellten Assistenten zu nutzen.
-violet smoke with pink bloom	violetter Rauch mit rosa Blüte
+violet smoke with pink bloom	violetter Rauch mit rosafarbenem Schein
 aged copper against oxidised green	gealtertes Kupfer auf oxidiertem Grün
 sun-on-black, high contrast amber	Sonne auf Schwarz, kontrastreiches Bernstein
 teal depth with coral-free clarity	Tiefe in Blaugrün, klar und ohne Koralltöne
@@ -1841,11 +1841,11 @@ amber phosphor console	bernsteinfarbene Phosphorkonsole
 jade PCB traces on black	Jade-Leiterbahnen auf Schwarz
 naval steel, disciplined blue	Marinestahl, diszipliniertes Blau
 warm paper with terracotta ink	warmes Papier mit Terrakotta-Tinte
-glazed white with cobalt lines	glasiges Weiß mit Kobaltlinien
+glazed white with cobalt lines	glasiertes Weiß mit Kobaltlinien
 muted studio green, editorial calm	gedämpftes Studiogrün, redaktionelle Ruhe
 graphite on off-white, accounting clean	Graphit auf Gebrochenweiß, buchhalterisch klar
 pale rose with berry accent	blasses Rosé mit Beerenakzent
-cocoa and cream, café light	Kakao und Creme, Cafelicht
+cocoa and cream, café light	Kakao und Creme, Licht wie im Café
 deep ultraviolet with neon violet	tiefes Ultraviolett mit Neonviolett
 hazard orange, industrial signal	Warnorange, industrielles Signal
 mint frost on deep green	Minzreif auf tiefem Grün
