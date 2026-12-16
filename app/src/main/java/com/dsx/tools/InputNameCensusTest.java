@@ -89,9 +89,21 @@ public final class InputNameCensusTest {
                             if (text == null || text.isBlank()) {
                                 missing++;
                                 String near = near(n);
+                                // the items a combo box offers are printed so the control can be found in the code,
+                                // but they are not part of what is near it: grouping is done on the real near text
+                                String shown = near;
+                                if (n instanceof ComboBox<?> cbx && !cbx.getItems().isEmpty()) {
+                                    StringBuilder it = new StringBuilder("items=[");
+                                    for (int k = 0; k < Math.min(3, cbx.getItems().size()); k++) {
+                                        if (k > 0) it.append(", ");
+                                        it.append(String.valueOf(cbx.getItems().get(k)));
+                                    }
+                                    shown = it.append("] ").append(near).toString();
+                                }
+                                String extra = near.isEmpty() ? " after=" + after(n) : "";
                                 unnamed.add(id + " " + n.getClass().getSimpleName()
                                         + (c.getId() == null ? "" : " #" + c.getId())
-                                        + " | " + (near.isEmpty() ? "NOTHING NEAR IT" : near));
+                                        + " | " + (near.isEmpty() ? "NOTHING NEAR IT" + extra : shown));
                                 // a prompt does not stop a label from being there too: group by the label first,
                                 // because a label is a name and a placeholder is not
                                 if (near.contains("label=")) groups[0]++;
@@ -145,6 +157,24 @@ public final class InputNameCensusTest {
      * What a namer could read: the prompt text inside the control, and the labels that sit before it in the rows it
      * is nested in. Printed so "where would the name come from" is a lookup rather than a design question.
      */
+    /** What follows the control in its own row and the row above it: a diagnosis, never used for grouping. */
+    private static String after(Node n) {
+        StringBuilder b = new StringBuilder();
+        Node cur = n;
+        for (int up = 0; up < 3 && cur.getParent() != null; up++) {
+            Parent p = cur.getParent();
+            boolean seen = false;
+            for (Node sib : p.getChildrenUnmodifiable()) {
+                if (sib == cur) { seen = true; continue; }
+                if (!seen) continue;
+                if (sib instanceof javafx.scene.control.Labeled l && l.getText() != null && !l.getText().isBlank())
+                    b.append("\"").append(l.getText()).append("\" ");
+            }
+            cur = p;
+        }
+        return b.toString().trim();
+    }
+
     private static String near(Node n) {
         StringBuilder b = new StringBuilder();
         if (n instanceof TextField tf && tf.getPromptText() != null && !tf.getPromptText().isBlank())
