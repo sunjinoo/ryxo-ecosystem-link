@@ -66,6 +66,7 @@ bash tools/contract-tests.sh
 "$JH/bin/java" -cp "$CP" com.dsx.tools.LauncherScanDeadlineTest "$@"
 JAVA_HOME="$JH" RYXO_TEST_JAR=build/ryxo.jar python3 tools/check-edition-record.py --self-test
 python3 tools/i18n-coverage.py --strict
+python3 tools/check-brand-spelling.py --self-test && python3 tools/check-brand-spelling.py
 "$JH/bin/java" -cp "$CP" com.dsx.tools.BuildTagTest "$@"
 "$JH/bin/java" -cp "$CP" com.dsx.tools.AiLinkFixesTest "$@"
 "$JH/bin/java" -cp "$CP" com.dsx.tools.AiPeerFlagTest "$@"
