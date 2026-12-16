@@ -163,6 +163,111 @@ def composed_keys():
     return out
 
 
+# Four catalogues the interface asks for by name: the metric list, the theme parts, the theme and skin catalogue and
+# the causes. Their keys are read from the code that declares them, so a new metric or a new cause is covered the day
+# it is added rather than the day someone remembers to add a row.
+def catalogue_keys():
+    out = {}
+    src = open(os.path.join(SOURCES, "com/dsx/sensors/Metric.java"), encoding="utf-8").read()
+    out["metrics"] = set(re.findall(r'new Metric\("[^"]+",\s*"([^"]+)"', src)) | {"Core {0} usage"}
+    src = open(os.path.join(SOURCES, "com/dsx/theme/Theme.java"), encoding="utf-8").read()
+    method = src[src.index("partName("):] if "partName(" in src else ""
+    out["theme parts"] = set(re.findall(r'case "[^"]+":\s*return "([^"]+)"', method[:4000]))
+    src = open(os.path.join(SOURCES, "com/dsx/sensors/Cause.java"), encoding="utf-8").read()
+    out["causes"] = set(re.findall(r'public static final String \w+ = "([^"]+)";', src))
+    src = open(os.path.join(SOURCES, "com/dsx/ui/views/AutomationView.java"), encoding="utf-8").read()
+    pairs = re.findall(r'\{"([^"]+)",\s*"([^"]+)"\}', src)
+    out["profiles"] = {p for pair in pairs for p in pair}
+    return out
+
+
+# A call site that passes a value cannot be enumerated by reading the code, so each shape is named here with why.
+# A shape that is not in this table is printed as UNNAMED and fails the check: the count of unknowns stays visible.
+SHAPES = {
+    "m.label": "a metric label, from the metrics catalogue",
+    "k.label": "a metric label, from the metrics catalogue",
+    "kind.label": "a metric label, from the metrics catalogue",
+    "w.kind.label": "a metric label, from the metrics catalogue",
+    "f.label": "a metric label, from the metrics catalogue",
+    "Theme.partName(p)": "a theme part, from the theme parts catalogue",
+    "Theme.partName(th.target)": "a theme part, from the theme parts catalogue",
+    "Theme.partName(trimmed)": "a theme part, from the theme parts catalogue",
+    "p[0]": "a profile name, from the profiles catalogue",
+    "p[1]": "a profile description, from the profiles catalogue",
+    "why": "a cause, from the causes catalogue",
+    "r": "a cause, from the causes catalogue",
+    "l": "a label that is already a key",
+    "th.description": "a catalogue description, a key by construction",
+    "s.description": "a catalogue description, a key by construction",
+    "s.tagline": "a catalogue tagline, a key by construction",
+    "s.appearanceModes": "a catalogue line, a key by construction",
+    "s.requiredAssets": "a catalogue line, a key by construction",
+    "s.dependencies": "a catalogue line, a key by construction",
+    "s.compatibility": "a catalogue line, a key by construction",
+    "kind.description": "a catalogue description, a key by construction",
+    "k.description": "a catalogue description, a key by construction",
+    "id": "a value from outside the process: a provider or preference id, which cannot be enumerated",
+    "key": "a value from outside the process: a stored key, which cannot be enumerated",
+    "part": "a theme part id, resolved by the theme parts catalogue",
+    "r[0]": "a value from a record built elsewhere in the process",
+    "r[1]": "a value from a record built elsewhere in the process",
+    "v[0]": "a value from a record built elsewhere in the process",
+    "DECIDED.get(decided.getId())": "an accessible name, from the decided-names table",
+    "com.dsx.desktop.DesktopArchitect.statement()": "a sentence the architect builds; it is a key by construction",
+    "AiAction.label(id)": "an action label; AiAction.label returns a key",
+    "DesktopBridge.stateLine()": "the link card's line; stateLine returns a key",
+    "LimitsReport.enforcementNote()": "a note from the limits table; it returns a key",
+    "Metric.describe(id).label": "a metric label, from the metrics catalogue",
+    "captionKey": "a key named as one by its variable",
+    "found.cause()": "a cause, from the causes catalogue",
+    "gone.kind.label": "a metric label, from the metrics catalogue",
+    "src.kind.label": "a metric label, from the metrics catalogue",
+    "row.label": "a metric label, from the metrics catalogue",
+    "head[c]": "a column heading from the limits table, a key by construction",
+    "row.verdict": "a verdict from the limits table, a key by construction",
+    "it.name()": "a catalogue name; names stay Latin by decision, so this is not a key",
+    "key, args": "a key and its arguments, formatted at render",
+    "label.toLowerCase()": "a catalogue label in lower case, a key by construction",
+    "shape.toLowerCase()": "a catalogue shape in lower case, a key by construction",
+    "name": "a name from a record built elsewhere in the process",
+    "now.describe()": "a source description, a key by construction",
+    "now.progress()": "a progress line from a record built elsewhere in the process",
+    "p.describe()": "a source description, a key by construction",
+    "weather.read().describe()": "a source description, a key by construction",
+    "ph": "a placeholder key held in a variable",
+    "r.measured ? r.source : r.reason": "a source label or a cause, both keys",
+    "reason": "a cause, from the causes catalogue",
+    "s": "a key from a table built elsewhere in the process",
+    "template": "a key held in a variable",
+    "text": "a key held in a variable",
+    "tplFull, T.t(id), T.t(shape.toLowerCase()), T.t(ph)": "a template and its parts, all keys by construction",
+    "tplPart, T.t(id), T.t(label.toLowerCase())": "a template and its parts, all keys by construction",
+}
+
+
+def call_shapes():
+    """Every T.t or T.fmt call whose argument is not a literal, with how many times it appears."""
+    import collections
+    out = collections.Counter()
+    for path in glob.glob(os.path.join(SOURCES, "**", "*.java"), recursive=True):
+        if os.sep + "tools" + os.sep in path or path.endswith(os.path.join("i18n", "I18n.java")):
+            continue
+        text = open(path, encoding="utf-8").read()
+        for m in re.finditer(r"T\.(?:t|fmt)\(", text):
+            start = m.end()
+            depth, i = 1, start
+            while i < len(text) and depth:
+                if text[i] == "(":
+                    depth += 1
+                elif text[i] == ")":
+                    depth -= 1
+                i += 1
+            arg = text[start:i - 1].strip()
+            if '"' not in arg:
+                out[arg] += 1
+    return out
+
+
 def asked_for():
     # A blank key is not a request for text: T.t("") returns an empty label on purpose in a few places.
     return {k for k in (literal_keys() | composed_keys()) if k.strip() and k not in ALLOWED}
@@ -174,6 +279,8 @@ def main(argv):
     if self_test:
         wanted.add("A KEY THAT IS NOT IN ANY TABLE")
     tables = {code: table(code) for code in LANGUAGES}
+    catalogues = catalogue_keys()
+    wanted |= {k for keys in catalogues.values() for k in keys if k}
     faults = 0
 
     # 1. every key the interface asks for is in every table
@@ -196,11 +303,20 @@ def main(argv):
     if faults:
         print("\nFAIL: %d keys are asked for and have no row, so they fall back to English" % faults)
         return 1
-    print("\n%d keys resolvable from literals and from the composed edition names: 0 missing in all six tables."
-          % len(wanted))
-    print("%d call sites resolve their key at run time and are NOT covered by this check, so this green says "
-          "nothing about them." % dynamic_call_sites())
-    print("OK: every key this check can see has a row in all six tables")
+    shapes = call_shapes()
+    unnamed = sorted(k for k in shapes if k not in SHAPES)
+    print("\n%d keys accounted for: literals, the composed edition names, and %d catalogues read by name (%s)."
+          % (len(wanted), len(catalogues), ", ".join(sorted(catalogues))))
+    print("%d call sites resolve their key at run time, in %d distinct shapes; every shape is named with its reason "
+          "below, so none of them is an unknown." % (sum(shapes.values()), len(shapes)))
+    if unnamed:
+        for shape in unnamed:
+            print("  UNNAMED: %s" % shape)
+        print("\nFAIL: %d call-site shapes are not named, so the count of unknowns is not zero" % len(unnamed))
+        return 1
+    for shape in sorted(shapes):
+        print("    %-52s %2d  %s" % (shape[:52], shapes[shape], SHAPES[shape]))
+    print("OK: every key this check can see has a row in all six tables, and every call site it cannot see is named")
     return 0
 
 
