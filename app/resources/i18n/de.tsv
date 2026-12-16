@@ -1861,3 +1861,43 @@ Comprehensive	umfassend
 Component	teilweise
 Ryxo - {0} Edition {1}	Ryxo - {0} Edition {1}
 Ryxo - {0} Edition	Ryxo - {0} Edition
+ VRAM - load not exposed by the driver	 VRAM – Auslastung wird vom Treiber nicht bereitgestellt
+API KEY	API-SCHLÜSSEL
+Adapter not reported by this desktop	Adapter wird von diesem Desktop nicht gemeldet
+All skins	Alle Skins
+BUILT-IN	EINGEBAUT
+BUILT-IN THEME	EINGEBAUTES THEMA
+CUSTOM THEME	EIGENES THEMA
+Changes every part of the interface.	Ändert jeden Teil der Oberfläche.
+Close to tray: not available on this desktop	In den Infobereich schließen: auf diesem Desktop nicht verfügbar
+Composition applied	Zusammenstellung angewendet
+Composition saved	Zusammenstellung gesichert
+Custom	Eigene
+ENDPOINT	ENDPUNKT
+Effects on	Effekte an
+Effects reduced	Effekte reduziert
+Every element	Jedes Element
+Fully supported	Vollständig unterstützt
+IN THIS BUILD	IN DIESER VERSION
+INSTALLED	INSTALLIERT
+Java home	Java-Verzeichnis
+Java runtime	Java-Laufzeit
+LaunchAgent	LaunchAgent
+MODEL	MODELL
+MODEL CONNECTION	MODELLVERBINDUNG
+NOT PACKAGED YET	NOCH NICHT GEPACKT
+NOT SUPPORTED ON THIS PLATFORM	AUF DIESER PLATTFORM NICHT UNTERSTÜTZT
+Name needed	Name fehlt
+No fan sensor is exposed to the app on this machine.	Auf diesem Rechner stellt kein Lüftersensor der App Werte bereit.
+Not detected	Nicht erkannt
+Not reported by the operating system on this machine	Wird vom Betriebssystem auf diesem Rechner nicht gemeldet
+Partially Supported	Teilweise unterstützt
+RYXO installs small and grows on request. Each part below says what it is responsible for, 	RYXO startet klein und wächst auf Anfrage. Jeder Teil unten sagt, wofür er zuständig ist, 
+RYXO installs small and grows on request. Each part below says what it is responsible for, how big it is, what it is licensed under, and whether it is on this machine. Anything not installed stays visible here as an option with the way to get it, and its files are stored encrypted beside the app.	RYXO startet klein und wächst auf Anfrage. Jeder Teil unten sagt, wofür er zuständig ist, wie groß er ist, unter welcher Lizenz er steht und ob er auf diesem Rechner liegt. Was nicht installiert ist, bleibt hier als Option sichtbar, samt dem Weg dorthin, und seine Dateien liegen verschlüsselt neben der Anwendung.
+Remove key	Schlüssel entfernen
+Reported by OSHI	Über OSHI gemeldet
+SIGTERM, deny-list enforced	SIGTERM, Sperrliste wird durchgesetzt
+Save key	Schlüssel speichern
+Single-part change applied	Änderung an einem einzelnen Teil angewendet
+Startup folder entry	Eintrag im Autostartordner
+Stored in ai.key with owner-only permissions	Liegt in ai.key und ist nur für das eigene Konto lesbar
