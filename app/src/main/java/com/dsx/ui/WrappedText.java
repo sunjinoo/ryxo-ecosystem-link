@@ -22,6 +22,22 @@ public final class WrappedText {
     private WrappedText() {
     }
 
+    /**
+     * The same rule for a label that is rewritten while the page runs, such as a reading that changes every second.
+     * It stays a Label, because the page sets its text again; in a mirrored interface the text it is given is broken
+     * first, so the label never has to paint more than its box holds.
+     */
+    public static void fitInto(Label label, String text, int perLine, int lines) {
+        if (I18n.rtl()) {
+            label.setWrapText(false);
+            label.setTextAlignment(TextAlignment.RIGHT);
+            label.setText(SkinText.fit(text, perLine, lines));
+        } else {
+            label.setWrapText(true);
+            label.setText(text);
+        }
+    }
+
     /** The text as a node a card can hold: pre-broken in a mirrored interface, a wrapping label everywhere else. */
     public static Node of(String text, int perLine, int lines, String styleClass) {
         if (I18n.rtl()) {

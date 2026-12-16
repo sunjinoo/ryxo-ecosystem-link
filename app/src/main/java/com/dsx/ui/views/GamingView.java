@@ -798,13 +798,20 @@ public final class GamingView implements View {
         return row;
     }
 
+    /** A tile's reading note: broken for a mirrored interface, a plain wrapping label everywhere else. */
+    private static void note(Label label, String text) {
+        com.dsx.ui.WrappedText.fitInto(label, text, 20, 8);
+    }
+
     private Card tile(String name, Label value, Sparkline spark, Label note) {
         Card c = new Card(name);
         value.getStyleClass().add("metric-value");
         value.setStyle("-fx-font-size: 26px;");
         note.getStyleClass().add("metric-note");
-        note.setWrapText(true);
         note.setMinHeight(30);
+        // The note is rewritten by the sampler every second, so it stays a label and its text is broken for a
+        // mirrored interface instead of being painted at the whole sentence's width over the neighbouring tile.
+        com.dsx.ui.WrappedText.fitInto(note, note.getText(), 20, 8);
         c.setBody(new VBox(4, value, spark, note));
         c.setMaxWidth(Double.MAX_VALUE);
         c.setPrefWidth(240);
@@ -876,11 +883,11 @@ public final class GamingView implements View {
         com.dsx.sensors.Reading load = by.get("cpu.load.total");
         if (load != null && load.measured) {
             gcCpu.setText(pct(load.value));
-            gcCpuNote.setText(T.fmt("read from {0}", load.source));
+            note(gcCpuNote, T.fmt("read from {0}", load.source));
             spCpu.push(load.value);
         } else {
             gcCpu.setText(T.t("not measured"));
-            gcCpuNote.setText(load == null ? T.t("no source on this machine") : load.reason);
+            note(gcCpuNote, load == null ? T.t("no source on this machine") : load.reason);
         }
 
         com.dsx.sensors.Reading used = by.get("ram.used");
@@ -888,41 +895,41 @@ public final class GamingView implements View {
         if (used != null && used.measured && total != null && total.measured && total.value > 0) {
             double share = used.value / total.value * 100.0;
             gcRam.setText(pct(share));
-            gcRamNote.setText(T.fmt("{0} of {1}", used.display(), total.display()));
+            note(gcRamNote, T.fmt("{0} of {1}", used.display(), total.display()));
             spRam.push(share);
         } else {
             gcRam.setText(T.t("not measured"));
-            gcRamNote.setText(used == null ? T.t("no source on this machine") : used.reason);
+            note(gcRamNote, used == null ? T.t("no source on this machine") : used.reason);
         }
 
         com.dsx.sensors.Reading gpu = by.get("gpu.load");
         if (gpu != null && gpu.measured) {
             gcGpu.setText(pct(gpu.value));
-            gcGpuNote.setText(T.fmt("read from {0}", gpu.source));
+            note(gcGpuNote, T.fmt("read from {0}", gpu.source));
             spGpu.push(gpu.value);
         } else {
             gcGpu.setText(T.t("not measured"));
-            gcGpuNote.setText(gpu == null ? T.t("no source on this machine") : gpu.reason);
+            note(gcGpuNote, gpu == null ? T.t("no source on this machine") : gpu.reason);
         }
 
         com.dsx.sensors.Reading temp = by.get("cpu.temp");
         if (temp != null && temp.measured) {
             gcTemp.setText(T.fmt("{0} C", String.format(java.util.Locale.ROOT, "%.0f", temp.value)));
-            gcTempNote.setText(T.fmt("read from {0}", temp.source));
+            note(gcTempNote, T.fmt("read from {0}", temp.source));
             spTemp.push(temp.value);
         } else {
             gcTemp.setText(T.t("not measured"));
-            gcTempNote.setText(temp == null ? T.t("no source on this machine") : temp.reason);
+            note(gcTempNote, temp == null ? T.t("no source on this machine") : temp.reason);
         }
 
         com.dsx.sensors.Reading fps = by.get("fps.current");
         if (fps != null && fps.measured) {
             gcFps.setText(T.fmt("{0} fps", String.format(java.util.Locale.ROOT, "%.0f", fps.value)));
-            gcFpsNote.setText(T.fmt("read from {0}", fps.source));
+            note(gcFpsNote, T.fmt("read from {0}", fps.source));
             spFps.push(fps.value);
         } else {
             gcFps.setText(T.t("not measured"));
-            gcFpsNote.setText(fps == null ? T.t("no frame counter on this machine") : fps.reason);
+            note(gcFpsNote, fps == null ? T.t("no frame counter on this machine") : fps.reason);
         }
     }
 
