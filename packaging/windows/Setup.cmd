@@ -64,8 +64,20 @@ rem which ships none on purpose because its jar has no class that could read one
 set "RECORD_REQUIRED=__RECORD_REQUIRED__"
 
 rem --- where things go ------------------------------------------------------
-rem %~dp0 ends with a backslash: the package folder this file is in.
+rem %~dp0 ends with a backslash: the package folder this file is in. It is not quoted, but a caller can hand this file
+rem a quoted path through a wrapper, and then the quotes ride along inside it. They are stripped here, once, so no call
+rem below has to think about it.
 set "SRC=%~dp0"
+set "SRC=%SRC:"=%"
+rem THE RULE FOR ANY CALL ADDED BELOW: a path that ends in a backslash is passed to a program as "%VAR%." and never as
+rem "%VAR%". A quoted path ending in a backslash ends in an escaped quote - every program that parses its arguments the
+rem C runtime way reads \" as a literal quote - so the quote lands inside the path and the program refuses it. %SRC% is
+rem such a path, which is why the measuring tool is called with "%SRC%."; a call site that appends something to %SRC%
+rem is fine, because the backslash is no longer last.
+rem This does NOT apply to CALL. `call :label "%SRC%"` goes through cmd's own argument handling, which does not treat \"
+rem as an escape and where %~1 strips the quotes, and the two helpers that take it that way - :check_record and
+rem :check_runtime - append a filename inside, so a trailing dot there would build ".build-record.json" and look for a
+rem different file. Those stay exactly as they are.
 rem The path to this file and the command line it was given, saved before anything shifts the argument list. `shift`
 rem moves %0 along with %1..%9, so after the switch loop %~f0 is the last switch and %* is what is left of the list.
 rem The .19 uninstall printed `copy /y "C:\quiet" ...` and removed nothing for exactly that reason: it read %~f0 after
@@ -315,7 +327,13 @@ if defined QUIET goto :mode_quiet
 set "MODES_OUT=%TEMP%\ryxo-modes.txt"
 set "MODES_ERR=%TEMP%\ryxo-modes-err.txt"
 del /q "%MODES_OUT%" "%MODES_ERR%" >nul 2>&1
-"%SRC%runtime\bin\java.exe" -cp "%SRC%lib\ryxo.jar" com.dsx.pkg.InstallModesTool "%SRC%" > "%MODES_OUT%" 2> "%MODES_ERR%"
+call :log "      mode sizes: the package folder is [%SRC%]"
+rem The folder is passed as "%SRC%." and not as "%SRC%". %SRC% ends with a backslash, and a quoted path that ends with a
+rem backslash ends with an escaped quote: java reads "D:\dir\" as D:\dir" and refuses it with InvalidPathException.
+rem That is what happened on 117 - the tool exited 1 with an illegal character at the last index, the redirect file was
+rem empty, and the menu had nothing to print. The dot after the backslash closes the path on a character that cannot
+rem escape anything, and Path.of("D:\dir\.") is the same folder.
+"%SRC%runtime\bin\java.exe" -cp "%SRC%lib\ryxo.jar" com.dsx.pkg.InstallModesTool "%SRC%." > "%MODES_OUT%" 2> "%MODES_ERR%"
 set "MODES_RC=%ERRORLEVEL%"
 rem The exit code goes into the install log, and so does the first line the tool said on its way out - whenever it said
 rem anything, not only when it failed. This call's stderr used to go to nul, so a tool that died while measuring the
