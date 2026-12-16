@@ -29,12 +29,22 @@ nothing can sit waiting on a terminal that will never answer. It does not mean s
 
 Exit codes: 0 done, 1 bad usage or the wrong edition, 2 the folder is not a complete package, 3 the jar is not the file
 this Setup was cut with, 4 the checksum tool did not run, 5 the copy failed, 6 the files could not be moved into place,
-8 some files could not be removed. Code 6 also covers an install that could not write its uninstaller beside the
+8 some files could not be removed, 10 the install folder is in use by a program running from it. Code 6 also covers an install that could not write its uninstaller beside the
 settings, and an uninstall that had to write one and could not. A failure
 prints the step it failed at, by number.
 
 An uninstall that finds nothing to remove exits 0. Nothing left is the end state that was asked for, so it is not a
 failure, and Add or remove programs must not report one. Exit code 7 used to mean that case; it is no longer used.
+
+### When the install folder is in use
+
+A program working inside the install folder stops that folder being moved aside, and an install over the top of it used
+to put the new tree inside the old one and print Installed: 945 files became 1889, with a `Ryxo-staging` folder nested
+inside the root. That is fixed at the promote step, which now checks that the folder it is replacing actually moved,
+stops anything running from inside it, retries three times, and refuses rather than nesting. The refusal names the
+folder, says the folder is in use by a program running from it, says to close RYXO and anything it started, says nothing
+was installed and the copy in place keeps working, and returns exit code 10. The result is then proved rather than
+assumed: `Ryxo.cmd` at the top of the folder and no staging tree inside it.
 
 ## What a run prints
 
