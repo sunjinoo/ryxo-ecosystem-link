@@ -1085,7 +1085,10 @@ rem open, because an open file never stopped a folder being renamed and telling 
 rem helps nobody. The folder is named, and the exit code is its own value (10, which nothing else in this file returns;
 rem 8 belongs to the uninstall path's "the folder is still there")
 rem so a script can tell this refusal from a copy that failed. This text is waiting on the installer translation pass: it is the only new user-visible sentence in
-rem this change and it must not ship as an English-only literal once that pass has a home for it.
+rem this change and it stays English on purpose: measured on the Windows runner, this console draws Arabic glyphs but
+rem does not join them or order them right to left, so a translated line here would read backwards letter by letter.
+rem The console is a technical log in English; anything a person has to read and act on belongs in the GUI, which
+rem carries six languages properly.
 echo   %C_ERR%      RYXO could not be updated: the folder is in use by a program running from it.%C_OFF%
 echo   %C_DIM%      Folder: %~2%C_OFF%
 echo   %C_DIM%      Close RYXO and anything it started, then run this Setup again.%C_OFF%
