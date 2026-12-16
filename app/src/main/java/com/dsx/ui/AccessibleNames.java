@@ -12,6 +12,7 @@ import javafx.scene.control.Label;
 import javafx.scene.control.Labeled;
 import javafx.scene.control.Slider;
 import javafx.scene.control.Spinner;
+import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
 
 /**
@@ -162,6 +163,48 @@ public final class AccessibleNames {
                     }
                 }
             }
+            // A caption above rather than beside: on the Mod Forge form the heading sits in the cell above the
+            // field, in the same column, so the row pass below cannot see it and insertion order points at the wrong
+            // neighbour. Pair a caption with the first input under it in its own column - but only when the caption's
+            // row holds no input to its right, which is what tells a caption above apart from a label beside.
+            java.util.Map<Integer, java.util.Map<Integer, Node>> cell = new java.util.TreeMap<>();
+            for (Node ch : grid.getChildrenUnmodifiable()) {
+                Integer c = javafx.scene.layout.GridPane.getColumnIndex(ch);
+                Integer r = javafx.scene.layout.GridPane.getRowIndex(ch);
+                cell.computeIfAbsent(c == null ? 0 : c, k -> new java.util.TreeMap<>())
+                        .put(r == null ? 0 : r, ch);
+            }
+            for (var column : cell.entrySet()) {
+                for (var entry : column.getValue().entrySet()) {
+                    java.util.List<Labeled> labels = new java.util.ArrayList<>();
+                    java.util.List<Control> inputs = new java.util.ArrayList<>();
+                    collect(entry.getValue(), labels, inputs, false);
+                    if (!inputs.isEmpty() || labels.size() != 1 || usable(labels.get(0).getText()) == null) continue;
+                    boolean besideSomething = false;
+                    for (var right : cell.entrySet()) {
+                        if (right.getKey() <= column.getKey()) continue;
+                        Node sibling = right.getValue().get(entry.getKey());
+                        if (sibling == null) continue;
+                        java.util.List<Control> rightInputs = new java.util.ArrayList<>();
+                        collect(sibling, new java.util.ArrayList<>(), rightInputs, false);
+                        if (!rightInputs.isEmpty()) { besideSomething = true; break; }
+                    }
+                    if (besideSomething) continue;
+                    Labeled caption = labels.get(0);
+                    for (var below : column.getValue().entrySet()) {
+                        if (below.getKey() <= entry.getKey()) continue;
+                        java.util.List<Control> belowInputs = new java.util.ArrayList<>();
+                        collect(below.getValue(), new java.util.ArrayList<>(), belowInputs, false);
+                        if (belowInputs.size() != 1 || !blank(belowInputs.get(0).getAccessibleText())) break;
+                        if (names.add(caption.getText().trim())) {
+                            belowInputs.get(0).setAccessibleText(caption.getText().trim());
+                            wire(caption, belowInputs.get(0));
+                            nameEditor(belowInputs.get(0), caption.getText().trim());
+                        }
+                        break;
+                    }
+                }
+            }
             for (java.util.List<Node> row : byRow.values()) {
                 row.sort(java.util.Comparator.comparingInt(ch -> {
                     Integer col = javafx.scene.layout.GridPane.getColumnIndex(ch);
@@ -208,8 +251,16 @@ public final class AccessibleNames {
         return (t.length() > 40 || t.endsWith(".")) ? null : t;
     }
 
+    /**
+     * The controls that carry a value a person types or picks.
+     *
+     * <p>A text area is one of them and was missing here, which is why the one on the Mod Forge page was the last
+     * unnamed control in the whole application: not named, because this never looked at it, and not counted, because
+     * the census asks this same question. Windows would not have named it either way - a text area is one of the three
+     * roles whose name the bridge takes from a label node and from nothing else.
+     */
     private static boolean isInput(Control c) {
-        return c instanceof ComboBox || c instanceof TextField || c instanceof Slider
+        return c instanceof ComboBox || c instanceof TextField || c instanceof TextArea || c instanceof Slider
                 || c instanceof Spinner || c instanceof ChoiceBox || c instanceof ColorPicker;
     }
 
@@ -222,7 +273,12 @@ public final class AccessibleNames {
             taken.add(name.trim());
             nameEditor(decided, name);
         }
-        if (root instanceof Control c && isInput(c) && blank(c.getAccessibleText())) {
+        if (root instanceof Control c && isInput(c) && blank(c.getAccessibleText())
+                && !(root.getParent() instanceof javafx.scene.layout.GridPane)) {
+            // A grid's children are in insertion order, not visual order: the label immediately before a field in that
+            // list can belong to the field beside it or above it, and on the Mod Forge form it named the template
+            // picker "DESCRIPTION" while the description box got nothing. Grids are named from their coordinates, in
+            // mapGrids, so nothing is read off the order here.
             Labeled label = labelBefore(root, 4, taken);
             if (label != null) {
                 c.setAccessibleText(label.getText().trim());
@@ -300,6 +356,7 @@ public final class AccessibleNames {
 
     private static String promptOf(Control c) {
         if (c instanceof TextField tf) return tf.getPromptText();
+        if (c instanceof TextArea ta) return ta.getPromptText();
         if (c instanceof ComboBox<?> cb) return cb.getPromptText();
         return null;
     }

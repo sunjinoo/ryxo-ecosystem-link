@@ -13,6 +13,7 @@ import javafx.scene.control.ComboBox;
 import javafx.scene.control.Control;
 import javafx.scene.control.Slider;
 import javafx.scene.control.Spinner;
+import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
 import javafx.stage.Stage;
 
@@ -52,7 +53,7 @@ public final class InputNameCensusTest {
             java.util.Map.entry("hardware", 9), java.util.Map.entry("gaming", 5),
             java.util.Map.entry("clipboard", 1), java.util.Map.entry("startx", 2),
             java.util.Map.entry("launcher", 1), java.util.Map.entry("profiles", 1),
-            java.util.Map.entry("modforge", 8), java.util.Map.entry("settings", 6));
+            java.util.Map.entry("modforge", 9), java.util.Map.entry("settings", 6));
 
     public static void main(String[] args) throws Exception {
         Path tmp = Files.createTempDirectory("input-names");
@@ -420,7 +421,7 @@ public final class InputNameCensusTest {
     }
 
     private static boolean isInput(Node n) {
-        return n instanceof ComboBox || n instanceof TextField || n instanceof Slider
+        return n instanceof ComboBox || n instanceof TextField || n instanceof TextArea || n instanceof Slider
                 || n instanceof Spinner || n instanceof ChoiceBox || n instanceof ColorPicker;
     }
 
