@@ -25,7 +25,7 @@
 64-bit	64 بت
 ; {0} refused: {1}	؛ {0} مرفوضة: {1}
 A backup holds this app's own data: settings, profiles, theme choices and widget layouts. 	النسخة الاحتياطية تحفظ بيانات هذا التطبيق نفسه: الإعدادات والملفات الشخصية واختيارات الثيمات وتخطيطات الودجات. 
-A backup holds this app's own data: settings, profiles, theme choices and widget layouts. Your model key is left out on purpose, so a backup can be moved or shared without handing over a credential. A restore copies the current state to a new backup first, so it can be undone.	النسخة الاحتياطية تحفظ بيانات هذا التطبيق نفسه: الإعدادات والملفات الشخصية واختيارات الثيمات وتخطيطات الودجات. مفتاح النموذج مستبعَد عن قصد، لتُنقل النسخة أو تُشارك دون تسليم أي بيانات دخول. والاستعادة تنسخ الحالة الحالية إلى نسخة جديدة أولاً، فيمكن التراجع عنها.
+A backup holds this app's own data: settings, profiles, theme choices and widget layouts. Your model key is left out on purpose, so a backup can be moved or shared without handing over a credential. A restore copies the current state to a new backup first, so it can be undone.	النسخة الاحتياطية تحفظ بيانات هذا التطبيق نفسه: الإعدادات وملفات التعريف واختيارات الثيمات وتخطيطات الودجات. مفتاح النموذج مستبعَد عن قصد، لتُنقل النسخة أو تُشارك دون تسليم أي بيانات دخول. والاستعادة تنسخ الحالة الحالية إلى نسخة جديدة أولاً، فيمكن التراجع عنها.
 A blank theme is open. Every field below starts at its default.	ثيم فارغ مفتوح. كل حقل أدناه يبدأ بقيمته الافتراضية.
 A calm, dimensional identity drawn from deep water. Dark navy ground, ocean blue and turquoise light, layered gradient panels and gentle highlights. Movement is slow and the contrast stays strong enough to read at a glance, so the calm never costs clarity.	هوية هادئة مجسّمة مستوحاة من الماء العميق. أرضية كحلية داكنة، وأزرق محيطي وضوء فيروزي، ولوحات متدرجة متراكبة ولمعات لطيفة. الحركة بطيئة والتباين يبقى قوياً بما يكفي للقراءة بنظرة، فلا يكلّف الهدوء الوضوح.
 A copy of the previous state is in the backups folder.	نسخة من الحالة السابقة في مجلد النسخ الاحتياطية.
@@ -39,14 +39,14 @@ A light identity with a cool sky ground, a teal accent and a violet second light
 A light working identity in mint and deep green: white surfaces on a pale green ground, a leaf-green accent with a teal second light, medium radii and steady motion.	هوية عمل فاتحة بالنعناع والأخضر العميق: أسطح بيضاء على أرضية خضراء باهتة، ولون تمييز أخضر ورقي مع ضوء ثانٍ أخضر مزرق، وأنصاف أقطار متوسطة، وحركة ثابتة.
 A monochromatic workspace where type, spacing, contrast and layout do the work. Black, white and a small ladder of greys, serif headings against a sans body, and cards that differ by structure and weight rather than by a bright accent. It ships with a dark variant, and it is the identity that depends most on alignment, so it is the strictest test of the layout grid.	مساحة عمل أحادية اللون يقوم فيها الخط والتباعد والتباين والتخطيط بالعمل. أسود وأبيض وسلّم صغير من الرمادي، وعناوين بخط مذيّل مقابل متن بلا زخرفة، وبطاقات تختلف بالبنية والوزن لا بلون تمييز ساطع. تأتي بنسخة داكنة، وهي الهوية الأكثر اعتماداً على المحاذاة، فهي أصعب اختبار لشبكة التخطيط.
 A name cannot contain a folder separator; the file stays in this folder.	لا يمكن أن يحتوي الاسم على فاصل مجلد؛ الملف يبقى في هذا المجلد.
-A panel shows live content as soon as a widget of that kind is bound to it on the Desktop page.	تُظهر اللوحة محتوى حياً بمجرد ربط ويدجت من هذا النوع بها من صفحة سطح المكتب.
+A panel shows live content as soon as a widget of that kind is bound to it on the Desktop page.	تُظهر اللوحة محتوى حياً بمجرد ربط ودجة من هذا النوع بها من صفحة سطح المكتب.
 A persona is the name it answers to, the voice it uses and the language it speaks. They live in personas.json in the app's folder: add as many as you like, and add a language, without rebuilding anything.	الشخصية هي الاسم الذي تُنادى به والصوت الذي تستخدمه واللغة التي تتحدثها. وهي محفوظة في ملف personas.json داخل مجلد التطبيق: أضف ما تشاء منها، وأضف لغة، دون إعادة بناء أي شيء.
 A persona needs a name.	الشخصية تحتاج اسماً.
 A playful light identity: lilac ground, white cards with fat corners and a violet drop edge, a pink second accent, heavy friendly headings and springy motion.	هوية فاتحة مرحة: أرضية ليلكية، وبطاقات بيضاء بزوايا عريضة وحافة سفلية بنفسجية، ولون تمييز ثانٍ وردي، وعناوين ثقيلة ودودة، وحركة نابضة.
 A professional technical identity for people who live in settings, diagnostics and system tools. Graphite grey surfaces, restrained amber and blue highlights, compact spacing, smaller type and precise rules. Tables, configuration panels and monitoring readouts are the surfaces it treats best: density without crowding.	هوية تقنية احترافية لمن يقضون وقتهم في الإعدادات والتشخيص وأدوات النظام. أسطح رمادية غرافيتية، ولمعات كهرمانية وزرقاء هادئة، وتباعد مضغوط، وخط أصغر، وقواعد دقيقة. الجداول ولوحات الإعداد وقراءات المراقبة هي أفضل ما تعالجه: كثافة بلا ازدحام.
 A profile is a JSON file in the application's data folder. Export copies it somewhere else; import adds a copy under a new id so it cannot overwrite an existing profile.	الملف الجاهز ملف JSON داخل مجلد بيانات التطبيق. التصدير ينسخه إلى مكان آخر، والاستيراد يضيف نسخة بمعرّف جديد حتى لا يستبدل ملفًا موجودًا.
 A profile remembers the whole desktop: the theme, the widgets and where they sit, 	الملف الجاهز بيحفظ سطح المكتب كله: الثيم، والودجات، وأماكنها، 
-A profile remembers the whole desktop: the theme, the widgets and where they sit, the wallpaper, the language, the effects setting and which rules are on. Applying one puts all of it back.	الملف الجاهز يتذكر سطح المكتب بالكامل: الثيم، الودجات وأماكنها، الخلفية، اللغة، إعداد التأثيرات، والقواعد التي تعمل. تطبيقه يعيد كل ذلك.
+A profile remembers the whole desktop: the theme, the widgets and where they sit, the wallpaper, the language, the effects setting and which rules are on. Applying one puts all of it back.	ملف التعريف يتذكر سطح المكتب بالكامل: الثيم، والودجات وأماكنها، والخلفية، واللغة، وإعداد التأثيرات، والقواعد التي تعمل. وتطبيقه يعيد كل ذلك.
 A profile sets the speaking rate and pitch handed to the system voice. 	الملف الصوتي يحدد سرعة الكلام ودرجته التي تُسلَّم لصوت النظام. 
 A profile sets the speaking rate and pitch handed to the system voice. Nothing is recorded and nothing is uploaded.	النمط بيحدد سرعة الكلام والنغمة اللي بتتبعت لصوت النظام. مفيش حاجة بتتسجل ومفيش حاجة بتترفع.
 A quiet, premium glass identity. Near-black ground, translucent panels that sit in layers above it, wide corners and a single cool violet light with a cyan second. The navigation reads as a separate sheet from the workspace, dialogs feel like refined glass, and nothing glows more than it needs to. Where transparency is unavailable the surfaces stay opaque and readable.	هوية زجاجية هادئة وفاخرة. أرضية تقارب الأسود، ولوحات شبه شفافة تقف طبقات فوقها، وزوايا واسعة، وضوء بنفسجي بارد واحد مع سماوي ثانٍ. يُقرأ التنقل كورقة منفصلة عن مساحة العمل، وتبدو الحوارات كزجاج مصقول، ولا شيء يتوهّج أكثر مما يحتاج. وحيث لا تتوفر الشفافية تبقى الأسطح معتمة ومقروءة.
@@ -57,12 +57,12 @@ A scratch pad saved to your settings folder	مسودة تُحفظ في مجلد 
 A theme to take a part from	ثيم تأخذ منه جزءاً
 A value this build cannot measure says so instead of showing a number from somewhere else.	القيمة التي لا تستطيع هذه النسخة قياسها تقول ذلك بدل عرض رقم من مكان آخر.
 A warm, friendly identity built for comfort rather than density. Cream paper ground, apricot and butter accents, panels with large soft corners and no hard lines, roomy padding and slow motion. Nothing on this screen looks like a terminal.	هوية دافئة وودودة مبنية للراحة لا للكثافة. أرضية ورقية كريمية، ولمسات مشمشية وزبدية، ولوحات بزوايا ناعمة كبيرة وبلا خطوط حادة، وحشو واسع، وحركة بطيئة. لا شيء على هذه الشاشة يشبه الطرفية.
-A widget window opened. Drag it where you want it.	فُتحت نافذة الويدجت. اسحبها إلى المكان الذي تريده.
+A widget window opened. Drag it where you want it.	فُتحت نافذة الودجة. اسحبها إلى المكان الذي تريده.
 ACCENT	اللون المميز
 ACTIONS LISA CAN TAKE	الأفعال التي تستطيع ليسا تنفيذها
 ACTIVE	نشط
 ACTIVE THEME	الثيم النشط
-ADD A WIDGET	إضافة ويدجت
+ADD A WIDGET	إضافة ودجة
 ADD PANEL	إضافة لوحة
 AI assistant	المساعد الذكي
 AI edition	إصدار الذكاء الاصطناعي
@@ -97,7 +97,7 @@ Add phrase	ضيف جملة
 Add to library	أضف إلى المكتبة
 Added	أُضيف
 Added {0} to the desktop.	أُضيف {0} إلى سطح المكتب.
-Adding a panel puts that widget on the desktop, not on a drawing of one.	إضافة لوحة تضع ذلك الويدجت على سطح المكتب، لا على رسم له.
+Adding a panel puts that widget on the desktop, not on a drawing of one.	إضافة لوحة تضع تلك الودجة على سطح المكتب، لا على رسم لها.
 All applications	كل التطبيقات
 All skins	كل الثيمات
 An advanced technical identity for people who read logs. Near-black surfaces, monospaced type throughout, green and cyan indicators, hairline rules and square corners. Diagnostic output, code and system information get the best treatment here. It stays a normal graphical application: navigation, buttons and dialogs keep their usual shapes.	هوية تقنية متقدمة لمن يقرأون السجلات. أسطح تقارب السود، وخط ثابت العرض في كل مكان، ومؤشرات خضراء وسماوية، وخطوط فاصلة رفيعة، وزوايا مربعة. مخرجات التشخيص والشيفرة ومعلومات النظام هي أفضل ما يُعرض هنا. ويبقى تطبيقاً رسومياً عادياً: التنقل والأزرار والحوارات تحتفظ بأشكالها المعتادة.
@@ -134,7 +134,7 @@ Arguments	الوسائط
 Arguments (optional)	الوسائط (اختياري)
 Arrange overlay panels on a canvas, snap them to a grid, reorder layers, undo, and export the layout as JSON. 	رتّب لوحات التراكب على لوحة عمل، وثبّتها على شبكة، وأعد ترتيب الطبقات، وتراجع، وصدّر التخطيط بصيغة JSON. 
 Arrange overlay panels on a canvas, snap them to a grid, reorder layers, undo, and export the layout as JSON. This edits widget layouts for the desktop; it does not rearrange the application's own pages.	رتّب الألواح على مساحة العمل، وثبّتها على شبكة، ورتّب الطبقات، وارجع خطوة، وصدّر التخطيط كـJSON. ده بيعدّل تخطيط الودجات على سطح المكتب، ومش بيعيد ترتيب صفحات التطبيق نفسه.
-Arrange the widgets that sit on the desktop, snap them to a grid, reorder layers, undo, and save the layout as JSON. Every panel on this canvas is a widget that is really on the desktop: moving it here moves it there, and it stays there after a restart. This does not rearrange the application's own pages.	رتّب الويدجت الموجودة على سطح المكتب، وثبّتها على شبكة، وأعد ترتيب الطبقات، وتراجع، واحفظ التخطيط بصيغة JSON. كل لوحة في هذه المساحة ويدجت موجودة فعلاً على سطح المكتب: تحريكها هنا يحرّكها هناك، وتبقى هناك بعد إعادة التشغيل. هذا لا يعيد ترتيب صفحات التطبيق نفسه.
+Arrange the widgets that sit on the desktop, snap them to a grid, reorder layers, undo, and save the layout as JSON. Every panel on this canvas is a widget that is really on the desktop: moving it here moves it there, and it stays there after a restart. This does not rearrange the application's own pages.	رتّب الودجات الموجودة على سطح المكتب، وثبّتها على شبكة، وأعد ترتيب الطبقات، وتراجع، واحفظ التخطيط بصيغة JSON. كل لوحة في هذه المساحة ودجة موجودة فعلاً على سطح المكتب: تحريكها هنا يحرّكها هناك، وتبقى هناك بعد إعادة التشغيل. هذا لا يعيد ترتيب صفحات التطبيق نفسه.
 Ask	اسأل
 Ask RYXO AI	اسأل RYXO AI
 Ask me in Arabic or English. For free-form answers, connect RYXO AI from the Integration Manager.	اسألني بالعربي أو الإنجليزي. لو عايز إجابات حرة، اربط RYXO AI من مدير التكامل.
@@ -280,7 +280,7 @@ Cold blue steel with icy edge light. Lightly rounded corners at 8 px, a hairline
 Cold blue steel with icy edge light. Rounded corners at 20 px, no border and a deep 30 px shadow, plain sans type and pill chips, over a diagonal gradient.	فولاذ أزرق بارد بضوء جليدي على الحواف. زوايا مستديرة عند 20 بكسل، وبلا حد، وظل عميق 30 بكسل، وخط بلا زخرفة وشرائح كبسولية، فوق تدرّج مائل.
 Colours	الألوان
 Compatibility	التوافق
-Compose what sits on the desktop: which widgets are there, how big they are and where they sit. Every change here is a change to the widget itself, not to a copy.	نسّق ما يستقر على سطح المكتب: أي ويدجت هناك، وما حجمها، وأين تستقر. كل تغيير هنا تغيير في الويدجت نفسه، لا في نسخة منه.
+Compose what sits on the desktop: which widgets are there, how big they are and where they sit. Every change here is a change to the widget itself, not to a copy.	نسّق ما يستقر على سطح المكتب: أي ودجات هناك، وما حجمها، وأين تستقر. كل تغيير هنا تغيير في الودجة نفسها، لا في نسخة منها.
 Composition applied	تم تطبيق التوليفة
 Composition recorded on this theme: 	التركيبة المسجلة على هذا الثيم: 
 Composition saved	تم حفظ التوليفة
@@ -362,7 +362,7 @@ DESKTOP EXPERIENCE	تجربة سطح المكتب
 DESKTOP SURFACE	سطح المكتب
 DESKTOP THEME	ثيم سطح المكتب
 DESKTOP THEME GALLERY	معرض ثيمات سطح المكتب
-DESKTOP WIDGETS	ويدجت سطح المكتب
+DESKTOP WIDGETS	ودجات سطح المكتب
 DEVELOPER NOTES	ملاحظات للمطوّرين
 Danger	خطر
 Dark	داكن
@@ -441,7 +441,7 @@ Empty	فارغة
 Enabled	مفعّل
 Engine	المحرك
 Every	كل
-Every application this machine already has, read from the system's own shortcuts. Nothing is downloaded and nothing is bundled.	كل تطبيق موجود على الجهاز، مقروء من اختصارات النظام نفسها. مفيش تحميل ومفيش حاجة مضمّنة.
+Every application this machine already has, read from the system's own shortcuts. Nothing is downloaded and nothing is bundled.	كل تطبيق موجود على الجهاز، مقروء من اختصارات النظام نفسها. لا يُنزَّل شيء ولا شيء مضمَّن.
 Every colour, font and corner radius is applied to the whole application instantly. Nothing needs a restart.	كل لون وخط ونصف قطر زاوية يُطبَّق على التطبيق بالكامل فوراً. لا حاجة لإعادة التشغيل.
 Every element	كل العناصر
 Every entry	كل العناصر
@@ -454,7 +454,7 @@ Every saved item is pinned.	كل العناصر المحفوظة مثبّتة.
 Every switch keeps what the desktop looked like before it, so a profile you did not like can be undone.	كل تبديل يحفظ شكل سطح المكتب قبله، حتى يمكن التراجع عن ملف لم يعجبك.
 Every theme below is shown by its own render from inside this package, so the choice can be made without a connection.	كل ثيم أدناه معروض بصورة عرضه الخاصة من داخل هذه الحزمة، فيمكن الاختيار بلا اتصال.
 Every visible window, with the three things you can ask of it: bring it to the front, minimise it, or ask it to close. A close is a normal request to the application, never a kill.	كل نافذة ظاهرة، مع ثلاثة أمور يمكنك طلبها منها: إحضارها إلى المقدمة، أو تصغيرها، أو طلب إغلاقها. الإغلاق طلب عادي للبرنامج، وليس قتلاً للعملية.
-Every widget here reads the same counters as the dashboard.	كل ويدجت هنا يقرأ العدّادات نفسها التي تقرأها لوحة النظام.
+Every widget here reads the same counters as the dashboard.	كل ودجة هنا تقرأ العدّادات نفسها التي تقرأها لوحة النظام.
 Everything checks out; this can be built.	كل شيء سليم؛ يمكن بناء هذا.
 Everything installed on this machine, with the ones you keep close held in place.	كل ما هو مثبّت على هذا الجهاز، مع ما تحتفظ به قريبًا في مكانه.
 Everything the app keeps in its data folder, sorted by what it is. Your own files are never removed by the app.	كل ما يحتفظ به التطبيق في مجلد بياناته، مرتباً حسب نوعه. ملفاتك الخاصة لا يحذفها التطبيق أبداً.
@@ -551,7 +551,7 @@ Hear the greeting	اسمع التحية
 Hello! I'm Lisa, your personal assistant. How can I help you?	أهلًا! أنا Lisa، مساعدتك الشخصية. أقدر أساعدك في إيه؟
 Hide	إخفاء
 Hide desktop widgets	أخفِ ودجات سطح المكتب
-Hide desktop widgets so they cannot overlap the game	إخفاء ويدجت سطح المكتب حتى لا تتداخل مع اللعبة
+Hide desktop widgets so they cannot overlap the game	إخفاء ودجات سطح المكتب حتى لا تتداخل مع اللعبة
 Hide the Windows taskbar while Ryxo is running	إخفاء شريط مهام ويندوز أثناء عمل Ryxo
 I am the built-in command engine: no network, no account and no model. I carry out commands on this machine.	أنا محرك الأوامر المدمج: مفيش نت، مفيش حساب، ومفيش موديل. بنفذ الأوامر على الجهاز ده.
 I could not answer that on this machine.	مقدرتش أرد على ده على الجهاز ده.
@@ -605,7 +605,7 @@ Java runtime	بيئة Java
 Keep	احتفظ
 Keep the base	الإبقاء على الأساس
 Keep the dock above other windows	إبقاء الدوك فوق النوافذ الأخرى
-Keep the widgets above other windows	إبقاء الويدجت فوق النوافذ الأخرى
+Keep the widgets above other windows	إبقاء الودجات فوق النوافذ الأخرى
 Keep this skin	الاحتفاظ بهذا السطح
 Kernel / build	النواة / الإصدار
 Kind	النوع
@@ -703,7 +703,7 @@ Mostly for	في الأغلب لـ
 Mostly used at night	يُستخدم ليلاً في الأغلب
 Motion on	الحركة مفعّلة
 Move to group	نقل إلى مجموعة
-Moved {0} widget(s) on the desktop.	حُرِّك {0} ويدجت على سطح المكتب.
+Moved {0} widget(s) on the desktop.	حُرِّك {0} من الودجات على سطح المكتب.
 My accent	لون التمييز الخاص بي
 NAME	الاسم
 NEEDS APPROVAL	يحتاج اعتماداً
@@ -788,8 +788,8 @@ No standard folders were found in your home directory.	مفيش مجلدات م�
 No star catalogue is included in this build, so no sky map is drawn.	لا كتالوج نجوم مضمّن في هذا البناء، فلا تُرسم خريطة سماء.
 No tasks yet.	لا مهام بعد.
 No wallpaper chosen	لم تُختر خلفية
-No widgets yet.	لا توجد ويدجت بعد.
-No widgets yet. Add one from the left.	لا ويدجت بعد. أضف واحدة من اليسار.
+No widgets yet.	لا توجد ودجات بعد.
+No widgets yet. Add one from the left.	لا ودجات بعد. أضف واحدة من اليسار.
 None	لا شيء
 None - the whole identity is drawn by its stylesheet	لا شيء - الهوية كلها مرسومة بورقة أنماطها
 None of the usual application folders exist on this machine, so the list is empty. Nothing is invented to fill it.	مفيش أي من مجلدات التطبيقات المعروفة على الجهاز، فالقائمة فاضية. ومفيش حاجة مخترعة تملأها.
@@ -834,7 +834,7 @@ Nothing is playing yet.	لا شيء قيد التشغيل بعد.
 Nothing is playing. Start a track and it appears here.	لا شيء قيد التشغيل. شغّل مقطعاً وسيظهر هنا.
 Nothing is playing. Start a track in Spotify or Music and it appears here.	لا شيء قيد التشغيل. شغّل مقطعاً في سبوتيفاي أو الموسيقى وسيظهر هنا.
 Nothing new on the clipboard.	مفيش جديد في الحافظة.
-Nothing on the desktop yet. Add a widget below and it appears there at once.	لا شيء على سطح المكتب بعد. أضف ويدجت أدناه فيظهر هناك فوراً.
+Nothing on the desktop yet. Add a widget below and it appears there at once.	لا شيء على سطح المكتب بعد. أضف ودجة أدناه فتظهر هناك فوراً.
 Nothing recorded yet. The first switch will keep a copy of the state before it.	لا يوجد سجل بعد. أول تبديل سيحفظ نسخة من الحالة قبله.
 Nothing remembered matches that search.	لا شيء محفوظ يطابق هذا البحث.
 Nothing remembered yet. Use Remember this on an answer to keep it.	لا شيء محفوظ بعد. استخدم «تذكّر هذا» على إجابة لحفظها.
@@ -899,7 +899,7 @@ Package size	حجم الحزمة
 Page size	حجم الصفحة
 Pale sky with a violet aurora: airy, luminous, gentle.	سماء شاحبة بشفق بنفسجي: خفيفة ومضيئة ولطيفة.
 Panels and window surfaces	اللوحات وأسطح النوافذ
-Panels are layout placeholders. A panel becomes live when a widget of that kind is bound to it on the Desktop page.	اللوحات عناصر تخطيط مؤقتة. تصبح اللوحة حيّة عندما يُربَط بها ويدجت من النوع نفسه في صفحة سطح المكتب.
+Panels are layout placeholders. A panel becomes live when a widget of that kind is bound to it on the Desktop page.	اللوحات عناصر تخطيط مؤقتة. تصبح اللوحة حيّة عندما يُربَط بها ودجة من النوع نفسه في صفحة سطح المكتب.
 Paper-white outline skin: hairline borders instead of fills, generous air.	ثيم ورقي أبيض بخطوط رفيعة بدل التعبئات، ومساحات واسعة.
 Parallel downloads	التنزيلات المتوازية
 Part taken	أُخذ الجزء
@@ -922,7 +922,7 @@ Pick a package first.	اختر حزمة أولاً.
 Pick a panel on the canvas or in the layer list first.	اختر لوحة على اللوحة أو في قائمة الطبقات أولاً.
 Pick a picture for the background, or a video to play behind your icons. The file is copied into RYXO's own folder, so it keeps working if you move or delete the original.	اختر صورة للخلفية، أو فيديو يعمل خلف أيقوناتك. الملف يُنسخ إلى مجلد RYXO الخاص، فيبقى يعمل إن نقلت الأصل أو حذفته.
 Pick a theme first	اختر ثيماً أولاً
-Pick a widget on the canvas or in the layer list first.	اختر ويدجت على المساحة أو في قائمة الطبقات أولاً.
+Pick a widget on the canvas or in the layer list first.	اختر ودجة على المساحة أو في قائمة الطبقات أولاً.
 Pick an action first.	اختر فعلاً أولاً.
 Pick from running applications. Closing is graceful and always asks first. System, security, driver, audio, input and accessibility processes are refused, and anti-cheat is never touched.	اختر من التطبيقات قيد التشغيل. الإغلاق لطيف ويسأل أولاً دائماً. تُرفض عمليات النظام والحماية والتعريفات والصوت والإدخال وإمكانية الوصول، ولا تُمس برامج مكافحة الغش أبداً.
 Pick from running applications. Closing is graceful and protected processes are refused. With the aggressive start on, this list is closed when gaming mode begins; with it off, you confirm each close yourself. Anti-cheat is never touched.	اختر من البرامج العاملة. الإغلاق لطيف والعمليات المحمية تُرفض. عند تشغيل البدء القوي تُغلق هذه القائمة عند بدء وضع الألعاب؛ وعند إغلاقه تؤكد كل إغلاق بنفسك. مضاد الغش لا يُمسّ أبداً.
@@ -1209,7 +1209,7 @@ Test connection	اختبار الاتصال
 Tested here	مختبر هنا
 Tested on Windows	مختبر على ويندوز
 Text	النص
-Text copied while the app is open is kept here, newest first, and stays after a restart. Pinned items are never dropped.	أي نص بتنسخه والتطبيق شغال بيتحفظ هنا، الأحدث الأول، وبيفضل بعد إعادة التشغيل. والمثبّت مش بيتشال أبداً.
+Text copied while the app is open is kept here, newest first, and stays after a restart. Pinned items are never dropped.	يُحفظ هنا أي نص تنسخه ما دام التطبيق مفتوحاً، الأحدث أولاً، ويبقى بعد إعادة التشغيل. والعناصر المثبَّتة لا تُحذف أبداً.
 Text size: {0}x	حجم النص: {0}x
 Text, dimmed	النص، خافت
 That application did not start	لم يبدأ هذا التطبيق
@@ -1238,7 +1238,7 @@ The file holds no layout entries, so the canvas was left as it was.	الملف �
 The files come from the two repositories listed above, are checked against the publisher's 	الملفات تأتي من المستودعين المذكورين أعلاه، وتُفحص مقابل 
 The files come from the two repositories listed above, are checked against the publisher's checksums, and are kept in the app's own models folder. Nothing else is downloaded.	الملفات تأتي من المستودعين المذكورين أعلاه، وتُفحص مقابل بصمات الناشر، وتُحفظ في مجلد النماذج الخاص بالتطبيق. لا يُنزَّل شيء آخر.
 The flagship command center: deep navy, violet and cyan, calm depth.	مركز القيادة الرئيسي: كحلي عميق وبنفسجي وسماوي، بعمق هادئ.
-The folders and files on this machine, in the running theme's own list. Nothing is shown that is not on disk.	المجلدات والملفات على هذا الجهاز، بقائمة السمة الجارية. لا يُعرض شيء غير موجود على القرص.
+The folders and files on this machine, in the running theme's own list. Nothing is shown that is not on disk.	المجلدات والملفات على هذا الجهاز، بقائمة الثيم الحالي. لا يُعرض شيء غير موجود على القرص.
 The frame, the title bar and the corner geometry RYXO draws around its own windows. Every theme wears one; pick another and it applies to the theme that is running.	الإطار وشريط العنوان وهندسة الزوايا التي يرسمها RYXO حول نوافذه. لكل سمة إطارها، واختيار إطار آخر يطبّقه على السمة الجارية.
 The frame, the title bar and the corner geometry RYXO draws around its own windows. Every theme wears one; pick another and it applies to the theme that is running. Other applications keep their own frames: this applies to Ryxo's windows only.	الإطار وشريط العنوان وهندسة الزوايا التي يرسمها RYXO حول نوافذه. كل ثيم يلبس واحداً، واختيار آخر يطبّقه على الثيم الذي يعمل. التطبيقات الأخرى تحتفظ بإطاراتها: هذا يخص نوافذ Ryxo وحدها.
 The interface keeps its skin ({0}). No desktop theme was recorded before, so the desktop keeps its default.	الواجهة تحتفظ بسكينها ({0}). لم يُسجَّل ثيم سطح مكتب سابقاً، فيبقى سطح المكتب على افتراضيه.
@@ -1301,7 +1301,7 @@ This conversation is written to disk on this machine and comes back when you reo
 This desktop does not offer a way to open a file from here.	هذا النظام لا يوفّر طريقة لفتح ملف من هنا.
 This edition does not carry the model.	الإصدار ده مش فيه الموديل.
 This folder is empty.	هذا المجلد فارغ.
-This is the desktop theme itself, not the application skin: its wallpaper, clock, widgets, dock and media player. The clock reads the system time, the calendar real dates, the meters the same sampler as the dashboard, the player the media session this machine exposes, and the visualizer a real recording of the output.	هذا هو ثيم سطح المكتب نفسه، لا سكين التطبيق: خلفيته وساعته وويدجتّه ودوكّه ومشغّل الوسائط فيه. الساعة تقرأ وقت النظام، والتقويم التواريخ الحقيقية، والعدادات تستخدم العيّنة نفسها التي تستخدمها لوحة النظام، والمشغّل جلسة الوسائط التي يعرضها هذا الجهاز، والمحلّل الموجي تسجيلاً حقيقياً للخرج.
+This is the desktop theme itself, not the application skin: its wallpaper, clock, widgets, dock and media player. The clock reads the system time, the calendar real dates, the meters the same sampler as the dashboard, the player the media session this machine exposes, and the visualizer a real recording of the output.	هذا هو ثيم سطح المكتب نفسه، لا سكين التطبيق: خلفيته وساعته وودجاته ودوكّه ومشغّل الوسائط فيه. الساعة تقرأ وقت النظام، والتقويم التواريخ الحقيقية، والعدادات تستخدم العيّنة نفسها التي تستخدمها لوحة النظام، والمشغّل جلسة الوسائط التي يعرضها هذا الجهاز، والمحلّل الموجي تسجيلاً حقيقياً للخرج.
 This is the desktop theme itself, not the application skin: its wallpaper, clock, widgets, dock and media player. The clock reads the system time, the calendar real dates, the meters the same sampler as the dashboard, the player the media session this machine exposes, and the visualizer a real recording of the output. Anything the system does not supply is shown as unavailable.	هذا هو ثيم سطح المكتب نفسه، لا سكين التطبيق: خلفيته وساعته وودجاته وشريطه ومشغّل وسائطه. الساعة تقرأ وقت النظام، والتقويم التواريخ الحقيقية، والعدادات تقرأ من نفس مصدر لوحة التحكم، والمشغّل من جلسة الوسائط التي يُظهرها هذا الجهاز، والمحلّل من تسجيل حقيقي للصوت الخارج. وكل ما لا يوفّره النظام يُعرض كغير متاح.
 This machine	هذا الجهاز
 This machine did not report any display, so there is nothing to set up here.	لم يبلّغ هذا الجهاز عن أي عرض، فلا شيء لضبطه هنا.
@@ -1330,7 +1330,7 @@ Transparency: {0}% opaque	الشفافية: معتم بنسبة {0}%
 Trigger	المُشغِّل
 Try the model again	جرّب الموديل تاني
 Try: {0}.	جرب: {0}.
-Twenty complete interface identities. A skin changes how RYXO looks and never what it does, and it never touches your desktop theme.	عشرون هوية كاملة للواجهة. السطح يغيّر شكل ريكسو ولا يغيّر وظائفه، ولا يمس ثيم سطح المكتب.
+Twenty complete interface identities. A skin changes how RYXO looks and never what it does, and it never touches your desktop theme.	عشرون هوية كاملة للواجهة. السكين يغيّر شكل ريكسو ولا يغيّر وظائفه، ولا يمس ثيم سطح المكتب.
 Type	الخطوط
 Type a name	اكتب اسمًا
 Type a question	اكتب سؤالك
@@ -1382,8 +1382,8 @@ WHAT SHE CAN ANSWER AND DO	ما تستطيع الإجابة عنه وفعله
 WHAT THE PRESET CAN ANSWER	ما يمكن للإعداد المسبق أن يجيب عنه
 WHAT THIS BUILD CAN REACH	ما تستطيع هذه النسخة الوصول إليه
 WHAT THIS MODE WILL NOT DO	ما لن يفعله هذا الوضع
-WHERE THE DOCK AND THE WIDGETS SIT	أين يستقر الدوك والويدجت
-WIDGET STUDIO	استوديو الويدجت
+WHERE THE DOCK AND THE WIDGETS SIT	أين يستقر الدوك والودجات
+WIDGET STUDIO	استوديو الودجات
 WIDGETS	الودجات
 WINDOW EFFECTS	تأثيرات النوافذ
 WINDOWS AND PROCESSES	النوافذ والعمليات
@@ -1400,7 +1400,7 @@ Watching the clipboard while the app is open.	بيراقب الحافظة وال
 What that means	ماذا يعني ذلك
 What this page does and does not change	ما تغيّره هذه الصفحة وما لا تغيّره
 Where the parts go. RYXO keeps everything inside this folder.	إلى أين تذهب الأجزاء. ريكسو يضع كل شيء داخل هذا المجلد.
-Widgets	الويدجت
+Widgets	الودجات
 Widgets open as small always-on-top windows over your desktop. Drag them anywhere; positions are saved. 	تُفتح الودجات كنوافذ صغيرة دائماً في المقدمة فوق سطح مكتبك. اسحبها إلى أي مكان؛ المواضع تُحفظ. 
 Widgets open as small always-on-top windows over your desktop. Drag them anywhere; positions are saved. They read the same live counters as the dashboard.	الودجات بتفتح كشبابيك صغيرة فوق كل حاجة على سطح المكتب. اسحبها لأي مكان، وأماكنها بتتحفظ. وبتقرأ نفس العدادات الحية اللي في لوحة النظام.
 Window	النافذة
@@ -1660,9 +1660,9 @@ within the processors this machine has	داخل المعالجات التي يم
 {0} up	{0} رفع
 {0} up - {1} GB received in total	رفع {0} - إجمالي ما استُقبل {1} جيجابايت
 {0} used of {1} ({2})	المستخدم {0} من {1} ({2})
-{0} widget	{0} ويدجت
-{0} widgets	{0} ويدجت
-{0} widgets on the desktop	{0} ويدجت على سطح المكتب
+{0} widget	{0} ودجة
+{0} widgets	{0} ودجة
+{0} widgets on the desktop	{0} ودجات على سطح المكتب
 {0} words a minute	{0} كلمة في الدقيقة
 {0}% used on {1}	المستخدم {0} بالمئة على {1}
 {0}% used, {1} GB free	المستخدم {0} بالمئة، والمتاح {1} جيجابايت
@@ -1843,51 +1843,51 @@ The RYXO application is {0}, licensed {1}.	تطبيق ريكسو حجمه {0}، 
 Nothing added: no kind was chosen.	لم يُضَف شيء: لم يُختر نوع.
 Nothing added: {0} cannot exist in this build. {1}	لم يُضَف شيء: {0} لا يمكن أن يوجد في هذه النسخة. {1}
 Added {0} at {1},{2}.	أُضيف {0} عند {1},{2}.
-Nothing resized: no widget was chosen.	لم يُغيَّر حجم شيء: لم تُختر أداة.
+Nothing resized: no widget was chosen.	لم يُغيَّر حجم شيء: لم تُختر ودجة.
 Size set to {0} x {1}.	الحجم صار {0} x {1}.
 Size set to {0} x {1} (asked for {2} x {3}; the range is {4} x {5} to {6} x {7}).	الحجم صار {0} x {1} (المطلوب {2} x {3}؛ والمدى من {4} x {5} إلى {6} x {7}).
-Nothing duplicated: no widget was chosen.	لم تُنسَخ أداة: لم تُختر أداة.
-Copied {0} to a second widget.	نُسخت {0} إلى أداة ثانية.
-Nothing removed: no widget was chosen.	لم يُحذف شيء: لم تُختر أداة.
-Nothing removed: that widget is not on the desktop.	لم يُحذف شيء: هذه الأداة ليست على سطح المكتب.
+Nothing duplicated: no widget was chosen.	لم تُنسَخ ودجة: لم تُختر ودجة.
+Copied {0} to a second widget.	نُسخت {0} إلى ودجة ثانية.
+Nothing removed: no widget was chosen.	لم يُحذف شيء: لم تُختر ودجة.
+Nothing removed: that widget is not on the desktop.	لم يُحذف شيء: هذه الودجة ليست على سطح المكتب.
 Removed {0}.	حُذفت {0}.
-Nothing changed: no widget was chosen.	لم يتغيّر شيء: لم تُختر أداة.
+Nothing changed: no widget was chosen.	لم يتغيّر شيء: لم تُختر ودجة.
 {0} shown.	{0} ظاهرة الآن.
 {0} hidden.	{0} مخفية الآن.
 Nothing resized: no kind was chosen.	لم يُغيَّر حجم شيء: لم يُختر نوع.
 Nothing resized: there is no {0} on the desktop.	لم يُغيَّر حجم شيء: لا توجد {0} على سطح المكتب.
 Resized {0} {1} to {2} x {3}.	غُيِّر حجم {0} {1} إلى {2} x {3}.
-Resized {0} {1} widgets to {2} x {3}.	غُيِّر حجم {0} أداة من نوع {1} إلى {2} x {3}.
-Nothing to tidy: no widget is showing.	لا شيء لترتيبه: لا توجد أداة ظاهرة.
+Resized {0} {1} widgets to {2} x {3}.	غُيِّر حجم {0} ودجة من نوع {1} إلى {2} x {3}.
+Nothing to tidy: no widget is showing.	لا شيء لترتيبه: لا توجد ودجة ظاهرة.
 Placed {0} of {1}: the screen is not wide enough for another column at {2} px.	وُضع {0} من {1}: الشاشة ليست عريضة بما يكفي لعمود آخر عند {2} بكسل.
 Placed {0} of {1}: the screen is not wide enough for another column.	وُضع {0} من {1}: الشاشة ليست عريضة بما يكفي لعمود آخر.
-Tidied 1 widget against the right edge of {0} x {1} at {2},{3}.	رُتّبت أداة واحدة على الحافة اليمنى لشاشة {0} x {1} عند {2},{3}.
-Tidied {0} widgets against the right edge of {1} x {2} at {3},{4}.	رُتّبت {0} أدوات على الحافة اليمنى لشاشة {1} x {2} عند {3},{4}.
-No widgets on the desktop yet.	لا توجد أدوات على سطح المكتب بعد.
-{0} widget, {1} showing: {2}.	{0} أداة، {1} ظاهرة: {2}.
-{0} widgets, {1} showing: {2}.	{0} أدوات، {1} ظاهرة: {2}.
+Tidied 1 widget against the right edge of {0} x {1} at {2},{3}.	رُتّبت ودجة واحدة على الحافة اليمنى لشاشة {0} x {1} عند {2},{3}.
+Tidied {0} widgets against the right edge of {1} x {2} at {3},{4}.	رُتّبت {0} ودجات على الحافة اليمنى لشاشة {1} x {2} عند {3},{4}.
+No widgets on the desktop yet.	لا توجد ودجات على سطح المكتب بعد.
+{0} widget, {1} showing: {2}.	{0} ودجة، {1} ظاهرة: {2}.
+{0} widgets, {1} showing: {2}.	{0} ودجات، {1} ظاهرة: {2}.
 Pinned {0}.	ثُبِّتت {0}.
 Unpinned {0}.	أُلغي تثبيت {0}.
 {0} still takes the mouse: {1}	{0} لا تزال تستقبل النقر: {1}
 this machine did not accept the change.	هذا الجهاز لم يقبل التغيير.
 {0} now passes clicks through to what is underneath it.	{0} تمرّر النقر الآن إلى ما تحتها.
 {0} takes the mouse again.	{0} تستقبل النقر مرة أخرى.
-Nothing closed: no widget was chosen.	لم يُغلق شيء: لم تُختر أداة.
-{0} closed. It stays in the Widget Studio, switched off.	أُغلقت {0}. وتبقى في استوديو الأدوات، مغلقة.
-Asked the desktop to show every widget.	طُلب من سطح المكتب إظهار كل الأدوات.
-Hide this widget	إخفاء هذه الأداة
-Keep widgets above ordinary windows	إبقاء الأدوات فوق النوافذ العادية
-Put this widget back where it started	إعادة هذه الأداة إلى مكانها الأول
+Nothing closed: no widget was chosen.	لم يُغلق شيء: لم تُختر ودجة.
+{0} closed. It stays in the Widget Studio, switched off.	أُغلقت {0}. وتبقى في استوديو الودجات، مغلقة.
+Asked the desktop to show every widget.	طُلب من سطح المكتب إظهار كل الودجات.
+Hide this widget	إخفاء هذه الودجة
+Keep widgets above ordinary windows	إبقاء الودجات فوق النوافذ العادية
+Put this widget back where it started	إعادة هذه الودجة إلى مكانها الأول
 not available	غير متاح
 Passing clicks through needs the platform's own window styles, which this build only sets on Windows.	تمرير النقر يحتاج أنماط النوافذ الخاصة بالنظام، وهذه النسخة تضبطها على ويندوز فقط.
-Nothing hidden: no widget was chosen.	لم يُخفَ شيء: لم تُختر أداة.
-{0} is hidden on this theme. It can be brought back from the Widget Studio.	{0} مخفية على هذا الثيم. ويمكن إرجاعها من استوديو الأدوات.
-Nothing to bring back: no widget is hidden on this theme.	لا شيء لإرجاعه: لا توجد أداة مخفية على هذا الثيم.
-Brought back the one widget hidden on this theme.	أُرجعِت الأداة الوحيدة المخفية على هذا الثيم.
-Brought back all {0} widgets hidden on this theme.	أُرجعت كل الأدوات المخفية على هذا الثيم، وعددها {0}.
-No theme widget is hidden	لا توجد أداة ثيم مخفية
-Bring back the hidden theme widget	أرجِع أداة الثيم المخفية
-Bring back the {0} hidden theme widgets	أرجِع أدوات الثيم المخفية، وعددها {0}
+Nothing hidden: no widget was chosen.	لم يُخفَ شيء: لم تُختر ودجة.
+{0} is hidden on this theme. It can be brought back from the Widget Studio.	{0} مخفية على هذا الثيم. ويمكن إرجاعها من استوديو الودجات.
+Nothing to bring back: no widget is hidden on this theme.	لا شيء لإرجاعه: لا توجد ودجة مخفية على هذا الثيم.
+Brought back the one widget hidden on this theme.	أُرجعِت الودجة الوحيدة المخفية على هذا الثيم.
+Brought back all {0} widgets hidden on this theme.	أُرجعت كل الودجات المخفية على هذا الثيم، وعددها {0}.
+No theme widget is hidden	لا توجد ودجة ثيم مخفية
+Bring back the hidden theme widget	أرجِع ودجة الثيم المخفية
+Bring back the {0} hidden theme widgets	أرجِع ودجات الثيم المخفية، وعددها {0}
 The layout was left as it was: {0}.	التنسيق تُرك كما كان: {0}.
 Preset	إعداد مسبق
 Refresh every	التحديث كل
