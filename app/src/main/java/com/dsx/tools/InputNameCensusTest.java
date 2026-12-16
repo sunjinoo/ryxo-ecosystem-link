@@ -79,6 +79,9 @@ public final class InputNameCensusTest {
                 stage.show();
                 for (String id : shell.pageIds()) {
                     int inputs = 0, missing = 0;
+                    // the names belong to this page: a map kept across pages reports a control on one page colliding
+                    // with a control on another, which is not a duplicate anybody can hear
+                    names.clear();
                     try {
                         shell.show(id);
                         shell.applyCss();
