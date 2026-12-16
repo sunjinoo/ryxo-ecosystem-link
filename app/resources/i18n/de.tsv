@@ -1914,3 +1914,50 @@ Visualizer colour	Farbe des Visualizers
 Entry type	Eintragsart
 Alert direction	Richtung der Warnung
 Alert threshold	Schwellenwert der Warnung
+Supported	Unterstützt
+System state changes	Änderungen des Systemzustands
+THEME EDITOR	THEME-EDITOR
+THEME LIBRARY	THEME-BIBLIOTHEK
+Test connection	Verbindung testen
+There is no endpoint, no key and no network path: the model file is on this machine and every answer is computed here.	Es gibt keinen Endpunkt, keinen Schlüssel und keinen Netzwerkpfad: die Modelldatei liegt auf diesem Rechner, und jede Antwort wird hier berechnet.
+This is the desktop theme itself, not the application skin: its wallpaper, clock, widgets, dock and media player. The clock reads the system time, the calendar real dates, the meters the same sampler as the dashboard, the player the media session this machine exposes, and the visualizer a real recording of the output. Anything the system does not supply is shown as unavailable.	Das ist das Desktop-Design selbst, nicht die Haut der Anwendung: Hintergrundbild, Uhr, Widgets, Dock und Medienwiedergabe. Die Uhr liest die Systemzeit, der Kalender echte Daten, die Messgeräte denselben Abtaster wie das Dashboard, die Wiedergabe die Mediensitzung, die dieses Gerät bereitstellt, und der Visualizer eine echte Aufnahme der Ausgabe. Was das System nicht liefert, wird als nicht verfügbar angezeigt.
+This platform exposes no CPU temperature sensor to user programs.	Diese Plattform stellt Programmen keinen Prozessor-Temperatursensor bereit.
+Unavailable on this machine	Auf diesem Gerät nicht verfügbar
+Unsupported	Nicht unterstützt
+VRAM not reported - load not exposed by the driver	VRAM wird nicht gemeldet - der Treiber legt die Auslastung nicht offen
+VRAM not reported / unknown	VRAM wird nicht gemeldet / unbekannt
+WHAT THE PRESET CAN ANSWER	WAS DIE VOREINSTELLUNG BEANTWORTEN KANN
+Windows 10 only; Windows 11 ignores most of it	Nur Windows 10; Windows 11 ignoriert das meiste davon
+Windows 8+ IDesktopWallpaper COM interface	IDesktopWallpaper-COM-Schnittstelle ab Windows 8
+Windows blocks third-party Start menu replacement without shell patching; deliberately not attempted	Windows blockiert das Ersetzen des Startmenüs durch Dritte ohne Eingriff in die Shell; bewusst nicht versucht
+borderless always-on-top host, optionally parented to WorkerW.	rahmenloser, immer im Vordergrund liegender Host, optional an WorkerW gehängt.
+clock	Uhr
+depends on firmware exposing it through WMI	hängt davon ab, ob die Firmware ihn über WMI bereitstellt
+graceful close only, deny-list enforced	nur reguläres Schließen, Sperrliste wird durchgesetzt
+installed but not running	installiert, läuft aber nicht
+lock-screen	Sperrbildschirm
+more threads than processors: the work will queue	mehr Threads als Prozessoren: die Arbeit stellt sich in die Warteschlange
+needs a separate renderer process	braucht einen eigenen Renderer-Prozess
+no sensor source on this machine exposes it	keine Sensorquelle auf diesem Gerät gibt ihn heraus
+not available as a trigger; no rule can fire on it	nicht als Auslöser verfügbar; keine Regel kann darauf auslösen
+not available on this platform	auf dieser Plattform nicht verfügbar
+not implemented - no rule fires on it, and it is listed here rather than offered in the editor	nicht umgesetzt - keine Regel löst darauf aus, und es steht hier statt im Editor angeboten zu werden
+one processor	ein Prozessor
+open-apps	geöffnete Anwendungen
+part changed	Teil geändert
+parts changed	Teile geändert
+read-only on Windows 11	schreibgeschützt unter Windows 11
+requires shell extension registration	erfordert die Registrierung einer Shell-Erweiterung
+scheduled by the app	von der Anwendung geplant
+taskbar	Taskleiste
+the Windows desktop wallpaper call, SPI_SETDESKWALLPAPER	der Windows-Aufruf für das Hintergrundbild, SPI_SETDESKWALLPAPER
+the Windows foreground-window call compared against the monitor rectangle	der Windows-Aufruf für das Vordergrundfenster, verglichen mit dem Rechteck des Monitors
+the Windows window-attribute call, attributes 20/34/35/36. Windows exposes no getter, so restore resets to the system default.	der Windows-Aufruf für Fensterattribute, Attribute 20/34/35/36. Windows bietet keinen Getter, deshalb setzt das Zurücksetzen auf die Systemvorgabe.
+the cap is larger than the heap this runtime will use, so it never bites	die Obergrenze ist größer als der Heap, den diese Laufzeit nutzt, greift also nie
+this desktop exposes no public API for it	dieser Desktop bietet dafür keine öffentliche Schnittstelle
+unknown	unbekannt
+unsupported on this platform	auf dieser Plattform nicht unterstützt
+user	Benutzer
+window-frame	Fensterrahmen
+within the heap this runtime will use	innerhalb des Heaps, den diese Laufzeit nutzt
+within the processors this machine has	innerhalb der Prozessoren dieses Geräts
