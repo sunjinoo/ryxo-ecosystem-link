@@ -173,9 +173,9 @@ public final class MonitorUniverse {
      */
     public static String wallpaperStatement(String os) {
         String name = os == null || os.isBlank() ? "this system" : os;
-        return "Ryxo draws its own desktop on every screen, so each screen can carry a different wallpaper, layout "
-                + "and theme. The operating system's own wallpaper on " + name + " is a separate setting and Ryxo does "
-                + "not change it.";
+        return com.dsx.i18n.T.fmt("Ryxo draws its own desktop on every screen, so each screen can carry a different "
+                + "wallpaper, layout and theme. The operating system's own wallpaper on {0} is a separate setting and "
+                + "Ryxo does not change it.", name);
     }
 
     // ---- stored settings -------------------------------------------------------------------------------------
