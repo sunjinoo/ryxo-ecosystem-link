@@ -51,6 +51,12 @@ PRESENT = {
     "skin": {
         "ar": ["سكين"], "de": ["skin"], "es": ["skin"], "fr": ["skin"], "pt-BR": ["skin"], "zh-CN": ["皮肤"],
     },
+    "support": {
+        # Arabic says دعم for the noun and مدعوم for the adjective; German builds Unterstützung and unterstützt from
+        # one stem. A needle that only matches the inflected form would call a correct row absent.
+        "ar": ["مدعوم", "دعم"], "de": ["unterstütz"], "es": ["compatib"], "fr": ["pris en charge", "prise en charge"],
+        "pt-BR": ["compatíve", "compatibil"], "zh-CN": ["支持"],
+    },
 }
 
 CONCEPTS = {
@@ -61,6 +67,14 @@ CONCEPTS = {
         "fr":    ("Thème", ["Design"]),
         "pt-BR": ("Tema",  ["Design"]),
         "zh-CN": ("主题",   ["设计"]),
+    }),
+    "support": (r"R:\b(?:un)?support(s|ed|ing)?\b", {
+        "ar":    ("مدعوم",  ["متوافق"]),
+        "de":    ("Unterstützt", ["gefördert"]),
+        "es":    ("Compatible", ["soportad", "soport"]),
+        "fr":    ("Pris en charge", ["supporté", "supportée"]),
+        "pt-BR": ("Compatível", ["suportad", "suporte"]),
+        "zh-CN": ("支持",   ["兼容"]),
     }),
     "skin": ("skin", {
         "ar":    ("السكين", ["جلد", "الجلد"]),
@@ -137,7 +151,8 @@ def main():
         checked = 0
         for key, value in rows(path):
             for concept, (marker, per_language) in CONCEPTS.items():
-                if not re.search(r"\b%s(e?s)?\b" % marker, key, re.IGNORECASE):
+                pattern = marker[2:] if marker.startswith("R:") else r"\b%s(e?s)?\b" % marker
+                if not re.search(pattern, key, re.IGNORECASE):
                     continue
                 if code not in per_language:
                     continue
@@ -160,7 +175,8 @@ def main():
         checked = 0
         for key, value in entries.items():
             for concept, (marker, per_language) in CONCEPTS.items():
-                if not re.search(r"\b%s(e?s)?\b" % marker, key, re.IGNORECASE):
+                pattern = marker[2:] if marker.startswith("R:") else r"\b%s(e?s)?\b" % marker
+                if not re.search(pattern, key, re.IGNORECASE):
                     continue
                 if code not in per_language:
                     continue

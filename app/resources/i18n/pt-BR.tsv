@@ -374,7 +374,7 @@ Desktop theme set	Conjunto de temas de desktop
 Desktop updated	Desktop atualizado
 Detect automatically (checks every 4 seconds while this page is open)	Detectar automaticamente (verifica a cada 4 segundos enquanto esta página está aberta)
 Detection failed: 	Falha na detecção:
-Detection support: {0} - {1}	Suporte de detecção: {0} - {1}
+Detection support: {0} - {1}	Compatibilidade de detecção: {0} - {1}
 Detects a fullscreen game where the operating system allows it, applies your profile, and restores everything when it ends.	Detecta um jogo em tela cheia onde o sistema operacional permite, aplica seu perfil e restaura tudo quando ele termina.
 Digital clock	Relógio digital
 Disabled	Desativado
@@ -480,7 +480,7 @@ Fullscreen application detected: {0} - {1}	Aplicativo em tela cheia detectado: {
 GAME LIBRARY	BIBLIOTECA DE JOGOS
 GAMING CENTER	CENTRAL DE JOGOS
 GLOW STRENGTH	INTENSIDADE DO BRILHO
-GNOME via gsettings; other desktops unsupported	GNOME via gsettings; outros desktops não são suportados
+GNOME via gsettings; other desktops unsupported	GNOME via gsettings; outros desktops não são compatíveis
 GPU	GPU
 GPU load	Carga da GPU
 GRAPHICS	GRÁFICOS
@@ -848,7 +848,7 @@ Panels and window surfaces	Painéis e superfícies de janela
 Paper-white outline skin: hairline borders instead of fills, generous air.	Skin de contorno em branco papel: bordas finíssimas no lugar de preenchimentos, muito ar.
 Parallel downloads	Downloads em paralelo
 Part taken	Parte tomada
-Partially supported	Suporte parcial
+Partially supported	Parcialmente compatível
 Parts applied	Partes aplicadas
 Pass clicks through	Deixar os cliques passarem
 Path to the game executable	Caminho para o executável do jogo
@@ -1102,7 +1102,7 @@ Success	Sucesso
 Sunlit amber and peach: warm, bright, and friendly.	Âmbar ensolarado e pêssego: quente, claro e simpático.
 Sunrise	Nascer do sol
 Sunset	Pôr do sol
-Support	Apoiar
+Support	Compatibilidade
 Surface	Superfície
 Surface, second	Superfície secundária
 Switch to grid	Mudar para grade
@@ -1118,7 +1118,7 @@ TEMPLATE	MODELO
 TEXT	TEXTO
 THEME	TEMA
 THIRD-PARTY NOTICES	AVISOS DE TERCEIROS
-TRIGGERS THIS BUILD SUPPORTS	ACIONA ESTE SUPORTE DE CONSTRUÇÃO
+TRIGGERS THIS BUILD SUPPORTS	ACIONADORES COMPATÍVEIS COM ESTA COMPILAÇÃO
 TYPE	TIPOGRAFIA
 Take out	Retirar
 Take the 	Pegue a 
@@ -1221,7 +1221,7 @@ This folder is empty.	Esta pasta está vazia.
 This is the desktop theme itself, not the application skin: its wallpaper, clock, widgets, dock and media player. The clock reads the system time, the calendar real dates, the meters the same sampler as the dashboard, the player the media session this machine exposes, and the visualizer a real recording of the output.	Este é o tema de desktop em si, não o skin do aplicativo: o papel de parede, o relógio, os widgets, o dock e o player de mídia. O relógio lê a hora do sistema, o calendário datas reais, os medidores o mesmo amostrador do painel, o player a sessão de mídia que esta máquina expõe, e o visualizador uma gravação real da saída.
 This machine	Esta máquina
 This machine did not report any display, so there is nothing to set up here.	Esta máquina não informou nenhuma tela, então não há nada a configurar aqui.
-This machine has no supported way for an application to set the desktop wallpaper, so applying is unavailable here. Browsing is unaffected.	Esta máquina não tem um modo suportado de o aplicativo definir o papel de parede do desktop, então aplicar não está disponível aqui. A navegação não é afetada.
+This machine has no supported way for an application to set the desktop wallpaper, so applying is unavailable here. Browsing is unaffected.	Esta máquina não tem um modo compatível de o aplicativo definir o papel de parede, então aplicar não está disponível aqui. A navegação não é afetada.
 This month with today highlighted	Este mês com o dia de hoje destacado
 This package is valid for this build.	Este pacote é válido para esta compilação.
 This platform has no desktop integration in this build	Esta plataforma não tem integração com desktop nesta versão
@@ -1373,7 +1373,7 @@ freed	liberado
 freedesktop autostart entry	entrada de inicialização automática do freedesktop
 fullscreen detection needs a desktop that reports window state, and this one does not	a detecção de tela cheia precisa de um desktop que informe o estado das janelas, e este não informa
 fullscreen probe failed	a sonda de tela cheia falhou
-fully supported - checked every 15 seconds	suporte completo - verificado a cada 15 segundos
+fully supported - checked every 15 seconds	totalmente compatível - verificado a cada 15 segundos
 glass grid	grade de vidro
 hairline outlines instead of filled cards	contornos finíssimos no lugar de cartões preenchidos
 hard edge	borda dura
@@ -1452,7 +1452,7 @@ sizes	tamanhos
 soft pill	pílula suave
 solid slab panels, monospaced throughout	painéis em laje maciça, monoespaçado em tudo
 square corners, flat fills, zero shadow	cantos retos, preenchimentos planos, sombra zero
-supported where the OS reports a foreground process	suportado onde o sistema informa um processo em primeiro plano
+supported where the OS reports a foreground process	compatível onde o sistema informa um processo em primeiro plano
 the app does not keep a live count of downloads in flight, so this row shows the setting only	o aplicativo não mantém uma contagem ao vivo dos downloads em andamento, então esta linha mostra apenas a configuração
 the app picks from the processors it sees	o aplicativo escolhe entre os processadores que vê
 the frame capture ended: {0}	a captura de quadros terminou: {0}
