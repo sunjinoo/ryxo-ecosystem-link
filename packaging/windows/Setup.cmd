@@ -297,6 +297,19 @@ goto :menu
 rem ===========================================================================
 rem What to install. The sizes are not typed here: they are measured on this folder, now, by the application's own
 rem code reading the table this Setup was cut with. A number written into a batch file goes stale in silence.
+:mode_size
+rem %1 and %2 are the line's first two words, %3 and %4 its human size and its unit. Called once per line of the
+rem measuring tool's output, so the values are set here, at the top level of a subroutine, and never inside a block.
+if /i "%~1 %~2"=="mode minimal" (
+  set "SIZE_MINIMAL=%~3 %~4"
+  set /a MATCH_MINIMAL+=1
+)
+if /i "%~1 %~2"=="mode complete" (
+  set "SIZE_COMPLETE=%~3 %~4"
+  set /a MATCH_COMPLETE+=1
+)
+exit /b 0
+
 :choose_mode
 if defined QUIET goto :mode_quiet
 set "MODES_OUT=%TEMP%\ryxo-modes.txt"
@@ -326,15 +339,13 @@ set "SIZE_MINIMAL="
 set "SIZE_COMPLETE="
 set "MATCH_MINIMAL=0"
 set "MATCH_COMPLETE=0"
-for /f "tokens=6,7" %%A in ('findstr /b "mode minimal" "%MODES_OUT%" 2^>nul') do (
-  set "SIZE_MINIMAL=%%A %%B"
-  set /a MATCH_MINIMAL+=1
-)
-for /f "tokens=6,7" %%A in ('findstr /b "mode complete" "%MODES_OUT%" 2^>nul') do (
-  set "SIZE_COMPLETE=%%A %%B"
-  set /a MATCH_COMPLETE+=1
-)
-call :log "      mode sizes: findstr matched [%MATCH_MINIMAL%] minimal line(s) and [%MATCH_COMPLETE%] complete line(s)"
+rem The file is read line by line and each line is identified by its first two words, not by a findstr pattern. Two
+rem reasons, both learned the hard way. findstr with a space in the pattern and no /c: searches for EITHER word, so
+rem "mode minimal" matched every mode line and the last one read won - Minimal would have carried Complete's number.
+rem And a for /f over a command string sets its variable inside the loop body; here the value is handed to a
+rem subroutine instead, so nothing the menu prints is a variable set inside a block.
+for /f "usebackq tokens=1,2,6,7" %%A in ("%MODES_OUT%") do call :mode_size "%%A" "%%B" "%%C" "%%D"
+call :log "      mode sizes: matched [%MATCH_MINIMAL%] minimal line(s) and [%MATCH_COMPLETE%] complete line(s)"
 if not defined SIZE_MINIMAL if not defined SIZE_COMPLETE (
   set "MODES_LINE1="
   for /f "usebackq delims=" %%L in ("%MODES_OUT%") do if not defined MODES_LINE1 set "MODES_LINE1=%%L"
@@ -352,8 +363,10 @@ rem Custom carries no size on purpose. The tool reports custom at the complete t
 rem selected, so a range from minimal to complete would be this file's arithmetic rather than a measurement, and it
 rem would put a figure in front of a person that is not their figure. Custom has no size until they choose, and each
 rem part shows its own size inside it. Two real numbers on this screen, not three with one invented.
-set "PAREN_MINIMAL="
-set "PAREN_COMPLETE="
+rem A size that could not be read prints "size unknown" rather than nothing. A missing field is invisible; a field
+rem that says it does not know is a bug report a person can read back to us.
+set "PAREN_MINIMAL=        (size unknown)"
+set "PAREN_COMPLETE=             (size unknown)"
 if defined SIZE_MINIMAL set "PAREN_MINIMAL=        (%SIZE_MINIMAL%)"
 if defined SIZE_COMPLETE set "PAREN_COMPLETE=             (%SIZE_COMPLETE%)"
 echo.
