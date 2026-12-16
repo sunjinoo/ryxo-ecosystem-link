@@ -306,13 +306,13 @@ public final class AiAction {
     /** The label for one action, for the page and for the confirmation dialog. */
     public static String label(String id) {
         switch (id == null ? "" : id) {
-            case OPEN_APP: return "Open an application";
-            case OPEN_GAME: return "Launch a game from your library";
-            case OPEN_URL: return "Open a link this desktop publishes";
-            case OPEN_FILE: return "Open a file you published to this desktop";
-            case MEDIA_PLAY: return "Play the player on this machine";
-            case MEDIA_PAUSE: return "Pause the player on this machine";
-            case MEDIA_NEXT: return "Next track";
+            case OPEN_APP: return T.t("Open an application");
+            case OPEN_GAME: return T.t("Launch a game from your library");
+            case OPEN_URL: return T.t("Open a link this desktop publishes");
+            case OPEN_FILE: return T.t("Open a file you published to this desktop");
+            case MEDIA_PLAY: return T.t("Play the player on this machine");
+            case MEDIA_PAUSE: return T.t("Pause the player on this machine");
+            case MEDIA_NEXT: return T.t("Next track");
             default: return id == null ? "" : id;
         }
     }
@@ -326,7 +326,7 @@ public final class AiAction {
         if (OPEN_URL.equals(id) || OPEN_FILE.equals(id)) return List.of();
         if (MEDIA_PLAY.equals(id) || MEDIA_PAUSE.equals(id) || MEDIA_NEXT.equals(id)) {
             List<Target> one = new ArrayList<>();
-            if (linux()) one.add(new Target("this-player", "The player running on this machine", List.of("mpris", id)));
+            if (linux()) one.add(new Target("this-player", T.t("The player running on this machine"), List.of("mpris", id)));
             return one;
         }
         return List.of();
