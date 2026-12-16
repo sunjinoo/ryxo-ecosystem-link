@@ -229,7 +229,7 @@ public final class WidgetHost {
             Platform.runLater(() -> {
                 applyMedia(n);
                 Label l = mediaProgress.get(id);
-                if (l != null && !accepted) l.setText("The player did not accept that command.");
+                if (l != null && !accepted) l.setText(com.dsx.i18n.T.t("The player did not accept that command."));
             });
         });
     }
