@@ -367,6 +367,23 @@ security updates, and a copy inside this package would go stale. $GCC_BLURB
 Third-party notices are in THIRD-PARTY-NOTICES.txt. $ENGINE_BLURB
 README
 
+PKGROOT="$top"
+# --- BUILD.txt: the package says what it is -------------------------------------------------------------------
+# Four lines, in this order, and nothing else reads them: the commit this package was built from, when it was built, the
+# version and the edition. The commit is read from git at build time - the frozen commit when PKG_BASE_COMMIT is set,
+# never a pasted value - and a working tree that is not clean says so on that line, because a clean sha over a dirty
+# tree is worse than no sha at all. The evidence line in a verification run and the report both read these four keys.
+BUILD_TS=${BUILD_TIMESTAMP:-$(date -u +%Y-%m-%dT%H:%M:%SZ)}
+DIRTY=""
+if [ -n "$(git status --porcelain 2>/dev/null)" ]; then DIRTY=" dirty"; fi
+{
+  printf 'commit=%s%s\n' "$COMMIT" "$DIRTY"
+  printf 'built=%s\n' "$BUILD_TS"
+  printf 'version=%s\n' "$PKG_VERSION"
+  printf 'edition=%s\n' "$EDITION"
+} > "$PKGROOT/BUILD.txt"
+echo "   BUILD.txt: commit ${COMMIT}${DIRTY}, built $BUILD_TS, $PKG_VERSION, $EDITION"
+
 # The same fixed mtime on every file, so the archive bytes depend on the files and not on when the cut ran.
 find "$work" -exec touch -h -d "@$EPOCH" {} +
 (cd "$work" && zip -qry "$NAME.zip" "$NAME")
