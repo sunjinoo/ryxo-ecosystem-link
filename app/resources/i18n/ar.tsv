@@ -44,7 +44,7 @@ A persona is the name it answers to, the voice it uses and the language it speak
 A persona needs a name.	الشخصية تحتاج اسماً.
 A playful light identity: lilac ground, white cards with fat corners and a violet drop edge, a pink second accent, heavy friendly headings and springy motion.	هوية فاتحة مرحة: أرضية ليلكية، وبطاقات بيضاء بزوايا عريضة وحافة سفلية بنفسجية، ولون تمييز ثانٍ وردي، وعناوين ثقيلة ودودة، وحركة نابضة.
 A professional technical identity for people who live in settings, diagnostics and system tools. Graphite grey surfaces, restrained amber and blue highlights, compact spacing, smaller type and precise rules. Tables, configuration panels and monitoring readouts are the surfaces it treats best: density without crowding.	هوية تقنية احترافية لمن يقضون وقتهم في الإعدادات والتشخيص وأدوات النظام. أسطح رمادية غرافيتية، ولمعات كهرمانية وزرقاء هادئة، وتباعد مضغوط، وخط أصغر، وقواعد دقيقة. الجداول ولوحات الإعداد وقراءات المراقبة هي أفضل ما تعالجه: كثافة بلا ازدحام.
-A profile is a JSON file in the application's data folder. Export copies it somewhere else; import adds a copy under a new id so it cannot overwrite an existing profile.	الملف الجاهز ملف JSON داخل مجلد بيانات التطبيق. التصدير ينسخه إلى مكان آخر، والاستيراد يضيف نسخة بمعرّف جديد حتى لا يستبدل ملفًا موجودًا.
+A profile is a JSON file in the application's data folder. Export copies it somewhere else; import adds a copy under a new id so it cannot overwrite an existing profile.	ملف التعريف ملف JSON داخل مجلد بيانات التطبيق. التصدير ينسخه إلى مكان آخر، والاستيراد يضيف نسخة بمعرّف جديد حتى لا يستبدل ملفًا موجودًا.
 A profile remembers the whole desktop: the theme, the widgets and where they sit, 	ملف التعريف يحفظ سطح المكتب كله: الثيم، والودجات، وأماكنها، 
 A profile remembers the whole desktop: the theme, the widgets and where they sit, the wallpaper, the language, the effects setting and which rules are on. Applying one puts all of it back.	ملف التعريف يتذكر سطح المكتب بالكامل: الثيم، والودجات وأماكنها، والخلفية، واللغة، وإعداد التأثيرات، والقواعد التي تعمل. وتطبيقه يعيد كل ذلك.
 A profile sets the speaking rate and pitch handed to the system voice. 	الملف الصوتي يحدد سرعة الكلام ودرجته التي تُسلَّم لصوت النظام. 
@@ -151,7 +151,7 @@ Available	المتاح
 BACKGROUND	الخلفية
 BACKUP	النسخ الاحتياطي
 BACKUPS	النسخ الاحتياطية
-BASE THEME	السمة الأساس
+BASE THEME	الثيم الأساس
 BORDER	الحدود
 BUILD INFORMATION	معلومات البناء
 BUILT MODS	التعديلات المبنية
@@ -160,7 +160,7 @@ BUILT-IN PROFILES	ملفات جاهزة مدمجة
 BUILT-IN THEME	سمة مدمجة
 BUNDLED WALLPAPERS	خلفيات مرفقة
 Back	رجوع
-Back to this theme's own frame	العودة إلى إطار السمة نفسه
+Back to this theme's own frame	العودة إلى إطار الثيم نفسه
 Background	الخلفية
 Background listening is optional and off by default. With the switch on, 	الاستماع في الخلفية اختياري ومغلق افتراضياً. عند تشغيل المفتاح، 
 Background listening is optional and off by default. With the switch on, the microphone is used only to look for these phrases; the audio is transcribed on this machine and the clip is deleted straight away.	الاستماع في الخلفية اختياري ومغلق في الأصل. وعند فتحه يُستخدم الميكروفون للبحث عن هذه الجمل فقط؛ ويُحوَّل الصوت إلى نص على هذا الجهاز ويُحذف الملف فوراً.
@@ -234,7 +234,7 @@ Card padding	حشوة البطاقات
 Card treatment	معالجة البطاقات
 Change desktop wallpaper	تغيير خلفية سطح المكتب
 Changes every part of the interface.	يغيّر كل أجزاء الواجهة.
-Changes the {0} only; every other part keeps the current theme.	يغيّر {0} فقط، وكل جزء آخر يبقى على السمة الحالية.
+Changes the {0} only; every other part keeps the current theme.	يغيّر {0} فقط، وكل جزء آخر يبقى على الثيم الحالية.
 Check	فحص
 Check now	فحص الآن
 Check the selected package	افحص الحزمة المحددة
@@ -447,7 +447,7 @@ Every element	كل العناصر
 Every entry	كل العناصر
 Every file is checked against the publisher's checksum before anything is installed, 	كل ملف يُفحص مقابل بصمة الناشر قبل تثبيت أي شيء، 
 Every file is checked against the publisher's checksum before anything is installed, and the files are stored encrypted beside the app.	كل ملف يُفحص مقابل بصمة الناشر قبل تثبيت أي شيء، وتُحفظ الملفات مشفّرة بجوار التطبيق.
-Every game here launches the file you picked, with the profile you saved for it. A launch says whether it started.	كل لعبة هنا تشغّل الملف الذي اخترته، بالملف الجاهز الذي حفظته لها. والتشغيل يقول هل بدأت.
+Every game here launches the file you picked, with the profile you saved for it. A launch says whether it started.	كل لعبة هنا تشغّل الملف الذي اخترته، بملف التعريف الذي حفظته لها. والتشغيل يقول هل بدأت.
 Every number below is read from this machine and says where it came from. Where a sensor does not exist, the row says what was looked for instead of showing a figure.	كل رقم أدناه مقروء من هذا الجهاز ويقول من أين جاء. وحيث لا يوجد مستشعر، يقول السطر ما الذي بُحث عنه بدل عرض رقم.
 Every part	كل الأجزاء
 Every saved item is pinned.	كل العناصر المحفوظة مثبّتة.
@@ -606,7 +606,7 @@ Keep	احتفظ
 Keep the base	الإبقاء على الأساس
 Keep the dock above other windows	إبقاء الدوك فوق النوافذ الأخرى
 Keep the widgets above other windows	إبقاء الودجات فوق النوافذ الأخرى
-Keep this skin	الاحتفاظ بهذا السطح
+Keep this skin	الاحتفاظ بهذا السكين
 Kernel / build	النواة / النسخة
 Kind	النوع
 Knowledge: {0}	المعرفة: {0}
@@ -1239,7 +1239,7 @@ The files come from the two repositories listed above, are checked against the p
 The files come from the two repositories listed above, are checked against the publisher's checksums, and are kept in the app's own models folder. Nothing else is downloaded.	الملفات تأتي من المستودعين المذكورين أعلاه، وتُفحص مقابل بصمات الناشر، وتُحفظ في مجلد النماذج الخاص بالتطبيق. لا يُنزَّل شيء آخر.
 The flagship command center: deep navy, violet and cyan, calm depth.	مركز القيادة الرئيسي: كحلي عميق وبنفسجي وسماوي، بعمق هادئ.
 The folders and files on this machine, in the running theme's own list. Nothing is shown that is not on disk.	المجلدات والملفات على هذا الجهاز، بقائمة الثيم الحالي. لا يُعرض شيء غير موجود على القرص.
-The frame, the title bar and the corner geometry RYXO draws around its own windows. Every theme wears one; pick another and it applies to the theme that is running.	الإطار وشريط العنوان وهندسة الزوايا التي يرسمها RYXO حول نوافذه. لكل سمة إطارها، واختيار إطار آخر يطبّقه على السمة الجارية.
+The frame, the title bar and the corner geometry RYXO draws around its own windows. Every theme wears one; pick another and it applies to the theme that is running.	الإطار وشريط العنوان وهندسة الزوايا التي يرسمها RYXO حول نوافذه. لكل ثيم إطارها، واختيار إطار آخر يطبّقه على الثيم الجارية.
 The frame, the title bar and the corner geometry RYXO draws around its own windows. Every theme wears one; pick another and it applies to the theme that is running. Other applications keep their own frames: this applies to Ryxo's windows only.	الإطار وشريط العنوان وهندسة الزوايا التي يرسمها RYXO حول نوافذه. كل ثيم يلبس واحداً، واختيار آخر يطبّقه على الثيم الذي يعمل. التطبيقات الأخرى تحتفظ بإطاراتها: هذا يخص نوافذ Ryxo وحدها.
 The interface keeps its skin ({0}). No desktop theme was recorded before, so the desktop keeps its default.	الواجهة تحتفظ بسكينها ({0}). لم يُسجَّل ثيم سطح مكتب سابقاً، فيبقى سطح المكتب على افتراضيه.
 The interface now uses its own skin ({0}). Your desktop theme is unchanged.	الواجهة الآن تستخدم سكينها الخاص ({0}). ثيم سطح مكتبك لم يتغير.
@@ -1264,7 +1264,7 @@ The reply did not match the request, so it was not shown	الرد غير مطا�
 The restore failed	فشلت الاستعادة
 The same drawing is rendered at every size, so the small sizes stay legible instead of being a shrunken large picture.	الرسم نفسه يُنتَج بكل حجم، فتبقى الأحجام الصغيرة مقروءة بدل أن تكون صورة كبيرة مصغّرة.
 The saved desktop theme ({0}) is not in this build, so the default is in use.	ثيم سطح المكتب المحفوظ ({0}) غير موجود في هذه النسخة، لذا يُستخدم الافتراضي.
-The saved interface skin ({0}) is not in this build, so the default skin is in use.	السطح المحفوظ للواجهة ({0}) غير موجود في هذه النسخة، لذلك يُستخدم السطح الافتراضي.
+The saved interface skin ({0}) is not in this build, so the default skin is in use.	السكين المحفوظ للواجهة ({0}) غير موجود في هذه النسخة، لذلك يُستخدم السكين الافتراضي.
 The saved language ({0}) is not in this build, so English is in use.	اللغة المحفوظة ({0}) غير موجودة في هذه النسخة، لذلك تُستخدم الإنجليزية.
 The saved page ({0}) is not in this build, so the dashboard is open.	الصفحة المحفوظة ({0}) غير موجودة في هذه النسخة، لذلك تُفتح لوحة النظام.
 The saved skin ({0}) is not in this build, so the default skin is in use.	السمة المحفوظة ({0}) غير موجودة في هذه النسخة، لذلك تُستخدم السمة الافتراضية.
@@ -1313,7 +1313,7 @@ This platform has no desktop integration in this build	هذه المنصة بل�
 This profile has problems	ملف التعريف هذا به مشاكل
 This rule will: 	هذه القاعدة سوف: 
 This system does not publish sensor values under /sys/class/hwmon; on Windows the readings come from the vendor tool below.	هذا النظام لا ينشر قيم الحساسات تحت /sys/class/hwmon؛ وعلى ويندوز تأتي القراءات من أداة الشركة المصنّعة أدناه.
-This theme uses {0}.	هذه السمة تستخدم {0}.
+This theme uses {0}.	هذه الثيم تستخدم {0}.
 This will run	سيُنفَّذ هذا
 Thread cap	حد الخيوط
 Tick the games you want in the library. Each line names the launcher and the file it came from.	أشّر على الألعاب التي تريدها في المكتبة. كل سطر يذكر المشغّل والملف الذي جاءت منه.
@@ -1352,7 +1352,7 @@ Untitled theme	ثيم بلا اسم
 Up	أعلى
 Update	تحديث
 Uptime	مدة التشغيل
-Use for this theme	استخدمه لهذه السمة
+Use for this theme	استخدمه لهذه الثيم
 Use id|name|native name.	استخدم معرّف|الاسم|الاسم الأصلي.
 Use the theme's own background	استخدام خلفية الثيم نفسها
 Use this theme	استخدام هذا الثيم
@@ -1540,7 +1540,7 @@ now come from	تأتي الآن من
 of	من
 of your own files stay, whatever you choose here	من ملفاتك الخاصة تبقى، مهما اخترت هنا
 one processor	معالج واحد
-only the {0}; every other part keeps the current theme	{0} فقط، وكل جزء آخر يبقى على السمة الحالية
+only the {0}; every other part keeps the current theme	{0} فقط، وكل جزء آخر يبقى على الثيم الحالية
 open {0}	افتح {0}
 open-apps	التطبيقات المفتوحة
 outline sheet	صحيفة خطية
@@ -1775,7 +1775,7 @@ Restore point created	أُنشئت نقطة استعادة
 Restore point failed	فشل إنشاء نقطة الاستعادة
 Rotation started	بدأ التدوير
 Rotation stopped	توقف التدوير
-Rule could not change the theme	لم تستطع القاعدة تغيير السمة
+Rule could not change the theme	لم تستطع القاعدة تغيير الثيم
 Rule saved	حُفظت القاعدة
 Ryxo is in the notification area. Open it from the tray icon, or quit from its menu.	Ryxo في منطقة الإشعارات. افتحه من أيقونة الصينية أو أنهِه من قائمتها.
 Safe mode is on	الوضع الآمن مفعّل
@@ -1795,12 +1795,12 @@ The layer is on. It starts with the app and with Windows.	الطبقة مفعّ�
 The profile file could not be written.	تعذّرت كتابة ملف التعريف.
 The taskbar is hidden. A separate watchdog process puts it back if Ryxo stops or stops answering.	شريط المهام مخفي، وعملية مراقبة منفصلة تعيده إذا توقف Ryxo أو توقف عن الاستجابة.
 The window stays open	تبقى النافذة مفتوحة
-Theme applied	طُبّقت السمة
-Theme deleted	حُذفت السمة
-Theme exported	صُدّرت السمة
-Theme imported	استُوردت السمة
-Theme not in this build	السمة غير موجودة في هذه النسخة
-Theme saved	حُفظت السمة
+Theme applied	طُبّقت الثيم
+Theme deleted	حُذفت الثيم
+Theme exported	صُدّرت الثيم
+Theme imported	استُوردت الثيم
+Theme not in this build	الثيم غير موجودة في هذه النسخة
+Theme saved	حُفظت الثيم
 This warning shows at every start until you turn safe mode off in Settings. After a crash, effects start reduced as well.	يظهر هذا التحذير عند كل بدء حتى تُغلق الوضع الآمن من الإعدادات. بعد تعطّل، تبدأ التأثيرات مخفّضة أيضًا.
 clear	صافٍ
 mostly clear	صافٍ غالبًا
