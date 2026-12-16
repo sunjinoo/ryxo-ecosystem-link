@@ -145,7 +145,11 @@ public final class SkinLibraryView implements View {
 
         javafx.scene.Node tagline = com.dsx.ui.WrappedText.of(T.t(s.tagline), 44, 2, "metric-note");
 
-        javafx.scene.Node description = com.dsx.ui.WrappedText.of(T.t(s.description), 44, 5, "card-desc");
+        // The description sizes the card. It used to be cut at five lines, which was a budget measured in English:
+        // English never reached it (zero of twenty cards truncated), while every Arabic card did (twelve of twenty
+        // ended in an ellipsis), because Arabic needs more lines for the same content. The ceiling below is only a
+        // guard against one runaway string producing a card taller than the window; it is not a fit.
+        javafx.scene.Node description = com.dsx.ui.WrappedText.of(T.t(s.description), 44, 10, "card-desc");
 
         VBox meta = new VBox(3,
                 row(T.t("Appearance modes"), T.t(s.appearanceModes)),
