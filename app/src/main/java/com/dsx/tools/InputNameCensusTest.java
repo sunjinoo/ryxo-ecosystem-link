@@ -57,6 +57,8 @@ public final class InputNameCensusTest {
     public static void main(String[] args) throws Exception {
         Path tmp = Files.createTempDirectory("input-names");
         List<String> unnamed = new ArrayList<>();
+        List<String> duplicates = new ArrayList<>();
+        java.util.Map<String, Integer> names = new java.util.HashMap<>();
         List<String> wrongCount = new ArrayList<>();
         int[] totals = new int[3];
         int[] groups = new int[3];   // labelled, prompt only, nothing near it
@@ -86,6 +88,20 @@ public final class InputNameCensusTest {
                             inputs++;
                             Control c = (Control) n;
                             String text = c.getAccessibleText();
+                            if (text != null && !text.isBlank()) {
+                                // An editor inside a named combo box or spinner is part of that one control, not a
+                                // second control with the same name.
+                                boolean editorOfNamed = n instanceof TextField && n.getParent() instanceof Control pc
+                                        && text.equals(pc.getAccessibleText());
+                                if (!editorOfNamed) {
+                                    // A name is only right if it is that control's own. Two controls on one page
+                                    // sharing a name is the shape of the mistake the count cannot see: a rule that
+                                    // reaches back for a label gives the second control the first one's words, and
+                                    // coverage still reads as complete.
+                                    Integer seen = names.merge(text, 1, Integer::sum);
+                                    if (seen == 2) duplicates.add(id + " two controls are both called \"" + text + "\"");
+                                }
+                            }
                             if (text == null || text.isBlank()) {
                                 missing++;
                                 String near = near(n);
@@ -101,9 +117,11 @@ public final class InputNameCensusTest {
                                     shown = it.append("] ").append(near).toString();
                                 }
                                 String extra = near.isEmpty() ? " after=" + after(n) : "";
+                                extra += " path=" + path(n);
                                 unnamed.add(id + " " + n.getClass().getSimpleName()
                                         + (c.getId() == null ? "" : " #" + c.getId())
-                                        + " | " + (near.isEmpty() ? "NOTHING NEAR IT" + extra : shown));
+                                        + " | " + (near.isEmpty() ? "NOTHING NEAR IT" + extra : shown)
+                                        + " path=" + path(n));
                                 // a prompt does not stop a label from being there too: group by the label first,
                                 // because a label is a name and a placeholder is not
                                 if (near.contains("label=")) groups[0]++;
@@ -126,6 +144,7 @@ public final class InputNameCensusTest {
                         + totals[1] + " with no accessible name");
                 System.out.println("split: " + groups[0] + " have a visible label beside them, "
                         + groups[1] + " have prompt text only, " + groups[2] + " have nothing near them");
+                for (String dup : duplicates) System.out.println("  same name: " + dup);
                 for (String w : wrongCount) System.out.println("  count differs: " + w);
                 for (String s : unnamed) System.out.println("  unnamed: " + s);
             } catch (Throwable t) {
@@ -145,6 +164,11 @@ public final class InputNameCensusTest {
                     + " page(s) did not have the number of inputs this test expects - the census cannot be trusted");
             System.exit(1);
         }
+        if (!duplicates.isEmpty()) {
+            System.out.println("InputNameCensusTest: " + duplicates.size()
+                    + " controls share a name with another control on the same page");
+            System.exit(1);
+        }
         if (totals[1] > 0) {
             System.out.println("InputNameCensusTest: " + totals[1] + " of " + totals[0] + " inputs are nameless");
             System.exit(1);
@@ -157,6 +181,17 @@ public final class InputNameCensusTest {
      * What a namer could read: the prompt text inside the control, and the labels that sit before it in the rows it
      * is nested in. Printed so "where would the name come from" is a lookup rather than a design question.
      */
+    /** The ancestor chain by simple class name: enough to find which card on the page an unnamed control is in. */
+    private static String path(Node n) {
+        StringBuilder b = new StringBuilder();
+        Node cur = n.getParent();
+        for (int up = 0; up < 6 && cur != null; up++, cur = cur.getParent()) {
+            if (b.length() > 0) b.append('<');
+            b.append(cur.getClass().getSimpleName());
+        }
+        return b.toString();
+    }
+
     /** What follows the control in its own row and the row above it: a diagnosis, never used for grouping. */
     private static String after(Node n) {
         StringBuilder b = new StringBuilder();

@@ -30,6 +30,7 @@ import javafx.scene.control.TextField;
 public final class AccessibleNames {
 
     private static final String HOOKED = "dsx.accessibleNamesHooked";
+    private static final String EDITOR_HOOKED = "dsx.accessibleEditorHooked";
 
     private AccessibleNames() {
     }
@@ -37,21 +38,46 @@ public final class AccessibleNames {
     /** Name every unnamed input under this node, and leave the ones with nothing to read alone. */
     public static void name(Node root) {
         if (root == null) return;
+        java.util.Map<Parent, java.util.Set<String>> taken = new java.util.IdentityHashMap<>();
+        name(root, taken);
+    }
+
+    private static void name(Node root, java.util.Map<Parent, java.util.Set<String>> taken) {
+        if (root == null) return;
         if (root instanceof Control c && isInput(c) && blank(c.getAccessibleText())) {
-            String label = labelBefore(root, 4);
+            String label = labelBefore(root, 4, taken);
             if (!blank(label)) c.setAccessibleText(label);
             else {
                 String prompt = promptOf(c);
-                if (!blank(prompt)) c.setAccessibleText(prompt);
+                // A placeholder that is a value rather than a description - a colour, a number - is not a name.
+                if (!blank(prompt) && prompt.trim().matches(".*[A-Za-z\\p{L}].*")
+                        && !prompt.trim().matches("#[0-9A-Fa-f]{3,8}")) c.setAccessibleText(prompt.trim());
             }
         }
+        // An editable combo box or a spinner holds a text field of its own. It is one control, so the field inside
+        // takes the name of the control around it: a screen reader should hear the control, not a control and an
+        // orphan beside it.
+        if (root instanceof Control c && !blank(c.getAccessibleText())) nameEditor(root, c.getAccessibleText());
         if (root instanceof javafx.scene.control.ScrollPane pane && !pane.getProperties().containsKey(HOOKED)) {
             // a scroll pane builds its content in its own skin, so the fields inside are not in the tree until it is
             // laid out. Name them the moment that happens, not before.
             pane.getProperties().put(HOOKED, Boolean.TRUE);
             pane.skinProperty().addListener((o, was, is) -> name(pane));
         }
-        if (root instanceof Parent p) for (Node child : p.getChildrenUnmodifiable()) name(child);
+        if (root instanceof Parent p) for (Node child : p.getChildrenUnmodifiable()) name(child, taken);
+    }
+
+    private static void nameEditor(Node control, String name) {
+        if (!(control instanceof javafx.scene.control.ComboBox<?>) && !(control instanceof Spinner)) return;
+        if (!(control instanceof Parent p)) return;
+        for (Node child : p.getChildrenUnmodifiable()) {
+            if (child instanceof TextField tf && blank(tf.getAccessibleText())) tf.setAccessibleText(name);
+        }
+        // The editor is built by the control's own skin, so it may not exist yet. Name it when the skin lands, once.
+        if (control instanceof Control c && !c.getProperties().containsKey(EDITOR_HOOKED)) {
+            c.getProperties().put(EDITOR_HOOKED, Boolean.TRUE);
+            c.skinProperty().addListener((o, was, is) -> nameEditor(control, name));
+        }
     }
 
     private static boolean isInput(Control c) {
@@ -64,7 +90,8 @@ public final class AccessibleNames {
      * it. Four rows is what it takes to reach the label of an editable combo box from the text field inside it. A label that follows the control is not its label: in a row that reads value-then-name, the name belongs to
      * the next control, and taking it here would put one control's words on another.
      */
-    private static String labelBefore(Node node, int levels) {
+    private static String labelBefore(Node node, int levels,
+                                      java.util.Map<Parent, java.util.Set<String>> taken) {
         Node cur = node;
         for (int up = 0; up < levels && cur != null && cur.getParent() != null; up++) {
             Parent parent = cur.getParent();
@@ -77,7 +104,16 @@ public final class AccessibleNames {
                 if (sibling == cur) break;
                 before = sibling;
             }
-            if (before instanceof Labeled l && !blank(l.getText())) return l.getText();
+            if (before instanceof Labeled l && !blank(l.getText())) {
+                String text = l.getText().trim();
+                // A paragraph is not a label: a card's note sits in the same column as the controls and would become
+                // their name, which is a sentence read out before every field.
+                if (text.length() > 40 || text.endsWith(".")) return null;
+                // One label names one control. If a control in this row already took it, this one is not its label.
+                java.util.Set<String> used = taken.computeIfAbsent(parent, k -> new java.util.HashSet<>());
+                if (used.add(text)) return text;
+                return null;
+            }
             cur = parent;
         }
         return null;
