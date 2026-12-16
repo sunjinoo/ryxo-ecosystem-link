@@ -2021,3 +2021,21 @@ Average frame time	平均帧时间
 99th percentile frame time	第 99 百分位帧时间
 Graphics API	图形 API
 Core {0} usage	核心 {0} 使用率
+This version of the desktop link is not one this build understands.	此桌面链接的版本本版本无法识别。
+That desktop did not say which edition it is, or named one this build does not know.	该桌面未说明它是哪个版本，或说明了一个本版本不认识的版本。
+This desktop edition does not include the Integration Manager, so it cannot connect to RYXO AI.	此桌面版本不包含集成管理器，因此无法连接到 RYXO AI。
+This AI edition does not include the desktop bridge.	此 RYXO AI 版本不包含桌面桥接。
+Connected for this session only. Full integration needs a desktop that carries the integration, with RYXO AI Max or Infinity.	仅本次会话连接。完整集成需要带有该集成的桌面，以及 RYXO AI Max 或 Infinity。
+That action needs your confirmation before it runs.	该操作在运行前需要你的确认。
+This AI edition cannot operate the machine.	此 RYXO AI 版本无法操作本机。
+This AI edition has no voice, so Lisa cannot speak this answer.	此 RYXO AI 版本没有语音，Lisa 无法朗读这个回答。
+The desktop session ended.	桌面会话已结束。
+RYXO Desktop Infinity and RYXO AI are connected.	RYXO Desktop Infinity 与 RYXO AI 已连接。
+RYXO AI allowed the action.	RYXO AI 允许了该操作。
+RYXO AI could not verify this request.	RYXO AI 无法验证此请求。
+RYXO AI is not installed on this machine	本机未安装 RYXO AI
+RYXO AI's link file cannot be read	无法读取 RYXO AI 的链接文件
+RYXO AI's link file is newer than this version	RYXO AI 的链接文件比此版本更新
+Linked to {0} {1}	已链接到 {0} {1}
+Link folder: {0}	链接文件夹：{0}
+This desktop has not published its link file yet	此桌面尚未发布其链接文件

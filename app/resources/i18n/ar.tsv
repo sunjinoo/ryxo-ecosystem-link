@@ -2028,3 +2028,21 @@ Average frame time	متوسط زمن الإطار
 99th percentile frame time	زمن الإطار عند المئين 99
 Graphics API	واجهة الرسوميات
 Core {0} usage	استخدام النواة {0}
+This version of the desktop link is not one this build understands.	إصدار رابط سطح المكتب هذا غير معروف لهذه النسخة.
+That desktop did not say which edition it is, or named one this build does not know.	لم يذكر سطح المكتب هذا إصداره، أو ذكر إصداراً لا تعرفه هذه النسخة.
+This desktop edition does not include the Integration Manager, so it cannot connect to RYXO AI.	إصدار سطح المكتب هذا لا يتضمن مدير التكامل، فلا يمكنه الاتصال بـ RYXO AI.
+This AI edition does not include the desktop bridge.	إصدار RYXO AI هذا لا يتضمن جسر سطح المكتب.
+Connected for this session only. Full integration needs a desktop that carries the integration, with RYXO AI Max or Infinity.	متصل لهذه الجلسة فقط. التكامل الكامل يحتاج سطح مكتب يحمل التكامل، مع RYXO AI Max أو Infinity.
+That action needs your confirmation before it runs.	هذا الفعل يحتاج موافقتك قبل تنفيذه.
+This AI edition cannot operate the machine.	إصدار RYXO AI هذا لا يستطيع التحكم في الجهاز.
+This AI edition has no voice, so Lisa cannot speak this answer.	إصدار RYXO AI هذا بلا صوت، فلا تستطيع ليسا نطق هذه الإجابة.
+The desktop session ended.	انتهت جلسة سطح المكتب.
+RYXO Desktop Infinity and RYXO AI are connected.	RYXO Desktop Infinity وRYXO AI متصلان.
+RYXO AI allowed the action.	سمح RYXO AI بالفعل.
+RYXO AI could not verify this request.	لم يستطع RYXO AI التحقق من هذا الطلب.
+RYXO AI is not installed on this machine	RYXO AI غير مثبّت على هذا الجهاز
+RYXO AI's link file cannot be read	ملف ربط RYXO AI لا يمكن قراءته
+RYXO AI's link file is newer than this version	ملف ربط RYXO AI أحدث من هذه النسخة
+Linked to {0} {1}	مرتبط بـ {0} {1}
+Link folder: {0}	مجلد الربط: {0}
+This desktop has not published its link file yet	لم ينشر سطح المكتب هذا ملف الربط بعد

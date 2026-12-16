@@ -182,8 +182,9 @@ public final class IntegrationView implements View {
         pickFolder.setOnAction(e -> {
             choosePeer();
             DesktopBridge.Other found = DesktopBridge.readOther();
-            state.setText(found.text());
-            paths.setText(DesktopBridge.outbox() + "  |  " + DesktopBridge.inbox());
+            state.setText(T.t(found.cause()));
+            com.dsx.core.Log.info("integration: " + found.text() + " | " + DesktopBridge.outbox() + " | " + DesktopBridge.inbox());
+            paths.setText(T.fmt("Link folder: {0}", DesktopBridge.outbox()));
             listFiles(inboxList, outboxList);
         });
         // Publish on open: a file that only appears when a button is pressed is a file the other side cannot rely on.
@@ -192,8 +193,9 @@ public final class IntegrationView implements View {
         } catch (Exception ignored) {
             // The state line below says it was not written, which is the honest answer.
         }
-        state.setText(DesktopBridge.stateLine());
-        paths.setText(DesktopBridge.outbox() + "  |  " + DesktopBridge.inbox());
+        state.setText(T.t(DesktopBridge.stateLine()));
+        com.dsx.core.Log.info("integration: " + DesktopBridge.outbox() + " | " + DesktopBridge.inbox());
+        paths.setText(T.fmt("Link folder: {0}", DesktopBridge.outbox()));
         listFiles(inboxList, outboxList);
         VBox box = new VBox(8, state, paths, inboxList, outboxList, new HBox(8, linkNow, pickFolder));
         card.setBody(box);

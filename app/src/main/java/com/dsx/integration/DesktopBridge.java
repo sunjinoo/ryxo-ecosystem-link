@@ -177,6 +177,21 @@ public final class DesktopBridge {
             this.searched = searched;
         }
 
+        /**
+         * The short line the card shows, as a key: the paths and counts in {@link #text()} are for the log.
+         *
+         * <p>The card used to print the whole sentence, which put a filesystem path and a count of places searched on
+         * a customer's screen. A person needs to know whether the other app is there, not where we looked for it.
+         */
+        public String cause() {
+            switch (state) {
+                case ABSENT: return "RYXO AI is not installed on this machine";
+                case UNREADABLE: return "RYXO AI's link file cannot be read";
+                case NEWER: return "RYXO AI's link file is newer than this version";
+                default: return com.dsx.i18n.T.fmt("Linked to {0} {1}", body.get("product"), body.get("version"));
+            }
+        }
+
         public String text() {
             switch (state) {
                 case ABSENT:
@@ -362,11 +377,20 @@ public final class DesktopBridge {
     }
 
     /** One honest line for the log: what this side published and what it found on the other side. */
+    /**
+     * What the card says about the link, as a key.
+     *
+     * <p>The detail - the file's own path, the places searched, the counts in each folder - goes to the log. It used
+     * to be printed here, which put a filesystem path and a search count on a customer's screen.
+     */
     public static String stateLine() {
         if (!Files.isRegularFile(linkFile())) {
-            return "link file not written: this desktop has not published where its data is";
+            com.dsx.core.Log.info("integration: link file not written: this desktop has not published where its data is");
+            return "This desktop has not published its link file yet";
         }
-        return "link file " + linkFile() + "; " + readOther().text()
-                + "; outbox " + outboxFiles().size() + " file(s), inbox " + inboxFiles().size() + " file(s)";
+        Other other = readOther();
+        com.dsx.core.Log.info("integration: link file " + linkFile() + "; " + other.text()
+                + "; outbox " + outboxFiles().size() + " file(s), inbox " + inboxFiles().size() + " file(s)");
+        return other.cause();
     }
 }

@@ -2016,3 +2016,21 @@ Average frame time	Tiempo de fotograma medio
 99th percentile frame time	Tiempo de fotograma del percentil 99
 Graphics API	API de gráficos
 Core {0} usage	Uso del núcleo {0}
+This version of the desktop link is not one this build understands.	Esta versión del enlace de escritorio no es una que esta compilación entienda.
+That desktop did not say which edition it is, or named one this build does not know.	Ese escritorio no dijo qué edición es, o nombró una que esta compilación no conoce.
+This desktop edition does not include the Integration Manager, so it cannot connect to RYXO AI.	Esta edición de escritorio no incluye el Gestor de integración, así que no puede conectarse a RYXO AI.
+This AI edition does not include the desktop bridge.	Esta edición de RYXO AI no incluye el puente de escritorio.
+Connected for this session only. Full integration needs a desktop that carries the integration, with RYXO AI Max or Infinity.	Conectado solo para esta sesión. La integración completa necesita un escritorio que lleve la integración, con RYXO AI Max o Infinity.
+That action needs your confirmation before it runs.	Esa acción necesita tu confirmación antes de ejecutarse.
+This AI edition cannot operate the machine.	Esta edición de RYXO AI no puede manejar el equipo.
+This AI edition has no voice, so Lisa cannot speak this answer.	Esta edición de RYXO AI no tiene voz, así que Lisa no puede pronunciar esta respuesta.
+The desktop session ended.	La sesión de escritorio terminó.
+RYXO Desktop Infinity and RYXO AI are connected.	RYXO Desktop Infinity y RYXO AI están conectados.
+RYXO AI allowed the action.	RYXO AI permitió la acción.
+RYXO AI could not verify this request.	RYXO AI no pudo verificar esta solicitud.
+RYXO AI is not installed on this machine	RYXO AI no está instalado en este equipo
+RYXO AI's link file cannot be read	El archivo de enlace de RYXO AI no se puede leer
+RYXO AI's link file is newer than this version	El archivo de enlace de RYXO AI es más nuevo que esta versión
+Linked to {0} {1}	Vinculado a {0} {1}
+Link folder: {0}	Carpeta de vínculo: {0}
+This desktop has not published its link file yet	Este escritorio aún no ha publicado su archivo de enlace

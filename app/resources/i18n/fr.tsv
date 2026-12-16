@@ -2016,3 +2016,21 @@ Average frame time	Temps d'image moyen
 99th percentile frame time	Temps d'image du 99e centile
 Graphics API	API graphique
 Core {0} usage	Utilisation du cœur {0}
+This version of the desktop link is not one this build understands.	Cette version de la liaison bureau n'est pas une que cette compilation comprend.
+That desktop did not say which edition it is, or named one this build does not know.	Ce bureau n'a pas dit quelle édition il est, ou en a nommé une que cette compilation ne connaît pas.
+This desktop edition does not include the Integration Manager, so it cannot connect to RYXO AI.	Cette édition bureau n'inclut pas le gestionnaire d'intégration, elle ne peut donc pas se connecter à RYXO AI.
+This AI edition does not include the desktop bridge.	Cette édition de RYXO AI n'inclut pas le pont bureau.
+Connected for this session only. Full integration needs a desktop that carries the integration, with RYXO AI Max or Infinity.	Connecté pour cette session seulement. L'intégration complète demande un bureau qui porte l'intégration, avec RYXO AI Max ou Infinity.
+That action needs your confirmation before it runs.	Cette action demande votre confirmation avant de s'exécuter.
+This AI edition cannot operate the machine.	Cette édition de RYXO AI ne peut pas piloter la machine.
+This AI edition has no voice, so Lisa cannot speak this answer.	Cette édition de RYXO AI n'a pas de voix, Lisa ne peut donc pas prononcer cette réponse.
+The desktop session ended.	La session bureau est terminée.
+RYXO Desktop Infinity and RYXO AI are connected.	RYXO Desktop Infinity et RYXO AI sont connectés.
+RYXO AI allowed the action.	RYXO AI a autorisé l'action.
+RYXO AI could not verify this request.	RYXO AI n'a pas pu vérifier cette demande.
+RYXO AI is not installed on this machine	RYXO AI n'est pas installé sur cette machine
+RYXO AI's link file cannot be read	Le fichier de liaison de RYXO AI ne peut pas être lu
+RYXO AI's link file is newer than this version	Le fichier de liaison de RYXO AI est plus récent que cette version
+Linked to {0} {1}	Lié à {0} {1}
+Link folder: {0}	Dossier de liaison : {0}
+This desktop has not published its link file yet	Ce bureau n'a pas encore publié son fichier de liaison

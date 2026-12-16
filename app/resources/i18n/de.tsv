@@ -2016,3 +2016,21 @@ Average frame time	Durchschnittliche Bildzeit
 99th percentile frame time	99.-Perzentil-Bildzeit
 Graphics API	Grafik-API
 Core {0} usage	Kern {0} Auslastung
+This version of the desktop link is not one this build understands.	Diese Version der Desktop-Verknüpfung kennt dieser Build nicht.
+That desktop did not say which edition it is, or named one this build does not know.	Dieser Desktop hat seine Edition nicht genannt oder eine genannt, die dieser Build nicht kennt.
+This desktop edition does not include the Integration Manager, so it cannot connect to RYXO AI.	Diese Desktop-Edition enthält den Integrationsmanager nicht und kann sich deshalb nicht mit RYXO AI verbinden.
+This AI edition does not include the desktop bridge.	Diese RYXO-AI-Edition enthält die Desktop-Brücke nicht.
+Connected for this session only. Full integration needs a desktop that carries the integration, with RYXO AI Max or Infinity.	Nur für diese Sitzung verbunden. Vollständige Integration braucht einen Desktop mit der Integration, mit RYXO AI Max oder Infinity.
+That action needs your confirmation before it runs.	Diese Aktion braucht Ihre Bestätigung, bevor sie läuft.
+This AI edition cannot operate the machine.	Diese RYXO-AI-Edition kann den Rechner nicht bedienen.
+This AI edition has no voice, so Lisa cannot speak this answer.	Diese RYXO-AI-Edition hat keine Stimme, Lisa kann diese Antwort nicht sprechen.
+The desktop session ended.	Die Desktop-Sitzung ist beendet.
+RYXO Desktop Infinity and RYXO AI are connected.	RYXO Desktop Infinity und RYXO AI sind verbunden.
+RYXO AI allowed the action.	RYXO AI hat die Aktion erlaubt.
+RYXO AI could not verify this request.	RYXO AI konnte diese Anfrage nicht prüfen.
+RYXO AI is not installed on this machine	RYXO AI ist auf diesem Rechner nicht installiert
+RYXO AI's link file cannot be read	Die Verknüpfungsdatei von RYXO AI lässt sich nicht lesen
+RYXO AI's link file is newer than this version	Die Verknüpfungsdatei von RYXO AI ist neuer als diese Version
+Linked to {0} {1}	Verbunden mit {0} {1}
+Link folder: {0}	Verknüpfungsordner: {0}
+This desktop has not published its link file yet	Dieser Desktop hat seine Verknüpfungsdatei noch nicht veröffentlicht

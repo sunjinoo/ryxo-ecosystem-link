@@ -1,6 +1,7 @@
 package com.dsx.integration;
 
 import com.dsx.core.Json;
+import com.dsx.i18n.T;
 
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -79,33 +80,46 @@ public final class AiLink {
         }
     }
 
-    /** The refusal and grant sentences, verbatim from section 8 of the contract. */
+    /**
+     * The refusal and grant sentences, verbatim from section 8 of the contract.
+     *
+     * <p>Only the ones a person can act on are sentences: update one of the two apps, use an edition that carries the
+     * feature, confirm, reconnect. Everything else describes our own plumbing - a record that did not check out, a key
+     * that was not pinned - and a person can do nothing with it, so it goes to the log and the card says one short
+     * localised sentence. Showing the plumbing on a customer's screen is what the owner's rule forbids.
+     */
     public static String reasonSentence(String reason) {
         if (reason == null) return "";
         switch (reason) {
-            case "version": return "This version of the desktop link is not one this build understands.";
-            case "wrong-product": return "That request did not come from RYXO Desktop.";
-            case "unknown-edition": return "That desktop did not say which edition it is, or named one this build does not know.";
-            case "desktop-has-no-integration": return "This desktop edition does not include the Integration Manager, so it cannot connect to RYXO AI.";
-            case "ai-has-no-bridge": return "This AI edition does not include the desktop bridge.";
-            case "pair-capped": return "Connected for this session only. Full integration needs a desktop that carries the integration, with RYXO AI Max or Infinity.";
-            case "needs-confirmation": return "That action needs your confirmation before it runs.";
-            case "no-control": return "This AI edition cannot operate the machine.";
-            case "no-voice": return "This AI edition has no voice, so Lisa cannot speak this answer.";
-            case "session-ended": return "The desktop session ended.";
-            case "both-infinity": return "RYXO Desktop Infinity and RYXO AI are connected.";
-            case "record-missing": return "Full integration needs a signed build record from the desktop, and this build sent none.";
-            case "no-pinned-key": return "This AI build has no desktop key pinned, so it cannot check a signed desktop and the pair stays a session.";
-            case "fingerprint-not-pinned": return "This AI build does not pin the key that signed that desktop's record.";
-            case "signature-invalid": return "The signed build record from the desktop did not check out.";
-            case "record-mismatch": return "The signed build record does not match the desktop that sent it.";
-            case "allowed": return "RYXO AI allowed the action.";
-            case "unknown-kind": return "RYXO AI does not know that kind of request.";
-            case "unknown-action": return "RYXO AI does not publish that action, so it refused it.";
-            case "target-not-published": return "RYXO AI refused it: the action arrived with no target it recognises.";
+            case "version": return T.t("This version of the desktop link is not one this build understands.");
+            case "wrong-product": return notVerifiable("That request did not come from RYXO Desktop.");
+            case "unknown-edition": return T.t("That desktop did not say which edition it is, or named one this build does not know.");
+            case "desktop-has-no-integration": return T.t("This desktop edition does not include the Integration Manager, so it cannot connect to RYXO AI.");
+            case "ai-has-no-bridge": return T.t("This AI edition does not include the desktop bridge.");
+            case "pair-capped": return T.t("Connected for this session only. Full integration needs a desktop that carries the integration, with RYXO AI Max or Infinity.");
+            case "needs-confirmation": return T.t("That action needs your confirmation before it runs.");
+            case "no-control": return T.t("This AI edition cannot operate the machine.");
+            case "no-voice": return T.t("This AI edition has no voice, so Lisa cannot speak this answer.");
+            case "session-ended": return T.t("The desktop session ended.");
+            case "both-infinity": return T.t("RYXO Desktop Infinity and RYXO AI are connected.");
+            case "record-missing": return notVerifiable("Full integration needs a signed build record from the desktop, and this build sent none.");
+            case "no-pinned-key": return notVerifiable("This AI build has no desktop key pinned, so it cannot check a signed desktop and the pair stays a session.");
+            case "fingerprint-not-pinned": return notVerifiable("This AI build does not pin the key that signed that desktop's record.");
+            case "signature-invalid": return notVerifiable("The signed build record from the desktop did not check out.");
+            case "record-mismatch": return notVerifiable("The signed build record does not match the desktop that sent it.");
+            case "allowed": return T.t("RYXO AI allowed the action.");
+            case "unknown-kind": return notVerifiable("RYXO AI does not know that kind of request.");
+            case "unknown-action": return notVerifiable("RYXO AI does not publish that action, so it refused it.");
+            case "target-not-published": return notVerifiable("RYXO AI refused it: the action arrived with no target it recognises.");
             case "malformed": return "";
             default: return "";
         }
+    }
+
+    /** The detail a person cannot act on goes to the log; the card says one sentence a person can read in any language. */
+    private static String notVerifiable(String detail) {
+        com.dsx.core.Log.info("integration: " + detail);
+        return T.t("RYXO AI could not verify this request.");
     }
 
     /** The pair request as exactly one line of JSON. A blank record is left out rather than sent as an empty object. */
