@@ -62,6 +62,10 @@ public final class InputNameCensusTest {
         // one has to point at a label node, because that pointer is the only thing the Windows bridge reads for a
         // text field, a text area and a combo box, and it is the fallback for everything else.
         List<String> unwired = new ArrayList<>();
+        // The two conditions Windows adds to a name, and the reason 120 still had nine unnamed controls with every
+        // name in place: the label has to be in a scene, and the name the bridge computes has to be the name.
+        List<String> sceneLess = new ArrayList<>();
+        List<String> unheard = new ArrayList<>();
         int[] wired = new int[2];   // inputs with a name, inputs whose name a label carries
         java.util.Map<String, Integer> names = new java.util.HashMap<>();
         java.util.Map<String, String> byId = new java.util.HashMap<>();
@@ -151,6 +155,17 @@ public final class InputNameCensusTest {
                                             + " is called \"" + text + "\" and its label says \"" + naming.getText() + "\"");
                                 } else {
                                     wired[1]++;
+                                    if (naming.getScene() == null) {
+                                        sceneLess.add(id + " " + n.getClass().getSimpleName()
+                                                + (c.getId() == null ? "" : " #" + c.getId())
+                                                + " is named \"" + text + "\" by a label that is in no scene");
+                                    }
+                                }
+                                String heard = bridgeName(c);
+                                if (!text.trim().equals(heard == null ? "" : heard.trim())) {
+                                    unheard.add(id + " " + n.getClass().getSimpleName()
+                                            + (c.getId() == null ? "" : " #" + c.getId())
+                                            + " is called \"" + text + "\" and Windows would announce \"" + heard + "\"");
                                 }
                             }
                         }
@@ -190,6 +205,8 @@ public final class InputNameCensusTest {
                 System.out.println("windows: " + wired[0] + " inputs have a name, " + wired[1]
                         + " of them are read off a label node");
                 for (String w : unwired) System.out.println("  not on a label: " + w);
+                for (String w : sceneLess) System.out.println("  label in no scene: " + w);
+                for (String w : unheard) System.out.println("  not what Windows hears: " + w);
                 for (String dup : duplicates) System.out.println("  same name: " + dup);
                 for (String w : wrongCount) System.out.println("  count differs: " + w);
                 for (String s : unnamed) System.out.println("  unnamed: " + s);
@@ -217,6 +234,16 @@ public final class InputNameCensusTest {
         }
         if (totals[1] > 0) {
             System.out.println("InputNameCensusTest: " + totals[1] + " of " + totals[0] + " inputs are nameless");
+            System.exit(1);
+        }
+        if (!sceneLess.isEmpty()) {
+            System.out.println("InputNameCensusTest: " + sceneLess.size()
+                    + " named input(s) point at a label that is in no scene, which Windows cannot read a name from");
+            System.exit(1);
+        }
+        if (!unheard.isEmpty()) {
+            System.out.println("InputNameCensusTest: " + unheard.size()
+                    + " input(s) are called one thing and announced as another by the Windows bridge");
             System.exit(1);
         }
         if (!unwired.isEmpty()) {
@@ -334,6 +361,54 @@ public final class InputNameCensusTest {
             cur = p;
         }
         return b.toString().trim();
+    }
+
+    /**
+     * The name a Windows screen reader is given for this control, computed the way the bridge computes it.
+     *
+     * <p>Measured rather than described: queryAccessibleAttribute is the call the bridge makes, in the bridge's own
+     * order. A text field, a text area and a combo box are named from the label node they point at and from nothing
+     * else; every other role is named from its text attribute, which is why a spinner, whose text attribute is its
+     * value, was announced as a number until it was given the name back. Reflection because the method is protected
+     * on Node and public on the controls that override it, and what matters here is the answer, not the route to it.
+     */
+    private static String bridgeName(Control c) {
+        javafx.scene.AccessibleRole role = c.getAccessibleRole();
+        boolean labelOnly = role == javafx.scene.AccessibleRole.TEXT_FIELD
+                || role == javafx.scene.AccessibleRole.TEXT_AREA
+                || role == javafx.scene.AccessibleRole.COMBO_BOX;
+        String name = labelOnly ? null : text(attribute(c, javafx.scene.AccessibleAttribute.TEXT));
+        if (name == null || name.isEmpty()) {
+            Object label = attribute(c, javafx.scene.AccessibleAttribute.LABELED_BY);
+            if (label instanceof Node l) name = text(attribute(l, javafx.scene.AccessibleAttribute.TEXT));
+        }
+        return name;
+    }
+
+    private static final java.lang.reflect.Method ATTRIBUTE = attributeMethod();
+
+    private static java.lang.reflect.Method attributeMethod() {
+        try {
+            java.lang.reflect.Method m = Node.class.getDeclaredMethod("queryAccessibleAttribute",
+                    javafx.scene.AccessibleAttribute.class, Object[].class);
+            m.setAccessible(true);
+            return m;
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    private static Object attribute(Node n, javafx.scene.AccessibleAttribute a) {
+        if (ATTRIBUTE == null) return null;
+        try {
+            return ATTRIBUTE.invoke(n, new Object[]{a, new Object[0]});
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    private static String text(Object o) {
+        return o == null ? null : o.toString();
     }
 
     /** True when a control above this node already carries the same name, which makes this node its editor. */
