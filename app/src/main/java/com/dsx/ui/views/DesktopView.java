@@ -723,7 +723,17 @@ public final class DesktopView implements View {
         note.getStyleClass().add("metric-note");
         note.setWrapText(true);
 
-        Spinner<Integer> minutes = new Spinner<>(1, 1440, ctx.settings.getInt("desktop.wallpaper.rotation.minutes", 30));
+        // A spinner's text attribute is its value, and the Windows accessibility bridge reads a control's name off
+        // that attribute for every role except a text field, a text area and a combo box. So this control was
+        // announced as "30" - a number with no name. Returning the accessible name for that one attribute fixes the
+        // name and leaves everything else alone: the role stays SPINNER, the editor keeps its own name, and the
+        // number is still readable as the editor's value attribute (and as getValue() in code).
+        Spinner<Integer> minutes = new Spinner<>(1, 1440, ctx.settings.getInt("desktop.wallpaper.rotation.minutes", 30)) {
+            @Override public Object queryAccessibleAttribute(javafx.scene.AccessibleAttribute attribute, Object... parameters) {
+                if (attribute == javafx.scene.AccessibleAttribute.TEXT) return getAccessibleText();
+                return super.queryAccessibleAttribute(attribute, parameters);
+            }
+        };
         minutes.setPrefWidth(110);
         CheckBox on = new CheckBox(T.t("Rotate wallpapers"));
         on.setSelected(ctx.settings.getBool("desktop.wallpaper.rotation.enabled", false));
