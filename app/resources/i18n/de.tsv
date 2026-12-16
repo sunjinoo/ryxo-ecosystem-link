@@ -14,15 +14,15 @@
  ms	 ms
  · commercial use NOT permitted	· Kommerzielle Nutzung NICHT gestattet
  · commercial use permitted	· Kommerzielle Nutzung gestattet
-(this theme)	(dieses Thema)
+(this theme)	(dieses Theme)
 -	-
 --	--
 . Anything left unticked was not written.	. Was nicht angehakt war, wurde nicht geschrieben.
 64-bit	64 Bit
 ; {0} refused: {1}	; {0} abgelehnt: {1}
-A backup holds this app's own data: settings, profiles, theme choices and widget layouts. 	Ein Backup enthält die eigenen Daten dieser App: Einstellungen, Profile, Themenauswahl und Widget-Layouts.
-A backup holds this app's own data: settings, profiles, theme choices and widget layouts. Your model key is left out on purpose, so a backup can be moved or shared without handing over a credential. A restore copies the current state to a new backup first, so it can be undone.	Eine Sicherung enthält die eigenen Daten dieser App: Einstellungen, Profile, Themenauswahl und Widget-Layouts. Ihr Modellschlüssel bleibt bewusst draußen, damit eine Sicherung weitergegeben werden kann, ohne einen Zugangsschlüssel mitzugeben. Eine Wiederherstellung legt zuerst eine Sicherung des aktuellen Stands an, damit sie rückgängig gemacht werden kann.
-A blank theme is open. Every field below starts at its default.	Ein leeres Thema ist geöffnet. Jedes Feld unten beginnt bei seinem Standardwert.
+A backup holds this app's own data: settings, profiles, theme choices and widget layouts. 	Ein Backup enthält die eigenen Daten dieser App: Einstellungen, Profile, Themesauswahl und Widget-Layouts.
+A backup holds this app's own data: settings, profiles, theme choices and widget layouts. Your model key is left out on purpose, so a backup can be moved or shared without handing over a credential. A restore copies the current state to a new backup first, so it can be undone.	Eine Sicherung enthält die eigenen Daten dieser App: Einstellungen, Profile, Themesauswahl und Widget-Layouts. Ihr Modellschlüssel bleibt bewusst draußen, damit eine Sicherung weitergegeben werden kann, ohne einen Zugangsschlüssel mitzugeben. Eine Wiederherstellung legt zuerst eine Sicherung des aktuellen Stands an, damit sie rückgängig gemacht werden kann.
+A blank theme is open. Every field below starts at its default.	Ein leeres Theme ist geöffnet. Jedes Feld unten beginnt bei seinem Standardwert.
 A calm, dimensional identity drawn from deep water. Dark navy ground, ocean blue and turquoise light, layered gradient panels and gentle highlights. Movement is slow and the contrast stays strong enough to read at a glance, so the calm never costs clarity.	Eine ruhige, räumliche Identität aus tiefem Wasser. Dunkler Marinegrund, ozeanblaues und türkisfarbenes Licht, geschichtete Verlaufspanels und sanfte Glanzlichter. Bewegung ist langsam, und der Kontrast bleibt stark genug, um auf einen Blick zu lesen, damit die Ruhe nie Klarheit kostet.
 A copy of the previous state is in the backups folder.	Eine Kopie des vorherigen Zustands befindet sich im Backup-Ordner.
 A digital operations center. Deep charcoal surfaces, magenta and cyan traces, technical separators, luminous active indicators and compact information panels. Corners are square, the selected navigation item is a gradient block, and glow is spent on the active element only so a long session stays readable.	Ein digitales Betriebszentrum. Tiefe Anthrazitflächen, Magenta- und Cyan-Spuren, technische Trennlinien, leuchtende aktive Anzeigen und kompakte Informationspanels. Die Ecken sind eckig, der gewählte Navigationseintrag ist ein Verlaufsblock, und Leuchten wird nur am aktiven Element eingesetzt, damit eine lange Sitzung lesbar bleibt.
@@ -41,15 +41,15 @@ A persona needs a name.	Eine Persona braucht einen Namen.
 A playful light identity: lilac ground, white cards with fat corners and a violet drop edge, a pink second accent, heavy friendly headings and springy motion.	Eine verspielte helle Identität: Fliedergrund, weiße Karten mit dicken Ecken und violetter Schattenkante, ein rosa zweiter Akzent, schwere freundliche Überschriften und federnde Bewegung.
 A professional technical identity for people who live in settings, diagnostics and system tools. Graphite grey surfaces, restrained amber and blue highlights, compact spacing, smaller type and precise rules. Tables, configuration panels and monitoring readouts are the surfaces it treats best: density without crowding.	Eine professionelle technische Identität für Menschen, die in Einstellungen, Diagnose und Systemwerkzeugen leben. Graphitgraue Flächen, zurückhaltende bernsteinfarbene und blaue Akzente, kompakte Abstände, kleinere Schrift und präzise Linien. Tabellen, Konfigurationspanels und Überwachungswerte behandelt sie am besten: Dichte ohne Gedränge.
 A profile is a JSON file in the application's data folder. Export copies it somewhere else; import adds a copy under a new id so it cannot overwrite an existing profile.	Ein Profil ist eine JSON-Datei im Datenordner der Anwendung. Export kopiert es woanders hin; Der Import fügt eine Kopie unter einer neuen ID hinzu, sodass ein vorhandenes Profil nicht überschrieben werden kann.
-A profile remembers the whole desktop: the theme, the widgets and where they sit, 	Ein Profil merkt sich den gesamten Desktop: das Thema, die Widgets und wo sie sich befinden.
-A profile remembers the whole desktop: the theme, the widgets and where they sit, the wallpaper, the language, the effects setting and which rules are on. Applying one puts all of it back.	Ein Profil merkt sich den ganzen Desktop: das Thema, die Widgets und ihre Position, das Hintergrundbild, die Sprache, die Effekteinstellung und welche Regeln aktiv sind. Ein Profil anzuwenden stellt alles davon wieder her.
+A profile remembers the whole desktop: the theme, the widgets and where they sit, 	Ein Profil merkt sich den gesamten Desktop: das Theme, die Widgets und wo sie sich befinden.
+A profile remembers the whole desktop: the theme, the widgets and where they sit, the wallpaper, the language, the effects setting and which rules are on. Applying one puts all of it back.	Ein Profil merkt sich den ganzen Desktop: das Theme, die Widgets und ihre Position, das Hintergrundbild, die Sprache, die Effekteinstellung und welche Regeln aktiv sind. Ein Profil anzuwenden stellt alles davon wieder her.
 A profile sets the speaking rate and pitch handed to the system voice. 	Ein Profil legt die Sprechgeschwindigkeit und die Tonhöhe fest, die der Systemstimme übermittelt werden.
 A quiet, premium glass identity. Near-black ground, translucent panels that sit in layers above it, wide corners and a single cool violet light with a cyan second. The navigation reads as a separate sheet from the workspace, dialogs feel like refined glass, and nothing glows more than it needs to. Where transparency is unavailable the surfaces stay opaque and readable.	Eine ruhige, hochwertige Glas-Identität. Fast schwarzer Grund, durchscheinende Panels, die in Schichten darüber liegen, weite Ecken und ein einzelnes kühles violettes Licht mit einem cyanfarbenen zweiten. Die Navigation wirkt wie ein eigenes Blatt neben dem Arbeitsbereich, Dialoge wie verfeinertes Glas, und nichts leuchtet mehr als nötig. Wo Transparenz nicht verfügbar ist, bleiben die Flächen deckend und lesbar.
 A restore point copies your settings and user themes so a bad change can be undone.	Ein Wiederherstellungspunkt kopiert Ihre Einstellungen und Benutzerthemen, sodass eine fehlerhafte Änderung rückgängig gemacht werden kann.
 A saved layout needs a name.	Ein gespeichertes Layout benötigt einen Namen.
 A scientific identity: deep indigo and cool cyan, layered data surfaces, monospaced figures and instrument-like monitoring panels. It borrows the language of research equipment without inventing measurements: every figure it shows is a real value the application already has, and missing values still say they are missing.	Eine wissenschaftliche Identität: tiefes Indigo und kühles Cyan, geschichtete Datenflächen, Monospace-Zahlen und instrumentenartige Überwachungspanels. Sie leiht sich die Sprache von Forschungsgeräten, ohne Messungen zu erfinden: jeder Wert, den sie zeigt, ist ein echter Wert, den die Anwendung bereits hat, und fehlende Werte sagen weiterhin, dass sie fehlen.
 A scratch pad saved to your settings folder	Ein Notizblock, gespeichert in Ihrem Einstellungsordner
-A theme to take a part from	Ein Thema, aus dem ein Teil übernommen wird
+A theme to take a part from	Ein Theme, aus dem ein Teil übernommen wird
 A value this build cannot measure says so instead of showing a number from somewhere else.	Ein Wert, den dieses Build nicht messen kann, sagt das, statt eine Zahl von anderswo zu zeigen.
 A warm, friendly identity built for comfort rather than density. Cream paper ground, apricot and butter accents, panels with large soft corners and no hard lines, roomy padding and slow motion. Nothing on this screen looks like a terminal.	Eine warme, freundliche Identität für Behaglichkeit statt Dichte. Cremefarbener Papiergrund, Aprikosen- und Butterakzente, Panels mit großen weichen Ecken und keinen harten Linien, großzügige Abstände und langsame Bewegung. Nichts auf diesem Bildschirm sieht nach Terminal aus.
 A widget window opened. Drag it where you want it.	Ein Widget-Fenster wurde geöffnet. Ziehen Sie es dorthin, wo Sie es haben wollen.
@@ -106,21 +106,21 @@ Application skin	Anwendungsskin
 Application skin changed	Anwendungs-Skin geändert
 Application type	Anwendungstyp
 Applied	Angewendet
-Applied the {0} theme.	Das Thema {0} ist angewendet.
+Applied the {0} theme.	Das Theme {0} ist angewendet.
 Applied to 	Angewendet auf 
 Apply	Anwenden
 Apply only the ticked parts	Nur die angehakten Teile anwenden
 Apply the first screen's setup to all	Die Einrichtung des ersten Bildschirms auf alle anwenden
-Apply the whole theme	Das ganze Thema anwenden
+Apply the whole theme	Das ganze Theme anwenden
 Apply this icon	Wenden Sie dieses Symbol an
-Apply this theme	Dieses Thema anwenden
+Apply this theme	Dieses Theme anwenden
 Apply to application	Auf Anwendung anwenden
 Apply to the desktop	Auf den Desktop anwenden
 Apply to the whole app	Auf die ganze App anwenden
 Apply wallpaper	Tapete anbringen
 Apply {0}	Anwenden: {0}
 Applying goes through the operating system's own wallpaper mechanism.	Das Anwenden läuft über den eigenen Mechanismus des Betriebssystems für Hintergrundbilder.
-Applying parts is not saved as a theme on its own. Save the theme to keep the combination; the record then names the base it stands on and which theme gave each part.	Teile anzuwenden wird nicht als eigenes Thema gespeichert. Speichern Sie das Thema, um die Kombination zu behalten; der Eintrag nennt dann das Basisthema und welches Thema welchen Teil geliefert hat.
+Applying parts is not saved as a theme on its own. Save the theme to keep the combination; the record then names the base it stands on and which theme gave each part.	Teile anzuwenden wird nicht als eigenes Theme gespeichert. Speichern Sie das Theme, um die Kombination zu behalten; der Eintrag nennt dann das Basisthema und welches Theme welchen Teil geliefert hat.
 Architecture	Architektur
 Arguments	Argumente
 Arguments (optional)	Argumente (optional)
@@ -149,7 +149,7 @@ BUILT MODS	GEBAUTE MODS
 BUILT-IN PROFILES	EINGEBAUTE PROFILE
 BUNDLED WALLPAPERS	MITGELIEFERTE HINTERGRUNDBILDER
 Back	Zurück
-Back to this theme's own frame	Zurück zum eigenen Rahmen des Themas
+Back to this theme's own frame	Zurück zum eigenen Rahmen des Themes
 Background	Hintergrund
 Background listening is optional and off by default. With the switch on, 	Das Abhören im Hintergrund ist optional und standardmäßig deaktiviert. Wenn der Schalter eingeschaltet ist,
 Background reset	Hintergrund zurückgesetzt
@@ -176,8 +176,8 @@ Brings back the applications it closed when the game ends or the machine wakes: 
 Browse	Durchsuchen
 Brushed titanium: metallic greys, silver highlights, strong structure.	Gebürstetes Titan: metallische Grautöne, Silberglanzlichter, starke Struktur.
 Build	Bauen
-Build a modification from components this copy really has: a desktop theme, a skin, an accent and a set of widgets. 	Erstellen Sie eine Modifikation aus den Komponenten, die diese Kopie wirklich hat: ein Desktop-Thema, ein Skin, ein Akzent und eine Reihe von Widgets.
-Build a modification from components this copy really has: a desktop theme, a skin, an accent and a set of widgets. A built mod is a .ryxomod package holding a description, not a program - it changes nothing on your system by itself.	Erstellen Sie eine Modifikation aus Bestandteilen, die diese Kopie wirklich hat: ein Desktop-Thema, ein Skin, ein Akzent und eine Reihe von Widgets. Eine gebaute Mod ist ein .ryxomod-Paket mit einer Beschreibung, kein Programm - sie ändert von sich aus nichts an Ihrem System.
+Build a modification from components this copy really has: a desktop theme, a skin, an accent and a set of widgets. 	Erstellen Sie eine Modifikation aus den Komponenten, die diese Kopie wirklich hat: ein Desktop-Theme, ein Skin, ein Akzent und eine Reihe von Widgets.
+Build a modification from components this copy really has: a desktop theme, a skin, an accent and a set of widgets. A built mod is a .ryxomod package holding a description, not a program - it changes nothing on your system by itself.	Erstellen Sie eine Modifikation aus Bestandteilen, die diese Kopie wirklich hat: ein Desktop-Theme, ein Skin, ein Akzent und eine Reihe von Widgets. Eine gebaute Mod ist ein .ryxomod-Paket mit einer Beschreibung, kein Programm - sie ändert von sich aus nichts an Ihrem System.
 Build record not sent	Build-Eintrag nicht gesendet
 Build the package	Erstellen Sie das Paket
 Build verified	Build überprüft
@@ -229,7 +229,7 @@ Choose a combination first.	Wählen Sie zuerst eine Kombination.
 Choose a folder	Wählen Sie einen Ordner
 Choose a picture	Ein Bild wählen
 Choose a profile file	Wählen Sie eine Profildatei
-Choose a theme to see its render.	Wählen Sie ein Thema, um seine Darstellung zu sehen.
+Choose a theme to see its render.	Wählen Sie ein Theme, um seine Darstellung zu sehen.
 Choose a video	Ein Video wählen
 Choose a wallpaper	Wählen Sie ein Hintergrundbild
 Choose a wallpaper for this screen	Ein Hintergrundbild für diesen Bildschirm wählen
@@ -240,7 +240,7 @@ Choose an image first.	Wählen Sie zunächst ein Bild aus.
 Choose folder...	Ordner auswählen...
 Choose image...	Bild auswählen...
 Choose the other app's folder	Den Ordner der anderen App wählen
-Choose the theme the part comes from, then take the part.	Wählen Sie das Thema, aus dem der Teil kommt, und übernehmen Sie dann den Teil.
+Choose the theme the part comes from, then take the part.	Wählen Sie das Theme, aus dem der Teil kommt, und übernehmen Sie dann den Teil.
 Choose wallpaper	Hintergrundbild wählen
 Choose which cards appear on the dashboard.	Wählen Sie aus, welche Karten im Dashboard angezeigt werden.
 Chosen:	Gewählt:
@@ -265,7 +265,7 @@ Cold blue steel with icy edge light. Rounded corners at 20 px, no border and a d
 Colours	Farben
 Compatibility	Kompatibilität
 Compose what sits on the desktop: which widgets are there, how big they are and where they sit. Every change here is a change to the widget itself, not to a copy.	Zusammenstellen, was auf dem Desktop liegt: welche Widgets da sind, wie groß sie sind und wo sie sitzen. Jede Änderung hier ist eine Änderung am Widget selbst, nicht an einer Kopie.
-Composition recorded on this theme: 	Auf diesem Thema festgehaltene Zusammenstellung: 
+Composition recorded on this theme: 	Auf diesem Theme festgehaltene Zusammenstellung: 
 Confirm action	Aktion bestätigen
 Confirm the action	Die Aktion bestätigen
 Connect first: these stay disabled until RYXO AI grants a session, because an action with no session has nothing to allow it.	Zuerst verbinden: diese bleiben gesperrt, bis RYXO AI eine Sitzung gewährt, denn eine Aktion ohne Sitzung hat nichts, was sie erlauben könnte.
@@ -370,7 +370,7 @@ Desktop Architect	Desktop-Architekt
 Desktop application that carries its own runtime; not a native system binary.	Desktop-Anwendung, die über eine eigene Laufzeit verfügt; keine native Systembinärdatei.
 Desktop area	Desktop-Bereich
 Desktop customisation	Desktop-Anpassung
-Desktop theme set	Satz von Desktop-Themen
+Desktop theme set	Satz von Desktop-Themes
 Desktop updated	Desktop aktualisiert
 Detect automatically (checks every 4 seconds while this page is open)	Automatisch erkennen (überprüft alle 4 Sekunden, während diese Seite geöffnet ist)
 Detection failed: 	Erkennung fehlgeschlagen:
@@ -403,11 +403,11 @@ EDITOR	EDITOR
 ELEMENT COLOURS	FARBEN DER ELEMENTE
 ENGINE	MOTOR
 EXPORT	EXPORT
-Each element can carry a colour of its own instead of the theme's accent. Save the set under a name and choosing that name puts every element back at once.	Jedes Element kann eine eigene Farbe tragen statt des Akzents des Themas. Speichern Sie den Satz unter einem Namen, und dieser Name setzt alle Elemente auf einmal zurück.
+Each element can carry a colour of its own instead of the theme's accent. Save the set under a name and choosing that name puts every element back at once.	Jedes Element kann eine eigene Farbe tragen statt des Akzents des Themes. Speichern Sie den Satz unter einem Namen, und dieser Name setzt alle Elemente auf einmal zurück.
 Each entry is started again as the same executable with the same arguments. Window position and anything open inside it are not restored: no API this app can use puts another program's windows back where they were, and it does not pretend otherwise.	Jeder Eintrag wird als dieselbe ausführbare Datei mit denselben Argumenten erneut gestartet. Die Fensterposition und alles, was darin geöffnet ist, wird nicht wiederhergestellt: Keine API, die diese App verwenden kann, setzt die Fenster eines anderen Programms wieder an die Stelle, an der sie waren, und es wird nicht vorgetäuscht, etwas anderes zu haben.
-Each screen keeps its own wallpaper, layout and theme.	Jeder Bildschirm behält sein eigenes Hintergrundbild, Layout und Thema.
+Each screen keeps its own wallpaper, layout and theme.	Jeder Bildschirm behält sein eigenes Hintergrundbild, Layout und Theme.
 Each step is the canvas as it was before a change. Restoring an older step keeps the newer ones in the redo stack, so nothing is lost by looking back.	Jeder Schritt ist die Leinwand, wie sie vor einer Änderung war. Durch das Wiederherstellen eines älteren Schritts bleiben die neueren im Redo-Stapel, sodass beim Zurückblicken nichts verloren geht.
-Each theme's wallpaper ships inside this package. Browsing and applying here reads the file in the package folder, not the site and not the jar, and the line under the preview names the exact file and its size.	Das Hintergrundbild jedes Themas liegt in diesem Paket. Durchsehen und Anwenden liest hier die Datei im Paketordner, nicht die Website und nicht das Jar, und die Zeile unter der Vorschau nennt die genaue Datei und ihre Größe.
+Each theme's wallpaper ships inside this package. Browsing and applying here reads the file in the package folder, not the site and not the jar, and the line under the preview names the exact file and its size.	Das Hintergrundbild jedes Themes liegt in diesem Paket. Durchsehen und Anwenden liest hier die Datei im Paketordner, nicht die Website und nicht das Jar, und die Zeile unter der Vorschau nennt die genaue Datei und ihre Größe.
 Ecosystem link	Ökosystem-Verknüpfung
 Edit	Bearbeiten
 Edit rule	Regel bearbeiten
@@ -425,7 +425,7 @@ Every number below is read from this machine and says where it came from. Where 
 Every part	Jedes Teil
 Every saved item is pinned.	Jedes gespeicherte Element wird angeheftet.
 Every switch keeps what the desktop looked like before it, so a profile you did not like can be undone.	Bei jedem Wechsel bleibt das vorherige Aussehen des Desktops erhalten, sodass ein Profil, das Ihnen nicht gefällt, rückgängig gemacht werden kann.
-Every theme below is shown by its own render from inside this package, so the choice can be made without a connection.	Jedes Thema unten wird durch seine eigene Darstellung aus diesem Paket gezeigt, damit die Wahl auch ohne Internetverbindung möglich ist.
+Every theme below is shown by its own render from inside this package, so the choice can be made without a connection.	Jedes Theme unten wird durch seine eigene Darstellung aus diesem Paket gezeigt, damit die Wahl auch ohne Internetverbindung möglich ist.
 Every visible window, with the three things you can ask of it: bring it to the front, minimise it, or ask it to close. A close is a normal request to the application, never a kill.	Jedes sichtbare Fenster mit den drei Dingen, die Sie von ihm verlangen können: Bringen Sie es in den Vordergrund, minimieren Sie es oder bitten Sie es, es zu schließen. Ein Schließen ist eine normale Anfrage an die Anwendung, niemals ein Kill.
 Every widget here reads the same counters as the dashboard.	Jedes Widget hier liest dieselben Zähler wie das Dashboard.
 Everything checks out; this can be built.	Alles passt; das lässt sich bauen.
@@ -440,7 +440,7 @@ Export a copy	Exportieren Sie eine Kopie
 Export as a file to share	Als Datei zum Weitergeben exportieren
 Export failed	Der Export ist fehlgeschlagen
 Export the conversation	Exportieren Sie die Konversation
-Export theme	Thema exportieren
+Export theme	Theme exportieren
 Exported	Exportiert
 FAMILIES	FAMILIEN
 FANS	FANS
@@ -474,7 +474,7 @@ Fresh mint: clean white, green accents, calm and open.	Frische Minze: klares Wei
 Front	Nach vorn
 Full integration	Vollständige Integration
 Full integration needs RYXO Desktop Infinity with RYXO AI Infinity, and a signed build record whose key the AI side has pinned in its own build. Without both, the most this pair can be given is a session. This build connects and reads the AI app's answer; it does not yet send machine actions, so there is nothing here for a session to carry out. If the AI app is not running, or its switch for this desktop is off, the answer says so in its own words.	Vollständige Integration braucht RYXO Desktop Infinity mit RYXO AI Infinity und einen signierten Build-Eintrag, dessen Schlüssel die KI-Seite in ihrem eigenen Build hinterlegt hat. Ohne beides ist das Höchste, was diesem Paar gegeben werden kann, eine Sitzung. Dieses Build verbindet sich und liest die Antwort der KI-App; es sendet noch keine Rechneraktionen, also gibt es hier nichts, was eine Sitzung ausführen könnte. Läuft die KI-App nicht oder ist ihr Schalter für diesen Desktop aus, sagt die Antwort das in eigenen Worten.
-Full themes	Vollständige Themen
+Full themes	Vollständige Themes
 Fullscreen application	Vollbildanwendung
 Fullscreen application detected: {0} - {1}	Vollbildanwendung erkannt: {0} - {1}
 GAME LIBRARY	SPIELBIBLIOTHEK
@@ -528,7 +528,7 @@ I could not answer that on this machine.	Das konnte ich auf diesem Rechner nicht
 I could not do that on this machine.	Das konnte ich auf diesem Rechner nicht tun.
 I could not open {0}: {1}	{0} konnte ich nicht öffnen: {1}
 I did not catch that. I am a command engine, not a language model, so I only carry out what I know.	Das habe ich nicht verstanden. Ich bin eine Befehls-Engine, kein Sprachmodell, also führe ich nur aus, was ich kenne.
-I do not pick themes by name yet, so I opened the Themes page for you.	Themen wähle ich noch nicht nach Namen aus, deshalb habe ich die Seite Themen für Sie geöffnet.
+I do not pick themes by name yet, so I opened the Themes page for you.	Themes wähle ich noch nicht nach Namen aus, deshalb habe ich die Seite Themes für Sie geöffnet.
 ID	AUSWEIS
 IMPORT AND EXPORT	IMPORT UND EXPORT
 IN USE	IN GEBRAUCH
@@ -546,10 +546,10 @@ Import	Import
 Import JSON	JSON importieren
 Import a layout	Importieren Sie ein Layout
 Import a profile file	Importieren Sie eine Profildatei
-Import a theme file	Eine Themendatei importieren
+Import a theme file	Eine Themesdatei importieren
 Import it anyway and it will report these again when you apply it?	Importieren Sie es trotzdem und es werden diese erneut gemeldet, wenn Sie es anwenden?
 Import refused	Import abgelehnt
-Import theme	Thema importieren
+Import theme	Theme importieren
 Imported	Importiert
 In use	In Gebrauch
 Indigo depth with a violet accent.	Indigotiefe mit violettem Akzent.
@@ -690,8 +690,8 @@ New conversation	Neues Gespräch
 New folder	Neuer Ordner
 New group name	Neuer Gruppenname
 New rule	Neue Regel
-New theme	Neues Thema
-New theme from nothing	Neues Thema aus dem Nichts
+New theme	Neues Theme
+New theme from nothing	Neues Theme aus dem Nichts
 Next track	Nächster Titel
 Next track.	Nächster Titel.
 Night-city cyan and magenta over near-black glass.	Nachtstadt-Cyan und Magenta über fast schwarzem Glas.
@@ -705,7 +705,7 @@ No applications were found on this machine.	Auf diesem Computer wurden keine Anw
 No capture from the running application yet	Noch keine Erfassung aus der laufenden Anwendung
 No changes yet in this session.	In dieser Sitzung gibt es noch keine Änderungen.
 No closable applications found.	Keine schließbaren Anwendungen gefunden.
-No desktop theme is implemented in this build.	In diesem Build ist kein Desktop-Thema implementiert.
+No desktop theme is implemented in this build.	In diesem Build ist kein Desktop-Theme implementiert.
 No executable	Keine ausführbare Datei
 No file chosen	Keine Datei ausgewählt
 No folder chosen	Kein Ordner gewählt
@@ -767,7 +767,7 @@ Notes you asked it to keep, stored in a plain file on this machine and searched 
 Nothing asked yet	Noch nichts angefragt
 Nothing asked yet in this session.	In dieser Sitzung wurde noch nichts angefragt.
 Nothing asked yet.	Noch nichts gefragt.
-Nothing asked yet. Ask a question, or ask for a page or a theme.	Noch nichts gefragt. Stellen Sie eine Frage oder bitten Sie um eine Seite oder ein Thema.
+Nothing asked yet. Ask a question, or ask for a page or a theme.	Noch nichts gefragt. Stellen Sie eine Frage oder bitten Sie um eine Seite oder ein Theme.
 Nothing chosen yet.	Noch nichts ausgewählt.
 Nothing chosen yet. Show the plan to see exactly what would go.	Noch nichts ausgewählt. Zeigen Sie den Plan, um genau zu sehen, was entfernt würde.
 Nothing closed by this app right now.	Im Moment wird von dieser App nichts geschlossen.
@@ -807,9 +807,9 @@ ON THE DESKTOP	AUF DEM DESKTOP
 ON-SCREEN OVERLAY	BILDSCHIRM-OVERLAY
 OPERATING SYSTEM	BETRIEBSSYSTEM
 Off	Aus
-Off unless you turn it on. The sounds are the theme's own, played by the app for its own events; the Windows sound scheme is never changed.	Aus, solange Sie es nicht einschalten. Die Töne sind die des Themas, gespielt von der App für ihre eigenen Ereignisse; das Windows-Klangschema wird nie geändert.
+Off unless you turn it on. The sounds are the theme's own, played by the app for its own events; the Windows sound scheme is never changed.	Aus, solange Sie es nicht einschalten. Die Töne sind die des Themes, gespielt von der App für ihre eigenen Ereignisse; das Windows-Klangschema wird nie geändert.
 On Linux the icon goes into the application's .desktop file. The original is backed up first, and where the file belongs to the system a user-level override is written instead. Windows shortcuts use a different format and are not covered yet, so this list is empty there rather than pretending.	Am Linux wird das Symbol in die .desktop-Datei der Anwendung verschoben. Das Original wird zuerst gesichert, und dort, wo die Datei zum System gehört, wird stattdessen eine Überschreibung auf Benutzerebene geschrieben. Windows Verknüpfungen verwenden ein anderes Format und werden noch nicht behandelt, daher ist diese Liste hier leer und nicht vorgetäuscht.
-On Windows this puts the theme's own background on your desktop, behind your icons, and it starts with the app and with Windows at sign-in. While it is on, RYXO is showing its own background instead of yours; turning it off gives yours back.	Unter Windows legt dies das eigene Hintergrundbild des Themas auf Ihren Desktop, hinter Ihre Symbole, und es startet mit der App und mit Windows bei der Anmeldung. Solange es an ist, zeigt RYXO sein eigenes Hintergrundbild statt Ihres; schalten Sie es aus, bekommen Sie Ihres zurück.
+On Windows this puts the theme's own background on your desktop, behind your icons, and it starts with the app and with Windows at sign-in. While it is on, RYXO is showing its own background instead of yours; turning it off gives yours back.	Unter Windows legt dies das eigene Hintergrundbild des Themes auf Ihren Desktop, hinter Ihre Symbole, und es startet mit der App und mit Windows bei der Anmeldung. Solange es an ist, zeigt RYXO sein eigenes Hintergrundbild statt Ihres; schalten Sie es aus, bekommen Sie Ihres zurück.
 On-screen overlay	Overlay auf dem Bildschirm
 One or more resources are close to their limit right now.	Eine oder mehrere Ressourcen sind derzeit nahe an ihrer Grenze.
 Open	Offen
@@ -820,7 +820,7 @@ Open apps	Offene Programme
 Open data folder	Datenordner öffnen
 Open icon folder	Symbolordner öffnen
 Open log folder	Log-Ordner öffnen
-Open theme engine	Öffnen Sie die Themen-Engine
+Open theme engine	Öffnen Sie die Theme-Engine
 Open-source components	Open-Source-Komponenten
 Opened	Geöffnet
 Opened {0}.	{0} geöffnet.
@@ -863,7 +863,7 @@ Pick a backup first.	Wählen Sie zunächst ein Backup aus.
 Pick a package first.	Wählen Sie zunächst ein Paket aus.
 Pick a panel on the canvas or in the layer list first.	Wählen Sie zunächst ein Panel auf der Leinwand oder in der Ebenenliste aus.
 Pick a picture for the background, or a video to play behind your icons. The file is copied into RYXO's own folder, so it keeps working if you move or delete the original.	Wählen Sie ein Bild für den Hintergrund oder ein Video, das hinter Ihren Symbolen läuft. Die Datei wird in den eigenen Ordner von RYXO kopiert, damit sie weiter funktioniert, wenn Sie das Original verschieben oder löschen.
-Pick a theme first	Wählen Sie zuerst ein Thema
+Pick a theme first	Wählen Sie zuerst ein Theme
 Pick a widget on the canvas or in the layer list first.	Wählen Sie zuerst ein Widget auf der Fläche oder in der Ebenenliste.
 Pick an action first.	Wählen Sie zunächst eine Aktion aus.
 Pick from running applications. Closing is graceful and protected processes are refused. With the aggressive start on, this list is closed when gaming mode begins; with it off, you confirm each close yourself. Anti-cheat is never touched.	Wählen Sie aus laufenden Anwendungen. Das Schließen erfolgt ordnungsgemäß und geschützte Prozesse werden abgelehnt. Wenn der aggressive Start aktiviert ist, wird diese Liste geschlossen, wenn der Spielemodus beginnt. Wenn es deaktiviert ist, bestätigen Sie jeden Abschluss selbst. Anti-Cheat wird nie angetastet.
@@ -878,7 +878,7 @@ Pinned	Angepinnt
 Place	Ort
 Platform	Plattform
 Play the player on this machine	Den Player auf diesem Rechner abspielen
-Play this theme's sounds	Die Töne dieses Themas abspielen
+Play this theme's sounds	Die Töne dieses Themes abspielen
 Playing from the package:	Wird aus dem Paket abgespielt:
 Playing.	Wiedergabe läuft.
 PresentMon could not be started: {0}	PresentMon konnte nicht gestartet werden: {0}
@@ -976,7 +976,7 @@ Rescan folder	Ordner erneut scannen
 Reset settings to defaults	Setzen Sie die Einstellungen auf die Standardeinstellungen zurück
 Reset to default	Zurücksetzen
 Reset to defaults	Auf Standardeinstellungen zurücksetzen
-Resets every setting to its default. Themes you saved and restore points are kept.	Setzt jede Einstellung auf die Standardeinstellung zurück. Von Ihnen gespeicherte Themen und Wiederherstellungspunkte bleiben erhalten.
+Resets every setting to its default. Themes you saved and restore points are kept.	Setzt jede Einstellung auf die Standardeinstellung zurück. Von Ihnen gespeicherte Themes und Wiederherstellungspunkte bleiben erhalten.
 Resize	Größe ändern
 Restore	Wiederherstellen
 Restore a backup	Stellen Sie ein Backup wieder her
@@ -1026,18 +1026,18 @@ Sampling interval: 	Abtastintervall:
 Save a copy of this profile	Speichern Sie eine Kopie dieses Profils
 Save and apply	Speichern und bewerben
 Save as profile	Als Profil speichern
-Save as theme	Thema sichern
+Save as theme	Theme sichern
 Save combination	Kombination speichern
 Save in my studio library	In meiner Studio-Bibliothek speichern
 Save layout	Layout speichern
 Save layout as...	Layout speichern unter...
-Save theme	Thema speichern
+Save theme	Theme speichern
 Save this canvas under a name	Speichern Sie diese Leinwand unter einem Namen
 Saved	Gespeichert
 Saved automatically. Every change takes effect at once.	Automatisch gespeichert. Jede Änderung wird sofort wirksam.
 Saved layouts are ordinary JSON files in the layouts folder. An import is checked before it replaces the canvas, and a file that holds no layout entries is refused with the reason.	Gespeicherte Layouts sind gewöhnliche JSON-Dateien im Layout-Ordner. Ein Import wird geprüft, bevor er die Leinwand ersetzt, und eine Datei, die keine Layouteinträge enthält, wird mit der Begründung abgelehnt.
 Saved screen settings could not be read: 	Gespeicherte Bildschirmeinstellungen konnten nicht gelesen werden: 
-Saved themes are stored encrypted inside the app, and the file name does not name the theme. Export is the only plain file, and it only happens when you ask for it.	Gespeicherte Themen liegen verschlüsselt in der App, und der Dateiname nennt das Thema nicht. Der Export ist die einzige Klartextdatei, und er geschieht nur, wenn Sie ihn verlangen.
+Saved themes are stored encrypted inside the app, and the file name does not name the theme. Export is the only plain file, and it only happens when you ask for it.	Gespeicherte Themes liegen verschlüsselt in der App, und der Dateiname nennt das Theme nicht. Der Export ist die einzige Klartextdatei, und er geschieht nur, wenn Sie ihn verlangen.
 Saved to 	Gespeichert in
 Scan failed	Suchlauf fehlgeschlagen
 Screen	Bildschirm
@@ -1085,10 +1085,10 @@ Start	Start
 Start Ryxo when I sign in (opens in the notification area)	Starten Sie Ryxo, wenn ich mich anmelde (öffnet sich im Benachrichtigungsbereich)
 Start X	Start X
 Start X is a dashboard page inside Ryxo. It is not a replacement for the Windows Start menu, and it does not change the Windows shell.	Start X ist eine Dashboard-Seite in Ryxo. Es ersetzt nicht das Windows-Startmenü und ändert die Windows-Shell nicht.
-Start from a theme in the library	Von einem Thema aus der Bibliothek starten
-Start from the active theme	Vom aktiven Thema aus starten
+Start from a theme in the library	Von einem Theme aus der Bibliothek starten
+Start from the active theme	Vom aktiven Theme aus starten
 Started a new conversation.	Habe ein neues Gespräch begonnen.
-Starting from a theme copies it: the library entry itself is never changed by what you do here.	Von einem Thema zu starten kopiert es: der Bibliothekseintrag selbst wird durch das, was Sie hier tun, nie geändert.
+Starting from a theme copies it: the library entry itself is never changed by what you do here.	Von einem Theme zu starten kopiert es: der Bibliothekseintrag selbst wird durch das, was Sie hier tun, nie geändert.
 Stay quiet: suppress this app's own notifications	Bleiben Sie ruhig: Unterdrücken Sie die eigenen Benachrichtigungen dieser App
 Step {0} back: {1} panels	Schritt {0} zurück: {1} Felder
 Stepped down: {0}	Eine Stufe tiefer: {0}
@@ -1122,7 +1122,7 @@ Take out	Mitnahme
 Take the 	Übernimm die 
 Taskbar	Taskleiste
 Taskbar at the bottom	Taskleiste unten
-Tell Lisa what to do in RYXO: open settings, switch to the stealth-black theme, close game mode	Sagen Sie Lisa, was in RYXO zu tun ist: Einstellungen öffnen, zum Stealth-Black-Thema wechseln, Spielmodus schließen
+Tell Lisa what to do in RYXO: open settings, switch to the stealth-black theme, close game mode	Sagen Sie Lisa, was in RYXO zu tun ist: Einstellungen öffnen, zum Stealth-Black-Theme wechseln, Spielmodus schließen
 Temperatures, fans and power from /sys/class/hwmon	Temperaturen, Lüfter und Leistung aus /sys/class/hwmon
 Temperatures, fans and power that LibreHardwareMonitor publishes over WMI, when it is running	Temperaturen, Lüfter und Leistung, die LibreHardwareMonitor über WMI veröffentlicht, wenn es läuft
 Terminal green on black, minimal chrome.	Terminalgrün auf Schwarz, minimaler Rahmen.
@@ -1139,13 +1139,13 @@ That folder is not a linked app	Dieser Ordner ist keine verknüpfte App
 That is not one of RYXO's own actions, so nothing was run. 	Das ist keine von RYXOs eigenen Aktionen, daher wurde nichts ausgeführt.
 That part is back at desktop level, behind ordinary windows.	Dieser Teil ist wieder auf Desktop-Ebene, hinter gewöhnlichen Fenstern.
 That part now stays above your other windows.	Dieser Teil bleibt jetzt über Ihren anderen Fenstern.
-That theme is not in the studio library.	Dieses Thema ist nicht in der Studio-Bibliothek.
+That theme is not in the studio library.	Dieses Theme ist nicht in der Studio-Bibliothek.
 The AI answered with nothing.	Die KI hat nichts geantwortet.
 The AI app did not answer	Die KI-App hat nicht geantwortet
 The AI's voice was written here	Die Stimme der KI wurde hier geschrieben
 The RYXO apps that carry the same linking code recognise each other here. This desktop writes its own entry and reads the other apps' entries; nothing is written into another app's folder.	Die RYXO-Apps mit demselben Verknüpfungscode erkennen sich hier gegenseitig. Dieser Desktop schreibt seinen eigenen Eintrag und liest die Einträge der anderen Apps; in den Ordner einer anderen App wird nichts geschrieben.
 The backup failed	Die Sicherung ist fehlgeschlagen
-The command engine carries out commands: open a page, change a theme, control the player, launch an application. The model answers free-form questions. Both work with no network.	Die Befehls-Engine führt Befehle aus: eine Seite öffnen, ein Thema wechseln, den Player steuern, eine Anwendung starten. Das Modell beantwortet freie Fragen. Beide arbeiten ohne Netzwerk.
+The command engine carries out commands: open a page, change a theme, control the player, launch an application. The model answers free-form questions. Both work with no network.	Die Befehls-Engine führt Befehle aus: eine Seite öffnen, ein Theme wechseln, den Player steuern, eine Anwendung starten. Das Modell beantwortet freie Fragen. Beide arbeiten ohne Netzwerk.
 The conversation is empty.	Das Gespräch ist leer.
 The current state is copied to a new backup before anything is replaced.	Der aktuelle Zustand wird in ein neues Backup kopiert, bevor etwas ersetzt wird.
 The data folder could not be read	Der Datenordner konnte nicht gelesen werden
@@ -1156,11 +1156,11 @@ The exported .ico would be	Die exportierte .ico-Datei wäre
 The file holds no layout entries, so the canvas was left as it was.	Die Datei enthält keine Layouteinträge, daher wurde die Leinwand so belassen, wie sie war.
 The files come from the two repositories listed above, are checked against the publisher's 	Die Dateien stammen aus den beiden oben aufgeführten Repositories und werden mit denen des Herausgebers abgeglichen
 The flagship command center: deep navy, violet and cyan, calm depth.	Das Flaggschiff-Kommandozentrum: tiefes Marineblau, Violett und Cyan, ruhige Tiefe.
-The folders and files on this machine, in the running theme's own list. Nothing is shown that is not on disk.	Die Ordner und Dateien dieser Maschine, in der Liste des laufenden Themas. Nichts wird angezeigt, was nicht auf dem Datenträger liegt.
-The frame, the title bar and the corner geometry RYXO draws around its own windows. Every theme wears one; pick another and it applies to the theme that is running.	Der Rahmen, die Titelleiste und die Eckenform, die RYXO um seine eigenen Fenster zeichnet. Jedes Thema trägt einen; wählen Sie einen anderen, gilt er für das laufende Thema.
-The frame, the title bar and the corner geometry RYXO draws around its own windows. Every theme wears one; pick another and it applies to the theme that is running. Other applications keep their own frames: this applies to Ryxo's windows only.	Der Rahmen, die Titelleiste und die Eckengeometrie, die RYXO um seine eigenen Fenster zeichnet. Jedes Thema trägt einen; wähle einen anderen, und er gilt für das Thema, das gerade läuft. Andere Anwendungen behalten ihre eigenen Rahmen: das gilt nur für die Fenster von Ryxo.
-The interface keeps its skin ({0}). No desktop theme was recorded before, so the desktop keeps its default.	Die Schnittstelle behält ihre Skin ({0}). Zuvor wurde kein Desktop-Thema aufgezeichnet, daher behält der Desktop seine Standardeinstellung bei.
-The interface now uses its own skin ({0}). Your desktop theme is unchanged.	Die Schnittstelle verwendet jetzt einen eigenen Skin ({0}). Ihr Desktop-Thema bleibt unverändert.
+The folders and files on this machine, in the running theme's own list. Nothing is shown that is not on disk.	Die Ordner und Dateien dieser Maschine, in der Liste des laufenden Themes. Nichts wird angezeigt, was nicht auf dem Datenträger liegt.
+The frame, the title bar and the corner geometry RYXO draws around its own windows. Every theme wears one; pick another and it applies to the theme that is running.	Der Rahmen, die Titelleiste und die Eckenform, die RYXO um seine eigenen Fenster zeichnet. Jedes Theme trägt einen; wählen Sie einen anderen, gilt er für das laufende Theme.
+The frame, the title bar and the corner geometry RYXO draws around its own windows. Every theme wears one; pick another and it applies to the theme that is running. Other applications keep their own frames: this applies to Ryxo's windows only.	Der Rahmen, die Titelleiste und die Eckengeometrie, die RYXO um seine eigenen Fenster zeichnet. Jedes Theme trägt einen; wähle einen anderen, und er gilt für das Theme, das gerade läuft. Andere Anwendungen behalten ihre eigenen Rahmen: das gilt nur für die Fenster von Ryxo.
+The interface keeps its skin ({0}). No desktop theme was recorded before, so the desktop keeps its default.	Die Schnittstelle behält ihre Skin ({0}). Zuvor wurde kein Desktop-Theme aufgezeichnet, daher behält der Desktop seine Standardeinstellung bei.
+The interface now uses its own skin ({0}). Your desktop theme is unchanged.	Die Schnittstelle verwendet jetzt einen eigenen Skin ({0}). Ihr Desktop-Theme bleibt unverändert.
 The item is back on the clipboard.	Das Element befindet sich wieder in der Zwischenablage.
 The last answer is on the clipboard.	Die letzte Antwort befindet sich in der Zwischenablage.
 The link	Die Verbindung
@@ -1171,7 +1171,7 @@ The model did not load.	Das Modell wurde nicht geladen.
 The model files were deleted. Lisa keeps working without them.	Die Modelldateien wurden gelöscht. Lisa funktioniert ohne sie weiter.
 The model was too slow here.	Das Modell war hier zu langsam.
 The notices for every component are in THIRD-PARTY-NOTICES.txt in the installation folder.	Die Hinweise für jede Komponente befinden sich in THIRD-PARTY-NOTICES.txt im Installationsordner.
-The part is copied into the theme you are building. The other theme is not changed, and nothing here overwrites the library.	Der Teil wird in das Thema kopiert, das Sie bauen. Das andere Thema wird nicht geändert, und nichts hier überschreibt die Bibliothek.
+The part is copied into the theme you are building. The other theme is not changed, and nothing here overwrites the library.	Der Teil wird in das Theme kopiert, das Sie bauen. Das andere Theme wird nicht geändert, und nichts hier überschreibt die Bibliothek.
 The player did not accept that command.	Der Player hat diesen Befehl nicht angenommen.
 The player running on this machine: the track, how far into it the player is and how long it runs, with play, previous and next. It reads MPRIS on Linux, the system media transport controls on Windows and the player's AppleScript interface on macOS, and says in words when nothing is playing	Der Player, der auf diesem Rechner läuft: der Titel, wie weit er ist und wie lange er dauert, mit Wiedergabe, Zurück und Weiter. Er liest MPRIS unter Linux, die System-Medientransportsteuerung unter Windows und die AppleScript-Schnittstelle des Players unter macOS, und sagt in Worten, wenn nichts läuft
 The previous conversation was archived as 	Das vorherige Gespräch wurde archiviert als
@@ -1180,7 +1180,7 @@ The publisher's signature over these entries is valid, so these packages are off
 The reply did not match the request, so it was not shown	Die Antwort passte nicht zur Anfrage und wurde nicht angezeigt
 The restore failed	Die Wiederherstellung ist fehlgeschlagen
 The same drawing is rendered at every size, so the small sizes stay legible instead of being a shrunken large picture.	Die gleiche Zeichnung wird in jeder Größe gerendert, so dass die kleinen Größen lesbar bleiben und kein verkleinertes großes Bild entsteht.
-The saved desktop theme ({0}) is not in this build, so the default is in use.	Das gespeicherte Desktop-Thema ({0}) ist nicht in diesem Build, deshalb ist der Standard in Gebrauch.
+The saved desktop theme ({0}) is not in this build, so the default is in use.	Das gespeicherte Desktop-Theme ({0}) ist nicht in diesem Build, deshalb ist der Standard in Gebrauch.
 The saved interface skin ({0}) is not in this build, so the default skin is in use.	Der gespeicherte Schnittstellen-Skin ({0}) ist in diesem Build nicht enthalten, daher wird der Standard-Skin verwendet.
 The saved language ({0}) is not in this build, so English is in use.	Die gespeicherte Sprache ({0}) ist in diesem Build nicht enthalten, daher wird Englisch verwendet.
 The saved page ({0}) is not in this build, so the dashboard is open.	Die gespeicherte Seite ({0}) ist in diesem Build nicht vorhanden, daher ist das Dashboard geöffnet.
@@ -1190,16 +1190,16 @@ The skin the last arrangement was built on ({0}) is not in this build.	Der Skin,
 The strip floats over windowed and borderless games. An exclusive-fullscreen game owns the display, and no ordinary window can appear over it. Locked means it is click-through: the game receives every click and the strip cannot be moved by accident.	Der Streifen schwebt über Spielen im Fenster und rahmenlosen Spielen. Ein Spiel im exklusiven Vollbild besitzt den Bildschirm, und kein gewöhnliches Fenster kann darüber erscheinen. Gesperrt heißt: Klicks gehen durch, das Spiel bekommt jeden Klick, und der Streifen lässt sich nicht versehentlich verschieben.
 The strip floats over windowed and borderless games. An exclusive-fullscreen game owns the whole display, and no ordinary window can appear over it.	Der Streifen schwebt über fenster- und randlosen Spielen. Ein exklusives Vollbildspiel besitzt die gesamte Anzeige und es kann kein gewöhnliches Fenster darüber erscheinen.
 The taskbar feature is not in this copy of the build, so the taskbar is not touched. Every other setting on this page works normally.	Die Taskleisten-Funktion ist nicht in dieser Kopie des Builds, deshalb wird die Taskleiste nicht angefasst. Jede andere Einstellung auf dieser Seite funktioniert normal.
-The theme needs a name	Das Thema braucht einen Namen
-The theme's own background is back on the desktop.	Das eigene Hintergrundbild des Themas ist wieder auf dem Desktop.
-The wallpaper for theme {0} has not been generated yet, so this is the theme palette only.	Das Hintergrundbild für Thema {0} wurde noch nicht generiert, daher ist dies nur die Themenpalette.
-The wallpaper, icons, widgets, taskbar and lock screen above are the desktop surface. Desktop themes restyle it; every number on it is read from this machine.	Hintergrundbild, Symbole, Widgets, Taskleiste und Sperrbildschirm oben sind die Desktop-Oberfläche. Desktop-Themen gestalten sie um; jede Zahl darauf wird von diesem Rechner gelesen.
-The whole theme changes every part at once. Applying only the ticked parts changes those and leaves everything else exactly as it is on screen now, so a theme can give one part and another theme the rest.	Das ganze Thema ändert jeden Teil auf einmal. Nur die angehakten Teile anzuwenden ändert diese und lässt alles andere genau so, wie es jetzt auf dem Bildschirm ist, sodass ein Thema einen Teil liefern kann und ein anderes den Rest.
+The theme needs a name	Das Theme braucht einen Namen
+The theme's own background is back on the desktop.	Das eigene Hintergrundbild des Themes ist wieder auf dem Desktop.
+The wallpaper for theme {0} has not been generated yet, so this is the theme palette only.	Das Hintergrundbild für Theme {0} wurde noch nicht generiert, daher ist dies nur die Themespalette.
+The wallpaper, icons, widgets, taskbar and lock screen above are the desktop surface. Desktop themes restyle it; every number on it is read from this machine.	Hintergrundbild, Symbole, Widgets, Taskleiste und Sperrbildschirm oben sind die Desktop-Oberfläche. Desktop-Themes gestalten sie um; jede Zahl darauf wird von diesem Rechner gelesen.
+The whole theme changes every part at once. Applying only the ticked parts changes those and leaves everything else exactly as it is on screen now, so a theme can give one part and another theme the rest.	Das ganze Theme ändert jeden Teil auf einmal. Nur die angehakten Teile anzuwenden ändert diese und lässt alles andere genau so, wie es jetzt auf dem Bildschirm ist, sodass ein Theme einen Teil liefern kann und ein anderes den Rest.
 The window tool answered but listed no windows.	Das Fenstertool antwortete, listete jedoch keine Fenster auf.
-Theme	Thema
-Theme engine	Themen-Engine
-Themes	Themen
-Themes saved in the studio	Im Studio gespeicherte Themen
+Theme	Theme
+Theme engine	Theme-Engine
+Themes	Themes
+Themes saved in the studio	Im Studio gespeicherte Themes
 There is no answer to keep yet.	Es gibt noch keine Antwort, die man behalten könnte.
 There is no answer yet.	Es gibt noch keine Antwort.
 There is no endpoint, no key and no network path: the model file is on this 	Es gibt keinen Endpunkt, keinen Schlüssel und keinen Netzwerkpfad: Auf diesem befindet sich die Modelldatei
@@ -1207,7 +1207,7 @@ These are rules, not a model. The same answers always produce the same desktop, 
 Thinking...	Denken...
 This build carries no animated wallpaper.	Dieses Build enthält kein animiertes Hintergrundbild.
 This build carries no bundled wallpapers, so this section shows nothing rather than a placeholder.	Dieses Build enthält keine mitgelieferten Hintergrundbilder, deshalb zeigt dieser Abschnitt nichts statt eines Platzhalters.
-This build carries no theme renders, so this gallery shows nothing rather than a placeholder.	Dieses Build enthält keine Themendarstellungen, deshalb zeigt diese Galerie nichts statt eines Platzhalters.
+This build carries no theme renders, so this gallery shows nothing rather than a placeholder.	Dieses Build enthält keine Themesdarstellungen, deshalb zeigt diese Galerie nichts statt eines Platzhalters.
 This changes your desktop wallpaper to:	Dies ändert Ihr Desktop-Hintergrundbild in:
 This chat answers on this machine. Nothing is sent anywhere unless you link RYXO AI.	Dieser Chat antwortet auf diesem Rechner. Nichts wird gesendet, solange RYXO AI nicht verbunden ist.
 This conversation is no longer pinned.	Diese Konversation ist nicht mehr angepinnt.
@@ -1216,7 +1216,7 @@ This conversation is written to disk on this machine and comes back when you reo
 This desktop does not offer a way to open a file from here.	Dieser Desktop bietet keine Möglichkeit, eine Datei von hier zu öffnen.
 This edition does not carry the model.	Diese Edition enthält das Modell nicht.
 This folder is empty.	Dieser Ordner ist leer.
-This is the desktop theme itself, not the application skin: its wallpaper, clock, widgets, dock and media player. The clock reads the system time, the calendar real dates, the meters the same sampler as the dashboard, the player the media session this machine exposes, and the visualizer a real recording of the output.	Dies ist das Desktop-Thema selbst, nicht der Skin der Anwendung: sein Hintergrundbild, seine Uhr, seine Widgets, sein Dock und sein Medienplayer. Die Uhr liest die Systemzeit, der Kalender echte Daten, die Messanzeigen denselben Abtaster wie das Dashboard, der Player die Mediensitzung, die dieser Rechner bereitstellt, und der Visualizer eine echte Aufnahme der Ausgabe.
+This is the desktop theme itself, not the application skin: its wallpaper, clock, widgets, dock and media player. The clock reads the system time, the calendar real dates, the meters the same sampler as the dashboard, the player the media session this machine exposes, and the visualizer a real recording of the output.	Dies ist das Desktop-Theme selbst, nicht der Skin der Anwendung: sein Hintergrundbild, seine Uhr, seine Widgets, sein Dock und sein Medienplayer. Die Uhr liest die Systemzeit, der Kalender echte Daten, die Messanzeigen denselben Abtaster wie das Dashboard, der Player die Mediensitzung, die dieser Rechner bereitstellt, und der Visualizer eine echte Aufnahme der Ausgabe.
 This machine	Dieser Rechner
 This machine did not report any display, so there is nothing to set up here.	Dieser Rechner hat keinen Bildschirm gemeldet, deshalb gibt es hier nichts einzurichten.
 This machine has no supported way for an application to set the desktop wallpaper, so applying is unavailable here. Browsing is unaffected.	Dieser Rechner hat keinen unterstützten Weg, wie eine Anwendung das Desktop-Hintergrundbild setzen kann, deshalb ist das Anwenden hier nicht verfügbar. Das Durchsehen ist davon nicht betroffen.
@@ -1226,12 +1226,12 @@ This platform has no desktop integration in this build	Diese Plattform verfügt 
 This profile has problems	Dieses Profil weist Probleme auf
 This rule will: 	Diese Regel wird:
 This system does not publish sensor values under /sys/class/hwmon; on Windows the readings come from the vendor tool below.	Dieses System veröffentlicht keine Sensorwerte unter /sys/class/hwmon; unter Windows kommen die Messwerte aus dem Herstellerwerkzeug unten.
-This theme uses {0}.	Dieses Thema verwendet {0}.
+This theme uses {0}.	Dieses Theme verwendet {0}.
 This will run	Dies wird ausgeführt
 Thread cap	Thread-Obergrenze
 Tick the games you want in the library. Each line names the launcher and the file it came from.	Haken Sie die Spiele an, die Sie in der Bibliothek haben wollen. Jede Zeile nennt den Launcher und die Datei, aus der sie stammt.
-Tick the parts to install. Anything can be taken whole or a part at a time: a theme's app edges alone, its desktop alone, one language, one wallpaper.	Markieren Sie die zu installierenden Teile. Alles kann als Ganzes oder in Teilen übernommen werden: nur die App-Ränder eines Themen, nur sein Desktop, eine Sprache, ein Hintergrundbild.
-Tick the parts you want applied, or use the whole-theme button beside this one.	Haken Sie die Teile an, die angewendet werden sollen, oder nutzen Sie die Taste für das ganze Thema daneben.
+Tick the parts to install. Anything can be taken whole or a part at a time: a theme's app edges alone, its desktop alone, one language, one wallpaper.	Markieren Sie die zu installierenden Teile. Alles kann als Ganzes oder in Teilen übernommen werden: nur die App-Ränder eines Themes, nur sein Desktop, eine Sprache, ein Hintergrundbild.
+Tick the parts you want applied, or use the whole-theme button beside this one.	Haken Sie die Teile an, die angewendet werden sollen, oder nutzen Sie die Taste für das ganze Theme daneben.
 Time (HH:mm)	Zeit (HH:mm)
 Time and date from the system clock	Zeit und Datum von der Systemuhr
 Time of day	Tageszeit
@@ -1243,7 +1243,7 @@ Transparency: {0}% opaque	Transparenz: {0}% undurchsichtig
 Trigger	Auslösen
 Try the model again	Modell erneut versuchen
 Try: {0}.	Versuch: {0}.
-Twenty complete interface identities. A skin changes how RYXO looks and never what it does, and it never touches your desktop theme.	Zwanzig vollständige Schnittstellenidentitäten. Ein Skin verändert das Aussehen von RYXO, niemals seine Funktion. Und er berührt das Desktop-Thema nicht.
+Twenty complete interface identities. A skin changes how RYXO looks and never what it does, and it never touches your desktop theme.	Zwanzig vollständige Schnittstellenidentitäten. Ein Skin verändert das Aussehen von RYXO, niemals seine Funktion. Und er berührt das Desktop-Theme nicht.
 Type	Schrift
 Type a name	Namen eingeben
 Type a question	Frage eingeben
@@ -1259,14 +1259,14 @@ Uninstall and upgrade	Deinstallieren und aktualisieren
 Unlock	Entsperren
 Unpin	Lösen
 Unplugged screens	Getrennte Bildschirme
-Untitled theme	Unbenanntes Thema
+Untitled theme	Unbenanntes Theme
 Up	Übergeordnet
 Update	Aktualisieren
 Uptime	Betriebszeit
-Use for this theme	Thema nutzen
+Use for this theme	Theme nutzen
 Use id|name|native name.	Verwenden Sie id|name|native name.
-Use the theme's own background	Das eigene Hintergrundbild des Themas verwenden
-Use this theme	Dieses Thema verwenden
+Use the theme's own background	Das eigene Hintergrundbild des Themes verwenden
+Use this theme	Dieses Theme verwenden
 Used and available RAM	Belegter und freier Arbeitsspeicher
 Used and free space on the largest volume	Belegter und freier Platz auf dem größten Datenträger
 VERSION	VERSION
@@ -1329,9 +1329,9 @@ You are talking to the built-in command engine. RYXO AI%s is connected and can t
 You did not confirm, so nothing ran.	Sie haben nicht bestätigt, deshalb lief nichts.
 You set	Von Ihnen gesetzt
 Your current wallpaper is replaced. RYXO does not back up the previous image; the operating system keeps its own history.	Ihr aktuelles Hintergrundbild wird ersetzt. RYXO sichert das vorherige Bild nicht; das Betriebssystem führt seine eigene Historie.
-Your desktop theme is recorded as {0}; the interface keeps its skin ({1}).	Ihr Desktop-Thema wird als {0} aufgezeichnet; Die Schnittstelle behält ihre Skin ({1}).
-Your desktop theme stays {0}, and the interface now uses its own skin ({1}). The two are separate from now on.	Ihr Desktop-Thema bleibt {0} und die Benutzeroberfläche verwendet jetzt einen eigenen Skin ({1}). Die beiden sind von nun an getrennt.
-Your desktop theme was {0}, which this build no longer carries, so the desktop shows {1}. The interface now uses its own skin ({2}).	Ihr Desktop-Thema war {0}, das dieser Build nicht mehr enthält, deshalb zeigt der Desktop {1}. Die Benutzeroberfläche verwendet jetzt einen eigenen Skin ({2}).
+Your desktop theme is recorded as {0}; the interface keeps its skin ({1}).	Ihr Desktop-Theme wird als {0} aufgezeichnet; Die Schnittstelle behält ihre Skin ({1}).
+Your desktop theme stays {0}, and the interface now uses its own skin ({1}). The two are separate from now on.	Ihr Desktop-Theme bleibt {0} und die Benutzeroberfläche verwendet jetzt einen eigenen Skin ({1}). Die beiden sind von nun an getrennt.
+Your desktop theme was {0}, which this build no longer carries, so the desktop shows {1}. The interface now uses its own skin ({2}).	Ihr Desktop-Theme war {0}, das dieser Build nicht mehr enthält, deshalb zeigt der Desktop {1}. Die Benutzeroberfläche verwendet jetzt einen eigenen Skin ({2}).
 Your name	Ihr Name
 Your name for it	Ihr Name dafür
 Your own files	Ihre eigenen Dateien
@@ -1402,7 +1402,7 @@ no parts taken	keine Teile übernommen
 no permissions	keine Berechtigungen
 no portable desktop API	keine portable Desktop-API
 no source on this machine	keine Quelle auf diesem Rechner
-no theme recorded	kein Thema festgehalten
+no theme recorded	kein Theme festgehalten
 no wallpaper change	keine Änderung des Hintergrundbilds
 none	keiner
 none declared	nichts angegeben
@@ -1417,7 +1417,7 @@ nothing is capped; the runtime decides	nichts wird begrenzt; die Laufzeit entsch
 now come from	stammen jetzt von
 of	von
 of your own files stay, whatever you choose here	Ihrer eigenen Dateien bleiben, was Sie hier auch wählen
-only the {0}; every other part keeps the current theme	nur das {0}; Jeder andere Teil behält das aktuelle Thema
+only the {0}; every other part keeps the current theme	nur das {0}; Jeder andere Teil behält das aktuelle Theme
 open {0}	{0} öffnen
 outline sheet	Outline-Blatt
 package: every part can be taken on its own	Paket: jedes Teil kann einzeln genommen werden
@@ -1441,7 +1441,7 @@ screens	Bildschirme
 serif headings with generous margins	Serif-Überschriften mit großzügigen Rändern
 set up	eingerichtet
 settings kept	Einstellungen behalten
-settings, profiles, downloaded themes and skins, optional resources and your own files	Einstellungen, Profile, heruntergeladene Themen und Skins, optionale Ressourcen und Ihre eigenen Dateien
+settings, profiles, downloaded themes and skins, optional resources and your own files	Einstellungen, Profile, heruntergeladene Themes und Skins, optionale Ressourcen und Ihre eigenen Dateien
 shape	Form
 showing the first {0} of {1} skins matching these filters, {2} skins in this build	Angezeigt werden die ersten {0} von {1} passenden Skins, {2} Skins in dieser Version.
 showing {0} of {1} matching entries, {2} in the library	Zeigt {0} von {1} passenden Einträgen, {2} in der Bibliothek
@@ -1456,12 +1456,12 @@ the app picks from the processors it sees	das Programm wählt aus den Prozessore
 the frame capture ended: {0}	die Bildaufnahme endete: {0}
 the kernel exposes no hwmon tree here	der Kernel stellt hier keinen hwmon-Baum bereit
 the source failed to start: {0}	die Quelle konnte nicht starten: {0}
-theme id, blank for the desktop theme	Themen-Kennung, leer für das Desktop-Thema
+theme id, blank for the desktop theme	Themes-Kennung, leer für das Desktop-Theme
 this desktop does not report it	Dieser Desktop meldet es nicht
 this desktop exposes no portable API for it	dieser Desktop bietet dafür keine portable API
 this desktop exposes no portable API for it, so it is left empty rather than guessed	Dieser Desktop stellt keine portable API dafür zur Verfügung, daher wird er leer gelassen und nicht erraten
 this source exists on Windows only	diese Quelle gibt es nur unter Windows
-ticked parts are live; every other part kept the theme that was already on screen.	angehakte Teile sind aktiv; jeder andere Teil behielt das Thema, das schon auf dem Bildschirm war.
+ticked parts are live; every other part kept the theme that was already on screen.	angehakte Teile sind aktiv; jeder andere Teil behielt das Theme, das schon auf dem Bildschirm war.
 tight padding, information first	enge Abstände, Information zuerst
 type	Schrift
 unplugged	nicht angeschlossen
@@ -1582,8 +1582,8 @@ Applications restored	Anwendungen wiederhergestellt
 Applies the next time the application starts.	Gilt beim nächsten Start der App.
 Automatic wallpaper rotation is off.	Die automatische Hintergrundrotation ist aus.
 Back from sleep	Zurück aus dem Ruhezustand
-Built-in theme	Integriertes Thema
-Built-in themes cannot be deleted.	Integrierte Themen lassen sich nicht löschen.
+Built-in theme	Integriertes Theme
+Built-in themes cannot be deleted.	Integrierte Themes lassen sich nicht löschen.
 Cannot open folder	Ordner lässt sich nicht öffnen
 Cannot read folder	Ordner lässt sich nicht lesen
 Choose a folder of wallpapers first.	Wählen Sie zuerst einen Ordner mit Hintergründen.
@@ -1619,7 +1619,7 @@ Restore point created	Wiederherstellungspunkt erstellt
 Restore point failed	Wiederherstellungspunkt fehlgeschlagen
 Rotation started	Rotation gestartet
 Rotation stopped	Rotation gestoppt
-Rule could not change the theme	Die Regel konnte das Thema nicht ändern
+Rule could not change the theme	Die Regel konnte das Theme nicht ändern
 Rule saved	Regel gespeichert
 Ryxo is in the notification area. Open it from the tray icon, or quit from its menu.	Ryxo ist im Infobereich. Öffnen Sie es über das Symbol oder beenden Sie es über das Menü.
 Safe mode is on	Abgesicherter Modus ist an
@@ -1639,12 +1639,12 @@ The layer is on. It starts with the app and with Windows.	Die Ebene ist an. Sie 
 The profile file could not be written.	Die Profildatei konnte nicht geschrieben werden.
 The taskbar is hidden. A separate watchdog process puts it back if Ryxo stops or stops answering.	Die Taskleiste ist ausgeblendet. Ein eigener Wachprozess stellt sie zurück, wenn Ryxo endet oder nicht mehr antwortet.
 The window stays open	Das Fenster bleibt offen
-Theme applied	Thema angewendet
-Theme deleted	Thema gelöscht
-Theme exported	Thema exportiert
-Theme imported	Thema importiert
-Theme not in this build	Thema nicht in dieser Version
-Theme saved	Thema gespeichert
+Theme applied	Theme angewendet
+Theme deleted	Theme gelöscht
+Theme exported	Theme exportiert
+Theme imported	Theme importiert
+Theme not in this build	Theme nicht in dieser Version
+Theme saved	Theme gespeichert
 This warning shows at every start until you turn safe mode off in Settings. After a crash, effects start reduced as well.	Diese Warnung erscheint bei jedem Start, bis Sie den abgesicherten Modus in den Einstellungen ausschalten. Nach einem Absturz starten auch die Effekte reduziert.
 clear	klar
 mostly clear	überwiegend klar
@@ -1723,13 +1723,13 @@ this machine did not accept the change.	dieser Rechner hat die Änderung nicht a
 {0} widget, {1} showing: {2}.	{0} Widget, {1} sichtbar: {2}.
 {0} widgets, {1} showing: {2}.	{0} Widgets, {1} sichtbar: {2}.
 Nothing hidden: no widget was chosen.	Nichts ausgeblendet: kein Widget gewählt.
-{0} is hidden on this theme. It can be brought back from the Widget Studio.	{0} ist auf diesem Thema ausgeblendet. Es lässt sich im Widget-Studio zurückholen.
-Nothing to bring back: no widget is hidden on this theme.	Nichts zurückzuholen: auf diesem Thema ist kein Widget ausgeblendet.
-Brought back the one widget hidden on this theme.	Das eine auf diesem Thema ausgeblendete Widget ist zurück.
-Brought back all {0} widgets hidden on this theme.	Alle {0} auf diesem Thema ausgeblendeten Widgets sind zurück.
-No theme widget is hidden	Kein Themen-Widget ist ausgeblendet
-Bring back the hidden theme widget	Das ausgeblendete Themen-Widget zurückholen
-Bring back the {0} hidden theme widgets	Die {0} ausgeblendeten Themen-Widgets zurückholen
+{0} is hidden on this theme. It can be brought back from the Widget Studio.	{0} ist auf diesem Theme ausgeblendet. Es lässt sich im Widget-Studio zurückholen.
+Nothing to bring back: no widget is hidden on this theme.	Nichts zurückzuholen: auf diesem Theme ist kein Widget ausgeblendet.
+Brought back the one widget hidden on this theme.	Das eine auf diesem Theme ausgeblendete Widget ist zurück.
+Brought back all {0} widgets hidden on this theme.	Alle {0} auf diesem Theme ausgeblendeten Widgets sind zurück.
+No theme widget is hidden	Kein Themes-Widget ist ausgeblendet
+Bring back the hidden theme widget	Das ausgeblendete Themes-Widget zurückholen
+Bring back the {0} hidden theme widgets	Die {0} ausgeblendeten Themes-Widgets zurückholen
 The layout was left as it was: {0}.	Das Layout wurde so gelassen, wie es war: {0}.
 Preset	Voreinstellung
 Refresh every	Aktualisieren alle
@@ -1786,13 +1786,13 @@ The limits are set in Settings, beside what this machine gives.	Die Grenzen werd
 The thread cap is passed to the program that runs the model, so the model runs on that many threads. The memory cap is a limit on that program's process on Linux. Nothing in this build consults the parallel-download cap.	Die Thread-Grenze wird an das Programm übergeben, das das Modell ausführt, sodass das Modell mit genau so vielen Threads läuft. Die Speichergrenze gilt für den Prozess dieses Programms unter Linux. Nichts in diesem Build fragt die Paralleldownload-Grenze ab.
 A limit under {0} MB cannot work: the model file alone is {1} MB and the program needs room beside it. A smaller number is raised to {0} MB.	Eine Grenze unter {0} MB kann nicht funktionieren: allein die Modelldatei belegt {1} MB, und das Programm braucht daneben Platz. Ein kleinerer Wert wird auf {0} MB angehoben.
 This limit is applied to the model's own process on Linux; on Windows the model runs without it.	Diese Grenze gilt für den Prozess des Modells selbst unter Linux; unter Windows läuft das Modell ohne sie.
-Ryxo draws its own desktop on every screen, so each screen can carry a different wallpaper, layout and theme. The operating system's own wallpaper on {0} is a separate setting and Ryxo does not change it.	Ryxo zeichnet seinen eigenen Desktop auf jedem Bildschirm, sodass jeder Bildschirm ein anderes Hintergrundbild, Layout und Thema tragen kann. Das Hintergrundbild des Betriebssystems selbst unter {0} ist eine eigene Einstellung, und Ryxo ändert es nicht.
+Ryxo draws its own desktop on every screen, so each screen can carry a different wallpaper, layout and theme. The operating system's own wallpaper on {0} is a separate setting and Ryxo does not change it.	Ryxo zeichnet seinen eigenen Desktop auf jedem Bildschirm, sodass jeder Bildschirm ein anderes Hintergrundbild, Layout und Theme tragen kann. Das Hintergrundbild des Betriebssystems selbst unter {0} ist eine eigene Einstellung, und Ryxo ändert es nicht.
 , 	, 
 Scroll up	Nach oben scrollen
 Scroll down	Nach unten scrollen
 Scroll forward	Vorwärts scrollen
 Scroll back	Zurück scrollen
-Changes the {0} only; every other part keeps the current theme.	Ändert nur {0}; alle anderen Teile behalten das aktuelle Thema.
+Changes the {0} only; every other part keeps the current theme.	Ändert nur {0}; alle anderen Teile behalten das aktuelle Theme.
 Notification area: not available on this desktop ({0}), so the window always closes normally. On Windows the window closes to the notification area and the tray menu reopens or quits it.	Infobereich: auf diesem Desktop nicht verfügbar ({0}), daher schließt das Fenster immer normal. Unter Windows schließt das Fenster in den Infobereich, und das Menü im Infobereich öffnet die Anwendung wieder oder beendet sie.
 Real counters sampled from this machine every {0}s via OSHI	Echte Zähler, die über OSHI alle {0} s von diesem Rechner abgelesen werden
 This application has no {0} surface yet, so this change cannot be applied here.	Diese Anwendung hat noch keine {0}-Oberfläche, daher kann diese Änderung hier nicht angewendet werden.
@@ -1905,7 +1905,7 @@ Startup folder entry	Eintrag im Autostartordner
 Stored in ai.key with owner-only permissions	Liegt in ai.key und ist nur für das eigene Konto lesbar
 Saved colour set	Gespeicherter Farbsatz
 Overlay position	Position der Einblendung
-Desktop theme	Desktop-Design
+Desktop theme	Desktop-Theme
 Clock colour	Farbe der Uhr
 Dock colour	Farbe des Docks
 Widgets colour	Farbe der Widgets
@@ -1920,7 +1920,7 @@ THEME EDITOR	THEME-EDITOR
 THEME LIBRARY	THEME-BIBLIOTHEK
 Test connection	Verbindung testen
 There is no endpoint, no key and no network path: the model file is on this machine and every answer is computed here.	Es gibt keinen Endpunkt, keinen Schlüssel und keinen Netzwerkpfad: die Modelldatei liegt auf diesem Rechner, und jede Antwort wird hier berechnet.
-This is the desktop theme itself, not the application skin: its wallpaper, clock, widgets, dock and media player. The clock reads the system time, the calendar real dates, the meters the same sampler as the dashboard, the player the media session this machine exposes, and the visualizer a real recording of the output. Anything the system does not supply is shown as unavailable.	Das ist das Desktop-Design selbst, nicht die Haut der Anwendung: Hintergrundbild, Uhr, Widgets, Dock und Medienwiedergabe. Die Uhr liest die Systemzeit, der Kalender echte Daten, die Messgeräte denselben Abtaster wie das Dashboard, die Wiedergabe die Mediensitzung, die dieses Gerät bereitstellt, und der Visualizer eine echte Aufnahme der Ausgabe. Was das System nicht liefert, wird als nicht verfügbar angezeigt.
+This is the desktop theme itself, not the application skin: its wallpaper, clock, widgets, dock and media player. The clock reads the system time, the calendar real dates, the meters the same sampler as the dashboard, the player the media session this machine exposes, and the visualizer a real recording of the output. Anything the system does not supply is shown as unavailable.	Das ist das Desktop-Theme selbst, nicht der Skin der Anwendung: Hintergrundbild, Uhr, Widgets, Dock und Medienwiedergabe. Die Uhr liest die Systemzeit, der Kalender echte Daten, die Messgeräte denselben Abtaster wie das Dashboard, die Wiedergabe die Mediensitzung, die dieses Gerät bereitstellt, und der Visualizer eine echte Aufnahme der Ausgabe. Was das System nicht liefert, wird als nicht verfügbar angezeigt.
 This platform exposes no CPU temperature sensor to user programs.	Diese Plattform stellt Programmen keinen Prozessor-Temperatursensor bereit.
 Unavailable on this machine	Auf diesem Gerät nicht verfügbar
 Unsupported	Nicht unterstützt
@@ -1936,12 +1936,12 @@ depends on firmware exposing it through WMI	hängt davon ab, ob die Firmware ihn
 graceful close only, deny-list enforced	nur reguläres Schließen, Sperrliste wird durchgesetzt
 installed but not running	installiert, läuft aber nicht
 lock-screen	Sperrbildschirm
-more threads than processors: the work will queue	mehr Threads als Prozessoren: die Arbeit stellt sich in die Warteschlange
+more threads than processors: the work will queue	mehr Threads als Prozessoren: die Arbeit wird in die Warteschlange gestellt
 needs a separate renderer process	braucht einen eigenen Renderer-Prozess
-no sensor source on this machine exposes it	keine Sensorquelle auf diesem Gerät gibt ihn heraus
+no sensor source on this machine exposes it	keine Sensorquelle auf diesem Gerät stellt ihn bereit
 not available as a trigger; no rule can fire on it	nicht als Auslöser verfügbar; keine Regel kann darauf auslösen
 not available on this platform	auf dieser Plattform nicht verfügbar
-not implemented - no rule fires on it, and it is listed here rather than offered in the editor	nicht umgesetzt - keine Regel löst darauf aus, und es steht hier statt im Editor angeboten zu werden
+not implemented - no rule fires on it, and it is listed here rather than offered in the editor	nicht umgesetzt - keine Regel löst darauf aus, und es steht hier, statt es im Editor anzubieten
 one processor	ein Prozessor
 open-apps	geöffnete Anwendungen
 part changed	Teil geändert

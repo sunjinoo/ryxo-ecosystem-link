@@ -63,6 +63,8 @@ ALLOWED = {
     "Icon Studio": "a product name", "Mod Forge": "a product name", "Launcher": "the loanword this table uses",
     "CPU: {0}": "an acronym and a value", "ms": "a unit", "{0} fps": "a number and a unit",
     "Skins": "the word this table uses for skins",
+    "Theme": "the German word this table uses for a theme",
+    "Themes": "the German word this table uses for a theme",
     # all-caps labels that are the same word in German (and the same loanword in the other tables).
     # They already passed the acronym rule below, which cannot tell START from SIGTERM, so they are
     # named here with their reason instead of passing silently.
