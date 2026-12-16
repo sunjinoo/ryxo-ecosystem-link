@@ -64,7 +64,13 @@ public final class ScrollArrows {
                 child.setAccessibleText(T.t(vertical ? "Scroll down" : "Scroll forward"));
             } else if (child.getStyleClass().contains("decrement-button")) {
                 child.setAccessibleText(T.t(vertical ? "Scroll up" : "Scroll back"));
+            } else {
+                continue;
             }
+            // A control that cannot be seen must not be a tab stop. The platform already leaves these out of the focus
+            // order - measured false on every arrow - and saying so here keeps it true if a future skin changes that:
+            // stopping twice per scrollable region on something invisible and unnecessary is worse than no name at all.
+            child.setFocusTraversable(false);
         }
     }
 }
