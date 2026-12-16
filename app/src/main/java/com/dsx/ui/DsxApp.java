@@ -867,7 +867,7 @@ public final class DsxApp extends Application {
         }
         trayState = "installing";
         tray = com.dsx.core.TrayLink.create();
-        boolean ok = tray.install("Ryxo - " + com.dsx.components.Editions.activeName() + " Edition"
+        boolean ok = tray.install(com.dsx.i18n.T.fmt("Ryxo - {0} Edition", com.dsx.components.Editions.activeName())
                         + (layerWanted ? " - desktop themed" : ""),
                 () -> Platform.runLater(() -> bringForward(stage)),
                 trayExit);

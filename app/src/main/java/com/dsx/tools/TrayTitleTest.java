@@ -43,8 +43,8 @@ public final class TrayTitleTest {
 
         // The titles come from the running edition, not from a literal somebody typed.
         String app = Files.readString(Path.of("app/src/main/java/com/dsx/ui/DsxApp.java"));
-        check("the tray title is built from the running edition",
-                app.contains("tray.install(\"Ryxo - \" + com.dsx.components.Editions.activeName() + \" Edition\""));
+        check("the tray title is built from the running edition through the table",
+                app.contains("tray.install(com.dsx.i18n.T.fmt(\"Ryxo - {0} Edition\", com.dsx.components.Editions.activeName())"));
         // The window title now goes through the table so it is in the interface's language, and the edition is still a
         // value rather than a word: the check is that the title is built from the running edition and the version,
         // not that a particular concatenation appears in the source.
