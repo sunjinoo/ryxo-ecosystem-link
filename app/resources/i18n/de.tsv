@@ -423,7 +423,7 @@ Every number below is read from this machine and says where it came from. Where 
 Every part	Jedes Teil
 Every saved item is pinned.	Jedes gespeicherte Element wird angeheftet.
 Every switch keeps what the desktop looked like before it, so a profile you did not like can be undone.	Bei jedem Wechsel bleibt das vorherige Aussehen des Desktops erhalten, sodass ein Profil, das Ihnen nicht gefällt, rückgängig gemacht werden kann.
-Every theme below is shown by its own render from inside this package, so the choice can be made without a connection.	Jedes Thema unten wird durch seine eigene Darstellung aus diesem Paket gezeigt, damit die Wahl ohne Verbindung möglich ist.
+Every theme below is shown by its own render from inside this package, so the choice can be made without a connection.	Jedes Thema unten wird durch seine eigene Darstellung aus diesem Paket gezeigt, damit die Wahl auch ohne Internetverbindung möglich ist.
 Every visible window, with the three things you can ask of it: bring it to the front, minimise it, or ask it to close. A close is a normal request to the application, never a kill.	Jedes sichtbare Fenster mit den drei Dingen, die Sie von ihm verlangen können: Bringen Sie es in den Vordergrund, minimieren Sie es oder bitten Sie es, es zu schließen. Ein Schließen ist eine normale Anfrage an die Anwendung, niemals ein Kill.
 Every widget here reads the same counters as the dashboard.	Jedes Widget hier liest dieselben Zähler wie das Dashboard.
 Everything checks out; this can be built.	Alles passt; das lässt sich bauen.
@@ -850,7 +850,7 @@ Pass clicks through	Klicks durchlassen
 Path to the game executable	Pfad zur ausführbaren Spieldatei
 Pause the player on this machine	Den Player auf diesem Rechner pausieren
 Paused.	Pausiert.
-Performance mode: reduce visual effects and glow	Leistungsmodus: Reduzieren Sie visuelle Effekte und Glanz
+Performance mode: reduce visual effects and glow	Leistungsmodus: Reduzieren Sie visuelle Effekte und Leuchten
 Performance red on black: hard edges, dense readouts, one hot accent.	Performance-Rot auf Schwarz: harte Kanten, dichte Anzeigen, ein heißer Akzent.
 Permissions: 	Berechtigungen:
 Persona added	Persona hinzugefügt
@@ -1441,7 +1441,7 @@ set up	eingerichtet
 settings kept	Einstellungen behalten
 settings, profiles, downloaded themes and skins, optional resources and your own files	Einstellungen, Profile, heruntergeladene Themen und Skins, optionale Ressourcen und Ihre eigenen Dateien
 shape	Form
-showing the first {0} of {1} skins matching these filters, {2} skins in this build	zeigt die ersten {0} von {1} Skins, die diesen Filtern entsprechen, {2} Skins in diesem Build
+showing the first {0} of {1} skins matching these filters, {2} skins in this build	Angezeigt werden die ersten {0} von {1} passenden Skins, {2} Skins in dieser Version.
 showing {0} of {1} matching entries, {2} in the library	Zeigt {0} von {1} passenden Einträgen, {2} in der Bibliothek
 size not readable	Größe nicht lesbar
 sizes	Größen
@@ -1829,3 +1829,33 @@ Rounded corners, shadow and window opacity are applied by the app itself. Blurri
 That is not one of RYXO's own actions, so nothing was run. I control this application, not the operating system.	Das ist keine eigene Aktion von RYXO, daher wurde nichts ausgeführt. Ich steuere diese Anwendung, nicht das Betriebssystem.
 The files come from the two repositories listed above, are checked against the publisher's checksums, and are kept in the app's own models folder. Nothing else is downloaded.	Die Dateien stammen aus den beiden oben genannten Repositories, werden gegen die Prüfsummen des Herausgebers geprüft und im eigenen Modelle-Ordner der Anwendung abgelegt. Sonst wird nichts heruntergeladen.
 The key is written to ai.key in this app's data folder, readable by your user account only. It is never logged, never shown back in this page, and never sent anywhere except the endpoint above. Leave it empty to keep using the preset assistant.	Der Schlüssel wird in ai.key im Datenordner dieser Anwendung geschrieben und ist nur für Ihr Benutzerkonto lesbar. Er wird nie protokolliert, nie auf dieser Seite zurückgezeigt und nirgendwohin gesendet außer an den oben genannten Endpunkt. Lassen Sie das Feld leer, um weiter den voreingestellten Assistenten zu nutzen.
+violet smoke with pink bloom	violetter Rauch mit rosa Blüte
+aged copper against oxidised green	gealtertes Kupfer auf oxidiertem Grün
+sun-on-black, high contrast amber	Sonne auf Schwarz, kontrastreiches Bernstein
+teal depth with coral-free clarity	Tiefe in Blaugrün, klar und ohne Koralltöne
+stone grey, no colour noise	Steingrau ohne Farbrauschen
+brush-ink black with one blue note	Tuscheschwarz mit einem blauen Ton
+dark red field, lunar glow	dunkelrotes Feld mit Mondlicht
+rain-slick cyan with violet reflection	regennasses Cyan mit violettem Widerschein
+amber phosphor console	bernsteinfarbene Phosphorkonsole
+jade PCB traces on black	Jade-Leiterbahnen auf Schwarz
+naval steel, disciplined blue	Marinestahl, diszipliniertes Blau
+warm paper with terracotta ink	warmes Papier mit Terrakotta-Tinte
+glazed white with cobalt lines	glasiges Weiß mit Kobaltlinien
+muted studio green, editorial calm	gedämpftes Studiogrün, redaktionelle Ruhe
+graphite on off-white, accounting clean	Graphit auf Gebrochenweiß, buchhalterisch klar
+pale rose with berry accent	blasses Rosé mit Beerenakzent
+cocoa and cream, café light	Kakao und Creme, Cafelicht
+deep ultraviolet with neon violet	tiefes Ultraviolett mit Neonviolett
+hazard orange, industrial signal	Warnorange, industrielles Signal
+mint frost on deep green	Minzreif auf tiefem Grün
+brick red with warm dust	ziegelrot mit warmem Staub
+low-light neutral with soft indigo	gedämpftes Neutral mit weichem Indigo
+oxidised copper-green, museum quiet	oxidiertes Kupfergrün, museale Ruhe
+Icon Shapes	Symbolformen
+Clock	Uhr
+Window Frame	Fensterrahmen
+Open Apps	Geöffnete Apps
+Lock Screen	Sperrbildschirm
+Comprehensive	umfassend
+Component	teilweise

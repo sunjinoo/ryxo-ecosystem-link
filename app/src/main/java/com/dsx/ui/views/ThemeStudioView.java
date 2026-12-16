@@ -262,7 +262,11 @@ public final class ThemeStudioView implements View {
         String base = (draft.baseId == null || draft.baseId.isBlank()) ? T.t("nothing") : draft.baseId;
         String taken = (draft.target == null || draft.target.isBlank() || "everything".equals(draft.target))
                 ? T.t("no parts taken") : draft.target;
-        return T.t("scope") + " " + draft.scope + ", " + T.t("base") + " " + base + ", " + T.t("parts") + " " + taken;
+        // draft.scope is an internal identifier - "comprehensive" or "component" - and printing it raw put the English
+        // key inside a translated sentence: a German page read "Umfang comprehensive". It is a word the person reads,
+        // so it goes through the table like every other word here.
+        String scope = "component".equals(draft.scope) ? T.t("Component") : T.t("Comprehensive");
+        return T.t("scope") + " " + scope + ", " + T.t("base") + " " + base + ", " + T.t("parts") + " " + taken;
     }
 
     private void takePart(String part, Theme from) {

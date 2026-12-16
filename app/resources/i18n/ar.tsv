@@ -284,7 +284,7 @@ Compose what sits on the desktop: which widgets are there, how big they are and 
 Composition applied	تم تطبيق التوليفة
 Composition recorded on this theme: 	التركيبة المسجلة على هذا الثيم: 
 Composition saved	تم حفظ التوليفة
-Comprehensive	شاملة
+Comprehensive	شامل
 Confirm action	أكّد الفعل
 Confirm the action	تأكيد الأمر
 Connect first: these stay disabled until RYXO AI grants a session, because an action with no session has nothing to allow it.	اتصل أولاً: تبقى هذه معطّلة حتى يمنح RYXO AI جلسة، لأن أمراً بلا جلسة لا شيء يسمح به.
@@ -1950,3 +1950,8 @@ Scroll up	تمرير لأعلى
 Scroll down	تمرير لأسفل
 Scroll forward	تمرير للأمام
 Scroll back	تمرير للخلف
+Clock	الساعة
+Window Frame	إطار النافذة
+Open Apps	التطبيقات المفتوحة
+Lock Screen	شاشة القفل
+Component	جزئي
