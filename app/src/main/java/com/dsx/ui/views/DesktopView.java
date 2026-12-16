@@ -318,7 +318,13 @@ public final class DesktopView implements View {
      */
     private static String themeName(com.dsx.desktop.DesktopThemeSpec t) {
         boolean arabic = com.dsx.i18n.I18n.rtl() && t.nameAr != null && !t.nameAr.isBlank();
-        return t.key() + " - " + (arabic ? t.nameAr : t.nameEn);
+        // The name alone, no catalogue number. The number and its dash are a left-to-right run in a line that may run
+        // the other way, and on the Arabic page the row rendered as "01أفق النيون -": the digits glued to the name and
+        // the dash stranded at the far side. An isolate character kept the order and drew a box in this font. The
+        // number is a catalogue index, nothing reads it back - the selection is by position - and the Themes page
+        // still numbers every theme where a number is what a person is looking at. Measured on the rendered page,
+        // both directions, rather than reasoned about.
+        return arabic ? t.nameAr : t.nameEn;
     }
 
     private Card experienceCard() {
