@@ -2051,3 +2051,5 @@ This build reads graphics clocks, fan and utilisation through nvidia-smi, the to
 size measured when the package is built	Größe wird beim Bauen des Pakets gemessen
 the cost of this wallpaper has not been measured yet	Die Kosten dieses Hintergrundbilds sind noch nicht gemessen
 The taskbar feature did not answer.	Die Taskleisten-Funktion hat nicht geantwortet.
+Game executable path	Pfad zur Programmdatei des Spiels
+Theme name	Name des Themes

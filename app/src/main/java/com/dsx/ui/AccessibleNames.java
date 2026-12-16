@@ -59,7 +59,11 @@ public final class AccessibleNames {
             "a11y-colour-visualizer", "Visualizer colour",
             "a11y-scope", "Entry type",
             "a11y-alert-direction", "Alert direction",
-            "a11y-alert-threshold", "Alert threshold");
+            "a11y-alert-threshold", "Alert threshold",
+            // Two fields whose only words on screen are a placeholder sentence: a screen reader read the example
+            // path out as if it were the name of the field, and "Your name for it" as if it were a question.
+            "a11y-game-path", "Game executable path",
+            "a11y-theme-name", "Theme name");
 
     /** The names this class sets by decision, for a test to assert one by one. */
     public static java.util.Map<String, String> decided() {
