@@ -390,6 +390,8 @@ public final class HardwareView implements View {
         redraw[0].run();
 
         TextField exe = new TextField();
+        // the placeholder reads as a sentence to a screen reader, so the field is named for what it is instead
+        exe.setId("a11y-game-path");
         exe.setPromptText(T.t("game executable, for example eldenring.exe"));
         exe.setPrefColumnCount(22);
         ComboBox<String> anchor = new ComboBox<>();
