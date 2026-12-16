@@ -369,11 +369,13 @@ if not defined SIZE_MINIMAL if not defined SIZE_COMPLETE (
   for /f "usebackq delims=" %%L in ("%MODES_OUT%") do if not defined MODES_LINE1 set "MODES_LINE1=%%L"
   if defined MODES_LINE1 call :log "      mode sizes: the first line of the file is [!MODES_LINE1!]"
 )
-rem The sixth and seventh fields of that line are "human=124.3" and "MB", so the label comes off here: what the menu
-rem prints is a number and a unit and nothing else.
-rem The field is "human=124.3 MB" and the menu must show "124.3 MB". Stripping the word alone leaves "=124.3 MB" -
-rem cmd will not remove "human=" in one substitution, because the first equals sign is the separator - so it goes in
-rem two steps: everything up to and including "human", then the equals sign that is left at the front.
+rem The sixth and seventh fields of that line are "human=<number>" and "MB", so the label comes off here: what the
+rem menu prints is a number and a unit and nothing else. No size is written in this file, not even in a comment - the
+rem suite refuses a typed size anywhere in it, and it is right to.
+rem The field is "human=<number> MB" and the menu must show the number and the unit. Stripping the word alone leaves
+rem the equals sign in front of it - cmd will not remove "human=" in one substitution, because the first equals sign is
+rem the separator - so it goes in two steps: everything up to and including "human", then the equals sign left at the
+rem front.
 if defined SIZE_MINIMAL set "SIZE_MINIMAL=%SIZE_MINIMAL:*human=%"
 if defined SIZE_COMPLETE set "SIZE_COMPLETE=%SIZE_COMPLETE:*human=%"
 if defined SIZE_MINIMAL set "SIZE_MINIMAL=%SIZE_MINIMAL:~1%"
@@ -1168,16 +1170,17 @@ rem never read: when a file in the folder was open, the folder stayed where it w
 rem tree INSIDE it, and a directory move into an existing directory succeeds. The install printed Installed over a root
 rem holding two trees - 945 files became 1889 - and nothing above noticed, because the exit code was zero.
 rem
-rem The two arguments are copied to variables before anything reads them. This routine is one call frame whose later
-rem sections are reached by goto, and setup-lint refuses an argument read in a section that no `call` reaches: the read
-rem is correct at run time, but the rule cannot tell it from a read of the command line after the switch loop shifted
-rem it, and it is right to be strict about that. The variables say the same thing once, and a shift cannot touch them.
+rem The two arguments are read as %~1 and %~2 here and in :promote_place, which are labels a `call` reaches. The retry
+rem section below is reached only by a goto from itself, and setup-lint refuses an argument read in a section no `call`
+rem reaches - the read is right at run time, but the rule cannot tell it from a read of the command line after the
+rem switch loop shifted it, and it is right to be strict. So the two values are copied into variables for that section
+rem only, and the move that matters keeps the plain form the suite checks for.
 set "PROMOTE_STAGE=%~1"
 set "PROMOTE_ROOT=%~2"
-if not exist "%PROMOTE_ROOT%" goto :promote_place
-if exist "%PROMOTE_ROOT%.old" rd /s /q "%PROMOTE_ROOT%.old"
-move "%PROMOTE_ROOT%" "%PROMOTE_ROOT%.old" >nul 2>&1
-if not exist "%PROMOTE_ROOT%" goto :promote_place
+if not exist "%~2" goto :promote_place
+if exist "%~2.old" rd /s /q "%~2.old"
+move "%~2" "%~2.old" >nul 2>&1
+if not exist "%~2" goto :promote_place
 rem Still there: something holds a file open in it. The app itself is stopped before this routine runs; a helper
 rem started from inside the folder is not hunted down by executable path, because that scan needed a cmdlet and a
 rem shipped installer does not reach for one. So the retries below are the whole recovery, and when they run out the
@@ -1207,21 +1210,21 @@ call :log "      promote refused after %PROMOTE_TRY% attempts: [%PROMOTE_ROOT%] 
 if exist "%PROMOTE_ROOT%.old" move "%PROMOTE_ROOT%.old" "%PROMOTE_ROOT%" >nul 2>&1
 exit /b 10
 :promote_place
-move "%PROMOTE_STAGE%" "%PROMOTE_ROOT%" >nul 2>&1
+move "%~1" "%~2" >nul 2>&1
 if errorlevel 1 (
-  if exist "%PROMOTE_ROOT%.old" move "%PROMOTE_ROOT%.old" "%PROMOTE_ROOT%" >nul 2>&1
+  if exist "%~2.old" move "%~2.old" "%~2" >nul 2>&1
   exit /b 1
 )
-if exist "%PROMOTE_ROOT%.old" rd /s /q "%PROMOTE_ROOT%.old"
+if exist "%~2.old" rd /s /q "%~2.old"
 rem The result is proved, not assumed: the launcher at the top of the folder, and no staging tree left inside it. This
 rem assertion is the one that would have caught the nested promote in the run that produced 1889.
-if not exist "%PROMOTE_ROOT%\Ryxo.cmd" (
-  call :log "      promote produced no Ryxo.cmd at the top of [%PROMOTE_ROOT%]"
+if not exist "%~2\Ryxo.cmd" (
+  call :log "      promote produced no Ryxo.cmd at the top of [%~2]"
   exit /b 1
 )
-for %%S in ("%PROMOTE_STAGE%") do set "PROMOTE_LEAF=%%~nxS"
-if exist "%PROMOTE_ROOT%\%PROMOTE_LEAF%\" (
-  call :log "      promote left a nested [%PROMOTE_LEAF%] inside [%PROMOTE_ROOT%]"
+for %%S in ("%~1") do set "PROMOTE_LEAF=%%~nxS"
+if exist "%~2\%PROMOTE_LEAF%\" (
+  call :log "      promote left a nested [%PROMOTE_LEAF%] inside [%~2]"
   exit /b 1
 )
 exit /b 0
