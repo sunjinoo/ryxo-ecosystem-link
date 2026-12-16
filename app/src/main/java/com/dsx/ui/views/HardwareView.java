@@ -325,9 +325,11 @@ public final class HardwareView implements View {
         }
         metric.setValue("gpu.temp");
         ComboBox<String> direction = new ComboBox<>();
+        direction.setId("a11y-alert-direction");
         direction.getItems().addAll("above", "below");
         direction.setValue("above");
         TextField threshold = new TextField("85");
+        threshold.setId("a11y-alert-threshold");
         threshold.setPrefColumnCount(5);
         Button add = new Button(T.t("Add"));
         add.setOnAction(e -> {

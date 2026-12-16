@@ -136,3 +136,4 @@ python3 tools/check-edition-renders.py --package assets/renders-4k --edition inf
 "$JH/bin/java" -cp "$CP" com.dsx.tools.ModelMemoryCapTest "$@"
 bash tools/check-launcher-classpath.sh
 "$JH/bin/java" -cp "$CP" com.dsx.tools.ScrollArrowNameTest "$@"
+"$JH/bin/java" -cp "$CP" com.dsx.tools.InputNameCensusTest "$@"

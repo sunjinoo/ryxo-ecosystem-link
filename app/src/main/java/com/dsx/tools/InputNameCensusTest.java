@@ -59,6 +59,7 @@ public final class InputNameCensusTest {
         List<String> unnamed = new ArrayList<>();
         List<String> duplicates = new ArrayList<>();
         java.util.Map<String, Integer> names = new java.util.HashMap<>();
+        java.util.Map<String, String> byId = new java.util.HashMap<>();
         List<String> wrongCount = new ArrayList<>();
         int[] totals = new int[3];
         int[] groups = new int[3];   // labelled, prompt only, nothing near it
@@ -91,6 +92,7 @@ public final class InputNameCensusTest {
                             inputs++;
                             Control c = (Control) n;
                             String text = c.getAccessibleText();
+                            if (n.getId() != null) byId.put(n.getId(), text == null ? "" : text);
                             if (text != null && !text.isBlank()) {
                                 // An editor inside a named combo box or spinner is part of that one control, not a
                                 // second control with the same name.
@@ -143,6 +145,24 @@ public final class InputNameCensusTest {
                     if (want != inputs) wrongCount.add(id + ": found " + inputs + ", expected " + want);
                     System.out.println(String.format("%-16s inputs %3d, expected %3d, unnamed %3d", id, inputs,
                             want, missing));
+                }
+                // The names that were decided rather than read off the layout are asserted one by one: a count that is
+                // right by luck looks exactly like one that is right by construction, and these eight would come back
+                // as nameless without a test that names each of them.
+                int decided = 0, decidedWrong = 0;
+                for (var e : com.dsx.ui.AccessibleNames.decided().entrySet()) {
+                    decided++;
+                    String want = com.dsx.i18n.T.t(e.getValue());
+                    String got = byId.get(e.getKey());
+                    if (!want.equals(got)) {
+                        decidedWrong++;
+                        System.out.println("  decided name wrong: " + e.getKey() + " want " + want + " got " + got);
+                    }
+                }
+                System.out.println("decided names: " + (decided - decidedWrong) + " of " + decided + " match the words chosen for them");
+                if (decidedWrong > 0) {
+                    System.out.println("InputNameCensusTest: " + decidedWrong + " of the decided names are not what was chosen");
+                    System.exit(1);
                 }
                 System.out.println("total: " + totals[0] + " inputs found, " + totals[2] + " expected, "
                         + totals[1] + " with no accessible name");

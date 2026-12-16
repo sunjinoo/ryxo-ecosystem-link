@@ -499,6 +499,7 @@ public final class DesktopView implements View {
             source.setPrefWidth(260);
             sources.put(element, source);
             TextField field = new TextField();
+            field.setId("a11y-colour-" + element.toLowerCase(java.util.Locale.ROOT));
             String set = store.active() == null ? "" : store.active().accent(element);
             field.setText(set);
             String fallback = selectedTheme == null ? "" : store.accentFor(element, selectedTheme.accent);

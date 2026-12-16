@@ -1,5 +1,6 @@
 package com.dsx.ui;
 
+import com.dsx.i18n.T;
 import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.control.ChoiceBox;
@@ -28,6 +29,30 @@ import javafx.scene.control.TextField;
  * the interface language the same way the page's own labels do.
  */
 public final class AccessibleNames {
+
+    /**
+     * Names that cannot be read off the layout, decided one at a time and set through this class so the census sees
+     * them like any other: the control's id is the hook, and the string is the English source the tables translate.
+     *
+     * <p>The five colour fields carry the element and the word colour, because the row already says the element: a
+     * field called "Clock" tells a person nothing about what it does. The other three say what they set. The threshold
+     * carries no unit on purpose: it is whatever the chosen metric measures, so a name saying percent would lie on
+     * every metric but one.
+     */
+    private static final java.util.Map<String, String> DECIDED = java.util.Map.of(
+            "a11y-colour-clock", "Clock colour",
+            "a11y-colour-dock", "Dock colour",
+            "a11y-colour-widgets", "Widgets colour",
+            "a11y-colour-media", "Media colour",
+            "a11y-colour-visualizer", "Visualizer colour",
+            "a11y-scope", "Entry type",
+            "a11y-alert-direction", "Alert direction",
+            "a11y-alert-threshold", "Alert threshold");
+
+    /** The names this class sets by decision, for a test to assert one by one. */
+    public static java.util.Map<String, String> decided() {
+        return DECIDED;
+    }
 
     private static final String HOOKED = "dsx.accessibleNamesHooked";
     private static final String EDITOR_HOOKED = "dsx.accessibleEditorHooked";
@@ -164,6 +189,12 @@ public final class AccessibleNames {
     /** The walk: name what can be named from what is already on the page, and leave the rest alone. */
     private static void name(Node root, java.util.Set<String> taken) {
         if (root == null) return;
+        if (root instanceof Control decided && decided.getId() != null && DECIDED.containsKey(decided.getId())) {
+            String name = T.t(DECIDED.get(decided.getId()));
+            decided.setAccessibleText(name);
+            taken.add(name.trim());
+            nameEditor(decided, name);
+        }
         if (root instanceof Control c && isInput(c) && blank(c.getAccessibleText())) {
             String label = labelBefore(root, 4, taken);
             if (!blank(label)) c.setAccessibleText(label);

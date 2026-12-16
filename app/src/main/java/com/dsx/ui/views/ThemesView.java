@@ -114,6 +114,7 @@ public final class ThemesView implements View {
 
         // naming split: "theme" means the entries that change every part. A single-part change is offered
         // and labelled by the part it works on, never called a theme.
+        scopeBox.setId("a11y-scope");
         scopeBox.getItems().addAll(T.t("Full themes"), T.t("Single-part changes"), T.t("Every entry"));
         scopeBox.getSelectionModel().selectFirst();
         targetBox.getItems().add(T.t("Every part"));
