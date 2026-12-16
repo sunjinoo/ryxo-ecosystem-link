@@ -516,6 +516,7 @@ public final class SettingsView implements View {
                 + "obeys it. Each one is shown beside what this machine actually gives."));
         note.setWrapText(true);
         note.getStyleClass().add("metric-note");
+        note.setMaxWidth(980);
 
         ComboBox<Integer> memory = new ComboBox<>();
         memory.setId("limit-memory");
@@ -575,6 +576,9 @@ public final class SettingsView implements View {
         floor.setId("limit-memory-floor");
         floor.getStyleClass().add("metric-note");
         floor.setWrapText(true);
+        // A wrapping label still asks for its whole sentence's width, and in Arabic that is wider than the card:
+        // bounded here so it wraps inside the card instead of pushing the card past the page.
+        floor.setMaxWidth(980);
 
         // Where the cap is real and where it is not. The limit is a Linux mechanism; the Windows equivalent is not
         // wired, and an unflattering true sentence beats a flattering one this build cannot back.
@@ -583,6 +587,7 @@ public final class SettingsView implements View {
         platform.setId("limit-memory-platform");
         platform.getStyleClass().add("metric-note");
         platform.setWrapText(true);
+        platform.setMaxWidth(980);
 
         GridPane grid = new GridPane();
         grid.setHgap(14);
