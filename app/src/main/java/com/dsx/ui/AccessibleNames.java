@@ -74,6 +74,8 @@ public final class AccessibleNames {
     private static final String EDITOR_HOOKED = "dsx.accessibleEditorHooked";
     /** The label node a control points at for the Windows bridge, when no label on the page could be its own. */
     private static final String WINDOWS_LABEL = "dsx.accessibleWindowsLabel";
+    /** Marks a label this class made, as opposed to one the page already had. */
+    private static final String MADE = "dsx.accessibleMadeLabel";
 
     private AccessibleNames() {
     }
@@ -333,8 +335,16 @@ public final class AccessibleNames {
      * updates the words on the label it made last time rather than making another.
      */
     private static void attachWindowsLabels(Node root) {
-        if (root instanceof Control c && isInput(c)) attachLabel(c);
-        if (root instanceof Parent p) for (Node child : p.getChildrenUnmodifiable()) attachWindowsLabels(child);
+        // Collected first, then attached: putting a label into the tree while walking it would change the list being
+        // walked.
+        java.util.List<Control> inputs = new java.util.ArrayList<>();
+        collectInputs(root, inputs);
+        for (Control c : inputs) attachLabel(c);
+    }
+
+    private static void collectInputs(Node node, java.util.List<Control> inputs) {
+        if (node instanceof Control c && isInput(c)) inputs.add(c);
+        if (node instanceof Parent p) for (Node child : p.getChildrenUnmodifiable()) collectInputs(child, inputs);
     }
 
     /** Make sure the control points at a label node carrying its name. Does nothing for a control with no name. */
@@ -343,15 +353,48 @@ public final class AccessibleNames {
         String name = c.getAccessibleText().trim();
         Label naming = namingLabel(c);
         if (naming == null) {
-            Label holder = new Label(name);
-            holder.setAccessibleText(name);
-            holder.setLabelFor(c);
-            c.getProperties().put(WINDOWS_LABEL, holder);
-        } else if (naming.getScene() == null && !name.equals(naming.getText())) {
+            naming = new Label(name);
+            naming.setAccessibleText(name);
+            // A label that is only a name is not something to read out: role NODE keeps it out of the accessible tree
+            // while its words are still there for the control to point at.
+            naming.setAccessibleRole(AccessibleRole.NODE);
+            naming.setManaged(false);
+            naming.setVisible(false);
+            naming.setMouseTransparent(true);
+            naming.setLabelFor(c);
+            naming.getProperties().put(MADE, Boolean.TRUE);
+            c.getProperties().put(WINDOWS_LABEL, naming);
+        } else if (naming.getProperties().containsKey(MADE) && !name.equals(naming.getText())) {
             // a label made here, so its words are ours to update; a label on the page keeps its own text
             naming.setText(name);
             naming.setAccessibleText(name);
         }
+        // A label made here has to be in the page to be readable at all, and a control whose skin built it late - the
+        // editor inside a spinner or a combo box - is only reachable after the first pass, so this is tried again
+        // every time.
+        if (naming.getScene() == null) putInScene(c, naming);
+    }
+
+    /**
+     * Put a made label in the scene without showing it.
+     *
+     * <p>This is not tidiness, it is the whole mechanism: an accessible object for a node asks its scene for the
+     * context it may act in, and a node in no scene has none, so a label that only exists as an object names nothing
+     * on Windows however correct its text is. Measured on build 120: every control whose only label was a made one
+     * was still unnamed there - all seven edits and two of the eleven combo boxes on the Desktop page - while every
+     * control with a label already on the page was named.
+     *
+     * <p>Unmanaged, invisible and mouse-transparent, so it takes no space, draws nothing and cannot be clicked.
+     */
+    private static void putInScene(Control c, Label holder) {
+        javafx.scene.layout.Pane into = null;
+        for (Node cur = c.getParent(); cur != null && into == null; cur = cur.getParent()) {
+            if (cur instanceof javafx.scene.layout.Pane pane) into = pane;
+        }
+        if (into == null && c.getScene() != null && c.getScene().getRoot() instanceof javafx.scene.layout.Pane root) {
+            into = root;
+        }
+        if (into != null) into.getChildren().add(holder);
     }
 
     /**
