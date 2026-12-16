@@ -24,6 +24,8 @@ ALLOWED = {
     # A word that is the same in the language it is translated into is not an untranslated row. Performance is the
     # French word for performance, and it stays as it is on the French Automation page.
     "Performance": "the same word in French",
+    # VRAM is an acronym and total is the same word in Spanish and Portuguese, so the row is right as it stands.
+    "VRAM total": "an acronym plus a word that is the same in Spanish and Portuguese",
     # symbols and separators
     "-": "a dash", "--": "a double dash", "—": "an em dash", "·": "a middle dot",
     "{0}: {1}": "a label and a value with no words of its own",
