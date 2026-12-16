@@ -280,11 +280,18 @@ public final class ThemeStudioView implements View {
         // key inside a translated sentence: a German page read "Umfang comprehensive". It is a word the person reads,
         // so it goes through the table like every other word here.
         String scope = "component".equals(draft.scope) ? T.t("Component") : T.t("Comprehensive");
+        // Labelled items rather than a label followed by a value that repeats it: "Teile keine Teile uebernommen"
+        // said the word twice and read as a value pasted after a label. The empty case drops its label entirely and
+        // says the whole thing in the language's own words, so the line reads as three short facts.
         java.util.List<String> bits = new java.util.ArrayList<>();
         bits.add(T.t("scope") + " " + scope);
         if (baseName != null && !baseName.isBlank()) bits.add(T.t("base") + " " + baseName);
-        bits.add(T.t("parts") + " " + taken);
-        return String.join(", ", bits);
+        if (taken.equals(T.t("no parts taken"))) {
+            bits.add(taken);
+        } else {
+            bits.add(T.t("parts") + " " + taken);
+        }
+        return String.join(T.listSep(), bits);
     }
 
     private void takePart(String part, Theme from) {
