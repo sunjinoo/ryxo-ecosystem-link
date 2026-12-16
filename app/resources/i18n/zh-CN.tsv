@@ -1,5 +1,10 @@
 # Brand names - RYXO, Lisa and the edition names (Infinity, Lite, Max) - stay in Latin script in every
 # language. They are names, not words: the Arabic About line reads "إصدار Infinity" for that reason.
+# The product name follows one convention here, and it is deliberate: the Latin form (RYXO, or Ryxo
+# inside a sentence) is the house form in running prose, and 瑞克索 appears once, in the About heading,
+# where the name is presented as the product's name rather than mentioned inside a sentence. A second
+# 瑞克索 inside a sentence would read as the outlier. "RYXO AI" is Latin in all 42 places.
+# tools/check-brand-spelling.py prints both counts so a drift shows without anyone reading a page.
   -  add it by hand, this build will not guess a file	  -  请手动添加，此版本不会猜测文件
   - active: 	- 积极的：
  - free placement	 - 自由摆放

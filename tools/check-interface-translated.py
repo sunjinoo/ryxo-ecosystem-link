@@ -63,6 +63,13 @@ ALLOWED = {
     "Icon Studio": "a product name", "Mod Forge": "a product name", "Launcher": "the loanword this table uses",
     "CPU: {0}": "an acronym and a value", "ms": "a unit", "{0} fps": "a number and a unit",
     "Skins": "the word this table uses for skins",
+    # all-caps labels that are the same word in German (and the same loanword in the other tables).
+    # They already passed the acronym rule below, which cannot tell START from SIGTERM, so they are
+    # named here with their reason instead of passing silently.
+    "DESIGN": "the German word too", "EDITOR": "the German word too", "EXPORT": "the German word too",
+    "FANS": "the German word too", "NAME": "the German word too", "SKIN": "the German loanword too",
+    "START": "the German word too", "TEXT": "the German word too", "VERSION": "the German word too",
+    "WIDGETS": "the German loanword too",
     # Spanish words spelled the same as the English
     "Total": "the Spanish word too", "base": "the Spanish word too", "Hardware": "the Spanish word too",
     "{0} widget": "the loanword this table uses", "{0} widgets": "the loanword this table uses",
