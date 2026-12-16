@@ -946,7 +946,7 @@ Preview	معاينة
 Preview failed	فشلت المعاينة
 Previewing a skin	معاينة سطح
 Previewing {0} - not saved	معاينة {0} - غير محفوظة
-Previous track.	التراك اللي قبله.
+Previous track.	المقطع السابق.
 Privileges: lowering a process's nice value needs root or the CAP_SYS_NICE capability. Without it the app says so and leaves the priority alone; granting the capability, or running elevated, makes it apply. Closing applications needs no elevation. Dropping the operating system's page cache needs root and is never attempted.	الصلاحيات: خفض قيمة nice لعملية يحتاج جذراً أو قدرة CAP_SYS_NICE. بدونها يقول التطبيق ذلك ويترك الأولوية كما هي؛ ومنح القدرة أو التشغيل بصلاحيات عليا يجعله يُطبَّق. إغلاق البرامج لا يحتاج صلاحيات عليا. إسقاط ذاكرة الصفحات للنظام يحتاج جذراً ولا يُحاول أبداً.
 Privileges: raising a process's priority on Windows is done through the Windows API and works for your own programs. Closing an application needs no elevation; it is a normal close request, and protected processes are refused.	الصلاحيات: رفع أولوية عملية على ويندوز يتم عبر واجهة ويندوز ويعمل مع برامجك. إغلاق برنامج لا يحتاج صلاحيات عليا؛ إنه طلب إغلاق عادي، والعمليات المحمية تُرفض.
 Process	العملية
@@ -975,17 +975,17 @@ RYXO AI	RYXO AI
 RYXO AI (when linked)	RYXO AI (لو مربوط)
 RYXO AI ON THIS MACHINE	RYXO AI على هذا الجهاز
 RYXO AI answered with a reason	RYXO AI ردّ ووضّح السبب
-RYXO AI answers over the link this desktop holds. The page exists only while the two are linked; nothing here runs on its own.	RYXO AI بيرد عن طريق الربط اللي الديسكتوب شايله. الصفحة دي موجودة بس طول ما الاتنين متصلين، ومفيش حاجة هنا بتشتغل لوحدها.
+RYXO AI answers over the link this desktop holds. The page exists only while the two are linked; nothing here runs on its own.	يجيب RYXO AI عبر الربط الذي يحمله سطح المكتب. وهذه الصفحة موجودة ما دام الاثنان متصلين فقط، ولا شيء هنا يعمل وحده.
 RYXO AI asked this desktop to act. Allow it?	طلب RYXO AI من سطح المكتب أن ينفّذ. أتسمح؟
 RYXO AI decides, this desktop acts, and you confirm in between. The confirmation shows the exact command that will run, worked out here and never taken from the AI's description. Nothing runs unless the AI allows it and you agree.	RYXO AI يقرر، وسطح المكتب هذا ينفّذ، وأنت تؤكد بينهما. التأكيد يعرض الأمر الذي سينفَّذ بالضبط، محسوباً هنا ولا مأخوذاً من وصف الذكاء الاصطناعي. ولا ينفَّذ شيء إلا إذا سمح به الذكاء الاصطناعي ووافقت أنت.
 RYXO AI did not allow it	RYXO AI لم يسمح به
 RYXO AI did not answer.	RYXO AI مردش.
-RYXO AI is not linked.	RYXO AI مش مربوط.
-RYXO AI is not part of this edition.	RYXO AI مش جزء من الإصدار ده.
+RYXO AI is not linked.	RYXO AI غير مربوط.
+RYXO AI is not part of this edition.	RYXO AI ليس جزءاً من هذا الإصدار.
 RYXO AI: linked ({0}).	RYXO AI: مربوط ({0}).
-RYXO AI: not linked. Link it in the Integration Manager to use its engine here.	RYXO AI: مش مربوط. اربطه من مدير التكامل عشان تستخدم محركه هنا.
-RYXO AI: the link is not part of this edition.	RYXO AI: الربط مش جزء من الإصدار ده.
-RYXO AI: the link is there but not usable right now.	RYXO AI: الربط موجود بس مش شغال دلوقتي.
+RYXO AI: not linked. Link it in the Integration Manager to use its engine here.	RYXO AI: غير مربوط. اربطه من مدير التكامل لتستخدم محركه هنا.
+RYXO AI: the link is not part of this edition.	RYXO AI: الربط ليس جزءاً من هذا الإصدار.
+RYXO AI: the link is there but not usable right now.	RYXO AI: الربط موجود لكنه غير قابل للاستخدام الآن.
 RYXO installer	مثبّت ريكسو
 RYXO installs small and grows on request. Each part below says what it is responsible for, 	ريكسو يُثبَّت صغيراً وينمو عند الطلب. كل جزء أدناه يقول عمّا هو مسؤول عنه، 
 RYXO installs small and grows on request. Each part below says what it is responsible for, how big it is, what it is licensed under, and whether it is on this machine. Anything not installed stays visible here as an option with the way to get it, and its files are stored encrypted beside the app.	ريكسو يُثبَّت صغيراً وينمو عند الطلب. كل جزء أدناه يقول عمّا هو مسؤول عنه، وحجمه، وترخيصه، وهل هو على هذا الجهاز. وكل ما ليس مثبّتاً يبقى ظاهراً هنا كخيار مع طريقة الحصول عليه، وملفاته تُحفظ مشفّرة بجوار التطبيق.
@@ -995,7 +995,7 @@ RYXO package	حزمة RYXO
 RYXO's default identity and the quality bar for the other nineteen. A deep navy and near-black foundation, an electric violet to cyan accent pair, layered panels with luminous hairline borders and restrained gradients. The navigation is a clean vertical rail, the workspace is spacious, and performance figures sit in modular cards above the quick actions. Lisa is part of the surface, not a decoration beside it.	هوية RYXO الافتراضية ومعيار الجودة للهويات التسع عشرة الأخرى. أساس كحلي عميق يقارب الأسود، ولونا تمييز: بنفسجي كهربي وسماوي، ولوحات متراكبة بحدود رفيعة مضيئة وتدرّجات هادئة. التنقل شريط رأسي نظيف، ومساحة العمل واسعة، وأرقام الأداء في بطاقات معيارية فوق الإجراءات السريعة. ليسا جزء من السطح نفسه، لا زينة بجانبه.
 Raise the game's process priority (high; above normal at the very least)	ارفع أولوية عملية اللعبة (عالية؛ وفوق العادي على الأقل)
 Rated	وُسم
-Read clipboard now	اقرأ الحافظة دلوقتي
+Read clipboard now	اقرأ الحافظة الآن
 Read from the operating system through OSHI. Anything the OS does not expose is marked unavailable.	تُقرأ من نظام التشغيل عبر OSHI. وكل ما لا يوفّره نظام التشغيل يُعلَّم بأنه غير متاح.
 Read from the operating system.	القراءة من نظام التشغيل.
 Read from the operating system. Anything the OS does not expose is marked unavailable.	تُقرأ من نظام التشغيل. وأي قيمة لا يوفرها النظام تظهر على أنها غير متاحة.
@@ -1137,7 +1137,7 @@ Show the plan	عرض الخطة
 Show the plan first, so nothing goes that you have not seen.	اعرض الخطة أولاً، حتى لا يزول شيء لم تره.
 Show them	أظهرها
 Showing	يُعرض
-Showing the first {0} of {1}. Type to narrow the list.	بيتم عرض أول {0} من {1}. اكتب عشان تضيّق القائمة.
+Showing the first {0} of {1}. Type to narrow the list.	يُعرض أول {0} من {1}. اكتب لتضيّق القائمة.
 Signature does not match	التوقيع غير مطابق
 Signed and verified	موقّع ومتحقَّق منه
 Single-part change applied	تم تطبيق تغيير الجزء
@@ -1226,7 +1226,7 @@ The AI app did not answer	تطبيق الذكاء الاصطناعي مردّش
 The AI's voice was written here	صوت الذكاء الاصطناعي اتكتب هنا
 The RYXO apps that carry the same linking code recognise each other here. This desktop writes its own entry and reads the other apps' entries; nothing is written into another app's folder.	تطبيقات RYXO التي تحمل شيفرة الربط نفسها تتعرف على بعضها هنا. سطح المكتب هذا يكتب مدخله ويقرأ مدخلات التطبيقات الأخرى، ولا يُكتب شيء داخل مجلد تطبيق آخر.
 The backup failed	فشلت النسخة الاحتياطية
-The command engine carries out commands: open a page, change a theme, control the player, launch an application. The model answers free-form questions. Both work with no network.	محرك الأوامر بينفذ أوامر: افتح صفحة، غيّر ثيم، تحكم في المشغل، شغّل تطبيق. النموذج بيرد على الأسئلة الحرة. الاتنين بيشتغلوا بدون نت.
+The command engine carries out commands: open a page, change a theme, control the player, launch an application. The model answers free-form questions. Both work with no network.	ينفّذ محرك الأوامر أوامر: افتح صفحة، غيّر ثيماً، تحكّم في المشغّل، شغّل تطبيقاً. ويجيب النموذج على الأسئلة الحرة. وكلاهما يعمل دون شبكة.
 The conversation is empty.	المحادثة فارغة.
 The current state is copied to a new backup before anything is replaced.	تُنسخ الحالة الحالية إلى نسخة جديدة قبل استبدال أي شيء.
 The data folder could not be read	تعذّرت قراءة مجلد البيانات
@@ -1244,7 +1244,7 @@ The frame, the title bar and the corner geometry RYXO draws around its own windo
 The interface keeps its skin ({0}). No desktop theme was recorded before, so the desktop keeps its default.	الواجهة تحتفظ بسكينها ({0}). لم يُسجَّل ثيم سطح مكتب سابقاً، فيبقى سطح المكتب على افتراضيه.
 The interface now uses its own skin ({0}). Your desktop theme is unchanged.	الواجهة الآن تستخدم سكينها الخاص ({0}). ثيم سطح مكتبك لم يتغير.
 The item is back on the clipboard.	العنصر رجع للحافظة.
-The key is written to ai.key in this app's data folder, readable by your user account only. It is never logged, never shown back in this page, and never sent anywhere except the endpoint above. Leave it empty to keep using the preset assistant.	المفتاح بيتكتب في ai.key جوه مجلد بيانات التطبيق، ومقروء لحسابك إنت بس. مش بيتسجل في السجل، ومش بيظهر تاني في الصفحة دي، ومش بيتبعت لحتة غير نقطة الخدمة اللي فوق. سيبه فاضي عشان تفضل على المساعد الجاهز.
+The key is written to ai.key in this app's data folder, readable by your user account only. It is never logged, never shown back in this page, and never sent anywhere except the endpoint above. Leave it empty to keep using the preset assistant.	يُكتب المفتاح في ai.key داخل مجلد بيانات التطبيق، ولا يقرأه إلا حسابك. ولا يُسجَّل في السجل، ولا يظهر مرة أخرى في هذه الصفحة، ولا يُرسل إلى أي مكان غير نقطة الخدمة أعلاه. اتركه فارغاً لتبقى على المساعد الجاهز.
 The last answer is on the clipboard.	آخر إجابة في الحافظة.
 The link	الربط
 The link to RYXO AI failed.	الاتصال بـ RYXO AI فشل.
@@ -1258,9 +1258,9 @@ The part is copied into the theme you are building. The other theme is not chang
 The player did not accept that command.	المشغّل لم يقبل هذا الأمر.
 The player running on this machine: the track, how far into it the player is and how long it runs, with play, previous and next. It reads MPRIS on Linux, the system media transport controls on Windows and the player's AppleScript interface on macOS, and says in words when nothing is playing	المشغّل العامل على هذا الجهاز: المقطع، وموضعه فيه، ومدته، مع تشغيل والسابق والتالي. يقرأ MPRIS على لينكس، وأزرار النقل في ويندوز، وواجهة AppleScript للمشغّل على macOS، ويقول بالكلام عندما لا يُشغَّل شيء
 The previous conversation was archived as 	أُرشفت المحادثة السابقة باسم 
-The program that runs the model is missing from this installation.	البرنامج اللي بيشغل النموذج مش موجود في التنصيبة دي.
+The program that runs the model is missing from this installation.	البرنامج الذي يشغّل النموذج غير موجود في هذا التنصيب.
 The publisher's signature over these entries is valid, so these packages are official.	توقيع الناشر على هذه المدخلات صحيح، فهذه الحزم رسمية.
-The reply did not match the request, so it was not shown	الرد مش مطابق للسؤال، فمتعرضش
+The reply did not match the request, so it was not shown	الرد غير مطابق للسؤال، فلم يُعرض
 The restore failed	فشلت الاستعادة
 The same drawing is rendered at every size, so the small sizes stay legible instead of being a shrunken large picture.	الرسم نفسه يُنتَج بكل حجم، فتبقى الأحجام الصغيرة مقروءة بدل أن تكون صورة كبيرة مصغّرة.
 The saved desktop theme ({0}) is not in this build, so the default is in use.	ثيم سطح المكتب المحفوظ ({0}) غير موجود في هذه النسخة، لذا يُستخدم الافتراضي.
@@ -1269,7 +1269,7 @@ The saved language ({0}) is not in this build, so English is in use.	اللغة 
 The saved page ({0}) is not in this build, so the dashboard is open.	الصفحة المحفوظة ({0}) غير موجودة في هذا الإصدار، لذلك تُفتح لوحة النظام.
 The saved skin ({0}) is not in this build, so the default skin is in use.	السمة المحفوظة ({0}) غير موجودة في هذا الإصدار، لذلك تُستخدم السمة الافتراضية.
 The sensor directories exist but expose no temperature, fan, voltage, power or PWM inputs on this machine.	مجلدات الحساسات موجودة لكنها لا تعرض على هذا الجهاز أي مدخلات حرارة أو مروحة أو فولتية أو قدرة أو PWM.
-The skin the last arrangement was built on ({0}) is not in this build.	السكين اللي آخر تركيبة كانت مبنية عليه ({0}) مش موجود في النسخة دي.
+The skin the last arrangement was built on ({0}) is not in this build.	السكين الذي بُنيت عليه آخر تركيبة ({0}) غير موجود في هذه النسخة.
 The strip floats over windowed and borderless games. An exclusive-fullscreen game owns the display, and no ordinary window can appear over it. Locked means it is click-through: the game receives every click and the strip cannot be moved by accident.	الشريط يطفو فوق الألعاب ذات النافذة والألعاب بلا إطار. لعبة ملء الشاشة الحصرية تملك العرض، ولا يمكن لأي نافذة عادية أن تظهر فوقها. «مقفل» يعني أن النقر يمر عبرها: اللعبة تستقبل كل نقرة، ولا يمكن تحريك الشريط بالخطأ.
 The strip floats over windowed and borderless games. An exclusive-fullscreen game owns the whole display, and no ordinary window can appear over it.	الشريط يطفو فوق الألعاب ذات النوافذ والألعاب بلا حدود. أما اللعبة بملء الشاشة الحصري فتملك الشاشة كلها، ولا نافذة عادية تظهر فوقها.
 The taskbar feature is not in this copy of the build, so the taskbar is not touched. Every other setting on this page works normally.	ميزة شريط المهام ليست في هذه النسخة من البناء، فلا يُمس شريط المهام. وكل إعداد آخر في هذه الصفحة يعمل عادة.
@@ -1294,12 +1294,12 @@ This build carries no animated wallpaper.	هذه النسخة لا تحمل خل
 This build carries no bundled wallpapers, so this section shows nothing rather than a placeholder.	هذه النسخة لا تحمل خلفيات مرفقة، فهذا القسم لا يعرض شيئاً بدل عنصر نائب.
 This build carries no theme renders, so this gallery shows nothing rather than a placeholder.	هذه النسخة لا تحمل صور عرض للثيمات، فالمعرض لا يعرض شيئاً بدل عنصر نائب.
 This changes your desktop wallpaper to:	هذا يغيّر خلفية سطح مكتبك إلى:
-This chat answers on this machine. Nothing is sent anywhere unless you link RYXO AI.	الشات ده بيرد من الجهاز نفسه. مفيش حاجة بتتبعت لأي مكان إلا لو ربطت RYXO AI.
+This chat answers on this machine. Nothing is sent anywhere unless you link RYXO AI.	تُجيب هذه المحادثة على هذا الجهاز نفسه. ولا يُرسل شيء إلى أي مكان ما لم تربط RYXO AI.
 This conversation is no longer pinned.	لم تعد هذه المحادثة مثبّتة.
 This conversation is pinned and stays at the top of the list.	هذه المحادثة مثبّتة وتبقى في أعلى القائمة.
 This conversation is written to disk on this machine and comes back when you reopen the app. Nothing is sent anywhere at all.	هذه المحادثة تُكتب على قرص هذا الجهاز وتعود عند إعادة فتح التطبيق. لا يُرسل شيء إلى أي مكان على الإطلاق.
 This desktop does not offer a way to open a file from here.	هذا النظام لا يوفّر طريقة لفتح ملف من هنا.
-This edition does not carry the model.	الإصدار ده مش فيه النموذج.
+This edition does not carry the model.	هذا الإصدار لا يحمل النموذج.
 This folder is empty.	هذا المجلد فارغ.
 This is the desktop theme itself, not the application skin: its wallpaper, clock, widgets, dock and media player. The clock reads the system time, the calendar real dates, the meters the same sampler as the dashboard, the player the media session this machine exposes, and the visualizer a real recording of the output.	هذا هو ثيم سطح المكتب نفسه، لا سكين التطبيق: خلفيته وساعته وودجاته ودوكّه ومشغّل الوسائط فيه. الساعة تقرأ وقت النظام، والتقويم التواريخ الحقيقية، والعدادات تستخدم العيّنة نفسها التي تستخدمها لوحة النظام، والمشغّل جلسة الوسائط التي يعرضها هذا الجهاز، والمحلّل الموجي تسجيلاً حقيقياً للخرج.
 This is the desktop theme itself, not the application skin: its wallpaper, clock, widgets, dock and media player. The clock reads the system time, the calendar real dates, the meters the same sampler as the dashboard, the player the media session this machine exposes, and the visualizer a real recording of the output. Anything the system does not supply is shown as unavailable.	هذا هو ثيم سطح المكتب نفسه، لا سكين التطبيق: خلفيته وساعته وودجاته وشريطه ومشغّل وسائطه. الساعة تقرأ وقت النظام، والتقويم التواريخ الحقيقية، والعدادات تقرأ من نفس مصدر لوحة التحكم، والمشغّل من جلسة الوسائط التي يُظهرها هذا الجهاز، والمحلّل من تسجيل حقيقي للصوت الخارج. وكل ما لا يوفّره النظام يُعرض كغير متاح.
@@ -1310,7 +1310,7 @@ This month with today highlighted	هذا الشهر مع تمييز اليوم
 This package is valid for this build.	هذه الحزمة صالحة لهذا البناء.
 This platform exposes no CPU temperature sensor to user programs.	هذه المنصة لا تتيح لمستشعر حرارة المعالج أن يُقرأ من البرامج.
 This platform has no desktop integration in this build	هذه المنصة بلا تكامل مع سطح المكتب في هذا الإصدار
-This profile has problems	الملف ده فيه مشاكل
+This profile has problems	ملف التعريف هذا به مشاكل
 This rule will: 	هذه القاعدة سوف: 
 This system does not publish sensor values under /sys/class/hwmon; on Windows the readings come from the vendor tool below.	هذا النظام لا ينشر قيم الحساسات تحت /sys/class/hwmon؛ وعلى ويندوز تأتي القراءات من أداة الشركة المصنّعة أدناه.
 This theme uses {0}.	هذه السمة تستخدم {0}.
@@ -1388,7 +1388,7 @@ WIDGETS	الودجات
 WINDOW EFFECTS	تأثيرات النوافذ
 WINDOWS AND PROCESSES	النوافذ والعمليات
 Wake word	كلمة التنبيه
-Wake word is not available	كلمة التنبيه مش متاحة
+Wake word is not available	كلمة التنبيه غير متاحة
 Wallpaper	الخلفية
 Wallpaper changed	تغيّرت الخلفية
 Wallpaper changes go through the operating system's own API. Nothing here touches protected system files.	تغيير الخلفية يمر عبر واجهة نظام التشغيل نفسها. لا يلمس شيء هنا ملفات النظام المحمية.
@@ -1402,7 +1402,7 @@ What this page does and does not change	ما تغيّره هذه الصفحة و
 Where the parts go. RYXO keeps everything inside this folder.	إلى أين تذهب الأجزاء. ريكسو يضع كل شيء داخل هذا المجلد.
 Widgets	الودجات
 Widgets open as small always-on-top windows over your desktop. Drag them anywhere; positions are saved. 	تُفتح الودجات كنوافذ صغيرة دائماً في المقدمة فوق سطح مكتبك. اسحبها إلى أي مكان؛ المواضع تُحفظ. 
-Widgets open as small always-on-top windows over your desktop. Drag them anywhere; positions are saved. They read the same live counters as the dashboard.	الودجات بتفتح كشبابيك صغيرة فوق كل حاجة على سطح المكتب. اسحبها لأي مكان، وأماكنها بتتحفظ. وبتقرأ نفس العدادات الحية اللي في لوحة النظام.
+Widgets open as small always-on-top windows over your desktop. Drag them anywhere; positions are saved. They read the same live counters as the dashboard.	تُفتح الودجات كنوافذ صغيرة دائمة الظهور فوق سطح المكتب. اسحبها إلى أي مكان، وتُحفظ أماكنها. وتقرأ العدّادات الحية نفسها التي في لوحة النظام.
 Window	النافذة
 Window chrome	إطار النوافذ
 Window effects reloaded	أُعيد تحميل تأثيرات النوافذ
@@ -1493,7 +1493,7 @@ is live across the application.	يعمل الآن في التطبيق كله.
 it is what the desktop shows next.	هو ما يعرضه سطح المكتب بعد ذلك.
 it plays on the desktop from now on.	تعمل على سطح المكتب من الآن.
 jade PCB traces on black	مسارات يشم على سواد
-just now	دلوقتي
+just now	الآن
 key	مفتاح
 layered glass surfaces on a diagonal wash	أسطح زجاجية متعددة الطبقات على غسل قطري
 library green, quiet and papery	أخضر مكتبي هادئ بملمس ورقي
@@ -1676,9 +1676,9 @@ within the processors this machine has	داخل المعالجات التي يم
 ASSISTANT	المساعد
 Connect	اتصال
 Engine choice	اختيار المحرك
-Answering now	بيرد دلوقتي
+Answering now	يُجيب الآن
 Open the assistant	افتح المساعد
-This chat answers on this machine. RYXO AI answers too when it is linked, and the built-in engines take over whenever it is closed, disconnected or unavailable.	الشات ده بيرد من الجهاز نفسه. وRYXO AI بيرد كمان لما يكون مربوط، والمحركات المدمجة بتاخد مكانه لو اتقفل أو اتفصل أو مش متاح.
+This chat answers on this machine. RYXO AI answers too when it is linked, and the built-in engines take over whenever it is closed, disconnected or unavailable.	تُجيب هذه المحادثة على هذا الجهاز نفسه. ويُجيب RYXO AI كذلك عندما يكون مربوطاً، وتحل المحركات المدمجة مكانه إذا أُغلق أو انفصل أو كان غير متاح.
 RYXO AI: connected ({0}).	RYXO AI: متصل ({0}).
 RYXO AI: disconnected by you. Connect it again to use its engine here.	RYXO AI: انت فصلته. اوصله تاني عشان تستخدم محركه هنا.
 You disconnected RYXO AI from this desktop.	انت فصلت RYXO AI عن الجهاز ده.
@@ -1867,7 +1867,7 @@ No widgets on the desktop yet.	لا توجد ودجات على سطح المكت
 {0} widget, {1} showing: {2}.	{0} ودجة، {1} ظاهرة: {2}.
 {0} widgets, {1} showing: {2}.	{0} ودجات، {1} ظاهرة: {2}.
 Pinned {0}.	ثُبِّتت {0}.
-Unpinned {0}.	أُلغي تثبيت {0}.
+Unpinned {0}.	فُكّ تثبيت {0}.
 {0} still takes the mouse: {1}	{0} لا تزال تستقبل النقر: {1}
 this machine did not accept the change.	هذا الجهاز لم يقبل التغيير.
 {0} now passes clicks through to what is underneath it.	{0} تمرّر النقر الآن إلى ما تحتها.
