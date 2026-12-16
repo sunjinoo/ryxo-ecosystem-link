@@ -259,14 +259,32 @@ public final class ThemeStudioView implements View {
 
     /** What the theme records about where it came from and what was taken from where. */
     private String describeComposition() {
-        String base = (draft.baseId == null || draft.baseId.isBlank()) ? T.t("nothing") : draft.baseId;
-        String taken = (draft.target == null || draft.target.isBlank() || "everything".equals(draft.target))
-                ? T.t("no parts taken") : draft.target;
+        // The ids here are storage keys, and a storage key in a sentence a person reads is internal state by another
+        // name. The theme has a display name - the same one the top bar chip shows - and the parts have display names
+        // through Theme.partName, which the Themes page already uses for these same values. If a theme has no name at
+        // all, that half of the line is dropped rather than printed as a key: an absent half reads as nothing.
+        String baseName = (draft.baseId == null || draft.baseId.isBlank()) ? "" : Themes.name(draft.baseId);
+        String taken;
+        if (draft.target == null || draft.target.isBlank() || "everything".equals(draft.target)) {
+            taken = T.t("no parts taken");
+        } else {
+            java.util.List<String> names = new java.util.ArrayList<>();
+            for (String id : draft.target.split(",")) {
+                String trimmed = id.trim();
+                if (trimmed.isEmpty()) continue;
+                names.add(T.t(Theme.partName(trimmed)));
+            }
+            taken = names.isEmpty() ? T.t("no parts taken") : String.join(T.listSep(), names);
+        }
         // draft.scope is an internal identifier - "comprehensive" or "component" - and printing it raw put the English
         // key inside a translated sentence: a German page read "Umfang comprehensive". It is a word the person reads,
         // so it goes through the table like every other word here.
         String scope = "component".equals(draft.scope) ? T.t("Component") : T.t("Comprehensive");
-        return T.t("scope") + " " + scope + ", " + T.t("base") + " " + base + ", " + T.t("parts") + " " + taken;
+        java.util.List<String> bits = new java.util.ArrayList<>();
+        bits.add(T.t("scope") + " " + scope);
+        if (baseName != null && !baseName.isBlank()) bits.add(T.t("base") + " " + baseName);
+        bits.add(T.t("parts") + " " + taken);
+        return String.join(", ", bits);
     }
 
     private void takePart(String part, Theme from) {

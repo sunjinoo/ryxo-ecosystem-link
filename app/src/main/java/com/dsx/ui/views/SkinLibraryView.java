@@ -138,9 +138,14 @@ public final class SkinLibraryView implements View {
         Label name = new Label(s.name);
         name.getStyleClass().add("card-title");
         name.setStyle("-fx-font-size: 15px;");
+        // The Arabic name is the card's name in Arabic, so it belongs on an Arabic page and nowhere else: every other
+        // string on this page follows the language it is showing, and Arabic script in the middle of a German card is
+        // not a design, it is a field that was never asked about its language.
         Label arabic = new Label(s.nameAr);
         arabic.getStyleClass().add("metric-note");
-        HBox titleRow = new HBox(8, number, name, spacer(), arabic);
+        HBox titleRow = com.dsx.i18n.I18n.rtl()
+                ? new HBox(8, number, name, spacer(), arabic)
+                : new HBox(8, number, name);
         titleRow.setAlignment(Pos.CENTER_LEFT);
 
         javafx.scene.Node tagline = com.dsx.ui.WrappedText.of(T.t(s.tagline), 44, 2, "metric-note");
@@ -159,6 +164,11 @@ public final class SkinLibraryView implements View {
                 row(T.t("Package size"), s.packageSize()));
 
         Set<String> captures = AppSkins.capturesFor(s.id);
+        // Internal build and QA state - implemented, build verified, visually verified N/7, tested here, tested on
+        // Windows - on a card in a page of the shipping app. A customer-facing application never shows that, so the
+        // row is built only in a test build: nothing is deleted, the harness that reads it still finds it, and a
+        // release build ends the card at its action buttons.
+        final boolean showStatus = com.dsx.core.BuildFlags.TEST_BUILD;
         // a chip that cannot fit its own label is worse than one that wraps, so the row wraps and each chip
         // keeps the width its text needs
         javafx.scene.layout.FlowPane status = new javafx.scene.layout.FlowPane(6, 6,
@@ -227,7 +237,9 @@ public final class SkinLibraryView implements View {
 
         box.getChildren().addAll(titleRow, tagline);
         if (shot != null) box.getChildren().add(shot);
-        box.getChildren().addAll(description, meta, status, preview, actions);
+        box.getChildren().addAll(description, meta);
+        if (showStatus) box.getChildren().add(status);
+        box.getChildren().addAll(preview, actions);
         return box;
     }
 

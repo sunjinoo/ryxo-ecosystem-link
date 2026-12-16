@@ -48,7 +48,7 @@ public final class AppSkins {
 
     // ------------------------------------------------------------------ 01
     private static AppSkin nexus() {
-        return new AppSkin.Builder("ryxo-nexus", 1, "RYXO Nexus", "\u0631\u064a\u0643\u0632\u0648 \u0646\u064a\u0643\u0633\u0648\u0633")
+        return new AppSkin.Builder("ryxo-nexus", 1, "RYXO Nexus", "\u0631\u064a\u0643\u0633\u0648 \u0646\u064a\u0643\u0633\u0648\u0633")
                 .tagline("The flagship command center: deep navy, violet and cyan, calm depth.")
                 .description("RYXO's default identity and the quality bar for the other nineteen. A deep navy "
                         + "and near-black foundation, an electric violet to cyan accent pair, layered panels with "
