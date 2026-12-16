@@ -204,6 +204,11 @@ public final class DsxApp extends Application {
     }
 
     public static String version() { return VERSION; }
+
+    /** The window title, in the interface's language: the edition and the version are values, the words are the table's. */
+    private static String windowTitle() {
+        return com.dsx.i18n.T.fmt("Ryxo - {0} Edition {1}", com.dsx.components.Editions.activeName(), VERSION);
+    }
     public static String build() { return BUILD; }
 
     @Override
@@ -542,7 +547,11 @@ public final class DsxApp extends Application {
 
         // The title names the edition this build really is. A Lite or Max build that called itself Infinity Edition
         // was a lie the user could see in the window and in the notification area.
-        stage.setTitle("Ryxo - " + com.dsx.components.Editions.activeName() + " Edition " + VERSION);
+        stage.setTitle(windowTitle());
+        // A title set once at startup is a title in the language the app started in: after a live language switch the
+        // window kept the old language while everything inside it changed. The title is one string, so it is built
+        // from the table and built again whenever the language changes.
+        com.dsx.i18n.I18n.onChange(lang -> stage.setTitle(windowTitle()));
         // the mark, at every size the window and the taskbar ask for
         for (int size : new int[]{16, 24, 32, 48, 64, 128, 256}) {
             java.io.InputStream in = DsxApp.class.getResourceAsStream("/branding/ryxo-" + size + ".png");

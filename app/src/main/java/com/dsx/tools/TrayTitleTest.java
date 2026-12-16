@@ -45,8 +45,13 @@ public final class TrayTitleTest {
         String app = Files.readString(Path.of("app/src/main/java/com/dsx/ui/DsxApp.java"));
         check("the tray title is built from the running edition",
                 app.contains("tray.install(\"Ryxo - \" + com.dsx.components.Editions.activeName() + \" Edition\""));
-        check("the window title is built from the running edition",
-                app.contains("stage.setTitle(\"Ryxo - \" + com.dsx.components.Editions.activeName() + \" Edition \""));
+        // The window title now goes through the table so it is in the interface's language, and the edition is still a
+        // value rather than a word: the check is that the title is built from the running edition and the version,
+        // not that a particular concatenation appears in the source.
+        check("the window title is built from the running edition through the table",
+                app.contains("T.fmt(\"Ryxo - {0} Edition {1}\", com.dsx.components.Editions.activeName(), VERSION)"));
+        check("the window title is re-applied when the language changes",
+                app.contains("I18n.onChange(lang -> stage.setTitle(windowTitle()))"));
         check("no edition name is hardcoded in the window or the tray",
                 !app.contains("\"Ryxo - Infinity Edition\"") && !app.contains("\"Ryxo - Lite Edition\"")
                         && !app.contains("\"Ryxo - Max Edition\""));
