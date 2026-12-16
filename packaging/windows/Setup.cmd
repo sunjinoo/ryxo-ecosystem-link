@@ -1082,16 +1082,17 @@ if not exist "%~2" goto :promote_place
 if %PROMOTE_TRY% LSS 3 goto :promote_retry
 rem The sentence says what a person can act on: the folder is in use by a program running from it, not a file that is
 rem open, because an open file never stopped a folder being renamed and telling someone to close a file they cannot see
-rem helps nobody. The folder is named, and the exit code is its own value (8, which nothing else in this file returns)
+rem helps nobody. The folder is named, and the exit code is its own value (10, which nothing else in this file returns;
+rem 8 belongs to the uninstall path's "the folder is still there")
 rem so a script can tell this refusal from a copy that failed. This text is waiting on the installer translation pass: it is the only new user-visible sentence in
 rem this change and it must not ship as an English-only literal once that pass has a home for it.
 echo   %C_ERR%      RYXO could not be updated: the folder is in use by a program running from it.%C_OFF%
 echo   %C_DIM%      Folder: %~2%C_OFF%
 echo   %C_DIM%      Close RYXO and anything it started, then run this Setup again.%C_OFF%
-echo   %C_DIM%      Nothing was installed, and the copy you already have keeps working. (exit code 8)%C_OFF%
-call :log "      promote refused after %PROMOTE_TRY% attempts: [%~2] is still in place; exit code 8"
+echo   %C_DIM%      Nothing was installed, and the copy you already have keeps working. (exit code 10)%C_OFF%
+call :log "      promote refused after %PROMOTE_TRY% attempts: [%~2] is still in place; exit code 10"
 if exist "%~2.old" move "%~2.old" "%~2" >nul 2>&1
-exit /b 8
+exit /b 10
 :promote_place
 move "%~1" "%~2" >nul 2>&1
 if errorlevel 1 (
