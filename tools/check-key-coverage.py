@@ -129,6 +129,32 @@ def literal_keys():
     return keys
 
 
+def dynamic_call_sites():
+    """How many T.t calls pass a key as a value rather than as a literal.
+
+    Those keys reach the table at run time and this check cannot see them, so the number is printed beside the
+    green rather than left for the reader to discover. A green line that does not say what it did not look at is
+    how "0 missing" got read as "fully translated" once already.
+    """
+    n = 0
+    for path in glob.glob(os.path.join(SOURCES, "**", "*.java"), recursive=True):
+        if os.sep + "tools" + os.sep in path or path.endswith(os.path.join("i18n", "I18n.java")):
+            continue
+        text = open(path, encoding="utf-8").read()
+        for m in re.finditer(r"T\.t\(", text):
+            start = m.end()
+            depth, i = 1, start
+            while i < len(text) and depth:
+                if text[i] == "(":
+                    depth += 1
+                elif text[i] == ")":
+                    depth -= 1
+                i += 1
+            if '"' not in text[start:i - 1]:
+                n += 1
+    return n
+
+
 def composed_keys():
     out = set()
     for suffix, _why in COMPOSED.items():
@@ -170,7 +196,11 @@ def main(argv):
     if faults:
         print("\nFAIL: %d keys are asked for and have no row, so they fall back to English" % faults)
         return 1
-    print("\nOK: every key the interface asks for has a row in all six tables")
+    print("\n%d keys resolvable from literals and from the composed edition names: 0 missing in all six tables."
+          % len(wanted))
+    print("%d call sites resolve their key at run time and are NOT covered by this check, so this green says "
+          "nothing about them." % dynamic_call_sites())
+    print("OK: every key this check can see has a row in all six tables")
     return 0
 
 
