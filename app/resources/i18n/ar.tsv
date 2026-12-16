@@ -187,7 +187,7 @@ Bring them back now	أعدها الآن
 Brings back the applications it closed when the game ends or the machine wakes: the same executable with the same arguments.	يعيد التطبيقات التي أغلقها عند انتهاء اللعبة أو استيقاظ الجهاز: الملف التنفيذي نفسه بالمعاملات نفسها.
 Browse	استعراض
 Brushed titanium: metallic greys, silver highlights, strong structure.	تيتانيوم مصنفر: رمادي معدني، ولمعات فضية، وبنية قوية.
-Build	البناء
+Build	رقم البناء
 Build a modification from components this copy really has: a desktop theme, a skin, an accent and a set of widgets. 	ابنِ تعديلاً من مكوّنات تملكها هذه النسخة فعلاً: ثيم سطح مكتب، وسكين، ولون تمييز، ومجموعة ودجات. 
 Build a modification from components this copy really has: a desktop theme, a skin, an accent and a set of widgets. A built mod is a .ryxomod package holding a description, not a program - it changes nothing on your system by itself.	ابنِ تعديلاً من مكوّنات تملكها هذه النسخة فعلاً: ثيم سطح مكتب، وسكين، ولون تمييز، ومجموعة ودجات. التعديل المبني حزمة .ryxomod تحمل وصفاً لا برنامجاً - فهي لا تغيّر شيئاً في نظامك بنفسها.
 Build record not sent	سجل البناء لم يُرسل
@@ -317,12 +317,12 @@ Key	المفتاح
 There is already something called {0} in that folder.	يوجد بالفعل شيء باسم {0} في ذلك المجلد.
 There is nothing here to delete.	لا يوجد شيء هنا لحذفه.
 There is nothing here to rename.	لا يوجد شيء هنا لإعادة تسميته.
-Two of these are obeyed: the number of threads the model runs on, and, on Linux, the memory its process is held to. The download limit is recorded here and nothing in this build obeys it. Each one is shown beside what this machine actually gives.	يُلتزم باثنين من هذه الحدود: عدد الخيوط التي يعمل عليها النموذج، وفي لينكس الذاكرة التي تُلزَم بها عمليته. أما حد التنزيلات فمُسجَّل هنا ولا يلتزم به شيء في هذا البناء. ويُعرض كل حد منها إلى جانبه ما تمنحه هذه الآلة فعليًا.
+Two of these are obeyed: the number of threads the model runs on, and, on Linux, the memory its process is held to. The download limit is recorded here and nothing in this build obeys it. Each one is shown beside what this machine actually gives.	يُلتزم باثنين من هذه الحدود: عدد الخيوط التي يعمل عليها النموذج، وفي لينكس الذاكرة التي تُلزَم بها عمليته. أما حد التنزيلات فمُسجَّل هنا ولا يلتزم به شيء في هذه النسخة. ويُعرض كل حد منها إلى جانبه ما تمنحه هذه الآلة فعليًا.
 Threads for a model	الخيوط لنموذج
 Type a name to rename it to.	اكتب اسمًا لإعادة التسمية إليه.
 none	لا شيء
-published RYXO build	بناء RYXO منشور
-not a published build	ليس بناءً منشورًا
+published RYXO build	نسخة RYXO منشورة
+not a published build	ليست نسخة منشورة
 pinned on first contact	ثُبِّت عند أول تواصل
 Action	الإجراء
 Target	الهدف
@@ -495,7 +495,7 @@ Forward	التالي
 Frame rate	معدل الإطارات
 Frame rate and frame times from PresentMon, if it is installed	معدل الإطارات وأزمنتها من PresentMon إن كان مثبّتاً
 Frame rate, frame times and 1% low from the MangoHud log a game writes while it runs	معدل الإطارات وأزمنتها وأدنى 1% من سجل MangoHud الذي تكتبه اللعبة أثناء تشغيلها
-Frame rate: not measured - reading a game's frame rate needs to hook its renderer, which this build does not do.	معدل الإطارات: غير مقيس - قراءة معدل إطارات لعبة تحتاج إلى اعتراض محرك رسمها، وهذا البناء لا يفعله.
+Frame rate: not measured - reading a game's frame rate needs to hook its renderer, which this build does not do.	معدل الإطارات: غير مقيس - قراءة معدل إطارات لعبة تحتاج إلى اعتراض محرك رسمها، وهذه النسخة لا يفعله.
 Frame rate: not measured - this app does not hook a game's renderer.	معدل الإطارات: غير مقيس - هذا التطبيق لا يعترض محرك رسم اللعبة.
 Fresh mint: clean white, green accents, calm and open.	نعناع منعش: أبيض نقي، ولمسات خضراء، وهدوء وانفتاح.
 Front	المقدمة
@@ -561,7 +561,7 @@ I did not catch that. I am a command engine, not a language model, so I only car
 I do not pick themes by name yet, so I opened the Themes page for you.	لسه مش بختار الثيمات بالاسم، ففتحتلك صفحة الثيمات.
 ID	المعرّف
 IMPORT AND EXPORT	الاستيراد والتصدير
-IN THIS BUILD	في هذا البناء
+IN THIS BUILD	في هذه النسخة
 IN USE	المستخدم الآن
 INFINITY EDITION	إصدار إنفينيتي
 INSTALLED	مثبّت
@@ -607,7 +607,7 @@ Keep the base	الإبقاء على الأساس
 Keep the dock above other windows	إبقاء الدوك فوق النوافذ الأخرى
 Keep the widgets above other windows	إبقاء الودجات فوق النوافذ الأخرى
 Keep this skin	الاحتفاظ بهذا السطح
-Kernel / build	النواة / الإصدار
+Kernel / build	النواة / النسخة
 Kind	النوع
 Knowledge: {0}	المعرفة: {0}
 LANGUAGE	اللغة
@@ -695,7 +695,7 @@ Model: it did not load, so the command engine answers until you try it again.	ا
 Model: it was too slow here, so the command engine answers until you try it again.	النموذج: كان بطيئاً هنا، فيجيب محرك الأوامر حتى تحاول مرة أخرى.
 Model: not in this edition, so the command engine answers.	النموذج: غير موجود في هذا الإصدار، فيجيب محرك الأوامر.
 Model: the program that runs it is missing from this installation, so the command engine answers.	النموذج: البرنامج الذي يشغّله غير موجود في هذا التنصيب، فيجيب محرك الأوامر.
-Model: the small model shipped with this build is in place.	النموذج: النموذج الصغير المرافق لهذا البناء موجود.
+Model: the small model shipped with this build is in place.	النموذج: النموذج الصغير المرافق لهذه النسخة موجود.
 Model: {0}, {1} MB, {2}.	النموذج: {0}، {1} ميغابايت، {2}.
 Modified	آخر تعديل
 Monospaced terminal skin with square chips and a lit grid backdrop.	ثيم طرفية بخط ثابت العرض، وشرائح مربعة، وخلفية شبكية مضيئة.
@@ -720,7 +720,7 @@ NVML initialised but would not hand over the first device	NVML عمل لكنه �
 Name	الاسم
 Name needed	الاسم مطلوب
 Name this combination	اسمِّ هذه التركيبة
-Needs audio capture from the output device, which this build does not implement	يحتاج التقاط الصوت من جهاز الخروج، وهذا البناء لا يطبّقه
+Needs audio capture from the output device, which this build does not implement	يحتاج التقاط الصوت من جهاز الخروج، وهذه النسخة لا يطبّقه
 Network monitor	مراقب الشبكة
 Network: not available - {0}	الشبكة: غير متاح - ⁨{0}⁩
 Network: {0} KB/s down, {1} KB/s up	الشبكة: {0} كيلوبايت/ث نزولاً، {1} كيلوبايت/ث صعوداً
@@ -750,12 +750,12 @@ No applications were found on this machine.	لم يُعثر على أي تطبي
 No capture from the running application yet	لا توجد لقطة من التطبيق قيد التشغيل بعد
 No changes yet in this session.	لا تغييرات بعد في هذه الجلسة.
 No closable applications found.	لا توجد تطبيقات قابلة للإغلاق.
-No desktop theme is implemented in this build.	لا ثيم سطح مكتب منفّذ في هذا البناء.
+No desktop theme is implemented in this build.	لا ثيم سطح مكتب منفّذ في هذه النسخة.
 No executable	لا ملف تنفيذي
 No fan sensor is exposed to the app on this machine.	لا حسّاس مروحة متاح للتطبيق على هذا الجهاز.
 No file chosen	لم يُختر ملف
 No folder chosen	لم يُختر مجلد
-No frame-rate promises. This build measures CPU and memory before and after the mode changes, not frames per second, because it cannot hook a game's renderer.	لا وعود بمعدل الإطارات. هذا الإصدار يقيس المعالج والذاكرة قبل تغيير الوضع وبعده، لا الإطارات في الثانية، لأنه لا يستطيع الوصول إلى مُصيِّر اللعبة.
+No frame-rate promises. This build measures CPU and memory before and after the mode changes, not frames per second, because it cannot hook a game's renderer.	لا وعود بمعدل الإطارات. هذه النسخة يقيس المعالج والذاكرة قبل تغيير الوضع وبعده، لا الإطارات في الثانية، لأنه لا يستطيع الوصول إلى مُصيِّر اللعبة.
 No games added yet. Add one above and it gets its own profile and launch shortcut.	لا ألعاب مضافة بعد. أضف واحدة أعلاه فتحصل على ملفها واختصار تشغيلها.
 No games found	لم تُعثر على ألعاب
 No games yet. Add one below, or scan for the games this machine already has.	لا ألعاب بعد. أضف واحدة أدناه، أو افحص الألعاب الموجودة على هذا الجهاز.
@@ -785,7 +785,7 @@ No session with RYXO AI.	لا توجد جلسة مع RYXO AI.
 No signature	بلا توقيع
 No skin	لا سكين
 No standard folders were found in your home directory.	لم يُعثر على مجلدات معروفة في مجلد المستخدم.
-No star catalogue is included in this build, so no sky map is drawn.	لا كتالوج نجوم مضمّن في هذا البناء، فلا تُرسم خريطة سماء.
+No star catalogue is included in this build, so no sky map is drawn.	لا كتالوج نجوم مضمّن في هذه النسخة، فلا تُرسم خريطة سماء.
 No tasks yet.	لا مهام بعد.
 No wallpaper chosen	لم تُختر خلفية
 No widgets yet.	لا توجد ودجات بعد.
@@ -802,7 +802,7 @@ Not built	لم يُبنَ
 Not connected	غير متصل
 Not detected	غير مكتشف
 Not exported	لم يُصدَّر
-Not exposed by any portable API; this build does not invent it	غير متاح من أي واجهة برمجية محمولة؛ وهذا الإصدار لا يخترع قيمة.
+Not exposed by any portable API; this build does not invent it	غير متاح من أي واجهة برمجية محمولة؛ وهذه النسخة لا يخترع قيمة.
 Not launched	لم يُشغَّل
 Not linked. Link this desktop to RYXO AI in the Integration Manager, and this page starts working.	غير متصل. اربط سطح المكتب بـ RYXO AI من مدير التكامل، فتعمل هذه الصفحة.
 Not loaded	لم يُحمَّل
@@ -1195,7 +1195,7 @@ THEME	سمة
 THEME EDITOR	محرر الثيمات
 THEME LIBRARY	مكتبة الثيمات
 THIRD-PARTY NOTICES	إشعارات الأطراف الثالثة
-TRIGGERS THIS BUILD SUPPORTS	المُشغِّلات التي يدعمها هذا الإصدار
+TRIGGERS THIS BUILD SUPPORTS	المُشغِّلات التي يدعمها هذه النسخة
 TYPE	الخطوط
 Take out	إخراج
 Take the 	خذ 
@@ -1264,10 +1264,10 @@ The reply did not match the request, so it was not shown	الرد غير مطا�
 The restore failed	فشلت الاستعادة
 The same drawing is rendered at every size, so the small sizes stay legible instead of being a shrunken large picture.	الرسم نفسه يُنتَج بكل حجم، فتبقى الأحجام الصغيرة مقروءة بدل أن تكون صورة كبيرة مصغّرة.
 The saved desktop theme ({0}) is not in this build, so the default is in use.	ثيم سطح المكتب المحفوظ ({0}) غير موجود في هذه النسخة، لذا يُستخدم الافتراضي.
-The saved interface skin ({0}) is not in this build, so the default skin is in use.	السطح المحفوظ للواجهة ({0}) غير موجود في هذا الإصدار، لذلك يُستخدم السطح الافتراضي.
-The saved language ({0}) is not in this build, so English is in use.	اللغة المحفوظة ({0}) غير موجودة في هذا الإصدار، لذلك تُستخدم الإنجليزية.
-The saved page ({0}) is not in this build, so the dashboard is open.	الصفحة المحفوظة ({0}) غير موجودة في هذا الإصدار، لذلك تُفتح لوحة النظام.
-The saved skin ({0}) is not in this build, so the default skin is in use.	السمة المحفوظة ({0}) غير موجودة في هذا الإصدار، لذلك تُستخدم السمة الافتراضية.
+The saved interface skin ({0}) is not in this build, so the default skin is in use.	السطح المحفوظ للواجهة ({0}) غير موجود في هذه النسخة، لذلك يُستخدم السطح الافتراضي.
+The saved language ({0}) is not in this build, so English is in use.	اللغة المحفوظة ({0}) غير موجودة في هذه النسخة، لذلك تُستخدم الإنجليزية.
+The saved page ({0}) is not in this build, so the dashboard is open.	الصفحة المحفوظة ({0}) غير موجودة في هذه النسخة، لذلك تُفتح لوحة النظام.
+The saved skin ({0}) is not in this build, so the default skin is in use.	السمة المحفوظة ({0}) غير موجودة في هذه النسخة، لذلك تُستخدم السمة الافتراضية.
 The sensor directories exist but expose no temperature, fan, voltage, power or PWM inputs on this machine.	مجلدات الحساسات موجودة لكنها لا تعرض على هذا الجهاز أي مدخلات حرارة أو مروحة أو فولتية أو قدرة أو PWM.
 The skin the last arrangement was built on ({0}) is not in this build.	السكين الذي بُنيت عليه آخر تركيبة ({0}) غير موجود في هذه النسخة.
 The strip floats over windowed and borderless games. An exclusive-fullscreen game owns the display, and no ordinary window can appear over it. Locked means it is click-through: the game receives every click and the strip cannot be moved by accident.	الشريط يطفو فوق الألعاب ذات النافذة والألعاب بلا إطار. لعبة ملء الشاشة الحصرية تملك العرض، ولا يمكن لأي نافذة عادية أن تظهر فوقها. «مقفل» يعني أن النقر يمر عبرها: اللعبة تستقبل كل نقرة، ولا يمكن تحريك الشريط بالخطأ.
@@ -1307,9 +1307,9 @@ This machine	هذا الجهاز
 This machine did not report any display, so there is nothing to set up here.	لم يبلّغ هذا الجهاز عن أي عرض، فلا شيء لضبطه هنا.
 This machine has no supported way for an application to set the desktop wallpaper, so applying is unavailable here. Browsing is unaffected.	هذا الجهاز ليس فيه طريقة مدعومة لتطبيق يضبط خلفية سطح المكتب، فالتطبيق غير متاح هنا. التصفح لم يتأثر.
 This month with today highlighted	هذا الشهر مع تمييز اليوم
-This package is valid for this build.	هذه الحزمة صالحة لهذا البناء.
+This package is valid for this build.	هذه الحزمة صالحة لهذه النسخة.
 This platform exposes no CPU temperature sensor to user programs.	هذه المنصة لا تتيح لمستشعر حرارة المعالج أن يُقرأ من البرامج.
-This platform has no desktop integration in this build	هذه المنصة بلا تكامل مع سطح المكتب في هذا الإصدار
+This platform has no desktop integration in this build	هذه المنصة بلا تكامل مع سطح المكتب في هذه النسخة
 This profile has problems	ملف التعريف هذا به مشاكل
 This rule will: 	هذه القاعدة سوف: 
 This system does not publish sensor values under /sys/class/hwmon; on Windows the readings come from the vendor tool below.	هذا النظام لا ينشر قيم الحساسات تحت /sys/class/hwmon؛ وعلى ويندوز تأتي القراءات من أداة الشركة المصنّعة أدناه.
@@ -1368,7 +1368,7 @@ Verify	تحقّق
 Verify files	تحقّق من الملفات
 Version	الإصدار
 Version 	الإصدار 
-Version {0} (build {1})	الإصدار {0} (بناء {1})
+Version {0} (build {1})	الإصدار {0} (رقم البناء {1})
 Very round glass bubbles over a violet glow. The softest skin in the set.	فقاعات زجاجية دائرية جداً على توهج بنفسجي. أنعم ثيم في المجموعة.
 Video	فيديو
 Video wallpaper set	ضُبطت خلفية الفيديو
@@ -1426,7 +1426,7 @@ You set	ما تضبطه
 Your current wallpaper is replaced. RYXO does not back up the previous image; the operating system keeps its own history.	خلفيتك الحالية تُستبدل. RYXO لا يحتفظ بنسخة من الصورة السابقة؛ نظام التشغيل يحتفظ بسجله.
 Your desktop theme is recorded as {0}; the interface keeps its skin ({1}).	ثيم سطح مكتبك مسجّل كـ {0}؛ والواجهة تحتفظ بسكينها ({1}).
 Your desktop theme stays {0}, and the interface now uses its own skin ({1}). The two are separate from now on.	ثيم سطح مكتبك يبقى {0}، والواجهة الآن تستخدم سكينها الخاص ({1}). الاثنان منفصلان من الآن.
-Your desktop theme was {0}, which this build no longer carries, so the desktop shows {1}. The interface now uses its own skin ({2}).	ثيم سطح مكتبك كان {0}، ولم يعد هذا الإصدار يحتوي عليه، لذا يعرض سطح المكتب {1}. والواجهة الآن تستخدم سكينها الخاص ({2}).
+Your desktop theme was {0}, which this build no longer carries, so the desktop shows {1}. The interface now uses its own skin ({2}).	ثيم سطح مكتبك كان {0}، ولم يعد هذه النسخة يحتوي عليه، لذا يعرض سطح المكتب {1}. والواجهة الآن تستخدم سكينها الخاص ({2}).
 Your name	اسمك
 Your name for it	اسمك له
 Your own files	ملفاتك الخاصة
@@ -1511,7 +1511,7 @@ muted studio green, editorial calm	أخضر استوديو خافت، هدوء �
 naval steel, disciplined blue	فولاذ بحري، أزرق منضبط
 needs a separate renderer process	يحتاج عملية عرض منفصلة
 neon frame	إطار نيون
-this build reads the graphics card through NVML, the library the graphics driver installs, and it is not present here (looked for nvml.dll and libnvidia-ml.so)	هذا الإصدار يقرأ كرت الرسوميات عبر NVML، المكتبة التي يثبّتها تعريف الرسوميات، وهي غير موجودة على هذا الجهاز (بحثنا عن nvml.dll وlibnvidia-ml.so)
+this build reads the graphics card through NVML, the library the graphics driver installs, and it is not present here (looked for nvml.dll and libnvidia-ml.so)	هذه النسخة يقرأ كرت الرسوميات عبر NVML، المكتبة التي يثبّتها تعريف الرسوميات، وهي غير موجودة على هذا الجهاز (بحثنا عن nvml.dll وlibnvidia-ml.so)
 no cap	بلا حد
 no frame counter on this machine	لا عدّاد إطارات في هذا الجهاز
 no game launched from RYXO is writing a frame log ({0} does not exist), and MangoHud is {1}, so nothing here can count a game's frames	لا لعبة شُغّلت من RYXO تكتب سجل إطارات ({0} غير موجود)، وMangoHud {1}، لذلك لا شيء هنا يستطيع عدّ إطارات اللعبة
@@ -1758,7 +1758,7 @@ Not closed	لم يُغلق
 Not running	غير مشغّل
 Nothing to restore.	لا يوجد ما يُستعاد.
 Nothing was restored	لم يُستعد شيء
-Part not in this build	الجزء غير موجود في هذا الإصدار
+Part not in this build	الجزء غير موجود في هذه النسخة
 Previous state restored	أُعيدت الحالة السابقة
 Profile applied	طُبّق الملف التعريفي
 Profile applied with gaps	طُبّق الملف التعريفي مع نواقص
@@ -1799,7 +1799,7 @@ Theme applied	طُبّقت السمة
 Theme deleted	حُذفت السمة
 Theme exported	صُدّرت السمة
 Theme imported	استُوردت السمة
-Theme not in this build	السمة غير موجودة في هذا الإصدار
+Theme not in this build	السمة غير موجودة في هذه النسخة
 Theme saved	حُفظت السمة
 This warning shows at every start until you turn safe mode off in Settings. After a crash, effects start reduced as well.	يظهر هذا التحذير عند كل بدء حتى تُغلق الوضع الآمن من الإعدادات. بعد تعطّل، تبدأ التأثيرات مخفّضة أيضًا.
 clear	صافٍ
@@ -1834,7 +1834,7 @@ Skipped to the next track.	تم الانتقال إلى المقطع التال�
 The player on this machine did not accept the command, or there is no player to ask.	المشغّل على هذا الجهاز لم يقبل الأمر، أو لا يوجد مشغّل لسؤاله.
 {0} refused the launch (exit {1}).	{0} رفض التشغيل (رمز الخروج {1}).
 Full integration needs RYXO Desktop Infinity with RYXO AI Max or Infinity, and a signed build record whose key the AI side has pinned in its own build. Without both, the most this pair can be given is a session. When RYXO AI allows a machine action, this desktop runs it only after you confirm, and the confirmation shows the exact command worked out here. If the AI app is not running, or its switch for this desktop is off, the answer says so in its own words.	التكامل الكامل يحتاج RYXO Desktop Infinity مع RYXO AI Max أو Infinity، وسجل بناء موقّعًا مفتاحه مثبَّت في نسخة RYXO AI نفسها. بدون الاثنين، أقصى ما يمكن منحه لهذا الاقتران هو جلسة. عندما يسمح RYXO AI بإجراء على الجهاز، لا ينفّذه سطح المكتب هذا إلا بعد تأكيدك، والتأكيد يعرض الأمر الدقيق كما حُسب هنا. إذا لم يكن تطبيق RYXO AI يعمل، أو كان مفتاحه لهذا السطح مغلقًا، فالجواب يقول ذلك بكلماته.
-This build publishes no machine action right now. Nothing here has an application launcher, a game in your library, or a player interface this build can drive, so there is nothing for RYXO AI to allow, and the pairing does not claim machine control.	هذه النسخة لا تنشر أي إجراء على الجهاز الآن. لا يوجد هنا مشغّل تطبيقات، ولا لعبة في مكتبتك، ولا واجهة مشغّل يستطيع هذا البناء تشغيلها، لذلك لا يوجد ما يسمح به RYXO AI، والاقتران لا يدّعي التحكم في الجهاز.
+This build publishes no machine action right now. Nothing here has an application launcher, a game in your library, or a player interface this build can drive, so there is nothing for RYXO AI to allow, and the pairing does not claim machine control.	هذه النسخة لا تنشر أي إجراء على الجهاز الآن. لا يوجد هنا مشغّل تطبيقات، ولا لعبة في مكتبتك، ولا واجهة مشغّل يستطيع هذه النسخة تشغيلها، لذلك لا يوجد ما يسمح به RYXO AI، والاقتران لا يدّعي التحكم في الجهاز.
 Size and licence	الحجم والترخيص
 The RYXO application is {0}, licensed {1}.	تطبيق ريكسو حجمه {0}، ورخصته {1}.
 
@@ -1941,7 +1941,7 @@ nothing yet	لا شيء بعد
 Layout	التخطيط
 This file could not be decoded, so there is no preview.	تعذّر فك ترميز هذا الملف، لذلك لا توجد معاينة.
 The limits are set in Settings, beside what this machine gives.	تُضبط الحدود في الإعدادات، إلى جانب ما تمنحه هذه الآلة.
-The thread cap is passed to the program that runs the model, so the model runs on that many threads. The memory cap is a limit on that program's process on Linux. Nothing in this build consults the parallel-download cap.	يُمرَّر حد الخيوط إلى البرنامج الذي يشغّل النموذج، فيعمل النموذج على هذا العدد من الخيوط. وحد الذاكرة قيدٌ على عملية ذلك البرنامج في لينكس. ولا يتحقق شيء في هذا البناء من حد التنزيلات المتوازية.
+The thread cap is passed to the program that runs the model, so the model runs on that many threads. The memory cap is a limit on that program's process on Linux. Nothing in this build consults the parallel-download cap.	يُمرَّر حد الخيوط إلى البرنامج الذي يشغّل النموذج، فيعمل النموذج على هذا العدد من الخيوط. وحد الذاكرة قيدٌ على عملية ذلك البرنامج في لينكس. ولا يتحقق شيء في هذه النسخة من حد التنزيلات المتوازية.
 A limit under {0} MB cannot work: the model file alone is {1} MB and the program needs room beside it. A smaller number is raised to {0} MB.	لا يمكن أن يعمل حد أقل من {0} ميجابايت: ملف النموذج وحده {1} ميجابايت ويحتاج البرنامج مساحة إلى جانبه. وأي رقم أصغر يُرفع إلى {0} ميجابايت.
 This limit is applied to the model's own process on Linux; on Windows the model runs without it.	يُطبَّق هذا الحد على عملية النموذج نفسها في لينكس؛ أما في ويندوز فيعمل النموذج من دونه.
 Ryxo draws its own desktop on every screen, so each screen can carry a different wallpaper, layout and theme. The operating system's own wallpaper on {0} is a separate setting and Ryxo does not change it.	يرسم ريكسو سطح مكتبه الخاص على كل شاشة، فكل شاشة يمكن أن تحمل خلفية وتخطيطًا وثيمًا مختلفًا. أما خلفية نظام التشغيل نفسها على {0} فهي إعداد منفصل ولا يغيّرها ريكسو.
