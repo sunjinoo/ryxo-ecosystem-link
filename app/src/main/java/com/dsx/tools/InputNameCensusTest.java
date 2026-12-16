@@ -91,8 +91,9 @@ public final class InputNameCensusTest {
                             if (text != null && !text.isBlank()) {
                                 // An editor inside a named combo box or spinner is part of that one control, not a
                                 // second control with the same name.
-                                boolean editorOfNamed = n instanceof TextField && n.getParent() instanceof Control pc
-                                        && text.equals(pc.getAccessibleText());
+                                // the editor inside an editable combo box or a spinner is part of that one control: it
+                                // sits inside the control's skin, so the search walks up rather than looking one level
+                                boolean editorOfNamed = n instanceof TextField && namedAncestor(n, text);
                                 if (!editorOfNamed) {
                                     // A name is only right if it is that control's own. Two controls on one page
                                     // sharing a name is the shape of the mistake the count cannot see: a rule that
@@ -283,6 +284,14 @@ public final class InputNameCensusTest {
             cur = p;
         }
         return b.toString().trim();
+    }
+
+    /** True when a control above this node already carries the same name, which makes this node its editor. */
+    private static boolean namedAncestor(Node n, String text) {
+        for (Node cur = n.getParent(); cur != null; cur = cur.getParent()) {
+            if (cur instanceof Control c && text.equals(c.getAccessibleText())) return true;
+        }
+        return false;
     }
 
     private static boolean isInput(Node n) {

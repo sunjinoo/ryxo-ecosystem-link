@@ -38,21 +38,78 @@ public final class AccessibleNames {
     /** Name every unnamed input under this node, and leave the ones with nothing to read alone. */
     public static void name(Node root) {
         if (root == null) return;
-        java.util.Map<Parent, java.util.Set<String>> taken = new java.util.IdentityHashMap<>();
+        java.util.Set<String> taken = new java.util.HashSet<>();
         name(root, taken);
         // Second pass, for grids: pair a heading with the input in the same row and the next column, using the grid's
         // own coordinates. Counting labels against inputs is not enough - a GridPane's children are in insertion
         // order, not visual order, so mapping by position gave two controls the same name. Coordinates are the
         // layout's own answer to "which cell is this".
-        mapGrids(root);
+        java.util.Set<String> gridNames = new java.util.HashSet<>();
+        collectNames(root, gridNames);
+        mapGrids(root, gridNames);
+        // Third pass, for the controls a card puts in a wrapper rather than beside a heading: climb, and at each level
+        // ask whether exactly one unused heading sits above this control in that subtree. One candidate is a lookup;
+        // two is a judgement, so it climbs instead of guessing, and stops at the top with the control unnamed.
+        java.util.Set<String> spoken = new java.util.HashSet<>();
+        collectNames(root, spoken);   // names already in place: a heading that named one control cannot name a second
+        nearestHeading(root, spoken);
     }
 
-    private static void mapGrids(Node root) {
+    private static void nearestHeading(Node root, java.util.Set<String> used) {
+        if (root instanceof Control c && isInput(c) && blank(c.getAccessibleText())) {
+            String heading = headingAbove(root, used, 5);
+            if (heading != null) {
+                c.setAccessibleText(heading);
+                nameEditor(c, heading);
+            }
+        }
+        if (root instanceof Parent p) for (Node child : p.getChildrenUnmodifiable()) nearestHeading(child, used);
+    }
+
+    private static String headingAbove(Node node, java.util.Set<String> used, int levels) {
+        Node cur = node;
+        for (int up = 0; up < levels && cur != null && cur.getParent() != null; up++) {
+            Parent parent = cur.getParent();
+            java.util.List<String> before = new java.util.ArrayList<>();
+            for (Node sibling : parent.getChildrenUnmodifiable()) {
+                if (sibling == cur) break;
+                collect(sibling, before, new java.util.ArrayList<>(), false);
+            }
+            java.util.List<String> candidates = new java.util.ArrayList<>();
+            for (String text : before) {
+                String usableText = usable(text);
+                if (usableText != null && !used.contains(usableText)) candidates.add(usableText);
+            }
+            if (candidates.size() == 1) {
+                used.add(candidates.get(0));
+                return candidates.get(0);
+            }
+            if (candidates.size() > 1) return null;   // more than one heading above it: a judgement, not a lookup
+            cur = parent;
+        }
+        return null;
+    }
+
+    private static void mapGrids(Node root, java.util.Set<String> names) {
         if (root instanceof javafx.scene.layout.GridPane grid) {
             java.util.Map<Integer, java.util.List<Node>> byRow = new java.util.TreeMap<>();
             for (Node ch : grid.getChildrenUnmodifiable()) {
                 Integer row = javafx.scene.layout.GridPane.getRowIndex(ch);
                 byRow.computeIfAbsent(row == null ? 0 : row, k -> new java.util.ArrayList<>()).add(ch);
+            }
+            // A cell may hold a wrapper with the heading and the input inside it: pair those first, because the
+            // heading is in the same cell rather than in the cell beside it.
+            for (Node cell : grid.getChildrenUnmodifiable()) {
+                java.util.List<String> cellLabels = new java.util.ArrayList<>();
+                java.util.List<Control> cellInputs = new java.util.ArrayList<>();
+                collect(cell, cellLabels, cellInputs, true);
+                if (cellLabels.size() == 1 && cellInputs.size() == 1 && blank(cellInputs.get(0).getAccessibleText())) {
+                    String heading = usable(cellLabels.get(0));
+                    if (heading != null && names.add(heading)) {
+                        cellInputs.get(0).setAccessibleText(heading);
+                        nameEditor(cellInputs.get(0), heading);
+                    }
+                }
             }
             for (java.util.List<Node> row : byRow.values()) {
                 row.sort(java.util.Comparator.comparingInt(ch -> {
@@ -65,7 +122,7 @@ public final class AccessibleNames {
                         String text = l.getText().trim();
                         heading = (text.length() > 40 || text.endsWith(".")) ? null : text;
                     } else if (ch instanceof Control c && isInput(c)) {
-                        if (heading != null && blank(c.getAccessibleText())) {
+                        if (heading != null && blank(c.getAccessibleText()) && names.add(heading)) {
                             c.setAccessibleText(heading);
                             nameEditor(c, heading);
                         }
@@ -74,7 +131,29 @@ public final class AccessibleNames {
                 }
             }
         }
-        if (root instanceof Parent p) for (Node child : p.getChildrenUnmodifiable()) mapGrids(child);
+        if (root instanceof Parent p) for (Node child : p.getChildrenUnmodifiable()) mapGrids(child, names);
+    }
+
+    /** Every accessible name already on the page, so a later pass cannot hand the same words to a second control. */
+    private static void collectNames(Node node, java.util.Set<String> names) {
+        if (node instanceof Control c && !blank(c.getAccessibleText())) names.add(c.getAccessibleText().trim());
+        if (node instanceof Parent p) for (Node child : p.getChildrenUnmodifiable()) collectNames(child, names);
+    }
+
+    /** Labels and inputs anywhere under this node, in document order. */
+    private static void collect(Node node, java.util.List<String> labels, java.util.List<Control> inputs, boolean skipSelf) {
+        if (!skipSelf) {
+            if (node instanceof Labeled l && !blank(l.getText())) labels.add(l.getText().trim());
+            else if (node instanceof Control c && isInput(c)) inputs.add(c);
+        }
+        if (node instanceof Parent p) for (Node child : p.getChildrenUnmodifiable()) collect(child, labels, inputs, false);
+    }
+
+    /** A heading that can name something: not a paragraph, not a sentence. */
+    private static String usable(String text) {
+        if (blank(text)) return null;
+        String t = text.trim();
+        return (t.length() > 40 || t.endsWith(".")) ? null : t;
     }
 
     private static boolean isInput(Control c) {
@@ -83,7 +162,7 @@ public final class AccessibleNames {
     }
 
     /** The walk: name what can be named from what is already on the page, and leave the rest alone. */
-    private static void name(Node root, java.util.Map<Parent, java.util.Set<String>> taken) {
+    private static void name(Node root, java.util.Set<String> taken) {
         if (root == null) return;
         if (root instanceof Control c && isInput(c) && blank(c.getAccessibleText())) {
             String label = labelBefore(root, 4, taken);
@@ -126,8 +205,7 @@ public final class AccessibleNames {
      * it. Four rows is what it takes to reach the label of an editable combo box from the text field inside it. A label that follows the control is not its label: in a row that reads value-then-name, the name belongs to
      * the next control, and taking it here would put one control's words on another.
      */
-    private static String labelBefore(Node node, int levels,
-                                      java.util.Map<Parent, java.util.Set<String>> taken) {
+    private static String labelBefore(Node node, int levels, java.util.Set<String> taken) {
         Node cur = node;
         for (int up = 0; up < levels && cur != null && cur.getParent() != null; up++) {
             Parent parent = cur.getParent();
@@ -145,9 +223,9 @@ public final class AccessibleNames {
                 // A paragraph is not a label: a card's note sits in the same column as the controls and would become
                 // their name, which is a sentence read out before every field.
                 if (text.length() > 40 || text.endsWith(".")) return null;
-                // One label names one control. If a control in this row already took it, this one is not its label.
-                java.util.Set<String> used = taken.computeIfAbsent(parent, k -> new java.util.HashSet<>());
-                if (used.add(text)) return text;
+                // One label names one control, on the whole page: a row that repeats a heading for two controls would
+                // otherwise give both the same name, which the duplicate check catches but should never see.
+                if (taken.add(text)) return text;
                 return null;
             }
             cur = parent;
