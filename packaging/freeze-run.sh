@@ -56,6 +56,9 @@ say "== preflight passed"
 
 # ---- 1. the four cuts ---------------------------------------------------------------------------------------
 export PKG_BASE_COMMIT=$BASE
+# One build timestamp for the whole run, so the repeat cuts below stay byte identical: BUILD.txt records when the
+# package was built, and a wall clock read once per cut would make two cuts of one commit differ by that one line.
+export BUILD_TIMESTAMP=${BUILD_TIMESTAMP:-$(date -u +%Y-%m-%dT%H:%M:%SZ)}
 for e in lite max infinity; do
   run env PKG_REV="$REV" bash packaging/build-windows-edition.sh "$e" || die "the $e cut failed"
 done
