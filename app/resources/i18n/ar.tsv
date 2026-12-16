@@ -2046,3 +2046,20 @@ RYXO AI's link file is newer than this version	ملف ربط RYXO AI أحدث م
 Linked to {0} {1}	مرتبط بـ {0} {1}
 Link folder: {0}	مجلد الربط: {0}
 This desktop has not published its link file yet	لم ينشر سطح المكتب هذا ملف الربط بعد
+Nothing saved: no combination was given.	لم يُحفظ شيء: لم تُعطَ توليفة.
+Nothing saved: a combination needs a name.	لم يُحفظ شيء: التوليفة تحتاج اسماً.
+No combinations saved yet. Set a colour for an element and save the set under a name.	لا توجد توليفات محفوظة بعد. اضبط لوناً لعنصر واحفظ المجموعة باسم.
+always	دائماً
+Close {0}	إغلاق {0}
+Reset settings	إعادة ضبط الإعدادات
+Move layer forward	نقل الطبقة إلى الأمام
+Move layer back	نقل الطبقة إلى الخلف
+DirectX 10 or later	DirectX 10 أو أحدث
+inferred from the modules the program has loaded, not measured	مستنتج من الوحدات التي حمّلها البرنامج، لا مقيس
+presentmon PresentRuntime, and the loaded modules agree	presentmon PresentRuntime، والوحدات المحمّلة متفقة
+the driver's own counter in /sys/class/drm	عدّاد التعريف نفسه في /sys/class/drm
+Windows GPU Engine performance counters	عدّادات أداء Windows GPU Engine
+This build reads graphics clocks, fan and utilisation through nvidia-smi, the tool the graphics driver installs, and it did not answer. The operating system does not publish those figures on its own.	تقرأ هذه النسخة ترددات الرسوميات والمروحة والاستخدام عبر nvidia-smi، الأداة التي يثبّتها تعريف الرسوميات، ولم تُجب. نظام التشغيل لا ينشر هذه الأرقام من تلقاء نفسه.
+size measured when the package is built	الحجم يُقاس عند بناء الحزمة
+the cost of this wallpaper has not been measured yet	تكلفة هذه الخلفية لم تُقس بعد
+The taskbar feature did not answer.	ميزة شريط المهام لم تُجب.

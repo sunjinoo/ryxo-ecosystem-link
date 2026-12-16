@@ -59,7 +59,7 @@ public final class DeepWalls extends Canvas {
 
     /** The measured cost in words, for the product to show instead of an adjective. */
     public String costText() {
-        if (frames == 0) return "the cost of this wallpaper has not been measured yet";
+        if (frames == 0) return com.dsx.i18n.T.t("the cost of this wallpaper has not been measured yet");
         return String.format("measured %.1f ms per frame drawing %s at %.0fx%.0f, averaged over %d frames",
                 costMs, style.name().toLowerCase(java.util.Locale.ROOT), getWidth(), getHeight(),
                 Math.min(frames, 120));

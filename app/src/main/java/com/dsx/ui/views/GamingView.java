@@ -269,7 +269,7 @@ public final class GamingView implements View {
                         "Close " + name + " gracefully?\n\nAnything unsaved in that application may be lost.",
                         ButtonType.CANCEL, ButtonType.OK);
                 a.initOwner(shell.stage());
-                a.setHeaderText("Close " + name);
+                a.setHeaderText(com.dsx.i18n.T.fmt("Close {0}", name));
                 a.showAndWait().ifPresent(bt -> {
                     if (bt != ButtonType.OK) return;
                     GamingMode.AppInfo target = null;

@@ -2034,3 +2034,20 @@ RYXO AI's link file is newer than this version	Le fichier de liaison de RYXO AI 
 Linked to {0} {1}	Lié à {0} {1}
 Link folder: {0}	Dossier de liaison : {0}
 This desktop has not published its link file yet	Ce bureau n'a pas encore publié son fichier de liaison
+Nothing saved: no combination was given.	Rien enregistré : aucune combinaison n'a été donnée.
+Nothing saved: a combination needs a name.	Rien enregistré : une combinaison a besoin d'un nom.
+No combinations saved yet. Set a colour for an element and save the set under a name.	Aucune combinaison enregistrée pour l'instant. Définissez une couleur pour un élément et enregistrez l'ensemble sous un nom.
+always	toujours
+Close {0}	Fermer {0}
+Reset settings	Réinitialiser les réglages
+Move layer forward	Avancer le calque
+Move layer back	Reculer le calque
+DirectX 10 or later	DirectX 10 ou ultérieur
+inferred from the modules the program has loaded, not measured	déduit des modules chargés par le programme, non mesuré
+presentmon PresentRuntime, and the loaded modules agree	presentmon PresentRuntime, et les modules chargés concordent
+the driver's own counter in /sys/class/drm	le compteur du pilote lui-même dans /sys/class/drm
+Windows GPU Engine performance counters	compteurs de performance Windows GPU Engine
+This build reads graphics clocks, fan and utilisation through nvidia-smi, the tool the graphics driver installs, and it did not answer. The operating system does not publish those figures on its own.	Cette compilation lit les fréquences graphiques, le ventilateur et l'utilisation via nvidia-smi, l'outil que le pilote graphique installe, et il n'a pas répondu. Le système d'exploitation ne publie pas ces valeurs de lui-même.
+size measured when the package is built	la taille est mesurée lors de la construction du paquet
+the cost of this wallpaper has not been measured yet	le coût de ce fond n'a pas encore été mesuré
+The taskbar feature did not answer.	La fonction barre des tâches n'a pas répondu.

@@ -703,7 +703,7 @@ public final class SettingsView implements View {
                     "Reset all settings to their defaults? The application will restart to apply them.",
                     ButtonType.CANCEL, ButtonType.OK);
             a.initOwner(shell.stage());
-            a.setHeaderText("Reset settings");
+            a.setHeaderText(com.dsx.i18n.T.t("Reset settings"));
             a.showAndWait().ifPresent(bt -> {
                 if (bt != ButtonType.OK) return;
                 try {

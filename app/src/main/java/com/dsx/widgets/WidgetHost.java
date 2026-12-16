@@ -560,7 +560,7 @@ public final class WidgetHost {
         // Right-click: close, pin, pass clicks through. The menu is attached to the widget's own surface, so a
         // pass-through widget is the only case where it cannot be reached from the widget - the studio covers that.
         javafx.scene.control.ContextMenu menu = new javafx.scene.control.ContextMenu();
-        javafx.scene.control.MenuItem close = new javafx.scene.control.MenuItem("Close");
+        javafx.scene.control.MenuItem close = new javafx.scene.control.MenuItem(com.dsx.i18n.T.t("Close"));
         close.setOnAction(e -> { WidgetMenu.close(w); save(); reconcile(); });
         javafx.scene.control.CheckMenuItem pin = new javafx.scene.control.CheckMenuItem("Pin on top");
         pin.setSelected(w.pinned);

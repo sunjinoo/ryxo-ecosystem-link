@@ -205,6 +205,6 @@ public final class Sensors {
     /** Why there is no vendor graphics reading, phrased for the page. */
     public static String graphicsReason() {
         if (!readNvidiaClocks().isEmpty()) return "";
-        return "This build reads graphics clocks, fan and utilisation through nvidia-smi, the tool the graphics driver installs, and it did not answer. The operating system does not publish those figures on its own.";
+        return com.dsx.i18n.T.t("This build reads graphics clocks, fan and utilisation through nvidia-smi, the tool the graphics driver installs, and it did not answer. The operating system does not publish those figures on its own.");
     }
 }

@@ -2036,3 +2036,20 @@ RYXO AI's link file is newer than this version	O arquivo de vínculo do RYXO AI 
 Linked to {0} {1}	Vinculado a {0} {1}
 Link folder: {0}	Pasta de vínculo: {0}
 This desktop has not published its link file yet	Esta área de trabalho ainda não publicou seu arquivo de vínculo
+Nothing saved: no combination was given.	Nada foi salvo: nenhuma combinação foi dada.
+Nothing saved: a combination needs a name.	Nada foi salvo: uma combinação precisa de um nome.
+No combinations saved yet. Set a colour for an element and save the set under a name.	Ainda não há combinações salvas. Defina uma cor para um elemento e salve o conjunto com um nome.
+always	sempre
+Close {0}	Fechar {0}
+Reset settings	Redefinir os ajustes
+Move layer forward	Mover a camada para frente
+Move layer back	Mover a camada para trás
+DirectX 10 or later	DirectX 10 ou posterior
+inferred from the modules the program has loaded, not measured	deduzido dos módulos que o programa carregou, não medido
+presentmon PresentRuntime, and the loaded modules agree	presentmon PresentRuntime, e os módulos carregados concordam
+the driver's own counter in /sys/class/drm	o contador do próprio driver em /sys/class/drm
+Windows GPU Engine performance counters	contadores de desempenho do Windows GPU Engine
+This build reads graphics clocks, fan and utilisation through nvidia-smi, the tool the graphics driver installs, and it did not answer. The operating system does not publish those figures on its own.	Esta compilação lê clocks gráficos, ventoinha e uso via nvidia-smi, a ferramenta que o driver gráfico instala, e ela não respondeu. O sistema operacional não publica esses números por conta própria.
+size measured when the package is built	o tamanho é medido ao montar o pacote
+the cost of this wallpaper has not been measured yet	o custo deste papel de parede ainda não foi medido
+The taskbar feature did not answer.	O recurso da barra de tarefas não respondeu.

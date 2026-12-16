@@ -34,8 +34,8 @@ public final class GpuLoad {
     /** The route that answered, for the System page. Empty when none did. */
     public static String route() {
         if (nvidia() != null) return "nvidia-smi";
-        if (sysfs() != null) return "the driver's own counter in /sys/class/drm";
-        if (windowsCounters() != null) return "Windows GPU Engine performance counters";
+        if (sysfs() != null) return com.dsx.i18n.T.t("the driver's own counter in /sys/class/drm");
+        if (windowsCounters() != null) return com.dsx.i18n.T.t("Windows GPU Engine performance counters");
         return "";
     }
 

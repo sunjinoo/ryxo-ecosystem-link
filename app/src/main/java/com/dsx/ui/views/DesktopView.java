@@ -683,7 +683,7 @@ public final class DesktopView implements View {
                             + "Ryxo does not back up the previous image; the OS keeps its own history.",
                     ButtonType.CANCEL, ButtonType.OK);
             confirm.initOwner(shell.stage());
-            confirm.setHeaderText("Change desktop wallpaper");
+            confirm.setHeaderText(com.dsx.i18n.T.t("Change desktop wallpaper"));
             confirm.showAndWait().ifPresent(bt -> {
                 if (bt != ButtonType.OK) return;
                 WallpaperService.Result r = WallpaperService.apply(selected, fit.getValue());

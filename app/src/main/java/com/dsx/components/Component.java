@@ -81,7 +81,7 @@ public final class Component {
 
     /** The size as it should be shown: a real number, or a plain statement that it is not measured yet. */
     public String humanSize() {
-        if (!sizeMeasured) return "size measured when the package is built";
+        if (!sizeMeasured) return com.dsx.i18n.T.t("size measured when the package is built");
         double mb = bytes / (1024.0 * 1024.0);
         return mb >= 1024 ? String.format("%.2f GB", mb / 1024.0) : String.format("%.1f MB", mb);
     }

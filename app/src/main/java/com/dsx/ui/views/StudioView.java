@@ -193,11 +193,11 @@ public final class StudioView implements View {
         // compact arrow buttons: two worded buttons in a narrow card forced the title to wrap
         Button forward = new Button(T.t("\u2191"));
         forward.getStyleClass().add("ghost-button");
-        forward.setTooltip(new javafx.scene.control.Tooltip("Move layer forward"));
+        forward.setTooltip(new javafx.scene.control.Tooltip(com.dsx.i18n.T.t("Move layer forward")));
         forward.setOnAction(e -> reorder(1));
         Button back = new Button(T.t("\u2193"));
         back.getStyleClass().add("ghost-button");
-        back.setTooltip(new javafx.scene.control.Tooltip("Move layer back"));
+        back.setTooltip(new javafx.scene.control.Tooltip(com.dsx.i18n.T.t("Move layer back")));
         back.setOnAction(e -> reorder(-1));
         HBox layerTools = new HBox(6, forward, back);
         layerCard.headerRight(layerTools);

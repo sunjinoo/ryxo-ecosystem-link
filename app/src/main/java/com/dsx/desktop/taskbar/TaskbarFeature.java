@@ -53,7 +53,7 @@ public final class TaskbarFeature {
     private static String call(String method) {
         try {
             Object r = invoke(method);
-            if (r == null) return "The taskbar feature did not answer.";
+            if (r == null) return com.dsx.i18n.T.t("The taskbar feature did not answer.");
             // The guard answers with its own Result; read it by name so this class stays free of the type.
             Object ok = r.getClass().getField("ok").get(r);
             Object msg = r.getClass().getField("message").get(r);

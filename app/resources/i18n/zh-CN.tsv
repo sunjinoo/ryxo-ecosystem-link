@@ -2039,3 +2039,20 @@ RYXO AI's link file is newer than this version	RYXO AI 的链接文件比此版�
 Linked to {0} {1}	已链接到 {0} {1}
 Link folder: {0}	链接文件夹：{0}
 This desktop has not published its link file yet	此桌面尚未发布其链接文件
+Nothing saved: no combination was given.	未保存：没有给出组合。
+Nothing saved: a combination needs a name.	未保存：组合需要一个名称。
+No combinations saved yet. Set a colour for an element and save the set under a name.	还没有保存的组合。为某个元素设定颜色，并用名称保存这组设置。
+always	始终
+Close {0}	关闭 {0}
+Reset settings	重置设置
+Move layer forward	上移图层
+Move layer back	下移图层
+DirectX 10 or later	DirectX 10 或更高
+inferred from the modules the program has loaded, not measured	由程序已加载的模块推断，并非实测
+presentmon PresentRuntime, and the loaded modules agree	presentmon PresentRuntime，且已加载的模块一致
+the driver's own counter in /sys/class/drm	驱动自身在 /sys/class/drm 中的计数器
+Windows GPU Engine performance counters	Windows GPU Engine 性能计数器
+This build reads graphics clocks, fan and utilisation through nvidia-smi, the tool the graphics driver installs, and it did not answer. The operating system does not publish those figures on its own.	此版本通过 nvidia-smi（显卡驱动安装的工具）读取显卡频率、风扇和使用率，但它没有响应。操作系统本身并不发布这些数值。
+size measured when the package is built	大小在构建安装包时测量
+the cost of this wallpaper has not been measured yet	此壁纸的开销尚未测量
+The taskbar feature did not answer.	任务栏功能没有响应。

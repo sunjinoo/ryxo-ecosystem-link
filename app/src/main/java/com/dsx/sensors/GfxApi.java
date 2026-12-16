@@ -38,7 +38,7 @@ public final class GfxApi {
         if (runtime == null) return null;
         switch (runtime.trim().toUpperCase(Locale.ROOT)) {
             case "D3D9": return "DirectX 9";
-            case "DXGI": return "DirectX 10 or later";
+            case "DXGI": return com.dsx.i18n.T.t("DirectX 10 or later");
             default: return null;
         }
     }
@@ -88,8 +88,8 @@ public final class GfxApi {
     /** The source line the page shows next to the value, saying which of the two answered and how. */
     public static String source(String fromPresentMon, String fromModules) {
         if (fromModules == null) return "presentmon PresentRuntime";
-        if (fromPresentMon == null) return "inferred from the modules the program has loaded, not measured";
-        if (fromPresentMon.equals(fromModules)) return "presentmon PresentRuntime, and the loaded modules agree";
+        if (fromPresentMon == null) return com.dsx.i18n.T.t("inferred from the modules the program has loaded, not measured");
+        if (fromPresentMon.equals(fromModules)) return com.dsx.i18n.T.t("presentmon PresentRuntime, and the loaded modules agree");
         return "inferred from the modules the program has loaded (" + fromModules
                 + "), while PresentMon reported " + fromPresentMon + "; not measured";
     }

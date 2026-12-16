@@ -306,7 +306,7 @@ public final class InstallerWindow {
         h.setStyle("-fx-background-color: rgba(255,255,255,0.04); -fx-background-radius: 12;");
         if (required) {
             chosen.add(key);
-            Label always = new Label("always");
+            Label always = new Label(com.dsx.i18n.T.t("always"));
             always.setTextFill(Color.web(ACCENT_2));
             always.setFont(Font.font("Segoe UI", 10.5));
             always.setMinWidth(Region.USE_PREF_SIZE);

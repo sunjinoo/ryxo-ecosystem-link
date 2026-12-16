@@ -53,9 +53,9 @@ public final class ElementThemes {
 
     /** Saves a combination under its own name, replacing any combination that already has that name. */
     public String save(ElementTheme theme) {
-        if (theme == null) return "Nothing saved: no combination was given.";
+        if (theme == null) return com.dsx.i18n.T.t("Nothing saved: no combination was given.");
         String name = theme.name == null ? "" : theme.name.trim();
-        if (name.isEmpty()) return "Nothing saved: a combination needs a name.";
+        if (name.isEmpty()) return com.dsx.i18n.T.t("Nothing saved: a combination needs a name.");
         if (theme.size() == 0 && theme.sourced() == 0) return "Nothing saved: " + name + " sets no element.";
         theme.name = name;
         ElementTheme existing = find(name);
@@ -141,7 +141,7 @@ public final class ElementThemes {
 
     /** What the list shows: one line per combination, with the active one marked. */
     public String summary() {
-        if (saved.isEmpty()) return "No combinations saved yet. Set a colour for an element and save the set under a name.";
+        if (saved.isEmpty()) return com.dsx.i18n.T.t("No combinations saved yet. Set a colour for an element and save the set under a name.");
         StringBuilder b = new StringBuilder();
         for (ElementTheme t : saved) {
             if (b.length() > 0) b.append('\n');
