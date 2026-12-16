@@ -177,6 +177,8 @@ public final class Shell extends BorderPane {
         // Every page rebuilds its own labels when the language changes; the rail is not the only text on screen.
         com.dsx.i18n.I18n.onChange(lang -> {
             try { v.onLanguage(); } catch (Throwable t) { com.dsx.core.Log.error("a page could not rebuild its labels", t); }
+            // the page has just rebuilt itself in the new language, so its inputs are new nodes with no names
+            try { AccessibleNames.name(v.node()); } catch (Throwable t) { com.dsx.core.Log.error("a page could not be re-named", t); }
         });
     }
 
@@ -842,6 +844,9 @@ public final class Shell extends BorderPane {
         // accessibility tree, and they carried the English words increment and decrement into every language.
         ScrollArrows.name(node);
         ScrollArrows.name(railScroll);
+        // Every input on the page gets the name that is already written beside it, or its own placeholder. An input
+        // with neither is left alone: a name invented for a control nobody described is worse than no name.
+        AccessibleNames.name(node);
         ctx.settings.set("ui.startView", shown);
         for (Node n : rail.getChildren()) {
             if (n instanceof ToggleButton && shown.equals(n.getUserData())) ((ToggleButton) n).setSelected(true);

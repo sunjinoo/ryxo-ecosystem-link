@@ -393,6 +393,8 @@ public final class HardwareView implements View {
         ComboBox<String> anchor = new ComboBox<>();
         for (GameMonitorProfile.Anchor a : GameMonitorProfile.Anchor.values()) {
             anchor.getItems().add(a.name());
+        // It decides where the overlay is pinned, and it has no label of its own: "anchor" is our word, not a person's.
+        anchor.setAccessibleText(T.t("Overlay position"));
         }
         anchor.setValue(GameMonitorProfile.Anchor.TOP_LEFT.name());
         Slider scale = new Slider(0.7, 2.0, 1.0);

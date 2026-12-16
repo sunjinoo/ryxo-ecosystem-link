@@ -528,6 +528,9 @@ public final class DesktopView implements View {
 
         javafx.scene.control.ComboBox<String> pick = new javafx.scene.control.ComboBox<>();
         for (com.dsx.desktop.ElementTheme t : store.saved()) pick.getItems().add(t.name);
+        // The card calls these the person's own saved colour sets, so the name is the card's word for them: there is
+        // no visible label here and this one is set by hand rather than read off the page.
+        pick.setAccessibleText(T.t("Saved colour set"));
         pick.setPrefWidth(220);
         if (!store.activeName().isBlank()) pick.setValue(store.activeName());
         Button apply = new Button(T.t("Apply"));
