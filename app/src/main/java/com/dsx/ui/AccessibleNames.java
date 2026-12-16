@@ -68,12 +68,16 @@ public final class AccessibleNames {
         Node cur = node;
         for (int up = 0; up < levels && cur != null && cur.getParent() != null; up++) {
             Parent parent = cur.getParent();
-            String found = null;
+            // Only the sibling immediately before it. A row that reads label, control, label, control would otherwise
+            // give the second control the first control's label - which is worse than no name at all, because a
+            // screen-reader user acts on what it hears. The cost is that a control with something else in front of it
+            // stays unnamed until it is named deliberately, and that is the trade this takes.
+            Node before = null;
             for (Node sibling : parent.getChildrenUnmodifiable()) {
                 if (sibling == cur) break;
-                if (sibling instanceof Labeled l && !blank(l.getText())) found = l.getText();
+                before = sibling;
             }
-            if (found != null) return found;
+            if (before instanceof Labeled l && !blank(l.getText())) return l.getText();
             cur = parent;
         }
         return null;
