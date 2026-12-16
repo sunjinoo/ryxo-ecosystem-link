@@ -1,12 +1,14 @@
 package com.dsx.ui;
 
 import com.dsx.i18n.T;
+import javafx.scene.AccessibleRole;
 import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.control.ChoiceBox;
 import javafx.scene.control.ColorPicker;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Control;
+import javafx.scene.control.Label;
 import javafx.scene.control.Labeled;
 import javafx.scene.control.Slider;
 import javafx.scene.control.Spinner;
@@ -24,6 +26,16 @@ import javafx.scene.control.TextField;
  * nearest label before the control, and failing that its own prompt text. An input with neither is left alone on
  * purpose - a name invented for a control nobody described is worse than a control with no name, because a
  * screen-reader user acts on it.
+ *
+ * <p>Two things carry a name on Windows, and they are not the same thing. The accessible text set here is what a
+ * Linux screen reader reads, and what Windows reads for a button, a check box or a slider. For a text field, a text
+ * area and a combo box the Windows bridge ignores the accessible text outright: it reads the name off the label node
+ * that control points at, and if there is no such node the control is announced as an edit box or a combo box with
+ * nothing to say. That is why the same code measured 0 unnamed on Linux and every combo box, text field and slider
+ * unnamed on Windows (build 119, the Windows census). So a label that names a control is also told which control it
+ * names, and a control whose name came from anywhere else gets a label node of its own to point at. Neither shows
+ * anything on screen: one sets a property on a label that was already there, the other is a label that is never put
+ * in a scene.
  *
  * <p>Called for every page as it is shown, and again after a language switch rebuilds the page, so the names follow
  * the interface language the same way the page's own labels do.
@@ -56,6 +68,8 @@ public final class AccessibleNames {
 
     private static final String HOOKED = "dsx.accessibleNamesHooked";
     private static final String EDITOR_HOOKED = "dsx.accessibleEditorHooked";
+    /** The label node a control points at for the Windows bridge, when no label on the page could be its own. */
+    private static final String WINDOWS_LABEL = "dsx.accessibleWindowsLabel";
 
     private AccessibleNames() {
     }
@@ -78,36 +92,41 @@ public final class AccessibleNames {
         java.util.Set<String> spoken = new java.util.HashSet<>();
         collectNames(root, spoken);   // names already in place: a heading that named one control cannot name a second
         nearestHeading(root, spoken);
+        // Last, the Windows half: a text field, a text area and a combo box are named by a label node and by nothing
+        // else there, so every one of them has to point at one.
+        attachWindowsLabels(root);
     }
 
     private static void nearestHeading(Node root, java.util.Set<String> used) {
         if (root instanceof Control c && isInput(c) && blank(c.getAccessibleText())) {
-            String heading = headingAbove(root, used, 5);
+            Labeled heading = headingAbove(root, used, 5);
             if (heading != null) {
-                c.setAccessibleText(heading);
-                nameEditor(c, heading);
+                c.setAccessibleText(heading.getText().trim());
+                wire(heading, c);
+                nameEditor(c, c.getAccessibleText());
             }
         }
         if (root instanceof Parent p) for (Node child : p.getChildrenUnmodifiable()) nearestHeading(child, used);
     }
 
-    private static String headingAbove(Node node, java.util.Set<String> used, int levels) {
+    private static Labeled headingAbove(Node node, java.util.Set<String> used, int levels) {
         Node cur = node;
         for (int up = 0; up < levels && cur != null && cur.getParent() != null; up++) {
             Parent parent = cur.getParent();
-            java.util.List<String> before = new java.util.ArrayList<>();
+            java.util.List<Labeled> before = new java.util.ArrayList<>();
             for (Node sibling : parent.getChildrenUnmodifiable()) {
                 if (sibling == cur) break;
                 collect(sibling, before, new java.util.ArrayList<>(), false);
             }
-            java.util.List<String> candidates = new java.util.ArrayList<>();
-            for (String text : before) {
-                String usableText = usable(text);
-                if (usableText != null && !used.contains(usableText)) candidates.add(usableText);
+            java.util.List<Labeled> candidates = new java.util.ArrayList<>();
+            for (Labeled label : before) {
+                String usableText = usable(label.getText());
+                if (usableText != null && !used.contains(usableText)) candidates.add(label);
             }
             if (candidates.size() == 1) {
-                used.add(candidates.get(0));
-                return candidates.get(0);
+                Labeled only = candidates.get(0);
+                used.add(only.getText().trim());
+                return only;
             }
             if (candidates.size() > 1) return null;   // more than one heading above it: a judgement, not a lookup
             cur = parent;
@@ -125,14 +144,15 @@ public final class AccessibleNames {
             // A cell may hold a wrapper with the heading and the input inside it: pair those first, because the
             // heading is in the same cell rather than in the cell beside it.
             for (Node cell : grid.getChildrenUnmodifiable()) {
-                java.util.List<String> cellLabels = new java.util.ArrayList<>();
+                java.util.List<Labeled> cellLabels = new java.util.ArrayList<>();
                 java.util.List<Control> cellInputs = new java.util.ArrayList<>();
                 collect(cell, cellLabels, cellInputs, true);
                 if (cellLabels.size() == 1 && cellInputs.size() == 1 && blank(cellInputs.get(0).getAccessibleText())) {
-                    String heading = usable(cellLabels.get(0));
-                    if (heading != null && names.add(heading)) {
-                        cellInputs.get(0).setAccessibleText(heading);
-                        nameEditor(cellInputs.get(0), heading);
+                    Labeled heading = cellLabels.get(0);
+                    if (usable(heading.getText()) != null && names.add(heading.getText().trim())) {
+                        cellInputs.get(0).setAccessibleText(heading.getText().trim());
+                        wire(heading, cellInputs.get(0));
+                        nameEditor(cellInputs.get(0), heading.getText().trim());
                     }
                 }
             }
@@ -141,15 +161,16 @@ public final class AccessibleNames {
                     Integer col = javafx.scene.layout.GridPane.getColumnIndex(ch);
                     return col == null ? 0 : col;
                 }));
-                String heading = null;
+                Labeled heading = null;
                 for (Node ch : row) {
                     if (ch instanceof Labeled l && !blank(l.getText())) {
                         String text = l.getText().trim();
-                        heading = (text.length() > 40 || text.endsWith(".")) ? null : text;
+                        heading = (text.length() > 40 || text.endsWith(".")) ? null : l;
                     } else if (ch instanceof Control c && isInput(c)) {
-                        if (heading != null && blank(c.getAccessibleText()) && names.add(heading)) {
-                            c.setAccessibleText(heading);
-                            nameEditor(c, heading);
+                        if (heading != null && blank(c.getAccessibleText()) && names.add(heading.getText().trim())) {
+                            c.setAccessibleText(heading.getText().trim());
+                            wire(heading, c);
+                            nameEditor(c, heading.getText().trim());
                         }
                         heading = null;   // one heading names one input, the next in the row
                     }
@@ -166,9 +187,9 @@ public final class AccessibleNames {
     }
 
     /** Labels and inputs anywhere under this node, in document order. */
-    private static void collect(Node node, java.util.List<String> labels, java.util.List<Control> inputs, boolean skipSelf) {
+    private static void collect(Node node, java.util.List<Labeled> labels, java.util.List<Control> inputs, boolean skipSelf) {
         if (!skipSelf) {
-            if (node instanceof Labeled l && !blank(l.getText())) labels.add(l.getText().trim());
+            if (node instanceof Labeled l && !blank(l.getText())) labels.add(l);
             else if (node instanceof Control c && isInput(c)) inputs.add(c);
         }
         if (node instanceof Parent p) for (Node child : p.getChildrenUnmodifiable()) collect(child, labels, inputs, false);
@@ -196,9 +217,11 @@ public final class AccessibleNames {
             nameEditor(decided, name);
         }
         if (root instanceof Control c && isInput(c) && blank(c.getAccessibleText())) {
-            String label = labelBefore(root, 4, taken);
-            if (!blank(label)) c.setAccessibleText(label);
-            else {
+            Labeled label = labelBefore(root, 4, taken);
+            if (label != null) {
+                c.setAccessibleText(label.getText().trim());
+                wire(label, c);
+            } else {
                 String prompt = promptOf(c);
                 // A placeholder that is a value rather than a description - a colour, a number - is not a name.
                 if (!blank(prompt) && prompt.trim().matches(".*[A-Za-z\\p{L}].*")
@@ -222,7 +245,12 @@ public final class AccessibleNames {
         if (!(control instanceof ComboBox<?>) && !(control instanceof Spinner)) return;
         if (!(control instanceof Parent p)) return;
         for (Node child : p.getChildrenUnmodifiable()) {
-            if (child instanceof TextField tf && blank(tf.getAccessibleText())) tf.setAccessibleText(name);
+            if (child instanceof TextField tf && blank(tf.getAccessibleText())) {
+                tf.setAccessibleText(name);
+                // the editor is a control of its own in the accessibility tree, and on Windows a text field is named
+                // by a label node, so it needs one like any other
+                attachLabel(tf);
+            }
         }
         // The editor is built by the control's own skin, so it may not exist yet. Name it when the skin lands, once.
         if (control instanceof Control c && !c.getProperties().containsKey(EDITOR_HOOKED)) {
@@ -236,7 +264,7 @@ public final class AccessibleNames {
      * it. Four rows is what it takes to reach the label of an editable combo box from the text field inside it. A label that follows the control is not its label: in a row that reads value-then-name, the name belongs to
      * the next control, and taking it here would put one control's words on another.
      */
-    private static String labelBefore(Node node, int levels, java.util.Set<String> taken) {
+    private static Labeled labelBefore(Node node, int levels, java.util.Set<String> taken) {
         Node cur = node;
         for (int up = 0; up < levels && cur != null && cur.getParent() != null; up++) {
             Parent parent = cur.getParent();
@@ -256,7 +284,7 @@ public final class AccessibleNames {
                 if (text.length() > 40 || text.endsWith(".")) return null;
                 // One label names one control, on the whole page: a row that repeats a heading for two controls would
                 // otherwise give both the same name, which the duplicate check catches but should never see.
-                if (taken.add(text)) return text;
+                if (taken.add(text)) return l;
                 return null;
             }
             cur = parent;
@@ -268,6 +296,69 @@ public final class AccessibleNames {
         if (c instanceof TextField tf) return tf.getPromptText();
         if (c instanceof ComboBox<?> cb) return cb.getPromptText();
         return null;
+    }
+
+    /**
+     * Tell the label which control it names.
+     *
+     * <p>A label is a node a control can point at, and that pointer is the only way the Windows bridge learns the name
+     * of a text field, a text area or a combo box. It costs nothing on screen: the label was already there, and this
+     * sets a property rather than moving anything.
+     *
+     * <p>Two cases are left alone. A label that already names another control keeps that control. And a label whose
+     * text carries an underscore would start drawing a mnemonic the moment it points at something, which is a visible
+     * change; the control is named through a label of its own instead.
+     */
+    private static void wire(Labeled label, Control control) {
+        if (!(label instanceof Label l)) return;   // only a Label can point at a control
+        if (l.getLabelFor() != null) return;
+        if (l.getText() != null && l.getText().indexOf('_') >= 0) return;
+        l.setLabelFor(control);
+        control.getProperties().put(WINDOWS_LABEL, l);
+    }
+
+    /**
+     * Give every named input a label node to point at.
+     *
+     * <p>Most of them already point at the label that named them, from the passes above. The rest were named from a
+     * placeholder, from a decided name, or by the page itself, and have nothing to point at. For those a Label is made
+     * that is never added to a scene: it exists only as the node the control points at, so a screen reader reads the
+     * name the rest of the app already uses and nothing appears on screen.
+     *
+     * <p>The label is kept on the control, so a second pass over the same page - a language switch renames in place -
+     * updates the words on the label it made last time rather than making another.
+     */
+    private static void attachWindowsLabels(Node root) {
+        if (root instanceof Control c && isInput(c)) attachLabel(c);
+        if (root instanceof Parent p) for (Node child : p.getChildrenUnmodifiable()) attachWindowsLabels(child);
+    }
+
+    /** Make sure the control points at a label node carrying its name. Does nothing for a control with no name. */
+    private static void attachLabel(Control c) {
+        if (blank(c.getAccessibleText())) return;
+        String name = c.getAccessibleText().trim();
+        Label naming = namingLabel(c);
+        if (naming == null) {
+            Label holder = new Label(name);
+            holder.setAccessibleText(name);
+            holder.setLabelFor(c);
+            c.getProperties().put(WINDOWS_LABEL, holder);
+        } else if (naming.getScene() == null && !name.equals(naming.getText())) {
+            // a label made here, so its words are ours to update; a label on the page keeps its own text
+            naming.setText(name);
+            naming.setAccessibleText(name);
+        }
+    }
+
+    /**
+     * The label node that names this control, which is where the Windows bridge reads the name from.
+     *
+     * <p>Exposed for the census: a control with a name and no label behind it is silent on Windows however complete
+     * the name looks on Linux, and that is the fault this whole class was extended for.
+     */
+    public static Label namingLabel(Control c) {
+        Object held = c.getProperties().get(WINDOWS_LABEL);
+        return held instanceof Label l && l.getLabelFor() == c ? l : null;
     }
 
     private static boolean blank(String s) {
