@@ -2063,3 +2063,5 @@ This build reads graphics clocks, fan and utilisation through nvidia-smi, the to
 size measured when the package is built	الحجم يُقاس عند بناء الحزمة
 the cost of this wallpaper has not been measured yet	تكلفة هذه الخلفية لم تُقس بعد
 The taskbar feature did not answer.	ميزة شريط المهام لم تُجب.
+Game executable path	مسار ملف اللعبة التنفيذي
+Theme name	اسم الثيم
