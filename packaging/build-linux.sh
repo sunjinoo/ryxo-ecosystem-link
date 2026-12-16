@@ -50,13 +50,9 @@ cp assets/wallpapers-4k/*.jpg "$APP/assets/wallpapers/4K wallpapers/"
 cp "$MODEL" "$APP/ai/engine/"
 cp -a "$AI_RUNTIME"/llama-cli "$AI_RUNTIME"/lib*.so* "$APP/ai/engine/bin/"
 for f in "$AI_RUNTIME"/LICENSE*; do [[ ! -f "$f" ]] || cp "$f" "$APP/ai/engine/bin/"; done
-cat > "$APP/bin/ryxo" <<'LAUNCH'
-#!/usr/bin/env bash
-set -e
-HERE=$(cd -- "$(dirname -- "$0")/.." && pwd)
-exec "$HERE/runtime/bin/java" -Dfile.encoding=UTF-8 -cp "$HERE/lib/*" com.dsx.ui.Main "$@"
-LAUNCH
-chmod +x "$APP/bin/ryxo"
+# The launcher names the jars this cut ships. A wildcard would let a jar left behind by an older, larger package be
+# loaded after an upgrade by unzipping, which is the one way a Linux upgrade happens.
+bash "$ROOT/packaging/write-linux-launcher.sh" "$APP" runtime/bin/java
 cat > "$APP/README.txt" <<README
 RYXO $VERSION Infinity for Linux x64, build $REV
 Source commit: $COMMIT

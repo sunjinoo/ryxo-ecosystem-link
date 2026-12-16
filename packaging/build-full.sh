@@ -50,12 +50,7 @@ if [ -n "$WIN_JDK" ] && [ -d "$WIN_JDK" ]; then cp -r "$WIN_JDK"/. "$TREE/jdk-wi
 cp -r assets/wallpapers/. "$TREE/wallpapers/"
 cp -r docs/offline/. "$TREE/docs/"
 
-cat > "$TREE/bin/ryxo" <<'LAUNCH'
-#!/usr/bin/env bash
-HERE=$(cd -- "$(dirname -- "$0")/.." && pwd)
-exec "$HERE/runtime-linux/bin/java" -cp "$HERE/lib/*" com.dsx.ui.Main "$@"
-LAUNCH
-chmod +x "$TREE/bin/ryxo"
+bash "$(dirname "$0")/write-linux-launcher.sh" "$TREE" runtime-linux/bin/java
 printf '@echo off\r\nsetlocal\r\nset HERE=%%~dp0..\r\n"%%HERE%%\\runtime-win\\bin\\java.exe" -cp "%%HERE%%\\lib\\*;%%HERE%%\\lib\\windows\\*" com.dsx.ui.Main %%*\r\n' \
   > "$TREE/bin/ryxo.bat"
 

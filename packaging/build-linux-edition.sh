@@ -324,15 +324,13 @@ fi
 # The runtime and the libraries sit beside bin/, not inside it, so both paths are built from bin/'s parent. A
 # portable copy keeps its data beside the launcher and the app reads that from -Ddsx.home, the same way the Windows
 # launcher does. No network call of any kind is made here or by the app.
-cat > "$top/bin/ryxo" <<'LAUNCH'
-#!/usr/bin/env bash
-# Starts RYXO from this folder with the runtime it carries.
-set -e
-HERE=$(cd -- "$(dirname -- "$0")/.." && pwd)
+PRELUDE=$(mktemp)
+cat > "$PRELUDE" <<'PRE'
 DSXHOME=""
 [ -d "$HERE/data" ] && DSXHOME="-Ddsx.home=$HERE"
-exec "$HERE/runtime/bin/java" -Dfile.encoding=UTF-8 $DSXHOME -cp "$HERE/lib/*" com.dsx.ui.Main "$@"
-LAUNCH
+PRE
+LAUNCHER_PRELUDE="$PRELUDE" bash "$(dirname "$0")/write-linux-launcher.sh" "$top" runtime/bin/java
+rm -f "$PRELUDE"
 chmod +x "$top/bin/ryxo"
 
 if [ -n "$MODEL" ]; then

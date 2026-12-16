@@ -141,13 +141,8 @@ if [ -f "$work/ryxo/build-record.json" ]; then
 else
   python3 tools/check-edition-record.py --jar "$work/ryxo/lib/ryxo.jar" --edition "$EDITION" || exit 1
 fi
-cat > "$work/ryxo/bin/ryxo" <<'LAUNCH'
-#!/usr/bin/env bash
-# RYXO launcher. Uses the runtime shipped next to it, never the machine's Java.
-HERE=$(cd -- "$(dirname -- "$0")/.." && pwd)
-exec "$HERE/runtime/bin/java" -cp "$HERE/lib/*" com.dsx.ui.Main "$@"
-LAUNCH
-chmod +x "$work/ryxo/bin/ryxo"
+# The launcher names the jars this cut ships, so a jar left behind by an older package cannot be loaded.
+bash "$(dirname "$0")/write-linux-launcher.sh" "$work/ryxo" runtime/bin/java
 
 name="ryxo-${VERSION}-${EDITION}-linux-x64"
 # The archive is removed first: zip adds to an existing file, so a second cut of the same edition used to merge
