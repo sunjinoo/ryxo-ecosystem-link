@@ -45,10 +45,10 @@ A persona needs a name.	الشخصية تحتاج اسماً.
 A playful light identity: lilac ground, white cards with fat corners and a violet drop edge, a pink second accent, heavy friendly headings and springy motion.	هوية فاتحة مرحة: أرضية ليلكية، وبطاقات بيضاء بزوايا عريضة وحافة سفلية بنفسجية، ولون تمييز ثانٍ وردي، وعناوين ثقيلة ودودة، وحركة نابضة.
 A professional technical identity for people who live in settings, diagnostics and system tools. Graphite grey surfaces, restrained amber and blue highlights, compact spacing, smaller type and precise rules. Tables, configuration panels and monitoring readouts are the surfaces it treats best: density without crowding.	هوية تقنية احترافية لمن يقضون وقتهم في الإعدادات والتشخيص وأدوات النظام. أسطح رمادية غرافيتية، ولمعات كهرمانية وزرقاء هادئة، وتباعد مضغوط، وخط أصغر، وقواعد دقيقة. الجداول ولوحات الإعداد وقراءات المراقبة هي أفضل ما تعالجه: كثافة بلا ازدحام.
 A profile is a JSON file in the application's data folder. Export copies it somewhere else; import adds a copy under a new id so it cannot overwrite an existing profile.	الملف الجاهز ملف JSON داخل مجلد بيانات التطبيق. التصدير ينسخه إلى مكان آخر، والاستيراد يضيف نسخة بمعرّف جديد حتى لا يستبدل ملفًا موجودًا.
-A profile remembers the whole desktop: the theme, the widgets and where they sit, 	الملف الجاهز بيحفظ سطح المكتب كله: الثيم، والودجات، وأماكنها، 
+A profile remembers the whole desktop: the theme, the widgets and where they sit, 	ملف التعريف يحفظ سطح المكتب كله: الثيم، والودجات، وأماكنها، 
 A profile remembers the whole desktop: the theme, the widgets and where they sit, the wallpaper, the language, the effects setting and which rules are on. Applying one puts all of it back.	ملف التعريف يتذكر سطح المكتب بالكامل: الثيم، والودجات وأماكنها، والخلفية، واللغة، وإعداد التأثيرات، والقواعد التي تعمل. وتطبيقه يعيد كل ذلك.
 A profile sets the speaking rate and pitch handed to the system voice. 	الملف الصوتي يحدد سرعة الكلام ودرجته التي تُسلَّم لصوت النظام. 
-A profile sets the speaking rate and pitch handed to the system voice. Nothing is recorded and nothing is uploaded.	النمط بيحدد سرعة الكلام والنغمة اللي بتتبعت لصوت النظام. مفيش حاجة بتتسجل ومفيش حاجة بتترفع.
+A profile sets the speaking rate and pitch handed to the system voice. Nothing is recorded and nothing is uploaded.	يحدد النمط سرعة الكلام والنغمة التي تُرسل إلى صوت النظام. لا يُسجَّل شيء ولا يُرفع شيء.
 A quiet, premium glass identity. Near-black ground, translucent panels that sit in layers above it, wide corners and a single cool violet light with a cyan second. The navigation reads as a separate sheet from the workspace, dialogs feel like refined glass, and nothing glows more than it needs to. Where transparency is unavailable the surfaces stay opaque and readable.	هوية زجاجية هادئة وفاخرة. أرضية تقارب الأسود، ولوحات شبه شفافة تقف طبقات فوقها، وزوايا واسعة، وضوء بنفسجي بارد واحد مع سماوي ثانٍ. يُقرأ التنقل كورقة منفصلة عن مساحة العمل، وتبدو الحوارات كزجاج مصقول، ولا شيء يتوهّج أكثر مما يحتاج. وحيث لا تتوفر الشفافية تبقى الأسطح معتمة ومقروءة.
 A restore point copies your settings and user themes so a bad change can be undone.	نقطة الاستعادة تنسخ إعداداتك وثيماتك المحفوظة، فيمكن التراجع عن أي تغيير سيئ.
 A saved layout needs a name.	التخطيط المحفوظ يحتاج اسماً.
@@ -106,7 +106,7 @@ An interface drawn like an engineering drawing. Deep blueprint blue, a fine grid
 An original retro-computing identity. Amber display text on near-black, thick square rules, monospaced type and blocky panels with the feel of a classic information system. Retro elements are used where they do not cost usability: type stays readable, controls stay full size, and there is no fake scanline or pixel noise over content.	هوية حوسبة قديمة أصيلة. نص كهرماني على أسود يقارب السواد، وخطوط مربعة سميكة، وخط ثابت العرض، ولوحات صندوقية بروح أنظمة المعلومات الكلاسيكية. تُستخدم العناصر القديمة حيث لا تكلّف سهولة الاستخدام: يبقى الخط مقروءاً، وتبقى العناصر بحجمها الكامل، ولا خطوط مسح وهمية ولا ضجيج بكسلات فوق المحتوى.
 An upgrade keeps	الترقية تحتفظ بـ
 Animated wallpapers: 4K clips that play on the desktop	خلفيات متحركة: مقاطع 4K تعمل على سطح المكتب
-Answered by	اللي رد
+Answered by	أجاب عنه
 Appearance modes	أوضاع المظهر
 Application Skin Library	مكتبة أسطح التطبيق
 Application launched	تشغيل تطبيق
@@ -133,7 +133,7 @@ Architecture	المعمارية
 Arguments	الوسائط
 Arguments (optional)	الوسائط (اختياري)
 Arrange overlay panels on a canvas, snap them to a grid, reorder layers, undo, and export the layout as JSON. 	رتّب لوحات التراكب على لوحة عمل، وثبّتها على شبكة، وأعد ترتيب الطبقات، وتراجع، وصدّر التخطيط بصيغة JSON. 
-Arrange overlay panels on a canvas, snap them to a grid, reorder layers, undo, and export the layout as JSON. This edits widget layouts for the desktop; it does not rearrange the application's own pages.	رتّب الألواح على مساحة العمل، وثبّتها على شبكة، ورتّب الطبقات، وارجع خطوة، وصدّر التخطيط كـJSON. ده بيعدّل تخطيط الودجات على سطح المكتب، ومش بيعيد ترتيب صفحات التطبيق نفسه.
+Arrange overlay panels on a canvas, snap them to a grid, reorder layers, undo, and export the layout as JSON. This edits widget layouts for the desktop; it does not rearrange the application's own pages.	رتّب الألواح على مساحة العمل، وثبّتها على شبكة، ورتّب الطبقات، وارجع خطوة، وصدّر التخطيط كـJSON. هذا يعدّل تخطيط الودجات على سطح المكتب، ولا يعيد ترتيب صفحات التطبيق نفسه.
 Arrange the widgets that sit on the desktop, snap them to a grid, reorder layers, undo, and save the layout as JSON. Every panel on this canvas is a widget that is really on the desktop: moving it here moves it there, and it stays there after a restart. This does not rearrange the application's own pages.	رتّب الودجات الموجودة على سطح المكتب، وثبّتها على شبكة، وأعد ترتيب الطبقات، وتراجع، واحفظ التخطيط بصيغة JSON. كل لوحة في هذه المساحة ودجة موجودة فعلاً على سطح المكتب: تحريكها هنا يحرّكها هناك، وتبقى هناك بعد إعادة التشغيل. هذا لا يعيد ترتيب صفحات التطبيق نفسه.
 Ask	اسأل
 Ask RYXO AI	اسأل RYXO AI
@@ -163,7 +163,7 @@ Back	رجوع
 Back to this theme's own frame	العودة إلى إطار السمة نفسه
 Background	الخلفية
 Background listening is optional and off by default. With the switch on, 	الاستماع في الخلفية اختياري ومغلق افتراضياً. عند تشغيل المفتاح، 
-Background listening is optional and off by default. With the switch on, the microphone is used only to look for these phrases; the audio is transcribed on this machine and the clip is deleted straight away.	الاستماع في الخلفية اختياري ومقفول في الأصل. لما يكون مفتوح، الميكروفون بيتستخدم بس عشان يدور على الجمل دي؛ الصوت بيتحول لنص على الجهاز والملف بيتمسح على طول.
+Background listening is optional and off by default. With the switch on, the microphone is used only to look for these phrases; the audio is transcribed on this machine and the clip is deleted straight away.	الاستماع في الخلفية اختياري ومغلق في الأصل. وعند فتحه يُستخدم الميكروفون للبحث عن هذه الجمل فقط؛ ويُحوَّل الصوت إلى نص على هذا الجهاز ويُحذف الملف فوراً.
 Background reset	أُعيدت الخلفية
 Background set	ضُبطت الخلفية
 Background treatment	معالجة الخلفية
@@ -194,9 +194,9 @@ Build record not sent	سجل البناء لم يُرسل
 Build the package	ابنِ الحزمة
 Build verified	البناء متحقق
 Built	مبني
-Built-in (this machine)	المدمج (الجهاز ده)
+Built-in (this machine)	المدمج (هذا الجهاز)
 Built-in command engine	محرك الأوامر المدمج
-Built-in model	الموديل المدمج
+Built-in model	النموذج المدمج
 Busy	مشغولة
 CALENDAR	التقويم
 CANVAS	مساحة العمل
@@ -384,7 +384,7 @@ Delete {0}? The file is removed from the layouts folder.	أتحذف {0}؟ سيُ
 Deleted	حُذف
 Dependencies	الاعتماديات
 Design an icon, export it as a multi-size .ico, or put it straight onto an application's shortcut.	صمّم أيقوناً، وصدّره بصيغة .ico متعددة الأحجام، أو ضعه مباشرة على اختصار برنامج.
-Design help for this app. Answers come either from a model endpoint you configure with your own key, or from the preset assistant built into this copy - the badge always says which.	مساعدة في التصميم لهذا التطبيق. الإجابات بتيجي إما من نقطة خدمة بتظبطها بمفتاحك، أو من المساعد الجاهز المدمج في النسخة دي، والشارة بتقول دايمًا أي واحد.
+Design help for this app. Answers come either from a model endpoint you configure with your own key, or from the preset assistant built into this copy - the badge always says which.	مساعدة في التصميم لهذا التطبيق. تأتي الإجابات إما من نقطة خدمة تضبطها بمفتاحك، أو من المساعد الجاهز المدمج في هذه النسخة، والشارة تقول دائماً أيّهما.
 Design my desktop	صمّم سطح مكتبي
 Design the desktop first, so you can see what would be applied.	صمّم سطح المكتب أولاً حتى ترى ما سيُطبَّق.
 Desktop	سطح المكتب
@@ -553,11 +553,11 @@ Hide	إخفاء
 Hide desktop widgets	أخفِ ودجات سطح المكتب
 Hide desktop widgets so they cannot overlap the game	إخفاء ودجات سطح المكتب حتى لا تتداخل مع اللعبة
 Hide the Windows taskbar while Ryxo is running	إخفاء شريط مهام ويندوز أثناء عمل Ryxo
-I am the built-in command engine: no network, no account and no model. I carry out commands on this machine.	أنا محرك الأوامر المدمج: مفيش نت، مفيش حساب، ومفيش موديل. بنفذ الأوامر على الجهاز ده.
+I am the built-in command engine: no network, no account and no model. I carry out commands on this machine.	أنا محرك الأوامر المدمج: مفيش نت، مفيش حساب، ومفيش نموذج. بنفذ الأوامر على الجهاز ده.
 I could not answer that on this machine.	مقدرتش أرد على ده على الجهاز ده.
 I could not do that on this machine.	مقدرتش أعمل ده على الجهاز ده.
 I could not open {0}: {1}	مقدرتش أفتح {0}: {1}
-I did not catch that. I am a command engine, not a language model, so I only carry out what I know.	مفهمتش الطلب ده. أنا محرك أوامر مش موديل لغوي، فنفذت اللي أعرفه بس.
+I did not catch that. I am a command engine, not a language model, so I only carry out what I know.	مفهمتش الطلب ده. أنا محرك أوامر مش نموذج لغوي، فنفذت اللي أعرفه بس.
 I do not pick themes by name yet, so I opened the Themes page for you.	لسه مش بختار الثيمات بالاسم، ففتحتلك صفحة الثيمات.
 ID	المعرّف
 IMPORT AND EXPORT	الاستيراد والتصدير
@@ -580,7 +580,7 @@ Import JSON	استيراد JSON
 Import a layout	استورد تخطيطاً
 Import a profile file	استورد ملفًا جاهزًا
 Import a theme file	استيراد ملف ثيم
-Import it anyway and it will report these again when you apply it?	تحاول الاستيراد برضه؟ هيقول نفس المشاكل تاني لما تطبّقه.
+Import it anyway and it will report these again when you apply it?	أتريد الاستيراد على أي حال؟ ستُذكر المشاكل نفسها مرة أخرى عند تطبيقه.
 Import refused	رُفض الاستيراد
 Import theme	استيراد ثيم
 Imported	استُورد
@@ -655,7 +655,7 @@ Lisa controls this application, not the operating system. RYXO performs these it
 Listen once	اسمع مرة واحدة
 Listening failed	الاستماع فشل
 Listening for: {0}	بيسمع على: {0}
-Listening is not available	الاستماع مش متاح
+Listening is not available	الاستماع غير متاح
 Live CPU load and per-core bars	حمل المعالج الحالي وأشرطة لكل نواة
 Load	تحميل
 Lock	قفل
@@ -690,12 +690,12 @@ Memory: {0} in use of {1}	الذاكرة: ⁨{0}⁩ مستخدمة من ⁨{1}�
 Minimise	صغّر
 Mod Forge	مصنع التعديلات
 Model	الطراز
-Model: answered the last question in {0} ms.	الموديل: رد على آخر سؤال في {0} مللي ثانية.
-Model: it did not load, so the command engine answers until you try it again.	الموديل: محمّلش، فمحرك الأوامر بيرد لحد ما تجربه تاني.
-Model: it was too slow here, so the command engine answers until you try it again.	الموديل: كان بطيء هنا، فمحرك الأوامر بيرد لحد ما تجربه تاني.
-Model: not in this edition, so the command engine answers.	الموديل: مش في الإصدار ده، فمحرك الأوامر هو اللي بيرد.
-Model: the program that runs it is missing from this installation, so the command engine answers.	الموديل: البرنامج اللي بيشغله مش موجود في التنصيبة دي، فمحرك الأوامر هو اللي بيرد.
-Model: the small model shipped with this build is in place.	الموديل: الموديل الصغير اللي مع البناء ده موجود.
+Model: answered the last question in {0} ms.	النموذج: رد على آخر سؤال في {0} مللي ثانية.
+Model: it did not load, so the command engine answers until you try it again.	النموذج: لم يُحمَّل، فيجيب محرك الأوامر حتى تحاول مرة أخرى.
+Model: it was too slow here, so the command engine answers until you try it again.	النموذج: كان بطيئاً هنا، فيجيب محرك الأوامر حتى تحاول مرة أخرى.
+Model: not in this edition, so the command engine answers.	النموذج: غير موجود في هذا الإصدار، فيجيب محرك الأوامر.
+Model: the program that runs it is missing from this installation, so the command engine answers.	النموذج: البرنامج الذي يشغّله غير موجود في هذا التنصيب، فيجيب محرك الأوامر.
+Model: the small model shipped with this build is in place.	النموذج: النموذج الصغير المرافق لهذا البناء موجود.
 Model: {0}, {1} MB, {2}.	النموذج: {0}، {1} ميغابايت، {2}.
 Modified	آخر تعديل
 Monospaced terminal skin with square chips and a lit grid backdrop.	ثيم طرفية بخط ثابت العرض، وشرائح مربعة، وخلفية شبكية مضيئة.
@@ -738,15 +738,15 @@ New rule	قاعدة جديدة
 New theme	ثيم جديد
 New theme from nothing	ثيم جديد من الصفر
 Next track	المقطع التالي
-Next track.	التراك اللي بعده.
+Next track.	المقطع التالي.
 Night-city cyan and magenta over near-black glass.	سماوي وأرجواني مدينة ليلية على زجاج شبه أسود.
 No D-Bus session bus is reachable, so no player can be asked for its state.	لا يمكن الوصول إلى ناقل جلسة D-Bus، فلا يمكن سؤال أي مشغّل عن حالته.
 No activity yet.	لا يوجد نشاط بعد.
 No answer yet in this conversation.	لا إجابة بعد في هذه المحادثة.
-No application matches that search.	مفيش تطبيق مطابق للبحث ده.
+No application matches that search.	لا يوجد تطبيق مطابق لهذا البحث.
 No application shortcuts found on this system.	لم تُوجد اختصارات برامج على هذا النظام.
 No application shortcuts were found on this machine.	لم يتم العثور على أي اختصارات تطبيقات على هذا الجهاز.
-No applications were found on this machine.	مفيش تطبيقات ظاهرة على الجهاز ده.
+No applications were found on this machine.	لم يُعثر على أي تطبيقات على هذا الجهاز.
 No capture from the running application yet	لا توجد لقطة من التطبيق قيد التشغيل بعد
 No changes yet in this session.	لا تغييرات بعد في هذه الجلسة.
 No closable applications found.	لا توجد تطبيقات قابلة للإغلاق.
@@ -776,15 +776,15 @@ No profiles yet. Set the desktop the way you want it, then save it here.	لا ت
 No publisher key installed	لا مفتاح ناشر مثبَّت
 No restore points yet.	لا توجد نقاط استعادة بعد.
 No rules yet. A rule is a trigger plus the settings it changes.	لا توجد قواعد بعد. القاعدة هي مُشغِّل مع الإعدادات التي يغيّرها.
-No saved item matches that search.	مفيش عنصر محفوظ مطابق للبحث ده.
+No saved item matches that search.	لا يوجد عنصر محفوظ مطابق لهذا البحث.
 No screen reported by this machine.	لم يبلّغ هذا الجهاز عن أي شاشة.
 No screens	لا شاشات
 No sensor responded on this machine, so no value is shown rather than a guess.	لم يستجب أي مستشعر على هذا الجهاز، ولذلك لا تُعرض قيمة بدلاً من تخمينها.
 No session	لا جلسة
-No session with RYXO AI.	مفيش جلسة مع RYXO AI.
+No session with RYXO AI.	لا توجد جلسة مع RYXO AI.
 No signature	بلا توقيع
 No skin	لا سكين
-No standard folders were found in your home directory.	مفيش مجلدات معروفة في مجلد المستخدم.
+No standard folders were found in your home directory.	لم يُعثر على مجلدات معروفة في مجلد المستخدم.
 No star catalogue is included in this build, so no sky map is drawn.	لا كتالوج نجوم مضمّن في هذا البناء، فلا تُرسم خريطة سماء.
 No tasks yet.	لا مهام بعد.
 No wallpaper chosen	لم تُختر خلفية
@@ -792,7 +792,7 @@ No widgets yet.	لا توجد ودجات بعد.
 No widgets yet. Add one from the left.	لا ودجات بعد. أضف واحدة من اليسار.
 None	لا شيء
 None - the whole identity is drawn by its stylesheet	لا شيء - الهوية كلها مرسومة بورقة أنماطها
-None of the usual application folders exist on this machine, so the list is empty. Nothing is invented to fill it.	مفيش أي من مجلدات التطبيقات المعروفة على الجهاز، فالقائمة فاضية. ومفيش حاجة مخترعة تملأها.
+None of the usual application folders exist on this machine, so the list is empty. Nothing is invented to fill it.	لا يوجد أي من مجلدات التطبيقات المعروفة على هذا الجهاز، فالقائمة فارغة. ولا شيء مخترع ليملأها.
 Not a colour	ليس لوناً
 Not added	لم يُضف
 Not available	غير متاح
@@ -804,7 +804,7 @@ Not detected	غير مكتشف
 Not exported	لم يُصدَّر
 Not exposed by any portable API; this build does not invent it	غير متاح من أي واجهة برمجية محمولة؛ وهذا الإصدار لا يخترع قيمة.
 Not launched	لم يُشغَّل
-Not linked. Link this desktop to RYXO AI in the Integration Manager, and this page starts working.	مش متصل. اربط الديسكتوب بـ RYXO AI من مدير التكامل، والصفحة دي هتشتغل.
+Not linked. Link this desktop to RYXO AI in the Integration Manager, and this page starts working.	غير متصل. اربط سطح المكتب بـ RYXO AI من مدير التكامل، فتعمل هذه الصفحة.
 Not loaded	لم يُحمَّل
 Not read:	لم يُقرأ:
 Not readable on this machine: {0} - {1}	غير مقروء على هذا الجهاز: {0} - {1}
@@ -824,16 +824,16 @@ Nothing asked yet. Ask a question, or ask for a page or a theme.	مفيش سؤا
 Nothing chosen yet.	لم يُختر شيء بعد.
 Nothing chosen yet. Show the plan to see exactly what would go.	لم يُختر شيء بعد. اعرض الخطة لترى بالضبط ما سيزول.
 Nothing closed by this app right now.	لا شيء مغلق بواسطة هذا التطبيق الآن.
-Nothing copied yet. Copy text anywhere and it appears here.	لسه مفيش نص متنسخ. انسخ نص من أي مكان وهتلاقيه هنا.
+Nothing copied yet. Copy text anywhere and it appears here.	لا يوجد نص منسوخ بعد. انسخ نصاً من أي مكان وسيظهر هنا.
 Nothing designed yet.	لم يُصمَّم شيء بعد.
-Nothing has been applied. The file names things this build does not have:	مفيش حاجة اتطبّقت. الملف بيسمّي حاجات مش موجودة في النسخة دي:
+Nothing has been applied. The file names things this build does not have:	لم يُطبَّق شيء. الملف يسمّي أشياء لا توجد في هذه النسخة:
 Nothing installed to show yet.	لا يوجد شيء مثبّت لعرضه بعد.
 Nothing is pinned yet. Pin an application from the results above.	لا شيء مثبّت بعد. ثبّت تطبيقًا من النتائج أعلاه.
-Nothing is playing on this machine.	مفيش حاجة شغالة على الجهاز دلوقتي.
+Nothing is playing on this machine.	لا شيء يعمل على هذا الجهاز الآن.
 Nothing is playing yet.	لا شيء قيد التشغيل بعد.
 Nothing is playing. Start a track and it appears here.	لا شيء قيد التشغيل. شغّل مقطعاً وسيظهر هنا.
 Nothing is playing. Start a track in Spotify or Music and it appears here.	لا شيء قيد التشغيل. شغّل مقطعاً في سبوتيفاي أو الموسيقى وسيظهر هنا.
-Nothing new on the clipboard.	مفيش جديد في الحافظة.
+Nothing new on the clipboard.	لا جديد في الحافظة.
 Nothing on the desktop yet. Add a widget below and it appears there at once.	لا شيء على سطح المكتب بعد. أضف ودجة أدناه فتظهر هناك فوراً.
 Nothing recorded yet. The first switch will keep a copy of the state before it.	لا يوجد سجل بعد. أول تبديل سيحفظ نسخة من الحالة قبله.
 Nothing remembered matches that search.	لا شيء محفوظ يطابق هذا البحث.
@@ -842,7 +842,7 @@ Nothing saved yet. Save the canvas under a name and it appears here.	لا شيء
 Nothing selected	لا شيء محدد
 Nothing started from Start X yet.	لم يتم تشغيل شيء من ستارت إكس بعد.
 Nothing ticked	لم يُؤشَّر شيء
-Nothing to clear	مفيش حاجة تتمسح
+Nothing to clear	لا شيء لمسحه
 Nothing to copy	لا شيء لنسخه
 Nothing to delete	لا شيء للحذف
 Nothing to export	لا شيء لتصديره
@@ -857,7 +857,7 @@ Nothing was removed.	لم يُزل شيء.
 Notification area: available on this desktop. Close-to-tray takes effect from the next window close.	منطقة الإشعارات متاحة على سطح المكتب هذا. الإغلاق إلى الإشعارات يعمل من إغلاق النافذة التالي.
 Notification area: not available on this desktop ({0}), so the window always closes normally. On Windows the window closes to the notification area and the tray menu reopens or quits it.	منطقة الإشعارات غير متاحة على سطح المكتب هذا ({0})، لذلك تُغلق النافذة دائماً إغلاقاً عادياً. على ويندوز تُغلق النافذة إلى منطقة الإشعارات، وقائمة الإشعارات تعيد فتح البرنامج أو تُنهيه.
 Now playing	يُشغَّل الآن
-Now playing and the audio visualiser read the media session your desktop exposes. 	اللي شغال دلوقتي والموجة الصوتية بيقروا جلسة الوسائط اللي سطح المكتب بيوفّرها. 
+Now playing and the audio visualiser read the media session your desktop exposes. 	ما يعمل الآن والموجة الصوتية يقرآن جلسة الوسائط التي يوفرها سطح المكتب. 
 Now playing and the audio visualiser read the media session your desktop exposes. This desktop exposes none, so they stay quiet rather than showing invented track data.	الآن يُشغَّل ومحلّل الصوت يقرآن جلسة الوسائط التي يوفرها سطح المكتب. سطح المكتب هذا لا يوفر أي جلسة، لذلك يبقيان صامتين بدل عرض بيانات ملفّقة.
 ON THE DESKTOP	على سطح المكتب
 ON-SCREEN OVERLAY	الطبقة العائمة على الشاشة
@@ -1226,7 +1226,7 @@ The AI app did not answer	تطبيق الذكاء الاصطناعي مردّش
 The AI's voice was written here	صوت الذكاء الاصطناعي اتكتب هنا
 The RYXO apps that carry the same linking code recognise each other here. This desktop writes its own entry and reads the other apps' entries; nothing is written into another app's folder.	تطبيقات RYXO التي تحمل شيفرة الربط نفسها تتعرف على بعضها هنا. سطح المكتب هذا يكتب مدخله ويقرأ مدخلات التطبيقات الأخرى، ولا يُكتب شيء داخل مجلد تطبيق آخر.
 The backup failed	فشلت النسخة الاحتياطية
-The command engine carries out commands: open a page, change a theme, control the player, launch an application. The model answers free-form questions. Both work with no network.	محرك الأوامر بينفذ أوامر: افتح صفحة، غيّر ثيم، تحكم في المشغل، شغّل تطبيق. الموديل بيرد على الأسئلة الحرة. الاتنين بيشتغلوا بدون نت.
+The command engine carries out commands: open a page, change a theme, control the player, launch an application. The model answers free-form questions. Both work with no network.	محرك الأوامر بينفذ أوامر: افتح صفحة، غيّر ثيم، تحكم في المشغل، شغّل تطبيق. النموذج بيرد على الأسئلة الحرة. الاتنين بيشتغلوا بدون نت.
 The conversation is empty.	المحادثة فارغة.
 The current state is copied to a new backup before anything is replaced.	تُنسخ الحالة الحالية إلى نسخة جديدة قبل استبدال أي شيء.
 The data folder could not be read	تعذّرت قراءة مجلد البيانات
@@ -1250,15 +1250,15 @@ The link	الربط
 The link to RYXO AI failed.	الاتصال بـ RYXO AI فشل.
 The machine is working and nothing is close to its limit.	الجهاز يعمل ولا شيء يقترب من حدّه.
 The machine is working but nothing is critical.	الجهاز يعمل ولا شيء في وضع حرج.
-The model did not load.	الموديل محمّلش.
+The model did not load.	النموذج محمّلش.
 The model files were deleted. Lisa keeps working without them.	حُذفت ملفات النموذج. ليسا تعمل بدونها.
-The model was too slow here.	الموديل كان بطيء هنا.
+The model was too slow here.	النموذج كان بطيء هنا.
 The notices for every component are in THIRD-PARTY-NOTICES.txt in the installation folder.	إشعارات كل مكوّن موجودة في ملف THIRD-PARTY-NOTICES.txt داخل مجلد التثبيت.
 The part is copied into the theme you are building. The other theme is not changed, and nothing here overwrites the library.	الجزء يُنسخ إلى الثيم الذي تبنيه. الثيم الآخر لا يتغيّر، ولا شيء هنا يستبدل المكتبة.
 The player did not accept that command.	المشغّل لم يقبل هذا الأمر.
 The player running on this machine: the track, how far into it the player is and how long it runs, with play, previous and next. It reads MPRIS on Linux, the system media transport controls on Windows and the player's AppleScript interface on macOS, and says in words when nothing is playing	المشغّل العامل على هذا الجهاز: المقطع، وموضعه فيه، ومدته، مع تشغيل والسابق والتالي. يقرأ MPRIS على لينكس، وأزرار النقل في ويندوز، وواجهة AppleScript للمشغّل على macOS، ويقول بالكلام عندما لا يُشغَّل شيء
 The previous conversation was archived as 	أُرشفت المحادثة السابقة باسم 
-The program that runs the model is missing from this installation.	البرنامج اللي بيشغل الموديل مش موجود في التنصيبة دي.
+The program that runs the model is missing from this installation.	البرنامج اللي بيشغل النموذج مش موجود في التنصيبة دي.
 The publisher's signature over these entries is valid, so these packages are official.	توقيع الناشر على هذه المدخلات صحيح، فهذه الحزم رسمية.
 The reply did not match the request, so it was not shown	الرد مش مطابق للسؤال، فمتعرضش
 The restore failed	فشلت الاستعادة
@@ -1299,7 +1299,7 @@ This conversation is no longer pinned.	لم تعد هذه المحادثة مث�
 This conversation is pinned and stays at the top of the list.	هذه المحادثة مثبّتة وتبقى في أعلى القائمة.
 This conversation is written to disk on this machine and comes back when you reopen the app. Nothing is sent anywhere at all.	هذه المحادثة تُكتب على قرص هذا الجهاز وتعود عند إعادة فتح التطبيق. لا يُرسل شيء إلى أي مكان على الإطلاق.
 This desktop does not offer a way to open a file from here.	هذا النظام لا يوفّر طريقة لفتح ملف من هنا.
-This edition does not carry the model.	الإصدار ده مش فيه الموديل.
+This edition does not carry the model.	الإصدار ده مش فيه النموذج.
 This folder is empty.	هذا المجلد فارغ.
 This is the desktop theme itself, not the application skin: its wallpaper, clock, widgets, dock and media player. The clock reads the system time, the calendar real dates, the meters the same sampler as the dashboard, the player the media session this machine exposes, and the visualizer a real recording of the output.	هذا هو ثيم سطح المكتب نفسه، لا سكين التطبيق: خلفيته وساعته وودجاته ودوكّه ومشغّل الوسائط فيه. الساعة تقرأ وقت النظام، والتقويم التواريخ الحقيقية، والعدادات تستخدم العيّنة نفسها التي تستخدمها لوحة النظام، والمشغّل جلسة الوسائط التي يعرضها هذا الجهاز، والمحلّل الموجي تسجيلاً حقيقياً للخرج.
 This is the desktop theme itself, not the application skin: its wallpaper, clock, widgets, dock and media player. The clock reads the system time, the calendar real dates, the meters the same sampler as the dashboard, the player the media session this machine exposes, and the visualizer a real recording of the output. Anything the system does not supply is shown as unavailable.	هذا هو ثيم سطح المكتب نفسه، لا سكين التطبيق: خلفيته وساعته وودجاته وشريطه ومشغّل وسائطه. الساعة تقرأ وقت النظام، والتقويم التواريخ الحقيقية، والعدادات تقرأ من نفس مصدر لوحة التحكم، والمشغّل من جلسة الوسائط التي يُظهرها هذا الجهاز، والمحلّل من تسجيل حقيقي للصوت الخارج. وكل ما لا يوفّره النظام يُعرض كغير متاح.
@@ -1328,7 +1328,7 @@ Total	الإجمالي
 Total after installation	الإجمالي بعد التثبيت
 Transparency: {0}% opaque	الشفافية: معتم بنسبة {0}%
 Trigger	المُشغِّل
-Try the model again	جرّب الموديل تاني
+Try the model again	جرّب النموذج تاني
 Try: {0}.	جرب: {0}.
 Twenty complete interface identities. A skin changes how RYXO looks and never what it does, and it never touches your desktop theme.	عشرون هوية كاملة للواجهة. السكين يغيّر شكل ريكسو ولا يغيّر وظائفه، ولا يمس ثيم سطح المكتب.
 Type	الخطوط
@@ -1345,7 +1345,7 @@ Under pressure	تحت ضغط
 Undo	تراجع
 Uninstall and upgrade	إلغاء التثبيت والترقية
 Unlock	فتح القفل
-Unpin	إلغاء التثبيت
+Unpin	فكّ التثبيت
 Unplugged screens	شاشات غير موصولة
 Unsupported	غير مدعوم
 Untitled theme	ثيم بلا اسم
