@@ -121,7 +121,7 @@ public final class InputNameCensusTest {
                                 unnamed.add(id + " " + n.getClass().getSimpleName()
                                         + (c.getId() == null ? "" : " #" + c.getId())
                                         + " | " + (near.isEmpty() ? "NOTHING NEAR IT" + extra : shown)
-                                        + " path=" + path(n));
+                                        + " path=" + path(n) + " card=" + cardOf(n) + " sibs=" + sibs(n));
                                 // a prompt does not stop a label from being there too: group by the label first,
                                 // because a label is a name and a placeholder is not
                                 if (near.contains("label=")) groups[0]++;
@@ -181,6 +181,41 @@ public final class InputNameCensusTest {
      * What a namer could read: the prompt text inside the control, and the labels that sit before it in the rows it
      * is nested in. Printed so "where would the name come from" is a lookup rather than a design question.
      */
+    /** What sits in the same row as this control: its own container's children, by type and first words. */
+    private static String sibs(Node n) {
+        if (n.getParent() == null) return "-";
+        StringBuilder b = new StringBuilder();
+        int shown = 0;
+        for (Node sib : n.getParent().getChildrenUnmodifiable()) {
+            if (shown++ == 6) { b.append("..."); break; }
+            if (sib instanceof javafx.scene.control.Label l && l.getText() != null)
+                b.append("L:\"").append(l.getText().length() > 18 ? l.getText().substring(0, 18) : l.getText()).append("\" ");
+            else if (sib instanceof ComboBox<?> cb) b.append("combo(").append(cb.getItems().size()).append(") ");
+            else if (sib == n) b.append("[this] ");
+            else b.append(sib.getClass().getSimpleName()).append(" ");
+        }
+        return b.toString().trim();
+    }
+
+    /** The card this control lives in, by the first few headings inside it: enough to say which card on the page. */
+    private static String cardOf(Node n) {
+        Node cur = n.getParent();
+        while (cur != null && !cur.getClass().getSimpleName().equals("Card")) cur = cur.getParent();
+        if (cur == null) return "-";
+        StringBuilder b = new StringBuilder();
+        java.util.ArrayDeque<Node> queue = new java.util.ArrayDeque<>();
+        queue.add(cur);
+        int shown = 0;
+        while (!queue.isEmpty() && shown < 3) {
+            Node node = queue.poll();
+            if (node instanceof javafx.scene.control.Label l && l.getText() != null && !l.getText().isBlank()) {
+                b.append(shown++ == 0 ? "" : " / ").append(l.getText().length() > 40 ? l.getText().substring(0, 40) : l.getText());
+            }
+            if (node instanceof Parent p) for (Node ch : p.getChildrenUnmodifiable()) queue.add(ch);
+        }
+        return b.toString();
+    }
+
     /** The ancestor chain by simple class name: enough to find which card on the page an unnamed control is in. */
     private static String path(Node n) {
         StringBuilder b = new StringBuilder();
