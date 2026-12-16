@@ -61,11 +61,18 @@ public final class RecoveryView implements View {
         VBox titles = new VBox(2);
         Label t = new Label(T.t("Recovery & backup"));
         t.getStyleClass().add("section-title");
-        Label sub = new Label(T.t("A backup holds this app's own data: settings, profiles, theme choices and widget layouts. "
+        String subText = T.t("A backup holds this app's own data: settings, profiles, theme choices and widget layouts. "
                 + "Your model key is left out on purpose, so a backup can be moved or shared without handing over a credential. "
-                + "A restore copies the current state to a new backup first, so it can be undone."));
+                + "A restore copies the current state to a new backup first, so it can be undone.");
+        Label sub = new Label();
         sub.getStyleClass().add("section-sub");
-        sub.setWrapText(true);
+        if (com.dsx.i18n.I18n.rtl()) {
+            com.dsx.ui.WrappedText.fitInto(sub, subText, 150, 3);
+            sub.setLineSpacing(4);
+        } else {
+            sub.setText(subText);
+            sub.setWrapText(true);
+        }
         titles.getChildren().addAll(t, sub);
 
         Card make = new Card(T.t("MAKE A BACKUP")).withAccentBar();

@@ -116,11 +116,18 @@ public final class StudioView implements View {
         VBox titles = new VBox(2);
         Label t = new Label(T.t("Visual studio"));
         t.getStyleClass().add("section-title");
-        Label sub = new Label(T.t("Arrange the widgets that sit on the desktop, snap them to a grid, reorder layers, undo, and save the layout as JSON. "
+        String subText = T.t("Arrange the widgets that sit on the desktop, snap them to a grid, reorder layers, undo, and save the layout as JSON. "
                 + "Every panel on this canvas is a widget that is really on the desktop: moving it here moves it there, and it stays there after a restart. "
-                + "This does not rearrange the application's own pages."));
+                + "This does not rearrange the application's own pages.");
+        Label sub = new Label();
         sub.getStyleClass().add("section-sub");
-        sub.setWrapText(true);
+        if (com.dsx.i18n.I18n.rtl()) {
+            com.dsx.ui.WrappedText.fitInto(sub, subText, 150, 3);
+            sub.setLineSpacing(4);
+        } else {
+            sub.setText(subText);
+            sub.setWrapText(true);
+        }
         titles.getChildren().addAll(t, sub);
 
         // ---- palette
