@@ -309,6 +309,18 @@ public final class DesktopView implements View {
         return card;
     }
 
+    /**
+     * A theme's name in the script of the interface, never both at once.
+     *
+     * <p>The list used to read "01 - Neon Horizon / ألف المساء" on an English page. Those are not one name in two
+     * scripts, they are two different names, so a reader on an English page was shown a name the theme is not called
+     * in their language at all. An Arabic page reads the Arabic name; every other page reads its own.
+     */
+    private static String themeName(com.dsx.desktop.DesktopThemeSpec t) {
+        boolean arabic = com.dsx.i18n.I18n.rtl() && t.nameAr != null && !t.nameAr.isBlank();
+        return t.key() + " - " + (arabic ? t.nameAr : t.nameEn);
+    }
+
     private Card experienceCard() {
         Card card = new Card(T.t("DESKTOP EXPERIENCE")).withAccentBar();
         java.util.List<com.dsx.desktop.DesktopThemeSpec> themes = com.dsx.desktop.DesktopThemes.ALL;
@@ -346,7 +358,9 @@ public final class DesktopView implements View {
         holder.setClip(holderClip);
 
         javafx.scene.control.ComboBox<String> picker = new javafx.scene.control.ComboBox<>();
-        for (com.dsx.desktop.DesktopThemeSpec t : themes) picker.getItems().add(t.key() + " - " + t.nameEn + " / " + t.nameAr);
+        for (com.dsx.desktop.DesktopThemeSpec t : themes) picker.getItems().add(themeName(t));
+        // The card is about the desktop experience and the list is the themes it can wear, so this is what it chooses.
+        picker.setAccessibleText(T.t("Desktop theme"));
         picker.setMaxWidth(Double.MAX_VALUE);
 
         // A developer switch for captures, read only in a test build: a stray -D must not replace the theme the person
