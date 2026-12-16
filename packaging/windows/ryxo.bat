@@ -26,5 +26,7 @@ if exist "%HERE%\data" set "DSXHOME=-Ddsx.home=%HERE%"
 set "RC=%ERRORLEVEL%"
 set "RYXO_RUN=%RUN%"
 if defined MADE cmd /c rmdir "%RYXO_RUN%" >nul 2>&1
-if %RC% neq 0 pause
+rem A prompt is for the person who double-clicked. A caller that passed an argument is a script, and a script that
+rem waits at a prompt has been given no diagnosis, only a hang: the failure code comes back to it instead.
+if %RC% neq 0 if "%~1"=="" pause
 endlocal
