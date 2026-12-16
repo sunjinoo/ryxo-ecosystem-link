@@ -371,8 +371,13 @@ if not defined SIZE_MINIMAL if not defined SIZE_COMPLETE (
 )
 rem The sixth and seventh fields of that line are "human=124.3" and "MB", so the label comes off here: what the menu
 rem prints is a number and a unit and nothing else.
-if defined SIZE_MINIMAL set "SIZE_MINIMAL=%SIZE_MINIMAL:human=%"
-if defined SIZE_COMPLETE set "SIZE_COMPLETE=%SIZE_COMPLETE:human=%"
+rem The field is "human=124.3 MB" and the menu must show "124.3 MB". Stripping the word alone leaves "=124.3 MB" -
+rem cmd will not remove "human=" in one substitution, because the first equals sign is the separator - so it goes in
+rem two steps: everything up to and including "human", then the equals sign that is left at the front.
+if defined SIZE_MINIMAL set "SIZE_MINIMAL=%SIZE_MINIMAL:*human=%"
+if defined SIZE_COMPLETE set "SIZE_COMPLETE=%SIZE_COMPLETE:*human=%"
+if defined SIZE_MINIMAL set "SIZE_MINIMAL=%SIZE_MINIMAL:~1%"
+if defined SIZE_COMPLETE set "SIZE_COMPLETE=%SIZE_COMPLETE:~1%"
 rem A size that could not be measured prints no parenthetical at all - not the word unknown, and not a range made of
 rem two unknowns. A person choosing between these modes is helped by a size and confused by a word; the log carries
 rem the failure. The padding each line used to carry is inside the parenthetical, so an unmeasured line ends where its
@@ -387,6 +392,8 @@ set "PAREN_MINIMAL=        (size unknown)"
 set "PAREN_COMPLETE=             (size unknown)"
 if defined SIZE_MINIMAL set "PAREN_MINIMAL=        (%SIZE_MINIMAL%)"
 if defined SIZE_COMPLETE set "PAREN_COMPLETE=             (%SIZE_COMPLETE%)"
+rem What the two echo lines will print, in the log, so a run proves the menu's text before a screenshot has to.
+call :log "      mode sizes: the menu will show [%PAREN_MINIMAL%] and [%PAREN_COMPLETE%]"
 echo.
 echo   %C_BOLD%What should this install?%C_OFF%
 echo.
