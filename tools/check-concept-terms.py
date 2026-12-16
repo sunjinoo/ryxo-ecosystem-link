@@ -79,6 +79,31 @@ def rows(path):
     return out
 
 
+def report():
+    """What each language actually calls a concept, counted over its own rows.
+
+    The rival lists above can only find the alternatives somebody thought of. This prints the words a language
+    really uses in the rows about a concept, most frequent first, so a split nobody listed shows up as two words
+    near the top instead of hiding behind a green run.
+    """
+    import collections
+    print("%-6s %-8s %6s  %s" % ("lang", "concept", "rows", "words used (most frequent first)"))
+    for path in sorted(glob.glob(os.path.join(I18N, "*.tsv"))):
+        code = os.path.basename(path)[:-4]
+        for concept, (marker, _per_language) in CONCEPTS.items():
+            words = collections.Counter()
+            n = 0
+            for key, value in rows(path):
+                if not re.search(r"\b%s(e?s)?\b" % marker, key, re.IGNORECASE):
+                    continue
+                n += 1
+                for w in re.findall(r"[^\W\d_]{4,}", value, re.UNICODE):
+                    words[w.lower()] += 1
+            top = ", ".join("%s(%d)" % (w, c) for w, c in words.most_common(6))
+            print("%-6s %-8s %6d  %s" % (code, concept, n, top))
+    return 0
+
+
 def main():
     faults = 0
     for path in sorted(glob.glob(os.path.join(I18N, "*.tsv"))):
@@ -123,4 +148,6 @@ def main():
 
 
 if __name__ == "__main__":
+    if "--report" in sys.argv:
+        sys.exit(report())
     sys.exit(main())
