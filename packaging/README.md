@@ -43,3 +43,20 @@ the chain closes: `llama-cli.exe` -> `llama-cli-impl.dll` -> `llama-server-impl.
 Two CPU kernels ship, `ggml-cpu-haswell.dll` and `ggml-cpu-x64.dll`; ggml picks the best one the
 processor reports and falls back to the other, so a newer processor runs a slower kernel rather
 than failing to load.
+
+## BUILD.txt, in every package
+
+Every package carries a `BUILD.txt` in its root, four lines, in this order:
+
+```
+commit=<40-character sha>[ dirty]
+built=<UTC ISO-8601, seconds>
+version=<the package version, e.g. 2.0.0-infinity.111>
+edition=<lite|max|infinity>
+```
+
+The commit is read from git at build time: the frozen commit when `PKG_BASE_COMMIT` is set, HEAD otherwise, never a
+pasted value. When the working tree is not clean the commit line ends with ` dirty`, because a clean sha over a dirty
+tree is worse than no sha at all. `BUILD_TIMESTAMP` pins the `built` line when a run needs two cuts to agree byte for
+byte: `freeze-run.sh` sets it once for the whole run, so the repeat cuts stay identical. A parser reads the four keys
+and never the line order.
