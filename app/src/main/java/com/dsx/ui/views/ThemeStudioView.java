@@ -646,7 +646,26 @@ public final class ThemeStudioView implements View {
         VBox box = new VBox(4, l, control);
         HBox.setHgrow(box, Priority.ALWAYS);
         if (control instanceof Region r) r.setMaxWidth(Double.MAX_VALUE);
+        nameControl(control, label);
         return box;
+    }
+
+    /**
+     * Give the input the name the label above it already says.
+     *
+     * <p>The label is on screen either way; without this a screen reader reached the control and said nothing, which
+     * is how the Windows run found every input on this panel nameless while every button was named. The words are the
+     * page's own, so nothing new is written here, and a language switch rebuilds the page through onLanguage() and
+     * builds them again.
+     */
+    private static void nameControl(Node control, String label) {
+        if (control instanceof javafx.scene.control.Control c && !(control instanceof javafx.scene.control.Label)) {
+            if (c.getAccessibleText() == null || c.getAccessibleText().isBlank()) c.setAccessibleText(label);
+            return;
+        }
+        if (control instanceof javafx.scene.Parent p) {
+            for (Node child : p.getChildrenUnmodifiable()) nameControl(child, label);
+        }
     }
 
     private Node picker(String label, String value, Consumer<String> set) {
