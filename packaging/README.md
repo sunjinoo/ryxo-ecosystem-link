@@ -60,3 +60,11 @@ pasted value. When the working tree is not clean the commit line ends with ` dir
 tree is worse than no sha at all. `BUILD_TIMESTAMP` pins the `built` line when a run needs two cuts to agree byte for
 byte: `freeze-run.sh` sets it once for the whole run, so the repeat cuts stay identical. A parser reads the four keys
 and never the line order.
+
+## What each edition carries, in files
+
+From the three 105 packages, which are one commit, so the difference between them is only the edition: Lite 897 files,
+Max 931, Infinity 944, and each install adds `installed-edition.txt`. Lite is the same tree as Infinity minus the engine
+and its model (13 files) and minus the video wallpapers (34 files), with 1080p renders instead of 4K, without the link
+code baked into the jar, and with the classes `app/resources/editions.json` withholds. Max is Lite plus the video
+wallpapers. The class difference lives inside the jar, so it changes its bytes and not the file count.

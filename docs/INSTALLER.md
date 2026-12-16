@@ -150,6 +150,14 @@ untouched: they are outside the folder that is replaced. `InstallOverTest` pins 
 a smaller tree is installed over a larger one, and the settings file read back unchanged - and it fails if the promote
 step is changed into a copy-over or stops deleting the previous tree.
 
+**One consequence to keep in mind for anything that writes into the folder.** Because the tree is replaced rather than
+merged, a file the app creates inside its own folder is gone at the next install: not preserved, not carried across.
+Settings, logs and the wallpaper backup live outside it in `%APPDATA%\Ryxo`, so nothing of the person's is lost today.
+A portable copy is the case that would differ, because it keeps its data in a `data` folder beside the launcher: an
+upgrade run against such a copy would delete that data along with the old tree. If portable data ever becomes a real
+mode, the promote step has to carry that folder across, and a test has to pin it, the way `InstallOverTest` pins the
+two halves above.
+
 ## The Start menu entry
 
 The entry is named **Ryxo**: `%APPDATA%\Microsoft\Windows\Start Menu\Programs\Ryxo.lnk`, pointing at
