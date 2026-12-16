@@ -63,11 +63,14 @@ public final class InstallModeTable {
         public final long files;
         public final long bytes;
         public final Map<String, Long> bytesByGroup;
+        /** Entries the walk could not open or stat. Counted, never fatal: a total a little under the truth is useful. */
+        public final long skipped;
 
-        Weight(long files, long bytes, Map<String, Long> bytesByGroup) {
+        Weight(long files, long bytes, Map<String, Long> bytesByGroup, long skipped) {
             this.files = files;
             this.bytes = bytes;
             this.bytesByGroup = bytesByGroup;
+            this.skipped = skipped;
         }
 
         public String human() {
@@ -148,19 +151,42 @@ public final class InstallModeTable {
         if (m == null) throw new IllegalArgumentException("no such mode: " + modeId);
         Map<String, Long> byGroup = new LinkedHashMap<>();
         for (String g : m.groups) byGroup.put(g, 0L);
-        long files = 0, bytes = 0;
-        try (var walk = Files.walk(packageDir)) {
-            for (Path p : walk.toList()) {
-                if (!Files.isRegularFile(p)) continue;
+        long[] totals = new long[3];   // files, bytes, entries this walk could not stat
+        java.nio.file.FileVisitor<Path> visitor = new java.nio.file.SimpleFileVisitor<>() {
+            @Override public java.nio.file.FileVisitResult visitFile(
+                    Path p, java.nio.file.attribute.BasicFileAttributes attrs) {
+                if (!attrs.isRegularFile()) return java.nio.file.FileVisitResult.CONTINUE;
                 String rel = packageDir.relativize(p).toString().replace('\\', '/');
                 Group g = groupOf(rel);
-                if (g == null || !m.groups.contains(g.id)) continue;
-                long size = Files.size(p);
-                files++;
-                bytes += size;
+                if (g == null || !m.groups.contains(g.id)) return java.nio.file.FileVisitResult.CONTINUE;
+                long size;
+                try {
+                    size = Files.size(p);
+                } catch (Exception statFailed) {
+                    // a file the system will not stat is still a file that lands: count it, at the size the walk
+                    // already gave us, and record that the total leans on the walk rather than on a fresh stat
+                    totals[2]++;
+                    size = Math.max(0L, attrs.size());
+                }
+                totals[0]++;
+                totals[1] += size;
                 byGroup.merge(g.id, size, Long::sum);
+                return java.nio.file.FileVisitResult.CONTINUE;
             }
-        }
-        return new Weight(files, bytes, byGroup);
+
+            @Override public java.nio.file.FileVisitResult visitFileFailed(Path p, java.io.IOException e) {
+                // one entry that cannot be opened - a file held by a scanner, a path past the Windows limit - used to
+                // throw out of main and leave the installer with no sizes at all. Skip it and keep measuring.
+                totals[2]++;
+                return java.nio.file.FileVisitResult.CONTINUE;
+            }
+
+            @Override public java.nio.file.FileVisitResult postVisitDirectory(Path d, java.io.IOException e) {
+                if (e != null) totals[2]++;   // a folder that could not be listed
+                return java.nio.file.FileVisitResult.CONTINUE;
+            }
+        };
+        Files.walkFileTree(packageDir, visitor);
+        return new Weight(totals[0], totals[1], byGroup, totals[2]);
     }
 }

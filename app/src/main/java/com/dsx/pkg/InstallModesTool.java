@@ -43,6 +43,12 @@ public final class InstallModesTool {
                 System.out.println("group " + e.getKey() + " bytes=" + e.getValue()
                         + " human=" + human(e.getValue()));
             }
+            // An entry the walk could not stat makes the total a little under the truth. That is said on stderr and
+            // never on stdout: the installer reads fields six and seven of the mode line, and the line does not move.
+            if (w.skipped > 0) {
+                System.err.println("warn " + w.skipped + " entries in the " + m.id
+                        + " mode could not be measured and are counted at the size the walk reported");
+            }
         }
     }
 

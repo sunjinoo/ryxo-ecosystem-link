@@ -161,6 +161,60 @@ public final class InstallModeTableTest {
                 .compile("[0-9]+\\.[0-9]+ ?(MB|GB)").matcher(setup);
         check("no size is typed into the installer; they are measured at run time", !sizes.find());
 
+        // One entry the walk cannot open. This is not hypothetical: on the Windows runner, something - most likely
+        // Defender scanning a freshly written tree - made one file unstattable, Files.size threw out of main, and
+        // every install size disappeared from the menu because the tool prints "default" and "quiet" before it
+        // measures anything. A total a little under the truth is worth far more than no total at all.
+        Path pkg = Files.createTempDirectory("install-mode-unstattable");
+        Path lib = Files.createDirectories(pkg.resolve("lib"));
+        Files.write(lib.resolve("ryxo.jar"), new byte[1000]);
+        Path locked = Files.createDirectories(pkg.resolve("locked"));
+        Files.write(locked.resolve("held.exe"), new byte[500]);
+        boolean lockable = true;
+        try {
+            Files.setPosixFilePermissions(locked, java.nio.file.attribute.PosixFilePermissions.fromString("---------"));
+        } catch (UnsupportedOperationException | java.io.IOException notPosix) {
+            lockable = false;
+        }
+        if (!lockable) {
+            System.out.println("SKIP this filesystem cannot make a folder unreadable, so the unstattable case is not run");
+            skipped++;
+        } else {
+            String thrown = "";
+            InstallModeTable.Weight w = null;
+            try {
+                w = modes.measure(pkg, "minimal");
+            } catch (Exception e) {
+                thrown = e.toString();
+            }
+            check("a package with a folder the walk cannot list still measures instead of throwing ("
+                    + (thrown.isEmpty() ? "measured" : thrown) + ")", w != null);
+            if (w != null) {
+                check("the files it could read are still counted and totalled (" + w.files + " files, "
+                        + w.bytes + " bytes, " + skippedOf(w) + " entries it could not stat)",
+                        w.files >= 1 && w.bytes >= 1000 && skippedOf(w) >= 1);
+            }
+
+            // The tool's line is what the installer parses: field six is files= and field seven is bytes=, in that
+            // order and on one line. A measurement that survives but prints nothing usable is the same failure.
+            List<String> out = capture(javaBin(), "-cp", System.getProperty("java.class.path"),
+                    "com.dsx.pkg.InstallModesTool", pkg.toString());
+            String modeLine = null;
+            for (String line : out) if (line.startsWith("mode minimal ")) modeLine = line;
+            check("the tool still prints a Minimal line for a package with an entry it cannot stat", modeLine != null);
+            if (modeLine != null) {
+                String[] f = modeLine.split(" ");
+                check("the mode line keeps its shape - mode, id, label, files=, bytes=, human= (" + modeLine + ")",
+                        f.length >= 6 && f[0].equals("mode") && f[1].equals("minimal")
+                                && f[3].startsWith("files=") && f[4].startsWith("bytes=") && f[5].startsWith("human="));
+                long files = Long.parseLong(f[3].substring("files=".length()));
+                long bytes = Long.parseLong(f[4].substring("bytes=".length()));
+                check("the printed size is a real one, not zero (" + files + " files, " + bytes + " bytes)",
+                        files >= 1 && bytes >= 1000);
+            }
+            Files.setPosixFilePermissions(locked, java.nio.file.attribute.PosixFilePermissions.fromString("rwx------"));
+        }
+
         System.out.println();
         System.out.println("InstallModeTableTest: " + checks + " checks, " + failures + " failed, " + skipped + " skipped");
         System.exit(failures == 0 ? 0 : 1);
@@ -195,6 +249,33 @@ public final class InstallModeTableTest {
     private static String groupOf(InstallModeTable modes, String path) {
         InstallModeTable.Group g = modes.groupOf(path);
         return g == null ? "" : g.id;
+    }
+
+    /** Read through reflection so this test compiles against the version of Weight that had no skip count, which is
+     *  how the case above is shown to fail against the code before the fix. */
+    private static long skippedOf(InstallModeTable.Weight w) {
+        try {
+            return ((Number) w.getClass().getField("skipped").get(w)).longValue();
+        } catch (ReflectiveOperationException | ClassCastException e) {
+            return -1;
+        }
+    }
+
+    private static String javaBin() {
+        return Path.of(System.getProperty("java.home"), "bin", "java").toString();
+    }
+
+    private static List<String> capture(String... command) throws Exception {
+        ProcessBuilder pb = new ProcessBuilder(command);
+        pb.redirectErrorStream(true);
+        Process p = pb.start();
+        List<String> lines = new ArrayList<>();
+        try (var r = new java.io.BufferedReader(new java.io.InputStreamReader(p.getInputStream()))) {
+            String line;
+            while ((line = r.readLine()) != null) lines.add(line);
+        }
+        p.waitFor();
+        return lines;
     }
 
     private static int run(String... command) throws Exception {
