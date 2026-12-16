@@ -1,0 +1,179 @@
+package com.dsx.tools;
+
+import com.dsx.core.Settings;
+import com.dsx.ui.AppContext;
+import com.dsx.ui.Shell;
+import javafx.application.Platform;
+import javafx.scene.Node;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
+import javafx.scene.control.ChoiceBox;
+import javafx.scene.control.ColorPicker;
+import javafx.scene.control.ComboBox;
+import javafx.scene.control.Control;
+import javafx.scene.control.Slider;
+import javafx.scene.control.Spinner;
+import javafx.scene.control.TextField;
+import javafx.stage.Stage;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.CountDownLatch;
+
+/**
+ * Every input on every page has a name a screen reader can read out.
+ *
+ * <p>A button without a label shows it: the label is missing on screen and someone notices. An input without an
+ * accessible name looks finished and is silent, which is how the Windows run found 19 of 19 inputs nameless on the
+ * Theme Studio panel while all 48 buttons were named.
+ *
+ * <p>This counts, page by page, the inputs whose accessible text is empty and prints them by type. The count is the
+ * test: it fails while it is not zero, so a control added next month without a name shows up here rather than in
+ * somebody's screen reader.
+ *
+ * <p>Needs a display; the suite runs it under a virtual one.
+ */
+public final class InputNameCensusTest {
+
+    /**
+     * How many inputs each page has today.
+     *
+     * <p>Without this a page that fails to open reports zero inputs, zero unnamed, and passes hardest exactly when it
+     * is broken. The numbers are the run of 16 Dec; a page that gains or loses a control fails here until this map is
+     * updated on purpose, which is the point.
+     */
+    private static final java.util.Map<String, Integer> EXPECTED = java.util.Map.ofEntries(
+            java.util.Map.entry("themes", 25), java.util.Map.entry("themestudio", 31),
+            java.util.Map.entry("files", 2), java.util.Map.entry("iconstudio", 8),
+            java.util.Map.entry("desktop", 21), java.util.Map.entry("widgetstudio", 1),
+            java.util.Map.entry("assistant", 1), java.util.Map.entry("monitors", 2),
+            java.util.Map.entry("hardware", 9), java.util.Map.entry("gaming", 5),
+            java.util.Map.entry("clipboard", 1), java.util.Map.entry("startx", 2),
+            java.util.Map.entry("launcher", 1), java.util.Map.entry("profiles", 1),
+            java.util.Map.entry("modforge", 8), java.util.Map.entry("settings", 6));
+
+    public static void main(String[] args) throws Exception {
+        Path tmp = Files.createTempDirectory("input-names");
+        List<String> unnamed = new ArrayList<>();
+        List<String> wrongCount = new ArrayList<>();
+        int[] totals = new int[3];
+        int[] groups = new int[3];   // labelled, prompt only, nothing near it
+        CountDownLatch done = new CountDownLatch(1);
+        Platform.startup(() -> {
+            try {
+                AppContext ctx = new AppContext(new Settings(tmp.resolve("settings.json")));
+                Stage stage = new Stage();
+                Shell shell = new Shell(ctx, stage);
+                Scene scene = new Scene(shell, 1400, 900);
+                java.net.URL css = InputNameCensusTest.class.getResource("/app.css");
+                if (css != null) {
+                    ctx.themeEngine.setAppCss(css.toExternalForm());
+                    scene.getStylesheets().add(css.toExternalForm());
+                }
+                ctx.themeEngine.register(scene);
+                stage.setScene(scene);
+                stage.show();
+                for (String id : shell.pageIds()) {
+                    int inputs = 0, missing = 0;
+                    try {
+                        shell.show(id);
+                        shell.applyCss();
+                        shell.layout();
+                        for (Node n : all(shell)) {
+                            if (!isInput(n) || !n.isVisible()) continue;
+                            inputs++;
+                            Control c = (Control) n;
+                            String text = c.getAccessibleText();
+                            if (text == null || text.isBlank()) {
+                                missing++;
+                                String near = near(n);
+                                unnamed.add(id + " " + n.getClass().getSimpleName()
+                                        + (c.getId() == null ? "" : " #" + c.getId())
+                                        + " | " + (near.isEmpty() ? "NOTHING NEAR IT" : near));
+                                if (near.isEmpty()) groups[2]++;
+                                else if (near.startsWith("prompt=")) groups[1]++;
+                                else groups[0]++;
+                            }
+                        }
+                    } catch (Throwable t) {
+                        unnamed.add(id + " could not be built: " + t);
+                    }
+                    int want = EXPECTED.getOrDefault(id, 0);
+                    totals[0] += inputs;
+                    totals[1] += missing;
+                    totals[2] += want;
+                    if (want != inputs) wrongCount.add(id + ": found " + inputs + ", expected " + want);
+                    System.out.println(String.format("%-16s inputs %3d, expected %3d, unnamed %3d", id, inputs,
+                            want, missing));
+                }
+                System.out.println("total: " + totals[0] + " inputs found, " + totals[2] + " expected, "
+                        + totals[1] + " with no accessible name");
+                System.out.println("split: " + groups[0] + " have a visible label beside them, "
+                        + groups[1] + " have prompt text only, " + groups[2] + " have nothing near them");
+                for (String w : wrongCount) System.out.println("  count differs: " + w);
+                for (String s : unnamed) System.out.println("  unnamed: " + s);
+            } catch (Throwable t) {
+                unnamed.add("the census itself failed: " + t);
+                t.printStackTrace();
+            } finally {
+                done.countDown();
+            }
+        });
+        done.await();
+        if (!unnamed.isEmpty() && totals[1] == 0) {
+            System.out.println("InputNameCensusTest: the census did not run");
+            System.exit(1);
+        }
+        if (!wrongCount.isEmpty()) {
+            System.out.println("InputNameCensusTest: " + wrongCount.size()
+                    + " page(s) did not have the number of inputs this test expects - the census cannot be trusted");
+            System.exit(1);
+        }
+        if (totals[1] > 0) {
+            System.out.println("InputNameCensusTest: " + totals[1] + " of " + totals[0] + " inputs are nameless");
+            System.exit(1);
+        }
+        System.out.println("InputNameCensusTest: ok, every input on every page has a name");
+        System.exit(0);
+    }
+
+    /**
+     * What a namer could read: the prompt text inside the control, and the labels that sit before it in the rows it
+     * is nested in. Printed so "where would the name come from" is a lookup rather than a design question.
+     */
+    private static String near(Node n) {
+        StringBuilder b = new StringBuilder();
+        if (n instanceof TextField tf && tf.getPromptText() != null && !tf.getPromptText().isBlank())
+            b.append("prompt=\"").append(tf.getPromptText()).append("\" ");
+        if (n instanceof ComboBox<?> cb && cb.getPromptText() != null && !cb.getPromptText().isBlank())
+            b.append("prompt=\"").append(cb.getPromptText()).append("\" ");
+        Node cur = n;
+        for (int up = 0; up < 4 && cur.getParent() != null; up++) {
+            Parent p = cur.getParent();
+            for (Node sib : p.getChildrenUnmodifiable()) {
+                if (sib == cur) break;
+                if (sib instanceof javafx.scene.control.Labeled l && l.getText() != null && !l.getText().isBlank()) {
+                    b.append("label=\"").append(l.getText()).append("\" ");
+                }
+            }
+            cur = p;
+        }
+        return b.toString().trim();
+    }
+
+    private static boolean isInput(Node n) {
+        return n instanceof ComboBox || n instanceof TextField || n instanceof Slider
+                || n instanceof Spinner || n instanceof ChoiceBox || n instanceof ColorPicker;
+    }
+
+    private static List<Node> all(Parent root) {
+        List<Node> out = new ArrayList<>();
+        for (Node n : root.getChildrenUnmodifiable()) {
+            out.add(n);
+            if (n instanceof Parent p) out.addAll(all(p));
+        }
+        return out;
+    }
+}
