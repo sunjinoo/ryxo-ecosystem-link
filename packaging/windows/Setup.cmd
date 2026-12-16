@@ -999,14 +999,15 @@ exit /b 5
 
 :fail_promote
 call :clean_stage
-rem This path used to say "close Ryxo if it is running, then try again", and in the case that actually happens that
-rem instruction is followed forever: the app is stopped by its pid file before :promote runs, so it is already closed
-rem when this text appears, and what holds a file inside the folder is a helper started from it. The sentence below
-rem covers both without looping, and the hold is the one the uninstall paths already use - a pause that a scripted run
-rem skips, because a run nobody is watching must not wait for a key.
-echo   %C_DIM%Close %APPNAME% if it is open. If it is already closed, restart the computer, then run this installer again.%C_OFF%
+rem Two lines here, and the order is the point: the diagnostic first so it can be quoted, the action last so it is the
+rem last thing on the screen and the thing that survives being read. The reassurance is not repeated - the refusal
+rem block above this one already says the copy that is installed keeps working, and saying it twice in six lines reads
+rem as a template. The instruction covers both cases without looping: the app is stopped by its pid file before
+rem :promote runs, so it is already closed when this text appears and what holds a file in the folder is a helper
+rem started from it. The hold is the one the uninstall paths already use - a pause a scripted run skips, because a run
+rem nobody is watching must not wait for a key.
 echo   %C_ERR%step 5/8 failed: the files could not be moved into place.%C_OFF%
-echo   %C_DIM%The previous installation was put back, so the copy you already have keeps working.%C_OFF%
+echo   %C_DIM%Close %APPNAME% if it is open. If it is already closed, restart the computer, then run this installer again.%C_OFF%
 if defined STAGE_NOTE echo   %C_DIM%%STAGE_NOTE%%C_OFF%
 if defined STAGE_NOTE call :log "      %STAGE_NOTE%"
 call :log "FAILED step 5/8: could not move [%STAGE_DIR%] into [%INSTALL_DIR%]"
