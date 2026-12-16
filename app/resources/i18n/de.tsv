@@ -26,7 +26,7 @@ A copy of the previous state is in the backups folder.	Eine Kopie des vorherigen
 A digital operations center. Deep charcoal surfaces, magenta and cyan traces, technical separators, luminous active indicators and compact information panels. Corners are square, the selected navigation item is a gradient block, and glow is spent on the active element only so a long session stays readable.	Ein digitales Betriebszentrum. Tiefe Anthrazitflächen, Magenta- und Cyan-Spuren, technische Trennlinien, leuchtende aktive Anzeigen und kompakte Informationspanels. Die Ecken sind eckig, der gewählte Navigationseintrag ist ein Verlaufsblock, und Leuchten wird nur am aktiven Element eingesetzt, damit eine lange Sitzung lesbar bleibt.
 A dramatic dark identity: deep crimson accents on charcoal, bold serif headings and strong geometric structure. Red is used for identity and emphasis, not as the universal warning colour, so an actual error still stands out from the furniture of the skin.	Eine dramatische dunkle Identität: tiefe karmesinrote Akzente auf Anthrazit, kräftige Serif-Überschriften und starke geometrische Struktur. Rot dient der Identität und Betonung, nicht als allgemeine Warnfarbe, damit sich ein echter Fehler noch vom Mobiliar des Skins abhebt.
 A futuristic identity for holographic information surfaces. Near-black foundation, controlled iridescent cyan and violet, spectral gradient accents and refined layered depth. Highlights appear on the selected element and the accent bar, never everywhere, so the interface stays readable while it still feels like light on glass.	Eine futuristische Identität für holografische Informationsflächen. Fast schwarzes Fundament, kontrolliertes schillerndes Cyan und Violett, spektrale Verlaufsakzente und verfeinerte geschichtete Tiefe. Glanzlichter erscheinen am gewählten Element und am Akzentbalken, nie überall, damit die Oberfläche lesbar bleibt, während sie sich noch wie Licht auf Glas anfühlt.
-A gaming and performance identity: black foundation, metallic grey structure, a single aggressive red accent and an orange second light. Corners are almost square, section headings are heavy, monitoring panels are compact and the active state is marked with a hard edge rather than a glow. An original RYXO interpretation of the performance aesthetic, with no vendor artwork or logos.	Eine Identität für Gaming und Leistung: schwarzes Fundament, metallgraue Struktur, ein einzelner aggressiver roter Akzent und ein oranges zweites Licht. Die Ecken sind fast eckig, Abschnittsüberschriften sind schwer, Überwachungspanels kompakt, und der aktive Zustand wird mit einer harten Kante statt mit einem Leuchten markiert. Eine eigene RYXO-Interpretation der Performance-Ästhetik, ohne Herstellerbilder oder Logos.
+A gaming and performance identity: black foundation, metallic grey structure, a single aggressive red accent and an orange second light. Corners are almost square, section headings are heavy, monitoring panels are compact and the active state is marked with a hard edge rather than a glow. An original RYXO interpretation of the performance aesthetic, with no vendor artwork or logos.	Eine Identität für Gaming und Leistung: schwarzes Fundament, metallgraue Struktur, ein einzelner aggressiver roter Akzent und ein oranges zweites Licht. Die Ecken sind fast quadratisch, Abschnittsüberschriften sind schwer, Überwachungspanels kompakt, und der aktive Zustand wird mit einer harten Kante statt mit einem Leuchten markiert. Eine eigene RYXO-Interpretation der Performance-Ästhetik, ohne Herstellerbilder oder Logos.
 A light identity that removes weight instead of adding it: white surfaces on a faint blue-grey ground, thin cool hairlines, small radii, tight type and fast, quiet motion.	Eine helle Identität, die Gewicht wegnimmt statt hinzuzufügen: weiße Flächen auf einem blassen blaugrauen Grund, dünne kühle Haarlinien, kleine Radien, enge Schrift und schnelle, ruhige Bewegung.
 A light identity the colour of late afternoon: warm off-white ground, amber accent with a coral second light, rounded panels, comfortable type and unhurried motion.	Eine helle Identität in der Farbe des späten Nachmittags: warmer cremeweißer Grund, bernsteinfarbener Akzent mit korallrotem zweitem Licht, gerundete Panels, bequeme Schrift und unaufgeregte Bewegung.
 A light identity with a cool sky ground, a teal accent and a violet second light, translucent panels, medium-large radii and soft glow. The one that feels like morning.	Eine helle Identität mit kühlem Himmelsgrund, petrolfarbenem Akzent und einem violetten zweiten Licht, durchscheinenden Panels, mittelgroßen Radien und sanftem Leuchten. Die, die sich wie Morgen anfühlt.
@@ -61,7 +61,7 @@ AI assistant	KI-Assistent
 AI edition	KI-Edition
 ANSWERS	ANTWORTEN
 APPLICATIONS	ANWENDUNGEN
-APPLICATIONS TO CLOSE WHEN A GAME STARTS	ANWENDUNGEN, DIE BEI ​​SPIELBEGINN GESCHLOSSEN WERDEN
+APPLICATIONS TO CLOSE WHEN A GAME STARTS	ANWENDUNGEN, DIE BEI SPIELBEGINN GESCHLOSSEN WERDEN
 APPLY TO AN APPLICATION	BEWERBEN SIE SICH AUF EINE BEWERBUNG
 APPLY: THE WHOLE THEME, OR ONLY SOME PARTS	ANWENDEN: DAS GANZE THEMA ODER NUR EINIGE TEILE
 APPROVED	FREIGEGEBEN
@@ -740,7 +740,7 @@ No wallpaper chosen	Kein Hintergrundbild gewählt
 No widgets yet.	Noch keine Widgets.
 No widgets yet. Add one from the left.	Noch keine Widgets. Fügen Sie links eines hinzu.
 None	Keine
-None - the whole identity is drawn by its stylesheet	Keine - die ganze Identität wird von seinem Stylesheet gezeichnet
+None - the whole identity is drawn by its stylesheet	Keine - die ganze Identität zeichnet das eigene Stylesheet
 None of the usual application folders exist on this machine, so the list is empty. Nothing is invented to fill it.	Auf diesem Rechner ist keiner der üblichen Anwendungsordner vorhanden, daher ist die Liste leer. Es wird nichts erfunden, um es zu füllen.
 Not a colour	Keine Farbe
 Not added	Nicht hinzugefügt
@@ -968,7 +968,7 @@ Rename	Umbenennen
 Rename this profile	Benennen Sie dieses Profil um
 Replace the current settings with this backup?	Die aktuellen Einstellungen durch dieses Backup ersetzen?
 Reported by the system	Wird vom System gemeldet
-Required assets	Erforderliche Vermögenswerte
+Required assets	Erforderliche Ressourcen
 Rescan	Erneut scannen
 Rescan folder	Ordner erneut scannen
 Reset settings to defaults	Setzen Sie die Einstellungen auf die Standardeinstellungen zurück
@@ -1125,7 +1125,7 @@ Temperatures, fans and power from /sys/class/hwmon	Temperaturen, Lüfter und Lei
 Temperatures, fans and power that LibreHardwareMonitor publishes over WMI, when it is running	Temperaturen, Lüfter und Leistung, die LibreHardwareMonitor über WMI veröffentlicht, wenn es läuft
 Terminal green on black, minimal chrome.	Terminalgrün auf Schwarz, minimaler Rahmen.
 Tested here	Hier getestet
-Tested on Windows	Getestet am Windows
+Tested on Windows	Unter Windows getestet
 Text	Text
 Text copied while the app is open is kept here, newest first, and stays after a restart. Pinned items are never dropped.	Text, der kopiert wird, während die App geöffnet ist, wird hier gespeichert, der Neueste zuerst, und bleibt auch nach einem Neustart erhalten. Angepinnte Elemente werden niemals gelöscht.
 Text size: {0}x	Textgröße: {0}x
@@ -1241,7 +1241,7 @@ Transparency: {0}% opaque	Transparenz: {0}% undurchsichtig
 Trigger	Auslösen
 Try the model again	Modell erneut versuchen
 Try: {0}.	Versuch: {0}.
-Twenty complete interface identities. A skin changes how RYXO looks and never what it does, and it never touches your desktop theme.	Zwanzig vollständige Schnittstellenidentitäten. Ein Skin verändert das Aussehen von RYXO und niemals seine Funktion und berührt niemals Ihr Desktop-Thema.
+Twenty complete interface identities. A skin changes how RYXO looks and never what it does, and it never touches your desktop theme.	Zwanzig vollständige Schnittstellenidentitäten. Ein Skin verändert das Aussehen von RYXO, niemals seine Funktion. Und er berührt das Desktop-Thema nicht.
 Type	Schrift
 Type a name	Namen eingeben
 Type a question	Frage eingeben

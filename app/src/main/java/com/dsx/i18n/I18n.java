@@ -320,7 +320,7 @@ public final class I18n {
         m.put("nav.studio", "Visuelles Studio");
         m.put("nav.iconstudio", "Icon-Studio");
         m.put("page.iconstudio.title", "Icon-Studio");
-        m.put("nav.desktop", "Schreibtisch");
+        m.put("nav.desktop", "Desktop");
         m.put("nav.widgetstudio", "Widget-Studio");
         m.put("nav.monitors", "Bildschirme");
         m.put("nav.recovery", "Wiederherstellung und Backup");
@@ -353,7 +353,7 @@ public final class I18n {
         m.put("page.themestudio.title", "Themen-Studio");
         m.put("nav.themestudio", "Themen-Studio");
         m.put("page.studio.title", "Visuelles Studio");
-        m.put("page.desktop.title", "Schreibtisch anpassen");
+        m.put("page.desktop.title", "Desktop anpassen");
         m.put("page.gaming.title", "Spielmodus");
         m.put("page.hardware.title", "Hardware");
         m.put("page.widgetstudio.title", "Widget-Studio");
