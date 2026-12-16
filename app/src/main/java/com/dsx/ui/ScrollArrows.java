@@ -24,6 +24,11 @@ public final class ScrollArrows {
 
     private static final String HOOKED = "dsx.scrollArrowsHooked";
 
+    /** Every bar named so far, weakly, so a page that is gone does not keep its bar alive. */
+    private static final java.util.Set<ScrollBar> BARS =
+            java.util.Collections.newSetFromMap(new java.util.WeakHashMap<>());
+    private static boolean listening;
+
     private ScrollArrows() {
     }
 
@@ -32,6 +37,8 @@ public final class ScrollArrows {
         if (root == null) return;
         if (root instanceof ScrollBar) {
             ScrollBar bar = (ScrollBar) root;
+            BARS.add(bar);
+            listen();
             nameArrows(bar);
             if (!bar.getProperties().containsKey(HOOKED)) {
                 bar.getProperties().put(HOOKED, Boolean.TRUE);
@@ -55,6 +62,25 @@ public final class ScrollArrows {
         if (root instanceof Parent) {
             for (Node child : ((Parent) root).getChildrenUnmodifiable()) name(child);
         }
+    }
+
+    /**
+     * Re-apply the names when the language changes.
+     *
+     * <p>A name is read once, when the arrow is built, so a live switch left every arrow in the window announcing the
+     * language the window was in before: measured on build 111, the words stayed English while the page around them
+     * turned Arabic. The title has the same shape and is fixed the same way, on I18n.onChange.
+     */
+    private static void listen() {
+        if (listening) return;
+        listening = true;
+        com.dsx.i18n.I18n.onChange(lang -> {
+            Runnable pass = () -> {
+                for (ScrollBar bar : BARS) nameArrows(bar);
+            };
+            if (javafx.application.Platform.isFxApplicationThread()) pass.run();
+            else javafx.application.Platform.runLater(pass);
+        });
     }
 
     private static void nameArrows(ScrollBar bar) {
