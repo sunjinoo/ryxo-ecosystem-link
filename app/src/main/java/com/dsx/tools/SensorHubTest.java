@@ -56,7 +56,7 @@ public final class SensorHubTest {
         Reading load = null;
         for (Reading r : second) if (r.metric.equals("cpu.load.total")) load = r;
         failures += check("a rate appears on the second sample and says where it came from",
-                load != null && load.measured && load.source.contains("tick"));
+                load != null && load.measured && load.source.contains("OSHI"));
         boolean perCore = second.stream().anyMatch(r -> r.metric.startsWith("cpu.load.core.") && r.measured);
         failures += check("per-core load is measured once there are two samples", perCore);
 

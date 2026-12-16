@@ -132,10 +132,12 @@ public final class FrameStatsTest {
         Reading fps = com.dsx.sensors.SensorHub.standard().get("fps.current");
         failures += check("frame rate is absent rather than zero", !fps.measured && fps.value == 0);
         String counter = com.dsx.core.PlatformInfo.LINUX ? "mangohud" : "presentmon";
-        failures += check("the reason names the frame counter that would have answered (" + counter + "): " + fps.reason,
-                fps.reason.toLowerCase().contains(counter));
+        // The reason is a cause the card can print in any language, not the sentence the provider used to return:
+        // the sentence that names the counter goes to the log, where a support conversation can quote it.
+        failures += check("the reason is one of the causes, not a sentence (" + counter + "): " + fps.reason,
+                com.dsx.sensors.Cause.all().contains(fps.reason));
         Reading low = com.dsx.sensors.SensorHub.standard().get("fps.low1");
-        failures += check("the 1% low names the same source", low.reason.toLowerCase().contains(counter));
+        failures += check("the 1% low gives the same cause", com.dsx.sensors.Cause.all().contains(low.reason));
     }
 
     private static boolean eq(Double got, double want) {

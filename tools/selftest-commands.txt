@@ -140,3 +140,7 @@ bash tools/check-launcher-classpath.sh
 bash tools/check-page-ids.sh
 python3 tools/check-key-coverage.py
 python3 tools/check-key-coverage.py --self-test
+python3 tools/check-concept-terms.py
+python3 tools/check-concept-terms.py --report
+python3 tools/check-interface-translated.py
+python3 tools/check-vocabulary-translated.py

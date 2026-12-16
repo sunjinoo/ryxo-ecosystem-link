@@ -77,7 +77,7 @@ public final class PresentMonProvider implements SensorProvider {
     }
 
     @Override public String unavailableReason() {
-        if (!PlatformInfo.WINDOWS) return T.t("frame capture through PresentMon exists on Windows only");
+        if (!PlatformInfo.WINDOWS) return Cause.of(Cause.WINDOWS_ONLY, "frame capture through PresentMon exists on Windows only");
         return T.t("PresentMon was not found beside the application or on the path, so frame rate is not measured");
     }
 

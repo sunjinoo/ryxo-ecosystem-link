@@ -42,6 +42,12 @@ public final class Cause {
     /** Nothing above fits: the card says this, the log says why. */
     public static final String UNKNOWN = "No source could report this";
 
+    /** Every cause, so a check can assert that a reason is one of them rather than a sentence. */
+    public static java.util.Set<String> all() {
+        return java.util.Set.of(NO_SENSOR, DRIVER, WINDOWS_ONLY, LINUX_ONLY, NO_READING,
+                TOOL_MISSING, NOT_IN_VERSION, NOTHING_RUNNING, UNKNOWN);
+    }
+
     /**
      * The detail the card no longer prints, written to the log, and the cause the card shows.
      *
