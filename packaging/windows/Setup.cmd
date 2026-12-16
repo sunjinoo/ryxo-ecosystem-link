@@ -348,18 +348,20 @@ rem A size that could not be measured prints no parenthetical at all - not the w
 rem two unknowns. A person choosing between these modes is helped by a size and confused by a word; the log carries
 rem the failure. The padding each line used to carry is inside the parenthetical, so an unmeasured line ends where its
 rem description ends and no gap is left behind.
+rem Custom carries no size on purpose. The tool reports custom at the complete total because every part starts
+rem selected, so a range from minimal to complete would be this file's arithmetic rather than a measurement, and it
+rem would put a figure in front of a person that is not their figure. Custom has no size until they choose, and each
+rem part shows its own size inside it. Two real numbers on this screen, not three with one invented.
 set "PAREN_MINIMAL="
 set "PAREN_COMPLETE="
-set "PAREN_CUSTOM="
 if defined SIZE_MINIMAL set "PAREN_MINIMAL=        (%SIZE_MINIMAL%)"
-if defined SIZE_COMPLETE set "PAREN_COMPLETE=            (%SIZE_COMPLETE%)"
-if defined SIZE_MINIMAL if defined SIZE_COMPLETE set "PAREN_CUSTOM=       (%SIZE_MINIMAL% to %SIZE_COMPLETE%)"
+if defined SIZE_COMPLETE set "PAREN_COMPLETE=             (%SIZE_COMPLETE%)"
 echo.
 echo   %C_BOLD%What should this install?%C_OFF%
 echo.
 echo     %C_ACC%1%C_OFF%  Minimal   the application and its runtime only%C_DIM%%PAREN_MINIMAL%%C_OFF%
 echo     %C_ACC%2%C_OFF%  Complete  everything this package carries%C_DIM%%PAREN_COMPLETE%%C_OFF%  %C_OK%[default]%C_OFF%
-echo     %C_ACC%3%C_OFF%  Custom    choose the parts, each with its size%C_DIM%%PAREN_CUSTOM%%C_OFF%
+echo     %C_ACC%3%C_OFF%  Custom    choose the parts, each with its size
 echo     %C_ACC%0%C_OFF%  Back, and install nothing
 echo.
 echo   %C_DIM%Press Enter for Complete. A quiet install (/quiet) takes Complete and asks nothing.%C_OFF%
