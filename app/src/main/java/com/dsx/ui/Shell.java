@@ -838,6 +838,10 @@ public final class Shell extends BorderPane {
         // the view paints itself in the skin's colours once it exists; a view built after the sheet was
         // applied would otherwise keep the colour it was born with
         SkinText.paint(node, ctx.appSkins.current(), ctx.appSkins.darkMode());
+        // JavaFX's scrollbar arrows are invisible here (the stylesheet zeroes them) but still buttons in the
+        // accessibility tree, and they carried the English words increment and decrement into every language.
+        ScrollArrows.name(node);
+        ScrollArrows.name(railScroll);
         ctx.settings.set("ui.startView", shown);
         for (Node n : rail.getChildren()) {
             if (n instanceof ToggleButton && shown.equals(n.getUserData())) ((ToggleButton) n).setSelected(true);

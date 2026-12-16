@@ -1946,3 +1946,7 @@ A limit under {0} MB cannot work: the model file alone is {1} MB and the program
 This limit is applied to the model's own process on Linux; on Windows the model runs without it.	يُطبَّق هذا الحد على عملية النموذج نفسها في لينكس؛ أما في ويندوز فيعمل النموذج من دونه.
 Ryxo draws its own desktop on every screen, so each screen can carry a different wallpaper, layout and theme. The operating system's own wallpaper on {0} is a separate setting and Ryxo does not change it.	يرسم ريكسو سطح مكتبه الخاص على كل شاشة، فكل شاشة يمكن أن تحمل خلفية وتخطيطًا وثيمًا مختلفًا. أما خلفية نظام التشغيل نفسها على {0} فهي إعداد منفصل ولا يغيّرها ريكسو.
 , 	، 
+Scroll up	تمرير لأعلى
+Scroll down	تمرير لأسفل
+Scroll forward	تمرير للأمام
+Scroll back	تمرير للخلف

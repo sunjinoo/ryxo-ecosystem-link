@@ -1786,3 +1786,7 @@ A limit under {0} MB cannot work: the model file alone is {1} MB and the program
 This limit is applied to the model's own process on Linux; on Windows the model runs without it.	此限制在 Linux 上应用于模型自身的进程；在 Windows 上模型不受此限制运行。
 Ryxo draws its own desktop on every screen, so each screen can carry a different wallpaper, layout and theme. The operating system's own wallpaper on {0} is a separate setting and Ryxo does not change it.	Ryxo 在每块屏幕上绘制自己的桌面，因此每块屏幕可以有不同的壁纸、布局和主题。操作系统自身在 {0} 上的壁纸是另一项设置，Ryxo 不会更改它。
 , 	，
+Scroll up	向上滚动
+Scroll down	向下滚动
+Scroll forward	向前滚动
+Scroll back	向后滚动

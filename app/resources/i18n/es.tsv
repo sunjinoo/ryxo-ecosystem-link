@@ -1808,3 +1808,7 @@ A limit under {0} MB cannot work: the model file alone is {1} MB and the program
 This limit is applied to the model's own process on Linux; on Windows the model runs without it.	Este límite se aplica al propio proceso del modelo en Linux; en Windows el modelo se ejecuta sin él.
 Ryxo draws its own desktop on every screen, so each screen can carry a different wallpaper, layout and theme. The operating system's own wallpaper on {0} is a separate setting and Ryxo does not change it.	Ryxo dibuja su propio escritorio en cada pantalla, así que cada pantalla puede llevar un fondo, un diseño y un tema distintos. El fondo del propio sistema operativo en {0} es un ajuste aparte y Ryxo no lo cambia.
 , 	, 
+Scroll up	Desplazar hacia arriba
+Scroll down	Desplazar hacia abajo
+Scroll forward	Desplazar hacia delante
+Scroll back	Desplazar hacia atrás
