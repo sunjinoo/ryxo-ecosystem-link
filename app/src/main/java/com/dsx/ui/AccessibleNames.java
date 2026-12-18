@@ -75,6 +75,8 @@ public final class AccessibleNames {
     private static final String EDITOR_HOOKED = "dsx.accessibleEditorHooked";
     /** The label node a control points at for the Windows bridge, when no label on the page could be its own. */
     private static final String WINDOWS_LABEL = "dsx.accessibleWindowsLabel";
+    /** The name this class set last time, so a second pass can replace it instead of leaving it in the old language. */
+    private static final String OURS = "dsx.accessibleNameSet";
     /** Marks a label this class made, as opposed to one the page already had. */
     private static final String MADE = "dsx.accessibleMadeLabel";
 
@@ -84,6 +86,11 @@ public final class AccessibleNames {
     /** Name every unnamed input under this node, and leave the ones with nothing to read alone. */
     public static void name(Node root) {
         if (root == null) return;
+        // A page that relabels instead of rebuilding keeps its nodes, and a name set on a node last time is a name in
+        // the language of last time: measured on 122, fourteen controls in Arabic still announced their English
+        // caption. So the names this class set are cleared first and derived again - a name the page set itself is
+        // not touched, because it never carried this mark.
+        forget(root);
         java.util.Set<String> taken = new java.util.HashSet<>();
         name(root, taken);
         // Second pass, for grids: pair a heading with the input in the same row and the next column, using the grid's
@@ -104,11 +111,28 @@ public final class AccessibleNames {
         attachWindowsLabels(root);
     }
 
+    /** Drop the names this class set on a previous pass, so the pass below derives them in the current language. */
+    private static void forget(Node root) {
+        if (root instanceof Control c && isInput(c)) {
+            Object mine = c.getProperties().get(OURS);
+            if (mine != null && mine.equals(c.getAccessibleText())) {
+                c.setAccessibleText(null);
+                c.getProperties().remove(OURS);
+            }
+        }
+        if (root instanceof Parent p) for (Node child : p.getChildrenUnmodifiable()) forget(child);
+    }
+
+    private static void named(Control c, String name) {
+        c.setAccessibleText(name);
+        c.getProperties().put(OURS, name);
+    }
+
     private static void nearestHeading(Node root, java.util.Set<String> used) {
         if (root instanceof Control c && isInput(c) && blank(c.getAccessibleText())) {
             Labeled heading = headingAbove(root, used, 5);
             if (heading != null) {
-                c.setAccessibleText(heading.getText().trim());
+                named(c, heading.getText().trim());
                 wire(heading, c);
                 nameEditor(c, c.getAccessibleText());
             }
@@ -127,7 +151,7 @@ public final class AccessibleNames {
             }
             java.util.List<Labeled> candidates = new java.util.ArrayList<>();
             for (Labeled label : before) {
-                String usableText = usable(label.getText());
+                String usableText = usable(label);
                 if (usableText != null && !used.contains(usableText)) candidates.add(label);
             }
             if (candidates.size() == 1) {
@@ -156,8 +180,8 @@ public final class AccessibleNames {
                 collect(cell, cellLabels, cellInputs, true);
                 if (cellLabels.size() == 1 && cellInputs.size() == 1 && blank(cellInputs.get(0).getAccessibleText())) {
                     Labeled heading = cellLabels.get(0);
-                    if (usable(heading.getText()) != null && names.add(heading.getText().trim())) {
-                        cellInputs.get(0).setAccessibleText(heading.getText().trim());
+                    if (usable(heading) != null && names.add(heading.getText().trim())) {
+                        named(cellInputs.get(0), heading.getText().trim());
                         wire(heading, cellInputs.get(0));
                         nameEditor(cellInputs.get(0), heading.getText().trim());
                     }
@@ -179,7 +203,7 @@ public final class AccessibleNames {
                     java.util.List<Labeled> labels = new java.util.ArrayList<>();
                     java.util.List<Control> inputs = new java.util.ArrayList<>();
                     collect(entry.getValue(), labels, inputs, false);
-                    if (!inputs.isEmpty() || labels.size() != 1 || usable(labels.get(0).getText()) == null) continue;
+                    if (!inputs.isEmpty() || labels.size() != 1 || usable(labels.get(0)) == null) continue;
                     boolean besideSomething = false;
                     for (var right : cell.entrySet()) {
                         if (right.getKey() <= column.getKey()) continue;
@@ -197,7 +221,7 @@ public final class AccessibleNames {
                         collect(below.getValue(), new java.util.ArrayList<>(), belowInputs, false);
                         if (belowInputs.size() != 1 || !blank(belowInputs.get(0).getAccessibleText())) break;
                         if (names.add(caption.getText().trim())) {
-                            belowInputs.get(0).setAccessibleText(caption.getText().trim());
+                            named(belowInputs.get(0), caption.getText().trim());
                             wire(caption, belowInputs.get(0));
                             nameEditor(belowInputs.get(0), caption.getText().trim());
                         }
@@ -217,7 +241,7 @@ public final class AccessibleNames {
                         heading = (text.length() > 40 || text.endsWith(".")) ? null : l;
                     } else if (ch instanceof Control c && isInput(c)) {
                         if (heading != null && blank(c.getAccessibleText()) && names.add(heading.getText().trim())) {
-                            c.setAccessibleText(heading.getText().trim());
+                            named(c, heading.getText().trim());
                             wire(heading, c);
                             nameEditor(c, heading.getText().trim());
                         }
@@ -244,10 +268,23 @@ public final class AccessibleNames {
         if (node instanceof Parent p) for (Node child : p.getChildrenUnmodifiable()) collect(child, labels, inputs, false);
     }
 
-    /** A heading that can name something: not a paragraph, not a sentence. */
-    private static String usable(String text) {
-        if (blank(text)) return null;
-        String t = text.trim();
+    /**
+     * A heading that can name something: not a paragraph, not a sentence.
+     *
+     * <p>The length test alone was a rule written in English. "ADD A WIDGET" is a caption and its Arabic translation
+     * is a whole sentence's worth of characters, so the same heading was usable in one language and too long in the
+     * other and the widget picker lost its name in Arabic - measured on 122. The style class says what a label is for,
+     * in every language, so it is asked first: a note or a subtitle is never a name, and an eyebrow, a card title or a
+     * section title always is. The length test stays as the fallback for a label with no class of its own.
+     */
+    private static String usable(Labeled label) {
+        if (label == null || blank(label.getText())) return null;
+        String t = label.getText().trim();
+        var classes = label.getStyleClass();
+        if (classes.contains("metric-note") || classes.contains("card-desc") || classes.contains("section-sub")
+                || classes.contains("card-subtitle")) return null;
+        if (classes.contains("eyebrow") || classes.contains("card-title") || classes.contains("section-title")
+                || classes.contains("metric-small")) return t;
         return (t.length() > 40 || t.endsWith(".")) ? null : t;
     }
 
@@ -269,7 +306,7 @@ public final class AccessibleNames {
         if (root == null) return;
         if (root instanceof Control decided && decided.getId() != null && DECIDED.containsKey(decided.getId())) {
             String name = T.t(DECIDED.get(decided.getId()));
-            decided.setAccessibleText(name);
+            named(decided, name);
             taken.add(name.trim());
             nameEditor(decided, name);
         }
@@ -281,13 +318,13 @@ public final class AccessibleNames {
             // mapGrids, so nothing is read off the order here.
             Labeled label = labelBefore(root, 4, taken);
             if (label != null) {
-                c.setAccessibleText(label.getText().trim());
+                named(c, label.getText().trim());
                 wire(label, c);
             } else {
                 String prompt = promptOf(c);
                 // A placeholder that is a value rather than a description - a colour, a number - is not a name.
                 if (!blank(prompt) && prompt.trim().matches(".*[A-Za-z\\p{L}].*")
-                        && !prompt.trim().matches("#[0-9A-Fa-f]{3,8}")) c.setAccessibleText(prompt.trim());
+                        && !prompt.trim().matches("#[0-9A-Fa-f]{3,8}")) named(c, prompt.trim());
             }
         }
         // An editable combo box or a spinner holds a text field of its own. It is one control, so the field inside

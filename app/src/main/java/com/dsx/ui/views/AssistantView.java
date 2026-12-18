@@ -167,7 +167,11 @@ public final class AssistantView implements View {
         transcript.setPadding(new Insets(4));
         emptyHint.setWrapText(true);
         emptyHint.getStyleClass().add("metric-note");
-        transcript.getChildren().add(emptyHint);
+        // The transcript is a field and survives a language change, so its hint may still be in it: adding a node that
+        // already has a parent throws, and the throw left the whole page empty - every card and control built but never
+        // added. Measured on 122: the page painted 2 colours after a live switch to Arabic and 201 when the app started
+        // in Arabic, which is the difference between building once and building twice.
+        if (transcript.getChildren().isEmpty()) transcript.getChildren().add(emptyHint);
         transcriptScroll.setContent(transcript);
         transcriptScroll.setFitToWidth(true);
         transcriptScroll.setPrefViewportHeight(300);
