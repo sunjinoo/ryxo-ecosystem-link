@@ -66,6 +66,14 @@ public final class InputNameCensusTest {
         // The two conditions Windows adds to a name, and the reason 120 still had nine unnamed controls with every
         // name in place: the label has to be in a scene, and the name the bridge computes has to be the name.
         List<String> sceneLess = new ArrayList<>();
+        // The caption a person reads for each control, against the name it announces. A count of unnamed controls
+        // cannot see a field that announces the wrong word, which is what the Mod Forge form did on five fields.
+        List<String> wrongCaption = new ArrayList<>();
+        List<String> decidedCaption = new ArrayList<>();
+        List<String> noCaption = new ArrayList<>();
+        List<String> captionTaken = new ArrayList<>();
+        int[] captionOk = new int[1];
+        java.util.Set<String> captionsUsed = new java.util.HashSet<>();
         List<String> unheard = new ArrayList<>();
         int[] wired = new int[2];   // inputs with a name, inputs whose name a label carries
         java.util.Map<String, Integer> names = new java.util.HashMap<>();
@@ -162,6 +170,29 @@ public final class InputNameCensusTest {
                                                 + " is named \"" + text + "\" by a label that is in no scene");
                                     }
                                 }
+                                String caption = captionOf(n);
+                                String who = id + " " + n.getClass().getSimpleName()
+                                        + (c.getId() == null ? "" : " #" + c.getId()) + " at " + rect(n);
+                                if (caption == null) {
+                                    noCaption.add(who + " announces \"" + text + "\"");
+                                } else if (caption.equals(text.trim())) {
+                                    captionOk[0]++;
+                                } else if (names.containsKey(caption) || captionsUsed.contains(caption)) {
+                                    // the caption already names another control on this page, so it cannot name this one
+                                    // too: one label names one control, and the field is named from its placeholder
+                                    // instead. A duplicate would be worse than the placeholder.
+                                    captionTaken.add(who + " announces \"" + text + "\" and the caption \"" + caption
+                                            + "\" already names another control");
+                                    captionsUsed.add(caption);
+                                } else if (c.getId() != null && com.dsx.ui.AccessibleNames.decided().containsKey(c.getId())) {
+                                    // a decided name differs from the caption on purpose: the caption alone would tell a
+                                    // person less than the name does. Listed, not counted as a fault.
+                                    decidedCaption.add(who + " announces \"" + text + "\" and its caption reads \""
+                                            + caption + "\"");
+                                } else {
+                                    wrongCaption.add(who + " announces \"" + text + "\" and its caption reads \""
+                                            + caption + "\"");
+                                }
                                 String heard = bridgeName(c);
                                 if (!text.trim().equals(heard == null ? "" : heard.trim())) {
                                     unheard.add(id + " " + n.getClass().getSimpleName()
@@ -208,6 +239,15 @@ public final class InputNameCensusTest {
                 for (String w : unwired) System.out.println("  not on a label: " + w);
                 for (String w : sceneLess) System.out.println("  label in no scene: " + w);
                 for (String w : unheard) System.out.println("  not what Windows hears: " + w);
+                System.out.println("captions: " + captionOk[0] + " controls announce the caption beside or above them, "
+                        + wrongCaption.size() + " announce a different word, " + decidedCaption.size()
+                        + " announce a decided name instead of the caption, " + noCaption.size()
+                        + " have no caption on screen, " + captionTaken.size()
+                        + " sit under a caption that already names another control");
+                for (String w : captionTaken) System.out.println("  caption taken: " + w);
+                for (String w : wrongCaption) System.out.println("  wrong word: " + w);
+                for (String w : decidedCaption) System.out.println("  decided name: " + w);
+                for (String w : noCaption) System.out.println("  no caption: " + w);
                 for (String dup : duplicates) System.out.println("  same name: " + dup);
                 for (String w : wrongCount) System.out.println("  count differs: " + w);
                 for (String s : unnamed) System.out.println("  unnamed: " + s);
@@ -235,6 +275,11 @@ public final class InputNameCensusTest {
         }
         if (totals[1] > 0) {
             System.out.println("InputNameCensusTest: " + totals[1] + " of " + totals[0] + " inputs are nameless");
+            System.exit(1);
+        }
+        if (!wrongCaption.isEmpty()) {
+            System.out.println("InputNameCensusTest: " + wrongCaption.size()
+                    + " input(s) announce a word that is not the caption beside or above them");
             System.exit(1);
         }
         if (!sceneLess.isEmpty()) {
@@ -410,6 +455,78 @@ public final class InputNameCensusTest {
 
     private static String text(Object o) {
         return o == null ? null : o.toString();
+    }
+
+    /**
+     * The caption a person reads for this control, read off the layout rather than from the naming passes: in a grid,
+     * the nearest label to its left on its row or the nearest one above it in its column; anywhere else, the nearest
+     * label before it in its own container, climbing a few levels for a heading that sits in a wrapper.
+     *
+     * <p>Deliberately not the namer's answer: a check that asked the namer what it named a control from would agree
+     * with the namer whatever it did, which is how five fields on the Mod Forge form announced the wrong word under a
+     * green count. What the namer adds on top of this - a placeholder, a decided name, a caption already spoken for -
+     * is reported separately, because those are the cases where the name and the caption are allowed to differ.
+     */
+    private static String captionOf(Node n) {
+        if (n.getParent() instanceof javafx.scene.layout.GridPane g) {
+            int row = rowOf(n), col = colOf(n);
+            String left = null;
+            int nearest = -1;
+            for (Node ch : g.getChildrenUnmodifiable()) {
+                String text = usableCaption(ch);
+                if (text == null || rowOf(ch) != row || colOf(ch) >= col || colOf(ch) <= nearest) continue;
+                nearest = colOf(ch);
+                left = text;
+            }
+            if (left != null) return left;
+            String above = null;
+            nearest = -1;
+            for (Node ch : g.getChildrenUnmodifiable()) {
+                String text = usableCaption(ch);
+                if (text == null || colOf(ch) != col || rowOf(ch) >= row || rowOf(ch) <= nearest) continue;
+                nearest = rowOf(ch);
+                above = text;
+            }
+            return above;
+        }
+        Node cur = n;
+        for (int up = 0; up < 4 && cur != null && cur.getParent() != null; up++) {
+            Parent p = cur.getParent();
+            Node before = null;
+            for (Node sib : p.getChildrenUnmodifiable()) {
+                if (sib == cur) break;
+                before = sib;
+            }
+            if (before instanceof javafx.scene.control.Labeled l && l.getText() != null && !l.getText().isBlank()) {
+                return usableCaption(before);
+            }
+            cur = p;
+        }
+        return null;
+    }
+
+    private static String usableCaption(Node ch) {
+        if (!(ch instanceof javafx.scene.control.Labeled l) || l.getText() == null) return null;
+        String t = l.getText().trim();
+        if (t.isEmpty() || t.length() > 40 || t.endsWith(".")) return null;
+        return t;
+    }
+
+    private static int rowOf(Node n) {
+        Integer r = javafx.scene.layout.GridPane.getRowIndex(n);
+        return r == null ? 0 : r;
+    }
+
+    private static int colOf(Node n) {
+        Integer c = javafx.scene.layout.GridPane.getColumnIndex(n);
+        return c == null ? 0 : c;
+    }
+
+    /** Where the control sits on the window, so a person can find it from the line alone. */
+    private static String rect(Node n) {
+        javafx.geometry.Bounds b = n.localToScene(n.getLayoutBounds());
+        return Math.round(b.getMinX()) + "," + Math.round(b.getMinY()) + " " + Math.round(b.getWidth()) + "x"
+                + Math.round(b.getHeight());
     }
 
     /** True when a control above this node already carries the same name, which makes this node its editor. */
