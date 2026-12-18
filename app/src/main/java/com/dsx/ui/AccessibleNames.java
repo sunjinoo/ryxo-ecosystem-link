@@ -52,19 +52,22 @@ public final class AccessibleNames {
      * carries no unit on purpose: it is whatever the chosen metric measures, so a name saying percent would lie on
      * every metric but one.
      */
-    private static final java.util.Map<String, String> DECIDED = java.util.Map.of(
-            "a11y-colour-clock", "Clock colour",
-            "a11y-colour-dock", "Dock colour",
-            "a11y-colour-widgets", "Widgets colour",
-            "a11y-colour-media", "Media colour",
-            "a11y-colour-visualizer", "Visualizer colour",
-            "a11y-scope", "Entry type",
-            "a11y-alert-direction", "Alert direction",
-            "a11y-alert-threshold", "Alert threshold",
+    private static final java.util.Map<String, String> DECIDED = java.util.Map.ofEntries(
+            java.util.Map.entry("a11y-colour-clock", "Clock colour"),
+            java.util.Map.entry("a11y-colour-dock", "Dock colour"),
+            java.util.Map.entry("a11y-colour-widgets", "Widgets colour"),
+            java.util.Map.entry("a11y-colour-media", "Media colour"),
+            java.util.Map.entry("a11y-colour-visualizer", "Visualizer colour"),
+            java.util.Map.entry("a11y-scope", "Entry type"),
+            java.util.Map.entry("a11y-alert-direction", "Alert direction"),
+            java.util.Map.entry("a11y-alert-threshold", "Alert threshold"),
             // Two fields whose only words on screen are a placeholder sentence: a screen reader read the example
             // path out as if it were the name of the field, and "Your name for it" as if it were a question.
-            "a11y-game-path", "Game executable path",
-            "a11y-theme-name", "Theme name");
+            java.util.Map.entry("a11y-game-path", "Game executable path"),
+            java.util.Map.entry("a11y-theme-name", "Theme name"),
+            // The widget picker sits under a card heading that is a sentence in Arabic, so no caption rule can name
+            // it there. It is named by decision instead, in every language, from the same table as the others.
+            java.util.Map.entry("a11y-add-widget", "Widget to add"));
 
     /** The names this class sets by decision, for a test to assert one by one. */
     public static java.util.Map<String, String> decided() {
