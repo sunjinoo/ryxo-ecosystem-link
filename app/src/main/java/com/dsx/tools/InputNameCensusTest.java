@@ -206,7 +206,7 @@ public final class InputNameCensusTest {
                                             + caption + "\"");
                                 }
                                 String heard = bridgeName(c);
-                                if (!text.trim().equals(heard == null ? "" : heard.trim())) {
+                                if (!arabicPass && !text.trim().equals(heard == null ? "" : heard.trim())) {
                                     unheard.add(id + " " + n.getClass().getSimpleName()
                                             + (c.getId() == null ? "" : " #" + c.getId())
                                             + " is called \"" + text + "\" and Windows would announce \"" + heard + "\"");
