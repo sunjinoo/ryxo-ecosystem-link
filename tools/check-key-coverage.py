@@ -242,6 +242,7 @@ SHAPES = {
     "text": "a key held in a variable",
     "tplFull, T.t(id), T.t(shape.toLowerCase()), T.t(ph)": "a template and its parts, all keys by construction",
     "tplPart, T.t(id), T.t(label.toLowerCase())": "a template and its parts, all keys by construction",
+    "element": "an element id from ElementTheme.ELEMENTS, which is also the key its caption is stored under",
 }
 
 
