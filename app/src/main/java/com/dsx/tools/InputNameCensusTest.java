@@ -458,9 +458,12 @@ public final class InputNameCensusTest {
     }
 
     /**
-     * The caption a person reads for this control, read off the layout rather than from the naming passes: in a grid,
-     * the nearest label to its left on its row or the nearest one above it in its column; anywhere else, the nearest
-     * label before it in its own container, climbing a few levels for a heading that sits in a wrapper.
+     * The caption a person reads for this control, read off the layout rather than from the naming passes.
+     *
+     * <p>Three shapes, in the order a person would look: in a grid, the nearest label to its left on its row, else the
+     * nearest above it in its column; in any other container, the nearest label before it that shares its line - the
+     * Desktop colour rows read "CLOCK [picker] [field]" with the caption two places to the left of the field; and
+     * failing both, the heading of the wrapper the control sits in, found by climbing.
      *
      * <p>Deliberately not the namer's answer: a check that asked the namer what it named a control from would agree
      * with the namer whatever it did, which is how five fields on the Mod Forge form announced the wrong word under a
@@ -468,6 +471,7 @@ public final class InputNameCensusTest {
      * is reported separately, because those are the cases where the name and the caption are allowed to differ.
      */
     private static String captionOf(Node n) {
+        javafx.geometry.Bounds b = n.localToScene(n.getLayoutBounds());
         if (n.getParent() instanceof javafx.scene.layout.GridPane g) {
             int row = rowOf(n), col = colOf(n);
             String left = null;
@@ -488,6 +492,23 @@ public final class InputNameCensusTest {
                 above = text;
             }
             return above;
+        }
+        Parent row = n.getParent();
+        if (row != null) {
+            String onLine = null;
+            double closest = -Double.MAX_VALUE;
+            for (Node sib : row.getChildrenUnmodifiable()) {
+                if (sib == n) break;
+                String text = usableCaption(sib);
+                if (text == null) continue;
+                javafx.geometry.Bounds sb = sib.localToScene(sib.getLayoutBounds());
+                if (sb.getMinY() >= b.getMaxY() || sb.getMaxY() <= b.getMinY()) continue;
+                if (sb.getMaxX() > closest) {
+                    closest = sb.getMaxX();
+                    onLine = text;
+                }
+            }
+            if (onLine != null) return onLine;
         }
         Node cur = n;
         for (int up = 0; up < 4 && cur != null && cur.getParent() != null; up++) {
