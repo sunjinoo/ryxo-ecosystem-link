@@ -485,7 +485,10 @@ public final class DesktopView implements View {
         java.util.Map<String, javafx.scene.control.ComboBox<String>> sources = new java.util.LinkedHashMap<>();
         java.util.List<com.dsx.desktop.DesktopThemeSpec> catalogue = com.dsx.desktop.DesktopThemes.ALL;
         for (String element : com.dsx.desktop.ElementTheme.ELEMENTS) {
-            Label name = new Label(element);
+            // The element id is an English word ("CLOCK"), and it was drawn as a literal, so an Arabic page carried
+            // five Latin captions beside Arabic ones. The id stays the id - it is the key the saved set is stored
+            // under - and the words come from the table, in the same English wording as before.
+            Label name = new Label(T.t(element));
             name.setMinWidth(110);
             // Which theme this element is drawn from: the clock from one theme, the dock from another.
             javafx.scene.control.ComboBox<String> source = new javafx.scene.control.ComboBox<>();
