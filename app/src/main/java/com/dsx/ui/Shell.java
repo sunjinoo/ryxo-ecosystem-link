@@ -1121,6 +1121,10 @@ public final class Shell extends BorderPane {
         }
         Node ch = lookup("#btn-change-theme");
         if (ch instanceof Button) ((Button) ch).setText(I18n.tr("action.changeTheme"));
+        // The arrangements button is built once, in the language the window started in, so a live switch left the
+        // one Latin word in an otherwise Arabic top bar: measured on 122, "Layout" between two Arabic chips.
+        Node lm = lookup("#btn-layout");
+        if (lm instanceof javafx.scene.control.MenuButton mb) mb.setText(T.t("Layout"));
     }
 
     private void applyLanguageDirection() {
