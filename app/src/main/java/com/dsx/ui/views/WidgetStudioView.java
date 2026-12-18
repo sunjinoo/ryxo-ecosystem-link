@@ -152,6 +152,10 @@ public final class WidgetStudioView implements View {
         note.setWrapText(true);
 
         ComboBox<WidgetKind> pick = new ComboBox<>();
+        // The card's heading is a sentence in some languages, and a sentence is refused as a caption by design, so this
+        // control is named by decision like the other ten - the same words a person reads on the card, in their own
+        // language, rather than a heading that only happens to be short in English.
+        pick.setId("a11y-add-widget");
         for (WidgetKind k : WidgetKind.values()) if (k.functional) pick.getItems().add(k);
         pick.setCellFactory(v -> new ListCell<>() {
             @Override protected void updateItem(WidgetKind k, boolean empty) {
