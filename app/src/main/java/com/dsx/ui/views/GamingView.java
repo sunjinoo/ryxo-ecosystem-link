@@ -956,6 +956,10 @@ public final class GamingView implements View {
             }
         });
         c.headerRight(overlay);
+        // These labels are fields and outlive a rebuild, so the box still holds them from the first build: adding a
+        // node that already has a parent throws, and the throw left the whole page empty after a language switch -
+        // measured on 122, Gaming showed 0 of its 5 inputs in Arabic and 5 in English.
+        monitorBox.getChildren().clear();
         monitorBox.getChildren().addAll(monCpu, monRam, monNet, monTemp, monGame, monGpu, monFps);
         c.setBody(new VBox(8, note, monitorBox));
         return c;
