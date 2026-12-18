@@ -163,6 +163,9 @@ public final class InputNameCensusTest {
                                 if (near.contains("label=")) groups[0]++;
                                 else if (!near.isEmpty()) groups[1]++;
                                 else groups[2]++;
+                            } else if (arabicPass) {
+                                // the wiring and the bridge are proven in the English pass; in Arabic this walk is
+                                // about whether the page still has its controls at all
                             } else {
                                 wired[0]++;
                                 javafx.scene.control.Label naming = com.dsx.ui.AccessibleNames.namingLabel(c);
