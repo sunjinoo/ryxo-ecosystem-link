@@ -104,9 +104,16 @@ public final class InputNameCensusTest {
                 // widget picker's heading is translated into a sentence that ends with a full stop, so the rule that
                 // refuses a sentence as a caption refuses it, and the picker has no name in Arabic. Fixing that means
                 // changing the heading's wording or its style class, which is a content decision, not wiring.
-                for (String lang : new String[]{"en", "ar"}) {
+                // English, then a live switch to Arabic, then a switch back: a page that rebuilds itself correctly once
+                // may still throw on the second, and a person who changes language twice is not unusual. Both
+                // directions, and the second switch is the one that catches a page which repairs itself by luck.
+                int pass = 0;
+                for (String lang : new String[]{"en", "ar", "en"}) {
+                pass++;
                 com.dsx.i18n.I18n.set(lang);
-                boolean arabicPass = "ar".equals(lang);
+                // The wiring and the bridge are asserted on the first pass, which is the tree a package is cut from.
+                // Later passes are about whether a page survives a language change: they report what they see.
+                boolean strict = pass == 1;
                 for (String id : shell.pageIds()) {
                     int inputs = 0, missing = 0;
                     // the names belong to this page: a map kept across pages reports a control on one page colliding
@@ -138,7 +145,7 @@ public final class InputNameCensusTest {
                                 }
                             }
                             if (text == null || text.isBlank()) {
-                                if (arabicPass) { arabicGap.add(id + " " + n.getClass().getSimpleName()); continue; }
+                                if (!strict) { arabicGap.add(id + " " + n.getClass().getSimpleName()); continue; }
                                 missing++;
                                 String near = near(n);
                                 // the items a combo box offers are printed so the control can be found in the code,
@@ -163,17 +170,24 @@ public final class InputNameCensusTest {
                                 if (near.contains("label=")) groups[0]++;
                                 else if (!near.isEmpty()) groups[1]++;
                                 else groups[2]++;
-                            } else if (arabicPass) {
+                            } else if (!strict) {
                                 // the wiring and the bridge are proven in the English pass; in Arabic this walk is
                                 // about whether the page still has its controls at all
                             } else {
                                 wired[0]++;
                                 javafx.scene.control.Label naming = com.dsx.ui.AccessibleNames.namingLabel(c);
-                                if (naming == null) {
+                                if (naming == null && !strict) {
+                                    arabicGap.add(id + " " + n.getClass().getSimpleName() + " has no label node after a switch");
+                                } else if (naming == null) {
                                     unwired.add(id + " " + n.getClass().getSimpleName()
                                             + (c.getId() == null ? "" : " #" + c.getId())
                                             + " is called \"" + text + "\" and no label node carries it");
                                 } else if (!text.trim().equals(naming.getText() == null ? "" : naming.getText().trim())) {
+                                    if (!strict) {
+                                        arabicGap.add(id + " " + n.getClass().getSimpleName() + " is called \"" + text
+                                                + "\" and its label says \"" + naming.getText() + "\" after a switch");
+                                        continue;
+                                    }
                                     unwired.add(id + " " + n.getClass().getSimpleName()
                                             + (c.getId() == null ? "" : " #" + c.getId())
                                             + " is called \"" + text + "\" and its label says \"" + naming.getText() + "\"");
@@ -209,7 +223,7 @@ public final class InputNameCensusTest {
                                             + caption + "\"");
                                 }
                                 String heard = bridgeName(c);
-                                if (!arabicPass && !text.trim().equals(heard == null ? "" : heard.trim())) {
+                                if (strict && !text.trim().equals(heard == null ? "" : heard.trim())) {
                                     unheard.add(id + " " + n.getClass().getSimpleName()
                                             + (c.getId() == null ? "" : " #" + c.getId())
                                             + " is called \"" + text + "\" and Windows would announce \"" + heard + "\"");
@@ -250,7 +264,7 @@ public final class InputNameCensusTest {
                         + totals[1] + " with no accessible name");
                 System.out.println("split: " + groups[0] + " have a visible label beside them, "
                         + groups[1] + " have prompt text only, " + groups[2] + " have nothing near them");
-                for (String g : arabicGap) System.out.println("  no name in Arabic: " + g);
+                for (String g : arabicGap) System.out.println("  no name after a switch: " + g);
                 System.out.println("windows: " + wired[0] + " inputs have a name, " + wired[1]
                         + " of them are read off a label node");
                 for (String w : unwired) System.out.println("  not on a label: " + w);
