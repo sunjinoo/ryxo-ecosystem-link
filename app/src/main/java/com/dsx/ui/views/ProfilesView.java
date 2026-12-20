@@ -224,7 +224,9 @@ public final class ProfilesView implements View {
         VBox text = new VBox(3);
         HBox nameRow = new HBox(8);
         nameRow.setAlignment(Pos.CENTER_LEFT);
-        Label name = new Label(p.name);
+        // A preset carries an English name; a profile the person named keeps its own words, because the table
+        // returns what it was given when there is no row.
+        Label name = new Label(T.t(p.name));
         name.getStyleClass().add("metric-small");
         nameRow.getChildren().add(name);
         if (p.id.equals(ctx.settings.getString("profiles.active", ""))) {

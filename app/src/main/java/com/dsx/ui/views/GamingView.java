@@ -519,7 +519,7 @@ public final class GamingView implements View {
         VBox rows = new VBox(6);
         List<String> chosen = new ArrayList<>();
         for (com.dsx.hwmon.OverlayFields.Field r : com.dsx.hwmon.OverlayFields.ALL) {
-            CheckBox cb = new CheckBox(r.label);
+            CheckBox cb = new CheckBox(T.t(r.label));
             cb.setSelected(ctx.overlay.chosenFields().stream().anyMatch(x -> x.id.equals(r.id)));
             cb.selectedProperty().addListener((o, was, is) -> {
                 List<String> ids = new ArrayList<>();
@@ -616,7 +616,8 @@ public final class GamingView implements View {
                     for (com.dsx.sensors.Reading x : readings) if (x.metric.equals(id)) r = x;
                     if (r == null) continue;
                     com.dsx.sensors.Metric m = com.dsx.sensors.Metric.byId(id);
-                    String label = m == null ? id : m.label;
+                    // Through the table: a metric's label is English data, and this line puts it in front of a value.
+                    String label = m == null ? id : T.t(m.label);
                     if (!r.measured) {
                         // The reason is the tile's note too: one place turns a reading into text, so this line and
                         // the notes below it cannot disagree with the language the page is in.

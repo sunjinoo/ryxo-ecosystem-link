@@ -96,88 +96,186 @@ public final class SurfaceTextCensusTest {
     private static final Set<String> NAMES = Set.of(
             "Windows", "Linux", "macOS", "Direct3D", "Vulkan", "OpenGL", "MangoHud", "PresentMon", "NVML",
             "LibreHardwareMonitor", "Win32", "API", "GPU", "CPU", "RAM", "VRAM", "SSD", "HDD", "HDR", "FPS",
-            "i18n", "RYXO", "Infinity", "Max", "Lite", "Studio", "Mod Forge", "Theme Engine", "Theme Studio");
+            "i18n", "RYXO", "Infinity", "Max", "Lite", "Studio", "Mod Forge", "Theme Engine", "Theme Studio",
+            // a sensor source and the library behind it: names, not copy
+            "oshi", "OSHI", "PDH");
 
     public static void main(String[] args) throws Exception {
         Path tmp = Files.createTempDirectory("surface-text");
-        CountDownLatch done = new CountDownLatch(1);
         Map<String, Set<String>> latinByPage = new LinkedHashMap<>();
-        int[] counts = new int[3];   // distinct, latin, in table
-        Platform.startup(() -> {
-            try {
-                com.dsx.i18n.I18n.set("ar");
-                AppContext ctx = new AppContext(new Settings(tmp.resolve("settings.json")));
-                Stage stage = new Stage();
-                Shell shell = new Shell(ctx, stage);
-                Scene scene = new Scene(shell, 1400, 900);
-                java.net.URL css = SurfaceTextCensusTest.class.getResource("/app.css");
-                if (css != null) {
-                    ctx.themeEngine.setAppCss(css.toExternalForm());
-                    scene.getStylesheets().add(css.toExternalForm());
+        Map<String, Set<String>> rawByPage = new LinkedHashMap<>();
+        Map<String, Set<String>> mixedByPage = new LinkedHashMap<>();
+        int[] counts = new int[5];   // distinct, latin not in table, in table, shown raw although the table knows it
+        Set<String> seen = new LinkedHashSet<>();
+
+        CountDownLatch toolkit = new CountDownLatch(1);
+        Platform.startup(toolkit::countDown);
+        toolkit.await();
+
+        AppContext[] ctxH = new AppContext[1];
+        Shell[] shellH = new Shell[1];
+        Stage[] stageH = new Stage[1];
+        List<String> ids = new ArrayList<>();
+
+        fx(() -> {
+            com.dsx.i18n.I18n.set("ar");
+            AppContext ctx = new AppContext(new Settings(tmp.resolve("settings.json")));
+            Stage stage = new Stage();
+            Shell shell = new Shell(ctx, stage);
+            Scene scene = new Scene(shell, 1400, 900);
+            java.net.URL css = SurfaceTextCensusTest.class.getResource("/app.css");
+            if (css != null) {
+                ctx.themeEngine.setAppCss(css.toExternalForm());
+                scene.getStylesheets().add(css.toExternalForm());
+            }
+            ctx.themeEngine.register(scene);
+            stage.setScene(scene);
+            stage.show();
+            // The app runs, so the cards that fill on a timer have something to fill with. Without this the census read
+            // a page a second after it opened, which is the one moment when a sample-fed card is empty.
+            ctx.metrics.start(200);
+            ctx.hwmon.start(200);
+            // Seeded the way the app seeds them. The body is a pattern, not a finished sentence, so the card reads it
+            // in the language the interface is in when the card is drawn.
+            ctx.notifications.success("Application started",
+                    () -> com.dsx.i18n.T.fmt("Running on {0}", com.dsx.core.PlatformInfo.describe()));
+            ctx.notifications.warn("Safe mode is on",
+                    "This warning shows at every start until you turn safe mode off. After a crash, effects start reduced as well.");
+            ctxH[0] = ctx;
+            shellH[0] = shell;
+            stageH[0] = stage;
+            ids.addAll(shell.pageIds());
+        });
+
+        // Long enough for the first samples and the first logged event to exist before any page is read.
+        Thread.sleep(2000);
+
+        for (String id : ids) {
+            fx(() -> { shellH[0].show(id); shellH[0].applyCss(); shellH[0].layout(); });
+            // Cards that fill on a timer: the page is read again after it has had time to fill.
+            Thread.sleep(1200);
+            Set<String> page = new LinkedHashSet<>();
+            fx(() -> page.addAll(readNow(shellH[0], ctxH[0])));
+            // Surfaces behind a click: every expandable card opened, every combo and menu's items read, whether or
+            // not its popup is on screen.
+            fx(() -> {
+                for (Node n : all(shellH[0])) {
+                    if (n instanceof TitledPane tp && !tp.isExpanded()) tp.setExpanded(true);
                 }
-                ctx.themeEngine.register(scene);
-                stage.setScene(scene);
-                stage.show();
-                // a few notifications, so the event card has lines to read: it is built from whatever the app said
-                // seeded the way the app seeds them, so the card is measured as it really is
-                ctx.notifications.success("Application started",
-                        com.dsx.i18n.T.fmt("Running on {0}", com.dsx.core.PlatformInfo.describe()));
-                ctx.notifications.warn("Safe mode is on",
-                        "This warning shows at every start until you turn safe mode off. After a crash, effects start reduced as well.");
-                Set<String> seen = new LinkedHashSet<>();
-                for (String id : shell.pageIds()) {
-                    shell.show(id);
-                    shell.applyCss();
-                    shell.layout();
-                    Set<String> page = new LinkedHashSet<>();
-                    List<Node> all = new ArrayList<>();
-                    walk(shell, all);
-                    for (Node n : all) collect(n, page);
-                    for (String s : ctx.notifications.recent(100).stream()
-                            .flatMap(n -> java.util.stream.Stream.of(n.title, n.text)).toList()) {
-                        if (s != null && !s.isBlank()) page.add(s);
-                    }
-                    // The launcher and startx pages list the programs installed on this machine: their names and their
-                    // command lines are the machine's data, not this app's copy, and translating them would be wrong.
-                    boolean namesOfPrograms = id.equals("launcher") || id.equals("startx");
-                    for (String s : page) {
-                        if (!seen.add(s)) continue;
-                        if (namesOfPrograms) continue;
-                        counts[0]++;
-                        // The fault is a whole Latin line on an Arabic page. A Latin name inside an Arabic sentence
-                        // is a product, a font, a colour or a file extension, and those are data.
-                        boolean latin = hasLatinWord(s) && !hasArabic(s) && !allowed(s);
-                        // a value printed as a bare word is copy, whether or not it is on screen when the page opens
-                        if (VALUE_WORDS.contains(s.trim().toLowerCase(java.util.Locale.ROOT))) latin = true;
-                        boolean inTable = !com.dsx.i18n.T.t(s).equals(s);
-                        if (inTable) counts[2]++;
-                        if (latin && !inTable) {
-                            counts[1]++;
-                            latinByPage.computeIfAbsent(id, k -> new LinkedHashSet<>()).add(s);
+                shellH[0].applyCss();
+                shellH[0].layout();
+            });
+            Thread.sleep(400);
+            fx(() -> page.addAll(readNow(shellH[0], ctxH[0])));
+            judge(id, page, seen, counts, latinByPage, rawByPage, mixedByPage);
+        }
+
+        fx(() -> {
+            stageH[0].close();
+            ctxH[0].metrics.stop();
+            ctxH[0].hwmon.stop();
+        });
+
+        System.out.println("surface text: " + counts[0] + " distinct strings, " + counts[2] + " in the table, "
+                + counts[1] + " Latin and not in the table, " + counts[3] + " shown raw although the table has them, "
+                + counts[4] + " English word(s) left inside an Arabic line");
+        for (Map.Entry<String, Set<String>> e : latinByPage.entrySet()) {
+            for (String s : e.getValue()) System.out.println("  NOT TRANSLATED " + e.getKey() + ": [" + s + "]");
+        }
+        for (Map.Entry<String, Set<String>> e : rawByPage.entrySet()) {
+            for (String s : e.getValue()) System.out.println("  SHOWN RAW " + e.getKey() + ": [" + s + "]");
+        }
+        for (Map.Entry<String, Set<String>> e : mixedByPage.entrySet()) {
+            for (String s : e.getValue()) System.out.println("  ENGLISH IN AN ARABIC LINE " + e.getKey() + ": [" + s + "]");
+        }
+        int bad = counts[1] + counts[3] + counts[4];
+        if (bad > 0) {
+            System.out.println("SurfaceTextCensusTest: " + bad + " string(s) a person can read are not translated"
+                    + " (" + counts[1] + " with no row, " + counts[3] + " with a row the surface did not use, "
+                    + counts[4] + " left English inside an Arabic line)");
+            System.exit(1);
+        }
+        System.out.println("SurfaceTextCensusTest: ok, every string a surface shows is a row in the table and is shown through it");
+        System.exit(0);
+    }
+
+    /** Runs on the interface thread and waits: the thread has to stay free for the timers that fill the cards. */
+    private static void fx(Runnable r) throws Exception {
+        CountDownLatch l = new CountDownLatch(1);
+        Platform.runLater(() -> {
+            try { r.run(); } catch (Throwable t) { t.printStackTrace(); } finally { l.countDown(); }
+        });
+        if (!l.await(60, java.util.concurrent.TimeUnit.SECONDS)) throw new IllegalStateException("the interface did not answer");
+    }
+
+    /** Everything a person can read on the page as it stands, including what a click would reveal. */
+    private static Set<String> readNow(Shell shell, AppContext ctx) {
+        Set<String> page = new LinkedHashSet<>();
+        List<Node> nodes = new ArrayList<>();
+        walk(shell, nodes);
+        for (Node n : nodes) collect(n, page);
+        for (String s : ctx.notifications.recent(100).stream()
+                .flatMap(n -> java.util.stream.Stream.of(n.title(), n.text())).toList()) {
+            if (s != null && !s.isBlank()) page.add(s);
+        }
+        return page;
+    }
+
+    private static List<Node> all(Parent root) {
+        List<Node> out = new ArrayList<>();
+        walk(root, out);
+        return out;
+    }
+
+    private static void judge(String id, Set<String> page, Set<String> seen, int[] counts,
+                              Map<String, Set<String>> latinByPage, Map<String, Set<String>> rawByPage,
+                              Map<String, Set<String>> mixedByPage) {
+        // The launcher and startx pages list the programs installed on this machine: their names and their command
+        // lines are the machine's data, not this app's copy, and translating them would be wrong.
+        boolean namesOfPrograms = id.equals("launcher") || id.equals("startx");
+        for (String s : page) {
+            if (!seen.add(s)) continue;
+            if (namesOfPrograms) continue;
+            counts[0]++;
+            // The fault is a whole Latin line on an Arabic page. A Latin name inside an Arabic sentence is a product,
+            // a font, a colour or a file extension, and those are data.
+            boolean latin = hasLatinWord(s) && !hasArabic(s) && !allowed(s);
+            // a value printed as a bare word is copy, whether or not it is on screen when the page opens
+            if (VALUE_WORDS.contains(s.trim().toLowerCase(java.util.Locale.ROOT))) latin = true;
+            boolean inTable = !com.dsx.i18n.T.t(s).equals(s);
+            if (inTable) counts[2]++;
+            if (latin && !inTable) {
+                counts[1]++;
+                latinByPage.computeIfAbsent(id, k -> new LinkedHashSet<>()).add(s);
+            } else if (hasArabic(s) && !namesOfPrograms) {
+                // A translated word left in English inside an Arabic line: "Fully supported - <Arabic sentence>".
+                // The line as a whole is Arabic, so the whole-line rule above cannot see it.
+                String hit = null;
+                java.util.regex.Matcher m = java.util.regex.Pattern
+                        .compile("[A-Za-z][A-Za-z0-9 ./+&()'-]*[A-Za-z0-9]").matcher(s);
+                while (hit == null && m.find()) {
+                    String[] words = m.group().trim().split("\\s+");
+                    // one word, two words, three: a table key is a word or a short phrase, and the phrase is the
+                    // shape the page printed ("Fully supported - <Arabic sentence>").
+                    for (int n = 1; n <= 3 && hit == null; n++) {
+                        for (int i = 0; i + n <= words.length && hit == null; i++) {
+                            String cand = String.join(" ", java.util.Arrays.copyOfRange(words, i, i + n)).trim();
+                            if (cand.length() < 3 || allowed(cand)) continue;
+                            if (!com.dsx.i18n.T.t(cand).equals(cand)) hit = cand;
                         }
                     }
                 }
-                stage.close();
-            } catch (Throwable t) {
-                t.printStackTrace();
-            } finally {
-                done.countDown();
-            }
-        });
-        done.await();
-        System.out.println("surface text: " + counts[0] + " distinct strings, " + counts[2] + " in the table, "
-                + counts[1] + " Latin and not in the table");
-        for (Map.Entry<String, Set<String>> e : latinByPage.entrySet()) {
-            for (String s : e.getValue()) {
-                System.out.println("  NOT TRANSLATED " + e.getKey() + ": [" + s + "]");
+                if (hit != null) {
+                    counts[4]++;
+                    mixedByPage.computeIfAbsent(id, k -> new LinkedHashSet<>()).add(hit + "  (in: " + s + ")");
+                }
+            } else if (latin) {
+                // The table has a row for this and the page still shows the English: the surface printed the key
+                // instead of asking the table for it. A row nobody uses is the same fault as no row at all.
+                counts[3]++;
+                rawByPage.computeIfAbsent(id, k -> new LinkedHashSet<>()).add(s);
             }
         }
-        if (counts[1] > 0) {
-            System.out.println("SurfaceTextCensusTest: " + counts[1] + " string(s) a person can read are not in the table");
-            System.exit(1);
-        }
-        System.out.println("SurfaceTextCensusTest: ok, every string a surface shows is a row in the table");
-        System.exit(0);
     }
 
     private static void collect(Node n, Set<String> out) {

@@ -196,10 +196,12 @@ public final class PlatformInfo {
 
     public static String label(Support s) {
         switch (s) {
-            case FULLY_SUPPORTED: return "Fully supported";
-            case PARTIALLY_SUPPORTED: return "Partially supported";
-            case EXPERIMENTAL: return "Experimental";
-            default: return "Unsupported";
+            // Through the table: the word is copy and it sits in front of a translated sentence on the system page,
+            // so an English word there reads as a half-translated row.
+            case FULLY_SUPPORTED: return T.t("Fully supported");
+            case PARTIALLY_SUPPORTED: return T.t("Partially supported");
+            case EXPERIMENTAL: return T.t("Experimental");
+            default: return T.t("Unsupported");
         }
     }
 

@@ -487,10 +487,10 @@ public final class DashboardView implements View {
         List<Notifications.Note> list = ctx.notifications.recent(4);
         for (Notifications.Note n : list) {
             VBox b = new VBox(1);
-            Label title = new Label(n.title);
+            Label title = new Label(n.title());
             title.getStyleClass().add("metric-small");
             title.setStyle("-fx-font-size:12px;");
-            Label text = new Label(shorten(n.text, 100));
+            Label text = new Label(shorten(n.text(), 100));
             text.getStyleClass().add("metric-note");
             text.setWrapText(true);
             b.getChildren().addAll(title, text);

@@ -2100,3 +2100,17 @@ Windows' restart manager registers one process for itself. It cannot be used by 
 RYXO is registered with the Windows restart manager: Windows will start it again after a reboot or a crash.	O RYXO está registrado no gerenciador de reinício do Windows: o Windows o iniciará de novo após uma reinicialização ou uma falha.
 Windows refused to register RYXO with its restart manager (code 0x{0}).	O Windows recusou registrar o RYXO em seu gerenciador de reinício (código 0x{0}).
 {0} {1} {2}	{0} {1} {2}
+
+ (unreadable: {0})	 (ilegível: {0})
+4K wallpapers	Papéis de parede 4K
+A→Z	A→Z
+Z→A	Z→A
+Entertainment	Entretenimento
+Experimental	Experimental
+Motion reduced	Movimento reduzido
+The system media session did not answer.	A sessão de mídia do sistema não respondeu.
+Theme tweak	Ajuste do tema
+This platform has no autostart mechanism the app can write to.	Esta plataforma não tem um mecanismo de inicialização automática em que o aplicativo possa gravar.
+overlay self-cost: no refresh has run yet	custo da camada: nenhuma atualização foi executada ainda
+overlay self-cost: {0} refreshes, sensor read {1} ms avg / {2} ms worst (off the UI thread), draw {3} ms avg / {4} ms worst (UI thread), interval {5} ms, {6} field(s)	custo da camada: {0} atualizações, leitura dos sensores {1} ms em média / {2} ms no pior caso (fora da thread da interface), desenho {3} ms em média / {4} ms no pior caso (thread da interface), intervalo {5} ms, {6} campo(s)
+{0} at {1}	{0} em {1}

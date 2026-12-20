@@ -681,7 +681,10 @@ public final class DsxApp extends Application {
         Log.info("automation engine started, " + ctx.automation.rules().size() + " rules");
         // Built through the table rather than concatenated: "Running on " + a machine description is a sentence with
         // an English prefix whatever the platform says, and it showed as English on an Arabic dashboard.
-        ctx.notifications.success("Application started", com.dsx.i18n.T.fmt("Running on {0}", PlatformInfo.describe()));
+        // The pattern, not the finished sentence: the note is read later, and it must read in the language the
+        // interface is in then, not the one it was written in.
+        ctx.notifications.success("Application started",
+                () -> com.dsx.i18n.T.fmt("Running on {0}", PlatformInfo.describe()));
 
         if (settings.getBool("ui.safeMode", false)) {
             ctx.notifications.warn("Safe mode is on", "This warning shows at every start until you turn safe mode off. After a crash, effects start reduced as well.");
