@@ -270,14 +270,21 @@ public final class AutomationView implements View {
     private Card triggerCard() {
         Card c = new Card(T.t("TRIGGERS THIS BUILD SUPPORTS")).withAccentBar();
         VBox box = new VBox(5);
+        // The pointer to the other page is only true where that page exists. Lite has no Gaming page - the capability
+        // is what the sidebar and the router both go by - so a Lite user was told to go and look at a page the
+        // edition does not have. The sentence loses the pointer there and keeps everything else: detection still
+        // depends on gaming mode, which is the part that is true in every edition.
+        String gameNote = com.dsx.components.Editions.has("gaming")
+                ? T.t("depends on gaming mode detection, see that page")
+                : T.t("depends on gaming mode detection");
         String[][] rows = {
-                {"Time of day", "fully supported - checked every 15 seconds"},
-                {"Application launched", "supported where the OS reports a foreground process"},
-                {"Game detected", "depends on gaming mode detection, see that page"},
-                {"Fullscreen application", "Windows"}
+                {"Time of day", T.t("fully supported - checked every 15 seconds")},
+                {"Application launched", T.t("supported where the OS reports a foreground process")},
+                {"Game detected", gameNote},
+                {"Fullscreen application", T.t("Windows")}
         };
         for (String[] r : rows) {
-            Label l = new Label(T.t(r[0]) + " - " + T.t(r[1]));
+            Label l = new Label(T.t(r[0]) + " - " + r[1]);
             l.getStyleClass().add("metric-note");
             l.setWrapText(true);
             box.getChildren().add(l);
