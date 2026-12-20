@@ -2061,3 +2061,7 @@ Theme name	主题名称
 Widget to add	要添加的小组件
 DOCK	程序坞
 VISUALIZER	可视化
+depends on gaming mode detection	取决于游戏模式检测
+Design an icon and export it as a multi-size .ico.	设计一个图标，并将其导出为多尺寸 .ico。
+No frame-rate promises. This build measures CPU and memory before and after the mode changes, and reads frame rate only while an external capture is running, because it cannot hook a game's renderer itself.	不承诺帧率。此版本在模式切换前后测量 CPU 和内存，并且仅在外部捕获运行时读取帧率，因为它无法自行挂接游戏渲染器。
+Does not claim frame-rate improvements: it cannot hook the game, so it reads frame rate only while an external capture is running.	不承诺帧率提升：无法挂接游戏，因此仅在外部捕获运行时读取帧率。
