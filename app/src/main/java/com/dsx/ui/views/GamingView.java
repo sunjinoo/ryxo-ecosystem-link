@@ -190,7 +190,11 @@ public final class GamingView implements View {
         notify.setSelected(ctx.settings.getBool("gaming.profile.quiet", true));
         notify.setOnAction(e -> { ctx.settings.set("gaming.profile.quiet", notify.isSelected()); ctx.settings.save(); });
 
-        Label note = new Label(T.t("No frame-rate promises. This build measures CPU and memory before and after the mode changes, not frames per second, because it cannot hook a game's renderer."));
+        // The tile above reads a real frame rate from an external capture, and these two sentences used to say the
+        // build could not measure frame rate at all - so the page argued with its own tile. What is true is narrower:
+        // it cannot hook a renderer itself, and it reads frame rate while a capture is running. No promise to improve
+        // it is made, because it cannot measure that.
+        Label note = new Label(T.t("No frame-rate promises. This build measures CPU and memory before and after the mode changes, and reads frame rate only while an external capture is running, because it cannot hook a game's renderer itself."));
         note.getStyleClass().add("metric-note");
         note.setWrapText(true);
 
@@ -305,7 +309,7 @@ public final class GamingView implements View {
                 "Never force-kills anything: a graceful close request only, and you confirm each one.",
                 "Never interferes with game anti-cheat systems.",
                 "Never disables security software or Windows protections.",
-                "Does not claim frame-rate improvements: it cannot measure FPS without hooking the game.",
+                "Does not claim frame-rate improvements: it cannot hook the game, so it reads frame rate only while an external capture is running.",
                 "Brings back the applications it closed when the game ends or the machine wakes: the same executable with the same arguments."
         };
         for (String l : limits) {
