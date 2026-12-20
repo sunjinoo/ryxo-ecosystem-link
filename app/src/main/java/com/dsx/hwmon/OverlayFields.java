@@ -219,7 +219,7 @@ public final class OverlayFields {
         return out;
     }
 
-    private static String label(Field f) { return f.label; }
+    private static String label(Field f) { return T.t(f.label); }
 
     private static String format(Field f, Reading r, List<Reading> all) {
         if (f.id.equals("ram") || f.id.equals("gpu.vram")) {

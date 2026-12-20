@@ -2087,3 +2087,19 @@ No	否
 user override	用户覆盖
 editable	可编辑
 system, needs an override	系统文件，需要覆盖
+goes above	高于
+falls below	低于
+{0} for {1} s	{0} 持续 {1} 秒
+{0}, then stays quiet for {1} s	{0}，然后静默 {1} 秒
+Display {0}	显示器 {0}
+primary	主显示器
+Frame time	帧时间
+CPU temp	CPU 温度
+GPU temp	GPU 温度
+The restart manager is a Windows feature. On this system it does not apply, so RYXO does not register itself with it.	重启管理器是 Windows 的功能。此系统上不适用，因此 RYXO 不会在其中注册。
+This platform has no session-restore service an external program can call. Programs this app closed come back as programs, with the same executable and arguments, not with their windows and open documents.	此系统没有可供外部程序调用的会话恢复服务。此应用关闭的程序会以程序的形式回来，使用相同的可执行文件和参数，而不是它们的窗口和打开的文档。
+Copyright © {year} {name}. All Rights Reserved.	版权所有 © {year} {name}。保留所有权利。
+Windows' restart manager registers one process for itself. It cannot be used by another program to bring back other applications' windows, and no API lets this app read which of your applications opted in. Programs this app closed come back as programs, with the same executable and arguments, not with their windows and open documents.	Windows 的重启管理器只为自身注册一个进程。其他程序无法用它恢复其他应用的窗口，也没有任何 API 能让此应用读取你的哪些应用已选择加入。此应用关闭的程序会以程序的形式回来，使用相同的可执行文件和参数，而不是它们的窗口和打开的文档。
+RYXO is registered with the Windows restart manager: Windows will start it again after a reboot or a crash.	RYXO 已在 Windows 重启管理器中注册：重启或崩溃后 Windows 会再次启动它。
+Windows refused to register RYXO with its restart manager (code 0x{0}).	Windows 拒绝在重启管理器中注册 RYXO（代码 0x{0}）。
+{0} {1} {2}	{0} {1} {2}

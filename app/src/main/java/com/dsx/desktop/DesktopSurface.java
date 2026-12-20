@@ -39,6 +39,8 @@ import java.time.format.DateTimeFormatter;
 public final class DesktopSurface extends StackPane {
 
     private static final DateTimeFormatter CLOCK = DateTimeFormatter.ofPattern("HH:mm");
+    // The date under the lock screen is formatted in the interface's own language: a pattern is not a row, it is an
+    // order - day name, day, month - and that order is not the same in Arabic or Chinese. See com.dsx.i18n.Dates.
     private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("EEE d MMMM");
 
     private final AppContext ctx;
@@ -380,7 +382,7 @@ public final class DesktopSurface extends StackPane {
         clockLabel.setText(now.format(CLOCK));
         tileClock.setText(now.format(CLOCK));
         lockClock.setText(now.format(CLOCK));
-        lockDate.setText(LocalDate.now().format(DATE));
+        lockDate.setText(com.dsx.i18n.Dates.shortDate(LocalDate.now()));
         if (cpuTile.getText() == null || cpuTile.getText().isBlank()) cpuTile.setText(T.t("Not available"));
     }
 

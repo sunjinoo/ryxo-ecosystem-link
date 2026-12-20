@@ -23,7 +23,7 @@ public final class Credits {
         String name = "Mohamed.A.F";
         int year = 2026;
         String link = "";
-        String template = "Copyright \u00a9 {year} {name}. All Rights Reserved.";
+        String template = com.dsx.i18n.T.t("Copyright © {year} {name}. All Rights Reserved.");
         try (InputStream in = Credits.class.getResourceAsStream("/credits.json")) {
             if (in != null) {
                 String json = new String(in.readAllBytes(), StandardCharsets.UTF_8);
@@ -49,7 +49,9 @@ public final class Credits {
 
     /** "Copyright © 2026 Mohamed.A.F. All Rights Reserved." - built from the record, never typed twice. */
     public static String rights() {
-        return TEMPLATE.replace("{year}", Integer.toString(YEAR)).replace("{name}", NAME);
+        // Translated at render, not at class load: the template comes from a record, and the words in it are copy.
+        // The template is translated before the values go in: the row carries the placeholders, the numbers do not.
+        return com.dsx.i18n.T.t(TEMPLATE).replace("{year}", Integer.toString(YEAR)).replace("{name}", NAME);
     }
 
     /** A two-line-safe form for narrow chrome: the same record, without the sentence. */

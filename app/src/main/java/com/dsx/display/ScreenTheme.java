@@ -74,7 +74,7 @@ public final class ScreenTheme {
             int i = 0;
             for (javafx.stage.Screen s : list) {
                 javafx.geometry.Rectangle2D b = s.getBounds();
-                out.add(new Monitor("display-" + i, "Display " + (i + 1),
+                out.add(new Monitor("display-" + i, com.dsx.i18n.T.fmt("Display {0}", i + 1),
                         (int) Math.round(b.getMinX()), (int) Math.round(b.getMinY()),
                         (int) Math.round(b.getWidth()), (int) Math.round(b.getHeight()),
                         s.getOutputScaleX(), s.equals(primary)));
