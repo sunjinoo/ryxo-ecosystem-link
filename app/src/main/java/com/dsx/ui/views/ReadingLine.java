@@ -15,6 +15,22 @@ public final class ReadingLine {
     private ReadingLine() {
     }
 
+    /**
+     * The reason a reading is missing, in the reader's language, or the words to use when there is no reading at all.
+     *
+     * <p>Every place that shows a reason goes through this - the tile's note, the monitor's lines, the frame-rate line.
+     * They used to take {@code r.reason} directly, which is the untranslated English source, so an Arabic page carried
+     * English sentences from nine call sites while the one line this class owned was already correct.
+     */
+    public static String note(Reading r, String whenAbsent) {
+        return r == null ? whenAbsent : T.t(r.reason);
+    }
+
+    /** The reason alone, translated, for a line that already has its own sentence around it. */
+    public static String why(Reading r) {
+        return r == null ? "" : T.t(r.reason);
+    }
+
     public static String format(String label, Reading r) {
         if (r == null) return T.fmt("{0}: not available - no source for it in this build", label);
         return r.measured ? T.fmt("{0}: {1}", label, r.display())
