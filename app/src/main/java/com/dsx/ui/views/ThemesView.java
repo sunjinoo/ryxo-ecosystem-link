@@ -50,6 +50,8 @@ public final class ThemesView implements View {
     private final ComboBox<String> targetBox = new ComboBox<>();
     /** What the gallery is ordered by, and which way. Both are words the tables already carry, plus an arrow. */
     private final ComboBox<String> sortBox = new ComboBox<>();
+    /** Detailed cards or a compact list: two ways to read the same library, one entry per row in the second. */
+    private final ComboBox<String> viewBox = new ComboBox<>();
     private final Button sortDirection = new Button("\u2191");
     /** The filter row and its count line, built once and placed above the gallery rather than inside it. */
     private final VBox filters = new VBox(6);
@@ -156,6 +158,15 @@ public final class ThemesView implements View {
             refreshGallery();
         });
         sortBox.setOnAction(e -> { limit = 48; refreshGallery(); });
+        // The same library, two ways to read it. A card carries the drawn preview and the description; a row carries the
+        // name, what it changes and its actions, so forty entries fit on one screen when the person is looking for one
+        // by name rather than choosing by eye.
+        viewBox.getItems().addAll(T.t("Detailed cards"), T.t("Compact list"));
+        viewBox.getSelectionModel().selectFirst();
+        viewBox.setPrefWidth(170);
+        viewBox.setMinWidth(javafx.scene.layout.Region.USE_PREF_SIZE);
+        viewBox.setId("a11y-view");
+        viewBox.setOnAction(e -> { limit = 48; refreshGallery(); });
         search.textProperty().addListener((o, a, b) -> { limit = 48; refreshGallery(); });
         countLabel.getStyleClass().add("metric-note");
         Button more = new Button(T.t("Show more"));
@@ -163,7 +174,7 @@ public final class ThemesView implements View {
         // Never drawn narrower than its own label: a button reading "Show..." is a button nobody can use.
         more.setMinWidth(javafx.scene.layout.Region.USE_PREF_SIZE);
         more.setOnAction(e -> { limit += 48; refreshGallery(); });
-        HBox filterRow = new HBox(8, scopeBox, targetBox, search, sortBox, sortDirection);
+        HBox filterRow = new HBox(8, scopeBox, targetBox, search, sortBox, sortDirection, viewBox);
         filterRow.setAlignment(Pos.CENTER_LEFT);
         HBox filterRow2 = new HBox(10, countLabel, more);
         filterRow2.setAlignment(Pos.CENTER_LEFT);
@@ -643,7 +654,8 @@ public final class ThemesView implements View {
         int shown = Math.min(limit, matching.size());
         order(matching);
         long t0 = System.nanoTime();
-        for (int i = 0; i < shown; i++) gallery.getChildren().add(themeCard(matching.get(i)));
+        for (int i = 0; i < shown; i++) gallery.getChildren().add(
+                viewBox.getSelectionModel().getSelectedIndex() == 1 ? themeRow(matching.get(i)) : themeCard(matching.get(i)));
         Log.info("theme grid: " + shown + " cards in " + (System.nanoTime() - t0) / 1_000_000.0 + " ms ("
                 + (com.dsx.ui.components.ThemePreview.CHIPS ? "chips" : "preview") + ")");
         // This page lists skins, not the desktop themes the Desktop page lists, and the two counts are different
@@ -846,6 +858,42 @@ public final class ThemesView implements View {
             sw.getChildren().add(r);
         }
         return sw;
+    }
+
+    /**
+     * One entry as a row: the compact view of the same entry the card shows.
+     *
+     * <p>Same facts, same actions, one line each: the name, what it changes, the part it works on, and Apply. The row
+     * opens the entry's own page when it is clicked, exactly as the card does, so the compact view is a way of reading
+     * the library rather than a reduced one.
+     */
+    private Node themeRow(Theme th) {
+        boolean active = th.id.equals(ctx.themeEngine.current().id);
+        Label name = new Label(th.name);
+        name.getStyleClass().add("card-title");
+        name.setStyle("-fx-font-size: 13px;");
+        name.setMinWidth(220);
+        Label kind = new Label(active ? T.t("ACTIVE")
+                : th.isComposite() ? T.t("COMPOSED")
+                : th.isFullTheme() ? T.t(Themes.isBuiltIn(th.id) ? "THEME" : "CUSTOM")
+                : T.t(Theme.partName(th.target)));
+        kind.getStyleClass().addAll("badge", active ? "badge-ok" : "badge-info");
+        kind.setMinWidth(javafx.scene.layout.Region.USE_PREF_SIZE);
+        Label what = new Label(th.effectSummary());
+        what.getStyleClass().add("metric-note");
+        what.setMaxWidth(520);
+        Region grow = new Region();
+        HBox.setHgrow(grow, Priority.ALWAYS);
+        Button apply = new Button(T.t(active ? "Applied" : "Apply"));
+        apply.getStyleClass().add(active ? "ghost-button" : "primary-button");
+        apply.setDisable(active);
+        apply.setOnAction(e -> { applyTheme(th); refreshGallery(); });
+        HBox row = new HBox(10, name, kind, what, grow, apply);
+        row.setAlignment(Pos.CENTER_LEFT);
+        row.getStyleClass().add("dsx-card");
+        row.setPadding(new Insets(8, 12, 8, 12));
+        row.setOnMouseClicked(e -> { if (e.getTarget() != apply) openDetail(th); });
+        return row;
     }
 
     private Node themeCard(Theme th) {
