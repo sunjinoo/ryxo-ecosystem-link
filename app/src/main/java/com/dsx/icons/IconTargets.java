@@ -43,7 +43,9 @@ public final class IconTargets {
         }
 
         public String label() {
-            String state = override ? "user override" : (writable ? "editable" : "system, needs an override");
+            // The state is copy and goes through the table; the application's own name does not, because it is a name.
+            String state = override ? com.dsx.i18n.T.t("user override")
+                    : (writable ? com.dsx.i18n.T.t("editable") : com.dsx.i18n.T.t("system, needs an override"));
             return name + "  -  " + state;
         }
 

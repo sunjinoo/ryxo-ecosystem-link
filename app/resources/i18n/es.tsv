@@ -2075,3 +2075,10 @@ shadow {0} px at {1}%	sombra {0} px al {1}%
 window opacity {0}%	opacidad de la ventana {0}%
 background blur: {0}	desenfoque del fondo: {0}
 unavailable	no disponible
+Running on {0}	Se ejecuta en {0}
+This warning shows at every start until you turn safe mode off. After a crash, effects start reduced as well.	Este aviso aparece en cada inicio hasta que desactives el modo seguro. Tras un bloqueo, los efectos también empiezan reducidos.
+Yes	Sí
+No	No
+user override	anulación del usuario
+editable	editable
+system, needs an override	del sistema, necesita una anulación

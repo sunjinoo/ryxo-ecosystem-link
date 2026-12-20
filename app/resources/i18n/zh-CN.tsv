@@ -2080,3 +2080,10 @@ shadow {0} px at {1}%	阴影 {0} 像素，{1}%
 window opacity {0}%	窗口不透明度 {0}%
 background blur: {0}	背景模糊：{0}
 unavailable	不可用
+Running on {0}	运行于 {0}
+This warning shows at every start until you turn safe mode off. After a crash, effects start reduced as well.	在关闭安全模式之前，每次启动都会显示此警告。崩溃之后，特效也会以减弱状态启动。
+Yes	是
+No	否
+user override	用户覆盖
+editable	可编辑
+system, needs an override	系统文件，需要覆盖

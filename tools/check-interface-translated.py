@@ -34,6 +34,8 @@ ALLOWED = {
     "{0} C": "a number and a unit",
     "{0} MB": "a number and a unit",
     "{0}d {1}h": "days and hours: d and h are the Spanish and Portuguese abbreviations too",
+    "No": "the same word in Spanish",
+    "editable": "the same word in Spanish",
     # units
     " KB": "a unit", " KB)": "a unit and a bracket", " ms": "a unit", " MB": "a unit",
     " GB": "a unit", " fps": "a unit", "%": "a sign", " x": "a multiplication sign",
