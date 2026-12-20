@@ -769,6 +769,9 @@ public final class Shell extends BorderPane {
         osChip.setManaged(!PlatformInfo.PRESENT_AS_WINDOWS);
         themeChip.getStyleClass().add("chip");
         effectsChip.getStyleClass().add("chip");
+        // Derived here as well as on every change: the chip used to get its text only from a theme change or a
+        // language switch, so an edition whose chrome was built before either showed whatever was there first.
+        refreshThemeChips(ctx.themeEngine.current());
 
         Button palette = new Button(I18n.tr("action.changeTheme"));
         palette.setId("btn-change-theme");

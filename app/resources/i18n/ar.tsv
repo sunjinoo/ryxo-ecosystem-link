@@ -2124,3 +2124,14 @@ overlay self-cost: {0} refreshes, sensor read {1} ms avg / {2} ms worst (off the
 This platform has no autostart mechanism the app can write to.	لا توفّر هذه المنصّة آلية تشغيل تلقائي يستطيع التطبيق الكتابة فيها.
 Theme tweak	تعديل الثيم
 Entertainment	ترفيه
+Date	التاريخ
+Weather	الطقس
+Tasks	المهام
+RAM	الذاكرة
+Storage	التخزين
+Network	الشبكة
+Temperature	الحرارة
+Moon phase	طور القمر
+Star map	خريطة النجوم
+Sun position	موضع الشمس
+Quick info	معلومات سريعة

@@ -2112,3 +2112,14 @@ This platform has no autostart mechanism the app can write to.	Esta plataforma n
 overlay self-cost: no refresh has run yet	coste de la capa: aún no se ha ejecutado ninguna actualización
 overlay self-cost: {0} refreshes, sensor read {1} ms avg / {2} ms worst (off the UI thread), draw {3} ms avg / {4} ms worst (UI thread), interval {5} ms, {6} field(s)	coste de la capa: {0} actualizaciones, lectura de sensores {1} ms de media / {2} ms peor caso (fuera del hilo de la interfaz), dibujo {3} ms de media / {4} ms peor caso (hilo de la interfaz), intervalo {5} ms, {6} campo(s)
 {0} at {1}	{0} en {1}
+Date	Fecha
+Weather	Tiempo
+Tasks	Tareas
+RAM	RAM
+Storage	Almacenamiento
+Network	Red
+Temperature	Temperatura
+Moon phase	Fase lunar
+Star map	Mapa estelar
+Sun position	Posición del sol
+Quick info	Información rápida

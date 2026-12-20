@@ -122,7 +122,8 @@ public final class ModForgeView implements View {
 
         FlowPane widgets = new FlowPane(10, 6);
         for (DesktopThemeSpec.Widget w : DesktopThemeSpec.Widget.values()) {
-            CheckBox cb = new CheckBox(w.name());
+            // The kind has a label; its enum name is an identifier and read as English on an Arabic page.
+            CheckBox cb = new CheckBox(T.t(w.label()));
             widgetBoxes.put(w.name(), cb);
             widgets.getChildren().add(cb);
         }
