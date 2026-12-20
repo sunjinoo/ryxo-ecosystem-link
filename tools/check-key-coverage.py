@@ -248,6 +248,7 @@ SHAPES = {
     "found.stateLabel()": "one of three state words, each the English source the tables carry",
     "st.reason": "a provider's reason, translated where the provider list is built",
     "fx.backgroundBlur": "a value from the window-effects file, whose words are rows",
+    "TEMPLATE": "the rights template from the credits record, which is a row in the tables",
 }
 
 
