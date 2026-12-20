@@ -1984,8 +1984,6 @@ Open a file you published to this desktop	打开你发布到此桌面的文件
 The player running on this machine	在本机运行的播放器
 This machine has no sensor for it	本机没有对应的传感器
 The driver does not report it	驱动未报告该项
-Only Windows reports this	仅 Windows 报告此项
-Only Linux reports this	仅 Linux 报告此项
 The source answered but gave no reading	来源有响应，但没有给出读数
 The tool this needs is not installed	所需的工具未安装
 Not available in this version	此版本中不可用
@@ -2072,3 +2070,7 @@ the network counters need two samples, so the first one has no rate yet	网络�
 {0}m	{0}分
 {0} does not exist on this system	此系统上不存在 {0}
 Nothing is captured on this machine: the frame capture this build uses is not available here.	此设备上没有任何捕获：此版本使用的帧捕获在此不可用。
+measured	已测量
+NOT SUPPORTED	不支持
+UNAVAILABLE	不可用
+no reading was returned	没有返回任何读数

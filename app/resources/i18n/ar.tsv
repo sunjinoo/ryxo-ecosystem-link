@@ -1991,8 +1991,6 @@ Open a file you published to this desktop	فتح ملف نشرته إلى سطح
 The player running on this machine	المشغّل العامل على هذا الجهاز
 This machine has no sensor for it	لا يوجد حسّاس لهذا في هذا الجهاز
 The driver does not report it	التعريف لا يبلّغ عنه
-Only Windows reports this	ويندوز وحده يبلّغ عنه
-Only Linux reports this	لينكس وحده يبلّغ عنه
 The source answered but gave no reading	المصدر استجاب لكنه لم يعطِ قراءة
 The tool this needs is not installed	الأداة التي يحتاجها غير مثبّتة
 Not available in this version	غير متاح في هذه النسخة
@@ -2079,3 +2077,7 @@ the network counters need two samples, so the first one has no rate yet	تحتا
 {0}m	{0}د
 {0} does not exist on this system	{0} غير موجود على هذا النظام
 Nothing is captured on this machine: the frame capture this build uses is not available here.	لا يجري التقاط على هذا الجهاز: التقاط الإطارات الذي تستخدمه هذه النسخة غير متاح هنا.
+measured	مقيس
+NOT SUPPORTED	غير مدعوم
+UNAVAILABLE	غير متاح
+no reading was returned	لم تُرجع أي قراءة
