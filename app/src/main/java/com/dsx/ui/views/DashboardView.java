@@ -272,6 +272,13 @@ public final class DashboardView implements View {
             if (hidden.contains(k)) continue;
             grid.getChildren().add(cards.get(k));
         }
+        // The three cards a machine may not have start hidden and are revealed by the first sample that reports the
+        // reading. Built visible, the page was taller at first paint than it settled to, and everything below the fold
+        // jumped up when the sample landed: at 1024x720 the page measured 1352 and then 984. A machine without a GPU
+        // name, a temperature sensor and fans - the one this was measured on - now keeps one height from first paint.
+        hideCard("gpu");
+        hideCard("temp");
+        hideCard("fans");
         // the cards fill the width they are given: three across when there is room, two when there is not.
         // A fixed card width left a bare gutter on the right as soon as a skin's typography widened the rail.
         grid.widthProperty().addListener((o, a, b) -> fitCards());
