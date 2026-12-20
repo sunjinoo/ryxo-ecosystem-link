@@ -197,6 +197,16 @@ public final class IconTargets {
         return "No recorded change for this application.";
     }
 
+    /**
+     * Whether an application's shortcut can be pointed at an icon on this platform.
+     *
+     * <p>Public because the page has to say the same thing the point of use does: on Windows it refuses, and a
+     * subtitle that promises the shortcut anyway is the app contradicting itself in front of the person reading it.
+     */
+    public static boolean shortcutsWritable() {
+        return isLinux();
+    }
+
     private static boolean isLinux() {
         String os = System.getProperty("os.name", "").toLowerCase();
         return os.contains("linux") || os.contains("nux");
