@@ -2075,3 +2075,10 @@ shadow {0} px at {1}%	Schatten {0} px bei {1}%
 window opacity {0}%	Fensterdeckkraft {0}%
 background blur: {0}	Hintergrundunschärfe: {0}
 unavailable	nicht verfügbar
+Running on {0}	Läuft auf {0}
+This warning shows at every start until you turn safe mode off. After a crash, effects start reduced as well.	Diese Warnung erscheint bei jedem Start, bis Sie den abgesicherten Modus ausschalten. Nach einem Absturz starten die Effekte ebenfalls reduziert.
+Yes	Ja
+No	Nein
+user override	Benutzertausch
+editable	änderbar
+system, needs an override	Systemdatei, braucht eine Überschreibung

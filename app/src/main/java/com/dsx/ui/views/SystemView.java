@@ -83,7 +83,8 @@ public final class SystemView implements View {
         row(cpuBox, T.t("Base frequency"),
                 vendorFreq > 0 ? String.format(Locale.ROOT, "%.2f GHz", vendorFreq / 1e9)
                                : T.t("this desktop does not report it"));
-        row(cpuBox, "64-bit", String.valueOf(cpu.getProcessorIdentifier().isCpu64bit()));
+        // A boolean printed raw is the word "true" on an Arabic page: a person reads yes or no.
+        row(cpuBox, T.t("64-bit"), T.t(cpu.getProcessorIdentifier().isCpu64bit() ? "Yes" : "No"));
         cpuCard.setBody(cpuBox);
         content.getChildren().add(cpuCard);
 

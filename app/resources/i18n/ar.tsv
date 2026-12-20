@@ -2087,3 +2087,10 @@ shadow {0} px at {1}%	الظل {0} بكسل بشفافية {1}%
 window opacity {0}%	شفافية النافذة {0}%
 background blur: {0}	تمويه الخلفية: {0}
 unavailable	غير متاح
+Running on {0}	يعمل على {0}
+This warning shows at every start until you turn safe mode off. After a crash, effects start reduced as well.	يظهر هذا التحذير عند كل بدء حتى تُغلق الوضع الآمن. بعد تعطّل، تبدأ التأثيرات مخفّضة أيضًا.
+Yes	نعم
+No	لا
+user override	تجاوز للمستخدم
+editable	قابل للتعديل
+system, needs an override	نظامي، يحتاج تجاوزاً
