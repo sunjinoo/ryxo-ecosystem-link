@@ -3,6 +3,7 @@ package com.dsx.sensors;
 import com.dsx.i18n.T;
 
 import com.dsx.system.Sensors;
+import com.dsx.core.PlatformInfo;
 
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -20,6 +21,9 @@ public final class HwmonProvider implements SensorProvider {
     @Override public String id() { return "hwmon"; }
 
     @Override public String describe() { return "hwmon"; }
+
+    /** This source is a Linux interface: on any other platform it was never an option, so it is not asked. */
+    @Override public boolean applies() { return PlatformInfo.LINUX; }
 
     @Override public boolean available() {
         return java.nio.file.Files.isDirectory(ROOT);

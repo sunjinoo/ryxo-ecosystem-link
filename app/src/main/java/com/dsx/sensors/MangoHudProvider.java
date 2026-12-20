@@ -137,6 +137,9 @@ public final class MangoHudProvider implements SensorProvider {
         }
     }
 
+    /** This source is a Linux interface: on any other platform it was never an option, so it is not asked. */
+    @Override public boolean applies() { return PlatformInfo.LINUX; }
+
     @Override public boolean available() { return newestLiveLog() != null; }
 
     @Override public String unavailableReason() {
