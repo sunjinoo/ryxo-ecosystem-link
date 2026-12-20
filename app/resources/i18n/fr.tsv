@@ -2082,3 +2082,19 @@ No	Non
 user override	remplacement par l'utilisateur
 editable	modifiable
 system, needs an override	système, nécessite un remplacement
+goes above	dépasse
+falls below	passe sous
+{0} for {1} s	{0} pendant {1} s
+{0}, then stays quiet for {1} s	{0}, puis reste silencieux {1} s
+Display {0}	Écran {0}
+primary	principal
+Frame time	temps d'image
+CPU temp	température du processeur
+GPU temp	température du GPU
+The restart manager is a Windows feature. On this system it does not apply, so RYXO does not register itself with it.	Le gestionnaire de redémarrage est une fonction de Windows. Il ne s'applique pas sur ce système, RYXO ne s'y enregistre donc pas.
+This platform has no session-restore service an external program can call. Programs this app closed come back as programs, with the same executable and arguments, not with their windows and open documents.	Ce système n'a pas de service de restauration de session qu'un programme externe puisse appeler. Les programmes fermés par cette application reviennent en tant que programmes, avec le même exécutable et les mêmes arguments, pas avec leurs fenêtres et documents ouverts.
+Copyright © {year} {name}. All Rights Reserved.	Copyright © {year} {name}. Tous droits réservés.
+Windows' restart manager registers one process for itself. It cannot be used by another program to bring back other applications' windows, and no API lets this app read which of your applications opted in. Programs this app closed come back as programs, with the same executable and arguments, not with their windows and open documents.	Le gestionnaire de redémarrage de Windows enregistre un processus pour lui-même. Un autre programme ne peut pas l'utiliser pour ramener les fenêtres d'autres applications, et aucune API ne permet à cette application de lire lesquelles de vos applications ont accepté. Les programmes fermés par cette application reviennent en tant que programmes, avec le même exécutable et les mêmes arguments, pas avec leurs fenêtres et documents ouverts.
+RYXO is registered with the Windows restart manager: Windows will start it again after a reboot or a crash.	RYXO est enregistré auprès du gestionnaire de redémarrage de Windows : Windows le relancera après un redémarrage ou un plantage.
+Windows refused to register RYXO with its restart manager (code 0x{0}).	Windows a refusé d'enregistrer RYXO auprès de son gestionnaire de redémarrage (code 0x{0}).
+{0} {1} {2}	{0} {1} {2}

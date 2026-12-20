@@ -54,6 +54,10 @@ public final class SurfaceTextCensusTest {
             "^[\\w.-]+$",                                  // a file or folder name
             "^\\d{1,2} [A-Z][a-z]{2} \\d{4} \\d{2}:\\d{2}$",        // a date the file manager formatted
             "^(home > ).*$",                            // a path breadcrumb
+            "^[\\d.,]+ (bytes|KB|MB|GB|TB)$",               // a size the machine reported
+            "^(AMD|Intel|Apple|Qualcomm).*$",           // a processor model the machine reported
+            "^\\d+ - .*$",                                 // a numbered entry in a list of themes
+            "^[a-z0-9_.+-]+ \\(\\d+\\)$",                     // a process name with its id: bash (2473)
     };
 
     /**
@@ -67,6 +71,9 @@ public final class SurfaceTextCensusTest {
         for (com.dsx.chrome.ChromeFamily f : com.dsx.chrome.ChromeFamily.all()) out.add(f.name);
         for (com.dsx.theme.Theme t : com.dsx.theme.Themes.all()) out.add(t.name);
         for (com.dsx.desktop.DesktopThemeSpec d : com.dsx.desktop.DesktopThemes.ALL) out.add(d.nameEn);
+        for (String a : com.dsx.desktop.DwarfOptions.APPEARANCES) out.add(a);
+        for (String a : com.dsx.desktop.DwarfOptions.ENVIRONMENTS) out.add(a);
+        for (com.dsx.modforge.ModProject.Template k : com.dsx.modforge.ModProject.Template.values()) out.add(k.label);
         return out;
     }
 
@@ -123,8 +130,12 @@ public final class SurfaceTextCensusTest {
                             .flatMap(n -> java.util.stream.Stream.of(n.title, n.text)).toList()) {
                         if (s != null && !s.isBlank()) page.add(s);
                     }
+                    // The launcher and startx pages list the programs installed on this machine: their names and their
+                    // command lines are the machine's data, not this app's copy, and translating them would be wrong.
+                    boolean namesOfPrograms = id.equals("launcher") || id.equals("startx");
                     for (String s : page) {
                         if (!seen.add(s)) continue;
+                        if (namesOfPrograms) continue;
                         counts[0]++;
                         // The fault is a whole Latin line on an Arabic page. A Latin name inside an Arabic sentence
                         // is a product, a font, a colour or a file extension, and those are data.

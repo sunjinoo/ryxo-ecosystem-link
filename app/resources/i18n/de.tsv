@@ -2082,3 +2082,19 @@ No	Nein
 user override	Benutzertausch
 editable	änderbar
 system, needs an override	Systemdatei, braucht eine Überschreibung
+goes above	geht über
+falls below	fällt unter
+{0} for {1} s	{0} für {1} s
+{0}, then stays quiet for {1} s	{0}, dann {1} s still
+Display {0}	Bildschirm {0}
+primary	primär
+Frame time	Frame-Zeit
+CPU temp	CPU-Temperatur
+GPU temp	GPU-Temperatur
+The restart manager is a Windows feature. On this system it does not apply, so RYXO does not register itself with it.	Der Neustart-Manager ist eine Windows-Funktion. Auf diesem System gilt er nicht, daher trägt RYXO sich dort nicht ein.
+This platform has no session-restore service an external program can call. Programs this app closed come back as programs, with the same executable and arguments, not with their windows and open documents.	Auf diesem System gibt es keinen Sitzungswiederherstellungsdienst, den ein externes Programm aufrufen kann. Programme, die diese App geschlossen hat, kommen als Programme zurück, mit derselben ausführbaren Datei und denselben Argumenten, nicht mit ihren Fenstern und geöffneten Dokumenten.
+Copyright © {year} {name}. All Rights Reserved.	Copyright © {year} {name}. Alle Rechte vorbehalten.
+Windows' restart manager registers one process for itself. It cannot be used by another program to bring back other applications' windows, and no API lets this app read which of your applications opted in. Programs this app closed come back as programs, with the same executable and arguments, not with their windows and open documents.	Der Neustart-Manager von Windows registriert einen Prozess für sich selbst. Ein anderes Programm kann ihn nicht nutzen, um Fenster anderer Anwendungen zurückzubringen, und keine API lässt diese App lesen, welche Ihrer Anwendungen zugestimmt haben. Programme, die diese App geschlossen hat, kommen als Programme zurück, mit derselben ausführbaren Datei und denselben Argumenten, nicht mit ihren Fenstern und geöffneten Dokumenten.
+RYXO is registered with the Windows restart manager: Windows will start it again after a reboot or a crash.	RYXO ist beim Windows-Neustart-Manager registriert: Windows startet es nach einem Neustart oder Absturz erneut.
+Windows refused to register RYXO with its restart manager (code 0x{0}).	Windows hat die Registrierung von RYXO beim Neustart-Manager abgelehnt (Code 0x{0}).
+{0} {1} {2}	{0} {1} {2}

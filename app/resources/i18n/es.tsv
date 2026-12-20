@@ -2082,3 +2082,19 @@ No	No
 user override	anulación del usuario
 editable	editable
 system, needs an override	del sistema, necesita una anulación
+goes above	supera
+falls below	cae por debajo de
+{0} for {1} s	{0} durante {1} s
+{0}, then stays quiet for {1} s	{0}, luego permanece en silencio {1} s
+Display {0}	Pantalla {0}
+primary	principal
+Frame time	tiempo de fotograma
+CPU temp	temperatura de la CPU
+GPU temp	temperatura de la GPU
+The restart manager is a Windows feature. On this system it does not apply, so RYXO does not register itself with it.	El administrador de reinicio es una función de Windows. En este sistema no se aplica, así que RYXO no se registra con él.
+This platform has no session-restore service an external program can call. Programs this app closed come back as programs, with the same executable and arguments, not with their windows and open documents.	Este sistema no tiene un servicio de restauración de sesiones al que pueda llamar un programa externo. Los programas que esta aplicación cerró vuelven como programas, con el mismo ejecutable y los mismos argumentos, no con sus ventanas y documentos abiertos.
+Copyright © {year} {name}. All Rights Reserved.	Copyright © {year} {name}. Todos los derechos reservados.
+Windows' restart manager registers one process for itself. It cannot be used by another program to bring back other applications' windows, and no API lets this app read which of your applications opted in. Programs this app closed come back as programs, with the same executable and arguments, not with their windows and open documents.	El administrador de reinicio de Windows registra un proceso para sí mismo. Otro programa no puede usarlo para recuperar las ventanas de otras aplicaciones, y ninguna API permite a esta aplicación leer cuáles de tus aplicaciones se han suscrito. Los programas que esta aplicación cerró vuelven como programas, con el mismo ejecutable y los mismos argumentos, no con sus ventanas y documentos abiertos.
+RYXO is registered with the Windows restart manager: Windows will start it again after a reboot or a crash.	RYXO está registrado con el administrador de reinicio de Windows: Windows lo iniciará de nuevo tras un reinicio o un bloqueo.
+Windows refused to register RYXO with its restart manager (code 0x{0}).	Windows rechazó registrar RYXO con su administrador de reinicio (código 0x{0}).
+{0} {1} {2}	{0} {1} {2}

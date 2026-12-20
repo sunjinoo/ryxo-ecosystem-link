@@ -55,13 +55,14 @@ public final class AlertRule {
         Metric m = Metric.describe(metricId);
         String what = m == null ? metricId : m.label;
         String unit = m == null || m.unit == null ? "" : m.unit;
-        String dir = direction == Direction.ABOVE ? "goes above" : "falls below";
-        StringBuilder b = new StringBuilder();
-        b.append(what).append(' ').append(dir).append(' ').append(fmt(threshold));
-        if (!unit.isEmpty()) b.append(' ').append(unit);
-        if (sustainMs > 0) b.append(" for ").append(Math.round(sustainMs / 1000.0)).append(" s");
-        if (cooldownMs > 0) b.append(", then stays quiet for ").append(Math.round(cooldownMs / 1000.0)).append(" s");
-        return b.toString();
+        // The words are rows and the numbers are numbers: an alert is a sentence, and Arabic does not put its parts
+        // in the same order as English.
+        String dir = com.dsx.i18n.T.t(direction == Direction.ABOVE ? "goes above" : "falls below");
+        String reading = unit.isEmpty() ? fmt(threshold) : fmt(threshold) + " " + unit;
+        String sentence = com.dsx.i18n.T.fmt("{0} {1} {2}", what, dir, reading);
+        if (sustainMs > 0) sentence = com.dsx.i18n.T.fmt("{0} for {1} s", sentence, Math.round(sustainMs / 1000.0));
+        if (cooldownMs > 0) sentence = com.dsx.i18n.T.fmt("{0}, then stays quiet for {1} s", sentence, Math.round(cooldownMs / 1000.0));
+        return sentence;
     }
 
     private static String fmt(double v) {
