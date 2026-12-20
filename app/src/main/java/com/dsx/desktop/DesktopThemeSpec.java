@@ -87,8 +87,17 @@ public final class DesktopThemeSpec {
 
     /** A desktop widget. Every one of these reads a real source or says it has none. */
     public enum Widget {
-        CLOCK, DATE, WEATHER, CALENDAR, TASKS, NOTES, CPU, GPU, RAM, STORAGE, NETWORK, TEMPERATURE, MEDIA,
-        MOON_PHASE, STAR_MAP, SUN_POSITION, QUICK_INFO
+        CLOCK("Clock"), DATE("Date"), WEATHER("Weather"), CALENDAR("Calendar"), TASKS("Tasks"), NOTES("Notes"),
+        CPU("CPU"), GPU("GPU"), RAM("RAM"), STORAGE("Storage"), NETWORK("Network"), TEMPERATURE("Temperature"),
+        MEDIA("Media"), MOON_PHASE("Moon phase"), STAR_MAP("Star map"), SUN_POSITION("Sun position"),
+        QUICK_INFO("Quick info");
+
+        /** The word a person reads. The constant's name is an identifier and read as English on an Arabic page. */
+        public final String label;
+
+        Widget(String label) { this.label = label; }
+
+        public String label() { return label; }
     }
 
     public final int number;

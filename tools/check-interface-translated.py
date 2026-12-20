@@ -38,6 +38,7 @@ ALLOWED = {
     # The Latin alphabet's own order stays as it is in a language that uses the Latin alphabet; Arabic has its own row.
     "A→Z": "the Latin alphabet order, in a Latin-alphabet language", "Z→A": "the Latin alphabet order, reversed",
     "Experimental": "the same word in Spanish and Portuguese",
+    "Date": "the same word in French",
     "editable": "the same word in Spanish",
     # units
     " KB": "a unit", " KB)": "a unit and a bracket", " ms": "a unit", " MB": "a unit",
