@@ -142,7 +142,9 @@ public final class MangoHudProvider implements SensorProvider {
     @Override public String unavailableReason() {
         Path dir = directory();
         if (!PlatformInfo.LINUX) {
-            return T.t("MangoHud is a Linux frame counter; on Windows RYXO reads PresentMon instead");
+            // What was observed, not which system this is: the sentence used to name both platforms, and a reason that
+            // names a platform is a claim about the machine it is printed on. The detail goes to the log.
+            return Cause.of(Cause.NO_SENSOR, "this system has no MangoHud frame log");
         }
         if (!Files.isDirectory(dir)) {
             return T.fmt("no game launched from RYXO is writing a frame log ({0} does not exist), and MangoHud is {1}, so nothing here can count a game's frames",
