@@ -2094,3 +2094,19 @@ No	لا
 user override	تجاوز للمستخدم
 editable	قابل للتعديل
 system, needs an override	نظامي، يحتاج تجاوزاً
+goes above	يتجاوز
+falls below	ينزل تحت
+{0} for {1} s	{0} ل مدة {1} ثانية
+{0}, then stays quiet for {1} s	{0}، ثم يبقى صامتاً لمدة {1} ثانية
+Display {0}	الشاشة {0}
+primary	أساسية
+Frame time	زمن الإطار
+CPU temp	حرارة المعالج
+GPU temp	حرارة كرت الرسوميات
+The restart manager is a Windows feature. On this system it does not apply, so RYXO does not register itself with it.	مدير إعادة التشغيل ميزة في ويندوز. لا تنطبق على هذا النظام، لذا لا يسجّل RYXO نفسه معه.
+This platform has no session-restore service an external program can call. Programs this app closed come back as programs, with the same executable and arguments, not with their windows and open documents.	لا توجد على هذا النظام خدمة استعادة جلسات يمكن لبرنامج خارجي استدعاؤها. البرامج التي أغلقها هذا التطبيق تعود كبرامج، بالملف التنفيذي نفسه والمعاملات نفسها، لا بنوافذها ومستنداتها المفتوحة.
+Copyright © {year} {name}. All Rights Reserved.	حقوق النشر © {year} {name}. جميع الحقوق محفوظة.
+Windows' restart manager registers one process for itself. It cannot be used by another program to bring back other applications' windows, and no API lets this app read which of your applications opted in. Programs this app closed come back as programs, with the same executable and arguments, not with their windows and open documents.	يسجّل مدير إعادة التشغيل في ويندوز عملية واحدة لنفسه. لا يمكن لبرنامج آخر استخدامه لإعادة نوافذ تطبيقات أخرى، ولا توجد واجهة برمجية تتيح لهذا التطبيق معرفة أي تطبيقاتك اشتركت في ذلك. البرامج التي أغلقها هذا التطبيق تعود كبرامج، بالملف التنفيذي نفسه والمعاملات نفسها، لا بنوافذها ومستنداتها المفتوحة.
+RYXO is registered with the Windows restart manager: Windows will start it again after a reboot or a crash.	RYXO مسجّل مع مدير إعادة التشغيل في ويندوز: سيشغّله ويندوز مرة أخرى بعد إعادة التشغيل أو بعد تعطّل.
+Windows refused to register RYXO with its restart manager (code 0x{0}).	رفض ويندوز تسجيل RYXO مع مدير إعادة التشغيل (الرمز 0x{0}).
+{0} {1} {2}	{0} {1} {2}
