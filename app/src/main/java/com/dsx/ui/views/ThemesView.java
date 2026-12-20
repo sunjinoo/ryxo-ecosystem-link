@@ -51,6 +51,8 @@ public final class ThemesView implements View {
     /** What the gallery is ordered by, and which way. Both are words the tables already carry, plus an arrow. */
     private final ComboBox<String> sortBox = new ComboBox<>();
     private final Button sortDirection = new Button("\u2191");
+    /** The filter row and its count line, built once and placed above the gallery rather than inside it. */
+    private final VBox filters = new VBox(6);
     /** One entry's own size in bytes, measured once: a gallery of 3,120 entries sorts on this without rebuilding it. */
     private final java.util.Map<String, Integer> entryBytes = new java.util.HashMap<>();
     private final TextField search = new TextField();
@@ -165,12 +167,15 @@ public final class ThemesView implements View {
         filterRow.setAlignment(Pos.CENTER_LEFT);
         HBox filterRow2 = new HBox(10, countLabel, more);
         filterRow2.setAlignment(Pos.CENTER_LEFT);
-        VBox filters = new VBox(6, filterRow, filterRow2);
+        // Filters first, results under them. They used to sit inside the library column, which the page places after the
+        // three hundred desktop themes, so the search and the ordering were three hundred cards down the page from the
+        // thing they filter. They are one row at the top of the page now, and the library below uses them.
+        filters.getChildren().setAll(filterRow, filterRow2);
 
         VBox left = new VBox(12);
         Label galleryTitle = new Label(T.t("LIBRARY"));
         galleryTitle.getStyleClass().add("card-title");
-        left.getChildren().addAll(galleryTitle, filters, gallery);
+        left.getChildren().addAll(galleryTitle, gallery);
         HBox.setHgrow(left, Priority.ALWAYS);
 
         Card editorCard = new Card(T.t("EDITOR")).withAccentBar();
@@ -189,7 +194,7 @@ public final class ThemesView implements View {
         right.setPrefWidth(400);
         right.setMinWidth(400);
         body.getChildren().addAll(left, right);
-        content.getChildren().addAll(titles, perf);
+        content.getChildren().addAll(titles, perf, filters);
         if (!BundleAssets.folders("wallpapers").isEmpty()) content.getChildren().add(wallpaperCard());
         if (BundleAssets.file("renders/theme-1.jpg") != null) content.getChildren().add(themeGalleryCard());
         content.getChildren().add(body);
@@ -463,10 +468,31 @@ public final class ThemesView implements View {
 
         java.util.concurrent.atomic.AtomicReference<com.dsx.desktop.DesktopThemeSpec> chosen =
                 new java.util.concurrent.atomic.AtomicReference<>();
+        // The header counts the previews that actually drew, not the files that exist. It used to count the files, so a
+        // page whose thumbnails had not loaded yet read "300 of 300 rendered" over empty slots - a claim about work the
+        // page had not done. Each thumbnail now reports when it finishes, and a failure is counted as a failure.
+        java.util.concurrent.atomic.AtomicInteger drawn = new java.util.concurrent.atomic.AtomicInteger();
+        Label renderedCount = new Label();
+        card.headerRight(renderedCount);
+        Runnable recount = () -> renderedCount.setText(drawn.get() + " " + T.t("of") + " " + withRender.size()
+                + " " + T.t("rendered"));
+        recount.run();
         FlowPane strip = new FlowPane(10, 10);
         for (com.dsx.desktop.DesktopThemeSpec t : withRender) {
             Path render = BundleAssets.file("renders/theme-" + t.number + ".jpg");
             ImageView thumb = new ImageView(new Image(render.toUri().toString(), 200, 112, true, true, true));
+            Image thumbImage = thumb.getImage();
+            if (thumbImage != null && thumbImage.getProgress() >= 1.0 && !thumbImage.isError()) {
+                drawn.incrementAndGet();
+            } else if (thumbImage != null) {
+                thumbImage.progressProperty().addListener((o, was, now) -> {
+                    if (now.doubleValue() >= 1.0) {
+                        if (!thumbImage.isError()) drawn.incrementAndGet();
+                        recount.run();
+                    }
+                });
+            }
+            recount.run();
             thumb.setFitWidth(200);
             thumb.setFitHeight(112);
             thumb.setPreserveRatio(false);
@@ -486,7 +512,6 @@ public final class ThemesView implements View {
             });
             strip.getChildren().add(pick);
         }
-        card.headerRight(new Label(withRender.size() + " " + T.t("of") + " " + themes.size() + " " + T.t("rendered")));
 
         use.setOnAction(e -> {
             com.dsx.desktop.DesktopThemeSpec t = chosen.get();
