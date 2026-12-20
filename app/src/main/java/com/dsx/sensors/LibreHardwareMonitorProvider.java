@@ -38,6 +38,9 @@ public final class LibreHardwareMonitorProvider implements SensorProvider {
         return PlatformInfo.WINDOWS;
     }
 
+    /** This source is a Windows interface: on any other platform it was never an option, so it is not asked. */
+    @Override public boolean applies() { return PlatformInfo.WINDOWS; }
+
     @Override public boolean available() {
         // What was observed, not which system this is: a reason that names another platform is a claim about the
         // machine it is printed on, and it is wrong on whichever machine genuinely has nothing to report.

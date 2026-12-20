@@ -15,6 +15,15 @@ public interface SensorProvider {
     /** One line a person can read, saying what this provider reads and from where. */
     String describe();
 
+    /**
+     * Whether this source could exist on this platform at all.
+     *
+     * <p>Different from {@link #available()}: a Linux counter on a Windows machine is not "absent", it was never an
+     * option, and its reason - which is about a path or a library this machine does not have - must never be asked for
+     * or joined into a sentence. The hub skips a provider that does not apply before it calls anything on it.
+     */
+    default boolean applies() { return true; }
+
     /** Whether the source exists on this machine right now. */
     boolean available();
 
