@@ -2067,3 +2067,8 @@ Does not claim frame-rate improvements: it cannot hook the game, so it reads fra
 Frame rate: not measured - no capture is running right now.	帧率：未测量 - 当前没有正在运行的捕获。
 the processor counters need two samples, so the first one has no figure yet	处理器计数器需要两次采样，因此第一次还没有数值。
 the network counters need two samples, so the first one has no rate yet	网络计数器需要两次采样，因此第一次还没有速率。
+{0}d {1}h	{0}天 {1}小时
+{0}h {1}m	{0}小时 {1}分
+{0}m	{0}分
+{0} does not exist on this system	此系统上不存在 {0}
+Nothing is captured on this machine: the frame capture this build uses is not available here.	此设备上没有任何捕获：此版本使用的帧捕获在此不可用。
