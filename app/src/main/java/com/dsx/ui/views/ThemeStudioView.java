@@ -54,6 +54,12 @@ public final class ThemeStudioView implements View {
         this.ctx = ctx;
         this.shell = shell;
         content.setPadding(new Insets(18));
+        // The column fills the viewport (fitToWidth), so its own minimum only needs to be its padding. Left at its
+        // computed minimum it is wider than the viewport whenever the window is narrow, and a ScrollPane places its
+        // content against the viewport's leading edge: the surplus ran off the right in English, inside the clip, and
+        // off the LEFT in Arabic, where the column is the leftmost thing in the window. Measured on the dashboard,
+        // which carried the same shape: at a 700-wide window its hero sat at x=-5 in Arabic and x=249 in English.
+        content.setMinWidth(0);
         root.setFitToWidth(true);
         root.setContent(content);
         startFrom(ctx.themeEngine.current().copy());
