@@ -244,6 +244,9 @@ SHAPES = {
     "tplPart, T.t(id), T.t(label.toLowerCase())": "a template and its parts, all keys by construction",
     "element": "an element id from ElementTheme.ELEMENTS, which is also the key its caption is stored under",
     "r.reason": "a cause from the sensors' own list, which is the English source the tables carry",
+    "found.reason.trim()": "the same cause, trimmed for the overlay strip",
+    "found.stateLabel()": "one of three state words, each the English source the tables carry",
+    "st.reason": "a provider's reason, translated where the provider list is built",
 }
 
 
