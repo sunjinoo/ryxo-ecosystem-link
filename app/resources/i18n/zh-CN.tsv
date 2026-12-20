@@ -2117,3 +2117,14 @@ This platform has no autostart mechanism the app can write to.	此平台没有�
 overlay self-cost: no refresh has run yet	浮层开销：尚未执行任何刷新
 overlay self-cost: {0} refreshes, sensor read {1} ms avg / {2} ms worst (off the UI thread), draw {3} ms avg / {4} ms worst (UI thread), interval {5} ms, {6} field(s)	浮层开销：{0} 次刷新，传感器读取平均 {1} 毫秒 / 最差 {2} 毫秒（界面线程之外），绘制平均 {3} 毫秒 / 最差 {4} 毫秒（界面线程），间隔 {5} 毫秒，{6} 个字段
 {0} at {1}	{0} 位于 {1}
+Date	日期
+Weather	天气
+Tasks	任务
+RAM	RAM
+Storage	存储
+Network	网络
+Temperature	温度
+Moon phase	月相
+Star map	星空图
+Sun position	太阳位置
+Quick info	快速信息

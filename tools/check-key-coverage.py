@@ -198,6 +198,7 @@ SHAPES = {
     "r": "a cause, from the causes catalogue",
     "l": "a label that is already a key",
     "r.label": "a field label, from the overlay fields catalogue",
+    "w.label()": "a desktop widget's display name, from the widget catalogue",
     "tp.label": "a template label, from the mod project templates",
     "p.name": "a profile name: a preset's English name is a row, and a name the person typed is returned as it is",
     "pretty(dir.getFileName().toString())": "a bundled wallpaper folder's name, made readable before it is looked up",
