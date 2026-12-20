@@ -502,7 +502,6 @@ Frame rate	معدل الإطارات
 Frame rate and frame times from PresentMon, if it is installed	معدل الإطارات وأزمنتها من PresentMon إن كان مثبّتاً
 Frame rate, frame times and 1% low from the MangoHud log a game writes while it runs	معدل الإطارات وأزمنتها وأدنى 1% من سجل MangoHud الذي تكتبه اللعبة أثناء تشغيلها
 Frame rate: not measured - reading a game's frame rate needs to hook its renderer, which this build does not do.	معدل الإطارات: غير مقيس - قراءة معدل إطارات لعبة تحتاج إلى اعتراض محرك رسمها، وهذه النسخة لا يفعله.
-Frame rate: not measured - this app does not hook a game's renderer.	معدل الإطارات: غير مقيس - هذا التطبيق لا يعترض محرك رسم اللعبة.
 Fresh mint: clean white, green accents, calm and open.	نعناع منعش: أبيض نقي، ولمسات خضراء، وهدوء وانفتاح.
 Front	المقدمة
 Full integration	تكامل كامل
@@ -2072,3 +2071,4 @@ depends on gaming mode detection	يعتمد على اكتشاف وضع الأل�
 Design an icon and export it as a multi-size .ico.	صمّم أيقونة وصدّرها بصيغة .ico متعددة الأحجام.
 No frame-rate promises. This build measures CPU and memory before and after the mode changes, and reads frame rate only while an external capture is running, because it cannot hook a game's renderer itself.	لا وعود بمعدل الإطارات. هذه النسخة تقيس المعالج والذاكرة قبل تغيير الوضع وبعده، وتقرأ معدل الإطارات فقط أثناء تشغيل تسجيل خارجي، لأنها لا تستطيع اعتراض مُصيِّر اللعبة بنفسها.
 Does not claim frame-rate improvements: it cannot hook the game, so it reads frame rate only while an external capture is running.	لا يدّعي تحسين معدل الإطارات: لا يستطيع اعتراض اللعبة، لذا يقرأ معدل الإطارات فقط أثناء تشغيل تسجيل خارجي.
+Frame rate: not measured - no capture is running right now.	معدل الإطارات: غير مقيس - لا يوجد تسجيل قيد التشغيل الآن.

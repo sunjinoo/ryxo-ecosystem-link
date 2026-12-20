@@ -473,7 +473,6 @@ Frame rate	Fotogramas por segundo
 Frame rate and frame times from PresentMon, if it is installed	Imágenes por segundo y tiempos de fotograma de PresentMon, si está instalado
 Frame rate, frame times and 1% low from the MangoHud log a game writes while it runs	Imágenes por segundo, tiempos de fotograma y 1% bajo desde el registro de MangoHud que un juego escribe mientras corre
 Frame rate: not measured - reading a game's frame rate needs to hook its renderer, which this build does not do.	Velocidad de fotogramas: no medida: leer la velocidad de fotogramas de un juego necesita conectar su renderizador, algo que esta versión no hace.
-Frame rate: not measured - this app does not hook a game's renderer.	Velocidad de fotogramas: no medida: esta aplicación no engancha el renderizador de un juego.
 Fresh mint: clean white, green accents, calm and open.	Menta fresca: blanco limpio, acentos verdes, sereno y abierto.
 Front	Frente
 Full integration	Integración completa
@@ -2060,3 +2059,4 @@ depends on gaming mode detection	depende de la detección del modo juego
 Design an icon and export it as a multi-size .ico.	Diseñe un ícono y expórtelo como un .ico de varios tamaños.
 No frame-rate promises. This build measures CPU and memory before and after the mode changes, and reads frame rate only while an external capture is running, because it cannot hook a game's renderer itself.	Sin promesas sobre la tasa de fotogramas. Esta versión mide CPU y memoria antes y después del cambio de modo, y lee la tasa de fotogramas solo mientras hay una captura externa en marcha, porque no puede engancharse al renderizador del juego.
 Does not claim frame-rate improvements: it cannot hook the game, so it reads frame rate only while an external capture is running.	No promete mejoras en la tasa de fotogramas: no puede engancharse al juego, así que lee la tasa de fotogramas solo mientras hay una captura externa en marcha.
+Frame rate: not measured - no capture is running right now.	Tasa de fotogramas: no medida - ahora mismo no hay ninguna captura en marcha.

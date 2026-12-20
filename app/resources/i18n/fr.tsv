@@ -469,7 +469,6 @@ Frame rate	Images par seconde
 Frame rate and frame times from PresentMon, if it is installed	Images par seconde et temps d'image depuis PresentMon, s'il est installé
 Frame rate, frame times and 1% low from the MangoHud log a game writes while it runs	Images par seconde, temps d'image et 1% bas depuis le journal MangoHud qu'un jeu écrit pendant qu'il tourne
 Frame rate: not measured - reading a game's frame rate needs to hook its renderer, which this build does not do.	Fréquence d'images : non mesurée - la lecture de la fréquence d'images d'un jeu doit accrocher son moteur de rendu, ce que cette version ne fait pas.
-Frame rate: not measured - this app does not hook a game's renderer.	Fréquence d'images : non mesurée - cette application n'accroche pas le moteur de rendu d'un jeu.
 Fresh mint: clean white, green accents, calm and open.	Menthe fraîche : blanc net, accents verts, calme et ouvert.
 Front	Devant
 Full integration	Intégration complète
@@ -2060,3 +2059,4 @@ depends on gaming mode detection	dépend de la détection du mode jeu
 Design an icon and export it as a multi-size .ico.	Concevez une icône et exportez-la au format .ico multi-tailles.
 No frame-rate promises. This build measures CPU and memory before and after the mode changes, and reads frame rate only while an external capture is running, because it cannot hook a game's renderer itself.	Aucune promesse sur la fréquence d'images. Cette version mesure le processeur et la mémoire avant et après le changement de mode, et ne lit la fréquence d'images que pendant une capture externe, car elle ne peut pas s'accrocher au moteur de rendu du jeu.
 Does not claim frame-rate improvements: it cannot hook the game, so it reads frame rate only while an external capture is running.	Ne promet aucune amélioration de la fréquence d'images : elle ne peut pas s'accrocher au jeu, elle ne lit donc la fréquence d'images que pendant une capture externe.
+Frame rate: not measured - no capture is running right now.	Fréquence d'images : non mesurée - aucune capture n'est en cours.
