@@ -1979,8 +1979,6 @@ Open a file you published to this desktop	Ouvrir un fichier que vous avez publi�
 The player running on this machine	Le lecteur qui tourne sur cette machine
 This machine has no sensor for it	Cette machine n'a pas de capteur pour cela
 The driver does not report it	Le pilote ne le signale pas
-Only Windows reports this	Seul Windows le signale
-Only Linux reports this	Seul Linux le signale
 The source answered but gave no reading	La source a répondu mais n'a donné aucune lecture
 The tool this needs is not installed	L'outil nécessaire n'est pas installé
 Not available in this version	Non disponible dans cette version
@@ -2067,3 +2065,7 @@ the network counters need two samples, so the first one has no rate yet	Les comp
 {0}m	{0}min
 {0} does not exist on this system	{0} n'existe pas sur ce système
 Nothing is captured on this machine: the frame capture this build uses is not available here.	Rien n'est capturé sur cette machine : la capture d'images qu'utilise cette version n'est pas disponible ici.
+measured	mesuré
+NOT SUPPORTED	NON PRIS EN CHARGE
+UNAVAILABLE	INDISPONIBLE
+no reading was returned	aucun relevé n'a été renvoyé
