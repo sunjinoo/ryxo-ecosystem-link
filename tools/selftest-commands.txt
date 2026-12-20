@@ -148,3 +148,4 @@ python3 tools/check-strings-reach-screen.py
 python3 tools/check-strings-reach-screen.py --self-test
 xvfb-run -a "$JH/bin/java" -cp "$CP" com.dsx.tools.AutomationTriggerNoteTest
 xvfb-run -a "$JH/bin/java" -cp "$CP" com.dsx.tools.PlatformSubtitleTest
+"$JH/bin/java" -cp "$CP" com.dsx.tools.ReadingReasonTest
