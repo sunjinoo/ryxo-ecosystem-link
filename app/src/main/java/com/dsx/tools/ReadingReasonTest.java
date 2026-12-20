@@ -109,6 +109,19 @@ public final class ReadingReasonTest {
         System.out.println("sweep: " + unmeasured + " unmeasured readings, " + raw.size() + " not in the table, "
                 + named.size() + " that are sentences rather than named causes (" + named + ")");
 
+        // A source that cannot exist on this platform is never asked and never listed: the hub filters on applies()
+        // before it calls anything, so a Linux counter's reason cannot join a Windows sentence - which is how a Windows
+        // machine came to read "this system does not publish sensor values under /sys/class/hwmon".
+        String[] windowsOnly = {"presentmon", "windows-cpu-counters", "windows-gpu-counters", "librehardwaremonitor"};
+        String[] linuxOnly = {"hwmon", "linux-drm", "mangohud"};
+        String[] wrongHere = com.dsx.core.PlatformInfo.WINDOWS ? linuxOnly : windowsOnly;
+        List<String> asked = new ArrayList<>();
+        for (com.dsx.sensors.SensorHub.ProviderStatus st : SensorHub.standard().providers()) {
+            for (String id : wrongHere) if (id.equals(st.id)) asked.add(st.id);
+        }
+        for (String id : asked) System.out.println("FAIL  a source that cannot exist here is listed: " + id);
+        if (!asked.isEmpty()) failures.add(asked.size() + " source(s) that cannot exist on this platform are still asked");
+
         // The sources card prints one line per provider that is absent, with its reason, so those reasons are on a
         // screen too - and a reason that names a platform is a claim about the machine it is printed on.
         List<String> platformReasons = new ArrayList<>();

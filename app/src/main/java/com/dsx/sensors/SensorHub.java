@@ -71,6 +71,7 @@ public final class SensorHub {
     public List<ProviderStatus> providers() {
         List<ProviderStatus> out = new ArrayList<>();
         for (SensorProvider p : providers) {
+            if (!p.applies()) continue;      // never an option on this platform, so nothing to say about it
             boolean ok;
             String reason;
             try {
@@ -149,6 +150,7 @@ public final class SensorHub {
         Map<String, Reading> declaredAbsent = new LinkedHashMap<>();
         List<String> absentReasons = new ArrayList<>();
         for (SensorProvider p : from) {
+            if (!p.applies()) continue;
             try {
                 if (!p.available()) {
                     absentReasons.add(p.id() + ": " + p.unavailableReason());
@@ -180,6 +182,17 @@ public final class SensorHub {
     }
 
     /** Which sources could have answered a metric of this group, so the reason names the ones that were tried. */
+    /** The ids of the sources that could answer a metric here, so a Linux-only name never joins a Windows reason. */
+    private List<String> applicableCandidates(Metric.Group group) {
+        List<String> out = new ArrayList<>();
+        for (String id : candidatesFor(group)) {
+            for (SensorProvider p : providers) {
+                if (p.id().equals(id) && p.applies()) { out.add(id); break; }
+            }
+        }
+        return out.isEmpty() ? candidatesFor(group) : out;
+    }
+
     private static List<String> candidatesFor(Metric.Group group) {
         switch (group) {
             case GPU: return List.of("nvml", "windows-gpu-counters", "linux-drm", "librehardwaremonitor", "hwmon");
@@ -194,8 +207,8 @@ public final class SensorHub {
      * this machine, the metric cannot be provided here at all and is reported that way; when they are present but
      * had nothing this time, it is reported as not available now. The two lead a user to different places.
      */
-    private static Reading absent(Metric m, List<String> absentReasons) {
-        List<String> wanted = candidatesFor(m.group);
+    private Reading absent(Metric m, List<String> absentReasons) {
+        List<String> wanted = applicableCandidates(m.group);
         List<String> reasons = new ArrayList<>();
         int present = 0;
         for (String id : wanted) {

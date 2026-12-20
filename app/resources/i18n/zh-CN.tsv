@@ -1231,7 +1231,6 @@ This package is valid for this build.	此包对此版本有效。
 This platform has no desktop integration in this build	该平台在此版本中没有桌面集成
 This profile has problems	此配置文件有问题
 This rule will: 	该规则将：
-This system does not publish sensor values under /sys/class/hwmon; on Windows the readings come from the vendor tool below.	此系统不在 /sys/class/hwmon 下发布传感器值；在 Windows 上读数来自下面的厂商工具。
 This theme uses {0}.	此主题使用 {0}。
 This will run	这将运行
 Thread cap	线程上限
@@ -2074,3 +2073,10 @@ measured	已测量
 NOT SUPPORTED	不支持
 UNAVAILABLE	不可用
 no reading was returned	没有返回任何读数
+This system does not publish sensor values to the app; the readings come from the vendor tool below.	此系统不向应用提供传感器数值；读数来自下方的厂商工具。
+On	已开启
+corners {0} px	圆角 {0} 像素
+shadow {0} px at {1}%	阴影 {0} 像素，{1}%
+window opacity {0}%	窗口不透明度 {0}%
+background blur: {0}	背景模糊：{0}
+unavailable	不可用

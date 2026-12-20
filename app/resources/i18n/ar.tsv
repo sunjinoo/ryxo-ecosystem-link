@@ -1319,7 +1319,6 @@ This platform exposes no CPU temperature sensor to user programs.	هذه الم�
 This platform has no desktop integration in this build	هذه المنصة بلا تكامل مع سطح المكتب في هذه النسخة
 This profile has problems	ملف التعريف هذا به مشاكل
 This rule will: 	هذه القاعدة سوف: 
-This system does not publish sensor values under /sys/class/hwmon; on Windows the readings come from the vendor tool below.	هذا النظام لا ينشر قيم الحساسات تحت /sys/class/hwmon؛ وعلى ويندوز تأتي القراءات من أداة الشركة المصنّعة أدناه.
 This theme uses {0}.	هذا الثيم يستخدم {0}.
 This will run	سيُنفَّذ هذا
 Thread cap	حد الخيوط
@@ -2081,3 +2080,10 @@ measured	مقيس
 NOT SUPPORTED	غير مدعوم
 UNAVAILABLE	غير متاح
 no reading was returned	لم تُرجع أي قراءة
+This system does not publish sensor values to the app; the readings come from the vendor tool below.	هذا النظام لا ينشر قيم الحساسات للتطبيق؛ وتأتي القراءات من أداة الشركة المصنّعة أدناه.
+On	مفعّل
+corners {0} px	الحواف {0} بكسل
+shadow {0} px at {1}%	الظل {0} بكسل بشفافية {1}%
+window opacity {0}%	شفافية النافذة {0}%
+background blur: {0}	تمويه الخلفية: {0}
+unavailable	غير متاح
