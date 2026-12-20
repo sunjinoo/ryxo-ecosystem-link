@@ -76,7 +76,11 @@ public final class IconStudioView implements View {
         built = true;
         Label t = new Label(T.t("Icon Studio"));
         t.getStyleClass().add("section-title");
-        Label sub = new Label(T.t("Design an icon, export it as a multi-size .ico, or put it straight onto an application's shortcut."));
+        // A platform fact, not a status note: where shortcuts can take an icon the sentence says so, and where they
+        // cannot it does not promise one - the same thing apply() already tells the person at the point of use.
+        Label sub = new Label(com.dsx.icons.IconTargets.shortcutsWritable()
+                ? T.t("Design an icon, export it as a multi-size .ico, or put it straight onto an application's shortcut.")
+                : T.t("Design an icon and export it as a multi-size .ico."));
         sub.getStyleClass().add("section-sub");
         sub.setWrapText(true);
 
