@@ -92,6 +92,12 @@ public final class ThemesView implements View {
         built = true;
         VBox content = new VBox(14);
         content.setPadding(new Insets(18, 20, 26, 20));
+        // The column fills the viewport (fitToWidth), so its own minimum only needs to be its padding. Left at its
+        // computed minimum it is wider than the viewport whenever the window is narrow, and a ScrollPane places its
+        // content against the viewport's leading edge: the surplus ran off the right in English, inside the clip, and
+        // off the LEFT in Arabic, where the column is the leftmost thing in the window. Measured on the dashboard,
+        // which carried the same shape: at a 700-wide window its hero sat at x=-5 in Arabic and x=249 in English.
+        content.setMinWidth(0);
 
         VBox titles = new VBox(2);
         Label t = new Label(T.t("Theme engine"));
