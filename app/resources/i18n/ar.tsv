@@ -2072,3 +2072,5 @@ Design an icon and export it as a multi-size .ico.	صمّم أيقونة وصد�
 No frame-rate promises. This build measures CPU and memory before and after the mode changes, and reads frame rate only while an external capture is running, because it cannot hook a game's renderer itself.	لا وعود بمعدل الإطارات. هذه النسخة تقيس المعالج والذاكرة قبل تغيير الوضع وبعده، وتقرأ معدل الإطارات فقط أثناء تشغيل تسجيل خارجي، لأنها لا تستطيع اعتراض مُصيِّر اللعبة بنفسها.
 Does not claim frame-rate improvements: it cannot hook the game, so it reads frame rate only while an external capture is running.	لا يدّعي تحسين معدل الإطارات: لا يستطيع اعتراض اللعبة، لذا يقرأ معدل الإطارات فقط أثناء تشغيل تسجيل خارجي.
 Frame rate: not measured - no capture is running right now.	معدل الإطارات: غير مقيس - لا يوجد تسجيل قيد التشغيل الآن.
+the processor counters need two samples, so the first one has no figure yet	تحتاج عدّادات المعالج إلى عينتين، لذا لا يوجد رقم في الأولى بعد.
+the network counters need two samples, so the first one has no rate yet	تحتاج عدّادات الشبكة إلى عينتين، لذا لا يوجد معدّل في الأولى بعد.
