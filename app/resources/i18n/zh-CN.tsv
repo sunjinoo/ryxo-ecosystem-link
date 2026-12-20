@@ -2103,3 +2103,17 @@ Windows' restart manager registers one process for itself. It cannot be used by 
 RYXO is registered with the Windows restart manager: Windows will start it again after a reboot or a crash.	RYXO 已在 Windows 重启管理器中注册：重启或崩溃后 Windows 会再次启动它。
 Windows refused to register RYXO with its restart manager (code 0x{0}).	Windows 拒绝在重启管理器中注册 RYXO（代码 0x{0}）。
 {0} {1} {2}	{0} {1} {2}
+
+ (unreadable: {0})	（无法读取：{0}）
+4K wallpapers	4K 壁纸
+A→Z	A→Z
+Z→A	Z→A
+Entertainment	娱乐
+Experimental	实验性
+Motion reduced	动态效果已减少
+The system media session did not answer.	系统媒体会话没有响应。
+Theme tweak	主题微调
+This platform has no autostart mechanism the app can write to.	此平台没有应用可以写入的开机自启动机制。
+overlay self-cost: no refresh has run yet	浮层开销：尚未执行任何刷新
+overlay self-cost: {0} refreshes, sensor read {1} ms avg / {2} ms worst (off the UI thread), draw {3} ms avg / {4} ms worst (UI thread), interval {5} ms, {6} field(s)	浮层开销：{0} 次刷新，传感器读取平均 {1} 毫秒 / 最差 {2} 毫秒（界面线程之外），绘制平均 {3} 毫秒 / 最差 {4} 毫秒（界面线程），间隔 {5} 毫秒，{6} 个字段
+{0} at {1}	{0} 位于 {1}

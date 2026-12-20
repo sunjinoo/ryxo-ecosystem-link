@@ -222,7 +222,7 @@ public final class MediaSession {
         String ps = com.dsx.core.PowerShell.exe();
         if (ps == null) return Now.none("PowerShell is not installed on this system, so the system media session cannot be read.");
         String out = run(List.of(ps, "-NoProfile", "-NonInteractive", "-Command", PS_SESSION), 8000);
-        if (out == null) return Now.none("The system media session did not answer.");
+        if (out == null) return Now.none(com.dsx.i18n.T.t("The system media session did not answer."));
         if (out.trim().equals("none")) {
             return Now.none("Nothing is playing. Start a track and it appears here.");
         }

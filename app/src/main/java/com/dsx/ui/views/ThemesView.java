@@ -247,7 +247,7 @@ public final class ThemesView implements View {
             thumb.setFitHeight(112);
             thumb.setPreserveRatio(false);
             thumb.setSmooth(true);
-            Button pick = new Button(pretty(dir.getFileName().toString()), thumb);
+            Button pick = new Button(T.t(pretty(dir.getFileName().toString())), thumb);
             pick.setContentDisplay(ContentDisplay.TOP);
             pick.getStyleClass().add("ghost-button");
             pick.setOnAction(e -> {

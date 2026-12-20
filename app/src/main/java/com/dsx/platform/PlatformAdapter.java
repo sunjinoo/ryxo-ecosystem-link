@@ -85,14 +85,14 @@ public interface PlatformAdapter {
     /** The registered entry as text, so the interface can show what will actually run at sign-in. */
     default String autostartDescribe() {
         Path p = autostartEntry();
-        if (p == null) return "This platform has no autostart mechanism the app can write to.";
-        if (!java.nio.file.Files.isRegularFile(p)) return "Not set. Nothing runs at sign-in.";
+        if (p == null) return com.dsx.i18n.T.t("This platform has no autostart mechanism the app can write to.");
+        if (!java.nio.file.Files.isRegularFile(p)) return com.dsx.i18n.T.t("Not set. Nothing runs at sign-in.");
         try {
             String text = new String(java.nio.file.Files.readAllBytes(p),
                     java.nio.charset.StandardCharsets.UTF_8).trim();
-            return autostartMethod() + " at " + p + System.lineSeparator() + text;
+            return com.dsx.i18n.T.fmt("{0} at {1}", autostartMethod(), p) + System.lineSeparator() + text;
         } catch (Exception e) {
-            return autostartMethod() + " at " + p + " (unreadable: " + e.getMessage() + ")";
+            return com.dsx.i18n.T.fmt("{0} at {1}", autostartMethod(), p) + com.dsx.i18n.T.fmt(" (unreadable: {0})", e.getMessage());
         }
     }
 }
