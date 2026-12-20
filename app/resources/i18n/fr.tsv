@@ -2075,3 +2075,10 @@ shadow {0} px at {1}%	ombre {0} px à {1} %
 window opacity {0}%	opacité de la fenêtre {0} %
 background blur: {0}	flou de l'arrière-plan : {0}
 unavailable	non disponible
+Running on {0}	Fonctionne sur {0}
+This warning shows at every start until you turn safe mode off. After a crash, effects start reduced as well.	Cet avertissement apparaît à chaque démarrage jusqu'à ce que vous désactiviez le mode sans échec. Après un plantage, les effets démarrent aussi réduits.
+Yes	Oui
+No	Non
+user override	remplacement par l'utilisateur
+editable	modifiable
+system, needs an override	système, nécessite un remplacement
