@@ -32,6 +32,9 @@ public final class LinuxGpuProvider implements SensorProvider {
         return "kernel graphics counters";
     }
 
+    /** This source is a Linux interface: on any other platform it was never an option, so it is not asked. */
+    @Override public boolean applies() { return PlatformInfo.LINUX; }
+
     @Override public boolean available() {
         return PlatformInfo.LINUX && Files.isDirectory(DRM);
     }

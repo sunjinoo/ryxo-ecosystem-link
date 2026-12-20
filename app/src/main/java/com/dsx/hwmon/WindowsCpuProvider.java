@@ -40,6 +40,9 @@ public final class WindowsCpuProvider implements SensorProvider {
         return "Windows performance counters";
     }
 
+    /** This source is a Windows interface: on any other platform it was never an option, so it is not asked. */
+    @Override public boolean applies() { return PlatformInfo.WINDOWS; }
+
     @Override public boolean available() {
         if (!PlatformInfo.WINDOWS) return false;
         if (!problem.isEmpty()) return false;

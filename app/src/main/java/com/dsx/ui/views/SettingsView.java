@@ -154,11 +154,14 @@ public final class SettingsView implements View {
     }
 
     private static String describe(com.dsx.desktop.WindowEffects fx) {
-        return (fx.enabled ? "On" : "Off")
-                + "  -  corners " + Math.round(fx.cornerRadius) + " px"
-                + "  -  shadow " + Math.round(fx.shadowRadius) + " px at " + Math.round(fx.shadowOpacity * 100) + "%"
-                + "  -  window opacity " + Math.round(fx.windowOpacity * 100) + "%"
-                + "  -  background blur: " + fx.backgroundBlur;
+        // Every fragment is a row: this sentence used to be assembled in English, so an Arabic Settings page carried
+        // "[On - corners 16 px - shadow 26 px at 45% - window opacity 99% - background blur: unavailable]" in the
+        // middle of his language. The numbers stay digits; the words and the units come from the table.
+        return T.t(fx.enabled ? "On" : "Off")
+                + "  -  " + T.fmt("corners {0} px", Math.round(fx.cornerRadius))
+                + "  -  " + T.fmt("shadow {0} px at {1}%", Math.round(fx.shadowRadius), Math.round(fx.shadowOpacity * 100))
+                + "  -  " + T.fmt("window opacity {0}%", Math.round(fx.windowOpacity * 100))
+                + "  -  " + T.fmt("background blur: {0}", T.t(fx.backgroundBlur));
     }
 
     private void applyWindowEffects(com.dsx.desktop.WindowEffects fx) {
