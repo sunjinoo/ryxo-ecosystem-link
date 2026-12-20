@@ -1226,7 +1226,6 @@ This package is valid for this build.	Ce package est valide pour cette version.
 This platform has no desktop integration in this build	Cette plate-forme n'a pas d'intégration de bureau dans cette version
 This profile has problems	Ce profil a des problèmes
 This rule will: 	Cette règle :
-This system does not publish sensor values under /sys/class/hwmon; on Windows the readings come from the vendor tool below.	Ce système ne publie pas de valeurs de capteurs sous /sys/class/hwmon ; sous Windows les relevés viennent de l'outil du fabricant ci-dessous.
 This theme uses {0}.	Ce thème utilise {0}.
 This will run	Ceci va exécuter
 Thread cap	Plafond de threads
@@ -2069,3 +2068,10 @@ measured	mesuré
 NOT SUPPORTED	NON PRIS EN CHARGE
 UNAVAILABLE	INDISPONIBLE
 no reading was returned	aucun relevé n'a été renvoyé
+This system does not publish sensor values to the app; the readings come from the vendor tool below.	Ce système ne fournit pas de valeurs de capteurs à l'application ; les relevés viennent de l'outil du fabricant ci-dessous.
+On	Activé
+corners {0} px	coins {0} px
+shadow {0} px at {1}%	ombre {0} px à {1} %
+window opacity {0}%	opacité de la fenêtre {0} %
+background blur: {0}	flou de l'arrière-plan : {0}
+unavailable	non disponible

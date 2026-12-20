@@ -72,6 +72,9 @@ public final class PresentMonProvider implements SensorProvider {
         return null;
     }
 
+    /** This source is a Windows interface: on any other platform it was never an option, so it is not asked. */
+    @Override public boolean applies() { return PlatformInfo.WINDOWS; }
+
     @Override public boolean available() {
         return PlatformInfo.WINDOWS && found() != null;
     }

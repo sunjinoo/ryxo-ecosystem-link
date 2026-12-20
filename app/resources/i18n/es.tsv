@@ -1246,7 +1246,6 @@ This platform exposes no CPU temperature sensor to user programs.	Esta plataform
 This platform has no desktop integration in this build	Esta plataforma no tiene integración con el escritorio en esta compilación
 This profile has problems	Este perfil tiene problemas
 This rule will: 	Esta regla hará lo siguiente: 
-This system does not publish sensor values under /sys/class/hwmon; on Windows the readings come from the vendor tool below.	Este sistema no publica valores de sensores bajo /sys/class/hwmon; en Windows las lecturas vienen de la herramienta del fabricante de abajo.
 This theme uses {0}.	Este tema usa {0}.
 This will run	Esto ejecutará
 Thread cap	Límite de hilos
@@ -2069,3 +2068,10 @@ measured	medido
 NOT SUPPORTED	NO COMPATIBLE
 UNAVAILABLE	NO DISPONIBLE
 no reading was returned	no se devolvió ninguna lectura
+This system does not publish sensor values to the app; the readings come from the vendor tool below.	Este sistema no publica valores de sensores para la aplicación; las lecturas vienen de la herramienta del fabricante de abajo.
+On	Activado
+corners {0} px	esquinas {0} px
+shadow {0} px at {1}%	sombra {0} px al {1}%
+window opacity {0}%	opacidad de la ventana {0}%
+background blur: {0}	desenfoque del fondo: {0}
+unavailable	no disponible

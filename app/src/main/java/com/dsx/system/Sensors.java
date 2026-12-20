@@ -72,6 +72,13 @@ public final class Sensors {
 
     /** Reads this machine's sensors. Never throws: a failure becomes a stated reason. */
     public static Sensors read() {
+        // The hwmon tree is a Linux interface. Asking for it on Windows produced a reason about a path that machine
+        // does not have - "this system does not publish sensor values under /sys/class/hwmon" - which is a fact about
+        // Linux printed on Windows. Where the tree cannot exist, the reason says what is true there instead.
+        if (PlatformInfo.WINDOWS) {
+            return new Sensors("none", T.t("This system does not publish sensor values to the app; the readings come from the vendor tool below."),
+                    List.of(), readNvidiaClocks());
+        }
         return readFrom(Path.of("/sys/class/hwmon"));
     }
 
@@ -81,7 +88,7 @@ public final class Sensors {
         String reason = "";
         if (!Files.isDirectory(root)) {
             reason = PlatformInfo.WINDOWS
-                    ? T.t("This system does not publish sensor values under /sys/class/hwmon; on Windows the readings come from the vendor tool below.")
+                    ? T.t("This system does not publish sensor values to the app; the readings come from the vendor tool below.")
                     : T.fmt("{0} does not exist on this system, so no temperatures, fan speeds or voltages are exposed to the app.", root.toString());
         } else {
             try (DirectoryStream<Path> chips = Files.newDirectoryStream(root, "hwmon*")) {
