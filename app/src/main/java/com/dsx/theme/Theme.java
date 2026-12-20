@@ -284,7 +284,10 @@ public final class Theme {
         b.append("  -dsx-shadow: ").append(shadow).append(";\n");
         b.append("  -dsx-hero-a: ").append(heroA).append(";\n");
         b.append("  -dsx-hero-b: ").append(heroB).append(";\n");
-        b.append("  -fx-font-family: \"").append(fontFamily).append("\";\n");
+        // The family is asked for through Fonts: in Arabic the shipped Arabic face replaces the default one, so the
+        // Arabic interface is drawn in a face that belongs to the product instead of whatever Windows happens to fall
+        // back to. A theme that names its own family keeps it.
+        b.append("  -fx-font-family: \"").append(com.dsx.ui.Fonts.familyFor(fontFamily)).append("\";\n");
         b.append("  -fx-font-size: ").append(fmt(fontSize)).append("px;\n");
         b.append("  -fx-background-color: ").append(background());
         b.append(";\n");
