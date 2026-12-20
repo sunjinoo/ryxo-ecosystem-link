@@ -113,8 +113,9 @@ public final class FrameCapture {
         // The platform first: a Linux machine has no capture to describe whatever the build carries, and a sentence
         // about game profiles there would describe something that can never happen.
         if (!PlatformInfo.WINDOWS) {
-            return T.t("Frame rate is measured through PresentMon, which exists on Windows only, so nothing is "
-                    + "captured on this machine.");
+            // What was observed, not which system this is: the sentence used to name another platform and the tool,
+            // and a sentence that names a platform is a claim about the machine it is printed on.
+            return T.t("Nothing is captured on this machine: the frame capture this build uses is not available here.");
         }
         PresentMonProvider pm = presentMon();
         if (pm == null) return T.t("No frame source is available in this build, so frame rate cannot be measured.");

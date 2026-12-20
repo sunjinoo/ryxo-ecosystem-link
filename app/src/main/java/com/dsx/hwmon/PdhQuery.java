@@ -60,7 +60,7 @@ public final class PdhQuery implements AutoCloseable {
         if (loadTried) return pdh != null;
         loadTried = true;
         if (!PlatformInfo.WINDOWS) {
-            loadProblem = "Windows performance counters are a Windows interface";
+            loadProblem = "the performance counters are not present on this system";
             return false;
         }
         try {
