@@ -39,13 +39,15 @@ public final class LibreHardwareMonitorProvider implements SensorProvider {
     }
 
     @Override public boolean available() {
-        if (!onWindows()) { failure = T.t("this source exists on Windows only"); return false; }
+        // What was observed, not which system this is: a reason that names another platform is a claim about the
+        // machine it is printed on, and it is wrong on whichever machine genuinely has nothing to report.
+        if (!onWindows()) { failure = Cause.of(Cause.NO_SENSOR, "this system has no LibreHardwareMonitor interface"); return false; }
         probe();
         return present;
     }
 
     @Override public String unavailableReason() {
-        if (!onWindows()) return T.t("this source exists on Windows only");
+        if (!onWindows()) return Cause.of(Cause.NO_SENSOR, "this system has no LibreHardwareMonitor interface");
         probe();
         return failure;
     }

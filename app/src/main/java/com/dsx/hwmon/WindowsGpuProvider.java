@@ -55,8 +55,8 @@ public final class WindowsGpuProvider implements SensorProvider {
     }
 
     @Override public String unavailableReason() {
-        if (!PlatformInfo.WINDOWS) return com.dsx.sensors.Cause.of(com.dsx.sensors.Cause.WINDOWS_ONLY,
-                "the GPU performance counters are a Windows interface");
+        if (!PlatformInfo.WINDOWS) return com.dsx.sensors.Cause.of(com.dsx.sensors.Cause.NO_SENSOR,
+                "the GPU performance counters are not present on this system");
         if (!problem.isEmpty()) return problem;
         String why = util.open();
         return why.isEmpty() ? "" : why;

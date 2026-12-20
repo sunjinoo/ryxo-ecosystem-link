@@ -13,8 +13,9 @@ import java.util.Set;
  *
  * <p>Two faults this would have caught, both found by measuring rather than reading. The frame-rate tile on a Linux
  * machine said "Only Windows reports this", because when no candidate source is present the hub showed the first
- * candidate's own sentence - and the first frame candidate is PresentMon. And the tile printed that sentence raw, so
- * an Arabic page carried an English cause inside an Arabic line.
+ * candidate's own sentence - and the first frame candidate is PresentMon. The same defect ran the other way in a
+ * Windows log, where a counter the machine does not publish was followed by "Only Linux reports this". Both are gone:
+ * no cause is chosen from the platform any more, and the sweep below fails on any reason that names one.
  *
  * <p>The first half reads the sentence off the running page rather than rebuilding it here, because a check that
  * formats its own copy of the line passes while the page prints something else - which is exactly how the second fault
@@ -63,8 +64,9 @@ public final class ReadingReasonTest {
         if (!Cause.all().contains(fps.reason)) {
             failures.add("the frame-rate reason is a raw sentence: " + fps.reason);
         }
-        if (fps.reason.equals(Cause.WINDOWS_ONLY)) {
-            failures.add("the frame-rate reason is about Windows on a machine that is not Windows");
+        if (fps.reason.toLowerCase(java.util.Locale.ROOT).contains("windows")
+                || fps.reason.toLowerCase(java.util.Locale.ROOT).contains("linux")) {
+            failures.add("the frame-rate reason names a platform instead of what was observed: " + fps.reason);
         }
         List<String> raw = new ArrayList<>();
         List<String> named = new ArrayList<>();
@@ -76,6 +78,11 @@ public final class ReadingReasonTest {
             // still say something of its own, as long as it says it in the reader's language.
             boolean cause = Cause.all().contains(r.reason);
             String shown = com.dsx.ui.views.ReadingLine.why(r);
+            if (shown.toLowerCase(java.util.Locale.ROOT).contains("windows")
+                    || shown.toLowerCase(java.util.Locale.ROOT).contains("linux")) {
+                raw.add(r.metric + " names a platform: [" + shown + "]");
+                continue;
+            }
             boolean hasRow = !shown.equals(r.reason);
             if ("ar".equals("ar") && shown.matches(".*[A-Za-z]{4,}.*")) {
                 raw.add(r.metric + " prints English: [" + shown + "]");
@@ -94,6 +101,24 @@ public final class ReadingReasonTest {
         if (!raw.isEmpty()) failures.add(raw.size() + " unmeasured reading(s) print a sentence the table does not carry");
         System.out.println("sweep: " + unmeasured + " unmeasured readings, " + raw.size() + " not in the table, "
                 + named.size() + " that are sentences rather than named causes (" + named + ")");
+
+        // The sources card prints one line per provider that is absent, with its reason, so those reasons are on a
+        // screen too - and a reason that names a platform is a claim about the machine it is printed on.
+        List<String> platformReasons = new ArrayList<>();
+        for (com.dsx.sensors.SensorHub.ProviderStatus st : SensorHub.standard().providers()) {
+            if (st.available) continue;
+            String shown = com.dsx.i18n.T.t(st.reason);
+            String low = shown.toLowerCase(java.util.Locale.ROOT);
+            // A sources list may name a path - it is a list of sources, and the path is what was looked for. What it
+            // may not do is arrive in English, or name another platform. Arabic letters in the line are the test for
+            // the first, because the reasons here are translated upstream and the paths inside them are not words.
+            boolean translated = shown.matches(".*[\\u0600-\\u06FF].*");
+            if (low.contains("windows") || low.contains("linux") || !translated) {
+                platformReasons.add(st.id + " [" + shown + "]");
+            }
+        }
+        for (String r : platformReasons) System.out.println("FAIL  a provider reason on the sources card is not in the table: " + r);
+        if (!platformReasons.isEmpty()) failures.add(platformReasons.size() + " provider reason(s) a page prints are not in the table");
 
         // The lint: no call site may hand a raw reason to a label again. ReadingLine is the only way a reading becomes
         // text on this page, and this fails the moment someone writes r.reason into setText or note() again.

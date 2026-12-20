@@ -526,9 +526,11 @@ public final class DashboardView implements View {
 
     private static String uptime(long sec) {
         long d = sec / 86400, h = (sec % 86400) / 3600, m = (sec % 3600) / 60;
-        if (d > 0) return d + "d " + h + "h";
-        if (h > 0) return h + "h " + m + "m";
-        return m + "m";
+        // The units are rows, not letters glued on: "14m" put a Latin m inside an Arabic sentence, and a unit is a
+        // word in the reader's language like any other.
+        if (d > 0) return T.fmt("{0}d {1}h", d, h);
+        if (h > 0) return T.fmt("{0}h {1}m", h, m);
+        return T.fmt("{0}m", m);
     }
 
     private static String shorten(String s, int n) {

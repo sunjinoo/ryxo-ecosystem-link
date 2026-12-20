@@ -2074,3 +2074,8 @@ Does not claim frame-rate improvements: it cannot hook the game, so it reads fra
 Frame rate: not measured - no capture is running right now.	معدل الإطارات: غير مقيس - لا يوجد تسجيل قيد التشغيل الآن.
 the processor counters need two samples, so the first one has no figure yet	تحتاج عدّادات المعالج إلى عينتين، لذا لا يوجد رقم في الأولى بعد.
 the network counters need two samples, so the first one has no rate yet	تحتاج عدّادات الشبكة إلى عينتين، لذا لا يوجد معدّل في الأولى بعد.
+{0}d {1}h	{0}ي {1}س
+{0}h {1}m	{0}س {1}د
+{0}m	{0}د
+{0} does not exist on this system	{0} غير موجود على هذا النظام
+Nothing is captured on this machine: the frame capture this build uses is not available here.	لا يجري التقاط على هذا الجهاز: التقاط الإطارات الذي تستخدمه هذه النسخة غير متاح هنا.
