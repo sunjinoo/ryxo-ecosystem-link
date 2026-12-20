@@ -2068,6 +2068,6 @@ the network counters need two samples, so the first one has no rate yet	Os conta
 {0} does not exist on this system	{0} não existe neste sistema
 Nothing is captured on this machine: the frame capture this build uses is not available here.	Nada é capturado nesta máquina: a captura de quadros que esta versão usa não está disponível aqui.
 measured	medido
-NOT SUPPORTED	NÃO SUPORTADO
+NOT SUPPORTED	NÃO COMPATÍVEL
 UNAVAILABLE	INDISPONÍVEL
 no reading was returned	nenhuma leitura foi retornada
