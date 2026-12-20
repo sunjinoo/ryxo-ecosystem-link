@@ -94,6 +94,13 @@ public final class DashboardView implements View {
         root.setFitToWidth(true);
         root.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
         content.setPadding(new Insets(18, 20, 26, 20));
+        // The column fills the viewport (fitToWidth above), so its own minimum only needs to be its padding. Left at
+        // its computed minimum it was 40 px wider than the viewport in Arabic and 32 in English, because the grid
+        // inside it will not shrink; a ScrollPane places its content against the viewport's leading edge, so that
+        // surplus ran off the right in English - clipped and invisible - and off the LEFT in Arabic, where the
+        // dashboard's column is the leftmost thing in the window. Measured: at a 700-wide window the hero sat at
+        // x=-5 in Arabic and x=249 in English, and the platform note at x=-350 on the reporting machine.
+        content.setMinWidth(0);
         root.setContent(content);
 
         ctx.metrics.addListener(s -> Platform.runLater(() -> render(s)));
