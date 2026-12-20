@@ -88,12 +88,15 @@ public final class MonitorOverlay {
     /** What the overlay itself costs, measured by the overlay: the average time per read and per draw. */
     public String selfCost() {
         long n = refreshes.get();
-        if (n == 0) return "overlay self-cost: no refresh has run yet";
-        return String.format(java.util.Locale.ROOT,
-                "overlay self-cost: %d refreshes, sensor read %.2f ms avg / %.2f ms worst (off the UI thread), "
-                + "draw %.3f ms avg / %.3f ms worst (UI thread), interval %d ms, %d field(s)",
-                n, readNanosTotal.get() / 1e6 / n, readNanosMax.get() / 1e6,
-                drawNanosTotal.get() / 1e6 / n, drawNanosMax.get() / 1e6, intervalMs(), shown.size());
+        // Through the table like every other line the interface prints: the numbers are data, the words are copy.
+        if (n == 0) return com.dsx.i18n.T.t("overlay self-cost: no refresh has run yet");
+        return com.dsx.i18n.T.fmt("overlay self-cost: {0} refreshes, sensor read {1} ms avg / {2} ms worst "
+                        + "(off the UI thread), draw {3} ms avg / {4} ms worst (UI thread), interval {5} ms, "
+                        + "{6} field(s)",
+                n, String.format(java.util.Locale.ROOT, "%.2f", readNanosTotal.get() / 1e6 / n),
+                String.format(java.util.Locale.ROOT, "%.2f", readNanosMax.get() / 1e6),
+                String.format(java.util.Locale.ROOT, "%.3f", drawNanosTotal.get() / 1e6 / n),
+                String.format(java.util.Locale.ROOT, "%.3f", drawNanosMax.get() / 1e6), intervalMs(), shown.size());
     }
 
     private void rebuildIfVisible() {
@@ -142,7 +145,7 @@ public final class MonitorOverlay {
         labels.clear();
         List<Label> nodes = new ArrayList<>();
         for (OverlayFields.Field f : shown) {
-            Label l = new Label(f.label + "  -");
+            Label l = new Label(com.dsx.i18n.T.t(f.label) + "  -");
             l.setStyle("-fx-text-fill: #e8ecf8; -fx-font-size: "
                     + String.format(java.util.Locale.ROOT, "%.1f", size)
                     + "px; -fx-font-family: 'Segoe UI', system-ui;");

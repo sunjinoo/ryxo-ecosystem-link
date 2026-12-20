@@ -38,7 +38,7 @@ public final class AlertEngine {
         /** The line the notification centre and the log carry. */
         public String message() {
             Metric m = Metric.describe(rule.metricId);
-            String label = m == null ? rule.metricId : m.label;
+            String label = m == null ? rule.metricId : com.dsx.i18n.T.t(m.label);
             String unit = m == null || m.unit == null ? "" : m.unit;
             String shown = Math.abs(value - Math.rint(value)) < 0.05
                     ? String.valueOf((long) Math.rint(value))

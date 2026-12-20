@@ -53,7 +53,7 @@ public final class AlertRule {
     /** The sentence the page shows, in the shape the app uses everywhere: what it watches, then what it does. */
     public String describe() {
         Metric m = Metric.describe(metricId);
-        String what = m == null ? metricId : m.label;
+        String what = m == null ? metricId : com.dsx.i18n.T.t(m.label);
         String unit = m == null || m.unit == null ? "" : m.unit;
         // The words are rows and the numbers are numbers: an alert is a sentence, and Arabic does not put its parts
         // in the same order as English.

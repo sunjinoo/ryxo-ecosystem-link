@@ -128,7 +128,7 @@ public final class Shell extends BorderPane {
         // the page surface: the area the panels sit on, which the desktop-area part restyles
         content.getStyleClass().add("page-surface");
 
-        I18n.onChange(l -> { relabel(); applyLanguageDirection(); });
+        I18n.onChange(l -> { relabel(); refreshThemeChips(ctx.themeEngine.current()); applyLanguageDirection(); });
 
         // the navigation can sit in the side rail, along the top edge or along the bottom edge; a skin's own form
         // decides that, and a theme's taskbar part decides it for the skins that do not ask for a bar themselves

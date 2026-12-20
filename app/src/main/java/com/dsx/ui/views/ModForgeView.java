@@ -89,7 +89,7 @@ public final class ModForgeView implements View {
         authorField.setPromptText(T.t("Your name"));
         descriptionField.setPrefRowCount(2);
         descriptionField.setWrapText(true);
-        for (ModProject.Template tp : ModProject.Template.values()) templatePicker.getItems().add(tp.label);
+        for (ModProject.Template tp : ModProject.Template.values()) templatePicker.getItems().add(T.t(tp.label));
         templatePicker.getSelectionModel().select(0);
         templatePicker.setMaxWidth(Double.MAX_VALUE);
         GridPane form = grid();

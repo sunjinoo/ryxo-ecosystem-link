@@ -128,11 +128,11 @@ public final class FilesView implements View {
             explorer.sortBy(sortFor(b));
             refresh();
         });
-        Button direction = new Button(explorer.ascending() ? "A\u2192Z" : "Z\u2192A");
+        Button direction = new Button(T.t(explorer.ascending() ? "A\u2192Z" : "Z\u2192A"));
         direction.getStyleClass().add("ghost-button");
         direction.setOnAction(e -> {
             explorer.sortBy(explorer.sort());
-            direction.setText(explorer.ascending() ? "A\u2192Z" : "Z\u2192A");
+            direction.setText(T.t(explorer.ascending() ? "A\u2192Z" : "Z\u2192A"));
             refresh();
         });
 
