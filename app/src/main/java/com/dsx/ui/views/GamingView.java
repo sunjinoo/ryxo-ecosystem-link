@@ -618,7 +618,9 @@ public final class GamingView implements View {
                     com.dsx.sensors.Metric m = com.dsx.sensors.Metric.byId(id);
                     String label = m == null ? id : m.label;
                     if (!r.measured) {
-                        unreadable.computeIfAbsent(r.reason == null ? "" : r.reason,
+                        // The reason is the tile's note too: one place turns a reading into text, so this line and
+                        // the notes below it cannot disagree with the language the page is in.
+                        unreadable.computeIfAbsent(ReadingLine.why(r),
                                 k -> new java.util.ArrayList<>()).add(label);
                         continue;
                     }
@@ -891,7 +893,7 @@ public final class GamingView implements View {
             spCpu.push(load.value);
         } else {
             gcCpu.setText(T.t("not measured"));
-            note(gcCpuNote, load == null ? T.t("no source on this machine") : load.reason);
+            note(gcCpuNote, ReadingLine.note(load, T.t("no source on this machine")));
         }
 
         com.dsx.sensors.Reading used = by.get("ram.used");
@@ -903,7 +905,7 @@ public final class GamingView implements View {
             spRam.push(share);
         } else {
             gcRam.setText(T.t("not measured"));
-            note(gcRamNote, used == null ? T.t("no source on this machine") : used.reason);
+            note(gcRamNote, ReadingLine.note(used, T.t("no source on this machine")));
         }
 
         com.dsx.sensors.Reading gpu = by.get("gpu.load");
@@ -913,7 +915,7 @@ public final class GamingView implements View {
             spGpu.push(gpu.value);
         } else {
             gcGpu.setText(T.t("not measured"));
-            note(gcGpuNote, gpu == null ? T.t("no source on this machine") : gpu.reason);
+            note(gcGpuNote, ReadingLine.note(gpu, T.t("no source on this machine")));
         }
 
         com.dsx.sensors.Reading temp = by.get("cpu.temp");
@@ -923,7 +925,7 @@ public final class GamingView implements View {
             spTemp.push(temp.value);
         } else {
             gcTemp.setText(T.t("not measured"));
-            note(gcTempNote, temp == null ? T.t("no source on this machine") : temp.reason);
+            note(gcTempNote, ReadingLine.note(temp, T.t("no source on this machine")));
         }
 
         com.dsx.sensors.Reading fps = by.get("fps.current");
@@ -933,7 +935,7 @@ public final class GamingView implements View {
             spFps.push(fps.value);
         } else {
             gcFps.setText(T.t("not measured"));
-            note(gcFpsNote, fps == null ? T.t("no frame counter on this machine") : fps.reason);
+            note(gcFpsNote, ReadingLine.note(fps, T.t("no frame counter on this machine")));
         }
     }
 
@@ -983,7 +985,7 @@ public final class GamingView implements View {
                     ? T.fmt("CPU: {0} of {1} logical processors", load.display(), cores.display())
                     : T.fmt("CPU: {0}", load.display()));
         } else if (load != null) {
-            monCpu.setText(T.fmt("CPU: not available - {0}", load.reason));
+            monCpu.setText(T.fmt("CPU: not available - {0}", ReadingLine.why(load)));
         }
 
         com.dsx.sensors.Reading used = at.apply("ram.used");
@@ -991,7 +993,7 @@ public final class GamingView implements View {
         if (used != null && total != null && used.measured && total.measured) {
             monRam.setText(T.fmt("Memory: {0} in use of {1}", used.display(), total.display()));
         } else if (used != null) {
-            monRam.setText(T.fmt("Memory: not available - {0}", used.reason));
+            monRam.setText(T.fmt("Memory: not available - {0}", ReadingLine.why(used)));
         }
 
         com.dsx.sensors.Reading rx = at.apply("net.rx");
@@ -999,7 +1001,7 @@ public final class GamingView implements View {
         if (rx != null && tx != null && rx.measured && tx.measured) {
             monNet.setText(T.fmt("Network: {0} down, {1} up", rx.display(), tx.display()));
         } else if (rx != null) {
-            monNet.setText(T.fmt("Network: not available - {0}", rx.reason));
+            monNet.setText(T.fmt("Network: not available - {0}", ReadingLine.why(rx)));
         }
 
         monTemp.setText(line(T.t("CPU temperature"), at.apply("cpu.temp")));
@@ -1009,7 +1011,7 @@ public final class GamingView implements View {
         } else {
             com.dsx.sensors.Reading name = at.apply("gpu.name");
             monGpu.setText(name != null && name.measured
-                    ? T.fmt("Graphics usage: not available - {0}", gpu == null ? "" : gpu.reason)
+                    ? T.fmt("Graphics usage: not available - {0}", ReadingLine.why(gpu))
                     : line(T.t("Graphics card"), name));
         }
         monFps.setText(line(T.t("Frame rate"), at.apply("fps.current")));

@@ -75,7 +75,12 @@ public final class ReadingReasonTest {
             // The test is that the sentence is in the table, not that it is one of the named causes: a provider may
             // still say something of its own, as long as it says it in the reader's language.
             boolean cause = Cause.all().contains(r.reason);
-            boolean hasRow = !com.dsx.i18n.T.t(r.reason).equals(r.reason);
+            String shown = com.dsx.ui.views.ReadingLine.why(r);
+            boolean hasRow = !shown.equals(r.reason);
+            if ("ar".equals("ar") && shown.matches(".*[A-Za-z]{4,}.*")) {
+                raw.add(r.metric + " prints English: [" + shown + "]");
+                continue;
+            }
             if (!cause) named.add(r.metric);
             if (!hasRow) {
                 if (KNOWN_SENTENCES.contains(r.reason)) {
@@ -90,6 +95,21 @@ public final class ReadingReasonTest {
         System.out.println("sweep: " + unmeasured + " unmeasured readings, " + raw.size() + " not in the table, "
                 + named.size() + " that are sentences rather than named causes (" + named + ")");
 
+        // The lint: no call site may hand a raw reason to a label again. ReadingLine is the only way a reading becomes
+        // text on this page, and this fails the moment someone writes r.reason into setText or note() again.
+        java.nio.file.Path page = java.nio.file.Path.of("app/src/main/java/com/dsx/ui/views/GamingView.java");
+        if (java.nio.file.Files.isRegularFile(page)) {
+            List<String> leaks = new ArrayList<>();
+            int n = 0;
+            for (String l : java.nio.file.Files.readAllLines(page)) {
+                n++;
+                if (l.trim().startsWith("//") || l.trim().startsWith("*")) continue;
+                if (l.matches(".*(setText|note)\\(.*\\.reason.*")) leaks.add(n + ": " + l.trim());
+            }
+            for (String leak : leaks) System.out.println("FAIL  a raw reason is handed to a label at GamingView.java:" + leak);
+            if (!leaks.isEmpty()) failures.add(leaks.size() + " call site(s) print a reading's reason without the table");
+        }
+
         if (!failures.isEmpty()) {
             System.out.println("ReadingReasonTest: " + failures.size() + " failure(s)");
             for (String f : failures) System.out.println("  " + f);
@@ -99,11 +119,13 @@ public final class ReadingReasonTest {
         System.exit(0);
     }
 
-    /** The frame-rate line, through the same call the Gaming page makes. */
+    /** The frame-rate line and the note under the tile, through the same calls the Gaming page makes. */
     private static String fpsLine(String lang) {
         com.dsx.i18n.I18n.set(lang);
         Reading fps = SensorHub.standard().get("fps.current");
-        return com.dsx.ui.views.ReadingLine.format(com.dsx.i18n.T.t("Frame rate"), fps);
+        String line = com.dsx.ui.views.ReadingLine.format(com.dsx.i18n.T.t("Frame rate"), fps);
+        String note = com.dsx.ui.views.ReadingLine.note(fps, com.dsx.i18n.T.t("no frame counter on this machine"));
+        return line + " \u2016 " + note;
     }
 
 }
