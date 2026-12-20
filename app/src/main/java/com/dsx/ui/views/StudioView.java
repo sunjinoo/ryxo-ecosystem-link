@@ -79,6 +79,11 @@ public final class StudioView implements View {
         this.shell = shell;
         root.setFitToWidth(true);
         content.setPadding(new Insets(18, 20, 26, 20));
+        // The column fills the viewport (fitToWidth), so its own minimum only needs to be its padding: left at its
+        // computed minimum it is wider than the viewport whenever the window is narrow, and a ScrollPane places its
+        // content against the viewport's leading edge - off the right in English where the clip hides it, off the LEFT
+        // in Arabic where the column is the leftmost thing in the window.
+        content.setMinWidth(0);
         root.setContent(content);
         // a widget added, removed or moved anywhere in the app re-reads the canvas, so it cannot show a stale desktop
         ctx.widgets.addListener(() -> javafx.application.Platform.runLater(() -> {
