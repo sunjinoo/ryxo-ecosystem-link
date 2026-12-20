@@ -37,9 +37,9 @@ public final class LinuxGpuProvider implements SensorProvider {
     }
 
     @Override public String unavailableReason() {
-        if (!PlatformInfo.LINUX) return com.dsx.sensors.Cause.of(com.dsx.sensors.Cause.LINUX_ONLY,
-                "the kernel graphics counters exist on Linux only");
-        return DRM + " does not exist on this system";
+        if (!PlatformInfo.LINUX) return com.dsx.sensors.Cause.of(com.dsx.sensors.Cause.NO_SENSOR,
+                "the kernel graphics counters are not present on this system");
+        return com.dsx.i18n.T.fmt("{0} does not exist on this system", DRM);
     }
 
     @Override

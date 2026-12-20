@@ -2062,3 +2062,8 @@ Does not claim frame-rate improvements: it cannot hook the game, so it reads fra
 Frame rate: not measured - no capture is running right now.	Fréquence d'images : non mesurée - aucune capture n'est en cours.
 the processor counters need two samples, so the first one has no figure yet	Les compteurs du processeur ont besoin de deux relevés, la première n'a donc pas encore de valeur.
 the network counters need two samples, so the first one has no rate yet	Les compteurs réseau ont besoin de deux relevés, le premier n'a donc pas encore de débit.
+{0}d {1}h	{0}j {1}h
+{0}h {1}m	{0}h {1}min
+{0}m	{0}min
+{0} does not exist on this system	{0} n'existe pas sur ce système
+Nothing is captured on this machine: the frame capture this build uses is not available here.	Rien n'est capturé sur cette machine : la capture d'images qu'utilise cette version n'est pas disponible ici.

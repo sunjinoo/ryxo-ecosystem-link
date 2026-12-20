@@ -23,9 +23,12 @@ public final class Cause {
     /** The hardware is there and the driver will not report it. A person tries again or updates the driver. */
     public static final String DRIVER = "The driver does not report it";
 
-    /** The interface exists on one platform only. */
-    public static final String WINDOWS_ONLY = "Only Windows reports this";
-    public static final String LINUX_ONLY = "Only Linux reports this";
+    // Two causes used to sit here - "Only Windows reports this" and "Only Linux reports this" - and both were chosen
+    // from the platform the code was running on rather than from what was observed. On a Linux machine with no frame
+    // capture the tile said "Only Windows reports this"; in a Windows log a missing counter was followed by "Only
+    // Linux reports this". A cause that names another platform is a claim about the reader's machine, and it is wrong
+    // on whichever machine the thing is genuinely absent from. What was observed is that this machine has no sensor
+    // for it, which is what NO_SENSOR says; the platform detail belongs in the log, where Cause.of puts it.
 
     /** The source is present and answered with nothing - a sample was missed, not a fault. */
     public static final String NO_READING = "The source answered but gave no reading";
@@ -44,7 +47,7 @@ public final class Cause {
 
     /** Every cause, so a check can assert that a reason is one of them rather than a sentence. */
     public static java.util.Set<String> all() {
-        return java.util.Set.of(NO_SENSOR, DRIVER, WINDOWS_ONLY, LINUX_ONLY, NO_READING,
+        return java.util.Set.of(NO_SENSOR, DRIVER, NO_READING,
                 TOOL_MISSING, NOT_IN_VERSION, NOTHING_RUNNING, UNKNOWN);
     }
 
