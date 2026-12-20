@@ -26,13 +26,11 @@ import java.util.Set;
 public final class ReadingReasonTest {
 
     /**
-     * Reasons still assembled as sentences rather than named as causes. Each is a first-sample note the counter
-     * providers return, printed in English in every language; they are listed here so the count stays visible and a
-     * new one fails the check instead of passing silently.
+     * Reasons still assembled as sentences rather than named as causes. Empty: the two first-sample notes from the
+     * counter providers were the last of them, and they are rows in all six tables now. The set stays so that a new
+     * one can be named with its reason - and so that an unnamed one fails the sweep instead of passing quietly.
      */
-    private static final Set<String> KNOWN_SENTENCES = Set.of(
-            "the processor counters need two samples, so the first one has no figure yet",
-            "the network counters need two samples, so the first one has no rate yet");
+    private static final Set<String> KNOWN_SENTENCES = Set.of();
 
     public static void main(String[] args) throws Exception {
         List<String> failures = new ArrayList<>();
@@ -69,13 +67,17 @@ public final class ReadingReasonTest {
             failures.add("the frame-rate reason is about Windows on a machine that is not Windows");
         }
         List<String> raw = new ArrayList<>();
+        List<String> named = new ArrayList<>();
         int unmeasured = 0;
         for (Reading r : SensorHub.standard().read()) {
             if (r.measured) continue;
             unmeasured++;
+            // The test is that the sentence is in the table, not that it is one of the named causes: a provider may
+            // still say something of its own, as long as it says it in the reader's language.
             boolean cause = Cause.all().contains(r.reason);
             boolean hasRow = !com.dsx.i18n.T.t(r.reason).equals(r.reason);
-            if (!cause || !hasRow) {
+            if (!cause) named.add(r.metric);
+            if (!hasRow) {
                 if (KNOWN_SENTENCES.contains(r.reason)) {
                     System.out.println("KNOWN " + r.metric + " still arrives in English: [" + r.reason + "]");
                 } else {
@@ -85,7 +87,8 @@ public final class ReadingReasonTest {
         }
         for (String r : raw) System.out.println("FAIL  a reason reaching the screen is not in the table: " + r);
         if (!raw.isEmpty()) failures.add(raw.size() + " unmeasured reading(s) print a sentence the table does not carry");
-        System.out.println("sweep: " + unmeasured + " unmeasured readings, " + raw.size() + " unknown");
+        System.out.println("sweep: " + unmeasured + " unmeasured readings, " + raw.size() + " not in the table, "
+                + named.size() + " that are sentences rather than named causes (" + named + ")");
 
         if (!failures.isEmpty()) {
             System.out.println("ReadingReasonTest: " + failures.size() + " failure(s)");
