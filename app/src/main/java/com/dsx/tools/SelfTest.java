@@ -25,7 +25,7 @@ import java.util.Map;
 /**
  * Checks the parts of the application that hold logic and state, without starting the interface.
  *
- * Run with:  java -cp build/ryxo.jar com.dsx.selftest.SelfTest
+ * Run with:  java -cp build/harness-classes:build/ryxo.jar com.dsx.tools.SelfTest
  *
  * These are the checks that can be made in a terminal: parsing, persistence, the theme and skin
  * pack round trip, rule storage, and the platform adapter selection. Anything that needs a window,
