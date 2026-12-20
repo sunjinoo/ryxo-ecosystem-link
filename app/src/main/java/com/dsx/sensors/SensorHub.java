@@ -210,7 +210,14 @@ public final class SensorHub {
             if (!wasAbsent) present++;
         }
         String joined = reasons.isEmpty() ? Cause.NO_SENSOR : String.join("; ", reasons);
-        if (present == 0) return Reading.unsupported(m.id, m.unit, reasons.isEmpty() ? Cause.NO_SENSOR : reasons.get(0));
+        if (present == 0) {
+            // Nothing on this machine can report it, and the first candidate's own sentence is the wrong thing to
+            // show: on a Linux machine with no frame capture the first candidate is PresentMon, so the tile said
+            // "Only Windows reports this" - a false statement about the machine the person is sitting at. The cause
+            // says what is true whichever candidate was asked, and every candidate's own words go to the log.
+            Cause.of(Cause.UNKNOWN, joined);
+            return Reading.unsupported(m.id, m.unit, m.group == Metric.Group.FRAME ? Cause.TOOL_MISSING : Cause.NO_SENSOR);
+        }
         // The card says one cause a person can act on; the list of sources that answered with nothing goes to the log.
         return Reading.missing(m.id, m.unit, Cause.of(Cause.NO_READING, joined));
     }
