@@ -52,8 +52,11 @@ public final class WindowsCpuProvider implements SensorProvider {
     }
 
     @Override public String unavailableReason() {
-        if (!PlatformInfo.WINDOWS) return com.dsx.sensors.Cause.of(com.dsx.sensors.Cause.WINDOWS_ONLY,
-                "the processor performance counters are a Windows interface");
+        // What was observed, not which system this is: a cause chosen from the platform is wrong on whichever machine
+        // the counter is genuinely absent from, and in a log it reads as a claim about the reader's machine. The
+        // platform fact is the detail, and the detail goes to the log.
+        if (!PlatformInfo.WINDOWS) return com.dsx.sensors.Cause.of(com.dsx.sensors.Cause.NO_SENSOR,
+                "the processor performance counters are not present on this system");
         if (!problem.isEmpty()) return problem;
         String why = performance.open();
         return why.isEmpty() ? "" : why;
