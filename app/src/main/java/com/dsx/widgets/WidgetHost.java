@@ -614,6 +614,13 @@ public final class WidgetHost {
         s.setWidth(w.w);
         s.setHeight(w.h);
         s.show();
+        // A widget is a surface on the desktop, not an application of its own. Until this call it had a taskbar button
+        // and an Alt-Tab entry, so every skin looked like a second copy of the app in the taskbar - the publisher's
+        // report. The call comes after the show because the window has no handle before it, and its answer is logged so
+        // a build where the style did not take says so instead of looking the same as one where it did.
+        boolean offTaskbar = com.dsx.desktop.WindowPresence.hideFromTaskbar(s.getTitle());
+        Log.info("widget " + w.kind.label + " on the desktop: taskbar presence "
+                + (offTaskbar ? "none" : "still a normal window (" + com.dsx.desktop.WindowPresence.why() + ")"));
         stages.put(w.id, s);
         // The size is on the line as well: a log that names where a window opened but not how big it is cannot show
         // that the record it was built from was usable, which is the thing this path had wrong.

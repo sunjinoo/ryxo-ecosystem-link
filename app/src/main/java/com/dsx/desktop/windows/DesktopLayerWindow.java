@@ -234,6 +234,11 @@ public final class DesktopLayerWindow {
         stage.setY(bounds.getMinY());
 
         stage.show();
+        // The background layer is a surface on the desktop too, so it stays off the taskbar and out of Alt-Tab, the
+        // same way the dock surface and every widget does.
+        Log.info("desktop layer: " + TITLE + " taskbar presence "
+                + (com.dsx.desktop.WindowPresence.hideFromTaskbar(TITLE) ? "none"
+                   : "still a normal window (" + com.dsx.desktop.WindowPresence.why() + ")"));
 
         // The dock and the widgets cannot be clicked inside a click-through background, and on Windows that background
         // also sits behind the icon host. They get their own window at desktop level: it takes a click only where the
@@ -499,6 +504,11 @@ public final class DesktopLayerWindow {
                     + " and this is the failure that left it that way", t);
         }
         s.show();
+        // The dock and the widgets are one surface on the desktop, and the desktop is not an application: it is kept
+        // off the taskbar for the same reason a widget is. Same call, same answer in the log.
+        Log.info("desktop layer: " + title + " taskbar presence "
+                + (com.dsx.desktop.WindowPresence.hideFromTaskbar(title) ? "none"
+                   : "still a normal window (" + com.dsx.desktop.WindowPresence.why() + ")"));
         Surface made = new Surface(s, built, holder);
         made.title = title;
         // This line is written before anything that can fail. It used to carry the native window handle, so a failed
