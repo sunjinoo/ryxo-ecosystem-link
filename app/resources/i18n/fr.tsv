@@ -2056,3 +2056,7 @@ Theme name	Nom du thème
 Widget to add	Widget à ajouter
 DOCK	Dock
 VISUALIZER	Visualiseur
+depends on gaming mode detection	dépend de la détection du mode jeu
+Design an icon and export it as a multi-size .ico.	Concevez une icône et exportez-la au format .ico multi-tailles.
+No frame-rate promises. This build measures CPU and memory before and after the mode changes, and reads frame rate only while an external capture is running, because it cannot hook a game's renderer itself.	Aucune promesse sur la fréquence d'images. Cette version mesure le processeur et la mémoire avant et après le changement de mode, et ne lit la fréquence d'images que pendant une capture externe, car elle ne peut pas s'accrocher au moteur de rendu du jeu.
+Does not claim frame-rate improvements: it cannot hook the game, so it reads frame rate only while an external capture is running.	Ne promet aucune amélioration de la fréquence d'images : elle ne peut pas s'accrocher au jeu, elle ne lit donc la fréquence d'images que pendant une capture externe.
