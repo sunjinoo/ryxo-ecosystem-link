@@ -230,9 +230,12 @@ public final class DashboardView implements View {
         double w = grid.getWidth();
         if (w <= 0) return;
         com.dsx.appskin.AppSkin skin = com.dsx.appskin.AppSkinEngine.activeSkin();
-        com.dsx.appskin.AppSkin.LayoutForm layout =
-                skin == null ? com.dsx.appskin.AppSkin.LayoutForm.SINGLE_COLUMN : skin.layoutForm;
-        int cols = switch (layout == null ? com.dsx.appskin.AppSkin.LayoutForm.SINGLE_COLUMN : layout) {
+        com.dsx.appskin.AppSkin.LayoutForm layout = skin == null ? null : skin.layoutForm;
+        // No skin yet is not the same thing as a one-column skin. Before the first paint the skin engine has not
+        // answered, and treating that moment as SINGLE_COLUMN put seven cards one per row - a page 560 px taller than
+        // the one that appears a second later, so everything below the fold jumped up once the first sample landed.
+        // Without an answer the width decides, which is what the skin does anyway.
+        int cols = layout == null ? (w >= 1000 ? 3 : (w >= 700 ? 2 : 1)) : switch (layout) {
             case SINGLE_COLUMN -> 1;
             case TWO_COLUMN -> 2;
             case FLOATING_PANELS -> 3;
