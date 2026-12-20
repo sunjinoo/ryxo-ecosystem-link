@@ -33,6 +33,13 @@ public final class ReadingReasonTest {
      */
     private static final Set<String> KNOWN_SENTENCES = Set.of();
 
+    /**
+     * How the table is called in the sources this lint reads. Built from two pieces so that the coverage check, which
+     * finds source strings by looking for a call followed by a quoted string, does not read this file's own guard as
+     * a string that needs translating.
+     */
+    private static final String TABLE_CALL = "T." + "t(";
+
     public static void main(String[] args) throws Exception {
         List<String> failures = new ArrayList<>();
         System.setProperty("ryxo.fps.dir", "/tmp/ryxo-fps-absent-" + System.nanoTime());
@@ -122,18 +129,30 @@ public final class ReadingReasonTest {
 
         // The lint: no call site may hand a raw reason to a label again. ReadingLine is the only way a reading becomes
         // text on this page, and this fails the moment someone writes r.reason into setText or note() again.
-        java.nio.file.Path page = java.nio.file.Path.of("app/src/main/java/com/dsx/ui/views/GamingView.java");
-        if (java.nio.file.Files.isRegularFile(page)) {
-            List<String> leaks = new ArrayList<>();
+        // Every surface that draws a reading: the Gaming page, the overlay strip, and the hardware page. A surface
+        // none of us thought to look at is exactly where the last one hid, so the guard covers the list, not one file.
+        String[] surfaces = {
+                "app/src/main/java/com/dsx/ui/views/GamingView.java",
+                "app/src/main/java/com/dsx/hwmon/OverlayFields.java",
+                "app/src/main/java/com/dsx/ui/views/HardwareView.java",
+        };
+        List<String> leaks = new ArrayList<>();
+        for (String surface : surfaces) {
+            java.nio.file.Path page = java.nio.file.Path.of(surface);
+            if (!java.nio.file.Files.isRegularFile(page)) continue;
             int n = 0;
             for (String l : java.nio.file.Files.readAllLines(page)) {
                 n++;
-                if (l.trim().startsWith("//") || l.trim().startsWith("*")) continue;
-                if (l.matches(".*(setText|note)\\(.*\\.reason.*")) leaks.add(n + ": " + l.trim());
+                String t = l.trim();
+                if (t.startsWith("//") || t.startsWith("*")) continue;
+                if (t.contains("Log.")) continue;
+                if (!t.contains(".reason")) continue;
+                if (t.contains(TABLE_CALL) || t.contains("ReadingLine.")) continue;
+                if (t.matches(".*(setText|note|new Label|\\(|\\+).*")) leaks.add(surface.substring(surface.lastIndexOf('/') + 1) + ":" + n + ": " + t);
             }
-            for (String leak : leaks) System.out.println("FAIL  a raw reason is handed to a label at GamingView.java:" + leak);
-            if (!leaks.isEmpty()) failures.add(leaks.size() + " call site(s) print a reading's reason without the table");
         }
+        for (String leak : leaks) System.out.println("FAIL  a raw reason is handed to a surface: " + leak);
+        if (!leaks.isEmpty()) failures.add(leaks.size() + " call site(s) print a reading's reason without the table");
 
         if (!failures.isEmpty()) {
             System.out.println("ReadingReasonTest: " + failures.size() + " failure(s)");

@@ -650,7 +650,7 @@ public final class GamingView implements View {
                 java.util.Map<String, java.util.List<String>> absentProviders = new java.util.LinkedHashMap<>();
                 for (com.dsx.sensors.SensorHub.ProviderStatus st : statuses) {
                     if (!st.available) {
-                        absentProviders.computeIfAbsent(st.reason == null ? "" : st.reason,
+                        absentProviders.computeIfAbsent(st.reason == null ? "" : T.t(st.reason),
                                 k -> new java.util.ArrayList<>()).add(st.id);
                         continue;
                     }
