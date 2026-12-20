@@ -140,8 +140,13 @@ public final class OverlayFields {
                 if (found == null) found = r;
             }
         }
-        if (found == null) return label(f) + "  UNAVAILABLE (no reading was returned)";
-        return label(f) + "  " + found.stateLabel() + " (" + found.reason.trim() + ")";
+        // Everything a person reads on the strip goes through the table: the state word, the reason and the line for
+        // a field that got no reading at all. The reason was printed raw here while shortReason() two methods down was
+        // translated, so an Arabic overlay carried an English cause over a running game.
+        if (found == null) {
+            return label(f) + "  " + T.t("UNAVAILABLE") + " (" + T.t("no reading was returned") + ")";
+        }
+        return label(f) + "  " + T.t(found.stateLabel()) + " (" + T.t(found.reason.trim()) + ")";
     }
 
     /**
@@ -158,7 +163,7 @@ public final class OverlayFields {
         if (full.length() <= LINE_CHARS) return full;
         Reading found = firstAbsent(f, readings);
         if (found == null) return full;
-        return label(f) + "  " + found.stateLabel() + " (" + shortReason(f) + ")";
+        return label(f) + "  " + T.t(found.stateLabel()) + " (" + shortReason(f) + ")";
     }
 
     /** The reading that made a field absent, so the strip can name its state; null when the field is measured. */
