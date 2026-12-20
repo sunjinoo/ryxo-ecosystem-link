@@ -679,10 +679,12 @@ public final class DsxApp extends Application {
         automationTick.setCycleCount(javafx.animation.Timeline.INDEFINITE);
         automationTick.play();
         Log.info("automation engine started, " + ctx.automation.rules().size() + " rules");
-        ctx.notifications.success("Application started", "Running on " + PlatformInfo.describe());
+        // Built through the table rather than concatenated: "Running on " + a machine description is a sentence with
+        // an English prefix whatever the platform says, and it showed as English on an Arabic dashboard.
+        ctx.notifications.success("Application started", com.dsx.i18n.T.fmt("Running on {0}", PlatformInfo.describe()));
 
         if (settings.getBool("ui.safeMode", false)) {
-            ctx.notifications.warn("Safe mode is on", "This warning shows at every start until you turn safe mode off in Settings. After a crash, effects start reduced as well.");
+            ctx.notifications.warn("Safe mode is on", "This warning shows at every start until you turn safe mode off. After a crash, effects start reduced as well.");
         }
 
         Log.info("window shown, theme=" + t.id);
