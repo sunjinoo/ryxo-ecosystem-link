@@ -469,7 +469,6 @@ Frame rate	Bildrate
 Frame rate and frame times from PresentMon, if it is installed	Bildrate und Bildzeiten von PresentMon, wenn es installiert ist
 Frame rate, frame times and 1% low from the MangoHud log a game writes while it runs	Bildrate, Bildzeiten und 1%-Low aus dem MangoHud-Protokoll, das ein Spiel während des Laufs schreibt
 Frame rate: not measured - reading a game's frame rate needs to hook its renderer, which this build does not do.	Bildrate: nicht gemessen – das Lesen der Bildrate eines Spiels muss seinen Renderer einbinden, was bei diesem Build nicht möglich ist.
-Frame rate: not measured - this app does not hook a game's renderer.	Bildrate: nicht gemessen – diese App bindet den Renderer eines Spiels nicht ein.
 Fresh mint: clean white, green accents, calm and open.	Frische Minze: klares Weiß, grüne Akzente, ruhig und offen.
 Front	Nach vorn
 Full integration	Vollständige Integration
@@ -2060,3 +2059,4 @@ depends on gaming mode detection	hängt von der Spielemodus-Erkennung ab
 Design an icon and export it as a multi-size .ico.	Entwerfen Sie ein Symbol und exportieren Sie es als ICO in mehreren Größen.
 No frame-rate promises. This build measures CPU and memory before and after the mode changes, and reads frame rate only while an external capture is running, because it cannot hook a game's renderer itself.	Keine Versprechen zur Bildrate. Diese Version misst CPU und Arbeitsspeicher vor und nach dem Moduswechsel und liest die Bildrate nur, während eine externe Aufzeichnung läuft, weil sie den Renderer eines Spiels nicht selbst abgreifen kann.
 Does not claim frame-rate improvements: it cannot hook the game, so it reads frame rate only while an external capture is running.	Verspricht keine Verbesserung der Bildrate: Der Renderer eines Spiels lässt sich nicht abgreifen, deshalb wird die Bildrate nur gelesen, während eine externe Aufzeichnung läuft.
+Frame rate: not measured - no capture is running right now.	Bildrate: nicht gemessen - derzeit läuft keine Aufzeichnung.
