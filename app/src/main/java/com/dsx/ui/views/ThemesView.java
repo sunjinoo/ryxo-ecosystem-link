@@ -48,6 +48,11 @@ public final class ThemesView implements View {
     private boolean built;
     private final ComboBox<String> scopeBox = new ComboBox<>();
     private final ComboBox<String> targetBox = new ComboBox<>();
+    /** What the gallery is ordered by, and which way. Both are words the tables already carry, plus an arrow. */
+    private final ComboBox<String> sortBox = new ComboBox<>();
+    private final Button sortDirection = new Button("\u2191");
+    /** One entry's own size in bytes, measured once: a gallery of 3,120 entries sorts on this without rebuilding it. */
+    private final java.util.Map<String, Integer> entryBytes = new java.util.HashMap<>();
     private final TextField search = new TextField();
     private final Label countLabel = new Label();
     private final VBox packagesBox = new VBox(6);
@@ -133,6 +138,22 @@ public final class ThemesView implements View {
         targetBox.setPrefWidth(170);
         scopeBox.setOnAction(e -> { limit = 48; refreshGallery(); });
         targetBox.setOnAction(e -> { limit = 48; refreshGallery(); });
+        // Ordering. The keys are the words the tables already carry, so nothing here needed a new translated string,
+        // and the direction is an arrow rather than a word: an arrow is the same in every language and cannot be
+        // mistranslated. "Size" is the entry's own size in bytes, measured from what is stored, not estimated.
+        sortBox.getItems().addAll(T.t("Name"), T.t("Size"), T.t("parts"));
+        sortBox.getSelectionModel().selectFirst();
+        sortBox.setPrefWidth(130);
+        sortBox.setId("a11y-sort");
+        sortDirection.setMinWidth(javafx.scene.layout.Region.USE_PREF_SIZE);
+        sortDirection.setTooltip(new javafx.scene.control.Tooltip(T.t("Sort")));
+        sortDirection.setAccessibleText(T.t("Sort"));
+        sortDirection.setOnAction(e -> {
+            sortDirection.setText("\u2191".equals(sortDirection.getText()) ? "\u2193" : "\u2191");
+            limit = 48;
+            refreshGallery();
+        });
+        sortBox.setOnAction(e -> { limit = 48; refreshGallery(); });
         search.textProperty().addListener((o, a, b) -> { limit = 48; refreshGallery(); });
         countLabel.getStyleClass().add("metric-note");
         Button more = new Button(T.t("Show more"));
@@ -140,7 +161,7 @@ public final class ThemesView implements View {
         // Never drawn narrower than its own label: a button reading "Show..." is a button nobody can use.
         more.setMinWidth(javafx.scene.layout.Region.USE_PREF_SIZE);
         more.setOnAction(e -> { limit += 48; refreshGallery(); });
-        HBox filterRow = new HBox(8, scopeBox, targetBox, search);
+        HBox filterRow = new HBox(8, scopeBox, targetBox, search, sortBox, sortDirection);
         filterRow.setAlignment(Pos.CENTER_LEFT);
         HBox filterRow2 = new HBox(10, countLabel, more);
         filterRow2.setAlignment(Pos.CENTER_LEFT);
@@ -595,6 +616,7 @@ public final class ThemesView implements View {
             matching.add(th);
         }
         int shown = Math.min(limit, matching.size());
+        order(matching);
         long t0 = System.nanoTime();
         for (int i = 0; i < shown; i++) gallery.getChildren().add(themeCard(matching.get(i)));
         Log.info("theme grid: " + shown + " cards in " + (System.nanoTime() - t0) / 1_000_000.0 + " ms ("
@@ -603,6 +625,51 @@ public final class ThemesView implements View {
         // numbers. Saying "skins" in both halves is what stops the bigger number being read as a theme count, and
         // both numbers are read from the build's own list rather than typed.
         countLabel.setText(T.fmt("showing the first {0} of {1} skins matching these filters, {2} skins in this build", shown, matching.size(), Themes.all().size()));
+    }
+
+    /**
+     * Orders the matching entries the way the two controls above the gallery say.
+     *
+     * <p>Three keys, and each one is a fact the entry carries rather than a guess: its name, the size in bytes of what
+     * is stored for it, and how many parts it changes. Size is measured from the entry's own serialised form, so the
+     * number the page sorts on is the number the entry actually takes.
+     */
+    private void order(List<Theme> matching) {
+        int key = sortBox.getSelectionModel().getSelectedIndex();
+        boolean up = "\u2191".equals(sortDirection.getText());
+        java.util.Comparator<Theme> byName = java.util.Comparator.comparing(
+                (Theme th) -> th.name == null ? "" : th.name.toLowerCase(java.util.Locale.ROOT));
+        java.util.Comparator<Theme> chosen;
+        if (key == 1) chosen = java.util.Comparator.comparingInt(this::bytesOf);
+        else if (key == 2) chosen = java.util.Comparator.comparingInt(ThemesView::partsChanged);
+        else chosen = byName;
+        // Ties fall back to the name, so an ordering is never left to chance or to the order the list happened to be in.
+        matching.sort((a, b) -> {
+            int c = chosen.compare(a, b);
+            if (c == 0) c = byName.compare(a, b);
+            return up ? c : -c;
+        });
+    }
+
+    /** How many parts this entry changes: its own count for a composition, one for a single-part entry, all for a theme. */
+    private static int partsChanged(Theme th) {
+        if (th.parts != null && !th.parts.isEmpty()) return th.parts.size();
+        if ("component".equals(th.scope)) return 1;
+        return PARTS.length;
+    }
+
+    /** The bytes this entry takes when stored, measured once and kept for the next sort. */
+    private int bytesOf(Theme th) {
+        Integer known = entryBytes.get(th.id);
+        if (known != null) return known;
+        int n;
+        try {
+            n = com.dsx.core.Json.write(th.toMap()).getBytes(java.nio.charset.StandardCharsets.UTF_8).length;
+        } catch (Throwable t) {
+            n = -1;
+        }
+        entryBytes.put(th.id, n);
+        return n;
     }
 
     /**
