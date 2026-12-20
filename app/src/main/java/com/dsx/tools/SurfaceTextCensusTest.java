@@ -85,6 +85,13 @@ public final class SurfaceTextCensusTest {
             "Crimson Dominion", "Oceanic Depth", "Monochrome Studio", "Holographic Infinity",
             "Wave soft", "Slate flat");
 
+    /**
+     * Words a value can print that are copy, not data: a boolean shown as its own word is a sentence in the wrong
+     * language, and "64-bit: true" is exactly how one of the fifteen reached a page. Numbers stay data.
+     */
+    private static final Set<String> VALUE_WORDS = Set.of(
+            "true", "false", "yes", "no", "on", "off", "enabled", "disabled", "none", "null", "unknown");
+
     /** Product and interface names that are the same in every language. */
     private static final Set<String> NAMES = Set.of(
             "Windows", "Linux", "macOS", "Direct3D", "Vulkan", "OpenGL", "MangoHud", "PresentMon", "NVML",
@@ -140,6 +147,8 @@ public final class SurfaceTextCensusTest {
                         // The fault is a whole Latin line on an Arabic page. A Latin name inside an Arabic sentence
                         // is a product, a font, a colour or a file extension, and those are data.
                         boolean latin = hasLatinWord(s) && !hasArabic(s) && !allowed(s);
+                        // a value printed as a bare word is copy, whether or not it is on screen when the page opens
+                        if (VALUE_WORDS.contains(s.trim().toLowerCase(java.util.Locale.ROOT))) latin = true;
                         boolean inTable = !com.dsx.i18n.T.t(s).equals(s);
                         if (inTable) counts[2]++;
                         if (latin && !inTable) {
