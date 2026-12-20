@@ -1039,9 +1039,7 @@ public final class GamingView implements View {
 
     /** One line for one metric: the measured value, or the reason there is none. */
     private String line(String label, com.dsx.sensors.Reading r) {
-        if (r == null) return T.fmt("{0}: not available - no source for it in this build", label);
-        return r.measured ? T.fmt("{0}: {1}", label, r.display())
-                : T.fmt("{0}: not available - {1}", label, r.reason);
+        return ReadingLine.format(label, r);
     }
 
     private final VBox restoreRows = new VBox(6);
