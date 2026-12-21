@@ -175,9 +175,15 @@ public final class PlatformInfo {
         // the system layer: what the product actually changes, and what it can put back
         put("system.journal", Support.FULLY_SUPPORTED, "app-owned state journal with restore, all platforms");
         put("tray.lifecycle", Support.FULLY_SUPPORTED, "AWT SystemTray; closing the window keeps system changes, quitting restores them");
-        put("window.frames", WINDOWS ? Support.PARTIALLY_SUPPORTED : Support.UNSUPPORTED,
-                WINDOWS ? "the Windows window-attribute call, attributes 20/34/35/36. Windows exposes no getter, so restore resets to the system default."
-                        : "this desktop exposes no portable API for it");
+        // What is actually built: the frame RYXO draws around its own windows, on every platform. The description used to
+        // claim "the Windows window-attribute call, attributes 20/34/35/36", which is a DWM call that appears nowhere in
+        // this source - the only dwmapi entry point bound here is DwmIsCompositionEnabled. Framing other applications'
+        // windows would need that call, and injection is ruled out by the recorded decision, so the honest state is: our
+        // own frames everywhere, other applications' frames nowhere.
+        put("window.frames", Support.FULLY_SUPPORTED,
+                "the frame, title bar and corner geometry RYXO draws around its own windows, all platforms; other "
+                        + "applications keep their own frames, and restyling those would need a DWM attribute call this "
+                        + "build does not make");
         put("shell.accent", WINDOWS ? Support.PARTIALLY_SUPPORTED : Support.UNSUPPORTED,
                 WINDOWS ? "HKCU DWM and Personalize registry values; Explorer restart needed for the taskbar."
                         : "this desktop exposes no portable API for it");
