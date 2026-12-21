@@ -121,8 +121,18 @@ public final class Shell extends BorderPane {
         topSlot.getChildren().add(buildTopBar());
         setTop(topSlot);
         centerBox = new VBox();
-        centerBox.getChildren().add(content);
-        VBox.setVgrow(content, Priority.ALWAYS);
+        // The page, with the search results as a panel over it. An overlay inside the page rather than a popup window:
+        // a popup is its own window with no stylesheet of ours, which left the results as unstyled text floating over
+        // the page, and on a session without a window manager it could be drawn behind the window it belonged to.
+        searchPanel.setVisible(false);
+        searchPanel.setManaged(false);
+        searchPanel.setMaxWidth(430);
+        searchPanel.setMaxHeight(javafx.scene.layout.Region.USE_PREF_SIZE);
+        pageStack.getChildren().addAll(content, searchPanel);
+        javafx.scene.layout.StackPane.setAlignment(searchPanel, Pos.TOP_LEFT);
+        javafx.scene.layout.StackPane.setMargin(searchPanel, new Insets(6, 0, 0, 180));
+        VBox.setVgrow(pageStack, Priority.ALWAYS);
+        centerBox.getChildren().add(pageStack);
         setCenter(centerBox);
         content.setPadding(new Insets(0));
         // the page surface: the area the panels sit on, which the desktop-area part restyles
@@ -780,7 +790,16 @@ public final class Shell extends BorderPane {
 
         this.layoutMenu = buildLayoutMenu();
         this.navToggle = buildNavToggle();
-        bar.getChildren().addAll(navToggle, title, spacer, osChip, themeChip, effectsChip, layoutMenu, palette);
+        // One search box for the whole application, in the bar rather than on one page: the pages this build carries,
+        // and the library's entries. It sits beside the title, before the spacer, so it is in the same place on every
+        // page instead of existing only where a page happened to add one.
+        appSearch.setId("app-search");
+        appSearch.setPromptText(T.t("Search by name or key"));
+        appSearch.setPrefWidth(230);
+        appSearch.setMinWidth(150);
+        appSearch.textProperty().addListener((o, was, now) -> updateSearch(now));
+        appSearch.setOnAction(e -> { if (!searchList.getChildren().isEmpty()) ((javafx.scene.control.Button) searchList.getChildren().get(0)).fire(); });
+        bar.getChildren().addAll(navToggle, title, appSearch, spacer, osChip, themeChip, effectsChip, layoutMenu, palette);
         // the bar lays its own children out left-to-right and the order is reversed for Arabic instead.
         // Relying on the mirrored orientation put the title past the window edge.
         bar.setNodeOrientation(javafx.geometry.NodeOrientation.LEFT_TO_RIGHT);
@@ -794,6 +813,76 @@ public final class Shell extends BorderPane {
 
     private Label titleLabel;
     private HBox topBar;
+    /** The app-wide search: its box, its result list and the popup that holds it. */
+    private final javafx.scene.control.TextField appSearch = new javafx.scene.control.TextField();
+    private final javafx.scene.layout.VBox searchList = new javafx.scene.layout.VBox(2);
+    private final javafx.scene.layout.VBox searchPanel = new javafx.scene.layout.VBox(searchList);
+    private final javafx.scene.layout.StackPane pageStack = new javafx.scene.layout.StackPane();
+
+    /**
+     * Fills the result list for what has been typed: the pages this build carries first, then the library's entries.
+     *
+     * <p>Two kinds of result, two kinds of destination. A page opens itself. A library entry opens the theme page and
+     * then that entry's own page inside it, which is the same place a click on its card would land. Nothing is applied
+     * by searching: a search that changes the desktop on a keystroke would be a search that cannot be typed into.
+     */
+    private void updateSearch(String text) {
+        String q = text == null ? "" : text.trim().toLowerCase(java.util.Locale.ROOT);
+        searchList.getChildren().clear();
+        if (q.length() < 2) { hideSearch(); return; }
+        int shown = 0;
+        for (ToggleButton b : navButtons) {
+            String label = b.getText() == null ? "" : b.getText();
+            if (!label.toLowerCase(java.util.Locale.ROOT).contains(q) || shown >= 5) continue;
+            Object id = b.getUserData();
+            addResult(label, () -> { if (id != null) show(String.valueOf(id)); });
+            shown++;
+        }
+        for (com.dsx.theme.Theme th : com.dsx.theme.Themes.all()) {
+            if (shown >= 12) break;
+            if (th.name == null || !th.name.toLowerCase(java.util.Locale.ROOT).contains(q)) continue;
+            // What the entry is, not the same sentence twelve times: a theme changes everything by definition, so
+            // saying so on every row is noise. A single-part entry names its part.
+            String kind = th.isFullTheme()
+                    ? T.t(com.dsx.theme.Themes.isBuiltIn(th.id) ? "THEME" : "CUSTOM")
+                    : T.t(Theme.partName(th.target));
+            addResult(th.name + "  \u00b7  " + kind, () -> {
+                show("themes");
+                View v = views.get("themes");
+                if (v instanceof com.dsx.ui.views.ThemesView tv) tv.openDetail(th);
+            });
+            shown++;
+        }
+        if (shown == 0) { hideSearch(); return; }
+        showSearch();
+    }
+
+    private void addResult(String label, Runnable action) {
+        Button r = new Button(label);
+        r.getStyleClass().add("ghost-button");
+        r.setMaxWidth(Double.MAX_VALUE);
+        r.setAlignment(Pos.CENTER_LEFT);
+        // The popup's own window carries no stylesheet, so the text colour is set here from the theme rather than left
+        // to whatever the toolkit's default is on a dark panel.
+        com.dsx.theme.Theme now = ctx.themeEngine.current();
+        r.setStyle("-fx-text-fill: " + now.text + "; -fx-background-color: transparent;");
+        r.setOnAction(e -> { hideSearch(); appSearch.clear(); action.run(); });
+        searchList.getChildren().add(r);
+    }
+
+    private void showSearch() {
+        com.dsx.theme.Theme now = ctx.themeEngine.current();
+        // The panel is drawn in the theme that is applied now, because it sits over the page rather than beside it.
+        searchPanel.setStyle("-fx-background-color: " + now.surface + "; -fx-border-color: " + now.border
+                + "; -fx-background-radius: 10; -fx-border-radius: 10; -fx-padding: 6;");
+        searchPanel.setVisible(true);
+        searchPanel.setManaged(true);
+    }
+
+    private void hideSearch() {
+        searchPanel.setVisible(false);
+        searchPanel.setManaged(false);
+    }
     private Button paletteButton;
     private Region topSpacer;
 
@@ -803,10 +892,10 @@ public final class Shell extends BorderPane {
             // the mirrored shell hands the bar a little more width than the window has, which put the title
             // past the right edge; the extra padding keeps it inside
             topBar.setStyle("-fx-padding: 13 44 13 44;");
-            topBar.getChildren().setAll(paletteButton, layoutMenu, effectsChip, themeChip, osChip, topSpacer, titleLabel, navToggle);
+            topBar.getChildren().setAll(paletteButton, layoutMenu, effectsChip, themeChip, osChip, topSpacer, appSearch, titleLabel, navToggle);
         } else {
             topBar.setStyle("");
-            topBar.getChildren().setAll(navToggle, titleLabel, topSpacer, osChip, themeChip, effectsChip, layoutMenu, paletteButton);
+            topBar.getChildren().setAll(navToggle, titleLabel, appSearch, topSpacer, osChip, themeChip, effectsChip, layoutMenu, paletteButton);
         }
     }
 

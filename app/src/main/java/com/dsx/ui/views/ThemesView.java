@@ -718,7 +718,7 @@ public final class ThemesView implements View {
         openDetail(th);
     }
 
-    void openDetail(Theme th) {
+    public void openDetail(Theme th) {
         com.dsx.ui.components.ThemePreview big = new com.dsx.ui.components.ThemePreview(th, 940, 340);
         big.drawOnce();
 
