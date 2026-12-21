@@ -42,13 +42,30 @@ jobs:
           python tools/build-manifest.py
           python tools/manifest-check.py dist/manifest.json .
 
+      - name: Compile the test harnesses
+        shell: pwsh
+        run: |
+          # The harnesses live in com.dsx.tools and the build deliberately keeps every one of them out of the shipped
+          # jar, so nothing under com.dsx.tools was on the classpath the step below used to run against. That is why
+          # every program it named came back "Could not find or load main class": the step had never run a single
+          # test on Windows, and the red it reported was the classpath rather than a defect in the product.
+          $cp = (Get-Content build/ci/classpath.txt -Raw).Trim()
+          if (-not $cp) { throw "build/ci/classpath.txt is empty, so the harnesses cannot be compiled" }
+          New-Item -ItemType Directory -Force -Path build/harness-classes | Out-Null
+          Get-ChildItem -Recurse app/src/main/java/com/dsx/tools -Filter *.java |
+            ForEach-Object { $_.FullName } | Set-Content build/harness-sources.txt
+          javac --release 17 -encoding UTF-8 -cp "build/ryxo.jar;$cp" -d build/harness-classes "@build/harness-sources.txt"
+          if ($LASTEXITCODE -ne 0) { throw "the test harnesses did not compile, so no test below could run" }
+
       - name: Run the application's own self-test on Windows
         shell: pwsh
         run: |
-          $cp = Get-Content build/ci/classpath.txt -Raw
-          $cp = "$PWD/build/ryxo.jar;$cp"
+          # The harness folder first: it carries the classes the jar does not, and the jar carries the product code
+          # they test. The old line named com.dsx.selftest.SelfTest, a package that does not exist anywhere in the
+          # source, so even a correct classpath would have reported a missing class for the main program.
+          $cp = "build/harness-classes;build/ryxo.jar;$((Get-Content build/ci/classpath.txt -Raw).Trim())"
           $bad = @()
-          foreach ($t in @('com.dsx.selftest.SelfTest','com.dsx.tools.SkinFormTest','com.dsx.tools.EditionTest','com.dsx.tools.SensorsTest','com.dsx.tools.BackupTest','com.dsx.tools.ComponentTest','com.dsx.tools.ThemeContrastTest','com.dsx.tools.SkinDistinctTest','com.dsx.tools.WeatherLocalisationTest')) {
+          foreach ($t in @('com.dsx.tools.SelfTest','com.dsx.tools.TaskbarPresenceTest','com.dsx.tools.SkinFormTest','com.dsx.tools.EditionTest','com.dsx.tools.SensorsTest','com.dsx.tools.BackupTest','com.dsx.tools.ComponentTest','com.dsx.tools.ThemeContrastTest','com.dsx.tools.SkinDistinctTest','com.dsx.tools.WeatherLocalisationTest')) {
             "=== $t"
             $out = & java "-Dprism.order=sw" -cp $cp $t 2>&1 | Out-String
             $out
