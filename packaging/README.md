@@ -60,3 +60,15 @@ pasted value. When the working tree is not clean the commit line ends with ` dir
 tree is worse than no sha at all. `BUILD_TIMESTAMP` pins the `built` line when a run needs two cuts to agree byte for
 byte: `freeze-run.sh` sets it once for the whole run, so the repeat cuts stay identical. A parser reads the four keys
 and never the line order.
+
+## The inputs the 2.5.3 cut was made with
+
+Recorded because a cut that cannot be repeated cannot be checked. Temurin 17.0.21.1+2 on both sides (JH and
+WIN_JDK, the same IMPLEMENTOR_VERSION, so no reproducibility warning), JavaFX 17.0.13 for win and for linux,
+PresentMon 2.6.1 with all three files matching `packaging/windows/presentmon.pin`, llama.cpp `b13132` for Windows and
+for Linux, and `qwen2.5-0.5b-instruct-q5_k_m.gguf` at 522,186,592 bytes sha256 `04147455...fd55`, which is the size and
+hash `docs/AI-ENGINES.md` records.
+
+The ecosystem linking code is not a secret and its canonical copy is `ecosystem-code.txt` in this repository, as
+`docs/integration-contract-v1.md` says: it ships inside every package that carries the link, so treating it as a
+credential would be theatre.
