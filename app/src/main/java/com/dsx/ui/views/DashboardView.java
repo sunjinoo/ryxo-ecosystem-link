@@ -103,7 +103,28 @@ public final class DashboardView implements View {
         content.setMinWidth(0);
         root.setContent(content);
 
-        ctx.metrics.addListener(s -> Platform.runLater(() -> render(s)));
+        // The dashboard is the page the app opens on, it redraws a shadowed, many-card scene, and it is redrawn on
+        // every sample. While the person is looking at it that is one redraw a second, which is what the page says it
+        // does. While the window is not the focused one it is work nobody is watching, so the same counters are
+        // redrawn at most every second-and-a-half and the whole page catches up the moment the window is focused
+        // again. Measured on a machine with no GPU, where each redraw costs the render thread about half a second.
+        root.sceneProperty().addListener((o, a, b) -> {
+            if (b == null || b.getWindow() == null) return;
+            b.getWindow().focusedProperty().addListener((o2, wasFocused, isFocused) -> {
+                if (isFocused) { lastRender = 0L; render(ctx.metrics.latest()); }
+            });
+        });
+        ctx.metrics.addListener(s -> {
+            latest = s;
+            if (renderPending) return;
+            if (!focused() && System.nanoTime() - lastRender < QUIET_NANOS) return;
+            renderPending = true;
+            Platform.runLater(() -> {
+                renderPending = false;
+                lastRender = System.nanoTime();
+                render(latest);
+            });
+        });
         ctx.notifications.onNote(n -> Platform.runLater(this::renderNotes));
         Log.onEntry(e -> Platform.runLater(this::renderActivity));
         ctx.themeEngine.addListener(t -> Platform.runLater(() -> {
@@ -123,6 +144,7 @@ public final class DashboardView implements View {
             javafx.application.Platform.runLater(this::openCustomise);
         }
         if (!built) build();
+        lastRender = 0L;
         render(ctx.metrics.latest());
         renderActivity();
         renderNotes();
@@ -376,6 +398,21 @@ public final class DashboardView implements View {
         d.getDialogPane().getButtonTypes().add(ButtonType.CLOSE);
         if (root.getScene() != null) d.getDialogPane().getStylesheets().addAll(root.getScene().getStylesheets());
         d.showAndWait();
+    }
+
+    /** The newest sample, so a redraw draws what is true now rather than what was true when it was queued. */
+    private Snapshot latest;
+    private boolean renderPending;
+    private long lastRender;
+    /** Redraws while the window is not the focused one are held to this, and a focus brings the page up to date. */
+    private static final long QUIET_NANOS = 1_500_000_000L;
+
+    /** True when this page is showing in a window that has the focus. */
+    private boolean focused() {
+        Node n = node();
+        if (n == null || n.getScene() == null || n.getScene().getWindow() == null) return false;
+        javafx.stage.Window w = n.getScene().getWindow();
+        return w.isShowing() && w.isFocused();
     }
 
     private void render(Snapshot s) {
