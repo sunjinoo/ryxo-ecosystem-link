@@ -21,6 +21,12 @@ import java.nio.file.Path;
  * frame, which is where the interface is: a 370 px wide card would otherwise squash a whole window into a strip. When
  * the box has the frame's own shape nothing is cropped, so a 940x587.5 box shows the whole window unchanged.
  *
+ * <p>A capture is decoded at twice the width it is drawn at, not at the frame's own 1280: a 340 px card asked for a
+ * 1280 px decode, which is 4 MB of pixels in memory and a full-size JPEG decode for a thumbnail 340 px wide. Twenty of
+ * those on the skin page is most of the application's memory for pictures nobody sees at that size. Decoding at twice
+ * the drawn width keeps the picture sharp on a HiDPI screen and cuts the pixels by the square of the ratio. The cache
+ * below is what stops a card from being decoded again every time the gallery scrolls back to it.
+ *
  * <p>A skin with no capture returns null, and the caller draws nothing. That is deliberate: no placeholder, no empty
  * frame, nothing that reads as a failure.
  */
@@ -39,7 +45,9 @@ public final class SkinCapture {
         try {
             URL url = SkinCapture.class.getResource("/previews/" + id + "-" + view + ".jpg");
             if (url == null) return null;
-            return crop(new Image(url.toExternalForm(), FRAME_W, FRAME_H, true, true, false), w, h);
+            Image image = decode(url.toExternalForm(), w);
+            if (image == null) return null;
+            return crop(image, w, h);
         } catch (Throwable t) {
             return null;
         }
@@ -52,19 +60,42 @@ public final class SkinCapture {
         try {
             Path path = BundleAssets.file("skins/" + id + ".jpg");
             if (path == null) return null;
-            Image image = new Image(path.toUri().toString(), FRAME_W, FRAME_H, true, true, false);
-            if (image.isError() || image.getWidth() <= 0) return null;
+            Image image = decode(path.toUri().toString(), w);
+            if (image == null) return null;
             return crop(image, w, h);
         } catch (Throwable t) {
             return null;
         }
     }
 
+    /**
+     * The capture decoded at the width it will be drawn at, twice over, and never wider than the frame itself.
+     *
+     * <p>Asked for by URL, the same capture asked for at the same width comes back as the same Image object, so a card
+     * that scrolls out of view and back is not decoded a second time. A decode that fails is not cached: the next ask
+     * tries again rather than remembering a failure.
+     */
+    private static Image decode(String url, double w) {
+        int want = (int) Math.min(FRAME_W, Math.max(1, Math.ceil(w * 2)));
+        String key = want + "|" + url;
+        Image cached = decoded.get(key);
+        if (cached != null) return cached;
+        Image image = new Image(url, want, 0, true, true, false);
+        if (image.isError() || image.getWidth() <= 0) return null;
+        if (decoded.size() >= 64) decoded.clear();
+        decoded.put(key, image);
+        return image;
+    }
+
+    /** Decoded captures, keyed by width and URL. Cleared whole rather than by eviction: it is a decode cache. */
+    private static final java.util.Map<String, Image> decoded = new java.util.HashMap<>();
+
     /** The top of the frame, sized to the box: no crop at all when the box already has the frame's shape. */
     private static Node crop(Image image, double w, double h) {
         ImageView view = new ImageView(image);
-        double viewH = Math.min(FRAME_H, FRAME_W * h / w);
-        view.setViewport(new Rectangle2D(0, 0, FRAME_W, viewH));
+        double frameW = image.getWidth(), frameH = image.getHeight();
+        double viewH = Math.min(frameH, frameW * h / w);
+        view.setViewport(new Rectangle2D(0, 0, frameW, viewH));
         view.setFitWidth(w);
         view.setFitHeight(h);
         view.setPreserveRatio(false);
