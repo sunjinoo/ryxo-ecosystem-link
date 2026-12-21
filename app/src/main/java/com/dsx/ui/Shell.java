@@ -442,7 +442,6 @@ public final class Shell extends BorderPane {
         rail.getChildren().add(brand);
         section("nav.main");
         navItem("dashboard", "\u25C8", "nav.dashboard");
-        navItem("themes", "\u25D1", "nav.themes");
         // The Theme Studio is an Infinity-only page: the rail carries it only where the class was packaged.
         boolean hasThemeStudio;
         try {
@@ -451,8 +450,6 @@ public final class Shell extends BorderPane {
         } catch (Throwable t) {
             hasThemeStudio = false;
         }
-        if (hasThemeStudio) navItem("themestudio", "\u25D0", "nav.themestudio");
-        navItem("skins", "\u25C8", "nav.skins");
         navItem("studio", "\u25A6", "nav.studio");
         navItem("iconstudio", "\u25A3", "nav.iconstudio");
         navItem("desktop", "\u25A4", "nav.desktop");
@@ -467,9 +464,7 @@ public final class Shell extends BorderPane {
         navItem("startx", "\u2630", "nav.startx");
         navItem("launcher", "\u2318", "nav.launcher");
         navItem("profiles", "\u25C9", "nav.profiles");
-        navItem("integration", "\u21C4", "nav.integration");
         navItem("recovery", "\u21BA", "nav.recovery");
-        navItem("modforge", "\u2692", "nav.modforge");
         navItem("assistant", "\u2726", "nav.assistant");
         section("nav.info");
         navItem("system", "\u25A3", "nav.systeminfo");

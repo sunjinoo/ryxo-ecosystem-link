@@ -497,7 +497,22 @@ public final class SettingsView implements View {
             ctx.metrics.start(ms);
         });
 
-        VBox box = new VBox(10, effects, safe, new Separator(), skinLabel, skins, intervalLabel, interval);
+        // The pages that change how the product looks, and the one that connects it to RYXO AI, live here rather than
+        // in the rail. They are appearance and connection settings, not places a person goes every day, and the rail
+        // had grown to the point where its last entries were being pushed off the bottom of a 1080p window. The pages
+        // themselves are unchanged and still reachable by name through the search box.
+        javafx.scene.layout.FlowPane places = new javafx.scene.layout.FlowPane(8, 8);
+        for (String id : new String[]{"themes", "themestudio", "skins", "integration", "modforge"}) {
+            if (!shell.pageIds().contains(id)) continue;
+            Button open = new Button(com.dsx.i18n.I18n.tr("nav." + id));
+            open.getStyleClass().add("ghost-button");
+            open.setId("settings-open-" + id);
+            open.setOnAction(e -> shell.show(id));
+            places.getChildren().add(open);
+        }
+
+        VBox box = new VBox(10, effects, safe, new Separator(), skinLabel, skins, intervalLabel, interval,
+                new Separator(), places);
         c.setBody(box);
         return c;
     }
