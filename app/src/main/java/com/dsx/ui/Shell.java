@@ -918,14 +918,25 @@ public final class Shell extends BorderPane {
         javafx.scene.Scene own = getScene();
         if (own != null) {
             host.getStylesheets().setAll(own.getStylesheets());
-            if (own.getRoot() != null) host.getStyleClass().setAll(own.getRoot().getStyleClass());
+            if (own.getRoot() != null) {
+                host.getStyleClass().setAll(own.getRoot().getStyleClass());
+                // The theme's colours live in the variables the theme engine writes on the root's inline style, and a
+                // new scene's root is a different node: without this the page keeps its layout and loses its colours.
+                host.setStyle(own.getRoot().getStyle());
+            }
         }
         javafx.stage.Stage window = new javafx.stage.Stage();
         window.setTitle(v.title());
         javafx.scene.Scene sc = new javafx.scene.Scene(host, 1100, 760);
         window.setScene(sc);
+        // Both engines have to know the scene: the theme writes the interface chrome and the skin writes the colours
+        // every page is built from, and a scene registered with only one of them loses the other's variables - which
+        // is what a page looks like when it falls back to the toolkit's light defaults.
         try { ctx.themeEngine.register(sc); } catch (Throwable t) { Log.error("the window could not be themed", t); }
+        try { ctx.appSkins.register(sc); } catch (Throwable t) { Log.error("the window could not be skinned", t); }
         v.onShow();
+        // The page paints itself in the skin's colours, exactly as it does when the shell shows it.
+        SkinText.paint(node, ctx.appSkins.current(), ctx.appSkins.darkMode());
         window.show();
         Log.info("opened " + id + " in its own window");
         window.setOnHidden(e -> {
