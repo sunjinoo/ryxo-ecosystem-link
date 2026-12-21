@@ -15,12 +15,13 @@ It writes the body to a file and stops. Publishing it is a separate, deliberate 
 a body that is generated automatically and published automatically has no one looking at it.
 
 Usage:
-  GITHUB_TOKEN=... python3 packaging/make-release-body.py --repo sunjinoo/ryxo-downloads --tag v2.0.0 \
+  GITHUB_TOKEN=... python3 packaging/make-release-body.py --repo sunjinoo/ryxo-downloads --tag v<version> \
       --build 96 --out /tmp/release-body-96.md
 """
 import argparse
 import json
 import os
+import pathlib
 import re
 import sys
 import urllib.request
@@ -48,13 +49,17 @@ def api(path, token):
 
 
 def build_body(repo, tag, release, build, stale_sums_build=None):
+    # The version is read, never typed: the asset names carry whatever app/version.txt says, and a literal here
+    # would describe a build that is not the one on the release.
+    version = (pathlib.Path(__file__).resolve().parent.parent / "app" / "version.txt").read_text(encoding="utf-8").strip()
     base = "https://github.com/%s/releases/download/%s/" % (repo, tag)
     assets = {a["name"]: a for a in release["assets"]}
-    sums = "SHA256SUMS-2.0.0-%d.txt" % build
-    packages = [("ryxo-2.0.0-%s.%d-windows-x64.zip" % (ed, build), WHAT[ed]) for ed in ("lite", "max", "infinity")]
+    sums = "SHA256SUMS-%s-%d.txt" % (version, build)
+    packages = [("ryxo-%s-%s.%d-windows-x64.zip" % (version, ed, build), WHAT[ed])
+                for ed in ("lite", "max", "infinity")]
     # The Linux package carries no edition segment in its name: it is the full set, and the receipt names the edition
     # the jar carries.
-    packages.append(("ryxo-2.0.0.%d-linux-x64.zip" % build, LINUX_WHAT))
+    packages.append(("ryxo-%s.%d-linux-x64.zip" % (version, build), LINUX_WHAT))
     missing = [n for n, _ in packages if n not in assets]
     if missing:
         raise SystemExit("the release does not carry %s; refusing to describe a file that is not there"
@@ -63,7 +68,7 @@ def build_body(repo, tag, release, build, stale_sums_build=None):
         raise SystemExit("the release does not carry %s" % sums)
 
     out = []
-    out.append("# RYXO 2.0.0 for Windows x64 and Linux x64\n")
+    out.append("# RYXO %s for Windows x64 and Linux x64\n" % version)
     out.append("Build %d. Four packages: Lite, Max and Infinity for Windows x64, and one package for Linux x64. "
                "Every byte count and every sha256 below was read from the file on this release, and the source commit "
                "of each package is in its receipt, the `.txt` beside it.\n" % build)

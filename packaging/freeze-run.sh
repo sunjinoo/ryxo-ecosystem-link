@@ -13,6 +13,8 @@
 set -uo pipefail
 cd "$(dirname "$0")/.."
 ROOT=$PWD
+VER=$(tr -d '\n' < app/version.txt)
+[ -n "$VER" ] || { echo "refusing: app/version.txt names no version" >&2; exit 1; }
 
 DRY=0
 [ "${1:-}" = "--dry-run" ] && DRY=1
@@ -48,9 +50,9 @@ done
 [ "$DRY" = "1" ] || [ -n "${DSX_AI_RUNTIME_LINUX:-}" ] || die "DSX_AI_RUNTIME_LINUX is not set (the unpacked llama.cpp Linux runtime)"
 [ "$DRY" = "1" ] || [ -d "${DSX_AI_RUNTIME_LINUX:-/nonexistent}" ] || die "DSX_AI_RUNTIME_LINUX=${DSX_AI_RUNTIME_LINUX:-} is not a directory"
 for e in lite max infinity; do
-  [ -e "dist/ryxo-2.0.0-$e.$REV-windows-x64.zip" ] && die "revision $REV already has a $e zip in dist/; a revision is never reused"
+  [ -e "dist/ryxo-$VER-$e.$REV-windows-x64.zip" ] && die "revision $REV already has a $e zip in dist/; a revision is never reused"
 done
-[ -e "dist/ryxo-2.0.0.$REV-linux-x64.zip" ] && die "revision $REV already has a linux zip in dist/"
+[ -e "dist/ryxo-$VER.$REV-linux-x64.zip" ] && die "revision $REV already has a linux zip in dist/"
 mkdir -p "$OUT" || die "cannot create $OUT"
 say "== preflight passed"
 
@@ -76,10 +78,10 @@ for item in $REPEAT_ORDER; do
   case " $REPEAT_SKIP " in *" $item "*) SKIPPED="$SKIPPED $item"; continue ;; esac
   REPEATED="$REPEATED $item"
   case "$item" in
-    infinity) zip="ryxo-2.0.0-infinity.$REV-windows-x64.zip"; cutter="bash packaging/build-windows-edition.sh infinity" ;;
-    max)      zip="ryxo-2.0.0-max.$REV-windows-x64.zip";      cutter="bash packaging/build-windows-edition.sh max" ;;
-    lite)     zip="ryxo-2.0.0-lite.$REV-windows-x64.zip";     cutter="bash packaging/build-windows-edition.sh lite" ;;
-    linux)    zip="ryxo-2.0.0.$REV-linux-x64.zip";            cutter="bash packaging/build-linux-edition.sh infinity" ;;
+    infinity) zip="ryxo-$VER-infinity.$REV-windows-x64.zip"; cutter="bash packaging/build-windows-edition.sh infinity" ;;
+    max)      zip="ryxo-$VER-max.$REV-windows-x64.zip";      cutter="bash packaging/build-windows-edition.sh max" ;;
+    lite)     zip="ryxo-$VER-lite.$REV-windows-x64.zip";     cutter="bash packaging/build-windows-edition.sh lite" ;;
+    linux)    zip="ryxo-$VER.$REV-linux-x64.zip";            cutter="bash packaging/build-linux-edition.sh infinity" ;;
     *) die "unknown repeat target $item" ;;
   esac
   say "== repeat cut: $item"
@@ -97,8 +99,8 @@ fi
 
 # ---- 3. the publication sums --------------------------------------------------------------------------------
 run env DIST=dist OUT="$OUT/SHA256SUMS.txt" packaging/make-publish-sums.sh \
-  "ryxo-2.0.0-lite.$REV-windows-x64.zip" "ryxo-2.0.0-max.$REV-windows-x64.zip" \
-  "ryxo-2.0.0-infinity.$REV-windows-x64.zip" "ryxo-2.0.0.$REV-linux-x64.zip" \
+  "ryxo-$VER-lite.$REV-windows-x64.zip" "ryxo-$VER-max.$REV-windows-x64.zip" \
+  "ryxo-$VER-infinity.$REV-windows-x64.zip" "ryxo-$VER.$REV-linux-x64.zip" \
   || die "the publication sums file could not be written"
 
 # ---- 4. the manifest, generated at the frozen commit and checked by the commit it names ---------------------
@@ -120,8 +122,8 @@ run git checkout -q - || die "could not return to the packaging commit"
 if [ "$DRY" != "1" ]; then
   mkdir -p "$OUT/jars"
   : > "$OUT/hashes.txt"
-  for spec in "lite:ryxo-2.0.0-lite.$REV-windows-x64.zip" "max:ryxo-2.0.0-max.$REV-windows-x64.zip" \
-              "infinity:ryxo-2.0.0-infinity.$REV-windows-x64.zip" "linux:ryxo-2.0.0.$REV-linux-x64.zip"; do
+  for spec in "lite:ryxo-$VER-lite.$REV-windows-x64.zip" "max:ryxo-$VER-max.$REV-windows-x64.zip" \
+              "infinity:ryxo-$VER-infinity.$REV-windows-x64.zip" "linux:ryxo-$VER.$REV-linux-x64.zip"; do
     e=${spec%%:*}; zip=${spec#*:}
     unzip -o -q "dist/$zip" "lib/ryxo.jar" -d "$OUT/jars/$e" || die "could not extract lib/ryxo.jar from $zip"
     cp "$OUT/jars/$e/lib/ryxo.jar" "$OUT/jars/${zip%.zip}--ryxo.jar"

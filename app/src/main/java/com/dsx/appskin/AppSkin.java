@@ -707,7 +707,7 @@ public final class AppSkin {
         private String tagline = "", description = "", visualIdentity = "", appearanceModes = "Dark only",
                 requiredAssets = "None - the whole identity is drawn by its stylesheet",
                 optionalAssets = "None", dependencies = "None",
-                compatibility = "RYXO 2.0.0.1 Infinity - Linux and Windows",
+                compatibility = "RYXO 2.5.3.1 Infinity - Linux and Windows",
                 installNote = "Built in. Choose it in the Skin Library or in Settings > Appearance.";
         private boolean dark = true;
         private Palette darkPalette, lightPalette;
