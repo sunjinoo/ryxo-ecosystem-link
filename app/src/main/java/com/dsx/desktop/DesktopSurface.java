@@ -158,7 +158,8 @@ public final class DesktopSurface extends StackPane {
         box.setAlignment(Pos.CENTER);
         box.setPrefWidth(84);
         box.setOnMouseClicked(e -> {
-            if (shell != null) shell.show(viewId);
+            // Its own window, the way a real desktop opens an application, not a page inside this one.
+            if (shell != null) shell.openInWindow(viewId);
         });
         return box;
     }
@@ -185,7 +186,7 @@ public final class DesktopSurface extends StackPane {
         start.setOnAction(e -> {
             if (startMenu == null) {
                 startMenu = new StartMenu(ctx,
-                        view -> { if (shell != null) shell.show(view); },
+                        view -> { if (shell != null) shell.openInWindow(view); },
                         this::lock);
             }
             startMenu.toggle(start);

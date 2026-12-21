@@ -898,6 +898,43 @@ public final class Shell extends BorderPane {
         return new java.util.LinkedHashSet<>(views.keySet());
     }
 
+    /**
+     * Opens a page in a window of its own instead of inside the shell.
+     *
+     * <p>The desktop's icons and the start menu used to call {@link #show(String)}, which swaps the shell's content:
+     * an application opened from the desktop came up as a page inside RYXO rather than as a window on the machine.
+     * A page's node has one parent, so the shell lets go of it first (by showing the dashboard, which runs the page's
+     * own onHide), and the window then owns it. The page stays registered, so the rail and the search still open it
+     * inside the shell afterwards, and closing the window leaves the node with no parent until something shows it.
+     */
+    public void openInWindow(String id) {
+        View v = views.get(id);
+        if (v == null) { show(id); return; }
+        View current = (View) content.getProperties().get("current");
+        if (current != null && current.id().equals(v.id())) show("dashboard");
+        Node node = v.node();
+        if (node.getParent() instanceof javafx.scene.layout.Pane parent) parent.getChildren().remove(node);
+        javafx.scene.layout.StackPane host = new javafx.scene.layout.StackPane(node);
+        javafx.scene.Scene own = getScene();
+        if (own != null) {
+            host.getStylesheets().setAll(own.getStylesheets());
+            if (own.getRoot() != null) host.getStyleClass().setAll(own.getRoot().getStyleClass());
+        }
+        javafx.stage.Stage window = new javafx.stage.Stage();
+        window.setTitle(v.title());
+        javafx.scene.Scene sc = new javafx.scene.Scene(host, 1100, 760);
+        window.setScene(sc);
+        try { ctx.themeEngine.register(sc); } catch (Throwable t) { Log.error("the window could not be themed", t); }
+        v.onShow();
+        window.show();
+        Log.info("opened " + id + " in its own window");
+        window.setOnHidden(e -> {
+            host.getChildren().remove(node);
+            v.onHide();
+            Log.info("closed the window for " + id);
+        });
+    }
+
     public void show(String id) {
         View v = views.get(id);
         if (v == null) {
