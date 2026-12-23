@@ -111,6 +111,63 @@ public final class AppSkin {
         this.installNote = b.installNote;
     }
 
+    /**
+     * The parts a skin can lend to another skin.
+     *
+     * <p>A skin is one design system, so applying it whole is the ordinary case. These three are the pieces a person
+     * can take on their own: the colours and the paint rules that carry them, the typography, and the shape and
+     * density (geometry, spacing, motion). Nothing else moves, so a part can never leave the rest of the skin
+     * describing something that is no longer on screen.
+     */
+    public enum Part {
+        COLOURS("Colours"), TYPE("Typography"), SHAPE("Shape and density");
+
+        /** The English label the interface translates; it is a source string, not a key of its own. */
+        public final String label;
+
+        Part(String label) { this.label = label; }
+    }
+
+    /**
+     * This skin wearing one part of {@code other}, and nothing else of it.
+     *
+     * <p>Built through the same builder every shipped skin goes through, so the result is an ordinary skin: the
+     * stylesheet, the structure forms and every reader of {@code AppSkin} treat it like any other. Its id names the
+     * pair, so a composed skin is never mistaken for a catalogue entry, and the catalogue entry it came from is still
+     * what the library and the settings record.
+     */
+    public AppSkin wearing(Part part, AppSkin other) {
+        if (part == null || other == null || other == this) return this;
+        String composedId = id + "+" + other.id + "." + part.name().toLowerCase(java.util.Locale.ROOT);
+        Builder b = new Builder(composedId, number, name, nameAr)
+                .tagline(tagline).description(description)
+                .identity(visualIdentity).modes(appearanceModes)
+                .assets(requiredAssets, optionalAssets)
+                .dependencies(dependencies).compatibility(compatibility).install(installNote)
+                .dark(dark).light(light).defaultMode(darkByDefault)
+                .fonts(fontStack, headingStack, monoStack)
+                .type(fontSize, titleSize)
+                .shape(radius, glow, pad)
+                .motion(motionMs)
+                .structure(cardStyle, navStyle, headerStyle, heroStyle)
+                .extra(extraCss).extraDark(extraDarkCss)
+                .forms(cardForm, metricForm, controlForm, typeForm, layoutForm);
+        switch (part) {
+            // the glow is an opacity on the accent, so it travels with the colours; the radius and the padding are
+            // geometry and stay where they are
+            case COLOURS -> b.dark(other.dark).light(other.light).defaultMode(other.darkByDefault)
+                    .shape(radius, other.glow, pad)
+                    .extra(other.extraCss).extraDark(other.extraDarkCss);
+            case TYPE -> b.fonts(other.fontStack, other.headingStack, other.monoStack)
+                    .type(other.fontSize, other.titleSize)
+                    .forms(cardForm, metricForm, controlForm, other.typeForm, layoutForm);
+            case SHAPE -> b.shape(other.radius, glow, other.pad).motion(other.motionMs)
+                    .structure(other.cardStyle, other.navStyle, other.headerStyle, other.heroStyle)
+                    .forms(other.cardForm, other.metricForm, other.controlForm, typeForm, other.layoutForm);
+        }
+        return b.build();
+    }
+
     public boolean hasVariant() { return light != null; }
 
     /** The full structure tuple, for the check that refuses two skins with the same one. */

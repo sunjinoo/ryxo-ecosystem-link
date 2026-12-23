@@ -37,6 +37,8 @@ public final class SkinLibraryView implements View {
     private final FlowPane grid = new FlowPane(14, 14);
     private final Label previewNote = new Label();
     private boolean built;
+    /** The head of the library, kept so a detail page can put it back without rebuilding the cards. */
+    private HBox libraryHead;
 
     public SkinLibraryView(AppContext ctx, Shell shell) {
         this.ctx = ctx;
@@ -90,6 +92,7 @@ public final class SkinLibraryView implements View {
 
         HBox head = new HBox(12, new VBox(2, t, sub), spacer(), reset);
         head.setAlignment(Pos.CENTER_LEFT);
+        libraryHead = head;
 
         content.getChildren().setAll(head, previewNote, grid);
         for (AppSkin s : AppSkins.all()) grid.getChildren().add(card(s));
@@ -98,13 +101,35 @@ public final class SkinLibraryView implements View {
     private void refresh() {
         AppSkin current = ctx.appSkins.current();
         String saved = SkinMigration.skinFor(SkinMigration.flat(ctx.settings), AppSkins.defaultSkin().id);
-        boolean previewing = !saved.equals(current.id);
+        // A skin wearing a part of another skin has an id that names the pair. The library's question is which
+        // catalogue entry is chosen, so it is asked of the base id: a composed skin is not a preview and must never
+        // be reported as one, and the card that is chosen is the base skin's card.
+        String baseId = current.id.contains("+") ? current.id.substring(0, current.id.indexOf('+')) : current.id;
+        boolean previewing = !saved.equals(baseId);
         previewNote.setVisible(previewing);
         previewNote.setManaged(previewing);
         if (previewing) previewNote.setText(T.fmt("Previewing {0} - not saved", current.name));
+        // What a composed interface is wearing, said where the library already speaks: the chosen skin, and the part
+        // it borrowed. Nothing is claimed about the rest of the skin, because nothing else moved.
+        String part = ctx.settings.getString("ui.skinPart", "");
+        String from = ctx.settings.getString("ui.skinPartFrom", "");
+        AppSkin source = from.isBlank() ? null : AppSkins.byId(from);
+        boolean composed = !previewing && source != null && !part.isBlank() && current.id.contains("+");
+        Label wearing = new Label(composed
+                ? T.fmt("Wearing {0} from {1}", T.t(AppSkin.Part.valueOf(part).label), source.name)
+                : "");
+        wearing.getStyleClass().add("metric-note");
+        wearing.setVisible(composed);
+        wearing.setManaged(composed);
+        if (content.getChildren().size() > 1 && content.getChildren().get(1) == previewNote
+                && !content.getChildren().contains(wearing)) {
+            content.getChildren().add(1, wearing);
+        } else if (content.getChildren().contains(wearing)) {
+            wearing.setVisible(composed);
+        }
         for (Node n : grid.getChildren()) {
             if (n instanceof VBox box && box.getProperties().get("skin") instanceof AppSkin s) {
-                box.setStyle(s.id.equals(current.id) ? "-fx-border-color: -dsx-accent; -fx-border-width: 1;" : "");
+                box.setStyle(s.id.equals(baseId) ? "-fx-border-color: -dsx-accent; -fx-border-width: 1;" : "");
             }
         }
     }
@@ -183,6 +208,11 @@ public final class SkinLibraryView implements View {
                 : T.t("Captured views") + ": " + captures.stream().map(SkinLibraryView::viewName)
                         .collect(java.util.stream.Collectors.joining(T.listSep())), 44, 3, "metric-note");
 
+        Button details = new Button(T.t("Details"));
+        details.getStyleClass().add("ghost-button");
+        details.setId("skin-details-" + s.number);
+        details.setOnAction(e -> showDetail(s));
+
         Button apply = new Button(T.t("Apply"));
         apply.getStyleClass().add("primary-button");
         apply.setOnAction(e -> { applyAndSave(s); refresh(); });
@@ -213,7 +243,7 @@ public final class SkinLibraryView implements View {
         // the buttons less width than their labels need: Midnight Terminal drew "A..." and "Pre..." - a button whose
         // own name cannot be read. A minimum at each button's preferred width plus a wrapping container means the row
         // moves to a second line instead of eliding, whatever the skin and whatever the language.
-        FlowPane actions = new FlowPane(6, 6, apply, previewBtn, keep, revert);
+        FlowPane actions = new FlowPane(6, 6, details, apply, previewBtn, keep, revert);
         if (s.hasVariant()) {
             // the four skins that carry both palettes expose the choice here; a skin without a light palette
             // shows no control rather than a control that would do nothing
@@ -243,9 +273,173 @@ public final class SkinLibraryView implements View {
         return box;
     }
 
+    // ------------------------------------------------------------------ the page for one skin
+
+    private void showDetail(AppSkin s) {
+        content.getChildren().setAll(detailPage(s));
+    }
+
+    private void showLibrary() {
+        content.getChildren().setAll(libraryHead, previewNote, grid);
+        refresh();
+    }
+
+    /**
+     * Everything one skin is, on its own page, with the three parts it can lend.
+     *
+     * <p>The card shows a skin; this page says what it is made of - its two palettes with the values it actually
+     * paints, its typography, its geometry and motion, its structure, and its catalogue entry. Each part can be
+     * applied on its own, and applying a part takes it from this skin onto the skin that is on screen now, so
+     * nothing else about the interface changes.
+     */
+    private VBox detailPage(AppSkin s) {
+        Button back = new Button(T.t("Back to the library"));
+        back.getStyleClass().add("ghost-button");
+        back.setMinWidth(Region.USE_PREF_SIZE);
+        back.setId("skin-detail-back");
+        back.setOnAction(e -> showLibrary());
+
+        Label number = new Label(String.format("%02d", s.number));
+        number.getStyleClass().add("eyebrow");
+        Label name = new Label(s.name);
+        name.getStyleClass().add("section-title");
+        Label arabic = new Label(s.nameAr);
+        arabic.getStyleClass().add("metric-note");
+        HBox titleRow = com.dsx.i18n.I18n.rtl()
+                ? new HBox(8, number, name, spacer(), arabic)
+                : new HBox(8, number, name);
+        titleRow.setAlignment(Pos.CENTER_LEFT);
+
+        Label tagline = new Label(T.t(s.tagline));
+        tagline.getStyleClass().add("section-sub");
+        tagline.setWrapText(true);
+        Label description = new Label(T.t(s.description));
+        description.getStyleClass().add("card-desc");
+        description.setWrapText(true);
+
+        VBox palette = new VBox(6,
+                rowNode(T.t("Dark"), swatches(s.dark)));
+        if (s.hasVariant()) palette.getChildren().add(rowNode(T.t("Light"), swatches(s.light)));
+
+        VBox type = new VBox(3,
+                row(T.t("Body font"), s.fontStack),
+                row(T.t("Heading font"), s.headingStack),
+                row(T.t("Mono font"), s.monoStack),
+                row(T.t("Sizes"), T.fmt("{0} px body, {1} px title", num0(s.fontSize), num0(s.titleSize))));
+
+        VBox shape = new VBox(3,
+                row(T.t("Corner radius"), T.fmt("{0} px", num0(s.radius))),
+                row(T.t("Padding"), T.fmt("{0} px", num0(s.pad))),
+                row(T.t("Glow"), T.fmt("{0} of the accent", num2(s.glow))),
+                row(T.t("Motion"), s.motionMs == 0 ? T.t("None") : T.fmt("{0} ms", String.valueOf(s.motionMs))));
+
+        VBox catalogue = new VBox(3,
+                row(T.t("Visual identity"), T.t(s.visualIdentity)),
+                row(T.t("Appearance modes"), T.t(s.appearanceModes)),
+                row(T.t("Required assets"), T.t(s.requiredAssets)),
+                row(T.t("Dependencies"), T.t(s.dependencies)),
+                row(T.t("Compatibility"), T.t(s.compatibility)),
+                row(T.t("Install note"), T.t(s.installNote)));
+
+        Button whole = new Button(T.t("Apply the whole skin"));
+        whole.getStyleClass().add("primary-button");
+        whole.setId("skin-apply-whole");
+        whole.setMinWidth(Region.USE_PREF_SIZE);
+        whole.setOnAction(e -> { applyAndSave(s); showLibrary(); });
+
+        Button colours = partButton(s, AppSkin.Part.COLOURS, "skin-apply-colours");
+        Button typeOnly = partButton(s, AppSkin.Part.TYPE, "skin-apply-type");
+        Button shapeOnly = partButton(s, AppSkin.Part.SHAPE, "skin-apply-shape");
+        FlowPane actions = new FlowPane(6, 6, whole, colours, typeOnly, shapeOnly);
+        for (Node n : actions.getChildren()) {
+            if (n instanceof javafx.scene.control.ButtonBase bb) bb.setMinWidth(Region.USE_PREF_SIZE);
+        }
+
+        Label partNote = new Label(T.t("A part is taken from this skin onto the skin you are wearing now. "
+                + "Nothing else about the interface changes."));
+        partNote.getStyleClass().add("metric-note");
+        partNote.setWrapText(true);
+        partNote.setMaxWidth(900);
+
+        return new VBox(12, back, titleRow, tagline, description,
+                card(T.t("Palette"), palette),
+                card(T.t("Typography"), type),
+                card(T.t("Shape and density"), shape),
+                card(T.t("Catalogue"), catalogue),
+                card(T.t("Apply"), new VBox(8, actions, partNote)));
+    }
+
+    private Button partButton(AppSkin s, AppSkin.Part part, String id) {
+        Button b = new Button(T.fmt("Apply {0} only", T.t(part.label)));
+        b.getStyleClass().add("ghost-button");
+        b.setId(id);
+        b.setOnAction(e -> applyPart(s, part));
+        return b;
+    }
+
+    /** A section on the detail page: a title and a body, in the same card the rest of the application uses. */
+    private VBox card(String title, Node body) {
+        Label t = new Label(title);
+        t.getStyleClass().add("card-title");
+        VBox box = new VBox(6, t, body);
+        box.getStyleClass().add("dsx-card");
+        box.setPadding(new Insets(12, 14, 12, 14));
+        return box;
+    }
+
+    /** The colours a skin paints with, shown as the values themselves so the page states what it will apply. */
+    private Node swatches(AppSkin.Palette p) {
+        FlowPane f = new FlowPane(10, 6);
+        if (p == null) return f;
+        String[][] pairs = {
+                {"Background", p.bg}, {"Surface", p.surface}, {"Text", p.text}, {"Dimmed", p.textDim},
+                {"Accent", p.accent}, {"Accent 2", p.accent2}, {"Success", p.success}, {"Danger", p.danger}};
+        for (String[] pair : pairs) {
+            pair[0] = T.t(pair[0]);
+            Region chip = new Region();
+            chip.setMinSize(14, 14);
+            chip.setPrefSize(14, 14);
+            chip.setMaxSize(14, 14);
+            chip.setStyle("-fx-background-color: " + pair[1] + "; -fx-background-radius: 3; "
+                    + "-fx-border-color: -dsx-border; -fx-border-radius: 3;");
+            Label value = new Label(pair[0] + " " + pair[1]);
+            value.getStyleClass().add("metric-note");
+            HBox item = new HBox(5, chip, value);
+            item.setAlignment(Pos.CENTER_LEFT);
+            f.getChildren().add(item);
+        }
+        return f;
+    }
+
+    private static String num0(double v) { return String.valueOf(Math.round(v)); }
+
+    private static String num2(double v) { return String.format(java.util.Locale.ROOT, "%.2f", v); }
+
+    /**
+     * Applies one part of {@code s} onto the skin that is on screen now, and records the pair.
+     *
+     * <p>What is written is the base skin's own id, the part, and where it came from, so a restart composes the same
+     * interface instead of silently going back to a whole skin. The catalogue entry is never rewritten: the library
+     * still shows which skin is chosen and which part it is wearing.
+     */
+    private void applyPart(AppSkin s, AppSkin.Part part) {
+        AppSkin base = ctx.appSkins.current();
+        AppSkin composed = base.wearing(part, s);
+        if (!ctx.appSkins.apply(composed, ctx.appSkins.darkMode())) return;
+        skinChosen();
+        ctx.settings.set(SkinMigration.KEY_SKIN, base.id);
+        ctx.settings.set("ui.skinPart", part.name());
+        ctx.settings.set("ui.skinPartFrom", s.id);
+        ctx.settings.save();
+        ctx.notifications.info(T.t("Part of a skin applied"),
+                T.fmt("Applied {0} from {1} onto {2}", T.t(part.label), s.name, base.name));
+    }
+
     private void applyMode(AppSkin s, boolean dark) {
         if (!ctx.appSkins.apply(s, dark)) return;
         skinChosen();
+        ctx.settings.set("ui.skinPart", "");
+        ctx.settings.set("ui.skinPartFrom", "");
         ctx.settings.set(SkinMigration.KEY_SKIN, s.id);
         ctx.settings.set("ui.skinMode", dark ? "dark" : "light");
         ctx.settings.set("ui.skinMode." + s.id, dark ? "dark" : "light");
@@ -256,6 +450,9 @@ public final class SkinLibraryView implements View {
     private void applyAndSave(AppSkin s) {
         if (!ctx.appSkins.apply(s)) return;
         skinChosen();
+        // a whole skin is whole: a part borrowed from another skin is not carried into it
+        ctx.settings.set("ui.skinPart", "");
+        ctx.settings.set("ui.skinPartFrom", "");
         ctx.settings.set(SkinMigration.KEY_SKIN, s.id);
         ctx.settings.set("ui.skinMode", s.darkByDefault ? "dark" : "light");
         ctx.settings.set("ui.skinMode." + s.id, s.darkByDefault ? "dark" : "light");
@@ -272,6 +469,17 @@ public final class SkinLibraryView implements View {
         if (root != null) {
             com.dsx.ui.SkinText.paint(root, ctx.appSkins.current(), ctx.appSkins.darkMode());
         }
+    }
+
+    /** A labelled row whose value is a node, for the palette swatches. */
+    private HBox rowNode(String key, Node value) {
+        Label k = new Label(key);
+        k.getStyleClass().add("metric-note");
+        k.setMinWidth(130);
+        HBox h = new HBox(8, k, value);
+        h.setAlignment(Pos.TOP_LEFT);
+        HBox.setHgrow(value, Priority.ALWAYS);
+        return h;
     }
 
     private HBox row(String key, String value) {

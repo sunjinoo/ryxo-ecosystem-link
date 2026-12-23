@@ -2131,3 +2131,34 @@ Sun position	太阳位置
 Quick info	快速信息
 Detailed cards	详细卡片
 Compact list	紧凑列表
+
+Details	详情
+Back to the library	返回库
+Palette	配色
+Typography	字体
+Shape and density	形状与密度
+Structure	结构
+Catalogue	目录信息
+Mono font	等宽字体
+Sizes	字号
+{0} px body, {1} px title	正文 {0} px，标题 {1} px
+Padding	内边距
+Motion	动效
+{0} ms	{0} 毫秒
+{0} px	{0} px
+{0} of the accent	强调色的 {0}
+Cards	卡片
+Metrics	指标
+Controls	控件
+Navigation	导航
+Header	页头
+Visual identity	视觉识别
+Install note	安装说明
+Apply the whole skin	应用整个皮肤
+Apply {0} only	仅应用{0}
+Part of a skin applied	已应用皮肤的一部分
+Applied {0} from {1} onto {2}	已将 {1} 的{0}应用到 {2}
+A part is taken from this skin onto the skin you are wearing now. Nothing else about the interface changes.	该部分会从这款皮肤取出，应用到你当前使用的皮肤上，界面其他部分不会改变。
+Dimmed	次要文字
+Accent 2	第二强调色
+Wearing {0} from {1}	正在使用 {1} 的{0}

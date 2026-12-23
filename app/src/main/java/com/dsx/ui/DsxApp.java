@@ -430,6 +430,24 @@ public final class DsxApp extends Application {
             String savedMode = settings.getString("ui.skinMode." + wanted.id,
                     settings.getString("ui.skinMode", wanted.darkByDefault ? "dark" : "light"));
             boolean dark = wanted.hasVariant() && "dark".equals(savedMode);
+            // A part borrowed from another skin is composed back on before anything is applied. The settings keep the
+            // chosen skin's own id and the part beside it, so a restart wears the same interface instead of quietly
+            // returning to the whole skin the person had moved away from.
+            String partName = settings.getString("ui.skinPart", "");
+            String partFrom = settings.getString("ui.skinPartFrom", "");
+            if (!partName.isBlank() && !partFrom.isBlank()) {
+                com.dsx.appskin.AppSkin from = com.dsx.appskin.AppSkins.byId(partFrom);
+                if (from == null) {
+                    Log.warn("ui.skinPartFrom names " + partFrom + ", which is not in this build; the skin is applied whole");
+                } else {
+                    try {
+                        wanted = wanted.wearing(com.dsx.appskin.AppSkin.Part.valueOf(partName), from);
+                        Log.info("skin " + savedSkin + " wears " + partName + " from " + partFrom);
+                    } catch (IllegalArgumentException badPart) {
+                        Log.warn("ui.skinPart names " + partName + ", which is not a part of a skin; the skin is applied whole");
+                    }
+                }
+            }
             ctx.appSkins.apply(wanted, dark);
         } else {
             ctx.notice(com.dsx.i18n.T.fmt("The saved interface skin ({0}) is not in this build, so the default skin is in use.", savedSkin));

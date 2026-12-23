@@ -2138,3 +2138,34 @@ Sun position	موضع الشمس
 Quick info	معلومات سريعة
 Detailed cards	بطاقات مفصّلة
 Compact list	قائمة مختصرة
+
+Details	التفاصيل
+Back to the library	رجوع إلى المكتبة
+Palette	اللوحة اللونية
+Typography	الخطوط
+Shape and density	الشكل والكثافة
+Structure	البنية
+Catalogue	بطاقة الكتالوج
+Mono font	خط الأرقام الثابتة
+Sizes	المقاسات
+{0} px body, {1} px title	{0} بكسل للنص، {1} بكسل للعنوان
+Padding	الحشو
+Motion	الحركة
+{0} ms	{0} مللي ثانية
+{0} px	{0} بكسل
+{0} of the accent	{0} من اللون المميز
+Cards	البطاقات
+Metrics	المقاييس
+Controls	عناصر التحكم
+Navigation	التنقل
+Header	الترويسة
+Visual identity	الهوية البصرية
+Install note	ملاحظة التثبيت
+Apply the whole skin	تطبيق السكين كامل
+Apply {0} only	تطبيق {0} فقط
+Part of a skin applied	تم تطبيق جزء من السكين
+Applied {0} from {1} onto {2}	طُبِّق {0} من {1} على {2}
+A part is taken from this skin onto the skin you are wearing now. Nothing else about the interface changes.	الجزء بياخده من السكين دي ويحطه على السكين اللي إنت لابسها دلوقتي. ومفيش أي حاجة تانية في الواجهة بتتغير.
+Dimmed	الباهت
+Accent 2	اللون المميز الثاني
+Wearing {0} from {1}	لابس {0} من {1}
