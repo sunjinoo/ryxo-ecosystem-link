@@ -34,6 +34,9 @@ when a cut is made, so that a package found later can be traced to what produced
 A rev-98 or rev-99 receipt found later names `eb1c6e0` (98) or `a0e8138` (99) and lives nowhere but a scratch
 directory: those are tests of the cutter, not packages. If a receipt for either turns up in `dist/` or on a host,
 something is wrong and the package must not be shipped.
+| 2.5.3 rev 1 | Windows Lite/Max/Infinity and Linux Infinity | `0f2e007f` (packaging commit `364c6a03`) | published on `desktop-2.5.3` in `mohamed-ryxo`, and on the download pages | the release cut with the first Ed25519 identity; superseded by 2.5.4, which carries the four fixes it was cut before |
+| 2.5.4 rev 1 | Windows Lite/Max/Infinity and Linux Infinity | `7212267c4c53c8e08cc0f54af51ab09569a06e83` (this packaging commit) | cut 23 Dec 2026 | the release with the second Ed25519 identity: the window an application gets from the desktop, that window carrying the theme and the skin, the dashboard not redrawing unfocused, and the reduce-effects note. Sizes and digests are in `dist/` and in the release |
+
 
 Revisions 94 and 95 were Linux three-edition cuts and are recorded here only so their numbers are not reused. Their
 archives were deleted on 11 Dec when Linux became one package; the rev-95 determinism measurement they produced is
