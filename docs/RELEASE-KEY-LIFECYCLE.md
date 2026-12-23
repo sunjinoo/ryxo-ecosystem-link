@@ -93,9 +93,32 @@ a broken chain cannot be produced, whatever the key file says.
 4. One identity for the release line. Every edition of a release is signed by the same key, so a Lite package and an
    Infinity package from the same cut can be told apart from any other build and trusted together.
 
-## The shipping identity: Ed25519
+## The shipping identity: Ed25519, second key, from 2.5.4
 
-Generated 11 December 2026, once, on the machine that cuts the release:
+Generated 23 December 2026 on the machine that cuts the release, after the first key below was destroyed on the
+publisher's instruction. This is the identity 2.5.4 and every later cut presents:
+
+- key `desktop-release-ed25519.key`, PKCS#8, Ed25519, mode 0600
+- self-signed certificate `desktop-release-ed25519.der`, subject `O=RYXO, OU=Release Signing, CN=RYXO Desktop
+  Ed25519`, valid 2026-12-23 to 2036-12-20, DER 425 bytes
+- SubjectPublicKeyInfo `desktop-release-ed25519.pub.der`, DER 44 bytes,
+  base64 `MCowBQYDK2VwAyEA/RwhQjeFb4ly5aj47EhEjZVMTcO47LLULCiJuTRj8fY=`
+- fingerprint of the certificate, which is what the record carries: `e8d42c369ce83b14156a9649644afbac50bdacdd337e1e2157b8b96fd71aca68`
+- fingerprint of the bare key, which is the `OFFICIAL` form in `PublisherKeys.java`:
+  `d065e95e3e648bc941e94c3a78c48c2adba4e6b8d529998be1b55d7a6003bc8d`
+
+The signature scheme, the pin check at the cut and the reading side are unchanged from the section below. What
+changed is the identity, and with it one consequence that has to be said plainly: a build that carries only this
+key does not treat a record signed by the first key as published. Packages cut before 2.5.4 keep the old identity
+and keep working, but they cannot pair with a 2.5.4 desktop, and an AI build pinned to the old key cannot accept a
+2.5.4 desktop until it is cut with this one. That is the cost the lifecycle below names for a lost key; it is not
+silent, and the old fingerprint stays in this page so the two lines can be told apart.
+
+## The first identity: Ed25519, 11 December 2026, retired 23 December 2026
+
+Generated 11 December 2026, once, on the machine that cuts the release. It signed 2.5.3 and every cut before it.
+Its private half was destroyed on 23 December 2026 on the publisher's instruction, after the 2.5.3 cut, so it can
+sign nothing further; the values stay here because the 2.5.3 packages still carry them.
 
 - key `desktop-release-ed25519.key`, PKCS#8, Ed25519, mode 0600
 - self-signed certificate `desktop-release-ed25519.der`, subject `O=RYXO, OU=Release Signing, CN=RYXO Desktop

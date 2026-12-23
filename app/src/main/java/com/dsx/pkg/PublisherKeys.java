@@ -15,12 +15,21 @@ public final class PublisherKeys {
 
     /**
      * RYXO official, Ed25519, 32-byte key, X.509 SubjectPublicKeyInfo.
-     * Fingerprint: ae85471a2fde400bb5f5120ca7fbc09f9e58f15082ede0a27259a17421758247, SHA-256 over the encoded key.
+     *
+     * <p>Fingerprint: d065e95e3e648bc941e94c3a78c48c2adba4e6b8d529998be1b55d7a6003bc8d, SHA-256 over the encoded key.
+     * Certificate fingerprint: e8d42c369ce83b14156a9649644afbac50bdacdd337e1e2157b8b96fd71aca68.
      * This is the one anchor. A record is trusted when the key it carries is these bytes, so there is no second
      * mechanism and no array a build step has to fill.
+     *
+     * <p>Second identity, cut with 2.5.4 on 23 December 2026. The first one (key fingerprint ae85471a..., certificate
+     * a9e3e0ba..., valid from 10 December 2026) signed 2.5.3 and everything before it; its private half was destroyed
+     * on the publisher's instruction after that cut, so no later package could present it again. Packages carrying the
+     * old identity are still what the published 2.5.3 is, and a build carrying only this key does not recognise them
+     * as published. That is the documented cost of a new identity, not an accident: docs/RELEASE-KEY-LIFECYCLE.md has
+     * both fingerprints and what each one signed.
      */
     private static final String[] OFFICIAL = {
-            "MCowBQYDK2VwAyEApPgf7jZENJlCpmuqFJrYRq5CtBP1TvlILrgClWBqBXM="
+            "MCowBQYDK2VwAyEA/RwhQjeFb4ly5aj47EhEjZVMTcO47LLULCiJuTRj8fY="
     };
 
     private PublisherKeys() { }
