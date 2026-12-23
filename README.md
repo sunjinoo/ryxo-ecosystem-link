@@ -3,7 +3,7 @@
 **RYXO Desktop** — سطح مكتب لويندوز ولينكس: ثيمات وسكينات، ويدجت، دوك، أتمتة، ومساعد.
 **RYXO Desktop** — a desktop for Windows and Linux: themes and skins, widgets, a dock, automation, and an assistant.
 
-الإصدار الحالي / Current version: **2.5.4**
+الإصدار الحالي / Current version: **2.5.5**
 
 ---
 

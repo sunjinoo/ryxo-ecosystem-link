@@ -61,7 +61,7 @@ tree is worse than no sha at all. `BUILD_TIMESTAMP` pins the `built` line when a
 byte: `freeze-run.sh` sets it once for the whole run, so the repeat cuts stay identical. A parser reads the four keys
 and never the line order.
 
-## The inputs the 2.5.4 cut was made with
+## The inputs the 2.5.5 cut was made with
 
 Recorded because a cut that cannot be repeated cannot be checked. Temurin 17.0.21.1+2 on both sides (JH and
 WIN_JDK, the same IMPLEMENTOR_VERSION, so no reproducibility warning), JavaFX 17.0.13 for win and for linux,
