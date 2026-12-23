@@ -37,6 +37,8 @@ something is wrong and the package must not be shipped.
 | 2.5.3 rev 1 | Windows Lite/Max/Infinity and Linux Infinity | `0f2e007f` (packaging commit `364c6a03`) | published on `desktop-2.5.3` in `mohamed-ryxo`, and on the download pages | the release cut with the first Ed25519 identity; superseded by 2.5.4, which carries the four fixes it was cut before |
 | 2.5.4 rev 1 | Windows Lite/Max/Infinity and Linux Infinity | `7212267c4c53c8e08cc0f54af51ab09569a06e83` (this packaging commit) | cut 23 Dec 2026 | the release with the second Ed25519 identity: the window an application gets from the desktop, that window carrying the theme and the skin, the dashboard not redrawing unfocused, and the reduce-effects note. Sizes and digests are in `dist/` and in the release |
 
+| 2.5.5 rev 1 | Windows Lite/Max/Infinity and Linux Infinity | `c53a8693befc4c14647145df79a0a7db0bff0548` (this packaging commit) | cut 23 Dec 2026 | the skin page and the three part applies. Same Ed25519 identity as 2.5.4 |
+
 
 Revisions 94 and 95 were Linux three-edition cuts and are recorded here only so their numbers are not reused. Their
 archives were deleted on 11 Dec when Linux became one package; the rev-95 determinism measurement they produced is
