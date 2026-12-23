@@ -140,6 +140,31 @@ Measured on the real jar at 57e309b: a record signed with this key gives `BuildR
 infinity, commit 57e309b, fingerprint `a9e3e0ba...`; and `PeerHandshake.publisherTrusted` returns true once the pin
 is in the source and false while it is empty.
 
+## The other release identity: RYXO AI signs its own packages
+
+RYXO AI is a separate product in a separate repository (`sunjinoo/ryxo-ai`), and it does not use the Ed25519 key on
+this page. It has its own signing identity, and the two are deliberately unrelated:
+
+- `packaging/sign-release.sh` in that repository uses `$HOME/ryxo-release-keys/ryxo-release.key` and
+  `ryxo-release.crt`, and creates them on first run if they are not there: RSA 3072, self-signed, 3650 days,
+  subject `CN=RYXO AI release (self-signed, internal verification only), O=RYXO AI`.
+- Each archive gets a detached signature beside it (`openssl dgst -sha256 -sign`), written as `<archive>.sig` and
+  verified against that self-signed certificate as it is written. The same run writes `SHA256SUMS` and a
+  `-components.sha256` list measured from the unpacked bytes.
+- The key never enters the repository, the packages or a message. The certificate is public and is the thing a
+  stranger needs to check a `.sig`; it is not published on the release today, so a downloader cannot verify a
+  signature without being given the certificate separately. That is a gap to close, not a property of the key.
+
+What this identity is not: it is not the Ed25519 release key, and the desktop does not check it. A desktop package
+is verified through `manifest.sig` inside the `.ryxopkg` (`RyxoPackage.ENTRY_SIGNATURE`); nothing in the desktop reads
+a `.sig` beside an AI archive. The AI packages carry no `build-record.json` and no `build-identity.json` either
+(measured on `ryxo-ai-lite-windows-x64.zip`, 39,180,122 bytes: `ryxo-ai.bat`, `edition.json`, `edition.txt`,
+`runtime/`, `ryxo-ai.jar`, `lib/*.jar`), so no AI artifact presents an identity signed by the key on this page.
+
+Consequence, stated plainly because it was assumed otherwise once: rotating the desktop key (2.5.4, above) changes
+nothing about AI packages, and an AI cut is not needed for a desktop build to pair with it. If the AI ever ships a
+signed build identity, that is a new decision with its own pin, and it belongs in this page beside the two above.
+
 ## Lite carries no record, and needs no key
 
 Lite ships without `build-record.json`: its jar has no `BuildRecord` class, so nothing in a Lite install could read
