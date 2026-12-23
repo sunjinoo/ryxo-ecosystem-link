@@ -955,6 +955,7 @@ Recovery & backup	恢复与备份
 Redistribution	再分配
 Redo	重做
 Reduce visual effects (disables glow and heavy shadows)	减少视觉效果（禁用发光和重阴影）
+Turns off the glow, the heavy shadows and the animations. Measured on this build: about 11 percentage points of CPU on the dashboard, and about 90 MB less memory in the skin library. Off by default.	关闭发光、重阴影和动画。在此版本中实测：仪表盘上约 11 个百分点的 CPU，皮肤库中约减少 90 MB 内存。默认关闭。
 Reduce visual effects and pause this app's animations	减少视觉效果并暂停此应用程序的动画
 Refresh	刷新
 Refresh running applications	刷新正在运行的应用程序

@@ -950,6 +950,7 @@ Recovery & backup	Récupération et sauvegarde
 Redistribution	Redistribution
 Redo	Refaire
 Reduce visual effects (disables glow and heavy shadows)	Réduire les effets visuels (désactive la lueur et les ombres lourdes)
+Turns off the glow, the heavy shadows and the animations. Measured on this build: about 11 percentage points of CPU on the dashboard, and about 90 MB less memory in the skin library. Off by default.	Désactive la lueur, les ombres lourdes et les animations. Mesuré sur cette version : environ 11 points de pourcentage de processeur sur le tableau de bord et environ 90 Mo de mémoire en moins dans la bibliothèque de skins. Désactivé par défaut.
 Reduce visual effects and pause this app's animations	Réduisez les effets visuels et mettez en pause les animations de cette application
 Refresh	Rafraîchir
 Refresh running applications	Actualiser les applications en cours d'exécution

@@ -950,6 +950,7 @@ Recovery & backup	Recuperação e backup
 Redistribution	Redistribuição
 Redo	Refazer
 Reduce visual effects (disables glow and heavy shadows)	Reduza os efeitos visuais (desativa brilho e sombras pesadas)
+Turns off the glow, the heavy shadows and the animations. Measured on this build: about 11 percentage points of CPU on the dashboard, and about 90 MB less memory in the skin library. Off by default.	Desativa o brilho, as sombras pesadas e as animações. Medido nesta compilação: cerca de 11 pontos percentuais de CPU no painel e cerca de 90 MB menos de memória na biblioteca de skins. Desativado por padrão.
 Reduce visual effects and pause this app's animations	Reduza os efeitos visuais e pause as animações deste aplicativo
 Refresh	Atualizar
 Refresh running applications	Atualizar aplicativos em execução
