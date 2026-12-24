@@ -26,6 +26,18 @@ public final class ReadingLine {
         return r == null ? whenAbsent : T.t(r.reason);
     }
 
+    /**
+     * The reason, and under it what the person can do about it when the reading carries a way out.
+     *
+     * <p>Same place and same style as the note it extends: one label, two lines. A refusal with no way out is a dead
+     * end, and the way out belongs under the reason rather than inside it, where it made the card eight lines tall.
+     */
+    public static String noteWithWayOut(Reading r, String whenAbsent) {
+        String line = note(r, whenAbsent);
+        if (r == null || r.wayOut.isEmpty()) return line;
+        return line + "\n" + T.t(r.wayOut);
+    }
+
     /** The reason alone, translated, for a line that already has its own sentence around it. */
     public static String why(Reading r) {
         return r == null ? "" : T.t(r.reason);

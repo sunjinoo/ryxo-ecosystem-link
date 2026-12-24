@@ -37,9 +37,17 @@ public final class Reading {
     public final String reason;
     /** Measured, not supported here, or not available right now. */
     public final State state;
+    /**
+     * What a person can do about this absence, as a translation key, or empty when there is nothing to do.
+     *
+     * <p>It travels with the reading rather than being looked up from the reason, so the line under the reason cannot
+     * drift out of step with the reason above it, and nothing has to compare a translated sentence to a translated
+     * sentence to know which absence has a way out. The page translates it; the provider only names it.
+     */
+    public final String wayOut;
 
     private Reading(String metric, boolean measured, double value, String text, String unit, String source,
-                    String reason, State state) {
+                    String reason, State state, String wayOut) {
         this.metric = metric;
         this.measured = measured;
         this.value = value;
@@ -48,23 +56,31 @@ public final class Reading {
         this.source = source;
         this.reason = reason;
         this.state = state;
+        this.wayOut = wayOut == null ? "" : wayOut;
     }
 
     public static Reading measured(String metric, double value, String unit, String source) {
         if (source == null || source.isBlank()) throw new IllegalArgumentException("a measured value must name its source: " + metric);
         if (Double.isNaN(value) || Double.isInfinite(value)) throw new IllegalArgumentException("not a real number: " + metric);
-        return new Reading(metric, true, value, null, unit, source, "", State.MEASURED);
+        return new Reading(metric, true, value, null, unit, source, "", State.MEASURED, "");
     }
 
     public static Reading measuredText(String metric, String text, String source) {
         if (source == null || source.isBlank()) throw new IllegalArgumentException("a measured value must name its source: " + metric);
         if (text == null || text.isBlank()) throw new IllegalArgumentException("empty text is not a measurement: " + metric);
-        return new Reading(metric, true, 0, text, "", source, "", State.MEASURED);
+        return new Reading(metric, true, 0, text, "", source, "", State.MEASURED, "");
     }
 
     public static Reading missing(String metric, String unit, String reason) {
         if (reason == null || reason.isBlank()) throw new IllegalArgumentException("an absent value must give the reason: " + metric);
-        return new Reading(metric, false, 0, null, unit, "", reason, State.UNAVAILABLE);
+        return new Reading(metric, false, 0, null, unit, "", reason, State.UNAVAILABLE, "");
+    }
+
+    /** An absent value that comes with something the person can do about it. The way out is a key, not a sentence. */
+    public static Reading missingWithWayOut(String metric, String unit, String reason, String wayOut) {
+        if (reason == null || reason.isBlank()) throw new IllegalArgumentException("an absent value must give the reason: " + metric);
+        if (wayOut == null || wayOut.isBlank()) throw new IllegalArgumentException("a way out must say what to do: " + metric);
+        return new Reading(metric, false, 0, null, unit, "", reason, State.UNAVAILABLE, wayOut);
     }
 
     /**
@@ -74,7 +90,7 @@ public final class Reading {
      */
     public static Reading unsupported(String metric, String unit, String reason) {
         if (reason == null || reason.isBlank()) throw new IllegalArgumentException("an unsupported metric must give the reason: " + metric);
-        return new Reading(metric, false, 0, null, unit, "", reason, State.UNSUPPORTED);
+        return new Reading(metric, false, 0, null, unit, "", reason, State.UNSUPPORTED, "");
     }
 
     /** The short label the dashboard puts in the state column. */
@@ -97,7 +113,7 @@ public final class Reading {
 
     /** The same reading carried to another metric id, for a provider that emits a family of rows. */
     public Reading as(String metricId) {
-        return new Reading(metricId, measured, value, text, unit, source, reason, state);
+        return new Reading(metricId, measured, value, text, unit, source, reason, state, wayOut);
     }
 
     /** Bytes and byte rates are shown in the unit a person reads, never as a nine-digit number. */

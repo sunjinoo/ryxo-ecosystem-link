@@ -172,6 +172,32 @@ public final class ReadingReasonTest {
             for (String f : failures) System.out.println("  " + f);
             System.exit(1);
         }
+        // The way out under a reason. A refusal with nothing to do about it is a dead end, so the reading carries the
+        // instruction and the page puts it under the reason - in the reader's language, from the same table.
+        com.dsx.i18n.I18n.set("en");
+        Reading plain = Reading.missing("fps.current", "fps", Cause.TOOL_MISSING);
+        Reading withWay = Reading.missingWithWayOut("fps.current", "fps", Cause.TOOL_MISSING,
+                com.dsx.sensors.PresentMonProvider.WAY_OUT_KEY);
+        String plainNote = com.dsx.ui.views.ReadingLine.noteWithWayOut(plain, "no frame counter");
+        String wayNote = com.dsx.ui.views.ReadingLine.noteWithWayOut(withWay, "no frame counter");
+        if (!plainNote.equals(com.dsx.ui.views.ReadingLine.note(plain, "no frame counter"))) {
+            failures.add("a reading with no way out gained a line: [" + plainNote + "]");
+        }
+        if (!wayNote.contains("\n") || !wayNote.startsWith(com.dsx.ui.views.ReadingLine.note(withWay, "no frame counter"))) {
+            failures.add("the way out is not under the reason: [" + wayNote + "]");
+        }
+        com.dsx.i18n.I18n.set("ar");
+        String arWay = com.dsx.ui.views.ReadingLine.noteWithWayOut(withWay, "no frame counter");
+        if (arWay.matches(".*[A-Za-z]{4,}.*") && !arWay.contains("Performance Log Users")) {
+            failures.add("the Arabic way out prints English: [" + arWay + "]");
+        }
+        if (!arWay.contains(com.dsx.i18n.T.t(com.dsx.sensors.PresentMonProvider.WAY_OUT_KEY))) {
+            failures.add("the Arabic way out did not come from the table: [" + arWay + "]");
+        }
+        System.out.println("way out: en [" + wayNote.replace("\n", " / ") + "]");
+        System.out.println("way out: ar [" + arWay.replace("\n", " / ") + "]");
+        com.dsx.i18n.I18n.set("en");
+
         System.out.println("ReadingReasonTest: ok, every reason a page can show is a cause the table carries");
         System.exit(0);
     }

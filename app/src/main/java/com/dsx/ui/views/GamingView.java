@@ -941,7 +941,7 @@ public final class GamingView implements View {
             spFps.push(fps.value);
         } else {
             gcFps.setText(T.t("no data"));
-            note(gcFpsNote, ReadingLine.note(fps, T.t("no frame counter on this machine")));
+            note(gcFpsNote, ReadingLine.noteWithWayOut(fps, T.t("no frame counter on this machine")));
         }
     }
 

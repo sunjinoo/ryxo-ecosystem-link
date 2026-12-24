@@ -15,11 +15,54 @@ LIBS="${LIBS:-$HOME/libs}"
 export JH LIBS
 
 HARNESS=build/harness-classes
+# The classpath is the script's own, not the caller's. It used to be "$CP" and nothing here set it, so a person running
+# ./selftest.sh from an ordinary shell got all 153 commands failing with ClassNotFoundException and no hint why - the
+# suite that is supposed to be the last word reporting that the product is broken because a variable was unset.
 FXCP="$(ls "$HOME"/jfx/javafx-*-linux.jar 2>/dev/null | tr "\n" ":")"
+LIBJARS="$(ls "$LIBS"/*.jar 2>/dev/null | tr "\n" ":")"
+if [ -z "$FXCP" ] || [ -z "$LIBJARS" ]; then
+  echo "selftest: cannot build the classpath - no JavaFX jars in $HOME/jfx and/or no jars in $LIBS" >&2
+  echo "selftest: set JH, LIBS and JFX to the directories this checkout was built against" >&2
+  exit 2
+fi
+export CP="build/test-classes:build/ryxo.jar:$FXCP$LIBJARS"
+
+# A display, brought up here if there is none, and proved alive before a single check runs. A killed Xvfb used to leave
+# /tmp/.X99-lock behind and the next one refused to start, which turned three GUI checks red for a reason that had
+# nothing to do with the product.
+XVFB_PID=""
+if [ -z "${DISPLAY:-}" ]; then
+  command -v Xvfb >/dev/null 2>&1 || { echo "selftest: no DISPLAY and no Xvfb on this machine; the GUI checks need one" >&2; exit 2; }
+  rm -f /tmp/.X99-lock
+  Xvfb :99 -screen 0 1920x1080x24 >/tmp/selftest-xvfb.log 2>&1 &
+  XVFB_PID=$!
+  export DISPLAY=:99
+  # Wait until the display actually answers, not merely until its lock file exists: the lock appears before the server
+  # accepts a connection, and a check that started in that gap hung instead of failing.
+  UP=0
+  for _ in $(seq 1 20); do
+    if xdpyinfo -display :99 >/dev/null 2>&1; then UP=1; break; fi
+    kill -0 "$XVFB_PID" 2>/dev/null || break
+    sleep 0.5
+  done
+  if [ "$UP" != "1" ]; then
+    echo "selftest: DISPLAY :99 did not come up (see /tmp/selftest-xvfb.log); the GUI checks cannot run" >&2
+    exit 2
+  fi
+fi
+trap '[ -n "$XVFB_PID" ] && kill "$XVFB_PID" 2>/dev/null' EXIT
 rm -rf "$HARNESS"; mkdir -p "$HARNESS"
 find app/src/main/java/com/dsx/tools -name '*.java' > build/harness-sources.txt
-if ! "$JH/bin/javac" --release 17 -encoding UTF-8 -cp "build/ryxo.jar:$FXCP$(ls "$LIBS"/*.jar | tr "\n" ":")" -d "$HARNESS" @build/harness-sources.txt; then
+if [ ! -f build/ryxo.jar ]; then
+  echo "selftest: build/ryxo.jar is not there - run ./build.sh with DSX_TEST_BUILD=1 first" >&2
+  exit 2
+fi
+if ! "$JH/bin/javac" --release 17 -encoding UTF-8 -cp "build/ryxo.jar:$FXCP$LIBJARS" -d "$HARNESS" @build/harness-sources.txt; then
   echo "the harnesses did not compile, so every check below would report a missing class rather than a result"
+  exit 2
+fi
+if [ ! -f "$HARNESS/com/dsx/tools/SelfTest.class" ]; then
+  echo "selftest: the harness classes are missing from $HARNESS after compiling; refusing to report 153 missing classes" >&2
   exit 2
 fi
 

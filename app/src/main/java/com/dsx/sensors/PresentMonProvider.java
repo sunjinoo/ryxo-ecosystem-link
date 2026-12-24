@@ -436,6 +436,10 @@ public final class PresentMonProvider implements SensorProvider {
         return Reading.measuredText("gfx.api", value, GfxApi.source(fromPresentMon, fromModules));
     }
 
+    /** What to do when Windows refuses the trace session: a key the page translates, not a finished sentence. */
+    public static final String WAY_OUT_KEY =
+            "Run RYXO as administrator, or join the Performance Log Users group once and sign in again.";
+
     /** The metrics this provider answers, so an absent capture reports each of them with the same sentence. */
     private static final String[] FRAME_METRICS = {"fps.current", "fps.average", "frametime.average", "fps.low1", "gfx.api"};
 
@@ -443,9 +447,15 @@ public final class PresentMonProvider implements SensorProvider {
         List<Reading> out = new ArrayList<>();
         if (state() != CaptureState.READING) {
             String why = stateSentence();
+            // A refused trace session is the one absence with something to do about it, so the way out travels with the
+            // reading and the page puts it under the reason. The key is English here; the page translates it.
+            boolean refused = state() == CaptureState.REFUSED;
             for (String id : FRAME_METRICS) {
                 Metric m = Metric.describe(id);
-                out.add(Reading.missing(id, m == null ? "" : m.unit, why));
+                String unit = m == null ? "" : m.unit;
+                out.add(refused
+                        ? Reading.missingWithWayOut(id, unit, why, WAY_OUT_KEY)
+                        : Reading.missing(id, unit, why));
             }
             return out;
         }
