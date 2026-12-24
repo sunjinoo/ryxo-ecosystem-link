@@ -49,3 +49,17 @@ directory left behind by an earlier local test build, which the cutter emptied w
 it does not ship, so the installer self-test had nothing to compile against. The package was never
 uploaded and never published. The number is spent, so the next cut is 137.
 
+## 137 - built, not uploaded
+
+Revision 137 was cut on 24 Dec 2026 from f5865fbd16e870bef1d3ed493a4348f94f40f142, all three editions, each
+repeat cut byte identical (lite 169975125 86be2506, max 349340820 0dd8bbd8, infinity 891653910 daa7dc36),
+suite 153 commands green. It was never uploaded: it was superseded by 138, which adds the self-test script fix
+and the way out under the refusal, so no draft was kept for it. The draft created for it (496093515) held one
+asset for a few minutes and was deleted. The number is spent, so the next cut is 138.
+
+
+## 138
+
+Revision 138 was cut on 24 Dec 2026 from 029cfb6ebd86e441c2327ad0fb0e3af24caebcd9, which is the 137 frozen
+commit plus the way out under a refused trace session and the self-test script's own classpath and display.
+
