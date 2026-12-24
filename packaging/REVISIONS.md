@@ -81,3 +81,11 @@ Revision 141 was cut on 24 Dec 2026 from e7024ea63a813f49211b67da9faeb65d319138c
 had no row in any table - Program files, Downloaded themes, Downloaded skins - translated in all six, found by
 the string census in the condition that shows them.
 
+## 142
+
+Revision 142 was cut on 24 Dec 2026 from 9b6ccd7a560c122388fa1f51a3b88e9ad3870b3b: the copy that only reaches a page
+when something has gone wrong now reaches it in the reader's language - the twelve package refusals routed through
+Log.describeForPerson with the log kept English, the forge picker labels given their rows, three dead descriptions
+removed, and the log and developer-tool strings listed with a reason each. CatalogueCensusTest walks every enum and
+String constant in the suite.
+
