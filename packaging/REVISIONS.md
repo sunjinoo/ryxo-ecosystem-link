@@ -38,3 +38,14 @@ something is wrong and the package must not be shipped.
 Revisions 94 and 95 were Linux three-edition cuts and are recorded here only so their numbers are not reused. Their
 archives were deleted on 11 Dec when Linux became one package; the rev-95 determinism measurement they produced is
 quoted in `FREEZE-RUNBOOK.md`.
+
+## 136 - spent, not shipped
+
+Revision 136 was cut on 24 Dec 2026 from f5865fbd16e870bef1d3ed493a4348f94f40f142 and wrote
+`dist/ryxo-2.0.0-lite.136-windows-x64.zip` (169975124 bytes, sha256
+cf6114ae3319eeb1991a1c6690435437ca2db39e546ff9eef656583385c9b8cd) before it stopped on its own gate:
+`SELF TEST FAILED: build/classes is not there, so the gate cannot be tested`. The cause was a build
+directory left behind by an earlier local test build, which the cutter emptied while removing the classes
+it does not ship, so the installer self-test had nothing to compile against. The package was never
+uploaded and never published. The number is spent, so the next cut is 137.
+
