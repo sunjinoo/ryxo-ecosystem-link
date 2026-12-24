@@ -807,7 +807,32 @@ public final class GamingView implements View {
                 tile(T.t("TEMPERATURE"), gcTemp, spTemp, gcTempNote),
                 tile(T.t("FRAME RATE"), gcFps, spFps, gcFpsNote));
         row.setFillHeight(true);
+        // The room a value has is the tile's own inner width, measured once the row has been laid out, rather than a
+        // number guessed here: five tiles across a window is not the same width as five tiles across a wider one, and
+        // the row's size is chosen from the longest value any of these cards can draw in this language.
+        row.widthProperty().addListener((o, a, b) -> sizeValueRow(row));
+        javafx.application.Platform.runLater(() -> sizeValueRow(row));
         return row;
+    }
+
+    /** One size for every value in the row, chosen from the room the narrowest tile gives, never from the live number. */
+    private void sizeValueRow(HBox row) {
+        if (row.getChildren().isEmpty()) return;
+        // The room is the width the value's own parent gives it: the tile's body, less the padding the card takes.
+        double room = Double.MAX_VALUE;
+        for (Label v : new Label[] {gcCpu, gcRam, gcGpu, gcTemp, gcFps}) {
+            if (v.getParent() == null) continue;
+            double w = v.getParent().getLayoutBounds().getWidth();
+            javafx.geometry.Insets in = javafx.geometry.Insets.EMPTY;
+            if (v.getParent() instanceof javafx.scene.layout.Region r) in = r.getPadding();
+            w -= in.getLeft() + in.getRight();
+            if (w > 0 && w < room) room = w;
+        }
+        if (room == Double.MAX_VALUE || room <= 0) return;
+        int size = com.dsx.ui.ValueFit.rowSizeFor(room);
+        for (Label v : new Label[] {gcCpu, gcRam, gcGpu, gcTemp, gcFps}) {
+            v.setStyle("-fx-font-size: " + size + "px;");
+        }
     }
 
     /** A tile's reading note: broken for a mirrored interface, a plain wrapping label everywhere else. */
@@ -818,7 +843,11 @@ public final class GamingView implements View {
     private Card tile(String name, Label value, Sparkline spark, Label note) {
         Card c = new Card(name);
         value.getStyleClass().add("metric-value");
-        value.setStyle("-fx-font-size: 26px;");
+        // One size for the whole row, from the longest value any of these cards can draw in this language: a value that
+        // does not fit is ellipsised, which is how "54 إطار/ث" became "54..." in Arabic while "53 fps" fitted in English,
+        // and sizing each value on its own number would leave one card smaller than its neighbours and change size as
+        // the numbers change.
+        value.setStyle("-fx-font-size: 26px;");   // replaced by sizeValueRow once the row knows its width
         note.getStyleClass().add("metric-note");
         note.setMinHeight(30);
         // The note is rewritten by the sampler every second, so it stays a label and its text is broken for a

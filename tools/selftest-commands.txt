@@ -150,5 +150,6 @@ xvfb-run -a "$JH/bin/java" -cp "$CP" com.dsx.tools.AutomationTriggerNoteTest
 xvfb-run -a "$JH/bin/java" -cp "$CP" com.dsx.tools.PlatformSubtitleTest
 "$JH/bin/java" -cp "$CP" com.dsx.tools.ReadingReasonTest
 "$JH/bin/java" -cp "$CP" com.dsx.tools.ProviderSourceCensusTest
+"$JH/bin/java" -cp "$CP" com.dsx.tools.ValueFitTest
 xvfb-run -a "$JH/bin/java" -cp "$CP" com.dsx.tools.SurfaceTextCensusTest
 xvfb-run -a "$JH/bin/java" -cp "$CP" com.dsx.tools.AccessibleTreeCensusTest
