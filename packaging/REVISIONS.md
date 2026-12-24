@@ -69,3 +69,9 @@ Revision 139 was cut on 24 Dec 2026 from c0eb8e74d3aa0ecbc913249fa336fc84092487f
 became a translated key with the column name in the log, the kernel graphics clock and the MangoHud frame log
 became keys too, and ProviderSourceCensusTest closed the hole that let a provider literal reach an Arabic page.
 
+## 140
+
+Revision 140 was cut on 24 Dec 2026 from 6445068fa413ece4dcdc867d4966004af21f9528: one size for the whole row of
+tiles, chosen from the longest value each card can draw in the language on screen and measured against the
+room the tiles give, so a value is never ellipsised. ValueFitTest covers all seven interface languages.
+
