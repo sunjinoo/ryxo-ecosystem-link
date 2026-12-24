@@ -75,3 +75,9 @@ Revision 140 was cut on 24 Dec 2026 from 6445068fa413ece4dcdc867d4966004af21f952
 tiles, chosen from the longest value each card can draw in the language on screen and measured against the
 room the tiles give, so a value is never ellipsised. ValueFitTest covers all seven interface languages.
 
+## 141
+
+Revision 141 was cut on 24 Dec 2026 from e7024ea63a813f49211b67da9faeb65d319138c2: the three recovery labels that
+had no row in any table - Program files, Downloaded themes, Downloaded skins - translated in all six, found by
+the string census in the condition that shows them.
+
