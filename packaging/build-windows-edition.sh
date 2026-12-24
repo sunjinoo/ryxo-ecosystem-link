@@ -35,6 +35,8 @@ if [ "$COMMIT" != "$HEAD_COMMIT" ]; then
   git merge-base --is-ancestor "$COMMIT" "$HEAD_COMMIT" \
     || { echo "refusing to cut: PKG_BASE_COMMIT $COMMIT is not an ancestor of HEAD ($HEAD_COMMIT)" >&2; exit 1; }
   TOUCHED=$(git diff --name-only "$COMMIT".."$HEAD_COMMIT")
+
+
   # A build-time checker is not shipped code: tools/check-edition-record.py runs during the cut and lands in no
   # package, so a change to it cannot make the receipt's frozen commit untrue. Anything else outside packaging/
   # still refuses, which is the point of the gate.
@@ -49,6 +51,39 @@ if [ "$COMMIT" != "$HEAD_COMMIT" ]; then
     exit 1
   fi
 fi
+# The suite must have run on the tree being cut, in one unbroken pass over the whole list. A green run over a tree
+# that was edited halfway through is what produced a candidate whose record said one thing and whose package said
+# another, so the tree hash the suite recorded is compared with the tree hash of the commit being cut, and the cut
+# stops when they differ. Every invocation leaves a line; every line must name the same tree, carry no filter, and
+# the ranges together must cover the list from 1 to its last command with no gap and no overlap.
+SUITE_RECEIPT="${SUITE_RECEIPT:-.suite-trees}"
+CUT_TREE=$(git rev-parse "$COMMIT^{tree}" 2>/dev/null || echo unknown)
+if [ ! -f "$SUITE_RECEIPT" ]; then
+  echo "refusing to cut: no suite receipt at $SUITE_RECEIPT, so nothing here says which tree the suite ran on" >&2
+  exit 1
+fi
+SUITE_OUT=$(awk -v cut="$CUT_TREE" '
+  { for (i = 1; i <= NF; i++) { split($i, kv, "="); v[kv[1]] = kv[2] } }
+  {
+    if (v["tree"] != cut) { printf "ERR the suite ran on tree %s and this cut is tree %s\n", v["tree"], cut; bad = 1; exit }
+    if (v["filters"] != "none") { printf "ERR one invocation ran a filtered list (%s), so it is not a pass over the whole suite\n", v["filters"]; bad = 1; exit }
+    if (v["failed"] != "0") { printf "ERR an invocation recorded %s failed command(s)\n", v["failed"]; bad = 1; exit }
+    printf "RANGE %s %s\n", v["from"], v["to"]
+  }
+  END { if (bad) exit 1 }' "$SUITE_RECEIPT") || { echo "refusing to cut: $(printf '%s\n' "$SUITE_OUT" | sed -n 's/^ERR //p' | head -1)" >&2; exit 1; }
+SUITE_CHECK=$(printf '%s\n' "$SUITE_OUT" | sed -n 's/^RANGE //p')
+SUITE_TOTAL=$(awk '{for (i=1;i<=NF;i++){split($i,kv,"="); if (kv[1]=="total") print kv[2]}}' "$SUITE_RECEIPT" | head -1)
+if ! printf '%s\n' "$SUITE_CHECK" | sort -n | awk -v total="$SUITE_TOTAL" '
+    BEGIN { expect = 1 }
+    { if ($1 != expect) { printf "the invocations leave a gap at line %d (next range starts at %d)\n", expect, $1 > "/dev/stderr"; exit 1 }
+      if ($2 < $1) { printf "an invocation recorded an empty range\n" > "/dev/stderr"; exit 1 }
+      expect = $2 + 1 }
+    END { if (expect != total + 1) { printf "the invocations stop at line %d of %d\n", expect - 1, total > "/dev/stderr"; exit 1 } }'; then
+  echo "refusing to cut: the suite receipt does not cover the whole command list" >&2
+  exit 1
+fi
+echo "   suite tree: $CUT_TREE, covered by $(wc -l < "$SUITE_RECEIPT" | tr -d ' ') invocation(s) over $SUITE_TOTAL commands, none failed"
+
 DIST="${DIST:-$ROOT/dist}"
 # dist/ is gitignored, so a clean clone has none. Without this the cut runs the compile, the edition test, the
 # runtime image and the stamped Setup and then fails on its last line, with nowhere to write the zip.
