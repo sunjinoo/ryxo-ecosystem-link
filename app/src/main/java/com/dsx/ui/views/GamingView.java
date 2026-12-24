@@ -52,7 +52,11 @@ public final class GamingView implements View {
     private final Label monTemp = new Label(T.t("-"));
     private final Label monGpu = new Label(T.t("-"));
     private final Label monFps = new Label(T.t("-"));
-    private final com.dsx.sensors.SensorHub sensors = com.dsx.sensors.SensorHub.standard();
+    // The hub the capture writes into, not a hub of this view's own. SensorHub.standard() here built a second set of
+    // providers, so FrameCapture started PresentMon on one PresentMonProvider and this page read another - which
+    // always answered NOT_STARTED, on every machine, while a capture was running. Measured on a shipped package:
+    // the log said "frame capture started for warp-present" and the tile said no capture was running.
+    private final com.dsx.sensors.SensorHub sensors;
     private final VBox sensorBox = new VBox(6);
     private final VBox sourceBox = new VBox(4);
     private final Label monGame = new Label(T.t("-"));
@@ -76,6 +80,7 @@ public final class GamingView implements View {
     private final VBox gcGames = new VBox(10);
 
     public GamingView(AppContext ctx, Shell shell) {
+        this.sensors = ctx.hwmon.hub();
         this.ctx = ctx;
         this.shell = shell;
         this.library = new GameLibrary(ctx.settings);
@@ -915,7 +920,7 @@ public final class GamingView implements View {
             note(gcGpuNote, T.fmt("read from {0}", gpu.source));
             spGpu.push(gpu.value);
         } else {
-            gcGpu.setText(T.t("not measured"));
+            gcGpu.setText(T.t("no data"));
             note(gcGpuNote, ReadingLine.note(gpu, T.t("no source on this machine")));
         }
 
@@ -925,7 +930,7 @@ public final class GamingView implements View {
             note(gcTempNote, T.fmt("read from {0}", temp.source));
             spTemp.push(temp.value);
         } else {
-            gcTemp.setText(T.t("not measured"));
+            gcTemp.setText(T.t("no data"));
             note(gcTempNote, ReadingLine.note(temp, T.t("no source on this machine")));
         }
 
@@ -935,7 +940,7 @@ public final class GamingView implements View {
             note(gcFpsNote, T.fmt("read from {0}", fps.source));
             spFps.push(fps.value);
         } else {
-            gcFps.setText(T.t("not measured"));
+            gcFps.setText(T.t("no data"));
             note(gcFpsNote, ReadingLine.note(fps, T.t("no frame counter on this machine")));
         }
     }

@@ -2129,3 +2129,4 @@ Star map	星空图
 Sun position	太阳位置
 Quick info	快速信息
 PresentMon is capturing for {0} and has reported no frames yet. A second attempt follows with display and GPU tracking turned off.	PresentMon 正在为 {0} 采集，尚未报告任何帧。随后将进行第二次尝试，并关闭显示与 GPU 跟踪。
+no data	无数据
