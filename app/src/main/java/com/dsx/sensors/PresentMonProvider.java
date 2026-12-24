@@ -41,6 +41,10 @@ public final class PresentMonProvider implements SensorProvider {
     private volatile long startedAtMs;
     private volatile int exitCode = Integer.MIN_VALUE;
     private volatile boolean elevated;
+    /** Set once the relaxed second attempt has been made, so the ladder can never run twice. */
+    private volatile boolean relaxedTried;
+    /** Whether the capture now running is the relaxed second attempt. */
+    private volatile boolean relaxed;
     private final StringBuilder errorTail = new StringBuilder();
 
     @Override public String id() { return "presentmon"; }
@@ -131,9 +135,12 @@ public final class PresentMonProvider implements SensorProvider {
             case READING:
                 return "";
             case RUNNING_NO_FRAMES:
-                return T.fmt("PresentMon is running for {0} and has reported no frames yet. A program presenting "
-                        + "through Vulkan or OpenGL produces no rows at all, because PresentMon traces Direct3D only; "
-                        + "otherwise it has not presented a frame since the capture started.", captureProcess);
+                // Two attempts, and the sentence says exactly that. It used to name a cause - Vulkan or OpenGL, or a
+                // program that had not presented - and on a machine whose display cannot be tracked both of those were
+                // false while the program was presenting through DXGI the whole time.
+                return T.fmt("PresentMon is running for {0} and has reported no frames yet. Two capture attempts were "
+                        + "made, the second with display and GPU tracking turned off, and neither produced a frame.",
+                        captureProcess);
             case REFUSED:
                 return T.t("PresentMon started and stopped before it reported a frame. It needs a system trace "
                         + "session, and Windows refuses that without privilege: run RYXO as administrator now, or "
@@ -148,6 +155,26 @@ public final class PresentMonProvider implements SensorProvider {
     }
 
     /**
+     * The argument list a capture starts with, and the relaxed one the ladder falls back to.
+     *
+     * <p>PresentMon 2.x follows a frame all the way to a display by default, and its own warning says display tracking
+     * is required while GPU tracking is on. On a machine that cannot follow a frame to a display - software rendering,
+     * a remote session, a virtual adapter - that default records nothing at all, which is indistinguishable from a
+     * program that never presented. So the default is kept for machines where it works, and a capture that reports no
+     * frames is retried once with both trackers off before the app says it saw no frames.
+     */
+    public static java.util.List<String> captureArgs(String processName, boolean relaxed) {
+        java.util.List<String> a = new java.util.ArrayList<>();
+        a.add("--process_name"); a.add(processName);
+        a.add("--output_stdout"); a.add("--stop_existing_session"); a.add("--terminate_on_proc_exit");
+        if (relaxed) { a.add("--no_track_display"); a.add("--no_track_gpu"); }
+        return a;
+    }
+
+    /** How long a capture may report nothing before the ladder tries the relaxed arguments. */
+    public static final long RELAX_AFTER_MS = 6000;
+
+    /**
      * Starts a capture for one process. PresentMon writes one row per presented frame; the rows are folded into the
      * statistics as they arrive. Returns empty on success, or the reason it could not start.
      */
@@ -157,9 +184,8 @@ public final class PresentMonProvider implements SensorProvider {
         if (exe == null) return unavailableReason();
         if (processName == null || processName.isBlank()) return T.t("no game process was named, so there is nothing to capture");
         try {
-            ProcessBuilder pb = new ProcessBuilder(exe.toString(),
-                    "--process_name", processName,
-                    "--output_stdout", "--stop_existing_session", "--terminate_on_proc_exit");
+            ProcessBuilder pb = new ProcessBuilder(exe.toString());
+            pb.command().addAll(captureArgs(processName, false));
             pb.redirectErrorStream(false);
             errorTail.setLength(0);
             exitCode = Integer.MIN_VALUE;
@@ -173,8 +199,11 @@ public final class PresentMonProvider implements SensorProvider {
             stats.reset();
             lastRuntime = null;
             lastProcessId = 0;
+            relaxedTried = false;
+            relaxed = false;
             readStdout(p);
             readStderr(p);
+            armLadder(exe, processName);
             return "";
         } catch (Exception e) {
             lastFailure = T.fmt("PresentMon could not be started: {0}", String.valueOf(e.getMessage()));
@@ -233,6 +262,43 @@ public final class PresentMonProvider implements SensorProvider {
             return stoppedDetail;
         }
     }
+
+    /**
+     * The second rung: if a capture has reported nothing after {@link #RELAX_AFTER_MS}, stop it and start the same
+     * capture with display and GPU tracking off. One retry, once, and never a third attempt: after both the app says it
+     * saw no frames and the sentence says what was tried.
+     */
+    private void armLadder(Path exe, String processName) {
+        Thread t = new Thread(() -> {
+            try {
+                Thread.sleep(RELAX_AFTER_MS);
+                Process p = capture;
+                if (p == null || !p.isAlive() || relaxedTried || stats.sampleCount() > 0) return;
+                relaxedTried = true;
+                relaxed = true;
+                try { p.destroy(); } catch (Exception ignored) { }
+                Thread.sleep(300);
+                ProcessBuilder pb = new ProcessBuilder(exe.toString());
+                pb.command().addAll(captureArgs(processName, true));
+                pb.redirectErrorStream(false);
+                errorTail.setLength(0);
+                Process p2 = pb.start();
+                capture = p2;
+                startedAtMs = System.currentTimeMillis();
+                stopped = CaptureState.NOT_STARTED;
+                readStdout(p2);
+                readStderr(p2);
+                Log.info("frame capture: no frames from the default capture, retried with display and GPU tracking off");
+            } catch (Exception e) {
+                Log.warn("the frame capture ladder ended: " + e.getMessage());
+            }
+        }, "ryxo-presentmon-ladder");
+        t.setDaemon(true);
+        t.start();
+    }
+
+    /** Whether the running capture is the relaxed second attempt. */
+    public boolean relaxed() { return relaxed; }
 
     public synchronized void stop() {
         Process p = capture;

@@ -45,12 +45,34 @@ public final class PresentMonStateTest {
         failures += check("REFUSED names the privilege it needs", refused.contains("administrator"));
         failures += check("REFUSED gives the second way out, the group that grants the session once",
                 refused.contains("Performance Log Users"));
-        failures += check("RUNNING WITH NO FRAMES names the APIs PresentMon cannot trace",
-                noFrames.contains("Vulkan") && noFrames.contains("OpenGL") && noFrames.contains("Direct3D"));
+        // The sentence used to name a cause - Vulkan or OpenGL, or a program that had not presented - and on a machine
+        // whose display cannot be tracked both were false while the program presented through DXGI. It now describes
+        // the two attempts and claims no cause, so the check asserts the absence of a claim as well as the presence of
+        // the facts.
+        failures += check("RUNNING WITH NO FRAMES says both attempts were made",
+                noFrames.contains("Two capture attempts") && noFrames.contains("neither produced a frame"));
+        failures += check("RUNNING WITH NO FRAMES names no cause it did not observe",
+                !noFrames.contains("Vulkan") && !noFrames.contains("OpenGL")
+                        && !noFrames.contains("has not presented a frame since"));
         failures += check("the three sentences a person can see are three different sentences",
                 !notStarted.equals(refused) && !refused.equals(noFrames) && !notStarted.equals(noFrames));
         failures += check("no state sentence is empty except READING",
                 !notStarted.isBlank() && !refused.isBlank() && !noFrames.isBlank());
+
+        // ---- the fallback ladder's two argument lists
+        List<String> first = PresentMonProvider.captureArgs("game.exe", false);
+        List<String> second = PresentMonProvider.captureArgs("game.exe", true);
+        failures += check("the first attempt keeps display and GPU tracking",
+                !first.contains("--no_track_display") && !first.contains("--no_track_gpu"));
+        failures += check("the second attempt turns both trackers off",
+                second.contains("--no_track_display") && second.contains("--no_track_gpu"));
+        failures += check("both attempts name the process and stop an older session",
+                first.contains("--process_name") && second.contains("--process_name")
+                        && first.contains("--stop_existing_session") && second.contains("--stop_existing_session"));
+        failures += check("the second attempt differs from the first only by the two trackers",
+                second.size() == first.size() + 2 && second.containsAll(first));
+        failures += check("a capture that reports nothing is retried after a delay, not immediately",
+                PresentMonProvider.RELAX_AFTER_MS >= 3000);
 
         // ---- an absent capture is never a zero
         List<Reading> absent = p.read();
