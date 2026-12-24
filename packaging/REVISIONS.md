@@ -63,3 +63,9 @@ asset for a few minutes and was deleted. The number is spent, so the next cut is
 Revision 138 was cut on 24 Dec 2026 from 029cfb6ebd86e441c2327ad0fb0e3af24caebcd9, which is the 137 frozen
 commit plus the way out under a refused trace session and the self-test script's own classpath and display.
 
+## 139
+
+Revision 139 was cut on 24 Dec 2026 from c0eb8e74d3aa0ecbc913249fa336fc84092487fa: the frame-rate source line
+became a translated key with the column name in the log, the kernel graphics clock and the MangoHud frame log
+became keys too, and ProviderSourceCensusTest closed the hole that let a provider literal reach an Arabic page.
+
