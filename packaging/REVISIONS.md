@@ -89,3 +89,14 @@ Log.describeForPerson with the log kept English, the forge picker labels given t
 removed, and the log and developer-tool strings listed with a reason each. CatalogueCensusTest walks every enum and
 String constant in the suite.
 
+
+## The app-wide Arabic layout sweep is open
+
+Revision 142's Arabic layout has not been swept, because the walk that does it cannot finish a page. The walk's rule was
+wrong and was fixed (harness 9886b54: a text fails only when it is drawn past the nearest container that clips it, and
+rows scrolled out of view are not counted), and the fixed rule is too slow to finish a page in the time the step has,
+container cache included (harness 231be68). Runs that stalled inside the walk step and produced no numbers:
+51608338653, 51610496056, 51610506720, 51610515960, 51610525416, 51611921769, 51611929784, 51611938936,
+51611947538, 51611956026, 51613292589, 51613298731, 51613305251, 51619004555, 51619011179, 51619017604, 51622164513.
+No number from that walk is a pass, and the old-rule counts (45/12, 33/12, 46/28, 33/984) are instrument error, not
+product failures.
