@@ -2125,3 +2125,4 @@ Moon phase	Fase da lua
 Star map	Mapa estelar
 Sun position	Posição do sol
 Quick info	Informação rápida
+PresentMon is capturing for {0} and has reported no frames yet. A second attempt follows with display and GPU tracking turned off.	O PresentMon está capturando para {0} e ainda não informou nenhum quadro. Uma segunda tentativa segue com o rastreamento de exibição e de GPU desativado.

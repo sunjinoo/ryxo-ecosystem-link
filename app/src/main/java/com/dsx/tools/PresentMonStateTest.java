@@ -49,11 +49,23 @@ public final class PresentMonStateTest {
         // whose display cannot be tracked both were false while the program presented through DXGI. It now describes
         // the two attempts and claims no cause, so the check asserts the absence of a claim as well as the presence of
         // the facts.
-        failures += check("RUNNING WITH NO FRAMES says both attempts were made",
-                noFrames.contains("Two capture attempts") && noFrames.contains("neither produced a frame"));
-        failures += check("RUNNING WITH NO FRAMES names no cause it did not observe",
-                !noFrames.contains("Vulkan") && !noFrames.contains("OpenGL")
-                        && !noFrames.contains("has not presented a frame since"));
+        // Keyed to the rung: before the retry the sentence must not claim two attempts, and it must not promise the
+        // second one will work. After the retry it reports both and their outcome.
+        String beforeRetry = PresentMonProvider.noFramesSentence("game.exe", false);
+        String afterRetry = PresentMonProvider.noFramesSentence("game.exe", true);
+        failures += check("before the retry the sentence says a second attempt follows",
+                beforeRetry.contains("A second attempt follows"));
+        failures += check("before the retry the sentence does not claim two attempts",
+                !beforeRetry.contains("Two capture attempts"));
+        failures += check("before the retry the sentence does not promise the second will produce frames",
+                !beforeRetry.toLowerCase().contains("will produce") && !beforeRetry.toLowerCase().contains("should produce"));
+        failures += check("after the retry the sentence reports both attempts and their outcome",
+                afterRetry.contains("Two capture attempts") && afterRetry.contains("neither produced a frame"));
+        failures += check("neither sentence names a cause that was not observed",
+                !beforeRetry.contains("Vulkan") && !afterRetry.contains("Vulkan")
+                        && !beforeRetry.contains("OpenGL") && !afterRetry.contains("OpenGL")
+                        && !afterRetry.contains("has not presented a frame since"));
+        failures += check("the two rung sentences are different sentences", !beforeRetry.equals(afterRetry));
         failures += check("the three sentences a person can see are three different sentences",
                 !notStarted.equals(refused) && !refused.equals(noFrames) && !notStarted.equals(noFrames));
         failures += check("no state sentence is empty except READING",

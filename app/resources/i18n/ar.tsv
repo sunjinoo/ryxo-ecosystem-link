@@ -2135,3 +2135,4 @@ Moon phase	طور القمر
 Star map	خريطة النجوم
 Sun position	موضع الشمس
 Quick info	معلومات سريعة
+PresentMon is capturing for {0} and has reported no frames yet. A second attempt follows with display and GPU tracking turned off.	يعمل PresentMon على الالتقاط من أجل {0} ولم يبلّغ عن أي إطار بعد. وتأتي محاولة ثانية مع إيقاف تتبّع العرض ومعالجة الرسوميات.

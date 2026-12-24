@@ -135,12 +135,13 @@ public final class PresentMonProvider implements SensorProvider {
             case READING:
                 return "";
             case RUNNING_NO_FRAMES:
-                // Two attempts, and the sentence says exactly that. It used to name a cause - Vulkan or OpenGL, or a
-                // program that had not presented - and on a machine whose display cannot be tracked both of those were
-                // false while the program was presenting through DXGI the whole time.
-                return T.fmt("PresentMon is running for {0} and has reported no frames yet. Two capture attempts were "
-                        + "made, the second with display and GPU tracking turned off, and neither produced a frame.",
-                        captureProcess);
+                // Keyed to the rung, not only to the state. Before the retry the honest sentence says one attempt has
+                // produced nothing and that a second is being made - it does not promise the second will work, and it
+                // does not claim two attempts when only one has happened. After the retry it reports both.
+                // Both replaced a sentence that named a cause - Vulkan or OpenGL, or a program that had not presented -
+                // and on a machine whose display cannot be tracked every clause of that was false while the program was
+                // presenting through DXGI the whole time.
+                return noFramesSentence(captureProcess, relaxedTried);
             case REFUSED:
                 return T.t("PresentMon started and stopped before it reported a frame. It needs a system trace "
                         + "session, and Windows refuses that without privilege: run RYXO as administrator now, or "
@@ -152,6 +153,20 @@ public final class PresentMonProvider implements SensorProvider {
                         + "profile, and none of them is running.")
                         : stoppedDetail;
         }
+    }
+
+    /**
+     * The no-frames sentence, keyed to the rung the ladder is on. Before the retry it says one attempt has produced
+     * nothing and that a second is being made, without promising the second will work; after the retry it reports both
+     * attempts and their outcome. Neither names a cause that was not observed.
+     */
+    public static String noFramesSentence(String process, boolean relaxedTried) {
+        if (!relaxedTried) {
+            return T.fmt("PresentMon is capturing for {0} and has reported no frames yet. A second attempt follows "
+                    + "with display and GPU tracking turned off.", process);
+        }
+        return T.fmt("PresentMon is running for {0} and has reported no frames yet. Two capture attempts were made, "
+                + "the second with display and GPU tracking turned off, and neither produced a frame.", process);
     }
 
     /**
