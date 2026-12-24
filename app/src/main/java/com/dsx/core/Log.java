@@ -137,6 +137,20 @@ public final class Log {
         return b.toString();
     }
 
+    /**
+     * What a person is told about a failure, in the language the interface is in.
+     *
+     * <p>describe() stays English on purpose: it goes into the log, and a log that starts printing Arabic is harder to
+     * read when something has broken and the person debugging it may not read Arabic. So the notification takes this,
+     * and the log keeps the English sentence and the frame it came from.
+     */
+    public static String describeForPerson(Throwable t) {
+        if (t == null) return com.dsx.i18n.T.t("unknown");
+        if (t instanceof com.dsx.pkg.PackageException pe) return com.dsx.i18n.T.t(pe.reason.message);
+        String m = t.getMessage();
+        return com.dsx.i18n.T.t(m == null || m.isBlank() ? t.getClass().getSimpleName() : m);
+    }
+
     public static String describe(Throwable t) {
         if (t == null) return "unknown";
         StringBuilder b = new StringBuilder(t.getClass().getSimpleName());

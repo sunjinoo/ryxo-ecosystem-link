@@ -31,7 +31,7 @@ public final class ExportCatalogue {
             Map<String, Object> m = new LinkedHashMap<>();
             m.put("id", c.id);
             m.put("group", c.group.name());
-            m.put("groupLabel", c.group.label);
+            m.put("groupLabel", c.group.label());
             m.put("name", c.name);
             m.put("purpose", c.purpose);
             m.put("bytes", c.bytes);

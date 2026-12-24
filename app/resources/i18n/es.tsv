@@ -2132,3 +2132,35 @@ the MangoHud frame log {0}, {1} frames	el registro de fotogramas de MangoHud {0}
 Program files	Archivos del programa
 Downloaded themes	Temas descargados
 Downloaded skins	Aspectos descargados
+Build on an installed skin and change a few surface colours.	Parte de un aspecto instalado y cambia algunos colores de la interfaz.
+Change the accent and widget set of an installed desktop theme.	Cambia el color de acento y el conjunto de widgets de un tema de escritorio instalado.
+Core application	Aplicación principal
+Pick a set of widgets and the layout they sit in.	Elige un conjunto de widgets y el diseño en el que se colocan.
+Skin variant	Variante del aspecto
+Widget set	Conjunto de widgets
+The package cannot be decrypted with this installation's key.	El paquete no se puede descifrar con la clave de esta instalación.
+The package carries no signature.	El paquete no lleva firma.
+The package contents do not match the manifest.	El contenido del paquete no coincide con el manifiesto.
+The package could not be read.	No se pudo leer el paquete.
+The package manifest is missing or unreadable.	Falta el manifiesto del paquete o no se puede leer.
+The package signature does not match its manifest.	La firma del paquete no coincide con su manifiesto.
+The package structure is not one this build understands.	La estructura del paquete no es de las que entiende esta versión.
+The package targets a version or platform this build does not support.	El paquete apunta a una versión o plataforma que esta versión no admite.
+The package was not signed by an RYXO publisher key.	El paquete no está firmado con una clave de publicador de RYXO.
+This file is not an RYXO package.	Este archivo no es un paquete de RYXO.
+horizon arc	Arco del horizonte
+ring, digital readout	Anillo, lectura digital
+ring, hands only	Anillo, solo manecillas
+square frame	Marco cuadrado
+the connection timed out	la conexión agotó el tiempo de espera
+the connection was refused	se rechazó la conexión
+the downloaded file did not match its published size or checksum	el archivo descargado no coincide con su tamaño o suma de comprobación publicados
+the name did not resolve	no se pudo resolver el nombre
+the proxy refused or could not be reached	el proxy rechazó la petición o no se pudo alcanzar
+the request failed	la petición falló
+the secure connection could not be established	no se pudo establecer una conexión segura
+the server answered with an error	el servidor respondió con un error
+this machine reports no network	este equipo no informa de red
+two columns, colon	dos columnas, con dos puntos
+two columns, day bar	dos columnas, barra del día
+two columns, stacked	dos columnas, apiladas

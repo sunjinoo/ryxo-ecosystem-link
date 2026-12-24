@@ -8,18 +8,18 @@ public final class ModProject {
 
     /** The three starting points the forge offers. */
     public enum Template {
-        THEME_TWEAK("theme-tweak", "Theme tweak", "Change the accent and widget set of an installed desktop theme."),
-        SKIN_VARIANT("skin-variant", "Skin variant", "Build on an installed skin and change a few surface colours."),
-        WIDGET_SET("widget-set", "Widget set", "Pick a set of widgets and the layout they sit in.");
+        // No description: nothing in the interface ever drew one. A sentence kept for nobody is copy someone will
+        // later translate, test and maintain, so it went rather than gaining a row in six tables.
+        THEME_TWEAK("theme-tweak", "Theme tweak"),
+        SKIN_VARIANT("skin-variant", "Skin variant"),
+        WIDGET_SET("widget-set", "Widget set");
 
         public final String id;
         public final String label;
-        public final String description;
 
-        Template(String id, String label, String description) {
+        Template(String id, String label) {
             this.id = id;
             this.label = label;
-            this.description = description;
         }
 
         public static Template byId(String id) {

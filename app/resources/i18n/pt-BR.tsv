@@ -2134,3 +2134,35 @@ the MangoHud frame log {0}, {1} frames	o registro de quadros do MangoHud {0}, {1
 Program files	Arquivos do programa
 Downloaded themes	Temas baixados
 Downloaded skins	Skins baixados
+Build on an installed skin and change a few surface colours.	Parta de um skin instalado e mude algumas cores da superfície.
+Change the accent and widget set of an installed desktop theme.	Mude a cor de destaque e o conjunto de widgets de um tema de área de trabalho instalado.
+Core application	Aplicativo principal
+Pick a set of widgets and the layout they sit in.	Escolha um conjunto de widgets e o layout em que eles ficam.
+Skin variant	Variante do skin
+Widget set	Conjunto de widgets
+The package cannot be decrypted with this installation's key.	Não é possível descriptografar o pacote com a chave desta instalação.
+The package carries no signature.	O pacote não tem assinatura.
+The package contents do not match the manifest.	O conteúdo do pacote não corresponde ao manifesto.
+The package could not be read.	Não foi possível ler o pacote.
+The package manifest is missing or unreadable.	O manifesto do pacote está ausente ou ilegível.
+The package signature does not match its manifest.	A assinatura do pacote não corresponde ao manifesto.
+The package structure is not one this build understands.	A estrutura do pacote não é uma que esta versão entenda.
+The package targets a version or platform this build does not support.	O pacote é destinado a uma versão ou plataforma que esta versão não suporta.
+The package was not signed by an RYXO publisher key.	O pacote não foi assinado com uma chave de publicador RYXO.
+This file is not an RYXO package.	Este arquivo não é um pacote RYXO.
+horizon arc	Arco do horizonte
+ring, digital readout	Anel, leitura digital
+ring, hands only	Anel, somente ponteiros
+square frame	Moldura quadrada
+the connection timed out	a conexão expirou
+the connection was refused	a conexão foi recusada
+the downloaded file did not match its published size or checksum	o arquivo baixado não corresponde ao tamanho ou checksum publicado
+the name did not resolve	não foi possível resolver o nome
+the proxy refused or could not be reached	o proxy recusou ou não pôde ser alcançado
+the request failed	a requisição falhou
+the secure connection could not be established	não foi possível estabelecer uma conexão segura
+the server answered with an error	o servidor respondeu com um erro
+this machine reports no network	esta máquina não informa rede
+two columns, colon	duas colunas, com dois-pontos
+two columns, day bar	duas colunas, barra do dia
+two columns, stacked	duas colunas, empilhadas

@@ -21,6 +21,13 @@ public final class ClockOutlines {
         STACKED("two columns, stacked"),
         BAR("two columns, day bar");
 
+        /**
+         * The English name of the face.
+         *
+         * <p>No page draws it: the picker shows the theme's name, and the face is chosen from the theme. Two developer
+         * tools do print it - the contact sheet and the contrast report - so it stays English on purpose and is on the
+         * census's list of strings no page shows.
+         */
         public final String label;
 
         Face(String label) { this.label = label; }

@@ -1087,7 +1087,7 @@ public final class ThemesView implements View {
                 ctx.notifications.success("Theme exported", f.getAbsolutePath());
             } catch (Exception ex) {
                 Log.error("theme export failed", ex);
-                ctx.notifications.error("Export failed", Log.describe(ex));
+                ctx.notifications.error("Export failed", Log.describeForPerson(ex));
             }
         });
 
@@ -1107,7 +1107,7 @@ public final class ThemesView implements View {
                 ctx.notifications.success("Theme imported", t.name);
             } catch (Exception ex) {
                 Log.error("theme import failed", ex);
-                ctx.notifications.error("Import failed", Log.describe(ex));
+                ctx.notifications.error("Import failed", Log.describeForPerson(ex));
             }
         });
 
@@ -1140,10 +1140,10 @@ public final class ThemesView implements View {
                         r.summary() + " - " + r.publisher + " (" + r.publisherFingerprint + ")");
             } catch (PackageException ex) {
                 // the refusal reason is shown as it is; a package is never half installed
-                ctx.notifications.error(T.t("Package refused"), com.dsx.core.Log.describe(ex));
+                ctx.notifications.error(T.t("Package refused"), com.dsx.core.Log.describeForPerson(ex));
             } catch (Exception ex) {
                 Log.error("package install failed", ex);
-                ctx.notifications.error(T.t("Package failed"), Log.describe(ex));
+                ctx.notifications.error(T.t("Package failed"), Log.describeForPerson(ex));
             }
         });
 

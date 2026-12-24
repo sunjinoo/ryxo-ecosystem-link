@@ -2132,3 +2132,35 @@ the MangoHud frame log {0}, {1} frames	le journal d’images MangoHud {0}, {1} i
 Program files	Fichiers du programme
 Downloaded themes	Thèmes téléchargés
 Downloaded skins	Habillages téléchargés
+Build on an installed skin and change a few surface colours.	Partez d'un habillage installé et changez quelques couleurs de surface.
+Change the accent and widget set of an installed desktop theme.	Changez la couleur d'accent et le jeu de widgets d'un thème de bureau installé.
+Core application	Application principale
+Pick a set of widgets and the layout they sit in.	Choisissez un jeu de widgets et la disposition qui les accueille.
+Skin variant	Variante d'habillage
+Widget set	Jeu de widgets
+The package cannot be decrypted with this installation's key.	Le paquet ne peut pas être déchiffré avec la clé de cette installation.
+The package carries no signature.	Le paquet ne porte pas de signature.
+The package contents do not match the manifest.	Le contenu du paquet ne correspond pas au manifeste.
+The package could not be read.	Le paquet n'a pas pu être lu.
+The package manifest is missing or unreadable.	Le manifeste du paquet est absent ou illisible.
+The package signature does not match its manifest.	La signature du paquet ne correspond pas à son manifeste.
+The package structure is not one this build understands.	La structure du paquet n'est pas de celles que cette version comprend.
+The package targets a version or platform this build does not support.	Le paquet vise une version ou une plateforme que cette version ne prend pas en charge.
+The package was not signed by an RYXO publisher key.	Le paquet n'est pas signé par une clé d'éditeur RYXO.
+This file is not an RYXO package.	Ce fichier n'est pas un paquet RYXO.
+horizon arc	Arc d'horizon
+ring, digital readout	Anneau, affichage numérique
+ring, hands only	Anneau, aiguilles seules
+square frame	Cadre carré
+the connection timed out	la connexion a expiré
+the connection was refused	la connexion a été refusée
+the downloaded file did not match its published size or checksum	le fichier téléchargé ne correspond pas à sa taille ou à son empreinte publiée
+the name did not resolve	le nom n'a pas pu être résolu
+the proxy refused or could not be reached	le proxy a refusé ou n'a pas pu être joint
+the request failed	la requête a échoué
+the secure connection could not be established	la connexion sécurisée n'a pas pu être établie
+the server answered with an error	le serveur a répondu par une erreur
+this machine reports no network	cette machine ne signale aucun réseau
+two columns, colon	deux colonnes, avec deux-points
+two columns, day bar	deux colonnes, barre du jour
+two columns, stacked	deux colonnes, empilées

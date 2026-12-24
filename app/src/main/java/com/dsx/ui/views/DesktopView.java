@@ -143,7 +143,7 @@ public final class DesktopView implements View {
                     com.dsx.core.FileOpener.open(target);
                     ctx.notifications.info(T.t("Folder opened"), target.toString());
                 } catch (Exception ex) {
-                    ctx.notifications.warn(T.t("Could not open the folder"), target + " - " + com.dsx.core.Log.describe(ex));
+                    ctx.notifications.warn(T.t("Could not open the folder"), target + " - " + com.dsx.core.Log.describeForPerson(ex));
                 }
             });
             row.getChildren().add(tile);

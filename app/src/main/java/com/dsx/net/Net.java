@@ -42,7 +42,10 @@ public final class Net {
         public final Kind kind;
         public final String detail;
         public Failure(Kind kind, String detail) { this.kind = kind; this.detail = detail == null ? "" : detail; }
-        @Override public String toString() { return kind.label + (detail.isEmpty() ? "" : ": " + detail); }
+        @Override public String toString() { return kind.labelKey + (detail.isEmpty() ? "" : ": " + detail); }
+
+        /** The failure as a person is told it, in their language; the log keeps the English through toString(). */
+        public String forPerson() { return kind.label() + (detail.isEmpty() ? "" : ": " + detail); }
     }
 
     public enum Kind {
@@ -55,8 +58,12 @@ public final class Net {
         OFFLINE("this machine reports no network"),
         VERIFY("the downloaded file did not match its published size or checksum"),
         OTHER("the request failed");
-        public final String label;
-        Kind(String label) { this.label = label; }
+        /** The English source key. */
+        public final String labelKey;
+        Kind(String label) { this.labelKey = label; }
+
+        /** The reason a person reads, in the language the interface is in. */
+        public String label() { return com.dsx.i18n.T.t(labelKey); }
     }
 
     /** Turns an exception into a reason. Kept static and separate so it can be tested without a network. */

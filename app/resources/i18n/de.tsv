@@ -2132,3 +2132,35 @@ the MangoHud frame log {0}, {1} frames	das MangoHud-Bildprotokoll {0}, {1} Bilde
 Program files	Programmdateien
 Downloaded themes	Heruntergeladene Themes
 Downloaded skins	Heruntergeladene Skins
+Build on an installed skin and change a few surface colours.	Auf einem installierten Skin aufbauen und einige Oberflächenfarben ändern.
+Change the accent and widget set of an installed desktop theme.	Akzentfarbe und Widget-Satz eines installierten Desktop-Themes ändern.
+Core application	Kernanwendung
+Pick a set of widgets and the layout they sit in.	Wähle einen Widget-Satz und das Layout, in dem er sitzt.
+Skin variant	Skin-Variante
+Widget set	Widget-Satz
+The package cannot be decrypted with this installation's key.	Das Paket lässt sich mit dem Schlüssel dieser Installation nicht entschlüsseln.
+The package carries no signature.	Das Paket trägt keine Signatur.
+The package contents do not match the manifest.	Der Paketinhalt stimmt nicht mit dem Manifest überein.
+The package could not be read.	Das Paket konnte nicht gelesen werden.
+The package manifest is missing or unreadable.	Das Paket-Manifest fehlt oder ist unlesbar.
+The package signature does not match its manifest.	Die Paketsignatur passt nicht zu ihrem Manifest.
+The package structure is not one this build understands.	Die Paketstruktur ist keine, die dieser Build versteht.
+The package targets a version or platform this build does not support.	Das Paket zielt auf eine Version oder Plattform, die dieser Build nicht unterstützt.
+The package was not signed by an RYXO publisher key.	Das Paket wurde nicht mit einem RYXO-Herausgeberschlüssel signiert.
+This file is not an RYXO package.	Diese Datei ist kein RYXO-Paket.
+horizon arc	Horizontbogen
+ring, digital readout	Ring, digitale Anzeige
+ring, hands only	Ring, nur Zeiger
+square frame	Quadratischer Rahmen
+the connection timed out	die Verbindung hat zu lange gedauert
+the connection was refused	die Verbindung wurde abgelehnt
+the downloaded file did not match its published size or checksum	die heruntergeladene Datei passt nicht zu ihrer veröffentlichten Größe oder Prüfsumme
+the name did not resolve	der Name ließ sich nicht auflösen
+the proxy refused or could not be reached	der Proxy lehnte ab oder war nicht erreichbar
+the request failed	die Anfrage ist fehlgeschlagen
+the secure connection could not be established	die sichere Verbindung kam nicht zustande
+the server answered with an error	der Server antwortete mit einem Fehler
+this machine reports no network	dieser Rechner meldet kein Netzwerk
+two columns, colon	zwei Spalten, mit Doppelpunkt
+two columns, day bar	zwei Spalten, Tagesbalken
+two columns, stacked	zwei Spalten, gestapelt

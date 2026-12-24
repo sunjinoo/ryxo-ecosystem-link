@@ -17,9 +17,13 @@ public final class Component {
         CORE("Core application"),
         DESKTOP("Desktop customisation");
 
-        public final String label;
+        /** The English source key. */
+        public final String labelKey;
 
-        Group(String label) { this.label = label; }
+        Group(String label) { this.labelKey = label; }
+
+        /** The label a person reads, in the language the interface is in. */
+        public String label() { return com.dsx.i18n.T.t(labelKey); }
     }
 
     /** How ready a component is. PENDING means no file has been chosen for it yet, and it says so. */
