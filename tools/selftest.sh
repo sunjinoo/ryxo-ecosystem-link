@@ -24,6 +24,26 @@ FXCP=$(ls "$JFX"/javafx-*-17.0.13-linux.jar 2>/dev/null | tr '\n' ':')
 CP="build/test-classes:build/ryxo.jar:$(ls "$LIBS"/*.jar 2>/dev/null | tr '\n' ':')$FXCP"
 export CP
 
+# The tree this run describes. A green suite over a tree that was edited halfway through - or over a tree that was
+# never the one cut - proves nothing about a package, so the hash of the tree is written into a receipt that the
+# cutter reads. The receipt is per invocation and it is appended to, never overwritten: a suite that ran in four
+# chunks leaves four lines and the cutter requires all four to name the same tree and to cover the whole list.
+RECEIPT="${SUITE_RECEIPT:-$ROOT/.suite-trees}"
+DIRTY=$(git status --porcelain 2>/dev/null | wc -l | tr -d ' ')
+if [ "${DIRTY:-0}" != "0" ]; then
+  echo "REFUSED  the tree has $DIRTY uncommitted change(s), so a green run here would describe no commit at all:"
+  git status --porcelain 2>/dev/null | head -5 | sed 's/^/  /'
+  echo "  commit or stash them, or the run is a run over a tree nobody can name"
+  exit 4
+fi
+SUITE_TREE=$(git rev-parse HEAD^{tree} 2>/dev/null || echo unknown)
+SUITE_COMMIT=$(git rev-parse HEAD 2>/dev/null || echo unknown)
+TOTAL=0
+while IFS= read -r _line; do
+  case "$_line" in ''|'#'*) continue;; esac
+  TOTAL=$((TOTAL+1))
+done < tools/selftest-commands.txt
+
 BUILD=1
 FROM=1
 TO=9999
@@ -177,6 +197,11 @@ if [ -f tools/selftest-not-run.txt ]; then
   done < tools/selftest-not-run.txt
 fi
 echo
+FLT=none
+if [ "${#FILTERS[@]}" -gt 0 ]; then FLT="${FILTERS[*]}"; fi
+printf 'tree=%s commit=%s from=%s to=%s total=%s ok=%s failed=%s filters=%s at=%s\n' \
+  "$SUITE_TREE" "$SUITE_COMMIT" "$FROM" "$TO" "$TOTAL" "$pass" "$fail" "$FLT" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$RECEIPT"
+echo "selftest: tree $SUITE_TREE (commit $SUITE_COMMIT), lines $FROM..$TO of $TOTAL, recorded in $RECEIPT"
 echo "selftest: $pass ok, $fail failed, $skip skipped, $notrun not run (reasons above), classpath=$CP"
 echo "selftest: every command ran with its own empty HOME and XDG directories, removed afterwards"
 if [ -n "$partial_lines" ]; then

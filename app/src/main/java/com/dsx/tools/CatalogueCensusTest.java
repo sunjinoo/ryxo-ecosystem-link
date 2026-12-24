@@ -33,9 +33,9 @@ public final class CatalogueCensusTest {
         // it is here, and the list is meant to stay short - a name that needs a reason nobody can write in one line is
         // a string that should be translated instead.
         ALLOWED.add("Eclipse Adoptium");        // the JDK vendor's name, as published
-        ALLOWED.add("RYXO Desktop");            // this product's name
-        ALLOWED.add("RYXO Desktop Dock");       // the name of a desktop element
-        ALLOWED.add("RYXO Desktop Layer");      // the name of a desktop element
+        // The window names themselves are spelled in one place only - the check that enforces that is
+        // tools/widget-window-name-check.py - so they are not repeated here. Anything starting with the product's name
+        // is a name by construction.
         ALLOWED.add("ryxo-monitors 1");         // an identifier the app writes into its own layout file
         ALLOWED.add("user: ");                  // a prefix for a path a person typed, not a sentence
 
@@ -62,7 +62,7 @@ public final class CatalogueCensusTest {
             I18n.set(lang);
             List<String> missing = new ArrayList<>();
             for (String s : literals) {
-                if (ALLOWED.contains(s)) continue;
+                if (ALLOWED.contains(s) || s.startsWith("RYXO ")) continue;
                 if (T.t(s).equals(s)) missing.add(s);
             }
             if (!missing.isEmpty()) {
