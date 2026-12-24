@@ -1760,7 +1760,7 @@ No frame source is available in this build, so frame rate cannot be measured.	�
 PresentMon could not be started as administrator: {0}	无法以管理员身份启动 PresentMon：{0}
 PresentMon is running for {0} and has reported no frames yet. Two capture attempts were made, the second with display and GPU tracking turned off, and neither produced a frame.	PresentMon 正在为 {0} 运行，尚未报告任何帧。已进行两次采集尝试，第二次关闭了显示与 GPU 跟踪，两次都没有产生任何帧。
 PresentMon said: {0}	PresentMon 报告：{0}
-PresentMon started and stopped before it reported a frame. It needs a system trace session, and Windows refuses that without privilege: run RYXO as administrator now, or join the Performance Log Users group once and sign in again.	PresentMon 启动后在报告任何帧之前就结束了。它需要系统跟踪会话，而 Windows 在没有权限时会拒绝：现在以管理员身份运行 RYXO，或者加入一次 Performance Log Users 组后重新登录。
+Windows refused PresentMon its system trace session.	Windows 拒绝了 PresentMon 的系统跟踪会话。
 Retry as administrator	以管理员身份重试
 This build has no frame capture, so frame rate is not measured.	此版本没有帧采集，因此不测量帧率。
 Windows did not start PresentMon as administrator ({0}). The capture is still refused; the other way out is to join the Performance Log Users group once and sign in again.	Windows 未能以管理员身份启动 PresentMon（{0}）。采集仍被拒绝；另一条路是加入一次 Performance Log Users 组后重新登录。

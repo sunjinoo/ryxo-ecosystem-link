@@ -42,9 +42,12 @@ public final class PresentMonStateTest {
         failures += check("READING has no sentence: the frame readings are the answer", reading.isEmpty());
         failures += check("NOT STARTED says a game profile is what a capture follows",
                 notStarted.contains("game profile"));
-        failures += check("REFUSED names the privilege it needs", refused.contains("administrator"));
-        failures += check("REFUSED gives the second way out, the group that grants the session once",
-                refused.contains("Performance Log Users"));
+        // The refusal is a reason now, not an instruction: it says what Windows did. The instruction lives with the
+        // retry control, because a reason that carries a task is what made this card eight lines tall on a shipped run.
+        failures += check("REFUSED says what was refused, in one line",
+                refused.contains("refused") && refused.length() < 70);
+        failures += check("REFUSED carries no instruction of its own",
+                !refused.contains("run RYXO") && !refused.contains("Performance Log Users"));
         // The sentence used to name a cause - Vulkan or OpenGL, or a program that had not presented - and on a machine
         // whose display cannot be tracked both were false while the program presented through DXGI. It now describes
         // the two attempts and claims no cause, so the check asserts the absence of a claim as well as the presence of
@@ -70,6 +73,11 @@ public final class PresentMonStateTest {
                 !notStarted.equals(refused) && !refused.equals(noFrames) && !notStarted.equals(noFrames));
         failures += check("no state sentence is empty except READING",
                 !notStarted.isBlank() && !refused.isBlank() && !noFrames.isBlank());
+
+        // ---- the handover between the rungs is not a refusal
+        PresentMonProvider handover = new PresentMonProvider();
+        failures += check("a provider that is not retrying reports its own state",
+                !handover.retrying());
 
         // ---- the fallback ladder's two argument lists
         List<String> first = PresentMonProvider.captureArgs("game.exe", false);

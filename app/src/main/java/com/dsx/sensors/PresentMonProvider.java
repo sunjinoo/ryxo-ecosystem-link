@@ -45,6 +45,8 @@ public final class PresentMonProvider implements SensorProvider {
     private volatile boolean relaxedTried;
     /** Whether the capture now running is the relaxed second attempt. */
     private volatile boolean relaxed;
+    /** True only while the ladder is stopping one capture and starting the next: never a refusal, never a start. */
+    private volatile boolean retrying;
     private final StringBuilder errorTail = new StringBuilder();
 
     @Override public String id() { return "presentmon"; }
@@ -95,6 +97,10 @@ public final class PresentMonProvider implements SensorProvider {
 
     /** Which of the four states the capture is in right now. */
     public CaptureState state() {
+        // The handover between the two rungs is not a refusal. Without this, the moment the ladder stops the first
+        // PresentMon the process is gone with no frames, decide() reads that as REFUSED, and the tile blames privilege
+        // for a retry we started ourselves - measured on 135: "run RYXO as administrator" while the ladder was mid-flight.
+        if (retrying) return CaptureState.RUNNING_NO_FRAMES;
         Process p = capture;
         boolean alive = p != null && p.isAlive();
         if (p != null && !alive) {
@@ -143,9 +149,9 @@ public final class PresentMonProvider implements SensorProvider {
                 // presenting through DXGI the whole time.
                 return noFramesSentence(captureProcess, relaxedTried);
             case REFUSED:
-                return T.t("PresentMon started and stopped before it reported a frame. It needs a system trace "
-                        + "session, and Windows refuses that without privilege: run RYXO as administrator now, or "
-                        + "join the Performance Log Users group once and sign in again.")
+                // Short enough to read in a card the width of a thumb. The instruction it used to carry belongs with
+                // the retry button, not inside a reason: a reason says what happened, a control says what to do.
+                return T.t("Windows refused PresentMon its system trace session.")
                         + (errorTail.length() == 0 ? "" : " " + T.fmt("PresentMon said: {0}", errorTail.toString().trim()));
             default:
                 return stoppedDetail.isEmpty()
@@ -291,6 +297,7 @@ public final class PresentMonProvider implements SensorProvider {
                 if (p == null || !p.isAlive() || relaxedTried || stats.sampleCount() > 0) return;
                 relaxedTried = true;
                 relaxed = true;
+                retrying = true;
                 try { p.destroy(); } catch (Exception ignored) { }
                 Thread.sleep(300);
                 ProcessBuilder pb = new ProcessBuilder(exe.toString());
@@ -299,12 +306,14 @@ public final class PresentMonProvider implements SensorProvider {
                 errorTail.setLength(0);
                 Process p2 = pb.start();
                 capture = p2;
+                retrying = false;
                 startedAtMs = System.currentTimeMillis();
                 stopped = CaptureState.NOT_STARTED;
                 readStdout(p2);
                 readStderr(p2);
                 Log.info("frame capture: no frames from the default capture, retried with display and GPU tracking off");
             } catch (Exception e) {
+                retrying = false;
                 Log.warn("the frame capture ladder ended: " + e.getMessage());
             }
         }, "ryxo-presentmon-ladder");
@@ -314,6 +323,9 @@ public final class PresentMonProvider implements SensorProvider {
 
     /** Whether the running capture is the relaxed second attempt. */
     public boolean relaxed() { return relaxed; }
+
+    /** Whether the ladder is between its two attempts. A caller must not start a capture while this is true. */
+    public boolean retrying() { return retrying; }
 
     public synchronized void stop() {
         Process p = capture;

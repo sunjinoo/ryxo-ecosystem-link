@@ -62,6 +62,10 @@ public final class FrameCapture {
     public synchronized void tick() {
         PresentMonProvider pm = presentMon();
         if (pm == null || !PlatformInfo.WINDOWS) return;
+        // The ladder stops one capture to start another. A tick that lands in that gap sees a program running and no
+        // capture, and used to start a third - which is how 135 ended up starting PresentMon every six seconds for as
+        // long as a profiled program ran.
+        if (pm.retrying()) return;
         ticks++;
         String running = profiledProcessRunning();
         String captured = pm.capturing() ? pm.captureProcess() : "";
