@@ -2147,7 +2147,7 @@ The package could not be read.	Não foi possível ler o pacote.
 The package manifest is missing or unreadable.	O manifesto do pacote está ausente ou ilegível.
 The package signature does not match its manifest.	A assinatura do pacote não corresponde ao manifesto.
 The package structure is not one this build understands.	A estrutura do pacote não é uma que esta versão entenda.
-The package targets a version or platform this build does not support.	O pacote é destinado a uma versão ou plataforma que esta versão não suporta.
+The package targets a version or platform this build does not support.	O pacote é destinado a uma versão ou plataforma incompatível com esta versão.
 The package was not signed by an RYXO publisher key.	O pacote não foi assinado com uma chave de publicador RYXO.
 This file is not an RYXO package.	Este arquivo não é um pacote RYXO.
 horizon arc	Arco do horizonte

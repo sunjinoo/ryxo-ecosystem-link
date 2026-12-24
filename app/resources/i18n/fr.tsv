@@ -2131,12 +2131,12 @@ the graphics clock the kernel reports	la fréquence graphique rapportée par le 
 the MangoHud frame log {0}, {1} frames	le journal d’images MangoHud {0}, {1} images
 Program files	Fichiers du programme
 Downloaded themes	Thèmes téléchargés
-Downloaded skins	Habillages téléchargés
-Build on an installed skin and change a few surface colours.	Partez d'un habillage installé et changez quelques couleurs de surface.
+Downloaded skins	Skins téléchargés
+Build on an installed skin and change a few surface colours.	Partez d'un skin installé et changez quelques couleurs de surface.
 Change the accent and widget set of an installed desktop theme.	Changez la couleur d'accent et le jeu de widgets d'un thème de bureau installé.
 Core application	Application principale
 Pick a set of widgets and the layout they sit in.	Choisissez un jeu de widgets et la disposition qui les accueille.
-Skin variant	Variante d'habillage
+Skin variant	Variante de skin
 Widget set	Jeu de widgets
 The package cannot be decrypted with this installation's key.	Le paquet ne peut pas être déchiffré avec la clé de cette installation.
 The package carries no signature.	Le paquet ne porte pas de signature.
@@ -2145,7 +2145,7 @@ The package could not be read.	Le paquet n'a pas pu être lu.
 The package manifest is missing or unreadable.	Le manifeste du paquet est absent ou illisible.
 The package signature does not match its manifest.	La signature du paquet ne correspond pas à son manifeste.
 The package structure is not one this build understands.	La structure du paquet n'est pas de celles que cette version comprend.
-The package targets a version or platform this build does not support.	Le paquet vise une version ou une plateforme que cette version ne prend pas en charge.
+The package targets a version or platform this build does not support.	Le paquet vise une version ou une plateforme non prise en charge par cette version.
 The package was not signed by an RYXO publisher key.	Le paquet n'est pas signé par une clé d'éditeur RYXO.
 This file is not an RYXO package.	Ce fichier n'est pas un paquet RYXO.
 horizon arc	Arc d'horizon

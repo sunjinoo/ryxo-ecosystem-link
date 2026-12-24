@@ -2136,12 +2136,12 @@ the graphics clock the kernel reports	内核报告的显卡频率
 the MangoHud frame log {0}, {1} frames	MangoHud 帧日志 {0}，{1} 帧
 Program files	程序文件
 Downloaded themes	已下载的主题
-Downloaded skins	已下载的外观
-Build on an installed skin and change a few surface colours.	在已安装的外观基础上构建，并更改部分界面颜色。
+Downloaded skins	已下载的皮肤
+Build on an installed skin and change a few surface colours.	在已安装的皮肤基础上构建，并更改部分界面颜色。
 Change the accent and widget set of an installed desktop theme.	更改已安装桌面主题的强调色和小组件集。
 Core application	核心应用
 Pick a set of widgets and the layout they sit in.	选择一组小组件及其所在布局。
-Skin variant	外观变体
+Skin variant	皮肤变体
 Widget set	小组件集
 The package cannot be decrypted with this installation's key.	无法用此安装的密钥解密该包。
 The package carries no signature.	该包没有签名。

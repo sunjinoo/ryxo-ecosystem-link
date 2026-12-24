@@ -2143,12 +2143,12 @@ the graphics clock the kernel reports	تردد الرسوميات الذي يب�
 the MangoHud frame log {0}, {1} frames	سجل إطارات MangoHud {0}، {1} إطارًا
 Program files	ملفات البرنامج
 Downloaded themes	الثيمات المُنزَّلة
-Downloaded skins	الأسطح المُنزَّلة
-Build on an installed skin and change a few surface colours.	ابنِ على سطح مثبَّت وغيّر بعض ألوان الواجهة.
+Downloaded skins	السكينات المُنزَّلة
+Build on an installed skin and change a few surface colours.	ابنِ على سكين مثبَّت وغيّر بعض ألوان الواجهة.
 Change the accent and widget set of an installed desktop theme.	غيّر لون التمييز ومجموعة الودجات في ثيم سطح مكتب مثبَّت.
 Core application	التطبيق الأساسي
 Pick a set of widgets and the layout they sit in.	اختر مجموعة ودجات والتخطيط الذي تُوضع فيه.
-Skin variant	نسخة السطح
+Skin variant	نسخة السكين
 Widget set	مجموعة الودجات
 The package cannot be decrypted with this installation's key.	لا يمكن فك تشفير الحزمة بمفتاح هذا التنصيب.
 The package carries no signature.	الحزمة بلا توقيع.
