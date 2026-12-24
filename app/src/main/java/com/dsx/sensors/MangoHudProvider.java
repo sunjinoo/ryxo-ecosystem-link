@@ -229,7 +229,7 @@ public final class MangoHudProvider implements SensorProvider {
         if (log == null) return out;
         List<Double> frames = tailFrameTimes(log);
         if (frames.size() < 2) return out;
-        String src = "the MangoHud frame log " + log.getFileName() + ", " + frames.size() + " frames";
+        String src = com.dsx.i18n.T.fmt("the MangoHud frame log {0}, {1} frames", log.getFileName(), frames.size());
 
         List<Double> current = frames.subList(Math.max(0, frames.size() - CURRENT_ROWS), frames.size());
         double currentMs = mean(current);

@@ -14,6 +14,21 @@ public final class PresentMonCsv {
 
     private PresentMonCsv() { }
 
+    /**
+     * Which column the frame interval comes from in this capture: "msBetweenPresents", "msBetweenDisplayChange", or
+     * null when the header carries neither.
+     *
+     * <p>It exists because the two timings are different measurements, and the page says which one a person is looking
+     * at. Before this, the reader fell back silently and the source line named one column either way.
+     */
+    public static String timingColumn(String header) {
+        if (header == null) return null;
+        Map<String, Integer> columns = columns(header);
+        if (column(columns, "msBetweenPresents") != null) return "msBetweenPresents";
+        if (column(columns, "msBetweenDisplayChange") != null) return "msBetweenDisplayChange";
+        return null;
+    }
+
     /** The frame interval in milliseconds from one CSV row, or null when the row does not carry it. */
     public static Double frameIntervalMs(String header, String row) {
         if (header == null || row == null) return null;

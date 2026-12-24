@@ -38,6 +38,18 @@ public final class ReadingLine {
         return line + "\n" + T.t(r.wayOut);
     }
 
+    /**
+     * The line that says where a measured value came from, in the reader's language.
+     *
+     * <p>The source used to be printed raw, so a provider could put its own column name on the page - and in Arabic it
+     * stayed English, because a literal that never goes through the table is invisible to a census that reads page
+     * strings. The source is a key now, and this is the one place that turns it into words.
+     */
+    public static String sourceLine(Reading r) {
+        if (r == null || r.source.isEmpty()) return "";
+        return T.fmt("read from {0}", T.t(r.source));
+    }
+
     /** The reason alone, translated, for a line that already has its own sentence around it. */
     public static String why(Reading r) {
         return r == null ? "" : T.t(r.reason);

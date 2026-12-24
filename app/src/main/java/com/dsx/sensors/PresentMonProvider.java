@@ -324,6 +324,9 @@ public final class PresentMonProvider implements SensorProvider {
     /** Whether the running capture is the relaxed second attempt. */
     public boolean relaxed() { return relaxed; }
 
+    /** The CSV column the frame interval came from in the running capture, or null before the first row. */
+    private volatile String timingColumn;
+
     /** Whether the ladder is between its two attempts. A caller must not start a capture while this is true. */
     public boolean retrying() { return retrying; }
 
@@ -414,6 +417,15 @@ public final class PresentMonProvider implements SensorProvider {
     }
 
     private void frame(String header, String line) {
+        // Which column the timing came from, recorded once per capture and named in the log: the page says
+        // "display timing" when it used the fallback, and the log carries the exact column for anyone checking.
+        if (timingColumn == null) {
+            String col = PresentMonCsv.timingColumn(header);
+            if (col != null) {
+                timingColumn = col;
+                Log.info("frame capture: timing read from " + col + " for " + captureProcess);
+            }
+        }
         Double ms = PresentMonCsv.frameIntervalMs(header, line);
         if (ms != null) stats.frame(ms);
         String runtime = PresentMonCsv.presentRuntime(header, line);
@@ -435,6 +447,15 @@ public final class PresentMonProvider implements SensorProvider {
         if (value == null) return null;
         return Reading.measuredText("gfx.api", value, GfxApi.source(fromPresentMon, fromModules));
     }
+
+    /** What the frame numbers were read from, as keys the page translates. PresentMon is a name and stays Latin. */
+    public static final String SOURCE_KEY = "PresentMon";
+
+    /** The same, when the capture carried no between-presents timing and the reader used the display change instead. */
+    public static final String SOURCE_DISPLAY_TIMING_KEY = "PresentMon, display timing";
+
+    /** Every source key this provider can put on a reading, so a census can check them without a capture running. */
+    public static final String[] SOURCE_KEYS = {SOURCE_KEY, SOURCE_DISPLAY_TIMING_KEY};
 
     /** What to do when Windows refuses the trace session: a key the page translates, not a finished sentence. */
     public static final String WAY_OUT_KEY =
@@ -461,7 +482,7 @@ public final class PresentMonProvider implements SensorProvider {
         }
         Reading api = gfxApi();
         if (api != null) out.add(api);
-        String src = "presentmon msBetweenPresents";
+        String src = "msBetweenDisplayChange".equals(timingColumn) ? SOURCE_DISPLAY_TIMING_KEY : SOURCE_KEY;
         out.add(Reading.measured("fps.current", stats.currentFps(), "fps", src));
         out.add(Reading.measured("fps.average", stats.averageFps(), "fps", src));
         out.add(Reading.measured("frametime.average", stats.averageFrameTimeMs(), "ms", src));

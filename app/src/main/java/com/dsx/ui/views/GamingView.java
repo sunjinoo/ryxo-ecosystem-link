@@ -635,7 +635,7 @@ public final class GamingView implements View {
                     line.setWrapText(true);
                     sensorBox.getChildren().add(line);
                     if (!r.source.isEmpty()) {
-                        Label src = new Label(T.fmt("read from {0}", r.source));
+                        Label src = new Label(ReadingLine.sourceLine(r));
                         src.getStyleClass().add("metric-note");
                         src.setWrapText(true);
                         sensorBox.getChildren().add(src);
@@ -895,7 +895,7 @@ public final class GamingView implements View {
         com.dsx.sensors.Reading load = by.get("cpu.load.total");
         if (load != null && load.measured) {
             gcCpu.setText(pct(load.value));
-            note(gcCpuNote, T.fmt("read from {0}", load.source));
+            note(gcCpuNote, ReadingLine.sourceLine(load));
             spCpu.push(load.value);
         } else {
             gcCpu.setText(T.t("not measured"));
@@ -917,7 +917,7 @@ public final class GamingView implements View {
         com.dsx.sensors.Reading gpu = by.get("gpu.load");
         if (gpu != null && gpu.measured) {
             gcGpu.setText(pct(gpu.value));
-            note(gcGpuNote, T.fmt("read from {0}", gpu.source));
+            note(gcGpuNote, ReadingLine.sourceLine(gpu));
             spGpu.push(gpu.value);
         } else {
             gcGpu.setText(T.t("no data"));
@@ -927,7 +927,7 @@ public final class GamingView implements View {
         com.dsx.sensors.Reading temp = by.get("cpu.temp");
         if (temp != null && temp.measured) {
             gcTemp.setText(T.fmt("{0} C", String.format(java.util.Locale.ROOT, "%.0f", temp.value)));
-            note(gcTempNote, T.fmt("read from {0}", temp.source));
+            note(gcTempNote, ReadingLine.sourceLine(temp));
             spTemp.push(temp.value);
         } else {
             gcTemp.setText(T.t("no data"));
@@ -937,7 +937,7 @@ public final class GamingView implements View {
         com.dsx.sensors.Reading fps = by.get("fps.current");
         if (fps != null && fps.measured) {
             gcFps.setText(T.fmt("{0} fps", String.format(java.util.Locale.ROOT, "%.0f", fps.value)));
-            note(gcFpsNote, T.fmt("read from {0}", fps.source));
+            note(gcFpsNote, ReadingLine.sourceLine(fps));
             spFps.push(fps.value);
         } else {
             gcFps.setText(T.t("no data"));

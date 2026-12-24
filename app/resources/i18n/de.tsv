@@ -2126,3 +2126,6 @@ Quick info	Kurzinfo
 PresentMon is capturing for {0} and has reported no frames yet. A second attempt follows with display and GPU tracking turned off.	PresentMon zeichnet für {0} auf und hat noch keine Frames gemeldet. Ein zweiter Versuch folgt mit abgeschalteter Display- und GPU-Verfolgung.
 no data	keine Daten
 Run RYXO as administrator, or join the Performance Log Users group once and sign in again.	Starte RYXO als Administrator, oder tritt einmal der Gruppe "Performance Log Users" bei und melde dich neu an.
+PresentMon, display timing	PresentMon, Anzeige-Taktung
+the graphics clock the kernel reports	der Grafik-Takt, den der Kernel meldet
+the MangoHud frame log {0}, {1} frames	das MangoHud-Bildprotokoll {0}, {1} Bilder

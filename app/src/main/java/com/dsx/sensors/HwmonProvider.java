@@ -59,7 +59,7 @@ public final class HwmonProvider implements SensorProvider {
         }
         if (!s.gpuClocks.isEmpty()) {
             try {
-                out.add(Reading.measured("gpu.clock", Double.parseDouble(s.gpuClocks.get(0)), "MHz", "hwmon graphics clock"));
+                out.add(Reading.measured("gpu.clock", Double.parseDouble(s.gpuClocks.get(0)), "MHz", com.dsx.i18n.T.t("the graphics clock the kernel reports")));
             } catch (NumberFormatException ignored) {
                 // a clock line that is not a number is not a reading
             }

@@ -251,6 +251,8 @@ SHAPES = {
     "r.reason": "a cause from the sensors' own list, which is the English source the tables carry",
     "r.wayOut": "what a person can do about an absence, carried on the reading as the English source key, so the "
                 "line under the reason cannot drift from the reason above it",
+    "r.source": "where a measured value came from, a key since 139: it used to be a provider literal, which is how a "
+                "CSV column name reached an Arabic page without any table seeing it",
     "found.reason.trim()": "the same cause, trimmed for the overlay strip",
     "found.stateLabel()": "one of three state words, each the English source the tables carry",
     "st.reason": "a provider's reason, translated where the provider list is built",
