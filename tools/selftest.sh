@@ -58,6 +58,17 @@ while [ "$#" -gt 0 ]; do
 done
 # --no-build trusts what is in build/, and a build that failed leaves the classes from the last one that worked: the
 # suite then reports a green run against code that no longer compiles. Refuse rather than measure stale classes.
+# A package jar is not the tree. build.sh writes build/test-build.flag for a test jar and deletes it for a package
+# jar, and the cutter rebuilds build/ryxo.jar as a package build - so after any cut, --no-build would measure a jar
+# with no test flag and no ecosystem code in it. Three tests answered differently on the same commit because of
+# exactly that, and a suite that answers differently on the same tree is worse than a red one: it teaches everyone to
+# re-run until green. The flag is the cheap test of which jar is in build/.
+if [ "$BUILD" = "0" ] && [ ! -f build/test-build.flag ]; then
+  echo "REFUSED  build/ryxo.jar is not a test build, so --no-build would measure a package jar rather than the tree:"
+  echo "  build/test-build.flag is missing, which is what a cut leaves behind"
+  echo "  run DSX_TEST_BUILD=1 ./build.sh first, or drop --no-build"
+  exit 3
+fi
 if [ "$BUILD" = "0" ] && [ -f build/ryxo.jar ]; then
   # app/resources/i18n/coverage.txt is written by the i18n coverage check itself, so it is newer than the jar after every
   # run and would make the next run refuse. It is generated, not source.
