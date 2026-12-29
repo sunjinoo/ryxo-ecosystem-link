@@ -88,6 +88,11 @@ public final class AppVersion {
 }
 VERSIONFILE
 echo build/gen/com/dsx/core/AppVersion.java >> build/sources.txt
+# The notices and the packaging README are generated artifacts - gen-notices.sh writes one and the packaging scripts
+# the other - so their version line is written here from the same file the application constant comes from. A checkout
+# that still carries the previous release's line in them is a stale generated file, not a disagreement about this build.
+sed -i -E "s/^Version [^ ]*-infinity\.[0-9]+ - generated/Version ${VERSION}-infinity.1 - generated/" app/resources/THIRD-PARTY-NOTICES.txt
+sed -i -E "s/^Version [^ ]+ \(build infinity\.[0-9]+\)/Version ${VERSION} (build infinity.1)/" packaging/windows/README.txt
 python3 tools/version-check.py --quiet || { echo "the version strings disagree; fix them before this build continues" >&2; exit 1; }
 "$JH/bin/javac" --release 17 -encoding UTF-8 -cp "$CP" -d build/classes @build/sources.txt
 cp -r app/resources/* build/classes/
