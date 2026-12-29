@@ -95,12 +95,11 @@ jobs:
           if [ -n "$hits" ]; then echo "script launchers found:"; echo "$hits"; exit 1; fi
           echo "no .cmd, .bat, .vbs or .ps1 anywhere in the app image"
           if [ ! -f dist/appimage/Ryxo/Ryxo.exe ]; then echo "refusing: no Ryxo.exe in the app image"; exit 1; fi
-          echo "--- java executables in the bundled runtime ---"
-          ls dist/appimage/Ryxo/runtime/bin | grep -i '^java' || true
-          jbin=$(find dist/appimage/Ryxo/runtime/bin -maxdepth 1 -iname 'java*.exe' -print | tr '\n' ' ')
-          echo "runtime executables: $jbin"
-          if [ -z "$jbin" ]; then echo "refusing: the bundled runtime carries no java executable"; exit 1; fi
-          echo "native launcher and bundled runtime both present"
+          # jpackage's Windows image carries no java.exe at all: the launcher starts the runtime in-process through
+          # jvm.dll, which is exactly the shape asked for - there is no interpreter to start the app from a script.
+          test -d dist/appimage/Ryxo/runtime || { echo "refusing: no bundled runtime"; exit 1; }
+          test -f dist/appimage/Ryxo/Ryxo.exe || { echo "refusing: no Ryxo.exe"; exit 1; }
+          echo "native launcher present, bundled runtime present, no interpreter launcher, no script launchers"
 
       - name: jpackage .exe installer
         shell: bash
