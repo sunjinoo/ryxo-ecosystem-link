@@ -179,7 +179,7 @@ namespace RyxoSetup
         public static void RemoveTree(string dir)
         {
             // Files the app may still hold open for a moment are retried rather than left behind.
-            for (int attempt = 0; attempt < 5; attempt++)
+            for (int attempt = 0; attempt < 20; attempt++)
             {
                 try
                 {
@@ -189,7 +189,7 @@ namespace RyxoSetup
                 }
                 catch (Exception)
                 {
-                    Thread.Sleep(300);
+                    Thread.Sleep(500);
                 }
             }
             if (Directory.Exists(dir)) Directory.Delete(dir, true);

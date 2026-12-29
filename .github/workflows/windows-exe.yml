@@ -287,9 +287,17 @@ jobs:
           if (-not (Test-Path $un)) { throw "the installer wrote no uninstaller" }
           $p = Start-Process -FilePath $un -ArgumentList '/quiet' -PassThru -Wait
           "uninstaller exit code: $($p.ExitCode)"
-          Start-Sleep -Seconds 6
+          # The uninstaller hands the folder to a copy in temp so it can delete the folder it runs from; that copy
+          # takes a moment, so this waits for the folder to go instead of guessing how long it needs.
+          for ($i = 0; $i -lt 60 -and (Test-Path $dir); $i++) { Start-Sleep -Seconds 1 }
           "install dir still there: $(Test-Path $dir)"
-          if (Test-Path $dir) { throw "the uninstaller left $dir" }
+          if (Test-Path $dir) {
+            "what the uninstaller left:"
+            Get-ChildItem $dir -Recurse -File | Select-Object FullName, Length | Format-Table -AutoSize | Out-String
+            $log = Join-Path $dir 'logs\setup.log'
+            if (Test-Path $log) { "setup.log:"; Get-Content $log -Tail 40 | Out-String }
+            throw "the uninstaller left $dir"
+          }
           $left = Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*' -ErrorAction SilentlyContinue | Where-Object { $_.DisplayName -match 'RYXO|Ryxo' }
           "uninstall entry still there: $([bool]$left)"
           if ($left) { throw "the uninstaller left its Add or Remove entry" }
