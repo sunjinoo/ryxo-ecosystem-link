@@ -268,7 +268,7 @@ namespace RyxoSetup
             {
                 // Not through Log: the log lives inside the folder being deleted, and writing to it would put the
                 // folder back - which is exactly what left a logs\setup.log behind on the first real run.
-                WriteTemp("uninstall: could not remove " + dir + ": " + e.Message);
+                Log.WriteTemp("uninstall: could not remove " + dir + ": " + e.Message);
                 return 1;
             }
             NativeMethods.MoveFileEx(Assembly.GetExecutingAssembly().Location, null, NativeMethods.MOVEFILE_DELAY_UNTIL_REBOOT);
