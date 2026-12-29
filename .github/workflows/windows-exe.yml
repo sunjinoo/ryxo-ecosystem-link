@@ -376,7 +376,13 @@ jobs:
           "still running after 30s: $alive"
           # Measured, not claimed. The application's own processor time across all threads divided by the wall time,
           # so 100% is one core fully busy; taken with the desktop, its skins and the tray icon all loaded.
-          $sample = Get-Process -Id $p.Id
+          # The launcher process is not the application: jpackage's stub can hand off to a second process, and the
+          # stub is a few megabytes with two threads. The application is the RYXO process that holds the runtime, so
+          # the measurement takes the heaviest one and prints every RYXO process beside it.
+          Get-Process -ErrorAction SilentlyContinue | Where-Object { $_.ProcessName -match 'RYXO' } |
+            ForEach-Object { "process: {0} id {1} working set {2:N1} MB threads {3}" -f $_.ProcessName, $_.Id, ($_.WorkingSet64/1MB), $_.Threads.Count }
+          $sample = Get-Process -ErrorAction SilentlyContinue | Where-Object { $_.ProcessName -match 'RYXO' } |
+            Sort-Object WorkingSet64 -Descending | Select-Object -First 1
           $cpu0 = $sample.TotalProcessorTime.TotalSeconds
           $sw = [System.Diagnostics.Stopwatch]::StartNew()
           Start-Sleep -Seconds 20
