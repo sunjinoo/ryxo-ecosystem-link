@@ -39,7 +39,10 @@ namespace RyxoSetup
     # ---- the icon and the mark, from the app's own brand assets
     Copy-Item -Path (Join-Path $root 'assets\brand\dsx.ico') -Destination (Join-Path $here 'Setup\icon.ico') -Force
     Copy-Item -Path (Join-Path $root 'assets\brand\dsx.ico') -Destination (Join-Path $here 'Uninstall\icon.ico') -Force
-    Copy-Item -Path (Join-Path $root 'assets\brand\ryxo-256.png') -Destination (Join-Path $here 'Setup\mark.png') -Force
+    $mark = Join-Path $root 'app\resources\branding\ryxo-256.png'
+    if (-not (Test-Path $mark)) { $mark = Join-Path $root 'assets\brand\dsx-mark-1024.png' }
+    if (-not (Test-Path $mark)) { throw "no mark image for the installer" }
+    Copy-Item -Path $mark -Destination (Join-Path $here 'Setup\mark.png') -Force
 
     # ---- the uninstaller first, because the installer carries it
     & $msbuild (Join-Path $here 'Uninstall\RyxoUninstall.csproj') /p:Configuration=Release /v:minimal /nologo
