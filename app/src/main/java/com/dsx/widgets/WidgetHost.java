@@ -124,6 +124,25 @@ public final class WidgetHost {
                 if (seen.add(w.id)) widgets.add(w);
             }
         }
+        // The older build pinned every widget, so a settings file written by it carries "pinned": true on cards the
+        // person never pinned and could not unpin without finding the menu. Once, after that build, every saved card
+        // is unpinned; from then on the flag is the person's own, and the menu pins one again in one press.
+        if (!ctx.settings.getBool("desktop.widgets.unpinnedOnce", false)) {
+            boolean changed = false;
+            for (Widget w : widgets) {
+                if (w.pinned) {
+                    w.pinned = false;
+                    changed = true;
+                }
+            }
+            ctx.settings.set("desktop.widgets.unpinnedOnce", true);
+            ctx.settings.save();
+            if (changed) {
+                Log.info("widgets: " + widgets.size() + " saved card(s) came from a build that pinned them; all are"
+                        + " unpinned now, and the menu still pins one on request");
+                save();
+            }
+        }
     }
 
     public void save() {

@@ -76,6 +76,8 @@ public final class DesktopExperience extends StackPane {
     /** The surface the clock reads against, sized and weighted per theme once the layout is known. */
     private StackPane clockPlate;
     private final HBox dock = new HBox(10);
+    /** The same dock when it sits on the left or right edge: the same items, stacked instead of in a row. */
+    private final VBox dockColumn = new VBox(10);
     /** The media tile as drawn, kept so the site gallery can capture the real element. */
     private javafx.scene.Node mediaTile;
     private final List<Runnable> liveUpdaters = new ArrayList<>();
@@ -190,7 +192,7 @@ public final class DesktopExperience extends StackPane {
         BorderPane frame = new BorderPane();
         frame.getStyleClass().add("desktop-layer");
         frame.setCenter(composition);
-        frame.setBottom(dock);
+        placeDock(frame);
         getChildren().addAll(wallpaperLayer, frame);
 
         // The theme the desktop is set to, not the first in the catalogue: every instance used to load theme 01 and
@@ -289,6 +291,7 @@ public final class DesktopExperience extends StackPane {
         paneClip.heightProperty().bind(heightProperty());
         setClip(paneClip);
         buildDock();
+        wireClockDrag(clock);
         Platform.runLater(() -> { applyCss(); layout(); refineClockInk(); fitClockScrim(); });
 
         tick();
@@ -1121,9 +1124,116 @@ public final class DesktopExperience extends StackPane {
 
     // ------------------------------------------------------------------ dock
 
+    // ------------------------------------------------------------------ the dock's edge
+
+    /** Which edge the dock sits on: the person's own choice, the bottom unless they said otherwise. */
+    private String dockEdge() {
+        String edge = ctx.settings.getString("desktop.dock.edge", "bottom");
+        if (edge == null) return "bottom";
+        edge = edge.trim().toLowerCase(java.util.Locale.ROOT);
+        return switch (edge) {
+            case "top", "left", "right" -> edge;
+            default -> "bottom";
+        };
+    }
+
+    /** The container the items go into for this edge: a row at the bottom or the top, a column at the sides. */
+    private javafx.scene.layout.Pane dockTarget() {
+        String edge = dockEdge();
+        return edge.equals("left") || edge.equals("right") ? dockColumn : dock;
+    }
+
+    /** Puts the dock on the edge the person chose. The frame is a BorderPane, so the edge is one call. */
+    private void placeDock(BorderPane frame) {
+        switch (dockEdge()) {
+            case "top" -> frame.setTop(dock);
+            case "left" -> frame.setLeft(dockColumn);
+            case "right" -> frame.setRight(dockColumn);
+            default -> frame.setBottom(dock);
+        }
+    }
+
+    /**
+     * The dock's own menu: which edge it sits on. The bar belongs to the person, so it moves when they say so and
+     * stays put otherwise; before this it was fixed to the bottom by the layout with no way to change it.
+     */
+    private void wireDockControl(javafx.scene.layout.Pane target) {
+        javafx.scene.control.ContextMenu menu = new javafx.scene.control.ContextMenu();
+        record Edge(String id, String label) { }
+        for (Edge e : List.of(new Edge("bottom", "\u062a\u062d\u062a"), new Edge("top", "\u0641\u0648\u0642"),
+                new Edge("left", "\u0634\u0645\u0627\u0644"), new Edge("right", "\u064a\u0645\u064a\u0646"))) {
+            javafx.scene.control.MenuItem item = new javafx.scene.control.MenuItem("\u0627\u0644\u0634\u0631\u064a\u0637 " + e.label());
+            item.setOnAction(a -> moveDock(e.id()));
+            menu.getItems().add(item);
+        }
+        target.setOnContextMenuRequested(e -> menu.show(target, e.getScreenX(), e.getScreenY()));
+    }
+
+    private void moveDock(String edge) {
+        ctx.settings.set("desktop.dock.edge", edge);
+        ctx.settings.save();
+        Log.info("desktop dock: moved to the " + edge + " edge");
+        setTheme(spec);
+    }
+
+    // ------------------------------------------------------------------ the clock's place
+
+    /**
+     * The theme's clock answers the mouse the way a card does: dragging moves it, the drop is saved per theme, and its
+     * menu puts it back. Before this it was painted into the layout and could not be moved at all.
+     */
+    private void wireClockDrag(javafx.scene.Node node) {
+        if (node == null) return;
+        final String key = "desktop.clock." + (spec == null ? 0 : spec.number) + ".offset";
+        String saved = ctx.settings.getString(key, "");
+        if (saved != null && !saved.isBlank()) {
+            String[] xy = saved.split(",");
+            if (xy.length == 2) {
+                try {
+                    node.setTranslateX(Double.parseDouble(xy[0].trim()));
+                    node.setTranslateY(Double.parseDouble(xy[1].trim()));
+                } catch (RuntimeException ignored) { }
+            }
+        }
+        node.setPickOnBounds(true);
+        final double[] from = new double[4];
+        node.setOnMousePressed(e -> {
+            from[0] = e.getSceneX();
+            from[1] = e.getSceneY();
+            from[2] = node.getTranslateX();
+            from[3] = node.getTranslateY();
+        });
+        node.setOnMouseDragged(e -> {
+            node.setTranslateX(from[2] + (e.getSceneX() - from[0]));
+            node.setTranslateY(from[3] + (e.getSceneY() - from[1]));
+        });
+        node.setOnMouseReleased(e -> {
+            ctx.settings.set(key, node.getTranslateX() + "," + node.getTranslateY());
+            ctx.settings.save();
+            Log.info("desktop clock: moved to " + Math.round(node.getTranslateX()) + ","
+                    + Math.round(node.getTranslateY()));
+        });
+        javafx.scene.control.ContextMenu menu = new javafx.scene.control.ContextMenu();
+        javafx.scene.control.MenuItem home =
+                new javafx.scene.control.MenuItem("\u0631\u062c\u0651\u0639 \u0627\u0644\u0633\u0627\u0639\u0629 \u0644\u0645\u0643\u0627\u0646\u0647\u0627");
+        home.setOnAction(a -> {
+            node.setTranslateX(0);
+            node.setTranslateY(0);
+            ctx.settings.set(key, "0,0");
+            ctx.settings.save();
+            Log.info("desktop clock: back in its place");
+        });
+        menu.getItems().add(home);
+        node.setOnContextMenuRequested(e -> menu.show(node, e.getScreenX(), e.getScreenY()));
+    }
+
     private void buildDock() {
         dockBoxes.clear();
         dockViews.clear();
+        // The dock and its column outlive one build: a theme change or a move to another edge rebuilds the items, and
+        // without this they would be added on top of the ones already there.
+        dock.getChildren().clear();
+        dockColumn.getChildren().clear();
         dock.getStyleClass().add("taskbar");
         dock.setAlignment(Pos.CENTER);
         dock.setPadding(new Insets(10, 16, 10, 16));
@@ -1168,7 +1278,7 @@ public final class DesktopExperience extends StackPane {
                 shell.show(it.view());
                 shell.bringForward();
             });
-            dock.getChildren().add(box);
+            dockTarget().getChildren().add(box);
         }
         // On the desktop layer the dock owns its band: the widget surface registers itself as the band's owner so a
         // card dragged over the dock cannot take a click that belongs to the dock, whatever level either surface is at.
@@ -1179,10 +1289,16 @@ public final class DesktopExperience extends StackPane {
                 shell.bringForward();
             });
         }
-        dock.setStyle("-fx-background-color: " + rgba(spec.panel, 0.82) + ";"
+        String dockStyle = "-fx-background-color: " + rgba(spec.panel, 0.82) + ";"
                 + "-fx-background-radius: " + dockRadius() + ";"
                 + (dockSpec.dock == DesktopThemeSpec.DockStyle.NEARLY_INVISIBLE || dockSpec.dock == DesktopThemeSpec.DockStyle.DISCREET_REVEAL
-                ? "-fx-opacity: 0.55;" : ""));
+                ? "-fx-opacity: 0.55;" : "");
+        dock.setStyle(dockStyle);
+        dockColumn.setStyle(dockStyle);
+        dockColumn.setAlignment(Pos.CENTER);
+        dockColumn.setPadding(new Insets(10, 6, 10, 6));
+        wireDockControl(dock);
+        wireDockControl(dockColumn);
     }
 
     private double dockRadius() {

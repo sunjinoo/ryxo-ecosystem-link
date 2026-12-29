@@ -186,7 +186,7 @@ jobs:
           test -f dist/appimage/RYXO/RYXO.exe || { echo "refusing: no RYXO.exe"; exit 1; }
           echo "native launcher present, bundled runtime present, no script launchers"
 
-      - name: Our installer: the program, the payload, one file
+      - name: Our installer - the program, the payload, one file
         shell: pwsh
         env:
           EDITION: ${{ matrix.edition }}
