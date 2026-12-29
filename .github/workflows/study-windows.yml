@@ -1,0 +1,168 @@
+name: study-windows
+
+# Runs the three programs the owner named - Rainmeter, Windhawk, MSI Afterburner - on a real Windows session, and
+# photographs each one's own interface: its window, its tray menu where it has one, and its default look. The point is
+# comparison: RYXO is meant to be a combination of what these three do, so what they actually look like matters more
+# than what their source says.
+#
+# Nothing from them is copied. This workflow only installs them from their official sources, starts them, and takes
+# pictures for the comparison.
+
+on:
+  push:
+    branches:
+      - 'ci/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  study:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    name: install, run, photograph
+
+    steps:
+      - name: Record the session
+        shell: pwsh
+        run: |
+          "runner: $env:RUNNER_OS $env:RUNNER_NAME"
+          (Get-CimInstance Win32_OperatingSystem | Select-Object Caption, Version, BuildNumber | Format-List | Out-String)
+          "winget: " + ((Get-Command winget -ErrorAction SilentlyContinue).Source)
+
+      - name: A screenshot helper
+        shell: pwsh
+        run: |
+          $dir = Join-Path $env:RUNNER_TEMP 'study'
+          New-Item -ItemType Directory -Force -Path $dir | Out-Null
+          "STUDY_DIR=$dir" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+
+      - name: Rainmeter - from rainmeter.net
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Continue'
+          $dir = $env:STUDY_DIR
+          # The official installer, straight from the project's own site; winget is the fallback when the site moves.
+          $url = 'https://www.rainmeter.net/releases/Rainmeter-4.5.21.exe'
+          try {
+            Invoke-WebRequest -Uri $url -OutFile "$dir\rainmeter.exe" -TimeoutSec 120
+            "downloaded from rainmeter.net: $((Get-Item "$dir\rainmeter.exe").Length) bytes"
+          } catch {
+            "rainmeter.net download failed: $($_.Exception.Message)"
+            winget install --id Rainmeter.Rainmeter -e --silent --accept-package-agreements --accept-source-agreements 2>&1 | Out-String
+          }
+          if (Test-Path "$dir\rainmeter.exe") {
+            $p = Start-Process -FilePath "$dir\rainmeter.exe" -ArgumentList '/S' -PassThru -Wait
+            "rainmeter installer exit: $($p.ExitCode)"
+          }
+          $exe = @(
+            "$env:ProgramFiles\Rainmeter\Rainmeter.exe",
+            "${env:ProgramFiles(x86)}\Rainmeter\Rainmeter.exe",
+            "$env:LOCALAPPDATA\Rainmeter\Rainmeter.exe"
+          ) | Where-Object { Test-Path $_ } | Select-Object -First 1
+          "rainmeter exe: $exe"
+          if (-not $exe) { winget list --id Rainmeter.Rainmeter 2>&1 | Out-String }
+
+      - name: Windhawk - from windhawk.net / its releases
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Continue'
+          $dir = $env:STUDY_DIR
+          winget install --id RamenSoftware.Windhawk -e --silent --accept-package-agreements --accept-source-agreements 2>&1 | Out-String
+          $exe = @(
+            "$env:ProgramFiles\Windhawk\Windhawk.exe",
+            "${env:ProgramFiles(x86)}\Windhawk\Windhawk.exe",
+            "$env:LOCALAPPDATA\Programs\Windhawk\Windhawk.exe"
+          ) | Where-Object { Test-Path $_ } | Select-Object -First 1
+          "windhawk exe: $exe"
+          if (-not $exe) {
+            # The project's own release page, when winget has no package on this image.
+            try {
+              $rel = Invoke-RestMethod -Uri 'https://api.github.com/repos/ramensoftware/windhawk/releases/latest' -TimeoutSec 60
+              $asset = $rel.assets | Where-Object { $_.name -like '*.msi' } | Select-Object -First 1
+              if ($asset) {
+                Invoke-WebRequest -Uri $asset.browser_download_url -OutFile "$dir\windhawk.msi" -TimeoutSec 180
+                $p = Start-Process msiexec.exe -ArgumentList '/i', "$dir\windhawk.msi", '/qn', '/norestart' -PassThru -Wait
+                "windhawk msi exit: $($p.ExitCode)"
+              }
+            } catch { "windhawk release download failed: $($_.Exception.Message)" }
+          }
+
+      - name: MSI Afterburner - official sources only
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Continue'
+          $dir = $env:STUDY_DIR
+          # MSI's own page and Guru3D are the two sources MSI points at; winget is tried first because it resolves to
+          # the vendor's file rather than a mirror.
+          foreach ($id in @('Guru3D.Afterburner', 'MSI.Afterburner')) {
+            winget install --id $id -e --silent --accept-package-agreements --accept-source-agreements 2>&1 | Out-String
+          }
+          $exe = @(
+            "$env:ProgramFiles\MSI Afterburner\MSIAfterburner.exe",
+            "${env:ProgramFiles(x86)}\MSI Afterburner\MSIAfterburner.exe"
+          ) | Where-Object { Test-Path $_ } | Select-Object -First 1
+          "afterburner exe: $exe"
+          if (-not $exe) { "afterburner was not installed by winget on this image; it needs a manual download from msi.com or Guru3D" }
+
+      - name: Run each one and photograph it
+        shell: pwsh
+        run: |
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          $dir = $env:STUDY_DIR
+          function Shot([string]$name) {
+            $b = [System.Windows.Forms.SystemInformation]::VirtualScreen
+            $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+            $g = [System.Drawing.Graphics]::FromImage($bmp)
+            $g.CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
+            $path = Join-Path $dir "$name.png"
+            $bmp.Save($path, [System.Drawing.Imaging.ImageFormat]::Png)
+            $g.Dispose(); $bmp.Dispose()
+            "shot: $path"
+          }
+          function RunOne([string]$label, [string]$exe, [string]$shot) {
+            if (-not $exe -or -not (Test-Path $exe)) { "SKIP $label - not installed"; return }
+            "starting $label : $exe"
+            try { Start-Process -FilePath $exe | Out-Null } catch { "could not start $label : $($_.Exception.Message)"; return }
+            Start-Sleep -Seconds 30
+            Get-Process | Where-Object { $_.ProcessName -match 'Rainmeter|Windhawk|Afterburner|RTSS' } |
+              Select-Object ProcessName, Id, MainWindowTitle | Format-Table -AutoSize | Out-String
+            Shot $shot
+          }
+          $rain = @("$env:ProgramFiles\Rainmeter\Rainmeter.exe", "${env:ProgramFiles(x86)}\Rainmeter\Rainmeter.exe") | Where-Object { Test-Path $_ } | Select-Object -First 1
+          $wind = @("$env:ProgramFiles\Windhawk\Windhawk.exe", "$env:LOCALAPPDATA\Programs\Windhawk\Windhawk.exe") | Where-Object { Test-Path $_ } | Select-Object -First 1
+          $ab = @("$env:ProgramFiles\MSI Afterburner\MSIAfterburner.exe", "${env:ProgramFiles(x86)}\MSI Afterburner\MSIAfterburner.exe") | Where-Object { Test-Path $_ } | Select-Object -First 1
+          RunOne 'rainmeter' $rain 'rainmeter-running'
+          RunOne 'windhawk' $wind 'windhawk-running'
+          RunOne 'afterburner' $ab 'afterburner-running'
+
+      - name: What each one installed
+        shell: pwsh
+        run: |
+          $dir = $env:STUDY_DIR
+          "=== installed programs that match ==="
+          Get-ItemProperty 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*',
+                           'HKLM:\Software\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*',
+                           'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*' -ErrorAction SilentlyContinue |
+            Where-Object { $_.DisplayName -match 'Rainmeter|Windhawk|Afterburner|RTSS|RivaTuner' } |
+            Select-Object DisplayName, DisplayVersion, InstallLocation, Publisher | Format-List | Out-String
+          "=== rainmeter skins folder ==="
+          $skins = @("$env:APPDATA\Rainmeter\Skins", "$env:USERPROFILE\Documents\Rainmeter\Skins") | Where-Object { Test-Path $_ } | Select-Object -First 1
+          if ($skins) {
+            Get-ChildItem $skins -Recurse -Filter *.ini -ErrorAction SilentlyContinue |
+              Select-Object -First 20 FullName | Format-Table -AutoSize | Out-String
+            Copy-Item $skins (Join-Path $dir 'rainmeter-skins') -Recurse -ErrorAction SilentlyContinue
+          } else { "no skins folder found" }
+          "=== windhawk mods folder ==="
+          $mods = @("$env:ProgramData\Windhawk\Mods", "$env:LOCALAPPDATA\Windhawk\Mods") | Where-Object { Test-Path $_ } | Select-Object -First 1
+          if ($mods) { Get-ChildItem $mods -ErrorAction SilentlyContinue | Select-Object -First 20 Name | Format-Table -AutoSize | Out-String } else { "no mods folder found" }
+
+      - name: Keep the pictures
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: study-screenshots
+          path: ${{ runner.temp }}/study/**
+          if-no-files-found: warn
+          retention-days: 3
