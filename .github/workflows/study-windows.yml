@@ -42,6 +42,7 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Continue'
+          $PSNativeCommandUseErrorActionPreference = $false
           $dir = $env:STUDY_DIR
           # The official installer, straight from the project's own site; winget is the fallback when the site moves.
           $url = 'https://www.rainmeter.net/releases/Rainmeter-4.5.21.exe'
@@ -68,6 +69,7 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Continue'
+          $PSNativeCommandUseErrorActionPreference = $false
           $dir = $env:STUDY_DIR
           winget install --id RamenSoftware.Windhawk -e --silent --accept-package-agreements --accept-source-agreements 2>&1 | Out-String
           $exe = @(
@@ -93,20 +95,26 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Continue'
+          $PSNativeCommandUseErrorActionPreference = $false
           $dir = $env:STUDY_DIR
           # MSI's own page and Guru3D are the two sources MSI points at; winget is tried first because it resolves to
           # the vendor's file rather than a mirror.
           foreach ($id in @('Guru3D.Afterburner', 'MSI.Afterburner')) {
             winget install --id $id -e --silent --accept-package-agreements --accept-source-agreements 2>&1 | Out-String
           }
+          "what winget knows about afterburner:"
+          winget search afterburner --accept-source-agreements 2>&1 | Out-String
           $exe = @(
             "$env:ProgramFiles\MSI Afterburner\MSIAfterburner.exe",
             "${env:ProgramFiles(x86)}\MSI Afterburner\MSIAfterburner.exe"
           ) | Where-Object { Test-Path $_ } | Select-Object -First 1
           "afterburner exe: $exe"
-          if (-not $exe) { "afterburner was not installed by winget on this image; it needs a manual download from msi.com or Guru3D" }
+          if (-not $exe) { "afterburner was not installed by winget on this image; it needs the file from msi.com or Guru3D" }
+          # The run continues whatever winget said: the pictures of the other two are the material this job exists for.
+          exit 0
 
       - name: Run each one and photograph it
+        if: always()
         shell: pwsh
         run: |
           Add-Type -AssemblyName System.Windows.Forms, System.Drawing
@@ -138,6 +146,7 @@ jobs:
           RunOne 'afterburner' $ab 'afterburner-running'
 
       - name: What each one installed
+        if: always()
         shell: pwsh
         run: |
           $dir = $env:STUDY_DIR
