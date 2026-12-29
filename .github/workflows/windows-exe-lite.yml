@@ -112,7 +112,7 @@ jobs:
             --icon assets/brand/dsx.ico \
             --module-path "$HOME/jfx" --add-modules "$FXMODS" \
             --java-options "-Dfile.encoding=UTF-8" \
-            --win-per-user-install --win-dir-chooser --win-menu --win-shortcut \
+            --win-per-user-install --win-dir-chooser --win-menu --win-menu-group RYXO --win-shortcut \
             --win-upgrade-uuid 7f1d3a52-0d55-4a7e-9f2a-6b0c1e9d4c11
           ls -la dist/*.exe
           for f in dist/*.exe; do
@@ -138,6 +138,8 @@ jobs:
           "desktop shortcuts:"; Get-ChildItem $desktop -Filter *.lnk | Select-Object Name | Format-Table -AutoSize | Out-String
           $start = Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs'
           "start menu entries:"; Get-ChildItem $start -Recurse -Filter *.lnk -ErrorAction SilentlyContinue | Where-Object { $_.Name -match 'RYXO|Ryxo' } | Select-Object FullName | Format-Table -AutoSize | Out-String
+          $bad = Get-ChildItem $start -Recurse -Filter *.lnk -ErrorAction SilentlyContinue | Where-Object { $_.Name -match 'RYXO|Ryxo' -and $_.Directory.Name -eq 'Unknown' }
+          if ($bad) { throw "the Start menu entry sits in a folder called Unknown" }
           "uninstall entries:"
           Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*' -ErrorAction SilentlyContinue |
             Where-Object { $_.DisplayName -match 'RYXO|Ryxo' } |
