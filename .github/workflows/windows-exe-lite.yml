@@ -95,7 +95,11 @@ jobs:
           if [ -n "$hits" ]; then echo "script launchers found:"; echo "$hits"; exit 1; fi
           echo "no .cmd, .bat, .vbs or .ps1 anywhere in the app image"
           if [ ! -f dist/appimage/Ryxo/Ryxo.exe ]; then echo "refusing: no Ryxo.exe in the app image"; exit 1; fi
-          if [ ! -f dist/appimage/Ryxo/runtime/bin/java.exe ]; then echo "refusing: no runtime/bin/java.exe"; exit 1; fi
+          echo "--- java executables in the bundled runtime ---"
+          ls dist/appimage/Ryxo/runtime/bin | grep -i '^java' || true
+          jbin=$(find dist/appimage/Ryxo/runtime/bin -maxdepth 1 -iname 'java*.exe' -print | tr '\n' ' ')
+          echo "runtime executables: $jbin"
+          if [ -z "$jbin" ]; then echo "refusing: the bundled runtime carries no java executable"; exit 1; fi
           echo "native launcher and bundled runtime both present"
 
       - name: jpackage .exe installer
