@@ -170,22 +170,52 @@ jobs:
       - name: Uninstall and check it is gone
         shell: pwsh
         run: |
-          $entry = Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*' -ErrorAction SilentlyContinue |
-            Where-Object { $_.DisplayName -match 'RYXO|Ryxo' } | Select-Object -First 1
-          if (-not $entry) { throw "no uninstall entry to run" }
-          $cmd = $entry.UninstallString
-          "uninstall string: $cmd"
-          $exe = ($cmd -replace '"', '').Trim()
-          $p = Start-Process -FilePath $exe -ArgumentList '/quiet' -PassThru -Wait
-          "uninstaller exit code: $($p.ExitCode)"
+          # The runner is elevated, so the MSI inside the setup can register itself per machine even though the
+          # setup asks for a per-user install. Both hives are read, and the entry is printed whichever one has it.
+          $hives = @('HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*',
+                     'HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*',
+                     'HKLM:\Software\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*')
+          $entry = $null
+          foreach ($h in $hives) {
+            $found = Get-ItemProperty $h -ErrorAction SilentlyContinue |
+              Where-Object { $_.DisplayName -match 'RYXO|Ryxo' }
+            if ($found) { "found in $h"; $found | Select-Object DisplayName, DisplayVersion, Publisher, InstallLocation, UninstallString | Format-List | Out-String; $entry = $found | Select-Object -First 1; break }
+          }
+          if (-not $entry) {
+            "no uninstall entry in either hive; asking the package manager"
+            Get-Package -Name 'RYXO*' -ErrorAction SilentlyContinue | Select-Object Name, Version, ProviderName | Format-Table | Out-String
+            $pkg = Get-Package -Name 'RYXO*' -ErrorAction SilentlyContinue | Select-Object -First 1
+            if (-not $pkg) { throw 'the install left neither an uninstall entry nor a package' }
+            Uninstall-Package -Name $pkg.Name -Force -ErrorAction Stop
+          } else {
+            $raw = $entry.UninstallString
+            "uninstall string: $raw"
+            if ($raw -match '(?i)msiexec.*?(\{[0-9A-Fa-f-]+\})') {
+              $code = $Matches[1]
+              "product code: $code"
+              $p = Start-Process msiexec.exe -ArgumentList '/x', $code, '/qn', '/norestart' -PassThru -Wait
+              "uninstaller exit code: $($p.ExitCode)"
+              if ($p.ExitCode -ne 0) { throw "msiexec /x returned $($p.ExitCode)" }
+            } else {
+              $exe = ($raw -replace '"', '').Trim()
+              $p = Start-Process -FilePath $exe -ArgumentList '/quiet' -PassThru -Wait
+              "uninstaller exit code: $($p.ExitCode)"
+            }
+          }
           Start-Sleep -Seconds 5
           $dir = Join-Path $env:LOCALAPPDATA 'RYXO'
           if (-not (Test-Path $dir)) { $dir = Join-Path $env:LOCALAPPDATA 'Ryxo' }
+          $programFiles = Join-Path $env:ProgramFiles 'RYXO'
           "install dir still there: $(Test-Path $dir)"
-          $still = Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*' -ErrorAction SilentlyContinue |
-            Where-Object { $_.DisplayName -match 'RYXO|Ryxo' }
+          "program files dir still there: $(Test-Path $programFiles)"
+          $still = $null
+          foreach ($h in $hives) {
+            $still = Get-ItemProperty $h -ErrorAction SilentlyContinue | Where-Object { $_.DisplayName -match 'RYXO|Ryxo' }
+            if ($still) { break }
+          }
           "uninstall entry still there: $([bool]$still)"
-          if (Test-Path $dir) { throw "the uninstaller left the install folder" }
+          if (Test-Path $dir) { throw "the uninstaller left $dir" }
+          if (Test-Path $programFiles) { throw "the uninstaller left $programFiles" }
           if ($still) { throw "the uninstaller left its Add or Remove entry" }
 
       - name: Keep the installer and the session screenshot
