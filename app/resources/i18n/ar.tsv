@@ -2169,3 +2169,30 @@ A part is taken from this skin onto the skin you are wearing now. Nothing else a
 Dimmed	الباهت
 Accent 2	اللون المميز الثاني
 Wearing {0} from {1}	لابس {0} من {1}
+TASKBAR	شريط المهام
+Two switches, both reversible. They change settings Windows already has: the clock's format, and the taskbar's transparency, size, alignment and light or dark colour. What they cannot do: repaint single buttons or give the taskbar a shape Windows does not offer - that needs a program that injects code into Explorer, which this is not. Every change asks you to keep it: ten seconds after it is applied it goes back on its own unless you press the button.	مفتاحين، والاتنين بيرجعوا زي ما كانوا. بيغيّروا حاجات ويندوز أصلاً عنده: شكل الساعة، وشفافية شريط المهام وحجمه ومكانه ولونه غامق ولا فاتح. اللي مش بيعملوه: إنهم يلوّنوا زرار زرار أو يدّوا الشريط شكل ويندوز مش بيقدمه - ده محتاج برنامج بيحقن كود جوّه Explorer، وده إحنا مش بنعمله. وأي تغيير بيطلب منك تأكّده: بعد عشر ثواني بيرجع لوحده لو مادوستش على الزرار.
+The Windows clock	ساعة ويندوز
+Format the Windows clock	غيّر شكل ساعة ويندوز
+Windows shows the clock as: {0}	ويندوز بيعرض الساعة كده: {0}
+The clock now uses {0}. Windows redraws it within a second; if it does not, signing out and back in makes it read the new format.	الساعة بقت بالشكل ده: {0}. ويندوز بيرسمها من جديد في أقل من ثانية، ولو ماعملش كده، اطلع من الحساب وادخل تاني وهتلاقيها قرأت الشكل الجديد.
+Windows did not accept the clock format: {0}	ويندوز مارفضش شكل الساعة: {0}
+The clock is back to its own format.	الساعة رجعت لشكلها الأصلي.
+The taskbar itself	شريط المهام نفسه
+Apply these taskbar settings	طبّق إعدادات شريط المهام دي
+Translucent taskbar	شريط مهام شفاف
+Dark taskbar	شريط مهام غامق
+Small	صغير
+Medium	متوسط
+Large	كبير
+Center	في النص
+Left	شمال
+The taskbar settings are applied. Windows may take a moment, and a sign-out guarantees it.	إعدادات شريط المهام اتطبّقت. ويندوز ممكن ياخد لحظة، والخروج من الحساب والدخول تاني بيضمنها.
+Windows did not accept the taskbar settings: {0}	ويندوز مارفضش إعدادات شريط المهام: {0}
+Every taskbar value is back to what it was before.	كل قيم شريط المهام رجعت زي ما كانت قبل كده.
+These are Windows settings, so on this machine the switch stays off.	دي إعدادات ويندوز، فعلى الجهاز ده المفتاح بيفضل مقفول.
+Keep it as it is	البقاء كما هو
+Going back to the previous look in {0} seconds unless you keep this.	هيرجع للشكل اللي قبله بعد {0} ثانية لو ماأكّدتش.
+Nothing was kept, so the previous look is back.	ماحصلش تأكيد، فرجع الشكل اللي قبله.
+Keep this change?	تأكّد التغيير؟
+The previous look is back.	الشكل اللي قبله رجع.
+Kept. This is the look now.	تمام، ده الشكل من دلوقتي.

@@ -374,6 +374,20 @@ jobs:
           Start-Sleep -Seconds 30
           $alive = -not $p.HasExited
           "still running after 30s: $alive"
+          # Measured, not claimed. The application's own processor time across all threads divided by the wall time,
+          # so 100% is one core fully busy; taken with the desktop, its skins and the tray icon all loaded.
+          $sample = Get-Process -Id $p.Id
+          $cpu0 = $sample.TotalProcessorTime.TotalSeconds
+          $sw = [System.Diagnostics.Stopwatch]::StartNew()
+          Start-Sleep -Seconds 20
+          $sw.Stop()
+          $sample.Refresh()
+          $cpu1 = $sample.TotalProcessorTime.TotalSeconds
+          $wall = $sw.Elapsed.TotalSeconds
+          $pct = (($cpu1 - $cpu0) / $wall) * 100
+          "idle cpu: {0:N2}% of one core over {1:N0}s, threads {2}" -f $pct, $wall, $sample.Threads.Count
+          "memory: working set {0:N1} MB, private {1:N1} MB, handles {2}" -f ($sample.WorkingSet64/1MB), ($sample.PrivateMemorySize64/1MB), $sample.HandleCount
+          "skins loaded: $((Get-ChildItem (Join-Path $env:LOCALAPPDATA 'RYXO') -Recurse -Filter *.ryxskin -ErrorAction SilentlyContinue | Measure-Object).Count) files on disk"
           Get-Process | Where-Object { $_.ProcessName -match 'RYXO|Ryxo' } | Select-Object ProcessName, Id, MainWindowTitle | Format-Table -AutoSize | Out-String
           Add-Type -AssemblyName System.Windows.Forms, System.Drawing
           $b = [System.Windows.Forms.SystemInformation]::VirtualScreen

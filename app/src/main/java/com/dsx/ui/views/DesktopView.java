@@ -93,7 +93,220 @@ public final class DesktopView implements View {
         sub.getStyleClass().add("section-sub");
         sub.setWrapText(true);
         titles.getChildren().addAll(t, sub);
-        content.getChildren().addAll(titles, architectCard(), experienceCard(), elementThemeCard(), surfaceCard(), wallpaperCard(), foldersCard(), rotationCard(), widgetsCard());
+        content.getChildren().addAll(titles, architectCard(), experienceCard(), elementThemeCard(), taskbarCard(), surfaceCard(), wallpaperCard(), foldersCard(), rotationCard(), widgetsCard());
+    }
+
+    /**
+     * The taskbar switch. Two separate switches, because they are separate things: the clock's format, and the look
+     * Windows lets a program set. Each is written into the user's own profile through the keys Windows itself uses,
+     * announced the way Settings announces it, and undone exactly when it is switched off - and the card says plainly
+     * where that stops, because a taskbar that Windows does not offer is a taskbar this does not draw.
+     *
+     * <p>Every change is on probation. It is applied, then a ten-second countdown runs with a button to keep it; if
+     * the person does not press it, the values that were there before that change go back by themselves. A crash in
+     * the middle of the countdown is covered too: the marker that says a change is waiting is written before anything
+     * changes, so the next start puts the old look back.
+     */
+    private Card taskbarCard() {
+        Card c = new Card(T.t("TASKBAR")).withAccentBar();
+        VBox box = new VBox(10);
+
+        Label note = new Label(T.t("Two switches, both reversible. They change settings Windows already has: the clock's "
+                + "format, and the taskbar's transparency, size, alignment and light or dark colour. What they cannot do: "
+                + "repaint single buttons or give the taskbar a shape Windows does not offer - that needs a program that "
+                + "injects code into Explorer, which this is not. Every change asks you to keep it: ten seconds after it "
+                + "is applied it goes back on its own unless you press the button."));
+        note.setWrapText(true);
+        note.getStyleClass().add("section-sub");
+
+        Label report = new Label("");
+        report.setWrapText(true);
+        report.getStyleClass().add("picker-value");
+
+        boolean canDo = com.dsx.win.WindowsTuning.available();
+
+        // ---- the countdown that every change runs under
+        Label countdown = new Label("");
+        countdown.getStyleClass().add("picker-value");
+        Button keep = new Button(T.t("Keep it as it is"));
+        keep.getStyleClass().add("ghost-button");
+        HBox keepBar = new HBox(12, countdown, keep);
+        keepBar.setAlignment(Pos.CENTER_LEFT);
+        keepBar.setVisible(false);
+        keepBar.setManaged(false);
+        final int[] left = {0};
+        final Timeline[] tick = new Timeline[1];
+
+        // ---- the clock's format
+        Label clockHead = new Label(T.t("The Windows clock"));
+        clockHead.getStyleClass().add("section-title");
+        CheckBox clockOn = new CheckBox(T.t("Format the Windows clock"));
+        clockOn.setSelected(ctx.settings.getBool("windows.taskbar.clock.enabled", false));
+        clockOn.setDisable(!canDo);
+        ComboBox<String> format = new ComboBox<>();
+        String[][] formats = com.dsx.win.WindowsTuning.clockFormats();
+        for (String[] f : formats) format.getItems().add(f[0] + "   " + f[1]);
+        String current = ctx.settings.getString("windows.taskbar.clock.format", formats[0][0]);
+        for (int i = 0; i < formats.length; i++) if (formats[i][0].equals(current)) format.getSelectionModel().select(i);
+        if (format.getSelectionModel().isEmpty()) format.getSelectionModel().select(0);
+        format.setPrefWidth(280);
+        format.setDisable(!canDo);
+        Label clockNow = new Label(T.t("Windows shows the clock as: {0}")
+                .replace("{0}", canDo ? com.dsx.win.WindowsTuning.clockFormat() : "-"));
+        clockNow.getStyleClass().add("picker-value");
+
+        // ---- the taskbar's look
+        Label lookHead = new Label(T.t("The taskbar itself"));
+        lookHead.getStyleClass().add("section-title");
+        CheckBox lookOn = new CheckBox(T.t("Apply these taskbar settings"));
+        lookOn.setSelected(ctx.settings.getBool("windows.taskbar.look.enabled", false));
+        lookOn.setDisable(!canDo);
+        CheckBox transparency = new CheckBox(T.t("Translucent taskbar"));
+        transparency.setSelected(ctx.settings.getBool("windows.taskbar.look.transparency", true));
+        CheckBox dark = new CheckBox(T.t("Dark taskbar"));
+        dark.setSelected(ctx.settings.getBool("windows.taskbar.look.dark", true));
+        ComboBox<String> size = new ComboBox<>();
+        size.getItems().addAll(T.t("Small"), T.t("Medium"), T.t("Large"));
+        size.getSelectionModel().select(Math.max(0, Math.min(2, ctx.settings.getInt("windows.taskbar.look.size", 1))));
+        size.setPrefWidth(140);
+        ComboBox<String> align = new ComboBox<>();
+        align.getItems().addAll(T.t("Center"), T.t("Left"));
+        align.getSelectionModel().select("left".equals(ctx.settings.getString("windows.taskbar.look.alignment", "center")) ? 1 : 0);
+        align.setPrefWidth(140);
+        for (Node n : new Node[]{transparency, dark, size, align}) n.setDisable(!canDo);
+
+        // Undoing everything this change did, and putting the switches back where they now really are.
+        Runnable undo = () -> {
+            com.dsx.win.WindowsTuning.revertPending();
+            clockOn.setSelected(false);
+            lookOn.setSelected(false);
+            ctx.settings.set("windows.taskbar.clock.enabled", false);
+            ctx.settings.set("windows.taskbar.look.enabled", false);
+            ctx.settings.save();
+            report.setText(T.t("Nothing was kept, so the previous look is back."));
+            clockNow.setText(T.t("Windows shows the clock as: {0}").replace("{0}",
+                    canDo ? com.dsx.win.WindowsTuning.clockFormat() : "-"));
+        };
+
+        Runnable stopCountdown = () -> {
+            if (tick[0] != null) tick[0].stop();
+            keepBar.setVisible(false);
+            keepBar.setManaged(false);
+        };
+
+        Runnable startCountdown = () -> {
+            stopCountdown.run();
+            left[0] = 10;
+            countdown.setText(T.t("Going back to the previous look in {0} seconds unless you keep this.")
+                    .replace("{0}", String.valueOf(left[0])));
+            keepBar.setVisible(true);
+            keepBar.setManaged(true);
+            tick[0] = new Timeline(new KeyFrame(Duration.seconds(1), e -> {
+                left[0]--;
+                if (left[0] <= 0) {
+                    stopCountdown.run();
+                    undo.run();
+                } else {
+                    countdown.setText(T.t("Going back to the previous look in {0} seconds unless you keep this.")
+                            .replace("{0}", String.valueOf(left[0])));
+                }
+            }));
+            tick[0].setCycleCount(Timeline.INDEFINITE);
+            tick[0].play();
+            ctx.notifications.add(com.dsx.core.Notifications.Kind.WARN, T.t("Keep this change?"),
+                    T.t("Going back to the previous look in {0} seconds unless you keep this.").replace("{0}", "10"),
+                    () -> left[0] > 0
+                            ? T.t("Going back to the previous look in {0} seconds unless you keep this.")
+                                    .replace("{0}", String.valueOf(left[0]))
+                            : T.t("The previous look is back."));
+        };
+
+        keep.setOnAction(e -> {
+            com.dsx.win.WindowsTuning.confirm();
+            stopCountdown.run();
+            report.setText(T.t("Kept. This is the look now."));
+        });
+
+        Runnable applyClock = () -> {
+            int i = format.getSelectionModel().getSelectedIndex();
+            String pattern = formats[Math.max(0, Math.min(formats.length - 1, i))][0];
+            ctx.settings.set("windows.taskbar.clock.format", pattern);
+            ctx.settings.save();
+            if (clockOn.isSelected()) {
+                String problem = com.dsx.win.WindowsTuning.setClockFormat(pattern);
+                if (problem.isEmpty()) {
+                    report.setText(T.t("The clock now uses {0}. Windows redraws it within a second; if it does not, "
+                            + "signing out and back in makes it read the new format.").replace("{0}", pattern));
+                    clockNow.setText(T.t("Windows shows the clock as: {0}").replace("{0}", pattern));
+                    startCountdown.run();
+                } else {
+                    clockOn.setSelected(false);
+                    ctx.settings.set("windows.taskbar.clock.enabled", false);
+                    ctx.settings.save();
+                    report.setText(T.t("Windows did not accept the clock format: {0}").replace("{0}", problem));
+                }
+            } else {
+                stopCountdown.run();
+                com.dsx.win.WindowsTuning.clearClockFormat();
+                report.setText(T.t("The clock is back to its own format."));
+                clockNow.setText(T.t("Windows shows the clock as: {0}").replace("{0}",
+                        canDo ? com.dsx.win.WindowsTuning.clockFormat() : "-"));
+            }
+        };
+        clockOn.setOnAction(e -> {
+            ctx.settings.set("windows.taskbar.clock.enabled", clockOn.isSelected());
+            ctx.settings.save();
+            applyClock.run();
+        });
+        format.setOnAction(e -> applyClock.run());
+
+        Runnable applyLook = () -> {
+            ctx.settings.set("windows.taskbar.look.transparency", transparency.isSelected());
+            ctx.settings.set("windows.taskbar.look.dark", dark.isSelected());
+            ctx.settings.set("windows.taskbar.look.size", size.getSelectionModel().getSelectedIndex());
+            ctx.settings.set("windows.taskbar.look.alignment",
+                    align.getSelectionModel().getSelectedIndex() == 1 ? "left" : "center");
+            ctx.settings.save();
+            if (lookOn.isSelected()) {
+                String problem = com.dsx.win.WindowsTuning.setTaskbar(transparency.isSelected(),
+                        size.getSelectionModel().getSelectedIndex(),
+                        align.getSelectionModel().getSelectedIndex() == 1 ? "left" : "center", dark.isSelected());
+                if (problem.isEmpty()) {
+                    report.setText(T.t("The taskbar settings are applied. Windows may take a moment, and a sign-out "
+                            + "guarantees it."));
+                    startCountdown.run();
+                } else {
+                    lookOn.setSelected(false);
+                    ctx.settings.set("windows.taskbar.look.enabled", false);
+                    ctx.settings.save();
+                    report.setText(T.t("Windows did not accept the taskbar settings: {0}").replace("{0}", problem));
+                }
+            } else {
+                stopCountdown.run();
+                com.dsx.win.WindowsTuning.clearTaskbar();
+                report.setText(T.t("Every taskbar value is back to what it was before."));
+            }
+        };
+        lookOn.setOnAction(e -> {
+            ctx.settings.set("windows.taskbar.look.enabled", lookOn.isSelected());
+            ctx.settings.save();
+            applyLook.run();
+        });
+        transparency.setOnAction(e -> applyLook.run());
+        dark.setOnAction(e -> applyLook.run());
+        size.setOnAction(e -> applyLook.run());
+        align.setOnAction(e -> applyLook.run());
+
+        FlowPane lookRow = new FlowPane(12, 8, transparency, dark, size, align);
+        box.getChildren().addAll(note, keepBar, clockHead, clockOn, format, clockNow,
+                new Separator(), lookHead, lookOn, lookRow, report);
+        if (!canDo) {
+            Label off = new Label(T.t("These are Windows settings, so on this machine the switch stays off."));
+            off.getStyleClass().add("picker-value");
+            box.getChildren().add(off);
+        }
+        c.setBody(box);
+        return c;
     }
 
     /**

@@ -1198,12 +1198,24 @@ public final class DesktopExperience extends StackPane {
         String[] shipped = {"clock", "system", "disks", "nowplaying"};
         double nextY = 120;
         for (String name : shipped) {
-            try (java.io.InputStream in = DesktopExperience.class.getResourceAsStream("/skins/desktop/" + name + ".ryxskin")) {
-                if (in == null) {
-                    com.dsx.core.Log.info("desktop skins: " + name + ".ryxskin is not in this build");
-                    continue;
+            try {
+                // The skins live on the machine, not only inside the build: the first time a skin is needed it is
+                // written out from the package, and from then on the file on disk is the one that is read - so a person
+                // can open it in Notepad, change a colour, and see it the next time the desktop is drawn.
+                java.nio.file.Path dir = com.dsx.core.AppPaths.root().resolve("skins").resolve("desktop");
+                java.nio.file.Files.createDirectories(dir);
+                java.nio.file.Path file = dir.resolve(name + ".ryxskin");
+                if (!java.nio.file.Files.isRegularFile(file)) {
+                    try (java.io.InputStream in = DesktopExperience.class.getResourceAsStream("/skins/desktop/" + name + ".ryxskin")) {
+                        if (in == null) {
+                            com.dsx.core.Log.info("desktop skins: " + name + ".ryxskin is not in this build");
+                            continue;
+                        }
+                        java.nio.file.Files.copy(in, file);
+                        com.dsx.core.Log.info("desktop skins: wrote " + file + " from the package");
+                    }
                 }
-                String text = new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+                String text = java.nio.file.Files.readString(file, java.nio.charset.StandardCharsets.UTF_8);
                 com.dsx.skins.DesktopSkin skin = com.dsx.skins.DesktopSkin.parse(text, null);
                 com.dsx.skins.SkinView view = new com.dsx.skins.SkinView(skin, () -> latest, () -> now);
                 String key = "desktop.skin." + name + ".pos";

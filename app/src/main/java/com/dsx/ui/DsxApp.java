@@ -278,6 +278,14 @@ public final class DsxApp extends Application {
         // the files, and the entry points at a script that no longer exists. It is removed here, once, and only when
         // every part of it matches the old installer's own shape; see LegacyInstallEntry.
         com.dsx.platform.LegacyInstallEntry.removeIfStale();
+        // A change to the desktop or the taskbar that was still on probation when the last session ended - a crash, a
+        // kill, the machine switched off during the ten-second countdown - is put back before anything is drawn, so
+        // the person never starts on a look they never kept.
+        try {
+            com.dsx.win.WindowsTuning.recoverAtStartup();
+        } catch (Throwable t) {
+            com.dsx.core.Log.warn("windows tuning: start-up recovery failed: " + com.dsx.core.Log.describe(t));
+        }
         Settings settings = new Settings(AppPaths.settingsFile());
         settings.load();
         // Sound is off unless the user turned it on, and the choice carries across starts like every other setting.
