@@ -217,33 +217,22 @@ public final class SkinLibraryView implements View {
         apply.getStyleClass().add("primary-button");
         apply.setOnAction(e -> { applyAndSave(s); refresh(); });
 
-        Button previewBtn = new Button(T.t("Preview"));
-        previewBtn.getStyleClass().add("ghost-button");
-        previewBtn.setOnAction(e -> {
-            if (ctx.appSkins.apply(s)) {
-                com.dsx.theme.SceneStyles.setThemeChosen(false);
-                ctx.notifications.info(T.t("Previewing a skin"), T.fmt("Previewing {0} - not saved", s.name));
-                refresh();
-            }
-        });
-
-        Button keep = new Button(T.t("Keep this skin"));
-        keep.getStyleClass().add("ghost-button");
-        keep.setOnAction(e -> { applyAndSave(s); refresh(); });
-
-        Button revert = new Button(T.t("Revert"));
-        revert.getStyleClass().add("ghost-button");
-        revert.setOnAction(e -> {
-            String savedId = SkinMigration.skinFor(SkinMigration.flat(ctx.settings), AppSkins.defaultSkin().id);
-            ctx.appSkins.apply(savedId);
-            refresh();
-        });
+        // Wearing a skin is one press, and putting the previous one back is one press. Preview, Keep this skin,
+        // Revert and Apply all existed to spell out a difference between "worn" and "saved" that only lives in this
+        // code. The skin that was worn is written down when a new one is applied, and Undo puts it back.
+        Button undo = new Button(T.t("Undo"));
+        undo.getStyleClass().add("ghost-button");
+        undo.setId("skin-undo-" + s.number);
+        // Never disabled: an undo that is born disabled is a trap - the person sees the control, presses it, and
+        // nothing happens. With nothing to go back to, the press returns to the default skin, which is the one place
+        // a person can always land.
+        undo.setOnAction(e -> { undoApply(); refresh(); });
 
         // A row that wraps rather than squeezes. The card is narrow in some skins, and an HBox with no minimums gave
         // the buttons less width than their labels need: Midnight Terminal drew "A..." and "Pre..." - a button whose
         // own name cannot be read. A minimum at each button's preferred width plus a wrapping container means the row
         // moves to a second line instead of eliding, whatever the skin and whatever the language.
-        FlowPane actions = new FlowPane(6, 6, details, apply, previewBtn, keep, revert);
+        FlowPane actions = new FlowPane(6, 6, details, apply, undo);
         if (s.hasVariant()) {
             // the four skins that carry both palettes expose the choice here; a skin without a light palette
             // shows no control rather than a control that would do nothing
@@ -263,9 +252,14 @@ public final class SkinLibraryView implements View {
         // the real application with this skin applied, taken from the dashboard view: the rail, the top bar, the widget
         // cards and the content area together, which is what shows a skin rather than a page. A card with no capture
         // adds no node, so nothing is drawn in its place.
-        Node shot = com.dsx.ui.components.SkinCapture.builtIn(s.id, "dashboard", 340, 132);
+        Node shot = com.dsx.ui.components.SkinCapture.builtIn(s.id, "dashboard", 330, 206);
 
-        box.getChildren().addAll(titleRow, tagline);
+        box.getChildren().addAll(titleRow);
+        // The card that is on the screen says so, in the same place on every card, so "which one am I wearing" is
+        // answered without comparing a border colour across twenty cards.
+        String chosenId = SkinMigration.skinFor(SkinMigration.flat(ctx.settings), AppSkins.defaultSkin().id);
+        if (chosenId.equals(s.id)) box.getChildren().add(chip(T.t("Applied"), true));
+        box.getChildren().add(tagline);
         if (shot != null) box.getChildren().add(shot);
         box.getChildren().addAll(description, meta);
         if (showStatus) box.getChildren().add(status);
@@ -436,7 +430,9 @@ public final class SkinLibraryView implements View {
     }
 
     private void applyMode(AppSkin s, boolean dark) {
+        String before = SkinMigration.skinFor(SkinMigration.flat(ctx.settings), AppSkins.defaultSkin().id);
         if (!ctx.appSkins.apply(s, dark)) return;
+        if (!before.equals(s.id)) ctx.settings.set("ui.skinPrev", before);
         skinChosen();
         ctx.settings.set("ui.skinPart", "");
         ctx.settings.set("ui.skinPartFrom", "");
@@ -448,7 +444,9 @@ public final class SkinLibraryView implements View {
     }
 
     private void applyAndSave(AppSkin s) {
+        String before = SkinMigration.skinFor(SkinMigration.flat(ctx.settings), AppSkins.defaultSkin().id);
         if (!ctx.appSkins.apply(s)) return;
+        if (!before.equals(s.id)) ctx.settings.set("ui.skinPrev", before);
         skinChosen();
         // a whole skin is whole: a part borrowed from another skin is not carried into it
         ctx.settings.set("ui.skinPart", "");
@@ -458,6 +456,22 @@ public final class SkinLibraryView implements View {
         ctx.settings.set("ui.skinMode." + s.id, s.darkByDefault ? "dark" : "light");
         ctx.settings.save();
         ctx.notifications.info(T.t("Application skin changed"), s.name);
+    }
+
+    /** Puts back the skin that was worn before the last Apply, and forgets it so Undo cannot ping-pong. */
+    private void undoApply() {
+        String previous = ctx.settings.getString("ui.skinPrev", "");
+        AppSkin back = previous.isBlank() ? AppSkins.defaultSkin() : AppSkins.byId(previous);
+        if (back == null) back = AppSkins.defaultSkin();
+        if (com.dsx.core.BuildFlags.TEST_BUILD) {
+            System.out.println("[skin-undo] previous='" + previous + "' back=" + back.id);
+        }
+        if (!ctx.appSkins.apply(back)) return;
+        skinChosen();
+        ctx.settings.set(SkinMigration.KEY_SKIN, back.id);
+        ctx.settings.set("ui.skinPrev", "");
+        ctx.settings.save();
+        ctx.notifications.info(T.t("Application skin changed"), back.name);
     }
 
     /** A skin was chosen, so the skin owns the interface chrome again and the theme stops governing it. */

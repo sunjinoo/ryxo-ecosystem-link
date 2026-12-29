@@ -442,6 +442,10 @@ public final class Shell extends BorderPane {
         rail.getChildren().add(brand);
         section("nav.main");
         navItem("dashboard", "\u25C8", "nav.dashboard");
+        // Skins are a place a person goes to, not a switch buried in Settings: the gallery is one press from the
+        // rail. navItem already refuses an entry whose page this edition was cut without, so a build that carries
+        // no skin library shows nothing here rather than a button that does nothing.
+        navItem("skins", "\u25D0", "nav.skins");
         // The Theme Studio is an Infinity-only page: the rail carries it only where the class was packaged.
         boolean hasThemeStudio;
         try {
