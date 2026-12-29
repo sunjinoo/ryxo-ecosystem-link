@@ -99,8 +99,16 @@ jobs:
           $dir = $env:STUDY_DIR
           # MSI's own page and Guru3D are the two sources MSI points at; winget is tried first because it resolves to
           # the vendor's file rather than a mirror.
-          foreach ($id in @('Guru3D.Afterburner', 'MSI.Afterburner')) {
+          # Guru3D's own package, which is the distribution MSI points at. The plain id was wrong before; this is the
+          # one the winget catalogue carries.
+          foreach ($id in @('Guru3D.Afterburner.Beta', 'Guru3D.Afterburner', 'MSI.Afterburner')) {
+            "trying winget id $id"
             winget install --id $id -e --silent --accept-package-agreements --accept-source-agreements 2>&1 | Out-String
+            $found = @(
+              "$env:ProgramFiles\MSI Afterburner\MSIAfterburner.exe",
+              "${env:ProgramFiles(x86)}\MSI Afterburner\MSIAfterburner.exe"
+            ) | Where-Object { Test-Path $_ } | Select-Object -First 1
+            if ($found) { "installed with $id"; break }
           }
           "what winget knows about afterburner:"
           winget search afterburner --accept-source-agreements 2>&1 | Out-String
@@ -163,6 +171,20 @@ jobs:
               Select-Object -First 20 FullName | Format-Table -AutoSize | Out-String
             Copy-Item $skins (Join-Path $dir 'rainmeter-skins') -Recurse -ErrorAction SilentlyContinue
           } else { "no skins folder found" }
+          "=== afterburner files ==="
+          $ab = @("$env:ProgramFiles\MSI Afterburner", "${env:ProgramFiles(x86)}\MSI Afterburner") | Where-Object { Test-Path $_ } | Select-Object -First 1
+          if ($ab) {
+            Get-ChildItem $ab -Filter *.cfg -ErrorAction SilentlyContinue | Select-Object Name, Length | Format-Table -AutoSize | Out-String
+            Get-ChildItem (Join-Path $ab 'Profiles') -Recurse -ErrorAction SilentlyContinue | Select-Object -First 20 FullName | Format-Table -AutoSize | Out-String
+            Copy-Item (Join-Path $ab 'Profiles') (Join-Path $dir 'afterburner-profiles') -Recurse -ErrorAction SilentlyContinue
+            Get-ChildItem $ab -Filter *.cfg -ErrorAction SilentlyContinue | ForEach-Object { Copy-Item $_.FullName (Join-Path $dir ('afterburner-' + $_.Name)) -ErrorAction SilentlyContinue }
+          } else { "afterburner folder not found" }
+          "=== rivatuner overlay profiles ==="
+          $rt = @("$env:ProgramFiles\RivaTuner Statistics Server", "${env:ProgramFiles(x86)}\RivaTuner Statistics Server") | Where-Object { Test-Path $_ } | Select-Object -First 1
+          if ($rt) {
+            Get-ChildItem (Join-Path $rt 'Profiles') -Recurse -ErrorAction SilentlyContinue | Select-Object -First 20 FullName | Format-Table -AutoSize | Out-String
+            Copy-Item (Join-Path $rt 'Profiles') (Join-Path $dir 'rtss-profiles') -Recurse -ErrorAction SilentlyContinue
+          } else { "rivatuner folder not found" }
           "=== windhawk mods folder ==="
           $mods = @("$env:ProgramData\Windhawk\Mods", "$env:LOCALAPPDATA\Windhawk\Mods") | Where-Object { Test-Path $_ } | Select-Object -First 1
           if ($mods) { Get-ChildItem $mods -ErrorAction SilentlyContinue | Select-Object -First 20 Name | Format-Table -AutoSize | Out-String } else { "no mods folder found" }
