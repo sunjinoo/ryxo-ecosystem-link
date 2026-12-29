@@ -365,6 +365,24 @@ jobs:
           $shot = Join-Path $env:RUNNER_TEMP "ryxo-window-${{ matrix.edition }}.png"
           $bmp.Save($shot, [System.Drawing.Imaging.ImageFormat]::Png)
           "screenshot: $shot"
+          # A second look twenty seconds later, and the app's own log: a window that opens blank is either the
+          # session's renderer or a fault in the app, and the log is what tells the two apart.
+          Start-Sleep -Seconds 20
+          $bmp2 = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+          $g2 = [System.Drawing.Graphics]::FromImage($bmp2)
+          $g2.CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
+          $shot2 = Join-Path $env:RUNNER_TEMP "ryxo-window-${{ matrix.edition }}-late.png"
+          $bmp2.Save($shot2, [System.Drawing.Imaging.ImageFormat]::Png)
+          "second screenshot: $shot2"
+          foreach ($base in @($env:APPDATA, $env:LOCALAPPDATA)) {
+            $logDir = Join-Path $base 'RYXO'
+            if (Test-Path $logDir) {
+              Get-ChildItem $logDir -Recurse -Filter *.log -ErrorAction SilentlyContinue | ForEach-Object {
+                "=== app log: $($_.FullName) ($($_.Length) bytes)"
+                Get-Content $_.FullName -Tail 60 | Out-String
+              }
+            }
+          }
           "legacy entry after the app started: $(Test-Path $legacy)"
           "control key after the app started: $(Test-Path $control)"
           if (Test-Path $legacy) { throw "the stale Setup.cmd uninstall entry survived the app's start" }
@@ -412,5 +430,6 @@ jobs:
             dist/RYXO-Setup-*.exe
             ${{ runner.temp }}/installer-pages/*.png
             ${{ runner.temp }}/ryxo-window-${{ matrix.edition }}.png
+            ${{ runner.temp }}/ryxo-window-${{ matrix.edition }}-late.png
           if-no-files-found: warn
           retention-days: 3
