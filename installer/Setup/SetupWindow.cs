@@ -42,6 +42,7 @@ namespace RyxoSetup
 
         private bool desktopShortcut = true;
         private bool installStarted;
+        private bool finishAdded;
         private bool runAfter = true;
 
         public int ExitCode { get; private set; }
@@ -562,8 +563,9 @@ namespace RyxoSetup
             });
             content.Children.Add(stack);
 
-            if (footerButtons.Children.Count < 2)
+            if (!finishAdded)
             {
+                finishAdded = true;
                 Button finish = new Button { Content = "إنهاء", Margin = new Thickness(0, 0, 10, 0) };
                 StyleButton(finish, "إنهاء", false);
                 AutomationProperties.SetAutomationId(finish, "FinishButton");
