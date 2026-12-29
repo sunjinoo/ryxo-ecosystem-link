@@ -408,10 +408,14 @@ jobs:
           "second screenshot: $shot2"
           # The desktop experience, drawn in the application window, so the text skins are looked at rather than
           # assumed: the same build with the same profile, opened straight onto the desktop.
-          Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
-          Start-Sleep -Seconds 3
+          # Every window of this build is closed first, not only the one this step started: a second instance opened
+          # behind the first one is photographed as the first one, which is what happened on the previous run.
+          Get-Process -ErrorAction SilentlyContinue | Where-Object { $_.ProcessName -match 'RYXO' } | Stop-Process -Force -ErrorAction SilentlyContinue
+          Start-Sleep -Seconds 5
+          "windows still up: $((Get-Process -ErrorAction SilentlyContinue | Where-Object { $_.ProcessName -match 'RYXO' } | Measure-Object).Count)"
           $p2 = Start-Process -FilePath $exe -PassThru -ArgumentList '--desk-capture=1'
-          Start-Sleep -Seconds 25
+          Start-Sleep -Seconds 35
+          "desk instance running: $(-not $p2.HasExited)" 
           $bmp3 = New-Object System.Drawing.Bitmap $b.Width, $b.Height
           $g3 = [System.Drawing.Graphics]::FromImage($bmp3)
           $g3.CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
