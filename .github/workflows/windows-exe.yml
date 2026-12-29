@@ -141,8 +141,16 @@ jobs:
             "https://github.com/ggml-org/llama.cpp/releases/download/b13132/llama-b13132-bin-win-cpu-x64.zip"
           echo "$RUNTIME_SHA  $RUNNER_TEMP/llama.zip" | sha256sum -c -
           test "$(stat -c %s "$RUNNER_TEMP/llama.zip")" = "$RUNTIME_BYTES"
-          unzip -q "$RUNNER_TEMP/llama.zip" -d "$RUNNER_TEMP/llama"
-          cp "$RUNNER_TEMP"/llama/*/*.exe "$RUNNER_TEMP"/llama/*/*.dll dist/input/ai/engine/bin/ 2>/dev/null || cp "$RUNNER_TEMP"/llama/*.exe "$RUNNER_TEMP"/llama/*.dll dist/input/ai/engine/bin/
+          # No unzip on this runner: the archive is opened with python, which is here for the build itself.
+          python3 -c "import zipfile,sys; zipfile.ZipFile(sys.argv[1]).extractall(sys.argv[2])" "$RUNNER_TEMP/llama.zip" "$RUNNER_TEMP/llama"
+          # Exactly the twelve files packaging/README.md records for this release, and a failure when one is absent
+          # rather than a package that is quietly missing part of the program that runs the model.
+          for f in llama-cli.exe llama-cli-impl.dll llama-server-impl.dll mtmd.dll llama.dll llama-common.dll \
+                   ggml.dll ggml-base.dll ggml-cpu-x64.dll ggml-cpu-haswell.dll libomp.dll LICENSE-LLVM-OpenMP; do
+            src=$(find "$RUNNER_TEMP/llama" -type f -name "$f" | head -1)
+            if [ -z "$src" ]; then echo "refusing: $f is not in the llama.cpp archive"; exit 1; fi
+            cp "$src" dist/input/ai/engine/bin/
+          done
           test -f dist/input/ai/engine/bin/llama-cli.exe
           echo "engine staged: $(du -sh dist/input/ai | cut -f1), $(ls dist/input/ai/engine/bin | wc -l) runtime files"
 
