@@ -322,7 +322,10 @@ jobs:
           $desktop = [Environment]::GetFolderPath('Desktop')
           "desktop shortcuts:"; Get-ChildItem $desktop -Filter *.lnk | Select-Object Name | Format-Table -AutoSize | Out-String
           # The desktop as it looks right after the install, before anything is started, so the shortcut's own icon is
-          # in the picture rather than hidden behind the app window.
+          # in the picture rather than hidden behind the app window. The runner's own console windows cover the
+          # desktop, so they are minimised first - the first attempt photographed a terminal instead of the shortcut.
+          try { (New-Object -ComObject Shell.Application).MinimizeAll() } catch { "could not minimise the runner's windows" }
+          Start-Sleep -Seconds 2
           Add-Type -AssemblyName System.Windows.Forms, System.Drawing
           $db = [System.Windows.Forms.SystemInformation]::VirtualScreen
           $dshot = New-Object System.Drawing.Bitmap $db.Width, $db.Height
