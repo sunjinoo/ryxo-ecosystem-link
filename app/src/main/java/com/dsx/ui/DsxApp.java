@@ -274,6 +274,10 @@ public final class DsxApp extends Application {
 
     @Override
     public void start(Stage stage) {
+        // A machine that had a Setup.cmd build keeps that build's Add or remove entry after this installer replaces
+        // the files, and the entry points at a script that no longer exists. It is removed here, once, and only when
+        // every part of it matches the old installer's own shape; see LegacyInstallEntry.
+        com.dsx.platform.LegacyInstallEntry.removeIfStale();
         Settings settings = new Settings(AppPaths.settingsFile());
         settings.load();
         // Sound is off unless the user turned it on, and the choice carries across starts like every other setting.

@@ -75,9 +75,20 @@ jobs:
         run: |
           VERSION=$(tr -d '\n' < app/version.txt)
           FXMODS="javafx.base,javafx.graphics,javafx.controls,javafx.media,java.desktop,java.logging,java.net.http,java.management,java.sql,java.naming,java.xml,java.prefs,java.scripting,jdk.crypto.ec,jdk.unsupported,jdk.zipfs,jdk.management,jdk.localedata"
-          rm -rf dist/input dist/appimage && mkdir -p dist/input
+          rm -rf dist/input dist/appimage && mkdir -p dist/input/assets
           cp build/ryxo.jar dist/input/
           cp "$HOME"/libs/*.jar dist/input/
+          # The asset set the Lite package carries, in the layout the app reads it from: BundleAssets looks beside the
+          # jar (app/assets) and one folder up (assets), and jpackage copies everything in --input into app/, so this
+          # is where a page's renders, wallpapers, cursors, sounds and skin captures have to be. Lite carries no
+          # animated wallpapers, exactly as packaging/build-windows-edition.sh cuts it.
+          mkdir -p dist/input/assets/renders "dist/input/assets/wallpapers/4K wallpapers" dist/input/assets/cursors dist/input/assets/sounds dist/input/assets/skins
+          cp assets/renders/*.jpg dist/input/assets/renders/
+          cp assets/wallpapers-4k/*.jpg "dist/input/assets/wallpapers/4K wallpapers/"
+          cp -r assets/cursors/. dist/input/assets/cursors/
+          cp -r assets/sounds/. dist/input/assets/sounds/
+          cp assets/skins/*.jpg dist/input/assets/skins/
+          echo "assets staged: $(find dist/input/assets -type f | wc -l) files, $(du -sh dist/input/assets | cut -f1)"
           "$JAVA_HOME/bin/jpackage" --type app-image --name Ryxo --app-version "$VERSION" \
             --input dist/input --main-jar ryxo.jar --main-class com.dsx.ui.Main \
             --dest dist/appimage --vendor "Mohamed.A.F" --description "RYXO Desktop - Lite" \
@@ -153,6 +164,20 @@ jobs:
           if (-not (Test-Path $dir)) { $dir = Join-Path $env:LOCALAPPDATA 'Ryxo' }
           $exe = Join-Path $dir 'RYXO.exe'
           if (-not (Test-Path $exe)) { $exe = Join-Path $dir 'Ryxo.exe' }
+          $bytes = (Get-ChildItem $dir -Recurse -File | Measure-Object -Property Length -Sum).Sum
+          $files = (Get-ChildItem $dir -Recurse -File | Measure-Object).Count
+          "installed size: $bytes bytes ($([math]::Round($bytes/1MB,1)) MiB) in $files files"
+          "assets on disk: $(Test-Path (Join-Path $dir 'app\assets')) / renders: $(Test-Path (Join-Path $dir 'app\assets\renders'))"
+          # The old Setup.cmd entry, written here exactly as the batch installer wrote it, with an uninstaller that is
+          # not on disk. The app must remove it at startup - and must leave a neighbouring key alone.
+          $legacy = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Ryxo'
+          New-Item -Path $legacy -Force | Out-Null
+          Set-ItemProperty -Path $legacy -Name DisplayName -Value 'Ryxo 2.5.5 (Lite)'
+          Set-ItemProperty -Path $legacy -Name UninstallString -Value ('"' + (Join-Path $env:APPDATA 'Ryxo\ryxo-uninstall.cmd') + '" /uninstall /quiet')
+          $control = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\RyxoOther'
+          New-Item -Path $control -Force | Out-Null
+          Set-ItemProperty -Path $control -Name DisplayName -Value 'Ryxo something else'
+          "legacy entry planted: $(Test-Path $legacy); control key planted: $(Test-Path $control)"
           "starting: $exe"
           $p = Start-Process -FilePath $exe -PassThru
           Start-Sleep -Seconds 25
@@ -167,6 +192,11 @@ jobs:
           $shot = Join-Path $env:RUNNER_TEMP 'ryxo-window.png'
           $bmp.Save($shot, [System.Drawing.Imaging.ImageFormat]::Png)
           "screenshot: $shot"
+          "legacy entry after the app started: $(Test-Path $legacy)"
+          "control key after the app started: $(Test-Path $control)"
+          if (Test-Path $legacy) { throw "the stale Setup.cmd uninstall entry survived the app's start" }
+          if (-not (Test-Path $control)) { throw "the app removed a key it had no business touching" }
+          Remove-Item -Path $control -Recurse -Force
           if (-not $alive) { throw "the installed app did not stay running" }
 
       - name: Uninstall and check it is gone
