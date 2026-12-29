@@ -1238,14 +1238,30 @@ public final class DesktopExperience extends StackPane {
         dock.setAlignment(Pos.CENTER);
         dock.setPadding(new Insets(10, 16, 10, 16));
         dock.setSpacing(10);
-        record Item(String glyph, String name, String view) { }
-        List<Item> items = List.of(
-                new Item("\u25A3", "Dashboard", "dashboard"),
-                new Item("\u25D0", "Themes", "themes"),
-                new Item("\u25C8", "Skins", "skins"),
-                new Item("\u25A4", "Desktop", "desktop"),
-                new Item("\u25CE", "Lisa", "assistant"),
-                new Item("\u25A6", "System", "system"));
+        record Item(String glyph, String name, String view, Runnable action) { }
+        // The bar is the machine's programs, not RYXO's pages: a person clicking the bar expects the program to open.
+        // The pages stay one setting away (desktop.dock.mode=pages) and every one of them is still in the app's own
+        // rail, so the bar doing the thing a bar does takes nothing away.
+        boolean pages = "pages".equalsIgnoreCase(ctx.settings.getString("desktop.dock.mode", "apps"));
+        List<Item> items;
+        if (pages) {
+            items = List.of(
+                    new Item("\u25A3", "Dashboard", "dashboard", null),
+                    new Item("\u25D0", "Themes", "themes", null),
+                    new Item("\u25C8", "Skins", "skins", null),
+                    new Item("\u25A4", "Desktop", "desktop", null),
+                    new Item("\u25CE", "Lisa", "assistant", null),
+                    new Item("\u25A6", "System", "system", null));
+        } else {
+            List<Item> found = new ArrayList<>();
+            for (InstalledApps.App app : InstalledApps.discover()) {
+                found.add(new Item(app.glyph(), app.label(), "app:" + app.id(), () -> InstalledApps.launch(app)));
+            }
+            if (found.isEmpty()) {
+                found.add(new Item("\u25A3", "Dashboard", "dashboard", null));
+            }
+            items = List.copyOf(found);
+        }
         boolean labels = switch (dockSpec.dock) {
             case WOODEN_LABELLED, HEAVY_RECTANGULAR, OPERATIONS_COMPACT, TRANSIT_STRIP, PRODUCTIVITY_COMPACT -> true;
             default -> false;
@@ -1272,9 +1288,13 @@ public final class DesktopExperience extends StackPane {
             dockBoxes.add(box);
             dockViews.add(it.view());
             box.setOnMouseClicked(e -> {
+                // A program item opens the program; a page item switches the page and brings the window back, because
+                // switching the page alone, behind a minimised window, looked like nothing happened.
+                if (it.action() != null) {
+                    it.action().run();
+                    return;
+                }
                 if (shell == null) return;
-                // A dock item is how a person opens the app from the desktop, so it switches the page and brings the
-                // window back. Switching the page alone, behind a minimised window, looked like nothing happened.
                 shell.show(it.view());
                 shell.bringForward();
             });
@@ -1284,6 +1304,16 @@ public final class DesktopExperience extends StackPane {
         // card dragged over the dock cannot take a click that belongs to the dock, whatever level either surface is at.
         if (surface == Surface.DOCK_ONLY) {
             DockBand.install(this::dockBand, view -> {
+                if (view != null && view.startsWith("app:")) {
+                    String id = view.substring(4);
+                    for (InstalledApps.App app : InstalledApps.discover()) {
+                        if (app.id().equals(id)) {
+                            InstalledApps.launch(app);
+                            return;
+                        }
+                    }
+                    return;
+                }
                 if (shell == null) return;
                 shell.show(view);
                 shell.bringForward();
