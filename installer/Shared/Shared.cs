@@ -262,11 +262,13 @@ namespace RyxoSetup
             try
             {
                 if (!string.IsNullOrEmpty(dir) && Directory.Exists(dir)) Files.RemoveTree(dir);
-                Log.Info("uninstall: removed " + dir);
+                if (!string.IsNullOrEmpty(dir) && Directory.Exists(dir)) Directory.Delete(dir, true);
             }
             catch (Exception e)
             {
-                Log.Error("uninstall: could not remove " + dir + ": " + e.Message);
+                // Not through Log: the log lives inside the folder being deleted, and writing to it would put the
+                // folder back - which is exactly what left a logs\setup.log behind on the first real run.
+                WriteTemp("uninstall: could not remove " + dir + ": " + e.Message);
                 return 1;
             }
             NativeMethods.MoveFileEx(Assembly.GetExecutingAssembly().Location, null, NativeMethods.MOVEFILE_DELAY_UNTIL_REBOOT);
@@ -298,6 +300,17 @@ namespace RyxoSetup
             {
                 return null;
             }
+        }
+
+        /// <summary>Writes beside the system temp folder, for the one moment when the install folder is being deleted.</summary>
+        public static void WriteTemp(string message)
+        {
+            try
+            {
+                File.AppendAllText(Path.Combine(Path.GetTempPath(), "ryxo-setup.log"),
+                        DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture) + "  " + message + Environment.NewLine);
+            }
+            catch (Exception) { }
         }
 
         public static void Info(string message) { Write("INFO  " + message); }

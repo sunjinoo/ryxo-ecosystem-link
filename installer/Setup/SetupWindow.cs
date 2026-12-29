@@ -628,16 +628,14 @@ namespace RyxoSetup
         {
             try
             {
-                Assembly asm = Assembly.GetExecutingAssembly();
-                using (Stream s = asm.GetManifestResourceStream("payload.zip"))
-                {
-                    if (s == null) return "غير معروفة";
-                    return (s.Length / (1024.0 * 1024.0)).ToString("0", CultureInfo.InvariantCulture) + " ميجابايت للتنزيل";
-                }
+                long bytes = Payload.Length;
+                if (bytes <= 0) return "";
+                return (bytes / (1024.0 * 1024.0)).ToString("0", CultureInfo.InvariantCulture) + " \u0645\u064a\u062c\u0627\u0628\u0627\u064a\u062a \u0644\u0644\u062a\u0646\u0632\u064a\u0644";
             }
-            catch (Exception)
+            catch (Exception e)
             {
-                return "غير معروفة";
+                Log.Error("could not read the payload size: " + e.Message);
+                return "";
             }
         }
 
@@ -756,6 +754,9 @@ namespace RyxoSetup
             FrameworkElementFactory presenter = new FrameworkElementFactory(typeof(ContentPresenter));
             presenter.SetValue(FrameworkElement.HorizontalAlignmentProperty, HorizontalAlignment.Center);
             presenter.SetValue(FrameworkElement.VerticalAlignmentProperty, VerticalAlignment.Center);
+            // The template has to carry the padding itself: a ContentPresenter inside a custom template does not pick
+            // up the Button's own Padding, so the label was drawn outside its pill.
+            presenter.SetValue(FrameworkElement.MarginProperty, new Thickness(26, 11, 26, 11));
             border.AppendChild(presenter);
             template.VisualTree = border;
 
