@@ -68,7 +68,7 @@ jobs:
           JH="$JAVA_HOME" JFX="$HOME/jfx" LIBS="$HOME/libs" \
           EXCLUDE="$(python3 tools/edition-excludes.py --edition lite)" EDITION=lite \
           ./build.sh
-          unzip -p build/ryxo.jar edition.txt
+          python3 -c "import zipfile;print('jar carries edition:', zipfile.ZipFile('build/ryxo.jar').read('edition.txt').decode())"
 
       - name: jpackage app-image
         shell: bash
