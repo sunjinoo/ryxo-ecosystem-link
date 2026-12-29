@@ -41,6 +41,7 @@ namespace RyxoSetup
         private int step;
 
         private bool desktopShortcut = true;
+        private bool installStarted;
         private bool runAfter = true;
 
         public int ExitCode { get; private set; }
@@ -473,14 +474,13 @@ namespace RyxoSetup
 
             content.Children.Add(stack);
 
-            double trackWidth = 0;
-            bool started = false;
-            SizeChanged += (s, e) => { trackWidth = Math.Max(10, bar.ActualWidth); };
-            Loaded += (s, e) =>
+            // The window is already on the screen by the time this page is built, so a Loaded handler added now would
+            // never fire: the install starts here, on this thread, and reports back through the dispatcher.
+            double trackWidth = Math.Max(10, bar.ActualWidth);
+            SizeChanged += (s, e) => { if (bar.ActualWidth > 10) trackWidth = bar.ActualWidth; };
+            if (!installStarted)
             {
-                trackWidth = Math.Max(10, bar.ActualWidth);
-                if (started) return;
-                started = true;
+                installStarted = true;
                 Thread worker = new Thread(() =>
                 {
                     int code = Engine.Install(options, report =>
@@ -512,7 +512,7 @@ namespace RyxoSetup
                 });
                 worker.IsBackground = true;
                 worker.Start();
-            };
+            }
         }
 
         private void DonePage()
