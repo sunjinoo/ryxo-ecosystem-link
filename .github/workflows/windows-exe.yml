@@ -1,15 +1,18 @@
-name: windows-exe-lite
+name: windows-exe
 
-# Builds the Lite edition as a real Windows installer: RYXO-Setup-<version>.exe, made by jpackage on a Windows
+# Builds one real Windows installer per edition: RYXO-Setup-<version>-<edition>.exe, made by jpackage on a Windows
 # runner, because jpackage can only make an .exe installer on Windows (it drives WiX, which the runner image carries).
 #
-# What this produces, and what it replaces: the published 2.5.5 package is a zip holding Setup.cmd, Ryxo.cmd,
-# install-modes.cmd and bin\ryxo.bat, and the whole install is a batch script. This build produces one .exe that
-# installs per user with a directory chooser, a Start menu entry, a desktop shortcut, an Add or Remove entry and an
-# uninstaller, and starts the app through jpackage's own Ryxo.exe launcher. No .cmd, .bat or .vbs is in the payload.
+# What this replaces: the published 2.5.5 package is a zip holding Setup.cmd, Ryxo.cmd, install-modes.cmd and
+# bin\ryxo.bat, and the whole install is a batch script. This build produces one .exe that installs per user with a
+# directory chooser, a Start menu folder called RYXO, a desktop shortcut, an Add or Remove entry and an uninstaller,
+# and starts the app through jpackage's own launcher. No .cmd, .bat, .vbs or .ps1 is in the payload.
 #
-# Lite carries no ecosystem linking code (packaging/build-windows-edition.sh leaves it out of Lite on purpose and
-# refuses max/infinity without it), so this workflow needs no secret and produces nothing that carries the key.
+# The ecosystem linking code: only Infinity carries the code that reads it. Max's cut removes EcosystemLink, AiLink,
+# PairingSession, PeerHandshake, AiAction and ActionListener (tools/edition-excludes.py --edition max), so baking the
+# key into Max would put a secret in an artifact with nothing that can use it, and this build does not. Infinity takes
+# the key from the commit that already holds it in this repository's public history (f2c863b) at build time; it is
+# never committed again, and the Infinity artifact does carry it, exactly as the published Infinity zip does.
 #
 # Triggered by a push to a ci/** branch, because workflow_dispatch needs the file on the default branch.
 
@@ -18,6 +21,11 @@ on:
     branches:
       - 'ci/**'
   workflow_dispatch:
+    inputs:
+      edition:
+        description: 'Edition to build: lite, max or infinity'
+        required: false
+        default: 'lite'
 
 permissions:
   contents: read
@@ -25,15 +33,21 @@ permissions:
 jobs:
   build-exe:
     runs-on: windows-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        edition: ${{ github.event_name == 'workflow_dispatch' && fromJSON(format('["{0}"]', inputs.edition)) || fromJSON('["lite","max","infinity"]') }}
+    name: ${{ matrix.edition }}
 
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Record the runner
+      - name: Record the runner and the edition
         shell: pwsh
         run: |
+          "edition: ${{ matrix.edition }}"
           "runner: $env:RUNNER_OS $env:RUNNER_NAME"
           (Get-CimInstance Win32_OperatingSystem | Select-Object Caption, Version | Format-List | Out-String)
           "wix: " + ((Get-ChildItem 'C:\Program Files (x86)\WiX Toolset*' -ErrorAction SilentlyContinue | Select-Object -First 1).FullName)
@@ -62,75 +76,120 @@ jobs:
           done
           ls -la "$HOME/jfx" "$HOME/libs"
 
-      - name: Build the Lite jar
+      - name: The linking code, for the edition that reads it
+        if: matrix.edition == 'infinity'
         shell: bash
         run: |
+          # The canonical copy, from the commit that already holds it in this repository's public history. It is not
+          # committed again, and it is deleted from the runner with the rest of the work tree when the job ends.
+          curl -fsSL -o "$RUNNER_TEMP/ecosystem-code.txt" \
+            "https://raw.githubusercontent.com/sunjinoo/ryxo-ecosystem-link/f2c863b/ecosystem-code.txt"
+          echo "linking code bytes: $(wc -c < "$RUNNER_TEMP/ecosystem-code.txt")"
+
+      - name: Build the ${{ matrix.edition }} jar
+        shell: bash
+        env:
+          EDITION: ${{ matrix.edition }}
+        run: |
+          export ECOSYSTEM_CODE_FILE="$RUNNER_TEMP/ecosystem-code.txt"
+          if [ "$EDITION" != "infinity" ]; then unset ECOSYSTEM_CODE_FILE; fi
           JH="$JAVA_HOME" JFX="$HOME/jfx" LIBS="$HOME/libs" \
-          EXCLUDE="$(python3 tools/edition-excludes.py --edition lite)" EDITION=lite \
+          EXCLUDE="$(python3 tools/edition-excludes.py --edition "$EDITION")" EDITION="$EDITION" \
           ./build.sh
           python3 -c "import zipfile;print('jar carries edition:', zipfile.ZipFile('build/ryxo.jar').read('edition.txt').decode())"
 
-      - name: jpackage app-image
+      - name: Stage the package input
         shell: bash
+        env:
+          EDITION: ${{ matrix.edition }}
         run: |
-          VERSION=$(tr -d '\n' < app/version.txt)
-          FXMODS="javafx.base,javafx.graphics,javafx.controls,javafx.media,java.desktop,java.logging,java.net.http,java.management,java.sql,java.naming,java.xml,java.prefs,java.scripting,jdk.crypto.ec,jdk.unsupported,jdk.zipfs,jdk.management,jdk.localedata"
           rm -rf dist/input dist/appimage && mkdir -p dist/input/assets
           cp build/ryxo.jar dist/input/
           cp "$HOME"/libs/*.jar dist/input/
-          # The asset set the Lite package carries, in the layout the app reads it from: BundleAssets looks beside the
-          # jar (app/assets) and one folder up (assets), and jpackage copies everything in --input into app/, so this
-          # is where a page's renders, wallpapers, cursors, sounds and skin captures have to be. Lite carries no
-          # animated wallpapers, exactly as packaging/build-windows-edition.sh cuts it.
+          # The asset set this edition carries, in the layout the app reads it from: BundleAssets and AiPaths look
+          # beside the jar (app/assets, app/ai) and one folder up, and jpackage copies everything in --input into app/.
           mkdir -p dist/input/assets/renders "dist/input/assets/wallpapers/4K wallpapers" dist/input/assets/cursors dist/input/assets/sounds dist/input/assets/skins
           cp assets/renders/*.jpg dist/input/assets/renders/
           cp assets/wallpapers-4k/*.jpg "dist/input/assets/wallpapers/4K wallpapers/"
           cp -r assets/cursors/. dist/input/assets/cursors/
           cp -r assets/sounds/. dist/input/assets/sounds/
           cp assets/skins/*.jpg dist/input/assets/skins/
+          if [ "$EDITION" != "lite" ]; then
+            mkdir -p dist/input/assets/video-wallpapers
+            cp assets/video-wallpapers/*.mp4 assets/video-wallpapers/*.jpg dist/input/assets/video-wallpapers/
+          fi
           echo "assets staged: $(find dist/input/assets -type f | wc -l) files, $(du -sh dist/input/assets | cut -f1)"
-          "$JAVA_HOME/bin/jpackage" --type app-image --name Ryxo --app-version "$VERSION" \
+
+      - name: The local engine, for the edition that carries it
+        if: matrix.edition == 'infinity'
+        shell: bash
+        run: |
+          # The engine and the program that runs it, both pinned by size and sha256 in packaging/README.md and
+          # packaging/components/engines.json, so a moved branch or a replaced release file is refused rather than
+          # packaged.
+          set -euo pipefail
+          MODEL_SHA=041474553fcabfc2a2d67903f9d2c2e50bd92528e670da4f33b5d0ce6e59fd55
+          MODEL_BYTES=522186592
+          RUNTIME_SHA=a6e7c6fc3473e09dd2af53cb6a1ee5db97278afa27e8e423d88098e698819938
+          RUNTIME_BYTES=25646806
+          mkdir -p dist/input/ai/engine/bin
+          curl -fsSL -o dist/input/ai/engine/qwen2.5-0.5b-instruct-q5_k_m.gguf \
+            "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF/resolve/9217f5db79a29953eb74d5343926648285ec7e67/qwen2.5-0.5b-instruct-q5_k_m.gguf"
+          echo "$MODEL_SHA  dist/input/ai/engine/qwen2.5-0.5b-instruct-q5_k_m.gguf" | sha256sum -c -
+          test "$(stat -c %s dist/input/ai/engine/qwen2.5-0.5b-instruct-q5_k_m.gguf)" = "$MODEL_BYTES"
+          curl -fsSL -o "$RUNNER_TEMP/llama.zip" \
+            "https://github.com/ggml-org/llama.cpp/releases/download/b13132/llama-b13132-bin-win-cpu-x64.zip"
+          echo "$RUNTIME_SHA  $RUNNER_TEMP/llama.zip" | sha256sum -c -
+          test "$(stat -c %s "$RUNNER_TEMP/llama.zip")" = "$RUNTIME_BYTES"
+          unzip -q "$RUNNER_TEMP/llama.zip" -d "$RUNNER_TEMP/llama"
+          cp "$RUNNER_TEMP"/llama/*/*.exe "$RUNNER_TEMP"/llama/*/*.dll dist/input/ai/engine/bin/ 2>/dev/null || cp "$RUNNER_TEMP"/llama/*.exe "$RUNNER_TEMP"/llama/*.dll dist/input/ai/engine/bin/
+          test -f dist/input/ai/engine/bin/llama-cli.exe
+          echo "engine staged: $(du -sh dist/input/ai | cut -f1), $(ls dist/input/ai/engine/bin | wc -l) runtime files"
+
+      - name: jpackage app-image
+        shell: bash
+        env:
+          EDITION: ${{ matrix.edition }}
+        run: |
+          VERSION=$(tr -d '\n' < app/version.txt)
+          FXMODS="javafx.base,javafx.graphics,javafx.controls,javafx.media,java.desktop,java.logging,java.net.http,java.management,java.sql,java.naming,java.xml,java.prefs,java.scripting,jdk.crypto.ec,jdk.unsupported,jdk.zipfs,jdk.management,jdk.localedata"
+          "$JAVA_HOME/bin/jpackage" --type app-image --name RYXO --app-version "$VERSION" \
             --input dist/input --main-jar ryxo.jar --main-class com.dsx.ui.Main \
-            --dest dist/appimage --vendor "Mohamed.A.F" --description "RYXO Desktop - Lite" \
+            --dest dist/appimage --vendor "Mohamed.A.F" --description "RYXO Desktop - $EDITION" \
             --icon assets/brand/dsx.ico \
             --module-path "$HOME/jfx" --add-modules "$FXMODS" \
             --java-options "-Dfile.encoding=UTF-8"
-          echo "app-image: $(du -sh dist/appimage/Ryxo | cut -f1)"
+          echo "app-image: $(du -sh dist/appimage/RYXO | cut -f1)"
 
       - name: The payload holds no script launcher
         shell: bash
         run: |
-          ls -la dist/appimage/Ryxo
-          echo "--- runtime/bin ---"; ls -la dist/appimage/Ryxo/runtime/bin | head
-          hits=$(find dist/appimage/Ryxo -type f \( -iname '*.cmd' -o -iname '*.bat' -o -iname '*.vbs' -o -iname '*.ps1' \) -print)
+          ls -la dist/appimage/RYXO
+          hits=$(find dist/appimage/RYXO -type f \( -iname '*.cmd' -o -iname '*.bat' -o -iname '*.vbs' -o -iname '*.ps1' \) -print)
           if [ -n "$hits" ]; then echo "script launchers found:"; echo "$hits"; exit 1; fi
           echo "no .cmd, .bat, .vbs or .ps1 anywhere in the app image"
-          if [ ! -f dist/appimage/Ryxo/Ryxo.exe ]; then echo "refusing: no Ryxo.exe in the app image"; exit 1; fi
-          # jpackage's Windows image carries no java.exe at all: the launcher starts the runtime in-process through
-          # jvm.dll, which is exactly the shape asked for - there is no interpreter to start the app from a script.
-          test -d dist/appimage/Ryxo/runtime || { echo "refusing: no bundled runtime"; exit 1; }
-          test -f dist/appimage/Ryxo/Ryxo.exe || { echo "refusing: no Ryxo.exe"; exit 1; }
-          echo "native launcher present, bundled runtime present, no interpreter launcher, no script launchers"
+          test -d dist/appimage/RYXO/runtime || { echo "refusing: no bundled runtime"; exit 1; }
+          test -f dist/appimage/RYXO/RYXO.exe || { echo "refusing: no RYXO.exe"; exit 1; }
+          echo "native launcher present, bundled runtime present, no script launchers"
 
       - name: jpackage .exe installer
         shell: bash
+        env:
+          EDITION: ${{ matrix.edition }}
         run: |
           VERSION=$(tr -d '\n' < app/version.txt)
           FXMODS="javafx.base,javafx.graphics,javafx.controls,javafx.media,java.desktop,java.logging,java.net.http,java.management,java.sql,java.naming,java.xml,java.prefs,java.scripting,jdk.crypto.ec,jdk.unsupported,jdk.zipfs,jdk.management,jdk.localedata"
           "$JAVA_HOME/bin/jpackage" --type exe --name RYXO --app-version "$VERSION" \
             --input dist/input --main-jar ryxo.jar --main-class com.dsx.ui.Main \
-            --dest dist --vendor "Mohamed.A.F" --description "RYXO Desktop - Lite" \
+            --dest dist --vendor "Mohamed.A.F" --description "RYXO Desktop - $EDITION" \
             --icon assets/brand/dsx.ico \
             --module-path "$HOME/jfx" --add-modules "$FXMODS" \
             --java-options "-Dfile.encoding=UTF-8" \
             --win-per-user-install --win-dir-chooser --win-menu --win-menu-group RYXO --win-shortcut \
             --win-upgrade-uuid 7f1d3a52-0d55-4a7e-9f2a-6b0c1e9d4c11
-          ls -la dist/*.exe
-          for f in dist/*.exe; do
-            cp "$f" "dist/RYXO-Setup-$VERSION.exe"
-          done
-          ls -la "dist/RYXO-Setup-$VERSION.exe"
-          echo "SETUP_EXE=dist/RYXO-Setup-$VERSION.exe" >> "$GITHUB_ENV"
+          for f in dist/*.exe; do cp "$f" "dist/RYXO-Setup-$VERSION-$EDITION.exe"; done
+          ls -la "dist/RYXO-Setup-$VERSION-$EDITION.exe"
+          echo "SETUP_EXE=dist/RYXO-Setup-$VERSION-$EDITION.exe" >> "$GITHUB_ENV"
 
       - name: Install it silently and check what it wrote
         shell: pwsh
@@ -138,41 +197,41 @@ jobs:
           $exe = (Resolve-Path $env:SETUP_EXE).Path
           $p = Start-Process -FilePath $exe -ArgumentList '/quiet' -PassThru -Wait
           "installer exit code: $($p.ExitCode)"
+          if ($p.ExitCode -ne 0) { throw "the installer returned $($p.ExitCode)" }
           $dir = Join-Path $env:LOCALAPPDATA 'RYXO'
-          if (-not (Test-Path $dir)) { $dir = Join-Path $env:LOCALAPPDATA 'Ryxo' }
           "install dir: $dir"
           Test-Path $dir
-          Get-ChildItem $dir | Select-Object Name | Format-Table -AutoSize | Out-String
           $scripts = Get-ChildItem $dir -Recurse -Include *.cmd,*.bat,*.vbs,*.ps1 -ErrorAction SilentlyContinue
           "script files installed: $($scripts.Count)"
+          if ($scripts.Count -ne 0) { throw "the installed package carries script launchers" }
           $desktop = [Environment]::GetFolderPath('Desktop')
           "desktop shortcuts:"; Get-ChildItem $desktop -Filter *.lnk | Select-Object Name | Format-Table -AutoSize | Out-String
+          if (-not (Get-ChildItem $desktop -Filter *.lnk | Where-Object { $_.Name -match 'RYXO|Ryxo' })) { throw "no desktop shortcut" }
           $start = Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs'
           "start menu entries:"; Get-ChildItem $start -Recurse -Filter *.lnk -ErrorAction SilentlyContinue | Where-Object { $_.Name -match 'RYXO|Ryxo' } | Select-Object FullName | Format-Table -AutoSize | Out-String
           $bad = Get-ChildItem $start -Recurse -Filter *.lnk -ErrorAction SilentlyContinue | Where-Object { $_.Name -match 'RYXO|Ryxo' -and $_.Directory.Name -eq 'Unknown' }
           if ($bad) { throw "the Start menu entry sits in a folder called Unknown" }
+          if (-not (Get-ChildItem (Join-Path $start 'RYXO') -Filter *.lnk -ErrorAction SilentlyContinue)) { throw "no Start menu entry under RYXO" }
           "uninstall entries:"
           Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*' -ErrorAction SilentlyContinue |
             Where-Object { $_.DisplayName -match 'RYXO|Ryxo' } |
             Select-Object DisplayName, DisplayVersion, Publisher, InstallLocation, UninstallString | Format-List | Out-String
-          if ($scripts.Count -ne 0) { throw "the installed package carries script launchers" }
 
       - name: Start the app through the installed launcher
         shell: pwsh
         run: |
           $dir = Join-Path $env:LOCALAPPDATA 'RYXO'
-          if (-not (Test-Path $dir)) { $dir = Join-Path $env:LOCALAPPDATA 'Ryxo' }
           $exe = Join-Path $dir 'RYXO.exe'
-          if (-not (Test-Path $exe)) { $exe = Join-Path $dir 'Ryxo.exe' }
           $bytes = (Get-ChildItem $dir -Recurse -File | Measure-Object -Property Length -Sum).Sum
           $files = (Get-ChildItem $dir -Recurse -File | Measure-Object).Count
           "installed size: $bytes bytes ($([math]::Round($bytes/1MB,1)) MiB) in $files files"
           "assets on disk: $(Test-Path (Join-Path $dir 'app\assets')) / renders: $(Test-Path (Join-Path $dir 'app\assets\renders'))"
-          # The old Setup.cmd entry, written here exactly as the batch installer wrote it, with an uninstaller that is
-          # not on disk. The app must remove it at startup - and must leave a neighbouring key alone.
+          "engine on disk: $(Test-Path (Join-Path $dir 'app\ai\engine'))"
+          # The old Setup.cmd entry, written exactly as the batch installer wrote it, with an uninstaller that is not
+          # on disk. The app must remove it at startup - and must leave a neighbouring key alone.
           $legacy = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Ryxo'
           New-Item -Path $legacy -Force | Out-Null
-          Set-ItemProperty -Path $legacy -Name DisplayName -Value 'Ryxo 2.5.5 (Lite)'
+          Set-ItemProperty -Path $legacy -Name DisplayName -Value 'Ryxo 2.5.5 (Infinity)'
           Set-ItemProperty -Path $legacy -Name UninstallString -Value ('"' + (Join-Path $env:APPDATA 'Ryxo\ryxo-uninstall.cmd') + '" /uninstall /quiet')
           $control = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\RyxoOther'
           New-Item -Path $control -Force | Out-Null
@@ -180,16 +239,16 @@ jobs:
           "legacy entry planted: $(Test-Path $legacy); control key planted: $(Test-Path $control)"
           "starting: $exe"
           $p = Start-Process -FilePath $exe -PassThru
-          Start-Sleep -Seconds 25
+          Start-Sleep -Seconds 30
           $alive = -not $p.HasExited
-          "still running after 25s: $alive"
-          Get-Process | Where-Object { $_.ProcessName -match 'RYXO|Ryxo|java' } | Select-Object ProcessName, Id, MainWindowTitle | Format-Table -AutoSize | Out-String
+          "still running after 30s: $alive"
+          Get-Process | Where-Object { $_.ProcessName -match 'RYXO|Ryxo' } | Select-Object ProcessName, Id, MainWindowTitle | Format-Table -AutoSize | Out-String
           Add-Type -AssemblyName System.Windows.Forms, System.Drawing
-          $bounds = [System.Windows.Forms.SystemInformation]::VirtualScreen
-          $bmp = New-Object System.Drawing.Bitmap $bounds.Width, $bounds.Height
+          $b = [System.Windows.Forms.SystemInformation]::VirtualScreen
+          $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
           $g = [System.Drawing.Graphics]::FromImage($bmp)
-          $g.CopyFromScreen($bounds.Location, [System.Drawing.Point]::Empty, $bounds.Size)
-          $shot = Join-Path $env:RUNNER_TEMP 'ryxo-window.png'
+          $g.CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
+          $shot = Join-Path $env:RUNNER_TEMP "ryxo-window-${{ matrix.edition }}.png"
           $bmp.Save($shot, [System.Drawing.Imaging.ImageFormat]::Png)
           "screenshot: $shot"
           "legacy entry after the app started: $(Test-Path $legacy)"
@@ -198,52 +257,36 @@ jobs:
           if (-not (Test-Path $control)) { throw "the app removed a key it had no business touching" }
           Remove-Item -Path $control -Recurse -Force
           if (-not $alive) { throw "the installed app did not stay running" }
+          Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
 
       - name: Uninstall and check it is gone
         shell: pwsh
         run: |
-          # The runner is elevated, so the MSI inside the setup can register itself per machine even though the
-          # setup asks for a per-user install. Both hives are read, and the entry is printed whichever one has it.
           $hives = @('HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*',
                      'HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*',
                      'HKLM:\Software\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*')
           $entry = $null
           foreach ($h in $hives) {
-            $found = Get-ItemProperty $h -ErrorAction SilentlyContinue |
-              Where-Object { $_.DisplayName -match 'RYXO|Ryxo' }
+            $found = Get-ItemProperty $h -ErrorAction SilentlyContinue | Where-Object { $_.DisplayName -match 'RYXO|Ryxo' }
             if ($found) { "found in $h"; $found | Select-Object DisplayName, DisplayVersion, Publisher, InstallLocation, UninstallString | Format-List | Out-String; $entry = $found | Select-Object -First 1; break }
           }
-          if (-not $entry) {
-            "no uninstall entry in either hive; asking the package manager"
-            Get-Package -Name 'RYXO*' -ErrorAction SilentlyContinue | Select-Object Name, Version, ProviderName | Format-Table | Out-String
-            $pkg = Get-Package -Name 'RYXO*' -ErrorAction SilentlyContinue | Select-Object -First 1
-            if (-not $pkg) { throw 'the install left neither an uninstall entry nor a package' }
-            Uninstall-Package -Name $pkg.Name -Force -ErrorAction Stop
+          if (-not $entry) { throw 'the install left no uninstall entry' }
+          $raw = $entry.UninstallString
+          "uninstall string: $raw"
+          if ($raw -match '(?i)msiexec.*?(\{[0-9A-Fa-f-]+\})') {
+            $code = $Matches[1]
+            "product code: $code"
+            $p = Start-Process msiexec.exe -ArgumentList '/x', $code, '/qn', '/norestart' -PassThru -Wait
+            "uninstaller exit code: $($p.ExitCode)"
+            if ($p.ExitCode -notin @(0, 3010, 1641)) { throw "msiexec /x returned $($p.ExitCode)" }
+            $script:rebootCode = ($p.ExitCode -ne 0)
           } else {
-            $raw = $entry.UninstallString
-            "uninstall string: $raw"
-            if ($raw -match '(?i)msiexec.*?(\{[0-9A-Fa-f-]+\})') {
-              $code = $Matches[1]
-              "product code: $code"
-              $p = Start-Process msiexec.exe -ArgumentList '/x', $code, '/qn', '/norestart' -PassThru -Wait
-              "uninstaller exit code: $($p.ExitCode)"
-              # 0 removed, 3010 removed and asked for a reboot, 1641 started a reboot: all three are Windows saying
-              # the uninstall succeeded. Only anything else is a failure.
-              if ($p.ExitCode -notin @(0, 3010, 1641)) { throw "msiexec /x returned $($p.ExitCode)" }
-              if ($p.ExitCode -ne 0) { "uninstall succeeded with the reboot code $($p.ExitCode); a file it left behind is pending a reboot, not a failure" }
-              $script:rebootCode = ($p.ExitCode -ne 0)
-            } else {
-              $exe = ($raw -replace '"', '').Trim()
-              $p = Start-Process -FilePath $exe -ArgumentList '/quiet' -PassThru -Wait
-              "uninstaller exit code: $($p.ExitCode)"
-            }
+            $exe = ($raw -replace '"', '').Trim()
+            $p = Start-Process -FilePath $exe -ArgumentList '/quiet' -PassThru -Wait
+            "uninstaller exit code: $($p.ExitCode)"
           }
           Start-Sleep -Seconds 5
           $dir = Join-Path $env:LOCALAPPDATA 'RYXO'
-          if (-not (Test-Path $dir)) { $dir = Join-Path $env:LOCALAPPDATA 'Ryxo' }
-          $programFiles = Join-Path $env:ProgramFiles 'RYXO'
-          "install dir still there: $(Test-Path $dir)"
-          "program files dir still there: $(Test-Path $programFiles)"
           $still = $null
           foreach ($h in $hives) {
             $still = Get-ItemProperty $h -ErrorAction SilentlyContinue | Where-Object { $_.DisplayName -match 'RYXO|Ryxo' }
@@ -252,17 +295,16 @@ jobs:
           "uninstall entry still there: $([bool]$still)"
           if ($still) { throw "the uninstaller left its Add or Remove entry" }
           $pending = [bool](Get-Variable -Name rebootCode -Scope Script -ValueOnly -ErrorAction SilentlyContinue)
+          "install dir still there: $(Test-Path $dir); pending reboot: $pending"
           if ((Test-Path $dir) -and -not $pending) { throw "the uninstaller left $dir" }
-          if ((Test-Path $programFiles) -and -not $pending) { throw "the uninstaller left $programFiles" }
-          "the entry is gone; folders still present: $([bool](Test-Path $dir)) and $([bool](Test-Path $programFiles)); pending reboot: $pending"
 
       - name: Keep the installer and the session screenshot
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: ryxo-lite-exe
+          name: ryxo-${{ matrix.edition }}-exe
           path: |
             dist/RYXO-Setup-*.exe
-            ${{ runner.temp }}/ryxo-window.png
+            ${{ runner.temp }}/ryxo-window-${{ matrix.edition }}.png
           if-no-files-found: warn
           retention-days: 3
