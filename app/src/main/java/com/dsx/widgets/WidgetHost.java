@@ -604,11 +604,19 @@ public final class WidgetHost {
         // node inside it did not map on X11.
         box.setOnContextMenuRequested(e -> menu.show(s, e.getScreenX(), e.getScreenY()));
 
-        final double[] drag = new double[2];
-        box.setOnMousePressed(e -> { drag[0] = e.getSceneX(); drag[1] = e.getSceneY(); });
+        // Screen coordinates on both ends of the drag. A scene coordinate is measured inside a node, and an Arabic
+        // interface lays that node out right to left, so mixing a scene reading with a screen reading mirrored the
+        // horizontal movement: the card went left when the hand went right.
+        final double[] drag = new double[4];
+        box.setOnMousePressed(e -> {
+            drag[0] = e.getScreenX();
+            drag[1] = e.getScreenY();
+            drag[2] = s.getX();
+            drag[3] = s.getY();
+        });
         box.setOnMouseDragged(e -> {
-            s.setX(e.getScreenX() - drag[0]);
-            s.setY(e.getScreenY() - drag[1]);
+            s.setX(drag[2] + (e.getScreenX() - drag[0]));
+            s.setY(drag[3] + (e.getScreenY() - drag[1]));
             w.x = s.getX();
             w.y = s.getY();
         });

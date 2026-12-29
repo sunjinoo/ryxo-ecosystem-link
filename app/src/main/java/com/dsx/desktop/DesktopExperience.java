@@ -326,7 +326,7 @@ public final class DesktopExperience extends StackPane {
             }
         }
         region.setPickOnBounds(true);
-        final double[] drag = {0, 0, 0, 0};
+        final double[] drag = {0, 0, 0, 0, 1};
         final boolean[] moved = {false};
         region.setOnMousePressed(e -> {
             javafx.geometry.Point2D onScreen = region.localToScreen(e.getX(), e.getY());
@@ -339,10 +339,13 @@ public final class DesktopExperience extends StackPane {
                 e.consume();
                 return;
             }
-            drag[0] = e.getSceneX();
-            drag[1] = e.getSceneY();
+            drag[0] = e.getScreenX();
+            drag[1] = e.getScreenY();
             drag[2] = region.getTranslateX();
             drag[3] = region.getTranslateY();
+            // A right-to-left parent lays its children out from the right, so a screen movement has to be mirrored for
+            // the translation that moves the card: without this the card travelled against the hand.
+            drag[4] = region.getEffectiveNodeOrientation() == javafx.geometry.NodeOrientation.RIGHT_TO_LEFT ? -1 : 1;
             moved[0] = false;
             if (e.getButton() == javafx.scene.input.MouseButton.PRIMARY) widgetDrag = true;
             if (Boolean.getBoolean("dsx.debug.mouse")) {
@@ -353,8 +356,8 @@ public final class DesktopExperience extends StackPane {
         });
         region.setOnMouseDragged(e -> {
             if (e.getButton() != javafx.scene.input.MouseButton.PRIMARY) return;
-            double dx = e.getSceneX() - drag[0];
-            double dy = e.getSceneY() - drag[1];
+            double dx = (e.getScreenX() - drag[0]) * drag[4];
+            double dy = e.getScreenY() - drag[1];
             if (Math.abs(dx) + Math.abs(dy) > 3) moved[0] = true;
             if (!moved[0]) return;
             region.setTranslateX(drag[2] + dx);

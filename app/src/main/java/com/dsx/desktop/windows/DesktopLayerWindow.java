@@ -244,10 +244,19 @@ public final class DesktopLayerWindow {
         // also sits behind the icon host. They get their own window at desktop level: it takes a click only where the
         // dock or a widget actually draws, and every other click falls through to the desktop. Same theme, same
         // renderer, one instance per surface because a node cannot live in two windows.
-        final boolean dockAbove = ctx.settings.getBool("desktop.dock.aboveWindows",
-                ctx.settings.getBool("desktop.overlay.aboveWindows", false));
-        final boolean widgetsAbove = ctx.settings.getBool("desktop.widgets.aboveWindows",
-                ctx.settings.getBool("desktop.overlay.aboveWindows", false));
+        // Above-other-windows is off unless it is asked for now. The older builds read this from keys that a profile
+        // written by them still carries as true, and those keys were also shared with the overlay strip, so an owner
+        // who never asked for a desktop over his programs kept getting one after every update. The new keys start
+        // false for everybody, and the old ones are left in the file untouched in case something else reads them.
+        final boolean dockAbove = ctx.settings.getBool("desktop.dock.aboveWindows.v2", false);
+        final boolean widgetsAbove = ctx.settings.getBool("desktop.widgets.aboveWindows.v2", false);
+        if (ctx.settings.getBool("desktop.dock.aboveWindows", false)
+                || ctx.settings.getBool("desktop.widgets.aboveWindows", false)
+                || ctx.settings.getBool("desktop.overlay.aboveWindows", false)) {
+            com.dsx.core.Log.info("desktop layer: this profile carries an old above-other-windows setting; the surfaces"
+                    + " stay at desktop level until the person asks for them to be raised (dock "
+                    + dockAbove + ", widgets " + widgetsAbove + ")");
+        }
         // One window carries the dock and the widgets on Windows. The second window failed in five different ways
         // across six builds - never made, made late, made as a stub, made with no line, and made only for the layer to
         // detach afterwards - and each fix moved the failure rather than removing it. A node cannot live in two
