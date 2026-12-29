@@ -894,6 +894,23 @@ public final class DsxApp extends Application {
         }
         trayState = "installing";
         tray = com.dsx.core.TrayLink.create();
+        // The tray menu is the quick way to reach the parts a desktop app is opened for. It is filled here, before the
+        // icon is installed, so the icon is built with it rather than rebuilt afterwards.
+        com.dsx.core.TrayService.clearMenuItems();
+        for (String[] entry : new String[][]{{"Themes", "themes"}, {"Skins", "skins"}, {"Desktop", "desktop"}, {"System", "system"}}) {
+            final String page = entry[1];
+            com.dsx.core.TrayService.addMenuItem(com.dsx.i18n.T.t(entry[0]),
+                    () -> Platform.runLater(() -> { shell.show(page); bringForward(stage); }));
+        }
+        com.dsx.core.TrayService.addMenuItem(com.dsx.i18n.T.t("Cards above other windows"), () -> Platform.runLater(() -> {
+            boolean now = !ctx.settings.getBool("desktop.widgets.aboveWindows.v2", false);
+            ctx.settings.set("desktop.widgets.aboveWindows.v2", now);
+            ctx.settings.save();
+            ctx.notifications.info(com.dsx.i18n.T.t("Cards"),
+                    now ? com.dsx.i18n.T.t("The cards sit above other windows from the next start")
+                        : com.dsx.i18n.T.t("The cards stay under other windows from the next start"));
+            Log.info("tray: cards above other windows is now " + now + " (applies at the next start)");
+        }));
         boolean ok = tray.install(com.dsx.i18n.T.fmt("Ryxo - {0} Edition", com.dsx.components.Editions.activeName())
                         + (layerWanted ? " - desktop themed" : ""),
                 () -> Platform.runLater(() -> bringForward(stage)),

@@ -24,6 +24,23 @@ import java.io.InputStream;
  * When the desktop has no tray host, available() is false and the caller must say so instead of pretending.
  */
 public final class TrayService {
+    /** One entry the app wants in the tray menu: a label it has already translated, and what it does. */
+    public static final class Item {
+        public final String label;
+        public final Runnable action;
+        public Item(String label, Runnable action) { this.label = label; this.action = action; }
+    }
+
+    private static final java.util.List<Item> extraItems = new java.util.ArrayList<>();
+
+    /** Adds a menu entry. Called before install(); the icon builds its menu from this list. */
+    public static void addMenuItem(String label, Runnable action) {
+        if (label == null || label.isBlank() || action == null) return;
+        extraItems.add(new Item(label, action));
+    }
+
+    public static void clearMenuItems() { extraItems.clear(); }
+
     private SystemTray tray;
     private TrayIcon icon;
     private String status = "not installed";
@@ -125,6 +142,20 @@ public final class TrayService {
         MenuItem quit = new MenuItem(T.t("Exit - restore the Windows desktop"));
         quit.addActionListener(e -> onQuit.run());
         m.add(open);
+        if (!extraItems.isEmpty()) {
+            m.addSeparator();
+            for (Item it : extraItems) {
+                MenuItem mi = new MenuItem(it.label);
+                mi.addActionListener(e -> {
+                    try {
+                        it.action.run();
+                    } catch (RuntimeException ex) {
+                        Log.warn("tray: menu item '" + it.label + "' failed: " + Log.describe(ex));
+                    }
+                });
+                m.add(mi);
+            }
+        }
         m.addSeparator();
         m.add(quit);
         return m;
