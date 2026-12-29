@@ -15,7 +15,6 @@ using System.Windows.Media;
 using System.Windows.Media.Animation;
 using System.Windows.Media.Effects;
 using System.Windows.Media.Imaging;
-using System.Windows.Shapes;
 
 namespace RyxoSetup
 {
@@ -276,7 +275,7 @@ namespace RyxoSetup
 
         private static UIElement Glow(Color color, double alpha, double size, double x, double y)
         {
-            Ellipse e = new Ellipse { Width = size, Height = size, HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(x, y, 0, 0) };
+            System.Windows.Shapes.Ellipse e = new System.Windows.Shapes.Ellipse { Width = size, Height = size, HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(x, y, 0, 0) };
             RadialGradientBrush b = new RadialGradientBrush();
             b.GradientStops.Add(new GradientStop(Color.FromArgb((byte)(alpha * 255), color.R, color.G, color.B), 0));
             b.GradientStops.Add(new GradientStop(Color.FromArgb(0, color.R, color.G, color.B), 1));
