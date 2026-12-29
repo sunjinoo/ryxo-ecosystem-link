@@ -406,6 +406,28 @@ jobs:
           $shot2 = Join-Path $env:RUNNER_TEMP "ryxo-window-${{ matrix.edition }}-late.png"
           $bmp2.Save($shot2, [System.Drawing.Imaging.ImageFormat]::Png)
           "second screenshot: $shot2"
+          # The desktop experience, drawn in the application window, so the text skins are looked at rather than
+          # assumed: the same build with the same profile, opened straight onto the desktop.
+          Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+          Start-Sleep -Seconds 3
+          $p2 = Start-Process -FilePath $exe -PassThru -ArgumentList '--desk-capture=1'
+          Start-Sleep -Seconds 25
+          $bmp3 = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+          $g3 = [System.Drawing.Graphics]::FromImage($bmp3)
+          $g3.CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
+          $shot3 = Join-Path $env:RUNNER_TEMP "ryxo-desk-${{ matrix.edition }}.png"
+          $bmp3.Save($shot3, [System.Drawing.Imaging.ImageFormat]::Png)
+          "desktop capture: $shot3"
+          Stop-Process -Id $p2.Id -Force -ErrorAction SilentlyContinue
+          foreach ($base in @($env:APPDATA, $env:LOCALAPPDATA)) {
+            $logDir = Join-Path $base 'RYXO'
+            if (Test-Path $logDir) {
+              Get-ChildItem $logDir -Recurse -Filter *.log -ErrorAction SilentlyContinue | ForEach-Object {
+                Select-String -Path $_.FullName -Pattern 'desktop skins|ryxskin' -ErrorAction SilentlyContinue |
+                  ForEach-Object { "skins line: $($_.Line)" }
+              }
+            }
+          }
           foreach ($base in @($env:APPDATA, $env:LOCALAPPDATA)) {
             $logDir = Join-Path $base 'RYXO'
             if (Test-Path $logDir) {
@@ -464,5 +486,6 @@ jobs:
             ${{ runner.temp }}/ryxo-window-${{ matrix.edition }}.png
             ${{ runner.temp }}/ryxo-window-${{ matrix.edition }}-late.png
             ${{ runner.temp }}/ryxo-desktop-${{ matrix.edition }}.png
+            ${{ runner.temp }}/ryxo-desk-${{ matrix.edition }}.png
           if-no-files-found: warn
           retention-days: 3
