@@ -102,6 +102,9 @@ public final class DesktopExperience extends StackPane {
     /** The last time the media and spectrum sample ran, in nanoseconds, and the gap safe mode asks for. */
     private volatile long lastSample;
     private static final long REDUCED_SAMPLE_NANOS = java.util.concurrent.TimeUnit.SECONDS.toNanos(15);
+    /** The text skins on this desktop, each its own small window of drawing, placed absolutely over the theme. */
+    private final javafx.scene.layout.Pane skinLayer = new javafx.scene.layout.Pane();
+    private final java.util.List<com.dsx.skins.SkinView> skinViews = new java.util.ArrayList<>();
     private volatile Snapshot latest;
     private volatile MediaSession.Now now = MediaSession.Now.none("Nothing is playing yet.");
     /** The owner's named per-element colours; empty means every element keeps the theme's own accent. */
@@ -193,7 +196,8 @@ public final class DesktopExperience extends StackPane {
         frame.getStyleClass().add("desktop-layer");
         frame.setCenter(composition);
         placeDock(frame);
-        getChildren().addAll(wallpaperLayer, frame);
+        skinLayer.setPickOnBounds(false);
+        getChildren().addAll(wallpaperLayer, frame, skinLayer);
 
         // The theme the desktop is set to, not the first in the catalogue: every instance used to load theme 01 and
         // then the chosen theme on top of it, so a start read "theme background 01" and "theme background 89" three
@@ -292,6 +296,7 @@ public final class DesktopExperience extends StackPane {
         setClip(paneClip);
         buildDock();
         wireClockDrag(clock);
+        buildTextSkins();
         Platform.runLater(() -> { applyCss(); layout(); refineClockInk(); fitClockScrim(); });
 
         tick();
@@ -1177,6 +1182,73 @@ public final class DesktopExperience extends StackPane {
         ctx.settings.save();
         com.dsx.core.Log.info("desktop dock: moved to the " + edge + " edge");
         setTheme(spec);
+    }
+
+    // ------------------------------------------------------------------ the text skins
+
+    /**
+     * Draws the desktop skins that ship as text files. Each one is parsed from the file, placed where it was left, and
+     * follows the mouse the same way a card does; the file, not the build, decides what it shows.
+     */
+    private void buildTextSkins() {
+        skinLayer.getChildren().clear();
+        for (com.dsx.skins.SkinView old : skinViews) old.dispose();
+        skinViews.clear();
+        if (!ctx.settings.getBool("desktop.skins.enabled", true)) return;
+        String[] shipped = {"clock", "system", "disks", "nowplaying"};
+        double nextY = 120;
+        for (String name : shipped) {
+            try (java.io.InputStream in = DesktopExperience.class.getResourceAsStream("/skins/desktop/" + name + ".ryxskin")) {
+                if (in == null) {
+                    com.dsx.core.Log.info("desktop skins: " + name + ".ryxskin is not in this build");
+                    continue;
+                }
+                String text = new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+                com.dsx.skins.DesktopSkin skin = com.dsx.skins.DesktopSkin.parse(text, null);
+                com.dsx.skins.SkinView view = new com.dsx.skins.SkinView(skin, () -> latest, () -> now);
+                String key = "desktop.skin." + name + ".pos";
+                String saved = ctx.settings.getString(key, "");
+                double x = 40;
+                double y = nextY;
+                if (saved != null && saved.contains(",")) {
+                    String[] xy = saved.split(",");
+                    try {
+                        x = Double.parseDouble(xy[0].trim());
+                        y = Double.parseDouble(xy[1].trim());
+                    } catch (RuntimeException ignored) { }
+                }
+                view.setLayoutX(x);
+                view.setLayoutY(y);
+                wireSkinDrag(view, key);
+                skinLayer.getChildren().add(view);
+                skinViews.add(view);
+                nextY += skin.height + 16;
+                com.dsx.core.Log.info("desktop skins: " + skin.summary() + " at " + Math.round(x) + "," + Math.round(y));
+            } catch (Exception e) {
+                com.dsx.core.Log.warn("desktop skins: " + name + " could not be drawn: " + com.dsx.core.Log.describe(e));
+            }
+        }
+    }
+
+    /** A text skin is dragged like a card, and where it is dropped is saved so it comes back there. */
+    private void wireSkinDrag(javafx.scene.Node node, String key) {
+        final double[] from = new double[4];
+        node.setOnMousePressed(e -> {
+            from[0] = e.getScreenX();
+            from[1] = e.getScreenY();
+            from[2] = node.getLayoutX();
+            from[3] = node.getLayoutY();
+        });
+        node.setOnMouseDragged(e -> {
+            node.setLayoutX(from[2] + (e.getScreenX() - from[0]));
+            node.setLayoutY(from[3] + (e.getScreenY() - from[1]));
+        });
+        node.setOnMouseReleased(e -> {
+            ctx.settings.set(key, Math.round(node.getLayoutX()) + "," + Math.round(node.getLayoutY()));
+            ctx.settings.save();
+            com.dsx.core.Log.info("desktop skins: " + key + " moved to "
+                    + Math.round(node.getLayoutX()) + "," + Math.round(node.getLayoutY()));
+        });
     }
 
     // ------------------------------------------------------------------ the clock's place
