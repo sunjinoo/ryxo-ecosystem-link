@@ -89,12 +89,14 @@ jobs:
       - name: The payload holds no script launcher
         shell: bash
         run: |
-          found=$(find dist/appimage/Ryxo -iname '*.cmd' -o -iname '*.bat' -o -iname '*.vbs' -o -iname '*.ps1' | wc -l)
-          echo "script files in the app image: $found"
-          find dist/appimage/Ryxo -iname '*.cmd' -o -iname '*.bat' -o -iname '*.vbs' -o -iname '*.ps1' || true
-          test "$found" = "0"
-          test -f dist/appimage/Ryxo/Ryxo.exe
-          test -f dist/appimage/Ryxo/runtime/bin/java.exe
+          ls -la dist/appimage/Ryxo
+          echo "--- runtime/bin ---"; ls -la dist/appimage/Ryxo/runtime/bin | head
+          hits=$(find dist/appimage/Ryxo -type f \( -iname '*.cmd' -o -iname '*.bat' -o -iname '*.vbs' -o -iname '*.ps1' \) -print)
+          if [ -n "$hits" ]; then echo "script launchers found:"; echo "$hits"; exit 1; fi
+          echo "no .cmd, .bat, .vbs or .ps1 anywhere in the app image"
+          if [ ! -f dist/appimage/Ryxo/Ryxo.exe ]; then echo "refusing: no Ryxo.exe in the app image"; exit 1; fi
+          if [ ! -f dist/appimage/Ryxo/runtime/bin/java.exe ]; then echo "refusing: no runtime/bin/java.exe"; exit 1; fi
+          echo "native launcher and bundled runtime both present"
 
       - name: jpackage .exe installer
         shell: bash
