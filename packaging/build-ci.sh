@@ -93,7 +93,7 @@ FLAGS
 echo build/gen/com/dsx/core/BuildFlags.java >> "$WORK/sources.txt"
 # AppVersion is generated the same way, from app/version.txt, for the same reason: it is not in the tree, and every
 # class that names a version reads it. Without it the checkout cannot compile at all.
-VERSION=$(tr -d '\n' < app/version.txt)
+VERSION=$(tr -d '\r\n' < app/version.txt)
 cat > build/gen/com/dsx/core/AppVersion.java <<VERSIONFILE
 package com.dsx.core;
 

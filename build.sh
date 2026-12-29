@@ -67,7 +67,7 @@ echo build/gen/com/dsx/core/BuildFlags.java >> build/sources.txt
 # The version is written once, in app/version.txt, and generated here: the application constant, the packaging scripts
 # and the notices all come from that one line, so a package and the jar inside it cannot disagree about which build
 # this is. tools/version-check.py fails the build if a shipped file states a different product version.
-VERSION=$(tr -d '\n' < app/version.txt)
+VERSION=$(tr -d '\r\n' < app/version.txt)
 cat > build/gen/com/dsx/core/AppVersion.java <<VERSIONFILE
 package com.dsx.core;
 

@@ -14,7 +14,7 @@ PLATFORM="${2:-linux}"
 JH="${JH:-$HOME/jdk/jdk-17.0.21.1+2}"
 JFX="${JFX:-$HOME/jfx}"
 LIBS="${LIBS:-$HOME/libs}"
-FULL_VERSION=$(tr -d '\n' < app/version.txt)
+FULL_VERSION=$(tr -d '\r\n' < app/version.txt)
 # the artifact name carries the edition, so the edition word is not repeated inside the version
 VERSION=${FULL_VERSION%%-*}
 COMMIT=$(git rev-parse HEAD 2>/dev/null || echo unknown)
