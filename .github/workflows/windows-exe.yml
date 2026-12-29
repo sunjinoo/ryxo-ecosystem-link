@@ -165,7 +165,7 @@ jobs:
         env:
           EDITION: ${{ matrix.edition }}
         run: |
-          VERSION=$(tr -d '\n' < app/version.txt)
+          VERSION=$(tr -d '\r\n' < app/version.txt)
           FXMODS="javafx.base,javafx.graphics,javafx.controls,javafx.media,java.desktop,java.logging,java.net.http,java.management,java.sql,java.naming,java.xml,java.prefs,java.scripting,jdk.crypto.ec,jdk.unsupported,jdk.zipfs,jdk.management,jdk.localedata"
           "$JAVA_HOME/bin/jpackage" --type app-image --name RYXO --app-version "$VERSION" \
             --input dist/input --main-jar ryxo.jar --main-class com.dsx.ui.Main \
