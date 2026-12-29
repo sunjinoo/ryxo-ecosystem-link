@@ -1,12 +1,14 @@
 name: windows-exe
 
-# Builds one real Windows installer per edition: RYXO-Setup-<version>-<edition>.exe, made by jpackage on a Windows
-# runner, because jpackage can only make an .exe installer on Windows (it drives WiX, which the runner image carries).
+# Builds one real Windows installer per edition: RYXO-Setup-<version>-<edition>.exe.
+#
+# The window in that installer is ours. jpackage makes the app image (the program, its runtime and its assets), and
+# installer/build.ps1 packs that image into our own setup program: our pages, our colours, our buttons, our progress,
+# install location, desktop and Start menu shortcuts, an Add or Remove entry per edition, and an uninstaller. The stock
+# jpackage/WiX wizard is not what the person sees any more.
 #
 # What this replaces: the published 2.5.5 package is a zip holding Setup.cmd, Ryxo.cmd, install-modes.cmd and
-# bin\ryxo.bat, and the whole install is a batch script. This build produces one .exe that installs per user with a
-# directory chooser, a Start menu folder called RYXO, a desktop shortcut, an Add or Remove entry and an uninstaller,
-# and starts the app through jpackage's own launcher. No .cmd, .bat, .vbs or .ps1 is in the payload.
+# bin\ryxo.bat, and the whole install is a batch script. No .cmd, .bat, .vbs or .ps1 is in the payload.
 #
 # The ecosystem linking code: only Infinity carries the code that reads it. Max's cut removes EcosystemLink, AiLink,
 # PairingSession, PeerHandshake, AiAction and ActionListener (tools/edition-excludes.py --edition max), so baking the
@@ -33,7 +35,7 @@ permissions:
 jobs:
   build-exe:
     runs-on: windows-latest
-    timeout-minutes: 60
+    timeout-minutes: 90
     strategy:
       fail-fast: false
       matrix:
@@ -50,7 +52,11 @@ jobs:
           "edition: ${{ matrix.edition }}"
           "runner: $env:RUNNER_OS $env:RUNNER_NAME"
           (Get-CimInstance Win32_OperatingSystem | Select-Object Caption, Version | Format-List | Out-String)
-          "wix: " + ((Get-ChildItem 'C:\Program Files (x86)\WiX Toolset*' -ErrorAction SilentlyContinue | Select-Object -First 1).FullName)
+          $vswhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio\Installer\vswhere.exe'
+          "vswhere: $(Test-Path $vswhere)"
+          if (Test-Path $vswhere) {
+            "msbuild: " + (& $vswhere -latest -products * -requires Microsoft.Component.MSBuild -find 'MSBuild\**\Bin\MSBuild.exe' | Select-Object -First 1)
+          }
 
       - name: JDK 17 (Temurin, with jpackage and jmods)
         uses: actions/setup-java@v4
@@ -180,24 +186,113 @@ jobs:
           test -f dist/appimage/RYXO/RYXO.exe || { echo "refusing: no RYXO.exe"; exit 1; }
           echo "native launcher present, bundled runtime present, no script launchers"
 
-      - name: jpackage .exe installer
-        shell: bash
+      - name: Our installer: the program, the payload, one file
+        shell: pwsh
         env:
           EDITION: ${{ matrix.edition }}
         run: |
-          VERSION=$(tr -d '\n' < app/version.txt)
-          FXMODS="javafx.base,javafx.graphics,javafx.controls,javafx.media,java.desktop,java.logging,java.net.http,java.management,java.sql,java.naming,java.xml,java.prefs,java.scripting,jdk.crypto.ec,jdk.unsupported,jdk.zipfs,jdk.management,jdk.localedata"
-          "$JAVA_HOME/bin/jpackage" --type exe --name RYXO --app-version "$VERSION" \
-            --input dist/input --main-jar ryxo.jar --main-class com.dsx.ui.Main \
-            --dest dist --vendor "Mohamed.A.F" --description "RYXO Desktop - $EDITION" \
-            --icon assets/brand/dsx.ico \
-            --module-path "$HOME/jfx" --add-modules "$FXMODS" \
-            --java-options "-Dfile.encoding=UTF-8" \
-            --win-per-user-install --win-dir-chooser --win-menu --win-menu-group RYXO --win-shortcut \
-            --win-upgrade-uuid 7f1d3a52-0d55-4a7e-9f2a-6b0c1e9d4c11
-          for f in dist/*.exe; do cp "$f" "dist/RYXO-Setup-$VERSION-$EDITION.exe"; done
-          ls -la "dist/RYXO-Setup-$VERSION-$EDITION.exe"
-          echo "SETUP_EXE=dist/RYXO-Setup-$VERSION-$EDITION.exe" >> "$GITHUB_ENV"
+          $version = (Get-Content app\version.txt -Raw).Trim()
+          .\installer\build.ps1 -Edition $env:EDITION -Version $version -AppImage dist\appimage\RYXO -OutDir dist
+          if ($LASTEXITCODE -ne 0) { throw "the installer did not build (exit $LASTEXITCODE)" }
+          $exe = "dist\RYXO-Setup-$version-$env:EDITION.exe"
+          if (-not (Test-Path $exe)) { throw "no installer at $exe" }
+          $bytes = (Get-Item $exe).Length
+          "installer bytes: $bytes"
+          if ($bytes -lt 20000000) { throw "the installer is too small to carry the app image" }
+          "SETUP_EXE=$exe" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+
+      - name: The installer's own pages, from the running session
+        shell: pwsh
+        run: |
+          Add-Type -AssemblyName UIAutomationClient
+          Add-Type -AssemblyName UIAutomationTypes
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+
+          function Save-Shot([string]$path) {
+            $b = [System.Windows.Forms.SystemInformation]::VirtualScreen
+            $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+            $g = [System.Drawing.Graphics]::FromImage($bmp)
+            $g.CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
+            $bmp.Save($path, [System.Drawing.Imaging.ImageFormat]::Png)
+            $g.Dispose(); $bmp.Dispose()
+            "shot: $path"
+          }
+          function Find-Window([string]$name) {
+            $root = [System.Windows.Automation.AutomationElement]::RootElement
+            for ($i = 0; $i -lt 120; $i++) {
+              $cond = New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty, $name)
+              $w = $root.FindFirst([System.Windows.Automation.TreeScope]::Children, $cond)
+              if ($w) { return $w }
+              Start-Sleep -Milliseconds 500
+            }
+            throw "the installer window '$name' never appeared"
+          }
+          function Find-ById($win, [string]$id) {
+            $cond = New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::AutomationIdProperty, $id)
+            return $win.FindFirst([System.Windows.Automation.TreeScope]::Descendants, $cond)
+          }
+          function Invoke-ById($win, [string]$id) {
+            $el = Find-ById $win $id
+            if (-not $el) { throw "the installer has no control with automation id '$id'" }
+            $el.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+            "clicked: $id"
+          }
+          function Wait-ById($win, [string]$id, [int]$seconds) {
+            for ($i = 0; $i -lt $seconds * 2; $i++) {
+              $el = Find-ById $win $id
+              if ($el) { return $el }
+              Start-Sleep -Milliseconds 500
+            }
+            return $null
+          }
+
+          $version = (Get-Content app\version.txt -Raw).Trim()
+          $exe = (Resolve-Path $env:SETUP_EXE).Path
+          $shots = Join-Path $env:RUNNER_TEMP 'installer-pages'
+          New-Item -ItemType Directory -Force -Path $shots | Out-Null
+          "starting the installer: $exe"
+          $p = Start-Process -FilePath $exe -PassThru
+          $win = Find-Window "RYXO Setup $version"
+          "window: $($win.Current.Name)"
+          Start-Sleep -Seconds 2
+          Save-Shot (Join-Path $shots 'page1-welcome.png')
+
+          Invoke-ById $win 'NextButton'
+          Start-Sleep -Seconds 1
+          Save-Shot (Join-Path $shots 'page2-options.png')
+
+          Invoke-ById $win 'InstallButton'
+          Start-Sleep -Seconds 2
+          Save-Shot (Join-Path $shots 'page3-progress.png')
+
+          $done = Wait-ById $win 'FinishButton' 300
+          if (-not $done) { throw "the install never reached the last page" }
+          Start-Sleep -Seconds 1
+          Save-Shot (Join-Path $shots 'page4-done.png')
+          Invoke-ById $win 'FinishButton'
+
+          if (-not $p.WaitForExit(60000)) { throw "the installer did not close" }
+          "installer exit code: $($p.ExitCode)"
+          if ($p.ExitCode -ne 0) { throw "the installer returned $($p.ExitCode)" }
+          $dir = Join-Path $env:LOCALAPPDATA 'RYXO'
+          "install dir after the page run: $(Test-Path $dir)"
+          if (-not (Test-Path (Join-Path $dir 'RYXO.exe'))) { throw "the page run did not install the app" }
+          Get-ChildItem $shots | Select-Object Name, Length | Format-Table -AutoSize | Out-String
+
+      - name: Take that install back off
+        shell: pwsh
+        run: |
+          $dir = Join-Path $env:LOCALAPPDATA 'RYXO'
+          $un = Join-Path $dir 'Uninstall.exe'
+          if (-not (Test-Path $un)) { throw "the installer wrote no uninstaller" }
+          $p = Start-Process -FilePath $un -ArgumentList '/quiet' -PassThru -Wait
+          "uninstaller exit code: $($p.ExitCode)"
+          Start-Sleep -Seconds 6
+          "install dir still there: $(Test-Path $dir)"
+          if (Test-Path $dir) { throw "the uninstaller left $dir" }
+          $left = Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*' -ErrorAction SilentlyContinue | Where-Object { $_.DisplayName -match 'RYXO|Ryxo' }
+          "uninstall entry still there: $([bool]$left)"
+          if ($left) { throw "the uninstaller left its Add or Remove entry" }
 
       - name: Install it silently and check what it wrote
         shell: pwsh
@@ -224,6 +319,9 @@ jobs:
           Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*' -ErrorAction SilentlyContinue |
             Where-Object { $_.DisplayName -match 'RYXO|Ryxo' } |
             Select-Object DisplayName, DisplayVersion, Publisher, InstallLocation, UninstallString | Format-List | Out-String
+          $entry = Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*' -ErrorAction SilentlyContinue | Where-Object { $_.DisplayName -match 'RYXO' }
+          if (-not $entry) { throw "the install wrote no Add or Remove entry" }
+          if ($entry.DisplayName -notmatch 'RYXO (Lite|Max|Infinity)') { throw "the Add or Remove entry is named '$($entry.DisplayName)'" }
 
       - name: Start the app through the installed launcher
         shell: pwsh
@@ -281,19 +379,11 @@ jobs:
           if (-not $entry) { throw 'the install left no uninstall entry' }
           $raw = $entry.UninstallString
           "uninstall string: $raw"
-          if ($raw -match '(?i)msiexec.*?(\{[0-9A-Fa-f-]+\})') {
-            $code = $Matches[1]
-            "product code: $code"
-            $p = Start-Process msiexec.exe -ArgumentList '/x', $code, '/qn', '/norestart' -PassThru -Wait
-            "uninstaller exit code: $($p.ExitCode)"
-            if ($p.ExitCode -notin @(0, 3010, 1641)) { throw "msiexec /x returned $($p.ExitCode)" }
-            $script:rebootCode = ($p.ExitCode -ne 0)
-          } else {
-            $exe = ($raw -replace '"', '').Trim()
-            $p = Start-Process -FilePath $exe -ArgumentList '/quiet' -PassThru -Wait
-            "uninstaller exit code: $($p.ExitCode)"
-          }
-          Start-Sleep -Seconds 5
+          $exe = ($raw -replace '"', '').Trim()
+          $p = Start-Process -FilePath $exe -ArgumentList '/quiet' -PassThru -Wait
+          "uninstaller exit code: $($p.ExitCode)"
+          if ($p.ExitCode -ne 0) { throw "the uninstaller returned $($p.ExitCode)" }
+          Start-Sleep -Seconds 8
           $dir = Join-Path $env:LOCALAPPDATA 'RYXO'
           $still = $null
           foreach ($h in $hives) {
@@ -302,17 +392,17 @@ jobs:
           }
           "uninstall entry still there: $([bool]$still)"
           if ($still) { throw "the uninstaller left its Add or Remove entry" }
-          $pending = [bool](Get-Variable -Name rebootCode -Scope Script -ValueOnly -ErrorAction SilentlyContinue)
-          "install dir still there: $(Test-Path $dir); pending reboot: $pending"
-          if ((Test-Path $dir) -and -not $pending) { throw "the uninstaller left $dir" }
+          "install dir still there: $(Test-Path $dir)"
+          if (Test-Path $dir) { throw "the uninstaller left $dir" }
 
-      - name: Keep the installer and the session screenshot
+      - name: Keep the installer and the screenshots
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: ryxo-${{ matrix.edition }}-exe
           path: |
             dist/RYXO-Setup-*.exe
+            ${{ runner.temp }}/installer-pages/*.png
             ${{ runner.temp }}/ryxo-window-${{ matrix.edition }}.png
           if-no-files-found: warn
           retention-days: 3
