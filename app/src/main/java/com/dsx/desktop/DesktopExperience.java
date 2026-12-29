@@ -1172,7 +1172,7 @@ public final class DesktopExperience extends StackPane {
     private void moveDock(String edge) {
         ctx.settings.set("desktop.dock.edge", edge);
         ctx.settings.save();
-        Log.info("desktop dock: moved to the " + edge + " edge");
+        com.dsx.core.Log.info("desktop dock: moved to the " + edge + " edge");
         setTheme(spec);
     }
 
@@ -1210,7 +1210,7 @@ public final class DesktopExperience extends StackPane {
         node.setOnMouseReleased(e -> {
             ctx.settings.set(key, node.getTranslateX() + "," + node.getTranslateY());
             ctx.settings.save();
-            Log.info("desktop clock: moved to " + Math.round(node.getTranslateX()) + ","
+            com.dsx.core.Log.info("desktop clock: moved to " + Math.round(node.getTranslateX()) + ","
                     + Math.round(node.getTranslateY()));
         });
         javafx.scene.control.ContextMenu menu = new javafx.scene.control.ContextMenu();
@@ -1221,7 +1221,7 @@ public final class DesktopExperience extends StackPane {
             node.setTranslateY(0);
             ctx.settings.set(key, "0,0");
             ctx.settings.save();
-            Log.info("desktop clock: back in its place");
+            com.dsx.core.Log.info("desktop clock: back in its place");
         });
         menu.getItems().add(home);
         node.setOnContextMenuRequested(e -> menu.show(node, e.getScreenX(), e.getScreenY()));
