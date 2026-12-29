@@ -195,7 +195,11 @@ jobs:
               "product code: $code"
               $p = Start-Process msiexec.exe -ArgumentList '/x', $code, '/qn', '/norestart' -PassThru -Wait
               "uninstaller exit code: $($p.ExitCode)"
-              if ($p.ExitCode -ne 0) { throw "msiexec /x returned $($p.ExitCode)" }
+              # 0 removed, 3010 removed and asked for a reboot, 1641 started a reboot: all three are Windows saying
+              # the uninstall succeeded. Only anything else is a failure.
+              if ($p.ExitCode -notin @(0, 3010, 1641)) { throw "msiexec /x returned $($p.ExitCode)" }
+              if ($p.ExitCode -ne 0) { "uninstall succeeded with the reboot code $($p.ExitCode); a file it left behind is pending a reboot, not a failure" }
+              $script:rebootCode = ($p.ExitCode -ne 0)
             } else {
               $exe = ($raw -replace '"', '').Trim()
               $p = Start-Process -FilePath $exe -ArgumentList '/quiet' -PassThru -Wait
@@ -214,9 +218,11 @@ jobs:
             if ($still) { break }
           }
           "uninstall entry still there: $([bool]$still)"
-          if (Test-Path $dir) { throw "the uninstaller left $dir" }
-          if (Test-Path $programFiles) { throw "the uninstaller left $programFiles" }
           if ($still) { throw "the uninstaller left its Add or Remove entry" }
+          $pending = [bool](Get-Variable -Name rebootCode -Scope Script -ValueOnly -ErrorAction SilentlyContinue)
+          if ((Test-Path $dir) -and -not $pending) { throw "the uninstaller left $dir" }
+          if ((Test-Path $programFiles) -and -not $pending) { throw "the uninstaller left $programFiles" }
+          "the entry is gone; folders still present: $([bool](Test-Path $dir)) and $([bool](Test-Path $programFiles)); pending reboot: $pending"
 
       - name: Keep the installer and the session screenshot
         if: always()
