@@ -37,8 +37,11 @@ namespace RyxoSetup
     "build: edition $Edition version $Version"
 
     # ---- the icon and the mark, from the app's own brand assets
-    Copy-Item -Path (Join-Path $root 'assets\brand\dsx.ico') -Destination (Join-Path $here 'Setup\icon.ico') -Force
-    Copy-Item -Path (Join-Path $root 'assets\brand\dsx.ico') -Destination (Join-Path $here 'Uninstall\icon.ico') -Force
+    # The tile the app wears, not the bare glyph: the .exe, the shortcut and the Start menu entry all draw this file.
+    $tileIcon = Join-Path $root 'assets\brand\ryxo-tile.ico'
+    if (-not (Test-Path $tileIcon)) { throw "no tile icon at $tileIcon" }
+    Copy-Item -Path $tileIcon -Destination (Join-Path $here 'Setup\icon.ico') -Force
+    Copy-Item -Path $tileIcon -Destination (Join-Path $here 'Uninstall\icon.ico') -Force
     $mark = Join-Path $root 'app\resources\branding\ryxo-256.png'
     if (-not (Test-Path $mark)) { $mark = Join-Path $root 'assets\brand\dsx-mark-1024.png' }
     if (-not (Test-Path $mark)) { throw "no mark image for the installer" }

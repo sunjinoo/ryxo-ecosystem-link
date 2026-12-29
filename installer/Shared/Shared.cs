@@ -58,6 +58,23 @@ namespace RyxoSetup
         {
             get { return Product + " " + EditionLabel + " " + Version; }
         }
+
+        /// <summary>The product line the installer prints, in Arabic like the rest of the page. The English
+        /// DisplayName above stays for Windows - the Add or Remove entry, the shortcuts and the folder - because
+        /// those are machine names, and the page a person reads is not the place to mix the two.</summary>
+        public static string ProductLine
+        {
+            get
+            {
+                switch (Edition.ToLowerInvariant())
+                {
+                    case "lite": return "\u0631\u064a\u0643\u0633\u0648 \u0644\u0627\u064a\u062a " + Version;
+                    case "max": return "\u0631\u064a\u0643\u0633\u0648 \u0645\u0627\u0643\u0633 " + Version;
+                    case "infinity": return "\u0631\u064a\u0643\u0633\u0648 \u0625\u0646\u0641\u064a\u0646\u064a\u062a\u064a " + Version;
+                    default: return Product + " " + EditionLabel + " " + Version;
+                }
+            }
+        }
     }
 
     internal static class Paths

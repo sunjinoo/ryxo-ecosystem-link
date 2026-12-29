@@ -265,6 +265,7 @@ namespace RyxoSetup
             TextBlock version = new TextBlock
             {
                 Text = "الإصدار " + SetupInfo.Version + "  •  " + SetupInfo.Publisher,
+                FlowDirection = FlowDirection.LeftToRight,
                 FontSize = 11,
                 Foreground = new SolidColorBrush(Color.FromRgb(0x70, 0x7B, 0x99)),
                 Margin = new Thickness(0, 26, 0, 0)
@@ -477,8 +478,9 @@ namespace RyxoSetup
 
             // The window is already on the screen by the time this page is built, so a Loaded handler added now would
             // never fire: the install starts here, on this thread, and reports back through the dispatcher.
-            double trackWidth = Math.Max(10, bar.ActualWidth);
-            SizeChanged += (s, e) => { if (bar.ActualWidth > 10) trackWidth = bar.ActualWidth; };
+            // The bar follows the track's real width, not a width read once while the page was still being built: that
+            // read is zero, so the bar sat still while the number counted up.
+            fill.Width = 0;
             if (!installStarted)
             {
                 installStarted = true;
@@ -489,8 +491,8 @@ namespace RyxoSetup
                         Dispatcher.BeginInvoke(new Action(() =>
                         {
                             double fraction = report.TotalBytes <= 0 ? 0 : (double)report.DoneBytes / report.TotalBytes;
-                            if (trackWidth <= 0) trackWidth = Math.Max(10, bar.ActualWidth);
-                            fill.Width = Math.Max(6, trackWidth * fraction);
+                            fraction = Math.Max(0, Math.Min(1, fraction));
+                            fill.Width = Math.Max(6, bar.ActualWidth * fraction);
                             percent.Text = ((int)Math.Round(fraction * 100)) + "%";
                             current.Text = report.Current;
                         }));
@@ -548,7 +550,7 @@ namespace RyxoSetup
 
             stack.Children.Add(new TextBlock
             {
-                Text = SetupInfo.DisplayName,
+                Text = SetupInfo.ProductLine,
                 FontSize = 15,
                 Foreground = new SolidColorBrush(Ink),
                 Margin = new Thickness(0, 20, 0, 0)

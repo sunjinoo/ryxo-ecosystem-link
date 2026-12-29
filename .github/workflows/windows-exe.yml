@@ -170,7 +170,7 @@ jobs:
           "$JAVA_HOME/bin/jpackage" --type app-image --name RYXO --app-version "$VERSION" \
             --input dist/input --main-jar ryxo.jar --main-class com.dsx.ui.Main \
             --dest dist/appimage --vendor "Mohamed.A.F" --description "RYXO Desktop - $EDITION" \
-            --icon assets/brand/dsx.ico \
+            --icon assets/brand/ryxo-tile.ico \
             --module-path "$HOME/jfx" --add-modules "$FXMODS" \
             --java-options "-Dfile.encoding=UTF-8"
           echo "app-image: $(du -sh dist/appimage/RYXO | cut -f1)"
@@ -264,6 +264,10 @@ jobs:
           Invoke-ById $win 'InstallButton'
           Start-Sleep -Seconds 2
           Save-Shot (Join-Path $shots 'page3-progress.png')
+          # A second look while the copy is still running, so the bar is caught at two different amounts rather than
+          # in one still that could be a bar that never moves.
+          Start-Sleep -Seconds 6
+          Save-Shot (Join-Path $shots 'page3-progress-later.png')
 
           $done = Wait-ById $win 'FinishButton' 300
           if (-not $done) { throw "the install never reached the last page" }
@@ -317,6 +321,17 @@ jobs:
           if ($scripts.Count -ne 0) { throw "the installed package carries script launchers" }
           $desktop = [Environment]::GetFolderPath('Desktop')
           "desktop shortcuts:"; Get-ChildItem $desktop -Filter *.lnk | Select-Object Name | Format-Table -AutoSize | Out-String
+          # The desktop as it looks right after the install, before anything is started, so the shortcut's own icon is
+          # in the picture rather than hidden behind the app window.
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          $db = [System.Windows.Forms.SystemInformation]::VirtualScreen
+          $dshot = New-Object System.Drawing.Bitmap $db.Width, $db.Height
+          $dg = [System.Drawing.Graphics]::FromImage($dshot)
+          $dg.CopyFromScreen($db.Location, [System.Drawing.Point]::Empty, $db.Size)
+          $dpath = Join-Path $env:RUNNER_TEMP "ryxo-desktop-${{ matrix.edition }}.png"
+          $dshot.Save($dpath, [System.Drawing.Imaging.ImageFormat]::Png)
+          $dg.Dispose(); $dshot.Dispose()
+          "desktop screenshot: $dpath"
           if (-not (Get-ChildItem $desktop -Filter *.lnk | Where-Object { $_.Name -match 'RYXO|Ryxo' })) { throw "no desktop shortcut" }
           $start = Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs'
           "start menu entries:"; Get-ChildItem $start -Recurse -Filter *.lnk -ErrorAction SilentlyContinue | Where-Object { $_.Name -match 'RYXO|Ryxo' } | Select-Object FullName | Format-Table -AutoSize | Out-String
@@ -431,5 +446,6 @@ jobs:
             ${{ runner.temp }}/installer-pages/*.png
             ${{ runner.temp }}/ryxo-window-${{ matrix.edition }}.png
             ${{ runner.temp }}/ryxo-window-${{ matrix.edition }}-late.png
+            ${{ runner.temp }}/ryxo-desktop-${{ matrix.edition }}.png
           if-no-files-found: warn
           retention-days: 3
