@@ -4,6 +4,6 @@ namespace RyxoSetup
     internal static class Build
     {
         public const string Edition = "lite";
-        public const string Version = "2.5.6";
+        public const string Version = "2.5.7";
     }
 }
