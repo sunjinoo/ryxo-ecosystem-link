@@ -2170,3 +2170,10 @@ Your own wallpaper is back.	你自己的壁纸已恢复。
 Kept. The wallpaper stays this theme's picture until you put yours back.	已保留。壁纸会一直使用这个主题的图片，直到你恢复自己的壁纸。
 This theme carries no picture of its own, so the wallpaper was left alone.	这个主题没有自带图片，壁纸没有改动。
 The wallpaper now shows this theme's picture.	壁纸现在显示这个主题的图片。
+PresentMon is Intel's MIT-licensed capture tool. It traces presentation through the operating system, so the game is not touched: no injection, no hooking. It is off by default.	PresentMon 是英特尔以 MIT 许可证发布的采集工具。它通过操作系统跟踪画面呈现，不接触游戏本身：不注入、不挂钩。默认关闭。
+Measure frame rate while a game runs	游戏运行时测量帧率
+Game process name, for example game	游戏进程名，例如 game
+Measure now	立即测量
+Stop measuring	停止测量
+This build carries no PresentMon provider.	此版本不包含 PresentMon 数据源。
+The frame capture could not start	帧率采集无法启动

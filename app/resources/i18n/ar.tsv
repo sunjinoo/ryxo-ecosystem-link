@@ -2216,3 +2216,10 @@ Your own wallpaper is back.	خلفيتك رجعت.
 Kept. The wallpaper stays this theme's picture until you put yours back.	تمام. الخلفية هتفضل صورة الثيم دي لحد ما ترجّع خلفيتك.
 This theme carries no picture of its own, so the wallpaper was left alone.	الثيم ده مالوش صورة خاصة بيه، فالخلفية سيبتها زي ما هي.
 The wallpaper now shows this theme's picture.	الخلفية بقت صورة الثيم ده.
+PresentMon is Intel's MIT-licensed capture tool. It traces presentation through the operating system, so the game is not touched: no injection, no hooking. It is off by default.	PresentMon أداة إنتل بترخيص MIT لقياس الإطارات. بتتتبّع العرض من خلال نظام التشغيل نفسه، فاللعبة مش بتتلمس: مفيش حقن ولا تعليق. وهي مطفية افتراضيًا.
+Measure frame rate while a game runs	اقيس معدل الإطارات وأنا بلعب
+Game process name, for example game	اسم بروسيس اللعبة، مثال: game
+Measure now	قيس دلوقتي
+Stop measuring	بطّل القياس
+This build carries no PresentMon provider.	البناء ده مفيهوش مزوّد PresentMon.
+The frame capture could not start	قياس الإطارات ماقدرش يبدأ

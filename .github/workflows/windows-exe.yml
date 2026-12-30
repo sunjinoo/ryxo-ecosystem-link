@@ -126,6 +126,24 @@ jobs:
           fi
           echo "assets staged: $(find dist/input/assets -type f | wc -l) files, $(du -sh dist/input/assets | cut -f1)"
 
+      - name: PresentMon, for the frame-rate card
+        shell: bash
+        run: |
+          # Intel's MIT-licensed capture tool, pinned by size and sha256 so a replaced release file is refused rather
+          # than packaged. It is a separate process the application starts only when the person switches frame-rate
+          # measuring on; nothing here hooks or injects anything into a game.
+          PM_SHA=809c339627136cb618b1c702a330045614d90bed42a9a4c74f0d817d8142845a
+          PM_BYTES=980320
+          mkdir -p dist/input/tools
+          curl -fsSL -o dist/input/tools/PresentMon.exe \
+            "https://github.com/GameTechDev/PresentMon/releases/download/v2.6.1/PresentMon-2.6.1-x64.exe"
+          echo "$PM_SHA  dist/input/tools/PresentMon.exe" | sha256sum -c -
+          test "$(stat -c %s dist/input/tools/PresentMon.exe)" = "$PM_BYTES"
+          curl -fsSL -o dist/input/tools/PresentMon-LICENSE.txt \
+            "https://raw.githubusercontent.com/GameTechDev/PresentMon/v2.6.1/LICENSE.txt"
+          test -s dist/input/tools/PresentMon-LICENSE.txt
+          echo "PresentMon staged: $(stat -c %s dist/input/tools/PresentMon.exe) bytes, license beside it"
+
       - name: The local engine, for the edition that carries it
         if: matrix.edition == 'infinity'
         shell: bash
@@ -431,7 +449,7 @@ jobs:
             $sig = 'using System; using System.Runtime.InteropServices; public class RyxoWheel { [DllImport("user32.dll")] public static extern void mouse_event(uint f, uint dx, uint dy, int d, int e); [DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y); }'
             Add-Type -TypeDefinition $sig
             [RyxoWheel]::SetCursorPos([int]($b.Width / 2), [int]($b.Height / 2))
-            for ($i = 0; $i -lt 45; $i++) { [RyxoWheel]::mouse_event(0x0800, 0, 0, -120, 0); Start-Sleep -Milliseconds 70 }
+            for ($i = 0; $i -lt 150; $i++) { [RyxoWheel]::mouse_event(0x0800, 0, 0, -120, 0); Start-Sleep -Milliseconds 45 }
             Start-Sleep -Seconds 2
             $bmpB = New-Object System.Drawing.Bitmap $b.Width, $b.Height
             $gB = [System.Drawing.Graphics]::FromImage($bmpB)
@@ -491,6 +509,46 @@ jobs:
           if (-not $alive) { throw "the installed app did not stay running" }
           Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
 
+      - name: The frame-rate card, and what the capture costs
+        shell: pwsh
+        run: |
+          $dir = Join-Path $env:LOCALAPPDATA 'RYXO'
+          $exe = Join-Path $dir 'RYXO.exe'
+          $pm = Join-Path $dir 'app\tools\PresentMon.exe'
+          "PresentMon in the package: $(Test-Path $pm)"
+          if (-not (Test-Path $pm)) { throw 'the package carries no PresentMon' }
+          "PresentMon bytes: $((Get-Item $pm).Length)"
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          $b = [System.Windows.Forms.SystemInformation]::VirtualScreen
+          function Shot([string]$path) {
+            $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+            $g = [System.Drawing.Graphics]::FromImage($bmp)
+            $g.CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
+            $bmp.Save($path, [System.Drawing.Imaging.ImageFormat]::Png)
+            $g.Dispose(); $bmp.Dispose()
+            "shot: $path"
+          }
+          $pg = Start-Process -FilePath $exe -PassThru -ArgumentList '--view=gaming'
+          Start-Sleep -Seconds 25
+          Shot (Join-Path $env:RUNNER_TEMP "ryxo-gamingpage-${{ matrix.edition }}.png")
+          Stop-Process -Id $pg.Id -Force -ErrorAction SilentlyContinue
+          Start-Sleep -Seconds 3
+          # Measured, not claimed: PresentMon's own processor time across all threads divided by the wall time, while it
+          # holds a trace session with no frames in it. A game presenting frames costs more than this, and that number
+          # cannot be taken on a runner with no game and no GPU.
+          $out = Join-Path $env:RUNNER_TEMP 'presentmon-rows.csv'
+          $p = Start-Process -FilePath $pm -ArgumentList '--process_name','explorer','--output_stdout','--stop_existing_session','--terminate_on_proc_exit' -PassThru -RedirectStandardOutput $out
+          Start-Sleep -Seconds 5
+          $cpu0 = $p.TotalProcessorTime.TotalSeconds
+          $sw = [System.Diagnostics.Stopwatch]::StartNew()
+          Start-Sleep -Seconds 20
+          $sw.Stop()
+          $p.Refresh()
+          $cpu1 = $p.TotalProcessorTime.TotalSeconds
+          "presentmon idle capture: {0:N2}% of one core over {1:N0}s, working set {2:N1} MB, still running {3}" -f ((($cpu1-$cpu0)/$sw.Elapsed.TotalSeconds)*100), $sw.Elapsed.TotalSeconds, ($p.WorkingSet64/1MB), (-not $p.HasExited)
+          "rows in its output: $((Get-Content $out -ErrorAction SilentlyContinue | Measure-Object -Line).Lines)"
+          if (-not $p.HasExited) { Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue }
+
       - name: Uninstall and check it is gone
         shell: pwsh
         run: |
@@ -535,5 +593,6 @@ jobs:
             ${{ runner.temp }}/ryxo-desk-${{ matrix.edition }}.png
             ${{ runner.temp }}/ryxo-deskpage-${{ matrix.edition }}.png
             ${{ runner.temp }}/ryxo-deskpage-${{ matrix.edition }}-bottom.png
+            ${{ runner.temp }}/ryxo-gamingpage-${{ matrix.edition }}.png
           if-no-files-found: warn
           retention-days: 3

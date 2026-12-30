@@ -56,6 +56,8 @@ public final class GamingView implements View {
     private final VBox sensorBox = new VBox(6);
     private final VBox sourceBox = new VBox(4);
     private final Label monGame = new Label(T.t("-"));
+    /** Refreshes the frame-rate card from the page's own poll, so its state line cannot go stale. */
+    private Runnable frameRefresh;
 
     // the centre at the top of the page: five tiles fed by the same readings as the cards below
     private final Label gcCpu = new Label(T.t("-"));
@@ -79,6 +81,17 @@ public final class GamingView implements View {
         this.ctx = ctx;
         this.shell = shell;
         this.library = new GameLibrary(ctx.settings);
+        // Gaming mode is where the capture belongs: when a game starts and the switch is on, the frame rate is measured
+        // for that game without anyone pressing anything. Registered once here, not on every page build.
+        ctx.gaming.onGameStart(name -> {
+            if (!ctx.settings.getBool("gaming.fps.capture", false)) return;
+            com.dsx.sensors.PresentMonProvider pm = sensors.presentMon();
+            if (pm == null || !pm.available()) return;
+            String proc = name == null ? "" : name.trim();
+            if (proc.isBlank()) proc = ctx.settings.getString("gaming.fps.process", "");
+            if (proc.isBlank()) return;
+            pm.start(proc);
+        });
         root.setFitToWidth(true);
         content.setPadding(new Insets(18, 20, 26, 20));
         root.setContent(content);
@@ -91,7 +104,7 @@ public final class GamingView implements View {
     @Override
     public void onShow() {
         if (!built) build();
-        poll = new Timeline(new KeyFrame(Duration.seconds(4), e -> { refreshDetection(); refreshSensors(); }));
+        poll = new Timeline(new KeyFrame(Duration.seconds(4), e -> { refreshDetection(); refreshSensors(); if (frameRefresh != null) frameRefresh.run(); }));
         poll.setCycleCount(Timeline.INDEFINITE);
         poll.play();
         monitorLive = true;
@@ -120,7 +133,7 @@ public final class GamingView implements View {
 
     private void build() {
         built = true;
-        content.getChildren().addAll(statusCard(), liveTiles(), gamesCard(), libraryCard(), monitorCard(), sensorsCard(), overlayCard(), windowsCard(), aggressiveCard(), restoreCard(), profileCard(), appsCard(), limitsCard());
+        content.getChildren().addAll(statusCard(), liveTiles(), frameRateCard(), gamesCard(), libraryCard(), monitorCard(), sensorsCard(), overlayCard(), windowsCard(), aggressiveCard(), restoreCard(), profileCard(), appsCard(), limitsCard());
         fillGames();
     }
 
@@ -173,6 +186,111 @@ public final class GamingView implements View {
         HBox top = new HBox(18, left, right);
         top.setAlignment(Pos.TOP_LEFT);
         c.setBody(new VBox(10, top, cap));
+        return c;
+    }
+
+    /**
+     * Frame rate from PresentMon, Intel's MIT-licensed capture tool. It traces presentation through the operating
+     * system, so the game is not touched: no injection and no hooking, which is what makes it safe next to anti-cheat.
+     *
+     * <p>Off by default. It is a second process reading a trace session, and nothing here pretends that is free: the
+     * card says what it is doing in the four states PresentMon can be in, and never reports a zero for a frame rate it
+     * could not read.
+     */
+    private Card frameRateCard() {
+        Card c = new Card(T.t("FRAME RATE")).withAccentBar();
+        com.dsx.sensors.PresentMonProvider pm = sensors.presentMon();
+        Label note = new Label(T.t("PresentMon is Intel's MIT-licensed capture tool. It traces presentation through the "
+                + "operating system, so the game is not touched: no injection, no hooking. It is off by default."));
+        note.getStyleClass().add("metric-note");
+        note.setWrapText(true);
+
+        CheckBox on = new CheckBox(T.t("Measure frame rate while a game runs"));
+        on.setMinWidth(javafx.scene.layout.Region.USE_PREF_SIZE);
+        on.setSelected(ctx.settings.getBool("gaming.fps.capture", false));
+        boolean present = pm != null && pm.available();
+        on.setDisable(!present);
+        on.setOnAction(e -> {
+            ctx.settings.set("gaming.fps.capture", on.isSelected());
+            ctx.settings.save();
+        });
+
+        TextField game = new TextField(ctx.settings.getString("gaming.fps.process", ""));
+        game.setPromptText(T.t("Game process name, for example game"));
+        game.setPrefWidth(220);
+        game.setDisable(!present);
+        game.textProperty().addListener((o, was, now) -> {
+            ctx.settings.set("gaming.fps.process", now == null ? "" : now.trim());
+            ctx.settings.save();
+        });
+
+        Label state = new Label("");
+        state.getStyleClass().add("metric-note");
+        state.setWrapText(true);
+        Label live = new Label(T.t("-"));
+        live.getStyleClass().add("metric-value");
+
+        Runnable refresh = () -> {
+            if (pm == null) {
+                state.setText(T.t("This build carries no PresentMon provider."));
+                live.setText(T.t("-"));
+                return;
+            }
+            if (!pm.available()) {
+                state.setText(pm.unavailableReason());
+                live.setText(T.t("-"));
+                return;
+            }
+            state.setText(pm.stateSentence());
+            com.dsx.sensors.Reading fps = sensors.get("fps.current");
+            com.dsx.sensors.Reading frame = sensors.get("frametime.average");
+            com.dsx.sensors.Reading low = sensors.get("fps.low1");
+            if (fps != null && fps.measured) {
+                // Built from strings the tables already carry, so the line is translated in every language rather
+                // than being one new composite sentence that falls back to English everywhere.
+                live.setText(T.fmt("{0} fps", String.format(java.util.Locale.ROOT, "%.0f", fps.value))
+                        + "   ·   " + T.fmt("{0} ms", frame != null && frame.measured
+                                ? String.format(java.util.Locale.ROOT, "%.1f", frame.value) : "-")
+                        + "   ·   " + T.t("1% low") + " "
+                        + (low != null && low.measured ? String.format(java.util.Locale.ROOT, "%.0f", low.value) : "-")
+                        + " fps");
+            } else {
+                live.setText(T.t("-"));
+            }
+        };
+
+        Button start = new Button(T.t("Measure now"));
+        start.getStyleClass().add("primary-button");
+        start.setMinWidth(javafx.scene.layout.Region.USE_PREF_SIZE);
+        start.setDisable(!present);
+        start.setOnAction(e -> {
+            if (pm == null) return;
+            String name = game.getText() == null ? "" : game.getText().trim();
+            String problem = pm.start(name);
+            refresh.run();
+            if (!problem.isEmpty()) {
+                // A refused trace session is the one case that asks for privilege, and the person is the one who asks:
+                // nothing here elevates on its own.
+                ctx.notifications.warn(T.t("The frame capture could not start"), problem);
+            }
+        });
+
+        Button stop = new Button(T.t("Stop measuring"));
+        stop.getStyleClass().add("ghost-button");
+        stop.setMinWidth(javafx.scene.layout.Region.USE_PREF_SIZE);
+        stop.setDisable(!present);
+        stop.setOnAction(e -> {
+            if (pm == null) return;
+            pm.stop();
+            refresh.run();
+        });
+
+        javafx.scene.layout.HBox controls = new javafx.scene.layout.HBox(10, on, game, start, stop);
+        controls.setAlignment(Pos.CENTER_LEFT);
+        javafx.scene.layout.VBox body = new javafx.scene.layout.VBox(8, note, controls, live, state);
+        c.setBody(body);
+        refresh.run();
+        frameRefresh = refresh;
         return c;
     }
 

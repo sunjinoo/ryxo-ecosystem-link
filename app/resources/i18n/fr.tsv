@@ -2165,3 +2165,10 @@ Your own wallpaper is back.	Ton fond d'écran est revenu.
 Kept. The wallpaper stays this theme's picture until you put yours back.	Gardé. Le fond d'écran reste l'image de ce thème jusqu'à ce que tu récupères le tien.
 This theme carries no picture of its own, so the wallpaper was left alone.	Ce thème n'a pas d'image propre, le fond d'écran n'a pas été touché.
 The wallpaper now shows this theme's picture.	Le fond d'écran affiche maintenant l'image de ce thème.
+PresentMon is Intel's MIT-licensed capture tool. It traces presentation through the operating system, so the game is not touched: no injection, no hooking. It is off by default.	PresentMon est l'outil de capture d'Intel sous licence MIT. Il suit la présentation via le système d'exploitation, donc le jeu n'est pas touché : ni injection ni hooking. Désactivé par défaut.
+Measure frame rate while a game runs	Mesurer la fréquence d'images pendant un jeu
+Game process name, for example game	Nom du processus du jeu, par exemple game
+Measure now	Mesurer maintenant
+Stop measuring	Arrêter la mesure
+This build carries no PresentMon provider.	Cette version n'inclut pas le fournisseur PresentMon.
+The frame capture could not start	La capture d'images n'a pas pu démarrer
