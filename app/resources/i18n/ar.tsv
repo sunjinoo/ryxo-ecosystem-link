@@ -2205,3 +2205,6 @@ Imported: 	اتحوّل:
 Not supported: 	مش مدعوم: 
 Changed: 	اتغيّر: 
 The imported skins are on the desktop now.	السكينات اللي اتحوّلت بقت على الديسكتوب.
+SKINS	السكينات
+Each skin is a text file on this machine. Switch one on or off here; open its file in Notepad to change what it shows.	كل سكينة ملف نصي على الجهاز. شغّلها أو اقفلها من هنا، وافتح ملفها في Notepad تغيّر اللي بتعرضه.
+Add a Rainmeter skin...	ضيف سكين رينميتر...

@@ -93,28 +93,47 @@ public final class DesktopView implements View {
         sub.getStyleClass().add("section-sub");
         sub.setWrapText(true);
         titles.getChildren().addAll(t, sub);
-        content.getChildren().addAll(titles, architectCard(), experienceCard(), elementThemeCard(), skinsImportCard(), taskbarCard(), surfaceCard(), wallpaperCard(), foldersCard(), rotationCard(), widgetsCard());
+        content.getChildren().addAll(titles, architectCard(), experienceCard(), elementThemeCard(), skinsCard(), taskbarCard(), surfaceCard(), wallpaperCard(), foldersCard(), rotationCard(), widgetsCard());
     }
 
     /**
-     * Bringing skins in. A Rainmeter skin the person already has is read here - a single .ini or a .rmskin package -
-     * and whatever this application can draw is written out as one of its own text skins. What cannot be converted is
-     * named with the reason, because a skin that disappears silently is worse than one that says why.
+     * The skins, as one list. Every skin this build carries is a row: its name, and one switch that decides whether it
+     * is on the desktop. One button imports another one. Nothing else lives here - a person should be able to look at
+     * this list and see what they have, without opening anything.
      */
-    private Card skinsImportCard() {
-        Card c = new Card(T.t("SKINS FROM RAINMETER")).withAccentBar();
-        VBox box = new VBox(10);
-        Label note = new Label(T.t("Choose a Rainmeter skin you already have: a .ini file or a .rmskin package. What this "
-                + "application can draw is converted into a text skin of its own and appears on the desktop; the rest is "
-                + "listed with the reason it could not be. Nothing from the package is installed or run."));
+    private Card skinsCard() {
+        Card c = new Card(T.t("SKINS")).withAccentBar();
+        VBox box = new VBox(8);
+        Label note = new Label(T.t("Each skin is a text file on this machine. Switch one on or off here; open its file in "
+                + "Notepad to change what it shows."));
         note.setWrapText(true);
         note.getStyleClass().add("section-sub");
-        Button pick = new Button(T.t("Choose a skin file..."));
-        pick.getStyleClass().add("ghost-button");
-        Label result = new Label("");
-        result.setWrapText(true);
-        result.getStyleClass().add("picker-value");
-        pick.setOnAction(e -> {
+
+        Button importOne = new Button(T.t("Add a Rainmeter skin..."));
+        importOne.getStyleClass().add("ghost-button");
+        Label report = new Label("");
+        report.setWrapText(true);
+        report.getStyleClass().add("picker-value");
+
+        VBox rows = new VBox(4);
+        java.util.List<String> shipped = java.util.List.of("clock", "system", "disks", "nowplaying",
+                "minimal", "hud", "glass", "retro", "typo");
+        for (String name : shipped) {
+            rows.getChildren().add(skinRow(name, com.dsx.skins.DesktopSkin.tidyName(name), name));
+        }
+        java.nio.file.Path imported = com.dsx.core.AppPaths.root().resolve("skins").resolve("desktop").resolve("imported");
+        if (java.nio.file.Files.isDirectory(imported)) {
+            try (java.util.stream.Stream<java.nio.file.Path> dirs = java.nio.file.Files.list(imported)) {
+                for (java.nio.file.Path dir : dirs.sorted().toList()) {
+                    if (java.nio.file.Files.isRegularFile(dir.resolve("skin.ryxskin"))) {
+                        rows.getChildren().add(skinRow(dir.getFileName().toString(),
+                                dir.getFileName().toString(), "imported/" + dir.getFileName()));
+                    }
+                }
+            } catch (Exception ignored) { }
+        }
+
+        importOne.setOnAction(e -> {
             javafx.stage.FileChooser fc = new javafx.stage.FileChooser();
             fc.setTitle(T.t("A Rainmeter skin"));
             fc.getExtensionFilters().addAll(
@@ -122,21 +141,37 @@ public final class DesktopView implements View {
                     new javafx.stage.FileChooser.ExtensionFilter(T.t("Everything"), "*.*"));
             File f = fc.showOpenDialog(shell.stage());
             if (f == null) return;
-            com.dsx.skins.SkinImporter.Report report = com.dsx.skins.SkinImporter.importFile(
+            com.dsx.skins.SkinImporter.Report r = com.dsx.skins.SkinImporter.importFile(
                     f.toPath(), com.dsx.core.AppPaths.root().resolve("skins").resolve("desktop"));
-            StringBuilder text = new StringBuilder(report.summary());
-            for (String w : report.written) text.append("\n").append(T.t("Imported: ")).append(w);
-            for (String r : report.refused) text.append("\n").append(T.t("Not supported: ")).append(r);
-            for (String n : report.notes) text.append("\n").append(T.t("Changed: ")).append(n);
-            if (!report.written.isEmpty()) {
-                text.append("\n").append(T.t("The imported skins are on the desktop now."));
-                com.dsx.ui.DsxApp.refreshDesktop();
-            }
-            result.setText(text.toString());
+            StringBuilder text = new StringBuilder(r.summary());
+            for (String w : r.written) text.append("\n").append(T.t("Imported: ")).append(w);
+            for (String x : r.refused) text.append("\n").append(T.t("Not supported: ")).append(x);
+            report.setText(text.toString());
+            if (!r.written.isEmpty()) com.dsx.ui.DsxApp.refreshDesktop();
         });
-        box.getChildren().addAll(note, pick, result);
+
+        box.getChildren().addAll(note, rows, importOne, report);
         c.setBody(box);
         return c;
+    }
+
+    /** One skin as one row: its name and the switch that puts it on the desktop. */
+    private Node skinRow(String key, String label, String settingName) {
+        Label name = new Label(label);
+        name.getStyleClass().add("folder-name");
+        CheckBox on = new CheckBox("");
+        on.setSelected(ctx.settings.getBool("desktop.skin." + settingName + ".on", true));
+        on.selectedProperty().addListener((o, was, now) -> {
+            ctx.settings.set("desktop.skin." + settingName + ".on", now);
+            ctx.settings.save();
+            com.dsx.ui.DsxApp.refreshDesktop();
+        });
+        javafx.scene.layout.Region gap = new javafx.scene.layout.Region();
+        javafx.scene.layout.HBox.setHgrow(gap, javafx.scene.layout.Priority.ALWAYS);
+        javafx.scene.layout.HBox row = new javafx.scene.layout.HBox(10, name, gap, on);
+        row.setAlignment(Pos.CENTER_LEFT);
+        row.getStyleClass().add("skin-row");
+        return row;
     }
 
     /**

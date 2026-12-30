@@ -1229,6 +1229,10 @@ public final class DesktopExperience extends StackPane {
                         com.dsx.core.Log.info("desktop skins: wrote " + file + " from the package");
                     }
                 }
+                if (!ctx.settings.getBool("desktop.skin." + name + ".on", true)) {
+                    com.dsx.core.Log.info("desktop skins: " + name + " is switched off in the skins list");
+                    continue;
+                }
                 String text = java.nio.file.Files.readString(file, java.nio.charset.StandardCharsets.UTF_8);
                 com.dsx.skins.DesktopSkin skin = com.dsx.skins.DesktopSkin.parse(text, null);
                 com.dsx.skins.SkinView view = new com.dsx.skins.SkinView(skin, () -> latest, () -> now);
@@ -1278,6 +1282,7 @@ public final class DesktopExperience extends StackPane {
             for (java.nio.file.Path dir : dirs.sorted().toList()) {
                 java.nio.file.Path file = dir.resolve("skin.ryxskin");
                 if (!java.nio.file.Files.isRegularFile(file)) continue;
+                if (!ctx.settings.getBool("desktop.skin." + dir.getFileName() + ".on", true)) continue;
                 try {
                     com.dsx.skins.DesktopSkin skin = com.dsx.skins.DesktopSkin.parse(file);
                     com.dsx.skins.SkinView view = new com.dsx.skins.SkinView(skin, () -> latest, () -> now);

@@ -107,6 +107,20 @@ public final class DesktopSkin {
         this.name = base.endsWith(".ryxskin") ? base.substring(0, base.length() - 8) : base;
     }
 
+    /** A file name as a person reads it: "nowplaying" becomes "Now Playing". */
+    public static String tidyName(String key) {
+        if (key == null || key.isBlank()) return "";
+        String spaced = key.replaceAll("([a-z])([A-Z])", "$1 $2").replace('_', ' ').replace('-', ' ').trim();
+        String[] words = spaced.split("\\s+");
+        StringBuilder b = new StringBuilder();
+        for (String w : words) {
+            if (w.isEmpty()) continue;
+            if (b.length() > 0) b.append(' ');
+            b.append(Character.toUpperCase(w.charAt(0))).append(w.substring(1));
+        }
+        return b.toString();
+    }
+
     public static DesktopSkin parse(Path file) throws IOException {
         return parse(Files.readString(file, StandardCharsets.UTF_8), file);
     }

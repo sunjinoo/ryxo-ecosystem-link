@@ -363,3 +363,8 @@
     -fx-background-color: #C42B1C;
     -fx-text-fill: white;
 }
+
+/* One skin per row in the skins list: the name on one side, its switch on the other, nothing else. */
+.skin-row {
+    -fx-padding: 4 2 4 2;
+}
