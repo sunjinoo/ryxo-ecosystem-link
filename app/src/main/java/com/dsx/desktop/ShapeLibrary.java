@@ -250,13 +250,15 @@ public final class ShapeLibrary {
         for (int i = 0; i < 72; i++) {
             double ang = Math.toRadians(i * 5);
             double len = 8 + (i % 7) * 4;
-            Line bar = new Line(75 + Math.cos(ang) * 46, 75 + Math.sin(ang) * 46,
-                    75 + Math.cos(ang) * (46 + len), 75 + Math.sin(ang) * (46 + len));
+            Line bar = new Line(75 + Math.cos(ang) * 60, 75 + Math.sin(ang) * 60,
+                    75 + Math.cos(ang) * (60 + len), 75 + Math.sin(ang) * (60 + len));
             bar.setStroke(a(ink, i % 3 == 0 ? 0.85 : 0.35));
             bar.setStrokeWidth(1.6);
             p.getChildren().add(bar);
         }
-        Circle disc = new Circle(75, 75, 44);
+        // The disc is the readable part of this shape: a reading placed in it has to fit inside it, or the text runs
+        // out over the rays and neither the words nor the drawing can be read.
+        Circle disc = new Circle(75, 75, 58);
         disc.setFill(Color.color(ink.surface().getRed(), ink.surface().getGreen(), ink.surface().getBlue(), 0.92));
         disc.setStroke(a(ink, 0.8));
         disc.setStrokeWidth(1.5);

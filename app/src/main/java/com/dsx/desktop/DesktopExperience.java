@@ -598,8 +598,10 @@ public final class DesktopExperience extends StackPane {
     private Node stripCard(Node made, ShapeLibrary.Piece shape) {
         if (made instanceof javafx.scene.layout.Region r) {
             r.setStyle("-fx-background-color: transparent; -fx-border-color: transparent; -fx-padding: 2;");
-            r.setMaxWidth(shape.width() * 0.80);
-            r.setPrefWidth(shape.width() * 0.80);
+            // A shape with a drawn face keeps its reading inside that face; a strip or a panel takes the wider setting.
+            double share = "sunburst-disc".equals(shape.id()) ? 0.56 : 0.80;
+            r.setMaxWidth(shape.width() * share);
+            r.setPrefWidth(shape.width() * share);
             r.setMinWidth(0);
         }
         return made;
@@ -2219,6 +2221,9 @@ public final class DesktopExperience extends StackPane {
     }
 
     private static String gb(long bytes) {
+        if (bytes >= 1024L * 1024 * 1024 * 1024) {
+            return String.format(Locale.ROOT, "%.1f TB", bytes / (1024.0 * 1024.0 * 1024.0 * 1024.0));
+        }
         return String.format(Locale.ROOT, "%.1f GB", bytes / (1024.0 * 1024.0 * 1024.0));
     }
 
