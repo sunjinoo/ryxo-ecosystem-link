@@ -44,12 +44,15 @@ public final class ShapeLibrary {
          * shape when it does not fit at a readable size.
          */
         public Face face() {
+            // A round shape's clear middle is small. A dial's needle, a ring's own arc and a sunburst's bars all run
+            // through the box the piece occupies, so a face measured as most of the piece put the reading across the
+            // needle: "23% (1 cores)" was drawn straight over a dial's hand. The face is the hole, not the wheel.
             return switch (id) {
-                case "tick-dial", "ring-label", "segments" -> new Face(width * 0.62, height * 0.62);
-                case "sunburst-disc" -> new Face(width * 0.56, height * 0.56);
-                case "wave-strip" -> new Face(width * 0.92, height * 0.34);
-                case "arc-gauge" -> new Face(width * 0.88, height * 0.66);
-                default -> new Face(width * 0.86, height * 0.92);
+                case "tick-dial", "ring-label", "segments", "radar" -> new Face(width * 0.44, height * 0.40);
+                case "sunburst-disc" -> new Face(width * 0.40, height * 0.36);
+                case "wave-strip" -> new Face(width * 0.90, height * 0.30);
+                case "arc-gauge" -> new Face(width * 0.70, height * 0.40);
+                default -> new Face(width * 0.82, height * 0.86);
             };
         }
     }
@@ -121,6 +124,15 @@ public final class ShapeLibrary {
         stripSampleText(frame);
         holder.getChildren().add(frame);
         if (content != null) {
+            // The reading is given exactly the room the shape says its face has, and no more: a reading laid into a
+            // face that overhangs the shape is the same fault as a reading clipped by it, just the other way round.
+            if (content instanceof javafx.scene.layout.Region r) {
+                r.setMinWidth(0);
+                r.setMaxWidth(piece.face().width());
+                r.setPrefWidth(piece.face().width());
+                // The reading keeps off the shape's own line: a caption centred in a face lands on the bevel's top edge.
+                r.setPadding(new javafx.geometry.Insets(4, 2, 4, 2));
+            }
             holder.getChildren().add(content);
             // A shape whose geometry sits low - the waveform strip - takes its reading at the top, so the reading and
             // the drawing never share the same pixels.

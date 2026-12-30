@@ -732,6 +732,10 @@ public final class DesktopExperience extends StackPane {
         double needW = made.prefWidth(-1);
         double needH = made.prefHeight(-1);
         if (needW <= 0 || needH <= 0) return true;
+        // A reading goes in a face whole: one line, its own width, nothing wrapped and nothing cut. Wrapping was tried
+        // and it is not the same thing as fitting - two lines of a dial's reading still crossed the needle, and a
+        // wrapped date reads as two readings. A reading that needs a second line is a band reading.
+        if (readingLength(made) > 16) return false;
         return needW <= face.width() && needH <= face.height();
     }
 
@@ -763,19 +767,66 @@ public final class DesktopExperience extends StackPane {
             // The reading now sits on the artwork rather than on its own card, so its ink is the theme's ink: the card
             // ink was chosen against the card, and on a dark wallpaper a dark card ink reads as nothing at all.
             repaintInk(r);
-            // The reading is laid into the box the shape says its face has, and is never given more than that box:
-            // the shape owns the measurement, so no call site has to know which shape it is looking at.
-            double want = Math.min(shape.face().width(), Math.max(r.prefWidth(-1), shape.face().width() * 0.55));
-            r.setMaxWidth(want);
-            r.setPrefWidth(want);
+            allowWrap(r);
+            // Every reading remembers the ink it is drawn in on the artwork, so an updater that repaints its own text
+            // later - the clock ticks, the date changes - keeps it instead of restoring the card's ink.
+            markInk(r, readingInk());
+            // The card's own width is not the reading's width. A card is a fixed 252 wide whatever it holds, so a date
+            // measured on the card reads as wider than every face in the library and every reading ends up outside its
+            // shape with the shape empty. The card's sizing is dropped here and the reading is measured as what it is;
+            // whether that fits is the shape's question, asked in readingFitsFace.
             r.setMinWidth(0);
+            r.setMinHeight(0);
+            r.setMaxWidth(Double.MAX_VALUE);
+            r.setMaxHeight(Double.MAX_VALUE);
+            r.setPrefWidth(javafx.scene.layout.Region.USE_COMPUTED_SIZE);
+            r.setPrefHeight(javafx.scene.layout.Region.USE_COMPUTED_SIZE);
         }
         return made;
     }
 
+    /** The ink for a node that may have been moved onto the artwork, where the card's own ink no longer reads. */
+    private String inkOn(Node n, String cardInk) {
+        Object forced = n.getProperties().get("dsx.artworkInk");
+        return forced instanceof String s ? s : cardInk;
+    }
+
+    private void markInk(Node node, String colour) {
+        node.getProperties().put("dsx.artworkInk", colour);
+        if (node instanceof javafx.scene.Parent p) {
+            for (Node child : p.getChildrenUnmodifiable()) markInk(child, colour);
+        }
+    }
+
+    /** Lets a reading's words wrap, so a long one takes a second line instead of being cut or shrunk. */
+    private void allowWrap(Node node) {
+        if (node instanceof javafx.scene.control.Label l) {
+            l.setWrapText(true);
+            l.setMinWidth(0);
+        }
+        if (node instanceof javafx.scene.Parent p) {
+            for (Node child : p.getChildrenUnmodifiable()) allowWrap(child);
+        }
+    }
+
+    /**
+     * The ink a reading is drawn in once it has left its card.
+     *
+     * <p>On its card a reading sat on a surface whose contrast had been fitted to it. In a shape it sits on the shape's
+     * own surface, which is the theme's panel - and the theme's text colour is chosen against its background, not
+     * against its panel. On theme 16 those two are close enough that "Thu 31 December 2026" came out dark grey on dark
+     * green: present, laid out, and unreadable. The ink is fitted to the surface it is actually drawn on.
+     */
+    private String readingInk() {
+        Color surface = Color.web(spec.panel);
+        Color text = Color.web(spec.text);
+        if (contrast(text, surface) >= 4.5) return spec.text;
+        return luminance(hexOf(surface)) > 0.50 ? "#101010" : "#F4F4F4";
+    }
+
     /** Repaints a reading's text in the theme's own ink, for a reading that has left its card. */
     private void repaintInk(Node node) {
-        String colour = ink;
+        String colour = readingInk();
         if (node instanceof javafx.scene.text.Text t) {
             t.setFill(javafx.scene.paint.Color.web(colour));
             return;
@@ -1149,7 +1200,11 @@ public final class DesktopExperience extends StackPane {
         value.setStyle("-fx-text-fill: " + cardInk + ";");
         value.setWrapText(true);
         // a metric that breaks mid-number is unreadable: shrink the type before letting it wrap
-        value.textProperty().addListener((o, was, is) -> value.setStyle("-fx-text-fill: " + cardInk + ";"
+        // A reading that has left its card is drawn on the artwork, and the ink is set for that surface. This listener
+        // runs after every text change - the date and the clock tick, so it runs after the strip - and it used to put
+        // the card's ink back, which is why a date laid into a shape came out dark grey on dark green.
+        value.textProperty().addListener((o, was, is) -> value.setStyle("-fx-text-fill: "
+                + inkOn(value, cardInk) + ";"
                 + "-fx-font-size: " + (is != null && is.length() > 22 ? 12 : is != null && is.length() > 16 ? 14 : 16) + "px;"));
 
         switch (w) {
