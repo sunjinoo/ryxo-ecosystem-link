@@ -518,7 +518,7 @@ public final class DesktopExperience extends StackPane {
             Node element;
             if (made instanceof ShapeLibrary.Shaped) {
                 element = made;
-            } else if (readingFitsFace(made, shape)) {
+            } else if (readingFitsFace(made, w)) {
                 element = ShapeLibrary.place(shape, stripCard(made, shape));
             } else {
                 // a reading too long for the face goes in a band outside it, so it is neither clipped nor shrunk
@@ -609,14 +609,19 @@ public final class DesktopExperience extends StackPane {
      * shape it is: "21% (1 cores)" fits a disc, and "Nothing is playing. Start a track and it appears here." does not
      * fit any face, so that one is drawn in a band outside its shape instead of being cut down to fit.
      */
-    private boolean readingFitsFace(Node made, ShapeLibrary.Piece shape) {
-        double face = shape.width() * ("sunburst-disc".equals(shape.id()) ? 0.56 : 0.80);
+    private boolean readingFitsFace(Node made, DesktopThemeSpec.Widget w) {
         // A widget carries its label and its padding, so its own width says little about whether its words can be read
-        // in a face. What separates the two cases is the length of the reading: a number, a percentage, a count, a date
-        // all fit a face at a readable size, and a sentence does not fit any face at any size worth reading.
+        // in a face - a wide card holding one short number is still a short reading, and a narrow card holding a
+        // sentence is still a sentence. What separates the two cases is the length of the reading alone: a number, a
+        // percentage, a count, a date all fit a face at a readable size, and a sentence does not fit any face at any
+        // size worth reading, so the length decides and nothing about the shape or the card gets a vote.
+        // A media tile and a note are built before their reading exists - the idle line and the track line are written
+        // in later, once a session is known - so their measured text at this moment is short and says nothing. Those
+        // two are sentences by nature and always go in a band; everything else is measured as it stands.
+        if (w == DesktopThemeSpec.Widget.MEDIA || w == DesktopThemeSpec.Widget.NOTES) return false;
         int chars = readingLength(made);
         if (chars <= 0) return true;
-        return chars <= 32 || made.prefWidth(-1) <= face;
+        return chars <= 32;
     }
 
     /** How many characters a widget's reading shows, label included. */
