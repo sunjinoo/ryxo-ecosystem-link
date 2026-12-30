@@ -93,7 +93,20 @@ public final class DesktopView implements View {
         sub.getStyleClass().add("section-sub");
         sub.setWrapText(true);
         titles.getChildren().addAll(t, sub);
-        content.getChildren().addAll(titles, architectCard(), experienceCard(), elementThemeCard(), skinsCard(), taskbarCard(), surfaceCard(), wallpaperCard(), foldersCard(), rotationCard(), widgetsCard());
+                // The page is the list, not a pile with a list in it. A person opens this page to change one of four things, so
+        // those four are what the page is, in the order they are most often wanted: what is drawn on the desktop, which
+        // theme, the taskbar, the wallpaper. Everything else lives inside the section it belongs to.
+        content.getChildren().addAll(titles,
+                skinsCard(),
+                elementThemeCard(),
+                taskbarCard(),
+                wallpaperCard(),
+                surfaceCard(),
+                widgetsCard(),
+                foldersCard(),
+                rotationCard(),
+                experienceCard(),
+                architectCard());
     }
 
     /**
