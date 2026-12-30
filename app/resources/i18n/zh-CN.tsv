@@ -2216,3 +2216,10 @@ Windows publishes no graphics counters on this machine.	这台机器上 Windows 
 The Windows performance counters are a Windows interface.	Windows 性能计数器是 Windows 接口。
 Windows would not open a performance query.	Windows 未能打开性能查询。
 The Windows performance counters are not reachable.	无法访问 Windows 性能计数器。
+No Intel graphics driver answered.	没有 Intel 显卡驱动响应。
+IGCL is a Windows interface in this build.	此版本中 IGCL 是 Windows 接口。
+The Intel graphics driver's library is not installed on this machine.	这台机器上没有安装 Intel 显卡驱动的库。
+The Intel graphics driver refused to open its interface.	Intel 显卡驱动拒绝打开其接口。
+No Intel graphics card is present.	没有 Intel 显卡。
+The Intel graphics driver listed no card this build can open.	Intel 驱动没有列出此版本可以打开的显卡。
+The Intel graphics driver's interface could not be opened.	无法打开 Intel 显卡驱动的接口。

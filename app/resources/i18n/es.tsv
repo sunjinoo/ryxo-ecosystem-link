@@ -2211,3 +2211,10 @@ Windows publishes no graphics counters on this machine.	Windows no publica conta
 The Windows performance counters are a Windows interface.	Los contadores de rendimiento de Windows son una interfaz de Windows.
 Windows would not open a performance query.	Windows no abrió una consulta de rendimiento.
 The Windows performance counters are not reachable.	No se puede acceder a los contadores de rendimiento de Windows.
+No Intel graphics driver answered.	Ningún controlador gráfico Intel respondió.
+IGCL is a Windows interface in this build.	IGCL es una interfaz de Windows en esta compilación.
+The Intel graphics driver's library is not installed on this machine.	La biblioteca del controlador gráfico Intel no está instalada en esta máquina.
+The Intel graphics driver refused to open its interface.	El controlador gráfico Intel se negó a abrir su interfaz.
+No Intel graphics card is present.	No hay ninguna tarjeta gráfica Intel.
+The Intel graphics driver listed no card this build can open.	El controlador Intel no listó ninguna tarjeta que esta compilación pueda abrir.
+The Intel graphics driver's interface could not be opened.	No se pudo abrir la interfaz del controlador gráfico Intel.

@@ -565,7 +565,7 @@ jobs:
             $sig2 = 'using System; using System.Runtime.InteropServices; public class RyxoWheel2 { [DllImport("user32.dll")] public static extern void mouse_event(uint f, uint dx, uint dy, int d, int e); [DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y); }'
             Add-Type -TypeDefinition $sig2
             [RyxoWheel2]::SetCursorPos([int]($b.Width / 2), [int]($b.Height / 2))
-            for ($i = 0; $i -lt 40; $i++) { [RyxoWheel2]::mouse_event(0x0800, 0, 0, -120, 0); Start-Sleep -Milliseconds 60 }
+            for ($i = 0; $i -lt 18; $i++) { [RyxoWheel2]::mouse_event(0x0800, 0, 0, -120, 0); Start-Sleep -Milliseconds 60 }
             Start-Sleep -Seconds 2
             Shot (Join-Path $env:RUNNER_TEMP "ryxo-gamingpage-${{ matrix.edition }}-bottom.png")
           } catch { "the scrolled gaming photograph was skipped: $_" }

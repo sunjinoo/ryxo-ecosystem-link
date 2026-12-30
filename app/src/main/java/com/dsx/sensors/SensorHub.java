@@ -58,6 +58,7 @@ public final class SensorHub {
         p.add(new PresentMonProvider());
         p.add(new AdlProvider());
         p.add(new PdhGpuProvider());
+        p.add(new IglProvider());
         return new SensorHub(p);
     }
 

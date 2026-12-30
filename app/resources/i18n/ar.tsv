@@ -2262,3 +2262,10 @@ Windows publishes no graphics counters on this machine.	ويندوز مش بين
 The Windows performance counters are a Windows interface.	عدادات أداء ويندوز واجهة ويندوز.
 Windows would not open a performance query.	ويندوز رفض يفتح استعلام أداء.
 The Windows performance counters are not reachable.	عدادات أداء ويندوز مش متاحة.
+No Intel graphics driver answered.	مفيش تعريف رسوميات إنتل رد.
+IGCL is a Windows interface in this build.	IGCL في البناء ده واجهة ويندوز.
+The Intel graphics driver's library is not installed on this machine.	مكتبة تعريف رسوميات إنتل مش متثبتة على الجهاز.
+The Intel graphics driver refused to open its interface.	تعريف رسوميات إنتل رفض يفتح الواجهة.
+No Intel graphics card is present.	مفيش كارت رسوميات إنتل موجود.
+The Intel graphics driver listed no card this build can open.	تعريف إنتل ملقاش كارت البناء ده يقدر يفتحه.
+The Intel graphics driver's interface could not be opened.	واجهة تعريف رسوميات إنتل مفتحتش.
