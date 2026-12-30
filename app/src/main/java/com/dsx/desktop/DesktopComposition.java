@@ -154,6 +154,24 @@ public final class DesktopComposition extends Pane {
                 bi[1] = Math.max(6, Math.min(bi[1], h - bi[3] - 6));
             }
         }
+        // A column that does not fit must not stack. When the pushed-down boxes run past the floor they all clamp to
+        // the same place and land on each other, which is what theme 16 did with six readings down its right edge: the
+        // column is spread evenly over the height instead, so every element keeps its own space.
+        double floorY = h - 6 - ("bottom".equals(dockEdge) ? Math.max(0, dockSize.getAsDouble()) : 0);
+        boolean overflow = false;
+        for (double[] b : boxes) if (b[1] + b[3] > floorY + 0.5) overflow = true;
+        if (overflow && boxes.size() > 1) {
+            Integer[] byY = new Integer[boxes.size()];
+            for (int i = 0; i < byY.length; i++) byY[i] = i;
+            java.util.Arrays.sort(byY, (a, b) -> Double.compare(boxes.get(a)[1], boxes.get(b)[1]));
+            double top = 6 + ("top".equals(dockEdge) ? Math.max(0, dockSize.getAsDouble()) : 0);
+            int n = byY.length;
+            for (int k = 0; k < n; k++) {
+                double[] b = boxes.get(byY[k]);
+                double room = Math.max(0, floorY - top - b[3]);
+                b[1] = top + room * k / (double) (n - 1);
+            }
+        }
         for (int i = 0; i < nodes.size(); i++) {
             double[] b = boxes.get(i);
             nodes.get(i).relocate(Math.round(b[0]), Math.round(b[1]));
