@@ -221,26 +221,31 @@ public final class Shell extends BorderPane {
         return box;
     }
 
-    /** Kept for the theme's own taskbar part: true puts the navigation in the bar along the bottom edge. */
+    /**
+     * Kept for the theme's own taskbar part, and no longer moves anything: the navigation does not go to the bottom
+     * edge, so a theme asking for a bottom taskbar gets the side rail like every other theme.
+     */
     public void applyTaskbarPosition(boolean bottom) {
-        applyNavPosition(bottom ? 2 : 0);
+        applyNavPosition(0);
     }
 
     /**
-     * Where the current skin and theme want the navigation. A skin that names a bar gets that bar: RAIL_TOP is the top
-     * edge and BAR_BOTTOM the bottom edge. Every other skin keeps the side rail, which is the default, and the theme's
-     * own taskbar part still moves it to the bottom for them. RAIL_TOP used to mean the bottom bar, which is how two
-     * skins that paint a right-hand rail ended up drawing their navigation along the bottom edge.
+     * Where the current skin and theme want the navigation. A skin that names the top rail gets it; every other skin,
+     * including the ones that ask for a bar along the bottom, keeps the side rail.
+     *
+     * <p>The bottom bar is gone on purpose. It was a permanent strip across the foot of the window carrying five or six
+     * buttons that opened pages, it sat under every page whether or not the page wanted it, and the person asked for it
+     * to go: on a desktop the foot of the window belongs to the surface, not to a menu. A skin that declared
+     * BAR_BOTTOM still declares it - the skins are data and are left as they are - but the navigation no longer obeys
+     * that part of the declaration, so no skin can bring the bar back.
      */
     private void applyNavPositionForCurrent() {
         com.dsx.appskin.AppSkin sk = ctx.appSkins.current();
         com.dsx.appskin.AppSkin.LayoutForm form = sk == null ? null : sk.layoutForm;
         if (form == com.dsx.appskin.AppSkin.LayoutForm.RAIL_TOP) {
             applyNavPosition(1);
-        } else if (form == com.dsx.appskin.AppSkin.LayoutForm.BAR_BOTTOM) {
-            applyNavPosition(2);
         } else {
-            applyNavPosition(ctx.themeEngine.taskbarAtBottom() ? 2 : 0);
+            applyNavPosition(0);
         }
     }
 
@@ -250,6 +255,8 @@ public final class Shell extends BorderPane {
      * invented to fill a bar.
      */
     public void applyNavPosition(int where) {
+        // 2 is the bottom bar, which no longer exists: a caller that still asks for it gets the side rail
+        if (where == 2) where = 0;
         if (where == navPosition) return;
         navPosition = where;
         // take every button out of wherever it sits now, remembering its place in the rail
@@ -402,7 +409,8 @@ public final class Shell extends BorderPane {
         return railScroll;
     }
 
-    public boolean taskbarAtBottom() { return navPosition == 2; }
+    /** Never true: the navigation has no bottom bar any more. Kept because callers ask. */
+    public boolean taskbarAtBottom() { return false; }
 
     public AppContext context() { return ctx; }
 
