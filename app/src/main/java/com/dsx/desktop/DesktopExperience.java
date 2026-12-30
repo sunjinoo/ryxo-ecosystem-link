@@ -515,7 +515,15 @@ public final class DesktopExperience extends StackPane {
             Node made = tile(w);
             if (made == null || !made.isVisible()) continue;
             ShapeLibrary.Piece shape = shapeFor(w, shapes);
-            Node element = made instanceof ShapeLibrary.Shaped ? made : ShapeLibrary.place(shape, stripCard(made, shape));
+            Node element;
+            if (made instanceof ShapeLibrary.Shaped) {
+                element = made;
+            } else if (readingFitsFace(made, shape)) {
+                element = ShapeLibrary.place(shape, stripCard(made, shape));
+            } else {
+                // a reading too long for the face goes in a band outside it, so it is neither clipped nor shrunk
+                element = ShapeLibrary.placeOutside(shape, stripCard(made, shape));
+            }
             placeElement(comp, name, element, i, count);
             i++;
         }
@@ -591,6 +599,44 @@ public final class DesktopExperience extends StackPane {
                 double x = 0.10 + (n == 1 ? 0 : span * i / (n - 1));
                 comp.place(element, x, 0.94, DesktopComposition.Anchor.BOTTOM_LEFT);
             }
+        }
+    }
+
+    /**
+     * Whether a reading fits the face of the shape it was given.
+     *
+     * <p>The question is the reading's own length against the width the shape can show at a readable size, not which
+     * shape it is: "21% (1 cores)" fits a disc, and "Nothing is playing. Start a track and it appears here." does not
+     * fit any face, so that one is drawn in a band outside its shape instead of being cut down to fit.
+     */
+    private boolean readingFitsFace(Node made, ShapeLibrary.Piece shape) {
+        double face = shape.width() * ("sunburst-disc".equals(shape.id()) ? 0.56 : 0.80);
+        // A widget carries its label and its padding, so its own width says little about whether its words can be read
+        // in a face. What separates the two cases is the length of the reading: a number, a percentage, a count, a date
+        // all fit a face at a readable size, and a sentence does not fit any face at any size worth reading.
+        int chars = readingLength(made);
+        if (chars <= 0) return true;
+        return chars <= 32 || made.prefWidth(-1) <= face;
+    }
+
+    /** How many characters a widget's reading shows, label included. */
+    private int readingLength(Node node) {
+        int[] total = {0};
+        walkText(node, total);
+        return total[0];
+    }
+
+    private void walkText(Node node, int[] total) {
+        if (node instanceof javafx.scene.text.Text t) {
+            total[0] += t.getText() == null ? 0 : t.getText().length();
+            return;
+        }
+        if (node instanceof javafx.scene.control.Labeled l) {
+            total[0] += l.getText() == null ? 0 : l.getText().length();
+            return;
+        }
+        if (node instanceof javafx.scene.Parent p) {
+            for (Node child : p.getChildrenUnmodifiable()) walkText(child, total);
         }
     }
 

@@ -109,6 +109,32 @@ public final class ShapeLibrary {
         return holder;
     }
 
+    /**
+     * A shape with its reading in a band beside it rather than inside it.
+     *
+     * <p>Not every reading belongs in a face. A number, a percentage, a count, a clock: those fit, and they read best
+     * drawn in the shape itself. A sentence does not fit any face at a size worth reading, and squeezing it in either
+     * clips the words or shrinks them past reading - so it goes in a band outside the shape, the shape keeps its face
+     * clear, and the whole element is measured as the two together.
+     */
+    public static javafx.scene.layout.Region placeOutside(Piece piece, Node content) {
+        javafx.scene.layout.VBox box = new javafx.scene.layout.VBox(6);
+        box.setAlignment(javafx.geometry.Pos.CENTER);
+        box.getStyleClass().add("shaped-widget-outside");
+        Shaped face = place(piece, null);
+        box.getChildren().add(face);
+        if (content != null) {
+            if (content instanceof javafx.scene.layout.Region r) {
+                double band = Math.max(piece.width(), 210);
+                r.setMinWidth(0);
+                r.setMaxWidth(band);
+                r.setPrefWidth(band);
+            }
+            box.getChildren().add(content);
+        }
+        return box;
+    }
+
     /** Removes the figures a shape draws when it is shown on its own, leaving its geometry. */
     private static void stripSampleText(Node node) {
         if (node instanceof Text) return;
