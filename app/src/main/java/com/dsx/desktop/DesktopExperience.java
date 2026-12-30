@@ -193,14 +193,26 @@ public final class DesktopExperience extends StackPane {
         this.shell = shell;
         this.weather = new WeatherService(ctx.settings);
         getStyleClass().add("desktop-experience");
+        // The strip under the dock is the theme's own background, so the bar sits on the theme rather than on a cut
+        // piece of its artwork.
+        setBackground(new javafx.scene.layout.Background(new javafx.scene.layout.BackgroundFill(
+                javafx.scene.paint.Color.web("#121212"), null, null)));
         wallpaperLayer.getStyleClass().add("desktop-wallpaper");
         // The wallpaper may only paint inside the pane. Without this, a wallpaper whose visible crop is smaller
         // than the node can spill past the pane's edge and appear as a block of its own artwork somewhere else
         // on the page, which is what theme 287 did below the pane's bottom edge.
         javafx.scene.shape.Rectangle wallpaperClip = new javafx.scene.shape.Rectangle();
         wallpaperClip.widthProperty().bind(wallpaperLayer.widthProperty());
-        wallpaperClip.heightProperty().bind(wallpaperLayer.heightProperty());
+        // The wallpaper is cut where the dock's strip begins rather than where its own node ends, so the bar never
+        // splits a word or an edge of the artwork. The strip below is the theme's own background colour.
+        wallpaperClip.heightProperty().bind(heightProperty().subtract(dock.heightProperty()));
         wallpaperLayer.setClip(wallpaperClip);
+        // The wallpaper stops where the dock's strip begins, the way a maximised window stops at a taskbar: a word or
+        // an edge of the artwork is never cut in half by the bar, and the strip under the bar is the theme's own
+        // background colour, so there is no seam and no gap.
+        javafx.scene.layout.StackPane.setAlignment(wallpaperLayer, Pos.TOP_CENTER);
+        wallpaperLayer.maxHeightProperty().bind(heightProperty().subtract(dock.heightProperty()));
+        wallpaperLayer.prefHeightProperty().bind(heightProperty().subtract(dock.heightProperty()));
         composition.setPadding(new Insets(26, 30, 26, 30));
         composition.setAlignment(Pos.CENTER_LEFT);
         // The desktop fills whatever it is put in. Without this the node keeps the size its contents ask for - the
@@ -270,6 +282,10 @@ public final class DesktopExperience extends StackPane {
         widgetSpec = elementThemes.specFor(ElementTheme.WIDGETS, spec);
         vizSpec = elementThemes.specFor(ElementTheme.VISUALIZER, spec);
         applyWallpaper();
+        // The strip the dock sits in is the theme's own background colour: the wallpaper stops above it, so the bar
+        // never cuts a word or an edge of the artwork in half, and there is no seam because the strip is the theme.
+        setBackground(new javafx.scene.layout.Background(new javafx.scene.layout.BackgroundFill(
+                javafx.scene.paint.Color.web(spec.background), null, null)));
         applyPalette();
         // The light/dark decision belongs to the surface the text sits on, not to the wallpaper's average: theme 146
         // is a dark navy theme whose wallpaper is bright on average, so the wallpaper made it a "light" theme and
@@ -328,6 +344,15 @@ public final class DesktopExperience extends StackPane {
             // dock. One more pass, once everything has a real size, places it by what it actually draws.
             composition.requestLayout();
             layout();
+            if (Boolean.getBoolean("dsx.debug.wall")) {
+                com.dsx.core.Log.info("wallpaper geometry: window " + Math.round(getWidth()) + "x" + Math.round(getHeight())
+                        + " layer " + Math.round(wallpaperLayer.getWidth()) + "x" + Math.round(wallpaperLayer.getHeight())
+                        + " dock " + Math.round(dock.getWidth()) + "x" + Math.round(dock.getHeight())
+                        + " view " + (wallpaperView == null ? "none" : Math.round(wallpaperView.getFitWidth()) + "x"
+                        + Math.round(wallpaperView.getFitHeight()))
+                        + " deep " + (animatedWalls == null ? "none" : Math.round(animatedWalls.getWidth()) + "x"
+                        + Math.round(animatedWalls.getHeight())));
+            }
         });
 
         tick();
@@ -2063,7 +2088,8 @@ public final class DesktopExperience extends StackPane {
                         view.setPreserveRatio(false);
                         view.setSmooth(true);
                         view.fitWidthProperty().bind(widthProperty());
-                        view.fitHeightProperty().bind(heightProperty());
+                        // The wallpaper ends where the dock's strip begins, so no artwork is cut in half by the bar.
+            view.fitHeightProperty().bind(heightProperty().subtract(dock.heightProperty()));
                         view.setMouseTransparent(true);
                         wallpaperView = view;
                         wallpaperLayer.getChildren().add(view);
@@ -2099,7 +2125,7 @@ public final class DesktopExperience extends StackPane {
             view.setPreserveRatio(false);
             view.setSmooth(true);
             view.fitWidthProperty().bind(widthProperty());
-            view.fitHeightProperty().bind(heightProperty());
+            view.fitHeightProperty().bind(heightProperty().subtract(dock.heightProperty()));
             view.setMouseTransparent(true);
             wallpaperView = view;
             wallpaperLayer.getChildren().add(view);
@@ -2384,7 +2410,7 @@ public final class DesktopExperience extends StackPane {
         boolean animate = deepAnimated();
         animatedWalls = new DeepWalls(spec, style, animate);
         animatedWalls.widthProperty().bind(widthProperty());
-        animatedWalls.heightProperty().bind(heightProperty());
+        animatedWalls.heightProperty().bind(heightProperty().subtract(dock.heightProperty()));
         wallpaperLayer.getChildren().add(animatedWalls);
 
         javafx.scene.control.Button chip = new javafx.scene.control.Button();
