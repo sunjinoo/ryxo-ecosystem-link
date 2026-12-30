@@ -728,15 +728,74 @@ public final class DesktopExperience extends StackPane {
         // two are sentences by nature and always go in a band; everything else is measured against the room the shape
         // says its face has, which is the one place that knows it.
         if (w == DesktopThemeSpec.Widget.MEDIA || w == DesktopThemeSpec.Widget.NOTES) return false;
+        // A reading that is written by a tick cannot be promised a face. The card is measured before the first tick,
+        // when it holds a placeholder, and the tick writes something longer: the memory ring was let in holding "--%"
+        // and then printed "33% 0.6 GB / 1.0 GB" across its own arc. Every reading whose number comes from the machine
+        // as it runs is set beside its shape, which is the reference itself: a ring filled to its share with the number
+        // next to it, a dial with a needle and its percentage alongside. A reading that is fixed before it is drawn -
+        // the clock, the date, the moon's phase - is measured and may sit inside.
+        switch (w) {
+            case CPU, GPU, RAM, STORAGE, NETWORK, TEMPERATURE, WEATHER, TASKS, CALENDAR, QUICK_INFO -> {
+                return false;
+            }
+            default -> {
+            }
+        }
         ShapeLibrary.Face face = piece.face();
-        double needW = made.prefWidth(-1);
-        double needH = made.prefHeight(-1);
+        // Measured from the words themselves, not from the card's preferred size. Before the toolkit has styled the
+        // card its preferred size is not the size the words will be drawn at, and every attempt to use it decided the
+        // wrong way: readings that fitted were pushed out, and readings that did not fit were drawn across the rim.
+        // The words are measured at the size they are drawn at, which is a fact this code can know at build time.
+        double[] words = textExtent(made);
+        double needW = words[0];
+        double needH = words[1];
         if (needW <= 0 || needH <= 0) return true;
         // A reading goes in a face whole: one line, its own width, nothing wrapped and nothing cut. Wrapping was tried
         // and it is not the same thing as fitting - two lines of a dial's reading still crossed the needle, and a
         // wrapped date reads as two readings. A reading that needs a second line is a band reading.
         if (readingLength(made) > 16) return false;
-        return needW <= face.width() && needH <= face.height();
+        return needW * 1.12 <= face.width() && needH * 1.12 <= face.height();
+    }
+
+    /** The width and height the words of a reading are drawn at, at the sizes the card draws them. */
+    private double[] textExtent(Node node) {
+        double[] out = {0, 0};
+        collectExtent(node, out);
+        return out;
+    }
+
+    private void collectExtent(Node node, double[] out) {
+        String text = null;
+        double size = 13;
+        if (node instanceof javafx.scene.control.Labeled l && l.getText() != null && !l.getText().isBlank()) {
+            text = l.getText();
+            size = l.getFont() != null ? l.getFont().getSize() : 13;
+            if (l.getStyle() != null) {
+                java.util.regex.Matcher m = java.util.regex.Pattern.compile("-fx-font-size:\\s*(\\d+)").matcher(l.getStyle());
+                if (m.find()) size = Double.parseDouble(m.group(1));
+            }
+            if (l.getStyleClass().contains("desktop-widget-caption")) size = 10;
+        } else if (node instanceof javafx.scene.text.Text t && t.getText() != null && !t.getText().isBlank()) {
+            text = t.getText();
+            size = t.getFont() != null ? t.getFont().getSize() : 13;
+        }
+        if (text != null) {
+            javafx.scene.text.Text measure = new javafx.scene.text.Text(text);
+            // Measured in the font the reading is actually drawn in. Asking for a named family that this machine does
+            // not have quietly measured a narrower face than the one on screen, and every reading that came out a
+            // little too wide for its shape was let in: the dial's "28% (1 cores)" was drawn across its rim.
+            javafx.scene.text.Font font = node instanceof javafx.scene.control.Labeled l2 && l2.getFont() != null
+                    ? l2.getFont()
+                    : javafx.scene.text.Font.font(javafx.scene.text.Font.getDefault().getFamily(), size);
+            measure.setFont(font);
+            // And never less than the room the characters themselves take at that size: a fallback face can still come
+            // out narrow, and this is the floor that keeps a long reading out of a small face.
+            out[0] = Math.max(out[0], Math.max(measure.getLayoutBounds().getWidth(), text.length() * size * 0.58));
+            out[1] += measure.getLayoutBounds().getHeight();
+        }
+        if (node instanceof javafx.scene.Parent p) {
+            for (Node child : p.getChildrenUnmodifiable()) collectExtent(child, out);
+        }
     }
 
     /** How many characters a widget's reading shows, label included. */
@@ -786,7 +845,16 @@ public final class DesktopExperience extends StackPane {
             r.setMinHeight(0);
             r.setMaxWidth(Double.MAX_VALUE);
             r.setMaxHeight(Double.MAX_VALUE);
+            // The width is the width of the words, measured at the size they are drawn at. The toolkit's preferred
+            // size before styling is not that, and a card held at its pre-style width wrapped "Thu 31 December 2026"
+            // onto two lines inside a bracket shape that had room for it on one.
+            // The width the words ask for is the width the reading is given. Setting it here from a measurement made
+            // before the stylesheet was applied was the last way a reading got cut: the number came out a little under
+            // what the label needed, and the toolkit answered "34% ..." and "3.0 K...". The card now takes the width
+            // its own children compute - each child asks for the whole of its own words - and nothing above it may
+            // stretch or squeeze that.
             r.setPrefWidth(javafx.scene.layout.Region.USE_COMPUTED_SIZE);
+            r.setMaxWidth(javafx.scene.layout.Region.USE_PREF_SIZE);
             r.setPrefHeight(javafx.scene.layout.Region.USE_COMPUTED_SIZE);
         }
         return made;

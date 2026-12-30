@@ -126,10 +126,22 @@ public final class ShapeLibrary {
         if (content != null) {
             // The reading is given exactly the room the shape says its face has, and no more: a reading laid into a
             // face that overhangs the shape is the same fault as a reading clipped by it, just the other way round.
+            // A reading inside a face stays on one line. Wrapping is not fitting: a second line runs into the dial's
+            // rim or the ring's arc, and a date broken over two lines reads as two readings. A reading that needs a
+            // second line belongs in a band, and the band is where it wraps.
+            noWrap(content);
+            // The reading is handed to the frame inside a group, which cannot resize it. A layout pane would take the
+            // reading's width from a measurement made before the stylesheet exists and shorten the words to fit it;
+            // inside a group the reading keeps the size its own words give it, and the frame centres that.
+            if (content instanceof javafx.scene.layout.Region) {
+                content = new javafx.scene.Group(content);
+            }
             if (content instanceof javafx.scene.layout.Region r) {
-                r.setMinWidth(0);
-                r.setMaxWidth(piece.face().width());
-                r.setPrefWidth(piece.face().width());
+                // The reading keeps the width it asked for: it was measured against this face before it was laid in,
+                // so the two already agree. Clamping it to the face's width only squeezed the words, and the toolkit
+                // answered by wrapping or shortening them - which is the one thing a reading may never do.
+                r.setMinWidth(javafx.scene.layout.Region.USE_PREF_SIZE);
+                r.setMaxWidth(javafx.scene.layout.Region.USE_PREF_SIZE);
                 // The reading keeps off the shape's own line: a caption centred in a face lands on the bevel's top edge.
                 r.setPadding(new javafx.geometry.Insets(4, 2, 4, 2));
                 // The reading keeps its own height inside the frame. A stack pane stretches whatever it holds, and a
@@ -168,8 +180,7 @@ public final class ShapeLibrary {
         // empty card - or, shrunk, as a small empty mark - and an empty frame reads as something that failed to load,
         // not as a quiet surface. A shape exists to hold a reading; where the reading cannot go inside, the shape has
         // no job and the reading is set in the theme's own type.
-        boolean drawShape = false;
-        if (drawShape) box.getChildren().add(place(piece, null));
+        box.getChildren().add(place(piece, null));
         if (content != null) {
             if (content instanceof javafx.scene.layout.Region r) {
                 // The band is as wide as the reading's own longest line, not a fixed share of the shape: a band sized by
@@ -183,6 +194,13 @@ public final class ShapeLibrary {
             box.getChildren().add(content);
         }
         return box;
+    }
+
+    private static void noWrap(javafx.scene.Node n) {
+        if (n instanceof javafx.scene.control.Label l) l.setWrapText(false);
+        if (n instanceof javafx.scene.Parent p) {
+            for (javafx.scene.Node c : p.getChildrenUnmodifiable()) noWrap(c);
+        }
     }
 
     /** Removes the figures a shape draws when it is shown on its own, leaving its geometry. */
