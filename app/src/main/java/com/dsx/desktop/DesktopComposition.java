@@ -168,18 +168,43 @@ public final class DesktopComposition extends Pane {
         // the same place and land on each other, which is what theme 16 did with six readings down its right edge: the
         // column is spread evenly over the height instead, so every element keeps its own space.
         double floorY = h - 6 - ("bottom".equals(dockEdge) ? Math.max(0, dockSize.getAsDouble()) : 0);
+        double topY = 6 + ("top".equals(dockEdge) ? Math.max(0, dockSize.getAsDouble()) : 0);
         boolean overflow = false;
         for (double[] b : boxes) if (b[1] + b[3] > floorY + 0.5) overflow = true;
         if (overflow && boxes.size() > 1) {
+            // A column that does not fit must not stack - but spreading every box evenly over the height, whatever
+            // column it is in, is not a fix either: it put the date's card back under the panel of the element below it
+            // and the two were drawn on top of each other. Each column is stacked in its own order, its own heights
+            // kept, and only the column that runs past the floor is lifted back up by what it overflows.
             Integer[] byY = new Integer[boxes.size()];
             for (int i = 0; i < byY.length; i++) byY[i] = i;
             java.util.Arrays.sort(byY, (a, b) -> Double.compare(boxes.get(a)[1], boxes.get(b)[1]));
-            double top = 6 + ("top".equals(dockEdge) ? Math.max(0, dockSize.getAsDouble()) : 0);
-            int n = byY.length;
-            for (int k = 0; k < n; k++) {
-                double[] b = boxes.get(byY[k]);
-                double room = Math.max(0, floorY - top - b[3]);
-                b[1] = top + room * k / (double) (n - 1);
+            java.util.List<java.util.List<Integer>> columns = new java.util.ArrayList<>();
+            for (int idx : byY) {
+                double[] b = boxes.get(idx);
+                java.util.List<Integer> into = null;
+                for (java.util.List<Integer> col : columns) {
+                    double[] first = boxes.get(col.get(0));
+                    boolean apartX = b[0] + b[2] + GAP <= first[0] || first[0] + first[2] + GAP <= b[0];
+                    if (!apartX) { into = col; break; }
+                }
+                if (into == null) { into = new java.util.ArrayList<>(); columns.add(into); }
+                into.add(idx);
+            }
+            for (java.util.List<Integer> col : columns) {
+                col.sort((a, b) -> Double.compare(boxes.get(a)[1], boxes.get(b)[1]));
+                double cursor = topY;
+                for (int idx : col) {
+                    double[] b = boxes.get(idx);
+                    b[1] = Math.max(b[1], cursor);
+                    cursor = b[1] + b[3] + GAP;
+                }
+                double last = boxes.get(col.get(col.size() - 1))[1] + boxes.get(col.get(col.size() - 1))[3];
+                double over = last - floorY;
+                if (over > 0) {
+                    double lift = Math.min(over, Math.max(0, boxes.get(col.get(0))[1] - topY));
+                    for (int idx : col) boxes.get(idx)[1] -= lift;
+                }
             }
         }
         for (int i = 0; i < nodes.size(); i++) {

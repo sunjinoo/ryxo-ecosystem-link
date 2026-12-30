@@ -212,6 +212,55 @@ public final class DsxApp extends Application {
     public static String version() { return VERSION; }
 
     /** The window title, in the interface's language: the edition and the version are values, the words are the table's. */
+    private static String describe(javafx.scene.Node n) {
+        if (!(n instanceof javafx.scene.Parent p)) return "";
+        StringBuilder sb = new StringBuilder();
+        for (javafx.scene.Node c : p.getChildrenUnmodifiable()) {
+            sb.append(c.getClass().getSimpleName());
+            if (c instanceof javafx.scene.control.Labeled l && l.getText() != null && !l.getText().isBlank()) {
+                sb.append("'").append(l.getText().length() > 18 ? l.getText().substring(0, 18) : l.getText()).append("'");
+            }
+            sb.append(" ");
+        }
+        return sb.toString();
+    }
+
+    /** Debug: every piece of text on the surface, with its ink and where it sits in the tree. */
+    private static void dumpText(javafx.scene.Node n, int depth) {
+        String text = null;
+        String ink = "-";
+        if (n instanceof javafx.scene.text.Text t) {
+            text = t.getText();
+            ink = "fill " + t.getFill() + " opacity " + t.getOpacity();
+        } else if (n instanceof javafx.scene.control.Labeled l) {
+            text = l.getText();
+            ink = "style[" + l.getStyle() + "] fill " + l.getTextFill() + " opacity " + l.getOpacity();
+        }
+        if (n instanceof com.dsx.desktop.DesktopComposition) {
+            int k = 0;
+            for (javafx.scene.Node c : ((javafx.scene.Parent) n).getChildrenUnmodifiable()) {
+                javafx.geometry.Bounds b = c.localToScene(c.getBoundsInLocal());
+                com.dsx.core.Log.info("TEXTDUMP child " + (k++) + " " + c.getClass().getSimpleName() + " "
+                        + Math.round(b.getMinX()) + "," + Math.round(b.getMinY()) + " "
+                        + Math.round(b.getWidth()) + "x" + Math.round(b.getHeight()) + " " + describe(c));
+            }
+        }
+        if (text != null && text.toLowerCase(java.util.Locale.ROOT).contains("december")) {
+            com.dsx.core.Log.info("TEXTDUMP depth " + depth + " [" + n.getClass().getSimpleName() + " parent "
+                    + (n.getParent() == null ? "-" : n.getParent().getClass().getSimpleName()) + "] " + text + " :: " + ink);
+            StringBuilder chain = new StringBuilder();
+            for (javafx.scene.Node up = n; up != null; up = up.getParent()) {
+                chain.append(up.getClass().getSimpleName()).append("{op ").append(up.getOpacity())
+                     .append(up instanceof javafx.scene.layout.Region r ? " style[" + r.getStyle() + "]" : "")
+                     .append("} < ");
+            }
+            com.dsx.core.Log.info("TEXTDUMP chain " + chain);
+        }
+        if (n instanceof javafx.scene.Parent p) {
+            for (javafx.scene.Node c : p.getChildrenUnmodifiable()) dumpText(c, depth + 1);
+        }
+    }
+
     private static String windowTitle() {
         return com.dsx.i18n.T.fmt("Ryxo - {0} Edition {1}", com.dsx.components.Editions.activeName(), VERSION);
     }
@@ -1162,6 +1211,7 @@ public final class DsxApp extends Application {
                 if (snapshotScale != 1.0) {
                     params.setTransform(new javafx.scene.transform.Scale(snapshotScale, snapshotScale));
                 }
+                if (Boolean.getBoolean("dsx.debug.text")) dumpText(scene.getRoot(), 0);
                 WritableImage img = new WritableImage((int) Math.round(windowWidth * snapshotScale), (int) Math.round(windowHeight * snapshotScale));
                 if (com.dsx.core.BuildFlags.testProperty("dsx.debug.bounds", null) != null) dumpBounds(scene.getRoot());
                 scene.getRoot().snapshot(params, img);

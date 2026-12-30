@@ -132,6 +132,11 @@ public final class ShapeLibrary {
                 r.setPrefWidth(piece.face().width());
                 // The reading keeps off the shape's own line: a caption centred in a face lands on the bevel's top edge.
                 r.setPadding(new javafx.geometry.Insets(4, 2, 4, 2));
+                // The reading keeps its own height inside the frame. A stack pane stretches whatever it holds, and a
+                // stretched reading lays its caption on the shape's top edge and its value just under it, which is how
+                // the date ended up printed across the bevel's border.
+                r.setMinHeight(javafx.scene.layout.Region.USE_PREF_SIZE);
+                r.setMaxHeight(javafx.scene.layout.Region.USE_PREF_SIZE);
             }
             holder.getChildren().add(content);
             // A shape whose geometry sits low - the waveform strip - takes its reading at the top, so the reading and
@@ -154,6 +159,10 @@ public final class ShapeLibrary {
     public static javafx.scene.layout.Region placeOutside(Piece piece, Node content) {
         javafx.scene.layout.VBox box = new javafx.scene.layout.VBox(6);
         box.setAlignment(javafx.geometry.Pos.CENTER);
+        // The band is two things stacked, and it is never allowed to be shorter than the two of them: a composition
+        // that resizes it to the shape's own height lays the reading back over the shape it was moved out of.
+        box.setMinHeight(javafx.scene.layout.Region.USE_PREF_SIZE);
+        box.setMaxHeight(javafx.scene.layout.Region.USE_PREF_SIZE);
         box.getStyleClass().add("shaped-widget-outside");
         Shaped face = place(piece, null);
         box.getChildren().add(face);

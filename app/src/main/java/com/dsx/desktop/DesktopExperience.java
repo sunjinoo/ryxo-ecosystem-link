@@ -768,6 +768,10 @@ public final class DesktopExperience extends StackPane {
             // ink was chosen against the card, and on a dark wallpaper a dark card ink reads as nothing at all.
             repaintInk(r);
             allowWrap(r);
+            // A card that was dragged on the surface remembers an offset; a reading moved into a shape starts at its
+            // own place, or the remembered drag puts it back on top of the shape it was taken out of.
+            r.setTranslateX(0);
+            r.setTranslateY(0);
             // Every reading remembers the ink it is drawn in on the artwork, so an updater that repaints its own text
             // later - the clock ticks, the date changes - keeps it instead of restoring the card's ink.
             markInk(r, readingInk());
