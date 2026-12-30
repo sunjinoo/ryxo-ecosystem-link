@@ -181,9 +181,14 @@
    theme's accent, inset, with a hover and a pressed state. What the bar does is unchanged: no policy here, no width
    changed on the page, nothing about how a list scrolls. */
 .scroll-pane, .scroll-pane > .viewport { -fx-background-color: transparent; }
-.scroll-bar:vertical { -fx-background-color: -dsx-border-soft; -fx-background-radius: 999; -fx-pref-width: 12; }
-.scroll-bar:horizontal { -fx-background-color: -dsx-border-soft; -fx-background-radius: 999; -fx-pref-height: 12; }
-.scroll-bar .thumb { -fx-background-color: -dsx-accent; -fx-background-insets: 2; -fx-background-radius: 999; -fx-opacity: 0.9; }
+/* A page that scrolls says so: a wide bar, a track that is a surface rather than the page's own colour, and a thumb in
+   the theme's accent at full opacity. The previous bar was 12 px with the thumb inset by 2, so eight pixels of accent
+   sat on a track that was almost the page colour, and the owner could not see it at all. */
+.scroll-bar:vertical { -fx-background-color: -dsx-bg-alt; -fx-background-radius: 9; -fx-pref-width: 16; -fx-padding: 2; }
+.scroll-bar:horizontal { -fx-background-color: -dsx-bg-alt; -fx-background-radius: 9; -fx-pref-height: 16; -fx-padding: 2; }
+.scroll-bar .thumb { -fx-background-color: -dsx-accent; -fx-background-insets: 1; -fx-background-radius: 7; -fx-opacity: 1; }
+.scroll-bar:vertical .track { -fx-background-color: -dsx-border-soft; -fx-background-radius: 7; }
+.scroll-bar:horizontal .track { -fx-background-color: -dsx-border-soft; -fx-background-radius: 7; }
 .scroll-bar .thumb:hover { -fx-opacity: 1; }
 .scroll-bar .thumb:pressed { -fx-opacity: 1; }
 .scroll-bar .track { -fx-background-color: transparent; }
