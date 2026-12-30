@@ -97,6 +97,12 @@ public final class DesktopComposition extends Pane {
             // what the element draws can be wider than what it asks for, and the clamp has to use the larger of the two
             nw = Math.max(nw, n.getLayoutBounds().getWidth());
             nh = Math.max(nh, n.getLayoutBounds().getHeight());
+            // A card's children can draw past the box the card asks for - an Arabic theme sets type large enough that a
+            // row list runs out of its own bottom edge. The box is measured from what is actually drawn, not from what
+            // the card claims, or the last row lands under the dock.
+            n.applyCss();
+            nh = Math.max(nh, drawnHeight(n));
+            nw = Math.max(nw, drawnWidth(n));
             n.resize(nw, nh);
             double x = s.x() * w, y = s.y() * h;
             switch (s.anchor()) {
@@ -152,6 +158,29 @@ public final class DesktopComposition extends Pane {
             double[] b = boxes.get(i);
             nodes.get(i).relocate(Math.round(b[0]), Math.round(b[1]));
         }
+    }
+
+    /** How far down an element actually draws, counting children that run past their parent's own box. */
+    private static double drawnHeight(Node n) {
+        if (!(n instanceof javafx.scene.Parent p)) return 0;
+        double low = 0;
+        for (Node c : p.getChildrenUnmodifiable()) {
+            javafx.geometry.Bounds b = c.getBoundsInParent();
+            if (b != null) low = Math.max(low, b.getMaxY());
+            low = Math.max(low, drawnHeight(c) + (b == null ? 0 : b.getMinY()));
+        }
+        return low;
+    }
+
+    /** How far across an element actually draws, counting children that run past their parent's own box. */
+    private static double drawnWidth(Node n) {
+        if (!(n instanceof javafx.scene.Parent p)) return 0;
+        double wide = 0;
+        for (Node c : p.getChildrenUnmodifiable()) {
+            javafx.geometry.Bounds b = c.getBoundsInParent();
+            if (b != null) wide = Math.max(wide, b.getMaxX());
+        }
+        return wide;
     }
 
     /** Moves a box the shortest way that takes it off an occupied region, keeping it on the surface. */

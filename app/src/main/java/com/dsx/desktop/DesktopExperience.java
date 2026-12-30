@@ -318,7 +318,17 @@ public final class DesktopExperience extends StackPane {
         buildDock();
         wireClockDrag(clock);
         buildTextSkins();
-        Platform.runLater(() -> { applyCss(); layout(); refineClockInk(); fitClockScrim(); });
+        Platform.runLater(() -> {
+            applyCss();
+            layout();
+            refineClockInk();
+            fitClockScrim();
+            // A composition measures its elements before their own children have been laid out, so a card whose rows
+            // are set larger by the theme's own type measures short on the first pass and its last row lands under the
+            // dock. One more pass, once everything has a real size, places it by what it actually draws.
+            composition.requestLayout();
+            layout();
+        });
 
         tick();
         startWorker();
@@ -514,7 +524,9 @@ public final class DesktopExperience extends StackPane {
             // small things in the other three leaves the screen looking like a template with nothing in it yet.
             clock.setScaleX(heroScale);
             clock.setScaleY(heroScale);
-            comp.place(clock, 0.42, 0.36, DesktopComposition.Anchor.CENTRE);
+            boolean band = art.y1() > 0.5 && art.y0() > 0.05 && art.y0() < 0.45 && art.y1() < 0.98;
+            comp.place(clock, 0.42, band ? Math.max(0.16, art.y0() * 0.45) : 0.36,
+                    DesktopComposition.Anchor.CENTRE);
         } else switch (name) {
             case "hero-left" -> comp.place(clock, 0.07, 0.34, DesktopComposition.Anchor.CENTRE);
             case "hero-centre" -> comp.place(clock, 0.50, 0.40, DesktopComposition.Anchor.CENTRE);
@@ -545,7 +557,14 @@ public final class DesktopExperience extends StackPane {
                 // a reading too long for the face goes in a band outside it, so it is neither clipped nor shrunk
                 element = ShapeLibrary.placeOutside(shape, stripCard(made, shape));
             }
-            placeElement(comp, name, element, i, count, count <= 4);
+            placeElement(comp, name, element, i, count, count <= 4, art.y0(), art.y1());
+            if (Boolean.getBoolean("dsx.debug.composition")) {
+                element.applyCss();
+                com.dsx.core.Log.info("composition element theme " + spec.number + " " + w
+                        + " pref " + Math.round(element.prefWidth(-1)) + "x" + Math.round(element.prefHeight(-1))
+                        + " drawn " + Math.round(element.getLayoutBounds().getWidth()) + "x"
+                        + Math.round(element.getLayoutBounds().getHeight()));
+            }
             i++;
         }
         return comp;
@@ -586,8 +605,23 @@ public final class DesktopExperience extends StackPane {
      * the arc is a real arc, the rows are real rows, and a theme with four widgets and a theme with six both read as
      * the same composition rather than one of them running off the edge.
      */
-    private void placeElement(DesktopComposition comp, String name, Node element, int i, int count, boolean few) {
+    private void placeElement(DesktopComposition comp, String name, Node element, int i, int count, boolean few,
+                              double artTop, double artBottom) {
         int n = Math.max(1, count);
+        // A scene that owns a band across the middle leaves two open regions, above it and below it. Putting every
+        // reading under the band leaves the top half of the screen empty, so the readings are split between the two.
+        boolean middleBand = artBottom > 0.5 && artTop > 0.05 && artTop < 0.45 && artBottom < 0.98;
+        if (few && middleBand) {
+            int above = (n + 1) / 2;
+            boolean up = i < above;
+            int idx = up ? i : i - above;
+            int cnt = Math.max(1, up ? above : n - above);
+            double span = Math.min(0.60, 0.24 * cnt);
+            double x = 0.42 - span / 2 + (cnt == 1 ? span / 2 : span * idx / (cnt - 1));
+            double y = up ? Math.max(0.06, artTop * 0.45) : Math.min(0.93, artBottom + (1 - artBottom) * 0.45);
+            comp.place(element, x, y, DesktopComposition.Anchor.CENTRE);
+            return;
+        }
         if (few) {
             // Few readings: one row under the hero, inside the middle of the surface. Four small things in four
             // corners leave the middle of the screen empty, which reads as unfinished rather than as quiet.
