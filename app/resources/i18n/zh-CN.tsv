@@ -2162,3 +2162,11 @@ A part is taken from this skin onto the skin you are wearing now. Nothing else a
 Dimmed	次要文字
 Accent 2	第二强调色
 Wearing {0} from {1}	正在使用 {1} 的{0}
+Also put this theme's picture on the Windows wallpaper	也把这个主题的图片设为 Windows 壁纸
+Put my wallpaper back	恢复我的壁纸
+Keep this wallpaper	保留这张壁纸
+Going back to your own wallpaper in {0} seconds unless you keep this.	如果你不保留这张壁纸，{0} 秒后会恢复你自己的壁纸。
+Your own wallpaper is back.	你自己的壁纸已恢复。
+Kept. The wallpaper stays this theme's picture until you put yours back.	已保留。壁纸会一直使用这个主题的图片，直到你恢复自己的壁纸。
+This theme carries no picture of its own, so the wallpaper was left alone.	这个主题没有自带图片，壁纸没有改动。
+The wallpaper now shows this theme's picture.	壁纸现在显示这个主题的图片。

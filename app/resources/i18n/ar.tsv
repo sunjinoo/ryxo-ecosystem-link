@@ -2208,3 +2208,11 @@ The imported skins are on the desktop now.	السكينات اللي اتحوّ�
 SKINS	السكينات
 Each skin is a text file on this machine. Switch one on or off here; open its file in Notepad to change what it shows.	كل سكينة ملف نصي على الجهاز. شغّلها أو اقفلها من هنا، وافتح ملفها في Notepad تغيّر اللي بتعرضه.
 Add a Rainmeter skin...	ضيف سكين رينميتر...
+Also put this theme's picture on the Windows wallpaper	حط صورة الثيم دي كخلفية للويندوز كمان
+Put my wallpaper back	رجّع خلفيتي
+Keep this wallpaper	سيب الخلفية دي
+Going back to your own wallpaper in {0} seconds unless you keep this.	هترجع خلفيتك في {0} ثانية لو مسيبتش دي.
+Your own wallpaper is back.	خلفيتك رجعت.
+Kept. The wallpaper stays this theme's picture until you put yours back.	تمام. الخلفية هتفضل صورة الثيم دي لحد ما ترجّع خلفيتك.
+This theme carries no picture of its own, so the wallpaper was left alone.	الثيم ده مالوش صورة خاصة بيه، فالخلفية سيبتها زي ما هي.
+The wallpaper now shows this theme's picture.	الخلفية بقت صورة الثيم ده.

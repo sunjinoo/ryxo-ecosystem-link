@@ -186,6 +186,52 @@ public final class WallpaperService {
         }
     }
 
+    /** The marker that says a wallpaper change is waiting to be kept. Written before the change is made. */
+    private static Path pendingFile() {
+        return com.dsx.core.AppPaths.root().resolve("wallpaper-pending.txt");
+    }
+
+    /** Marks a change as waiting, before anything is written, so an interrupted session can always be undone. */
+    public static void markPending() {
+        try {
+            Files.writeString(pendingFile(), String.valueOf(System.currentTimeMillis()),
+                    java.nio.charset.StandardCharsets.UTF_8);
+        } catch (Exception e) {
+            Log.warn("wallpaper: could not write the pending marker: " + Log.describe(e));
+        }
+    }
+
+    /** True while a wallpaper change is waiting for the person to keep it. */
+    public static boolean hasPending() {
+        return Files.isRegularFile(pendingFile());
+    }
+
+    /** The change is kept: the marker goes, and the saved wallpaper stays so it can still be handed back. */
+    public static void confirmPending() {
+        try {
+            Files.deleteIfExists(pendingFile());
+        } catch (Exception e) {
+            Log.warn("wallpaper: could not clear the pending marker: " + Log.describe(e));
+        }
+    }
+
+    /** The countdown ran out: the wallpaper that was there goes back, and the pending change is forgotten. */
+    public static Result revertPending() {
+        confirmPending();
+        return restorePrevious();
+    }
+
+    /**
+     * Called once when the application starts. A marker here means the last session ended - a crash, a kill, a machine
+     * switched off - while a wallpaper change was still waiting to be kept, so the previous picture goes back before
+     * the person sees anything.
+     */
+    public static void recoverAtStartup() {
+        if (!hasPending()) return;
+        Log.warn("wallpaper: a change from the last session was never kept; putting the previous wallpaper back");
+        revertPending();
+    }
+
     public static String current() {
         try {
             return Platforms.current().currentWallpaper();

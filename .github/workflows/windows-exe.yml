@@ -424,6 +424,23 @@ jobs:
           $shotP = Join-Path $env:RUNNER_TEMP "ryxo-deskpage-${{ matrix.edition }}.png"
           $bmpP.Save($shotP, [System.Drawing.Imaging.ImageFormat]::Png)
           "desktop page: $shotP"
+          # The page is longer than this window, so a second photograph scrolls it to the bottom before the instance is
+          # closed: the themes list lives below the fold, and a page that has only been compiled is a page nobody has
+          # looked at. A failure here is reported and skipped rather than failing a build that is otherwise proved.
+          try {
+            $sig = 'using System; using System.Runtime.InteropServices; public class RyxoWheel { [DllImport("user32.dll")] public static extern void mouse_event(uint f, uint dx, uint dy, int d, int e); [DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y); }'
+            Add-Type -TypeDefinition $sig
+            [RyxoWheel]::SetCursorPos([int]($b.Width / 2), [int]($b.Height / 2))
+            for ($i = 0; $i -lt 45; $i++) { [RyxoWheel]::mouse_event(0x0800, 0, 0, -120, 0); Start-Sleep -Milliseconds 70 }
+            Start-Sleep -Seconds 2
+            $bmpB = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+            $gB = [System.Drawing.Graphics]::FromImage($bmpB)
+            $gB.CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
+            $shotB = Join-Path $env:RUNNER_TEMP "ryxo-deskpage-${{ matrix.edition }}-bottom.png"
+            $bmpB.Save($shotB, [System.Drawing.Imaging.ImageFormat]::Png)
+            $gB.Dispose(); $bmpB.Dispose()
+            "desktop page, scrolled to the bottom: $shotB"
+          } catch { "the scrolled photograph was skipped: $_" }
           # This instance is closed again before anything else runs: an application still holding its own files is why
           # the uninstaller below could not remove its folder, and the run failed on a fault the run itself created.
           Stop-Process -Id $pv.Id -Force -ErrorAction SilentlyContinue
@@ -517,5 +534,6 @@ jobs:
             ${{ runner.temp }}/ryxo-desktop-${{ matrix.edition }}.png
             ${{ runner.temp }}/ryxo-desk-${{ matrix.edition }}.png
             ${{ runner.temp }}/ryxo-deskpage-${{ matrix.edition }}.png
+            ${{ runner.temp }}/ryxo-deskpage-${{ matrix.edition }}-bottom.png
           if-no-files-found: warn
           retention-days: 3

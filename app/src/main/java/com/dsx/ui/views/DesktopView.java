@@ -727,6 +727,107 @@ public final class DesktopView implements View {
         };
         showDwarfOptions.accept(themes.get(index).number);
 
+        // ---- this theme's own picture as the Windows wallpaper: optional, and on probation like the taskbar switches.
+        // The theme already carries a picture of its own, so this needs no photographs from anywhere else: the switch
+        // puts that picture on the real desktop, and the person's own wallpaper is written down first and handed back
+        // in one press - or by itself, ten seconds later, if the change is not kept.
+        CheckBox perTheme = new CheckBox(T.t("Also put this theme's picture on the Windows wallpaper"));
+        perTheme.setSelected(ctx.settings.getBool("desktop.wallpaper.perTheme", false));
+        boolean wallOk = com.dsx.desktop.WallpaperService.supported();
+        perTheme.setDisable(!wallOk);
+        Button putBack = new Button(T.t("Put my wallpaper back"));
+        putBack.getStyleClass().add("ghost-button");
+        putBack.setMinWidth(Region.USE_PREF_SIZE);
+        putBack.setDisable(!com.dsx.desktop.WallpaperService.owed());
+        Label wallReport = new Label("");
+        wallReport.setWrapText(true);
+        wallReport.getStyleClass().add("metric-note");
+        wallReport.setVisible(false);
+        wallReport.setManaged(false);
+        Label wallCountdown = new Label("");
+        wallCountdown.getStyleClass().add("picker-value");
+        Button wallKeep = new Button(T.t("Keep this wallpaper"));
+        wallKeep.getStyleClass().add("ghost-button");
+        HBox wallKeepBar = new HBox(12, wallCountdown, wallKeep);
+        wallKeepBar.setAlignment(Pos.CENTER_LEFT);
+        wallKeepBar.setVisible(false);
+        wallKeepBar.setManaged(false);
+        HBox wallRow = new HBox(12, perTheme, putBack);
+        wallRow.setAlignment(Pos.CENTER_LEFT);
+        java.util.function.Consumer<String> wallSay = text -> {
+            wallReport.setText(text);
+            boolean has = text != null && !text.isBlank();
+            wallReport.setVisible(has);
+            wallReport.setManaged(has);
+        };
+        final int[] wallLeft = {0};
+        final Timeline[] wallTick = new Timeline[1];
+        Runnable stopWallCountdown = () -> {
+            if (wallTick[0] != null) wallTick[0].stop();
+            wallKeepBar.setVisible(false);
+            wallKeepBar.setManaged(false);
+        };
+        Runnable wallUndo = () -> {
+            com.dsx.desktop.WallpaperService.revertPending();
+            stopWallCountdown.run();
+            putBack.setDisable(!com.dsx.desktop.WallpaperService.owed());
+            wallSay.accept(T.t("Your own wallpaper is back."));
+        };
+        wallKeep.setOnAction(e -> {
+            com.dsx.desktop.WallpaperService.confirmPending();
+            stopWallCountdown.run();
+            putBack.setDisable(false);
+            wallSay.accept(T.t("Kept. The wallpaper stays this theme's picture until you put yours back."));
+        });
+        putBack.setOnAction(e -> {
+            com.dsx.desktop.WallpaperService.Result r = com.dsx.desktop.WallpaperService.restorePrevious();
+            stopWallCountdown.run();
+            putBack.setDisable(!com.dsx.desktop.WallpaperService.owed());
+            wallSay.accept(r.message);
+        });
+        Runnable wallStart = () -> {
+            stopWallCountdown.run();
+            wallLeft[0] = 10;
+            wallCountdown.setText(T.t("Going back to your own wallpaper in {0} seconds unless you keep this.")
+                    .replace("{0}", String.valueOf(wallLeft[0])));
+            wallKeepBar.setVisible(true);
+            wallKeepBar.setManaged(true);
+            wallTick[0] = new Timeline(new KeyFrame(Duration.seconds(1), e -> {
+                wallLeft[0]--;
+                if (wallLeft[0] <= 0) {
+                    wallUndo.run();
+                } else {
+                    wallCountdown.setText(T.t("Going back to your own wallpaper in {0} seconds unless you keep this.")
+                            .replace("{0}", String.valueOf(wallLeft[0])));
+                }
+            }));
+            wallTick[0].setCycleCount(Timeline.INDEFINITE);
+            wallTick[0].play();
+        };
+        java.util.function.Consumer<com.dsx.desktop.DesktopThemeSpec> onTheme = t -> {
+            ctx.settings.set("desktop.wallpaper.perTheme", perTheme.isSelected());
+            ctx.settings.save();
+            if (!perTheme.isSelected() || !wallOk) return;
+            java.nio.file.Path picture = com.dsx.desktop.WallpaperService.themeBackground(t.key());
+            if (picture == null || !java.nio.file.Files.isRegularFile(picture)) {
+                wallSay.accept(T.t("This theme carries no picture of its own, so the wallpaper was left alone."));
+                return;
+            }
+            // The marker is written before the change, so a session that ends in the middle of the countdown still
+            // puts the person's own wallpaper back on the next start.
+            com.dsx.desktop.WallpaperService.markPending();
+            com.dsx.desktop.WallpaperService.Result r = com.dsx.desktop.WallpaperService.takeOwnership(
+                    picture, ctx.settings.getString("desktop.wallpaper.fit", "fill"));
+            if (!r.ok) {
+                com.dsx.desktop.WallpaperService.confirmPending();
+                wallSay.accept(r.message);
+                return;
+            }
+            putBack.setDisable(false);
+            wallSay.accept(T.t("The wallpaper now shows this theme's picture."));
+            wallStart.run();
+        };
+
         // The themes, as one list: one row per theme with one action on it, the same shape the skins have above. A
         // dropdown holding three hundred names is a list nobody can read through; a row each is a list a person can
         // read down, and the row that is already on the desktop says so instead of offering to do it again.
@@ -738,7 +839,7 @@ public final class DesktopView implements View {
         themeList.setFixedCellSize(34);
         themeList.setPrefHeight(340);
         themeList.setMinHeight(240);
-        themeList.setCellFactory(v -> themeRow(themeList, appliedIndex, showDwarfOptions));
+        themeList.setCellFactory(v -> themeRow(themeList, appliedIndex, showDwarfOptions, onTheme));
         themeList.getSelectionModel().select(index);
         themeList.scrollTo(index);
 
@@ -770,7 +871,7 @@ public final class DesktopView implements View {
                 + "media player. The clock reads the system time, the calendar real dates, the meters the same sampler "
                 + "as the dashboard, the player the media session this machine exposes, and the visualizer a real "
                 + "recording of the output."), 60, 5, "section-sub");
-        javafx.scene.layout.VBox body = new javafx.scene.layout.VBox(10, holder, dwarfRow, themeList, note);
+        javafx.scene.layout.VBox body = new javafx.scene.layout.VBox(10, holder, dwarfRow, wallRow, wallKeepBar, wallReport, themeList, note);
         card.setBody(body);
         return card;
     }
@@ -782,7 +883,8 @@ public final class DesktopView implements View {
     private javafx.scene.control.ListCell<com.dsx.desktop.DesktopThemeSpec> themeRow(
             javafx.scene.control.ListView<com.dsx.desktop.DesktopThemeSpec> list,
             int[] appliedIndex,
-            java.util.function.IntConsumer onApplied) {
+            java.util.function.IntConsumer onApplied,
+            java.util.function.Consumer<com.dsx.desktop.DesktopThemeSpec> onTheme) {
         return new javafx.scene.control.ListCell<>() {
             private final Label name = new Label();
             private final Label chip = new Label(T.t("Applied"));
@@ -805,6 +907,7 @@ public final class DesktopView implements View {
                     appliedIndex[0] = i;
                     applyThemeSpec(t);
                     onApplied.accept(t.number);
+                    onTheme.accept(t);
                     list.refresh();
                 });
             }

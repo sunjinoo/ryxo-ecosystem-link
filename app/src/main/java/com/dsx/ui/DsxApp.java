@@ -283,6 +283,7 @@ public final class DsxApp extends Application {
         // the person never starts on a look they never kept.
         try {
             com.dsx.win.WindowsTuning.recoverAtStartup();
+            com.dsx.desktop.WallpaperService.recoverAtStartup();
         } catch (Throwable t) {
             com.dsx.core.Log.warn("windows tuning: start-up recovery failed: " + com.dsx.core.Log.describe(t));
         }
