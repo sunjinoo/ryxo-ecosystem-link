@@ -1247,6 +1247,15 @@ public final class DesktopExperience extends StackPane {
             }
         }
         buildImportedSkins();
+        // Two systems were drawing the same desktop: the theme's own cards, and the text skins laid over them. A person
+        // who has skins on the desktop wants the skins, so the cards step aside - and a setting puts them back for
+        // anyone who wants both. The dock and the wallpaper are untouched either way.
+        if (!skinViews.isEmpty() && ctx.settings.getBool("desktop.skins.replaceCards", true)) {
+            composition.setVisible(false);
+            composition.setManaged(false);
+            com.dsx.core.Log.info("desktop skins: " + skinViews.size()
+                    + " skins are drawing the desktop, so the theme's own cards step aside");
+        }
     }
 
     /**
