@@ -576,7 +576,7 @@ public final class DesktopExperience extends StackPane {
             Node element;
             if (made instanceof ShapeLibrary.Shaped) {
                 element = made;
-            } else if (readingFitsFace(made, w)) {
+            } else if (readingFitsFace(made, w, shape)) {
                 element = ShapeLibrary.place(shape, stripCard(made, shape));
             } else {
                 // a reading too long for the face goes in a band outside it, so it is neither clipped nor shrunk
@@ -697,7 +697,7 @@ public final class DesktopExperience extends StackPane {
      * shape it is: "21% (1 cores)" fits a disc, and "Nothing is playing. Start a track and it appears here." does not
      * fit any face, so that one is drawn in a band outside its shape instead of being cut down to fit.
      */
-    private boolean readingFitsFace(Node made, DesktopThemeSpec.Widget w) {
+    private boolean readingFitsFace(Node made, DesktopThemeSpec.Widget w, ShapeLibrary.Piece piece) {
         // A widget carries its label and its padding, so its own width says little about whether its words can be read
         // in a face - a wide card holding one short number is still a short reading, and a narrow card holding a
         // sentence is still a sentence. What separates the two cases is the length of the reading alone: a number, a
@@ -705,11 +705,14 @@ public final class DesktopExperience extends StackPane {
         // size worth reading, so the length decides and nothing about the shape or the card gets a vote.
         // A media tile and a note are built before their reading exists - the idle line and the track line are written
         // in later, once a session is known - so their measured text at this moment is short and says nothing. Those
-        // two are sentences by nature and always go in a band; everything else is measured as it stands.
+        // two are sentences by nature and always go in a band; everything else is measured against the room the shape
+        // says its face has, which is the one place that knows it.
         if (w == DesktopThemeSpec.Widget.MEDIA || w == DesktopThemeSpec.Widget.NOTES) return false;
-        int chars = readingLength(made);
-        if (chars <= 0) return true;
-        return chars <= 32;
+        ShapeLibrary.Face face = piece.face();
+        double needW = made.prefWidth(-1);
+        double needH = made.prefHeight(-1);
+        if (needW <= 0 || needH <= 0) return true;
+        return needW <= face.width() && needH <= face.height();
     }
 
     /** How many characters a widget's reading shows, label included. */
@@ -737,14 +740,9 @@ public final class DesktopExperience extends StackPane {
     private Node stripCard(Node made, ShapeLibrary.Piece shape) {
         if (made instanceof javafx.scene.layout.Region r) {
             r.setStyle("-fx-background-color: transparent; -fx-border-color: transparent; -fx-padding: 2;");
-            // A shape with a drawn face keeps its reading inside that face; a strip or a panel takes the wider setting.
-            // A dial's drawn face is smaller than the piece it is cut from, so a reading given the piece's width crosses
-            // its rim. A bracket frame has room to spare, so its reading gets the width of its own longest line.
-            // Only the round dial hides part of its own box behind its rim; an arc leaves the space under it free.
-            boolean dial = "tick-dial".equals(shape.id());
-            double share = "sunburst-disc".equals(shape.id()) ? 0.56 : dial ? 0.62 : 0.80;
-            double cap = shape.width() * (dial ? 0.66 : 0.95);
-            double want = Math.max(shape.width() * share, Math.min(r.prefWidth(-1), cap));
+            // The reading is laid into the box the shape says its face has, and is never given more than that box:
+            // the shape owns the measurement, so no call site has to know which shape it is looking at.
+            double want = Math.min(shape.face().width(), Math.max(r.prefWidth(-1), shape.face().width() * 0.55));
             r.setMaxWidth(want);
             r.setPrefWidth(want);
             r.setMinWidth(0);

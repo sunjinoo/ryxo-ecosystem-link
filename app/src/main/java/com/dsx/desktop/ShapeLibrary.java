@@ -34,6 +34,28 @@ public final class ShapeLibrary {
 
     /** One shape: its name, the size it wants, and the node it draws. */
     public record Piece(String id, String label, double width, double height, Node node) {
+
+        /**
+         * The box this shape can hold a reading in, in its own coordinates.
+         *
+         * <p>One place, not one per shape call site: a disc's rim, a ring's band and a dial's needle all eat into the
+         * box the piece occupies, so a reading given the piece's width crosses them. Every shape answers here what
+         * room its face actually has, and the caller lays the reading into that box or moves it to a band outside the
+         * shape when it does not fit at a readable size.
+         */
+        public Face face() {
+            return switch (id) {
+                case "tick-dial", "ring-label", "segments" -> new Face(width * 0.62, height * 0.62);
+                case "sunburst-disc" -> new Face(width * 0.56, height * 0.56);
+                case "wave-strip" -> new Face(width * 0.92, height * 0.34);
+                case "arc-gauge" -> new Face(width * 0.88, height * 0.66);
+                default -> new Face(width * 0.86, height * 0.92);
+            };
+        }
+    }
+
+    /** The room a shape's face gives a reading, in the shape's own coordinates. */
+    public record Face(double width, double height) {
     }
 
     private ShapeLibrary() {
