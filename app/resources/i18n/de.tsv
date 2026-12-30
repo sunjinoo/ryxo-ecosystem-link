@@ -2001,6 +2001,7 @@ GPU clock	GPU-Takt
 GPU memory clock	GPU-Speichertakt
 GPU power	GPU-Leistung
 GPU fan	GPU-Lüfter
+GPU fan speed	GPU-Lüfterdrehzahl
 Storage total	Speicher gesamt
 Storage free	Speicher frei
 Storage read	Speicher lesen

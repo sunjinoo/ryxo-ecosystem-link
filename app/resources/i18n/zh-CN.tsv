@@ -2006,6 +2006,7 @@ GPU clock	GPU 频率
 GPU memory clock	GPU 显存频率
 GPU power	GPU 功耗
 GPU fan	GPU 风扇
+GPU fan speed	GPU 风扇转速
 Storage total	存储总量
 Storage free	存储可用
 Storage read	存储读取

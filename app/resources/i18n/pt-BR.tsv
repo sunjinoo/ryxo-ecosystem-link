@@ -2003,6 +2003,7 @@ GPU clock	Clock da GPU
 GPU memory clock	Clock da memória da GPU
 GPU power	Potência da GPU
 GPU fan	Ventoinha da GPU
+GPU fan speed	Velocidade da ventoinha da GPU
 Storage total	Armazenamento total
 Storage free	Armazenamento livre
 Storage read	Leitura do armazenamento

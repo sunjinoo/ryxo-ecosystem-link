@@ -2013,6 +2013,7 @@ GPU clock	تردد كرت الرسوميات
 GPU memory clock	تردد ذاكرة كرت الرسوميات
 GPU power	طاقة كرت الرسوميات
 GPU fan	مروحة كرت الرسوميات
+GPU fan speed	سرعة مروحة كرت الرسوميات
 Storage total	إجمالي التخزين
 Storage free	التخزين المتاح
 Storage read	قراءة التخزين

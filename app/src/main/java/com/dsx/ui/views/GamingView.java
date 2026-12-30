@@ -328,10 +328,17 @@ public final class GamingView implements View {
         Runnable fill = () -> {
             rows.getChildren().clear();
             java.util.LinkedHashSet<String> answered = new java.util.LinkedHashSet<>();
+            // A label is used once. Two metrics that measure the same thing in different units (the fan's percentage
+            // and its revolutions) used to print the same words twice, so the card showed what looked like a
+            // duplicated line and a reader could not tell the two apart.
+            java.util.HashSet<String> usedLabels = new java.util.HashSet<>();
             for (String id : ids) {
                 com.dsx.sensors.Reading r = sensors.get(id);
                 String label = id;
-                for (com.dsx.sensors.Metric m : com.dsx.sensors.Metric.catalogue()) if (m.id.equals(id)) { label = m.label; break; }
+                String unit = "";
+                for (com.dsx.sensors.Metric m : com.dsx.sensors.Metric.catalogue())
+                    if (m.id.equals(id)) { label = m.label; unit = m.unit; break; }
+                if (!usedLabels.add(label)) label = unit.isBlank() ? label + " (2)" : label + " (" + unit + ")";
                 Label row = new Label(line(T.t(label), r));
                 row.setWrapText(true);
                 row.getStyleClass().add("metric-note");

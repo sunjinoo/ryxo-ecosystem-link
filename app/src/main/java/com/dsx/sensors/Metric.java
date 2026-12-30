@@ -51,7 +51,7 @@ public final class Metric {
         m.add(new Metric("gpu.mem.clock", "GPU memory clock", "MHz", Group.GPU));
         m.add(new Metric("gpu.power", "GPU power", "W", Group.GPU));
         m.add(new Metric("gpu.fan", "GPU fan", "%", Group.GPU));
-        m.add(new Metric("gpu.fan.rpm", "GPU fan", "RPM", Group.GPU));
+        m.add(new Metric("gpu.fan.rpm", "GPU fan speed", "RPM", Group.GPU));
         m.add(new Metric("disk.total", "Storage total", "B", Group.STORAGE));
         m.add(new Metric("disk.free", "Storage free", "B", Group.STORAGE));
         m.add(new Metric("disk.read", "Storage read", "B/s", Group.STORAGE));

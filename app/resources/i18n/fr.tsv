@@ -2001,6 +2001,7 @@ GPU clock	Fréquence du GPU
 GPU memory clock	Fréquence de la mémoire du GPU
 GPU power	Puissance du GPU
 GPU fan	Ventilateur du GPU
+GPU fan speed	Vitesse du ventilateur du GPU
 Storage total	Stockage total
 Storage free	Stockage libre
 Storage read	Lecture du stockage
