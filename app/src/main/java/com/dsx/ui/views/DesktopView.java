@@ -93,7 +93,50 @@ public final class DesktopView implements View {
         sub.getStyleClass().add("section-sub");
         sub.setWrapText(true);
         titles.getChildren().addAll(t, sub);
-        content.getChildren().addAll(titles, architectCard(), experienceCard(), elementThemeCard(), taskbarCard(), surfaceCard(), wallpaperCard(), foldersCard(), rotationCard(), widgetsCard());
+        content.getChildren().addAll(titles, architectCard(), experienceCard(), elementThemeCard(), skinsImportCard(), taskbarCard(), surfaceCard(), wallpaperCard(), foldersCard(), rotationCard(), widgetsCard());
+    }
+
+    /**
+     * Bringing skins in. A Rainmeter skin the person already has is read here - a single .ini or a .rmskin package -
+     * and whatever this application can draw is written out as one of its own text skins. What cannot be converted is
+     * named with the reason, because a skin that disappears silently is worse than one that says why.
+     */
+    private Card skinsImportCard() {
+        Card c = new Card(T.t("SKINS FROM RAINMETER")).withAccentBar();
+        VBox box = new VBox(10);
+        Label note = new Label(T.t("Choose a Rainmeter skin you already have: a .ini file or a .rmskin package. What this "
+                + "application can draw is converted into a text skin of its own and appears on the desktop; the rest is "
+                + "listed with the reason it could not be. Nothing from the package is installed or run."));
+        note.setWrapText(true);
+        note.getStyleClass().add("section-sub");
+        Button pick = new Button(T.t("Choose a skin file..."));
+        pick.getStyleClass().add("ghost-button");
+        Label result = new Label("");
+        result.setWrapText(true);
+        result.getStyleClass().add("picker-value");
+        pick.setOnAction(e -> {
+            javafx.stage.FileChooser fc = new javafx.stage.FileChooser();
+            fc.setTitle(T.t("A Rainmeter skin"));
+            fc.getExtensionFilters().addAll(
+                    new javafx.stage.FileChooser.ExtensionFilter("Rainmeter skins", "*.rmskin", "*.ini"),
+                    new javafx.stage.FileChooser.ExtensionFilter(T.t("Everything"), "*.*"));
+            File f = fc.showOpenDialog(shell.stage());
+            if (f == null) return;
+            com.dsx.skins.SkinImporter.Report report = com.dsx.skins.SkinImporter.importFile(
+                    f.toPath(), com.dsx.core.AppPaths.root().resolve("skins").resolve("desktop"));
+            StringBuilder text = new StringBuilder(report.summary());
+            for (String w : report.written) text.append("\n").append(T.t("Imported: ")).append(w);
+            for (String r : report.refused) text.append("\n").append(T.t("Not supported: ")).append(r);
+            for (String n : report.notes) text.append("\n").append(T.t("Changed: ")).append(n);
+            if (!report.written.isEmpty()) {
+                text.append("\n").append(T.t("The imported skins are on the desktop now."));
+                com.dsx.ui.DsxApp.refreshDesktop();
+            }
+            result.setText(text.toString());
+        });
+        box.getChildren().addAll(note, pick, result);
+        c.setBody(box);
+        return c;
     }
 
     /**

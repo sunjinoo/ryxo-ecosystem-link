@@ -1248,6 +1248,49 @@ public final class DesktopExperience extends StackPane {
                 com.dsx.core.Log.warn("desktop skins: " + name + " could not be drawn: " + com.dsx.core.Log.describe(e));
             }
         }
+        buildImportedSkins();
+    }
+
+    /**
+     * Skins imported from Rainmeter packages: each one lives in its own folder with the pictures it draws, so it is
+     * found by the file inside it rather than by a name this application chose.
+     */
+    private void buildImportedSkins() {
+        java.nio.file.Path root = com.dsx.core.AppPaths.root().resolve("skins").resolve("desktop").resolve("imported");
+        if (!java.nio.file.Files.isDirectory(root)) return;
+        double nextY = 80;
+        try (java.util.stream.Stream<java.nio.file.Path> dirs = java.nio.file.Files.list(root)) {
+            for (java.nio.file.Path dir : dirs.sorted().toList()) {
+                java.nio.file.Path file = dir.resolve("skin.ryxskin");
+                if (!java.nio.file.Files.isRegularFile(file)) continue;
+                try {
+                    com.dsx.skins.DesktopSkin skin = com.dsx.skins.DesktopSkin.parse(file);
+                    com.dsx.skins.SkinView view = new com.dsx.skins.SkinView(skin, () -> latest, () -> now);
+                    String key = "desktop.skin.imported." + dir.getFileName() + ".pos";
+                    String saved = ctx.settings.getString(key, "");
+                    double x = javafx.stage.Screen.getPrimary().getVisualBounds().getWidth() - 240;
+                    double y = nextY;
+                    if (saved != null && saved.contains(",")) {
+                        String[] xy = saved.split(",");
+                        try {
+                            x = Double.parseDouble(xy[0].trim());
+                            y = Double.parseDouble(xy[1].trim());
+                        } catch (RuntimeException ignored) { }
+                    }
+                    view.setLayoutX(x);
+                    view.setLayoutY(y);
+                    wireSkinDrag(view, key);
+                    skinLayer.getChildren().add(view);
+                    skinViews.add(view);
+                    nextY += skin.height + 16;
+                    com.dsx.core.Log.info("desktop skins: imported " + skin.summary());
+                } catch (Exception e) {
+                    com.dsx.core.Log.warn("desktop skins: imported skin in " + dir + " could not be drawn: " + com.dsx.core.Log.describe(e));
+                }
+            }
+        } catch (Exception e) {
+            com.dsx.core.Log.warn("desktop skins: the imported folder could not be read: " + com.dsx.core.Log.describe(e));
+        }
     }
 
     /** A text skin is dragged like a card, and where it is dropped is saved so it comes back there. */

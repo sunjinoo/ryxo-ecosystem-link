@@ -77,6 +77,30 @@ public final class SkinView extends Pane {
                 labels.put(meter.name, label);
                 order.add(meter.name);
                 getChildren().add(label);
+            } else if (type.equals("image")) {
+                // A picture the skin draws - a background panel, a frame, a dial. It is loaded once, from the skin's own
+                // folder unless the path is absolute, so an imported skin keeps its artwork beside its .ini.
+                String path = skin.expand(meter.option("path", ""));
+                if (!path.isBlank()) {
+                    try {
+                        java.io.File f = new java.io.File(path);
+                        if (!f.isAbsolute() && skin.file != null && skin.file.getParent() != null) {
+                            f = skin.file.getParent().resolve(path).toFile();
+                        }
+                        javafx.scene.image.Image img = new javafx.scene.image.Image(f.toURI().toString(), false);
+                        if (!img.isError()) {
+                            javafx.scene.image.ImageView view = new javafx.scene.image.ImageView(img);
+                            double w = meter.number("w", img.getWidth());
+                            double h = meter.number("h", img.getHeight());
+                            if (w > 0 && h > 0) { view.setFitWidth(w); view.setFitHeight(h); }
+                            view.setLayoutX(meter.number("x", 0));
+                            view.setLayoutY(meter.number("y", 0));
+                            getChildren().add(view);
+                        }
+                    } catch (RuntimeException ignored) {
+                        // a picture that cannot be read leaves the rest of the skin drawn rather than failing the skin
+                    }
+                }
             } else if (type.equals("bar")) {
                 double w = meter.number("w", skin.width - meter.number("x", 0));
                 double h = meter.number("h", 6);

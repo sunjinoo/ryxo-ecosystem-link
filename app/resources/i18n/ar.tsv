@@ -2196,3 +2196,12 @@ Nothing was kept, so the previous look is back.	ماحصلش تأكيد، فرج
 Keep this change?	تأكّد التغيير؟
 The previous look is back.	الشكل اللي قبله رجع.
 Kept. This is the look now.	تمام، ده الشكل من دلوقتي.
+SKINS FROM RAINMETER	سكينات من رينميتر
+Choose a Rainmeter skin you already have: a .ini file or a .rmskin package. What this application can draw is converted into a text skin of its own and appears on the desktop; the rest is listed with the reason it could not be. Nothing from the package is installed or run.	اختار سكين رينميتر عندك أصلاً: ملف .ini أو باكدج .rmskin. اللي التطبيق يقدر يرسمه بيتحوّل لسكين نصي بتاعنا ويظهر على الديسكتوب، والباقي بيتكتب جانبه السبب. ومفيش أي حاجة من الباكدج بتتسطّب أو بتشتغل.
+Choose a skin file...	اختار ملف سكين...
+A Rainmeter skin	سكين رينميتر
+Everything	كل الملفات
+Imported: 	اتحوّل: 
+Not supported: 	مش مدعوم: 
+Changed: 	اتغيّر: 
+The imported skins are on the desktop now.	السكينات اللي اتحوّلت بقت على الديسكتوب.
