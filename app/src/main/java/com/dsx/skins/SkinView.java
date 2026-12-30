@@ -165,7 +165,9 @@ public final class SkinView extends Pane {
                 }
             }
             case "cpu":
-                return snap == null ? "0" : String.valueOf(Math.round(snap.cpuLoad * 100));
+                // cpuLoad is already a percentage of the machine, the same number the dashboard shows, so it is
+                // rounded and printed rather than multiplied again: a skin that read "3423%" was this mistake.
+                return snap == null || snap.cpuLoad < 0 ? "0" : String.valueOf(Math.round(snap.cpuLoad));
             case "ram": {
                 if (snap == null || snap.ramTotal <= 0) return "0";
                 double used = 1.0 - ((double) snap.ramAvailable / snap.ramTotal);
@@ -197,7 +199,7 @@ public final class SkinView extends Pane {
     /** The 0..1 value a bar fills to. */
     private double number(DesktopSkin.Measure measure, Snapshot snap, MediaSession.Now playing) {
         switch (measure.type) {
-            case "cpu": return snap == null ? 0 : snap.cpuLoad;
+            case "cpu": return snap == null || snap.cpuLoad < 0 ? 0 : Math.min(1.0, snap.cpuLoad / 100.0);
             case "ram":
                 return snap == null || snap.ramTotal <= 0 ? 0 : 1.0 - ((double) snap.ramAvailable / snap.ramTotal);
             case "disk":

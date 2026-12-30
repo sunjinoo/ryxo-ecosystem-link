@@ -1196,7 +1196,15 @@ public final class DesktopExperience extends StackPane {
         skinViews.clear();
         if (!ctx.settings.getBool("desktop.skins.enabled", true)) return;
         String[] shipped = {"clock", "system", "disks", "nowplaying"};
-        double nextY = 120;
+        // A skin that has never been placed goes down the right-hand side, where the desktop icons are not: the first
+        // run put the clock on top of them, which is the one place a person does not want a clock.
+        double column;
+        try {
+            column = javafx.stage.Screen.getPrimary().getVisualBounds().getWidth() - 240;
+        } catch (Throwable t) {
+            column = 40;
+        }
+        double nextY = 80;
         for (String name : shipped) {
             try {
                 // The skins live on the machine, not only inside the build: the first time a skin is needed it is
@@ -1220,7 +1228,7 @@ public final class DesktopExperience extends StackPane {
                 com.dsx.skins.SkinView view = new com.dsx.skins.SkinView(skin, () -> latest, () -> now);
                 String key = "desktop.skin." + name + ".pos";
                 String saved = ctx.settings.getString(key, "");
-                double x = 40;
+                double x = column;
                 double y = nextY;
                 if (saved != null && saved.contains(",")) {
                     String[] xy = saved.split(",");
