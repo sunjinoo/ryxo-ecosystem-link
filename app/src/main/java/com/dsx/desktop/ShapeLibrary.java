@@ -63,6 +63,61 @@ public final class ShapeLibrary {
         return out;
     }
 
+    /** A widget drawn in one of these shapes. Fixed size on purpose: the shape decides its own geometry. */
+    public static final class Shaped extends StackPane {
+        public Shaped() {
+            getStyleClass().add("shaped-widget");
+        }
+    }
+
+    /** One shape by its id, or null when this build does not carry it. */
+    public static Piece byId(String id, Ink ink) {
+        for (Piece p : all(ink)) if (p.id().equals(id)) return p;
+        return null;
+    }
+
+    /** Every shape's id, in the order the library lists them. */
+    public static java.util.List<String> ids() {
+        java.util.List<String> out = new java.util.ArrayList<>();
+        for (Piece p : all(new Ink(Color.WHITE, Color.WHITE, Color.BLACK, Color.WHITE, false))) out.add(p.id());
+        return out;
+    }
+
+    /**
+     * A shape with a widget's own content inside it.
+     *
+     * <p>The frame keeps the size it asks for and the content is centred in it, so a shaped widget is never stretched
+     * into a rectangle by whatever layout holds it. The frame's own sample figures are taken out here: they exist so a
+     * shape can be looked at on its own, and the real reading is what goes inside.
+     */
+    public static Shaped place(Piece piece, Node content) {
+        Shaped holder = new Shaped();
+        holder.setPrefSize(piece.width(), piece.height());
+        holder.setMinSize(piece.width(), piece.height());
+        holder.setMaxSize(piece.width(), piece.height());
+        Node frame = piece.node();
+        stripSampleText(frame);
+        holder.getChildren().add(frame);
+        if (content != null) {
+            holder.getChildren().add(content);
+            holder.setAlignment(content, javafx.geometry.Pos.CENTER);
+        }
+        return holder;
+    }
+
+    /** Removes the figures a shape draws when it is shown on its own, leaving its geometry. */
+    private static void stripSampleText(Node node) {
+        if (node instanceof Text) return;
+        if (node instanceof javafx.scene.Parent parent) {
+            java.util.List<Node> drop = new java.util.ArrayList<>();
+            for (Node child : parent.getChildrenUnmodifiable()) {
+                if (child instanceof Text) drop.add(child);
+                else stripSampleText(child);
+            }
+            if (parent instanceof javafx.scene.layout.Pane pane) pane.getChildren().removeAll(drop);
+        }
+    }
+
     private static Color a(Ink ink, double alpha) {
         return Color.color(ink.accent().getRed(), ink.accent().getGreen(), ink.accent().getBlue(), alpha);
     }
