@@ -322,8 +322,12 @@ public final class GamingView implements View {
                 "gpu.fan", "gpu.fan.rpm", "gpu.mem.used", "gpu.mem.total"};
         VBox rows = new VBox(3);
         rows.getStyleClass().add("metric-note");
+        Label source = new Label("");
+        source.getStyleClass().add("metric-note");
+        source.setWrapText(true);
         Runnable fill = () -> {
             rows.getChildren().clear();
+            java.util.LinkedHashSet<String> answered = new java.util.LinkedHashSet<>();
             for (String id : ids) {
                 com.dsx.sensors.Reading r = sensors.get(id);
                 String label = id;
@@ -332,11 +336,17 @@ public final class GamingView implements View {
                 row.setWrapText(true);
                 row.getStyleClass().add("metric-note");
                 rows.getChildren().add(row);
+                if (r != null && r.measured && r.source != null && !r.source.isBlank()) answered.add(r.source.trim());
             }
+            // Which interface actually answered, named: a person reading a number should be able to see where it came
+            // from, and a card that answered through none of them says that instead of leaving it to be guessed.
+            source.setText(answered.isEmpty()
+                    ? T.t("No graphics interface answered on this machine.")
+                    : T.t("Read from") + ": " + String.join(", ", answered));
         };
         fill.run();
         gpuRefresh = fill;
-        c.setBody(new VBox(8, note, rows));
+        c.setBody(new VBox(8, note, source, rows));
         return c;
     }
 

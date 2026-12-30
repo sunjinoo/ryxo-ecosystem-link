@@ -2199,3 +2199,11 @@ Applied.	Angewendet.
 Restore the driver's own values	Werte des Treibers wiederherstellen
 Kept. These are the card's values now.	Behalten. Das sind jetzt die Werte der Karte.
 Going back to the driver's values in {0} seconds unless you keep this.	Die Werte des Treibers kommen in {0} Sekunden zurück, wenn du das nicht behältst.
+No AMD display driver answered.	Kein AMD-Anzeigetreiber hat geantwortet.
+ADL2 is a Windows interface in this build.	ADL2 ist in diesem Build eine Windows-Schnittstelle.
+The AMD display driver refused to open its interface.	Der AMD-Anzeigetreiber hat seine Schnittstelle nicht geöffnet.
+No AMD card is present.	Es ist keine AMD-Karte vorhanden.
+No AMD card is active on this machine.	Auf diesem Rechner ist keine AMD-Karte aktiv.
+The AMD display driver's interface is not installed on this machine.	Die Schnittstelle des AMD-Anzeigetreibers ist auf diesem Rechner nicht installiert.
+No graphics interface answered on this machine.	Auf diesem Rechner hat keine Grafik-Schnittstelle geantwortet.
+Read from	Gelesen von

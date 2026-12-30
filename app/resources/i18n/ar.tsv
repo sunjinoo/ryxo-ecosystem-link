@@ -2250,3 +2250,11 @@ Applied.	اتطبق.
 Restore the driver's own values	رجّع قيم التعريف
 Kept. These are the card's values now.	تمام. دي قيم الكرت دلوقتي.
 Going back to the driver's values in {0} seconds unless you keep this.	هترجع قيم التعريف في {0} ثانية لو مسيبتوش.
+No AMD display driver answered.	مفيش تعريف شاشة AMD رد.
+ADL2 is a Windows interface in this build.	ADL2 في البناء ده واجهة ويندوز.
+The AMD display driver refused to open its interface.	تعريف شاشة AMD رفض يفتح الواجهة بتاعته.
+No AMD card is present.	مفيش كارت AMD موجود.
+No AMD card is active on this machine.	مفيش كارت AMD شغال على الجهاز.
+The AMD display driver's interface is not installed on this machine.	واجهة تعريف شاشة AMD مش متثبتة على الجهاز.
+No graphics interface answered on this machine.	مفيش واجهة رسوميات ردّت على الجهاز ده.
+Read from	مقروء من

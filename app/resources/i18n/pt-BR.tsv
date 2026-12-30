@@ -2201,3 +2201,11 @@ Applied.	Aplicado.
 Restore the driver's own values	Restaurar os valores do driver
 Kept. These are the card's values now.	Mantido. Estes são agora os valores da placa.
 Going back to the driver's values in {0} seconds unless you keep this.	Os valores do driver voltam em {0} segundos se você não mantiver isto.
+No AMD display driver answered.	Nenhum driver de vídeo AMD respondeu.
+ADL2 is a Windows interface in this build.	ADL2 é uma interface do Windows nesta compilação.
+The AMD display driver refused to open its interface.	O driver de vídeo AMD recusou abrir a interface.
+No AMD card is present.	Não há nenhuma placa AMD.
+No AMD card is active on this machine.	Nenhuma placa AMD está ativa nesta máquina.
+The AMD display driver's interface is not installed on this machine.	A interface do driver de vídeo AMD não está instalada nesta máquina.
+No graphics interface answered on this machine.	Nenhuma interface gráfica respondeu nesta máquina.
+Read from	Lido de

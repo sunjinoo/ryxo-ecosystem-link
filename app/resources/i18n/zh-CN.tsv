@@ -2204,3 +2204,11 @@ Applied.	已应用。
 Restore the driver's own values	恢复驱动的值
 Kept. These are the card's values now.	已保留。这就是显卡当前的值。
 Going back to the driver's values in {0} seconds unless you keep this.	如果你不保留，{0} 秒后恢复驱动的值。
+No AMD display driver answered.	没有 AMD 显示驱动响应。
+ADL2 is a Windows interface in this build.	此版本中 ADL2 是 Windows 接口。
+The AMD display driver refused to open its interface.	AMD 显示驱动拒绝打开其接口。
+No AMD card is present.	没有 AMD 显卡。
+No AMD card is active on this machine.	这台机器上没有活动的 AMD 显卡。
+The AMD display driver's interface is not installed on this machine.	这台机器上没有安装 AMD 显示驱动的接口。
+No graphics interface answered on this machine.	这台机器上没有图形接口响应。
+Read from	读取自

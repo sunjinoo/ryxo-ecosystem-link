@@ -56,6 +56,7 @@ public final class SensorHub {
         p.add(new LibreHardwareMonitorProvider());
         p.add(new MangoHudProvider());
         p.add(new PresentMonProvider());
+        p.add(new AdlProvider());
         return new SensorHub(p);
     }
 
