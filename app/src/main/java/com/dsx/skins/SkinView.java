@@ -50,8 +50,27 @@ public final class SkinView extends Pane {
         setPrefSize(skin.width, skin.height);
         setMinSize(skin.width, skin.height);
         setMaxSize(skin.width, skin.height);
+        // A skin may bring its own panel: a colour and a rounded corner, so a glass or a terminal skin looks like one
+        // rather than like text floating on the wallpaper.
+        if (!skin.background.isBlank()) {
+            setStyle("-fx-background-color: " + rgba(skin.background) + "; -fx-background-radius: 14;");
+        }
         build();
         start();
+    }
+
+    /** Turns "r,g,b,a" - the way a skin file writes a colour - into a JavaFX colour. */
+    private static String rgba(String value) {
+        String[] parts = value.split(",");
+        try {
+            int r = Integer.parseInt(parts[0].trim());
+            int g = Integer.parseInt(parts[1].trim());
+            int b = Integer.parseInt(parts[2].trim());
+            double a = parts.length > 3 ? Integer.parseInt(parts[3].trim()) / 255.0 : 1.0;
+            return String.format(java.util.Locale.ROOT, "rgba(%d,%d,%d,%.2f)", r, g, b, a);
+        } catch (RuntimeException e) {
+            return "transparent";
+        }
     }
 
     public DesktopSkin skin() { return skin; }

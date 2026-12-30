@@ -1,0 +1,43 @@
+; Minimal - one line of time, one hairline of CPU, nothing else.
+; Open it in Notepad and change anything here.
+[Skin]
+name=Minimal
+author=RYXO
+version=1.0.0
+width=220
+height=44
+update=1000
+
+[Variables]
+ink=255,255,255,235
+dim=255,255,255,120
+line=255,255,255,60
+
+[measureTime]
+Measure=Time
+Format=%H:%M
+
+[measureCPU]
+Measure=CPU
+
+[meterTime]
+Meter=String
+MeasureName=measureTime
+X=0
+Y=0
+W=220
+H=30
+FontFace=Segoe UI Light
+FontSize=24
+FontColor=#ink#
+Align=Left
+Text=%1
+
+[meterBar]
+Meter=Bar
+MeasureName=measureCPU
+X=0
+Y=36
+W=220
+H=2
+BarColor=#line#

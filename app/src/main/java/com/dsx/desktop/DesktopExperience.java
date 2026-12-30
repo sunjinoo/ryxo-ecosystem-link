@@ -1195,7 +1195,7 @@ public final class DesktopExperience extends StackPane {
         for (com.dsx.skins.SkinView old : skinViews) old.dispose();
         skinViews.clear();
         if (!ctx.settings.getBool("desktop.skins.enabled", true)) return;
-        String[] shipped = {"clock", "system", "disks", "nowplaying"};
+        String[] shipped = {"clock", "system", "disks", "nowplaying", "minimal", "hud", "glass", "retro", "typo"};
         // A skin that has never been placed goes down the right-hand side, where the desktop icons are not: the first
         // run put the clock on top of them, which is the one place a person does not want a clock.
         double column;
