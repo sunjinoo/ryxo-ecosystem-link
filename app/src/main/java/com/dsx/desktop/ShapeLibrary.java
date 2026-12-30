@@ -164,15 +164,12 @@ public final class ShapeLibrary {
         box.setMinHeight(javafx.scene.layout.Region.USE_PREF_SIZE);
         box.setMaxHeight(javafx.scene.layout.Region.USE_PREF_SIZE);
         box.getStyleClass().add("shaped-widget-outside");
-        Shaped face = place(piece, null);
-        // A shape with nothing in it reads as an empty card, not as a shape: when the reading has to sit in a band, the
-        // shape becomes the mark above it rather than the frame around nothing. It is drawn at six tenths, which is
-        // large enough to keep its own geometry legible and small enough that it reads as a glyph beside the words.
-        double mark = 0.60;
-        face.setScaleX(mark);
-        face.setScaleY(mark);
-        javafx.scene.Group glyph = new javafx.scene.Group(face);
-        box.getChildren().add(glyph);
+        // A shape with nothing in it is not drawn at all. Every reading in a band was leaving its shape behind as an
+        // empty card - or, shrunk, as a small empty mark - and an empty frame reads as something that failed to load,
+        // not as a quiet surface. A shape exists to hold a reading; where the reading cannot go inside, the shape has
+        // no job and the reading is set in the theme's own type.
+        boolean drawShape = false;
+        if (drawShape) box.getChildren().add(place(piece, null));
         if (content != null) {
             if (content instanceof javafx.scene.layout.Region r) {
                 // The band is as wide as the reading's own longest line, not a fixed share of the shape: a band sized by
