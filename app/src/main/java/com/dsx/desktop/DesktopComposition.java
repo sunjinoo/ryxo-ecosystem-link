@@ -72,6 +72,10 @@ public final class DesktopComposition extends Pane {
                 case BOTTOM_LEFT -> y -= nh;
                 case BOTTOM_RIGHT -> { x -= nw; y -= nh; }
             }
+            // Nothing leaves the surface: an element that would be clipped is pulled back inside it, because a shape
+            // half outside the window reads as a mistake, not as an arrangement.
+            x = Math.max(6, Math.min(x, w - nw - 6));
+            y = Math.max(6, Math.min(y, h - nh - 6));
             n.relocate(Math.round(x), Math.round(y));
         }
     }

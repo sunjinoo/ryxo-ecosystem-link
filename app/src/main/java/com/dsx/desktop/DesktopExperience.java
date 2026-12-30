@@ -478,6 +478,10 @@ public final class DesktopExperience extends StackPane {
         if (spec == null) return null;
         String name = DesktopComposition.forTheme(spec.number, spec.category.ordinal());
         DesktopComposition comp = new DesktopComposition(name);
+        // The composition is the surface, not a box inside it: its fractions are fractions of the window, so it has to
+        // be given the window's size before anything can be placed by it.
+        comp.prefWidthProperty().bind(widthProperty());
+        comp.prefHeightProperty().bind(heightProperty());
         ShapeLibrary.Ink ink = shapeInk();
         List<ShapeLibrary.Piece> shapes = ShapeLibrary.all(ink);
         if (shapes.isEmpty()) return null;
@@ -492,27 +496,57 @@ public final class DesktopExperience extends StackPane {
             default -> comp.place(clock, 0.50, 0.44, DesktopComposition.Anchor.CENTRE);
         }
 
+        com.dsx.core.Log.info("desktop composition: theme " + spec.number + " drawn as " + name
+                + " with " + others.size() + " widget(s)");
         int i = 0;
+        int count = others.size();
         for (DesktopThemeSpec.Widget w : others) {
             Node made = tile(w);
             if (made == null || !made.isVisible()) continue;
             ShapeLibrary.Piece shape = shapes.get(Math.floorMod(spec.number * 7 + i * 5 + w.ordinal(), shapes.size()));
             Node element = made instanceof ShapeLibrary.Shaped ? made : ShapeLibrary.place(shape, stripCard(made, shape));
-            placeElement(comp, name, element, i);
+            placeElement(comp, name, element, i, count);
             i++;
         }
         return comp;
     }
 
-    /** Places one shaped element by the composition's own arrangement. */
-    private void placeElement(DesktopComposition comp, String name, Node element, int i) {
+    /**
+     * Places one shaped element by the composition's own arrangement.
+     *
+     * <p>Each arrangement is a rule over the element's index and the number of elements, not a table of pixel offsets:
+     * the arc is a real arc, the rows are real rows, and a theme with four widgets and a theme with six both read as
+     * the same composition rather than one of them running off the edge.
+     */
+    private void placeElement(DesktopComposition comp, String name, Node element, int i, int count) {
+        int n = Math.max(1, count);
         switch (name) {
-            case "hero-left" -> comp.place(element, 0.94, 0.16 + i * 0.24, DesktopComposition.Anchor.TOP_RIGHT);
-            case "hero-centre" -> comp.place(element, 0.22 + i * 0.19, 0.90, DesktopComposition.Anchor.BOTTOM_LEFT);
-            case "corner-cluster" -> comp.place(element, 0.96, 0.96 - i * 0.22, DesktopComposition.Anchor.BOTTOM_RIGHT);
-            case "arc" -> comp.place(element, 0.24 + i * 0.14, 0.78 + (i % 2) * 0.10, DesktopComposition.Anchor.CENTRE);
-            case "hud-rows" -> comp.place(element, 0.30 + (i % 3) * 0.22, 0.20 + (i / 3) * 0.30, DesktopComposition.Anchor.CENTRE);
-            default -> comp.place(element, 0.14 + i * 0.17, 0.86, DesktopComposition.Anchor.BOTTOM_LEFT);
+            case "hero-left" -> comp.place(element, 0.94, 0.10 + (0.80 * i) / Math.max(1, n - 1),
+                    DesktopComposition.Anchor.TOP_RIGHT);
+            case "hero-centre" -> {
+                double span = Math.min(0.76, 0.17 * n);
+                double x = 0.5 - span / 2 + (n == 1 ? span / 2 : span * i / (n - 1));
+                comp.place(element, x, 0.92, DesktopComposition.Anchor.BOTTOM_LEFT);
+            }
+            case "corner-cluster" -> comp.place(element, 0.94, 0.94 - (0.66 * i) / Math.max(1, n - 1),
+                    DesktopComposition.Anchor.BOTTOM_RIGHT);
+            case "arc" -> {
+                // a real arc under the hero: the elements sit on an ellipse, spread across its lower half
+                double t = n == 1 ? Math.PI / 2 : Math.PI * (1.0 - i / (double) (n - 1));
+                double x = 0.50 - 0.28 * Math.cos(t);
+                double y = 0.68 + 0.18 * Math.sin(t);
+                comp.place(element, x, y, DesktopComposition.Anchor.CENTRE);
+            }
+            case "hud-rows" -> {
+                int cols = 3;
+                int col = i % cols, row = i / cols;
+                comp.place(element, 0.26 + col * 0.24, 0.26 + row * 0.28, DesktopComposition.Anchor.CENTRE);
+            }
+            default -> {
+                double span = Math.min(0.80, 0.15 * n);
+                double x = 0.10 + (n == 1 ? 0 : span * i / (n - 1));
+                comp.place(element, x, 0.94, DesktopComposition.Anchor.BOTTOM_LEFT);
+            }
         }
     }
 
