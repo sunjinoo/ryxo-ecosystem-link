@@ -498,7 +498,12 @@ public final class DesktopExperience extends StackPane {
             case "hero-centre" -> comp.place(clock, 0.50, 0.40, DesktopComposition.Anchor.CENTRE);
             case "corner-cluster" -> comp.place(clock, 0.08, 0.16, DesktopComposition.Anchor.TOP_LEFT);
             case "arc" -> comp.place(clock, 0.50, 0.30, DesktopComposition.Anchor.CENTRE);
-            case "hud-rows" -> comp.place(clock, 0.06, 0.12, DesktopComposition.Anchor.TOP_LEFT);
+            case "hud-rows" -> {
+                // the hero carries the left half, so it is drawn larger than the reading it would be in a row
+                clock.setScaleX(1.30);
+                clock.setScaleY(1.30);
+                comp.place(clock, 0.10, 0.50, DesktopComposition.Anchor.CENTRE);
+            }
             default -> comp.place(clock, 0.50, 0.44, DesktopComposition.Anchor.CENTRE);
         }
 
@@ -572,9 +577,14 @@ public final class DesktopExperience extends StackPane {
                 comp.place(element, x, y, DesktopComposition.Anchor.CENTRE);
             }
             case "hud-rows" -> {
-                int cols = 3;
+                // The hero holds the left half at mid height, and the readings run down the right half in two columns.
+                // A row of readings across the top third leaves two thirds of the surface empty, which reads as an
+                // unfinished screen rather than as a quiet one: the readings take the full height instead.
+                int cols = 2;
                 int col = i % cols, row = i / cols;
-                comp.place(element, 0.26 + col * 0.24, 0.26 + row * 0.28, DesktopComposition.Anchor.CENTRE);
+                int rows = Math.max(1, (n + cols - 1) / cols);
+                double y = rows == 1 ? 0.50 : 0.20 + 0.60 * row / (double) (rows - 1);
+                comp.place(element, 0.50 + col * 0.24, y, DesktopComposition.Anchor.CENTRE);
             }
             default -> {
                 double span = Math.min(0.80, 0.15 * n);

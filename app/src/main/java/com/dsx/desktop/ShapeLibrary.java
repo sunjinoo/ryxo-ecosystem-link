@@ -48,7 +48,7 @@ public final class ShapeLibrary {
         out.add(new Piece("arc-gauge", "Arc gauge", 170, 100, arcGauge(ink)));
         out.add(new Piece("segments", "Segmented ring", 150, 150, segments(ink)));
         out.add(new Piece("sunburst-disc", "Disc with radiating bars", 160, 160, sunburst(ink)));
-        out.add(new Piece("wave-strip", "Waveform as the hero", 240, 90, waveStrip(ink)));
+        out.add(new Piece("wave-strip", "Waveform as the hero", 240, 112, waveStrip(ink)));
         out.add(new Piece("brackets", "Bracket corners, no border", 200, 110, brackets(ink)));
         out.add(new Piece("bevel", "Bevelled instrument panel", 220, 104, bevel(ink)));
         out.add(new Piece("notch", "Notched panel", 220, 104, notch(ink)));
@@ -100,7 +100,11 @@ public final class ShapeLibrary {
         holder.getChildren().add(frame);
         if (content != null) {
             holder.getChildren().add(content);
-            holder.setAlignment(content, javafx.geometry.Pos.CENTER);
+            // A shape whose geometry sits low - the waveform strip - takes its reading at the top, so the reading and
+            // the drawing never share the same pixels.
+            holder.setAlignment(content, "wave-strip".equals(piece.id())
+                    ? javafx.geometry.Pos.TOP_CENTER
+                    : javafx.geometry.Pos.CENTER);
         }
         return holder;
     }
@@ -265,12 +269,14 @@ public final class ShapeLibrary {
     /** A waveform drawn as the theme's loudest element, with no frame around it. */
     private static Node waveStrip(Ink ink) {
         Pane p = new Pane();
-        p.setPrefSize(230, 80);
+        p.setPrefSize(230, 100);
         java.util.Random rnd = new java.util.Random(7);
         double x = 4;
+        // The waveform keeps to the lower band of the strip. A reading placed in this shape sits above it, so the text
+        // of the media widget is never drawn across its own bars.
         while (x < 226) {
-            double h = 4 + rnd.nextInt(46);
-            Rectangle bar = new Rectangle(x, 40 - h / 2, 2.4, h);
+            double h = 4 + rnd.nextInt(20);
+            Rectangle bar = new Rectangle(x, 98 - h, 2.4, h);
             bar.setFill(a(ink, 0.35 + rnd.nextDouble() * 0.6));
             p.getChildren().add(bar);
             x += 4.6;
