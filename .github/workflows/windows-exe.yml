@@ -424,6 +424,10 @@ jobs:
           $shotP = Join-Path $env:RUNNER_TEMP "ryxo-deskpage-${{ matrix.edition }}.png"
           $bmpP.Save($shotP, [System.Drawing.Imaging.ImageFormat]::Png)
           "desktop page: $shotP"
+          # This instance is closed again before anything else runs: an application still holding its own files is why
+          # the uninstaller below could not remove its folder, and the run failed on a fault the run itself created.
+          Stop-Process -Id $pv.Id -Force -ErrorAction SilentlyContinue
+          Start-Sleep -Seconds 3
           # The desktop itself, with the application running behind it: the window is minimised rather than closed,
           # because the skins are drawn on the desktop layer, not inside the application window. This is the picture
           # the person sees, so it is the one that has to show the skins.
