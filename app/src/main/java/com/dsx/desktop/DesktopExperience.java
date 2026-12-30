@@ -105,6 +105,10 @@ public final class DesktopExperience extends StackPane {
     /** The text skins on this desktop, each its own small window of drawing, placed absolutely over the theme. */
     private final javafx.scene.layout.Pane skinLayer = new javafx.scene.layout.Pane();
     private final java.util.List<com.dsx.skins.SkinView> skinViews = new java.util.ArrayList<>();
+    /** Where the next skin that has never been placed goes: a column clear of the icon grid, wrapping at the bottom. */
+    private double skinColX;
+    private double skinColY;
+    private double skinColW;
     private volatile Snapshot latest;
     private volatile MediaSession.Now now = MediaSession.Now.none("Nothing is playing yet.");
     /** The owner's named per-element colours; empty means every element keeps the theme's own accent. */
@@ -1196,15 +1200,9 @@ public final class DesktopExperience extends StackPane {
         skinViews.clear();
         if (!ctx.settings.getBool("desktop.skins.enabled", true)) return;
         String[] shipped = {"clock", "system", "disks", "nowplaying", "minimal", "hud", "glass", "retro", "typo"};
-        // A skin that has never been placed goes down the right-hand side, where the desktop icons are not: the first
-        // run put the clock on top of them, which is the one place a person does not want a clock.
-        double column;
-        try {
-            column = javafx.stage.Screen.getPrimary().getVisualBounds().getWidth() - 240;
-        } catch (Throwable t) {
-            column = 40;
-        }
-        double nextY = 80;
+        // A skin that has never been placed goes in a column just clear of the icon grid, and wraps into the next
+        // column when the screen runs out rather than marching off the bottom of it.
+        startSkinColumns();
         for (String name : shipped) {
             try {
                 // The skins live on the machine, not only inside the build: the first time a skin is needed it is
@@ -1228,8 +1226,9 @@ public final class DesktopExperience extends StackPane {
                 com.dsx.skins.SkinView view = new com.dsx.skins.SkinView(skin, () -> latest, () -> now);
                 String key = "desktop.skin." + name + ".pos";
                 String saved = ctx.settings.getString(key, "");
-                double x = column;
-                double y = nextY;
+                double[] place = placeDefault(skin.width, skin.height);
+                double x = place[0];
+                double y = place[1];
                 if (saved != null && saved.contains(",")) {
                     String[] xy = saved.split(",");
                     try {
@@ -1242,7 +1241,6 @@ public final class DesktopExperience extends StackPane {
                 wireSkinDrag(view, key);
                 skinLayer.getChildren().add(view);
                 skinViews.add(view);
-                nextY += skin.height + 16;
                 com.dsx.core.Log.info("desktop skins: " + skin.summary() + " at " + Math.round(x) + "," + Math.round(y));
             } catch (Exception e) {
                 com.dsx.core.Log.warn("desktop skins: " + name + " could not be drawn: " + com.dsx.core.Log.describe(e));
@@ -1258,7 +1256,7 @@ public final class DesktopExperience extends StackPane {
     private void buildImportedSkins() {
         java.nio.file.Path root = com.dsx.core.AppPaths.root().resolve("skins").resolve("desktop").resolve("imported");
         if (!java.nio.file.Files.isDirectory(root)) return;
-        double nextY = 80;
+        startSkinColumns();
         try (java.util.stream.Stream<java.nio.file.Path> dirs = java.nio.file.Files.list(root)) {
             for (java.nio.file.Path dir : dirs.sorted().toList()) {
                 java.nio.file.Path file = dir.resolve("skin.ryxskin");
@@ -1268,8 +1266,9 @@ public final class DesktopExperience extends StackPane {
                     com.dsx.skins.SkinView view = new com.dsx.skins.SkinView(skin, () -> latest, () -> now);
                     String key = "desktop.skin.imported." + dir.getFileName() + ".pos";
                     String saved = ctx.settings.getString(key, "");
-                    double x = javafx.stage.Screen.getPrimary().getVisualBounds().getWidth() - 240;
-                    double y = nextY;
+                    double[] place = placeDefault(skin.width, skin.height);
+                    double x = place[0];
+                    double y = place[1];
                     if (saved != null && saved.contains(",")) {
                         String[] xy = saved.split(",");
                         try {
@@ -1282,7 +1281,6 @@ public final class DesktopExperience extends StackPane {
                     wireSkinDrag(view, key);
                     skinLayer.getChildren().add(view);
                     skinViews.add(view);
-                    nextY += skin.height + 16;
                     com.dsx.core.Log.info("desktop skins: imported " + skin.summary());
                 } catch (Exception e) {
                     com.dsx.core.Log.warn("desktop skins: imported skin in " + dir + " could not be drawn: " + com.dsx.core.Log.describe(e));
@@ -1291,6 +1289,45 @@ public final class DesktopExperience extends StackPane {
         } catch (Exception e) {
             com.dsx.core.Log.warn("desktop skins: the imported folder could not be read: " + com.dsx.core.Log.describe(e));
         }
+    }
+
+    /** The icon grid sits down the left edge; this is how far a skin stays clear of it. */
+    private static final double ICON_COLUMN = 104;
+
+    private void startSkinColumns() {
+        skinColX = ICON_COLUMN;
+        skinColY = 80;
+        skinColW = 0;
+    }
+
+    /**
+     * Where a skin that has never been placed goes: down the column clear of the icons, and when the screen has no room
+     * left, into the next column to its right. Returns the position and moves the cursor on.
+     */
+    private double[] placeDefault(double width, double height) {
+        double screenH = 720;
+        double screenW = 1280;
+        try {
+            javafx.geometry.Rectangle2D b = javafx.stage.Screen.getPrimary().getVisualBounds();
+            screenH = b.getHeight();
+            screenW = b.getWidth();
+        } catch (Throwable ignored) { }
+        double bottom = screenH - 120; // the dock and the taskbar live there
+        if (skinColY + height > bottom) {
+            skinColX += Math.max(skinColW, width) + 16;
+            skinColY = 80;
+            skinColW = 0;
+            if (skinColX + width > screenW - 16) {
+                // the screen is full: start again over the first column rather than draw off the edge
+                skinColX = ICON_COLUMN;
+                skinColY = 80;
+                skinColW = 0;
+            }
+        }
+        double[] at = {skinColX, skinColY};
+        skinColY += height + 16;
+        skinColW = Math.max(skinColW, width);
+        return at;
     }
 
     /** A text skin is dragged like a card, and where it is dropped is saved so it comes back there. */
