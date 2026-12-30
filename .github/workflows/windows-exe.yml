@@ -459,6 +459,26 @@ jobs:
             $gB.Dispose(); $bmpB.Dispose()
             "desktop page, scrolled to the bottom: $shotB"
           } catch { "the scrolled photograph was skipped: $_" }
+          # The window maximised, photographed: the owner's first complaint was that a maximised window does not fill
+          # the screen and keeps its rounded corners, and a state nobody photographs is a state nobody has checked.
+          # The whole screen is copied rather than the window rectangle, because the question is whether the window
+          # reaches every edge of it.
+          Stop-Process -ErrorAction SilentlyContinue -Id $pv.Id
+          Start-Sleep -Seconds 3
+          $pm2 = Start-Process -FilePath $exe -PassThru -ArgumentList '--view=desktop --maximized'
+          Start-Sleep -Seconds 22
+          try {
+            $screen = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+            $bmpM = New-Object System.Drawing.Bitmap $screen.Width, $screen.Height
+            $gM = [System.Drawing.Graphics]::FromImage($bmpM)
+            $gM.CopyFromScreen($screen.Location, [System.Drawing.Point]::Empty, $screen.Size)
+            $shotM = Join-Path $env:RUNNER_TEMP "ryxo-maximised-${{ matrix.edition }}.png"
+            $bmpM.Save($shotM, [System.Drawing.Imaging.ImageFormat]::Png)
+            $gM.Dispose(); $bmpM.Dispose()
+            "maximised window: $shotM"
+          } catch { "the maximised photograph was skipped: $_" }
+          Stop-Process -Id $pm2.Id -Force -ErrorAction SilentlyContinue
+          Start-Sleep -Seconds 3
           # This instance is closed again before anything else runs: an application still holding its own files is why
           # the uninstaller below could not remove its folder, and the run failed on a fault the run itself created.
           Stop-Process -Id $pv.Id -Force -ErrorAction SilentlyContinue
@@ -633,5 +653,6 @@ jobs:
             ${{ runner.temp }}/ryxo-deskpage-${{ matrix.edition }}-bottom.png
             ${{ runner.temp }}/ryxo-gamingpage-${{ matrix.edition }}.png
             ${{ runner.temp }}/ryxo-gamingpage-${{ matrix.edition }}-bottom.png
+            ${{ runner.temp }}/ryxo-maximised-${{ matrix.edition }}.png
           if-no-files-found: warn
           retention-days: 3

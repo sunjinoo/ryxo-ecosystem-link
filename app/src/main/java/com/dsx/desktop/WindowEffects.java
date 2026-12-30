@@ -151,6 +151,27 @@ public final class WindowEffects {
         applyClip(root);
     }
 
+    /**
+     * The effects for the window as it is now: when the window fills the screen (maximised or full screen) it keeps
+     * none of them.
+     *
+     * <p>A rounded corner clip on a maximised window leaves the desktop showing in the four screen corners, and a drop
+     * shadow drawn outside a window that already reaches every edge reads as a dark border around a window that does
+     * not fill the screen. Neither is an effect anybody asked for in that state, so both go, and the window is opaque
+     * from edge to edge. Restoring the window puts them back exactly as the file describes them.
+     */
+    public void applyForWindowState(Stage stage, Parent root, boolean fillingScreen, boolean reduceEffects) {
+        if (fillingScreen) {
+            if (stage != null) stage.setOpacity(1.0);
+            if (root != null) {
+                root.setEffect(null);
+                root.setClip(null);
+            }
+            return;
+        }
+        apply(stage, root, reduceEffects);
+    }
+
     /** True when the shadow and the window opacity may be applied: the file enables them and nothing reduced them. */
     static boolean shadowsAllowed(boolean enabled, boolean reduceEffects) {
         return enabled && !reduceEffects;

@@ -177,7 +177,10 @@ public final class SettingsView implements View {
 
     private void applyWindowEffects(com.dsx.desktop.WindowEffects fx) {
         if (root.getScene() == null || !(root.getScene().getWindow() instanceof javafx.stage.Stage stage)) return;
-        fx.apply(stage, root.getScene().getRoot());
+        // Reloading the file while the window is maximised must not bring the rounded corners back onto a window that
+        // fills the screen, so this asks the same question the startup path asks.
+        fx.applyForWindowState(stage, root.getScene().getRoot(), stage.isMaximized() || stage.isFullScreen(),
+                ctx.themeEngine.reduceEffects());
     }
 
     /** Tray, close-to-tray and start with the system. Every control writes through and reports what it observed. */

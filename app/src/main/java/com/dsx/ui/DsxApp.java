@@ -27,6 +27,12 @@ public final class DsxApp extends Application {
     private Shell shell;
     private AppContext ctx;
     private String snapshotPath;
+    /**
+     * A verification aid, not a product feature: {@code --maximized} opens the window filling the screen so a run can
+     * photograph what the app looks like in that state. Without it the only window anybody photographs is the floating
+     * one, and a defect that only appears when the window is maximised is a defect no run has ever seen.
+     */
+    private boolean startMaximized;
     /** "not started", "installing", "active" or "failed": what the notification area is doing right now. */
     private volatile String trayState = "not started";
     private String snapshotDialogPath;
@@ -310,6 +316,7 @@ public final class DsxApp extends Application {
             if (a.startsWith("--layout=")) com.dsx.core.BuildFlags.setOwn("dsx.layout", a.substring(9));
             if (a.startsWith("--install-package=")) forcedPackage = a.substring(18);
             applyRootFlag(a);
+            if ("--maximized".equals(a)) startMaximized = true;
             if (a.startsWith("--snapshot=")) snapshotPath = a.substring(11);
             if (a.startsWith("--snapshot-dialog=")) snapshotDialogPath = a.substring(18);
             if (a.startsWith("--snapshot-delay=")) snapshotDelay = Double.parseDouble(a.substring(17));
@@ -616,6 +623,22 @@ public final class DsxApp extends Application {
         // safe mode and "reduce visual effects" reduce the window's own shadow and opacity too, which used to be applied
         // whatever the setting said
         windowEffects.apply(stage, rootNode, ctx.themeEngine.reduceEffects());
+        // Maximised and restored are two different windows, so the effects are applied again whenever that changes:
+        // the rounded clip and the shadow belong to a window that floats, not to one that fills the screen.
+        {
+            final javafx.scene.Parent effectRoot = rootNode;
+            final com.dsx.desktop.WindowEffects effects = windowEffects;
+            Runnable restate = () -> {
+                try {
+                    effects.applyForWindowState(stage, effectRoot,
+                            stage.isMaximized() || stage.isFullScreen(), ctx.themeEngine.reduceEffects());
+                } catch (Throwable effectsFailed) {
+                    Log.warn("window effects not applied for the new window state: " + Log.describe(effectsFailed));
+                }
+            };
+            stage.maximizedProperty().addListener((o, was, now) -> restate.run());
+            stage.fullScreenProperty().addListener((o, was, now) -> restate.run());
+        }
         // A window larger than the screen opens with its title bar above the top edge, where nobody can drag it back:
         // on a 1024x768 screen the 1420x900 window the app asks for landed at -206,-73. The remembered size is cut
         // down to the usable area and centred in it, and the minimum size with it, because a 1080 wide minimum cannot
@@ -643,6 +666,11 @@ public final class DsxApp extends Application {
         javafx.application.Platform.setImplicitExit(false);
         stage.setOnCloseRequest(e -> handleCloseRequest(e, stage));
         stage.show();
+        if (startMaximized) {
+            // after the window is on screen, so the state change reaches the effects listener the same way the maximise
+            // button's does
+            stage.setMaximized(true);
+        }
         // TEMPORARY DIAGNOSTIC (rev 26): the rail as laid out at the first frame and again once it has settled.
         try {
             shell.dumpRail("startup");
