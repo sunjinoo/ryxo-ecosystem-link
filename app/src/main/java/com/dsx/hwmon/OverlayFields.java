@@ -62,6 +62,7 @@ public final class OverlayFields {
         Map<String, List<String>> m = new LinkedHashMap<>();
         m.put("FPS only", List.of("fps"));
         m.put("FPS + usage + temperature", List.of("fps", "cpu.load", "gpu.load", "cpu.temp", "gpu.temp"));
+        m.put("What a game needs", List.of("fps", "fps.low1", "frametime", "gpu.temp", "gpu.clock"));
         m.put("Everything", ids(ALL));
         return m;
     }
@@ -104,7 +105,7 @@ public final class OverlayFields {
     /** The default when nothing valid is saved: frame rate and the two usage figures. */
     public static List<Field> defaults() {
         List<Field> out = new ArrayList<>();
-        for (String id : List.of("fps", "cpu.load", "gpu.load")) out.add(byId(id));
+        for (String id : List.of("fps", "fps.low1", "frametime", "gpu.temp", "gpu.clock")) out.add(byId(id));
         return out;
     }
 
