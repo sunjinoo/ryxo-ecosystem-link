@@ -655,6 +655,26 @@ public final class DesktopExperience extends StackPane {
             comp.place(element, x, 0.78, DesktopComposition.Anchor.CENTRE);
             return;
         }
+        // Readings go round the hero on both sides, down the full height, so a theme with six of them does not leave
+        // half the surface bare with everything stacked in one column. The arrangement still decides where the two
+        // columns sit, so two themes of one category are not the same picture.
+        // Where the columns go depends on where the hero already is: a column on the same side as the hero would be
+        // laid over it, so the readings take the open side first and the far side second.
+        double heroX = comp.heroX();
+        double[] columns = heroX < 0.35 ? new double[] {0.46, 0.80}
+                : heroX > 0.65 ? new double[] {0.20, 0.54}
+                : new double[] {0.20, 0.80};
+        int leftCount = (n + 1) / 2;
+        boolean leftSide = i % 2 == 0;
+        int idx = i / 2;
+        int cnt = Math.max(1, leftSide ? leftCount : n - leftCount);
+        double y = cnt == 1 ? 0.5 : 0.13 + 0.74 * idx / (double) (cnt - 1);
+        comp.place(element, columns[leftSide ? 0 : 1], y, DesktopComposition.Anchor.CENTRE);
+    }
+
+    /** The arrangement's own pattern, used only when the count is small enough for a single column to look right. */
+    private void placeByPattern(DesktopComposition comp, String name, Node element, int i, int count) {
+        int n = Math.max(1, count);
         switch (name) {
             case "hero-left" -> comp.place(element, 0.94, 0.10 + (0.80 * i) / Math.max(1, n - 1),
                     DesktopComposition.Anchor.TOP_RIGHT);
@@ -740,6 +760,9 @@ public final class DesktopExperience extends StackPane {
     private Node stripCard(Node made, ShapeLibrary.Piece shape) {
         if (made instanceof javafx.scene.layout.Region r) {
             r.setStyle("-fx-background-color: transparent; -fx-border-color: transparent; -fx-padding: 2;");
+            // The reading now sits on the artwork rather than on its own card, so its ink is the theme's ink: the card
+            // ink was chosen against the card, and on a dark wallpaper a dark card ink reads as nothing at all.
+            repaintInk(r);
             // The reading is laid into the box the shape says its face has, and is never given more than that box:
             // the shape owns the measurement, so no call site has to know which shape it is looking at.
             double want = Math.min(shape.face().width(), Math.max(r.prefWidth(-1), shape.face().width() * 0.55));
@@ -748,6 +771,21 @@ public final class DesktopExperience extends StackPane {
             r.setMinWidth(0);
         }
         return made;
+    }
+
+    /** Repaints a reading's text in the theme's own ink, for a reading that has left its card. */
+    private void repaintInk(Node node) {
+        String colour = ink;
+        if (node instanceof javafx.scene.text.Text t) {
+            t.setFill(javafx.scene.paint.Color.web(colour));
+            return;
+        }
+        if (node instanceof javafx.scene.control.Labeled l) {
+            l.setStyle("-fx-text-fill: " + colour + "; -fx-background-color: transparent;");
+        }
+        if (node instanceof javafx.scene.Parent p) {
+            for (Node child : p.getChildrenUnmodifiable()) repaintInk(child);
+        }
     }
 
     /** The ink a shape is drawn in: the theme's own colours, so a shape never looks pasted on. */

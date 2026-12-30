@@ -48,6 +48,11 @@ public final class DesktopComposition extends Pane {
         return name;
     }
 
+    /** Where the first element placed - the hero - sits across the surface, as a fraction. */
+    public double heroX() {
+        return slots.isEmpty() ? 0.5 : slots.get(0).x();
+    }
+
     /** Puts an element so that its anchor lands at a fraction of the surface. */
     public DesktopComposition place(Node node, double x, double y, Anchor anchor) {
         if (node == null) return this;
@@ -123,6 +128,11 @@ public final class DesktopComposition extends Pane {
             x = Math.max(leftEdge, Math.min(x, w - nw - rightEdge));
             y = Math.max(topEdge, Math.min(y, h - nh - bottomEdge));
             double[] box = new double[] { x, y, nw, nh };
+            // The hero is the one thing every reading keeps clear of, the same as the artwork: a reading laid over the
+            // clock is the one overlap that never reads as an arrangement.
+            if (!boxes.isEmpty()) {
+                box = clearOf(box, boxes.get(0), leftEdge, rightEdge, topEdge, bottomEdge, w, h);
+            }
             // The theme's artwork is occupied surface: a reading that lands on it is moved to the nearest side of it
             // that has room, which for a skyline means up and for a horizon means whichever side is closer.
             for (double[] a : reserved) {
