@@ -923,6 +923,17 @@ public final class DesktopExperience extends StackPane {
             // stretch or squeeze that.
             r.setPrefWidth(javafx.scene.layout.Region.USE_COMPUTED_SIZE);
             r.setMaxWidth(javafx.scene.layout.Region.USE_PREF_SIZE);
+            // A reading that lands on artwork gets the theme's own surface behind it, so the words have a ground
+            // instead of crossing book spines, lit windows or a bright panel. One place, every reading: the ground
+            // follows the shape's measurement rather than any one theme. -Ddsx.reading.noscrim turns it off.
+            if (!Boolean.getBoolean("dsx.reading.noscrim")) {
+                javafx.scene.paint.Color p = javafx.scene.paint.Color.web(spec.panel);
+                String rgba = String.format(Locale.ROOT, "rgba(%d,%d,%d,0.80)",
+                        (int) Math.round(p.getRed() * 255), (int) Math.round(p.getGreen() * 255),
+                        (int) Math.round(p.getBlue() * 255));
+                r.setStyle("-fx-background-color: " + rgba + "; -fx-border-color: transparent;"
+                        + " -fx-background-radius: 6; -fx-padding: 6 10 6 10;");
+            }
             r.setPrefHeight(javafx.scene.layout.Region.USE_COMPUTED_SIZE);
         }
         return made;
