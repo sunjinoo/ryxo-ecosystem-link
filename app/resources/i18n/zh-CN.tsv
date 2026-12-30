@@ -2223,3 +2223,8 @@ The Intel graphics driver refused to open its interface.	Intel 显卡驱动拒�
 No Intel graphics card is present.	没有 Intel 显卡。
 The Intel graphics driver listed no card this build can open.	Intel 驱动没有列出此版本可以打开的显卡。
 The Intel graphics driver's interface could not be opened.	无法打开 Intel 显卡驱动的接口。
+Graphics clock (MHz)	显卡频率 (MHz)
+Memory clock (MHz)	显存频率 (MHz)
+Clocks	频率
+held at {0} / {1} MHz	固定在 {0} / {1} MHz
+the driver's own	驱动自己的

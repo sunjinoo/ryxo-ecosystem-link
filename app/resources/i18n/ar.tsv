@@ -2269,3 +2269,8 @@ The Intel graphics driver refused to open its interface.	تعريف رسوميا
 No Intel graphics card is present.	مفيش كارت رسوميات إنتل موجود.
 The Intel graphics driver listed no card this build can open.	تعريف إنتل ملقاش كارت البناء ده يقدر يفتحه.
 The Intel graphics driver's interface could not be opened.	واجهة تعريف رسوميات إنتل مفتحتش.
+Graphics clock (MHz)	تردد الكور (ميجاهرتز)
+Memory clock (MHz)	تردد الذاكرة (ميجاهرتز)
+Clocks	الترددات
+held at {0} / {1} MHz	مثبتة على {0} / {1} ميجاهرتز
+the driver's own	اللي التعريف بيعمله

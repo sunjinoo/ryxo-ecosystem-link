@@ -2220,3 +2220,8 @@ The Intel graphics driver refused to open its interface.	O driver gráfico Intel
 No Intel graphics card is present.	Não há nenhuma placa gráfica Intel.
 The Intel graphics driver listed no card this build can open.	O driver Intel não listou nenhuma placa que esta compilação possa abrir.
 The Intel graphics driver's interface could not be opened.	Não foi possível abrir a interface do driver gráfico Intel.
+Graphics clock (MHz)	Clock gráfico (MHz)
+Memory clock (MHz)	Clock de memória (MHz)
+Clocks	Clocks
+held at {0} / {1} MHz	fixados em {0} / {1} MHz
+the driver's own	os do driver

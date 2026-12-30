@@ -2218,3 +2218,8 @@ The Intel graphics driver refused to open its interface.	Le pilote graphique Int
 No Intel graphics card is present.	Aucune carte graphique Intel n'est présente.
 The Intel graphics driver listed no card this build can open.	Le pilote Intel n'a listé aucune carte que cette version puisse ouvrir.
 The Intel graphics driver's interface could not be opened.	L'interface du pilote graphique Intel n'a pas pu être ouverte.
+Graphics clock (MHz)	Fréquence graphique (MHz)
+Memory clock (MHz)	Fréquence mémoire (MHz)
+Clocks	Fréquences
+held at {0} / {1} MHz	maintenues à {0} / {1} MHz
+the driver's own	celles du pilote

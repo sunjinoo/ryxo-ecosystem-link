@@ -382,7 +382,12 @@ public final class GamingView implements View {
                     .append("\n").append(T.t("Thermal limits")).append(": ")
                     .append(now.slowdownC > 0 ? T.t("slows at {0} C").replace("{0}", String.valueOf(now.slowdownC)) : T.t("-"))
                     .append("   ·   ")
-                    .append(now.shutdownC > 0 ? T.t("shuts down at {0} C").replace("{0}", String.valueOf(now.shutdownC)) : T.t("-"));
+                    .append(now.shutdownC > 0 ? T.t("shuts down at {0} C").replace("{0}", String.valueOf(now.shutdownC)) : T.t("-"))
+                    .append("\n").append(T.t("Clocks")).append(": ")
+                    .append(now.lockedGraphicsMax > 0 || now.lockedMemoryMax > 0
+                            ? T.t("held at {0} / {1} MHz").replace("{0}", String.valueOf(now.lockedGraphicsMax))
+                                    .replace("{1}", String.valueOf(now.lockedMemoryMax))
+                            : T.t("the driver's own"));
             return b.toString();
         };
         Label state = new Label(readback.get());
@@ -397,9 +402,21 @@ public final class GamingView implements View {
         javafx.scene.control.Spinner<Integer> fan = new javafx.scene.control.Spinner<>(0, 100, Math.max(0, l.fanPercent));
         fan.setEditable(true);
         fan.setPrefWidth(90);
+        javafx.scene.control.Spinner<Integer> gfx = new javafx.scene.control.Spinner<>(0,
+                Math.max(100, l.maxGraphicsMhz > 0 ? l.maxGraphicsMhz : 4000), 0);
+        gfx.setEditable(true);
+        gfx.setPrefWidth(100);
+        javafx.scene.control.Spinner<Integer> mem = new javafx.scene.control.Spinner<>(0,
+                Math.max(100, l.maxMemoryMhz > 0 ? l.maxMemoryMhz : 12000), 0);
+        mem.setEditable(true);
+        mem.setPrefWidth(100);
+        gfx.setDisable(!l.available);
+        mem.setDisable(!l.available);
         Label wattLabel = new Label(T.t("Power limit (W)"));
         Label fanLabel = new Label(T.t("Fan (%)"));
-        for (Label lab : new Label[]{wattLabel, fanLabel}) lab.getStyleClass().add("metric-note");
+        Label gfxLabel = new Label(T.t("Graphics clock (MHz)"));
+        Label memLabel = new Label(T.t("Memory clock (MHz)"));
+        for (Label lab : new Label[]{wattLabel, fanLabel, gfxLabel, memLabel}) lab.getStyleClass().add("metric-note");
         watts.setDisable(!l.available || !l.hasPower);
         fan.setDisable(!l.available || !l.hasFan);
 
@@ -472,6 +489,9 @@ public final class GamingView implements View {
             a.powerWatts = watts.getValue() == null ? 0 : watts.getValue();
             a.fanSet = l.hasFan;
             a.fanPercent = fan.getValue() == null ? 0 : fan.getValue();
+            a.clocksSet = (gfx.getValue() != null && gfx.getValue() > 0) || (mem.getValue() != null && mem.getValue() > 0);
+            a.graphicsMhz = gfx.getValue() == null ? 0 : gfx.getValue();
+            a.memoryMhz = mem.getValue() == null ? 0 : mem.getValue();
             com.dsx.gaming.GpuControl.markPending(a);
             StringBuilder problems = new StringBuilder();
             if (a.powerSet) {
@@ -480,6 +500,10 @@ public final class GamingView implements View {
             }
             if (a.fanSet) {
                 String problem = com.dsx.gaming.GpuControl.setFan(a.fanPercent);
+                if (!problem.isEmpty()) problems.append(problem).append("\n");
+            }
+            if (a.clocksSet) {
+                String problem = com.dsx.gaming.GpuControl.setClockLock(a.graphicsMhz, a.memoryMhz);
                 if (!problem.isEmpty()) problems.append(problem).append("\n");
             }
             state.setText(readback.get());
@@ -500,7 +524,9 @@ public final class GamingView implements View {
 
         HBox controls = new HBox(10, wattLabel, watts, fanLabel, fan, apply, restore);
         controls.setAlignment(Pos.CENTER_LEFT);
-        rows.getChildren().addAll(controls, state, keepBar, report);
+        HBox clockControls = new HBox(10, gfxLabel, gfx, memLabel, mem);
+        clockControls.setAlignment(Pos.CENTER_LEFT);
+        rows.getChildren().addAll(controls, clockControls, state, keepBar, report);
         c.setBody(new VBox(8, note, rows));
         return c;
     }

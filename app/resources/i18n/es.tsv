@@ -2218,3 +2218,8 @@ The Intel graphics driver refused to open its interface.	El controlador gráfico
 No Intel graphics card is present.	No hay ninguna tarjeta gráfica Intel.
 The Intel graphics driver listed no card this build can open.	El controlador Intel no listó ninguna tarjeta que esta compilación pueda abrir.
 The Intel graphics driver's interface could not be opened.	No se pudo abrir la interfaz del controlador gráfico Intel.
+Graphics clock (MHz)	Reloj de gráficos (MHz)
+Memory clock (MHz)	Reloj de memoria (MHz)
+Clocks	Relojes
+held at {0} / {1} MHz	fijados en {0} / {1} MHz
+the driver's own	los del controlador

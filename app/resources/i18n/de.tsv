@@ -2218,3 +2218,8 @@ The Intel graphics driver refused to open its interface.	Der Intel-Grafiktreiber
 No Intel graphics card is present.	Es ist keine Intel-Grafikkarte vorhanden.
 The Intel graphics driver listed no card this build can open.	Der Intel-Treiber hat keine Karte genannt, die dieser Build öffnen kann.
 The Intel graphics driver's interface could not be opened.	Die Schnittstelle des Intel-Grafiktreibers konnte nicht geöffnet werden.
+Graphics clock (MHz)	Grafiktakt (MHz)
+Memory clock (MHz)	Speichertakt (MHz)
+Clocks	Takte
+held at {0} / {1} MHz	gehalten bei {0} / {1} MHz
+the driver's own	die des Treibers

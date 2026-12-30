@@ -40,6 +40,13 @@ public final class GpuControl {
         int nvmlDeviceSetFanControlPolicy_v2(Pointer device, int fan, int policy);
         int nvmlDeviceGetTemperatureThreshold(Pointer device, int type, int[] celsius);
         int nvmlDeviceSetTemperatureThreshold(Pointer device, int type, int celsius);
+        int nvmlDeviceGetMaxClockInfo(Pointer device, int type, int[] mhz);
+        int nvmlDeviceGetGpuLockedClocks(Pointer device, int[] min, int[] max);
+        int nvmlDeviceSetGpuLockedClocks(Pointer device, int min, int max);
+        int nvmlDeviceResetGpuLockedClocks(Pointer device);
+        int nvmlDeviceGetMemClockedClocks(Pointer device, int[] min, int[] max);
+        int nvmlDeviceSetMemClockedClocks(Pointer device, int min, int max);
+        int nvmlDeviceResetMemClockedClocks(Pointer device);
     }
 
     /** What this card allows, as the driver states it. Every field is what the driver answered, not what we hoped. */
@@ -58,6 +65,13 @@ public final class GpuControl {
         public int slowdownC;
         public int shutdownC;
         public int maxOperatingC;
+        /** The highest clock the driver says the card can reach, and what a lock is holding it to right now. */
+        public int maxGraphicsMhz;
+        public int maxMemoryMhz;
+        public int lockedGraphicsMin = -1;
+        public int lockedGraphicsMax = -1;
+        public int lockedMemoryMin = -1;
+        public int lockedMemoryMax = -1;
     }
 
     /** What was set, so it can be put back. Written before the change, not after it. */
@@ -66,6 +80,9 @@ public final class GpuControl {
         public double powerWatts;
         public boolean fanSet;
         public int fanPercent;
+        public boolean clocksSet;
+        public int graphicsMhz;
+        public int memoryMhz;
         public long at;
     }
 
@@ -150,6 +167,30 @@ public final class GpuControl {
         l.slowdownC = threshold(0);
         l.shutdownC = threshold(1);
         l.maxOperatingC = threshold(3);
+        try {
+            int[] m = new int[1];
+            if (nvml.nvmlDeviceGetMaxClockInfo(device, 0, m) == 0) l.maxGraphicsMhz = m[0];
+        } catch (Throwable ignored) { }
+        try {
+            int[] m = new int[1];
+            if (nvml.nvmlDeviceGetMaxClockInfo(device, 2, m) == 0) l.maxMemoryMhz = m[0];
+        } catch (Throwable ignored) { }
+        try {
+            int[] min = new int[1];
+            int[] max = new int[1];
+            if (nvml.nvmlDeviceGetGpuLockedClocks(device, min, max) == 0) {
+                l.lockedGraphicsMin = min[0];
+                l.lockedGraphicsMax = max[0];
+            }
+        } catch (Throwable ignored) { }
+        try {
+            int[] min = new int[1];
+            int[] max = new int[1];
+            if (nvml.nvmlDeviceGetMemClockedClocks(device, min, max) == 0) {
+                l.lockedMemoryMin = min[0];
+                l.lockedMemoryMax = max[0];
+            }
+        } catch (Throwable ignored) { }
         return l;
     }
 
@@ -202,7 +243,50 @@ public final class GpuControl {
         }
     }
 
-    /** Puts the driver's own values back: its default power limit and its own fan control. Empty on success. */
+    /**
+     * Holds the graphics and memory clocks at a figure instead of letting the card move between them.
+     *
+     * <p>This is NVML's locked-clock call, not an offset: the card is told to stay at or above this clock rather than
+     * being shifted up by a delta. It is what a person means by "run at this clock", and unlike an offset it is a
+     * documented call whose effect the driver reports back, which is why it is what this build offers.
+     */
+    public static synchronized String setClockLock(int graphicsMhz, int memoryMhz) {
+        if (!probe()) return failure;
+        Limits l = limits();
+        StringBuilder problems = new StringBuilder();
+        if (graphicsMhz > 0) {
+            int wanted = Math.max(100, Math.min(l.maxGraphicsMhz > 0 ? l.maxGraphicsMhz : 4000, graphicsMhz));
+            try {
+                int rc = nvml.nvmlDeviceSetGpuLockedClocks(device, wanted, wanted);
+                if (rc != 0) problems.append("graphics clock: NVML ").append(rc).append("; ");
+            } catch (Throwable t) { problems.append("graphics clock: ").append(Log.describe(t)).append("; "); }
+        }
+        if (memoryMhz > 0) {
+            int wanted = Math.max(100, Math.min(l.maxMemoryMhz > 0 ? l.maxMemoryMhz : 12000, memoryMhz));
+            try {
+                int rc = nvml.nvmlDeviceSetMemClockedClocks(device, wanted, wanted);
+                if (rc != 0) problems.append("memory clock: NVML ").append(rc).append("; ");
+            } catch (Throwable t) { problems.append("memory clock: ").append(Log.describe(t)).append("; "); }
+        }
+        return problems.toString();
+    }
+
+    /** Hands the clocks back to the driver, which is the only state it was ever in before this page touched them. */
+    public static synchronized String resetClockLock() {
+        if (!probe()) return failure;
+        StringBuilder problems = new StringBuilder();
+        try {
+            int rc = nvml.nvmlDeviceResetGpuLockedClocks(device);
+            if (rc != 0) problems.append("graphics clock: NVML ").append(rc).append("; ");
+        } catch (Throwable t) { problems.append("graphics clock: ").append(Log.describe(t)).append("; "); }
+        try {
+            int rc = nvml.nvmlDeviceResetMemClockedClocks(device);
+            if (rc != 0) problems.append("memory clock: NVML ").append(rc).append("; ");
+        } catch (Throwable t) { problems.append("memory clock: ").append(Log.describe(t)).append("; "); }
+        return problems.toString();
+    }
+
+    /** Puts the driver's own values back: its default power limit, its own fan control and its own clocks. */
     public static synchronized String restoreDefaults() {
         if (!probe()) return failure;
         Limits l = limits();
@@ -219,6 +303,7 @@ public final class GpuControl {
                 if (rc != 0) problems.append("fan control: NVML ").append(rc).append("; ");
             } catch (Throwable t) { problems.append("fan control: ").append(Log.describe(t)).append("; "); }
         }
+        problems.append(resetClockLock());
         clearPending();
         return problems.toString();
     }
@@ -232,6 +317,7 @@ public final class GpuControl {
             b.append("at=").append(a.at).append('\n');
             if (a.powerSet) b.append("power=").append(String.format(java.util.Locale.ROOT, "%.3f", a.powerWatts)).append('\n');
             if (a.fanSet) b.append("fan=").append(a.fanPercent).append('\n');
+            if (a.clocksSet) b.append("clocks=").append(a.graphicsMhz).append('/').append(a.memoryMhz).append('\n');
             Files.writeString(stateFile(), b.toString(), StandardCharsets.UTF_8);
         } catch (Exception e) {
             Log.warn("gpu control: could not write the pending marker: " + Log.describe(e));
