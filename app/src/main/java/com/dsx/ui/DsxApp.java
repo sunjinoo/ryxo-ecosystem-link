@@ -537,7 +537,9 @@ public final class DsxApp extends Application {
                 javafx.scene.layout.BorderPane chrome = new javafx.scene.layout.BorderPane();
                 chrome.setTop(com.dsx.ui.ChromeBar.build(stage, DsxApp::windowTitle));
                 chrome.setCenter(rootNode);
-                rootNode = chrome;
+                javafx.scene.layout.StackPane host = new javafx.scene.layout.StackPane(chrome);
+                com.dsx.ui.ChromeBar.addResizeHandles(stage, host, 1080, 700);
+                rootNode = host;
             }
         } catch (Throwable t) {
             Log.warn("custom title bar not used: " + Log.describe(t));

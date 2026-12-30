@@ -60,6 +60,78 @@ public final class ChromeBar {
         return bar;
     }
 
+
+    /**
+     * Puts the resize border back. An undecorated window has none, so eight thin strips along the edges and corners do
+     * what the operating system used to do: drag one and that edge moves. They are invisible and take no clicks
+     * anywhere else, and they stop at the window's own minimum size.
+     */
+    public static void addResizeHandles(Stage stage, javafx.scene.layout.StackPane host, double minWidth, double minHeight) {
+        javafx.scene.layout.Pane layer = new javafx.scene.layout.Pane();
+        layer.setPickOnBounds(false);
+        String[] spots = {"n", "s", "e", "w", "ne", "nw", "se", "sw"};
+        for (String spot : spots) {
+            Region grip = new Region();
+            grip.setStyle("-fx-background-color: transparent;");
+            boolean north = spot.contains("n");
+            boolean south = spot.contains("s");
+            boolean east = spot.contains("e");
+            boolean west = spot.contains("w");
+            grip.setCursor(north || south
+                    ? (east || west ? javafx.scene.Cursor.NW_RESIZE : javafx.scene.Cursor.N_RESIZE)
+                    : (east ? javafx.scene.Cursor.E_RESIZE : javafx.scene.Cursor.W_RESIZE));
+            double thickness = 5;
+            grip.setPrefWidth(east || west ? thickness : 0);
+            grip.setPrefHeight(north || south ? thickness : 0);
+            // the strips follow the window's edges: bound to the host's size, anchored by alignment
+            if (north) {
+                grip.layoutYProperty().bind(javafx.beans.binding.Bindings.createDoubleBinding(() -> 0.0, host.heightProperty()));
+                grip.prefWidthProperty().bind(host.widthProperty());
+                grip.setMaxHeight(thickness);
+            }
+            if (south) {
+                grip.layoutYProperty().bind(host.heightProperty().subtract(thickness));
+                grip.prefWidthProperty().bind(host.widthProperty());
+                grip.setMaxHeight(thickness);
+            }
+            if (west) {
+                grip.layoutXProperty().bind(javafx.beans.binding.Bindings.createDoubleBinding(() -> 0.0, host.widthProperty()));
+                grip.prefHeightProperty().bind(host.heightProperty());
+                grip.setMaxWidth(thickness);
+            }
+            if (east) {
+                grip.layoutXProperty().bind(host.widthProperty().subtract(thickness));
+                grip.prefHeightProperty().bind(host.heightProperty());
+                grip.setMaxWidth(thickness);
+            }
+            final boolean n = north, s2 = south, e2 = east, w2 = west;
+            final double[] from = new double[6];
+            grip.setOnMousePressed(ev -> {
+                from[0] = ev.getScreenX();
+                from[1] = ev.getScreenY();
+                from[2] = stage.getX();
+                from[3] = stage.getY();
+                from[4] = stage.getWidth();
+                from[5] = stage.getHeight();
+            });
+            grip.setOnMouseDragged(ev -> {
+                double dx = ev.getScreenX() - from[0];
+                double dy = ev.getScreenY() - from[1];
+                double x = from[2], y = from[3], w = from[4], h = from[5];
+                if (e2) w = Math.max(minWidth, from[4] + dx);
+                if (s2) h = Math.max(minHeight, from[5] + dy);
+                if (w2) { w = Math.max(minWidth, from[4] - dx); x = from[2] + (from[4] - w); }
+                if (n) { h = Math.max(minHeight, from[5] - dy); y = from[3] + (from[5] - h); }
+                stage.setX(x);
+                stage.setY(y);
+                stage.setWidth(w);
+                stage.setHeight(h);
+            });
+            layer.getChildren().add(grip);
+        }
+        host.getChildren().add(layer);
+    }
+
     private static Region spacer() {
         Region r = new Region();
         HBox.setHgrow(r, Priority.ALWAYS);
