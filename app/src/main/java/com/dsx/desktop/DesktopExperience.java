@@ -492,8 +492,27 @@ public final class DesktopExperience extends StackPane {
         List<ShapeLibrary.Piece> shapes = ShapeLibrary.all(ink);
         if (shapes.isEmpty()) return null;
 
+        // The surface the theme's own artwork owns is occupied ground: a scene declares where its picture is and the
+        // composition keeps every reading off it. The dock's footprint is reserved the same way, because an element
+        // that reaches under the dock is hidden on one theme and clear on the next.
+        DesktopThemeSpec.Artwork art = spec.scene.artwork();
+        comp.reserve(art.x0(), art.y0(), art.x1(), art.y1());
+        comp.dockFootprint(() -> dock.isVisible() ? dock.getHeight() + 10 : 0,
+                ctx.settings.getString("desktop.dock.edge", "bottom"));
+
+        int count = others.size();
+        // A theme with only a few readings must not scatter them to the corners and leave the middle bare: the hero
+        // grows to carry its region, and the readings gather around it instead of running to the edges.
+        double heroScale = count <= 4 ? 1.45 : 1.0;
+
         // the hero: the clock, the one loud thing, placed by the composition
-        switch (name) {
+        if (count <= 4) {
+            // With only a few readings the hero carries the middle of the surface: a clock in one corner and three
+            // small things in the other three leaves the screen looking like a template with nothing in it yet.
+            clock.setScaleX(heroScale);
+            clock.setScaleY(heroScale);
+            comp.place(clock, 0.42, 0.36, DesktopComposition.Anchor.CENTRE);
+        } else switch (name) {
             case "hero-left" -> comp.place(clock, 0.07, 0.34, DesktopComposition.Anchor.CENTRE);
             case "hero-centre" -> comp.place(clock, 0.50, 0.40, DesktopComposition.Anchor.CENTRE);
             case "corner-cluster" -> comp.place(clock, 0.08, 0.16, DesktopComposition.Anchor.TOP_LEFT);
@@ -508,9 +527,8 @@ public final class DesktopExperience extends StackPane {
         }
 
         com.dsx.core.Log.info("desktop composition: theme " + spec.number + " drawn as " + name
-                + " with " + others.size() + " widget(s)");
+                + " with " + count + " widget(s)");
         int i = 0;
-        int count = others.size();
         for (DesktopThemeSpec.Widget w : others) {
             Node made = tile(w);
             if (made == null || !made.isVisible()) continue;
@@ -524,7 +542,7 @@ public final class DesktopExperience extends StackPane {
                 // a reading too long for the face goes in a band outside it, so it is neither clipped nor shrunk
                 element = ShapeLibrary.placeOutside(shape, stripCard(made, shape));
             }
-            placeElement(comp, name, element, i, count);
+            placeElement(comp, name, element, i, count, count <= 4);
             i++;
         }
         return comp;
@@ -565,8 +583,16 @@ public final class DesktopExperience extends StackPane {
      * the arc is a real arc, the rows are real rows, and a theme with four widgets and a theme with six both read as
      * the same composition rather than one of them running off the edge.
      */
-    private void placeElement(DesktopComposition comp, String name, Node element, int i, int count) {
+    private void placeElement(DesktopComposition comp, String name, Node element, int i, int count, boolean few) {
         int n = Math.max(1, count);
+        if (few) {
+            // Few readings: one row under the hero, inside the middle of the surface. Four small things in four
+            // corners leave the middle of the screen empty, which reads as unfinished rather than as quiet.
+            double span = Math.min(0.56, 0.19 * n);
+            double x = 0.42 - span / 2 + (n == 1 ? span / 2 : span * i / (n - 1));
+            comp.place(element, x, 0.78, DesktopComposition.Anchor.CENTRE);
+            return;
+        }
         switch (name) {
             case "hero-left" -> comp.place(element, 0.94, 0.10 + (0.80 * i) / Math.max(1, n - 1),
                     DesktopComposition.Anchor.TOP_RIGHT);

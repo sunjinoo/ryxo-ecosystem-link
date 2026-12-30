@@ -82,7 +82,52 @@ public final class DesktopThemeSpec {
         FLOATING_ISLANDS, SOLAR_FLARE, ANCIENT_FUTURE, DIMENSION_PORTALS, ETERNAL_NEXUS,
         VERTICAL_CITY, BRUTALIST_FORMS, COASTAL_CITY, QUANTUM_LAB, OBSERVATORY_DOME,
         MOLECULAR_LATTICE, COCKPIT_INSTRUMENTS, RAILWAY_PLATFORM, ENGINE_MECHANISM, BOREAL_SKY,
-        MASHRABIYA_LIGHT, GIRIH_CONSTELLATION, NASKH_MANUSCRIPT, KUFIC_HORIZON, ANDALUSIAN_ARCH, MUQARNAS_DUSK
+        MASHRABIYA_LIGHT, GIRIH_CONSTELLATION, NASKH_MANUSCRIPT, KUFIC_HORIZON, ANDALUSIAN_ARCH, MUQARNAS_DUSK;
+
+        /** Where this scene's own artwork owns the surface. See {@link Artwork}. */
+        public Artwork artwork() {
+            return switch (this) {
+                // A city, a landscape or an interior builds its picture on the ground, so the lower part of the surface
+                // is the scene's own and the readings keep to the open sky above it.
+                case CITY_SKYLINE, CITY_NEON_DENSE, CITY_RAIN_REFLECT, CITY_ALLEY, CITY_BOULEVARD,
+                     CITY_UNDERGROUND, VERTICAL_CITY, COASTAL_CITY, RAILWAY_PLATFORM, ARENA_STAGE,
+                     ARCHITECTURE_CONCRETE, ARCHITECTURE_GLASS, IRON_STRUCTURE, GOTHIC_CATHEDRAL,
+                     WOOD_INTERIOR, STUDIO_DARK, PAPER_DESK, LIBRARY_SHELVES, WINTER_CABIN,
+                     FOREST_WHISPER, OCEAN_DEPTH, MOUNTAIN_DAWN, DESERT_MIRAGE, ARCTIC_SILENCE,
+                     TROPICAL_ESCAPE, RAINFOREST_LIFE, AUTUMN_LEAVES, SAKURA_GARDEN, SEASIDE_DAY,
+                     MOONLIT_LAND, ANIME_CASTLE, SAKURA_DUSK, BOREAL_SKY, AURORA_MOUNTAIN,
+                     FLOATING_ISLANDS, FLOATING_GARDEN, LOW_POLY, EMBERFALL, UNDERWATER_GLASS,
+                     BRUTALIST_FORMS -> new Artwork(0, 0.58, 1, 1);
+                // A disc, a ring or a single lit form in the middle of the frame: the middle is the picture.
+                case SPACE_BLACKHOLE, SPACE_ORBIT, SPACE_TUNNEL, SPACE_ECLIPSE, SPACE_NEBULA,
+                     LAB_REACTOR, GEOMETRIC_RINGS, PORTAL_GATE, DIMENSION_PORTALS, ETERNAL_NEXUS,
+                     SOLAR_SYSTEM, OBSERVATORY_DOME, MASHRABIYA_LIGHT, GIRIH_CONSTELLATION,
+                     NASKH_MANUSCRIPT, ANDALUSIAN_ARCH, MUQARNAS_DUSK, SIGNATURE_X, MONOLITH_BLOCKS,
+                     OPTICAL_ART, SPECTRUM_WAVE, QUANTUM_LAB, MOLECULAR_LATTICE, DARK_MATTER,
+                     ELEMENTAL_QUADRANTS -> new Artwork(0.24, 0.22, 0.76, 0.78);
+                // A line drawn across the frame: the horizon keeps its own strip and the readings sit above or below.
+                case MINIMAL_HORIZON, GRID_FLOOR, SPEED_LINES, GLITCH_BANDS, KUFIC_HORIZON,
+                     SPECTRUM_PANELS, ANCIENT_FUTURE -> new Artwork(0, 0.44, 1, 0.62);
+                default -> Artwork.NONE;
+            };
+        }
+    }
+
+    /**
+     * Where a scene's own artwork owns the surface, as fractions of the window.
+     *
+     * <p>The composition may not put a reading here. A scene is a picture - a skyline fills the lower half, a black
+     * hole owns the middle, a horizon cuts across the width - and a dial laid over a skyline or a date across a black
+     * hole reads as an accident rather than as an arrangement. Every scene declares its own region instead of all of
+     * them sharing one rule, because a starfield owns nothing worth protecting and a city owns its whole lower half.
+     * A scene that owns nothing declares {@link #NONE} and readings may sit anywhere on it.
+     */
+    public record Artwork(double x0, double y0, double x1, double y1) {
+        public static final Artwork NONE = new Artwork(0, 0, 0, 0);
+
+        public boolean isEmpty() {
+            return x1 <= x0 || y1 <= y0;
+        }
     }
 
     /** A desktop widget. Every one of these reads a real source or says it has none. */

@@ -31,6 +31,11 @@ public final class DesktopComposition extends Pane {
     private static final double GAP = 14;
 
     private final List<Slot> slots = new ArrayList<>();
+    /** Regions of the surface a theme's own artwork owns, as fractions. Nothing is placed inside one. */
+    private final List<double[]> reserved = new ArrayList<>();
+    /** The dock's footprint in pixels, and the edge it takes, read at layout time because it is sized by the frame. */
+    private java.util.function.DoubleSupplier dockSize = () -> 0;
+    private String dockEdge = "bottom";
     private final String name;
 
     public DesktopComposition(String name) {
@@ -48,6 +53,30 @@ public final class DesktopComposition extends Pane {
         if (node == null) return this;
         slots.add(new Slot(node, x, y, anchor));
         getChildren().add(node);
+        return this;
+    }
+
+    /**
+     * Declares a region of the surface that the theme's own artwork owns, as fractions of the window.
+     *
+     * <p>The composition does not place a reading inside one. A skyline owns the ground it is drawn on and a black hole
+     * owns the middle of the frame; a dial over either reads as a mistake, so the region is treated exactly like
+     * another element already standing there - an occupied box the next one has to clear.
+     */
+    public DesktopComposition reserve(double x0, double y0, double x1, double y1) {
+        if (x1 > x0 && y1 > y0) reserved.add(new double[] {x0, y0, x1, y1});
+        return this;
+    }
+
+    /**
+     * The dock's footprint, as pixels read at layout time and the edge it sits on.
+     *
+     * <p>The dock is part of the surface the composition may not use, the same as the frame edges: an element that
+     * reaches under it is hidden by it on one theme and clear on another, which is how theme 286 lost a reading.
+     */
+    public DesktopComposition dockFootprint(java.util.function.DoubleSupplier size, String edge) {
+        this.dockSize = size == null ? () -> 0 : size;
+        this.dockEdge = edge == null ? "bottom" : edge;
         return this;
     }
 
@@ -79,11 +108,23 @@ public final class DesktopComposition extends Pane {
                 case BOTTOM_RIGHT -> { x -= nw; y -= nh; }
             }
             // Nothing leaves the surface: an element that would be clipped is pulled back inside it, because a shape
-            // half outside the window reads as a mistake, not as an arrangement.
-            x = Math.max(6, Math.min(x, w - nw - 6));
-            y = Math.max(6, Math.min(y, h - nh - 6));
+            // half outside the window reads as a mistake, not as an arrangement. The dock is part of that edge.
+            double dock = Math.max(0, dockSize.getAsDouble());
+            double leftEdge = 6 + ("left".equals(dockEdge) ? dock : 0);
+            double rightEdge = 6 + ("right".equals(dockEdge) ? dock : 0);
+            double topEdge = 6 + ("top".equals(dockEdge) ? dock : 0);
+            double bottomEdge = 6 + ("bottom".equals(dockEdge) ? dock : 0);
+            x = Math.max(leftEdge, Math.min(x, w - nw - rightEdge));
+            y = Math.max(topEdge, Math.min(y, h - nh - bottomEdge));
+            double[] box = new double[] { x, y, nw, nh };
+            // The theme's artwork is occupied surface: a reading that lands on it is moved to the nearest side of it
+            // that has room, which for a skyline means up and for a horizon means whichever side is closer.
+            for (double[] a : reserved) {
+                double[] r = new double[] { a[0] * w, a[1] * h, (a[2] - a[0]) * w, (a[3] - a[1]) * h };
+                box = clearOf(box, r, leftEdge, rightEdge, topEdge, bottomEdge, w, h);
+            }
             nodes.add(n);
-            boxes.add(new double[] { x, y, nw, nh });
+            boxes.add(box);
         }
         // Two elements never sit on top of each other. A slot is a fraction of the surface, so two slots that look far
         // apart on paper can still meet once the elements take their real sizes - the media strip landed across the
@@ -111,6 +152,36 @@ public final class DesktopComposition extends Pane {
             double[] b = boxes.get(i);
             nodes.get(i).relocate(Math.round(b[0]), Math.round(b[1]));
         }
+    }
+
+    /** Moves a box the shortest way that takes it off an occupied region, keeping it on the surface. */
+    private static double[] clearOf(double[] b, double[] r, double leftEdge, double rightEdge,
+                                    double topEdge, double bottomEdge, double w, double h) {
+        boolean apartX = b[0] + b[2] + GAP <= r[0] || r[0] + r[2] + GAP <= b[0];
+        boolean apartY = b[1] + b[3] + GAP <= r[1] || r[1] + r[3] + GAP <= b[1];
+        if (apartX || apartY) return b;
+        double up = b[1] + b[3] + GAP - r[1];                       // distance to put the box above the region
+        double down = r[1] + r[3] + GAP - b[1];                     // distance to put it below
+        double left = b[0] + b[2] + GAP - r[0];
+        double right = r[0] + r[2] + GAP - b[0];
+        double[] best = null;
+        double bestCost = Double.MAX_VALUE;
+        double[][] moves = {
+                {0, -up}, {0, down}, {-left, 0}, {right, 0},
+        };
+        for (double[] m : moves) {
+            double nx = Math.max(leftEdge, Math.min(b[0] + m[0], w - b[2] - rightEdge));
+            double ny = Math.max(topEdge, Math.min(b[1] + m[1], h - b[3] - bottomEdge));
+            double cost = Math.abs(nx - b[0]) + Math.abs(ny - b[1]);
+            boolean moved = cost > 0.5;
+            boolean clearX = nx + b[2] + GAP <= r[0] || r[0] + r[2] + GAP <= nx;
+            boolean clearY = ny + b[3] + GAP <= r[1] || r[1] + r[3] + GAP <= ny;
+            if (moved && (clearX || clearY) && cost < bestCost) {
+                bestCost = cost;
+                best = new double[] { nx, ny, b[2], b[3] };
+            }
+        }
+        return best == null ? b : best;
     }
 
     /**
