@@ -509,6 +509,34 @@ jobs:
           if (-not $alive) { throw "the installed app did not stay running" }
           Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
 
+      - name: Afterburner, from Guru3D's own download page, for the evidence only
+        shell: pwsh
+        run: |
+          # Never bundled and never shipped: Guru3D's own page states that only Guru3D and MSI may distribute MSI
+          # Afterburner. It is fetched here so the reader in the gaming page can be proved against a real install, and
+          # it goes away with the runner. A failure is reported and skipped rather than failing a proved build.
+          $url = 'https://ftp.nluug.nl/pub/games/PC/guru3d/afterburner/[Guru3D]-MSIAfterburnerSetup467Beta3Build17352.zip'
+          $zip = Join-Path $env:RUNNER_TEMP 'afterburner.zip'
+          try {
+            Invoke-WebRequest -Uri $url -OutFile $zip -UseBasicParsing -TimeoutSec 300
+            "downloaded: $((Get-Item $zip).Length) bytes"
+            "sha256: $((Get-FileHash $zip -Algorithm SHA256).Hash.ToLower())"
+            Expand-Archive -Path $zip -DestinationPath (Join-Path $env:RUNNER_TEMP 'ab') -Force
+            $setup = Get-ChildItem (Join-Path $env:RUNNER_TEMP 'ab') -Recurse -Filter '*.exe' | Select-Object -First 1
+            "installer: $($setup.FullName)"
+            $p = Start-Process -FilePath $setup.FullName -ArgumentList '/S' -PassThru -Wait
+            "installer exit: $($p.ExitCode)"
+            $dir = Join-Path ${env:ProgramFiles(x86)} 'MSI Afterburner'
+            "installed: $(Test-Path $dir)"
+            if (Test-Path $dir) {
+              Get-ChildItem $dir -Recurse -File | Select-Object FullName, Length | Format-Table -AutoSize | Out-String
+              Get-ChildItem $dir -Recurse -Include *.cfg | ForEach-Object {
+                "=== $($_.FullName)"
+                Get-Content $_.FullName -TotalCount 80 | Out-String
+              }
+            }
+          } catch { "afterburner was not installed for this run: $_" }
+
       - name: The frame-rate card, and what the capture costs
         shell: pwsh
         run: |

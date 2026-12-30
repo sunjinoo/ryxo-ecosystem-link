@@ -133,7 +133,7 @@ public final class GamingView implements View {
 
     private void build() {
         built = true;
-        content.getChildren().addAll(statusCard(), liveTiles(), frameRateCard(), gamesCard(), libraryCard(), monitorCard(), sensorsCard(), overlayCard(), windowsCard(), aggressiveCard(), restoreCard(), profileCard(), appsCard(), limitsCard());
+        content.getChildren().addAll(statusCard(), liveTiles(), frameRateCard(), afterburnerCard(), gamesCard(), libraryCard(), monitorCard(), sensorsCard(), overlayCard(), windowsCard(), aggressiveCard(), restoreCard(), profileCard(), appsCard(), limitsCard());
         fillGames();
     }
 
@@ -291,6 +291,77 @@ public final class GamingView implements View {
         c.setBody(body);
         refresh.run();
         frameRefresh = refresh;
+        return c;
+    }
+
+    /**
+     * MSI Afterburner and RivaTuner, as they are on this machine.
+     *
+     * <p>Neither is bundled and neither is started from here: Guru3D's own download page says only Guru3D and MSI may
+     * distribute MSI Afterburner, so a package that carried it would be redistributing software it has no right to.
+     * What this does is read the files Afterburner wrote - its profile, the overclock that profile carries, and the
+     * switches that decide whether its overlay draws - and say where to get it when it is not here.
+     */
+    private Card afterburnerCard() {
+        Card c = new Card(T.t("AFTERBURNER")).withAccentBar();
+        Label note = new Label(T.t("MSI Afterburner is not bundled with this application. Guru3D's own page states that "
+                + "only Guru3D and MSI may distribute it, so this reads what you installed yourself and changes nothing."));
+        note.getStyleClass().add("metric-note");
+        note.setWrapText(true);
+
+        Label state = new Label("");
+        state.getStyleClass().add("metric-note");
+        state.setWrapText(true);
+        Label detail = new Label("");
+        detail.getStyleClass().add("metric-value");
+
+        Runnable refresh = () -> {
+            com.dsx.gaming.Afterburner.State st = com.dsx.gaming.Afterburner.read();
+            if (!st.installed) {
+                state.setText(T.t("Not installed on this machine."));
+                detail.setText("");
+                return;
+            }
+            StringBuilder b = new StringBuilder();
+            b.append(T.t("Installed here")).append(": ").append(st.installDir);
+            if (!st.version.isEmpty()) b.append("   ·   ").append(st.version);
+            b.append("\n").append(T.t("Profile")).append(": ")
+                    .append(st.profileName.isEmpty() ? "-" : st.profileName);
+            if (!st.values.isEmpty()) {
+                b.append("\n");
+                boolean first = true;
+                for (java.util.Map.Entry<String, String> e : st.values.entrySet()) {
+                    if (!first) b.append("   ·   ");
+                    b.append(e.getKey()).append(" ").append(e.getValue());
+                    first = false;
+                }
+            }
+            b.append("\n").append(T.t("RivaTuner Statistics Server")).append(": ")
+                    .append(st.rtssInstalled ? st.rtssDir : "-");
+            for (String u : st.unreadable) b.append("\n").append(u);
+            state.setText("");
+            detail.setText(b.toString());
+        };
+
+        Button again = new Button(T.t("Refresh"));
+        again.getStyleClass().add("ghost-button");
+        again.setOnAction(e -> refresh.run());
+        Button where = new Button(T.t("Where to get it"));
+        where.getStyleClass().add("ghost-button");
+        where.setMinWidth(javafx.scene.layout.Region.USE_PREF_SIZE);
+        where.setOnAction(e -> {
+            // The page opens in the person's own browser. Nothing is downloaded or installed from here.
+            try {
+                java.awt.Desktop.getDesktop().browse(java.net.URI.create(com.dsx.gaming.Afterburner.downloadPage()));
+            } catch (Exception ex) {
+                ctx.notifications.warn(T.t("The page could not be opened"),
+                        com.dsx.gaming.Afterburner.downloadPage());
+            }
+        });
+        javafx.scene.layout.HBox actions = new javafx.scene.layout.HBox(10, again, where);
+        actions.setAlignment(Pos.CENTER_LEFT);
+        c.setBody(new javafx.scene.layout.VBox(8, note, detail, state, actions));
+        refresh.run();
         return c;
     }
 

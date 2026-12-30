@@ -2177,3 +2177,10 @@ Measure now	立即测量
 Stop measuring	停止测量
 This build carries no PresentMon provider.	此版本不包含 PresentMon 数据源。
 The frame capture could not start	帧率采集无法启动
+MSI Afterburner is not bundled with this application. Guru3D's own page states that only Guru3D and MSI may distribute it, so this reads what you installed yourself and changes nothing.	本应用不附带 MSI Afterburner。Guru3D 自己的页面说明只有 Guru3D 和 MSI 可以分发它，所以这里只读取你自己安装的内容，不做任何改动。
+Installed here	安装位置
+Not installed on this machine.	这台机器上没有安装。
+Where to get it	在哪里下载
+RivaTuner Statistics Server	RivaTuner Statistics Server
+The page could not be opened	无法打开该页面
+AFTERBURNER	AFTERBURNER
