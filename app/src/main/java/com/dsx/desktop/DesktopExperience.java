@@ -592,7 +592,75 @@ public final class DesktopExperience extends StackPane {
             }
             i++;
         }
+        // The ink a reading is drawn in is chosen against the wallpaper behind it, once, after the elements have been
+        // placed. A theme's own text colour is chosen against its background, not against the bright artwork a reading
+        // happens to land on: on the mint theme white readings vanished into the background, and on the green one the
+        // calendar's rows crossed a lit panel and could not be read. Each reading is now given the ink its own ground
+        // can carry - dark ink on a bright ground, light ink on a dark one - without adding a card or a scrim.
+        final DesktopComposition placed = comp;
+        javafx.application.Platform.runLater(() -> fitInkToWallpaper(placed));
         return comp;
+    }
+
+    /**
+     * Fits each reading's ink to the artwork it actually landed on.
+     *
+     * <p>The wallpaper is stretched across the desktop, so a reading's place in the composition is its place in the
+     * image. The image is sampled under the reading and the ink is chosen for that ground, which is the only ground the
+     * reading is ever drawn on once its card is gone.
+     */
+    private void fitInkToWallpaper(DesktopComposition comp) {
+        Image art = wallpaperImage;
+        if (art == null || comp == null || art.getWidth() <= 0) return;
+        double compW = comp.getWidth() > 0 ? comp.getWidth() : comp.getLayoutBounds().getWidth();
+        double compH = comp.getHeight() > 0 ? comp.getHeight() : comp.getLayoutBounds().getHeight();
+        if (compW <= 0 || compH <= 0) return;
+        for (Node element : comp.getChildrenUnmodifiable()) {
+            javafx.geometry.Bounds box = element.getBoundsInParent();
+            if (box.getWidth() <= 0 || box.getHeight() <= 0) continue;
+            double luma = groundLuma(art, box, compW, compH);
+            if (luma < 0) continue;
+            setInk(element, luma > 0.55 ? "#101010" : "#F4F4F4");
+        }
+    }
+
+    /** The brightness of the wallpaper under one element, or -1 when the sample says nothing. */
+    private static double groundLuma(Image art, javafx.geometry.Bounds box, double compW, double compH) {
+        double x0 = Math.max(0, box.getMinX()), y0 = Math.max(0, box.getMinY());
+        double x1 = Math.min(compW, box.getMaxX()), y1 = Math.min(compH, box.getMaxY());
+        if (x1 <= x0 || y1 <= y0) return -1;
+        javafx.scene.image.PixelReader px = art.getPixelReader();
+        if (px == null) return -1;
+        double total = 0;
+        int taken = 0;
+        for (int gx = 0; gx < 5; gx++) {
+            for (int gy = 0; gy < 5; gy++) {
+                double fx = x0 + (x1 - x0) * (gx + 0.5) / 5.0;
+                double fy = y0 + (y1 - y0) * (gy + 0.5) / 5.0;
+                int ix = (int) Math.min(art.getWidth() - 1, Math.max(0, fx / compW * art.getWidth()));
+                int iy = (int) Math.min(art.getHeight() - 1, Math.max(0, fy / compH * art.getHeight()));
+                javafx.scene.paint.Color c = px.getColor(ix, iy);
+                if (c == null) continue;
+                total += 0.2126 * c.getRed() + 0.7152 * c.getGreen() + 0.0722 * c.getBlue();
+                taken++;
+            }
+        }
+        return taken == 0 ? -1 : total / taken;
+    }
+
+    /** Sets one reading's text to a given ink, whatever the theme's own text colour is. */
+    private void setInk(Node node, String colour) {
+        if (node instanceof javafx.scene.text.Text t) {
+            t.setFill(javafx.scene.paint.Color.web(colour));
+            return;
+        }
+        if (node instanceof javafx.scene.control.Labeled l) {
+            l.getProperties().put("dsx.artworkInk", colour);
+            l.setStyle("-fx-text-fill: " + colour + "; -fx-background-color: transparent;");
+        }
+        if (node instanceof javafx.scene.Parent p) {
+            for (Node child : p.getChildrenUnmodifiable()) setInk(child, colour);
+        }
     }
 
     /**
@@ -906,10 +974,15 @@ public final class DesktopExperience extends StackPane {
      * green: present, laid out, and unreadable. The ink is fitted to the surface it is actually drawn on.
      */
     private String readingInk() {
-        Color surface = Color.web(spec.panel);
-        Color text = Color.web(spec.text);
-        if (contrast(text, surface) >= 4.5) return spec.text;
-        return luminance(hexOf(surface)) > 0.50 ? "#101010" : "#F4F4F4";
+        // The ground is the wallpaper, not the theme's panel. A reading has left its card, so the surface behind it is
+        // the artwork - and the panel's colour says nothing about that: on the mint theme the panel is dark and the
+        // artwork is pale, so every reading was set in white on pale mint and read as a smudge. The measured brightness
+        // of the shipped wallpaper is the ground when there is one, and the theme's own background colour otherwise.
+        double ground = wallpaperLuma >= 0 ? wallpaperLuma : luminance(spec.background);
+        double textLuma = luminance(hexOf(Color.web(spec.text)));
+        double ratio = (Math.max(textLuma, ground) + 0.05) / (Math.min(textLuma, ground) + 0.05);
+        if (ratio >= 4.5) return spec.text;
+        return ground > 0.55 ? "#101010" : "#F4F4F4";
     }
 
     /** Repaints a reading's text in the theme's own ink, for a reading that has left its card. */
