@@ -1,6 +1,6 @@
 # RYXO — state for whoever continues
 
-The published build is commit `4bdae7c` (3.2.0). Any commit after it on this branch is documentation only: this file.
+The published build is commit `2f700fc` (3.3.0). Any commit after it on this branch is documentation only: this file.
 
 Written 30 Dec 2026, 12:06 Cairo, by the task agent that picked the queue up at 2.6.7. Everything below was verified by a
 Windows run and a photograph, not by reading code.
@@ -26,6 +26,7 @@ Both repos carry the same files under the same release name («محمد ريكس
 | 3.0.0 | Intel through IGCL, bound from Intel's published header, with the size and version fields the driver checks | published | published |
 | 3.1.0 | clocks held at a figure through NVML's locked-clock calls, same probation, restored on demand, on timeout and after a crash | published | published |
 | 3.2.0 | the strip over a game opens with fps, 1% low, frame time, GPU temperature and GPU clock, and the same list is one preset | published | published |
+| 3.3.0 | the fan's percentage and its revolutions no longer print the same words: the second is "GPU fan speed" in all six tables, and the card refuses to reuse a label | published | published |
 
 Public repo: `sunjinoo/mohamed-ryxo`. Private repo: `sunjinoo/mohamed-ryxo11th` (private, no personal label anywhere).
 
