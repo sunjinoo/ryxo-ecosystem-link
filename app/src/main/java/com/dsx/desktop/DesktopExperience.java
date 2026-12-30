@@ -771,6 +771,9 @@ public final class DesktopExperience extends StackPane {
             // Every reading remembers the ink it is drawn in on the artwork, so an updater that repaints its own text
             // later - the clock ticks, the date changes - keeps it instead of restoring the card's ink.
             markInk(r, readingInk());
+            // And once more after the first layout: a reading that ticks sets its own text and style on its first
+            // update, which lands after this call and put the card's ink back on top of the ink chosen for the artwork.
+            javafx.application.Platform.runLater(() -> repaintInk(r));
             // The card's own width is not the reading's width. A card is a fixed 252 wide whatever it holds, so a date
             // measured on the card reads as wider than every face in the library and every reading ends up outside its
             // shape with the shape empty. The card's sizing is dropped here and the reading is measured as what it is;
@@ -793,6 +796,19 @@ public final class DesktopExperience extends StackPane {
 
     private void markInk(Node node, String colour) {
         node.getProperties().put("dsx.artworkInk", colour);
+        if (node instanceof javafx.scene.control.Labeled l) {
+            // The ink is held, not applied once. A reading that ticks - the clock, the date, the counters - writes its
+            // own style on every update, and that write lands after the reading has been moved onto the artwork: the
+            // date came out dark grey on dark green while the captions beside it were bright, because the caption never
+            // ticks and the date does. Whichever code repaints the text, the ink for the surface it sits on wins.
+            l.styleProperty().addListener((o, was, is) -> {
+                if (Boolean.TRUE.equals(l.getProperties().get("dsx.inkBusy"))) return;
+                if (is != null && is.contains(colour)) return;
+                l.getProperties().put("dsx.inkBusy", Boolean.TRUE);
+                l.setStyle(is == null ? "-fx-text-fill: " + colour + ";" : is + "-fx-text-fill: " + colour + ";");
+                l.getProperties().put("dsx.inkBusy", null);
+            });
+        }
         if (node instanceof javafx.scene.Parent p) {
             for (Node child : p.getChildrenUnmodifiable()) markInk(child, colour);
         }
