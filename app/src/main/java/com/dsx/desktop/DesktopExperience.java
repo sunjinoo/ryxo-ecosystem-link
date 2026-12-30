@@ -203,6 +203,12 @@ public final class DesktopExperience extends StackPane {
         wallpaperLayer.setClip(wallpaperClip);
         composition.setPadding(new Insets(26, 30, 26, 30));
         composition.setAlignment(Pos.CENTER_LEFT);
+        // The desktop fills whatever it is put in. Without this the node keeps the size its contents ask for - the
+        // wallpaper alone can ask for more than the window - and a container then centres that larger node, so every
+        // element the composition places by a fraction of the window lands left and up of where it was put, and the
+        // first and last elements hang outside the frame.
+        setMinSize(0, 0);
+        setMaxSize(Double.MAX_VALUE, Double.MAX_VALUE);
 
         BorderPane frame = new BorderPane();
         frame.getStyleClass().add("desktop-layer");

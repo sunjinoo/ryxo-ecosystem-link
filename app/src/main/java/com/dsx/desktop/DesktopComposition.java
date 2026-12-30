@@ -27,6 +27,9 @@ public final class DesktopComposition extends Pane {
     private record Slot(Node node, double x, double y, Anchor anchor) {
     }
 
+    /** The least space left between two elements that would otherwise touch. */
+    private static final double GAP = 14;
+
     private final List<Slot> slots = new ArrayList<>();
     private final String name;
 
@@ -51,6 +54,8 @@ public final class DesktopComposition extends Pane {
     @Override
     protected void layoutChildren() {
         double w = getWidth(), h = getHeight();
+        List<Node> nodes = new ArrayList<>();
+        List<double[]> boxes = new ArrayList<>();
         for (Slot s : slots) {
             Node n = s.node();
             if (n == null || !n.isVisible()) continue;
@@ -77,7 +82,34 @@ public final class DesktopComposition extends Pane {
             // half outside the window reads as a mistake, not as an arrangement.
             x = Math.max(6, Math.min(x, w - nw - 6));
             y = Math.max(6, Math.min(y, h - nh - 6));
-            n.relocate(Math.round(x), Math.round(y));
+            nodes.add(n);
+            boxes.add(new double[] { x, y, nw, nh });
+        }
+        // Two elements never sit on top of each other. A slot is a fraction of the surface, so two slots that look far
+        // apart on paper can still meet once the elements take their real sizes - the media strip landed across the
+        // memory ring that way. The lower element gives way, by exactly what it overlaps plus the gap, and the whole
+        // column keeps its order.
+        Integer[] sorted = new Integer[boxes.size()];
+        for (int i = 0; i < sorted.length; i++) sorted[i] = i;
+        java.util.Arrays.sort(sorted, (a, b) -> Double.compare(boxes.get(a)[1], boxes.get(b)[1]));
+        for (int ii = 0; ii < sorted.length; ii++) {
+            int i = sorted[ii];
+            double[] bi = boxes.get(i);
+            for (int jj = 0; jj < ii; jj++) {
+                double[] bj = boxes.get(sorted[jj]);
+                boolean apartX = bi[0] + bi[2] + GAP <= bj[0] || bj[0] + bj[2] + GAP <= bi[0];
+                if (apartX) continue;
+                boolean apartY = bi[1] + bi[3] + GAP <= bj[1] || bj[1] + bj[3] + GAP <= bi[1];
+                if (apartY) continue;
+                // overlapping: this one moves down until it clears the one already placed
+                double want = bj[1] + bj[3] + GAP;
+                bi[1] = Math.max(bi[1], want);
+                bi[1] = Math.max(6, Math.min(bi[1], h - bi[3] - 6));
+            }
+        }
+        for (int i = 0; i < nodes.size(); i++) {
+            double[] b = boxes.get(i);
+            nodes.get(i).relocate(Math.round(b[0]), Math.round(b[1]));
         }
     }
 
