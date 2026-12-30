@@ -2181,3 +2181,5 @@ Where to get it	Onde conseguir
 RivaTuner Statistics Server	RivaTuner Statistics Server
 The page could not be opened	Não foi possível abrir a página
 AFTERBURNER	AFTERBURNER
+GRAPHICS CARD	PLACA DE VÍDEO
+Read from the card's own driver interface: NVML where the NVIDIA driver installs it, and the hardware monitor otherwise. This stage only reads; nothing here overclocks anything.	Lido da interface do próprio driver da placa: NVML onde o driver da NVIDIA o instala, e o monitor de hardware nos outros casos. Esta etapa apenas lê; nada é overclockado aqui.

@@ -58,6 +58,8 @@ public final class GamingView implements View {
     private final Label monGame = new Label(T.t("-"));
     /** Refreshes the frame-rate card from the page's own poll, so its state line cannot go stale. */
     private Runnable frameRefresh;
+    /** Refreshes the graphics-card rows from the same poll. */
+    private Runnable gpuRefresh;
 
     // the centre at the top of the page: five tiles fed by the same readings as the cards below
     private final Label gcCpu = new Label(T.t("-"));
@@ -104,7 +106,7 @@ public final class GamingView implements View {
     @Override
     public void onShow() {
         if (!built) build();
-        poll = new Timeline(new KeyFrame(Duration.seconds(4), e -> { refreshDetection(); refreshSensors(); if (frameRefresh != null) frameRefresh.run(); }));
+        poll = new Timeline(new KeyFrame(Duration.seconds(4), e -> { refreshDetection(); refreshSensors(); if (frameRefresh != null) frameRefresh.run(); if (gpuRefresh != null) gpuRefresh.run(); }));
         poll.setCycleCount(Timeline.INDEFINITE);
         poll.play();
         monitorLive = true;
@@ -133,7 +135,7 @@ public final class GamingView implements View {
 
     private void build() {
         built = true;
-        content.getChildren().addAll(statusCard(), liveTiles(), frameRateCard(), afterburnerCard(), gamesCard(), libraryCard(), monitorCard(), sensorsCard(), overlayCard(), windowsCard(), aggressiveCard(), restoreCard(), profileCard(), appsCard(), limitsCard());
+        content.getChildren().addAll(statusCard(), liveTiles(), frameRateCard(), gpuCard(), afterburnerCard(), gamesCard(), libraryCard(), monitorCard(), sensorsCard(), overlayCard(), windowsCard(), aggressiveCard(), restoreCard(), profileCard(), appsCard(), limitsCard());
         fillGames();
     }
 
@@ -302,6 +304,42 @@ public final class GamingView implements View {
      * What this does is read the files Afterburner wrote - its profile, the overclock that profile carries, and the
      * switches that decide whether its overlay draws - and say where to get it when it is not here.
      */
+    /**
+     * The graphics card, read live from the vendor's own driver interface: NVML where the NVIDIA driver installs it,
+     * the hardware monitor elsewhere. Every row is either a measured value or the reason there is none - a card that
+     * cannot report its fan speed says so instead of showing a zero that looks like a stopped fan.
+     *
+     * <p>This stage only reads. Nothing here changes a clock, a fan or a limit.
+     */
+    private Card gpuCard() {
+        Card c = new Card(T.t("GRAPHICS CARD")).withAccentBar();
+        Label note = new Label(T.t("Read from the card's own driver interface: NVML where the NVIDIA driver installs it, "
+                + "and the hardware monitor otherwise. This stage only reads; nothing here overclocks anything."));
+        note.getStyleClass().add("metric-note");
+        note.setWrapText(true);
+
+        String[] ids = {"gpu.name", "gpu.load", "gpu.clock", "gpu.mem.clock", "gpu.temp", "gpu.power",
+                "gpu.fan", "gpu.fan.rpm", "gpu.mem.used", "gpu.mem.total"};
+        VBox rows = new VBox(3);
+        rows.getStyleClass().add("metric-note");
+        Runnable fill = () -> {
+            rows.getChildren().clear();
+            for (String id : ids) {
+                com.dsx.sensors.Reading r = sensors.get(id);
+                String label = id;
+                for (com.dsx.sensors.Metric m : com.dsx.sensors.Metric.catalogue()) if (m.id.equals(id)) { label = m.label; break; }
+                Label row = new Label(line(T.t(label), r));
+                row.setWrapText(true);
+                row.getStyleClass().add("metric-note");
+                rows.getChildren().add(row);
+            }
+        };
+        fill.run();
+        gpuRefresh = fill;
+        c.setBody(new VBox(8, note, rows));
+        return c;
+    }
+
     private Card afterburnerCard() {
         Card c = new Card(T.t("AFTERBURNER")).withAccentBar();
         Label note = new Label(T.t("MSI Afterburner is not bundled with this application. Guru3D's own page states that "

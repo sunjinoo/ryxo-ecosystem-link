@@ -2184,3 +2184,5 @@ Where to get it	在哪里下载
 RivaTuner Statistics Server	RivaTuner Statistics Server
 The page could not be opened	无法打开该页面
 AFTERBURNER	AFTERBURNER
+GRAPHICS CARD	显卡
+Read from the card's own driver interface: NVML where the NVIDIA driver installs it, and the hardware monitor otherwise. This stage only reads; nothing here overclocks anything.	从显卡自身驱动接口读取：装有 NVIDIA 驱动时用 NVML，否则用硬件监视器。这一阶段只读取，不做任何超频。

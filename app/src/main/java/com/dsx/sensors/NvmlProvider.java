@@ -34,6 +34,7 @@ public final class NvmlProvider implements SensorProvider {
         int nvmlDeviceGetClockInfo(Pointer device, int clockType, int[] mhz);
         int nvmlDeviceGetPowerUsage(Pointer device, int[] milliwatts);
         int nvmlDeviceGetFanSpeed(Pointer device, int[] percent);
+        int nvmlDeviceGetFanSpeedRPM(Pointer device, int[] rpm);
     }
 
     public static class Utilization extends Structure {
@@ -150,9 +151,26 @@ public final class NvmlProvider implements SensorProvider {
         } catch (Throwable ignored) { }
 
         try {
+            int[] c = new int[1];
+            // NVML_CLOCK_MEM is the memory clock; the graphics clock above is NVML_CLOCK_GRAPHICS.
+            if (nvml.nvmlDeviceGetClockInfo(device, 2, c) == 0) {
+                out.add(Reading.measured("gpu.mem.clock", c[0], "MHz", src));
+            }
+        } catch (Throwable ignored) { }
+
+        try {
             int[] f = new int[1];
             if (nvml.nvmlDeviceGetFanSpeed(device, f) == 0) {
                 out.add(Reading.measured("gpu.fan", f[0], "%", src));
+            }
+        } catch (Throwable ignored) { }
+
+        try {
+            int[] rpm = new int[1];
+            // The card's own tachometer, where the driver exposes one. A card that reports only a percentage leaves
+            // this row unmeasured rather than turning 40% into a number of revolutions.
+            if (nvml.nvmlDeviceGetFanSpeedRPM(device, rpm) == 0 && rpm[0] > 0) {
+                out.add(Reading.measured("gpu.fan.rpm", rpm[0], "RPM", src));
             }
         } catch (Throwable ignored) { }
 

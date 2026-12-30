@@ -2230,3 +2230,5 @@ Where to get it	تجِيبه منين
 RivaTuner Statistics Server	RivaTuner Statistics Server
 The page could not be opened	الصفحة مفتحتش
 AFTERBURNER	أفتربرنر
+GRAPHICS CARD	كرت الرسوميات
+Read from the card's own driver interface: NVML where the NVIDIA driver installs it, and the hardware monitor otherwise. This stage only reads; nothing here overclocks anything.	مقروء من واجهة تعريف الكرت نفسه: NVML لو تعريف NVIDIA مثبت، وغير كده من مراقب العتاد. المرحلة دي بتقرا بس، مفيش أي كلاكة هنا.
