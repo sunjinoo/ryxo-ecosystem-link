@@ -1,6 +1,6 @@
 # RYXO — state for whoever continues
 
-The published build is commit `5db23d9` (2.6.9). Any commit after it on this branch is documentation only: this file.
+The published build is commit `4bdae7c` (3.2.0). Any commit after it on this branch is documentation only: this file.
 
 Written 30 Dec 2026, 12:06 Cairo, by the task agent that picked the queue up at 2.6.7. Everything below was verified by a
 Windows run and a photograph, not by reading code.
@@ -20,6 +20,12 @@ Both repos carry the same files under the same release name («محمد ريكس
 | 2.6.7 | the desktop themes as one list, one Apply per row; the empty box under Add removed (it was the import report label styled as a field) and the same leftover at the end of the taskbar card | published | published |
 | 2.6.8 | per-theme wallpaper, optional, through the ten-second keep-or-revert countdown, with one-press restore and a pending marker written before the change | published | published |
 | 2.6.9 | frame rate / frame time / 1% low from PresentMon (bundled, pinned by sha256, off by default) and the Afterburner reader (read only, never redistributed) | published | published |
+| 2.7.0 | NVIDIA temperature, clocks, power, fan and limits read through NVML, with the graphics card as its own card | published | published |
+| 2.8.0 | AMD through ADL2 (temperature, clocks, usage), plus the fan and power-limit card with the ten-second probation | published | published |
+| 2.9.0 | a vendor-neutral GPU usage floor from the Windows performance counters, so a card with no vendor interface still reports a figure | published | published |
+| 3.0.0 | Intel through IGCL, bound from Intel's published header, with the size and version fields the driver checks | published | published |
+| 3.1.0 | clocks held at a figure through NVML's locked-clock calls, same probation, restored on demand, on timeout and after a crash | published | published |
+| 3.2.0 | the strip over a game opens with fps, 1% low, frame time, GPU temperature and GPU clock, and the same list is one preset | published | published |
 
 Public repo: `sunjinoo/mohamed-ryxo`. Private repo: `sunjinoo/mohamed-ryxo11th` (private, no personal label anywhere).
 
@@ -62,6 +68,16 @@ page in one frame, which is how the pages are checked without scrolling. Capture
   distribute it.
 - `.../ui/views/GamingView.java` — gaming page; the frame-rate card and the Afterburner card sit under the tiles.
 
+## The stage list the owner set, and where it stands
+
+1. GPU monitoring: done (2.7.0 NVIDIA, 2.8.0 AMD, 2.9.0 counters, 3.0.0 Intel).
+2. Fan and power limit: done (2.8.0, with the probation).
+3. Clock offsets: shipped as locked-clock ranges in 3.1.0. NVIDIA documents the pstate structures and
+   `NvAPI_GPU_GetPstates20`, but the interface table that maps a name to the ID passed to `nvapi_QueryInterface` lists
+   only getters (GetPstates20, GetAllClockFrequencies, GetOverclockStatus, GetCurrentPstate). There is no documented
+   offset setter. Do not pass a guessed ID to a graphics driver.
+4. The overlay: done in 3.2.0 (fps, 1% low, frame time, GPU temperature, GPU clock as the default rows).
+
 ## What is left, in the owner's order
 
 1. **The dashboard's CPU cost.** Measured before this run: with the window open 318-327% of one core on a GPU-less
@@ -71,6 +87,9 @@ page in one frame, which is how the pages are checked without scrolling. Capture
 3. **The Afterburner proof.** The reader has only been exercised on a machine without Afterburner installed. The Windows
    run tries to fetch the installer from Guru3D's mirror (`ftp.nluug.nl`) and install it; that host was unreachable from
    the cloud browser and from the sandbox, so whether the runner can reach it is unknown until the run says so.
+4. **Every vendor read and every write is still unproven.** No machine in reach has a GPU: the runner is Hyper-V Video,
+   and the Linux box has none. What each release proves is that the package installs, starts, uninstalls, the cards draw,
+   and every row states a reason instead of inventing a number. The first machine with a real card is the first proof.
 
 ## Environment facts worth not rediscovering
 
