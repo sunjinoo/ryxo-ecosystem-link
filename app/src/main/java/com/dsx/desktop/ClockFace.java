@@ -21,6 +21,9 @@ import java.time.format.DateTimeFormatter;
  */
 public final class ClockFace extends Canvas {
 
+    /** True when the theme draws the date as its own reading, so the clock must not print it a second time. */
+    private boolean dateSuppressed;
+
     private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("EEE d MMMM yyyy");
 
     /** The date under the clock in the interface's own language; an Arabic desktop does not print "Tue". */
@@ -122,6 +125,11 @@ public final class ClockFace extends Canvas {
         } catch (IllegalArgumentException e) {
             return DateTimeFormatter.ofPattern("HH:mm");
         }
+    }
+
+    /** Drops the date line under the clock, for a theme that already carries the date as its own reading. */
+    public void suppressDate() {
+        this.dateSuppressed = true;
     }
 
     public void render(LocalTime now, LocalDate date) {
@@ -326,7 +334,7 @@ public final class ClockFace extends Canvas {
             }
         }
 
-        if (c.dateUnder) {
+        if (c.dateUnder && !dateSuppressed) {
             g.setFont(Font.font(fontFamily(spec.bodyFont), FontWeight.NORMAL, Math.max(10, Math.min(w, h) * 0.055)));
             g.setTextAlign(TextAlignment.CENTER);
             String dateText = date.format(dateFormat());

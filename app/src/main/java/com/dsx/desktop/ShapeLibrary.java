@@ -125,7 +125,10 @@ public final class ShapeLibrary {
         box.getChildren().add(face);
         if (content != null) {
             if (content instanceof javafx.scene.layout.Region r) {
-                double band = Math.max(piece.width(), 210);
+                // The band is as wide as the reading's own longest line, not a fixed share of the shape: a band sized by
+                // arithmetic wraps "31 December 2026" onto a second line and leaves an arrow alone on a third.
+                double needed = r.prefWidth(-1);
+                double band = Math.max(piece.width(), Math.min(Math.max(needed, 210), 420));
                 r.setMinWidth(0);
                 r.setMaxWidth(band);
                 r.setPrefWidth(band);

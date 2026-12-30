@@ -303,6 +303,9 @@ public final class DesktopExperience extends StackPane {
         // plate covers the clock, that decides instead.
         clockDarkInk = lightTheme || luminance(spec.background) > 0.50;
         clock = new ClockFace(clockSpec, faceSize, clockDarkInk);
+        // The date is one reading, not two: when the theme carries a date shape the clock drops its own date line,
+        // because the same date printed twice, one under the other, reads as a mistake.
+        if (widgetSpec.widgets.contains(DesktopThemeSpec.Widget.DATE)) clock.suppressDate();
         clock.getStyleClass().add("desktop-clock");
 
         composition.getChildren().add(buildLayout());
@@ -676,9 +679,15 @@ public final class DesktopExperience extends StackPane {
         if (made instanceof javafx.scene.layout.Region r) {
             r.setStyle("-fx-background-color: transparent; -fx-border-color: transparent; -fx-padding: 2;");
             // A shape with a drawn face keeps its reading inside that face; a strip or a panel takes the wider setting.
-            double share = "sunburst-disc".equals(shape.id()) ? 0.56 : 0.80;
-            r.setMaxWidth(shape.width() * share);
-            r.setPrefWidth(shape.width() * share);
+            // A dial's drawn face is smaller than the piece it is cut from, so a reading given the piece's width crosses
+            // its rim. A bracket frame has room to spare, so its reading gets the width of its own longest line.
+            // Only the round dial hides part of its own box behind its rim; an arc leaves the space under it free.
+            boolean dial = "tick-dial".equals(shape.id());
+            double share = "sunburst-disc".equals(shape.id()) ? 0.56 : dial ? 0.62 : 0.80;
+            double cap = shape.width() * (dial ? 0.66 : 0.95);
+            double want = Math.max(shape.width() * share, Math.min(r.prefWidth(-1), cap));
+            r.setMaxWidth(want);
+            r.setPrefWidth(want);
             r.setMinWidth(0);
         }
         return made;
