@@ -2186,3 +2186,21 @@ The page could not be opened	无法打开该页面
 AFTERBURNER	AFTERBURNER
 GRAPHICS CARD	显卡
 Read from the card's own driver interface: NVML where the NVIDIA driver installs it, and the hardware monitor otherwise. This stage only reads; nothing here overclocks anything.	从显卡自身驱动接口读取：装有 NVIDIA 驱动时用 NVML，否则用硬件监视器。这一阶段只读取，不做任何超频。
+FAN AND POWER LIMIT	风扇与功耗上限
+Set through the card's own driver, inside the range the driver itself states. A change is kept only if you keep it: ten seconds later the driver's own values go back.	通过显卡自身驱动设置，范围由驱动给出。只有你保留，改动才会留下：十秒后恢复驱动的值。
+Power limit	功耗上限
+Allowed	允许范围
+Fan	风扇
+set by a program	由程序设置
+the driver's own curve	驱动自己的曲线
+Thermal limits	温度上限
+slows at {0} C	在 {0} C 降频
+shuts down at {0} C	在 {0} C 关机
+Power limit (W)	功耗上限 (W)
+Fan (%)	风扇 (%)
+Keep it	保留
+The driver's own values are back.	已恢复驱动的值。
+Applied.	已应用。
+Restore the driver's own values	恢复驱动的值
+Kept. These are the card's values now.	已保留。这就是显卡当前的值。
+Going back to the driver's values in {0} seconds unless you keep this.	如果你不保留，{0} 秒后恢复驱动的值。

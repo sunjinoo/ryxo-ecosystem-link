@@ -2232,3 +2232,21 @@ The page could not be opened	الصفحة مفتحتش
 AFTERBURNER	أفتربرنر
 GRAPHICS CARD	كرت الرسوميات
 Read from the card's own driver interface: NVML where the NVIDIA driver installs it, and the hardware monitor otherwise. This stage only reads; nothing here overclocks anything.	مقروء من واجهة تعريف الكرت نفسه: NVML لو تعريف NVIDIA مثبت، وغير كده من مراقب العتاد. المرحلة دي بتقرا بس، مفيش أي كلاكة هنا.
+FAN AND POWER LIMIT	المروحة وحد الطاقة
+Set through the card's own driver, inside the range the driver itself states. A change is kept only if you keep it: ten seconds later the driver's own values go back.	بيتظبط من تعريف الكرت نفسه، وجوه المدى اللي التعريف بيقول عليه. التغيير بيفضل بس لو سيبته: بعد عشر ثواني قيم التعريف بترجع.
+Power limit	حد الطاقة
+Allowed	المسموح
+Fan	المروحة
+set by a program	مظبوطة من برنامج
+the driver's own curve	منحنى التعريف نفسه
+Thermal limits	حدود الحرارة
+slows at {0} C	بيبطّأ عند {0} مئوية
+shuts down at {0} C	بيقفل عند {0} مئوية
+Power limit (W)	حد الطاقة (واط)
+Fan (%)	المروحة (%)
+Keep it	سيبه
+The driver's own values are back.	قيم التعريف رجعت.
+Applied.	اتطبق.
+Restore the driver's own values	رجّع قيم التعريف
+Kept. These are the card's values now.	تمام. دي قيم الكرت دلوقتي.
+Going back to the driver's values in {0} seconds unless you keep this.	هترجع قيم التعريف في {0} ثانية لو مسيبتوش.

@@ -2183,3 +2183,21 @@ The page could not be opened	Não foi possível abrir a página
 AFTERBURNER	AFTERBURNER
 GRAPHICS CARD	PLACA DE VÍDEO
 Read from the card's own driver interface: NVML where the NVIDIA driver installs it, and the hardware monitor otherwise. This stage only reads; nothing here overclocks anything.	Lido da interface do próprio driver da placa: NVML onde o driver da NVIDIA o instala, e o monitor de hardware nos outros casos. Esta etapa apenas lê; nada é overclockado aqui.
+FAN AND POWER LIMIT	VENTOINHA E LIMITE DE ENERGIA
+Set through the card's own driver, inside the range the driver itself states. A change is kept only if you keep it: ten seconds later the driver's own values go back.	Ajustado pelo próprio driver da placa, dentro da faixa que o driver informa. Uma mudança só fica se você a mantiver: dez segundos depois os valores do driver voltam.
+Power limit	Limite de energia
+Allowed	Permitido
+Fan	Ventoinha
+set by a program	ajustada por um programa
+the driver's own curve	a curva do próprio driver
+Thermal limits	Limites térmicos
+slows at {0} C	reduz a {0} C
+shuts down at {0} C	desliga a {0} C
+Power limit (W)	Limite de energia (W)
+Fan (%)	Ventoinha (%)
+Keep it	Manter
+The driver's own values are back.	Os valores do driver voltaram.
+Applied.	Aplicado.
+Restore the driver's own values	Restaurar os valores do driver
+Kept. These are the card's values now.	Mantido. Estes são agora os valores da placa.
+Going back to the driver's values in {0} seconds unless you keep this.	Os valores do driver voltam em {0} segundos se você não mantiver isto.

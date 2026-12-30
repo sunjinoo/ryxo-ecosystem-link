@@ -135,7 +135,7 @@ public final class GamingView implements View {
 
     private void build() {
         built = true;
-        content.getChildren().addAll(statusCard(), liveTiles(), frameRateCard(), gpuCard(), afterburnerCard(), gamesCard(), libraryCard(), monitorCard(), sensorsCard(), overlayCard(), windowsCard(), aggressiveCard(), restoreCard(), profileCard(), appsCard(), limitsCard());
+        content.getChildren().addAll(statusCard(), liveTiles(), frameRateCard(), gpuCard(), fanLimitsCard(), afterburnerCard(), gamesCard(), libraryCard(), monitorCard(), sensorsCard(), overlayCard(), windowsCard(), aggressiveCard(), restoreCard(), profileCard(), appsCard(), limitsCard());
         fillGames();
     }
 
@@ -336,6 +336,161 @@ public final class GamingView implements View {
         };
         fill.run();
         gpuRefresh = fill;
+        c.setBody(new VBox(8, note, rows));
+        return c;
+    }
+
+    /**
+     * The fan and the power limit: the two things a card lets a program set through its own driver, and nothing else.
+     *
+     * <p>Every write is bounded by the driver's own constraints, which are read first. A change runs on probation the
+     * same way the taskbar switches and the wallpaper do: applied, ten seconds to keep it, and if it is not kept the
+     * driver's own values go back by themselves. The marker is written before the change, so a session that dies in the
+     * middle of the countdown puts them back on the next start rather than leaving an unstable setting behind.
+     */
+    private Card fanLimitsCard() {
+        Card c = new Card(T.t("FAN AND POWER LIMIT")).withAccentBar();
+        com.dsx.gaming.GpuControl.Limits l = com.dsx.gaming.GpuControl.limits();
+        Label note = new Label(T.t("Set through the card's own driver, inside the range the driver itself states. A change "
+                + "is kept only if you keep it: ten seconds later the driver's own values go back."));
+        note.getStyleClass().add("metric-note");
+        note.setWrapText(true);
+
+        VBox rows = new VBox(3);
+        rows.getStyleClass().add("metric-note");
+        java.util.function.Supplier<String> readback = () -> {
+            com.dsx.gaming.GpuControl.Limits now = com.dsx.gaming.GpuControl.limits();
+            if (!now.available) return now.reason;
+            StringBuilder b = new StringBuilder();
+            b.append(T.t("Power limit")).append(": ")
+                    .append(now.hasPower ? String.format(java.util.Locale.ROOT, "%.0f W", now.currentWatts) : T.t("-"))
+                    .append("   ·   ").append(T.t("Allowed")).append(": ")
+                    .append(now.hasPower ? String.format(java.util.Locale.ROOT, "%.0f - %.0f W", now.minWatts, now.maxWatts) : T.t("-"))
+                    .append("\n").append(T.t("Fan")).append(": ")
+                    .append(now.hasFan ? now.fanPercent + "%" : T.t("-"))
+                    .append("   ·   ").append(now.fanManual ? T.t("set by a program") : T.t("the driver's own curve"))
+                    .append("\n").append(T.t("Thermal limits")).append(": ")
+                    .append(now.slowdownC > 0 ? T.t("slows at {0} C").replace("{0}", String.valueOf(now.slowdownC)) : T.t("-"))
+                    .append("   ·   ")
+                    .append(now.shutdownC > 0 ? T.t("shuts down at {0} C").replace("{0}", String.valueOf(now.shutdownC)) : T.t("-"));
+            return b.toString();
+        };
+        Label state = new Label(readback.get());
+        state.setWrapText(true);
+        state.getStyleClass().add("metric-note");
+
+        javafx.scene.control.Spinner<Integer> watts = new javafx.scene.control.Spinner<>(
+                (int) Math.round(l.minWatts), (int) Math.round(Math.max(l.minWatts, l.maxWatts)),
+                (int) Math.round(l.hasPower && l.currentWatts > 0 ? l.currentWatts : Math.max(l.minWatts, l.defaultWatts)));
+        watts.setEditable(true);
+        watts.setPrefWidth(110);
+        javafx.scene.control.Spinner<Integer> fan = new javafx.scene.control.Spinner<>(0, 100, Math.max(0, l.fanPercent));
+        fan.setEditable(true);
+        fan.setPrefWidth(90);
+        Label wattLabel = new Label(T.t("Power limit (W)"));
+        Label fanLabel = new Label(T.t("Fan (%)"));
+        for (Label lab : new Label[]{wattLabel, fanLabel}) lab.getStyleClass().add("metric-note");
+        watts.setDisable(!l.available || !l.hasPower);
+        fan.setDisable(!l.available || !l.hasFan);
+
+        Label report = new Label("");
+        report.setWrapText(true);
+        report.getStyleClass().add("metric-note");
+        report.setVisible(false);
+        report.setManaged(false);
+        java.util.function.Consumer<String> say = text -> {
+            report.setText(text);
+            boolean has = text != null && !text.isBlank();
+            report.setVisible(has);
+            report.setManaged(has);
+        };
+
+        Label countdown = new Label("");
+        countdown.getStyleClass().add("picker-value");
+        Button keep = new Button(T.t("Keep it"));
+        keep.getStyleClass().add("ghost-button");
+        HBox keepBar = new HBox(12, countdown, keep);
+        keepBar.setAlignment(Pos.CENTER_LEFT);
+        keepBar.setVisible(false);
+        keepBar.setManaged(false);
+        final int[] left = {0};
+        final Timeline[] tick = new Timeline[1];
+        Runnable stopCountdown = () -> {
+            if (tick[0] != null) tick[0].stop();
+            keepBar.setVisible(false);
+            keepBar.setManaged(false);
+        };
+        Runnable undo = () -> {
+            String problem = com.dsx.gaming.GpuControl.restoreDefaults();
+            stopCountdown.run();
+            state.setText(readback.get());
+            say.accept(problem.isEmpty() ? T.t("The driver's own values are back.") : problem);
+        };
+        Runnable startCountdown = () -> {
+            stopCountdown.run();
+            left[0] = 10;
+            countdown.setText(T.t("Going back to the driver's values in {0} seconds unless you keep this.")
+                    .replace("{0}", String.valueOf(left[0])));
+            keepBar.setVisible(true);
+            keepBar.setManaged(true);
+            tick[0] = new Timeline(new KeyFrame(Duration.seconds(1), e -> {
+                left[0]--;
+                if (left[0] <= 0) {
+                    undo.run();
+                } else {
+                    countdown.setText(T.t("Going back to the driver's values in {0} seconds unless you keep this.")
+                            .replace("{0}", String.valueOf(left[0])));
+                }
+            }));
+            tick[0].setCycleCount(Timeline.INDEFINITE);
+            tick[0].play();
+        };
+        keep.setOnAction(e -> {
+            com.dsx.gaming.GpuControl.confirmPending();
+            stopCountdown.run();
+            say.accept(T.t("Kept. These are the card's values now."));
+        });
+
+        Button apply = new Button(T.t("Apply"));
+        apply.getStyleClass().add("primary-button");
+        apply.setMinWidth(javafx.scene.layout.Region.USE_PREF_SIZE);
+        apply.setDisable(!l.available);
+        apply.setOnAction(e -> {
+            com.dsx.gaming.GpuControl.Applied a = new com.dsx.gaming.GpuControl.Applied();
+            a.at = System.currentTimeMillis();
+            a.powerSet = l.hasPower;
+            a.powerWatts = watts.getValue() == null ? 0 : watts.getValue();
+            a.fanSet = l.hasFan;
+            a.fanPercent = fan.getValue() == null ? 0 : fan.getValue();
+            com.dsx.gaming.GpuControl.markPending(a);
+            StringBuilder problems = new StringBuilder();
+            if (a.powerSet) {
+                String problem = com.dsx.gaming.GpuControl.setPowerLimit(a.powerWatts);
+                if (!problem.isEmpty()) problems.append(problem).append("\n");
+            }
+            if (a.fanSet) {
+                String problem = com.dsx.gaming.GpuControl.setFan(a.fanPercent);
+                if (!problem.isEmpty()) problems.append(problem).append("\n");
+            }
+            state.setText(readback.get());
+            if (problems.length() > 0) {
+                com.dsx.gaming.GpuControl.clearPending();
+                say.accept(problems.toString().trim());
+                return;
+            }
+            say.accept(T.t("Applied."));
+            startCountdown.run();
+        });
+
+        Button restore = new Button(T.t("Restore the driver's own values"));
+        restore.getStyleClass().add("ghost-button");
+        restore.setMinWidth(javafx.scene.layout.Region.USE_PREF_SIZE);
+        restore.setDisable(!l.available);
+        restore.setOnAction(e -> undo.run());
+
+        HBox controls = new HBox(10, wattLabel, watts, fanLabel, fan, apply, restore);
+        controls.setAlignment(Pos.CENTER_LEFT);
+        rows.getChildren().addAll(controls, state, keepBar, report);
         c.setBody(new VBox(8, note, rows));
         return c;
     }
