@@ -124,9 +124,14 @@ public final class DesktopView implements View {
 
         Button importOne = new Button(T.t("Add a Rainmeter skin..."));
         importOne.getStyleClass().add("ghost-button");
+        // What an import had to say, and nothing at all until there is something to say. It used to be an empty
+        // Label carrying the file-picker's field style, which drew an empty bordered box under the Add button: a
+        // control-shaped rectangle that looked like a control and did nothing, because there was nothing in it.
         Label report = new Label("");
         report.setWrapText(true);
-        report.getStyleClass().add("picker-value");
+        report.getStyleClass().add("metric-note");
+        report.setVisible(false);
+        report.setManaged(false);
 
         VBox rows = new VBox(4);
         java.util.List<String> shipped = java.util.List.of("clock", "system", "disks", "nowplaying",
@@ -160,6 +165,8 @@ public final class DesktopView implements View {
             for (String w : r.written) text.append("\n").append(T.t("Imported: ")).append(w);
             for (String x : r.refused) text.append("\n").append(T.t("Not supported: ")).append(x);
             report.setText(text.toString());
+            report.setVisible(true);
+            report.setManaged(true);
             if (!r.written.isEmpty()) com.dsx.ui.DsxApp.refreshDesktop();
         });
 
@@ -213,6 +220,16 @@ public final class DesktopView implements View {
         Label report = new Label("");
         report.setWrapText(true);
         report.getStyleClass().add("picker-value");
+        // The same leftover as the skins card had: a status line styled as a field, drawn as an empty bordered box at
+        // the end of the card while there was nothing to report. It appears when there is something to say and takes
+        // no room before that.
+        report.setVisible(false);
+        report.setManaged(false);
+        report.textProperty().addListener((o, was, now) -> {
+            boolean has = now != null && !now.isBlank();
+            report.setVisible(has);
+            report.setManaged(has);
+        });
 
         boolean canDo = com.dsx.win.WindowsTuning.available();
 
@@ -667,12 +684,6 @@ public final class DesktopView implements View {
         holderClip.heightProperty().bind(holder.heightProperty());
         holder.setClip(holderClip);
 
-        javafx.scene.control.ComboBox<String> picker = new javafx.scene.control.ComboBox<>();
-        for (com.dsx.desktop.DesktopThemeSpec t : themes) picker.getItems().add(themeName(t));
-        // The card is about the desktop experience and the list is the themes it can wear, so this is what it chooses.
-        picker.setAccessibleText(T.t("Desktop theme"));
-        picker.setMaxWidth(Double.MAX_VALUE);
-
         // A developer switch for captures, read only in a test build: a stray -D must not replace the theme the person
         // chose, which is the same silent replacement the migration work removed from the other path.
         String wanted = com.dsx.core.BuildFlags.ownProperty("dsx.deskTheme",
@@ -688,30 +699,12 @@ public final class DesktopView implements View {
                         0, 0, com.dsx.display.ScreenTheme::toolkitScreens),
                 themeKeys, themeNumbers);
         if (fromScreen >= 0) index = fromScreen;
-        final boolean[] wiring = {true};
-        picker.getSelectionModel().select(index);
-        wiring[0] = false;
         selectedTheme = themes.get(index);
         experience.setTheme(themes.get(index));
-        picker.setOnAction(e -> {
-            if (wiring[0]) return;
-            int i = picker.getSelectionModel().getSelectedIndex();
-            if (i < 0 || i >= themes.size()) return;
-            com.dsx.desktop.DesktopThemeSpec t = themes.get(i);
-            selectedTheme = t;
-            experience.setTheme(t);
-            // Building the page sets the current value and that is not a choice, which the wiring flag already
-            // covers. Comparing the key with the stored one was the wrong guard: when the stored theme was this one
-            // and the layer had never taken it, picking it again did nothing at all, and the desktop stayed wrong
-            // with no line in the log to say why.
-            ctx.settings.set("desktop.experience.theme", t.key());
-            ctx.settings.save();
-            com.dsx.ui.DsxApp.applyDesktopTheme(t.key());
-        });
 
         // The dwarf theme carries two axes inside itself: how the dwarfs are made and the place they are in. They are
-        // shown only while that theme is the one selected, because the publisher asked for the control to live in
-        // this theme's options rather than be spread across the other 299.
+        // shown only while that theme is the one on the desktop, because the publisher asked for the control to live
+        // in this theme's options rather than be spread across the other 299.
         javafx.scene.control.ComboBox<String> look = new javafx.scene.control.ComboBox<>();
         look.getItems().addAll(com.dsx.desktop.DwarfOptions.APPEARANCES);
         javafx.scene.control.ComboBox<String> place = new javafx.scene.control.ComboBox<>();
@@ -727,39 +720,49 @@ public final class DesktopView implements View {
         javafx.scene.layout.HBox dwarfRow = new javafx.scene.layout.HBox(10, lookLabel, look, placeLabel, place);
         dwarfRow.setAlignment(javafx.geometry.Pos.CENTER_LEFT);
         dwarfRow.getStyleClass().add("metric-note");
-        java.util.function.BiConsumer<Integer, Integer> showDwarfOptions = (themeNumber, ignored) -> {
-            boolean isDwarfs = themeNumber != null && themeNumber == 290;
+        java.util.function.IntConsumer showDwarfOptions = themeNumber -> {
+            boolean isDwarfs = themeNumber == 290;
             dwarfRow.setVisible(isDwarfs);
             dwarfRow.setManaged(isDwarfs);
         };
-        showDwarfOptions.accept(themes.get(index).number, 0);
-        picker.getSelectionModel().selectedIndexProperty().addListener((o, a, b) -> {
-            int sel = b == null ? -1 : b.intValue();
-            if (sel >= 0 && sel < themes.size()) showDwarfOptions.accept(themes.get(sel).number, 0);
-        });
-        look.setOnAction(e -> {
-            com.dsx.desktop.DwarfOptions.set(look.getSelectionModel().getSelectedIndex(),
-                    place.getSelectionModel().getSelectedIndex());
+        showDwarfOptions.accept(themes.get(index).number);
+
+        // The themes, as one list: one row per theme with one action on it, the same shape the skins have above. A
+        // dropdown holding three hundred names is a list nobody can read through; a row each is a list a person can
+        // read down, and the row that is already on the desktop says so instead of offering to do it again.
+        final int[] appliedIndex = {index};
+        javafx.scene.control.ListView<com.dsx.desktop.DesktopThemeSpec> themeList = new javafx.scene.control.ListView<>();
+        themeList.getStyleClass().add("theme-list");
+        themeList.setAccessibleText(T.t("Desktop theme"));
+        themeList.getItems().setAll(themes);
+        themeList.setFixedCellSize(34);
+        themeList.setPrefHeight(340);
+        themeList.setMinHeight(240);
+        themeList.setCellFactory(v -> themeRow(themeList, appliedIndex, showDwarfOptions));
+        themeList.getSelectionModel().select(index);
+        themeList.scrollTo(index);
+
+        Runnable refreshAfterDwarf = () -> {
             boolean chosen = com.dsx.desktop.DwarfOptions.appearance() != ctx.settings.getInt("desktop.dwarf.appearance", -1)
                     || com.dsx.desktop.DwarfOptions.environment() != ctx.settings.getInt("desktop.dwarf.environment", -1);
             ctx.settings.set("desktop.dwarf.appearance", com.dsx.desktop.DwarfOptions.appearance());
             ctx.settings.set("desktop.dwarf.environment", com.dsx.desktop.DwarfOptions.environment());
             ctx.settings.save();
-            selectedTheme = themes.get(picker.getSelectionModel().getSelectedIndex());
-            experience.setTheme(selectedTheme);
+            if (appliedIndex[0] >= 0 && appliedIndex[0] < themes.size()) {
+                selectedTheme = themes.get(appliedIndex[0]);
+                experience.setTheme(selectedTheme);
+            }
             if (chosen) com.dsx.ui.DsxApp.refreshDesktop();
+        };
+        look.setOnAction(e -> {
+            com.dsx.desktop.DwarfOptions.set(look.getSelectionModel().getSelectedIndex(),
+                    place.getSelectionModel().getSelectedIndex());
+            refreshAfterDwarf.run();
         });
         place.setOnAction(e -> {
             com.dsx.desktop.DwarfOptions.set(look.getSelectionModel().getSelectedIndex(),
                     place.getSelectionModel().getSelectedIndex());
-            boolean chosen = com.dsx.desktop.DwarfOptions.appearance() != ctx.settings.getInt("desktop.dwarf.appearance", -1)
-                    || com.dsx.desktop.DwarfOptions.environment() != ctx.settings.getInt("desktop.dwarf.environment", -1);
-            ctx.settings.set("desktop.dwarf.appearance", com.dsx.desktop.DwarfOptions.appearance());
-            ctx.settings.set("desktop.dwarf.environment", com.dsx.desktop.DwarfOptions.environment());
-            ctx.settings.save();
-            selectedTheme = themes.get(picker.getSelectionModel().getSelectedIndex());
-            experience.setTheme(selectedTheme);
-            if (chosen) com.dsx.ui.DsxApp.refreshDesktop();
+            refreshAfterDwarf.run();
         });
 
         javafx.scene.Node note = com.dsx.ui.WrappedText.of(T.t(
@@ -767,9 +770,67 @@ public final class DesktopView implements View {
                 + "media player. The clock reads the system time, the calendar real dates, the meters the same sampler "
                 + "as the dashboard, the player the media session this machine exposes, and the visualizer a real "
                 + "recording of the output."), 60, 5, "section-sub");
-        javafx.scene.layout.VBox body = new javafx.scene.layout.VBox(10, picker, dwarfRow, holder, note);
+        javafx.scene.layout.VBox body = new javafx.scene.layout.VBox(10, holder, dwarfRow, themeList, note);
         card.setBody(body);
         return card;
+    }
+
+    /**
+     * One desktop theme as one row: its name, and the one action that puts it on the desktop. The row already on the
+     * desktop says so in words rather than offering the same action again, so the list always shows which one it is.
+     */
+    private javafx.scene.control.ListCell<com.dsx.desktop.DesktopThemeSpec> themeRow(
+            javafx.scene.control.ListView<com.dsx.desktop.DesktopThemeSpec> list,
+            int[] appliedIndex,
+            java.util.function.IntConsumer onApplied) {
+        return new javafx.scene.control.ListCell<>() {
+            private final Label name = new Label();
+            private final Label chip = new Label(T.t("Applied"));
+            private final Button apply = new Button(T.t("Apply"));
+            private final Region gap = new Region();
+            private final HBox row = new HBox(10, name, gap, chip, apply);
+            {
+                HBox.setHgrow(gap, Priority.ALWAYS);
+                row.setAlignment(Pos.CENTER_LEFT);
+                row.getStyleClass().add("skin-row");
+                name.getStyleClass().add("folder-name");
+                chip.getStyleClass().addAll("badge", "badge-ok");
+                chip.setMinWidth(Region.USE_PREF_SIZE);
+                apply.getStyleClass().add("ghost-button");
+                apply.setMinWidth(Region.USE_PREF_SIZE);
+                apply.setOnAction(e -> {
+                    int i = getIndex();
+                    if (i < 0 || i >= list.getItems().size()) return;
+                    com.dsx.desktop.DesktopThemeSpec t = list.getItems().get(i);
+                    appliedIndex[0] = i;
+                    applyThemeSpec(t);
+                    onApplied.accept(t.number);
+                    list.refresh();
+                });
+            }
+
+            @Override protected void updateItem(com.dsx.desktop.DesktopThemeSpec t, boolean empty) {
+                super.updateItem(t, empty);
+                if (empty || t == null) { setGraphic(null); setText(null); return; }
+                name.setText(themeName(t));
+                boolean applied = getIndex() == appliedIndex[0];
+                chip.setVisible(applied);
+                chip.setManaged(applied);
+                apply.setVisible(!applied);
+                apply.setManaged(!applied);
+                setText(null);
+                setGraphic(row);
+            }
+        };
+    }
+
+    /** Puts one desktop theme on the desktop and records it: the one path the list and the dwarf options both use. */
+    private void applyThemeSpec(com.dsx.desktop.DesktopThemeSpec t) {
+        selectedTheme = t;
+        if (experience != null) experience.setTheme(t);
+        ctx.settings.set("desktop.experience.theme", t.key());
+        ctx.settings.save();
+        com.dsx.ui.DsxApp.applyDesktopTheme(t.key());
     }
 
     /** The desktop itself: wallpaper layer, icon column, live widgets, taskbar and lock screen. */
