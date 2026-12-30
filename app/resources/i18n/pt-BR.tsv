@@ -2209,3 +2209,7 @@ No AMD card is active on this machine.	Nenhuma placa AMD está ativa nesta máqu
 The AMD display driver's interface is not installed on this machine.	A interface do driver de vídeo AMD não está instalada nesta máquina.
 No graphics interface answered on this machine.	Nenhuma interface gráfica respondeu nesta máquina.
 Read from	Lido de
+Windows publishes no graphics counters on this machine.	O Windows não publica contadores gráficos nesta máquina.
+The Windows performance counters are a Windows interface.	Os contadores de desempenho do Windows são uma interface do Windows.
+Windows would not open a performance query.	O Windows não abriu uma consulta de desempenho.
+The Windows performance counters are not reachable.	Não é possível acessar os contadores de desempenho do Windows.

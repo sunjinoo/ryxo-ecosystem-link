@@ -57,6 +57,7 @@ public final class SensorHub {
         p.add(new MangoHudProvider());
         p.add(new PresentMonProvider());
         p.add(new AdlProvider());
+        p.add(new PdhGpuProvider());
         return new SensorHub(p);
     }
 

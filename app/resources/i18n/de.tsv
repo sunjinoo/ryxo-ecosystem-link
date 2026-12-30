@@ -2207,3 +2207,7 @@ No AMD card is active on this machine.	Auf diesem Rechner ist keine AMD-Karte ak
 The AMD display driver's interface is not installed on this machine.	Die Schnittstelle des AMD-Anzeigetreibers ist auf diesem Rechner nicht installiert.
 No graphics interface answered on this machine.	Auf diesem Rechner hat keine Grafik-Schnittstelle geantwortet.
 Read from	Gelesen von
+Windows publishes no graphics counters on this machine.	Windows veröffentlicht auf diesem Rechner keine Grafik-Zähler.
+The Windows performance counters are a Windows interface.	Die Windows-Leistungsindikatoren sind eine Windows-Schnittstelle.
+Windows would not open a performance query.	Windows hat keine Leistungsabfrage geöffnet.
+The Windows performance counters are not reachable.	Die Windows-Leistungsindikatoren sind nicht erreichbar.

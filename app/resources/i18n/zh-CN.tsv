@@ -2212,3 +2212,7 @@ No AMD card is active on this machine.	这台机器上没有活动的 AMD 显卡
 The AMD display driver's interface is not installed on this machine.	这台机器上没有安装 AMD 显示驱动的接口。
 No graphics interface answered on this machine.	这台机器上没有图形接口响应。
 Read from	读取自
+Windows publishes no graphics counters on this machine.	这台机器上 Windows 没有发布图形计数器。
+The Windows performance counters are a Windows interface.	Windows 性能计数器是 Windows 接口。
+Windows would not open a performance query.	Windows 未能打开性能查询。
+The Windows performance counters are not reachable.	无法访问 Windows 性能计数器。

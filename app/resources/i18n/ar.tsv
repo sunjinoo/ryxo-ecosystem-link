@@ -2258,3 +2258,7 @@ No AMD card is active on this machine.	مفيش كارت AMD شغال على ا�
 The AMD display driver's interface is not installed on this machine.	واجهة تعريف شاشة AMD مش متثبتة على الجهاز.
 No graphics interface answered on this machine.	مفيش واجهة رسوميات ردّت على الجهاز ده.
 Read from	مقروء من
+Windows publishes no graphics counters on this machine.	ويندوز مش بينشر عدادات رسوميات على الجهاز ده.
+The Windows performance counters are a Windows interface.	عدادات أداء ويندوز واجهة ويندوز.
+Windows would not open a performance query.	ويندوز رفض يفتح استعلام أداء.
+The Windows performance counters are not reachable.	عدادات أداء ويندوز مش متاحة.

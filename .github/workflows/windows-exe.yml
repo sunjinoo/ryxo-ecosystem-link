@@ -559,6 +559,16 @@ jobs:
           $pg = Start-Process -FilePath $exe -PassThru -ArgumentList '--view=gaming'
           Start-Sleep -Seconds 25
           Shot (Join-Path $env:RUNNER_TEMP "ryxo-gamingpage-${{ matrix.edition }}.png")
+          # The cards live below the tiles, so a second photograph scrolls the page: a card that has only been compiled
+          # is a card nobody has looked at. A failure here is reported and skipped.
+          try {
+            $sig2 = 'using System; using System.Runtime.InteropServices; public class RyxoWheel2 { [DllImport("user32.dll")] public static extern void mouse_event(uint f, uint dx, uint dy, int d, int e); [DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y); }'
+            Add-Type -TypeDefinition $sig2
+            [RyxoWheel2]::SetCursorPos([int]($b.Width / 2), [int]($b.Height / 2))
+            for ($i = 0; $i -lt 40; $i++) { [RyxoWheel2]::mouse_event(0x0800, 0, 0, -120, 0); Start-Sleep -Milliseconds 60 }
+            Start-Sleep -Seconds 2
+            Shot (Join-Path $env:RUNNER_TEMP "ryxo-gamingpage-${{ matrix.edition }}-bottom.png")
+          } catch { "the scrolled gaming photograph was skipped: $_" }
           Stop-Process -Id $pg.Id -Force -ErrorAction SilentlyContinue
           Start-Sleep -Seconds 3
           # Measured, not claimed: PresentMon's own processor time across all threads divided by the wall time, while it
@@ -622,5 +632,6 @@ jobs:
             ${{ runner.temp }}/ryxo-deskpage-${{ matrix.edition }}.png
             ${{ runner.temp }}/ryxo-deskpage-${{ matrix.edition }}-bottom.png
             ${{ runner.temp }}/ryxo-gamingpage-${{ matrix.edition }}.png
+            ${{ runner.temp }}/ryxo-gamingpage-${{ matrix.edition }}-bottom.png
           if-no-files-found: warn
           retention-days: 3
