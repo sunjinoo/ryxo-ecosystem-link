@@ -55,6 +55,20 @@ public final class ShapeLibrary {
                 default -> new Face(width * 0.82, height * 0.86);
             };
         }
+
+        /**
+         * Whether this shape is only a frame for a reading rather than an instrument that shows the reading itself.
+         *
+         * <p>The difference decides what happens when a reading does not fit the face. An instrument keeps its shape
+         * and puts the reading beside it; a plate has nothing of its own to show, so it is not drawn at all rather
+         * than left standing empty.
+         */
+        public boolean plate() {
+            return switch (id) {
+                case "bevel", "notch", "brackets" -> true;
+                default -> false;
+            };
+        }
     }
 
     /** The room a shape's face gives a reading, in the shape's own coordinates. */
@@ -180,7 +194,11 @@ public final class ShapeLibrary {
         // empty card - or, shrunk, as a small empty mark - and an empty frame reads as something that failed to load,
         // not as a quiet surface. A shape exists to hold a reading; where the reading cannot go inside, the shape has
         // no job and the reading is set in the theme's own type.
-        box.getChildren().add(place(piece, null));
+        // A plate - a bevel, a notched panel, a set of brackets - carries nothing but the reading that sits in it, so
+        // a plate whose reading has moved outside is a frame with air in it, and that is the empty card he rejected.
+        // An instrument is the other case: a ring's arc, a dial's needle, a capsule's bar and a sunburst's rays show
+        // the reading whether or not the words are inside them, so the instrument stays and the words sit beside it.
+        if (!piece.plate()) box.getChildren().add(place(piece, null));
         if (content != null) {
             if (content instanceof javafx.scene.layout.Region r) {
                 // The band is as wide as the reading's own longest line, not a fixed share of the shape: a band sized by

@@ -20,6 +20,10 @@ import java.util.function.Consumer;
  * expose a value the snapshot carries null and the UI says so.
  */
 public final class MetricsService {
+
+    /** Total size at which a volume is reporting a placeholder rather than its real capacity (one pebibyte). */
+    private static final long PLACEHOLDER_TOTAL = 1L << 50;
+
     private final SystemInfo si = new SystemInfo();
     private final HardwareAbstractionLayer hal = si.getHardware();
     private final OperatingSystem os = si.getOperatingSystem();
@@ -130,7 +134,13 @@ public final class MetricsService {
         List<OSFileStore> stores = os.getFileSystem().getFileStores();
         OSFileStore best = null;
         for (OSFileStore fs : stores) {
-            if (fs.getTotalSpace() > diskTotal) { best = fs; diskTotal = fs.getTotalSpace(); }
+            long total = fs.getTotalSpace();
+            // A volume that cannot report its size answers with a round placeholder - exactly one petabyte of total
+            // and of free space. No desktop disk is a petabyte, so that figure is the volume saying it does not know,
+            // and taking it as the largest store put "1024.0 TB free" on the desktop. A reading we cannot stand behind
+            // is not printed at all: the store is skipped and the widget is left out when nothing else is readable.
+            if (total <= 0 || total >= PLACEHOLDER_TOTAL) continue;
+            if (total > diskTotal) { best = fs; diskTotal = total; }
         }
         if (best != null) {
             diskUsable = best.getUsableSpace();

@@ -1571,7 +1571,9 @@ public final class DesktopExperience extends StackPane {
             case CPU -> s.cpuLoad < 0 ? T.t("Not available") : Math.round(s.cpuLoad) + "%  (" + s.cores + " " + T.t("cores") + ")";
             case RAM -> s.ramTotal <= 0 ? T.t("Not available")
                     : Math.round(s.ramUsedPct()) + "%  " + gb(s.ramUsed()) + " / " + gb(s.ramTotal);
-            case STORAGE -> s.diskTotal <= 0 ? T.t("Not available") : gb(s.diskUsable) + " " + T.t("free");
+            // No readable volume means no storage reading. The alternative - printing a figure that is not this
+            // machine's storage - is a number he would have to catch and correct, which is worse than no number.
+            case STORAGE -> s.diskTotal <= 0 ? null : gb(s.diskUsable) + " " + T.t("free");
             case NETWORK -> s.netRxPerSec < 0 && s.netTxPerSec < 0 ? T.t("Not available")
                     : rate(s.netRxPerSec) + " \u2193  " + rate(s.netTxPerSec) + " \u2191";
             case TEMPERATURE -> s.cpuTemp == null ? T.t("Not available") : Math.round(s.cpuTemp) + "\u00B0C";
