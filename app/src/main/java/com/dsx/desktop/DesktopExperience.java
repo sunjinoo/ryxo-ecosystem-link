@@ -794,14 +794,16 @@ public final class DesktopExperience extends StackPane {
                 if (contrast(ink, Color.gray(brightest).interpolate(Color.web(spec.panel), fill)) >= 7.0) break;
             }
         }
-        box.setStyle("-fx-background-color: " + (lightTheme ? rgba("#FFFFFF", fill) : rgba(spec.panel, fill)) + ";"
-                + "-fx-background-radius: 14;"
-                + "-fx-border-color: " + (lightTheme ? rgba(spec.text, 0.16) : rgba(spec.accent, 0.20)) + ";"
-                + "-fx-border-radius: 14;");
-        box.setPadding(new Insets(12, 14, 12, 14));
-        box.setMinWidth(252);
-        box.setPrefWidth(252);
-        box.setMaxWidth(252);
+        // The card's shape comes from the theme, not from one shared style: three hundred themes drew the same rounded
+        // rectangle, which is what made them read as one product with a different photograph behind it.
+        com.dsx.desktop.WidgetFrames.Frame family = com.dsx.desktop.WidgetFrames.of(spec);
+        box.setStyle(com.dsx.desktop.WidgetFrames.style(family, spec, lightTheme,
+                (lightTheme ? rgba("#FFFFFF", fill) : rgba(spec.panel, fill)), spec.accent));
+        box.setPadding(com.dsx.desktop.WidgetFrames.padding(family));
+        double cardWidth = com.dsx.desktop.WidgetFrames.width(family);
+        box.setMinWidth(cardWidth);
+        box.setPrefWidth(cardWidth);
+        box.setMaxWidth(cardWidth);
         box.setMaxHeight(javafx.scene.layout.Region.USE_PREF_SIZE);
         // A card whose caption would be empty draws no caption at all: an empty label is an invisible box that a
         // contrast measurement cannot tell from unreadable text.
@@ -812,11 +814,21 @@ public final class DesktopExperience extends StackPane {
         caption.setStyle("-fx-text-fill: " + captionInk + "; -fx-font-size: 10px;");
         Label value = new Label("...");
         value.getStyleClass().add("desktop-widget-value");
-        value.setStyle("-fx-text-fill: " + cardInk + ";");
+        String valueInk = "-fx-text-fill: " + cardInk + ";"
+                + "-fx-font-size: " + com.dsx.desktop.WidgetFrames.valueSize(family) + "px;"
+                + (com.dsx.desktop.WidgetFrames.monospaced(family)
+                        ? "-fx-font-family: 'Consolas', 'DejaVu Sans Mono', monospace;" : "");
+        value.setStyle(valueInk);
         value.setWrapText(true);
         // a metric that breaks mid-number is unreadable: shrink the type before letting it wrap
         value.textProperty().addListener((o, was, is) -> value.setStyle("-fx-text-fill: " + cardInk + ";"
-                + "-fx-font-size: " + (is != null && is.length() > 22 ? 12 : is != null && is.length() > 16 ? 14 : 16) + "px;"));
+                + "-fx-font-size: " + (is != null && is.length() > 22
+                        ? Math.min(12, com.dsx.desktop.WidgetFrames.valueSize(family))
+                        : is != null && is.length() > 16
+                                ? Math.min(14, com.dsx.desktop.WidgetFrames.valueSize(family))
+                                : com.dsx.desktop.WidgetFrames.valueSize(family)) + "px;"
+                + (com.dsx.desktop.WidgetFrames.monospaced(family)
+                        ? "-fx-font-family: 'Consolas', 'DejaVu Sans Mono', monospace;" : "")));
 
         switch (w) {
             case MEDIA -> {

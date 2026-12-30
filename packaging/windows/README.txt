@@ -1,5 +1,5 @@
 Ryxo - INFINITY EDITION
-Version 3.6.0 (build infinity.1) - Windows x64
+Version 3.7.0 (build infinity.1) - Windows x64
 Copyright (c) 2026 Mohamed.A.F. All Rights Reserved.
 
 INSTALL IT
