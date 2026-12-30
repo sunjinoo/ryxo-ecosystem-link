@@ -528,6 +528,20 @@ public final class DsxApp extends Application {
             if (spec != null) exp.setTheme(spec);
             rootNode = exp;
         }
+        // Our own title bar in the application's palette, in place of the stock Windows one. The stock bar cannot be
+        // recoloured from here, so the window is undecorated and this carries the three buttons, the drag and the
+        // double-click. Anything that fails here leaves the stock bar in place rather than a window that cannot close.
+        try {
+            if (!com.dsx.core.BuildFlags.ownProperty("ryxo.stockChrome", "").equals("1")) {
+                stage.initStyle(javafx.stage.StageStyle.UNDECORATED);
+                javafx.scene.layout.BorderPane chrome = new javafx.scene.layout.BorderPane();
+                chrome.setTop(com.dsx.ui.ChromeBar.build(stage, DsxApp::windowTitle));
+                chrome.setCenter(rootNode);
+                rootNode = chrome;
+            }
+        } catch (Throwable t) {
+            Log.warn("custom title bar not used: " + Log.describe(t));
+        }
         Scene scene = new Scene(rootNode, windowWidth, windowHeight);
         // TEMPORARY DIAGNOSTIC (rev 26): whether a wheel event reaches this application's scene at all, what it was
         // aimed at, and whether anything consumed it before it left. If neither line appears for a wheel over the rail,

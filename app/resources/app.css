@@ -332,3 +332,34 @@
     -fx-border-color: -dsx-border;
     -fx-border-width: 1;
 }
+
+/* The window's own title bar, in the application's palette: the stock Windows bar cannot be recoloured, so this
+   replaces it. It carries the title, the drag and the three buttons. */
+.chrome-bar {
+    -fx-background-color: -dsx-surface;
+    -fx-padding: 6 10 6 12;
+    -fx-border-color: transparent transparent -dsx-border transparent;
+    -fx-border-width: 0 0 1 0;
+}
+.chrome-title {
+    -fx-text-fill: -dsx-ink-dim;
+    -fx-font-size: 12px;
+}
+.chrome-button {
+    -fx-background-color: transparent;
+    -fx-text-fill: -dsx-ink-dim;
+    -fx-font-size: 13px;
+    -fx-min-width: 30;
+    -fx-min-height: 24;
+    -fx-padding: 2 8 2 8;
+    -fx-background-radius: 6;
+    -fx-cursor: hand;
+}
+.chrome-button:hover {
+    -fx-background-color: -dsx-surface-alt;
+    -fx-text-fill: -dsx-ink;
+}
+.chrome-close:hover {
+    -fx-background-color: #C42B1C;
+    -fx-text-fill: white;
+}
