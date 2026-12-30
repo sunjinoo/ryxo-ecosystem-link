@@ -60,8 +60,9 @@ public final class DesktopComposition extends Pane {
                 nw = r.prefWidth(-1);
                 nh = r.prefHeight(-1);
             }
-            if (nw <= 0) nw = n.getLayoutBounds().getWidth();
-            if (nh <= 0) nh = n.getLayoutBounds().getHeight();
+            // what the element draws can be wider than what it asks for, and the clamp has to use the larger of the two
+            nw = Math.max(nw, n.getLayoutBounds().getWidth());
+            nh = Math.max(nh, n.getLayoutBounds().getHeight());
             n.resize(nw, nh);
             double x = s.x() * w, y = s.y() * h;
             switch (s.anchor()) {

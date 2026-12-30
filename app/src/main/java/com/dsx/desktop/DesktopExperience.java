@@ -503,12 +503,40 @@ public final class DesktopExperience extends StackPane {
         for (DesktopThemeSpec.Widget w : others) {
             Node made = tile(w);
             if (made == null || !made.isVisible()) continue;
-            ShapeLibrary.Piece shape = shapes.get(Math.floorMod(spec.number * 7 + i * 5 + w.ordinal(), shapes.size()));
+            ShapeLibrary.Piece shape = shapeFor(w, shapes);
             Node element = made instanceof ShapeLibrary.Shaped ? made : ShapeLibrary.place(shape, stripCard(made, shape));
             placeElement(comp, name, element, i, count);
             i++;
         }
         return comp;
+    }
+
+    /**
+     * The shape a reading is drawn in, chosen by what the reading is rather than by arithmetic.
+     *
+     * <p>A percentage with a needle reads as a dial, a share of a whole reads as a ring, a rate reads as an arc, a
+     * capacity reads as a scale, a list reads as a grid, and a title with a line of text reads as nothing at all. Two
+     * shapes are offered per reading and the theme's number picks between them, so the library still varies from theme
+     * to theme without a value ever landing in a shape that says the wrong thing about it.
+     */
+    private ShapeLibrary.Piece shapeFor(DesktopThemeSpec.Widget w, List<ShapeLibrary.Piece> shapes) {
+        String[] ids = switch (w) {
+            case CPU, GPU -> new String[]{"tick-dial", "sunburst-disc"};
+            case RAM -> new String[]{"segments", "ring-label"};
+            case STORAGE -> new String[]{"capsule-ticks", "bars"};
+            case NETWORK -> new String[]{"arc-gauge", "brackets"};
+            case TEMPERATURE -> new String[]{"arc-gauge", "tick-dial"};
+            case WEATHER, SUN_POSITION, MOON_PHASE -> new String[]{"bare", "ticker"};
+            case TASKS -> new String[]{"notch", "brackets"};
+            case CALENDAR -> new String[]{"calendar-grid", "notch"};
+            case NOTES, QUICK_INFO, DATE -> new String[]{"bevel", "brackets"};
+            case MEDIA -> new String[]{"wave-strip", "sunburst-disc"};
+            case STAR_MAP -> new String[]{"radar", "type-stack"};
+            default -> new String[]{"bevel", "notch"};
+        };
+        String id = ids[Math.floorMod(spec.number + w.ordinal(), ids.length)];
+        for (ShapeLibrary.Piece p : shapes) if (p.id().equals(id)) return p;
+        return shapes.get(Math.floorMod(spec.number, shapes.size()));
     }
 
     /**
