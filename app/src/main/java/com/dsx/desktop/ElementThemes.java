@@ -131,6 +131,19 @@ public final class ElementThemes {
         return t != null && !t.accent(element).isBlank();
     }
 
+    /**
+     * Turns the active combination off, so every element takes its look and its colour from the theme that is applied.
+     *
+     * <p>This is what "apply all" means: the owner applied a theme and parts of another one stayed on screen, because a
+     * saved combination was still naming a different theme for the clock, the dock or the widgets. Nothing is deleted -
+     * the combination keeps its name and its values and can be turned on again from the same page.
+     */
+    public void clearActive() {
+        if (active == null || active.isBlank()) return;
+        active = "";
+        persist();
+    }
+
     private void persist() {
         List<Object> list = new ArrayList<>();
         for (ElementTheme t : saved) list.add(t.toMap());

@@ -526,7 +526,9 @@ public final class DsxApp extends Application {
         else if (forcedNav != null) shell.show(forcedNav);
         if (forcedView != null) { shell.setStartOverride(forcedView); shell.show(forcedView); }
         javafx.scene.Parent rootNode = shell;
-        String deskCapture = com.dsx.core.BuildFlags.testProperty("dsx.deskCapture", null);
+        // ownProperty, not testProperty: --desk-capture= records the value the app owns, and reading only the test
+        // property meant the command-line switch did nothing at all in a capture build.
+        String deskCapture = com.dsx.core.BuildFlags.ownProperty("dsx.deskCapture", null);
         if (deskCapture != null && !deskCapture.isBlank()) {
             com.dsx.desktop.DesktopThemeSpec spec = null;
             for (com.dsx.desktop.DesktopThemeSpec t : com.dsx.desktop.DesktopThemes.ALL) {

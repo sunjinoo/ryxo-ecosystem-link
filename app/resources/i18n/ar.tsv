@@ -123,6 +123,7 @@ Applied	مطبَّق
 Applied the {0} theme.	طُبِّق ثيم {0}.
 Applied to 	طُبِّق على 
 Apply	تطبيق
+Apply all	تطبيق الكل
 Apply only the ticked parts	تطبيق الأجزاء المؤشَّرة فقط
 Apply the first screen's setup to all	تطبيق إعداد الشاشة الأولى على الجميع
 Apply the whole theme	تطبيق الثيم كله
@@ -2275,3 +2276,4 @@ Memory clock (MHz)	تردد الذاكرة (ميجاهرتز)
 Clocks	الترددات
 held at {0} / {1} MHz	مثبتة على {0} / {1} ميجاهرتز
 the driver's own	اللي التعريف بيعمله
+Every part of this theme is on the desktop now, and no part is left from another theme.	كل أجزاء الثيم بقت على سطح المكتب، ومفيش جزء فاضل من ثيم تاني.

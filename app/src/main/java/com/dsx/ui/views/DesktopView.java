@@ -889,8 +889,12 @@ public final class DesktopView implements View {
             private final Label name = new Label();
             private final Label chip = new Label(T.t("Applied"));
             private final Button apply = new Button(T.t("Apply"));
+            // Two ways to put a theme on: the one that changes every part, and the one that leaves a part the owner
+            // has pointed at another theme alone. The second is what made an applied theme look like it had parts
+            // stacked on it: the clock from one theme, the dock from another, over the new theme's artwork.
+            private final Button applyAll = new Button(T.t("Apply all"));
             private final Region gap = new Region();
-            private final HBox row = new HBox(10, name, gap, chip, apply);
+            private final HBox row = new HBox(10, name, gap, chip, apply, applyAll);
             {
                 HBox.setHgrow(gap, Priority.ALWAYS);
                 row.setAlignment(Pos.CENTER_LEFT);
@@ -910,6 +914,24 @@ public final class DesktopView implements View {
                     onTheme.accept(t);
                     list.refresh();
                 });
+                applyAll.getStyleClass().add("primary-button");
+                applyAll.setMinWidth(Region.USE_PREF_SIZE);
+                applyAll.setOnAction(e -> {
+                    int i = getIndex();
+                    if (i < 0 || i >= list.getItems().size()) return;
+                    com.dsx.desktop.DesktopThemeSpec t = list.getItems().get(i);
+                    // every part comes from this theme: a saved per-element combination is switched off first, so
+                    // nothing from the previous theme stays on the desktop beside the new one
+                    com.dsx.desktop.ElementThemes elements = new com.dsx.desktop.ElementThemes(ctx.settings);
+                    elements.clearActive();
+                    appliedIndex[0] = i;
+                    applyThemeSpec(t);
+                    onApplied.accept(t.number);
+                    onTheme.accept(t);
+                    list.refresh();
+                    ctx.notifications.success(T.t("Applied"),
+                            T.t("Every part of this theme is on the desktop now, and no part is left from another theme."));
+                });
             }
 
             @Override protected void updateItem(com.dsx.desktop.DesktopThemeSpec t, boolean empty) {
@@ -921,6 +943,8 @@ public final class DesktopView implements View {
                 chip.setManaged(applied);
                 apply.setVisible(!applied);
                 apply.setManaged(!applied);
+                applyAll.setVisible(!applied);
+                applyAll.setManaged(!applied);
                 setText(null);
                 setGraphic(row);
             }
