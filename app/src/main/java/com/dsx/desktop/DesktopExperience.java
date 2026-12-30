@@ -467,9 +467,79 @@ public final class DesktopExperience extends StackPane {
 
     // ------------------------------------------------------------------ layout
 
+    /**
+     * The theme as a composition: one hero, the rest quiet, nothing stretched.
+     *
+     * <p>This is the shape work's real home. The card layouts distribute space, which turns every element into the same
+     * rectangle whatever it is drawn as; here each element keeps the size its shape asks for and the composition only
+     * decides where it lands, so a dial stays a dial and a rail stays a rail.
+     */
+    private Node buildComposition(List<DesktopThemeSpec.Widget> others) {
+        if (spec == null) return null;
+        String name = DesktopComposition.forTheme(spec.number, spec.category.ordinal());
+        DesktopComposition comp = new DesktopComposition(name);
+        ShapeLibrary.Ink ink = shapeInk();
+        List<ShapeLibrary.Piece> shapes = ShapeLibrary.all(ink);
+        if (shapes.isEmpty()) return null;
+
+        // the hero: the clock, the one loud thing, placed by the composition
+        switch (name) {
+            case "hero-left" -> comp.place(clock, 0.07, 0.34, DesktopComposition.Anchor.CENTRE);
+            case "hero-centre" -> comp.place(clock, 0.50, 0.40, DesktopComposition.Anchor.CENTRE);
+            case "corner-cluster" -> comp.place(clock, 0.08, 0.16, DesktopComposition.Anchor.TOP_LEFT);
+            case "arc" -> comp.place(clock, 0.50, 0.30, DesktopComposition.Anchor.CENTRE);
+            case "hud-rows" -> comp.place(clock, 0.06, 0.12, DesktopComposition.Anchor.TOP_LEFT);
+            default -> comp.place(clock, 0.50, 0.44, DesktopComposition.Anchor.CENTRE);
+        }
+
+        int i = 0;
+        for (DesktopThemeSpec.Widget w : others) {
+            Node made = tile(w);
+            if (made == null || !made.isVisible()) continue;
+            ShapeLibrary.Piece shape = shapes.get(Math.floorMod(spec.number * 7 + i * 5 + w.ordinal(), shapes.size()));
+            Node element = made instanceof ShapeLibrary.Shaped ? made : ShapeLibrary.place(shape, stripCard(made, shape));
+            placeElement(comp, name, element, i);
+            i++;
+        }
+        return comp;
+    }
+
+    /** Places one shaped element by the composition's own arrangement. */
+    private void placeElement(DesktopComposition comp, String name, Node element, int i) {
+        switch (name) {
+            case "hero-left" -> comp.place(element, 0.94, 0.16 + i * 0.24, DesktopComposition.Anchor.TOP_RIGHT);
+            case "hero-centre" -> comp.place(element, 0.22 + i * 0.19, 0.90, DesktopComposition.Anchor.BOTTOM_LEFT);
+            case "corner-cluster" -> comp.place(element, 0.96, 0.96 - i * 0.22, DesktopComposition.Anchor.BOTTOM_RIGHT);
+            case "arc" -> comp.place(element, 0.24 + i * 0.14, 0.78 + (i % 2) * 0.10, DesktopComposition.Anchor.CENTRE);
+            case "hud-rows" -> comp.place(element, 0.30 + (i % 3) * 0.22, 0.20 + (i / 3) * 0.30, DesktopComposition.Anchor.CENTRE);
+            default -> comp.place(element, 0.14 + i * 0.17, 0.86, DesktopComposition.Anchor.BOTTOM_LEFT);
+        }
+    }
+
+    /** The widget's reading with the card taken off it, ready to be laid inside a shape. */
+    private Node stripCard(Node made, ShapeLibrary.Piece shape) {
+        if (made instanceof javafx.scene.layout.Region r) {
+            r.setStyle("-fx-background-color: transparent; -fx-border-color: transparent; -fx-padding: 2;");
+            r.setMaxWidth(shape.width() * 0.80);
+            r.setPrefWidth(shape.width() * 0.80);
+            r.setMinWidth(0);
+        }
+        return made;
+    }
+
+    /** The ink a shape is drawn in: the theme's own colours, so a shape never looks pasted on. */
+    private ShapeLibrary.Ink shapeInk() {
+        return new ShapeLibrary.Ink(Color.web(spec.accent), Color.web(spec.accentAlt), Color.web(spec.panel),
+                Color.web(spec.text), lightTheme);
+    }
+
     private Node buildLayout() {
         List<DesktopThemeSpec.Widget> others = new ArrayList<>(widgetSpec.widgets);
         others.remove(DesktopThemeSpec.Widget.CLOCK);
+        if (ctx.settings.getBool("desktop.shapes.enabled", false)) {
+            Node composed = buildComposition(others);
+            if (composed != null) return composed;
+        }
 
         switch (widgetSpec.layout) {
             case EDGE_PANELS -> {
@@ -694,6 +764,9 @@ public final class DesktopExperience extends StackPane {
         wireWidget(made, w);
         if (made.isVisible()) widgetNodes.add(made);
         if (w == DesktopThemeSpec.Widget.MEDIA) mediaTile = made;
+        // A shaped tile keeps the size its shape asks for: stretching it is what turned every shape back into a
+        // rectangle the first time this was wired.
+        if (made instanceof ShapeLibrary.Shaped) return made;
         if (made instanceof javafx.scene.layout.Region r) {
             r.setMinWidth(0);
             if (r.getPrefWidth() <= 0) r.setPrefWidth(240);
