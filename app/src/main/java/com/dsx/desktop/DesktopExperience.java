@@ -165,8 +165,16 @@ public final class DesktopExperience extends StackPane {
         boolean widgetsOnly = this.surface == Surface.WIDGETS_ONLY;
         wallpaperLayer.setVisible(!overlay && !dockOnly && !widgetsOnly);
         wallpaperLayer.setManaged(!overlay && !dockOnly && !widgetsOnly);
-        composition.setVisible(!bg && !dockOnly);
-        composition.setManaged(!bg && !dockOnly);
+        // The skins draw the desktop when they are on, so the cards stay out of their way - and this runs after the
+        // constructor for every surface, which is where the earlier attempt was undone.
+        boolean skinsDraw = !skinViews.isEmpty() && ctx.settings.getBool("desktop.skins.replaceCards", true);
+        composition.setVisible(!bg && !dockOnly && !skinsDraw);
+        composition.setManaged(!bg && !dockOnly && !skinsDraw);
+        // Only one surface carries the skins; the background and the dock surfaces would otherwise draw a second and a
+        // third copy of every skin in the same place.
+        if (bg || dockOnly) {
+            for (com.dsx.skins.SkinView v : skinViews) skinLayer.getChildren().remove(v);
+        }
         dock.setVisible(!bg && !widgetsOnly);
         dock.setManaged(!bg && !widgetsOnly);
     }
