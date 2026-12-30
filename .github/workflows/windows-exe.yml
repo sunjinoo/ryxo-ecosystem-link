@@ -412,6 +412,18 @@ jobs:
           $shot2 = Join-Path $env:RUNNER_TEMP "ryxo-window-${{ matrix.edition }}-late.png"
           $bmp2.Save($shot2, [System.Drawing.Imaging.ImageFormat]::Png)
           "second screenshot: $shot2"
+          # The desktop page itself, photographed: the skins list is a page a person reads, and a page that has only
+          # been compiled is a page nobody has looked at. This opens the same build straight onto it.
+          Stop-Process -ErrorAction SilentlyContinue -Id $p.Id
+          Start-Sleep -Seconds 3
+          $pv = Start-Process -FilePath $exe -PassThru -ArgumentList '--view=desktop'
+          Start-Sleep -Seconds 25
+          $bmpP = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+          $gP = [System.Drawing.Graphics]::FromImage($bmpP)
+          $gP.CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
+          $shotP = Join-Path $env:RUNNER_TEMP "ryxo-deskpage-${{ matrix.edition }}.png"
+          $bmpP.Save($shotP, [System.Drawing.Imaging.ImageFormat]::Png)
+          "desktop page: $shotP"
           # The desktop itself, with the application running behind it: the window is minimised rather than closed,
           # because the skins are drawn on the desktop layer, not inside the application window. This is the picture
           # the person sees, so it is the one that has to show the skins.
@@ -500,5 +512,6 @@ jobs:
             ${{ runner.temp }}/ryxo-window-${{ matrix.edition }}-late.png
             ${{ runner.temp }}/ryxo-desktop-${{ matrix.edition }}.png
             ${{ runner.temp }}/ryxo-desk-${{ matrix.edition }}.png
+            ${{ runner.temp }}/ryxo-deskpage-${{ matrix.edition }}.png
           if-no-files-found: warn
           retention-days: 3
