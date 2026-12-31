@@ -639,7 +639,11 @@ public final class DesktopExperience extends StackPane {
             double inkLuma = lightInk ? 0.055 : 0.93;
             double contrast = (Math.max(inkLuma, luma) + 0.05) / (Math.min(inkLuma, luma) + 0.05);
             boolean busy = (ground[2] - ground[1]) > 0.34;
-            applyGround(element, contrast < 4.5 || busy);
+            // How badly the worst pixel under the words fights this ink, not only the average: a reading drawn across
+            // lit windows averages as dark as the night around them and still has white glyphs on white glass.
+            double worstGround = lightInk ? ground[2] : ground[1];
+            double worst = (Math.max(inkLuma, worstGround) + 0.05) / (Math.min(inkLuma, worstGround) + 0.05);
+            applyGround(element, contrast < 4.5 || busy, worst < 2.5);
         }
     }
 
@@ -660,10 +664,13 @@ public final class DesktopExperience extends StackPane {
         if (px == null) return null;
         double total = 0, lo = 1, hi = 0;
         int taken = 0;
-        for (int gx = 0; gx < 5; gx++) {
-            for (int gy = 0; gy < 5; gy++) {
-                double fx = x0 + (x1 - x0) * (gx + 0.5) / 5.0;
-                double fy = y0 + (y1 - y0) * (gy + 0.5) / 5.0;
+        // Dense enough to see what the words actually sit on: a five-by-five grid stepped straight past the lit
+        // windows of a city theme and read a dark, quiet ground under a reading drawn across bright glass.
+        final int grid = 13;
+        for (int gx = 0; gx < grid; gx++) {
+            for (int gy = 0; gy < grid; gy++) {
+                double fx = x0 + (x1 - x0) * (gx + 0.5) / grid;
+                double fy = y0 + (y1 - y0) * (gy + 0.5) / grid;
                 int ix = (int) Math.min(art.getWidth() - 1, Math.max(0, fx / compW * art.getWidth()));
                 int iy = (int) Math.min(art.getHeight() - 1, Math.max(0, fy / compH * art.getHeight()));
                 javafx.scene.paint.Color c = px.getColor(ix, iy);
@@ -696,10 +703,10 @@ public final class DesktopExperience extends StackPane {
      * <p>The ground is the theme's surface, faded out at the rim so it reads as the light falling off rather than as a
      * card with edges. It is drawn only where the artwork behind the reading would otherwise win.
      */
-    private void applyGround(Node node, boolean needed) {
+    private void applyGround(Node node, boolean needed, boolean hard) {
         Object decided = node.getProperties().get("dsx.artworkInk");
         boolean lightInk = decided instanceof String s2 && s2.startsWith("#F");
-        setEdge(node, needed, lightInk);
+        setEdge(node, needed, lightInk, hard);
     }
 
     /**
@@ -710,24 +717,38 @@ public final class DesktopExperience extends StackPane {
      * light one under dark type, on the glyphs themselves. Nothing is drawn behind them, so the surface keeps no
      * boxes, and the effect is the toolkit's own rather than a stylesheet gradient it silently ignores.
      */
-    private void setEdge(Node node, boolean needed, boolean lightInk) {
+    private void setEdge(Node node, boolean needed, boolean lightInk, boolean hard) {
         if (node instanceof javafx.scene.control.Labeled l) {
-            l.setEffect(needed ? edgeShadow(lightInk) : null);
+            l.setEffect(needed ? edgeShadow(lightInk, hard) : null);
         } else if (node instanceof javafx.scene.text.Text t) {
-            t.setEffect(needed ? edgeShadow(lightInk) : null);
+            t.setEffect(needed ? edgeShadow(lightInk, hard) : null);
         }
         if (node instanceof javafx.scene.Parent p) {
-            for (Node child : p.getChildrenUnmodifiable()) setEdge(child, needed, lightInk);
+            for (Node child : p.getChildrenUnmodifiable()) setEdge(child, needed, lightInk, hard);
         }
     }
 
-    private static javafx.scene.effect.DropShadow edgeShadow(boolean lightInk) {
+    /**
+     * The edge the words carry. Soft where the artwork is merely uneven; where a bright pixel sits directly under
+     * light type the same shadow is tightened to a close halo so the glyph still has a dark line around it.
+     */
+    private static javafx.scene.effect.DropShadow edgeShadow(boolean lightInk, boolean hard) {
         javafx.scene.effect.DropShadow shadow = new javafx.scene.effect.DropShadow();
         shadow.setRadius(7);
         shadow.setSpread(0.45);
         shadow.setOffsetY(1);
         shadow.setColor(lightInk ? javafx.scene.paint.Color.rgb(0, 0, 0, 0.85)
                 : javafx.scene.paint.Color.rgb(255, 255, 255, 0.9));
+        if (hard) {
+            javafx.scene.effect.DropShadow halo = new javafx.scene.effect.DropShadow();
+            halo.setRadius(2.5);
+            halo.setSpread(1.0);
+            halo.setOffsetY(0);
+            halo.setColor(lightInk ? javafx.scene.paint.Color.rgb(0, 0, 0, 0.95)
+                    : javafx.scene.paint.Color.rgb(255, 255, 255, 0.95));
+            halo.setInput(shadow);
+            return halo;
+        }
         return shadow;
     }
 
