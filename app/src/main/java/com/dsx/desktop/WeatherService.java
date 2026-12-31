@@ -47,9 +47,14 @@ public final class WeatherService {
             return new Reading(false, reason, place, Double.NaN, Double.NaN, -1, "", "", "", System.currentTimeMillis());
         }
 
+        /**
+         * The reading as it should read right now. The condition is looked up in the language in force when the
+         * words are drawn, not the one that was in force when the provider was asked: a theme carries its own
+         * interface language, and a reading cached ten minutes ago must not keep answering in the old one.
+         */
         public String describe() {
-            if (!available) return reason;
-            return Math.round(tempC) + "\u00B0C  " + conditions;
+            if (!available) return com.dsx.i18n.T.t(reason);
+            return WeatherService.describe(tempC, conditions);
         }
     }
 
@@ -130,7 +135,8 @@ public final class WeatherService {
             double wind = number(body, "wind_speed_10m");
             double humidity = number(body, "relative_humidity_2m");
             double code = number(body, "weather_code");
-            cached = new Reading(true, "", place, temp, wind, (int) humidity, conditions(code),
+            // the English words are kept, and turned into the interface's words when they are drawn
+            cached = new Reading(true, "", place, temp, wind, (int) humidity, conditionsEn(code),
                     clockTime(dailyText(body, "sunrise")), clockTime(dailyText(body, "sunset")),
                     System.currentTimeMillis());
             return cached;
@@ -187,6 +193,14 @@ public final class WeatherService {
         if (t < 0) return stamp;
         String rest = stamp.substring(t + 1);
         return rest.length() >= 5 ? rest.substring(0, 5) : rest;
+    }
+
+    /**
+     * One reading written out: the temperature, then the condition in the language in force now. Kept separate from
+     * the stored reading so a cached one is not stuck in the language it was fetched under.
+     */
+    public static String describe(double tempC, String conditionsEnglish) {
+        return Math.round(tempC) + "\u00B0C  " + localise(conditionsEnglish);
     }
 
     /** WMO weather codes, as the provider documents them. The words follow the interface language. */

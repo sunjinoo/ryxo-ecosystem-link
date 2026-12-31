@@ -1792,7 +1792,7 @@ public final class DesktopExperience extends StackPane {
             }
             case WEATHER -> {
                 box.getChildren().addAll(caption, value);
-                liveUpdaters.add(() -> value.setText(T.t(weather.read().describe())));
+                liveUpdaters.add(() -> value.setText(weather.read().describe()));
                 return box;
             }
             case QUICK_INFO -> {

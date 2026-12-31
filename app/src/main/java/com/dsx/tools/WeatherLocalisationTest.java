@@ -31,6 +31,9 @@ public final class WeatherLocalisationTest {
             String unknown = WeatherService.conditions(999);
             check("an unmapped code says so in Arabic rather than falling back to English: " + unknown,
                     unknown.codePoints().anyMatch(c -> c >= 0x0600 && c <= 0x06FF));
+            String drawn = WeatherService.describe(6, "partly cloudy");
+            check("a reading fetched in English is drawn in the language in force: " + drawn,
+                    drawn.startsWith("6") && drawn.codePoints().anyMatch(c -> c >= 0x0600 && c <= 0x06FF));
             boolean allLocalised = true;
             for (double code : new double[]{0, 1, 2, 3, 45, 51, 61, 71, 80, 85, 95}) {
                 String word = WeatherService.conditions(code);
