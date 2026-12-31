@@ -327,9 +327,21 @@ public final class ClockFace extends Canvas {
             }
             g.setFont(f);
             g.setTextAlign(TextAlignment.CENTER);
+            // The face carries a moving hand and a printed time in the same space. On theme 260 the minute hand ran
+            // straight down the middle of the "6" in "06:42", and both being the same white the two shapes merged
+            // into one unreadable mark. The reading is printed on the face, so it is printed over the face's own
+            // ground: a halo in the theme's ground colour, wider than a hand, and the hand passes behind the digits.
+            // It only shows where something is under the reading - over bare wallpaper it is the wallpaper's colour.
+            if (c.analogue) {
+                g.setStroke(Color.web(spec.background));
+                g.setLineWidth(Math.max(3.0, size * 0.12));
+                g.setLineJoin(javafx.scene.shape.StrokeLineJoin.ROUND);
+                g.setLineCap(javafx.scene.shape.StrokeLineCap.ROUND);
+            }
             g.setFill(text);
             double ty = c.hybrid ? cy + radius * 0.55 : cy + size * 0.34;
             for (String lineText : time.split("\n")) {
+                if (c.analogue) g.strokeText(lineText, cx, ty);
                 g.fillText(lineText, cx, ty);
                 ty += size * 1.05;
             }
