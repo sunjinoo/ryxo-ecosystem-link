@@ -1122,7 +1122,9 @@ public final class DesktopExperience extends StackPane {
     private Node buildLayout() {
         List<DesktopThemeSpec.Widget> others = new ArrayList<>(widgetSpec.widgets);
         others.remove(DesktopThemeSpec.Widget.CLOCK);
-        if (ctx.settings.getBool("desktop.shapes.enabled", false)) {
+        // Shapes are the desktop now, not an option someone has to find: the composed layout is what a fresh
+        // install draws, and the old plain arrangements remain as the fallback when a theme cannot be composed.
+        if (ctx.settings.getBool("desktop.shapes.enabled", true)) {
             Node composed = buildComposition(others);
             if (composed != null) return composed;
         }
