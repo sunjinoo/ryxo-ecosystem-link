@@ -131,7 +131,8 @@ public final class WeatherService {
             double humidity = number(body, "relative_humidity_2m");
             double code = number(body, "weather_code");
             cached = new Reading(true, "", place, temp, wind, (int) humidity, conditions(code),
-                    text(body, "sunrise"), text(body, "sunset"), System.currentTimeMillis());
+                    clockTime(dailyText(body, "sunrise")), clockTime(dailyText(body, "sunset")),
+                    System.currentTimeMillis());
             return cached;
         } catch (Exception e) {
             cached = Reading.none("Offline, so the last weather could not be refreshed.", place);
@@ -150,6 +151,42 @@ public final class WeatherService {
     private static String text(String body, String key) {
         Matcher m = Pattern.compile("\"" + key + "\"\\s*:\\s*\"([^\"]+)\"").matcher(body);
         return m.find() ? m.group(1) : "";
+    }
+
+    /**
+     * A value from the provider's daily block. The same names also appear in its daily_units block, where they
+     * describe the format rather than hold the reading - "sunrise":"iso8601" - and that block comes first, so
+     * reading the body in order hands back the word "iso8601" instead of a time. The daily block is the one that
+     * carries the values, so the search stays inside it.
+     */
+    private static String dailyText(String body, String key) {
+        int at = body.indexOf("\"daily\"");
+        if (at < 0) return "";
+        int open = body.indexOf('{', at);
+        if (open < 0) return "";
+        int depth = 0;
+        for (int i = open; i < body.length(); i++) {
+            char c = body.charAt(i);
+            if (c == '{') depth++;
+            else if (c == '}') {
+                depth--;
+                if (depth == 0) {
+                    // The daily block holds each series as a one-day array: "sunrise":["2026-12-31T06:53"].
+                    Matcher m = Pattern.compile("\"" + key + "\"\\s*:\\s*\\[?\\s*\"([^\"]+)\"").matcher(body.substring(open, i + 1));
+                    return m.find() ? m.group(1) : "";
+                }
+            }
+        }
+        return "";
+    }
+
+    /** The provider gives an instant, 2026-12-31T06:53, and a desktop reading wants the clock time from it. */
+    static String clockTime(String stamp) {
+        if (stamp == null) return "";
+        int t = stamp.indexOf('T');
+        if (t < 0) return stamp;
+        String rest = stamp.substring(t + 1);
+        return rest.length() >= 5 ? rest.substring(0, 5) : rest;
     }
 
     /** WMO weather codes, as the provider documents them. The words follow the interface language. */
