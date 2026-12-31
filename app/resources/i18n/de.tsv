@@ -2226,3 +2226,7 @@ held at {0} / {1} MHz	gehalten bei {0} / {1} MHz
 the driver's own	die des Treibers
 Apply all	Alles anwenden
 Every part of this theme is on the desktop now, and no part is left from another theme.	Alle Teile dieses Themes sind jetzt auf dem Desktop, kein Teil stammt von einem anderen Theme.
+{0} core	{0} Kern
+{0} cores	{0} Kerne
+{0} thread	{0} Thread
+{0} / {1} thread	{0} / {1} Thread

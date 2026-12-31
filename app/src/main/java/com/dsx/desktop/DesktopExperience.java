@@ -1917,7 +1917,7 @@ public final class DesktopExperience extends StackPane {
         if (s == null) return T.t("Not available");
         return switch (w) {
             case DATE -> LocalDate.now().format(dateFormat());
-            case CPU -> s.cpuLoad < 0 ? T.t("Not available") : Math.round(s.cpuLoad) + "%  (" + s.cores + " " + T.t("cores") + ")";
+            case CPU -> s.cpuLoad < 0 ? T.t("Not available") : Math.round(s.cpuLoad) + "%  (" + T.count(s.cores, "{0} core", "{0} cores") + ")";
             case RAM -> s.ramTotal <= 0 ? T.t("Not available")
                     : Math.round(s.ramUsedPct()) + "%  " + gb(s.ramUsed()) + " / " + gb(s.ramTotal);
             // No readable volume means no storage reading. The alternative - printing a figure that is not this

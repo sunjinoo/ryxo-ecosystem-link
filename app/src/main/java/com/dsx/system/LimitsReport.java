@@ -57,7 +57,7 @@ public final class LimitsReport {
                         : "within the heap this runtime will use"));
 
         out.add(new Row("Thread cap",
-                threads <= 0 ? "automatic" : T.fmt("{0} threads", threads),
+                threads <= 0 ? "automatic" : T.count(threads, "{0} thread", "{0} threads"),
                 cores == 1 ? T.fmt("{0} processor", cores) : T.fmt("{0} processors", cores),
                 threads <= 0 ? "the app picks from the processors it sees"
                         : threads > cores ? "more threads than processors: the work will queue"

@@ -2226,3 +2226,7 @@ held at {0} / {1} MHz	fijados en {0} / {1} MHz
 the driver's own	los del controlador
 Apply all	Aplicar todo
 Every part of this theme is on the desktop now, and no part is left from another theme.	Todas las partes de este tema están en el escritorio y ninguna parte queda de otro tema.
+{0} core	{0} núcleo
+{0} cores	{0} núcleos
+{0} thread	{0} hilo
+{0} / {1} thread	{0} / {1} hilo

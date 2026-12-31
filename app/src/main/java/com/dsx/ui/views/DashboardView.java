@@ -418,7 +418,9 @@ public final class DashboardView implements View {
     private void render(Snapshot s) {
         if (s == null || !built) return;
         cpuValue.setText(fmt1(s.cpuLoad) + "%");
-        cpuNote.setText(T.fmt("{0} / {1} threads", shorten(s.cpuName, 34), s.cores));
+        cpuNote.setText(s.cores == 1
+                ? T.fmt("{0} / {1} thread", shorten(s.cpuName, 34), s.cores)
+                : T.fmt("{0} / {1} threads", shorten(s.cpuName, 34), s.cores));
         cpuSpark.push(s.cpuLoad);
         chartCpu.push(s.cpuLoad);
         chartCpuNow.setText(fmt1(s.cpuLoad) + "%");

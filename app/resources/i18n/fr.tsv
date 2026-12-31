@@ -2226,3 +2226,7 @@ held at {0} / {1} MHz	maintenues à {0} / {1} MHz
 the driver's own	celles du pilote
 Apply all	Tout appliquer
 Every part of this theme is on the desktop now, and no part is left from another theme.	Toutes les parties de ce thème sont sur le bureau et aucune ne vient d'un autre thème.
+{0} core	{0} cœur
+{0} cores	{0} cœurs
+{0} thread	{0} fil
+{0} / {1} thread	{0} / {1} fil

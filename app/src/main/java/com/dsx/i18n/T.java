@@ -84,6 +84,15 @@ public final class T {
         return has(text) ? t(text) : text;
     }
 
+    /**
+     * A count with its noun in the right number: "1 core", "4 cores". The singular is its own table entry, not an
+     * "s" glued on by code: English is the only one of the six languages where that trick works, and a sentence
+     * reading "1 cores" is the kind of thing a person has to notice and correct for us.
+     */
+    public static String count(long n, String one, String many) {
+        return fmt(n == 1 ? one : many, n);
+    }
+
     /** Translate a pattern and fill {0}, {1}... so a sentence built at runtime stays one translatable unit. */
     public static String fmt(String en, Object... args) {
         String s = t(en);

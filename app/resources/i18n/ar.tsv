@@ -2277,3 +2277,7 @@ Clocks	الترددات
 held at {0} / {1} MHz	مثبتة على {0} / {1} ميجاهرتز
 the driver's own	اللي التعريف بيعمله
 Every part of this theme is on the desktop now, and no part is left from another theme.	كل أجزاء الثيم بقت على سطح المكتب، ومفيش جزء فاضل من ثيم تاني.
+{0} core	{0} نواة
+{0} cores	{0} أنوية
+{0} thread	{0} مسار
+{0} / {1} thread	{0} / {1} مسار

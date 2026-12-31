@@ -674,7 +674,7 @@ public final class WidgetHost {
             if (l == null) continue;
             switch (w.kind) {
                 case CPU:
-                    l.setText(String.format(Locale.ROOT, "%.1f%%", s.cpuLoad) + "\n" + T.fmt("{0} threads", s.cores));
+                    l.setText(String.format(Locale.ROOT, "%.1f%%", s.cpuLoad) + "\n" + T.count(s.cores, "{0} thread", "{0} threads"));
                     break;
                 case MEMORY:
                     l.setText(String.format(Locale.ROOT, "%.1f%%", s.ramUsedPct()) + "\n"
