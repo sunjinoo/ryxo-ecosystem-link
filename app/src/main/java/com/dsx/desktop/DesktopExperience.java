@@ -598,7 +598,12 @@ public final class DesktopExperience extends StackPane {
         // calendar's rows crossed a lit panel and could not be read. Each reading is now given the ink its own ground
         // can carry - dark ink on a bright ground, light ink on a dark one - without adding a card or a scrim.
         final DesktopComposition placed = comp;
-        javafx.application.Platform.runLater(() -> fitInkToWallpaper(placed));
+        // Once the surface has settled, not once the call stack unwinds: the readings are placed by this method and
+        // laid out by the next pulse, so a runLater ran while every box was still nothing. A short pause lands after
+        // layout and before the first snapshot.
+        javafx.animation.PauseTransition settle = new javafx.animation.PauseTransition(javafx.util.Duration.seconds(0.4));
+        settle.setOnFinished(e -> fitInkToWallpaper(placed));
+        settle.play();
         return comp;
     }
 
@@ -612,26 +617,50 @@ public final class DesktopExperience extends StackPane {
     private void fitInkToWallpaper(DesktopComposition comp) {
         Image art = wallpaperImage;
         if (art == null || comp == null || art.getWidth() <= 0) return;
+        // The boxes are read after a layout pass: run before it, every reading still has a box of nothing, and the
+        // only element that could be measured was the one that lays itself out early. Laid out first, each reading
+        // reports the box its words actually occupy.
+        comp.applyCss();
+        comp.layout();
         double compW = comp.getWidth() > 0 ? comp.getWidth() : comp.getLayoutBounds().getWidth();
         double compH = comp.getHeight() > 0 ? comp.getHeight() : comp.getLayoutBounds().getHeight();
         if (compW <= 0 || compH <= 0) return;
+        com.dsx.core.Log.info("FIT start children " + comp.getChildrenUnmodifiable().size() + " compW " + Math.round(compW));
         for (Node element : comp.getChildrenUnmodifiable()) {
             javafx.geometry.Bounds box = element.getBoundsInParent();
+            com.dsx.core.Log.info("FIT box " + element.getClass().getSimpleName() + " " + Math.round(box.getWidth()) + "x" + Math.round(box.getHeight()));
             if (box.getWidth() <= 0 || box.getHeight() <= 0) continue;
-            double luma = groundLuma(art, box, compW, compH);
-            if (luma < 0) continue;
-            setInk(element, luma > 0.55 ? "#101010" : "#F4F4F4");
+            double[] ground = groundStats(art, box, compW, compH);
+            if (ground == null) continue;
+            double luma = ground[0];
+            boolean lightInk = luma > 0.55;
+            setInk(element, lightInk ? "#101010" : "#F4F4F4");
+            // A reading needs a ground of its own only where the artwork fights it: the ink cannot carry enough
+            // contrast against what is under it, or the artwork changes brightness across the words so no single ink
+            // can. On flat, quiet artwork nothing is drawn and the type sits straight on the wallpaper.
+            double inkLuma = lightInk ? 0.055 : 0.93;
+            double contrast = (Math.max(inkLuma, luma) + 0.05) / (Math.min(inkLuma, luma) + 0.05);
+            boolean busy = (ground[2] - ground[1]) > 0.34;
+            applyGround(element, contrast < 4.5 || busy);
         }
     }
 
-    /** The brightness of the wallpaper under one element, or -1 when the sample says nothing. */
-    private static double groundLuma(Image art, javafx.geometry.Bounds box, double compW, double compH) {
+    /**
+     * What the wallpaper is doing under one element: mean brightness, darkest sample, brightest sample.
+     *
+     * <p>The mean decides the ink. The spread decides whether any one ink can work at all: a reading laid across the
+     * lit edge of a panel has bright pixels under one word and dark ones under the next, so the reading is measured
+     * against the whole box it occupies rather than a single point.
+     *
+     * @return {mean, min, max}, or null when the sample says nothing
+     */
+    private static double[] groundStats(Image art, javafx.geometry.Bounds box, double compW, double compH) {
         double x0 = Math.max(0, box.getMinX()), y0 = Math.max(0, box.getMinY());
         double x1 = Math.min(compW, box.getMaxX()), y1 = Math.min(compH, box.getMaxY());
-        if (x1 <= x0 || y1 <= y0) return -1;
+        if (x1 <= x0 || y1 <= y0) return null;
         javafx.scene.image.PixelReader px = art.getPixelReader();
-        if (px == null) return -1;
-        double total = 0;
+        if (px == null) return null;
+        double total = 0, lo = 1, hi = 0;
         int taken = 0;
         for (int gx = 0; gx < 5; gx++) {
             for (int gy = 0; gy < 5; gy++) {
@@ -641,11 +670,53 @@ public final class DesktopExperience extends StackPane {
                 int iy = (int) Math.min(art.getHeight() - 1, Math.max(0, fy / compH * art.getHeight()));
                 javafx.scene.paint.Color c = px.getColor(ix, iy);
                 if (c == null) continue;
-                total += 0.2126 * c.getRed() + 0.7152 * c.getGreen() + 0.0722 * c.getBlue();
+                double l = 0.2126 * c.getRed() + 0.7152 * c.getGreen() + 0.0722 * c.getBlue();
+                total += l;
+                lo = Math.min(lo, l);
+                hi = Math.max(hi, l);
                 taken++;
             }
         }
-        return taken == 0 ? -1 : total / taken;
+        return taken == 0 ? null : new double[] {total / taken, lo, hi};
+    }
+
+    /** The region the reading's words are drawn in, under whatever wrapper a shape placed them. */
+    private static javafx.scene.layout.Region readingRoot(Node node) {
+        if (node instanceof javafx.scene.layout.Region r && r.getProperties().containsKey("dsx.readingRoot")) return r;
+        if (node instanceof javafx.scene.Parent p) {
+            for (Node child : p.getChildrenUnmodifiable()) {
+                javafx.scene.layout.Region found = readingRoot(child);
+                if (found != null) return found;
+            }
+        }
+        return node instanceof javafx.scene.layout.Region r2 ? r2 : null;
+    }
+
+    /**
+     * Gives a reading its own ground, or takes it away.
+     *
+     * <p>The ground is the theme's surface, faded out at the rim so it reads as the light falling off rather than as a
+     * card with edges. It is drawn only where the artwork behind the reading would otherwise win.
+     */
+    private void applyGround(Node node, boolean needed) {
+        javafx.scene.layout.Region r = readingRoot(node);
+        if (r == null) return;
+        if (!needed) {
+            if (r.getProperties().remove("dsx.ground") != null) {
+                r.setStyle("-fx-background-color: transparent;");
+            }
+            return;
+        }
+        javafx.scene.paint.Color p = javafx.scene.paint.Color.web(spec.panel);
+        String solid = String.format(java.util.Locale.ROOT, "rgba(%d,%d,%d,0.88)",
+                (int) Math.round(p.getRed() * 255), (int) Math.round(p.getGreen() * 255),
+                (int) Math.round(p.getBlue() * 255));
+        String clear = String.format(java.util.Locale.ROOT, "rgba(%d,%d,%d,0.0)",
+                (int) Math.round(p.getRed() * 255), (int) Math.round(p.getGreen() * 255),
+                (int) Math.round(p.getBlue() * 255));
+        r.setStyle("-fx-background-color: radial-gradient(center 50% 50%, radius 74%, " + solid + " 0%, "
+                + solid + " 62%, " + clear + " 100%); -fx-background-radius: 14;");
+        r.getProperties().put("dsx.ground", Boolean.TRUE);
     }
 
     /** Sets one reading's text to a given ink, whatever the theme's own text colour is. */
@@ -923,18 +994,11 @@ public final class DesktopExperience extends StackPane {
             // stretch or squeeze that.
             r.setPrefWidth(javafx.scene.layout.Region.USE_COMPUTED_SIZE);
             r.setMaxWidth(javafx.scene.layout.Region.USE_PREF_SIZE);
-            // A reading that lands on artwork gets the theme's own surface behind it, so the words have a ground
-            // instead of crossing book spines, lit windows or a bright panel. One place, every reading: the ground
-            // follows the shape's measurement rather than any one theme. -Ddsx.reading.noscrim turns it off.
-            if (!Boolean.getBoolean("dsx.reading.noscrim")) {
-                javafx.scene.paint.Color p = javafx.scene.paint.Color.web(spec.panel);
-                String rgba = String.format(Locale.ROOT, "rgba(%d,%d,%d,0.80)",
-                        (int) Math.round(p.getRed() * 255), (int) Math.round(p.getGreen() * 255),
-                        (int) Math.round(p.getBlue() * 255));
-                r.setStyle("-fx-background-color: " + rgba + "; -fx-border-color: transparent;"
-                        + " -fx-background-radius: 6; -fx-padding: 6 10 6 10;");
-            }
+
             r.setPrefHeight(javafx.scene.layout.Region.USE_COMPUTED_SIZE);
+            // The reading's own surface, so the ground is drawn on the box the words occupy and not on whatever
+            // wrapper the shape put around them.
+            r.getProperties().put("dsx.readingRoot", Boolean.TRUE);
         }
         return made;
     }
