@@ -598,12 +598,10 @@ public final class DesktopExperience extends StackPane {
         // calendar's rows crossed a lit panel and could not be read. Each reading is now given the ink its own ground
         // can carry - dark ink on a bright ground, light ink on a dark one - without adding a card or a scrim.
         final DesktopComposition placed = comp;
-        // Once the surface has settled, not once the call stack unwinds: the readings are placed by this method and
-        // laid out by the next pulse, so a runLater ran while every box was still nothing. A short pause lands after
-        // layout and before the first snapshot.
-        javafx.animation.PauseTransition settle = new javafx.animation.PauseTransition(javafx.util.Duration.seconds(0.4));
-        settle.setOnFinished(e -> fitInkToWallpaper(placed));
-        settle.play();
+        // Decided on the composition's own post-layout signal, not on a guessed delay: the readings are placed by this
+        // method and have no box until they are laid out, and a delay tuned on a fast machine measures nothing on a
+        // slow one. By the time this runs the boxes are the boxes the words are drawn in.
+        comp.afterLayout(() -> fitInkToWallpaper(placed));
         return comp;
     }
 
@@ -620,21 +618,21 @@ public final class DesktopExperience extends StackPane {
         // The boxes are read after a layout pass: run before it, every reading still has a box of nothing, and the
         // only element that could be measured was the one that lays itself out early. Laid out first, each reading
         // reports the box its words actually occupy.
-        comp.applyCss();
-        comp.layout();
         double compW = comp.getWidth() > 0 ? comp.getWidth() : comp.getLayoutBounds().getWidth();
         double compH = comp.getHeight() > 0 ? comp.getHeight() : comp.getLayoutBounds().getHeight();
         if (compW <= 0 || compH <= 0) return;
-        com.dsx.core.Log.info("FIT start children " + comp.getChildrenUnmodifiable().size() + " compW " + Math.round(compW));
         for (Node element : comp.getChildrenUnmodifiable()) {
             javafx.geometry.Bounds box = element.getBoundsInParent();
-            com.dsx.core.Log.info("FIT box " + element.getClass().getSimpleName() + " " + Math.round(box.getWidth()) + "x" + Math.round(box.getHeight()));
             if (box.getWidth() <= 0 || box.getHeight() <= 0) continue;
             double[] ground = groundStats(art, box, compW, compH);
             if (ground == null) continue;
             double luma = ground[0];
             boolean lightInk = luma > 0.55;
-            setInk(element, lightInk ? "#101010" : "#F4F4F4");
+            // The ink decided here is the ink the reading is drawn in, from now on: it is stored on every label and
+            // the reading's own repaints are forced back to it, so the colour that was measured and the colour on
+            // screen cannot be two different inks.
+            String ink = lightInk ? "#101010" : "#F4F4F4";
+            markInk(element, ink);
             // A reading needs a ground of its own only where the artwork fights it: the ink cannot carry enough
             // contrast against what is under it, or the artwork changes brightness across the words so no single ink
             // can. On flat, quiet artwork nothing is drawn and the type sits straight on the wallpaper.
@@ -707,15 +705,16 @@ public final class DesktopExperience extends StackPane {
             }
             return;
         }
-        javafx.scene.paint.Color p = javafx.scene.paint.Color.web(spec.panel);
+        String panel = spec != null && spec.panel != null && !spec.panel.isBlank() ? spec.panel : null;
+        if (panel == null) return;
+        javafx.scene.paint.Color p = javafx.scene.paint.Color.web(panel);
         String solid = String.format(java.util.Locale.ROOT, "rgba(%d,%d,%d,0.88)",
                 (int) Math.round(p.getRed() * 255), (int) Math.round(p.getGreen() * 255),
                 (int) Math.round(p.getBlue() * 255));
         String clear = String.format(java.util.Locale.ROOT, "rgba(%d,%d,%d,0.0)",
                 (int) Math.round(p.getRed() * 255), (int) Math.round(p.getGreen() * 255),
                 (int) Math.round(p.getBlue() * 255));
-        r.setStyle("-fx-background-color: radial-gradient(center 50% 50%, radius 74%, " + solid + " 0%, "
-                + solid + " 62%, " + clear + " 100%); -fx-background-radius: 14;");
+        r.setStyle("-fx-background-color: " + solid + "; -fx-background-radius: 14;");
         r.getProperties().put("dsx.ground", Boolean.TRUE);
     }
 
@@ -1016,11 +1015,16 @@ public final class DesktopExperience extends StackPane {
             // own style on every update, and that write lands after the reading has been moved onto the artwork: the
             // date came out dark grey on dark green while the captions beside it were bright, because the caption never
             // ticks and the date does. Whichever code repaints the text, the ink for the surface it sits on wins.
+            if (l.getProperties().putIfAbsent("dsx.inkWatch", Boolean.TRUE) != null) return;
             l.styleProperty().addListener((o, was, is) -> {
                 if (Boolean.TRUE.equals(l.getProperties().get("dsx.inkBusy"))) return;
-                if (is != null && is.contains(colour)) return;
+                // Whichever ink was decided for this reading last, that is the ink it is drawn in: the fit for the
+                // artwork under it may run after the card's own ink was marked, and the newer decision wins.
+                Object decided = l.getProperties().get("dsx.artworkInk");
+                String draw = decided instanceof String want ? want : colour;
+                if (is != null && is.contains(draw)) return;
                 l.getProperties().put("dsx.inkBusy", Boolean.TRUE);
-                l.setStyle(is == null ? "-fx-text-fill: " + colour + ";" : is + "-fx-text-fill: " + colour + ";");
+                l.setStyle(is == null ? "-fx-text-fill: " + draw + ";" : is + "-fx-text-fill: " + draw + ";");
                 l.getProperties().put("dsx.inkBusy", null);
             });
         }

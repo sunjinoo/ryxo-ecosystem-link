@@ -85,6 +85,21 @@ public final class DesktopComposition extends Pane {
         return this;
     }
 
+    private Runnable afterLayout;
+    private boolean settling;
+
+    /**
+     * Runs once the children have been laid out, on every pass.
+     *
+     * <p>This is the post-layout signal a reading's ink and ground are decided on: by the time it runs the element
+     * boxes are the boxes the words are drawn in. It is guarded so a decision that repaints a reading cannot ask for
+     * another layout and come back here for ever.
+     */
+    public DesktopComposition afterLayout(Runnable hook) {
+        this.afterLayout = hook;
+        return this;
+    }
+
     @Override
     protected void layoutChildren() {
         double w = getWidth(), h = getHeight();
@@ -210,6 +225,10 @@ public final class DesktopComposition extends Pane {
         for (int i = 0; i < nodes.size(); i++) {
             double[] b = boxes.get(i);
             nodes.get(i).relocate(Math.round(b[0]), Math.round(b[1]));
+        }
+        if (afterLayout != null && !settling) {
+            settling = true;
+            try { afterLayout.run(); } finally { settling = false; }
         }
     }
 
