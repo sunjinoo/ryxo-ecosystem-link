@@ -33,10 +33,22 @@ public final class SpectrumView extends Canvas {
      * Tells the visualizer what it is drawn on. Called once per placement with the measured ground; every later frame
      * is drawn in a colour that can be seen against it.
      */
-    public void fitTo(boolean lightInk, double worstLuma) {
+    public void fitTo(double mean, double darkest, double brightest) {
         groundKnown = true;
-        lightGround = lightInk;
-        groundWorst = worstLuma;
+        lightGround = mean > 0.55;
+        groundWorst = brightest;
+        // The bars cross the whole width of the card, so one colour cannot clear both ends of it: where the ground is
+        // uneven they carry an edge the way the words do - a light one under dark bars, a dark one under light bars.
+        if (brightest - darkest > 0.34) {
+            javafx.scene.effect.DropShadow edge = new javafx.scene.effect.DropShadow();
+            edge.setRadius(4);
+            edge.setSpread(0.55);
+            edge.setOffsetY(0);
+            edge.setColor(lightGround ? Color.rgb(255, 255, 255, 0.85) : Color.rgb(0, 0, 0, 0.85));
+            setEffect(edge);
+        } else {
+            setEffect(null);
+        }
         update(lastBands);
     }
 
@@ -45,7 +57,7 @@ public final class SpectrumView extends Canvas {
         if (!groundKnown) return c;
         double l = 0.2126 * c.getRed() + 0.7152 * c.getGreen() + 0.0722 * c.getBlue();
         if (ratio(l, groundWorst) >= 3.0) return c;
-        Color target = lightGround ? Color.web("#F4F4F4") : Color.web("#101010");
+        Color target = lightGround ? Color.web("#101010") : Color.web("#F4F4F4");
         for (double f = 0.1; f <= 1.0001; f += 0.1) {
             Color mix = c.interpolate(target, f);
             double ml = 0.2126 * mix.getRed() + 0.7152 * mix.getGreen() + 0.0722 * mix.getBlue();

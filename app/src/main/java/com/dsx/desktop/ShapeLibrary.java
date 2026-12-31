@@ -384,6 +384,10 @@ public final class ShapeLibrary {
     private static Node waveStrip(Ink ink) {
         Pane p = new Pane();
         p.setPrefSize(230, 100);
+        // This is the one instrument drawn bare on the artwork - no disc, no track, no plate - so it is the one whose
+        // own colour has to be judged against what is under it. Every other shape here brings a face and keeps the
+        // theme's ink.
+        p.getProperties().put("dsx.bare", Boolean.TRUE);
         java.util.Random rnd = new java.util.Random(7);
         double x = 4;
         // The waveform keeps to the lower band of the strip. A reading placed in this shape sits above it, so the text

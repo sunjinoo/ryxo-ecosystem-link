@@ -70,6 +70,10 @@ public final class DesktopExperience extends StackPane {
     private final StackPane wallpaperLayer = new StackPane();
     private ImageView wallpaperView;
     private Image wallpaperImage;
+    /** The ground under the visualizer's own box, measured with the readings. Held here, not on the view, because the
+     *  media card can build a fresh view after the measurement and it still lands on the same artwork. */
+    private double[] spectrumGround;
+    private DesktopComposition composed;
     /** How far the wallpaper is cropped in, so the visible part can slide without showing an edge. */
     private static final double WALLPAPER_CROP = 1.16;
     private final VBox composition = new VBox(14);
@@ -598,6 +602,7 @@ public final class DesktopExperience extends StackPane {
         // calendar's rows crossed a lit panel and could not be read. Each reading is now given the ink its own ground
         // can carry - dark ink on a bright ground, light ink on a dark one - without adding a card or a scrim.
         final DesktopComposition placed = comp;
+        composed = comp;
         // Decided on the composition's own post-layout signal, not on a guessed delay: the readings are placed by this
         // method and have no box until they are laid out, and a delay tuned on a fast machine measures nothing on a
         // slow one. By the time this runs the boxes are the boxes the words are drawn in.
@@ -638,10 +643,16 @@ public final class DesktopExperience extends StackPane {
             // fitting their ink to the wallpaper took them backwards - theme 88's dial became a pale disc on a pale
             // patch and its ring a dark ring on a dark stripe. Only a mark drawn bare on the artwork, with no face
             // behind it, is judged against the ground. The rest keep the theme's ink untouched.
-            // Only the visualizer, which draws bare bars on the wallpaper. Every other instrument brings a face of its
+            fitBareMarks(element, ground, lightInk);
+            // The audio visualizer, which also draws bare. Every other instrument brings a face of its
             // own - a disc, a track, a plate, a trough - and keeps the theme's ink untouched.
             if (spectrum != null && within(element, spectrum)) {
-                spectrum.fitTo(lightInk, lightInk ? ground[2] : ground[1]);
+                // The visualizer is measured over its own box, not the reading's: the media card is far wider than
+                // the bars, and the mean of the whole card hid the one bright patch the bars actually cross.
+                javafx.geometry.Bounds own = comp.sceneToLocal(
+                        spectrum.localToScene(spectrum.getBoundsInLocal()));
+                double[] under = groundStats(art, own, compW, compH);
+                if (under != null) spectrumGround = under;
             }
             // A reading needs a ground of its own only where the artwork fights it: the ink cannot carry enough
             // contrast against what is under it, or the artwork changes brightness across the words so no single ink
@@ -767,6 +778,69 @@ public final class DesktopExperience extends StackPane {
             return halo;
         }
         return shadow;
+    }
+
+    /**
+     * Fits the marks of a piece that draws bare on the artwork - the waveform strip - and nothing else.
+     *
+     * <p>Every other instrument here brings a face of its own, and fitting those took them backwards: theme 88's dial
+     * became a pale disc on a pale patch. A bare strip has no ground of its own, so its colour is moved in lightness,
+     * keeping its alpha, until it clears the brightest pixel it crosses, and it carries an edge where the artwork is
+     * uneven - the same treatment the words get, for the same reason.
+     */
+    private void fitBareMarks(Node node, double[] ground, boolean lightInk) {
+        if (Boolean.TRUE.equals(node.getProperties().get("dsx.bare"))) {
+            fitMarkColours(node, ground, lightInk);
+            if (ground[2] - ground[1] > 0.34) {
+                javafx.scene.effect.DropShadow edge = new javafx.scene.effect.DropShadow();
+                edge.setRadius(4);
+                edge.setSpread(0.55);
+                edge.setOffsetY(0);
+                // The edge sits against the mark, not against the ground: dark bars take a light edge.
+                edge.setColor(lightInk ? Color.rgb(255, 255, 255, 0.85) : Color.rgb(0, 0, 0, 0.8));
+                node.setEffect(edge);
+            }
+        }
+        if (node instanceof javafx.scene.Parent p) {
+            for (Node child : p.getChildrenUnmodifiable()) fitBareMarks(child, ground, lightInk);
+        }
+    }
+
+    private void fitMarkColours(Node node, double[] ground, boolean lightInk) {
+        if (node instanceof javafx.scene.shape.Shape shape) {
+            if (shape.getFill() instanceof Color fill && fill.getOpacity() > 0.02) {
+                shape.setFill(fitPaint(fill, ground, lightInk));
+            }
+            if (shape.getStroke() instanceof Color stroke && stroke.getOpacity() > 0.02) {
+                shape.setStroke(fitPaint(stroke, ground, lightInk));
+            }
+        }
+        if (node instanceof javafx.scene.Parent p) {
+            for (Node child : p.getChildrenUnmodifiable()) fitMarkColours(child, ground, lightInk);
+        }
+    }
+
+    /** One mark's colour, moved in lightness only as far as the ground under it requires. */
+    private static Color fitPaint(Color mark, double[] ground, boolean lightInk) {
+        double l = lumaOf(mark);
+        double worst = lightInk ? ground[2] : ground[1];
+        if (ratio(l, worst) >= 3.0) return mark;
+        Color target = lightInk ? Color.web("#101010") : Color.web("#F4F4F4");
+        for (double f = 0.15; f <= 1.0001; f += 0.15) {
+            Color mix = mark.interpolate(target, f);
+            if (ratio(lumaOf(mix), worst) >= 3.0) {
+                return Color.color(mix.getRed(), mix.getGreen(), mix.getBlue(), mark.getOpacity());
+            }
+        }
+        return Color.color(target.getRed(), target.getGreen(), target.getBlue(), mark.getOpacity());
+    }
+
+    private static double lumaOf(Color c) {
+        return 0.2126 * c.getRed() + 0.7152 * c.getGreen() + 0.0722 * c.getBlue();
+    }
+
+    private static double ratio(double a, double b) {
+        return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
     }
 
     /** Whether a node sits inside another, so the visualizer can be told about the ground it landed on. */
@@ -1772,6 +1846,17 @@ public final class DesktopExperience extends StackPane {
             // The visualiser only exists where there is audio to draw: with nothing captured it is not a flat line
             // sitting in the middle of the card, it is absent, the same way a widget for a missing reading is.
             boolean audio = now.available && now.playing && bands != null;
+            // Measured here, on the view that is about to draw, and over its own box: the media card is built and
+            // rebuilt after the readings were fitted, so a measurement taken at layout time could belong to a view
+            // that is no longer on screen - and the mean of the whole card hid the bright patch the bars cross.
+            if (composed != null && wallpaperImage != null && spectrum.getScene() != null) {
+                javafx.geometry.Bounds own = composed.sceneToLocal(spectrum.localToScene(spectrum.getBoundsInLocal()));
+                double cw = composed.getWidth(), ch = composed.getHeight();
+                if (cw > 0 && ch > 0) {
+                    double[] under = groundStats(wallpaperImage, own, cw, ch);
+                    if (under != null) spectrum.fitTo(under[0], under[1], under[2]);
+                }
+            }
             spectrum.update(audio ? bands : null);
             spectrum.setVisible(audio);
             spectrum.setManaged(audio);
