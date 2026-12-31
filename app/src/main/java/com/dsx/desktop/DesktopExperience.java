@@ -633,14 +633,26 @@ public final class DesktopExperience extends StackPane {
             // screen cannot be two different inks.
             String ink = lightInk ? "#101010" : "#F4F4F4";
             markInk(element, ink);
+            // An instrument that draws its own face grounds itself: a dial has its disc, a ring has its track, a
+            // capsule its plate, bars their trough. Those read on any artwork because they bring their own ground, and
+            // fitting their ink to the wallpaper took them backwards - theme 88's dial became a pale disc on a pale
+            // patch and its ring a dark ring on a dark stripe. Only a mark drawn bare on the artwork, with no face
+            // behind it, is judged against the ground. The rest keep the theme's ink untouched.
+            // Only the visualizer, which draws bare bars on the wallpaper. Every other instrument brings a face of its
+            // own - a disc, a track, a plate, a trough - and keeps the theme's ink untouched.
+            if (spectrum != null && within(element, spectrum)) {
+                spectrum.fitTo(lightInk, lightInk ? ground[2] : ground[1]);
+            }
             // A reading needs a ground of its own only where the artwork fights it: the ink cannot carry enough
             // contrast against what is under it, or the artwork changes brightness across the words so no single ink
             // can. On flat, quiet artwork nothing is drawn and the type sits straight on the wallpaper.
             double inkLuma = lightInk ? 0.055 : 0.93;
             double contrast = (Math.max(inkLuma, luma) + 0.05) / (Math.min(inkLuma, luma) + 0.05);
             boolean busy = (ground[2] - ground[1]) > 0.34;
-            // How badly the worst pixel under the words fights this ink, not only the average: a reading drawn across
-            // lit windows averages as dark as the night around them and still has white glyphs on white glass.
+            // How badly the pixel that most fights this ink fights it, not only the average and not the friendly
+            // extreme: a reading drawn across lit windows averages as dark as the night around them and still has
+            // white glyphs on white glass. Dark ink is fought by the darkest sample under it, light ink by the
+            // brightest - the other way round read the friendly pixel and drew a halo on artwork that needed none.
             double worstGround = lightInk ? ground[2] : ground[1];
             double worst = (Math.max(inkLuma, worstGround) + 0.05) / (Math.min(inkLuma, worstGround) + 0.05);
             applyGround(element, contrast < 4.5 || busy, worst < 2.5);
@@ -719,9 +731,9 @@ public final class DesktopExperience extends StackPane {
      */
     private void setEdge(Node node, boolean needed, boolean lightInk, boolean hard) {
         if (node instanceof javafx.scene.control.Labeled l) {
-            l.setEffect(needed ? edgeShadow(lightInk, hard) : null);
+            l.setEffect(needed ? edgeShadow(lightInk, hard, l.getFont()) : null);
         } else if (node instanceof javafx.scene.text.Text t) {
-            t.setEffect(needed ? edgeShadow(lightInk, hard) : null);
+            t.setEffect(needed ? edgeShadow(lightInk, hard, t.getFont()) : null);
         }
         if (node instanceof javafx.scene.Parent p) {
             for (Node child : p.getChildrenUnmodifiable()) setEdge(child, needed, lightInk, hard);
@@ -732,11 +744,16 @@ public final class DesktopExperience extends StackPane {
      * The edge the words carry. Soft where the artwork is merely uneven; where a bright pixel sits directly under
      * light type the same shadow is tightened to a close halo so the glyph still has a dark line around it.
      */
-    private static javafx.scene.effect.DropShadow edgeShadow(boolean lightInk, boolean hard) {
+    private static javafx.scene.effect.DropShadow edgeShadow(boolean lightInk, boolean hard, javafx.scene.text.Font font) {
+        // The edge is the size of the thing it edges. A ten-pixel caption under the reading's seven-pixel glow came
+        // out as a smudge of light on theme 88: the halo was wider than the glyph it was supposed to separate, so the
+        // letters dissolved into their own glow. Small type gets a tight outline that follows the glyph; the readings
+        // themselves keep the soft one.
+        boolean small = font != null && font.getSize() < 13.5;
         javafx.scene.effect.DropShadow shadow = new javafx.scene.effect.DropShadow();
-        shadow.setRadius(7);
-        shadow.setSpread(0.45);
-        shadow.setOffsetY(1);
+        shadow.setRadius(small ? 2.0 : 7);
+        shadow.setSpread(small ? 0.9 : 0.45);
+        shadow.setOffsetY(small ? 0 : 1);
         shadow.setColor(lightInk ? javafx.scene.paint.Color.rgb(0, 0, 0, 0.85)
                 : javafx.scene.paint.Color.rgb(255, 255, 255, 0.9));
         if (hard) {
@@ -750,6 +767,14 @@ public final class DesktopExperience extends StackPane {
             return halo;
         }
         return shadow;
+    }
+
+    /** Whether a node sits inside another, so the visualizer can be told about the ground it landed on. */
+    private static boolean within(Node ancestor, Node node) {
+        for (Node n = node; n != null; n = n.getParent()) {
+            if (n == ancestor) return true;
+        }
+        return false;
     }
 
     /** Sets one reading's text to a given ink, whatever the theme's own text colour is. */
@@ -1049,22 +1074,34 @@ public final class DesktopExperience extends StackPane {
             // own style on every update, and that write lands after the reading has been moved onto the artwork: the
             // date came out dark grey on dark green while the captions beside it were bright, because the caption never
             // ticks and the date does. Whichever code repaints the text, the ink for the surface it sits on wins.
-            if (l.getProperties().putIfAbsent("dsx.inkWatch", Boolean.TRUE) != null) return;
-            l.styleProperty().addListener((o, was, is) -> {
-                if (Boolean.TRUE.equals(l.getProperties().get("dsx.inkBusy"))) return;
-                // Whichever ink was decided for this reading last, that is the ink it is drawn in: the fit for the
-                // artwork under it may run after the card's own ink was marked, and the newer decision wins.
-                Object decided = l.getProperties().get("dsx.artworkInk");
-                String draw = decided instanceof String want ? want : colour;
-                if (is != null && is.contains(draw)) return;
-                l.getProperties().put("dsx.inkBusy", Boolean.TRUE);
-                l.setStyle(is == null ? "-fx-text-fill: " + draw + ";" : is + "-fx-text-fill: " + draw + ";");
-                l.getProperties().put("dsx.inkBusy", null);
-            });
+            if (l.getProperties().putIfAbsent("dsx.inkWatch", Boolean.TRUE) == null) {
+                l.styleProperty().addListener((o, was, is) -> {
+                    if (Boolean.TRUE.equals(l.getProperties().get("dsx.inkBusy"))) return;
+                    // Whichever ink was decided for this reading last, that is the ink it is drawn in: the fit for the
+                    // artwork under it may run after the card's own ink was marked, and the newer decision wins.
+                    Object decided = l.getProperties().get("dsx.artworkInk");
+                    paintLabel(l, decided instanceof String want ? want : colour);
+                });
+            }
+            // And drawn now. Holding the decision and waiting for the label to repaint itself left every caption in
+            // the theme's own colour - a caption never repaints - so on theme 88 the value beside it was corrected on
+            // its next tick while "CPU" and "MEDIA" stayed white on pale artwork.
+            paintLabel(l, colour);
+        } else if (node instanceof javafx.scene.text.Text text) {
+            // A label's own glyph node carries a fill bound to the label's; only a free-standing Text can be painted,
+            // and a bound one refuses the write outright.
+            if (!text.fillProperty().isBound()) text.setFill(javafx.scene.paint.Color.web(colour));
         }
         if (node instanceof javafx.scene.Parent p) {
             for (Node child : p.getChildrenUnmodifiable()) markInk(child, colour);
         }
+    }
+
+    /** Draws one label in a given ink. Set, not styled: a value set by code is the one the stylesheet cannot take. */
+    private static void paintLabel(javafx.scene.control.Labeled l, String ink) {
+        l.getProperties().put("dsx.inkBusy", Boolean.TRUE);
+        l.setTextFill(javafx.scene.paint.Color.web(ink));
+        l.getProperties().put("dsx.inkBusy", null);
     }
 
     /** Lets a reading's words wrap, so a long one takes a second line instead of being cut or shrunk. */

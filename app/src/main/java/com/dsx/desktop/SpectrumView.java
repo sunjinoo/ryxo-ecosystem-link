@@ -16,20 +16,59 @@ public final class SpectrumView extends Canvas {
     private final DesktopThemeSpec spec;
     private double[] smoothed = new double[AudioSpectrum.BANDS];
     private boolean hasData;
+    // The visualizer is the one instrument drawn bare on the artwork: no disc, no track, no plate behind it. A dial
+    // grounds itself with its own face and keeps the theme's ink on any wallpaper; these bars do not, so on theme 88
+    // the pale accent band vanished into a pale patch of the wallpaper. Only this mark is fitted to its ground.
+    private boolean groundKnown;
+    private boolean lightGround;
+    private double groundWorst;
+    private double[] lastBands;
 
     public SpectrumView(DesktopThemeSpec spec, double width, double height) {
         super(width, height);
         this.spec = spec;
     }
 
+    /**
+     * Tells the visualizer what it is drawn on. Called once per placement with the measured ground; every later frame
+     * is drawn in a colour that can be seen against it.
+     */
+    public void fitTo(boolean lightInk, double worstLuma) {
+        groundKnown = true;
+        lightGround = lightInk;
+        groundWorst = worstLuma;
+        update(lastBands);
+    }
+
+    /** The theme's colour, moved in lightness only as far as the ground under it requires. */
+    private Color fitted(Color c) {
+        if (!groundKnown) return c;
+        double l = 0.2126 * c.getRed() + 0.7152 * c.getGreen() + 0.0722 * c.getBlue();
+        if (ratio(l, groundWorst) >= 3.0) return c;
+        Color target = lightGround ? Color.web("#F4F4F4") : Color.web("#101010");
+        for (double f = 0.1; f <= 1.0001; f += 0.1) {
+            Color mix = c.interpolate(target, f);
+            double ml = 0.2126 * mix.getRed() + 0.7152 * mix.getGreen() + 0.0722 * mix.getBlue();
+            if (ratio(ml, groundWorst) >= 3.0) {
+                return Color.color(mix.getRed(), mix.getGreen(), mix.getBlue(), c.getOpacity());
+            }
+        }
+        return Color.color(target.getRed(), target.getGreen(), target.getBlue(), c.getOpacity());
+    }
+
+    private static double ratio(double a, double b) {
+        return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+    }
+
     /** Draws one frame from a fresh spectrum, or the flat "no data" line when bands is null. */
     public void update(double[] bands) {
+        lastBands = bands;
         GraphicsContext g = getGraphicsContext2D();
         double w = getWidth();
         double h = getHeight();
         g.clearRect(0, 0, w, h);
-        Color accent = Color.web(spec.accent);
-        Color alt = Color.web(spec.accentAlt);
+        Color accent = fitted(Color.web(spec.accent));
+        Color alt = fitted(Color.web(spec.accentAlt));
         hasData = bands != null;
         if (bands == null) {
             g.setStroke(accent.deriveColor(0, 1, 1, 0.45));
