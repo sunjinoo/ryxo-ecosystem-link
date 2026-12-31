@@ -124,6 +124,17 @@ public final class DesktopComposition extends Pane {
             nh = Math.max(nh, drawnHeight(n));
             nw = Math.max(nw, drawnWidth(n));
             n.resize(nw, nh);
+            // A card that holds a text field only knows how tall it is once its skin has laid out, and the first
+            // measure comes back short - the notes card on theme 220 asked for 100 and drew 160. Laying the card
+            // out at the size just measured and measuring again is what gives the arrangement its real height, and
+            // a box with the real height is what keeps the card off the dock.
+            if (n instanceof javafx.scene.Parent laid) laid.layout();
+            double settledH = Math.max(nh, drawnHeight(n));
+            if (settledH > nh + 0.5) {
+                nh = settledH;
+                n.resize(nw, nh);
+                if (n instanceof javafx.scene.Parent again) again.layout();
+            }
             double x = s.x() * w, y = s.y() * h;
             switch (s.anchor()) {
                 case TOP_LEFT -> { }
@@ -176,7 +187,13 @@ public final class DesktopComposition extends Pane {
                 // overlapping: this one moves down until it clears the one already placed
                 double want = bj[1] + bj[3] + GAP;
                 bi[1] = Math.max(bi[1], want);
-                bi[1] = Math.max(6, Math.min(bi[1], h - bi[3] - 6));
+                // The dock takes its strip off the bottom of the surface, so the clamp here uses the same edge the
+                // first placement used. Clamping to the raw window edge is what let a pushed-down card land under
+                // the dock on theme 220.
+                double dockHere = Math.max(0, dockSize.getAsDouble());
+                double floorHere = h - 6 - ("bottom".equals(dockEdge) ? dockHere : 0);
+                double roofHere = 6 + ("top".equals(dockEdge) ? dockHere : 0);
+                bi[1] = Math.max(roofHere, Math.min(bi[1], floorHere - bi[3]));
             }
         }
         // A column that does not fit must not stack. When the pushed-down boxes run past the floor they all clamp to
@@ -186,7 +203,19 @@ public final class DesktopComposition extends Pane {
         double topY = 6 + ("top".equals(dockEdge) ? Math.max(0, dockSize.getAsDouble()) : 0);
         boolean overflow = false;
         for (double[] b : boxes) if (b[1] + b[3] > floorY + 0.5) overflow = true;
-        if (overflow && boxes.size() > 1) {
+        // Pushing a box down until it clears one already placed can end with both clamped to the same floor, which
+        // leaves them drawn on top of each other - the overlap is as much a reason to re-stack the columns as an
+        // overflow is.
+        boolean overlapping = false;
+        for (int i = 0; i < boxes.size() && !overlapping; i++) {
+            for (int j = i + 1; j < boxes.size(); j++) {
+                double[] a = boxes.get(i), b = boxes.get(j);
+                boolean apartX = a[0] + a[2] + GAP <= b[0] || b[0] + b[2] + GAP <= a[0];
+                boolean apartY = a[1] + a[3] + GAP <= b[1] || b[1] + b[3] + GAP <= a[1];
+                if (!apartX && !apartY) { overlapping = true; break; }
+            }
+        }
+        if ((overflow || overlapping) && boxes.size() > 1) {
             // A column that does not fit must not stack - but spreading every box evenly over the height, whatever
             // column it is in, is not a fix either: it put the date's card back under the panel of the element below it
             // and the two were drawn on top of each other. Each column is stacked in its own order, its own heights
@@ -206,19 +235,39 @@ public final class DesktopComposition extends Pane {
                 if (into == null) { into = new java.util.ArrayList<>(); columns.add(into); }
                 into.add(idx);
             }
+            // Each column is stacked by the height its elements really take, not by their place in the list. The
+            // index spread puts two cards a fixed fraction apart whatever they hold, so two tall cards still land
+            // on each other - that is how the notes card on theme 220 was pushed down onto the level bars and then
+            // past the dock. A column gets the height there is, its gaps share what the elements leave, and a
+            // column whose elements cannot fit that height at all hands its lowest one to the open side.
+            double avail = Math.max(0, floorY - topY);
+            double dockSide = Math.max(0, dockSize.getAsDouble());
+            double edgeL = 6 + ("left".equals(dockEdge) ? dockSide : 0);
+            double edgeR = 6 + ("right".equals(dockEdge) ? dockSide : 0);
             for (java.util.List<Integer> col : columns) {
                 col.sort((a, b) -> Double.compare(boxes.get(a)[1], boxes.get(b)[1]));
+                double total = 0;
+                for (int idx : col) total += boxes.get(idx)[3];
+                double gaps = Math.max(1, col.size() - 1);
+                boolean fits = col.size() < 2 || total + GAP * gaps <= avail;
+                double gap = col.size() < 2 ? 0 : (fits ? (avail - total) / gaps : GAP);
                 double cursor = topY;
                 for (int idx : col) {
-                    double[] b = boxes.get(idx);
-                    b[1] = Math.max(b[1], cursor);
-                    cursor = b[1] + b[3] + GAP;
+                    boxes.get(idx)[1] = cursor;
+                    cursor += boxes.get(idx)[3] + gap;
                 }
-                double last = boxes.get(col.get(col.size() - 1))[1] + boxes.get(col.get(col.size() - 1))[3];
-                double over = last - floorY;
-                if (over > 0) {
-                    double lift = Math.min(over, Math.max(0, boxes.get(col.get(0))[1] - topY));
-                    for (int idx : col) boxes.get(idx)[1] -= lift;
+                if (!fits) {
+                    // Whatever no longer fits leaves the column for the first free place on the other side of the
+                    // hero, lowest element first.
+                    double columnX = boxes.get(col.get(0))[0];
+                    boolean leftHalf = columnX < w / 2;
+                    for (int k = col.size() - 1; k >= 0; k--) {
+                        int idx = col.get(k);
+                        double[] b = boxes.get(idx);
+                        if (b[1] + b[3] <= floorY + 0.5) continue;
+                        double[] spot = freeSpot(boxes, idx, b[2], b[3], leftHalf, edgeL, edgeR, topY, floorY, w);
+                        if (spot != null) { b[0] = spot[0]; b[1] = spot[1]; }
+                    }
                 }
             }
         }
@@ -226,10 +275,49 @@ public final class DesktopComposition extends Pane {
             double[] b = boxes.get(i);
             nodes.get(i).relocate(Math.round(b[0]), Math.round(b[1]));
         }
+        if (System.getenv("DSX_LAYOUT_DEBUG") != null) {
+            final double fh = h, fw = w, fdock = dockSize.getAsDouble();
+            javafx.application.Platform.runLater(() -> {
+                System.err.println("LAYOUT w=" + fw + " h=" + fh + " dock=" + fdock + " floor=" + (fh - 6 - fdock));
+                for (int i = 0; i < nodes.size(); i++) {
+                    double[] b = boxes.get(i);
+                    javafx.geometry.Bounds ab = nodes.get(i).getBoundsInParent();
+                    System.err.println("  slot " + i + " box=" + Math.round(b[0]) + "," + Math.round(b[1]) + " " + Math.round(b[2]) + "x" + Math.round(b[3])
+                            + " actual=" + Math.round(ab.getMinX()) + "," + Math.round(ab.getMinY()) + " -> " + Math.round(ab.getMaxX()) + "," + Math.round(ab.getMaxY()));
+                }
+            });
+        }
         if (afterLayout != null && !settling) {
             settling = true;
             try { afterLayout.run(); } finally { settling = false; }
         }
+    }
+
+
+    /**
+     * The first place on the open side of the hero where a box of this size stands clear of everything already
+     * placed, or null when there is no room for it.
+     */
+    private static double[] freeSpot(java.util.List<double[]> boxes, int skip, double bw, double bh,
+                                     boolean avoidLeftHalf, double leftEdge, double rightEdge,
+                                     double topY, double floorY, double w) {
+        double step = 12;
+        for (double y = topY; y + bh <= floorY + 0.5; y += step) {
+            for (double x = leftEdge; x + bw <= w - rightEdge + 0.5; x += step) {
+                boolean onOpenSide = avoidLeftHalf ? x + bw / 2 > w / 2 : x + bw / 2 < w / 2;
+                if (!onOpenSide) continue;
+                boolean free = true;
+                for (int j = 0; j < boxes.size(); j++) {
+                    if (j == skip) continue;
+                    double[] o = boxes.get(j);
+                    boolean apartX = x + bw + GAP <= o[0] || o[0] + o[2] + GAP <= x;
+                    boolean apartY = y + bh + GAP <= o[1] || o[1] + o[3] + GAP <= y;
+                    if (!apartX && !apartY) { free = false; break; }
+                }
+                if (free) return new double[] { x, y };
+            }
+        }
+        return null;
     }
 
     /** How far down an element actually draws, counting children that run past their parent's own box. */

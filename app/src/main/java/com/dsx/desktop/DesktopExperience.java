@@ -761,15 +761,20 @@ public final class DesktopExperience extends StackPane {
         // letters dissolved into their own glow. Small type gets a tight outline that follows the glyph; the readings
         // themselves keep the soft one.
         boolean small = font != null && font.getSize() < 13.5;
+        // The edge is as wide as the letters are big. A seven-pixel glow under sixty-pixel clock digits is a hairline
+        // against glyphs that broad, so the one reading a theme puts in the middle of the screen was the one the
+        // artwork could still swallow - on theme 284 the white clock sat in a lit gold glow. Large type takes an
+        // edge scaled to its own size.
+        double size = font != null ? font.getSize() : 13;
         javafx.scene.effect.DropShadow shadow = new javafx.scene.effect.DropShadow();
-        shadow.setRadius(small ? 2.0 : 7);
+        shadow.setRadius(small ? 2.0 : Math.max(7, size * 0.16));
         shadow.setSpread(small ? 0.9 : 0.45);
         shadow.setOffsetY(small ? 0 : 1);
         shadow.setColor(lightInk ? javafx.scene.paint.Color.rgb(0, 0, 0, 0.85)
                 : javafx.scene.paint.Color.rgb(255, 255, 255, 0.9));
         if (hard) {
             javafx.scene.effect.DropShadow halo = new javafx.scene.effect.DropShadow();
-            halo.setRadius(2.5);
+            halo.setRadius(small ? 2.5 : Math.max(2.5, size * 0.10));
             halo.setSpread(1.0);
             halo.setOffsetY(0);
             halo.setColor(lightInk ? javafx.scene.paint.Color.rgb(0, 0, 0, 0.95)
