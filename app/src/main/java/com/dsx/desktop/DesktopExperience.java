@@ -697,25 +697,38 @@ public final class DesktopExperience extends StackPane {
      * card with edges. It is drawn only where the artwork behind the reading would otherwise win.
      */
     private void applyGround(Node node, boolean needed) {
-        javafx.scene.layout.Region r = readingRoot(node);
-        if (r == null) return;
-        if (!needed) {
-            if (r.getProperties().remove("dsx.ground") != null) {
-                r.setStyle("-fx-background-color: transparent;");
-            }
-            return;
+        Object decided = node.getProperties().get("dsx.artworkInk");
+        boolean lightInk = decided instanceof String s2 && s2.startsWith("#F");
+        setEdge(node, needed, lightInk);
+    }
+
+    /**
+     * Gives the words their own edge, or takes it away.
+     *
+     * <p>A plate behind a reading is a card however soft it is drawn, and a card is what this theme has been trying to
+     * get away from. Where the artwork fights the words, the words carry a shadow instead: dark under light type, a
+     * light one under dark type, on the glyphs themselves. Nothing is drawn behind them, so the surface keeps no
+     * boxes, and the effect is the toolkit's own rather than a stylesheet gradient it silently ignores.
+     */
+    private void setEdge(Node node, boolean needed, boolean lightInk) {
+        if (node instanceof javafx.scene.control.Labeled l) {
+            l.setEffect(needed ? edgeShadow(lightInk) : null);
+        } else if (node instanceof javafx.scene.text.Text t) {
+            t.setEffect(needed ? edgeShadow(lightInk) : null);
         }
-        String panel = spec != null && spec.panel != null && !spec.panel.isBlank() ? spec.panel : null;
-        if (panel == null) return;
-        javafx.scene.paint.Color p = javafx.scene.paint.Color.web(panel);
-        String solid = String.format(java.util.Locale.ROOT, "rgba(%d,%d,%d,0.88)",
-                (int) Math.round(p.getRed() * 255), (int) Math.round(p.getGreen() * 255),
-                (int) Math.round(p.getBlue() * 255));
-        String clear = String.format(java.util.Locale.ROOT, "rgba(%d,%d,%d,0.0)",
-                (int) Math.round(p.getRed() * 255), (int) Math.round(p.getGreen() * 255),
-                (int) Math.round(p.getBlue() * 255));
-        r.setStyle("-fx-background-color: " + solid + "; -fx-background-radius: 14;");
-        r.getProperties().put("dsx.ground", Boolean.TRUE);
+        if (node instanceof javafx.scene.Parent p) {
+            for (Node child : p.getChildrenUnmodifiable()) setEdge(child, needed, lightInk);
+        }
+    }
+
+    private static javafx.scene.effect.DropShadow edgeShadow(boolean lightInk) {
+        javafx.scene.effect.DropShadow shadow = new javafx.scene.effect.DropShadow();
+        shadow.setRadius(7);
+        shadow.setSpread(0.45);
+        shadow.setOffsetY(1);
+        shadow.setColor(lightInk ? javafx.scene.paint.Color.rgb(0, 0, 0, 0.85)
+                : javafx.scene.paint.Color.rgb(255, 255, 255, 0.9));
+        return shadow;
     }
 
     /** Sets one reading's text to a given ink, whatever the theme's own text colour is. */
