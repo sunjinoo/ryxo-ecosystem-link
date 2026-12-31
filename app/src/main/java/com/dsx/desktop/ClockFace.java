@@ -290,9 +290,10 @@ public final class ClockFace extends Canvas {
                 double dot = Math.max(2.4, size * 0.07);
                 g.fillOval(cx - dot / 2, cy - size * 0.30, dot, dot);
                 g.fillOval(cx - dot / 2, cy - size * 0.02, dot, dot);
-                g.setFont(Font.font(fontFamily(spec.bodyFont), FontWeight.NORMAL, Math.max(9, size * 0.22)));
-                g.setFill(text.deriveColor(0, 1, 1, 0.75));
-                g.fillText(seconds, cx, cy + size * 0.92);
+                // The seconds are not printed here. In this arrangement the hours and the minutes are two separate
+                // numbers with dots between them, and a third number dropped underneath has nothing saying what it
+                // counts: on theme 146 a bare "54" floated under the clock and read as a stray figure. The stacked
+                // arrangement keeps its seconds because a rule carries them; this one does not print them at all.
                 if (timeline) {
                     // the day so far, as a bar across the face
                     double frac = (now.getHour() * 3600 + now.getMinute() * 60 + now.getSecond()) / 86400.0;

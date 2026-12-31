@@ -666,7 +666,11 @@ public final class DesktopExperience extends StackPane {
             // brightest - the other way round read the friendly pixel and drew a halo on artwork that needed none.
             double worstGround = lightInk ? ground[2] : ground[1];
             double worst = (Math.max(inkLuma, worstGround) + 0.05) / (Math.min(inkLuma, worstGround) + 0.05);
-            applyGround(element, contrast < 4.5 || busy, worst < 2.5);
+            // The share of the words' ground that fights the ink says the same thing as the worst pixel, but about
+            // the whole box rather than one sample: a reading with a fifth of its ground unreadable is a reading with
+            // an edge, whatever its mean says.
+            double fought = lightInk ? ground[3] : ground[4];
+            applyGround(element, contrast < 4.5 || busy || fought > 0.15, worst < 2.5);
         }
     }
 
@@ -686,7 +690,7 @@ public final class DesktopExperience extends StackPane {
         javafx.scene.image.PixelReader px = art.getPixelReader();
         if (px == null) return null;
         double total = 0, lo = 1, hi = 0;
-        int taken = 0;
+        int taken = 0, badLight = 0, badDark = 0;
         // Dense enough to see what the words actually sit on: a five-by-five grid stepped straight past the lit
         // windows of a city theme and read a dark, quiet ground under a reading drawn across bright glass.
         final int grid = 13;
@@ -702,10 +706,17 @@ public final class DesktopExperience extends StackPane {
                 total += l;
                 lo = Math.min(lo, l);
                 hi = Math.max(hi, l);
+                // A sample the ink cannot carry: light ink needs a dark ground under it, dark ink a light one. Counted
+                // here so a reading whose ground fights it in a fifth of its box is given an edge even when the mean
+                // and the extremes both look friendly - on theme 158 the calendar's rows cross the wallpaper's own
+                // black rules, and a mean over grey cells with two black hairlines in it said nothing was wrong.
+                if ((0.93 + 0.05) / (l + 0.05) < 2.5) badLight++;
+                if ((l + 0.05) / (0.055 + 0.05) < 2.5) badDark++;
                 taken++;
             }
         }
-        return taken == 0 ? null : new double[] {total / taken, lo, hi};
+        return taken == 0 ? null
+                : new double[] {total / taken, lo, hi, badLight / (double) taken, badDark / (double) taken};
     }
 
     /** The region the reading's words are drawn in, under whatever wrapper a shape placed them. */
@@ -741,6 +752,13 @@ public final class DesktopExperience extends StackPane {
      * boxes, and the effect is the toolkit's own rather than a stylesheet gradient it silently ignores.
      */
     private void setEdge(Node node, boolean needed, boolean lightInk, boolean hard) {
+        // A reading that brings its own ground needs no edge: the words sit on a plate, a button, a card, and a
+        // shadow under them only eats into the plate. On theme 158 the white edge swallowed the words of the task
+        // button whole, because the button's own dark fill was already the contrast the words needed.
+        if (hasOwnGround(node)) {
+            clearEdge(node);
+            return;
+        }
         if (node instanceof javafx.scene.control.Labeled l) {
             l.setEffect(needed ? edgeShadow(lightInk, hard, l.getFont()) : null);
         } else if (node instanceof javafx.scene.text.Text t) {
@@ -748,6 +766,22 @@ public final class DesktopExperience extends StackPane {
         }
         if (node instanceof javafx.scene.Parent p) {
             for (Node child : p.getChildrenUnmodifiable()) setEdge(child, needed, lightInk, hard);
+        }
+    }
+
+    /** True when this node paints a surface of its own behind whatever it holds. */
+    private static boolean hasOwnGround(Node node) {
+        return node instanceof javafx.scene.layout.Region r && r.getBackground() != null
+                && !r.getBackground().getFills().isEmpty()
+                && r.getBackground().getFills().get(0).getFill() instanceof javafx.scene.paint.Color c
+                && c.getOpacity() > 0.05;
+    }
+
+    private static void clearEdge(Node node) {
+        if (node instanceof javafx.scene.control.Labeled l) l.setEffect(null);
+        else if (node instanceof javafx.scene.text.Text t) t.setEffect(null);
+        if (node instanceof javafx.scene.Parent p) {
+            for (Node child : p.getChildrenUnmodifiable()) clearEdge(child);
         }
     }
 
