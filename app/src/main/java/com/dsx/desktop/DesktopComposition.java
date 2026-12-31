@@ -271,6 +271,20 @@ public final class DesktopComposition extends Pane {
                 }
             }
         }
+        // The clock is the one overlap that never reads as an arrangement, and every pass above can hand a reading
+        // back to it: on theme 30 the tasks card sat inside the dial's hexagon whatever the earlier clears decided,
+        // with the frame showing through its button. So the hero has the last word: a box still lying on the clock is
+        // moved below it here, after the columns have settled and before anything is placed.
+        if (!boxes.isEmpty()) {
+            double[] hero = boxes.get(0);
+            for (int i = 1; i < boxes.size(); i++) {
+                double[] b = boxes.get(i);
+                boolean apartX = b[0] + b[2] + GAP <= hero[0] || hero[0] + hero[2] + GAP <= b[0];
+                boolean apartY = b[1] + b[3] + GAP <= hero[1] || hero[1] + hero[3] + GAP <= b[1];
+                if (apartX || apartY) continue;
+                b[1] = Math.min(hero[1] + hero[3] + GAP, floorY - b[3]);
+            }
+        }
         for (int i = 0; i < nodes.size(); i++) {
             double[] b = boxes.get(i);
             nodes.get(i).relocate(Math.round(b[0]), Math.round(b[1]));

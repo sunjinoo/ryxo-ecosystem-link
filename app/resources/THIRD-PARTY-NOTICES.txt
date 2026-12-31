@@ -1,6 +1,6 @@
 Ryxo - INFINITY EDITION
 Third-party notices
-Version 3.9.3-infinity.1 - generated 2026-12-29 from the packaged application
+Version 3.9.4-infinity.1 - generated 2026-12-29 from the packaged application
 Copyright (c) 2026 Mohamed.A.F. All Rights Reserved.
 
 This file is part of the installation. It names every third-party component that ships with the
