@@ -2456,6 +2456,18 @@ public final class DesktopExperience extends StackPane {
             clock.setLightInk(darkInk);
             clock.render(LocalTime.now(), LocalDate.now());
         }
+        // The clock is a canvas: it paints its own pixels, so the edge the labels carry never reaches it, and the
+        // one reading a theme puts in the middle of the screen was the one the artwork could still swallow. On 284
+        // white digits sat in a lit gold glow with nothing behind them. The canvas takes an edge of its own, in the
+        // opposite of its ink and scaled to the face, so the glyphs keep a line against whatever crosses them.
+        if (clock.getEffect() == null) {
+            javafx.scene.effect.DropShadow edge = new javafx.scene.effect.DropShadow();
+            edge.setRadius(Math.max(6, b.getHeight() * 0.035));
+            edge.setSpread(0.35);
+            edge.setColor(darkInk ? javafx.scene.paint.Color.rgb(255, 255, 255, 0.85)
+                    : javafx.scene.paint.Color.rgb(0, 0, 0, 0.85));
+            clock.setEffect(edge);
+        }
     }
 
     /**
